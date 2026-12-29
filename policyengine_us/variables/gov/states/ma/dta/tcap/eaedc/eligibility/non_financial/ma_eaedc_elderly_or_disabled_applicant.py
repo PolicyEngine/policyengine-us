@@ -14,11 +14,9 @@ class ma_eaedc_elderly_or_disabled_applicant(Variable):
     documentation = (
         "A head or spouse who is elderly or disabled, cannot get SSI, is not "
         "undocumented and is not reported as excluded from the assistance unit. "
-        "While TAFDC would pay the home, three groups do not apply unless "
-        "reported as included: the heads and spouses of the tax unit of a TAFDC "
-        "dependent child, their spouses who file separately, and the people in "
-        "the SPM unit whom that child names in parent_1_id or parent_2_id. "
-        "Without parent IDs, an unmarried parent who files alone can still apply."
+        "When TAFDC would pay, a child's named parents cannot apply unless "
+        "reported as included. For children without parent IDs, use the tax "
+        "unit head and spouse and their separately filing spouses."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-310",  # (A)(1), (A)(2)

@@ -12,6 +12,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
+    has_parent_ids,
 )
 
 
@@ -120,13 +121,13 @@ def tafdc_comes_first(person, period):
 
     106 CMR 704.305(A)(1)(b) puts "the parent of the dependent child living in
     the same household as the dependent child" in the TAFDC unit, whoever
-    claims the child. The parents here are the heads and spouses of the tax
-    unit of a TAFDC dependent child, their spouses who file separately, and
-    the people in the SPM unit whom that child's parent IDs name. Without
-    parent IDs, an unmarried parent who files alone is not found.
+    claims the child. Use the child's reported parents when available. Only
+    for a child without links do we infer parents from tax and marital roles.
+    This proxy misses unmarried parents filing separately.
     """
     _, _, tafdc_child = children_in_home(person, period)
-    head_or_spouse = heads_and_spouses_with(person, period, tafdc_child)
+    unlinked_child = tafdc_child & ~has_parent_ids(person, period.this_year)
+    head_or_spouse = heads_and_spouses_with(person, period, unlinked_child)
     spouse = spouse_in_unit(person, period)
     parent = (
         head_or_spouse

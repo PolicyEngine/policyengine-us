@@ -346,3 +346,30 @@
     ma_tafdc_if_claimed: 301
     ma_tafdc: 0
     ma_eaedc: 441.10
+
+- name: A disabled tax head claims a child who names a different resident parent
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {<<: *well_parent, person_id: {2026: 11}}
+      child: {<<: *six_hundred, person_id: {2026: 12}, parent_1_id: {2026: 11}}
+      claimant: {<<: *parent, person_id: {2026: 13}}
+    tax_units:
+      mother: {members: [mother]}
+      claimant: {members: [claimant, child]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      claimant: {members: [claimant]}
+    spm_units:
+      home: {members: &claimants [mother, child, claimant], ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: *claimants, state_code: {2026: MA}}
+  output:
+    # The model's $901 - $600 = $301 TAFDC cannot bar the nonparent's
+    # separate $441.10 - $0 EAEDC grant. The larger award is $441.10.
+    ma_eaedc_elderly_or_disabled_applicant: [false, false, true]
+    ma_tafdc_if_claimed: 301
+    ma_tafdc: 0
+    ma_eaedc: 441.10
