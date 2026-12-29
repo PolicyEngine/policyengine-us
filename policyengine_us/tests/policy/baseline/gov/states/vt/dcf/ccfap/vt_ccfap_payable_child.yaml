@@ -122,3 +122,113 @@
     vt_child_care_subsidies: 1_924
     vt_ccfap_payment_above_bill: [0, 424, 0, 0, 0]
     childcare_expenses: 5_000
+
+- name: A disabled 14-year-old able to care for themselves has a denial all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000}
+      teen: {age: 14, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, is_disabled: true, is_under_court_supervision: false, vt_ccfap_eligible_child: false}
+    spm_units:
+      unit0: {members: [worker, teen], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, teen], state_code: VT}
+  output:
+    # The denial excludes all $204 x 52 = $10,608.
+    vt_child_care_subsidies: 0
+
+- name: A disabled 18-year-old able to care for themselves has a denial all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000}
+      teen: {age: 18, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, is_disabled: true, is_under_court_supervision: false, vt_ccfap_eligible_child: false}
+    spm_units:
+      unit0: {members: [worker, teen], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, teen], state_code: VT}
+  output:
+    # The denial excludes all $204 x 52 = $10,608.
+    vt_child_care_subsidies: 0
+
+- name: The infant has no decision and the teen is denied for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000}
+      teen: {age: 14, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, is_disabled: true, is_under_court_supervision: false, vt_ccfap_eligible_child: false}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit0: {members: [worker, teen, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, teen, infant], state_code: VT}
+  output:
+    # $271 x 52 = $14,092 for the infant. Add $204 x 52 / 12 per approved teen month.
+    vt_child_care_subsidies: 14_092
+
+- name: The infant has no decision and the teen is denied for April
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker: {age: 32, employment_income: 30_000}
+      teen: {age: 14, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, is_disabled: true, is_under_court_supervision: false, vt_ccfap_eligible_child: {"2026-04": false}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER}
+    spm_units:
+      unit0: {members: [worker, teen, infant], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker, teen, infant], state_code: VT}
+  output:
+    # $271 x 52 = $14,092 for the infant. Add $204 x 52 / 12 per approved teen month.
+    vt_child_care_subsidies: 23_816
+
+- name: Only home 1 reports a denial for the older sibling
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker1: {age: 32, employment_income: 30_000}
+      teen1: {age: 14, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, is_disabled: true, is_under_court_supervision: false, vt_ccfap_eligible_child: false}
+      infant1: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER}
+      worker2: {age: 32, employment_income: 30_000}
+      teen2: {age: 14, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, is_disabled: true, is_under_court_supervision: false}
+      infant2: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker1, teen1, infant1]}
+      unit1: {members: [worker2, teen2, infant2]}
+    spm_units:
+      unit0: {members: [worker1, teen1, infant1], spm_unit_assets: 0}
+      unit1: {members: [worker2, teen2, infant2], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker1, teen1, infant1], state_code: VT}
+      unit1: {members: [worker2, teen2, infant2], state_code: VT}
+  output:
+    # $271 x 52 = $14,092 for the infant. Add $204 x 52 / 12 per approved teen month.
+    vt_child_care_subsidies: [14_092, 24_700]
+
+- name: Only home 2 reports a denial for the older sibling
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker1: {age: 32, employment_income: 30_000}
+      teen1: {age: 14, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, is_disabled: true, is_under_court_supervision: false}
+      infant1: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER}
+      worker2: {age: 32, employment_income: 30_000}
+      teen2: {age: 14, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER, is_disabled: true, is_under_court_supervision: false, vt_ccfap_eligible_child: false}
+      infant2: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 20, vt_ccfap_provider_type: LICENSED_CENTER}
+    tax_units:
+      unit0: {members: [worker1, teen1, infant1]}
+      unit1: {members: [worker2, teen2, infant2]}
+    spm_units:
+      unit0: {members: [worker1, teen1, infant1], spm_unit_assets: 0}
+      unit1: {members: [worker2, teen2, infant2], spm_unit_assets: 0}
+    households:
+      unit0: {members: [worker1, teen1, infant1], state_code: VT}
+      unit1: {members: [worker2, teen2, infant2], state_code: VT}
+  output:
+    # $271 x 52 = $14,092 for the infant. Add $204 x 52 / 12 per approved teen month.
+    vt_child_care_subsidies: [24_700, 14_092]

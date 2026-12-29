@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
+    entered,
+)
 
 
 class vt_ccfap_payable_child(Variable):
@@ -13,9 +16,11 @@ class vt_ccfap_payable_child(Variable):
     )
 
     def formula(person, period):
-        # When one child has a supplied determination, Core fills omitted
-        # determinations with False. Recover the ordinary child test for them.
-        # A positive determination still needs this child's own asset test.
-        determined = person("vt_ccfap_eligible_child", period)
-        ordinary = person("vt_ccfap_child_before_assets", period)
-        return (determined | ordinary) & person("vt_ccfap_asset_eligible_child", period)
+        # Core pads omitted decisions with False. Only a reported denial binds.
+        supplied = entered(person, "vt_ccfap_eligible_child", period)
+        child = where(
+            supplied,
+            person("vt_ccfap_eligible_child", period),
+            person("vt_ccfap_child_before_assets", period),
+        )
+        return child & person("vt_ccfap_asset_eligible_child", period)
