@@ -69,3 +69,42 @@
   output:
     ne_income_tax_before_credits: 6_721
     ne_income_tax: 6_555
+
+- name: Joint couple with an adopted child claims the 2026 adoption tax credit
+  # Taxable income: 90,000 - 17,700 standard deduction = 72,300.
+  # Tax: 8,250 * 0.0246 + (49,530 - 8,250) * 0.0351 + (72,300 - 49,530) * 0.0455
+  #      = 202.95 + 1,448.928 + 1,036.035 = 2,687.913.
+  # Personal exemption credits: 3 * 176 = 528, leaving 2,159.913.
+  # Adoption tax credit: 10% of the 10,000 federal credit = 1,000, refundable.
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      person1:
+        is_tax_unit_head: true
+        age: 40
+        employment_income: 90_000
+      person2:
+        is_tax_unit_spouse: true
+        age: 40
+      person3:
+        is_tax_unit_dependent: true
+        age: 1
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+        federal_adoption_credit: 10_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NE
+  output:
+    ne_taxable_income: 72_300
+    ne_income_tax_before_credits: 2_687.91
+    ne_income_tax_before_refundable_credits: 2_159.91
+    ne_adoption_credit: 1_000
+    ne_refundable_credits: 1_000
+    ne_income_tax: 1_159.91
