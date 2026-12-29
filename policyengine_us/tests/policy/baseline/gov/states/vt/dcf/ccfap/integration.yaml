@@ -1115,5 +1115,102 @@
   output:
     # $51,000 / 12 - $100 * 4.3 = $3,820, below $27,320 * 1.75 / 12 = $3,984.17,
     # so the payment is $495 * 52 / 12 = $2,145 in February to December.
-    # January has no scheduled payments and a $50 weekly share: $1,928.33.
+    # January's $100 weekly payments occur, but the deduction starts in February.
+    # January aid is ($495 - $50) x 52 / 12 = $1,928.33.
     vt_child_care_subsidies: 25_523.33
+
+- name: Parent enters $500 for the year as verified monthly support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_verified_monthly: {"2026": 500}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 12 months.
+    vt_child_care_subsidies: 23_140
+
+- name: Parent enters $500 for the year as scheduled monthly support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_paid_monthly: {"2026": 500}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 12 months.
+    vt_child_care_subsidies: 23_140
+
+- name: Parent enters $6000 for the year as verified monthly support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_verified_monthly: {"2026": 6000}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 0 months.
+    vt_child_care_subsidies: 25_740
+
+- name: Parent enters $6000 for the year as scheduled monthly support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_paid_monthly: {"2026": 6000}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 1 months.
+    vt_child_care_subsidies: 25_523.33
+
+- name: Parent starts paying $100 weekly in April
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_paid_weekly: {"2026-04": 100}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 3 months.
+    vt_child_care_subsidies: 25_090
+
+- name: Parent starts paying $100 weekly in May
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 28, own_children_in_household: 2, employment_income: 51_000, vt_ccfap_child_support_paid_weekly: {"2026-05": 100}}
+      infant: {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, vt_ccfap_provider_type: LICENSED_CENTER}
+      sibling: {age: 8, is_tax_unit_dependent: true}
+    spm_units:
+      unit0: {members: [parent, infant, sibling], spm_unit_assets: 0}
+    households:
+      unit0: {members: [parent, infant, sibling], state_code: VT}
+  output:
+    # $495 x 52 less $50 x 52 / 12 for 4 months.
+    vt_child_care_subsidies: 24_873.33

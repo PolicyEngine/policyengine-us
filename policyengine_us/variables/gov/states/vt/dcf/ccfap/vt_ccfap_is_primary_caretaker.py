@@ -28,11 +28,11 @@ class vt_ccfap_is_primary_caretaker(Variable):
     entity = Person
     definition_period = MONTH
     defined_for = StateCode.VT
-    label = "Vermont CCFAP primary caretaker"
+    label = "Calculated Vermont CCFAP primary caretaker status"
     documentation = (
-        "Uses reported CCFAP caretaker status when available and modeled parent "
-        "status otherwise. Report legal guardians, foster parents, and other "
-        "caretakers whose roles are missing from the modeled parent links."
+        "Enter vt_ccfap_primary_caretaker_status for the service month to "
+        "identify a guardian, foster parent or other caretaker, or to rule "
+        "out a claimant. Otherwise the result uses modeled parent status."
     )
     reference = (
         "https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=5",
