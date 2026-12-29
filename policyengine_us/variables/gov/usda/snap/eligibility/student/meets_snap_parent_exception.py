@@ -1,4 +1,41 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    household_member_indices,
+    linked_child_count,
+)
+
+
+class SnapUnderSixCare(Enum):
+    NOT_STATED = "Not stated"
+    YES = "Responsible for care or claiming the exemption"
+    NO = "Not responsible for care or not claiming the exemption"
+
+
+class snap_under_six_care(Variable):
+    value_type = Enum
+    possible_values = SnapUnderSixCare
+    default_value = SnapUnderSixCare.NOT_STATED
+    entity = Person
+    definition_period = MONTH
+    label = "Student responsible for a child under six for SNAP"
+    documentation = (
+        "Enter YES for the student providing most care where primary care "
+        "is required (Kansas KEESM 2531), or the chosen claimant where one "
+        "member may claim (Missouri § 1135.025.00). Utah § 257 allows a "
+        "relative. Georgia § 3245 gives a present parent priority. Enter NO "
+        "to decline this claim. Filing separately does not show who cares. "
+        "With NOT_STATED, the model estimates care using parent links, work "
+        "hours where applicable, income after shelter and member order. "
+        "An unmatched own-child count can fill one unambiguous missing link "
+        "but cannot establish single parenthood. The full-time single-parent "
+        "exception is separate. See 7 CFR 273.5(b)(8) and (10) and 273.11(d)."
+    )
+    reference = (
+        "https://www.ecfr.gov/current/title-7/section-273.5#p-273.5(b)(8)",
+        "https://content.dcf.ks.gov/ees/KEESM/Current/keesm2530.htm",
+        "https://dssmanuals.mo.gov/food-stamps/1135-000-00/1135-025-00/",
+    )
 
 
 def claims_own_child(first, second, claim_order):
@@ -44,8 +81,7 @@ class meets_snap_parent_exception(Variable):
     )
 
     def formula(person, period, parameters):
-        # Heads/spouses and the SPM unit remain proxies for caregivers and
-        # the SNAP household; actual care relationships are not observed.
+        # Keep the filing-role proxy only for unanswered care questions.
         year = period.this_year
         is_parent = person("is_tax_unit_head_or_spouse", year)
         spm_unit = person.spm_unit
@@ -69,7 +105,10 @@ class meets_snap_parent_exception(Variable):
             "meets_snap_non_parent_student_exception", period
         )
         immigration_eligible = person("is_snap_immigration_status_eligible", period)
-        eligible_caregiver = is_parent & immigration_eligible
+        care = person("snap_under_six_care", period)
+        named = (care == SnapUnderSixCare.YES) & is_higher_ed_student
+        caregiver = (is_parent | named) & (care != SnapUnderSixCare.NO)
+        eligible_caregiver = caregiver & immigration_eligible
 
         # Parent ids can show a child's only parent in the SNAP household. An id
         # of 0 means unknown, so this takes both ids: one names an unmarried
@@ -81,7 +120,7 @@ class meets_snap_parent_exception(Variable):
         only_parent = max_(parent_1, parent_2)
         unit = spm_unit.reference_entity.members_entity_id
         is_unmarried = (person.marital_unit.nb_persons() == 1) & (
-            person.tax_unit.sum(is_parent) == 1
+            ~is_parent | (person.tax_unit.sum(is_parent) == 1)
         )
         has_only_parent = (
             (parent_1_id != 0)
@@ -105,7 +144,9 @@ class meets_snap_parent_exception(Variable):
         # shared" (KEESM 2531).
         is_single_parent = is_parent_of(is_child & has_only_parent, only_parent)
         claimant = eligible_caregiver & needs_claim
-        is_exempt_parent = claimant & is_full_time_student & is_single_parent
+        is_exempt_parent = (
+            immigration_eligible & needs_claim & is_full_time_student & is_single_parent
+        )
         # A full-time student whose child has one unknown id can be a single parent
         # too. Beside a student whom both ids show as an only parent (full-time, or
         # part-time with a child under six), both are exempt, as without a cap.
@@ -135,7 +176,7 @@ class meets_snap_parent_exception(Variable):
         ) & ~is_parent_of(gives_exemption & ~is_young_child, only_parent)
         open_child_count = young_child_count - spm_unit.sum(uses_young_child)
 
-        # A child's parents come first for that child. The spouse of a parent whom
+        # Among equally ranked answers, parents come first. The spouse of a parent whom
         # an id names is a parent or stepparent too (7 CFR 273.5(b)(10)(i)). A
         # child whom no such parent needs is open to any student, except in
         # Georgia: "one student will be exempt for each dependent under age six",
@@ -167,55 +208,95 @@ class meets_snap_parent_exception(Variable):
         # (7 CFR 273.11(d)). Compare the two choices using each student's
         # income after business costs and the earned income deduction
         # (7 CFR 273.9(b)(1)(ii) and (d)(2)).
-        self_employment = person("snap_gross_self_employment_income_person", period)
-        unit_self_employment = spm_unit.sum(self_employment)
-        share_after_costs = spm_unit(
-            "snap_self_employment_income_after_expense_deduction", period
-        ) / where(unit_self_employment > 0, unit_self_employment, 1)
-        earned_income = (
-            person("snap_earned_income_person", period).astype(np.float64)
-            + self_employment * share_after_costs
-        )
-        deductions = parameters(period).gov.usda.snap.income.deductions
-        own_income = np.round(
-            100
-            * (
-                earned_income * (1 - deductions.earned_income)
-                + person("snap_unearned_income_person", period)
+        if np.any(can_claim & (open_child_count > 0)):
+            self_employment = person("snap_gross_self_employment_income_person", period)
+            unit_self_employment = spm_unit.sum(self_employment)
+            share_after_costs = spm_unit(
+                "snap_self_employment_income_after_expense_deduction", period
+            ) / where(unit_self_employment > 0, unit_self_employment, 1)
+            earned_income = (
+                person("snap_earned_income_person", period).astype(np.float64)
+                + self_employment * share_after_costs
             )
-        )
-        # Estimate size with the other student out. The actual SNAP unit
-        # depends on this exception. A bill entered for the whole family
-        # names no payer and doesn't enter the comparison (7 CFR 273.9(d)(6)).
-        size = clip(spm_unit.nb_persons() - 1, 1, 6)
-        group = person.household("state_group_str", period)
-        standard = deductions.standard[group][size]
-        before_shelter = max_(own_income - 100 * standard, 0)
-        paid = (
-            person("rent", year).astype(np.float64) + person("real_estate_taxes", year)
-        ) / 12
-        shelter = deductions.excess_shelter_expense
-        excess = max_(
-            np.round(100 * paid) - shelter.income_share_disregard * before_shelter, 0
-        )
-        region = person.household("snap_region_str", period)
-        uncapped = spm_unit.any(
-            person("is_usda_elderly", year) | person("is_usda_disabled", year)
-        )
-        allowed = where(uncapped, excess, min_(excess, 100 * shelter.cap[region]))
-        net_income = np.round(max_(before_shelter - allowed, 0))
+            deductions = parameters(period).gov.usda.snap.income.deductions
+            own_income = np.round(
+                100
+                * (
+                    earned_income * (1 - deductions.earned_income)
+                    + person("snap_unearned_income_person", period)
+                )
+            )
+            # Estimate size with the other student out. The actual SNAP unit
+            # depends on this exception. A bill entered for the whole family
+            # names no payer and doesn't enter the comparison (7 CFR 273.9(d)(6)).
+            size = clip(spm_unit.nb_persons() - 1, 1, 6)
+            group = person.household("state_group_str", period)
+            standard = deductions.standard[group][size]
+            before_shelter = max_(own_income - 100 * standard, 0)
+            paid = (
+                person("rent", year).astype(np.float64)
+                + person("real_estate_taxes", year)
+            ) / 12
+            shelter = deductions.excess_shelter_expense
+            excess = max_(
+                np.round(100 * paid) - shelter.income_share_disregard * before_shelter,
+                0,
+            )
+            region = person.household("snap_region_str", period)
+            uncapped = spm_unit.any(
+                person("is_usda_elderly", year) | person("is_usda_disabled", year)
+            )
+            allowed = where(uncapped, excess, min_(excess, 100 * shelter.cap[region]))
+            net_income = np.round(max_(before_shelter - allowed, 0))
+            # If earnings are present but hours are blank, compare income.
+            hours = person("weekly_hours_worked_before_lsr", year)
+            has_job = (
+                (person("employment_income_before_lsr", year) != 0)
+                | (person("self_employment_income_before_lsr", year) != 0)
+                | (person("sstb_self_employment_income_before_lsr", year) != 0)
+            )
+            unknown = can_claim & (hours == 0) & has_job
+        else:
+            hours = own_income = net_income = np.zeros(person.count)
+            unknown = np.zeros(person.count, dtype=bool)
 
-        # A blank hours field is stored as zero. Earnings then mean hours
-        # are unknown, so compare net income for both parents instead.
-        hours = person("weekly_hours_worked_before_lsr", year)
-        has_job = (
-            (person("employment_income_before_lsr", year) != 0)
-            | (person("self_employment_income_before_lsr", year) != 0)
-            | (person("sstb_self_employment_income_before_lsr", year) != 0)
+        # Infer a link for claim allocation only. Check the whole household
+        # for other possible children, including older ones outside this unit.
+        missing = (parent_1_id == 0) | (parent_2_id == 0)
+        target = is_young_child & missing & is_in_unit(only_parent)
+        unmatched = person("own_children_in_household", year) - linked_child_count(
+            person, year
         )
-        unknown = can_claim & (hours == 0) & has_job
-        first = parent_who_can_claim(parent_1, parent_2)
-        second = parent_who_can_claim(parent_2, parent_1)
+        candidate = is_higher_ed_student & (unmatched > 0) & spm_unit.any(target)
+        inferred = np.full(person.count, -1)
+        if np.any(candidate):
+            possible = np.zeros(person.count, dtype=int)
+            match = np.full(person.count, -1)
+            for child in household_member_indices(person):
+                fits = (
+                    candidate
+                    & (child >= 0)
+                    & missing[child]
+                    & (parent_1[child] != row)
+                    & (parent_2[child] != row)
+                    & (spm_unit_ages >= spm_unit_ages[child] + PARENT_AGE_GAP)
+                )
+                possible += fits
+                match = where(fits & target[child] & is_in_unit(child), child, match)
+            linked = match >= 0
+            unique = (
+                linked
+                & (possible == 1)
+                & (unmatched == 1)
+                & (spm_unit.sum(linked) == 1)
+            )
+            inferred[match[unique]] = row[unique]
+        first = parent_who_can_claim(
+            where(parent_1_id == 0, inferred, parent_1), parent_2
+        )
+        second = parent_who_can_claim(
+            where(parent_2_id == 0, inferred, parent_2), parent_1
+        )
         shared = (first >= 0) & (second >= 0)
         unknown_partner = (
             (is_in_unit(spouse) & unknown[spouse])
@@ -240,8 +321,12 @@ class meets_snap_parent_exception(Variable):
             where(comes_after_spouse, max_(row, spouse), min_(row, spouse)),
             row,
         )
+        stride = person.count + 1
+        named_claimant = named & can_claim
         claim_order = person.get_rank(
-            spm_unit, where(lacks_ids, place, priority), can_claim
+            spm_unit,
+            ~named_claimant * stride + where(lacks_ids, place, priority),
+            can_claim,
         )
         claims_own = claims_own_child(first, second, claim_order)
         # Georgia asks that the student is the child's parent, or has parental
@@ -269,15 +354,24 @@ class meets_snap_parent_exception(Variable):
             has_child_without_ids & ~spm_unit.any(is_exempt)
         )
         # Adults who don't need a claim come last, in member order.
-        turn = select([claims_own, can_claim], [0, 1], default=2)
+        turn = select(
+            [named_claimant & claims_own, named_claimant, claims_own, can_claim],
+            [0, 1, 2, 3],
+            default=4,
+        )
         may_claim = (
             eligible_caregiver
             & ~is_exempt
             & (is_open_to_others | ~is_other_student | may_be_parent)
         )
+        # A blank second ID alone does not let a named relative displace
+        # the resident parent in Georgia.
+        present = is_in_unit(parent_1) | is_in_unit(parent_2)
+        open_in_ga = spm_unit.any(is_young_child & ~present)
+        may_claim &= ~(named_claimant & is_other_student & ~open_in_ga)
         claim_rank = person.get_rank(
             spm_unit,
-            turn * (person.count + 1) + where(is_other_student, place, claim_order),
+            turn * stride + where(is_other_student, place, claim_order),
             may_claim,
         )
         # A per-household state allows one claim. A per-child state allows one
@@ -304,6 +398,6 @@ class meets_snap_parent_exception(Variable):
         # Exception 8: single parent enrolled full-time, child under 12.
         exception_8 = is_full_time_student & (
             is_single_parent
-            | ((parent_count == 1) & has_child_under_single_parent_limit)
+            | (is_parent & (parent_count == 1) & has_child_under_single_parent_limit)
         )
-        return is_parent & (exception_5 | exception_8)
+        return (caregiver & exception_5) | exception_8
