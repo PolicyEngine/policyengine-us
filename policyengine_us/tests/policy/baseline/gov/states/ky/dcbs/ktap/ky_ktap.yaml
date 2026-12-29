@@ -168,3 +168,18 @@
       2026-06: 293
       2026-07: 0
       2026-08: 0
+
+- name: Annual grant at the three-person gross and asset limits
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 30, employment_income_before_lsr: 14_028, bank_account_assets: 10_000}
+      first: {age: 10}
+      second: {age: 7}
+    spm_units: {family: {members: [parent, first, second]}}
+    households: {home: {members: [parent, first, second], state_code: KY}}
+  output:
+    # $14,028 / 12 = $1,169. January to June pay ($631 - $994 / 2) x 55%.
+    # July to December count $994 > $631, giving 6 x $73.70 + 6 x $0.
+    ky_ktap: 442.20

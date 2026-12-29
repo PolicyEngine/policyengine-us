@@ -1,0 +1,1 @@
+Corrected Kentucky K-TAP monthly eligibility, income exclusions and payment group size. In 2026 a parent with two children, $14,028 in wages and $10,000 in bank savings receives $442.20 for the year, up from $0.

@@ -225,3 +225,20 @@
     # All three gross estimates round to $1,021. Only $551.99 leaves a deficit.
     ky_ktap_income_eligible: {2026-01: true, 2026-02: true, 2026-03: true}
     ky_ktap_eligible: {2026-04: true, 2026-05: false, 2026-06: false}
+
+- name: Three-person gross limit changes in the March 2023 payment month
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income: {2023-01: 974, 2023-02: 975, 2023-03: 1169, 2023-04: 1170}
+      first: {age: 10}
+      second: {age: 7}
+    spm_units: {family: {members: [parent, first, second]}}
+    households: {home: {members: [parent, first, second], state_code: KY}}
+  output:
+    # $974 and $1,169 meet the respective limits, one dollar more fails.
+    # March pays ($631 - ($1,169 - $175) / 2) x 55% = $73.70.
+    ky_ktap_income_eligible: {2023-01: true, 2023-02: false, 2023-03: true, 2023-04: false}
+    ky_ktap: {2023-03: 73.70, 2023-04: 0}

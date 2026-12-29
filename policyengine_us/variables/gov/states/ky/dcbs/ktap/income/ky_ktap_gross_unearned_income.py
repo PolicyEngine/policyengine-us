@@ -22,6 +22,8 @@ class ky_ktap_gross_unearned_income(Variable):
             where(
                 member,
                 person("tanf_gross_unearned_income", period)
+                # MS 2773 B.3 prevents rental losses offsetting other income.
+                - min_(person("rental_income", period), 0)
                 - person("ky_ktap_exempt_interest", period),
                 0,
             )

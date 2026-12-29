@@ -36,3 +36,16 @@
     households: {home: {members: [parent, child], state_code: KY}}
   # 360 / 12 = 30, all exempt. Zero income pays the $293 maximum.
   output: {ky_ktap_countable_income: 0, ky_ktap: 293}
+
+- name: A rental business loss cannot reduce unemployment compensation
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, rental_income: {2026: -1200}, unemployment_compensation: {2026: 4800}}
+      child: {age: 5}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  output:
+    # $4,800 / 12 + max(-$1,200 / 12, 0) = $400. ($552 - $400) x 55% = $83.60.
+    ky_ktap_gross_unearned_income: 400
+    ky_ktap: 83.60
