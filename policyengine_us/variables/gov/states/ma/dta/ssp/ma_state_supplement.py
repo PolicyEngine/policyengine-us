@@ -19,6 +19,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_monthly_joint_claim,
     _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.ma.dta.ssp.ma_maximum_state_supplement import (
@@ -175,7 +176,7 @@ class ma_state_supplement(Variable):
             maximum_ss, federal_amount, uncapped_ssi
         )
 
-        joint_claim = person("ssi_claim_is_joint", period.this_year)
+        joint_claim = _ssi_monthly_joint_claim(person, period)
         federal_deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
         deeming_applies = ~joint_claim & federal_deeming
         near = _near_exhaustion(maximum_ss, uncapped_ssi) & ~federal_deeming

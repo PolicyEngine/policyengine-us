@@ -51,7 +51,7 @@ class ssi_federal_living_arrangement(Variable):
         "https://www.law.cornell.edu/cfr/text/20/416.1132",
         "https://www.law.cornell.edu/cfr/text/20/416.1131",
         "https://www.law.cornell.edu/cfr/text/20/416.1165",
-        "https://www.law.cornell.edu/cfr/text/20/416.414",
+        "https://www.ecfr.gov/current/title-20/section-416.414",
     )
 
     def formula(person, period, parameters):
@@ -59,12 +59,7 @@ class ssi_federal_living_arrangement(Variable):
         # in parental household, then another person's household,
         # then own household as residual.
 
-        medicaid_facility = person(
-            "ssi_lives_in_medical_treatment_facility", period
-        ) & person("ssi_medicaid_pays_majority_of_care", period)
-        is_medical_facility = medicaid_facility | person(
-            "ssi_medical_facility_rate_due_to_combined_coverage", period
-        )
+        is_medical_facility = person("ssi_medical_facility_rate_applies", period)
         return select(
             [is_medical_facility, *household_arrangements(person, period)],
             [

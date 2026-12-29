@@ -70,15 +70,28 @@ def _ssi_spouse_index(person, period):
     """Use the cached yearly spouse row, excluding monthly separations."""
     spouse = person("ssi_co_resident_spouse_index", period.this_year)
     if period.unit == MONTH:
-        separated = person("pa_ssp_personal_care_separation", period)
-        spouse = where(separated, -1, spouse)
+        spouse = where(_ssi_spouses_separated(person, period), -1, spouse)
     return spouse
+
+
+def _ssi_spouses_separated(person, period):
+    """Whether SSI treats the household's spouses as separate for the month.
+
+    Placement in Pennsylvania personal care separates them. So does a month
+    in which a public institution bars one of them from SSI: that spouse is
+    neither an eligible spouse nor a member of the other's household
+    (20 CFR 416.1801(c)).
+    """
+    barred = person("ssi_public_institution_exclusion_applies", period)
+    spouse = person("ssi_co_resident_spouse_index", period.this_year)
+    spouse_barred = (spouse >= 0) & barred[np.maximum(spouse, 0)]
+    return person("pa_ssp_personal_care_separation", period) | barred | spouse_barred
 
 
 def _ssi_monthly_joint_claim(person, period):
     """Apply the month's separation status to the household's joint claim."""
-    return person("ssi_claim_is_joint", period) & ~person(
-        "pa_ssp_personal_care_separation", period
+    return person("ssi_claim_is_joint", period) & ~_ssi_spouses_separated(
+        person, period
     )
 
 

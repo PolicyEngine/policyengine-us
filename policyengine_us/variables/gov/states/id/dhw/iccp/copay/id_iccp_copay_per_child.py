@@ -80,6 +80,8 @@ class id_iccp_copay_per_child(Variable):
         # families below 100% FPG; the 503 sub-condition limiting it to TAFI
         # families in non-employment activities is not tracked at the moment.
         tafi = person.spm_unit("is_tanf_enrolled", period)
+        # This test reads the current year's guideline, while the income limits
+        # read the guideline year of the department's posted table (id_iccp_fpg).
         fpg = iccp_guideline(
             person.spm_unit,
             family_size,
