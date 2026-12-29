@@ -1,0 +1,262 @@
+- name: A child pays all their own bills on a single return
+  period: 2025
+  input:
+    people:
+      parent: {age: 68, is_tax_unit_head: true, medicare_enrolled: false}
+      child: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 33_000}
+    tax_units:
+      single: {members: [parent, child], tax_unit_dependent_paid_other_medical_expenses: 33_000}
+    households:
+      home: {members: [parent, child], state_code: NM}
+  output:
+    # 33,000 - 33,000 = 0.
+    itemized_medical_expenses: 0
+    nm_estimated_medical_expenses_paid: [0, 0]
+    nm_medical_expense_exemption: 0
+
+- name: Two families exclude only their own dependent's payments
+  period: 2025
+  input:
+    people:
+      a: {age: 68, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 17_000}
+      b: {age: 68, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 16_000}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 30_000}
+      d: {age: 68, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 33_000}
+      e: {age: 68, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 18_000}
+      f: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 24_000}
+    tax_units:
+      first: {members: [a, b, c], tax_unit_dependent_paid_other_medical_expenses: 30_000}
+      second: {members: [d, e, f], tax_unit_dependent_paid_other_medical_expenses: 24_000}
+    households:
+      first: {members: [a, b, c], state_code: NM}
+      second: {members: [d, e, f], state_code: NM}
+  output:
+    # 17,000 + 16,000 + (30,000 - 30,000) = 33,000, neither over.
+    # 33,000 + 18,000 + (24,000 - 24,000) = 51,000, only d over.
+    itemized_medical_expenses: [33_000, 51_000]
+    nm_estimated_medical_expenses_paid: [17_000, 16_000, 0, 33_000, 18_000, 0]
+    nm_medical_expense_exemption: [0, 3_000]
+
+- name: A child's payment leaves no balance after one spouse reports
+  period: 2025
+  input:
+    people:
+      a: {age: 68, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 33_000, nm_qualifying_medical_expenses_paid: 33_000}
+      b: {age: 68, is_tax_unit_spouse: true, medicare_enrolled: false}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 32_000}
+    tax_units:
+      joint: {members: [a, b, c], tax_unit_dependent_paid_other_medical_expenses: 32_000}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 65,000 - 32,000 - 33,000 = 0 for b.
+    nm_medical_expense_exemption: 3_000
+
+- name: One spouse reports zero and a child pays everything
+  period: 2025
+  input:
+    people:
+      a: {age: 68, is_tax_unit_head: true, medicare_enrolled: false, nm_qualifying_medical_expenses_paid: 0}
+      b: {age: 68, is_tax_unit_spouse: true, medicare_enrolled: false}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 32_000}
+    tax_units:
+      joint: {members: [a, b, c], tax_unit_dependent_paid_other_medical_expenses: 32_000}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 32,000 - 32,000 - 0 = 0 for b.
+    nm_medical_expense_exemption: 0
+
+- name: A dependent pays for their own and their parents' care
+  period: 2023
+  input:
+    people:
+      a: {age: 68, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 42_000}
+      b: {age: 68, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 21_000}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 1_000}
+    tax_units:
+      joint: {members: [a, b, c], tax_unit_dependent_paid_other_medical_expenses: 22_000}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 22,000 - 1,000 = 21,000, split 2:1. 42,000 - 14,000 = 28,000 exactly.
+    itemized_medical_expenses: 42_000
+    nm_estimated_medical_expenses_paid: [28_000, 14_000, 0]
+    nm_medical_expense_exemption: 0
+
+- name: One premium uses the whole total
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 60_000}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 60_000}
+    tax_units:
+      joint: {members: [a, b, c], itemized_medical_expenses: 60000}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 60000 - 60,000 = 0.00 available to b. Only amounts above 28,000 qualify.
+    nm_medical_expense_exemption: 3000
+
+- name: One cent below the other spouse's threshold
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 60_000}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 60_000}
+    tax_units:
+      joint: {members: [a, b, c], itemized_medical_expenses: 87999.99}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 87999.99 - 60,000 = 27999.99 available to b. Only amounts above 28,000 qualify.
+    nm_medical_expense_exemption: 3000
+
+- name: Exactly the other spouse's threshold
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 60_000}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 60_000}
+    tax_units:
+      joint: {members: [a, b, c], itemized_medical_expenses: 88000}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 88000 - 60,000 = 28000.00 available to b. Only amounts above 28,000 qualify.
+    nm_medical_expense_exemption: 3000
+
+- name: One cent above the other spouse's threshold
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 60_000}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 60_000}
+    tax_units:
+      joint: {members: [a, b, c], itemized_medical_expenses: 88000.01}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 88000.01 - 60,000 = 28000.01 available to b. Only amounts above 28,000 qualify.
+    nm_medical_expense_exemption: 6000
+
+- name: Qualified long-term care premiums of $6,500 and $6500
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 22_000, long_term_health_insurance_premiums: 6_500}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 22_000, long_term_health_insurance_premiums: 6500}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NM}
+  output:
+    # NMSA 7-2-5.9(B)(4)(d). 22,000 + 6,500 = 28,500 and 22,000 + 6500 = 28500.00.
+    nm_medical_expense_exemption: 6000
+
+- name: Qualified long-term care premiums of $6,500 and $6000
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 22_000, long_term_health_insurance_premiums: 6_500}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 22_000, long_term_health_insurance_premiums: 6000}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NM}
+  output:
+    # NMSA 7-2-5.9(B)(4)(d). 22,000 + 6,500 = 28,500 and 22,000 + 6000 = 28000.00.
+    nm_medical_expense_exemption: 3000
+
+- name: Qualified long-term care premiums of $6,500 and $5999.99
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 22_000, long_term_health_insurance_premiums: 6_500}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 22_000, long_term_health_insurance_premiums: 5999.99}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NM}
+  output:
+    # NMSA 7-2-5.9(B)(4)(d). 22,000 + 6,500 = 28,500 and 22,000 + 5999.99 = 27999.99.
+    nm_medical_expense_exemption: 3000
+
+- name: Qualified long-term care premiums of $6,500 and $6000.01
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, other_medical_expenses: 22_000, long_term_health_insurance_premiums: 6_500}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, other_medical_expenses: 22_000, long_term_health_insurance_premiums: 6000.01}
+    tax_units:
+      joint: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: NM}
+  output:
+    # NMSA 7-2-5.9(B)(4)(d). 22,000 + 6,500 = 28,500 and 22,000 + 6000.01 = 28000.01.
+    nm_medical_expense_exemption: 6000
+
+- name: Supplied total of $56,000.01 with equal premiums
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 28_000}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 28_000}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 1}
+    tax_units:
+      joint: {members: [a, b, c], itemized_medical_expenses: 56_000.01}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 56,000.01 - 2 x 28,000 = 1 cent(s). Each exemption needs at least one cent more.
+    nm_medical_expense_exemption: 3000
+
+- name: Supplied total of $56,000.02 with equal premiums
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 28_000}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 28_000}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 1}
+    tax_units:
+      joint: {members: [a, b, c], itemized_medical_expenses: 56_000.02}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 56,000.02 - 2 x 28,000 = 2 cent(s). Each exemption needs at least one cent more.
+    nm_medical_expense_exemption: 6000
+
+- name: Supplied total of $56,000.03 with equal premiums
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, health_insurance_premiums: 28_000}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, health_insurance_premiums: 28_000}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 1}
+    tax_units:
+      joint: {members: [a, b, c], itemized_medical_expenses: 56_000.03}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # 56,000.03 - 2 x 28,000 = 3 cent(s). Each exemption needs at least one cent more.
+    nm_medical_expense_exemption: 6000
+
+- name: One spouse pays a dependent's entire bill
+  period: 2025
+  input:
+    people:
+      a: {age: 70, is_tax_unit_head: true, medicare_enrolled: false, nm_qualifying_medical_expenses_paid: 60_000}
+      b: {age: 70, is_tax_unit_spouse: true, medicare_enrolled: false, nm_qualifying_medical_expenses_paid: 0}
+      c: {age: 16, is_tax_unit_dependent: true, other_medical_expenses: 60_000}
+    tax_units:
+      joint: {members: [a, b, c]}
+    households:
+      home: {members: [a, b, c], state_code: NM}
+  output:
+    # Estimates split 60,000 / 2 = 30,000 each. The reports show 60,000 + 0.
+    nm_estimated_medical_expenses_paid: [30_000, 30_000, 0]
+    nm_medical_expense_exemption: 3_000
