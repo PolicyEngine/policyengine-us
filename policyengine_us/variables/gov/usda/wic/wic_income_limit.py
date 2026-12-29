@@ -3,6 +3,21 @@ from policyengine_us.variables.gov.usda.wic.wic_category import wic_pregnancy_mo
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
+def entered_pregnancy_months(row):
+    """A person's own pregnancy months as numbers, by month.
+
+    A month entered as null is no entry, and text such as "3" is a number.
+    """
+    entered = row.get("current_pregnancy_month") if isinstance(row, dict) else None
+    months = {}
+    for month, value in entered.items() if isinstance(entered, dict) else ():
+        try:
+            months[str(month)] = int(float(value))
+        except (OverflowError, TypeError, ValueError):
+            continue
+    return months
+
+
 def early_pregnancy_end(person, period):
     """Identify complete early records that cannot account for an infant."""
     # Core fills gaps across people with defaults. Only the original row can
@@ -18,9 +33,7 @@ def early_pregnancy_end(person, period):
     ends = person("ri_pregnancy_end_date", period.this_year).astype("datetime64[M]")
 
     def confirmed(row, end):
-        months = row.get("current_pregnancy_month")
-        if not isinstance(months, dict):
-            return False
+        months = entered_pregnancy_months(row)
         number = months.get(str(period))
         # Limit inference to the documented early histories starting at one.
         early_months = (1, 2, 3, 4)
@@ -58,25 +71,18 @@ def pregnancy_ruled_out(person, period):
     ends = person("ri_pregnancy_end_date", period.this_year).astype("datetime64[M]")
     year = {str(month) for month in period.this_year.get_subperiods(MONTH)}
     current = str(period)
-    future = [str(period.offset(i, "month")) for i in range(1, 10)]
+    future = [str(period.offset(i, "month")) for i in range(1, 12)]
 
     def ruled_out(row, end):
-        if not isinstance(row, dict):
-            return False
-        months = row.get("current_pregnancy_month")
-        if not isinstance(months, dict) or not any(
-            months.get(month, 0) > 0 for month in year
-        ):
+        months = entered_pregnancy_months(row)
+        if not any(months.get(month, 0) > 0 for month in year):
             return False
         # Annual entries and zeros filled in for another home are not evidence.
         last = max(
             (
                 key
                 for key in months
-                if isinstance(key, str)
-                and len(key) == 7
-                and key[4] == "-"
-                and key <= current
+                if len(key) == 7 and key[4] == "-" and key <= current
             ),
             default=None,
         )
@@ -87,7 +93,8 @@ def pregnancy_ruled_out(person, period):
             and end != np.datetime64("1970-01")
             and last <= str(end) < current
         )
-        # Month five in September establishes pregnancy back through May.
+        # Month five in September establishes pregnancy back through May, and
+        # month eleven in December back through February.
         return ended and not any(
             months.get(month, 0) > gap for gap, month in enumerate(future, 1)
         )
