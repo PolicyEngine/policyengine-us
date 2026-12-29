@@ -6,6 +6,12 @@ metadata:
   amount_unit: currency-USD
   label: Minnesota CDCC reduced base amount
   reference:
+  - title: 2015 Minnesota Statutes 290.067, subdivision 2
+    href: https://www.revisor.mn.gov/statutes/2015/cite/290.067#stat.290.067.2
+  - title: 2015 Schedule M1CD, Table for Line 7
+    href: https://web.archive.org/web/20170329044320/http://www.revenue.state.mn.us/Forms_and_Instructions/m1cd_15.pdf#page=2
+  - title: 2016 Schedule M1CD, Table for Line 7
+    href: https://web.archive.org/web/20171026003829/http://www.revenue.state.mn.us/Forms_and_Instructions/m1cd_16.pdf#page=2
   - title: 2021 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
     href: https://www.revenue.state.mn.us/sites/default/files/2023-02/m1cd_21.pdf#page=6
   - title: 2022 Schedule M1CD, Child and Dependent Care Credit, Worksheet for Line 8
@@ -26,11 +32,15 @@ brackets:
       2021-01-01: 1
       2026-01-01: null
     amount:
+      2015-01-01: 720
+      2017-01-01: 600
       2021-01-01: 600
       2026-01-01: null
   - threshold:
       2021-01-01: 2
       2026-01-01: null
     amount:
+      2015-01-01: 1_440
+      2017-01-01: 1_200
       2021-01-01: 1_200
       2026-01-01: null

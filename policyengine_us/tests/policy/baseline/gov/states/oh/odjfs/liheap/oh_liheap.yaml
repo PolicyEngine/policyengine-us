@@ -1029,6 +1029,7 @@
 
 # Franklin propane at 100% of the guideline: 304 - 0.19 x 100 = 285.
 # Targeted households receive 285 x 1.75 = 498.75, rounded to 499.
+# An explicit no rules out the disability multiplier, leaving $285.
 - name: Case 43, general disability alone does not override an explicit false.
   period: 2026
   input: &general_disability
@@ -1109,7 +1110,8 @@
   output:
     oh_liheap: 499
 
-- name: Case 49, a specific input in one home disables the fallback in both.
+# Each person qualifies independently. (304 - 0.19 x 100) x 1.75 = 498.75 -> 499.
+- name: Case 49, general disability counts in one home beside a specific input in another.
   period: 2026
   input:
     people:
@@ -1141,11 +1143,11 @@
         state_code: OH
         county: FRANKLIN_COUNTY_OH
   output:
-    oh_liheap: [499, 285]
+    oh_liheap: [499, 499]
 
-# Two people at 100% of the guideline: $21,150. Once one member has the specific
-# input, a member with only the general one no longer counts.
-- name: Case 50, a specific input for one member disables the fallback for another.
+# Two people at 100% of the guideline ($21,150). The first member's no does
+# not answer for the second. Both homes get (304 - 0.19 x 100) x 1.75 -> 499.
+- name: Case 50, general disability counts beside a false specific input for another member.
   period: 2026
   input:
     people:
@@ -1183,10 +1185,11 @@
         state_code: OH
         county: FRANKLIN_COUNTY_OH
   output:
-    oh_liheap: [285, 499]
+    oh_liheap: [499, 499]
 
 # A child is "5 years or under" until the sixth birthday. $21,150 is 100% of the
 # two-person guideline: $285, and $285 x 1.75 = $499 with a young child.
+# The fourth parent answered no and the child is six, leaving $285.
 - name: Case 51, a child counts as five until the sixth birthday.
   period: 2026
   input:
@@ -1254,3 +1257,371 @@
         county: FRANKLIN_COUNTY_OH
   output:
     oh_liheap: [499, 499, 499, 285]
+
+# Cases 52-55 mark form defaults separately from explicit answers. No income is at the
+# 50% floor. Northern (Ashtabula) propane: (304 - 0.19 x 50) x 1.06 = 294.5 x 1.06 =
+# 312.17 -> 312, and 312.17 x 1.75 = 546.30 -> 546 with a disability (FY2026 matrix,
+# sheet Plus6%, D8 and E8).
+- name: Case 52, a disabled person alone gets the higher amount when the specific input is a stored false.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 40
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+        oh_liheap_disability_defaulted: true
+    spm_units:
+      unit:
+        members: [person]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home:
+        members: [person]
+        state_code: OH
+        county: ASHTABULA_COUNTY_OH
+  output:
+    oh_liheap: 546
+
+- name: Case 53, the same person gets the same amount without the specific input.
+  period: 2026
+  input:
+    people:
+      person:
+        age: 40
+        is_disabled: true
+    spm_units:
+      unit:
+        members: [person]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home:
+        members: [person]
+        state_code: OH
+        county: ASHTABULA_COUNTY_OH
+  output:
+    oh_liheap: 546
+
+# Four people at 100% of the 2025 guideline: 15,650 + 3 x 5,500 = 32,150. Northern
+# propane: (304 - 0.19 x 100) x 1.06 = 285 x 1.06 = 302.10 -> 302, and 302.10 x 1.75 =
+# 528.675 -> 529 with a disability (sheet Plus6%, D58 and E58).
+- name: Case 54, false specific inputs for a whole family leave the general disability of one parent.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 32_150
+        is_disabled: false
+        is_permanently_and_totally_disabled: false
+      other_parent:
+        age: 38
+        is_disabled: true
+        is_permanently_and_totally_disabled: false
+        oh_liheap_disability_defaulted: true
+      older_child:
+        age: 10
+        is_disabled: false
+        is_permanently_and_totally_disabled: false
+      younger_child:
+        age: 8
+        is_disabled: false
+        is_permanently_and_totally_disabled: false
+    spm_units:
+      unit:
+        members: [parent, other_parent, older_child, younger_child]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home:
+        members: [parent, other_parent, older_child, younger_child]
+        state_code: OH
+        county: ASHTABULA_COUNTY_OH
+  output:
+    oh_liheap: 529
+
+- name: Case 55, the same family without a disability gets the ordinary amount.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 32_150
+        is_disabled: false
+        is_permanently_and_totally_disabled: false
+      other_parent:
+        age: 38
+        is_disabled: false
+        is_permanently_and_totally_disabled: false
+      older_child:
+        age: 10
+        is_disabled: false
+        is_permanently_and_totally_disabled: false
+      younger_child:
+        age: 8
+        is_disabled: false
+        is_permanently_and_totally_disabled: false
+    spm_units:
+      unit:
+        members: [parent, other_parent, older_child, younger_child]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home:
+        members: [parent, other_parent, older_child, younger_child]
+        state_code: OH
+        county: ASHTABULA_COUNTY_OH
+  output:
+    oh_liheap: 302
+
+# Franklin propane at 100% of the one-person guideline: $285, or $499 with a
+# disability. The first answers yes, the second leaves the question blank
+# and reports general disability, and the third reports neither.
+- name: Case 56, a specific input in one home leaves the other homes in the calculation alone.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 15_650
+        is_permanently_and_totally_disabled: true
+      second:
+        age: 35
+        employment_income: 15_650
+        is_disabled: true
+      third:
+        age: 35
+        employment_income: 15_650
+    spm_units:
+      unit_1:
+        members: [first]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_2:
+        members: [second]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_3:
+        members: [third]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home_1:
+        members: [first]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_2:
+        members: [second]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_3:
+        members: [third]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [499, 499, 285]
+
+# Case 51's children with parents who have no disability: $499 until the sixth
+# birthday, then $285.
+- name: Case 57, a child without a disabled parent counts as five until the sixth birthday.
+  period: 2026
+  input:
+    people:
+      parent_1:
+        age: 35
+        employment_income: 21_150
+      child_1:
+        age: 5
+      parent_2:
+        age: 35
+        employment_income: 21_150
+      child_2:
+        age: 5.01
+      parent_3:
+        age: 35
+        employment_income: 21_150
+      child_3:
+        age: 5.99
+      parent_4:
+        age: 35
+        employment_income: 21_150
+      child_4:
+        age: 6
+    spm_units:
+      unit_1:
+        members: [parent_1, child_1]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_2:
+        members: [parent_2, child_2]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_3:
+        members: [parent_3, child_3]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_4:
+        members: [parent_4, child_4]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home_1:
+        members: [parent_1, child_1]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_2:
+        members: [parent_2, child_2]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_3:
+        members: [parent_3, child_3]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_4:
+        members: [parent_4, child_4]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [499, 499, 499, 285]
+
+# The first person's 2025 yes survives the other person's 2026 no:
+# 304 - 0.19 x 100 = 285, and 285 x 1.75 = 498.75 -> 499. The second person has none.
+- name: Case 58, a prior yes and general disability agree despite another home's newer no.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 38
+        employment_income: 15_650
+        is_disabled: true
+        is_permanently_and_totally_disabled:
+          2025: true
+      second:
+        age: 40
+        employment_income: 15_650
+        is_permanently_and_totally_disabled:
+          2026: false
+    spm_units:
+      unit_1:
+        members: [first]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      unit_2:
+        members: [second]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      home_1:
+        members: [first]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      home_2:
+        members: [second]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [499, 285]
+
+# Northern propane at the 50% floor. A no leaves (304 - 0.19 x 50) x 1.06
+# = 312.17 -> 312 instead of 312.17 x 1.75 -> 546.
+- name: Case 59, an explicit no in Ashtabula is not a form default.
+  period: 2026
+  input:
+    <<: *general_disability
+    county: ASHTABULA_COUNTY_OH
+    age: 40
+    employment_income: 0
+  output:
+    oh_liheap: 312
+
+# Central propane at the 50% floor. 304 - 0.19 x 50 = 294.50 -> 295.
+# A marked blank leaves the earlier no intact, so no 1.75 x 294.50 -> 515.
+- name: Case 60, a stored blank does not displace an earlier no.
+  period: 2026
+  input:
+    <<: *general_disability
+    employment_income: 0
+    is_permanently_and_totally_disabled:
+      2025: false
+      2026: false
+    oh_liheap_disability_defaulted: true
+  output:
+    oh_liheap: 295
+
+# Unrelated Franklin households. At 100% FPG, 304 - 0.19 x 100 = 285.
+# Only the earlier yes qualifies, giving 285 x 1.75 = 498.75 -> 499.
+- name: Case 61, a different family's current no cannot erase a prior yes.
+  period: 2026
+  input:
+    people:
+      current:
+        age: 35
+        employment_income: 15_650
+        is_disabled: true
+        is_permanently_and_totally_disabled:
+          2026: false
+      prior:
+        age: 35
+        employment_income: 15_650
+        is_permanently_and_totally_disabled:
+          2025: true
+    spm_units:
+      current_unit:
+        members: [current]
+        heating_type: PROPANE
+        heating_expense: 1_200
+      prior_unit:
+        members: [prior]
+        heating_type: PROPANE
+        heating_expense: 1_200
+    households:
+      current_home:
+        members: [current]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+      prior_home:
+        members: [prior]
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output:
+    oh_liheap: [285, 499]
+
+# A new no replaces a yes. Central propane at the floor pays
+# 304 - 0.19 x 50 = 294.50 -> 295 instead of 294.50 x 1.75 -> 515.
+- name: Case 62, a prior default marker does not cancel a current no.
+  period: 2026
+  input:
+    <<: *general_disability
+    employment_income: 0
+    is_permanently_and_totally_disabled:
+      2024: false
+      2025: true
+      2026: false
+    oh_liheap_disability_defaulted:
+      2024: true
+  output:
+    oh_liheap: 295
+
+# No current entry. The 2025 no leaves central propane at the ordinary
+# floor, 304 - 0.19 x 50 = 294.50 -> 295, even with a later yes.
+- name: Case 63, a future yes does not replace a prior no in the benefit year.
+  period: 2026
+  input:
+    <<: *general_disability
+    employment_income: 0
+    is_permanently_and_totally_disabled:
+      2025: false
+      2027: true
+  output:
+    oh_liheap: 295
+
+# A current no also gives 304 - 0.19 x 50 = 294.50 -> 295.
+- name: Case 64, an explicit no in Franklin rules out the disability multiplier.
+  period: 2026
+  input:
+    <<: *general_disability
+    employment_income: 0
+  output:
+    oh_liheap: 295
