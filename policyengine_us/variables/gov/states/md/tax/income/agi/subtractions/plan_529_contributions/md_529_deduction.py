@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md.tax.income.agi.subtractions.plan_529_contributions._contributions import (
+    cents,
+    contributor,
+    matches_breakdown,
+)
 
 
 class md_529_deduction(Variable):
@@ -9,52 +14,72 @@ class md_529_deduction(Variable):
     definition_period = YEAR
     reference = (
         "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gtg&section=10-208",
+        "https://mgaleg.maryland.gov/2016RS/Chapters_noln/CH_197_sb0374t.pdf#page=2",
         "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf#page=17",
     )
     defined_for = StateCode.MD
 
-    def formula(tax_unit, period, parameters):
+    def formula_2015(tax_unit, period, parameters):
+        # Keep the prior estimate for the year before Chapter 197 applies.
         p = parameters(
             period
         ).gov.states.md.tax.income.agi.subtractions.plan_529_contributions
         contributions = tax_unit("investment_in_529_plan", period)
+        beneficiaries = add(tax_unit, period, ["count_529_contribution_beneficiaries"])
         filing_status = tax_unit("filing_status", period)
+        return min_(contributions, p.cap[filing_status] * max_(beneficiaries, 1))
+
+    def formula_2016(tax_unit, period, parameters):
+        p = parameters(
+            period
+        ).gov.states.md.tax.income.agi.subtractions.plan_529_contributions
+        filing_status = tax_unit("filing_status", period)
+        joint = filing_status == filing_status.possible_values.JOINT
         members = tax_unit.members
-        member_contributions = members("investment_in_529_plan_indv", period)
-        member_beneficiaries = members("count_529_contribution_beneficiaries", period)
-        is_filer = members("is_tax_unit_head_or_spouse", period)
+        head = members("is_tax_unit_head", period)
+        spouse = members("is_tax_unit_spouse", period) & tax_unit.project(joint)
+        contributions = members("investment_in_529_plan_indv", period)
+        amounts = cents(contributions)
+        counts = members("count_529_contribution_beneficiaries", period)
 
-        # Amounts are stored as float32, whose steps exceed half a cent from
-        # $65,536 onward. Rounding a total moves it by up to half a step, and
-        # rounding its entries moves their sum by up to one more. Amounts match
-        # within $0.0049 or 1.5 steps at the return's total, whichever is larger.
-        tolerance = max_(0.0049, 1.5 * np.spacing(contributions))
-        filer_contributions = tax_unit.sum(where(is_filer, member_contributions, 0))
-        all_contributions = tax_unit.sum(member_contributions)
+        # Section 10-208(o)(2)(i) assigns the subtraction to the contributor.
+        # Only remove a dependent's contribution from an unexplained total
+        # when the filer says the total includes it.
+        total = tax_unit("investment_in_529_plan", period)
+        inclusive = tax_unit("md_529_total_includes_dependents", period)
+        others = tax_unit.sum(where(head | spouse, 0, amounts)).astype(np.int64)
+        eligible = max_(0, cents(total) - where(inclusive, others, 0))
 
-        # Section 10-208(o)(2)(i): the subtraction includes the amount contributed
-        # by an account holder or a contributor, so a dependent's own contribution
-        # belongs on the dependent's return. When the total matches the filers'
-        # entries or every member's entries, the filers' own entries are used.
-        # A total that matches neither is used as entered.
-        has_breakdown = (np.abs(filer_contributions - contributions) <= tolerance) | (
-            np.abs(all_contributions - contributions) <= tolerance
+        # Adding the stored amounts and then storing the sum can move a
+        # computed total by a cent even when each input retains its cents.
+        computed = cents(tax_unit.sum(contributions).astype(np.float32))
+        matches_sum = cents(total) == computed
+        sole_filer_total = where(joint | matches_sum, 0, eligible)
+
+        # Section 10-208(o)(3) limits each contributor's gifts to each
+        # beneficiary. Both spouses can fund the same beneficiary.
+        return_limit = cents(p.cap[filing_status])
+        limit = where(joint, cents(p.cap.SINGLE), return_limit)
+        from_head = cents(members("md_529_contribution_from_head", period))
+        from_spouse = cents(members("md_529_contribution_from_spouse", period))
+        head_total, head_deduction, head_count = contributor(
+            tax_unit, head, amounts, counts, from_head, limit, sole_filer_total
         )
-        own_contributions = where(has_breakdown, filer_contributions, contributions)
-        # Beneficiaries are counted per contributor, so only the filers' count.
-        beneficiaries = tax_unit.sum(where(is_filer, member_beneficiaries, 0))
-        cap = p.cap[filing_status] * max_(beneficiaries, 1)
-        aggregate_deduction = min_(own_contributions, cap)
+        spouse_total, spouse_deduction, spouse_count = contributor(
+            tax_unit, spouse, amounts, counts, from_spouse, limit
+        )
+        filers = head_total + spouse_total
+        deduction = head_deduction + spouse_deduction
 
-        # Section 10-208(o)(3) applies the per-beneficiary cap separately to each spouse.
-        member_cap = p.cap.SINGLE * max_(member_beneficiaries, 1)
-        per_contributor_deduction = tax_unit.sum(
-            where(is_filer, min_(member_contributions, member_cap), 0)
+        complete = matches_sum | matches_breakdown(
+            tax_unit, total, eligible, amounts, filers, others, inclusive
         )
 
-        is_joint = filing_status == filing_status.possible_values.JOINT
-        return where(
-            is_joint & has_breakdown,
-            min_(aggregate_deduction, per_contributor_deduction),
-            aggregate_deduction,
-        )
+        # With both counts we know the number of contributor-beneficiary
+        # pairs even without the amounts. A single count on a pooled joint
+        # return is the number of distinct beneficiaries for that return.
+        pairs = head_count + spouse_count
+        per_pair = (head_count > 0) & (spouse_count > 0)
+        estimate_limit = where(per_pair, limit, return_limit)
+        estimate = min_(eligible, estimate_limit * max_(pairs, 1))
+        return where(complete, deduction, estimate) / 100
