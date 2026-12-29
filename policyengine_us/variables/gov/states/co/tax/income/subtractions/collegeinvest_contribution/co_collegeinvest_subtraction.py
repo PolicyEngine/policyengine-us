@@ -1,6 +1,27 @@
 from policyengine_us.model_api import *
 
 
+def _reported_totals(tax_unit, period):
+    simulation = tax_unit.simulation
+    name = "investment_in_529_plan"
+    if not has_input_for_period(simulation, name, period):
+        return False
+    # Core fills omitted rows with zero. Preserve an explicit zero override.
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("tax_units")
+    if not rows:
+        return True  # Direct array inputs supply every row.
+    entered = []
+    for row in rows.values():
+        value = row.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(period), value.get(period.start.year))
+        entered.append(value is not None)
+    return np.tile(entered, tax_unit.count // len(rows))
+
+
 class co_collegeinvest_subtraction(Variable):
     value_type = float
     entity = TaxUnit
@@ -10,12 +31,14 @@ class co_collegeinvest_subtraction(Variable):
         "The tax unit reports a total contribution and a beneficiary count, "
         "which defaults to one. The model applies a combined limit. Enter "
         "co_collegeinvest_contributions_over_limit when payments for any "
-        "beneficiary exceed the individual limit. "
+        "beneficiary exceed the individual limit. Leaving excess blank "
+        "assumes zero and may overstate the subtraction for uneven payments. "
         "The joint limit applies to the couple together. A beneficiary funded "
         "by both spouses counts once, so enter that beneficiary in "
         "count_529_contribution_beneficiaries for one spouse only. A "
         "dependent's count and payments are left out. An entered tax unit "
-        "total replaces individual payments."
+        "total replaces individual payments for that return only and must "
+        "exclude dependent payments."
     )
     definition_period = YEAR
     reference = (
@@ -27,13 +50,14 @@ class co_collegeinvest_subtraction(Variable):
     defined_for = StateCode.CO
 
     def formula(tax_unit, period, parameters):
-        if has_input_for_period(tax_unit.simulation, "investment_in_529_plan", period):
-            investment_amount = max_(tax_unit("investment_in_529_plan", period), 0)
-        else:
+        reported = _reported_totals(tax_unit, period)
+        investment_amount = max_(tax_unit("investment_in_529_plan", period), 0)
+        if not np.all(reported):
             person = tax_unit.members
             payments = person("investment_in_529_plan_indv", period).astype(float)
             filers = ~person("is_tax_unit_dependent", period)
-            investment_amount = tax_unit.sum(max_(payments.round(2), 0) * filers)
+            individual = tax_unit.sum(max_(payments.round(2), 0) * filers)
+            investment_amount = where(reported, investment_amount, individual)
         p = parameters(
             period
         ).gov.states.co.tax.income.subtractions.collegeinvest_contribution

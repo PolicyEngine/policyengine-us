@@ -307,3 +307,71 @@
     # $52,300 and $100 qualify for $26,200 + $100 with the excess entered.
     # Known limitation: without it, the combined limit allows all $52,400.
     co_collegeinvest_subtraction: [26_300, 52_400]
+
+- name: A return total applies only to the family that reported it
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        investment_in_529_plan_indv: 9_500
+      child:
+        age: 16
+        is_tax_unit_dependent: true
+        investment_in_529_plan_indv: 3_200
+      other:
+        age: 40
+        investment_in_529_plan_indv: 700
+      zero:
+        age: 40
+        investment_in_529_plan_indv: 500
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+      unrelated:
+        members: [other]
+        filing_status: SINGLE
+        investment_in_529_plan: 1_000
+      explicit_zero:
+        members: [zero]
+        filing_status: SINGLE
+        investment_in_529_plan: 0
+    households:
+      first:
+        members: [parent, child]
+        state_code: CO
+      second:
+        members: [other]
+        state_code: CO
+      third:
+        members: [zero]
+        state_code: CO
+  output:
+    # $9,500 + $3,200 - $3,200 dependent payment = $9,500.
+    # The other returns replace $700 with $1,000 and $500 with $0.
+    co_collegeinvest_subtraction: [9_500, 1_000, 0]
+
+- name: A single filer reports the excess on a $51,900 and $500 split
+  period: 2026
+  input:
+    state_code: CO
+    filing_status: SINGLE
+    count_529_contribution_beneficiaries: 2
+    investment_in_529_plan: 52_400
+    co_collegeinvest_contributions_over_limit: 25_700
+  output:
+    # $51,900 - $26,200 = $25,700 excess. $26,200 + $500 = $26,700.
+    co_collegeinvest_subtraction: 26_700
+
+- name: A single filer reports the excess on a $30,000 and $15,000 split
+  period: 2026
+  input:
+    state_code: CO
+    filing_status: SINGLE
+    count_529_contribution_beneficiaries: 2
+    investment_in_529_plan: 45_000
+    co_collegeinvest_contributions_over_limit: 3_800
+  output:
+    # $30,000 - $26,200 = $3,800 excess. $26,200 + $15,000 = $41,200.
+    co_collegeinvest_subtraction: 41_200
