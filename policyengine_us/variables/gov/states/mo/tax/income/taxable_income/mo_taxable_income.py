@@ -42,8 +42,6 @@ class mo_taxable_income(Variable):
             + tax_unit("mo_federal_income_tax_deduction", period)
             + tax_unit("mo_pension_and_ss_or_ssd_deduction", period)
             + tax_unit("mo_head_of_household_exemption", period)
-            # Line 17. The deduction's dated formula starts in 2022.
-            + tax_unit("mo_business_income_deduction", period)
         )
         # Note: There would also be personal and/or dependent exemptions
         # as part of this formula, but they are legally based on eligibility

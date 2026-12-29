@@ -90,7 +90,7 @@
     # spouse 2 reports all 15,000 as taxable income on Line 26.
     mo_taxable_income: [0, 15_000]
 
-- name: Missouri deducts business profit once after AGI on the 2025 return
+- name: Missouri subtracts business profit once in computing AGI on the 2025 return
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -100,16 +100,19 @@
     self_employment_income: 100_000
     taxable_interest_income: 40_000
   output:
-    # 140,000 - (100,000 x 92.35% x 15.3% / 2) exceeds 125,000.
-    mo_adjusted_gross_income: 132_935.225
-    mo_federal_income_tax_deduction: 0
+    # MO-A Part 1 line 17 reduces MO-1040 line 5:
+    # 140,000 - (100,000 x 92.35% x 15.3% / 2) - 20,000.
+    mo_adjusted_gross_income: 112_935.225
+    # Federal taxable income = 132,935.225 - 15,750 - 18,587.045.
+    # Line 12 allows 5% x (5,578.50 + 22% x (98,598.18 - 48,475)).
+    mo_federal_income_tax_deduction: 830.28
     standard_deduction: 15_750
     mo_business_income_deduction: 20_000
-    # 132,935.225 - 15,750 - 20,000.
-    mo_taxable_income: 97_185.225
+    # 112,935.225 - 15,750 - 830.27998 = 96,354.95 to cents.
+    mo_taxable_income: 96_354.94502
     # 1,313 x (2% + 2.5% + 3% + 3.5% + 4% + 4.5%)
-    # + 4.7% x (97,185.225 - 9,191) = 4,391.76.
-    mo_income_tax_before_credits: 4_391.76
+    # + 4.7% x (96,354.94502 - 9,191) = 4,352.74.
+    mo_income_tax_before_credits: 4_352.74
 
 - name: Missouri taxable income before the business deduction parameter starts
   period: 2021
@@ -124,3 +127,77 @@
   output:
     # 40,000 - 12,550.
     mo_taxable_income: 27_450
+
+- name: Missouri AGI at the upper end of the 25 percent federal tax deduction band
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: MO
+    s_corp_income: 62_500
+  output:
+    # 80% x 62,500 = 50,000. Line 12 allows 25% x 4,249.50.
+    mo_adjusted_gross_income: 50_000
+    mo_federal_income_tax_deduction: 1_062.375
+    # 256.035 + 4.7% x (50,000 - 15,750 - 1,062.375 - 9,191).
+    mo_income_tax_before_credits: 1_383.88
+
+- name: Missouri AGI of 50,000.496 rounds down for the federal tax deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: MO
+    s_corp_income: 62_500.62
+  output:
+    # 25% x (4,249.50 + 12% x 80% x 0.62).
+    mo_federal_income_tax_deduction: 1_062.39
+
+- name: Missouri AGI of 50,000.504 rounds up for the federal tax deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: MO
+    s_corp_income: 62_500.63
+  output:
+    # 15% x (4,249.50 + 12% x 80% x 0.63).
+    mo_federal_income_tax_deduction: 637.43
+
+- name: One more dollar of S corporation income puts the filer in the 15 percent band
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 35
+    state_code: MO
+    s_corp_income: 62_501
+  output:
+    # 15% x (4,249.50 + 12% x 80%).
+    mo_federal_income_tax_deduction: 637.44
+
+- name: Only the spouse with Schedule C profit subtracts it on Form MO-A
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 35
+        self_employment_income: 100_000
+      spouse:
+        age: 35
+        self_employment_income: -20_000
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+    marital_units:
+      couple:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: MO
+  output:
+    # First column: 100,000 - 7,064.775 - 20,000. No profit in the second.
+    mo_business_income_deduction_person: [20_000, 0]
+    mo_adjusted_gross_income: [72_935.225, -20_000]
