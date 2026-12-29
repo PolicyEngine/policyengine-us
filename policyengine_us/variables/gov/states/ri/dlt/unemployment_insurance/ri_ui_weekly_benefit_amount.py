@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 class ri_ui_weekly_benefit_amount(Variable):
     documentation = """
-    Without a reported second-highest quarter, use the lowest possible weekly
+    Without a reported or confirmed second quarter, use the lowest weekly
     rate. The largest of the three remaining quarters must be at least their
     average, rounded up to the next cent, and cannot exceed the high quarter.
     """
@@ -31,8 +31,9 @@ def weekly_amount(person, period, p):
     high_cents = whole_cents(high)
     remaining = whole_cents(person("ri_ui_base_period_wages", period)) - high_cents
     minimum_second = clip(np.ceil(remaining / 3), 0, high_cents)
-    two_quarters_cents = high_cents + where(
-        second < 0, minimum_second, whole_cents(second)
-    )
+    confirmed = person("ri_ui_two_quarters_with_wages", period)
+    exact = confirmed & (remaining > 0) & (remaining <= high_cents)
+    unreported = where(exact, remaining, minimum_second)
+    two_quarters_cents = high_cents + where(second < 0, unreported, whole_cents(second))
     calculated = np.floor(np.round(two_quarters_cents * p.rate, 6) / 200)
     return clip(calculated, p.min_amount, p.max_amount)
