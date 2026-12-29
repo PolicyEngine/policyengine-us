@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_income_from_outside_case import (
+    outside_income_beside,
+)
 
 
 class ok_tanf_countable_income(Variable):
@@ -28,5 +31,7 @@ class ok_tanf_countable_income(Variable):
         dependent_care = spm_unit("ok_tanf_dependent_care_deduction", period)
         earned_after_care = max_(earned_income - dependent_care, 0)
         # OAC 340:10-3-57(e)(5) adds what counts from adults outside the case.
-        outside_income = spm_unit("ok_tanf_income_from_outside_case", period)
+        outside_income = outside_income_beside(
+            spm_unit, period, parameters, earned_income
+        )
         return max_(earned_after_care + unearned_income + outside_income, 0)

@@ -86,11 +86,20 @@ def outside_income_beside(spm_unit, period, parameters, members_pay):
     members' countable pay (ok_tanf_countable_earned_income) is known.
     """
     name = "ok_tanf_income_from_outside_case"
-    if has_input_for_period(spm_unit.simulation, name, period):
-        return spm_unit(name, period)
+    supplied = has_input_for_period(spm_unit.simulation, name, period)
+    if supplied:
+        entered = spm_unit(name, period)
+        missing = np.signbit(entered)
+        if not missing.any():
+            return entered
+    if (period.start.year, period.start.month) < (2015, 10):
+        return entered if supplied else spm_unit.filled_array(0.0)
     # The same date as in the variable's two formulas.
     before_revision = (period.start.year, period.start.month) < (2025, 10)
-    return _outside_income(spm_unit, period, parameters, before_revision, members_pay)
+    calculated = _outside_income(
+        spm_unit, period, parameters, before_revision, members_pay
+    )
+    return where(missing, calculated, entered) if supplied else calculated
 
 
 class ok_tanf_income_from_outside_case(Variable):
@@ -99,6 +108,8 @@ class ok_tanf_income_from_outside_case(Variable):
     label = "Oklahoma TANF income from adults outside the assistance unit"
     unit = USD
     definition_period = MONTH
+    # In a supplied array, distinguish an omitted unit from an entered zero.
+    default_value = -0.0
     documentation = (
         "What counts when ok_tanf_adult_outside_case takes an adult out of "
         "the case: child support that the adult receives, and part of the "
