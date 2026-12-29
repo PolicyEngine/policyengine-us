@@ -1,20 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_student_earnings_unsettled import (
+    student_earnings_status,
+)
+
+
+def all_source_income(spm_unit, period, parameters):
+    p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
+    return add(spm_unit, period, p.earned_sources + p.sources)
 
 
 def annual_countable_income(spm_unit, period, parameters):
     p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
     person = spm_unit.members
     year = period.this_year
-    # K-12 attendance at ages 18 and 19 represents secondary school.
-    in_school = person("is_in_k12_school", year) | person(
-        "is_in_secondary_school", year
-    )
-    dependent_student = (
-        person("nh_ccap_lives_with_specified_relative", year)
-        & (person("age", year) < p.dependent_student_age_limit)
-        & in_school
-        & person("is_full_time_student", year)
-    )
+    dependent_student, _ = student_earnings_status(person, year, p)
     # Pool annual sources before prorating. Dividing each member's
     # float32 wages first can push an exact limit into the next step.
     annual = np.zeros(person.count, dtype=np.float64)
@@ -27,6 +26,17 @@ def annual_countable_income(spm_unit, period, parameters):
         ambiguous |= np.abs(np.spacing(amount)) > 0.01
         annual += np.round(amount.astype(np.float64), 2)
     return np.round(spm_unit.sum(annual), 2), ~spm_unit.any(ambiguous)
+
+
+def calculated_income(spm_unit, period, parameters):
+    annual, _ = annual_countable_income(spm_unit, period, parameters)
+    monthly = annual / MONTHS_IN_YEAR
+    unsettled = spm_unit("nh_ccap_student_earnings_unsettled", period.this_year)
+    if unsettled.any():
+        return where(
+            unsettled, all_source_income(spm_unit, period, parameters), monthly
+        )
+    return monthly
 
 
 def monthly_income_and_override(spm_unit, period, parameters):
@@ -48,10 +58,8 @@ def monthly_income_and_override(spm_unit, period, parameters):
     entries = [str(period) in unit.get(name, {}) for unit in units.values()]
     if any(entries) and not all(entries) and spm_unit.count % len(entries) == 0:
         supplied = np.tile(entries, spm_unit.count // len(entries))
-        annual, _ = annual_countable_income(spm_unit, period, parameters)
-        monthly = where(
-            supplied, monthly, (annual / MONTHS_IN_YEAR).astype(monthly.dtype)
-        )
+        computed = calculated_income(spm_unit, period, parameters)
+        monthly = where(supplied, monthly, computed.astype(monthly.dtype))
     return monthly, supplied
 
 
@@ -69,9 +77,7 @@ class nh_ccap_countable_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
-        return add(spm_unit, period, p.earned_sources + p.sources)
+        return all_source_income(spm_unit, period, parameters)
 
     def formula_2024(spm_unit, period, parameters):
-        annual, _ = annual_countable_income(spm_unit, period, parameters)
-        return annual / MONTHS_IN_YEAR
+        return calculated_income(spm_unit, period, parameters)

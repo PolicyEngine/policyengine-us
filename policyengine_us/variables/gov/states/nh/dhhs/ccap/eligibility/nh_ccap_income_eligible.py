@@ -10,6 +10,10 @@ from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_cost_share import
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 
+def prior_income_test(spm_unit, period, income, rate):
+    return income <= spm_unit("hhs_smi", period) * rate
+
+
 class nh_ccap_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -22,9 +26,9 @@ class nh_ccap_income_eligible(Variable):
         p = parameters(period).gov.states.nh.dhhs.ccap.income
         countable_income = spm_unit("nh_ccap_countable_income", period)
         # He-C 6910.06(b): gross income <= 85% SMI
-        smi = spm_unit("hhs_smi", period)
-        income_limit = smi * p.income_limit_smi_rate
-        income_test = countable_income <= income_limit
+        income_test = prior_income_test(
+            spm_unit, period, countable_income, p.income_limit_smi_rate
+        )
         # He-C 6910.06(a)(1): TANF recipients automatically qualify
         tanf_eligible = spm_unit("is_tanf_enrolled", period)
         return income_test | tanf_eligible
@@ -51,6 +55,14 @@ class nh_ccap_income_eligible(Variable):
             income_test = where(
                 tied & precise, annual <= np.round(annual_limit, 6), income_test
             )
+        fallback = ~supplied & spm_unit(
+            "nh_ccap_student_earnings_unsettled", period.this_year
+        )
+        if fallback.any():
+            prior = prior_income_test(
+                spm_unit, period, countable_income, p.income.income_limit_smi_rate
+            )
+            income_test = where(fallback, prior, income_test)
         # He-C 6910.06(a)(1): TANF recipients automatically qualify
         tanf_eligible = spm_unit("is_tanf_enrolled", period)
         return income_test | tanf_eligible

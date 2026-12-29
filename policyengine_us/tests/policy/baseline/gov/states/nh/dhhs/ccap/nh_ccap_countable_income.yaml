@@ -5,6 +5,7 @@
     people:
       parent:
         age: {2026: 28}
+        own_children_in_household: {2026: 2}
         tax_unit_role_input: {2026: HEAD}
         weekly_hours_worked_before_lsr: {2026: 40}
         employment_income: {2026: 24_000}
@@ -115,7 +116,7 @@
     # Both receive $1,200 / 12 support. Only the second counts $12,000 / 12 wages.
     nh_ccap_countable_income: [100, 1100]
 
-- name: A full-time student turns 20 and keeps countable earnings.
+- name: A full-time student of 20 keeps countable earnings.
   period: 2026-07
   input:
     <<: *student_family
