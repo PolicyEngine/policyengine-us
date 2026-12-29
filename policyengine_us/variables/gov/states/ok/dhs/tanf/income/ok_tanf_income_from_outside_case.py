@@ -30,7 +30,7 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts, members
     separate_return_spouse = (
         adult
         & person.family("is_married", year)
-        & (person.family.sum(adult) == 2)
+        & (person.family.sum(~dependent) == 2)
         & person.family.any(adult & member)
         & ~person.tax_unit.any(adult & member)
         & ~person.family.any(adult & person("is_separated", year))
@@ -104,8 +104,8 @@ class ok_tanf_income_from_outside_case(Variable):
         "the case: child support that the adult receives, and part of the "
         "income of a stepparent or of another member's spouse. The spouse is "
         "the other person in the member's marital unit or, on separate returns, "
-        "the only other nondependent adult in a family entered as married "
-        "when neither adult is separated. Support received by an adult excluded "
+        "one of exactly two nondependents in a family entered as married. "
+        "Both must be adults and neither separated. Support received by an adult excluded "
         "by SSI or the state supplement also counts unless a child at home "
         "is outside the case. The model doesn't "
         "deduct the care costs of the spouse's own dependents. From July 2023 "
