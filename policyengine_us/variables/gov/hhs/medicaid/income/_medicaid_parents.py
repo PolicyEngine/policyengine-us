@@ -127,14 +127,10 @@ def medicaid_parent_indices(person, period):
         is_in_law = in_law_rule(person, period)
         own = np.arange(person.count)
         # Count from the adult's perspective. A child with no ids can also
-        # explain the count, even though we never fill a slot for that child.
-        possible = (
-            child
-            & (step < 0)
-            & (
-                (person("parent_1_id", period) == 0)
-                | (person("parent_2_id", period) == 0)
-            )
+        # explain the count, and so can a grown child, such as the parent whom
+        # this child's id names, though we never fill a slot for either.
+        possible = (step < 0) & (
+            (person("parent_1_id", period) == 0) | (person("parent_2_id", period) == 0)
         )
         target = np.full(person.count, -1, dtype=int)
         count = np.zeros(person.count, dtype=int)
@@ -155,7 +151,7 @@ def medicaid_parent_indices(person, period):
             count += match
 
         # Reject competing adults before assigning any row.
-        candidates = own[(count == 1) & missing[target]]
+        candidates = own[(count == 1) & (missing & child)[target]]
         claims = np.bincount(target[candidates], minlength=person.count)
         unique = candidates[claims[target[candidates]] == 1]
         step[target[unique]] = unique
