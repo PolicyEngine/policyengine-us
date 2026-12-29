@@ -7,7 +7,9 @@ class self_employed_pension_contributions_desired(Variable):
     label = "Desired self-employed pension contributions"
     unit = USD
     documentation = (
-        "Self-employed pension plan contributions before statutory contribution limits."
+        "Requested deductible self-employed plan contributions before statutory "
+        "limits, including pretax deferrals and employer contributions. Exclude "
+        "designated Roth deferrals."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.self_employment_income"
