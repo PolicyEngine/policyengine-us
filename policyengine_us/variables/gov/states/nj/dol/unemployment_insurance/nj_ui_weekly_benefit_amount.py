@@ -46,7 +46,7 @@ class nj_ui_weekly_benefit_amount(Variable):
                 period,
                 parameters,
                 lambda ui: ui.wba.max_amount,
-                first_year=2014,
+                first_year=2013,
             ),
         )
         basic = where(base_weeks > 0, basic, 0)

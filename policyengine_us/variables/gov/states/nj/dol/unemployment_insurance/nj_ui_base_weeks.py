@@ -9,8 +9,10 @@ class nj_ui_base_weeks(Variable):
     times the minimum wage in effect on October 1 of the year before the
     benefit year begins, rounded up to a dollar ($283 in 2024, $303 in 2025,
     $310 in 2026 and $319 in 2027). The base_week_amount parameter lists
-    earlier amounts back to 2015. A 2014 claim continuing in 2015 uses
-    the 2015 base-week test and the 2014 weekly benefit maximum.
+    earlier amounts back to 2014. A 2014 claim continuing in 2015 keeps
+    the $145 base-week test, $7,300 alternative and $636 weekly maximum.
+    Earlier claims use fallback earnings tests. The weekly maximum goes
+    back to $624 in 2013 and uses a fallback before then.
     For example, for a benefit year beginning
     in 2026, 30 weeks at $400 and 10 weeks at $250 from one
     employer give 30 base weeks and $14,500 of base-period wages.

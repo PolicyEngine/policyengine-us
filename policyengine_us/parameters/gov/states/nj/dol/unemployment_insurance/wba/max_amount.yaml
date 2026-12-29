@@ -9,8 +9,11 @@ values:
   # (1,598.66 x 17/30 = 905.91, rounded down to $905).
   # NJDOL's rate information page lists each year from 2015 on.
   # USDOL's January 2014 table gives the New Jersey maximum for 2014.
-  # Keep the fallback for years before 2014.
+  # The amendment history of N.J.A.C. 12:15-1.2(a), p. 15-5, gives
+  # $624, $636 and $646 for claims starting in 2013, 2014 and 2015.
+  # Keep the fallback for starts before 2013.
   0000-01-01: 875
+  2013-01-01: 624
   2014-01-01: 636
   2015-01-01: 646
   2016-01-01: 657
@@ -31,6 +34,8 @@ metadata:
   period: week
   label: New Jersey UI maximum weekly benefit amount
   reference:
+    - title: NJDOL, N.J.A.C. 12:15-1.2(a) amendment history (15-5) and 12:17-7.1(a)
+      href: https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_regs.pdf
     - title: US Department of Labor, Significant Provisions of State UI Laws, January 2014, New Jersey row
       href: https://oui.doleta.gov/unemploy/content/sigpros/2010-2019/January2014.pdf
     - title: N.J.S.A. 43:21-3(c)(1) and (c)(3)

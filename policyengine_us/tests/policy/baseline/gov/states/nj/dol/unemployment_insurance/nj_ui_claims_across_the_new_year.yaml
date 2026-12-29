@@ -128,3 +128,197 @@
         state_code: NJ
   output:
     nj_ui: [17080, 17500]
+
+# 60% x $2,000 = $1,200 exceeds both caps. Multiply each cap by 26.
+- name: December 29 and January 5 claims use different weekly ceilings without dependents.
+  period: 2014
+  input:
+    people:
+      continuing:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52000
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: -3
+        unemployment_insurance_benefits_already_paid: 0
+      new:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52000
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: 5
+        unemployment_insurance_benefits_already_paid: 0
+    households:
+      first:
+        members: [continuing]
+        state_code: NJ
+      second:
+        members: [new]
+        state_code: NJ
+  output:
+    nj_ui_weekly_benefit_amount: [624, 636]
+    nj_ui: [16224, 16536]
+
+# $600 x 1.07 = $642 exceeds both caps. Multiply each cap by 26.
+- name: December 29 and January 5 claims use different weekly ceilings with one dependent.
+  period: 2014
+  input:
+    people:
+      continuing:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 26000
+        nj_ui_dependent_count: 1
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: -3
+        unemployment_insurance_benefits_already_paid: 0
+      new:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 26000
+        nj_ui_dependent_count: 1
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: 5
+        unemployment_insurance_benefits_already_paid: 0
+    households:
+      first:
+        members: [continuing]
+        state_code: NJ
+      second:
+        members: [new]
+        state_code: NJ
+  output:
+    nj_ui_weekly_benefit_amount: [624, 636]
+    nj_ui: [16224, 16536]
+
+# 20 x $145 = $2,900. At 60%, 20 x $87 = $1,740 and 20 x $120 = $2,400.
+- name: A 2014 claim needs at least $145 per base week ($2899.99).
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 2899.99
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: 5
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 0
+
+- name: A 2014 claim needs at least $145 per base week ($2900).
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 2900
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: 5
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 1740
+
+- name: A 2014 claim needs at least $145 per base week ($2900.01).
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 2900.01
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: 5
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 1740
+
+- name: A 2014 claim needs at least $145 per base week ($4000).
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 4000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: 5
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 2400
+
+# The earlier fallback requires 20 x $303 = $6,060.
+- name: A 2013 start retains the earlier earnings fallback ($4000).
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 20
+    nj_ui_base_period_wages: 4000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -3
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 0
+
+# At $7,300, 60% of $7,300 / 6 exceeds $636. Six weeks pay $3,816.
+- name: December 28 claims keep the 2014 alternative earnings test ($7299.99).
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 6
+    nj_ui_base_period_wages: 7299.99
+    weeks_unemployed: 6
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 0
+
+- name: December 28 claims keep the 2014 alternative earnings test ($7300).
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 6
+    nj_ui_base_period_wages: 7300
+    weeks_unemployed: 6
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 3816
+
+- name: December 28 claims keep the 2014 alternative earnings test ($7300.01).
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 6
+    nj_ui_base_period_wages: 7300.01
+    weeks_unemployed: 6
+    unemployment_insurance_benefit_year_start_day: -4
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 3816
+
+# All three amounts fall below $8,300.
+- name: January 4 claims use the 2015 alternative earnings test ($7299.99).
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 6
+    nj_ui_base_period_wages: 7299.99
+    weeks_unemployed: 6
+    unemployment_insurance_benefit_year_start_day: 4
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 0
+
+- name: January 4 claims use the 2015 alternative earnings test ($7300).
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 6
+    nj_ui_base_period_wages: 7300
+    weeks_unemployed: 6
+    unemployment_insurance_benefit_year_start_day: 4
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 0
+
+- name: January 4 claims use the 2015 alternative earnings test ($7300.01).
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 6
+    nj_ui_base_period_wages: 7300.01
+    weeks_unemployed: 6
+    unemployment_insurance_benefit_year_start_day: 4
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 0

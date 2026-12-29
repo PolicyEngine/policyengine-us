@@ -186,10 +186,10 @@ class nj_ui(Variable):
       benefit year came before.
 
     The weekly maximum follows the year the claim begins (N.J.A.C.
-    12:15-1.2(a)). A 2014 claim keeps its $636 maximum in 2015.
-    Before 2014 the maximum is an unverified fallback.
-    The base-week and alternative earnings tests follow the start year back
-    to 2015. For earlier starts they use the modeled year's schedule.
+    12:15-1.2(a)). A 2013 claim keeps its $624 maximum in 2014, including
+    dependency benefits. Earlier starts use a fallback maximum.
+    A 2014 claim keeps its $145 base-week and $7,300 alternative earnings
+    tests in 2015. Starts before 2014 use fallback earnings tests.
 
     P.L.2026, c.47, approved and effective July 22, 2026, changed the
     § 43:21-19(m)(2) exclusion of county board of elections pay mid-year; no
