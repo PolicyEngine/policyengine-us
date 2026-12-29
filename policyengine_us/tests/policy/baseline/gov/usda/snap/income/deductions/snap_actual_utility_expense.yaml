@@ -1419,6 +1419,36 @@
     snap:
       2026-01: [46, 42, 46, 42]
 
+# Cooking fuel is one utility, and water with sewage another, so the first two renters get
+# the limited allowance. The credit on the gas account doesn't hide the cooking fuel
+# bill. The third renter pays for cooking fuel alone.
+- name: Georgia counts a cooking fuel bill beside a credit on the gas account
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: [40, 40, 40]
+    social_security_disability: [14_400, 14_400, 14_400]
+    state_code: [GA, GA, GA]
+    rent: [7_206, 7_206, 7_206]
+    gas_expense: [-150, -150, -150]
+    cooking_fuel_expense: [120, 120, 120]
+    water_expense: [420, 420, 0]
+    sewage_expense: [300, 0, 0]
+  output:
+    snap_utility_allowance_type:
+      2026-01: [LUA, LUA, IUA]
+    snap_utility_allowance:
+      2026-01: [358, 358, 0]
+    snap_actual_utility_expense:
+      2026-01: [0, 0, 10]
+    # Rent 600.50 + 358 - 495.50 and rent 600.50 + 10 - 495.50.
+    snap_excess_shelter_expense_deduction:
+      2026-01: [463, 463, 115]
+    # 298 - 159 (30% of 528 = 158.40, rounded up) and
+    # 298 - 263 (30% of 876 = 262.80, rounded up).
+    snap:
+      2026-01: [139, 139, 35]
+
 # Kentucky needs an answer on heating and on cooling beside a gas bill
 # (has_complete_utility_inputs). A credit of the same size on the electricity account
 # doesn't replace the answer on heating.
