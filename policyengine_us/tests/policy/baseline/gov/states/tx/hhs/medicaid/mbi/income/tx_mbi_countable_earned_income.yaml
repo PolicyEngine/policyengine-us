@@ -92,3 +92,20 @@
   output:
     # Blind expenses come off after halving, impairment expenses before.
     tx_mbi_countable_earned_income: [1_377.5, 1_457.5, 1_377.5, 1_417.5]
+
+- name: Disabled student receives SSDI and has one high-earnings month.
+  period: 2026
+  input:
+    state_code: TX
+    age: 20
+    is_full_time_student: true
+    is_disabled: true
+    employment_income_before_lsr: 36_000
+    social_security_disability: 18_000
+    tx_mbi_gross_earned_income: {2026-01: 3_000, 2026-02: 3_000, 2026-03: 7_000, 2026-04: 3_000, 2026-05: 2_500, 2026-06: 2_500, 2026-07: 2_500, 2026-08: 2_500, 2026-09: 2_500, 2026-10: 2_500, 2026-11: 2_500, 2026-12: 2_500}
+    medicaid_cost_if_enrolled: 12_000
+  output:
+    tx_mbi_countable_earned_income: {2026-03: 2_252.5}
+    tx_mbi_eligible: {2026-03: true}
+    medicaid_coverage_months_if_enrolled: 12
+    medicaid: 12_000
