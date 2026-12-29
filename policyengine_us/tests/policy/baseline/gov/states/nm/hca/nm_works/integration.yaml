@@ -641,3 +641,128 @@
     nm_works_net_income_eligible: false
     nm_works_eligible: false
     nm_works: 0
+
+- name: Grandparent filing separately outside the linked child case
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 8400}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent]}
+    households:
+      unit_1: {members: [parent, child, grandparent], state_code: {2025: NM}}
+  output:
+    # 12 times ($439 - floor(($700 - $125) / 2)).
+    nm_works: 1824
+
+- name: Two participating members face the January gross limit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 18000}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent]}
+    households:
+      unit_1: {members: [parent, child, grandparent], state_code: {2026: NM}}
+  output:
+    # $1,500 exceeds $1,499 but is below $1,888.
+    nm_works_gross_income_eligible: false
+    nm_works_maximum_benefit: 439
+
+- name: Grandparent remains when raising a child alone
+  period: 2026-01
+  input:
+    people:
+      grandparent: {age: 70}
+      child: {age: 5}
+    tax_units:
+      unit_1: {members: [grandparent, child]}
+    spm_units:
+      unit_1: {members: [grandparent, child]}
+    households:
+      unit_1: {members: [grandparent, child], state_code: {2026: NM}}
+  output:
+    # Two members at zero income.
+    nm_works: 439
+
+- name: Grandparent also parenting a child stays in the case
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 8400}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+      other: {age: 7, parent_1_id: 2}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent, other]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent, other]}
+    households:
+      unit_1: {members: [parent, child, grandparent, other], state_code: {2026: NM}}
+  output:
+    # All four participate.
+    nm_works_maximum_benefit: 663
+
+- name: A relative without the second generation link could be a parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, person_id: 1}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+    tax_units:
+      unit_1: {members: [parent, child]}
+      unit_2: {members: [grandparent]}
+    spm_units:
+      unit_1: {members: [parent, child, grandparent]}
+    households:
+      unit_1: {members: [parent, child, grandparent], state_code: {2026: NM}}
+  output:
+    # All three remain.
+    nm_works_maximum_benefit: 549
+
+- name: Undocumented second parent with no support to attribute
+  period: 2025
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED}
+      child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      unit_1: {members: [first, second, child]}
+    spm_units:
+      unit_1: {members: [first, second, child]}
+    households:
+      unit_1: {members: [first, second, child], state_code: {2025: NM}}
+  output:
+    # 12 times the two-person $439 standard.
+    nm_works: 5268
+
+- name: Unresolved parental support retains the full case
+  period: 2026-01
+  input:
+    people:
+      first: {age: 35, person_id: 1, immigration_status: CITIZEN}
+      second: {age: 34, person_id: 2, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 8400}
+      child: {age: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      unit_1: {members: [first, second, child]}
+    spm_units:
+      unit_1: {members: [first, second, child]}
+    households:
+      unit_1: {members: [first, second, child], state_code: {2026: NM}}
+  output:
+    # Keep the $700 support and existing size together.
+    nm_works_gross_income: 700
+    nm_works_maximum_benefit: 549
