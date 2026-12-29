@@ -153,7 +153,7 @@ def small_tree():
         data={
             "credit": {"amount": parameter(1), "scale": scale},
             "tax": {"rate": parameter(1)},
-            "categories": {"group": {"parent": parameter(1)}},
+            "categories": {"group": {"parent": parameter(1), "modified": parameter(1)}},
         },
     )
 
