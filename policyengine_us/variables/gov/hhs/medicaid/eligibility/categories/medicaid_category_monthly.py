@@ -32,7 +32,13 @@ class medicaid_category_monthly(Variable):
         group = annual.possible_values
         worker = annual == group.WORKING_DISABLED_BUY_IN
         needy = annual == group.MEDICALLY_NEEDY
-        if not (worker | needy).any():
+        # A TennCare waiver slot confers benefits only in HCBS service months.
+        ecf_gap = person.filled_array(False)
+        if hasattr(group, "TN_ECF_CHOICES_WORKING_DISABLED"):
+            ecf = annual == group.TN_ECF_CHOICES_WORKING_DISABLED
+            if ecf.any():
+                ecf_gap = ecf & ~person("tn_ecf_choices_worker_eligible", period)
+        if not (worker | needy | ecf_gap).any():
             return annual
         # The annual buy-in indicator means eligible in at least one month.
         # Set it aside only in months when the person cannot buy coverage.
@@ -42,9 +48,14 @@ class medicaid_category_monthly(Variable):
         covered = parameters(year).gov.hhs.medicaid.eligibility.categories.covered
         fallback = worker & ~active & ("is_medically_needy_for_medicaid" in covered)
         candidate = needy | fallback
-        if not candidate.any():
+        gap = (worker & ~active) | needy | ecf_gap
+        if not gap.any():
             return annual
-        months = person("medicaid_medically_needy_coverage_months", year)
+        months = (
+            person("medicaid_medically_needy_coverage_months", year)
+            if candidate.any()
+            else person.filled_array(0)
+        )
         qualifies = months == MONTHS_IN_YEAR
         partial = candidate & (months > 0) & ~qualifies
         if partial.any():
@@ -54,7 +65,7 @@ class medicaid_category_monthly(Variable):
             current, _ = family_coverage(person, year, parameters, through_month=period)
             qualifies = qualifies | (partial & current)
         return select(
-            [candidate & qualifies, candidate] + [annual == value for value in group],
+            [candidate & qualifies, gap] + [annual == value for value in group],
             [MedicaidCategory.MEDICALLY_NEEDY, MedicaidCategory.NONE]
             + list(MedicaidCategory),
             default=MedicaidCategory.NONE,

@@ -32,7 +32,12 @@ class medicaid_coverage_months_if_enrolled(Variable):
             )
             for m in months
         )
-        if not buy_in.any() and not reported:
+        group = category.possible_values
+        waiver = (
+            hasattr(group, "TN_ECF_CHOICES_WORKING_DISABLED")
+            and (category == group.TN_ECF_CHOICES_WORKING_DISABLED).any()
+        )
+        if not buy_in.any() and not waiver and not reported:
             needy = category == category.possible_values.MEDICALLY_NEEDY
             if not needy.any():
                 return MONTHS_IN_YEAR
