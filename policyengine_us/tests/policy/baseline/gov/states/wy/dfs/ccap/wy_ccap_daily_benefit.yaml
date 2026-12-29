@@ -1278,3 +1278,108 @@
         state_code: WY
   output:
     wy_child_care_subsidies: 3600
+
+# Table I caps $50 days at $31.33. With no copay, 120 days cost DFS
+# $3,759.60 and leave $2,240.40. A $1,200 itemized bill is fully covered.
+
+- name: One free place leaves the family bill for the other attendee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+  output:
+    wy_child_care_subsidies: 3759.6
+    childcare_expenses: 2240.4
+
+- name: One excluded attendee leaves the other sharing the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, shares_childcare_bill: false}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+  output:
+    wy_child_care_subsidies: 3759.6
+    childcare_expenses: 2240.4
+
+- name: A free place beside another family itemizing care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER}
+      filer2: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby2: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 1200}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+      unit2: {members: [filer2, child2, baby2]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [filer2, child2, baby2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+      unit2: {members: [filer2, child2, baby2], state_code: WY}
+  output:
+    wy_child_care_subsidies: [3759.6, 1200]
+    childcare_expenses: [2240.4, 0]
+
+- name: An exclusion beside another family itemizing care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, shares_childcare_bill: false}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER}
+      filer2: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child2: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby2: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 1200}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+      unit2: {members: [filer2, child2, baby2]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [filer2, child2, baby2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+      unit2: {members: [filer2, child2, baby2], state_code: WY}
+  output:
+    wy_child_care_subsidies: [3759.6, 1200]
+    childcare_expenses: [2240.4, 0]
+
+- name: A positive individual charge takes priority over the family bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 12000, weekly_hours_worked_before_lsr: 40}
+      child1: {age: 3, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 0}
+      baby1: {age: 4, childcare_hours_per_day: 8, childcare_attending_days_per_month: 10, wy_ccap_provider_type: CENTER, pre_subsidy_childcare_expenses: 1200}
+    tax_units:
+      unit1: {members: [filer1, child1, baby1]}
+    spm_units:
+      unit1: {members: [filer1, child1, baby1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1, baby1], state_code: WY}
+  output:
+    wy_child_care_subsidies: 1200
+    childcare_expenses: 0

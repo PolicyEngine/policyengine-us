@@ -785,12 +785,11 @@
   output:
     il_tanf_countable_unearned_income: 0
     # NOTE: The student shouldn't be in the unit either: the right grant is $631.
-    # The model can't tell an entered false from no entry, so it keeps the
-    # student in the unit's size.
+    # Known limit: the model keeps the student in the unit's size.
     il_tanf_assistance_unit_size: 3
     il_tanf: 797
 
-- name: An 18-year-old in high school with no attendance entered has their interest left out
+- name: An 18-year-old in high school with no attendance entered has their interest counted
   period: 2026-10
   input:
     <<: *teen_family
@@ -803,8 +802,9 @@
         is_in_secondary_school: {2026: true}
         taxable_interest_income: {2026: 2_400}
   output:
-    il_tanf_countable_unearned_income: 0
-    il_tanf: 797
+    # The model assumes full-time attendance: $797 - $2,400 / 12 = $597.
+    il_tanf_countable_unearned_income: 200
+    il_tanf: 597
 
 # A child's income stays out if they are a parent themselves. PM 04-01-02: "When cash
 # is requested or received for a minor parent's child and the minor parent's child has

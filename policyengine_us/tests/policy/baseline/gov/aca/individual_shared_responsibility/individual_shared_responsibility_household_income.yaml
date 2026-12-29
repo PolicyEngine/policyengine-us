@@ -1,0 +1,119 @@
+- name: Dependent earning $13000
+  # 0.025 * (113000 - 24000) counts only required filers.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income_before_lsr: 100000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 45
+        lacks_required_health_coverage: true
+      child:
+        age: 17
+        lacks_required_health_coverage: true
+        employment_income_before_lsr: 13000
+    tax_units:
+      family:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+  output:
+    individual_shared_responsibility_household_income: 113000
+    individual_shared_responsibility_payment: 2225
+
+- name: Dependent earning $11000
+  # 0.025 * (100000 - 24000) counts only required filers.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income_before_lsr: 100000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 45
+        lacks_required_health_coverage: true
+      child:
+        age: 17
+        lacks_required_health_coverage: true
+        employment_income_before_lsr: 11000
+    tax_units:
+      family:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+  output:
+    individual_shared_responsibility_household_income: 100000
+    individual_shared_responsibility_payment: 1900
+
+- name: Dependent with untaxed benefits
+  # 100000 + 13000 excludes 6000 of benefits.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 45
+        employment_income_before_lsr: 100000
+        lacks_required_health_coverage: true
+      spouse:
+        age: 45
+        lacks_required_health_coverage: true
+      child:
+        age: 17
+        lacks_required_health_coverage: true
+        employment_income_before_lsr: 13000
+        social_security: 6000
+    tax_units:
+      family:
+        members: [head, spouse, child]
+    households:
+      home:
+        members: [head, spouse, child]
+  output:
+    individual_shared_responsibility_household_income: 113000
+
+- name: Filer with social_security
+  # 11000 + 0 = 11000, below 12000.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 63
+    employment_income_before_lsr: 11000
+    lacks_required_health_coverage: true
+    social_security: 6000
+  output:
+    individual_shared_responsibility_household_income: 11000
+    individual_shared_responsibility_payment: 0
+
+- name: Filer with tax_exempt_interest_income
+  # 45000 + 5000 = 50000, 38000 * 0.025.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 45000
+    lacks_required_health_coverage: true
+    tax_exempt_interest_income: 5000
+  output:
+    individual_shared_responsibility_household_income: 50000
+    individual_shared_responsibility_payment: 950
+
+- name: Filer with section_911_excluded_income
+  # 45000 + 5000 = 50000, 38000 * 0.025.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income_before_lsr: 45000
+    lacks_required_health_coverage: true
+    section_911_excluded_income: 5000
+  output:
+    individual_shared_responsibility_household_income: 50000
+    individual_shared_responsibility_payment: 950

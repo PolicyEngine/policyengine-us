@@ -54,6 +54,29 @@ def _value_by_positive_id(target_id, member_id, values, selector):
     return where(matched, selected_values[safe_index], result)
 
 
+def medicaid_in_current_tax_household(person, period):
+    """Count the filer's own dependents and retain spouses (42 CFR 435.603(f))."""
+    known = person("medicaid_has_known_claiming_tax_unit", period)
+    claimed_elsewhere = person("is_tax_unit_dependent", period) & where(
+        known,
+        person("medicaid_claiming_tax_unit_id", period)
+        != person.tax_unit("tax_unit_id", period),
+        person("claimed_as_dependent_on_another_return", period)
+        | person("medicaid_tax_dependent_exception_non_custodial_parent", period),
+    )
+    if not np.any(claimed_elsewhere):
+        return ~claimed_elsewhere
+
+    # Use actual membership since distinct units can both have a default id of 0.
+    unit = person.tax_unit.reference_entity.members_entity_id
+    spouses_together = (
+        (person.marital_unit.nb_persons() == 2)
+        & person.marital_unit.all(person("age", period) >= 18)
+        & (person.marital_unit.min(unit) == person.marital_unit.max(unit))
+    )
+    return ~claimed_elsewhere | spouses_together
+
+
 def medicaid_external_claimed_sum(person, period, target_tax_unit_id, values):
     current_tax_unit_id = person.tax_unit("tax_unit_id", period)
     claiming_tax_unit_id = person("medicaid_claiming_tax_unit_id", period)

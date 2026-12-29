@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
     arp_applicants,
     custodial_applicants,
+    custodial_parent_indices,
     dependent_children,
     qualified_applicants,
     other_parent_or_spouse,
@@ -11,7 +12,12 @@ from policyengine_us.variables.gov.states.wi.dcf.works._applicants import (
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
+    household_member_indices,
 )
+
+
+def annual_cents(monthly):
+    return np.rint(monthly.astype(np.float64) * MONTHS_IN_YEAR * 100)
 
 
 def family_eligible(person, period, parameters, children, selected, pairs):
@@ -29,17 +35,36 @@ def family_eligible(person, period, parameters, children, selected, pairs):
         + 1
         + person.spm_unit.sum(children)[other]
     )
-    state = person.household("state_group_str", year)[parent]
-    limit = fpg(size, state, year, parameters) * p.income_limit.rate / MONTHS_IN_YEAR
+    unearned = person("tanf_gross_unearned_income", period)
+    support = person("child_support_received", period)
     income = (
-        person.spm_unit("wi_works_countable_income", period)[parent]
-        + person("tanf_gross_earned_income", period)[other]
-        + person("tanf_gross_unearned_income", period)[other]
-        - person("child_support_received", period)[other]
+        annual_cents(person.spm_unit("wi_works_countable_income", period)[parent])
+        + annual_cents(person("tanf_gross_earned_income", period)[other])
+        + annual_cents(unearned[other])
+        - annual_cents(support[other])
     )
-    # Match the precision of monthly income so an annual amount exactly
-    # at the limit still qualifies after division by twelve.
-    limit = limit.astype(income.dtype)
+    # Count each child once even if both parents have custody. The other
+    # unit's children are already in size, but their income is still missing.
+    # W-2 Manual 3.2.7 and 3.2.8.1 exclude child earnings and support.
+    first, second = custodial_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    for member in household_member_indices(person):
+        child = member[parent]
+        linked = (
+            (first[child] == parent)
+            | (second[child] == parent)
+            | (first[child] == other)
+            | (second[child] == other)
+        )
+        outside = (
+            (child >= 0) & children[child] & linked & (unit[child] != unit[parent])
+        )
+        size += outside & (unit[child] != unit[other])
+        income += where(
+            outside, annual_cents(unearned[child]) - annual_cents(support[child]), 0
+        )
+    state = person.household("state_group_str", year)[parent]
+    limit = np.rint(fpg(size, state, year, parameters) * p.income_limit.rate * 100)
     # The applicant's resources already include the home's vehicles.
     resources = (
         person.spm_unit("wi_works_countable_resources", year)[parent]
@@ -86,7 +111,11 @@ class wi_works_eligible(Variable):
         qualified = qualified & ~elsewhere
         pairs = split_family_pairs(person, period.this_year, children)
         selected = selected_coparents(
-            person, period, children, custodial & qualified, pairs
+            person,
+            period,
+            children,
+            custodial & qualified & spm_unit.project(income),
+            pairs,
         )
         has_applicant = spm_unit.any(
             family_eligible(person, period, parameters, children, selected, pairs)
