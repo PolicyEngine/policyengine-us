@@ -42821,3 +42821,27 @@ candidates:
     prs: []
   state: unreviewed
   note: Section 32(f) has the credit determined under tables, so PolicyEngine gives at least $1 in the final phase-out below the income limit.
+- id: us-ca:la-general-relief-two-earners
+  program: general-relief
+  years:
+    from: 2026
+    type: calendar
+  question: Do two Los Angeles County General Relief recipients share one earnings exemption?
+  sources:
+  - kind: statute
+    citation: Los Angeles County Code 2.102.100(A) and (I), DPSS Income Exemption Assessment, pages 2–4
+    url: https://dpss.lacounty.gov/content/dam/dpss/documents/en/gr/gr-redesign/assessments/Income%20Exemption%20Assessment.pdf#page=2
+  - kind: form
+    citation: Los Angeles County DPSS ABP 392, May 2026, page 7
+    url: https://file.lacounty.gov/SDSInter/dpss/1147880_intake-packet-gr-english.pdf#page=7
+  readings:
+    statute: Each earner has a separate exemption of up to $400 a month.
+    form: The monthly net income limit is $775 for two recipients.
+  example: Each spouse earns $559 a month and can exempt $391.80. Together they have $334.40 of countable income, leaving $40.60 of the $375 grant. The form excludes them at $1,016.59 net.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/local/ca/la/general_relief/eligibility/limit/income/recipient_married.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12179
+  state: unreviewed
