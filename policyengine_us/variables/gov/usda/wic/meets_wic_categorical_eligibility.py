@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.wic.wic_category import wic_pregnancy_month
 
 
 class meets_wic_categorical_eligibility(Variable):
@@ -19,7 +20,9 @@ class meets_wic_categorical_eligibility(Variable):
         )
         receives_medicaid = person("medicaid_enrolled", period)
         # "is a member of a family in which a pregnant woman or an infant receives [Medicaid]."
-        pregnant = person("is_pregnant", period)
+        pregnant = person("is_pregnant", period.this_year) | wic_pregnancy_month(
+            person, period
+        )
         wic_category = person("wic_category", period)
         infant = wic_category == wic_category.possible_values.INFANT
         foster_child = person("ga_wic_foster_child", period)

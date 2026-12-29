@@ -1,1 +1,0 @@
-Correct Ohio Works First group size and income for SSI recipients and adult children, prorate the first payment from the application date, and use the continuing income test after an eligible application through year-end.

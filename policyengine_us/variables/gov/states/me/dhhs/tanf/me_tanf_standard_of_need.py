@@ -18,4 +18,7 @@ class me_tanf_standard_of_need(Variable):
     defined_for = StateCode.ME
 
     def formula(spm_unit, period, parameters):
-        return maine_tanf_standard(spm_unit, period, parameters, "standard_of_need")
+        standard = maine_tanf_standard(spm_unit, period, parameters, "standard_of_need")
+        pregnancy_only = spm_unit("me_tanf_pregnancy_only", period)
+        schedule = parameters(period).gov.states.me.dhhs.tanf.standard_of_need
+        return where(pregnancy_only, schedule.amount["1"], standard)

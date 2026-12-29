@@ -1,1 +1,0 @@
-Corrected Virginia Child Care Subsidy Program payments for children who remained eligible after turning 13 or 18, fractional attendance and reimbursable absences, locality-specific full-day and part-day rates, and copayments for care that has no payable rate.
