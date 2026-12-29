@@ -157,11 +157,14 @@ class nj_ui(Variable):
     Claims that continue past January 1, and later claims. Each year's inputs
     describe one claim. For a continuing claim enter the number of days
     before January 1 as a negative unemployment_insurance_benefit_year_start_day.
-    Enter unemployment_insurance_benefits_already_paid for weeks ending
-    before January 1. An entered amount, including zero, takes precedence.
-    If omitted, deduct last year's modeled benefit when the start days and
-    weeks entered show the same claim. Otherwise deduct nothing. Count only
-    weeks ending in this calendar year in weeks_unemployed.
+    Enter actual unemployment_insurance_benefits_already_paid for this claim
+    before January 1, including zero if nothing was paid. A blank or -1 uses
+    last year's modeled benefit only when the starts and weeks match this
+    claim, capped at full weeks elapsed times last year's weekly payment.
+    Without a match nothing is deducted. In each year count only weeks on
+    this claim ending that year. For partial work enter each year's gross
+    weekly earnings, including zero when work stops. Enter actual payments
+    if a representative week would misstate the total.
     - The claim history does carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a continuing claim,
       keep the history it was filed with, and do not mark the claim's own

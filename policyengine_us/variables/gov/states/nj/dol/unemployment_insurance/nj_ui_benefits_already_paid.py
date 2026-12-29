@@ -9,8 +9,11 @@ from policyengine_us.variables.gov.states._ui_continuing_claims import (
 class nj_ui_benefits_already_paid(Variable):
     documentation = """
     Benefits paid on this claim before January 1. For a continuing claim,
-    use the amount entered, including zero. If it is missing, use last year's
-    nj_ui when the start days and weeks entered identify the same claim.
+    enter unemployment_insurance_benefits_already_paid, including zero.
+    A blank or -1 uses last year's nj_ui only for a matching claim, limited
+    to full weeks elapsed at last year's weekly payable amount. Enter only
+    weeks on this claim and report partial work in nj_ui_gross_weekly_earnings
+    for each year. Without a match the estimate is zero.
     """
     value_type = float
     entity = Person
@@ -24,12 +27,19 @@ class nj_ui_benefits_already_paid(Variable):
     )
 
     def formula(person, period, parameters):
-        # N.J.S.A. 43:21-19(d) gives the benefit year 364 days.
+        def estimate(claims):
+            # § 43:21-19(d) gives the claim 364 days. A week crossing
+            # January 1 ends this year, as in nj_ui.
+            start = person("unemployment_insurance_benefit_year_start_day", period)
+            elapsed = np.minimum(-np.minimum(start.astype(np.int64), 0) // 7, 52)
+            weekly = person("nj_ui_weekly_payable", period.last_year)
+            return min_(person("nj_ui", period.last_year), elapsed * weekly)
+
         return benefits_already_paid(
             person,
             period,
             is_last_years_claim(person, period, 52 * 7, is_entered=has_weeks_entered),
-            read_benefit=lambda claims: person("nj_ui", period.last_year),
+            read_benefit=estimate,
             already_paid="nj_ui_benefits_already_paid",
             entered="unemployment_insurance_benefits_already_paid",
         )
