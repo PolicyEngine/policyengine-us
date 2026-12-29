@@ -8,5 +8,5 @@ metadata:
   period: month
   label: Oregon TANF minimum benefit
   reference:
-    - title: OAR 461-165-0060(3) - Minimum Benefit Amount; REF, SNAP, TANF
+    - title: OAR 461-165-0060(2) - Minimum Benefit Amount; REF, SNAP, TANF
       href: https://secure.sos.state.or.us/oard/viewSingleRule.action?ruleVrsnRsn=326976

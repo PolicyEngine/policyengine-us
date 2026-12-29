@@ -71,3 +71,20 @@
     or_tanf_countable_income: 1_333
   output:
     or_tanf_countable_income_eligible: true
+
+- name: The limit goes by need group size without the SSI recipient
+  # The need group is the working parent and the child, so the limit is $499,
+  # not the $616 for three people. $550 fails it. $498 passes it.
+  period: 2026-01
+  input:
+    people:
+      ssi_parent: {age: 35, ssi: {2026-01: 414, 2026-02: 414}}
+      working_parent: {age: 36, tanf_gross_earned_income: {2026-01: 550, 2026-02: 498}}
+      child: {age: 5}
+    spm_units:
+      family: {members: [ssi_parent, working_parent, child]}
+    households:
+      home: {members: [ssi_parent, working_parent, child], state_code: OR}
+  output:
+    or_tanf_need_group_size: {2026-01: 2, 2026-02: 2}
+    or_tanf_countable_income_eligible: {2026-01: false, 2026-02: true}

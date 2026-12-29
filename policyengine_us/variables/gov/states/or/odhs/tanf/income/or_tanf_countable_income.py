@@ -7,12 +7,19 @@ class or_tanf_countable_income(Variable):
     label = "Oregon TANF countable income"
     unit = USD
     definition_period = MONTH
-    reference = "https://oregon.public.law/rules/oar_461-140-0010"
+    reference = (
+        "https://oregon.public.law/rules/oar_461-140-0010",
+        "https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-110-0530",
+    )
     defined_for = StateCode.OR
 
     def formula(spm_unit, period, parameters):
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
-        gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        person = spm_unit.members
+        counts = person("or_tanf_need_group_member", period)
+        gross_earned = spm_unit.sum(person("tanf_gross_earned_income", period) * counts)
+        gross_unearned = spm_unit.sum(
+            person("tanf_gross_unearned_income", period) * counts
+        )
         child_support_disregard = spm_unit("or_tanf_child_support_disregard", period)
         countable_unearned = max_(gross_unearned - child_support_disregard, 0)
         return gross_earned + countable_unearned

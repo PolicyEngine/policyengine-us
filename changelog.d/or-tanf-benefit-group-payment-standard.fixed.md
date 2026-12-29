@@ -1,0 +1,1 @@
+Corrected Oregon TANF grants for families with SSI recipients or ineligible noncitizens, whole-dollar rounding, the $10 eligibility minimum, and pregnancy timing when a due date or pregnancy month is available. Included qualifying Compact of Free Association residents from April 2024.

@@ -71,3 +71,36 @@
     or_tanf_adjusted_income: 1_259
   output:
     or_tanf_adjusted_income_eligible: true
+
+- name: The limit goes by need group size without the SSI recipient
+  # The need group has two people, so the limit is $416, not the $485 for
+  # three. $450 fails it. $415 passes it.
+  period: 2026-01
+  input:
+    people:
+      ssi_parent: {age: 35, ssi: {2026-01: 414, 2026-02: 414}}
+      other_parent: {age: 36, tanf_gross_unearned_income: {2026-01: 450, 2026-02: 415}}
+      child: {age: 5}
+    spm_units:
+      family: {members: [ssi_parent, other_parent, child]}
+    households:
+      home: {members: [ssi_parent, other_parent, child], state_code: OR}
+  output:
+    or_tanf_adjusted_income_eligible: {2026-01: false, 2026-02: true}
+
+- name: Cent-valued income exactly at the limit fails
+  # $410.80 + 50% x $10.40 = $416.00. $416 < $416 is false.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        tanf_gross_earned_income: 10.40
+        tanf_gross_unearned_income: 410.80
+      child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: OR}
+  output:
+    or_tanf_adjusted_income_eligible: false

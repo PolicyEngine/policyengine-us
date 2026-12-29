@@ -1,0 +1,14 @@
+description: Oregon opens pregnancy-only eligibility from this month of pregnancy when no due date is entered, under the Temporary Assistance for Needy Families program.
+
+values:
+  2014-07-21: 9
+
+metadata:
+  unit: month
+  period: month
+  label: Oregon TANF pregnancy month threshold without a due date
+  reference:
+    - title: OAR 461-135-0070(1)(a)(D) - Specific Requirements; TANF
+      href: https://secure.sos.state.or.us/oard/view.action?ruleNumber=461-135-0070
+    - title: "OAR 461-135-0070 rule history, July 21, 2014 edition #page 53-54"
+      href: https://ch461rules.odhs.oregon.gov/historical/461-135-0070_history.pdf#page=53

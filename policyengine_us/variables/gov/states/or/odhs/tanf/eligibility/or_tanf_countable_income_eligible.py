@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.or_tanf_standards import round_or_tanf_amount
 
 
 class or_tanf_countable_income_eligible(Variable):
@@ -14,9 +15,22 @@ class or_tanf_countable_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf
-        size = spm_unit("spm_unit_size", period.this_year)
+        person = spm_unit.members
+        has_adult = spm_unit.any(
+            person("or_tanf_need_group_member", period)
+            & person("is_adult", period.this_year)
+        )
+        # The limits modeled here are for need groups with an adult. Other need
+        # groups keep the limit for the whole unit.
+        size = where(
+            has_adult,
+            spm_unit("or_tanf_need_group_size", period),
+            spm_unit("spm_unit_size", period.this_year),
+        )
         max_size = p.maximum_need_group_size
-        size_capped = min_(size, max_size)
+        # The group size is 0 for units in other states in the same run. The
+        # table starts at one person.
+        size_capped = np.clip(size, 1, max_size)
         additional_people = max_(size - max_size, 0)
 
         countable_income = spm_unit("or_tanf_countable_income", period)
@@ -24,4 +38,4 @@ class or_tanf_countable_income_eligible(Variable):
             p.income.countable_income_limit.amount[size_capped]
             + additional_people * p.income.countable_income_limit.additional_person
         )
-        return countable_income < countable_limit
+        return round_or_tanf_amount(countable_income) < countable_limit
