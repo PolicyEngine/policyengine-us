@@ -31872,6 +31872,47 @@ candidates:
   note: Retain the monthly agency bands between the statutory endpoints. Project current countable
     income over a year and round the level monthly cap down to cents. Apply the separate indexed AGI
     test to the worker alone. Supply a verified premium for irregular budgets or state subsidies.
+- id: us-in:medicaid-medworks-basic-earnings
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: Does the minimum earnings requirement of 40 times the federal minimum wage apply to basic Indiana MEDWorks members?
+  sources:
+  - kind: statute
+    citation: Indiana Code 12-15-41-4(3), work effort for basic coverage
+    url: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-4/
+  - kind: statute
+    citation: Indiana Code 12-15-41-5(2), wages after medical improvement
+    url: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-5/
+  - kind: regulation
+    citation: 405 IAC 2-9-5(a)-(b), employment requirements
+    url: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5
+  - kind: manual
+    citation: Indiana Medicaid Policy Manual 3047.00.00, minimum earnings for the improved category
+    url: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=21
+  - kind: guidance
+    citation: Indiana FSSA MEDWorks fact sheet, qualifications
+    url: https://www.in.gov/dA/b1c07eef68/MEDWorksFactsSheet.pdf?language_id=1#page=1
+  - kind: guidance
+    citation: Indiana FSSA MEDWorks FAQ, question 4
+    url: https://www.in.gov/dA/2838ba053a/MEDWorks-FAQ.pdf?language_id=1#page=1
+  readings:
+    statute: Section 4(3) gives the office authority to define substantial and reasonable work effort.
+      Under 405 IAC 2-9-5(a) the worker must have ongoing employment or self-employment with monthly
+      earnings above the $65 earned income disregard. Section 5(2) and subsection (b) add the higher
+      wage requirement for a member whose medical condition improves.
+    other: The 2024 fact sheet and FAQ describe a minimum of 40 times the federal hourly minimum wage
+      for all MEDWorks applicants without distinguishing between the two groups.
+  example: A worker earning $289 in October 2026 meets the basic earnings rule and falls short of the $290 medically improved threshold.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/worker_buy_in/IN.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_budget.py
+    prs: []
+  state: ruled
+  note: The September 2026 manual identifies the $290 minimum as a MADI requirement and cites subsection (b).
 - id: us-pa:medicaid-worker-financial-rules
   program: medicaid
   years:

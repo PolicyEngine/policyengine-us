@@ -247,11 +247,8 @@ def eligible(person, period, parameters):
         | (person("social_security_disability", period) > 0)
     )
     improved = person("medicaid_worker_buy_in_medically_improved", period)
-    # 405 IAC 2-9-7 requires a medical review team finding after basic
-    # participation. The verified improvement input includes both facts.
-    madi = (states == "IN") & improved
     working = np.where(
-        np.isin(states, ["AZ", "MT", "UT"]) | madi,
+        np.isin(states, ["AZ", "IN", "MT", "UT"]),
         person("medicaid_worker_buy_in_working", period),
         earned > 0,
     )
@@ -347,10 +344,12 @@ def eligible(person, period, parameters):
                 mask & disabled & ((earned > 0) | (spouse_value(earned, spouse) > 0))
             )
         if code == "IN":
-            # 405 IAC 2-9-5(a)-(g). A final paycheck alone cannot establish
-            # ongoing employment. Both basic and improved members can retain
-            # coverage during an approved interruption under subsection (c).
-            meets_work = working & (earned >= wage * p.minimum_wage_multiplier)
+            # 405 IAC 2-9-5(a)-(c). Both groups must exceed the earned
+            # income disregard. After medical improvement, the worker also
+            # needs the earnings equivalent of 40 minimum-wage hours.
+            basic_work = working & (earned > ssi.income.exclusions.earned)
+            improved_minimum = earned >= wage * p.minimum_wage_multiplier
+            meets_work = basic_work & (~improved | improved_minimum)
             qualifies = mask & (disabled | improved) & (meets_work | extension)
         if "min_age" in p:
             qualifies = qualifies & (age >= p.min_age)

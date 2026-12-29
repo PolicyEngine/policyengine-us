@@ -9,7 +9,8 @@ class medicaid_worker_buy_in_working(Variable):
     documentation = (
         "Report current work in Arizona, Montana and Utah when earnings arrive "
         "later, after a job ends, or before self-employment is profitable. "
-        "For Indiana MADI, report ongoing employment or self-employment. "
+        "For both Indiana MEDWorks groups, report ongoing employment or "
+        "self-employment. "
         "Enter false for a paycheck received after the job ends."
     )
     reference = (

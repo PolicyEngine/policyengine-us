@@ -1,1 +1,1 @@
-Apply Indiana, Iowa and Michigan Medicaid worker buy-in time limits when the first approved month of a work interruption is reported. Let basic Indiana MEDWorks members retain coverage during approved interruptions.
+Apply Indiana, Iowa and Michigan Medicaid worker buy-in time limits when the first approved month of a work interruption is reported. Allow basic Indiana MEDWorks members to qualify with ongoing employment and monthly earnings over $65 or retain coverage during approved interruptions. Reserve the higher earnings requirement for medically improved members.

@@ -1,3 +1,18 @@
+# IC 12-15-41-4(3) and 405 IAC 2-9-5(a). Test gross monthly earnings
+# before the general income exclusion. A final paycheck after work ends
+# cannot establish ongoing employment.
+- name: Indiana basic MEDWorks requires ongoing work and earnings over the earned income disregard.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-08: 64.99, 2026-09: 65, 2026-10: 65.01, 2026-11: 290}
+    medicaid_worker_buy_in_working: {2026-11: false}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-08: false, 2026-09: false, 2026-10: true, 2026-11: false}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-10: true, 2026-11: false}
+
 # IC 12-15-41-5 and 405 IAC 2-9-7. The medical review team's MADI
 # determination includes previous basic coverage and a continuing impairment.
 - name: Indiana requires verified medical improvement and earnings of at least forty times the federal minimum wage.

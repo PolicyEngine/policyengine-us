@@ -163,7 +163,7 @@
     # The approved Basic Insurance Group requires an SSI disability determination and paid work.
     medicaid_worker_buy_in_eligible: {2026-10: true}
 
-- name: Case 13, Indiana accepts earnings of exactly forty times the federal minimum wage.
+- name: Case 13, Indiana accepts a basic MEDWorks worker at the single resource limit.
   period: 2026
   input:
     state_code: IN
@@ -174,10 +174,10 @@
     ssi_countable_resources: 2_000
     ssi_unearned_income: 0
   output:
-    # $290 per month equals 40 times $7.25. The single resource ceiling is $2,000.
+    # $290 per month exceeds the $65 disregard. Assets equal the $2,000 limit.
     medicaid_worker_buy_in_eligible: {2026-10: true}
 
-- name: Case 14, Indiana fails monthly earnings one dollar below the minimum.
+- name: Case 14, Indiana accepts a basic MEDWorks worker below the medically improved threshold.
   period: 2026
   input:
     state_code: IN
@@ -188,7 +188,8 @@
     ssi_countable_resources: 0
     ssi_unearned_income: 0
   output:
-    medicaid_worker_buy_in_eligible: {2026-10: false}
+    # $289 per month exceeds the basic group's $65 disregard.
+    medicaid_worker_buy_in_eligible: {2026-10: true}
 
 - name: Case 15, Kentucky covers a disabled worker with assets within its individual limit.
   period: 2026

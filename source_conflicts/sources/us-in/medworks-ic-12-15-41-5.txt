@@ -1,0 +1,10 @@
+Source: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-5/
+Section 5 introductory text and subdivisions (1)-(2), extracted from the HTML text with Python, markup removed and whitespace normalized.
+
+Sec. 5 . An individual who is enrolled in the buy-in program and who no longer meets the
+eligibility requirements set forth in section 4 of this chapter due to an improvement in
+the individual's medical condition continues to be eligible for Medicaid coverage under
+the buy-in program if the individual meets the following requirements: (1) The
+individual continues to have a severe medically determinable impairment, as determined
+by the office and as allowed by federal law. (2) The individual is employed and earning
+a monthly wage that is not less than the federal minimum hourly wage times forty (40).

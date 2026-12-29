@@ -10,7 +10,13 @@ metadata:
     href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=4
   - title: 405 IAC 2-9-7, medically improved disability
     href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-7
-  - title: 405 IAC 2-9-5(a)-(g), employment, MADI earnings and continuing eligibility
+  - title: Indiana Code 12-15-41-4(3), substantial and reasonable work effort
+    href: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-4/
+  - title: Indiana Code 12-15-41-5(2), earnings after medical improvement
+    href: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-5/
+  - title: 405 IAC 2-9-2(a), SSI income definitions and exclusions
+    href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-2
+  - title: 405 IAC 2-9-5(a)-(g), basic and improved earnings and continuing eligibility
     href: https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5
   - title: Indiana Code 12-15-41-6(a)-(c), continued buy-in eligibility after involuntary loss of employment
     href: https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-6/
@@ -56,10 +62,10 @@ income_fpl:
   values:
     2026-01-01: 3.5
 minimum_wage_multiplier:
-  description: Indiana sets the following minimum wage multiplier for working people with disabilities.
+  description: Indiana requires medically improved MEDWorks members to earn at least this many hours times the federal minimum wage each month.
   metadata:
     unit: hour
-    label: Indiana M.E.D. Works minimum wage multiplier
+    label: Indiana medically improved MEDWorks minimum wage multiplier
   values:
     2026-01-01: 40
 

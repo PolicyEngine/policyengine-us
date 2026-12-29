@@ -1,0 +1,9 @@
+Source: https://www.in.gov/fssa/ompp/files/Medicaid_PM_3000.pdf#page=21
+PDF page 21, section and footnote 16, extracted with pdftotext -layout.
+
+3047.00.00    MINIMUM EARNINGS FOR MEDWorks IMPROVED CATEGORY (MED 1)
+
+The monthly minimum earnings amount for MADI is $290. This is calculated by multiplying the
+federal minimum wage, currently as of July 24, 2009, $7.25 times 40.16
+
+16 405 IAC 2-9-5(b)
