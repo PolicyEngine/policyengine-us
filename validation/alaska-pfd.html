@@ -363,15 +363,19 @@ be legally present and able to form the intent to remain in Alaska. In <a class=
 Revenue applies that reading to a status under 8 U.S.C. 1101 to 1189 that lets
 the alien adopt the United States as their domicile. The department lists
 immigrants, nonimmigrants whose status requires no foreign residence, people on
-indefinite parole, and conditional permanent residents. PolicyEngine has no
-status for the last three, so code them as <code class="docutils literal notranslate"><span class="pre">LEGAL_PERMANENT_RESIDENT</span></code>. Under 15
-AAC 23.154(b) and (d), a person whose status requires a foreign residence fails,
+indefinite parole, and conditional permanent residents. Use <code class="docutils literal notranslate"><span class="pre">NONIMMIGRANT</span></code> for
+valid nonimmigrant status and set <code class="docutils literal notranslate"><span class="pre">ak_nonimmigrant_status_allows_us_domicile</span></code>
+to true if the status permits U.S. domicile. Use <code class="docutils literal notranslate"><span class="pre">LEGAL_PERMANENT_RESIDENT</span></code>
+for indefinite parole and conditional permanent residence. Under 15 AAC
+23.154(b) and (d), a person whose status requires a foreign residence fails,
 and a limited-stay nonimmigrant fails the residence test until they take a
-significant step toward a permanent or indefinite status. On its <a class="reference external" href="https://pfd.alaska.gov/eligibility/immigration">immigration
+significant step toward a permanent or indefinite status. Use the take-up input
+for that separate residence test. On its <a class="reference external" href="https://pfd.alaska.gov/eligibility/immigration">immigration
 page</a>, the department’s
 Permanent Fund Dividend Division also describes paths for US nationals and
-Compact of Free Association migrants. PolicyEngine has no status for those
-either, so code a person the Division accepts as <code class="docutils literal notranslate"><span class="pre">LEGAL_PERMANENT_RESIDENT</span></code>.</p>
+Compact of Free Association migrants. The dividend formula currently uses
+<code class="docutils literal notranslate"><span class="pre">LEGAL_PERMANENT_RESIDENT</span></code> as a proxy when the Division accepts someone
+under one of those paths.</p>
 <p>PolicyEngine leaves the other values of <code class="docutils literal notranslate"><span class="pre">immigration_status</span></code> out:</p>
 <ul class="simple">
 <li><p><code class="docutils literal notranslate"><span class="pre">PAROLED_ONE_YEAR</span></code> does not say a parole runs indefinitely. In <a class="reference external" href="https://aws.state.ak.us/OAH/Decision/Display?rec=7350">OAH No.
