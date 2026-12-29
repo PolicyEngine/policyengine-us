@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit
     leaves_out_last_years_weeks,
     read_last_year,
     valid_paid_weeks,
+    weekly_earnings,
 )
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._weekly_payable import (
     fewest_weeks_paid,
@@ -86,7 +87,7 @@ class ks_ui_weeks_already_paid(Variable):
             p = parameters(last_year).gov.states.ks.dol.unemployment_insurance
             reduced = weekly_payable(
                 weekly_benefit_amount,
-                person("ks_ui_gross_weekly_earnings", last_year),
+                weekly_earnings(person, last_year, parameters),
                 p.partial.disregard_rate,
             )
         if np.any(lacks_weeks):

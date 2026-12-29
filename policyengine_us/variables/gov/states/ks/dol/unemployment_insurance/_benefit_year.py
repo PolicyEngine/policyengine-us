@@ -60,6 +60,56 @@ def leaves_out_insured_wages(person, period):
     return (person(wages, period) > 0) & (person(wages, period.last_year) <= 0)
 
 
+def weekly_earnings(person, period, parameters=None):
+    """Use this person's entry, or stop the normal carry when explicitly asked."""
+    name = "ks_ui_gross_weekly_earnings"
+    earnings = person(name, period)
+    simulation = getattr(person, "simulation", None)
+    if simulation is None:
+        # with_start_days receives the resolved earnings in its inputs.
+        return earnings
+    stopped = person("ks_ui_earnings_stopped", period)
+    if not has_input_for_period(simulation, name, period):
+        return np.where(stopped, 0, earnings)
+
+    # A current entry for another family can replace a blank with zero.
+    # Recover the normal income growth for a continuing claim with a blank,
+    # preserving actual zero entries and direct arrays.
+    if parameters is None or period.start.year <= FIRST_MODELED_YEAR:
+        return earnings
+    continuing = person("unemployment_insurance_benefit_year_start_day", period) < 0
+    missing = continuing & ~stopped & (earnings == 0)
+    if not np.any(missing):
+        return earnings
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    entered = []
+    for row in situation.get("people", {}).values():
+        values = row.get(name)
+        if isinstance(values, dict):
+            entered.append(
+                any(str(k) == str(period) and v is not None for k, v in values.items())
+            )
+        else:
+            entered.append(values is not None)
+    if not any(entered) or person.count % len(entered):
+        return earnings
+    missing = missing & ~np.tile(entered, person.count // len(entered))
+    if not np.any(missing):
+        return earnings
+    prior = person(name, period.last_year)
+    index = parameters(
+        period
+    ).calibration.gov.cbo.income_by_source.adjusted_gross_income
+    previous = parameters(
+        period.last_year
+    ).calibration.gov.cbo.income_by_source.adjusted_gross_income
+    return np.where(missing, prior * (index / previous), earnings)
+
+
 def valid_paid_weeks(person, period, amount):
     """A positive payment cannot exceed the full rate times the stated weeks."""
     count = person("ks_ui_weeks_already_paid_reported", period)
@@ -82,7 +132,7 @@ def is_year_entered(person, year):
     """
     is_entered = has_weeks_entered(person, year)
     if has_input_for_period(person.simulation, "ks_ui", year):
-        paid_full_weeks = person("ks_ui_gross_weekly_earnings", year) <= 0
+        paid_full_weeks = weekly_earnings(person, year) <= 0
         paid = person("ks_ui", year)
         counted = valid_paid_weeks(person, year.offset(1), paid)
         is_entered = is_entered | ((paid_full_weeks | counted) & (paid > 0))
@@ -149,6 +199,13 @@ def leaves_paid_weeks_open(person, period):
     return was_paid & (last_day == 0) & (person(earnings, last_year) > 0)
 
 
+def remaining_benefit(weeks, max_weeks, weeks_paid, already_paid, maximum, payable):
+    """Apply the separate benefit-year limits in K.S.A. 44-704(g) and (j)."""
+    weeks_left = np.maximum(max_weeks - weeks_paid, 0)
+    left_to_pay = np.maximum(maximum - already_paid, 0)
+    return np.minimum(np.minimum(weeks, weeks_left) * payable, left_to_pay)
+
+
 def read_last_year(person, period, parameters, name, same_claim):
     """Return last year's ``name``, right for claims that run over from last year.
 
@@ -168,6 +225,16 @@ def read_last_year(person, period, parameters, name, same_claim):
         & (start_day > 0)
         & (person.household("state_code_str", last_year) == "KS")
     )
+    # Direct ks_ui inputs suppress the formula for the whole array. Keep
+    # positive entries, but recover a missing row from its own claim.
+    if name == "ks_ui" and has_input_for_period(person.simulation, name, last_year):
+        is_incomplete = (
+            same_claim
+            & (value == 0)
+            & has_weeks_entered(person, last_year)
+            & (start_day > 0)
+            & (person.household("state_code_str", last_year) == "KS")
+        )
     if not np.any(is_incomplete):
         return value
     completed = with_start_days(
@@ -179,11 +246,36 @@ def read_last_year(person, period, parameters, name, same_claim):
             "ks_ui_benefits_already_paid",
             "ks_ui_weeks_already_paid",
             "ks_ui_waiting_weeks",
-            "ks_ui",
         ),
         np.where(is_incomplete, start_day, 0),
-        {entry: person(entry, period) for entry in (*CLAIM_HISTORY, *WAGES_LEFT)},
+        {
+            **{
+                entry: np.where(
+                    lacks_history, person(entry, period), person(entry, last_year)
+                )
+                for entry in (*CLAIM_HISTORY, *WAGES_LEFT)
+            },
+            "ks_ui_gross_weekly_earnings": weekly_earnings(
+                person, last_year, parameters
+            ),
+        },
     )
+    if name == "ks_ui":
+        # These claims began last year. There is no earlier January balance.
+        weeks = np.maximum(
+            person("weeks_unemployed", last_year) - completed["ks_ui_waiting_weeks"], 0
+        )
+        benefit = remaining_benefit(
+            weeks,
+            completed["ks_ui_max_weeks"],
+            completed["ks_ui_weeks_already_paid"],
+            completed["ks_ui_benefits_already_paid"],
+            completed["ks_ui_maximum_benefit_amount"],
+            completed["ks_ui_weekly_payable"],
+        )
+        return np.where(
+            is_incomplete & completed["ks_ui_monetarily_eligible"], benefit, value
+        )
     return np.where(is_incomplete, completed[name], value)
 
 

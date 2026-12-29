@@ -2,10 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
     READ_THE_START_DAY,
     leaves_paid_weeks_open,
+    remaining_benefit,
+    weekly_earnings,
     shows_time_before_this_year,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
-    with_blank_start_day,
+    with_start_days,
 )
 
 
@@ -329,6 +331,10 @@ class ks_ui(Variable):
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and ks_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
+      If earnings stopped, enter zero or set ks_ui_earnings_stopped for
+      this year. This year's own earnings entry wins. A zero in last year's
+      ks_ui alone can be a blank beside another family. To confirm no
+      payment, enter zero in ks_ui_benefits_already_paid_reported this year.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them, the wages left included.
@@ -436,12 +442,12 @@ class ks_ui(Variable):
         # was paid before this year comes off them.
         max_weeks = person("ks_ui_max_weeks", period)
         weeks_already_paid = person("ks_ui_weeks_already_paid", period)
-        weeks_left = max_(max_weeks - weeks_already_paid, 0)
         already_paid = person("ks_ui_benefits_already_paid", period)
         mba = person("ks_ui_maximum_benefit_amount", period)
-        left_to_pay = max_(mba - already_paid, 0)
         payable = person("ks_ui_weekly_payable", period)
-        benefit = min_(min_(weeks, weeks_left) * payable, left_to_pay)
+        benefit = remaining_benefit(
+            weeks, max_weeks, weeks_already_paid, already_paid, mba, payable
+        )
 
         start_day = person("unemployment_insurance_benefit_year_start_day", period)
         is_unknown = start_day < 0
@@ -455,7 +461,18 @@ class ks_ui(Variable):
         # before this year, or how many weeks an entered amount paid. They get what a
         # blank start day gives, held between the least and the most that their own
         # amounts can give.
-        blank = with_blank_start_day(person, period, parameters, READ_THE_START_DAY)
+        blank = with_start_days(
+            person,
+            period,
+            parameters,
+            READ_THE_START_DAY,
+            np.zeros_like(start_day),
+            {
+                "ks_ui_gross_weekly_earnings": weekly_earnings(
+                    person, period, parameters
+                )
+            },
+        )
         # A blank start day also takes off a waiting week.
         p = parameters(period).gov.states.ks.dol.unemployment_insurance
         weeks_after_waiting = max_(weeks_unemployed - p.waiting_weeks, 0)

@@ -2318,3 +2318,181 @@
     ks_ui_benefits_already_paid: [3264, 1632, 1632, 3264]
     ks_ui_weeks_already_paid: [8, 8, 8, 8]
     ks_ui: [816, 2448, 2448, 816]
+
+- name: Earnings stopped without an earnings amount this year
+  period: 2026
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 307}
+        ks_ui_benefits_already_paid_reported: {2026: 2030}
+        ks_ui_earnings_stopped: {2026: true}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # 2030 / 203 = 10 weeks used. Six remain at 408.
+    ks_ui_weeks_already_paid: 10
+    ks_ui: 2448
+
+- name: Unspecified earnings retain normal income growth
+  period: 2026
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 307}
+        ks_ui_benefits_already_paid_reported: {2026: 2030}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # The unchanged carry gives 188 for each of six weeks.
+    ks_ui_weekly_payable: 188
+    ks_ui: 1128
+
+- name: Separate families with stopped, zero, continued and omitted earnings
+  period: 2026
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 307}
+        ks_ui_benefits_already_paid_reported: {2026: 2030}
+        ks_ui_earnings_stopped: {2026: true}
+      p1:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2025: 0, 2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 307, 2026: 0}
+        ks_ui_benefits_already_paid_reported: {2026: 2030}
+        ks_ui_weeks_already_paid_reported: {2026: -1}
+        ks_ui_earnings_stopped: {2026: false}
+      p2:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 307, 2026: 307}
+        ks_ui_benefits_already_paid_reported: {2026: 2030}
+        ks_ui_earnings_stopped: {2026: true}
+      p3:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 307, 2026: 307}
+        ks_ui_benefits_already_paid_reported: {2026: 2030}
+      p4:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 10}
+        ks_ui_gross_weekly_earnings: {2025: 307}
+        ks_ui_benefits_already_paid_reported: {2026: 2030}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2025: KS, 2026: KS}
+      h1:
+        members: [p1]
+        state_code: {2025: KS, 2026: KS}
+      h2:
+        members: [p2]
+        state_code: {2025: KS, 2026: KS}
+      h3:
+        members: [p3]
+        state_code: {2025: KS, 2026: KS}
+      h4:
+        members: [p4]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # Six weeks pay 408 after work ends, 203 at 307 earnings, or the unchanged 188 with no answer.
+    ks_ui_weeks_already_paid: [10, 10, 10, 10, 10]
+    ks_ui_weekly_payable: [408, 408, 203, 203, 188]
+    ks_ui: [2448, 2448, 1218, 1218, 1128]
+
+- name: June 7 2026 claim exhausts all sixteen weeks
+  period: 2027
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2026: 17000, 2027: 17000}
+        ks_ui_base_period_wages: {2026: 33000, 2027: 33000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 17, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # 17 weeks less one waiting week pays 16 x 637 = 10192.
+    ks_ui_benefits_already_paid: 10192
+    ks_ui_weeks_already_paid: 16
+    ks_ui: 0
+
+- name: An unrelated prior benefit cannot reopen an exhausted claim
+  period: 2027
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2026: 17000, 2027: 17000}
+        ks_ui_base_period_wages: {2026: 33000, 2027: 33000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 17, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+      p1:
+        ks_ui_high_quarter_wages: {2026: 10000, 2027: 10000}
+        ks_ui_base_period_wages: {2026: 30000, 2027: 30000}
+        ks_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2027: 10}
+        ks_ui_gross_weekly_earnings: {2027: 0}
+        ks_ui: {2026: 1700}
+      p2:
+        ks_ui_high_quarter_wages: {2026: 17000, 2027: 17000}
+        ks_ui_base_period_wages: {2026: 33000, 2027: 33000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 17, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+        ks_ui_benefits_already_paid_reported: {2027: 0}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2026: KS, 2027: KS}
+      h1:
+        members: [p1]
+        state_code: {2026: KS, 2027: KS}
+      h2:
+        members: [p2]
+        state_code: {2026: KS, 2027: KS}
+  output:
+    # Case 8 uses 4 x 425 and requests 10 more. Affirming zero preserves all 16 x 637 after waiting.
+    ks_ui_benefits_already_paid: [10192, 1700, 0]
+    ks_ui_weeks_already_paid: [16, 4, 0]
+    ks_ui_waiting_weeks: [0, 0, 0]
+    ks_ui: [0, 4250, 10192]

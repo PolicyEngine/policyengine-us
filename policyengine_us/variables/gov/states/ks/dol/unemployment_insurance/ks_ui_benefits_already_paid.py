@@ -31,7 +31,10 @@ class ks_ui_benefits_already_paid(Variable):
     then counts as full payments. With earnings and no weeks out of work,
     a consistent ks_ui_weeks_already_paid_reported this year also establishes
     the count for last year's entered payment. If prior earnings are unknown,
-    supply actual dollars as well as paid weeks. If the
+    supply actual dollars as well as paid weeks. A zero in last year's ks_ui
+    can be another household's blank row. With weeks and wages the model
+    recalculates that claim. To affirm zero, enter zero this year in
+    ks_ui_benefits_already_paid_reported. If the
     year before is not entered, or describes no claim or another one, the amount is zero,
     and ks_ui says what the claim gets.
     """
