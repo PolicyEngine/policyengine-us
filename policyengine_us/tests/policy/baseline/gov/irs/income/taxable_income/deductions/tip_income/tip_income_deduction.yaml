@@ -3311,3 +3311,74 @@
     # 2029 follows the deduction's last tax year, so the switch admits 0 of $5,000.
     tip_income_deduction_occupation_requirement_met: false
     tip_income_deduction: 0
+
+- name: An unrelated service loss leaves the waiter's wages and tips alone
+  period: 2025
+  input:
+    <<: *sstb_loss
+    employment_income: 40_000
+  output:
+    # Wages cover all $5,000 of tips. The $10,000 loss covers none.
+    tip_income_deduction: 5_000
+
+- name: A separately entered zero for one family leaves the other family's limit intact
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    people:
+      first:
+        age: 40
+        business_is_sstb: true
+        treasury_tipped_occupation_code: 102
+        tip_income: 5_000
+        tip_income_after_sstb_net_income_limit: 0
+      second:
+        age: 40
+        treasury_tipped_occupation_code: 102
+        sstb_self_employment_income: 3_000
+        tip_income: 5_000
+    tax_units:
+      a: {members: [first], filing_status: SINGLE, adjusted_gross_income: 100_000}
+      b: {members: [second], filing_status: SINGLE, adjusted_gross_income: 100_000}
+    households:
+      home_a: {members: [first], state_code: TX}
+      home_b: {members: [second], state_code: TX}
+  output:
+    # The first business reports $0 after limits. The other gets
+    # min($5,000, $3,000 - $3,000 x 92.35% x 15.3% / 2) = $2,788.06.
+    tip_income_deduction: [0, 2_788.06]
+
+- name: Relief limits the business portion even when wages cover part of the tips
+  period: 2025
+  input:
+    <<: *sstb_loss_with_relief
+    employment_income: 2_000
+    sstb_self_employment_income: 100
+  output:
+    # $2,000 of job tips plus min($3,000, $100). No SE tax under $400.
+    tip_income_deduction: 2_100
+
+- name: Relief keeps the reported split when wages could cover every tip
+  period: 2028
+  input:
+    <<: *sstb_loss_with_relief
+    employment_income: 40_000
+    self_employment_tip_income: 3_000
+    sstb_self_employment_income: 100
+    tipped_employer_is_sstb: true
+  output:
+    # The notice admits both jobs. $5,000 - $3,000 + min($3,000, $100).
+    tip_income_deduction: 2_100
+
+- name: A positive unlisted code cannot qualify through the mixed job exception
+  period: 2025
+  input:
+    <<: *sstb_loss
+    treasury_tipped_occupation_code: 111
+    sstb_self_employment_income: 100
+    self_employment_tip_income: 0
+    sstb_employer_tip_income: 0
+  output:
+    # Code 111 is outside 101 through 110, so $5,000 x 0 = $0.
+    tip_income_deduction: 0

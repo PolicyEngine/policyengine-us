@@ -42,10 +42,25 @@ class ga_cash_tip_exclusion(Variable):
         # filer's federal AGI (see irs_gross_income), so they never count.
         person = tax_unit.members
         tip_income = person("tip_income", period)
-        occupation_eligible = person(
-            "tip_income_deduction_occupation_requirement_met", period
-        ) & ~is_sstb_for_tip_income_deduction(person, period)
+        code = person("treasury_tipped_occupation_code", period)
+        codes = parameters(period).gov.irs.deductions.tip_income.listed_occupation_codes
+        # A caller may report occupation eligibility instead of a code.
+        listed = where(
+            code == 0,
+            person("tip_income_deduction_occupation_requirement_met", period),
+            np.isin(code, codes),
+        )
+        # Georgia covers employees. A reported split identifies the job
+        # independently of the worker's own service business.
+        business = person("self_employment_tip_income", period)
+        employee = max_(0, tip_income - max_(0, business))
+        own_service = is_sstb_for_tip_income_deduction(person, period)
+        occupation_eligible = listed & ((business >= 0) | ~own_service)
+        # As for federal tips, an amount overrides the all-employers flag.
+        amount = person("sstb_employer_tip_income", period)
+        excluded = person("tipped_employer_is_sstb", period)
+        eligible = where(amount >= 0, max_(0, employee - amount), employee * ~excluded)
         not_dependent = ~person("is_tax_unit_dependent", period)
-        qualified_tips = tip_income * occupation_eligible * not_dependent
+        qualified_tips = eligible * occupation_eligible * not_dependent
         cap = parameters(period).gov.states.ga.tax.income.agi.exclusions.tips.cap
         return tax_unit.sum(min_(qualified_tips, cap))

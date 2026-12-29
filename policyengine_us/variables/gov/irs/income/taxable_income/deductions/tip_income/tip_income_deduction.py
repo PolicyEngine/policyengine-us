@@ -163,7 +163,9 @@ def qualified_tips_from_sources(person, period, parameters, tips):
     # Candidate: us:qualified-tips-employer
     # Notice 2025-69 offers broader relief. An explicit true selects it.
     code = person("treasury_tipped_occupation_code", period)
-    groups = parameters(period).gov.irs.deductions.tip_income.employee_occupation_groups
+    p = parameters(period).gov.irs.deductions.tip_income
+    listed = np.isin(code, p.listed_occupation_codes)
+    groups = p.employee_occupation_groups
     # On a joint return, one filer's exclusion identifies the other job
     # as allowed. A dependent's entry cannot identify either employer.
     filer = ~person("is_tax_unit_dependent", period)
@@ -180,16 +182,15 @@ def qualified_tips_from_sources(person, period, parameters, tips):
         amount_entered | spouse_confirms | np.isin(code, groups)
     )
     only_own_business_is_sstb = (
-        np.isin(
-            code,
-            parameters(period).gov.irs.deductions.tip_income.listed_occupation_codes,
-        )
+        listed
         & (person("sstb_self_employment_income", period) > 0)
         & ~person("business_is_sstb", period)
         & (not requirement_entered(person, period))
     )
     return where(
-        person(REQUIREMENT, period),
+        # Preserve an entered eligibility decision without a code, but
+        # an affirmative entry cannot put an unlisted code on Treasury's list.
+        person(REQUIREMENT, period) & ((code == 0) | listed),
         tips,
         (employee_tips + other_business_tips) * only_own_business_is_sstb,
     )

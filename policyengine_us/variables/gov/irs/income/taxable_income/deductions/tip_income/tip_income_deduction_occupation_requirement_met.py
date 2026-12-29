@@ -2,9 +2,22 @@ from policyengine_us.model_api import *
 
 
 def is_sstb_for_tip_income_deduction(person, period):
-    return person("business_is_sstb", period) | (
-        person("sstb_self_employment_income", period) != 0
+    service = person("sstb_self_employment_income", period)
+    # A loss with no other source can only support zero business tips.
+    # Otherwise preserve the job split and separate business limits.
+    sole_loss = (
+        (service < 0)
+        & (person("employment_income", period) <= 0)
+        & (person("self_employment_tip_income", period) != 0)
+        & (person("reported_qualified_business_tips", period) <= 0)
+        & (person("self_employment_income", period) <= 0)
+        & (person("farm_operations_income", period) <= 0)
+        & (person("partnership_income", period) <= 0)
+        & (person("s_corp_income", period) <= 0)
+        & (person("partnership_s_corp_income", period) <= 0)
+        & (person("partnership_self_employment_net_earnings", period) <= 0)
     )
+    return person("business_is_sstb", period) | (service > 0) | sole_loss
 
 
 class tip_income_deduction_occupation_requirement_met(Variable):
