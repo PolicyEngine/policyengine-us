@@ -5837,6 +5837,7 @@ candidates:
     - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_low_income_credit_potential.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10050
+    - https://github.com/PolicyEngine/policyengine-us/pull/13889
   state: ruled
   note: Read the 2010 amendment to reach claimable filers whom nobody claims; a claimed filer nearly always already
     could be claimed. DOR's 2025 and 2026 IT-511 booklets support this reading. PE-US excludes the claimable filer
@@ -5937,7 +5938,8 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ga/tax/income/deductions/ga_deductions.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13889
   state: unreviewed
   note: PE-US removes only the section 164 deduction above the cap. ga_itemized_deductions_adjustment stays an
     input for the other Line 12b items, such as investment interest for income Georgia exempts.
