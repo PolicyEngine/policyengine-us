@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.co.ccap.co_ccap_child_in_part_time_car
 )
 from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_full_time_daily_rate import (
     rate_county,
+    reports_adams,
 )
 from policyengine_us.variables.gov.states.co.ccap.rates.co_ccap_provider_type import (
     COCCAPProviderType,
@@ -39,26 +40,33 @@ class co_ccap_daily_rate(Variable):
         cents = np.round(full_time_rate * 100) * np.round(unit * 100) / 100
         regular = np.floor(cents + 0.5) / 100
 
-        # The after-school price already covers a part-time day. Reported
-        # hours or days do not rule it out as they do for the fee imputation.
+        # The plan gives one daily ceiling regardless of care unit.
         p = parameters(period).gov.states.co.ccap.rates
+        rates = p.after_school.TIER_1_2
+        if "ADAMS_COUNTY_CO" not in rates:
+            return regular
+        rate = rates.ADAMS_COUNTY_CO
+        if rate <= 0:
+            return regular
         year = period.this_year
+        # Without days the model assumes five days a week. Keep the
+        # regular estimate when the actual schedule is unknown.
+        days_reported = (person("childcare_days_per_week", year) > 0) | (
+            person("childcare_attending_days_per_month", year) > 0
+        )
         after_school = (
-            person("is_in_k12_school", year)
-            & (person("age", year) >= FIRST_GRADE_AGE)
+            days_reported
+            & person("is_in_k12_school", year)
+            & (person("age_in_month", period) >= FIRST_GRADE_AGE)
             & (person("after_school_expenses", year) > 0)
             & (person("co_ccap_childcare_charges", period) == 0)
-            & (unit == p.care_unit.amounts[0])
             & (
                 person("co_ccap_provider_type", period)
                 == COCCAPProviderType.LICENSED_CENTER
             )
             & (person("co_ccap_quality_tier", period) == COCCAPQualityTier.TIER_1_2)
         )
-        # Only counties with a separate price appear in this table.
-        rates = p.after_school.TIER_1_2
-        county = rate_county(person, period)
-        for name in rates:
-            rate = rates[name]
-            regular = where(after_school & (county == name) & (rate > 0), rate, regular)
-        return regular
+        adams = reports_adams(person, year) & (
+            rate_county(person, period) == "ADAMS_COUNTY_CO"
+        )
+        return where(after_school & adams, rate, regular)

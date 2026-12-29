@@ -232,10 +232,11 @@
         state_code: CO
   output:
     co_ccap_child_eligible: [false, true, true]
-    # Adams after-school care costs $22.95 x 260 = $5,967 annually,
-    # or $497.25 a month, below the $500 charge.
-    # $958.53 + $497.25 - $200 = $1,255.78.
-    co_ccap_subsidy: 1_255.78
+    # Care after school alone reads the part-time unit, so the 12-year-old's
+    # Adams school-age rate is 37.33 x 0.55 = 20.53 a day, or 20.53 x 260 /
+    # 12 = $444.82 a month, below the $500 charge.
+    # $958.53 + $444.82 - $200 = $1,203.35.
+    co_ccap_subsidy: 1_203.35
 
 - name: Case 8, a teenager's charge doesn't absorb a fee above the eligible child's charge.
   period: 2026-01
@@ -801,7 +802,7 @@
     co_ccap_subsidy: 348
     co_ccap_charges_above_rate: 0
 
-- name: Six hours uses the full-time rate and fee.
+- name: Six hours keeps the full-time fee and the after-school ceiling.
   period: 2025-10
   absolute_error_margin: 0.01
   input:
@@ -819,7 +820,7 @@
         state_code: {2025: CO}
         county: {2025: ADAMS_COUNTY_CO}
   output:
-    # $37.33 x 16 covers $352. The full fee is $10.
+    # $22.95 x 16 covers $352. The full fee is $10.
     co_ccap_subsidy: 342
     co_ccap_charges_above_rate: 0
 
@@ -845,3 +846,107 @@
     # $20.53 x 16 - $5. The provider absorbs $362 - $328.48.
     co_ccap_subsidy: 323.48
     co_ccap_charges_above_rate: 33.52
+
+- name: A blank county keeps the regular ceiling alongside an identified Adams family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &worker {age: 32, employment_income: 12_000}
+      child_a: &pupil
+        age: 8
+        childcare_hours_per_day: 3
+        childcare_attending_days_per_month: 16
+        co_quality_rating_of_child_care_facility: 1
+        after_school_expenses: 4_800
+      parent_b: *worker
+      child_b: *pupil
+    households:
+      blank: {members: &a [parent_a, child_a], state_code: CO}
+      adams: {members: &b [parent_b, child_b], state_code: CO, county: ADAMS_COUNTY_CO}
+    spm_units: &separate
+      first: {members: *a}
+      second: {members: *b}
+    families: *separate
+    tax_units: *separate
+    marital_units: &singles
+      one: {members: [parent_a]}
+      two: {members: [child_a]}
+      three: {members: [parent_b]}
+      four: {members: [child_b]}
+  output:
+    # Blank: $37.33 x 55% rounds to $20.53. 12 x ($20.53 x 16 - $5).
+    # Adams: 12 x ($22.95 x 16 - $5). Both ceilings bind below $400.
+    co_ccap_subsidy: [3_881.76, 4_346.40]
+
+- name: Adams five days weekly and twelve monthly across the October change.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *worker
+      child_a: &weekly
+        age: 8
+        childcare_hours_per_day: 3
+        childcare_days_per_week: 5
+        after_school_expenses: 6_000
+      parent_b: *worker
+      child_b: &monthly
+        <<: *weekly
+        childcare_days_per_week: 0
+        childcare_attending_days_per_month: 12
+    households: &locations
+      first: {members: *a, state_code: CO, county_str: ADAMS_COUNTY_CO}
+      second: {members: *b, state_code: CO, county_fips: "08001"}
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    marital_units: *singles
+  output:
+    # (9 x $19.16 + 3 x $22.95) x (260/12 or 12 days) - 12 x $5.
+    co_ccap_subsidy: [5_167.95, 2_835.48]
+
+- name: Adams five days weekly and twelve monthly for a full year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: *worker
+      child_a: *weekly
+      parent_b: *worker
+      child_b: *monthly
+    households: *locations
+    spm_units: *separate
+    families: *separate
+    tax_units: *separate
+    marital_units: *singles
+  output:
+    # $22.95 x (260 or 144 days) - 12 x $5.
+    co_ccap_subsidy: [5_907, 3_244.80]
+
+- name: Six-hour Adams days use the after-school ceiling with the full fee.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: {<<: *pupil, childcare_hours_per_day: 6}
+    households:
+      home: {members: [parent, child], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    # $37.33 x 16 would cover $400. Instead pay 12 x ($22.95 x 16 - $10).
+    co_ccap_subsidy: 4_286.40
+
+- name: Missing days cannot distinguish a five-day week from twelve days a month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: {<<: *weekly, childcare_days_per_week: 0}
+    households:
+      home: {members: [parent, child], state_code: CO, county: ADAMS_COUNTY_CO}
+  output:
+    # Keep the regular estimate of $20.53 x 260 - 12 x $5. Applying
+    # $22.95 to 260 assumed days would widen the error for 144 days.
+    co_ccap_subsidy: 5_277.80
