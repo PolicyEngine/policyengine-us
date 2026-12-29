@@ -259,3 +259,303 @@
     ga_chip_premium:
       2026-07: 11
     chip_premium: 132
+
+# Manual 2194 includes the lower endpoint. Each triple is one cent below,
+# exactly at and one cent above the annual threshold, with 12 monthly payments.
+
+- name: Georgia PeachCare for 1 child around 159 percent FPL at $34407.60.
+  period: 2026
+  input:
+    people:
+      below_parent: {age: 35, employment_income: 34407.59, is_chip_eligible_child: false}
+      below_child1: {age: 10, is_chip_eligible_child: true}
+      at_parent: {age: 35, employment_income: 34407.60, is_chip_eligible_child: false}
+      at_child1: {age: 10, is_chip_eligible_child: true}
+      above_parent: {age: 35, employment_income: 34407.61, is_chip_eligible_child: false}
+      above_child1: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      below:
+        members: [below_parent, below_child1]
+      at:
+        members: [at_parent, at_child1]
+      above:
+        members: [above_parent, above_child1]
+    households:
+      below:
+        members: [below_parent, below_child1]
+        state_code: GA
+      at:
+        members: [at_parent, at_child1]
+        state_code: GA
+      above:
+        members: [above_parent, above_child1]
+        state_code: GA
+  output:
+    ga_chip_premium: [132, 264, 264]
+
+- name: Georgia PeachCare for 1 child around 171 percent FPL at $37004.40.
+  period: 2026
+  input:
+    people:
+      below_parent: {age: 35, employment_income: 37004.39, is_chip_eligible_child: false}
+      below_child1: {age: 10, is_chip_eligible_child: true}
+      at_parent: {age: 35, employment_income: 37004.40, is_chip_eligible_child: false}
+      at_child1: {age: 10, is_chip_eligible_child: true}
+      above_parent: {age: 35, employment_income: 37004.41, is_chip_eligible_child: false}
+      above_child1: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      below:
+        members: [below_parent, below_child1]
+      at:
+        members: [at_parent, at_child1]
+      above:
+        members: [above_parent, above_child1]
+    households:
+      below:
+        members: [below_parent, below_child1]
+        state_code: GA
+      at:
+        members: [at_parent, at_child1]
+        state_code: GA
+      above:
+        members: [above_parent, above_child1]
+        state_code: GA
+  output:
+    ga_chip_premium: [264, 288, 288]
+
+- name: Georgia PeachCare for 2 children around 191 percent FPL at $52181.20.
+  period: 2026
+  input:
+    people:
+      below_parent: {age: 35, employment_income: 52181.19, is_chip_eligible_child: false}
+      below_child1: {age: 10, is_chip_eligible_child: true}
+      below_child2: {age: 10, is_chip_eligible_child: true}
+      at_parent: {age: 35, employment_income: 52181.20, is_chip_eligible_child: false}
+      at_child1: {age: 10, is_chip_eligible_child: true}
+      at_child2: {age: 10, is_chip_eligible_child: true}
+      above_parent: {age: 35, employment_income: 52181.21, is_chip_eligible_child: false}
+      above_child1: {age: 10, is_chip_eligible_child: true}
+      above_child2: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      below:
+        members: [below_parent, below_child1, below_child2]
+      at:
+        members: [at_parent, at_child1, at_child2]
+      above:
+        members: [above_parent, above_child1, above_child2]
+    households:
+      below:
+        members: [below_parent, below_child1, below_child2]
+        state_code: GA
+      at:
+        members: [at_parent, at_child1, at_child2]
+        state_code: GA
+      above:
+        members: [above_parent, above_child1, above_child2]
+        state_code: GA
+  output:
+    ga_chip_premium: [576, 696, 696]
+
+- name: Georgia PeachCare for 4 children around 211 percent FPL at $81614.80.
+  period: 2026
+  input:
+    people:
+      below_parent: {age: 35, employment_income: 81614.79, is_chip_eligible_child: false}
+      below_child1: {age: 10, is_chip_eligible_child: true}
+      below_child2: {age: 10, is_chip_eligible_child: true}
+      below_child3: {age: 10, is_chip_eligible_child: true}
+      below_child4: {age: 10, is_chip_eligible_child: true}
+      at_parent: {age: 35, employment_income: 81614.80, is_chip_eligible_child: false}
+      at_child1: {age: 10, is_chip_eligible_child: true}
+      at_child2: {age: 10, is_chip_eligible_child: true}
+      at_child3: {age: 10, is_chip_eligible_child: true}
+      at_child4: {age: 10, is_chip_eligible_child: true}
+      above_parent: {age: 35, employment_income: 81614.81, is_chip_eligible_child: false}
+      above_child1: {age: 10, is_chip_eligible_child: true}
+      above_child2: {age: 10, is_chip_eligible_child: true}
+      above_child3: {age: 10, is_chip_eligible_child: true}
+      above_child4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      below:
+        members: [below_parent, below_child1, below_child2, below_child3, below_child4]
+      at:
+        members: [at_parent, at_child1, at_child2, at_child3, at_child4]
+      above:
+        members: [above_parent, above_child1, above_child2, above_child3, above_child4]
+    households:
+      below:
+        members: [below_parent, below_child1, below_child2, below_child3, below_child4]
+        state_code: GA
+      at:
+        members: [at_parent, at_child1, at_child2, at_child3, at_child4]
+        state_code: GA
+      above:
+        members: [above_parent, above_child1, above_child2, above_child3, above_child4]
+        state_code: GA
+  output:
+    ga_chip_premium: [696, 768, 768]
+
+- name: Georgia PeachCare for 4 children around 232 percent FPL at $89737.60.
+  period: 2026
+  input:
+    people:
+      below_parent: {age: 35, employment_income: 89737.59, is_chip_eligible_child: false}
+      below_child1: {age: 10, is_chip_eligible_child: true}
+      below_child2: {age: 10, is_chip_eligible_child: true}
+      below_child3: {age: 10, is_chip_eligible_child: true}
+      below_child4: {age: 10, is_chip_eligible_child: true}
+      at_parent: {age: 35, employment_income: 89737.60, is_chip_eligible_child: false}
+      at_child1: {age: 10, is_chip_eligible_child: true}
+      at_child2: {age: 10, is_chip_eligible_child: true}
+      at_child3: {age: 10, is_chip_eligible_child: true}
+      at_child4: {age: 10, is_chip_eligible_child: true}
+      above_parent: {age: 35, employment_income: 89737.61, is_chip_eligible_child: false}
+      above_child1: {age: 10, is_chip_eligible_child: true}
+      above_child2: {age: 10, is_chip_eligible_child: true}
+      above_child3: {age: 10, is_chip_eligible_child: true}
+      above_child4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      below:
+        members: [below_parent, below_child1, below_child2, below_child3, below_child4]
+      at:
+        members: [at_parent, at_child1, at_child2, at_child3, at_child4]
+      above:
+        members: [above_parent, above_child1, above_child2, above_child3, above_child4]
+    households:
+      below:
+        members: [below_parent, below_child1, below_child2, below_child3, below_child4]
+        state_code: GA
+      at:
+        members: [at_parent, at_child1, at_child2, at_child3, at_child4]
+        state_code: GA
+      above:
+        members: [above_parent, above_child1, above_child2, above_child3, above_child4]
+        state_code: GA
+  output:
+    ga_chip_premium: [768, 864, 864]
+
+- name: Georgia PeachCare caps four children at 64 dollars a month just below 232 percent FPL.
+  period: 2026
+  input:
+    people:
+      calculated_parent: {age: 35, employment_income: 89737.59, is_chip_eligible_child: false}
+      calculated_child1: {age: 10, is_chip_eligible_child: true}
+      calculated_child2: {age: 10, is_chip_eligible_child: true}
+      calculated_child3: {age: 10, is_chip_eligible_child: true}
+      calculated_child4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      calculated:
+        members: [calculated_parent, calculated_child1, calculated_child2, calculated_child3, calculated_child4]
+    households:
+      calculated:
+        members: [calculated_parent, calculated_child1, calculated_child2, calculated_child3, calculated_child4]
+        state_code: GA
+  output:
+    ga_chip_premium: 768
+
+- name: Georgia PeachCare uses an entered 232 percent only for the family that supplied it.
+  period: 2026
+  input:
+    people:
+      calculated_parent: {age: 35, employment_income: 89737.59, is_chip_eligible_child: false}
+      calculated_child1: {age: 10, is_chip_eligible_child: true}
+      calculated_child2: {age: 10, is_chip_eligible_child: true}
+      calculated_child3: {age: 10, is_chip_eligible_child: true}
+      calculated_child4: {age: 10, is_chip_eligible_child: true}
+      entered_parent: {age: 35, employment_income: 89737.59, is_chip_eligible_child: false}
+      entered_child1: {age: 10, is_chip_eligible_child: true}
+      entered_child2: {age: 10, is_chip_eligible_child: true}
+      entered_child3: {age: 10, is_chip_eligible_child: true}
+      entered_child4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      calculated:
+        members: [calculated_parent, calculated_child1, calculated_child2, calculated_child3, calculated_child4]
+      entered:
+        members: [entered_parent, entered_child1, entered_child2, entered_child3, entered_child4]
+        tax_unit_medicaid_income_level: 2.32
+    households:
+      calculated:
+        members: [calculated_parent, calculated_child1, calculated_child2, calculated_child3, calculated_child4]
+        state_code: GA
+      entered:
+        members: [entered_parent, entered_child1, entered_child2, entered_child3, entered_child4]
+        state_code: GA
+  output:
+    ga_chip_premium: [768, 864]
+
+- name: Georgia PeachCare adds two wages to $102915.19 one cent below 232 percent FPL.
+  period: 2026
+  input:
+    people:
+      calculated_parent: {age: 35, employment_income: 28612.24, is_chip_eligible_child: false}
+      spouse: {age: 35, employment_income: 74302.95, is_chip_eligible_child: false}
+      calculated_child1: {age: 10, is_chip_eligible_child: true}
+      calculated_child2: {age: 10, is_chip_eligible_child: true}
+      calculated_child3: {age: 10, is_chip_eligible_child: true}
+      calculated_child4: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      calculated:
+        members: [calculated_parent, spouse, calculated_child1, calculated_child2, calculated_child3, calculated_child4]
+    households:
+      calculated:
+        members: [calculated_parent, spouse, calculated_child1, calculated_child2, calculated_child3, calculated_child4]
+        state_code: GA
+  output:
+    ga_chip_premium: 768
+
+# For ten people, $67,080 x 232% = $155,625.60. The cent below and
+# the exact cutoff have the same stored wage but different family caps.
+
+- name: Georgia PeachCare preserves distinct wages at the ten-person 232 percent cutoff.
+  period: 2026
+  input:
+    people:
+      below_parent: {age: 35, employment_income: 155625.59, is_chip_eligible_child: false}
+      below_child1: {age: 10, is_chip_eligible_child: true}
+      below_child2: {age: 10, is_chip_eligible_child: true}
+      below_child3: {age: 10, is_chip_eligible_child: true}
+      below_child4: {age: 10, is_chip_eligible_child: true}
+      below_child5: {age: 10, is_chip_eligible_child: true}
+      below_child6: {age: 10, is_chip_eligible_child: true}
+      below_child7: {age: 10, is_chip_eligible_child: true}
+      below_child8: {age: 10, is_chip_eligible_child: true}
+      below_child9: {age: 10, is_chip_eligible_child: true}
+      at_parent: {age: 35, employment_income: 155625.60, is_chip_eligible_child: false}
+      at_child1: {age: 10, is_chip_eligible_child: true}
+      at_child2: {age: 10, is_chip_eligible_child: true}
+      at_child3: {age: 10, is_chip_eligible_child: true}
+      at_child4: {age: 10, is_chip_eligible_child: true}
+      at_child5: {age: 10, is_chip_eligible_child: true}
+      at_child6: {age: 10, is_chip_eligible_child: true}
+      at_child7: {age: 10, is_chip_eligible_child: true}
+      at_child8: {age: 10, is_chip_eligible_child: true}
+      at_child9: {age: 10, is_chip_eligible_child: true}
+      above_parent: {age: 35, employment_income: 155625.61, is_chip_eligible_child: false}
+      above_child1: {age: 10, is_chip_eligible_child: true}
+      above_child2: {age: 10, is_chip_eligible_child: true}
+      above_child3: {age: 10, is_chip_eligible_child: true}
+      above_child4: {age: 10, is_chip_eligible_child: true}
+      above_child5: {age: 10, is_chip_eligible_child: true}
+      above_child6: {age: 10, is_chip_eligible_child: true}
+      above_child7: {age: 10, is_chip_eligible_child: true}
+      above_child8: {age: 10, is_chip_eligible_child: true}
+      above_child9: {age: 10, is_chip_eligible_child: true}
+    tax_units:
+      below:
+        members: [below_parent, below_child1, below_child2, below_child3, below_child4, below_child5, below_child6, below_child7, below_child8, below_child9]
+      at:
+        members: [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8, at_child9]
+      above:
+        members: [above_parent, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8, above_child9]
+    households:
+      below:
+        members: [below_parent, below_child1, below_child2, below_child3, below_child4, below_child5, below_child6, below_child7, below_child8, below_child9]
+        state_code: GA
+      at:
+        members: [at_parent, at_child1, at_child2, at_child3, at_child4, at_child5, at_child6, at_child7, at_child8, at_child9]
+        state_code: GA
+      above:
+        members: [above_parent, above_child1, above_child2, above_child3, above_child4, above_child5, above_child6, above_child7, above_child8, above_child9]
+        state_code: GA
+  output:
+    ga_chip_premium: [768, 864, 864]

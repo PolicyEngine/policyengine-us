@@ -1,0 +1,1 @@
+Correct Georgia PeachCare premiums and family caps at inclusive income limits. Using annual tax-unit Medicaid MAGI in cents fixes a $24 annual undercharge at 171% of poverty and a $96 annual overcharge one cent below 232% in 2026. A directly entered income ratio still determines that tax unit’s tier.
