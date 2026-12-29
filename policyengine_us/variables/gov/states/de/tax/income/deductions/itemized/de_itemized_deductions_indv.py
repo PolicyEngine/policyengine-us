@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    payments_count_on_return,
+)
 
 
 # The person-level expenses each itemized deduction is built from. A deduction
@@ -19,8 +22,6 @@ EXPENSE_SOURCES = {
 # Deductions that count only the head's and spouse's expenses, so a
 # dependent's expense leaves nothing unallocated.
 FILER_ONLY_DEDUCTIONS = (
-    "de_capped_real_estate_tax",
-    "charitable_deduction",
     "wagering_losses_deduction",
     "itemized_educator_expense_deduction",
 )
@@ -183,7 +184,12 @@ class de_itemized_deductions_indv(Variable):
                 ) * _share(filer_premium_expense, total_premium_expense)
                 amount = max_(amount - premiums, 0)
             expense = add(person, period, expense_sources)
-            if deduction in FILER_ONLY_DEDUCTIONS:
+            if deduction in ("de_capped_real_estate_tax", "charitable_deduction"):
+                expense = (
+                    payments_count_on_return(person.tax_unit.reference_entity, period)
+                    * expense
+                )
+            elif deduction in FILER_ONLY_DEDUCTIONS:
                 expense = head_or_spouse * expense
             total_expense = person.tax_unit.sum(expense)
             traced = amount * _share(head_or_spouse * expense, total_expense)

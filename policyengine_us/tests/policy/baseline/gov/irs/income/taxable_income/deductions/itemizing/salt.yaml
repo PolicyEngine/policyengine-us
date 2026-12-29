@@ -163,7 +163,8 @@
     real_estate_taxes: 8_000
     charitable_cash_donations: 20_000
   output:
-    # Restoring 8,000 at 32% reduces 54,486.50 by 2,560.
+    # 260,000 - 28,000 = 232,000.
+    # 39,110.50 + 32% x (232,000 - 191,950) = 51,926.50.
     income_tax: 51_926.50
 
 - name: Nebraska excludes a dependent's 4,500 when comparing SALT elections
