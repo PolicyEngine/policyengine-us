@@ -1,0 +1,1 @@
+Let North Dakota TANF families say whether CCAP pays for their child care (`nd_tanf_ccap_pays_for_care`). If it pays nothing, their cost comes off and the model counts no CCAP benefit. Count a documented North Dakota TANF certification (`nd_tanf_certified_eligible`) for Head Start and WIC, also in months without a payment.

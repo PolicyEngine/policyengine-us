@@ -18900,6 +18900,7 @@ candidates:
     - policyengine_us/variables/gov/states/nd/dhs/tanf/nd_tanf.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11403
+    - https://github.com/PolicyEngine/policyengine-us/pull/11473
   state: ruled
   note: The amended regulation and Release 26.1 remove the cap effective April 1, 2026. The TANF case "From April 2026 the child care deduction has no CCAP cap." pins the regulation's reading. The manual excerpt is in source_conflicts/sources/us-nd/tanf-manual-400-19-55-30-10.txt.
 - id: us-nd:tanf-co-resident-minor-parent-earnings
