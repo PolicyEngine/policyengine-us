@@ -992,14 +992,14 @@
   period: 2026-12
   input:
     people:
-      parent: {age: 38, person_id: 1, hi_tanf_nonparticipating_adult_child: true}
-      spouse: {age: 35, hi_tanf_nonparticipating_adult_child: true}
-      pupil: {age: 18, parent_1_id: 1, is_in_secondary_school: true, hi_tanf_nonparticipating_adult_child: true}
+      parent: {age: {2026: 38}, person_id: {2026: 1}, hi_tanf_nonparticipating_adult_child: true}
+      spouse: {age: {2026: 35}, hi_tanf_nonparticipating_adult_child: true}
+      pupil: {age: {2026: 18}, parent_1_id: {2026: 1}, is_in_secondary_school: {2026: true}, hi_tanf_nonparticipating_adult_child: true}
     marital_units:
       parents: {members: [parent, spouse]}
       student: {members: [pupil]}
     households:
-      home: {members: [parent, spouse, pupil], state_code: HI}
+      home: {members: [parent, spouse, pupil], state_code: {2026: HI}}
   output:
     hi_tanf_unit_member: [true, true, true]
     hi_tanf: 788
@@ -1026,14 +1026,14 @@
   period: 2026-12
   input:
     people:
-      split: {age: 29, is_pregnant: true, current_pregnancy_month: 9}
-      spouse: {age: 30, employment_income: {2026: 10_800}}
-      together: {age: 29, is_pregnant: true, current_pregnancy_month: 9}
-      included: {age: 30, employment_income: {2026: 10_800}}
-      apart: {age: 29, is_pregnant: true, current_pregnancy_month: 9}
-      absent: {age: 30, employment_income: {2026: 10_800}}
-      single: {age: 29, is_pregnant: true, current_pregnancy_month: 9}
-      partner: {age: 30, employment_income: {2026: 10_800}}
+      split: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      spouse: {age: {2026: 30}, employment_income: {2026: 10_800}}
+      together: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      included: {age: {2026: 30}, employment_income: {2026: 10_800}}
+      apart: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      absent: {age: {2026: 30}, employment_income: {2026: 10_800}}
+      single: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      partner: {age: {2026: 30}, employment_income: {2026: 10_800}}
     marital_units:
       a: {members: [split, spouse]}
       b: {members: [together, included]}
@@ -1048,11 +1048,11 @@
       elsewhere: {members: [absent]}
       d: {members: [single, partner]}
     households:
-      a: {members: [split, spouse], state_code: HI}
-      b: {members: [together, included], state_code: HI}
-      c: {members: [apart], state_code: HI}
-      elsewhere: {members: [absent], state_code: HI}
-      d: {members: [single, partner], state_code: HI}
+      a: {members: [split, spouse], state_code: {2026: HI}}
+      b: {members: [together, included], state_code: {2026: HI}}
+      c: {members: [apart], state_code: {2026: HI}}
+      elsewhere: {members: [absent], state_code: {2026: HI}}
+      d: {members: [single, partner], state_code: {2026: HI}}
   output:
     # Deem 900 - 180 - (784 - 582) = 518 only to each resident spouse's applicant.
     hi_tanf_gross_income: [900, 900, 900, 0, 900, 0]
@@ -1065,13 +1065,13 @@
   period: 2026-12
   input:
     people:
-      parent: {age: 40}
-      child: {age: 8}
-      sibling: {age: 20, receives_ssi: true, hi_tanf_nonparticipating_adult_child: true, tanf_gross_unearned_income: 300}
+      parent: {age: {2026: 40}}
+      child: {age: {2026: 8}}
+      sibling: {age: {2026: 20}, receives_ssi: true, hi_tanf_nonparticipating_adult_child: true, tanf_gross_unearned_income: 300}
     spm_units:
       home: {members: [parent, child, sibling], spm_unit_size: {2026: 3}}
     households:
-      home: {members: [parent, child, sibling], state_code: HI}
+      home: {members: [parent, child, sibling], state_code: {2026: HI}}
   output:
     hi_tanf_standard_of_need: 1_265
     hi_tanf_gross_income: 0
@@ -1081,10 +1081,10 @@
   period: 2026-12
   input:
     people:
-      applicant: {age: 29, is_pregnant: true, current_pregnancy_month: 9}
-      spouse: {age: 30, tanf_gross_unearned_income: 300}
-      child: {age: 8}
-      other: {age: 35, is_pregnant: true, current_pregnancy_month: 9}
+      applicant: {age: {2026: 29}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      spouse: {age: {2026: 30}, tanf_gross_unearned_income: 300}
+      child: {age: {2026: 8}}
+      other: {age: {2026: 35}, is_pregnant: {2026: true}, current_pregnancy_month: 9}
     marital_units:
       couple: {members: [applicant, spouse]}
       child: {members: [child]}
@@ -1094,7 +1094,7 @@
       b: {members: [spouse, child]}
       c: {members: [other]}
     households:
-      home: {members: [applicant, spouse, child, other], state_code: HI}
+      home: {members: [applicant, spouse, child, other], state_code: {2026: HI}}
   output:
     # Spouse keeps $202 for deeming. The spouse's own grant still counts $300.
     hi_tanf_gross_income: [300, 300, 0]
