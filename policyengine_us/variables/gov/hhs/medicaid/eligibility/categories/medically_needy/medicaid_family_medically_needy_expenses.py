@@ -13,7 +13,7 @@ class medicaid_family_medically_needy_expenses(Variable):
         "third-party payments except qualifying state or local public funds. "
         "Florida can count paid and unpaid bills, including an unpaid balance "
         "not previously applied to a successful spenddown. "
-        "For Texas include eligible unpaid bills and qualifying payments in a potential eligibility month. "
+        "Texas counts eligible unpaid bills, qualifying payments and eligible public agency payments in a potential eligibility month. "
         "Annual out-of-pocket totals do not establish eligibility or dates."
     )
     reference = (

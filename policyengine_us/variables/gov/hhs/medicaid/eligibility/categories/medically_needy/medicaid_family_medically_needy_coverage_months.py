@@ -62,7 +62,6 @@ class medicaid_family_medically_needy_coverage_months(Variable):
         )
         family_months = transitional_months(person, period)
         pregnant = groups.pregnant[state].astype(bool) & person("is_pregnant", period)
-        chip_first = person("tx_medicaid_medically_needy_chip_eligible", period)
         protected = np.zeros(state.shape, dtype=bool)
         months = np.zeros(state.shape, dtype=int)
         for month in period.get_subperiods(MONTH):
@@ -74,7 +73,7 @@ class medicaid_family_medically_needy_coverage_months(Variable):
             )
             texas = (
                 in_tx
-                & ~chip_first
+                & ~person("tx_medicaid_medically_needy_chip_eligible", month)
                 & person("tx_medicaid_family_medically_needy_eligible", month)
             )
             qualifies = (
