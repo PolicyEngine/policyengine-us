@@ -69,15 +69,10 @@ def table_copay(spm_unit, period, parameters):
     row = min_(max_(family_size, 1), len(band_starts)) - 1
     band = (countable_income[:, None] >= band_starts[row]).sum(axis=1) - 1
     guideline_year = period.start.year - ccdf.income.fpg_year_lag
-    tree = spm_unit.simulation.tax_benefit_system.parameters
-    tables = tree.get_child("gov.states.in.fssa.ccdf.copay.monthly_band_starts")
-    latest = max(
-        entry.instant_str
-        for entry in tables.values_list
-        if entry.instant_str <= effective
-    )
-    if guideline_year > int(latest[:4]):
-        # Estimate only when the applicable guideline postdates the table.
+    # A table that changed since the start of the guideline year takes
+    # precedence. Estimate only when Indiana still carries the older bands.
+    before = parameters(f"{guideline_year - 1}-12-31").gov.states["in"].fssa.ccdf
+    if p.monthly_band_starts == before.copay.monthly_band_starts:
         income = projected_income(
             spm_unit, period, ccdf.income.sources, countable_income
         )
