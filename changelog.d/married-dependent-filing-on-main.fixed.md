@@ -1,1 +1,1 @@
-Correct Medicaid and ACA household income by testing married dependents on the couple's combined income and ignoring the claiming taxpayer's spouse-itemization flag.
+Medicaid and ACA now test a married dependent's combined income with an unclaimed spouse and ignore the claiming parent's spouse-itemization flag. In 2025, a parent earning $40,000 who claims a child earning $17,000 has annual household income of $40,000 instead of $57,000 when the child lives with a spouse who has no income and files no return.
