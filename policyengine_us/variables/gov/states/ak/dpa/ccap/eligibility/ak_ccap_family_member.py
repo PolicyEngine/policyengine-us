@@ -44,6 +44,9 @@ def ccap_family(person, period, parameters):
     settled = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~has_adult)
     if not np.any(settled):
         return settled, settled, ~settled
+    # Manual §4210-2 keeps children through renewal. Named parents remain
+    # in the family regardless of age and have already counted in has_adult.
+    adult = adult & ~minor_at_certification(person, period, parameters)
     named = np.zeros(person.count, dtype=bool)
     named[first[child & (first >= 0)]] = True
     named[second[child & (second >= 0)]] = True
@@ -128,6 +131,52 @@ def ccap_family(person, period, parameters):
     return settled, parents, members
 
 
+MONTHS_CERTIFIED = 12
+# Alaska certified families for six months before July 1, 2017.
+TWELVE_MONTHS_SINCE = np.datetime64("2017-07")
+# Manual 2026, section 4185-6: an application after the first day of a month
+# gets a thirteenth month.
+ADDED_MONTH_SINCE = np.datetime64("2026-12")
+
+
+def months_certified(start):
+    """Count the calendar months of a certification that began on this date."""
+    first = start.astype("datetime64[M]")
+    return MONTHS_CERTIFIED + ((start > first) & (first >= ADDED_MONTH_SINCE))
+
+
+def certification_start(spm_unit, period):
+    """Advance older dates by complete certification periods (7 AAC 41.305(a))."""
+    start = spm_unit("ak_ccap_certification_start_date", period)
+    first = start.astype("datetime64[M]")
+    elapsed = (np.datetime64(period.start.date, "M") - first).astype(int)
+    # A renewal begins on the first of a month, so it runs twelve months.
+    since_renewal = elapsed - months_certified(start)
+    renewed = first + elapsed - since_renewal % MONTHS_CERTIFIED
+    renews = (since_renewal >= 0) & (renewed >= TWELVE_MONTHS_SINCE)
+    return np.where(renews, renewed.astype("datetime64[D]"), start)
+
+
+def months_since_certification(spm_unit, period):
+    """Count months since a running certification began, 0 in its first month or without one."""
+    start = certification_start(spm_unit, period)
+    month = np.datetime64(period.start.date, "M")
+    months = (month - start.astype("datetime64[M]")).astype(int)
+    return np.where((months > 0) & (months < months_certified(start)), months, 0)
+
+
+def minor_at_certification(person, period, parameters):
+    """Use last year's age only for a certification that began last year."""
+    months = months_since_certification(person.spm_unit, period)
+    # Until 2017 a child left the family after the month of the birthday
+    # (manual of December 2011, section 300).
+    previous_year = (months >= period.start.month) & (period.start.year >= 2018)
+    if not np.any(previous_year):
+        return previous_year
+    adult_age = parameters(period).gov.states.ak.dpa.ccap.age_threshold.adult
+    return previous_year & (person("age", period.this_year.offset(-1)) < adult_age)
+
+
 def ccap_smi(spm_unit, period, parameters):
     """Keep entered SMI, adjusting its size factor only for excluded members."""
     size = spm_unit("spm_unit_size", period.this_year)
@@ -152,7 +201,11 @@ class ak_ccap_family_member(Variable):
     )
     definition_period = MONTH
     defined_for = StateCode.AK
-    reference = "https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=195"
+    reference = (
+        "https://health.alaska.gov/media/igiccwuf/child-care-assistance-program-policies-and-procedures.pdf#page=195",
+        "https://web.archive.org/web/20170630090223/http://dhss.alaska.gov/dpa/Documents/dpa/programs/ccare/Documents/Manuals-Brochures/Child-Care-Assistance-Policy-Procedure-Manual.pdf#page=88",
+        "https://web.archive.org/web/20170930092857/http://dhss.alaska.gov/dpa/Documents/dpa/programs/ccare/Documents/Manuals-Brochures/Child-Care-Assistance-Program-Policies-and-Procedures.pdf#page=136",
+    )
 
     def formula(person, period, parameters):
         # Manual §4070-4 A.1 excludes co-resident extended family. Without
