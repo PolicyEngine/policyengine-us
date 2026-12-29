@@ -54,17 +54,27 @@ def _countable_cash(spm_unit, period):
     if supplied:
         entered = _entered_units(spm_unit, name, year)
         total = spm_unit(name, year)
+        # An entry made after the situation was built isn't in it.
+        entered = entered | (total > 0)
         if entered.all():
             return total
 
     person = spm_unit.members
-    # 468 NAC 2-008.05. Keep deemed parents and ambiguous adults.
+    # 468 NAC 2-008.05. Keep deemed parents and ambiguous adults: somebody left
+    # out for immigration status can be the parent, so for them only a parent id
+    # shows a grown child.
     linked = (person("co_resident_parent_1_index", year) >= 0) | (
         person("co_resident_parent_2_index", year) >= 0
     )
     excluded = (
         person("is_adult", year)
-        & (linked | person("is_tax_unit_dependent", year))
+        & (
+            linked
+            | (
+                person("is_tax_unit_dependent", year)
+                & person("is_citizen_or_legal_immigrant", year)
+            )
+        )
         & ~person("ne_adc_unit_member", period)
         & ~person("is_parent", year)
         & ~person("ne_adc_caretaker", year)

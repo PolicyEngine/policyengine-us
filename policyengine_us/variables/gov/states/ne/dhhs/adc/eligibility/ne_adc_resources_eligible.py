@@ -25,7 +25,7 @@ class ne_adc_resources_eligible(Variable):
         real_estate_equity = spm_unit("ne_adc_countable_real_estate_equity", period)
         name = "ne_adc_countable_cash_assets"
         if has_input_for_period(spm_unit.simulation, name, period):
-            entered = _entered_units(spm_unit, name, period)
+            entered = _entered_units(spm_unit, name, period) | (cash_assets > 0)
             if not entered.all():
                 cash_assets = where(
                     entered, cash_assets, _countable_cash(spm_unit, period)

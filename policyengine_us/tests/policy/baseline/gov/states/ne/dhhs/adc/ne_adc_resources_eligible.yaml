@@ -154,10 +154,10 @@
         state_code: NE
         household_other_real_estate_equity: 2_499.74
   output:
-    # $3,500.25 + $2,499.74 = $5,999.99. Pay 12 x $897 x 55%.
+    # $3,500.25 + $2,499.74 = $5,999.99. $897 x 55% = $493.35, paid as $493 a month.
     ne_adc_grant_unit_size: 2
     ne_adc_resources_eligible: true
-    ne_adc: 5_920.20
+    ne_adc: 5_916
 
 - name: Two grant members at the combined resource limit
   period: 2026
@@ -174,10 +174,10 @@
         state_code: NE
         household_other_real_estate_equity: 2_499.75
   output:
-    # $3,500.25 + $2,499.75 = $6,000.00. Pay 12 x $897 x 55%.
+    # $3,500.25 + $2,499.75 = $6,000.00. $897 x 55% = $493.35, paid as $493 a month.
     ne_adc_grant_unit_size: 2
     ne_adc_resources_eligible: true
-    ne_adc: 5_920.20
+    ne_adc: 5_916
 
 - name: Only the grown dependent's separate savings are excluded from the child-only grant
   period: 2026
@@ -232,11 +232,11 @@
   output:
     # The parent's savings count through the inclusive $4,000 limit.
     # An entered total (including zero) overrides just that unit's accounts.
-    # Each passing child-only grant pays 12 x $727 x 55% = $4,798.20.
+    # Each passing child-only grant pays $727 x 55% = $399.85, as $399 a month.
     ne_adc_grant_unit_size: [1, 1, 1, 1, 1, 1, 1]
     ne_adc_countable_cash_assets: [0, 5_000, 3_999.99, 4_000, 4_000.01, 5_000, 0]
     ne_adc_resources_eligible: [true, false, true, true, false, false, true]
-    ne_adc: [4_798.20, 0, 4_798.20, 4_798.20, 0, 0, 4_798.20]
+    ne_adc: [4_788, 0, 4_788, 4_788, 0, 0, 4_788]
 
 - name: A direct monthly countable cash entry applies only to its own grant
   period: 2026-01
@@ -259,3 +259,30 @@
     # The first grant has $0 available. The second parent's $5,000 exceeds $4,000.
     ne_adc_grant_unit_size: [1, 1]
     ne_adc_resources_eligible: [true, false]
+
+- name: Savings of an undocumented adult who is somebody's dependent count unless a parent id shows a grown child
+  period: 2026
+  input:
+    people:
+      filer_1: {age: 62, immigration_status: CITIZEN}
+      dependent_1: {age: 30, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true, bank_account_assets: 5_000}
+      child_1: {age: 8, immigration_status: CITIZEN}
+      filer_2: {age: 40, immigration_status: UNDOCUMENTED}
+      dependent_2: {age: 20, immigration_status: CITIZEN, is_tax_unit_dependent: true, bank_account_assets: 5_000}
+      child_2: {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      tax_unit_1: {members: [filer_1, dependent_1, child_1]}
+      tax_unit_2: {members: [filer_2, dependent_2, child_2]}
+    spm_units:
+      spm_unit_0: {members: [filer_1]}
+      spm_unit_1: {members: [dependent_1, child_1]}
+      spm_unit_2: {members: [filer_2, dependent_2, child_2]}
+    households:
+      household_1: {members: [filer_1, dependent_1, child_1], state_code: NE}
+      household_2: {members: [filer_2, dependent_2, child_2], state_code: NE}
+  output:
+    # 468 NAC 2-008.05: a parent left out for immigration status shares their
+    # savings, and $5,000 is above the limit of $4,000 for one member. A grown
+    # child outside the grant doesn't share theirs.
+    ne_adc_countable_cash_assets: [0, 5_000, 0]
+    ne_adc_resources_eligible: [true, false, true]
