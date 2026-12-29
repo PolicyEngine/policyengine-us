@@ -223,3 +223,37 @@
         state_code: WV
   output:
     wv_ccap_copay: 93.5
+
+- name: Appendix A charges the lower daily fee through each printed row top.
+  period: 2026-01
+  input:
+    people:
+      p0: {age: 4, wv_ccap_eligible_child: true, childcare_attending_days_per_month: 1}
+      p1: {age: 4, wv_ccap_eligible_child: true, childcare_attending_days_per_month: 1}
+      p2: {age: 4, wv_ccap_eligible_child: true, childcare_attending_days_per_month: 1}
+      p3: {age: 4, wv_ccap_eligible_child: true, childcare_attending_days_per_month: 1}
+      p4: {age: 4, wv_ccap_eligible_child: true, childcare_attending_days_per_month: 1}
+      p5: {age: 4, wv_ccap_eligible_child: true, childcare_attending_days_per_month: 1}
+      p6: {age: 4, wv_ccap_eligible_child: true, childcare_attending_days_per_month: 1}
+      p7: {age: 4, wv_ccap_eligible_child: true, childcare_attending_days_per_month: 1}
+    spm_units:
+      u0: {members: [p0], spm_unit_size: 2, wv_ccap_countable_income: 1362.99}
+      u1: {members: [p1], spm_unit_size: 2, wv_ccap_countable_income: 1363}
+      u2: {members: [p2], spm_unit_size: 2, wv_ccap_countable_income: 1363.01}
+      u3: {members: [p3], spm_unit_size: 2, wv_ccap_countable_income: 1364}
+      u4: {members: [p4], spm_unit_size: 3, wv_ccap_countable_income: 861}
+      u5: {members: [p5], spm_unit_size: 3, wv_ccap_countable_income: 862}
+      u6: {members: [p6], spm_unit_size: 2, wv_ccap_countable_income: 1533}
+      u7: {members: [p7], spm_unit_size: 2, wv_ccap_countable_income: 1534}
+    households:
+      h0: {members: [p0], state_code: WV}
+      h1: {members: [p1], state_code: WV}
+      h2: {members: [p2], state_code: WV}
+      h3: {members: [p3], state_code: WV}
+      h4: {members: [p4], state_code: WV}
+      h5: {members: [p5], state_code: WV}
+      h6: {members: [p6], state_code: WV}
+      h7: {members: [p7], state_code: WV}
+  output:
+    # Two people at 80% and 90% of $20,440 / 12, three at 40% of $25,820 / 12.
+    wv_ccap_copay: [3.75, 3.75, 4.25, 4.25, 0, 1.25, 4.25, 4.75]
