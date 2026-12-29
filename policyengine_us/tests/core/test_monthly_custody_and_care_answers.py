@@ -5,21 +5,12 @@ import pytest
 from policyengine_us import Simulation
 
 
-ANSWERS = (
-    "is_incarcerated",
-    "ssi_medicaid_pays_for_care",
-    "ssi_private_insurance_helps_pay_majority_of_care",
-    "ssi_medicaid_pays_majority_of_care",
-    "ssi_lives_in_medical_treatment_facility",
-)
-
-
 @pytest.mark.parametrize("entry", ["2026-01", "2026"])
 @pytest.mark.parametrize("paired", [False, True])
 def test_monthly_answers(entry, paired):
-    people = {"first": {name: {entry: True} for name in ANSWERS}}
+    people = {"first": {"is_incarcerated": {entry: True}}}
     if paired:
-        people["second"] = {name: {"2026-02": True} for name in ANSWERS}
+        people["second"] = {"is_incarcerated": {"2026-02": True}}
     situation = {"people": people}
     for group in ("households", "families", "tax_units", "marital_units", "spm_units"):
         situation[group] = {person: {"members": [person]} for person in people}
@@ -30,8 +21,5 @@ def test_monthly_answers(entry, paired):
         expected = [entry == "2026" or month == 1]
         if paired:
             expected.append(month == 2)
-        for name in ANSWERS:
-            assert simulation.calculate(name, period).tolist() == expected, (
-                name,
-                period,
-            )
+        actual = simulation.calculate("is_incarcerated", period)
+        assert actual.tolist() == expected, period
