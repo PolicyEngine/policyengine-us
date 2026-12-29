@@ -659,8 +659,8 @@
         state_code: CO
         in_denver: true
   output:
-    # Program guidelines (May 2026), page 2: a disabled applicant must receive a
-    # public benefit payment, however it is entered.
+    # D.R.M.C. 53-492(k): the disability must qualify for full benefits.
+    # The applicant need not receive a payment.
     # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75.
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 626.75
@@ -704,8 +704,8 @@
         state_code: CO
         in_denver: true
   output:
-    # Program guidelines (May 2026), page 2: a disabled applicant must receive a
-    # public benefit payment, however it is entered.
+    # D.R.M.C. 53-492(k): the disability must qualify for full benefits.
+    # The applicant need not receive a payment.
     # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75.
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 626.75
@@ -749,8 +749,8 @@
         state_code: CO
         in_denver: true
   output:
-    # Program guidelines (May 2026), page 2: a disabled applicant must receive a
-    # public benefit payment, however it is entered.
+    # D.R.M.C. 53-492(k): the disability must qualify for full benefits.
+    # The applicant need not receive a payment.
     # 372 + 628 x (33,650 - 20,000) / 33,650 = 626.75.
     co_denver_property_tax_relief_renter_eligible: true
     co_denver_property_tax_relief: 626.75
@@ -1491,3 +1491,342 @@
     # 130,400 x 1.40 x 0.30 = 54,768.
     co_denver_property_tax_relief_renter_income_limit: 54768
     co_denver_property_tax_relief: 372
+
+# renter: 12 x 1,005 = 12,060 if omitted.
+# 1000 - 628 x 12060 / 29450 = 742.83. A reported zero gives 1000.
+- name: Case 53, renter with zero Old Age Pension.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      reported:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        rent: 9_600
+        co_oap: {2025: 0}
+    families:
+      reported:
+        members: [reported]
+    tax_units:
+      reported:
+        members: [reported]
+    spm_units:
+      reported:
+        members: [reported]
+    households:
+      reported:
+        members: [reported]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: 0
+    co_denver_property_tax_relief: 1000
+
+- name: Case 54, renter with omitted Old Age Pension.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      omitted:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        rent: 9_600
+    families:
+      omitted:
+        members: [omitted]
+    tax_units:
+      omitted:
+        members: [omitted]
+    spm_units:
+      omitted:
+        members: [omitted]
+    households:
+      omitted:
+        members: [omitted]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: 12060
+    co_denver_property_tax_relief: 742.83
+
+- name: Case 55, renter with zero and omitted Old Age Pension in separate homes.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      reported:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        rent: 9_600
+        co_oap: {2025: 0}
+      omitted:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        rent: 9_600
+    families:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    tax_units:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    spm_units:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    households:
+      reported:
+        members: [reported]
+        state_code: CO
+        in_denver: true
+      omitted:
+        members: [omitted]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: [0, 12060]
+    co_denver_property_tax_relief: [1000, 742.83]
+
+
+# owner: 12 x 1,005 = 12,060 if omitted.
+# 1800 - 1428 x 12060 / 72950 = 1563.92. A reported zero gives 1800.
+- name: Case 56, owner with zero Old Age Pension.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      reported:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        real_estate_taxes: 2_400
+        co_oap: 0
+    families:
+      reported:
+        members: [reported]
+    tax_units:
+      reported:
+        members: [reported]
+    spm_units:
+      reported:
+        members: [reported]
+    households:
+      reported:
+        members: [reported]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: 0
+    co_denver_property_tax_relief: 1800
+
+- name: Case 57, owner with omitted Old Age Pension.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      omitted:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        real_estate_taxes: 2_400
+    families:
+      omitted:
+        members: [omitted]
+    tax_units:
+      omitted:
+        members: [omitted]
+    spm_units:
+      omitted:
+        members: [omitted]
+    households:
+      omitted:
+        members: [omitted]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: 12060
+    co_denver_property_tax_relief: 1563.92
+
+- name: Case 58, owner with zero and omitted Old Age Pension in separate homes.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      reported:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        real_estate_taxes: 2_400
+        co_oap: {"2025": 0}
+      omitted:
+        age: 70
+        takes_up_ssi_if_eligible: false
+        real_estate_taxes: 2_400
+    families:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    tax_units:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    spm_units:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    households:
+      reported:
+        members: [reported]
+        state_code: CO
+        in_denver: true
+      omitted:
+        members: [omitted]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: [0, 12060]
+    co_denver_property_tax_relief: [1800, 1563.92]
+
+
+# disabled renter: SSI is excluded. 12 x (967 - 500) = 5,604 if omitted.
+# 1000 - 628 x 5604 / 29450 = 880.50. A reported zero gives 1000.
+- name: Case 59, disabled renter with zero state supplement.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      reported:
+        age: 48
+        takes_up_ssi_if_eligible: false
+        rent: 5_400
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        receives_ssi: true
+        ssi: 6_000
+        co_state_supplement:
+          "2025-01": 0
+          "2025-02": 0
+          "2025-03": 0
+          "2025-04": 0
+          "2025-05": 0
+          "2025-06": 0
+          "2025-07": 0
+          "2025-08": 0
+          "2025-09": 0
+          "2025-10": 0
+          "2025-11": 0
+          "2025-12": 0
+    families:
+      reported:
+        members: [reported]
+    tax_units:
+      reported:
+        members: [reported]
+    spm_units:
+      reported:
+        members: [reported]
+    households:
+      reported:
+        members: [reported]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: 0
+    co_denver_property_tax_relief: 1000
+
+- name: Case 60, disabled renter with omitted state supplement.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      omitted:
+        age: 48
+        takes_up_ssi_if_eligible: false
+        rent: 5_400
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        receives_ssi: true
+        ssi: 6_000
+    families:
+      omitted:
+        members: [omitted]
+    tax_units:
+      omitted:
+        members: [omitted]
+    spm_units:
+      omitted:
+        members: [omitted]
+    households:
+      omitted:
+        members: [omitted]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: 5604
+    co_denver_property_tax_relief: 880.50
+
+- name: Case 61, disabled renter with zero and omitted state supplement in separate homes.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      reported:
+        age: 48
+        takes_up_ssi_if_eligible: false
+        rent: 5_400
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        receives_ssi: true
+        ssi: 6_000
+        co_state_supplement:
+          "2025-01": 0
+          "2025-02": 0
+          "2025-03": 0
+          "2025-04": 0
+          "2025-05": 0
+          "2025-06": 0
+          "2025-07": 0
+          "2025-08": 0
+          "2025-09": 0
+          "2025-10": 0
+          "2025-11": 0
+          "2025-12": 0
+      omitted:
+        age: 48
+        takes_up_ssi_if_eligible: false
+        rent: 5_400
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        receives_ssi: true
+        ssi: 6_000
+    families:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    tax_units:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    spm_units:
+      reported:
+        members: [reported]
+      omitted:
+        members: [omitted]
+    households:
+      reported:
+        members: [reported]
+        state_code: CO
+        in_denver: true
+      omitted:
+        members: [omitted]
+        state_code: CO
+        in_denver: true
+  output:
+    co_denver_property_tax_relief_income: [0, 5604]
+    co_denver_property_tax_relief: [1000, 880.50]
