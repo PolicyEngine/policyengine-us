@@ -38,6 +38,15 @@ def monthly_unemployment(person, period):
     known &= entered | (person("weeks_unemployed", year) > 0)
     # A complete monthly record says when the pay came, so it isn't dated again.
     known &= ~entered_pay(person, year, "monthly_unemployment_compensation")
+    if not known.any():
+        return average
+    # Somebody who was laid off has wages in the other months. Wages entered for
+    # the year count a twelfth in every month, so dating only the benefits would
+    # add both together in the months of the claim.
+    pay = add(person, year, ["employment_income", "self_employment_income"])
+    known &= pay == 0
+    # Calculated SSI is a yearly average too (see snap_counts_pay_by_month).
+    known &= ~person.spm_unit.any(person("is_ssi_aged_blind_disabled", year))
     # Check every month so conflicting receipt flags keep the annual
     # average throughout the year.
     for month in year.get_subperiods(MONTH):
@@ -89,7 +98,9 @@ class snap_unearned_income_person(Variable):
     documentation = (
         "Supply unemployment_compensation_start_month and weeks_unemployed "
         "for the year. Weeks looking for work can exceed weeks paid, so enter "
-        "unemployment_compensation_months directly when the paid span differs."
+        "unemployment_compensation_months directly when the paid span differs. "
+        "The dates move the income only for a person without wages or "
+        "self-employment income in that year."
     )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(c)(2)(i)",
