@@ -37,6 +37,10 @@ def remaining_plan_premium(tax_unit, period, parameters, enrolled):
     return where(tax_unit.any(enrolled), premium, 0)
 
 
+# Core uses the default to fill omitted rows in an input array.
+MISSING_PLAN_PREMIUM = -1.0
+
+
 def unconditional_monthly_selected_marketplace_plan_premium(tax_unit, period):
     """Return the monthly selected Marketplace plan premium before enrollment gating."""
     year = period.this_year
@@ -53,6 +57,7 @@ def unconditional_monthly_selected_marketplace_plan_premium(tax_unit, period):
 
 class monthly_selected_marketplace_plan_premium_proxy(Variable):
     value_type = float
+    default_value = MISSING_PLAN_PREMIUM
     entity = TaxUnit
     label = "Monthly selected Marketplace plan premium proxy"
     unit = USD

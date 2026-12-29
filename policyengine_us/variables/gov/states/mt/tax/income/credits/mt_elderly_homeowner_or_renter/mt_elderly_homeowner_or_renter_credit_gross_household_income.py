@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    unrelated_gross_income,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income._dependent_amounts_without_line_1e import (
     add_with_amounts,
     dependent_amounts_without_line_1e,
@@ -163,6 +166,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         return (
             sources
             + dependent_income
+            + unrelated_gross_income(person, period, parameters)
             + untaxed_social_security
             + losses
             + excluded_foreign_income
