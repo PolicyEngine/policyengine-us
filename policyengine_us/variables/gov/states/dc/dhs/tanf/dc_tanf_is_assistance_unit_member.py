@@ -40,13 +40,14 @@ def dc_tanf_unrelated_dependent(person, period):
     # (a)(1) keeps both parents of a related child in the unit, also when one
     # parent claims the other. A child count above the number of claimed,
     # unrelated people of a child's age shows such a parent too, unless the
-    # child already names two parents. If nobody in the home reports a count,
-    # an adult who may be the unnamed parent stays in the unit.
+    # child already names two parents. An adult whose entries leave it open
+    # stays in the unit: the other parent's count doesn't tell. A child in the
+    # General Assistance for Children unit isn't taken for a parent this way.
     age = person("age", year)
     child = ~claimed & (age < CHILD_AGE_LIMIT)
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     own_related = np.zeros(person.count, dtype=bool)
-    # A reported child can be up to 12 years younger, as in the parent links.
+    # A reported child is at least 12 years younger, as in the parent links.
     reported_related = np.zeros(person.count, dtype=bool)
     unrelated_children = np.zeros(person.count)
     for member in group_member_indices(person.spm_unit):
@@ -59,11 +60,11 @@ def dc_tanf_unrelated_dependent(person, period):
     # A child whose two parents are other people explains no count.
     unrelated_children += linked_child_count(person, year, claimed & ~open_slot)
     count = person("own_children_in_household", year)
-    unreported = ~person.spm_unit.any(count > 0) & (unrelated_children == 0)
+    left_open = (unrelated_children == 0) & ~person("dc_pap_eligible_child", period)
     parent = (
         (linked_child_count(person, year, child) > 0)
         | (reported_related & (count > unrelated_children))
-        | (own_related & unreported)
+        | (own_related & left_open)
     )
     return claimed & ~parent
 
