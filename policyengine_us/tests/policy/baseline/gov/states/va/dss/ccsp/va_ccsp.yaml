@@ -742,3 +742,34 @@
   output:
     # January 20 × $30 = $600, then 11 × 18 × $30 = $5,940. The year: 12 × 20 × $30 = $7,200.
     va_ccsp: [6_540, 7_200]
+
+- name: Both resident children count when another filer claims the seven-year-old.
+  period: 2024
+  input:
+    people:
+      parent: &ccsp_applicant
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 0
+        immigration_status: CITIZEN
+      older:
+        age: 7
+        is_tax_unit_dependent: false
+        claimed_as_dependent_on_another_return: true
+        childcare_attending_days_per_month: 12
+        immigration_status: CITIZEN
+      younger: &school_child
+        age: 6
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 12
+        immigration_status: CITIZEN
+    tax_units:
+      applicant: {members: [parent, younger]}
+      separate: {members: [older]}
+    spm_units:
+      family: {members: [parent, older, younger], spm_unit_pre_subsidy_childcare_expenses: 24_000}
+    households:
+      home: {members: [parent, older, younger], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # 8VAC20-790-20(A)(5): 12 × (12 + 12) × $30, up from 12 × 12 × $30.
+    va_ccsp: 8_640

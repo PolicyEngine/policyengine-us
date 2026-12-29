@@ -27,4 +27,9 @@ class va_ccsp_child_eligible(Variable):
             "is_ccdf_immigration_eligible_child", period.this_year
         )
         is_dependent = person("is_tax_unit_dependent", period.this_year)
-        return age_eligible & immigration_eligible & is_dependent
+        # 8VAC20-790-20(A)(5) requires residence with the applicant.
+        # A child in the same SPM unit may be claimed on another return.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        applicant = head_or_spouse & person("va_ccsp_family_member", period.this_year)
+        resident_child = ~head_or_spouse & person.spm_unit.any(applicant)
+        return age_eligible & immigration_eligible & (is_dependent | resident_child)
