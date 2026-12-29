@@ -1,0 +1,973 @@
+- name: student wages only
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 4800}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 309, 2025: 3708}
+
+- name: student wages only beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 4800}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [309, 209]
+      2025: [3708, 2508]
+
+- name: two parents and two children
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        employment_income_before_lsr: {2025: 8400}
+      p0_1:
+        age: {2025: 37}
+      p0_2:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 3600}
+      p0_3:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2, p0_3]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2, p0_3]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2, p0_3]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 49, 2025: 588}
+
+- name: two parents and two children beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        employment_income_before_lsr: {2025: 8400}
+      p0_1:
+        age: {2025: 37}
+      p0_2:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 3600}
+      p0_3:
+        age: {2025: 9}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2, p0_3]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2, p0_3]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2, p0_3]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [49, 209]
+      2025: [588, 2508]
+
+- name: student wages with Social Security
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        social_security: {2025: 2400}
+      p0_1:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 1200}
+      p0_2:
+        age: {2025: 10}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 109, 2025: 1308}
+
+- name: student wages with Social Security beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        social_security: {2025: 2400}
+      p0_1:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 1200}
+      p0_2:
+        age: {2025: 10}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [109, 209]
+      2025: [1308, 2508]
+
+- name: fractional wage deduction
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        employment_income_before_lsr: {2025: 4026}
+      p0_1:
+        age: {2025: 9}
+      p0_2:
+        age: {2025: 4}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 187, 2025: 2244}
+
+- name: fractional wage deduction beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        employment_income_before_lsr: {2025: 4026}
+      p0_1:
+        age: {2025: 9}
+      p0_2:
+        age: {2025: 4}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [187, 209]
+      2025: [2244, 2508]
+
+- name: pension leaves eight dollars
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        pension_income: {2025: 3612}
+      p0_1:
+        age: {2025: 4}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 0, 2025: 0}
+
+- name: pension leaves eight dollars beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        pension_income: {2025: 3612}
+      p0_1:
+        age: {2025: 4}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [0, 209]
+      2025: [0, 2508]
+
+- name: eighteen dollars after rounding
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        employment_income_before_lsr: {2025: 7404}
+      p0_1:
+        age: {2025: 9}
+      p0_2:
+        age: {2025: 4}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 18, 2025: 216}
+
+- name: eighteen dollars after rounding beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        employment_income_before_lsr: {2025: 7404}
+      p0_1:
+        age: {2025: 9}
+      p0_2:
+        age: {2025: 4}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [18, 209]
+      2025: [216, 2508]
+
+- name: minor parent with absent parent link
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 17}
+        parent_1_id: {2025: 999}
+        employment_income_before_lsr: {2025: 5600}
+      p0_1:
+        age: {2025: 1}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 29, 2025: 348}
+
+- name: minor parent with absent parent link beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 17}
+        parent_1_id: {2025: 999}
+        employment_income_before_lsr: {2025: 5600}
+      p0_1:
+        age: {2025: 1}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [29, 209]
+      2025: [348, 2508]
+
+- name: minor parent below minimum
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 17}
+        parent_1_id: {2025: 999}
+        employment_income_before_lsr: {2025: 6000}
+      p0_1:
+        age: {2025: 1}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 0, 2025: 0}
+
+- name: minor parent below minimum beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 17}
+        parent_1_id: {2025: 999}
+        employment_income_before_lsr: {2025: 6000}
+      p0_1:
+        age: {2025: 1}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [0, 209]
+      2025: [0, 2508]
+
+- name: student previously married
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        id_tafi_child_has_married: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true,
+          2025-12: true}
+        employment_income_before_lsr: {2025: 4800}
+      p0_2:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 149, 2025: 1788}
+
+- name: student previously married beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        id_tafi_child_has_married: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true,
+          2025-12: true}
+        employment_income_before_lsr: {2025: 4800}
+      p0_2:
+        age: {2025: 9}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [149, 209]
+      2025: [1788, 2508]
+
+- name: TAFI age overrides annual age
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        id_tafi_age: {2025: 18}
+        employment_income_before_lsr: {2025: 4800}
+      p0_2:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 149, 2025: 1788}
+
+- name: TAFI age overrides annual age beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        id_tafi_age: {2025: 18}
+        employment_income_before_lsr: {2025: 4800}
+      p0_2:
+        age: {2025: 9}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [149, 209]
+      2025: [1788, 2508]
+
+- name: turns eighteen in July
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        monthly_age: {2025-01: 17, 2025-02: 17, 2025-03: 17, 2025-04: 17, 2025-05: 17, 2025-06: 17,
+          2025-07: 18, 2025-08: 18, 2025-09: 18, 2025-10: 18, 2025-11: 18, 2025-12: 18}
+        employment_income_before_lsr: {2025: 3090}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 309, 2025: 1854}
+
+- name: turns eighteen in July beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        monthly_age: {2025-01: 17, 2025-02: 17, 2025-03: 17, 2025-04: 17, 2025-05: 17, 2025-06: 17,
+          2025-07: 18, 2025-08: 18, 2025-09: 18, 2025-10: 18, 2025-11: 18, 2025-12: 18}
+        employment_income_before_lsr: {2025: 3090}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [309, 209]
+      2025: [1854, 2508]
+
+- name: teen out of school
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 16}
+        is_in_k12_school: {2025: false}
+        employment_income_before_lsr: {2025: 4800}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 69, 2025: 828}
+
+- name: teen out of school beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 16}
+        is_in_k12_school: {2025: false}
+        employment_income_before_lsr: {2025: 4800}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [69, 209]
+      2025: [828, 2508]
+
+- name: widowed only child with marriage recorded
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        id_tafi_child_has_married: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true,
+          2025-12: true}
+        employment_income_before_lsr: {2025: 4800}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 0, 2025: 0}
+
+- name: widowed only child with marriage recorded beside an unrelated family
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        id_tafi_child_has_married: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true,
+          2025-12: true}
+        employment_income_before_lsr: {2025: 4800}
+      p1_0:
+        age: {2025: 38}
+        social_security: {2025: 1200}
+      p1_1:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+      home1:
+        members: [p1_0, p1_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [0, 209]
+      2025: [0, 2508]
+
+- name: Student wages across the July 2026 eligibility change
+  period: 2026-06
+  input:
+    people:
+      p0_0:
+        age: {2026: 38}
+      p0_1:
+        age: {2026: 17}
+        employment_income_before_lsr: {2026: 4800}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2026: ID}
+  output:
+    id_tafi: {2026-06: 309, 2026-07: 309}
+
+- name: Explicit defaults preserve the student exemption
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+        id_tafi_age: {2025: 999}
+        id_tafi_caretaker_status: {2025: UNKNOWN}
+        divorce_year: {2025: 2010}
+        id_tafi_child_has_married: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false,
+          2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false,
+          2025-11: false, 2025-12: false}
+        is_in_k12_nonpublic_school: {2025: false}
+        is_in_secondary_school: {2025: false}
+        is_full_time_college_student: {2025: false}
+        is_part_time_college_student: {2025: false}
+        four_year_college_student: {2025: false}
+        technical_institution_student: {2025: false}
+        is_separated: {2025: false}
+        is_separated_under_decree: {2025: false}
+        is_surviving_spouse: {2025: false}
+        is_surviving_spouse_of_disabled_veteran: {2025: false}
+        is_household_head: {2025: false}
+      p0_1:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 4800}
+        id_tafi_age: {2025: 999}
+        id_tafi_caretaker_status: {2025: UNKNOWN}
+        divorce_year: {2025: 2010}
+        id_tafi_child_has_married: {2025-01: false, 2025-02: false, 2025-03: false, 2025-04: false,
+          2025-05: false, 2025-06: false, 2025-07: false, 2025-08: false, 2025-09: false, 2025-10: false,
+          2025-11: false, 2025-12: false}
+        is_in_k12_nonpublic_school: {2025: false}
+        is_in_secondary_school: {2025: false}
+        is_full_time_college_student: {2025: false}
+        is_part_time_college_student: {2025: false}
+        four_year_college_student: {2025: false}
+        technical_institution_student: {2025: false}
+        is_separated: {2025: false}
+        is_separated_under_decree: {2025: false}
+        is_surviving_spouse: {2025: false}
+        is_surviving_spouse_of_disabled_veteran: {2025: false}
+        is_household_head: {2025: false}
+    families:
+      home0:
+        members: [p0_0, p0_1]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1]
+    households:
+      home0:
+        members: [p0_0, p0_1]
+        state_code: {2025: ID}
+  output:
+    id_tafi: {2025-01: 309, 2025: 3708}
+
+- name: Marriage history affects only the student who married
+  period: 2025-01
+  input:
+    people:
+      p0_0:
+        age: {2025: 38}
+      p0_1:
+        age: {2025: 17}
+        id_tafi_child_has_married: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true,
+          2025-12: true}
+        employment_income_before_lsr: {2025: 4800}
+      p0_2:
+        age: {2025: 9}
+      p1_0:
+        age: {2025: 38}
+      p1_1:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 4800}
+      p1_2:
+        age: {2025: 9}
+    families:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1, p1_2]
+    spm_units:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+      home1:
+        members: [p1_0, p1_1, p1_2]
+    households:
+      home0:
+        members: [p0_0, p0_1, p0_2]
+        state_code: {2025: ID}
+      home1:
+        members: [p1_0, p1_1, p1_2]
+        state_code: {2025: ID}
+  output:
+    id_tafi:
+      2025-01: [149, 309]
+      2025: [1788, 3708]
+
+- name: Entered wages stored half a cent high still leave the ten-dollar minimum
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: {2025: 38}
+        employment_income_before_lsr: {2025: 131072.12}
+        self_employment_income_before_lsr: {2025: -125092.12}
+      child: {age: {2025: 9}}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2025: ID}}
+  output:
+    # $131,072.12 stores as $131,072.125. The entered net is $5,980.
+    # $309 - $5,980 x 60% / 12 = $10, payable under section 254.
+    id_tafi_countable_earned_income: 299
+    id_tafi: 10
+
+- name: An adult in another household cannot be the student parent's caretaker
+  period: 2025-01
+  input:
+    people:
+      teen_parent:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 5600}
+      baby: {age: {2025: 1}}
+      adult: {age: {2025: 38}}
+      student:
+        age: {2025: 17}
+        employment_income_before_lsr: {2025: 5600}
+    # Omit families to exercise the shared default family across households.
+    spm_units:
+      first: {members: [teen_parent, baby]}
+      second: {members: [adult, student]}
+    households:
+      first: {members: [teen_parent, baby], state_code: {2025: ID}}
+      second: {members: [adult, student], state_code: {2025: ID}}
+  output:
+    # Only the second student lives with a caretaker. $309 - $280 = $29.
+    id_tafi_countable_earned_income: [280, 0]
+    id_tafi: [29, 309]

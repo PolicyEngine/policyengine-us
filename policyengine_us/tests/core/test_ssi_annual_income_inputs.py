@@ -46,6 +46,15 @@ def make_small_system(parameters):
     names = (
         "parent_1_id",
         "parent_2_id",
+        "co_resident_parent_1_index",
+        "co_resident_parent_2_index",
+        "ssi_co_resident_spouse_index",
+        "age",
+        "is_full_time_student",
+        "is_full_time_college_student",
+        "is_in_k12_school",
+        "is_in_secondary_school",
+        "is_ssi_eligible",
         "person_id",
         "is_tax_unit_head_or_spouse",
         "is_tax_unit_dependent",
@@ -54,12 +63,22 @@ def make_small_system(parameters):
         "is_ssi_ineligible_spouse",
         "ssi_earned_income",
         "ssi_unearned_income",
+        "ssi_student_earned_income",
+        "ssi_ineligible_spouse_student_earned_income",
+        "child_support_expense",
+        "alimony_expense",
         "ssi_spousal_deeming_child_allocations",
+        "pa_ssp_personal_care_separation",
+        "ssi_public_institution_exclusion_applies",
         *ANNUAL_INPUT_VARIABLES,
         *(f"{name}_monthly" for name in ANNUAL_INPUT_VARIABLES),
     )
     result.add_variables(*(type(country_system.variables[name]) for name in names))
     result.parameters = parameters
+    # No state here, so nobody is in Pennsylvania's personal care.
+    result.neutralize_variable("pa_ssp_personal_care_separation")
+    # The bar's inputs are not here either, and nobody is in an institution.
+    result.neutralize_variable("ssi_public_institution_exclusion_applies")
     return result
 
 
@@ -182,7 +201,22 @@ def test_disabled_annual_interface_reaches_monthly_budget(mode, expected):
         "",
         data={
             "gov": {
-                "abolitions": {name: {"values": {"2026-01-01": mode == "abolished"}}}
+                "abolitions": {
+                    name: {"values": {"2026-01-01": mode == "abolished"}},
+                    "ssi_earned_income": {"values": {"2026-01-01": False}},
+                    "is_ssi_eligible": {"values": {"2026-01-01": False}},
+                },
+                "ssa": {
+                    "ssi": {
+                        "income": {
+                            "exclusions": {
+                                "blind_or_disabled_working_student": {
+                                    "age_limit": {"values": {"2026-01-01": 22}}
+                                }
+                            }
+                        }
+                    }
+                },
             }
         },
     )

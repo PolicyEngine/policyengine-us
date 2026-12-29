@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.dhs.msa.mn_msa_living_arrangement import (
+    MNMSALivingArrangement,
+    effective_arrangement,
+    unsettled_amounts,
+)
 
 
 class mn_msa_representative_payee_fee(Variable):
@@ -16,4 +21,12 @@ class mn_msa_representative_payee_fee(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.mn.dhs.msa.special_needs
         uses_payee = person("mn_msa_uses_representative_payee", period)
-        return uses_payee * p.representative_payee_fee.amount
+        unsettled = (
+            effective_arrangement(person, period) == MNMSALivingArrangement.UNSETTLED
+        )
+        held = unsettled_amounts(period, parameters).special_needs
+        return uses_payee * where(
+            unsettled,
+            held.representative_payee_fee.amount,
+            p.representative_payee_fee.amount,
+        )

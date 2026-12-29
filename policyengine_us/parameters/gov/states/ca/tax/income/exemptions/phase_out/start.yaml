@@ -41,7 +41,7 @@ HEAD_OF_HOUSEHOLD:
     2025-01-01: 378_310
 metadata:
   propagate_metadata_to_children: true
-  uprating: gov.states.ca.cpi
+  ca_indexing_interval: 1
   period: year
   unit: currency-USD
   breakdown:
@@ -56,7 +56,9 @@ metadata:
     href: https://www.ftb.ca.gov/forms/2023/2023-540-booklet.html
   - title: 2024 California Form 540 instructions
     href: https://www.ftb.ca.gov/forms/2024/2024-540-booklet.html
-  - title: 2025 California Form 540 instructions
-    href: https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html
+  - title: 2025 California Form 540 booklet, line 32, page 14
+    href: https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf#page=14
+  - title: FTB Tax News, October 2026, 2026 Indexing
+    href: https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html#article1
   - title: Cal. Rev. & Tax. Code § 17054.1 | (b)
     href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=17054.1.&nodeTreePath=3.20.2&lawCode=RTC

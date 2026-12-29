@@ -369,3 +369,52 @@
   output:
     ut_ctc_potential: 1_000
     ut_refundable_ctc: 0
+
+# Utah Code 59-10-1047(1)(e)(i) counts a child with any section 24 credit, and an
+# unrelated dependent child gets the $500 one (IRC 24(h)(4)(A)).
+- name: An unrelated child counts for the reform's refundable CTC in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.states.ut.ctc.ut_ctc_reform.ut_ctc_reform
+  input:
+    gov.contrib.states.ut.ctc.in_effect: true
+    people:
+      person1:
+        age: 35
+        is_tax_unit_head: true
+        tax_exempt_interest_income: 0
+      person2:
+        age: 3
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        ut_total_income: 20_000
+        ut_income_tax_before_non_refundable_credits: 0
+    households:
+      household:
+        members: [person1, person2]
+        state_code: UT
+  output:
+    ctc_qualifying_children: 0
+    ut_ctc_eligible_children: 1
+    ut_ctc_potential: 1_000
+    ut_ctc: 0
+    # The reform refunds up to 800 of the unused 1,000 per child.
+    ut_refundable_ctc: 800
+
+- name: A filer with an ITIN keeps the child if a reform ends the $500 credit
+  period: 2026
+  reforms: policyengine_us.reforms.states.ut.ctc.ut_ctc_reform.ut_ctc_reform
+  input:
+    gov.contrib.states.ut.ctc.in_effect: true
+    gov.irs.credits.ctc.amount.adult_dependent: 0
+    people:
+      head: {age: 35, is_tax_unit_head: true, employment_income: 20_000, ssn_card_type: OTHER_NON_CITIZEN}
+      own: {age: 3, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, own]}}
+    households: {household: {members: [head, own], state_code: UT}}
+  output:
+    ctc_qualifying_children: 0
+    ut_ctc_eligible_children: 1

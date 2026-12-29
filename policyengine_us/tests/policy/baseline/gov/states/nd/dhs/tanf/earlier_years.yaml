@@ -1,0 +1,317 @@
+# The ages of the deprivation test have no value before 2015 in the model.
+- name: ND, 2012, savings of $1,000
+  period: 2012-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        bank_account_assets: 1000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+  output:
+    nd_tanf_resources_eligible: true
+    nd_tanf_countable_unearned_income: 0
+
+- name: ND, 2009, savings of $100,000
+  period: 2009-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        bank_account_assets: 100000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: ND
+  output:
+    nd_tanf_resources_eligible: false
+
+- name: ND, 2014, savings of the child of both parents stay out
+  period: 2014
+  input: &stepfamily
+    people: &stepfamily_people
+      parent: &parent
+        person_id: 1
+        age: 35
+        nd_tanf_is_caretaker: &yes
+          2014-01: true
+          2014-02: true
+          2014-03: true
+          2014-04: true
+          2014-05: true
+          2014-06: true
+          2014-07: true
+          2014-08: true
+          2014-09: true
+          2014-10: true
+          2014-11: true
+          2014-12: true
+        is_person_demographic_tanf_eligible: &no
+          2014-01: false
+          2014-02: false
+          2014-03: false
+          2014-04: false
+          2014-05: false
+          2014-06: false
+          2014-07: false
+          2014-08: false
+          2014-09: false
+          2014-10: false
+          2014-11: false
+          2014-12: false
+        nd_tanf_meets_deprivation_requirement: *no
+      spouse:
+        <<: *parent
+        person_id: 2
+        age: 36
+      older: &older
+        person_id: 3
+        age: 8
+        parent_1_id: 1
+        parent_2_id: 9
+        nd_tanf_is_caretaker: *no
+        is_person_demographic_tanf_eligible: *yes
+        nd_tanf_meets_deprivation_requirement: *yes
+      younger:
+        <<: *older
+        person_id: 4
+        age: 4
+        parent_2_id: 2
+        nd_tanf_meets_deprivation_requirement: *no
+        bank_account_assets: 7_500
+    tax_units:
+      joint: {members: &four [parent, spouse, older, younger]}
+    spm_units:
+      family: {members: *four, nd_tanf_budgets_stepfamily: *yes}
+    households:
+      home: {members: *four, state_code: ND}
+  output:
+    nd_tanf_is_left_out_child: {2014-01: [false, false, false, true]}
+    # $0 against $6,000 + $25 for the third person.
+    nd_tanf_resources_eligible: {2014-01: true}
+
+- name: ND, 2014, without stepfamily budgeting $7,500 exceeds $6,050 for four
+  period: 2014
+  input:
+    <<: *stepfamily
+    spm_units:
+      family: {members: *four, nd_tanf_budgets_stepfamily: *no}
+  output:
+    nd_tanf_is_left_out_child: {2014-01: [false, false, false, false]}
+    nd_tanf_resources_eligible: {2014-01: false}
+
+- name: ND, 2014, parent savings of $6,024.99 against the $6,025 limit for three
+  period: 2014
+  input:
+    <<: *stepfamily
+    people:
+      <<: *stepfamily_people
+      parent: {<<: *parent, bank_account_assets: 6_024.99}
+  output:
+    nd_tanf_resources_eligible: {2014-01: true}
+
+- name: ND, 2014, parent savings of $6,025 against the $6,025 limit for three
+  period: 2014
+  input:
+    <<: *stepfamily
+    people:
+      <<: *stepfamily_people
+      parent: {<<: *parent, bank_account_assets: 6_025}
+  output:
+    nd_tanf_resources_eligible: {2014-01: true}
+
+- name: ND, 2014, parent savings of $6,025.01 against the $6,025 limit for three
+  period: 2014
+  input:
+    <<: *stepfamily
+    people:
+      <<: *stepfamily_people
+      parent: {<<: *parent, bank_account_assets: 6_025.01}
+  output:
+    nd_tanf_resources_eligible: {2014-01: false}
+
+- name: ND, 2014, unrelated caretaker outside the household
+  period: 2014
+  input: &caretakers
+    people:
+      parent: *parent
+      older: *older
+      adult: &adult
+        <<: *parent
+        person_id: 2
+        age: 40
+        bank_account_assets: 7_500
+        # $100 each month for this adult alone.
+        nd_tanf_gross_unearned_income: 1_200
+        nd_tanf_child_support_received: 0
+        nd_tanf_stepparent_income: 0
+    tax_units:
+      claimant: {members: [parent, older]}
+      separate: {members: [adult]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [adult]}
+      child: {members: [older]}
+    spm_units:
+      family: {members: &three [parent, older, adult], nd_tanf_budgets_stepfamily: *yes}
+    households:
+      home: {members: *three, state_code: ND}
+  output:
+    nd_tanf_is_outside_household: {2014-01: [false, false, true]}
+    # Nothing counts against the $6,000 limit for two.
+    nd_tanf_resources_eligible: {2014-01: true}
+    nd_tanf_countable_unearned_income: 0
+
+- name: ND, 2014, the parent's spouse stays in and $7,500 exceeds $6,025
+  period: 2014
+  input:
+    <<: *caretakers
+    marital_units:
+      couple: {members: [parent, adult]}
+      child: {members: [older]}
+  output:
+    nd_tanf_is_outside_household: {2014-01: [false, false, false]}
+    nd_tanf_resources_eligible: {2014-01: false}
+
+- name: ND, 2014, missing December deprivation answer keeps the second adult's assets and income all year
+  period: 2014
+  input:
+    people:
+      parent: *parent
+      older: *older
+      adult: *adult
+      parent2: *parent
+      older2: *older
+      adult2: &missing
+        <<: *adult
+        # Core fills December with false, which is not an entry for this person.
+        nd_tanf_meets_deprivation_requirement:
+          2014-01: false
+          2014-02: false
+          2014-03: false
+          2014-04: false
+          2014-05: false
+          2014-06: false
+          2014-07: false
+          2014-08: false
+          2014-09: false
+          2014-10: false
+          2014-11: false
+    tax_units: &returns
+      claimant: {members: [parent, older]}
+      separate: {members: [adult]}
+      claimant2: {members: [parent2, older2]}
+      separate2: {members: [adult2]}
+    marital_units: &singles
+      first: {members: [parent]}
+      second: {members: [adult]}
+      child: {members: [older]}
+      first2: {members: [parent2]}
+      second2: {members: [adult2]}
+      child2: {members: [older2]}
+    spm_units:
+      family: {members: *three, nd_tanf_budgets_stepfamily: *yes}
+      family2: {members: &others [parent2, older2, adult2], nd_tanf_budgets_stepfamily: *yes}
+    households:
+      home: {members: *three, state_code: ND}
+      home2: {members: *others, state_code: ND}
+  output:
+    nd_tanf_is_outside_household: {2014-01: [false, false, true, false, false, false]}
+    nd_tanf_resources_eligible: {2014-01: [true, false]}
+    nd_tanf_countable_unearned_income: [0, 1_200]
+
+- name: ND, 2014, missing December answer in the first household
+  period: 2014
+  input:
+    people:
+      parent2: *parent
+      older2: *older
+      adult2: *missing
+      parent: *parent
+      older: *older
+      adult: *adult
+    tax_units: *returns
+    marital_units: *singles
+    spm_units:
+      family2: {members: *others, nd_tanf_budgets_stepfamily: *yes}
+      family: {members: *three, nd_tanf_budgets_stepfamily: *yes}
+    households:
+      home2: {members: *others, state_code: ND}
+      home: {members: *three, state_code: ND}
+  output:
+    nd_tanf_is_outside_household: {2014-01: [false, false, false, false, false, true]}
+    nd_tanf_resources_eligible: {2014-01: [false, true]}
+    nd_tanf_countable_unearned_income: [1_200, 0]
+
+- name: ND, 2009, only the family with demographic entries can exclude the unrelated adult
+  period: 2009
+  input: &early_homes
+    people:
+      parent: &early_parent
+        age: 35
+        person_id: 1
+        nd_tanf_is_caretaker: true
+        nd_tanf_meets_deprivation_requirement: false
+        is_person_demographic_tanf_eligible: false
+      older: &early_child
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 9
+        nd_tanf_is_caretaker: false
+        nd_tanf_meets_deprivation_requirement: true
+        is_person_demographic_tanf_eligible: true
+      adult: {<<: *early_parent, age: 40, person_id: 2, bank_account_assets: 7_500}
+      parent2: &no_demographics
+        age: 35
+        person_id: 1
+        nd_tanf_is_caretaker: true
+        nd_tanf_meets_deprivation_requirement: false
+      older2:
+        age: 8
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 9
+        nd_tanf_is_caretaker: false
+        nd_tanf_meets_deprivation_requirement: true
+      adult2: {<<: *no_demographics, age: 40, person_id: 2, bank_account_assets: 7_500}
+    tax_units: *returns
+    marital_units: *singles
+    spm_units:
+      family: {members: *three, nd_tanf_budgets_stepfamily: true}
+      family2: {members: *others, nd_tanf_budgets_stepfamily: true}
+    households:
+      home: {members: *three, state_code: ND}
+      home2: {members: *others, state_code: ND}
+  output:
+    nd_tanf_resources_eligible: {2009-01: [true, false]}
+
+- name: ND, 2014, federal ages fill in demographic eligibility for the second family
+  period: 2014
+  input: *early_homes
+  output:
+    nd_tanf_resources_eligible: {2014-01: [true, true]}

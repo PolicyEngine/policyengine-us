@@ -57,3 +57,32 @@
     age: 60
   output:
     commodity_supplemental_food_program: 651
+
+- name: Income eligible in California and age 60 from October
+  period: 2026
+  input:
+    state_code: CA
+    age: 60
+    monthly_age: {2026-01: 59, 2026-02: 59, 2026-03: 59, 2026-04: 59, 2026-05: 59, 2026-06: 59, 2026-07: 59, 2026-08: 59, 2026-09: 59, 2026-10: 60, 2026-11: 60, 2026-12: 60}
+  output:
+    # 3 x ($651 / 12) = $162.75.
+    commodity_supplemental_food_program: 162.75
+
+- name: Yearly age applies to every month
+  period: 2026
+  input:
+    state_code: CA
+    age: 60
+  output:
+    # 12 x ($651 / 12) = $651.
+    commodity_supplemental_food_program: 651
+
+- name: A yearly monthly_age entry does not divide a senior's age by twelve
+  period: 2026
+  input:
+    state_code: CA
+    age: 60
+    monthly_age: 60
+  output:
+    # 12 packages at $651 / 12 = $651.
+    commodity_supplemental_food_program: 651

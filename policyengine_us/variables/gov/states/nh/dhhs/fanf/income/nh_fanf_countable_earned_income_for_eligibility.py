@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
+    fanf_income_sum,
+)
 
 
 class nh_fanf_countable_earned_income_for_eligibility(Variable):
@@ -14,17 +17,18 @@ class nh_fanf_countable_earned_income_for_eligibility(Variable):
     )
     defined_for = StateCode.NH
 
+    # Preserve fractions through the strict income test and grant floor.
+    dtype = np.float64
+
     def formula(spm_unit, period, parameters):
         # Per He-W 654.13(b) and (c), applicants who have not received FANF in
         # any of the previous 6 months use a 20% disregard to determine
         # eligibility. Per He-W 654.13(e)(1) and (2), recipients and applicants
         # who received FANF in that period use 50%.
-        # NOTE: is_tanf_enrolled stands in for receipt in the previous 6 months,
-        # so a former recipient who applies again gets the 20% rate here.
         p = parameters(period).gov.states.nh.dhhs.fanf.income.earned_income_disregard
-        gross_earned = add(spm_unit, period, ["tanf_gross_earned_income"])
-        is_enrolled = spm_unit("is_tanf_enrolled", period)
-        disregard_rate = where(is_enrolled, p.recipient_rate, p.applicant_rate)
+        gross_earned = fanf_income_sum(spm_unit, period, "nh_fanf_gross_earned_income")
+        is_recipient = spm_unit("nh_fanf_current_or_recent_recipient", period)
+        disregard_rate = where(is_recipient, p.recipient_rate, p.applicant_rate)
         after_disregard = gross_earned * (1 - disregard_rate)
 
         # Child care deduction applies to earned income (He-W 654.02(b)(3))

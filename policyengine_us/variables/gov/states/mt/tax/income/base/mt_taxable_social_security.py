@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.tax.income.subtractions.mt_subtractions import (
+    mt_subtractions_for_separate_return,
+)
 
 
 class mt_taxable_social_security(Variable):
@@ -42,9 +45,9 @@ class mt_taxable_social_security(Variable):
         # Line 8 - Montana subtractions + ald
         # Subtractions Schedule line 35 includes the partial pension, annuity,
         # and IRA income exemption (line 34).
-        subtractions = person("mt_subtractions", period) + person(
-            "mt_pension_exemption_indiv", period
-        )
+        subtractions = mt_subtractions_for_separate_return(
+            person, period, parameters
+        ) + person("mt_pension_exemption_indiv", period)
         increased_subtractions = subtractions + ald_less_student_loan
         # line 9: line 6 -line 8, if line 8 >= line 6, return 0
         income_reduced_by_subtractions = max_(

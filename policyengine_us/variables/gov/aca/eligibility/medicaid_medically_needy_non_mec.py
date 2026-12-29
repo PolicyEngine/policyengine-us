@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_medically_needy_coverage_months import (
-    abd_budget,
+    meets_abd_budget,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.meets_medicaid_medically_needy_limits import (
+    income_before_bills,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_coverage import (
     family_coverage,
@@ -38,6 +41,10 @@ class medicaid_medically_needy_non_mec(Variable):
         # with a comprehensive benefit package. Use the initial budget
         # for pregnancy continuations. Either direct route can establish MEC.
         months, direct = family_coverage(person, period, parameters)
-        abd, direct_abd = abd_budget(person, period, parameters)
+        abd = meets_abd_budget(person, period, parameters)
+        direct_abd = abd & (
+            income_before_bills(person, period)
+            <= person("medicaid_medically_needy_income_limit", period)
+        )
         spenddown_only = ((months > 0) | abd) & ~(direct | direct_abd)
         return limited | (selected & spenddown_only)

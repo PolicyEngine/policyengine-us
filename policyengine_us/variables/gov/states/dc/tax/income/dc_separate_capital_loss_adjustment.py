@@ -32,6 +32,10 @@ class dc_separate_capital_loss_adjustment(Variable):
     )
 
     def formula(person, period, parameters):
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform repealed the loss deduction, so a spouse deducts no
+            # capital loss on a joint or a separate federal return.
+            return 0
         tax_unit = person.tax_unit
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
