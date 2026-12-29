@@ -637,3 +637,70 @@ def test_mixed_state_dates_record_each_year_and_the_swept_home():
     assert homes["c"] == {"state_was_entered": {"2024": True}}
     homes["c"]["state_code"] = {"invalid": "HI"}
     assert _normalize_household_states({}, homes, None, axes) is None
+
+
+COVERAGE = "hi_temporary_disability_insurance_covered_employment"
+TAXABLE = "hi_temporary_disability_insurance_taxable_wages"
+
+
+def test_current_coverage_by_worker_and_year():
+    # Both routes pass before the coverage exclusion. A prior exclusion
+    # alone cannot disqualify a worker who clears the current test.
+    worker = dict(
+        wages=50_000,
+        weeks=52,
+        hours=40,
+        previous_wages=39_000,
+        previous_weeks=52,
+        previous_hours=40,
+    )
+    sim = simulate(2003, [worker] * 3, state_payroll_premium_deduction_share=1)
+    sim.set_input(COVERAGE, "2002", np.array(["COVERED", "UNKNOWN", "NOT_COVERED"]))
+    sim.set_input(COVERAGE, "2003", np.array(["NOT_COVERED", "UNKNOWN", "UNKNOWN"]))
+    assert sim.calculate(QUALIFIED, "2003").tolist() == [False, True, True]
+    # 52 * $702.73 = $36,541.96. The last worker waits 14 weeks.
+    assert sim.calculate(TAXABLE, "2003") == pytest.approx([0, 36541.96, 38 * 702.73])
+    assert sim.calculate(CONTRIBUTION, "2003") == pytest.approx(
+        [0, 182.7098, 38 * 702.73 * 0.005]
+    )
+
+
+def test_prior_coverage_overrides_state_and_limits_payrolls():
+    worker = dict(
+        wages=16_000,
+        weeks=20,
+        hours=40,
+        previous_wages=39_000,
+        previous_weeks=52,
+        previous_hours=40,
+    )
+    batch = [worker] * 4 + [dict(worker, wages=n * 100, weeks=n) for n in (13, 14, 15)]
+    sim = simulate(2003, batch, state_payroll_premium_deduction_share=1)
+    sim.set_input("state_code", "2002", np.array(["TX", "TX"] + ["HI"] * 5))
+    sim.set_input(
+        COVERAGE,
+        "2002",
+        np.array(
+            ["UNKNOWN", "COVERED", "NOT_COVERED", "UNKNOWN"] + ["NOT_COVERED"] * 3
+        ),
+    )
+    # $800 exceeds the $702.73 cap. Six payrolls count after 14 weeks,
+    # all twenty with covered history. At $100 only week 15 counts.
+    assert sim.calculate(TAXABLE, "2003") == pytest.approx(
+        [4216.38, 14054.60, 4216.38, 14054.60, 0, 0, 100]
+    )
+    assert sim.calculate(CONTRIBUTION, "2003") == pytest.approx(
+        [21.0819, 70.273, 21.0819, 70.273, 0, 0, 0.50]
+    )
+
+
+def test_prior_exclusion_without_state_waits_for_wages():
+    # $20 per week reaches $400 after 20 weeks. Unreported weeks
+    # retain the annual cap. No current coverage answer is supplied.
+    sim = simulate(
+        2003,
+        [pinned_worker(420, 21), pinned_worker(420, 0), pinned_worker(16000, 20)],
+        state_payroll_premium_deduction_share=1,
+    )
+    sim.set_input(COVERAGE, "2002", np.array(["NOT_COVERED"] * 3))
+    assert sim.calculate(CONTRIBUTION, "2003") == pytest.approx([0.10, 2.10, 21.0819])

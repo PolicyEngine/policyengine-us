@@ -25,8 +25,9 @@ class hi_temporary_disability_insurance_wages(Variable):
         "that enters it that way has it subtracted from civilian wages here. "
         "A dataset that leaves military_basic_pay empty charges active-duty "
         "pay recorded as wages. Other military pay, such as special pays, "
-        "stays in. The model identifies no other federal employees, so their "
-        "pay stays in."
+        "stays in. HRS 392-5(6) also excludes civilian federal service. "
+        "For a year entirely in that service, enter NOT_COVERED for Hawaii "
+        "TDI employment to exclude the contribution without changing pay."
     )
     definition_period = YEAR
     unit = USD

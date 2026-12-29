@@ -130,4 +130,10 @@ class hi_temporary_disability_insurance_qualified(Variable):
             & (weeks_last_year >= p.minimum_weeks)
             & (hours_last_year >= p.minimum_weekly_hours)
         )
-        return passes_in_year | passes_last_year
+        qualified = passes_in_year | passes_last_year
+        coverage = "hi_temporary_disability_insurance_covered_employment"
+        if p.minimum_weeks > 0 and has_input(person.simulation, coverage, period):
+            return qualified & (
+                person(coverage, period) != HawaiiTDIEmploymentCoverage.NOT_COVERED
+            )
+        return qualified
