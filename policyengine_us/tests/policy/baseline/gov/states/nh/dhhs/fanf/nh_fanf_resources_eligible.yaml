@@ -118,3 +118,44 @@
   output:
     # $1,999 < $2,000 limit = eligible
     nh_fanf_resources_eligible: true
+
+- name: The recipient asset limit applies through the sixth month after receipt.
+  period: 2026-03
+  input:
+    state_code:
+      2026: NH
+    is_tanf_enrolled:
+      2025-09: true
+    spm_unit_cash_assets:
+      2026: 3_000
+  output:
+    # He-W 656.06(a): $3,000 < $5,000 in March (month six).
+    # In April (month seven), $3,000 exceeds the $1,000 applicant limit.
+    nh_fanf_resources_eligible:
+      2026-03: true
+      2026-04: false
+
+- name: Reported receipt ends in October and September drops out in April.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2026: NH}
+    age: {2026: 30}
+    receives_tanf: {2025-09: true, 2025-10: false}
+    spm_unit_cash_assets: {2026: 4_999}
+    employment_income_before_lsr: {2026: 16_848}
+  output:
+    # $4,999 < $5,000 in March but exceeds $1,000 in April.
+    # $16,848 / 12 = $1,404. Count 50% in March and 80% in April.
+    nh_fanf_resources_eligible: {2026-03: true, 2026-04: false}
+    nh_fanf_countable_earned_income_for_eligibility: {2026-03: 702, 2026-04: 1_123.20}
+
+- name: Recent receipt uses the historical recipient limit before July 2022.
+  period: 2022-03
+  input:
+    state_code: {2022: NH}
+    is_tanf_enrolled: {2022-02: true}
+    spm_unit_cash_assets: {2022: 1_999}
+  output:
+    # February receipt qualifies in March. $1,999 < $2,000.
+    nh_fanf_resources_eligible: true
