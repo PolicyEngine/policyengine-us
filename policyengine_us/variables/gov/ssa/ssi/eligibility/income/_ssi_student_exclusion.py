@@ -53,6 +53,7 @@ def ssi_student_exclusion(
     family_budget=False,
     deemor=False,
     pool_any=None,
+    couple_test=None,
 ):
     """Apply one monthly and yearly limit to the student's or pair's earnings."""
     earnings_for = (
@@ -65,12 +66,19 @@ def ssi_student_exclusion(
         return own_period
 
     claimant = not (family_budget or deemor)
-    has_couple = False
-    if claimant and np.any(person.marital_unit.nb_persons() > 1):
-        has_couple = True
-    joint_period = (
-        person("ssi_couple_computation_applies", period) if has_couple else False
+    # Medicaid can identify spouses through tax roles in separate marital units.
+    has_couple = claimant and (
+        couple_test is not None or np.any(person.marital_unit.nb_persons() > 1)
     )
+
+    def joint_for(month):
+        if not has_couple:
+            return False
+        if couple_test is not None:
+            return couple_test(person, month)
+        return person("ssi_couple_computation_applies", month)
+
+    joint_period = joint_for(period)
 
     def month_data(month):
         own = earnings_for(month)
@@ -78,7 +86,7 @@ def ssi_student_exclusion(
             month
         ).gov.ssa.ssi.income.exclusions.blind_or_disabled_working_student
         eligible = _eligible_month(person, month, family_budget, pool_any=pool_any)
-        joint = person("ssi_couple_computation_applies", month) if has_couple else False
+        joint = joint_for(month)
         if not p.extended:
             eligible = eligible & np.logical_not(deemor | joint)
         own_elig = where(eligible, own, 0)

@@ -1,12 +1,10 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
-    _apply_ssi_exclusions,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
 from policyengine_us.variables.gov.states.ca.cdss.capi._ca_capi_ssi_ssp_standard import (
     ca_capi_couple_computation,
+    ca_capi_income_budgets,
     ca_capi_spouse_ssi_ssp,
     ca_capi_ssi_ssp_standard,
 )
@@ -32,26 +30,7 @@ class ca_capi_person(Variable):
     )
 
     def formula(person, period, parameters):
-        # When only the California facility input separates a couple that SSI
-        # computes jointly, ssi_countable_income holds half the couple's
-        # income; each spouse's own income counts (20 CFR 416.414(b)(3)).
-        # NOTE: this own income leaves out in-kind support and the student
-        # earned income exclusion, which SSI's joint computation would apply.
-        separated = person(
-            "ssi_couple_computation_applies", period
-        ) & ~ca_capi_couple_computation(person, period)
-        own_alone = (
-            _apply_ssi_exclusions(
-                person("ssi_earned_income", period.this_year),
-                person("ssi_unearned_income", period.this_year),
-                parameters,
-                period.this_year,
-            )
-            / MONTHS_IN_YEAR
-        )
-        countable_income = where(
-            separated, own_alone, person("ca_capi_countable_income", period)
-        )
+        countable_income = person("ca_capi_countable_income", period)
         payment_standard = person("ca_capi_payment_standard", period)
         deemed_income = person(
             "ssi_income_deemed_from_ineligible_spouse_monthly", period
@@ -70,8 +49,6 @@ class ca_capi_person(Variable):
         # Mixed couple: the spouse's SSI/SSP counts as unearned income based on
         # need (MPP 49-035.221), subtracted with the couple's countable income
         # from the couple standard (MPP 49-055.32).
-        # NOTE: SSI couple status ignores SSI's noncitizen test, so the model
-        # can still pay such a spouse SSI that SSA would not (issue 10481).
         capi_eligible = person("ca_capi_eligible_person", period.this_year)
         joint = ca_capi_couple_computation(person, period)
         couple_with_spouse = joint & ~(
@@ -107,6 +84,16 @@ class ca_capi_person(Variable):
         )
         fbr = parameters(period).gov.ssa.ssi.amount
         individual_federal = fbr.individual - own_income
+        # The unpaid spouse contributes to the combined budget only.
+        own_alone, _ = ca_capi_income_budgets(
+            person,
+            period,
+            parameters,
+            person("ssi_in_kind_support_and_maintenance_monthly", period),
+        )
+        individual_federal = where(
+            unpaid_spouse, fbr.individual - own_alone, individual_federal
+        )
         deeming_income = where(unpaid_spouse, couple_income, countable_income)
         couple_federal = fbr.couple - deeming_income
         federal = max_(min_(individual_federal, couple_federal), 0)

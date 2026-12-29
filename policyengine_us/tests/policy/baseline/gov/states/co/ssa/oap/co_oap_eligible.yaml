@@ -47,3 +47,41 @@
     state_code: CO
   output:
     co_oap_eligible: true
+
+- name: Married clients share the OAP resource limit even without a joint SSI claim.
+  period: 2026
+  input:
+    people:
+      a: {age: 70, immigration_status: CITIZEN, ssi_countable_resources: 2500}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, ssi_countable_resources: 0}
+      c: {age: 70, immigration_status: CITIZEN, ssi_countable_resources: 3001}
+      d: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, ssi_countable_resources: 0}
+      e: {age: 70, ssi_countable_resources: 1500}
+      f: {age: 68, ssi_countable_resources: 1499.99}
+      g: {age: 70, ssi_countable_resources: 2_050.10}
+      h: {age: 68, ssi_countable_resources: 949.90}
+      i: {age: 70, ssi_countable_resources: 1500}
+      j: {age: 68, ssi_countable_resources: 1500.01}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      below: {members: [e, f]}
+      at: {members: [g, h]}
+      above: {members: [i, j]}
+    tax_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      below: {members: [e, f]}
+      at: {members: [g, h]}
+      above: {members: [i, j]}
+    households:
+      first: {members: [a, b], state_code: CO}
+      second: {members: [c, d], state_code: CO}
+      below: {members: [e, f], state_code: CO}
+      at: {members: [g, h], state_code: CO}
+      above: {members: [i, j], state_code: CO}
+  output:
+    # 9 CCR 2503-5, 3.520.72(A)(2). Compare joint assets to $3,000 inclusive.
+    # $2,500 + $0 passes and $3,001 + $0 fails. $1,500 + $1,499.99 passes,
+    # $2,050.10 + $949.90 = $3,000 passes and $1,500 + $1,500.01 fails.
+    co_oap_eligible: [true, true, false, false, true, true, true, true, false, false]

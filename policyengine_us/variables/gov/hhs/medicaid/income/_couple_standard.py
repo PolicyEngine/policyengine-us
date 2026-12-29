@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_couple_budget_total,
     _ssi_couple_total,
     _ssi_spouse_index,
+    ssi_abd_couple,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
@@ -39,9 +40,10 @@ def couple_budget_total(
     # computation, as a spend-down budget totals a couple. An unrelated member
     # of a default marital unit stays out, and that member's own total leaves
     # out the couple.
+    couple = ssi_abd_couple(person, period)
     return where(
-        person("ssi_couple_computation_applies", period),
-        _ssi_couple_budget_total(person, period, values),
+        couple,
+        _ssi_couple_budget_total(person, period, values, couple_computation=couple),
         _ssi_couple_total(person, period, values),
     )
 
@@ -53,7 +55,7 @@ def spouses_split_by_facility(person: Population, period: Period) -> ArrayLike:
     # community spouse shall be deemed available to the institutionalized spouse"
     # (42 USC 1396r-5(b)(1)), and that section supersedes any inconsistent Medicaid
     # provision ((a)(1)). Core reads this month-defined stock at a year's last month,
-    # as income reads ssi_couple_computation_applies, so both agree on a part-year
+    # as income reads the facility inputs, so both agree on a part-year
     # stay.
     in_facility = (
         person("ssi_federal_living_arrangement", period)

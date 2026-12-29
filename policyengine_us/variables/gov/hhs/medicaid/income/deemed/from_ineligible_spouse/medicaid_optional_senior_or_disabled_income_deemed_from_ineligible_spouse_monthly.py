@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    ssi_abd_couple,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_ineligible_spouse._spouse_unearned_income_ssi_excludes import (
     spouse_unearned_income_ssi_excludes,
@@ -125,7 +126,8 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
 
         deemed_amount = max_(0, couple_countable - alone_countable)
         return where(
-            person("is_ssi_aged_blind_disabled", period),
+            person("is_ssi_aged_blind_disabled", period)
+            & ~ssi_abd_couple(person, period),
             deeming_applies * deemed_amount,
             0,
         )
