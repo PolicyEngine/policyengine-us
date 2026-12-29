@@ -85,7 +85,18 @@ class _HouseholdLocalCalculations:
 
     def _check_period_consistency(self, period, variable):
         if variable.name == "ne_exemptions" and self._ne_exemption_inputs:
-            _reject_single_tax_unit(self._ne_exemption_inputs)
+            # Core checks the period before applying the state mask. Outside
+            # Nebraska it returns the default without running the formula.
+            if variable.get_formula(period) is not None and (
+                variable.defined_for is None
+                or np.any(
+                    self.calculate(
+                        variable.defined_for, period, map_to=variable.entity.key
+                    )
+                    > 0
+                )
+            ):
+                _reject_single_tax_unit(self._ne_exemption_inputs)
         if variable.name in _POPULATION_AGGREGATES:
             raise ValueError(
                 f"Cannot calculate {variable.name} in household chunks: "

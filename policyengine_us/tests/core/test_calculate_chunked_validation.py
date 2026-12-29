@@ -1024,3 +1024,10 @@ def test_nebraska_tax_with_stored_ctc_value(dataset):
         ValueError, match="exactly one tax unit.* ctc_value differently"
     ):
         _calculate_two_homes(dataset, "ne_income_tax")
+
+
+def test_nebraska_exemption_formula_is_inactive_outside_nebraska(dataset):
+    dataset.household["state_fips"] = 53
+    dataset.tax_unit["refundable_ctc"] = 0.0
+    result = _calculate_two_homes(dataset, "ne_exemptions")
+    assert result.entities["tax_unit"]["ne_exemptions"].tolist() == [0, 0]
