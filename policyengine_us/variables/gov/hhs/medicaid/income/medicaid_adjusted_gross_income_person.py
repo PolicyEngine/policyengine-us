@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_ak_pfd_payment_timing import (
+    scheduled_relief_month,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
     magi_dependents,
     one_time_energy_relief,
@@ -17,8 +20,8 @@ class medicaid_adjusted_gross_income_person(Variable):
     label = "Federal adjusted gross income for Medicaid MAGI household rules"
     unit = USD
     documentation = (
-        "Each person's Medicaid gross income less Alaska's one-time energy "
-        "relief and their above-the-line deductions, plus taxable basic "
+        "Medicaid gross income with Alaska's one-time energy relief counted "
+        "only on receipt for filers, less deductions, plus taxable basic "
         "income. The head and spouse share "
         "return deductions. Where tax roles agree a dependent deducts "
         "their own allowable capital and business losses. A loss can "
@@ -31,51 +34,34 @@ class medicaid_adjusted_gross_income_person(Variable):
     )
 
     def formula(person, period, parameters):
-        gross_income = person("medicaid_irs_gross_income", period)
-        sources = parameters(period).gov.irs.gross_income.sources
-        if (
-            "ak_permanent_fund_dividend" in sources
-            or "taxable_ak_energy_relief" in sources
-        ):
-            relief = (
-                max_(0, person("taxable_ak_energy_relief", period))
-                if "taxable_ak_energy_relief" in sources
-                else 0
-            )
+        # 42 CFR 435.603(e)(1) applies to the one-time relief. The
+        # recurring dividend stays in gross income throughout the year.
+        dependent = magi_dependents(person, period)
+        relief = one_time_energy_relief(person, period, parameters)
+        gross_income = person("medicaid_irs_gross_income", period) - relief
+        if relief.any():
             timing = person("medicaid_ak_pfd_payment_timing", period)
-            known_timing = timing != timing.possible_values.UNKNOWN
-            in_receipt_month = timing == timing.possible_values.INCOME_MONTH
-            dividend = dividend_received = 0
-            if "ak_permanent_fund_dividend" in sources:
-                dividend = max_(0, person("ak_permanent_fund_dividend", period))
-                reported = person("medicaid_ak_pfd_dividend_received", period)
-                dor = parameters(period).gov.states.ak.dor
-                scheduled_month = where(
-                    relief > 0,
-                    dor.combined_pfd_payment_month,
-                    dor.pfd_payment_month,
+            received = timing == timing.possible_values.INCOME_MONTH
+            use_schedule = timing == timing.possible_values.USE_SCHEDULE
+            if use_schedule.any():
+                received = received | use_schedule & scheduled_relief_month(
+                    person, period, parameters
                 )
-                # Only the current year's scheduled dividend belongs in its
-                # receipt month by default.
-                scheduled_dividend = where(
-                    scheduled_month > 0,
-                    min_(dividend, dor.permanent_fund_dividend),
-                    dividend,
+            # Annual ACA income uses the dependent's person MAGI directly
+            # and restores their relief once. Keep that shared amount annual.
+            received = received & ~dependent
+            # If a reform lists both names, remove both gross-income
+            # entries above but annualize the same payment only once.
+            sources = parameters(period).gov.irs.gross_income.sources
+            if "ak_energy_relief" in sources and "taxable_ak_energy_relief" in sources:
+                relief = max_(
+                    0,
+                    max_(
+                        person("ak_energy_relief", period),
+                        person("taxable_ak_energy_relief", period),
+                    ),
                 )
-                dividend_received = where(
-                    reported >= 0,
-                    min_(reported, dividend),
-                    where(in_receipt_month, scheduled_dividend, 0),
-                )
-            # Replace annual receipts with annualized receipts in the assessed
-            # month (42 CFR 435.603(e)(1)). The filing check continues to use
-            # the annual amounts.
-            monthly_receipts = dividend_received + where(in_receipt_month, relief, 0)
-            gross_income = gross_income + where(
-                ((dividend + relief) > 0) & known_timing,
-                monthly_receipts * MONTHS_IN_YEAR - dividend - relief,
-                0,
-            )
+            gross_income = gross_income + where(received, MONTHS_IN_YEAR * relief, 0)
 
         deductions = person("above_the_line_deductions_person", period)
         agi = gross_income - deductions
@@ -83,7 +69,6 @@ class medicaid_adjusted_gross_income_person(Variable):
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
             agi += person("basic_income_person", period)
 
-        dependent = magi_dependents(person, period)
         if not dependent.any():
             return agi
 

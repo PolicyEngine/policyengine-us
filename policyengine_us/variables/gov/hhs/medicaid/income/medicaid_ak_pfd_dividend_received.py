@@ -7,11 +7,10 @@ class medicaid_ak_pfd_dividend_received(Variable):
     unit = USD
     label = "Regular Alaska dividends received in the Medicaid assessment month"
     documentation = (
-        "When annual receipts include taxable Alaska energy relief and its "
-        "timing is known, supply the regular dividend dollars received in "
-        "the assessed month, including prior-year dividends. Exclude energy "
-        "relief. The default of -1 uses the estimated regular portion of the "
-        "combined payment in its receipt month."
+        "Optional report of regular dividends received in this month, "
+        "excluding energy relief. A value of -1 means unreported. Medicaid "
+        "spreads the annual dividend over twelve months regardless of this "
+        "entry. Use medicaid_ak_pfd_payment_timing for one-time relief."
     )
     default_value = -1
     definition_period = YEAR

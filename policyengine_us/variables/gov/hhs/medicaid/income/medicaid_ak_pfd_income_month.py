@@ -8,7 +8,7 @@ class medicaid_ak_pfd_income_month(Variable):
     documentation = (
         "The month Medicaid assesses for this person, from 1 for January "
         "to 12 for December. Supply the same month for everyone whose "
-        "income is assessed together. Zero uses the annual estimate "
+        "income is assessed together. Zero leaves one-time relief out "
         "unless actual receipt timing is supplied."
     )
     definition_period = YEAR

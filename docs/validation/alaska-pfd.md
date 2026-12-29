@@ -274,23 +274,26 @@ stays in federal gross income.
 
 ## Energy relief in Medicaid and CHIP income
 
-Medicaid and CHIP income leave the energy relief out. [42 CFR §
+Medicaid and CHIP count one-time energy relief in the receipt month. [42 CFR §
 435.603(e)(1)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2)
 says: "An amount received as a lump sum is counted as income only in the month
 received." Alaska calls the 2024 relief a one-time payment and paid it in
-October, so it doesn't count in the other eleven months. The model spreads a
-year's income evenly over twelve months and has no assessment month. Counting
-the relief all year would deny people who qualify in those eleven months. For
-someone assessed in the month of receipt, the model therefore understates
-income.
+October, so it doesn't count in the other eleven months.
+
+Enter `medicaid_ak_pfd_income_month` for each person assessed together (January
+is 1 and December is 12). The model estimates October receipt for the combined
+payments in 2024 and 2026. For actual receipt, including late payments and
+payments after a move, set `medicaid_ak_pfd_payment_timing` to `INCOME_MONTH`
+or `OTHER_MONTH`. This overrides the schedule. Explicit `UNKNOWN`, missing
+dates and years without a combined payment schedule leave the relief out
+unless actual receipt is reported.
 
 For example, an Alaskan adult with \$24,400 of wages in 2024 has \$26,102 of
 federal gross income: the wages, a \$1,403.83 dividend and \$298.17 of relief.
-Their Medicaid income is \$25,803.83, under the \$25,968 limit, so they qualify.
-If they applied in October, when the payment arrived, that month's whole payment
-would count. Their annualized income would be \$25,803.83 + 12 × \$298.17 =
-\$29,381.87, over the limit. The model can't select that month, so it shows them
-as eligible.
+Without timing information their Medicaid income is \$25,803.83, under the
+\$25,968 limit, so they qualify. If they applied in October, when the payment
+arrived, the full relief would count. Their annualized income would be \$25,803.83 + 12 ×
+\$298.17 = \$29,381.87, over the limit.
 
 The regular dividend recurs every year, and the model still counts one twelfth
 of it each month. That follows Alaska's own practice: in Medicaid hearing
@@ -299,8 +302,13 @@ decisions from 2017 to 2022 (OAH 17-0517-MDE, 17-0907-MDE, 18-0781-MDE and
 Those decisions don't cover a one-time relief payment.
 
 A federal reform can count the relief under either name,
-`taxable_ak_energy_relief` or `ak_energy_relief`. Medicaid leaves out whichever
-one the list of gross income sources holds, and nothing when it holds neither.
+`taxable_ak_energy_relief` or `ak_energy_relief`. The receipt-month rule applies
+to the amount in the gross income sources list. If both names appear, Medicaid
+counts the payment once. If neither name appears, no relief
+counts. The annual tax-unit measure `medicaid_magi` continues to exclude relief.
+For dependents whose person MAGI feeds that annual calculation, the model
+still excludes relief even in the receipt month. This can understate Medicaid
+income when the dependent must file.
 
 The relief still counts in federal amounts that Medicaid and the premium tax
 credit use:

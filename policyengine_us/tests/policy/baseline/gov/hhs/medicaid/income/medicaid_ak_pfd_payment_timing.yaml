@@ -1,4 +1,4 @@
-- name: November Washington Medicaid applicant with an October Alaska lump sum
+- name: November Washington Medicaid applicant with October Alaska relief
   period: 2026
   input:
     <<: &alaska_payment
@@ -12,8 +12,8 @@
     # Annual gross income is $21,000 + $1,000 + $200 = $22,200.
     irs_gross_income: 22_200
     medicaid_irs_gross_income: 22_200
-    # Only $21,000 / 12 = $1,750 counts in November, below $1,835.
-    medicaid_household_income: 21_000
+    # Wages plus the recurring dividend = $22,000, below $22,032.
+    medicaid_household_income: 22_000
     is_medicaid_eligible: true
 
 - name: Washington Medicaid applicant in the Alaska lump sum receipt month
@@ -24,9 +24,9 @@
   output:
     irs_gross_income: 22_200
     medicaid_irs_gross_income: 22_200
-    # $1,750 wages + $1,200 received = $2,950 in October, above $1,835.
-    # The model stores $2,950 * 12 = $35,400 for the eligibility test.
-    medicaid_household_income: 35_400
+    # $21,000 + $1,000 + 12 × $200 = $24,400, above $22,032.
+    medicaid_household_income: 24_400
+    aca_magi: 22_200
     is_medicaid_eligible: false
 
 - name: Washington Medicaid applicant with unknown Alaska payment timing
@@ -34,9 +34,10 @@
   input: *alaska_payment
   output:
     irs_gross_income: 22_200
-    # With no assessment month, ($21,000 + $1,200) / 12 = $1,850.
-    medicaid_household_income: 22_200
-    is_medicaid_eligible: false
+    # Unknown timing leaves $21,000 + $1,000, below $22,032.
+    medicaid_ak_pfd_payment_timing: UNKNOWN
+    medicaid_household_income: 22_000
+    is_medicaid_eligible: true
 
 - name: A dependent's annual filing test includes energy relief from another month
   period: 2026
@@ -56,8 +57,9 @@
     # $1,000 + $400 = $1,400 of unearned income, above $1,350 (Rev. Proc. 2025-32, PDF p. 18).
     medicaid_irs_gross_income: [21_000, 1_400]
     medicaid_person_is_required_to_file: [true, true]
-    # Neither part arrived in the assessed month, so the child adds $0.
-    medicaid_household_income: [21_000, 21_000]
+    # The child's $1,000 dividend counts all year. ACA adds $400 once.
+    medicaid_household_income: [22_000, 22_000]
+    aca_magi: 22_400
 
 - name: October Washington assessment uses the scheduled October Alaska payment
   period: 2026
@@ -67,8 +69,8 @@
   output:
     irs_gross_income: 22_200
     medicaid_irs_gross_income: 22_200
-    # $21,000 / 12 + $1,200 = $2,950, above $1,835.
-    medicaid_household_income: 35_400
+    # $21,000 + $1,000 + 12 × $200 = $24,400.
+    medicaid_household_income: 24_400
     is_medicaid_eligible: false
 
 - name: November Washington assessment omits the scheduled October Alaska payment
@@ -81,9 +83,9 @@
     # Annual gross income is $21,500 + $1,200 = $22,700.
     irs_gross_income: 22_700
     medicaid_irs_gross_income: 22_700
-    # $21,500 / 12 = $1,791.67, below $1,835.
-    medicaid_household_income: 21_500
-    is_medicaid_eligible: true
+    # $21,500 + $1,000 = $22,500, above $22,032 even without relief.
+    medicaid_household_income: 22_500
+    is_medicaid_eligible: false
 
 - name: An actual November receipt takes precedence over the scheduled October payment
   period: 2026
@@ -92,11 +94,11 @@
     medicaid_ak_pfd_income_month: 11
     medicaid_ak_pfd_payment_timing: INCOME_MONTH
   output:
-    # $21,000 / 12 + $1,200 = $2,950 in the actual receipt month.
-    medicaid_household_income: 35_400
+    # November receipt gives $21,000 + $1,000 + 12 × $200.
+    medicaid_household_income: 24_400
     is_medicaid_eligible: false
 
-- name: October Washington assessment counts the combined Alaska payment and excludes a prior-year dividend
+- name: October Washington assessment spreads both dividends and counts relief on receipt
   period: 2026
   input:
     <<: &split_payment
@@ -108,11 +110,11 @@
     # $6,000 + $2,000 + $200 = $8,200 for annual filing.
     irs_gross_income: 8_200
     medicaid_irs_gross_income: 8_200
-    # $6,000 / 12 + $1,000 scheduled dividend + $200 relief = $1,700.
-    medicaid_household_income: 20_400
+    # $6,000 + $2,000 + 12 × $200 = $10,400.
+    medicaid_household_income: 10_400
     is_medicaid_eligible: true
 
-- name: March Washington assessment counts only the separately paid prior-year dividend
+- name: March Washington assessment spreads the separately paid prior-year dividend
   period: 2026
   input:
     <<: *split_payment
@@ -121,11 +123,13 @@
   output:
     irs_gross_income: 8_200
     medicaid_irs_gross_income: 8_200
-    # $6,000 / 12 + $1,000 prior-year dividend = $1,500.
-    medicaid_household_income: 18_000
+    # Both dividends stay annual even when $1,000 arrived in March.
+    # $6,000 + $2,000 = $8,000.
+    medicaid_household_income: 8_000
     is_medicaid_eligible: true
 
 - name: Late 2024 Alaska relief received in 2027 has no scheduled receipt month
+  absolute_error_margin: 0.01
   period: 2027
   input:
     <<: *alaska_payment
@@ -135,9 +139,12 @@
   output:
     # The known annual total is $21,000 + $1,702 = $22,702.
     irs_gross_income: 22_702
-    medicaid_household_income: 22_702
+    # No schedule for late relief. $21,000 + $1,403.83 stays in income.
+    medicaid_ak_pfd_payment_timing: UNKNOWN
+    medicaid_household_income: 22_403.83
+    aca_magi: 22_702
 
-- name: November 2027 Alaska assessment omits regular PFD with no energy relief
+- name: November 2027 Alaska assessment spreads regular PFD with no energy relief
   period: 2027
   input:
     age: 35
@@ -149,9 +156,10 @@
     ak_energy_relief: 0
     irs_gross_income: 28_000
     medicaid_irs_gross_income: 28_000
-    medicaid_household_income: 27_000
+    # $27,000 + $1,000, including one twelfth of the PFD each month.
+    medicaid_household_income: 28_000
 
-- name: October 2027 Alaska assessment counts regular PFD as monthly lump sum
+- name: October 2027 Alaska assessment spreads regular PFD over twelve months
   period: 2027
   input:
     age: 35
@@ -162,10 +170,10 @@
     ak_permanent_fund_dividend: 1_000
     ak_energy_relief: 0
     irs_gross_income: 28_000
-    # $27,000 / 12 + $1,000 = $3,250/mo -> $39,000 annualized.
-    medicaid_household_income: 39_000
+    # October also counts $27,000 + $1,000 for the year.
+    medicaid_household_income: 28_000
 
-- name: Explicit OTHER_MONTH excludes regular 2025 PFD from Medicaid MAGI while keeping annual AGI
+- name: Explicit OTHER_MONTH keeps the regular 2025 PFD in Medicaid income
   period: 2025
   input:
     age: 35
@@ -176,4 +184,178 @@
     ak_permanent_fund_dividend: 1_000
     ak_energy_relief: 0
     irs_gross_income: 26_000
-    medicaid_household_income: 25_000
+    # $25,000 + $1,000, regardless of the receipt month.
+    medicaid_household_income: 26_000
+
+- name: Alaska counts only the one-time relief on October receipt
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: AK
+    employment_income: 24_400
+    medicaid_ak_pfd_income_month: 10
+  output:
+    # $24,400 + $1,403.83 + 12 × $298.17 = $29,381.87 > $25,968.
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+    medicaid_adjusted_gross_income_person: 29_381.87
+    medicaid_household_income: 29_381.87
+    is_medicaid_eligible: false
+    # Annual ACA income counts $298.17 just once.
+    medicaid_magi: 25_803.83
+    aca_magi: 26_102
+
+- name: A reported delay in one family leaves the other family's October estimate intact
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      delayed:
+        age: 40
+        employment_income: 24_400
+        medicaid_ak_pfd_income_month: 10
+        medicaid_ak_pfd_payment_timing: OTHER_MONTH
+      scheduled:
+        age: 40
+        employment_income: 24_400
+        medicaid_ak_pfd_income_month: 10
+    tax_units:
+      first: {members: [delayed]}
+      second: {members: [scheduled]}
+    families:
+      first: {members: [delayed]}
+      second: {members: [scheduled]}
+    marital_units:
+      first: {members: [delayed]}
+      second: {members: [scheduled]}
+    spm_units:
+      first: {members: [delayed]}
+      second: {members: [scheduled]}
+    households:
+      first: {members: [delayed], state_code: AK}
+      second: {members: [scheduled], state_code: AK}
+  output:
+    # Both have $24,400 + $1,403.83. Only the second adds 12 × $298.17.
+    medicaid_household_income: [25_803.83, 29_381.87]
+    aca_magi: [26_102, 26_102]
+    is_medicaid_eligible: [true, false]
+
+- name: Explicit unknown timing overrides the scheduled month
+  period: 2026
+  input:
+    <<: *alaska_payment
+    medicaid_ak_pfd_income_month: 10
+    medicaid_ak_pfd_payment_timing: UNKNOWN
+  output:
+    # $21,000 wages + $1,000 regular dividend only.
+    medicaid_household_income: 22_000
+    aca_magi: 22_200
+
+- name: No combined payment schedule before the regular dividend parameter starts
+  period: 2014
+  input:
+    state_code: TX
+    medicaid_ak_pfd_income_month: 10
+  output:
+    taxable_ak_energy_relief: 0
+    medicaid_ak_pfd_payment_timing: UNKNOWN
+
+- name: Actual receipt of late relief after moving overrides the missing schedule
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    <<: *alaska_payment
+    ak_permanent_fund_dividend: 1_403.83
+    ak_energy_relief: 298.17
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # $21,000 + $1,403.83 + 12 × $298.17.
+    medicaid_household_income: 25_981.87
+    aca_magi: 22_702
+
+- name: A reform counts the raw relief amount in the receipt month
+  period: 2026
+  input:
+    <<: *alaska_payment
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief]
+    medicaid_ak_pfd_income_month: 10
+  output:
+    # $22,000 + 12 × $200 for Medicaid and $22,000 + $200 for ACA.
+    medicaid_household_income: 24_400
+    aca_magi: 22_200
+
+- name: A reform counts the taxable relief amount in the receipt month
+  period: 2026
+  input:
+    <<: *alaska_payment
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, taxable_ak_energy_relief]
+    medicaid_ak_pfd_income_month: 10
+  output:
+    # $22,000 + 12 × $200 for Medicaid and $22,000 + $200 for ACA.
+    medicaid_household_income: 24_400
+    aca_magi: 22_200
+
+- name: A reform omitting both sources counts no relief on actual receipt
+  period: 2026
+  input:
+    <<: *alaska_payment
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend]
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # Both programs include only $21,000 + $1,000.
+    medicaid_household_income: 22_000
+    aca_magi: 22_000
+
+- name: A filing dependent's actual receipt does not inflate annual ACA income
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 21_000}
+      child:
+        age: 5
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 400
+        medicaid_ak_pfd_payment_timing: INCOME_MONTH
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: WA}
+  output:
+    # $1,400 exceeds $1,350. ACA counts $21,000 + $1,000 + $400 once.
+    medicaid_irs_gross_income: [21_000, 1_400]
+    medicaid_person_is_required_to_file: [true, true]
+    aca_magi: 22_400
+
+- name: A reform listing both aliases annualizes one payment
+  period: 2026
+  input:
+    <<: *alaska_payment
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, taxable_ak_energy_relief, ak_energy_relief]
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # Remove both $200 entries, then count $21,000 + $1,000 + 12 × $200.
+    medicaid_household_income: 24_400
+
+- name: Receipt in 2022 leaves federally excluded relief out
+  period: 2022
+  input:
+    age: 40
+    employment_income: 23_000
+    state_code: AK
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # $23,000 + $2,622. The $662 payment is excluded.
+    medicaid_household_income: 25_622
+    aca_magi: 25_622
+
+- name: A late 2022 payment received in 2023 stays excluded after a move
+  period: 2023
+  input:
+    <<: *alaska_payment
+    employment_income: 23_000
+    ak_energy_relief: 662
+    medicaid_ak_pfd_payment_timing: INCOME_MONTH
+  output:
+    # $23,000 plus the reported $1,000 dividend, with no taxable relief.
+    medicaid_household_income: 24_000
+    aca_magi: 24_000

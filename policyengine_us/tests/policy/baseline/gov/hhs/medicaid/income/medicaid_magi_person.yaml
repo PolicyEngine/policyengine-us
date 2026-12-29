@@ -90,12 +90,12 @@
     # The joint return has $26,000 + $10,000 / 2 = $31,000 of combined
     # income, below the $32,000 taxable Social Security threshold.
     taxable_social_security: [0, 0, 0]
-    # Each filer keeps their own Social Security: $26,000 + $10,000 = $36,000
-    # for the parent, $0 for the absent spouse, and $0 for the child.
-    medicaid_magi_person: [36_000, 0, 0]
-    medicaid_household_income: [36_000, 36_000, 36_000]
+    # Main divides the $10,000 return addition equally. The child lives
+    # with the parent earning $26,000 + $5,000, not the other filer.
+    medicaid_magi_person: [31_000, 5_000, 0]
+    medicaid_household_income: [36_000, 36_000, 31_000]
 
-- name: Out-of-month Alaska relief changes federal taxability without changing the child's Medicaid income
+- name: Out-of-month Alaska relief stays out of the joint filers' Medicaid income
   period: 2026
   input:
     <<: *joint_household
@@ -112,12 +112,13 @@
     # Federal gross income includes this and the payment: $26,000 + $1,200 + $100.
     irs_gross_income: [27_300, 0, 0]
     taxable_social_security: [100, 0, 0]
-    # Parent keeps their own full $10,000 benefit. The Alaska payment adds $0
-    # for this month, so the child still counts $36,000.
-    medicaid_magi_person: [36_000, 0, 0]
-    medicaid_household_income: [36_000, 36_000, 36_000]
+    # Each gets ($10,000 - $100) / 2 = $4,950 of untaxed benefits.
+    # The resident parent has $26,000 + $1,000 + $100 + $4,950.
+    medicaid_magi_person: [32_050, 4_950, 0]
+    medicaid_household_income: [37_000, 37_000, 32_050]
+    aca_magi: [37_200, 0]
 
-- name: Higher-wage Washington joint filer keeps their own taxable and nontaxable Social Security
+- name: Higher-wage Washington joint filer shares the untaxed Social Security addition
   period: 2026
   input:
     <<: *joint_household
@@ -128,8 +129,8 @@
       spouse: *spouse
       child: *child
   output:
-    # 85% of $10,000 = $8,500 is federally taxable; all $10,000 stays with
-    # the receiving parent ($60,000 + $10,000 = $70,000), not the absent spouse.
+    # Each gets ($10,000 - $8,500) / 2 = $750. The child counts
+    # the resident parent's $60,000 + $8,500 + $750.
     taxable_social_security: [8_500, 0, 0]
-    medicaid_magi_person: [70_000, 0, 0]
-    medicaid_household_income: [70_000, 70_000, 70_000]
+    medicaid_magi_person: [69_250, 750, 0]
+    medicaid_household_income: [70_000, 70_000, 69_250]
