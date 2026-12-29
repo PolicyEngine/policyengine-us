@@ -216,3 +216,16 @@
     #   capped. This equals PE's (provider_rate + PNA) - countable_income
     #   = ($991.40 + $160) - $1,050 = $101.40.
     fl_oss: [101.40]
+
+- name: Florida Redesign pays the historical maximum for a full SSI recipient.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 70
+    fl_oss_community_care_type: ALF
+    fl_oss_program_track: REDESIGN
+  output:
+    # Florida OSS Redesign, SSA state assistance table 1.
+    ssi: 735
+    fl_oss: 78.4
