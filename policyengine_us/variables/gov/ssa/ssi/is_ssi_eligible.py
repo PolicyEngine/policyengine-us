@@ -13,6 +13,7 @@ class is_ssi_eligible(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1382#c_1",
         "https://www.ecfr.gov/current/title-20/section-416.120#p-416.120(c)(4)",
+        "https://www.ecfr.gov/current/title-20/section-416.211",
     )
 
     def formula(person, period, parameters):
@@ -25,4 +26,12 @@ class is_ssi_eligible(Variable):
         is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
         meets_immigration_status = is_qualified_noncitizen | is_citizen
 
-        return abd_person & meets_resource_test & meets_immigration_status
+        institutional_exclusion = person(
+            "ssi_public_institution_exclusion_applies", period
+        )
+        return (
+            abd_person
+            & meets_resource_test
+            & meets_immigration_status
+            & ~institutional_exclusion
+        )
