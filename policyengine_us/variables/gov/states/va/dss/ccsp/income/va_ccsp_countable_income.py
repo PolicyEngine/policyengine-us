@@ -28,7 +28,11 @@ def annual_income_cents(spm_unit, period, parameters, monthly_income):
     # A partial entity input is padded with zeros by Core. When the
     # situation is available, distinguish explicit zeros from missing rows.
     supplied = monthly_income != 0
-    situation = simulation.situation_input or {}
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
     units = situation.get("spm_units", {})
     if units:
         for row, unit in enumerate(spm_unit.ids):
@@ -37,7 +41,8 @@ def annual_income_cents(spm_unit, period, parameters, monthly_income):
                 value = value.get(str(period))
             if value is not None:
                 supplied[row] = True
-    elif spm_unit.count == 1 or name in situation:
+    else:
+        # A dataset or a plain list of values gives every unit's amount.
         supplied = True
     monthly_cents = np.rint(monthly_income.astype(np.float64) * 100)
     return where(supplied, monthly_cents * MONTHS_IN_YEAR, annual)
