@@ -167,3 +167,22 @@
     # M1MT exemption = 55,710 - 25% * (150,000 - 112,500) = 46,335.
     # Gross minimum tax = 6.75% * (150,000 - 46,335).
     mn_income_tax: 6_997.39
+
+- name: Minnesota 2018 allows interest on new acquisition debt up to the old cap
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 240_000
+    real_estate_taxes: 10_000
+    home_mortgage_interest: 36_000
+    first_home_mortgage_balance: 900_000
+    first_home_mortgage_origination_year: 2018
+  output:
+    # Federal share = 750,000 / 900,000. M1SA allows all 36,000.
+    deductible_mortgage_interest_tax_unit: 30_000
+    # 46,000 - 3% * (240,000 - 190,050).
+    mn_itemized_deductions: 44_501.50
+    # 15,281.33 - 9.85% * 6,000.
+    mn_income_tax: 14_690.33
