@@ -1,4 +1,4 @@
-# WF-114 pp. 2, 5. The existing budget still includes the caretaker.
+# WF-114 pp. 2, 5. Exclude the non-parent caretaker and spouse from need.
 # Annual payment = 6 times monthly need less monthly countable income.
 - name: A grandparent marker excludes compensation only in that family
   period: 2026
@@ -36,7 +36,8 @@
   output:
     nc_tanf_non_parent_caretaker: [true, false, false, false]
     nc_tanf_countable_gross_unearned_income: [0, 7_200]
-    nc_tanf: [2_832, 0]
+    # One child alone gets 6 x $362 = $2,172.
+    nc_tanf: [2_172, 0]
 
 - name: A marked grandparent's pension still counts
   period: 2026
@@ -53,7 +54,8 @@
       home: {members: [grandparent, child], state_code: NC}
   output:
     nc_tanf_countable_gross_unearned_income: 1_320
-    nc_tanf: 6 * (472 - 110)
+    # Only the child counts for need. The pension is $110 per month.
+    nc_tanf: 6 * (362 - 110)
 
 - name: The child's only recorded parent lives elsewhere
   period: 2026
@@ -65,7 +67,8 @@
     households:
       home: {members: [adult, child], state_code: NC}
   output:
-    nc_tanf: 6 * 472
+    # The marker and no reported own child leave 6 x $362 = $2,172.
+    nc_tanf: 6 * 362
 
 - name: Count the linked mother's compensation but exclude the grandmother's
   period: 2026
@@ -84,7 +87,8 @@
   output:
     nc_tanf_non_parent_caretaker: [false, false, true]
     nc_tanf_countable_gross_unearned_income: 1_200
-    nc_tanf: 6 * (544 - 100)
+    # Mother and child need $472 monthly, less $100 compensation.
+    nc_tanf: 6 * (472 - 100)
 
 - name: An adult with no parent information keeps countable compensation
   period: 2026
@@ -109,7 +113,8 @@
     households:
       home: {members: [grandparent, child], state_code: NC}
   output:
-    nc_tanf: 6 * (472 - 100)
+    # The child needs $362 monthly, less $100 support.
+    nc_tanf: 6 * (362 - 100)
 
 - name: Grandparent wages still exceed the two-person need standard
   period: 2026
@@ -196,10 +201,10 @@
       four: {members: [relative]}
   output:
     # ($5,664 - $2,400) / 2 = $1,632. Both IDs rule out the second
-    # adult as a parent, leaving $5,664 / 2 = $2,832.
+    # adult as a parent, leaving $4,344 / 2 = $2,172.
     nc_tanf_non_parent_caretaker: [false, false, true, false]
     nc_tanf_countable_gross_unearned_income: [2_400, 0]
-    nc_tanf: [1_632, 2_832]
+    nc_tanf: [1_632, 2_172]
 
 - name: One absent parent does not rule out a resident parent receiving compensation
   period: 2026
@@ -341,3 +346,226 @@
     nc_tanf_household_size: [2, 2]
     nc_tanf_countable_gross_unearned_income: [7200, 2400]
     nc_tanf: [0, 1632]
+
+- name: One child with a grandparent receiving $0 in compensation
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 0
+        workers_compensation: 0
+        child_support_received: 0
+      child: {age: 7, person_id: 3, parent_1_id: 9}
+      parent: {age: 35, person_id: 4, own_children_in_household: 1, workers_compensation: 2400}
+      dependent: {age: 8, person_id: 5, parent_1_id: 4, parent_2_id: 8}
+    households:
+      first: {members: [adult, child], state_code: NC}
+      second: {members: [parent, dependent], state_code: NC}
+    families:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [child]}
+      three: {members: [parent]}
+      four: {members: [dependent]}
+  output:
+    # WF-114 pp. 2, 5. (12 x 362 - 0) / 2 = 2172. The linked family gets (12 x 472 - 2,400) / 2.
+    nc_tanf_household_size: [1, 2]
+    nc_tanf_countable_gross_unearned_income: [0, 2400]
+    nc_tanf: [2172, 1632]
+
+- name: One child with a grandparent receiving $1320 in compensation
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 0
+        workers_compensation: 1320
+        child_support_received: 0
+      child: {age: 7, person_id: 3, parent_1_id: 9}
+      parent: {age: 35, person_id: 4, own_children_in_household: 1, workers_compensation: 2400}
+      dependent: {age: 8, person_id: 5, parent_1_id: 4, parent_2_id: 8}
+    households:
+      first: {members: [adult, child], state_code: NC}
+      second: {members: [parent, dependent], state_code: NC}
+    families:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [child]}
+      three: {members: [parent]}
+      four: {members: [dependent]}
+  output:
+    # WF-114 pp. 2, 5. (12 x 362 - 0) / 2 = 2172. The linked family gets (12 x 472 - 2,400) / 2.
+    nc_tanf_household_size: [1, 2]
+    nc_tanf_countable_gross_unearned_income: [0, 2400]
+    nc_tanf: [2172, 1632]
+
+- name: One child with a grandparent receiving $2640 in compensation
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 0
+        workers_compensation: 2640
+        child_support_received: 0
+      child: {age: 7, person_id: 3, parent_1_id: 9}
+      parent: {age: 35, person_id: 4, own_children_in_household: 1, workers_compensation: 2400}
+      dependent: {age: 8, person_id: 5, parent_1_id: 4, parent_2_id: 8}
+    households:
+      first: {members: [adult, child], state_code: NC}
+      second: {members: [parent, dependent], state_code: NC}
+    families:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [child]}
+      three: {members: [parent]}
+      four: {members: [dependent]}
+  output:
+    # WF-114 pp. 2, 5. (12 x 362 - 0) / 2 = 2172. The linked family gets (12 x 472 - 2,400) / 2.
+    nc_tanf_household_size: [1, 2]
+    nc_tanf_countable_gross_unearned_income: [0, 2400]
+    nc_tanf: [2172, 1632]
+
+- name: One child with a grandparent receiving $7200 in compensation
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 0
+        workers_compensation: 7200
+        child_support_received: 0
+      child: {age: 7, person_id: 3, parent_1_id: 9}
+      parent: {age: 35, person_id: 4, own_children_in_household: 1, workers_compensation: 2400}
+      dependent: {age: 8, person_id: 5, parent_1_id: 4, parent_2_id: 8}
+    households:
+      first: {members: [adult, child], state_code: NC}
+      second: {members: [parent, dependent], state_code: NC}
+    families:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [child]}
+      three: {members: [parent]}
+      four: {members: [dependent]}
+  output:
+    # WF-114 pp. 2, 5. (12 x 362 - 0) / 2 = 2172. The linked family gets (12 x 472 - 2,400) / 2.
+    nc_tanf_household_size: [1, 2]
+    nc_tanf_countable_gross_unearned_income: [0, 2400]
+    nc_tanf: [2172, 1632]
+
+- name: One child with married grandparents and compensation paid to the spouse
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 0
+        workers_compensation: 0
+        child_support_received: 0
+      spouse: {age: 53, person_id: 2, workers_compensation: 2184}
+      child: {age: 7, person_id: 3, parent_1_id: 9}
+      parent: {age: 35, person_id: 4, own_children_in_household: 1, workers_compensation: 2400}
+      dependent: {age: 8, person_id: 5, parent_1_id: 4, parent_2_id: 8}
+    households:
+      first: {members: [adult, spouse, child], state_code: NC}
+      second: {members: [parent, dependent], state_code: NC}
+    families:
+      first: {members: [adult, spouse, child]}
+      second: {members: [parent, dependent]}
+    tax_units:
+      first: {members: [adult, spouse, child]}
+      second: {members: [parent, dependent]}
+    spm_units:
+      first: {members: [adult, spouse, child]}
+      second: {members: [parent, dependent]}
+    marital_units:
+      one: {members: [adult, spouse]}
+      two: {members: [child]}
+      three: {members: [parent]}
+      four: {members: [dependent]}
+  output:
+    # WF-114 pp. 2, 5. (12 x 362 - 0) / 2 = 2172. The linked family gets (12 x 472 - 2,400) / 2.
+    nc_tanf_household_size: [1, 2]
+    nc_tanf_countable_gross_unearned_income: [0, 2400]
+    nc_tanf: [2172, 1632]
+
+- name: A grandparent receives compensation and support for one child
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 50
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 0
+        workers_compensation: 1320
+        child_support_received: 1200
+      child: {age: 7, person_id: 3, parent_1_id: 9}
+      parent: {age: 35, person_id: 4, own_children_in_household: 1, workers_compensation: 2400}
+      dependent: {age: 8, person_id: 5, parent_1_id: 4, parent_2_id: 8}
+    households:
+      first: {members: [adult, child], state_code: NC}
+      second: {members: [parent, dependent], state_code: NC}
+    families:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    spm_units:
+      first: {members: [adult, child]}
+      second: {members: [parent, dependent]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [child]}
+      three: {members: [parent]}
+      four: {members: [dependent]}
+  output:
+    # WF-114 pp. 2, 5. (12 x 362 - 1200) / 2 = 1572. The linked family gets (12 x 472 - 2,400) / 2.
+    nc_tanf_household_size: [1, 2]
+    nc_tanf_countable_gross_unearned_income: [1200, 2400]
+    nc_tanf: [1572, 1632]
