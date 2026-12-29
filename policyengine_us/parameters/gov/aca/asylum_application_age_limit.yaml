@@ -1,0 +1,12 @@
+description: The Marketplace waives the work authorization requirement for asylum applicants younger than this age who meet the pending time requirement.
+values:
+  2014-01-01: 14
+metadata:
+  unit: year
+  period: year
+  label: Asylum application age limit for the Marketplace
+  reference:
+    - title: 45 CFR 152.2, former definition of lawfully present
+      href: https://www.govinfo.gov/content/pkg/CFR-2023-title45-vol2/pdf/CFR-2023-title45-vol2-sec152-2.pdf
+    - title: 45 CFR 155.20, lawfully present, paragraph (11)
+      href: https://www.ecfr.gov/current/title-45/section-155.20

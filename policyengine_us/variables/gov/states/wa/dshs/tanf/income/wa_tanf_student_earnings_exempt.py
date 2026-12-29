@@ -65,9 +65,10 @@ def _is_unit_caretaker(person, period):
 def get_wa_pupil_wages_left_out(person, period, parameters):
     """Whether somebody's wages stay out because of school, up to the age of 18.
 
-    Under 18 any entry for school is enough. At 18 it takes secondary school and
-    is_full_time_student. The wages of a head, a spouse and a parent of 18 or older
-    count.
+    Under 18 any entry for school is enough. At 18 it takes full-time secondary
+    school, which is assumed unless is_full_time_student is false or
+    wa_tanf_attends_school_part_time is true. The wages of a head, a spouse and a
+    parent of 18 or older count.
     """
     p = parameters(period).gov.states.wa.dshs.tanf.income
     year = period.this_year
@@ -104,6 +105,7 @@ def get_wa_pupil_wages_left_out(person, period, parameters):
         (age < p.student_secondary_max_age)
         & person("is_in_secondary_school", year)
         & full_time_student
+        & ~person("wa_tanf_attends_school_part_time", year)
     )
     return (enrolled_minor | secondary_student_under_max_age) & ~_is_unit_caretaker(
         person, period
@@ -171,7 +173,8 @@ class wa_tanf_student_earnings_exempt(Variable):
         "the same parent id for both, or both parent ids of the child. They also "
         "count next to somebody on SSI if the family gets child support, unless the "
         "support is entered for a child and wa_tanf_is_new_applicant is true. And "
-        "they count next to somebody without a status for TANF or SFA, as long as "
+        "they stay exempt next to an undocumented person excluded for status. "
+        "They count next to someone still included, such as a DACA recipient, when "
         "the adults' income is below the difference between the payment standards "
         "with and without that person. Last, they count in a family in which a "
         "business loss lowers somebody's earnings."

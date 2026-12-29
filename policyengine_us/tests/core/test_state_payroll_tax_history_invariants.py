@@ -558,3 +558,176 @@ def test_public_first_year_payroll_wages_with_omitted_inputs():
     assert actual == pytest.approx(
         {variable: expected for _, _, _, variable, expected in cases}
     )
+
+
+@pytest.mark.parametrize(
+    ("stop", "months", "employee", "employer"),
+    [
+        (None, 6, 26.40, 79.20),
+        ("2024-08", 1, 4.40, 13.20),
+        ("2024-09", 2, 8.80, 26.40),
+    ],
+)
+def test_vermont_child_care_monthly_coverage(stop, months, employee, employer):
+    # Hypothetical repeal of both rates, effective on the first of the month.
+    reform = None
+    if stop:
+        reform = tuple(
+            set_parameter(
+                f"gov.states.vt.tax.payroll.child_care.{side}_rate", 0, start=stop
+            )
+            for side in ("employee", "employer")
+        )
+    people = {
+        name: {
+            "employment_income": {2023: 48_000, 2024: 48_000},
+            "employer_total_payroll_tax_gross_wages": {2024: 96_000},
+        }
+        for name in ("even", "zero", "uneven")
+    }
+    for name, wages in (("zero", 0), ("uneven", 4_000)):
+        people[name]["vt_child_care_contribution_wages"] = {2024: wages}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "households": {
+                name: {"members": [name], "state_code": {2023: "VT", 2024: "VT"}}
+                for name in people
+            },
+        },
+        reform=reform,
+    )
+    # At full deduction each covered month adds $4,000 × 0.11% and $4,000 × 0.33%.
+    for side, rate, amount, reported in (
+        ("employee", VT_EMPLOYEE_RATE, employee, 4.40),
+        ("employer", VT_EMPLOYER_RATE, employer, 13.20),
+    ):
+        variable = f"vt_{side}_child_care_contribution"
+        assert simulation.calculate(f"{variable}_rate", 2024)[0] == pytest.approx(
+            rate * months / 12
+        )
+        np.testing.assert_allclose(
+            simulation.calculate(variable, 2024), [amount, 0, reported], atol=TOLERANCE
+        )
+        if stop is None:
+            np.testing.assert_array_equal(simulation.calculate(variable, 2023), 0)
+    np.testing.assert_allclose(
+        simulation.calculate("employer_vt_child_care_covered_wages", 2024),
+        8_000 * months,
+        atol=TOLERANCE,
+    )
+
+
+def _ma_simulation(year, records, reform=None):
+    people = {}
+    households = {}
+    for i, record in enumerate(records):
+        name = f"worker_{i}"
+        inputs = {
+            "employer_headcount": 25,
+            "employer_state_payroll_premium_deduction_share": 1,
+            **record,
+        }
+        people[name] = {key: {year: value} for key, value in inputs.items()}
+        households[name] = {"members": [name], "state_code": {year: "MA"}}
+    return Simulation(
+        situation={"people": people, "households": households}, reform=reform
+    )
+
+
+def test_ma_town_employees_have_independent_coverage():
+    town = dict(
+        age=40, employment_income=60_000, employer_ma_paid_leave_covered_workers=25
+    )
+    sim = _ma_simulation(
+        2022,
+        [
+            dict(
+                town,
+                ma_paid_leave_excluded=True,
+                employer_total_ma_paid_leave_taxable_wages=60_000,
+            ),
+            dict(town, ma_paid_leave_excluded=False),
+            town,
+        ],
+    )
+    # Full deductions: 0.12% family plus 40% of 0.56% medical.
+    assert sim.calculate("ma_paid_leave_taxable_wages", 2022) == pytest.approx(
+        [0, 60_000, 60_000]
+    )
+    assert sim.calculate("ma_employee_paid_leave_contribution", 2022) == pytest.approx(
+        [0, 206.40, 206.40]
+    )
+    assert sim.calculate("ma_employer_paid_leave_contribution", 2022) == pytest.approx(
+        [0, 201.60, 201.60]
+    )
+    assert sim.calculate("employer_total_additional_state_payroll_tax", 2022)[
+        0
+    ] == pytest.approx(201.60)
+
+
+def test_ma_covered_count_controls_only_mandatory_employer_share():
+    payroll = dict(
+        employment_income=48_000, employer_total_ma_paid_leave_taxable_wages=300_000
+    )
+    records = [
+        dict(payroll, employer_ma_paid_leave_covered_workers=n)
+        for n in (0, 24, 25, 26, -1)
+    ]
+    records.extend(
+        [
+            payroll,
+            dict(
+                payroll,
+                employer_ma_paid_leave_covered_workers=24,
+                employer_state_payroll_premium_deduction_share=0,
+            ),
+        ]
+    )
+    sim = _ma_simulation(2019, records)
+    # 60% of 0.62% on $300,000 or $12,000. The final employer
+    # pays the permitted 0.378% worker share voluntarily.
+    assert sim.calculate(
+        "employer_total_additional_state_payroll_tax", 2019
+    ) == pytest.approx([0, 0, 1116, 1116, 1116, 1116, 1134])
+    assert sim.calculate("ma_employer_paid_leave_contribution", 2019) == pytest.approx(
+        [0, 0, 44.64, 44.64, 44.64, 44.64, 45.36]
+    )
+
+
+@pytest.mark.parametrize(
+    ("year", "stop", "covered", "employee", "employer"),
+    [
+        (2018, None, None, 0, 0),
+        (2019, "2019-11", 4_000, 15.12, 14.88),
+        (2019, None, 12_000, 45.36, 44.64),
+        (2026, "2026-07", 30_000, 138, 126),
+        (2026, "2026-10", 45_000, 207, 189),
+        (2026, None, 60_000, 276, 252),
+    ],
+)
+def test_ma_active_months(year, stop, covered, employee, employer):
+    reform = None
+    if stop:
+        reform = tuple(
+            set_parameter(f"gov.states.ma.tax.payroll.paid_leave.{rate}", 0, start=stop)
+            for rate in ("family_rate", "medical_rate")
+        )
+    worker = dict(
+        age=35,
+        employment_income=60_000 if year == 2026 else 48_000,
+        employer_ma_paid_leave_covered_workers=25,
+    )
+    records = [worker]
+    if year == 2019:
+        records.append(dict(worker, ma_paid_leave_2019_q4_wages=0))
+    sim = _ma_simulation(year, records, reform)
+    if covered is not None:
+        assert sim.calculate("ma_paid_leave_taxable_wages", year)[0] == pytest.approx(
+            covered
+        )
+    for side, expected in (("employee", employee), ("employer", employer)):
+        amounts = sim.calculate(f"ma_{side}_paid_leave_contribution", year)
+        assert amounts[0] == pytest.approx(expected)
+        if year == 2019:
+            assert amounts[1] == 0

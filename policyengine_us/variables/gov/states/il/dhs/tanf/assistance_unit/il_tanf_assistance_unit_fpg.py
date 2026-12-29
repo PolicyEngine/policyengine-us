@@ -5,6 +5,7 @@ class il_tanf_assistance_unit_fpg(Variable):
     value_type = float
     entity = SPMUnit
     label = "Illinois TANF assistance unit's federal poverty guideline"
+    unit = USD
     definition_period = MONTH
     defined_for = StateCode.IL
 

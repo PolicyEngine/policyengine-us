@@ -383,3 +383,27 @@
     spm_units:
       family: {<<: *family, tanf_if_takes_up: 0}
   output: *eligible_only
+
+- name: Hawaii counts a withheld grant and a paid grant as receipt
+  period: 2026
+  input:
+    people:
+      a: {age: 35, alimony_income: 7_416}
+      child_a: &hi_child {age: 8}
+      b: {age: 35, alimony_income: 7_524}
+      child_b: *hi_child
+      c: {age: 35, alimony_income: 7_404}
+      child_c: *hi_child
+    households:
+      a: {members: [a, child_a], state_code: HI}
+      b: {members: [b, child_b], state_code: HI}
+      c: {members: [c, child_c], state_code: HI}
+    spm_units:
+      a: {<<: *family, members: [a, child_a]}
+      b: {<<: *family, members: [b, child_b]}
+      c: {<<: *family, members: [c, child_c]}
+  output:
+    # HAR 17-680-7(e). 627 - 618 = 9 withheld, 627 - 627 = 0,
+    # and 627 - 617 = 10 paid every month.
+    tanf: [0, 0, 120]
+    is_tanf_recipient_paid_or_withheld: [true, false, true]

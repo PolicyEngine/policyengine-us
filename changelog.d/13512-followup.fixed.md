@@ -1,0 +1,1 @@
+Corrected New York’s annual pension exclusion for survivors who omit the inherited amount and report their own early payments. In the mixed public and private pension example, the exclusion falls from $16,000 to $5,000, a reduction of $11,000 per year.

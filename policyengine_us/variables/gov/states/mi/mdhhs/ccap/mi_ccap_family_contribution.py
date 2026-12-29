@@ -70,8 +70,8 @@ def child_pays_contribution(spm_unit, period, parameters):
     # BEM 706 / RFT 270 p.3: the contribution is also waived per child when
     # the child attends a licensed provider (center or family/group home) at
     # the star waiver threshold or higher. License-exempt providers have no
-    # Great Start to Quality rating, so their income-eligible children
-    # always pay regardless of any star rating on the record.
+    # Great Start to Quality rating, so the income band's contribution
+    # applies even if a rating is entered. The lowest band owes zero.
     p = parameters(period).gov.states.mi.mdhhs.ccap
     person = spm_unit.members
     is_eligible_child = person("mi_ccap_eligible_child", period)

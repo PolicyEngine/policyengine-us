@@ -1,4 +1,4 @@
-description: Texas charges this annual Children's Health Insurance Program enrollment fee per household, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line.
+description: Texas charges this annual Children's Health Insurance Program enrollment fee per household, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line. Each threshold is an exclusive lower bound for its fee tier.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -7,9 +7,11 @@ metadata:
   label: Texas CHIP enrollment fee
   reference:
     - title: Texas Works Handbook, D-1820 Enrollment Fees
-      href: https://www.hhs.texas.gov/handbooks/texas-works-handbook/d-1820-enrollment-fees
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/d-1820-enrollment-fees
     - title: Texas Uniform Managed Care Manual, Chapter 6.3 CHIP Cost Sharing
-      href: https://www.hhs.texas.gov/sites/default/files/documents/laws-regulations/handbooks/umcm/6-3.pdf
+      href: https://www.hhs.texas.gov/sites/default/files/documents/laws-regulations/handbooks/umcm/6-3.pdf#page=3
+    - title: Texas CHIP State Plan, Section 8.2 Cost Sharing
+      href: https://www.hhs.texas.gov/sites/default/files/documents/chip-state-plan.pdf#page=136
 brackets:
   - threshold:
       2021-01-01: -.inf
