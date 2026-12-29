@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_spouse_value,
+    msp_unearned_income,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -10,6 +11,34 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     has_parent_ids,
     household_member_indices,
 )
+
+
+def msp_parent_rows(person, period):
+    year = period.this_year
+    first, second = co_resident_parent_indices(person, year)
+    # When parent links are missing, use the co-resident tax head and spouse
+    # of a related dependent. A named absent parent never triggers inference.
+    infer = (
+        ~has_parent_ids(person, year)
+        & person("is_tax_unit_dependent", year)
+        & person("is_related_to_head_or_spouse", year)
+    )
+    rows = np.arange(person.count)
+    home = person.household.reference_entity.members_entity_id
+
+    step_id = person("msp_stepparent_id", period)
+    person_id = person("person_id", year)
+
+    def parent(link, role):
+        candidate = (
+            person.tax_unit.sum(where(person(role, year), rows + 1, 0)).astype(int) - 1
+        )
+        resident = (candidate >= 0) & (home[np.maximum(candidate, 0)] == home)
+        parent_row = where(infer & resident & (candidate != rows), candidate, link)
+        is_step = (step_id >= 0) & (person_id[np.maximum(parent_row, 0)] == step_id)
+        return where(is_step, -1, parent_row)
+
+    return parent(first, "is_tax_unit_head"), parent(second, "is_tax_unit_spouse")
 
 
 def msp_total_for_children(person, period, spouse, per_child):
@@ -59,7 +88,7 @@ def msp_family_income(
         - person("ssi_blind_or_disabled_working_student_exclusion", period),
         0,
     )
-    unearned = max_(person("ssi_unearned_income", period), 0)
+    unearned = max_(msp_unearned_income(person, period, parameters) / MONTHS_IN_YEAR, 0)
     spouse_unearned = msp_spouse_value(unearned, spouse)
     spouse_earned = msp_spouse_value(earned, spouse)
     combined_earned = earned + max_(

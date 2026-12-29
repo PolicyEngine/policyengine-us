@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_fam
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_spouse_value,
+    msp_unearned_income,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
@@ -48,7 +49,7 @@ def me_msp_countable_income(person, period, parameters, spouse):
     p = parameters(period).gov.states.me.dhhs.msp
     allowance = parameters(period).gov.ssa.ssi.amount.individual * p.allocation_rate
     child_income = max_(person("ssi_earned_income", period), 0) + max_(
-        person("ssi_unearned_income", period), 0
+        msp_unearned_income(person, period, parameters) / MONTHS_IN_YEAR, 0
     )
     child = me_msp_child_allocation_eligible(person, period, parameters) & ~person(
         "is_ssi_eligible_individual", period.this_year

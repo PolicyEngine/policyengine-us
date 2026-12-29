@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_family_income import (
+    msp_parent_rows,
+)
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
+    msp_unearned_income,
+)
 from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
@@ -8,38 +14,8 @@ from policyengine_us.variables.gov.states.me.dhhs.msp._income import (
     me_msp_child_allocation_eligible,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-    has_parent_ids,
     household_member_indices,
 )
-
-
-def _parent_rows(person, period):
-    year = period.this_year
-    first, second = co_resident_parent_indices(person, year)
-    # When parent links are missing, use the co-resident tax head and spouse
-    # of a related dependent. A named absent parent never triggers inference.
-    infer = (
-        ~has_parent_ids(person, year)
-        & person("is_tax_unit_dependent", year)
-        & person("is_related_to_head_or_spouse", year)
-    )
-    rows = np.arange(person.count)
-    home = person.household.reference_entity.members_entity_id
-
-    step_id = person("me_msp_stepparent_id", period)
-    person_id = person("person_id", year)
-
-    def parent(link, role):
-        candidate = (
-            person.tax_unit.sum(where(person(role, year), rows + 1, 0)).astype(int) - 1
-        )
-        resident = (candidate >= 0) & (home[np.maximum(candidate, 0)] == home)
-        parent_row = where(infer & resident & (candidate != rows), candidate, link)
-        is_step = (step_id >= 0) & (person_id[np.maximum(parent_row, 0)] == step_id)
-        return where(is_step, -1, parent_row)
-
-    return parent(first, "is_tax_unit_head"), parent(second, "is_tax_unit_spouse")
 
 
 class me_msp_parental_deemed_income(Variable):
@@ -51,7 +27,7 @@ class me_msp_parental_deemed_income(Variable):
     label = "Maine Medicare Savings Program income deemed from parents"
     documentation = (
         "Monthly income deemed to a child from co-resident legal parents. "
-        "Set me_msp_stepparent_id when a named or presumed parent is a "
+        "Set msp_stepparent_id when a named or presumed parent is a "
         "stepparent. A linked parent’s unnamed spouse is already excluded."
     )
     reference = (
@@ -74,7 +50,7 @@ class me_msp_parental_deemed_income(Variable):
         if not np.any(child & on_medicare):
             return 0
 
-        first, second = _parent_rows(person, period)
+        first, second = msp_parent_rows(person, period)
         receives_ssi = receives_ssi_for_period(
             person, period, branch_name=person.simulation.branch_name
         )
@@ -88,7 +64,9 @@ class me_msp_parental_deemed_income(Variable):
             on_medicare | categorically_eligible | receives_ssi | receives_ssp
         )
         earned = max_(person("ssi_earned_income", period), 0)
-        unearned = max_(person("ssi_unearned_income", period), 0)
+        unearned = max_(
+            msp_unearned_income(person, period, parameters) / MONTHS_IN_YEAR, 0
+        )
         # Section 2.2.2(II) excludes cash-maintenance payments and the income
         # counted or excluded in their budget, and gives no parent allocation.
         family_on_tanf = person.spm_unit("is_tanf_enrolled", period)

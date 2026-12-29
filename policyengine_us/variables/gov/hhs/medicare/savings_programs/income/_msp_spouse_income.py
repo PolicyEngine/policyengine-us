@@ -13,8 +13,17 @@ def msp_unearned_income(
 ) -> ArrayLike:
     # Keep this month's check on the annual basis used for SSI exclusions.
     unearned = person("ssi_unearned_income", period.this_year)
-    in_ma = person.household("state_code", period) == StateCode.MA
-    if not np.any(in_ma):
+    state = person.household("state_code", period)
+    # These states use this shared budget. Connecticut and Indiana
+    # apply receipt timing in their own state-specific income tests.
+    dated_budget = (
+        (state == StateCode.MA)
+        | (state == StateCode.ME)
+        | (state == StateCode.RI)
+        | (state == StateCode.VT)
+        | (state == StateCode.WA)
+    )
+    if not np.any(dated_budget):
         return unearned
     adjustment = msp_social_security_adjustment(
         person,
@@ -22,7 +31,7 @@ def msp_unearned_income(
         parameters,
         msp_uses_prior_guideline(person, period, parameters),
     )
-    return unearned + where(in_ma, adjustment * MONTHS_IN_YEAR, 0)
+    return unearned + where(dated_budget, adjustment * MONTHS_IN_YEAR, 0)
 
 
 def msp_spouse_value(values: ArrayLike, spouse: ArrayLike) -> ArrayLike:

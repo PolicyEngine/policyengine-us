@@ -48,7 +48,7 @@
         age: {2026: 12}
         parent_1_id: {2026: 101}
         parent_2_id: {2026: 102}
-        me_msp_stepparent_id: 102
+        msp_stepparent_id: 102
         is_medicare_eligible: {2026: true}
       sibling:
         age: {2026: 10}

@@ -533,3 +533,38 @@
       applicant:
         # $1,100 exceeds $11,880 / 12 for one but falls below $16,020 / 12 for two.
         msp_category: QMB
+
+- name: Rhode Island excludes the identified stepparent until adoption makes them a legal parent.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 101
+      spouse:
+        age: 44
+        person_id: 102
+        employment_income: 240_000
+      child:
+        age: 15
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        msp_stepparent_id: {2026-07: 102, 2026-08: -1}
+        is_medicare_eligible: true
+        medicare_enrolled: true
+        is_medicaid_eligible: false
+        survivor_benefits: 24_000
+    marital_units:
+      adults: {members: [parent, spouse]}
+      minor: {members: [child]}
+    tax_units:
+      adults: {members: [parent, spouse]}
+      minor: {members: [child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: RI}
+  output:
+    people:
+      child:
+        # $1,980 alone falls below $2,234.40. Deemed parental earnings exceed it.
+        msp_category: {2026-07: QI, 2026-08: NONE}

@@ -4,19 +4,19 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_gui
 )
 from policyengine_us.tools.ltss_mn_inputs import receives_ssi_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-    has_parent_ids,
     household_member_indices,
 )
 from policyengine_us.variables.gov.states.ri.eohhs.msp._household import (
     ri_msp_separate_budget,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_family_income import (
+    msp_parent_rows,
     msp_total_for_children,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spouse_income import (
     msp_countable_amounts,
     msp_spouse_value,
+    msp_unearned_income,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
@@ -36,7 +36,7 @@ def ri_msp_deemed_income(person, period, parameters, spouse, own_income, depende
         - person("ssi_blind_or_disabled_working_student_exclusion", period),
         0,
     )
-    unearned = max_(person("ssi_unearned_income", period), 0)
+    unearned = max_(msp_unearned_income(person, period, parameters) / MONTHS_IN_YEAR, 0)
     spouse_earned = msp_spouse_value(earned, spouse)
     spouse_unearned = msp_spouse_value(unearned, spouse)
     allocations = msp_total_for_children(
@@ -60,27 +60,7 @@ def ri_msp_deemed_income(person, period, parameters, spouse, own_income, depende
 
 
 def ri_msp_parents(person, period, child):
-    # Use named co-resident parents. Only in the absence of links,
-    # approximate parentage with a related dependent's resident filers.
-    year = period.this_year
-    first, second = co_resident_parent_indices(person, year)
-    infer = (
-        ~has_parent_ids(person, year)
-        & person("is_tax_unit_dependent", year)
-        & person("is_related_to_head_or_spouse", year)
-    )
-    home = person.household.reference_entity.members_entity_id
-    rows = np.arange(person.count)
-
-    def parent(link, role):
-        candidate = (
-            person.tax_unit.sum(where(person(role, year), rows + 1, 0)).astype(int) - 1
-        )
-        resident = (candidate >= 0) & (home[np.maximum(candidate, 0)] == home)
-        return where(infer & resident & (candidate != rows), candidate, link)
-
-    first = parent(first, "is_tax_unit_head")
-    second = parent(second, "is_tax_unit_spouse")
+    first, second = msp_parent_rows(person, period)
     applicant = (
         child
         & person("ri_msp_is_applicant", period)
@@ -126,7 +106,7 @@ def ri_msp_child_income(person, period, parameters, dependent, income):
         - person("ssi_blind_or_disabled_working_student_exclusion", period),
         0,
     )
-    unearned = max_(person("ssi_unearned_income", period), 0)
+    unearned = max_(msp_unearned_income(person, period, parameters) / MONTHS_IN_YEAR, 0)
     nonapplicant = (
         dependent
         & ~person("ri_msp_is_applicant", period)

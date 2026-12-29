@@ -1367,3 +1367,56 @@
       2026-02: 980
       2026-07: 1_008
       2026-08: 4_608
+
+- name: State family budgets count six checks after June entitlement at their monthly amount.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      maine:
+        age: 70
+        social_security_retirement: 15_600
+        social_security_retirement_entitlement_year: 2026
+        social_security_retirement_entitlement_month: 6
+        is_medicaid_eligible: false
+      vermont:
+        age: 70
+        social_security_retirement: 15_600
+        social_security_retirement_entitlement_year: 2026
+        social_security_retirement_entitlement_month: 6
+        is_medicaid_eligible: false
+      rhode_island:
+        age: 70
+        social_security_retirement: 15_600
+        social_security_retirement_entitlement_year: 2026
+        social_security_retirement_entitlement_month: 6
+        is_medicaid_eligible: false
+      washington:
+        age: 70
+        social_security_retirement: 15_600
+        social_security_retirement_entitlement_year: 2026
+        social_security_retirement_entitlement_month: 6
+        is_medicaid_eligible: false
+    marital_units:
+      first: {members: [maine]}
+      second: {members: [vermont]}
+      third: {members: [rhode_island]}
+      fourth: {members: [washington]}
+    tax_units:
+      first: {members: [maine]}
+      second: {members: [vermont]}
+      third: {members: [rhode_island]}
+      fourth: {members: [washington]}
+    households:
+      first: {members: [maine], state_code: ME}
+      second: {members: [vermont], state_code: VT}
+      third: {members: [rhode_island], state_code: RI}
+      fourth: {members: [washington], state_code: WA}
+  output:
+    # July checks are $2,600, less the $20 general exclusion and $55 in Maine.
+    msp_countable_income:
+      2026-06: [0, 0, 0, 0]
+      2026-07: [2_525, 2_580, 2_580, 2_580]
+    msp_category:
+      2026-06: [QMB, QMB, QMB, QMB]
+      2026-07: [QI, QI, NONE, NONE]

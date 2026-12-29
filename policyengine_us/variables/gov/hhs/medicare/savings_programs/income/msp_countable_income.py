@@ -81,7 +81,8 @@ class msp_countable_income(Variable):
     Connecticut leaves the increase out in January and February, before
     its March guideline, and Indiana leaves it out from January through March.
 
-    Massachusetts, Connecticut and Indiana spread each annual Social Security
+    Massachusetts, Connecticut, Indiana, Maine, Rhode Island, Vermont and
+    Washington spread each annual Social Security
     component over the months in which a check is due, starting the month after
     entitlement. For an undated benefit assume continuing receipt. When only
     the total and a single start date are supplied, use that date for the
