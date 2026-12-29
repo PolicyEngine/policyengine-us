@@ -30,7 +30,7 @@ class ca_la_infant_supplement_eligible_person(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        placement = effective_placement(person, period)
+        placement = effective_placement(person, period, parameters)
         types = placement.possible_values
         ca = parameters(period).gov.states.ca
         dependent = person("ca_foster_care_minor_dependent", period)

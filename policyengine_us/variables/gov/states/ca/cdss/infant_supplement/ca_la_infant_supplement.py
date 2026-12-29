@@ -28,7 +28,7 @@ class ca_la_infant_supplement(Variable):
     def formula(household, period, parameters):
         p = parameters(period).gov.states.ca.cdss.infant_supplement
         person = household.members
-        is_in_group_home = is_residential(person, period)
+        is_in_group_home = is_residential(person, period, parameters)
         amount = where(is_in_group_home, p.amount.group_home, p.amount.base)
 
         first, second = co_resident_parent_indices(person, period.this_year)
@@ -58,7 +58,7 @@ class ca_la_infant_supplement(Variable):
         # ACIN I-10-20 p. 3 limits the base to one payment per child.
         # ACL 16-50 Q4 allows each qualifying SILP parent sharing custody
         # to receive the increase for their own approved plan.
-        placement = effective_placement(person, period)
+        placement = effective_placement(person, period, parameters)
         silp = placement == placement.possible_values.SUPERVISED_INDEPENDENT_LIVING
         plan_limit = where(silp, born_count, paid_count)
         covered_count = min_(max_(covered, 0), plan_limit)
