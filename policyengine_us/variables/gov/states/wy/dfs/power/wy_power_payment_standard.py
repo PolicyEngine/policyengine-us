@@ -1,42 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit_member import (
-    _dependent_child,
-    _linked_parents,
+    _budget_grandparent,
+    _minor_parent_at_home,
     _receives_ssi,
 )
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
-    has_parent_ids,
-)
-
-
-def _minor_parent_at_home(person, period, parameters, member):
-    year = period.this_year
-    first, second = co_resident_parent_indices(person, year)
-    unit = person.spm_unit.reference_entity.members_entity_id
-    with_parent = ((first >= 0) & (unit[first] == unit) & member[first]) | (
-        (second >= 0) & (unit[second] == unit) & member[second]
-    )
-    age = person("age_in_month", period)
-    dependent = member & _dependent_child(person, period, parameters, age)
-    linked = _linked_parents(person, first, second, dependent)
-    # A household count alone cannot locate a child across different units.
-    # Require just one other dependent, younger and without conflicting IDs.
-    unlinked = dependent & ~has_parent_ids(person, year)
-    reported = (
-        (person("own_children_in_household", year) > 0)
-        & (person.household.sum(dependent) == 2)
-        & (person.spm_unit.sum(dependent) == 2)
-        & (person.spm_unit.min(where(unlinked, age, np.inf)) < age)
-    )
-    return (
-        member
-        & (age < 18)
-        & with_parent
-        & (linked | reported)
-        & (person("ssi_co_resident_spouse_index", year) < 0)
-        & ~person("wy_power_emancipated", period)
-    )
 
 
 class wy_power_payment_standard(Variable):
@@ -78,9 +45,11 @@ class wy_power_payment_standard(Variable):
         # Code S applies when the unit excludes an SSI recipient.
         has_ssi = spm_unit.any(_receives_ssi(spm_unit.members, period))
         shelter_qualified = qualified & (mixed | ~in_subsidized_housing) & ~has_ssi
-        # Code M applies to the §506 unit even with a qualifying rent entry.
+        # Code M follows residence even when §1101(B) budgets the
+        # grandparent separately and the young parent pays rent.
+        residents = member | _budget_grandparent(spm_unit.members, period, parameters)
         shelter_qualified = shelter_qualified & ~spm_unit.any(
-            _minor_parent_at_home(spm_unit.members, period, parameters, member)
+            _minor_parent_at_home(spm_unit.members, period, parameters, residents)
         )
         # Per Table II: Sizes 7-12 have same payment standard
         standard = where(
