@@ -1,0 +1,318 @@
+- name: Only the older child names the worker
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      partial_worker: {person_id: 1, age: 35, employment_income_before_lsr: 18000, weekly_hours_worked_before_lsr: 20}
+      partial_child: {person_id: 2, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      partial_older: {person_id: 3, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 1}
+      higher_worker: {person_id: 4, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      higher_child: {person_id: 5, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      higher_older: {person_id: 6, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 4}
+      linked_worker: {person_id: 7, age: 35, employment_income_before_lsr: 18000, weekly_hours_worked_before_lsr: 20}
+      linked_child: {person_id: 8, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 7}
+      linked_older: {person_id: 9, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 7}
+      counted_worker: {person_id: 10, age: 35, employment_income_before_lsr: 18000, weekly_hours_worked_before_lsr: 20, own_children_in_household: 2}
+      counted_child: {person_id: 11, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      counted_older: {person_id: 12, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 10}
+      student_worker: {person_id: 13, age: 45, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      student_child: {person_id: 14, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      student_older: {person_id: 15, age: 20, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 13, is_full_time_student: true}
+      single_day_worker: {person_id: 16, age: 35, employment_income_before_lsr: 24000, weekly_hours_worked_before_lsr: 30}
+      single_day_child: {person_id: 17, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 1, childcare_hours_per_day: 8}
+      single_day_older: {person_id: 18, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 16}
+    marital_units:
+      partial_worker: {members: [partial_worker]}
+      partial_child: {members: [partial_child]}
+      partial_older: {members: [partial_older]}
+      higher_worker: {members: [higher_worker]}
+      higher_child: {members: [higher_child]}
+      higher_older: {members: [higher_older]}
+      linked_worker: {members: [linked_worker]}
+      linked_child: {members: [linked_child]}
+      linked_older: {members: [linked_older]}
+      counted_worker: {members: [counted_worker]}
+      counted_child: {members: [counted_child]}
+      counted_older: {members: [counted_older]}
+      student_worker: {members: [student_worker]}
+      student_child: {members: [student_child]}
+      student_older: {members: [student_older]}
+      single_day_worker: {members: [single_day_worker]}
+      single_day_child: {members: [single_day_child]}
+      single_day_older: {members: [single_day_older]}
+    tax_units:
+      partial: {members: [partial_worker, partial_child, partial_older]}
+      higher: {members: [higher_worker, higher_child, higher_older]}
+      linked: {members: [linked_worker, linked_child, linked_older]}
+      counted: {members: [counted_worker, counted_child, counted_older]}
+      student: {members: [student_worker, student_child, student_older]}
+      single_day: {members: [single_day_worker, single_day_child, single_day_older]}
+    spm_units:
+      partial: {members: [partial_worker, partial_child, partial_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      higher: {members: [higher_worker, higher_child, higher_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      linked: {members: [linked_worker, linked_child, linked_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      counted: {members: [counted_worker, counted_child, counted_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      student: {members: [student_worker, student_child, student_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      single_day: {members: [single_day_worker, single_day_child, single_day_older], spm_unit_pre_subsidy_childcare_expenses: 480}
+    households:
+      partial: {members: [partial_worker, partial_child, partial_older], state_code: MA}
+      higher: {members: [higher_worker, higher_child, higher_older], state_code: MA}
+      linked: {members: [linked_worker, linked_child, linked_older], state_code: MA}
+      counted: {members: [counted_worker, counted_child, counted_older], state_code: MA}
+      student: {members: [student_worker, student_child, student_older], state_code: MA}
+      single_day: {members: [single_day_worker, single_day_child, single_day_older], state_code: MA}
+  output:
+    # At $48,000 deduct 9 × $1,779 × 6.7% and 3 × $1,723 × 6.25%.
+    # At $36,000 deduct (9 × $779 + 3 × $723) × 4.9%.
+    ma_ccfa: [9600, 8204.2, 9600, 9600, 9150.18, 480]
+
+- name: Partial links before the 2026 authorization rules
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    people:
+      partial_worker: {person_id: 1, age: 35, employment_income_before_lsr: 18000, weekly_hours_worked_before_lsr: 20}
+      partial_child: {person_id: 2, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      partial_older: {person_id: 3, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 1}
+      higher_worker: {person_id: 4, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      higher_child: {person_id: 5, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      higher_older: {person_id: 6, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 4}
+    marital_units:
+      partial_worker: {members: [partial_worker]}
+      partial_child: {members: [partial_child]}
+      partial_older: {members: [partial_older]}
+      higher_worker: {members: [higher_worker]}
+      higher_child: {members: [higher_child]}
+      higher_older: {members: [higher_older]}
+    tax_units:
+      partial: {members: [partial_worker, partial_child, partial_older]}
+      higher: {members: [higher_worker, higher_child, higher_older]}
+    spm_units:
+      partial: {members: [partial_worker, partial_child, partial_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      higher: {members: [higher_worker, higher_child, higher_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      partial: {members: [partial_worker, partial_child, partial_older], state_code: MA}
+      higher: {members: [higher_worker, higher_child, higher_older], state_code: MA}
+  output:
+    # The worker and both children count all year.
+    ma_ccfa: [9600, 7987.88]
+
+- name: Both spouses count with or without a link from the child in care
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      idle_worker: {person_id: 1, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      idle_other: {person_id: 2, age: 37, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0, own_children_in_household: 1}
+      idle_child: {person_id: 3, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      idle_older: {person_id: 4, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 2}
+      working_worker: {person_id: 5, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      working_other: {person_id: 6, age: 37, employment_income_before_lsr: 24000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      working_child: {person_id: 7, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      working_older: {person_id: 8, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 6}
+      high_worker: {person_id: 9, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      high_other: {person_id: 10, age: 37, employment_income_before_lsr: 96000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      high_child: {person_id: 11, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      high_older: {person_id: 12, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 10}
+      linked_idle_worker: {person_id: 13, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      linked_idle_other: {person_id: 14, age: 37, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0, own_children_in_household: 1}
+      linked_idle_child: {person_id: 15, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 13}
+      linked_idle_older: {person_id: 16, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 14}
+      linked_working_worker: {person_id: 17, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      linked_working_other: {person_id: 18, age: 37, employment_income_before_lsr: 24000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      linked_working_child: {person_id: 19, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 17}
+      linked_working_older: {person_id: 20, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 18}
+      linked_high_worker: {person_id: 21, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      linked_high_other: {person_id: 22, age: 37, employment_income_before_lsr: 96000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      linked_high_child: {person_id: 23, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 21}
+      linked_high_older: {person_id: 24, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 22}
+    marital_units:
+      idle: {members: [idle_worker, idle_other]}
+      idle_child: {members: [idle_child]}
+      idle_older: {members: [idle_older]}
+      working: {members: [working_worker, working_other]}
+      working_child: {members: [working_child]}
+      working_older: {members: [working_older]}
+      high: {members: [high_worker, high_other]}
+      high_child: {members: [high_child]}
+      high_older: {members: [high_older]}
+      linked_idle: {members: [linked_idle_worker, linked_idle_other]}
+      linked_idle_child: {members: [linked_idle_child]}
+      linked_idle_older: {members: [linked_idle_older]}
+      linked_working: {members: [linked_working_worker, linked_working_other]}
+      linked_working_child: {members: [linked_working_child]}
+      linked_working_older: {members: [linked_working_older]}
+      linked_high: {members: [linked_high_worker, linked_high_other]}
+      linked_high_child: {members: [linked_high_child]}
+      linked_high_older: {members: [linked_high_older]}
+    tax_units:
+      idle: {members: [idle_worker, idle_other, idle_child, idle_older]}
+      working: {members: [working_worker, working_other, working_child, working_older]}
+      high: {members: [high_worker, high_other, high_child, high_older]}
+      linked_idle: {members: [linked_idle_worker, linked_idle_other, linked_idle_child, linked_idle_older]}
+      linked_working: {members: [linked_working_worker, linked_working_other, linked_working_child, linked_working_older]}
+      linked_high: {members: [linked_high_worker, linked_high_other, linked_high_child, linked_high_older]}
+    spm_units:
+      idle: {members: [idle_worker, idle_other, idle_child, idle_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      working: {members: [working_worker, working_other, working_child, working_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      high: {members: [high_worker, high_other, high_child, high_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      linked_idle: {members: [linked_idle_worker, linked_idle_other, linked_idle_child, linked_idle_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      linked_working: {members: [linked_working_worker, linked_working_other, linked_working_child, linked_working_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      linked_high: {members: [linked_high_worker, linked_high_other, linked_high_child, linked_high_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      idle: {members: [idle_worker, idle_other, idle_child, idle_older], state_code: MA}
+      working: {members: [working_worker, working_other, working_child, working_older], state_code: MA}
+      high: {members: [high_worker, high_other, high_child, high_older], state_code: MA}
+      linked_idle: {members: [linked_idle_worker, linked_idle_other, linked_idle_child, linked_idle_older], state_code: MA}
+      linked_working: {members: [linked_working_worker, linked_working_other, linked_working_child, linked_working_older], state_code: MA}
+      linked_high: {members: [linked_high_worker, linked_high_other, linked_high_child, linked_high_older], state_code: MA}
+  output:
+    # Both must meet activity. At $11,000 per month the 7% cap leaves $30.
+    ma_ccfa: [0, 7748.19, 360, 0, 7748.19, 360]
+
+- name: Separate returns with one parent ID per child or a reported shared parent
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      idle_worker: {person_id: 1, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      idle_other: {person_id: 2, age: 32, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0}
+      idle_child: {person_id: 3, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 1}
+      idle_older: {person_id: 4, age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 2}
+      working_worker: {person_id: 5, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      working_other: {person_id: 6, age: 32, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      working_child: {person_id: 7, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 5}
+      working_older: {person_id: 8, age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 6}
+      named_idle_worker: {person_id: 9, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      named_idle_other: {person_id: 10, age: 32, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0}
+      named_idle_child: {person_id: 11, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 9, parent_2_id: 10}
+      named_idle_older: {person_id: 12, age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 10}
+      named_working_worker: {person_id: 13, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      named_working_other: {person_id: 14, age: 32, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      named_working_child: {person_id: 15, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 13, parent_2_id: 14}
+      named_working_older: {person_id: 16, age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 14}
+      counted_idle_worker: {person_id: 17, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      counted_idle_other: {person_id: 18, age: 32, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0, own_children_in_household: 2}
+      counted_idle_child: {person_id: 19, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 17}
+      counted_idle_older: {person_id: 20, age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 18}
+      counted_working_worker: {person_id: 21, age: 35, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      counted_working_other: {person_id: 22, age: 32, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 2}
+      counted_working_child: {person_id: 23, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 21}
+      counted_working_older: {person_id: 24, age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 22}
+    marital_units:
+      idle_worker: {members: [idle_worker]}
+      idle_other: {members: [idle_other]}
+      idle_child: {members: [idle_child]}
+      idle_older: {members: [idle_older]}
+      working_worker: {members: [working_worker]}
+      working_other: {members: [working_other]}
+      working_child: {members: [working_child]}
+      working_older: {members: [working_older]}
+      named_idle_worker: {members: [named_idle_worker]}
+      named_idle_other: {members: [named_idle_other]}
+      named_idle_child: {members: [named_idle_child]}
+      named_idle_older: {members: [named_idle_older]}
+      named_working_worker: {members: [named_working_worker]}
+      named_working_other: {members: [named_working_other]}
+      named_working_child: {members: [named_working_child]}
+      named_working_older: {members: [named_working_older]}
+      counted_idle_worker: {members: [counted_idle_worker]}
+      counted_idle_other: {members: [counted_idle_other]}
+      counted_idle_child: {members: [counted_idle_child]}
+      counted_idle_older: {members: [counted_idle_older]}
+      counted_working_worker: {members: [counted_working_worker]}
+      counted_working_other: {members: [counted_working_other]}
+      counted_working_child: {members: [counted_working_child]}
+      counted_working_older: {members: [counted_working_older]}
+    tax_units:
+      idle: {members: [idle_worker, idle_child]}
+      idle_other: {members: [idle_other, idle_older]}
+      working: {members: [working_worker, working_child]}
+      working_other: {members: [working_other, working_older]}
+      named_idle: {members: [named_idle_worker, named_idle_child]}
+      named_idle_other: {members: [named_idle_other, named_idle_older]}
+      named_working: {members: [named_working_worker, named_working_child]}
+      named_working_other: {members: [named_working_other, named_working_older]}
+      counted_idle: {members: [counted_idle_worker, counted_idle_child]}
+      counted_idle_other: {members: [counted_idle_other, counted_idle_older]}
+      counted_working: {members: [counted_working_worker, counted_working_child]}
+      counted_working_other: {members: [counted_working_other, counted_working_older]}
+    spm_units:
+      idle: {members: [idle_worker, idle_other, idle_child, idle_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      working: {members: [working_worker, working_other, working_child, working_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      named_idle: {members: [named_idle_worker, named_idle_other, named_idle_child, named_idle_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      named_working: {members: [named_working_worker, named_working_other, named_working_child, named_working_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      counted_idle: {members: [counted_idle_worker, counted_idle_other, counted_idle_child, counted_idle_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      counted_working: {members: [counted_working_worker, counted_working_other, counted_working_child, counted_working_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      idle: {members: [idle_worker, idle_other, idle_child, idle_older], state_code: MA}
+      working: {members: [working_worker, working_other, working_child, working_older], state_code: MA}
+      named_idle: {members: [named_idle_worker, named_idle_other, named_idle_child, named_idle_older], state_code: MA}
+      named_working: {members: [named_working_worker, named_working_other, named_working_child, named_working_older], state_code: MA}
+      counted_idle: {members: [counted_idle_worker, counted_idle_other, counted_idle_child, counted_idle_older], state_code: MA}
+      counted_working: {members: [counted_working_worker, counted_working_other, counted_working_child, counted_working_older], state_code: MA}
+  output:
+    # Only the first two families use the two-person fee and activity test.
+    ma_ccfa: [8695.91, 8695.91, 0, 6409.06, 0, 6409.06]
+
+- name: Partial links before a fully linked family
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      partial_worker: {person_id: 1, age: 35, employment_income_before_lsr: 18000, weekly_hours_worked_before_lsr: 20}
+      partial_child: {person_id: 2, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      partial_older: {person_id: 3, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 1}
+      complete_worker: {person_id: 4, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      complete_child: {person_id: 5, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 4}
+      complete_older: {person_id: 6, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 4}
+    marital_units:
+      partial_worker: {members: [partial_worker]}
+      partial_child: {members: [partial_child]}
+      partial_older: {members: [partial_older]}
+      complete_worker: {members: [complete_worker]}
+      complete_child: {members: [complete_child]}
+      complete_older: {members: [complete_older]}
+    tax_units:
+      partial: {members: [partial_worker, partial_child, partial_older]}
+      complete: {members: [complete_worker, complete_child, complete_older]}
+    spm_units:
+      partial: {members: [partial_worker, partial_child, partial_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      complete: {members: [complete_worker, complete_child, complete_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      partial: {members: [partial_worker, partial_child, partial_older], state_code: MA}
+      complete: {members: [complete_worker, complete_child, complete_older], state_code: MA}
+  output:
+    # Each family keeps its own three-person assessment.
+    ma_ccfa: [9600, 8204.2]
+
+- name: Partial links after a fully linked family
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      complete_worker: {person_id: 1, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      complete_child: {person_id: 2, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 1}
+      complete_older: {person_id: 3, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 1}
+      partial_worker: {person_id: 4, age: 35, employment_income_before_lsr: 18000, weekly_hours_worked_before_lsr: 20}
+      partial_child: {person_id: 5, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      partial_older: {person_id: 6, age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 4}
+    marital_units:
+      complete_worker: {members: [complete_worker]}
+      complete_child: {members: [complete_child]}
+      complete_older: {members: [complete_older]}
+      partial_worker: {members: [partial_worker]}
+      partial_child: {members: [partial_child]}
+      partial_older: {members: [partial_older]}
+    tax_units:
+      complete: {members: [complete_worker, complete_child, complete_older]}
+      partial: {members: [partial_worker, partial_child, partial_older]}
+    spm_units:
+      complete: {members: [complete_worker, complete_child, complete_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      partial: {members: [partial_worker, partial_child, partial_older], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      complete: {members: [complete_worker, complete_child, complete_older], state_code: MA}
+      partial: {members: [partial_worker, partial_child, partial_older], state_code: MA}
+  output:
+    # Reversing the two households leaves each award unchanged.
+    ma_ccfa: [8204.2, 9600]
