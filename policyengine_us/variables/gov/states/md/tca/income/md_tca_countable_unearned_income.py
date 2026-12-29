@@ -1,8 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    linked_child_count,
-)
 
 
 class md_tca_countable_unearned_income(Variable):
@@ -13,6 +10,8 @@ class md_tca_countable_unearned_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.MD
     reference = (
+        "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-310&enactments=false",
+        "https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2019/19-19-AT-CHILD%20SUPPORT%20PASS-THROUGH%20INITIATIVE.pdf",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.06.aspx",
         "https://dhs.maryland.gov/documents/FIA/Manuals/Temporary-Cash-Assistance-Manual/0900-Financial-Eligibility/0903%20Unearned%20Income%2011.22.doc",
         "https://dsd.maryland.gov/regulations/Pages/07.03.03.13.aspx",
@@ -20,14 +19,51 @@ class md_tca_countable_unearned_income(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        return add(spm_unit, period, ["tanf_gross_unearned_income"])
+        person = spm_unit.members
+        gross = person("tanf_gross_unearned_income", period)
+        children = spm_unit.sum(tca_child(person, period))
+        support = min_(person("child_support_received", period), max_(gross, 0))
+        return spm_unit.sum(gross) - disregard(
+            children, spm_unit.sum(support), period, parameters
+        )
 
     def formula_2022_11(spm_unit, period, parameters):
-        # COMAR .06 C(12) and Manual 907.2 B exclude the SSI recipient's
-        # own income. Support received for the children still belongs to them.
-        person = spm_unit.members
-        own, support = monthly_unearned(person, period, parameters)
-        return spm_unit.sum(where(person("ssi", period) > 0, 0, own) + support)
+        on_ssi = spm_unit.members("ssi", period) > 0
+        return countable_unearned(spm_unit, period, parameters, on_ssi, on_ssi)
+
+    def formula_2022_12_01(spm_unit, period, parameters):
+        on_ssi = spm_unit.members("ssi", period) > 0
+        status = spm_unit.members("immigration_status", period.this_year)
+        outside = on_ssi | (status == status.possible_values.UNDOCUMENTED)
+        return countable_unearned(spm_unit, period, parameters, on_ssi, outside)
+
+
+def countable_unearned(spm_unit, period, parameters, on_ssi, outside):
+    # COMAR .06 C(12) and Manual 907.2 B exclude the SSI recipient's
+    # own income. Attribute an SSI parent's receipts to the unit only
+    # when no child at home is outside it.
+    person = spm_unit.members
+    child = tca_child(person, period)
+    children = spm_unit.sum(child & ~outside)
+    ambiguous = spm_unit.any(child & outside)
+    own, adult_support, child_support = monthly_unearned(person, period, parameters)
+    counted = where(on_ssi & spm_unit.project(ambiguous), 0, adult_support)
+    gross = spm_unit.sum(where(on_ssi, 0, own) + counted)
+    # An undocumented child's own support stays in the prorated income.
+    support = spm_unit.sum(counted + child_support * ~outside)
+    return gross - disregard(children, support, period, parameters)
+
+
+def tca_child(person, period):
+    return person("is_person_demographic_tanf_eligible", period) & ~person(
+        "is_tax_unit_head_or_spouse", period.this_year
+    )
+
+
+def disregard(children, support, period, parameters):
+    p = parameters(period).gov.states.md.tca.income.child_support_disregard
+    limit = max_(p.amount.calc(children), p.share * support)
+    return where(children > 0, min_(max_(support, 0), limit), 0)
 
 
 def annual_cents(amount):
@@ -39,28 +75,26 @@ def annual_cents(amount):
 
 def monthly_unearned(person, period, parameters):
     year = period.this_year
-    # An explicit is_parent in another family can suppress its formula here.
-    parent = (
-        person("is_parent", year)
-        | (person("own_children_in_household", year) > 0)
-        | (linked_child_count(person, year) > 0)
-    )
-    child = (
-        person("is_child", year) & ~person("is_tax_unit_head_or_spouse", year) & ~parent
-    )
-    # COMAR .13 C(1)(d). The record doesn't name the child, so treat a
-    # parent's receipts as support for children in the unit.
-    support = annual_cents(person("child_support_received", year)) * ~child
+    child = person("is_child", year) & ~person("is_tax_unit_head_or_spouse", year)
     divisor = 100 * MONTHS_IN_YEAR
+    support = np.trunc(annual_cents(person("child_support_received", year)) / divisor)
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources:
-        total += annual_cents(person(source, year))
+        # Manual 903.3 converts each benefit to monthly whole dollars.
+        total += np.trunc(annual_cents(person(source, year)) / divisor)
     gross = "tanf_gross_unearned_income"
     if has_input_for_period(person.simulation, gross, period):
-        # Core fills other people's rows with zero when one person enters
-        # a total. Keep their source income in those rows.
-        entered = person(gross, period)
-        total = where(entered != 0, entered.astype(np.float64) * divisor, total)
-    # Manual 903.3 drops monthly cents before the test and payment.
-    return np.trunc((total - support) / divisor), np.trunc(support / divisor)
+        # Zero may be padding for another family. Honor it only if this
+        # person reports a nonzero total in another month of the year.
+        entered = person(gross, period).astype(np.float64)
+        reported = entered != 0
+        for month in year.get_subperiods(MONTH):
+            if month != period and has_input_for_period(
+                person.simulation, gross, month
+            ):
+                reported |= person(gross, month) != 0
+        total = where(reported, np.trunc(entered), total)
+        support = where(reported, max_(0, min_(support, total)), support)
+    adult_support = support * ~child
+    return total - adult_support, adult_support, support * child

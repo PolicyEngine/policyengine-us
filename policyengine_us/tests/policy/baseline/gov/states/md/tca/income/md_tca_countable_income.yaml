@@ -380,6 +380,6 @@
         members: [parent3, child3]
         state_code: {2026: MD}
   output:
-    # Only the child's $300 survives the SSI exclusion in the second unit.
-    # In the third, ($1,546.80 + $1.20) / 12 = $129 exactly.
-    md_tca_countable_income: [100, 300, 129]
+    # Second unit: $300 support less $100 for one child. SSI excludes the pension.
+    # Third unit: drop cents separately from $128.90 and $0.10 (Manual 903.3).
+    md_tca_countable_income: [100, 200, 128]

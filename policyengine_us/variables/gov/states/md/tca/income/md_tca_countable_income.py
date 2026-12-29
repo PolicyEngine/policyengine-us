@@ -54,8 +54,9 @@ def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
     own_earnings = members_countable_earnings(
         spm_unit, period, parameters, earnings, wage_rate
     )
-    # Children's support is outside the parent's share and deduction.
-    own_unearned, _ = monthly_unearned(person, period, parameters)
+    # A child's own receipts stay in the share, even for a young parent
+    # who is neither tax unit head nor spouse.
+    own_unearned, _, _ = monthly_unearned(person, period, parameters)
     own_income = prorated * in_cents(own_earnings + own_unearned)
     after_support = max_(own_income - in_cents(support_paid), 0)
     size = spm_unit("md_tca_assistance_unit_size", period)
