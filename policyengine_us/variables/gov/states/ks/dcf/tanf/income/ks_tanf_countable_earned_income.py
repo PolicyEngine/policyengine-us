@@ -25,7 +25,8 @@ class ks_tanf_countable_earned_income(Variable):
         # Sum assistance-unit members' earned income after the $90 and 60%
         # deductions, then subtract care expenses. SSI recipients are excluded
         # from the assistance unit (KEESM 4113), so their earnings are not
-        # counted.
+        # counted. Add full non-exempt earnings of anyone excluded for
+        # immigration status after deducting care (KEESM 6510 and 6520).
         #
         # Per KEESM 6410: a child's earned income is exempt as income in the
         # month received, so it is excluded from countable earned income.

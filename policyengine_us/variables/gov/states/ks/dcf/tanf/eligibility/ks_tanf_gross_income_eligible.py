@@ -25,18 +25,19 @@ class ks_tanf_gross_income_eligible(Variable):
         # Gross income must be less than 30% of the Federal Poverty Level. SSI
         # recipients are excluded from the assistance unit (KEESM 4113), so
         # they are left out of both the counted income and the poverty-
-        # guideline household size used for the threshold.
+        # guideline household size used for the threshold. A parent, spouse
+        # or child excluded by immigration status counts only for income.
         #
         # Per KEESM 6410: a child's earned income is exempt as income, so it is
         # excluded from the gross-income test.
         person = spm_unit.members
-        is_member = income_counts(person, period)
+        counted = income_counts(person, period)
         child_income_exempt = person("ks_tanf_child_earned_income_exempt", period)
         earned = (
             gross_cents(person, period, parameters, "earned") * ~child_income_exempt
         )
         unearned = gross_cents(person, period, parameters, "unearned")
-        gross_income = spm_unit.sum((earned + unearned) * is_member)
+        gross_income = spm_unit.sum((earned + unearned) * counted)
         size = spm_unit("ks_tanf_monthly_assistance_unit_size", period)
         state_group = spm_unit.household("state_group_str", period.this_year)
         guideline = fpg(size, state_group, period, parameters).astype(np.float64)

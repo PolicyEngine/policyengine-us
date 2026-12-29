@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ks.dcf.tanf.ks_tanf_is_monthly_assistance_unit_member import (
+    income_counts,
+)
 
 
 class ks_tanf_countable_resources(Variable):
@@ -19,9 +22,11 @@ class ks_tanf_countable_resources(Variable):
         # count in full.
         total = spm_unit("spm_unit_cash_assets", period.this_year)
         person = spm_unit.members
-        is_member = person("ks_tanf_is_monthly_assistance_unit_member", period)
+        # KEESM 5110 counts savings of a parent, spouse or child excluded
+        # for immigration status. Leave out SSI recipients' savings by month.
+        counted = income_counts(person, period)
         # Match the individually owned components of spm_unit_cash_assets.
         components = ["bank_account_assets", "stock_assets", "bond_assets"]
         person_assets = add(person, period.this_year, components)
-        excluded_assets = spm_unit.sum(person_assets * ~is_member)
+        excluded_assets = spm_unit.sum(person_assets * ~counted)
         return max_(total - excluded_assets, 0)

@@ -34,18 +34,20 @@ def earned_cents(spm_unit, period, parameters):
     counted = income_counts(person, period) & ~person(
         "ks_tanf_child_earned_income_exempt", period
     )
+    wages = gross_cents(person, period, parameters, "earned")
     name = "ks_tanf_earned_income_after_deductions"
     if has_input_for_period(person.simulation, name, period):
         after = entered_cents(person, name, period)
     else:
         p = parameters(period).gov.states.ks.dcf.tanf.income.earned_income_disregard
-        wages = gross_cents(person, period, parameters, "earned")
         excess = np.maximum(wages - p.flat * ANNUAL_CENTS_PER_MONTHLY_DOLLAR, 0)
         after = excess * (100 - 100 * p.rate) / 100
     care = annual_cents(spm_unit, "childcare_expenses", period)
     member = person("ks_tanf_is_monthly_assistance_unit_member", period)
     care += spm_unit.sum(annual_cents(person, "care_expenses", period) * member)
-    return np.maximum(spm_unit.sum(after * counted) - care, 0)
+    # KEESM 6510 and 6520 allow deductions only against members' wages.
+    net = np.maximum(spm_unit.sum(after * counted * member) - care, 0)
+    return net + spm_unit.sum(wages * counted * ~member)
 
 
 def unearned_cents(spm_unit, period, parameters):
