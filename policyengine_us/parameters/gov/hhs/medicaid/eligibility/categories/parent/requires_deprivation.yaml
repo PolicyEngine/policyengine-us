@@ -246,7 +246,10 @@ NE:
   2014-01-01: false
 # Medical Assistance Manual 219 applies the FANF deprivation criteria;
 # section 219.09 counts the primary wage earner as unemployed below 100
-# hours of work a month.
+# hours of work a month. The federal definition refers to either parent.
+# NH-13-0017-MM1 S25 retains deprivation. False disables only the
+# single-parent proxy. is_parent_for_medicaid_nfc applies documented
+# decisions separately when every child in care has a settled year.
 NH:
   2014-01-01: false
 # Sourced: New Jersey's approved S25 "elects to eliminate the requirement

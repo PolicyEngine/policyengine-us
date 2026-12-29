@@ -63,6 +63,40 @@ def counts_partly_named_child(person, period, covered):
     return elsewhere & (person("own_children_in_household", period) > explained)
 
 
+def nh_all_children_not_deprived(person, period):
+    """Only a full year of settled decisions can exclude a caretaker."""
+    child = person("is_medicaid_dependent_child", period)
+    first, second = co_resident_parent_indices(person, period)
+    complete = (first >= 0) & (second >= 0)
+    settled = child & complete
+    for month in period.get_subperiods(MONTH):
+        if not settled.any():
+            return settled
+        status = person("nh_medicaid_parental_support_status", month)
+        settled &= status == status.possible_values.NOT_DEPRIVED
+
+    # A return can span homes. Count a filer's resident dependents and
+    # children naming either spouse, even on another return.
+    filer = person("is_tax_unit_head_or_spouse", period) & ~person(
+        "is_tax_unit_dependent", period
+    )
+    unit = person.tax_unit.reference_entity.members_entity_id
+    home = person.household.reference_entity.members_entity_id
+    couple = person.marital_unit
+    together = (couple.nb_persons() == 2) & (couple.min(home) == couple.max(home))
+
+    def in_care(children):
+        cares = linked_child_count(person, period, children) > 0
+        for member in household_member_indices(person):
+            cares |= filer & (member >= 0) & (unit == unit[member]) & children[member]
+        return cares | (together & couple.any(cares))
+
+    # A child with a missing parent link on another return could also
+    # be in this parent's care. Keep the annual result when uncertain.
+    incomplete = person.household.any(child & ~complete)
+    return in_care(settled) & ~in_care(child & ~settled) & ~incomplete
+
+
 class is_parent_for_medicaid_nfc(Variable):
     value_type = bool
     entity = Person
@@ -82,6 +116,11 @@ class is_parent_for_medicaid_nfc(Variable):
         requires_deprivation = p.requires_deprivation[state].astype(bool)
         is_single_parent = person("is_single_parent_household", period)
         qualifies = is_caretaker & (~requires_deprivation | is_single_parent)
+        # NH-13-0017-MM1 S25 retains deprivation from January 2014.
+        # The single-parent proxy cannot establish monthly unemployment.
+        nh = (state == "NH") & qualifies
+        if nh.any():
+            qualifies &= ~(nh & nh_all_children_not_deprived(person, period))
         # Annual parameters use January 1, so Hawaii's November 10, 2016
         # amendment first affects the 2017 calculation.
         needs_enrollment = (state == "HI") & p.dependent_child.hi_requires_enrollment
@@ -95,8 +134,8 @@ class is_parent_for_medicaid_nfc(Variable):
 
         # Both coverage variables evaluate the parent group for everyone.
         # Hold this test fixed in a private branch. A child's own Medicaid
-        # result is unchanged: a dependent cannot be the caretaker filer, and
-        # a child who files qualifies as a child up to a higher income.
+        # coverage takes priority over the parent group, even for a
+        # dependent who is also a caretaker of their own child.
         simulation = person.simulation
         name = f"{simulation.branch_name}_medicaid_parent_child_{period}"
         with temporary_override_branch(
