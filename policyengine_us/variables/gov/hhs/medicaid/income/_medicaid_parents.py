@@ -13,7 +13,9 @@ is deliberately bounded:
   two-person marital unit alone is not enough, since PE builds one marital unit
   for everyone when a situation omits marital units.
 - Without an established spouse, a reported child count can fill a zero
-  slot only when both the child and the additional parent are unique.
+  slot only when both the child and the additional parent are unique. Children
+  who name the adult, and children whose step parent the adult is, use up the
+  count first.
 - Raw ids, including an absent parent's, are unchanged, so is_parent and
   sibling links through an absent parent's id are unaffected.
 
@@ -113,9 +115,12 @@ def medicaid_parent_indices(person, period):
             in_law_rule,
         )
 
-        reported = person("own_children_in_household", period) > linked_child_count(
-            person, period
+        # A child whose step parent the adult is explains the count as well as
+        # a child who names the adult.
+        explained = linked_child_count(person, period) + np.bincount(
+            step[step >= 0], minlength=person.count
         )
+        reported = person("own_children_in_household", period) > explained
         family = person.family.reference_entity.members_entity_id
         # A child's claimant may be an aunt in a different family from
         # the named parent. A count cannot bridge those family groups.
@@ -128,9 +133,10 @@ def medicaid_parent_indices(person, period):
         own = np.arange(person.count)
         # Count from the adult's perspective. A child with no ids can also
         # explain the count, and so can a grown child, such as the parent whom
-        # this child's id names, though we never fill a slot for either.
-        possible = (step < 0) & (
-            (person("parent_1_id", period) == 0) | (person("parent_2_id", period) == 0)
+        # this child's id names, though we never fill a slot for either. The
+        # blank slot can be a parent who lives here beside a step parent.
+        possible = (person("parent_1_id", period) == 0) | (
+            person("parent_2_id", period) == 0
         )
         target = np.full(person.count, -1, dtype=int)
         count = np.zeros(person.count, dtype=int)
@@ -145,6 +151,7 @@ def medicaid_parent_indices(person, period):
                 & (age >= age[member] + PARENT_AGE_GAP)
                 & (first[member] != own)
                 & (second[member] != own)
+                & (step[member] != own)
                 & ~is_in_law(own, member)
             )
             target = np.where(match, member, target)

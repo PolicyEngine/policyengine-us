@@ -2494,6 +2494,93 @@
         medicaid_household_income: 4_000
         is_medicaid_eligible: true
 
+# An adult's count is spent on a child whose stepparent the adult is, and it
+# also fits a person who has one parent id and a blank one. (f)(3) then gives the
+# child the mother's household: $25,000 against 12 x ($3,715 + $91) = $45,672.
+# With the relative's wages the child would lose coverage.
+
+- name: A relative whose count another person at home explains is not a second parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandfather_mother: {age: 30, person_id: 1, parent_1_id: 3, own_children_in_household: 1, employment_income: 25_000}
+      grandfather_grandmother: {age: 58, person_id: 2, own_children_in_household: 1, employment_income: 40_000}
+      grandfather_grandfather: {age: 60, person_id: 3, own_children_in_household: 1}
+      grandfather_child: {age: 5, person_id: 4, parent_1_id: 1}
+      grandmother_mother: {age: 30, person_id: 1, parent_1_id: 2, own_children_in_household: 1, employment_income: 25_000}
+      grandmother_grandmother: {age: 58, person_id: 2, own_children_in_household: 1, employment_income: 40_000}
+      grandmother_grandfather: {age: 60, person_id: 3, own_children_in_household: 1}
+      grandmother_child: {age: 5, person_id: 4, parent_1_id: 1}
+      aunt_mother: {age: 30, person_id: 1, own_children_in_household: 1, employment_income: 25_000}
+      aunt_aunt: {age: 35, person_id: 2, own_children_in_household: 1, employment_income: 50_000}
+      aunt_uncle: {age: 36, person_id: 3, own_children_in_household: 1, employment_income: 20_000}
+      aunt_child: {age: 5, person_id: 4, parent_1_id: 1}
+      aunt_cousin: {age: 6, person_id: 5, parent_1_id: 3}
+      remarried_mother: {age: 30, person_id: 1, parent_1_id: 4, own_children_in_household: 1, employment_income: 25_000}
+      remarried_grandmother: {age: 58, person_id: 2, own_children_in_household: 1, employment_income: 40_000}
+      remarried_child: {age: 5, person_id: 3, parent_1_id: 1}
+      remarried_grandfather: {age: 60, person_id: 4, employment_income: 10_000}
+      remarried_wife: {age: 57, person_id: 5, employment_income: 10_000}
+    tax_units:
+      grandfather_1: {members: [grandfather_mother, grandfather_child], medicaid_expects_to_file: true}
+      grandfather_2: {members: [grandfather_grandmother, grandfather_grandfather], medicaid_expects_to_file: true}
+      grandmother_1: {members: [grandmother_mother, grandmother_child], medicaid_expects_to_file: true}
+      grandmother_2: {members: [grandmother_grandmother, grandmother_grandfather], medicaid_expects_to_file: true}
+      aunt_1: {members: [aunt_mother, aunt_child], medicaid_expects_to_file: true}
+      aunt_2: {members: [aunt_aunt, aunt_uncle, aunt_cousin], medicaid_expects_to_file: true}
+      remarried_1: {members: [remarried_mother, remarried_child], medicaid_expects_to_file: true}
+      remarried_2: {members: [remarried_grandmother], medicaid_expects_to_file: true}
+      remarried_3: {members: [remarried_grandfather, remarried_wife], medicaid_expects_to_file: true}
+    marital_units:
+      grandfather_1: {members: [grandfather_mother]}
+      grandfather_2: {members: [grandfather_child]}
+      grandfather_3: {members: [grandfather_grandmother, grandfather_grandfather]}
+      grandmother_1: {members: [grandmother_mother]}
+      grandmother_2: {members: [grandmother_child]}
+      grandmother_3: {members: [grandmother_grandmother, grandmother_grandfather]}
+      aunt_1: {members: [aunt_mother]}
+      aunt_2: {members: [aunt_child]}
+      aunt_3: {members: [aunt_aunt, aunt_uncle]}
+      aunt_4: {members: [aunt_cousin]}
+      remarried_1: {members: [remarried_mother]}
+      remarried_2: {members: [remarried_child]}
+      remarried_3: {members: [remarried_grandmother]}
+      remarried_4: {members: [remarried_grandfather, remarried_wife]}
+    families:
+      grandfather: {members: [grandfather_mother, grandfather_grandmother, grandfather_grandfather, grandfather_child]}
+      grandmother: {members: [grandmother_mother, grandmother_grandmother, grandmother_grandfather, grandmother_child]}
+      aunt: {members: [aunt_mother, aunt_aunt, aunt_uncle, aunt_child, aunt_cousin]}
+      remarried: {members: [remarried_mother, remarried_grandmother, remarried_child, remarried_grandfather, remarried_wife]}
+    spm_units:
+      grandfather: {members: [grandfather_mother, grandfather_grandmother, grandfather_grandfather, grandfather_child]}
+      grandmother: {members: [grandmother_mother, grandmother_grandmother, grandmother_grandfather, grandmother_child]}
+      aunt: {members: [aunt_mother, aunt_aunt, aunt_uncle, aunt_child, aunt_cousin]}
+      remarried: {members: [remarried_mother, remarried_grandmother, remarried_child, remarried_grandfather, remarried_wife]}
+    households:
+      grandfather: {members: [grandfather_mother, grandfather_grandmother, grandfather_grandfather, grandfather_child], state_code: OH}
+      grandmother: {members: [grandmother_mother, grandmother_grandmother, grandmother_grandfather, grandmother_child], state_code: OH}
+      aunt: {members: [aunt_mother, aunt_aunt, aunt_uncle, aunt_child, aunt_cousin], state_code: OH}
+      remarried: {members: [remarried_mother, remarried_grandmother, remarried_child, remarried_grandfather, remarried_wife], state_code: OH}
+  output:
+    people:
+      grandfather_child:
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+      grandmother_child:
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+      aunt_child:
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+      remarried_child:
+        medicaid_household_size: 2
+        medicaid_household_income: 25_000
+        is_medicaid_eligible: true
+
 # The count of the man of 45 fits the child and the mother of 30, so it stays
 # open which one is his. Entering parent_2_id: 2 settles it.
 - name: A count that also fits the named parent leaves the household unchanged
