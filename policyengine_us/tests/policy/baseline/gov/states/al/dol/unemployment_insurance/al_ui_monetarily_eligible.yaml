@@ -244,3 +244,43 @@
     # B = H + 3 x S = 520,000 + 3 x 260,000 = 1,300,000 cents; B exceeds
     # 1.5 x H = 780,000 cents, and WBA = $7,800 / 52 = $150.
     al_ui_monetarily_eligible: true
+
+- name: Case 15, requalifying wages do not replace the base-period test.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 2_599
+        al_ui_base_period_wages: 7_799
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 5_000
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 5,000 >= 8 x 275 = 2,200, but 7,799 < 1.5 x 5,200 = 7,800.
+    al_ui_meets_requalifying_test: true
+    al_ui_monetarily_eligible: false
+
+- name: Case 16, the base-period test does not replace the requalifying wages.
+  period: 2026
+  input:
+    people:
+      person1:
+        al_ui_high_quarter_wages: 5_200
+        al_ui_second_high_quarter_wages: 5_200
+        al_ui_base_period_wages: 15_600
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 275
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_199.99
+    households:
+      household:
+        members: [person1]
+        state_code: AL
+  output:
+    # 15,600 >= 1.5 x 5,200 = 7,800, but 2,199.99 < 8 x 275 = 2,200.
+    al_ui_meets_requalifying_test: false
+    al_ui_monetarily_eligible: false

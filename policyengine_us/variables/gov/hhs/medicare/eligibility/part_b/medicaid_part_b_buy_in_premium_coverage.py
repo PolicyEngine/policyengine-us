@@ -1,17 +1,22 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
+    other_medicaid_buy_in,
+)
 
 
 class medicaid_part_b_buy_in_premium_coverage(Variable):
     value_type = float
     entity = Person
     unit = USD
-    label = "Medicare Part B premium paid by a state Medicaid buy-in for SSI recipients"
+    label = "Medicare Part B premium paid by a state Medicaid buy-in"
     definition_period = MONTH
-    defined_for = "medicare_part_b_enrolled"
     reference = (
+        "https://www.law.cornell.edu/cfr/text/42/407.42#b",
+        "https://www.law.cornell.edu/cfr/text/42/431.625#d",
+        # PDF pages 37, 60-62
+        "https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=37",
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
-        "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)(5)",
-        "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(1)",
+        "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)",
         "https://www.law.cornell.edu/uscode/text/42/1382h#b",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0502302010#d",
         "https://www.ecfr.gov/current/title-42/section-408.28",
@@ -19,7 +24,7 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
     )
     documentation = (
         "Monthly standard Part B premium a state pays under its Part B buy-in "
-        "agreement for an enrollee who has Medicaid as an SSI recipient. "
+        "agreement, including enrollment of Part A-only beneficiaries. "
         "Medicare Savings Program coverage is msp_part_b_premium_coverage. "
         "SSI recipients in Section 1634 and SSI-criteria states are covered, "
         "and so are SSI recipients who qualify for Medicaid under a Section "
@@ -30,11 +35,11 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "it in the same group. In a 209(b) state, a section 1619(a) or (b) "
         "individual also stays covered when reported eligible for Medicaid "
         "in the month before first qualifying under section 1619 (42 U.S.C. "
-        "1382h(b)(3)). Other full-benefit Medicaid groups, such as the "
-        "medically needy, are not covered here: whether a state's buy-in "
-        "agreement includes them varies by state. As with Medicare Savings "
-        "Program coverage, any income-related monthly adjustment amount stays "
-        "with the enrollee."
+        "1382h(b)(3)). In all-group states, coverage also applies to optional "
+        "senior or disabled Medicaid, medically needy eligibility without "
+        "the standard premium, and the Pennsylvania supplement group. "
+        "Unmodeled deemed groups include disabled adult children. "
+        "Any income-related adjustment remains with the enrollee."
     )
 
     def formula(person, period, parameters):
@@ -74,4 +79,13 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         )
         protected = (section_1619a | section_1619b) & protected_state
         covered = (receives_ssi & ssi_medicaid_state) | protected
-        return where(covered, person("base_part_b_premium", period), 0)
+        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
+        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
+        if np.any(all_groups):
+            other, _ = other_medicaid_buy_in(person, period.this_year, all_groups)
+            covered = covered | other
+        # 42 CFR 407.40(c)(1) requires the state to enroll the buy-in group.
+        enrolled = person("medicare_enrolled", period.this_year) | person(
+            "medicare_part_b_enrolled", period.this_year
+        )
+        return where(covered & enrolled, person("base_part_b_premium", period), 0)

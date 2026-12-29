@@ -1,0 +1,165 @@
+# ARSD 67:10:01:01(5) has set the ages 18 and 19 since August 31, 1997. The
+# payment standard and the other results are entered, because other South Dakota
+# amounts don't reach back that far.
+
+- name: A child of 8 qualifies in September 1997
+  period: 1997-09
+  input:
+    people:
+      parent:
+        age:
+          1997: 40
+      child:
+        age:
+          1997: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          1997: SD
+  output:
+    sd_tanf: 500
+
+- name: A child of 8 qualifies in December 2009
+  period: 2009-12
+  input:
+    people:
+      parent:
+        age:
+          2009: 40
+      child:
+        age:
+          2009: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2009: SD
+  output:
+    sd_tanf: 500
+
+- name: A child of 8 qualifies in June 2010
+  period: 2010-06
+  input:
+    people:
+      parent:
+        age:
+          2010: 40
+      child:
+        age:
+          2010: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2010: SD
+  output:
+    sd_tanf: 500
+
+- name: A child of 8 qualifies in July 2010
+  period: 2010-07
+  input:
+    people:
+      parent:
+        age:
+          2010: 40
+      child:
+        age:
+          2010: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2010: SD
+  output:
+    sd_tanf: 500
+
+- name: A full-time pupil of 18 qualifies in December 2009
+  period: 2009-12
+  input:
+    people:
+      parent:
+        age:
+          2009: 40
+        is_full_time_student:
+          2009: false
+      child:
+        age:
+          2009: 18
+        is_in_secondary_school:
+          2009: true
+        is_full_time_student:
+          2009: true
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2009: SD
+  output:
+    sd_tanf: 500
+
+- name: A pupil of 19 doesn't qualify in December 2009
+  period: 2009-12
+  input:
+    people:
+      parent:
+        age:
+          2009: 40
+        is_full_time_student:
+          2009: false
+      child:
+        age:
+          2009: 19
+        is_in_secondary_school:
+          2009: true
+        is_full_time_student:
+          2009: true
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_income_eligible: true
+        sd_tanf_resources_eligible: true
+        sd_tanf_payment_standard: 500
+        sd_tanf_countable_income: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code:
+          2009: SD
+  output:
+    sd_tanf: 0

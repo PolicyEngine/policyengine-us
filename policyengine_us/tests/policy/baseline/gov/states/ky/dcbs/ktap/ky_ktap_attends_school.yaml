@@ -1,0 +1,29 @@
+- name: Part-time college earnings exclusion ends at age twenty
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 19
+        monthly_age: {2026-02: 20}
+        is_part_time_college_student: true
+        employment_income_before_lsr: {2026: 13_200}
+      child:
+        age: 5
+        monthly_age: {2026-02: 5}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  output:
+    # Section 5(2)(w) excludes all $13,200 / 12 at 19, giving the $293 maximum.
+    # At 20, $1,100 exceeds $1,021 gross and ($1,100 - $175) / 2 = $462.50.
+    ky_ktap_countable_income: {2026-01: 0, 2026-02: 462.50}
+    ky_ktap_income_eligible: {2026-01: true, 2026-02: false}
+    ky_ktap: {2026-01: 293, 2026-02: 0}
+
+- name: Monthly Kentucky attendance overrides annual part-time attendance
+  period: 2026-01
+  input:
+    state_code: KY
+    is_part_time_college_student: true
+    ky_ktap_attends_school: {2026-02: false}
+  output:
+    ky_ktap_attends_school: {2026-01: true, 2026-02: false}

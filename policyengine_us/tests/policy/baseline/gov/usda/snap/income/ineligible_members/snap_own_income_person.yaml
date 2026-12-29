@@ -1,0 +1,26 @@
+- name: A person's own income is their earnings and unearned income, without cash assistance for the unit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 36
+        employment_income: 12_000
+        employment_income_before_lsr: 12_000
+        child_support_received: 2_400
+      person2:
+        age: 34
+        self_employment_income_before_lsr: 6_000
+      person3:
+        age: 7
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        tanf: 3_600
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: TX
+  output:
+    # ($12,000 + $2,400) / 12, $6,000 / 12 and nothing.
+    snap_own_income_person: [1_200, 500, 0]

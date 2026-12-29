@@ -1,4 +1,12 @@
-- name: Taxpayer over 65 years old over maximum deduction amount
+# 2023 individual return instructions, PDF page 23: interest is allowed "up to
+# a maximum of $35,000, as long as this amount does not exceed the greater of:
+# (i) 30% of the adjusted gross income ... plus any other income excluded or
+# exempt from the adjusted gross income ... or (ii) 30% of the taxpayer's
+# adjusted gross income plus any other income excluded or exempt ... for any of
+# the preceding three (3) taxable years". "These limitations will not apply
+# when the taxpayer or his/her spouse is age 65 or older at the end of the
+# taxable year."
+- name: Taxpayer aged 65 has no limit, not even the $35,000 maximum
   period: 2024
   input:
     people:
@@ -18,7 +26,8 @@
       household:
         state_code: PR
   output:  
-    pr_mortgage_deduction: 35_000
+    # All 20,000 + 20,000.
+    pr_mortgage_deduction: 40_000
 
 - name: Spouse over 65 years old under maximum deduction amount
   period: 2024
@@ -85,3 +94,274 @@
         state_code: PR
   output:  
     pr_mortgage_deduction: 6_000
+
+- name: Filers aged 64 stay under the $35,000 maximum
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 64
+        is_tax_unit_head_or_spouse: true
+        deductible_mortgage_interest: 20_000
+      person2:
+        age: 64
+        is_tax_unit_head_or_spouse: true
+        deductible_mortgage_interest: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        pr_agi: 200_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PR
+  output:
+    # 30% of 200,000 = 60,000, so the 35,000 maximum binds on 40,000.
+    pr_mortgage_deduction: 35_000
+
+- name: A dependent aged 65 does not lift the limits
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head_or_spouse: true
+        deductible_mortgage_interest: 40_000
+      person2:
+        age: 65
+        is_tax_unit_dependent: true
+        deductible_mortgage_interest: 0
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        pr_agi: 100_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: PR
+  output:
+    # 30% of 100,000 = 30,000 binds on 40,000.
+    pr_mortgage_deduction: 30_000
+
+- name: Exempt income raises the 30% limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head_or_spouse: true
+        deductible_mortgage_interest: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        pr_agi: 40_000
+        pr_exempt_income: 10_000
+    households:
+      household:
+        members: [person1]
+        state_code: PR
+  output:
+    # Line (i): 30% of (40,000 + 10,000) = 15,000.
+    pr_mortgage_deduction: 15_000
+
+- name: An earlier year's higher limit applies
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head_or_spouse: true
+        deductible_mortgage_interest: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        pr_agi: 40_000
+        pr_mortgage_deduction_prior_year_limit: 18_000
+    households:
+      household:
+        members: [person1]
+        state_code: PR
+  output:
+    # Line (i): 30% of 40,000 = 12,000. Line (ii): 30% of the 60,000 of the
+    # best of the three earlier years = 18,000.
+    pr_mortgage_deduction: 18_000
+
+- name: An earlier year's lower limit does not apply
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head_or_spouse: true
+        deductible_mortgage_interest: 20_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        pr_agi: 40_000
+        pr_mortgage_deduction_prior_year_limit: 9_000
+    households:
+      household:
+        members: [person1]
+        state_code: PR
+  output:
+    # Line (i): 30% of 40,000 = 12,000, more than 9,000.
+    pr_mortgage_deduction: 12_000
+
+- name: The $35,000 maximum also caps an earlier year's limit
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 50
+        is_tax_unit_head_or_spouse: true
+        deductible_mortgage_interest: 50_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+        pr_agi: 40_000
+        pr_mortgage_deduction_prior_year_limit: 45_000
+    households:
+      household:
+        members: [person1]
+        state_code: PR
+  output:
+    # The greater limit is 45,000, but the maximum is 35,000.
+    pr_mortgage_deduction: 35_000
+
+# Spouses on separate returns. The instructions say "the taxpayer or his/her
+# spouse" and do not ask for a joint return.
+- name: A spouse aged 65 lifts the limits on the other spouse's separate return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      taxpayer:
+        age: 64
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+      spouse:
+        age: 65
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      taxpayer_return:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    # Either spouse's age lifts both limits on each return: all 40,000.
+    pr_mortgage_deduction: [40_000, 40_000]
+
+- name: A taxpayer aged 65 lifts the limits on the spouse's separate return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      taxpayer:
+        age: 65
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+      spouse:
+        age: 64
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      taxpayer_return:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    # Either spouse's age lifts both limits on each return: all 40,000.
+    pr_mortgage_deduction: [40_000, 40_000]
+
+- name: Spouses aged 64 on separate returns keep the limits
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      taxpayer:
+        age: 64
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+      spouse:
+        age: 64
+        is_tax_unit_head: true
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      taxpayer_return:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    # 30% of 100,000 = 30,000 binds on each return.
+    pr_mortgage_deduction: [30_000, 30_000]
+
+- name: A separated spouse aged 65 in the same marital unit still counts
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      taxpayer:
+        age: 64
+        is_tax_unit_head: true
+        is_separated: true
+        deductible_mortgage_interest: 40_000
+      spouse:
+        age: 65
+        is_tax_unit_head: true
+        is_separated: true
+        deductible_mortgage_interest: 40_000
+    tax_units:
+      taxpayer_return:
+        members: [taxpayer]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+      spouse_return:
+        members: [spouse]
+        filing_status: SEPARATE
+        pr_agi: 100_000
+    marital_units:
+      couple:
+        members: [taxpayer, spouse]
+    households:
+      household:
+        members: [taxpayer, spouse]
+        state_code: PR
+  output:
+    # As in pr_low_income_credit_eligible, separation is not tested.
+    pr_mortgage_deduction: [40_000, 40_000]

@@ -10,8 +10,8 @@ class medicaid_household_size(Variable):
     label = "Medicaid MAGI household size"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.603#b",
-        "https://www.law.cornell.edu/cfr/text/42/435.603#f",
+        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(b)",
+        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(f)",
     )
 
     def formula(person, period, parameters):

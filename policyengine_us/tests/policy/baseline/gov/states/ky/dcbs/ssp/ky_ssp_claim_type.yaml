@@ -136,11 +136,8 @@
       marital_unit:
         members: [person1, person2]
   output:
-    # §9(1)(c) couple rates require both spouses to be SSP-eligible. person2
-    # is SSI-eligible but in NONE category, so not SSP-eligible. person1 is
-    # treated as an eligible individual with an ineligible-for-SSP spouse
-    # (COUPLE_ONE_ELIGIBLE). person2 defaults to INDIVIDUAL and receives no
-    # SSP payment standard.
+    # Only person1 has a qualifying living arrangement under §4(1)(c).
+    # The one-care standard can still account for both spouses under §9(1)(c)2.
     ky_ssp_claim_type: [COUPLE_ONE_ELIGIBLE, INDIVIDUAL]
 
 - name: Case 7, SSI-eligible minor with SSI-eligible adult spouse — minor fails §4(1)(c) age test.

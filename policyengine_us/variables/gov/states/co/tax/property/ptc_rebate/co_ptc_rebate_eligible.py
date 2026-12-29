@@ -7,6 +7,7 @@ class co_ptc_rebate_eligible(Variable):
     label = "Eligible for the Colorado Property Tax/Rent/Heat Rebate"
     definition_period = YEAR
     reference = (
+        "https://leg.colorado.gov/laws/session-laws/HB24-1268/475/download#page=8",
         # PDF pages 1-2, C.R.S. 39-31-101(1)
         "https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=1",
         "https://colorado.public.law/statutes/crs_39-31-101",
@@ -37,4 +38,8 @@ class co_ptc_rebate_eligible(Variable):
         income = tax_unit("co_ptc_rebate_income", period)
         # Income must be less than the limit, C.R.S. 39-31-101(3)(b).
         # Candidate: us-co:ptc-rebate-income-limit-boundary until registered.
-        return demographic_eligible & (income < income_limit)
+        eligible = demographic_eligible & (income < income_limit)
+        effective_election = tax_unit("co_dac_elected", period) & tax_unit(
+            "co_dac_eligible_before_rebate", period
+        )
+        return eligible & ~effective_election

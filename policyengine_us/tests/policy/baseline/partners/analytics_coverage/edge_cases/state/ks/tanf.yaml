@@ -20,8 +20,7 @@
 # self_employment_income_before_lsr, matching the SNAP partner edge-case
 # files: TANF earned income sources
 # (gov/hhs/tanf/cash/income/sources/earned.yaml) read the before-LSR
-# variables, and the YAML harness does not fan employment_income out to
-# its before-LSR component the way the Simulation situation path does.
+# variables.
 - name: Case 1, eligible 3-person family with 2 earners in a Group III county gets payment standard minus countable income.
   period: 2026
   absolute_error_margin: 0.1
@@ -296,9 +295,10 @@
         # Countable: ($473 - $90) * 0.4 + ($200 - $90) * 0.4 = $197.20/mo
         # = $2,366.40/yr.
         ks_tanf_countable_income: 2_366.4
-        # Benefit = $403 - $197.20 = $205.80/mo = $2,469.60/yr.
-        ks_tanf: 2_469.6
-        tanf: 2_469.6
+        # Benefit = $403 - $197.20 = $205.80/mo. Kansas rounds a payment down
+        # to the dollar (K.A.R. 30-4-140(a), KEESM 7402): $205/mo = $2,460/yr.
+        ks_tanf: 2_460
+        tanf: 2_460
 - name: Case 5, gross income just above 30 percent of the poverty guideline is ineligible despite passing the net income test.
   period: 2026
   absolute_error_margin: 0.1
