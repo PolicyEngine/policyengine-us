@@ -300,11 +300,10 @@ def yearly_income(person, period, parameters, counts_earnings):
     def total(variables):
         amounts = 0
         for name in variables:
-            # SSI is monthly. All other listed sources are annual.
-            monthly = name == "ssi"
-            amount = person(name, period if monthly else period.this_year)
+            is_yearly = person.entity.get_variable(name).definition_period == YEAR
+            amount = person(name, period.this_year if is_yearly else period)
             cents = np.rint(amount.astype(np.float64) * 100)
-            amounts = amounts + cents * (MONTHS_IN_YEAR if monthly else 1)
+            amounts = amounts + cents * (1 if is_yearly else MONTHS_IN_YEAR)
         return amounts / 100
 
     # A net loss from self-employment doesn't offset other income.
