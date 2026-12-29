@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_abd_status,
     ssi_age_reached,
 )
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
@@ -29,9 +30,9 @@ class in_ssp_rcap_eligible(Variable):
         # age, blindness, or disability, are unable to reside in their
         # own home and need care in a residential facility."
         # Indiana RCAP page: "at least 65 years of age, or blind or disabled."
-        is_abd = person(
-            "is_ssi_aged_blind_disabled", period.this_year
-        ) & ssi_age_reached(person, period, parameters)
+        is_abd = ssi_abd_status(person, period.this_year) & ssi_age_reached(
+            person, period, parameters
+        )
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
         age = person("age", period.this_year)
         p = parameters(period).gov.states["in"].fssa.ssp

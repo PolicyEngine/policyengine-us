@@ -427,7 +427,7 @@
     ssi:
       1996-08: 470
 
-- name: Birth month timing for attainment in 1996-09.
+- name: September 1996 attainment defers the first payment to October.
   period: 1996
   input:
     age: 65
@@ -439,6 +439,7 @@
       1996-09: true
     ssi:
       1996-09: 0
+      1996-10: 470
 
 - name: Birth month timing for attainment in 1997-07.
   period: 1997
@@ -590,3 +591,91 @@
     vt_aabd_federal:
       2026-03: 0
       2026-04: 55.68
+
+- name: An annual status override applies only to the household that entered it.
+  period: 2026
+  input:
+    people:
+      override:
+        age: 65
+        social_security_birth_month: 12
+        is_ssi_aged_blind_disabled: true
+      february:
+        age: 65
+        social_security_birth_month: 2
+        social_security_birth_day: 15
+    households:
+      first:
+        members: [override]
+      second:
+        members: [february]
+    marital_units:
+      first:
+        members: [override]
+      second:
+        members: [february]
+  output:
+    # The first claim keeps 12 x $994. The second receives March-December, 10 x $994.
+    ssi:
+      2026: [11_928, 9_940]
+      2026-02: [994, 0]
+      2026-03: [994, 994]
+
+- name: Illinois excludes a February 2025 SSI waiting month from AABD cash.
+  period: 2025
+  input:
+    state_code: IL
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # No SSI receipt or income denial, so no $788.90 + $62.43 grant.
+    # March through December pay 10 x $967. SNAP is 2 x $292 + 7 x $63 + 3 x $70.
+    il_aabd:
+      2025-02: 0
+    ssi: 9_670
+    snap: 1_235
+
+- name: Illinois does not count an AABD grant as income while waiting for SSI.
+  period: 2026
+  input:
+    state_code: IL
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+  output:
+    # 10 x $994 SSI. SNAP is 2 x $298 + 7 x ($298 - ceil(.30 x (994 - 209)))
+    # + 3 x ($306 - ceil(.30 x (994 - 217))) = $1,246.
+    il_aabd:
+      2026-02: 0
+    ssi: 9_940
+    snap: 1_246
+
+- name: Illinois retains the income denial route in the month of attainment.
+  period: 2026
+  input:
+    state_code: IL
+    age: 65
+    social_security_birth_month: 2
+    social_security_retirement: 12_180
+  output:
+    # $994 - ($12,180 / 12 - $20) = -$1 before the payment floor.
+    uncapped_ssi:
+      2026-02: -1
+    il_aabd_non_financial_eligible_person:
+      2026-02: true
+
+- name: South Dakota adult Medicaid precedes December Medicare and January SSI.
+  period: 2026
+  input:
+    state_code: SD
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+  output:
+    # Eleven adult months (January-November), one Medicare month, zero SSI months.
+    ssi: 0
+    is_ssi_recipient_for_medicaid: false
+    is_adult_for_medicaid_nfc: true
+    is_medicare_eligible: true
+    medicaid_enrolled_for_any_month: true

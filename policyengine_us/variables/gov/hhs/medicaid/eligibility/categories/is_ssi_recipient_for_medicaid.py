@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 
 
+def receives_ssi_in_month(person, month):
+    return (person("ssi", month) > 0) | person("receives_ssi", month)
+
+
 class is_ssi_recipient_for_medicaid(Variable):
     value_type = bool
     entity = Person
@@ -26,8 +30,11 @@ class is_ssi_recipient_for_medicaid(Variable):
         covered_classification = (classified == classifications.SECTION_1634) | (
             classified == classifications.SSI_CRITERIA
         )
-        receives_ssi = (person("ssi", period) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
+        receives_ssi = np.logical_or.reduce(
+            [
+                receives_ssi_in_month(person, month)
+                for month in period.get_subperiods(MONTH)
+            ]
         )
         return (receives_ssi & is_covered & covered_classification) | person(
             "is_209b_ssi_recipient_for_medicaid", period

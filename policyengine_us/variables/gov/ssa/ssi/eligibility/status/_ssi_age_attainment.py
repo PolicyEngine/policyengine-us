@@ -6,11 +6,36 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input impo
 )
 
 
+def _entered_status(person, year):
+    """Core fills omitted people with false when a household supplies status."""
+    name = "is_ssi_aged_blind_disabled"
+    if annual_input(person, year, name) is None:
+        return False
+    people = (person.simulation.situation_input or {}).get("people", {})
+    if not people:
+        return True  # A directly supplied vector covers the population.
+    entered = np.array(
+        [str(year) in people.get(pid, {}).get(name, {}) for pid in person.ids]
+    )
+    return entered if entered.any() else True
+
+
+def ssi_abd_status(person, year):
+    status = person("is_ssi_aged_blind_disabled", year)
+    entered = _entered_status(person, year)
+    if np.isscalar(entered):
+        return status
+    calculated = (
+        person("is_ssi_aged", year)
+        | person("is_blind", year)
+        | person("is_ssi_disabled", year)
+    )
+    return where(entered, status, calculated)
+
+
 def ssi_age_attainment_month(person, period, parameters):
     """Return the attainment month, 0 for last December, or -1 if exempt."""
     year = period.this_year
-    if annual_input(person, year, "is_ssi_aged_blind_disabled") is not None:
-        return -1
 
     threshold = parameters(year).gov.ssa.ssi.eligibility.aged_threshold
     age = np.floor(person("age", year))
@@ -21,6 +46,8 @@ def ssi_age_attainment_month(person, period, parameters):
     tested = (
         (age == threshold)
         & (birth_month > 0)
+        & (birth_month <= 12)
+        & np.logical_not(_entered_status(person, year))
         & ~person("is_blind", year)
         & ~person("is_ssi_disabled", year)
         & ~person("ssi_claim_is_joint", year)
