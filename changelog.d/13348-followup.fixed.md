@@ -1,1 +1,0 @@
-Missouri child care funding reads each family's own income in whole cents for the fee and for the share of the rate that the state pays. From November 2025, recorded visits under half an hour earn no payment or fee, removing $7,560 in annual protective care and $3,696 in disability care in the examples. Zero hours still means the duration is unknown.

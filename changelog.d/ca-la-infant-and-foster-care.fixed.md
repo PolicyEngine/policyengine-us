@@ -1,3 +1,0 @@
-California's infant supplement and expectant parent payment now use a person's own foster care and group home answers for a blank placement even when someone else enters a placement. In 2025 a parent with one child in another home gets $10,800 more. Two parents with a baby each in one home get $24,000 instead of $13,200 with one whole family plan once each baby names its parent.
-
-A child who may be shared stays with the parent whose placement is entered unless the custody, plan and placement rules allow the other parent's answers to count. In 2025 two parents in supervised independent living with two approved plans for one shared baby get $15,600 instead of $13,200.

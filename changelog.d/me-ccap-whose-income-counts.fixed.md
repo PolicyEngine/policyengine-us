@@ -1,1 +1,0 @@
-Maine child care aid now excludes a guardian’s income when the family chart counts only the child. In 2022, a four-year-old with a working guardian earning $60,000 can receive $13,680.16 a year instead of $0.
