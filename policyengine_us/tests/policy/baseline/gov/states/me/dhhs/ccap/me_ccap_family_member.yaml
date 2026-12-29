@@ -566,3 +566,36 @@
   output:
     # First still exceeds the limit. Second gets $263.08 x 52 with no fee.
     me_ccap: [0, 13_680.16]
+
+- name: IDs entered only for an earlier year cannot establish absent parents
+  period: 2023
+  input:
+    people:
+      first_parent: &earlier_parent
+        person_id: {2022: 1}
+        age: 35
+        employment_income: 70_000
+        weekly_hours_worked: 40
+      first_child: &earlier_child
+        person_id: {2022: 2}
+        parent_1_id: {2022: 1}
+        parent_2_id: {2022: 9}
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+      second_parent: {<<: *earlier_parent, person_id: {2022: 3}}
+      second_child: {<<: *earlier_child, person_id: {2022: 4}, parent_1_id: {2022: 3}}
+    spm_units:
+      first: {members: [first_parent, first_child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      second: {members: [second_parent, second_child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: ME, county_str: CUMBERLAND_COUNTY_ME}
+      second: {members: [second_parent, second_child], state_code: ME, county_str: CUMBERLAND_COUNTY_ME}
+  output:
+    # $70,000 exceeds the two-person limit, whichever home comes first.
+    me_ccap: [0, 0]

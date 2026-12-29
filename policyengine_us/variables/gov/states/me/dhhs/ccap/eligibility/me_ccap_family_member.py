@@ -22,9 +22,9 @@ class me_ccap_family_member(Variable):
         second = person("parent_2_id", period.this_year)
         linked = (first != 0) | (second != 0)
         independent = foster & ~linked
-        # Without input, person_id is a row number that changes with batch
-        # order. Partial inputs leave zeroes in the other households.
-        if "person_id" in person.simulation.input_variables:
+        # Without an entry for this year, person_id is a row number that changes
+        # with batch order. Partial inputs leave zeroes in the other households.
+        if has_input_for_period(person.simulation, "person_id", period.this_year):
             ids = person("person_id", period.this_year)
             rows = np.arange(person.count)
             invalid = ids == 0
