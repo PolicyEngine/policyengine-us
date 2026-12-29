@@ -6,7 +6,10 @@ class in_tanf_eligible(Variable):
     entity = SPMUnit
     label = "Indiana TANF eligible"
     definition_period = MONTH
-    reference = "https://iar.iga.in.gov/code/2026/470/10.3"  # 470 IAC 10.3
+    reference = (
+        "https://iar.iga.in.gov/code/2026/470/10.3",
+        "https://www.in.gov/fssa/dfr/files/2400.pdf#page=29",
+    )
     defined_for = StateCode.IN
 
     def formula(spm_unit, period, parameters):
@@ -15,7 +18,7 @@ class in_tanf_eligible(Variable):
         demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
 
         # In a mixed unit, the person meeting the demographic requirement
-        # must be among the participants (FSSA 3215.05.15-20).
+        # must participate unless the caretaker qualifies alone (FSSA 2414.05.00).
         person = spm_unit.members
         participating = person("in_tanf_is_participating_member", period)
         qualifying_member = ~spm_unit.any(~participating) | spm_unit.any(
@@ -31,7 +34,7 @@ class in_tanf_eligible(Variable):
 
         return (
             demographic_eligible
-            & qualifying_member
+            & (qualifying_member | spm_unit("in_tanf_caretaker_only", period))
             & income_eligible
             & resources_eligible
         )

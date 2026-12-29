@@ -911,3 +911,104 @@
   output:
     # Only at 15 years does $262 count against $409.
     in_tanf: [147, 409, 409]
+
+- name: One caretaker qualifies when SSI alone excludes the only eligible child
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}, tanf_gross_earned_income: 0}
+      child0: {age: {2026: 5}, receives_ssi: true}
+      mother1: {age: {2026: 32}, tanf_gross_earned_income: 300}
+      child1: {age: {2026: 5}, receives_ssi: true}
+      mother2: {age: {2026: 32}, tanf_gross_earned_income: 337.99}
+      child2: {age: {2026: 5}, receives_ssi: true}
+      mother3: {age: {2026: 32}, tanf_gross_earned_income: 338}
+      child3: {age: {2026: 5}, receives_ssi: true}
+      mother4: {age: {2026: 32}, tanf_gross_earned_income: 338.01}
+      child4: {age: {2026: 5}, receives_ssi: true}
+      mother5: {age: {2026: 32}}
+      father5: {age: {2026: 34}}
+      child5: {age: {2026: 5}, receives_ssi: true}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      mother2: {members: [mother2]}
+      child2: {members: [child2]}
+      mother3: {members: [mother3]}
+      child3: {members: [child3]}
+      mother4: {members: [mother4]}
+      child4: {members: [child4]}
+      mother5: {members: [mother5, father5]}
+      child5: {members: [child5]}
+    tax_units:
+      family0: {members: [mother0, child0]}
+      family1: {members: [mother1, child1]}
+      family2: {members: [mother2, child2]}
+      family3: {members: [mother3, child3]}
+      family4: {members: [mother4, child4]}
+      family5: {members: [mother5, father5, child5]}
+    spm_units:
+      family0: {members: [mother0, child0]}
+      family1: {members: [mother1, child1]}
+      family2: {members: [mother2, child2]}
+      family3: {members: [mother3, child3]}
+      family4: {members: [mother4, child4]}
+      family5: {members: [mother5, father5, child5]}
+    households:
+      family0: {members: [mother0, child0], state_code: {2026: IN}}
+      family1: {members: [mother1, child1], state_code: {2026: IN}}
+      family2: {members: [mother2, child2], state_code: {2026: IN}}
+      family3: {members: [mother3, child3], state_code: {2026: IN}}
+      family4: {members: [mother4, child4], state_code: {2026: IN}}
+      family5: {members: [mother5, father5, child5], state_code: {2026: IN}}
+  output:
+    # FSSA 2414.05.00. Pay $248 less 25% of wages while wages less $90 are below $248.
+    in_tanf: [248, 173, 163.5025, 0, 0, 248]
+
+- name: An SSI child beside an excluded or participating sibling
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}}
+      child0: {age: {2026: 5}, receives_ssi: true}
+      sibling0: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}}
+      mother1: {age: {2026: 32}}
+      child1: {age: {2026: 5}, receives_ssi: true}
+      sibling1: {age: {2026: 8}}
+      mother2: {age: {2026: 32}}
+      sibling2: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}}
+      mother3: {age: {2026: 32}}
+      child3: {age: {2026: 5}, immigration_status: {2026: UNDOCUMENTED}, receives_ssi: true}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+      mother2: {members: [mother2]}
+      sibling2: {members: [sibling2]}
+      mother3: {members: [mother3]}
+      child3: {members: [child3]}
+    tax_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [mother1, child1, sibling1]}
+      family2: {members: [mother2, sibling2]}
+      family3: {members: [mother3, child3]}
+    spm_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [mother1, child1, sibling1]}
+      family2: {members: [mother2, sibling2]}
+      family3: {members: [mother3, child3]}
+    households:
+      family0: {members: [mother0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [mother1, child1, sibling1], state_code: {2026: IN}}
+      family2: {members: [mother2, sibling2], state_code: {2026: IN}}
+      family3: {members: [mother3, child3], state_code: {2026: IN}}
+  output:
+    # One caretaker gets $248. A participating sibling gives a regular two-person grant of $409.
+    in_tanf: [248, 409, 0, 0]
