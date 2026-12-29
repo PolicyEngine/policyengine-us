@@ -46,10 +46,11 @@ class il_ccap_resolved_family_role(Variable):
             first, second = parent_rows(person, period)
             person.values["co_resident_parent_1_index"] = first
             person.values["co_resident_parent_2_index"] = second
-        return _resolve_family(person, period.first_month)
+        limit = parameters(period).gov.states.il.dhs.ccap.age_limit.own_child
+        return _resolve_family(person, period.first_month, limit)
 
 
-def _resolve_family(person, period):
+def _resolve_family(person, period, own_child_limit=None):
     eligible_child = person("il_ccap_eligible_child", period)
     head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
     first, second = co_resident_parent_indices(person, period)
@@ -116,6 +117,13 @@ def _resolve_family(person, period):
         & person.spm_unit.any(eligible_child)
         & ~person.spm_unit.any(children & ~complete)
     )
+    # IDHS 01.01.02 includes both the applicant's children and
+    # their other resident parents, even on separate returns.
+    family_parent = named | spouse
+    own_child = (person("age", year) < own_child_limit) & (
+        ((first >= 0) & family_parent[first]) | ((second >= 0) & family_parent[second])
+    )
+    sibling_parent = linked_child_count(person, year, own_child) > 0
     # Keep the original filer activity test for an unresolved claimant.
     return select(
         [
@@ -123,7 +131,9 @@ def _resolve_family(person, period):
             role == roles.MEMBER,
             role == roles.RESPONSIBLE,
             spouse | named,
-            grandparent | separate,
+            grandparent,
+            separate & own_child,
+            separate & ~sibling_parent,
             responsible | parent,
             ~head_or_spouse,
         ],
@@ -132,6 +142,8 @@ def _resolve_family(person, period):
             roles.MEMBER,
             roles.RESPONSIBLE,
             roles.RESPONSIBLE,
+            roles.OUTSIDE,
+            roles.MEMBER,
             roles.OUTSIDE,
             roles.RESPONSIBLE,
             roles.MEMBER,
