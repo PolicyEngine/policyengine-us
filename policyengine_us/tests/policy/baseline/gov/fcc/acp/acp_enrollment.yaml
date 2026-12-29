@@ -16,7 +16,9 @@
       2024-07: [false, false, false, false, false, false, false]
   output:
     # January to April at the full $30 or $75, and $14 or $35 for May (FCC DA 24-342).
-    acp: [134, 134, 0, 0, 0, 335, 0]
+    # On Tribal land Lifeline takes $9.25 + $25 = $34.25 (47 CFR 54.403(a)(3)) off the
+    # $100 bill first, so ACP covers the $65.75 left: 4 x $65.75 + $35 = $298.
+    acp: [134, 134, 0, 0, 0, 298, 0]
 
 - name: WIC for unrelated two-year-olds in January, March and October
   period: 2024
