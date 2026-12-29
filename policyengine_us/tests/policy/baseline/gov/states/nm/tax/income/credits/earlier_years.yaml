@@ -1,0 +1,29 @@
+# A year for which the filing status can't be worked out in the model.
+- name: NM, 2010, two children count
+  period: 2010
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        employment_income: 12000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+      teen:
+        person_id: 3
+        parent_1_id: 1
+        age: 16
+    tax_units:
+      tax_unit1:
+        members: [parent, child, teen]
+    spm_units:
+      spm_unit:
+        members: [parent, child, teen]
+    households:
+      household:
+        members: [parent, child, teen]
+        state_code: NM
+  output:
+    nm_ctc_qualifying_children: 2

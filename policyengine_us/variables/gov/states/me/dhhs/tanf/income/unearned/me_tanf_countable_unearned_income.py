@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf.income.deductions.me_tanf_dependent_allocation import (
+    dependent_allocation,
+)
+from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
+    counts_income,
+)
 from policyengine_us.variables.gov.states.me.dhhs.tanf.income.unearned.me_tanf_cash_gifts import (
     cash_gift_receipts,
 )
@@ -21,10 +27,17 @@ class me_tanf_countable_unearned_income(Variable):
         # is excluded from income calculations
         p = parameters(period).gov.states.me.dhhs.tanf
 
-        gross_unearned = add(spm_unit, period, ["me_tanf_gross_unearned_income"])
-        child_support = add(spm_unit, period, ["child_support_received"])
+        person = spm_unit.members
+        support = person("child_support_received", period.this_year) / 12
+        gross = person("me_tanf_gross_unearned_income", period)
+        # Rule 120A IV E(4): preserve support whoever reports it.
+        gross_unearned = spm_unit.sum(
+            where(counts_income(person, period), gross, support)
+        )
+        child_support = spm_unit.sum(support)
         child_support_deduction = min_(child_support, p.child_support_deduction)
 
+        allocated = dependent_allocation(spm_unit, period, parameters)
         gifts = cash_gift_receipts(spm_unit.members, period)
         household_gifts = spm_unit.household.sum(gifts)
         preceding_gifts = sum(
@@ -43,4 +56,6 @@ class me_tanf_countable_unearned_income(Variable):
             / where(household_gifts > 0, household_gifts, 1)
         )
 
-        return max_(gross_unearned - child_support_deduction - gift_exclusion, 0)
+        return max_(
+            gross_unearned - allocated - child_support_deduction - gift_exclusion, 0
+        )

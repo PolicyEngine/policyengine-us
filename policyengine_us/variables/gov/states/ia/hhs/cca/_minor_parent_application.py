@@ -57,7 +57,7 @@ def is_young(person, period, parameters):
     """
     year = period.this_year
     p = parameters(period).gov.states.ia.hhs.cca.income
-    age = person("age", year)
+    age = np.floor(person("age", year))
     is_student = person("is_full_time_student", year)
     return (age <= p.minor_earnings_age) | (is_student & (age <= p.minor_student_age))
 
@@ -158,15 +158,27 @@ def payable_charges(spm_unit, period, is_paid_for):
     times the units of care. The in-home rate "is not a per-child amount. It is
     the maximum amount paid for all the children in a family receiving in-home
     care" (Employees' Manual 13-G, page 106). So all of them together also get no
-    more than the ceiling of the child with the most units. The entries don't
-    show if the children come at the same time. This takes it that they do.
+    more than the rate times the family's half days. Unless entered, assume
+    the children attend together.
     """
     person = spm_unit.members
-    ceiling = person("ia_cca_max_rate", period) * person("ia_cca_monthly_units", period)
-    capped = min_(person("pre_subsidy_childcare_expenses", period), ceiling)
-    in_home = is_paid_for & has_in_home_provider(person, period)
+    rate = person("ia_cca_max_rate", period)
+    units = person("ia_cca_monthly_units", period)
+    capped = min_(person("pre_subsidy_childcare_expenses", period), rate * units)
+    provider = has_in_home_provider(person, period)
+    in_home = is_paid_for & provider
+    # The one SPM unit entry cannot be allocated across two applications.
+    attending = provider & is_in_care(person, period)
+    on_minor = is_child_on_minors_application(person, period)
+    split = spm_unit.any(attending & on_minor) & spm_unit.any(attending & ~on_minor)
+    weekly = spm_unit("ia_cca_in_home_half_days_per_week", period.this_year)
+    monthly = where(split, 0, weekly) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
+    family_units = clip(
+        monthly, spm_unit.max(units * in_home), spm_unit.sum(units * in_home)
+    )
+    family_cap = family_units * spm_unit.max(rate * in_home)
     return spm_unit.sum(capped * (is_paid_for & ~in_home)) + min_(
-        spm_unit.sum(capped * in_home), spm_unit.max(ceiling * in_home)
+        spm_unit.sum(capped * in_home), family_cap
     )
 
 
@@ -252,7 +264,8 @@ def minor_parent_family(person, period, parameters):
     """Return the parents and all members of a minor parent's own family.
 
     The family is the parents of the minor's child in care and those parents'
-    children.
+    children, except a child who lives with another parent outside this
+    application (Employees' Manual 13-G, pages 55 and 56).
     """
     year = period.this_year
     minors_child_in_care = (
@@ -261,7 +274,10 @@ def minor_parent_family(person, period, parameters):
         & is_child_of(person, year, is_minor(person, period, parameters))
     )
     is_parent = child_count(person, year, minors_child_in_care) > 0
-    return is_parent, is_parent | is_child_of(person, year, is_parent)
+    child = is_child_of(person, year, is_parent) & ~is_child_of(
+        person, year, ~is_parent
+    )
+    return is_parent, is_parent | child
 
 
 def is_in_adults_family(person, period, parameters):
@@ -369,6 +385,16 @@ def income_limit_rate(spm_unit, period, parameters, has_special_needs):
     )
 
 
+def income_for_fpg_limit(spm_unit, period, parameters):
+    """Annual countable income for the same family as ia_cca_family_size."""
+    monthly = spm_unit("ia_cca_countable_income", period)
+    return where(
+        spm_unit("ia_cca_uses_family_rules", period),
+        adults_yearly_income(spm_unit, period, parameters),
+        np.round(monthly.astype(np.float64) * MONTHS_IN_YEAR, 2),
+    )
+
+
 def is_within_income_limit(spm_unit, period, parameters, has_special_needs):
     """Whether the income on the adults' application is within a care type's limit."""
     is_within_smi = spm_unit("ia_cca_countable_income", period) <= spm_unit(
@@ -378,7 +404,7 @@ def is_within_income_limit(spm_unit, period, parameters, has_special_needs):
         spm_unit,
         period,
         parameters,
-        adults_yearly_income(spm_unit, period, parameters),
+        income_for_fpg_limit(spm_unit, period, parameters),
         spm_unit("ia_cca_family_size", period),
         income_limit_rate(spm_unit, period, parameters, has_special_needs),
     ) & (spm_unit("ia_cca_enrolled", period) | is_within_smi)
