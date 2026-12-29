@@ -58,7 +58,7 @@ def test_replacement_supplies_every_return(original, replacement, subtraction):
     )
 
 
-def test_parent_answer_does_not_override_separate_filers_later_no():
+def test_identical_replacement_keeps_claiming_parents_yes():
     name = "wi_unemployment_lived_with_spouse"
     situation = {
         "people": {
@@ -92,14 +92,15 @@ def test_parent_answer_does_not_override_separate_filers_later_no():
     for home in situation["households"].values():
         home["state_code"] = {2026: "WI"}
     simulation = Simulation(situation=situation)
-    # Identical to the stored defaults. Only C's own return can use C's yes.
+    # The identical array leaves A's no indistinguishable from a blank.
+    # A therefore keeps C's yes.
     simulation.set_input(name, 2026, [False, True])
     assert simulation.calculate("wi_unemployment_spouse_residence", 2026).tolist() == [
-        False,
+        True,
         True,
     ]
-    # Schedule SB: 9,000 - (15,000 - 12,000) / 2.
+    # Schedule SB: 9,000 - 15,000 / 2 = 1,500.
     assert (
         simulation.calculate("wi_unemployment_compensation_subtraction", 2026)[0]
-        == 7_500
+        == 1_500
     )

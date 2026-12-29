@@ -21,7 +21,8 @@ class wi_unemployment_lived_with_spouse(Variable):
         "$12,000 base. A filer under a decree of divorce or separate "
         "maintenance is unmarried at the close of the year, so it also "
         "defaults to false for them. Set directly for other spouses who lived "
-        "together earlier in the year."
+        "together earlier in the year. A married parent who counts as unmarried "
+        "because they qualify as head of household should answer no."
     )
     reference = (
         "https://docs.legis.wisconsin.gov/statutes/statutes/71/i/05/6/b/8",
@@ -110,11 +111,12 @@ class wi_unemployment_spouse_residence(Variable):
         person = tax_unit.members
         filer = person("is_tax_unit_head_or_spouse", period)
         returns = person.tax_unit.reference_entity.members_entity_id
-        # A dependent spouse's return carries the claiming filer's answer
-        # about their own marriage. Only filing spouses can share answers.
+        # Keep a claiming parent's yes for compatibility, but their no
+        # cannot rule out a shared home for the dependent spouse.
         pair = filer & (person.marital_unit.nb_persons() == 2)
         partner_answered = tax_unit.any(
-            pair & person.marital_unit.any(filer & supplied[returns])
+            pair
+            & person.marital_unit.any((filer & supplied[returns]) | answers[returns])
         )
         # Former IRC 143, via IRC 85(b)(3) as of December 31, 1985, treats
         # qualifying heads of household and spouses under a decree as unmarried.
@@ -122,10 +124,34 @@ class wi_unemployment_spouse_residence(Variable):
             filer & person("is_separated_under_decree", period)
         )
         partner_yes = tax_unit.any(
-            pair & ~decree & person.marital_unit.any(filer & answers[returns])
+            pair & ~decree & person.marital_unit.any(answers[returns])
         )
         status = tax_unit("filing_status", period)
-        qualifying_parent = status == status.possible_values.HEAD_OF_HOUSEHOLD
+        # Separation alone defaults the six-month answer to true. Require
+        # an entry on this return before disregarding a borrowed yes.
+        entered_head = np.array(
+            [
+                _answer_for_year(record.get("filing_status"), period, default)
+                == "HEAD_OF_HOUSEHOLD"
+                for record in records.values()
+            ]
+        )
+        entered_apart = np.array(
+            [
+                _answer_for_year(
+                    record.get("eitc_spouses_lived_apart_last_six_months"),
+                    period,
+                    default,
+                )
+                for record in records.values()
+            ],
+            dtype=bool,
+        )
+        separated = tax_unit.any(filer & person("is_separated", period))
+        qualifying_parent = (status == status.possible_values.HEAD_OF_HOUSEHOLD) & (
+            np.tile(entered_head, repeats)
+            | (separated & np.tile(entered_apart, repeats))
+        )
         inferred = wi_unemployment_lived_with_spouse.formula(
             tax_unit, period, parameters
         )
