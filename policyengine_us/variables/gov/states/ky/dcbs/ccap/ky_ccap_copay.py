@@ -27,14 +27,15 @@ class ky_ccap_copay(Variable):
         # copay (Section 11(2)) at the moment.
         p = parameters(period).gov.states.ky.dcbs.ccap.copay
         countable_income = spm_unit("ky_ccap_countable_income", period)
-        family_size = spm_unit("spm_unit_size", period.this_year)
+        family_size = spm_unit("ky_ccap_family_size", period)
 
         person = spm_unit.members
         is_eligible_child = person("ky_ccap_eligible_child", period)
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year
         )
-        in_care = is_eligible_child & (monthly_care_days > 0)
+        member = person("ky_ccap_is_family_member", period)
+        in_care = member & is_eligible_child & (monthly_care_days > 0)
         num_in_care = spm_unit.sum(in_care)
         one_child = num_in_care <= 1
 
@@ -86,7 +87,7 @@ class ky_ccap_copay(Variable):
         # (Section 11(2)) at the moment.
         p = parameters(period).gov.states.ky.dcbs.ccap.copay
         countable_income = spm_unit("ky_ccap_countable_income", period)
-        family_size = spm_unit("spm_unit_size", period.this_year)
+        family_size = spm_unit("ky_ccap_family_size", period)
         base = p.base.calc(countable_income)
         escalation = (
             np.floor(max_(countable_income - p.escalation.start, 0) / p.escalation.band)
@@ -111,7 +112,8 @@ class ky_ccap_copay(Variable):
         monthly_care_days = person(
             "childcare_attending_days_per_month", period.this_year
         )
-        in_care = is_eligible_child & (monthly_care_days > 0)
+        member = person("ky_ccap_is_family_member", period)
+        in_care = member & is_eligible_child & (monthly_care_days > 0)
         # The fee is a per-family per-day charge, assessed once per day of care
         # for the family; the maximum care-day count across children
         # approximates the family's days with any child in care.

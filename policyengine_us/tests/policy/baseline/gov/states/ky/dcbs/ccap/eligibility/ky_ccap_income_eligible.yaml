@@ -376,7 +376,7 @@
       2022-07: true
       2022-12: true
 
-- name: Case 18, a family of three earning $4,624 fails both June and July intake limits.
+- name: Case 18, $4,624 fails the June and July intake limits for three.
   period: 2022
   input:
     people:
@@ -424,7 +424,7 @@
       2023-09: false
       2023-10: true
 
-- name: Case 20, an enrolled family of three qualifies at the SMI limit before and after July 2022.
+- name: Case 20, an enrolled family qualifies at the 2022 SMI limit.
   period: 2022
   input:
     people:
@@ -461,13 +461,16 @@
     spm_units:
       spm_unit:
         members:
-          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+          [person1, person2, person3, person4, person5, person6, person7,
+           person8, person9]
     households:
       household:
         members:
-          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+          [person1, person2, person3, person4, person5, person6, person7,
+           person8, person9]
         state_code: KY
   output:
+    # $93,132 / 12 = $7,761 = $7,595 + $166.
     ky_ccap_countable_income:
       2023-09: 7_761
     ky_ccap_income_eligible:
@@ -489,13 +492,16 @@
     spm_units:
       spm_unit:
         members:
-          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+          [person1, person2, person3, person4, person5, person6, person7,
+           person8, person9]
     households:
       household:
         members:
-          [person1, person2, person3, person4, person5, person6, person7, person8, person9]
+          [person1, person2, person3, person4, person5, person6, person7,
+           person8, person9]
         state_code: KY
   output:
+    # $93,144 / 12 = $7,762 exceeds $7,595 + $166 by $1.
     ky_ccap_countable_income:
       2023-09: 7_762
     ky_ccap_income_eligible:
@@ -518,13 +524,16 @@
     spm_units:
       spm_unit:
         members:
-          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+          [person1, person2, person3, person4, person5, person6, person7,
+           person8, person9, person10]
     households:
       household:
         members:
-          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+          [person1, person2, person3, person4, person5, person6, person7,
+           person8, person9, person10]
         state_code: KY
   output:
+    # $95,124 / 12 = $7,927 = $7,595 + 2 × $166.
     ky_ccap_countable_income:
       2023-09: 7_927
     ky_ccap_income_eligible:
@@ -535,6 +544,12 @@
   input:
     people:
       person1:
+        ky_ccap_child_care_worker_income_exclusion:
+          2022-09: true
+          2022-10: true
+          2023-07: true
+          # The composite input is omitted in August and explicitly false in September.
+          2023-09: false
         age: {2022: 31, 2023: 32}
         employment_income: {2022: 60_000, 2023: 60_000}
         weekly_hours_worked_before_lsr: {2022: 30, 2023: 30}
@@ -547,12 +562,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        ky_ccap_child_care_worker_income_exclusion:
-          2022-09: true
-          2022-10: true
-          2023-07: true
-          # The composite input is omitted in August and explicitly false in September.
-          2023-09: false
     households:
       household:
         members: [person1, person2, person3]
@@ -591,11 +600,13 @@
     spm_units:
       spm_unit:
         members:
-          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+          [person1, person2, person3, person4, person5, person6, person7,
+           person8, person9, person10]
     households:
       household:
         members:
-          [person1, person2, person3, person4, person5, person6, person7, person8, person9, person10]
+          [person1, person2, person3, person4, person5, person6, person7,
+           person8, person9, person10]
         state_code: KY
   output:
     # $95,136 / 12 = $7,928, above $7,595 + 2 * $166 = $7,927.
@@ -607,6 +618,7 @@
   input:
     people:
       person1:
+        ky_ccap_child_care_worker_income_exclusion: {2024-11: true}
         age: 32
         employment_income: 120_000
         taxable_interest_income: 12_000
@@ -620,7 +632,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        ky_ccap_child_care_worker_income_exclusion: {2024-11: true}
     households:
       household:
         members: [person1, person2, person3]
@@ -633,7 +644,7 @@
     ky_ccap_activity_eligible: {2024-11: true, 2024-12: true}
     ky_ccap_eligible: {2024-11: true, 2024-12: false}
 
-- name: Case 27, a new applicant qualifies at the January through June 2022 intake limit.
+- name: Case 27, an applicant qualifies at the early 2022 intake limit.
   period: 2022
   input:
     people:
@@ -669,7 +680,7 @@
     # $43,932 / 12 = $3,661, above $3,660 but below $4,623.
     ky_ccap_income_eligible: {2022-01: false, 2022-06: false, 2022-07: true}
 
-- name: Case 29, an enrolled family fails one dollar above the 2022 recertification limit.
+- name: Case 29, an enrolled family fails $1 over the renewal limit.
   period: 2022
   input:
     people:
@@ -701,11 +712,13 @@
       person8: {age: 4}
     spm_units:
       spm_unit:
-        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        members: [person1, person2, person3, person4, person5, person6, person7,
+           person8]
         ky_ccap_countable_income: {2022-01: 7_443, 2022-06: 7_444, 2022-07: 7_444}
     households:
       household:
-        members: [person1, person2, person3, person4, person5, person6, person7, person8]
+        members: [person1, person2, person3, person4, person5, person6, person7,
+           person8]
         state_code: KY
   output:
     # Former Section 8(1)(a). 2 * ($12,880 + 7 * $4,540) / 12 rounds to $7,443.
@@ -714,7 +727,7 @@
     # The July SMI limit is $7,595.
     ky_ccap_income_eligible: {2022-01: true, 2022-06: false, 2022-07: true}
 
-- name: Case 31, moving from Alaska or Hawaii does not raise Kentucky's early 2022 intake limit.
+- name: Case 31, a move from Alaska or Hawaii leaves the Kentucky limit unchanged.
   period: 2022
   input:
     people:

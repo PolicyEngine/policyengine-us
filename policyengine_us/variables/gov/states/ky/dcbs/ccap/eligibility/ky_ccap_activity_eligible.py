@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    family_total,
+)
 
 
 class ky_ccap_activity_eligible(Variable):
@@ -14,7 +17,7 @@ class ky_ccap_activity_eligible(Variable):
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=5",
     )
 
-    def formula(spm_unit, period, parameters):
+    def formula_2019_05_31(spm_unit, period, parameters):
         # 922 KAR 2:160 Section 4(1): a single parent must work an average of at
         # least 20 hours per week; a couple must work an average of at least 40
         # combined hours per week with the lesser-working adult averaging at least
@@ -37,18 +40,17 @@ class ky_ccap_activity_eligible(Variable):
         person = spm_unit.members
         is_caretaker = person("ky_ccap_is_caretaker", period)
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
-        num_caretakers = spm_unit.sum(is_caretaker)
+        num_caretakers = family_total(spm_unit, period, is_caretaker)
         caretaker_hours = hours * is_caretaker
-        total_hours = spm_unit.sum(caretaker_hours)
+        total_hours = family_total(spm_unit, period, caretaker_hours)
 
         # Single-parent path: the sole caretaker meets the weekly-hours floor.
         single_parent_eligible = total_hours >= p.single_parent_activity_hours
         # Couple path: combined hours meet the floor and the lesser-working
         # caretaker meets the secondary-worker minimum.
-        min_caretaker_hours = spm_unit.min(where(is_caretaker, hours, np.inf))
-        couple_eligible = (total_hours >= p.couple_activity_hours) & (
-            min_caretaker_hours >= p.min_secondary_worker_hours
-        )
+        below_minimum = is_caretaker & (hours < p.min_secondary_worker_hours)
+        all_meet_minimum = family_total(spm_unit, period, below_minimum) == 0
+        couple_eligible = (total_hours >= p.couple_activity_hours) & all_meet_minimum
         work_eligible = where(
             num_caretakers >= 2, couple_eligible, single_parent_eligible
         )

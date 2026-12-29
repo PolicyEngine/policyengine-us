@@ -1,16 +1,15 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
-)
-from policyengine_us.variables.household.demographic.person._parent_links import (
-    is_parent_of_any,
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    care_role,
+    family_count,
+    parents,
 )
 
 
 class ky_ccap_may_be_caretaker(Variable):
     value_type = bool
     entity = Person
-    label = "Adult dependent, or their spouse, who may be a Kentucky CCAP caretaker"
+    label = "Adult dependent who may be a Kentucky CCAP caretaker"
     definition_period = MONTH
     defined_for = StateCode.KY
     reference = (
@@ -21,24 +20,14 @@ class ky_ccap_may_be_caretaker(Variable):
     )
 
     def formula(person, period, parameters):
-        # Section 1(1), (28): an adult dependent of the child's tax unit can be
-        # the child's parent. When nobody is a known caregiver, their income
-        # and that of their spouse at home count, but not their work hours.
-        # This can include nonparents.
-        year = period.this_year
-        role = person("ky_ccap_is_applicant_or_responsible_adult", period)
+        # Preserve the income of ambiguous adult dependents without
+        # requiring work hours of a sibling or retired relative.
+        role = care_role(person, period)
         child = person("ky_ccap_eligible_child", period)
-        known = (role == 1) | ((role == -1) & is_parent_of_any(person, year, child))
-        adult = person("is_adult", year)
-        filer = person("is_tax_unit_head_or_spouse", year)
-        has_child = person.spm_unit.any(child) & person.tax_unit.any(child)
-        dependent = has_child & adult & ~filer
-        # As in ky_ccap_is_caretaker, an eligible child does not bring in their
-        # own spouse and, if under 18, is not taken as somebody's spouse.
-        presumed = dependent & (role == -1) & ~child
-        presumed_spouse = (_ssi_couple_total(person, year, presumed) > 0) & (
-            ~child | filer | adult
-        )
+        known, other = parents(person, period, role, child)
         return (
-            (role == -1) & ~person.spm_unit.any(known) & (dependent | presumed_spouse)
+            (role == 0)
+            & (person("age_in_month", period) >= 18)
+            & ~person("is_tax_unit_head_or_spouse", period.this_year)
+            & (family_count(person, period, known | other) == 0)
         )

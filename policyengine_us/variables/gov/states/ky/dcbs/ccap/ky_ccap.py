@@ -27,6 +27,7 @@ class ky_ccap(Variable):
             "childcare_attending_days_per_month", period.this_year
         )
         per_child_reimbursement = daily_benefit * monthly_care_days
-        total_reimbursement = spm_unit.sum(per_child_reimbursement)
+        member = person("ky_ccap_is_family_member", period)
+        total_reimbursement = spm_unit.sum(where(member, per_child_reimbursement, 0))
         copay = spm_unit("ky_ccap_copay", period)
         return max_(total_reimbursement - copay, 0)

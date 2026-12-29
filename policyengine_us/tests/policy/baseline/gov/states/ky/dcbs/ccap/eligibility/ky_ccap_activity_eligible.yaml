@@ -287,33 +287,33 @@
   output:
     ky_ccap_activity_eligible: true
 
-- name: Case 12, verified funded work establishes the activity requirement for a tax-dependent parent.
+- name: Case 12, verified work qualifies a tax-dependent parent.
   period: 2023
   input:
     people:
       person1:
         age: {2022: 44, 2023: 45}
-        ky_ccap_is_applicant_or_responsible_adult: {2022-09: false, 2023-07: false}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: 2, 2023-07: 2}
       person2:
+        ky_ccap_child_care_worker_income_exclusion:
+          # A pre-effective claim cannot establish eligibility.
+          2022-09: true
+          2023-07: true
         age: {2022: 21, 2023: 22}
         is_full_time_student: {2022: true, 2023: true}
         employment_income: {2022: 57_600, 2023: 57_600}
         weekly_hours_worked_before_lsr: {2022: 0, 2023: 30}
-        ky_ccap_is_applicant_or_responsible_adult: {2022-09: true, 2023-07: true}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: 1, 2023-07: 1}
       person3:
         age: {2022: 3, 2023: 4}
         immigration_status: {2022: CITIZEN, 2023: CITIZEN}
-        ky_ccap_is_applicant_or_responsible_adult: {2022-09: false, 2023-07: false}
+        ky_ccap_is_applicant_or_responsible_adult: {2022-09: 2, 2023-07: 2}
     tax_units:
       tax_unit:
         members: [person1, person2, person3]
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        ky_ccap_child_care_worker_income_exclusion:
-          # A pre-effective claim cannot establish eligibility.
-          2022-09: true
-          2023-07: true
     households:
       household:
         members: [person1, person2, person3]
@@ -322,7 +322,7 @@
     people:
       person3:
         ky_ccap_eligible_child: {2022-09: true, 2023-07: true}
-    # $57,600 / 12 = $4,800 exceeds $4,623 in both months. September is
+    # $57,600 / 12 = $4,800 exceeds $3,743 for two. September is
     # before October 24, 2022. In July 2023, 30 hours meets the 20-hour
     # minimum, and verified funded work excludes all $4,800.
     ky_ccap_countable_income: {2022-09: 4_800, 2023-07: 4_800}
@@ -337,13 +337,13 @@
       person1:
         age: 45
         weekly_hours_worked_before_lsr: 0
-        ky_ccap_is_applicant_or_responsible_adult: {2023-07: false}
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: 2}
       person2:
         age: 22
         is_full_time_student: true
         employment_income: 48_000
         weekly_hours_worked_before_lsr: 30
-        ky_ccap_is_applicant_or_responsible_adult: {2023-07: true}
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: 1}
       person3:
         age: 4
         immigration_status: CITIZEN
@@ -362,12 +362,13 @@
       person2:
         is_tax_unit_dependent: true
     # Only the applicant works. Her 30 hours exceed 20 and $48,000 / 12 = $4,000.
+    # The two-person limit is $3,743, so the separate income test fails.
     ky_ccap_countable_income: {2023-07: 4_000}
-    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_income_eligible: {2023-07: false}
     ky_ccap_activity_eligible: {2023-07: true}
-    ky_ccap_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: false}
 
-- name: Case 14, a minor parent's wages count and verified funded work qualifies from October.
+- name: Case 14, a working minor parent qualifies from October 2022.
   period: 2022
   input:
     people:
@@ -377,11 +378,12 @@
         employment_income: 24_000
         weekly_hours_worked_before_lsr: 0
       person2:
+        ky_ccap_child_care_worker_income_exclusion: {2022-09: true, 2022-10: true}
         age: 17
         tax_unit_role_input: DEPENDENT
         own_children_in_household: 1
         employment_income: 57_600
-        # No reported hours. The certification supplies Section 4(1) compliance.
+        weekly_hours_worked_before_lsr: 0
       person3:
         age: 1
         tax_unit_role_input: DEPENDENT
@@ -392,7 +394,6 @@
     spm_units:
       spm_unit:
         members: [person1, person2, person3]
-        ky_ccap_child_care_worker_income_exclusion: {2022-09: true, 2022-10: true}
     households:
       household:
         members: [person1, person2, person3]
@@ -405,7 +406,7 @@
     ky_ccap_activity_eligible: {2022-09: false, 2022-10: true}
     ky_ccap_eligible: {2022-09: false, 2022-10: true}
 
-- name: Case 15, a dependent who turns 18 and doesn't work does not end the parent's help.
+- name: Case 15, turning 18 does not end a sibling's care.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -445,6 +446,7 @@
     # $41 a day x 20 days = $820, less $4 x 20 = $80, is $740.
     ky_ccap_countable_income: 2_000
     ky_ccap_activity_eligible: true
+    ky_ccap_copay: 80
     ky_ccap: 740
 
 - name: Case 16, families with a dependent of 17 and of 18 get the same help.
@@ -508,6 +510,7 @@
   output:
     # Each family is as in Case 15: $820 - $80 = $740.
     ky_ccap_activity_eligible: [true, true]
+    ky_ccap_copay: [80, 80]
     ky_ccap: [740, 740]
 
 - name: Case 17, a married couple's 20-year-old student is not asked for work hours.
@@ -560,7 +563,7 @@
     ky_ccap_activity_eligible: true
     ky_ccap: 620
 
-- name: Case 18, a retired grandparent claimed by a married couple is not asked for work hours.
+- name: Case 18, a retired grandparent does not need to work.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -612,7 +615,7 @@
     ky_ccap_activity_eligible: true
     ky_ccap: 620
 
-- name: Case 19, an adult dependent's hours count when the head is reported as no caregiver.
+- name: Case 19, the only remaining adult meets the work test.
   period: 2023
   input:
     people:
@@ -620,7 +623,7 @@
         age: 45
         tax_unit_role_input: HEAD
         weekly_hours_worked_before_lsr: 0
-        ky_ccap_is_applicant_or_responsible_adult: {2023-07: false}
+        ky_ccap_is_applicant_or_responsible_adult: {2023-07: 2}
       person2:
         age: 22
         tax_unit_role_input: DEPENDENT
@@ -642,8 +645,8 @@
         state_code: KY
   output:
     # The dependent is the only adult left who can be the caregiver.
-    # $48,000 / 12 = $4,000, below $4,623, and 30 hours exceed 20.
+    # $48,000 / 12 = $4,000, above $3,743 for two. The 30 hours exceed 20.
     ky_ccap_countable_income: {2023-07: 4_000}
-    ky_ccap_income_eligible: {2023-07: true}
+    ky_ccap_income_eligible: {2023-07: false}
     ky_ccap_activity_eligible: {2023-07: true}
-    ky_ccap_eligible: {2023-07: true}
+    ky_ccap_eligible: {2023-07: false}

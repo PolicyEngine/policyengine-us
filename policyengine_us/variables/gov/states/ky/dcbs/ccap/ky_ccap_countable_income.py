@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    family_total,
+)
 
 
 class ky_ccap_countable_income(Variable):
@@ -15,20 +18,20 @@ class ky_ccap_countable_income(Variable):
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7",
     )
 
-    def formula(spm_unit, period, parameters):
+    def formula_2019_05_31(spm_unit, period, parameters):
         # Section 8(2): gross income received or anticipated by the applicant
         # and responsible adult, from the counted sources (Section 8(2), (4)).
         p = parameters(period).gov.states.ky.dcbs.ccap.income.countable_income
         person = spm_unit.members
         # When no caregiver is known, an adult dependent's income counts too.
-        counts_income = person("ky_ccap_is_caretaker", period) | person(
-            "ky_ccap_may_be_caretaker", period
-        )
+        carer = person("ky_ccap_is_caretaker", period)
+        counts_income = carer | person("ky_ccap_may_be_caretaker", period)
         gross = add(person, period, p.sources)
         # Section 8(5)(a): deduct actual, legally obligated child support paid
         # to a party not living in the family's residence. Section 8(5)(b)'s
         # self-employment operating-cost deduction is inherent in
         # self_employment_income, which is already net of expenses.
         child_support = add(person, period, ["child_support_expense"])
-        net_income = spm_unit.sum(where(counts_income, gross - child_support, 0))
-        return max_(0, net_income)
+        # An uncertain adult dependent cannot claim a caregiver deduction.
+        net = where(counts_income, gross, 0) - where(carer, child_support, 0)
+        return max_(0, family_total(spm_unit, period, net))

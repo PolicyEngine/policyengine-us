@@ -1,0 +1,164 @@
+"""Kentucky CCAP family relationships and reports for the determination month."""
+
+import numpy as np
+
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+    possible_parent,
+)
+
+
+def monthly_report(person, name, period, stored):
+    """Read a person's month first, then that person's year, else the default.
+
+    Core dispatches a year's array to months together. In a mixed situation
+    that can propagate another row's monthly value or erase an annual one.
+    Use the original rows when available, as for itemized child care bills.
+    Direct arrays already give a value for every person.
+    """
+    values = entered_values(person, name, period)
+    if values is None:
+        return stored
+    return np.asarray([0 if x is None else x for x in values], dtype=np.int32)
+
+
+def care_role(person, period):
+    name = "ky_ccap_is_applicant_or_responsible_adult"
+    stored = person("ky_ccap_is_applicant_or_responsible_adult", period)
+    return monthly_report(person, name, period, stored)
+
+
+def spouse_of(person, year, selected):
+    """A resident joint filer, or a separately filing cohabiting spouse.
+
+    A shared marital unit alone cannot establish a spouse. Parent IDs also
+    veto a head/spouse pairing inferred from age on the same return.
+    """
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    home = person.household.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    row = np.arange(person.count)
+    tax = person.tax_unit
+    joint_partner = np.where(
+        head, tax.max(np.where(spouse, row, -1)), tax.max(np.where(head, row, -1))
+    )
+    # The tax-unit flag confirms marriage for a pair filing separately.
+    separate = head & tax("cohabitating_spouses", year)
+    pair = person.marital_unit
+    other = pair.max(np.where(separate & selected, row, -1))
+    split = separate & (pair.nb_persons() == 2) & (pair.sum(separate) == 2)
+    partner = np.where(split, other, joint_partner).astype(int)
+    return (
+        (head | spouse)
+        & (partner >= 0)
+        & (partner != row)
+        & (home[partner] == home)
+        & (first != partner)
+        & (second != partner)
+        & (first[partner] != row)
+        & (second[partner] != row)
+        & selected[partner]
+    )
+
+
+def family_index(person, period):
+    """Use the child's SPM unit for a linked caregiver in a split home.
+
+    Only redirect a member of a childless unit when one unit in the home
+    has children and the link to that family is clear. Never move a parent
+    from one child-bearing unit to another on a guess.
+    """
+    year = period.this_year
+    own = person.spm_unit.reference_entity.members_entity_id
+    child = person("ky_ccap_eligible_child", period)
+    home = person.household
+    target = home.max(np.where(child, own, -1))
+    unique = target == home.min(np.where(child, own, np.inf))
+    linked = linked_child_count(person, year, child) > 0
+    role = care_role(person, period)
+    local = person.spm_unit.any(child)
+    applicant = (role == 1) | (linked & (role != 2))
+    filer = person("is_tax_unit_head_or_spouse", year)
+    partner = spouse_of(person, year, applicant | (local & filer & (role != 2)))
+    joins = applicant | (partner & (role != 2))
+    return np.where(unique & ~local & joins, target, own).astype(int)
+
+
+def family_rows(person, period):
+    # Outside Kentucky the structural index is undefined. Keep those
+    # people in their own units instead of projecting them onto row zero.
+    index = person("ky_ccap_family_index", period)
+    own = person.spm_unit.reference_entity.members_entity_id
+    return np.where(index >= 0, index, own)
+
+
+def family_total(spm_unit, period, values):
+    """Reduce person values once, including a parent in a separate SPM unit."""
+    index = family_rows(spm_unit.members, period)
+    return np.bincount(index, weights=values, minlength=spm_unit.count)
+
+
+def family_count(person, period, flag):
+    """Project a family condition back to its members."""
+    index = family_rows(person, period)
+    return np.bincount(index, weights=flag)[index]
+
+
+def parents(person, period, role, child):
+    """Identify parents before estimating the applicant from filing roles."""
+    year = period.this_year
+    linked = linked_child_count(person, year, child) > 0
+    available = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    candidate = possible_parent(person, year) & (role != 2)
+    tax = person.tax_unit
+    filer = person("is_tax_unit_head_or_spouse", year)
+
+    # A claiming grandparent's count can describe the dependent parent.
+    # An ID naming the grandparent as the child's parent still takes priority.
+    dependent_parent = ~filer & (candidate | linked | (role == 1))
+    claims_parent = filer & tax.any(dependent_parent)
+    local_child = tax.any(child & available & ~candidate)
+    local = candidate & local_child & ~claims_parent
+    known = (role == 1) | ((role != 2) & (linked | local))
+
+    # An unmarried co-parent may file separately. Only use an unexplained
+    # own-child count for a single possible return with a parent slot open.
+    unit = person.spm_unit
+    tax_id = tax.reference_entity.members_entity_id
+    one_return = unit.min(np.where(child, tax_id, np.inf)) == unit.max(
+        np.where(child, tax_id, -np.inf)
+    )
+    room = unit.any(child & available) & (family_count(person, period, known) < 2)
+    other = candidate & ~tax.any(child) & ~claims_parent & one_return & room
+    return known, other
+
+
+def caregivers(person, period):
+    year = period.this_year
+    role = care_role(person, period)
+    child = person("ky_ccap_eligible_child", period)
+    known, other = parents(person, period, role, child)
+    adult = person("age_in_month", period) >= 18
+    filer = person("is_tax_unit_head_or_spouse", year)
+    unknown = role == 0
+
+    # With no evidence use the ordinary tax filers for work. If all filers
+    # opt out, the only remaining adult can be a dependent applicant.
+    available = unknown & adult & ~child
+    only_adult = available & (person.tax_unit.sum(available) == 1)
+    fallback = unknown & (filer | only_adult)
+    # Another child's unrelated tax return keeps its own fallback. A
+    # separate co-parent adds to the applicant instead of displacing them.
+    unlinked_child = child & (person("parent_1_id", year) == 0) & (
+        person("parent_2_id", year) == 0
+    )
+    other_return = person.tax_unit.any(unlinked_child) & ~person.tax_unit.any(known)
+    use_filers = (family_count(person, period, known) == 0) | other_return
+    estimated = fallback & use_filers
+    primary = known | other | estimated
+    return primary | (unknown & spouse_of(person, year, primary))
