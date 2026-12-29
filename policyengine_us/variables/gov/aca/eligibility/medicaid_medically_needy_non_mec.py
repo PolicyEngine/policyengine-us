@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_family_medically_needy_coverage_months import (
+    family_coverage,
+)
 
 
 class medicaid_medically_needy_non_mec(Variable):
@@ -32,15 +35,5 @@ class medicaid_medically_needy_non_mec(Variable):
         if not texas.any():
             return florida
 
-        # CMS tests the amount required to qualify, before deducting bills.
-        # A later protected month does not create a new no-spenddown budget.
-        pregnant = person("is_pregnant", period)
-        qualified = np.zeros(state.shape, dtype=bool)
-        no_spenddown = np.zeros(state.shape, dtype=bool)
-        for month in period.get_subperiods(MONTH):
-            eligible = person("tx_medicaid_family_medically_needy_eligible", month)
-            spenddown = person("tx_medicaid_family_medically_needy_spend_down", month)
-            new_budget = eligible & ~(pregnant & qualified)
-            no_spenddown = no_spenddown | (new_budget & (spenddown == 0))
-            qualified = qualified | eligible
-        return florida | (texas & qualified & ~no_spenddown)
+        months, direct = family_coverage(person, period, parameters)
+        return florida | (texas & (months > 0) & ~direct)

@@ -30,7 +30,7 @@ class ny_medicaid_excess_income_countable_earnings(Variable):
             & (person("ny_medicaid_excess_income_earnings", month) > 0)
             for month in year.get_subperiods(MONTH)[: period.start.month]
         )
-        exempt = (person("monthly_age", period) < limit) & (
+        exempt = (person("age_in_month", period) < limit) & (
             (attends & ~full_time) | (student & (months <= p.student_months))
         )
         after_work = max_(earned - p.work_expense, 0)
