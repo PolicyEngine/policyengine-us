@@ -898,9 +898,11 @@ FEDERAL_GAPS = {
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
-    # aca_ptc and aca_required_contribution_percentage still take ACA MAGI.
-    # Since PolicyEngine/policyengine-us#12673, aca_magi reaches Social Security
-    # through medicaid_magi, so R5 would find them only at a third formula step.
+    # aca_magi reads the federal gross income sources itself for a tax family
+    # without everybody on the return, so R5 finds what takes it.
+    "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
+    "aca_required_contribution_percentage": "ACA share of income: state premium help",
+    "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
     # coverage that rules out the credit.
     "gov.aca.ineligible_coverage": "ACA coverage list: NM Puente Health",

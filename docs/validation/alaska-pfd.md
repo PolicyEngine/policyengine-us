@@ -282,8 +282,11 @@ October, so it doesn't count in the other eleven months. The model cannot
 identify the assessment month. Choose one month for the situation and set
 `ak_energy_relief_received_in_medicaid_assessment_month` to true for each person
 paid that month. False or omitted means no receipt that month. The flag
-defaults to false each year. Only household income changes. Medicaid MAGI
-continues to exclude the lump sum.
+defaults to false each year. Medicaid MAGI continues to exclude the lump sum.
+Household income then stands for the marked month at a yearly rate, and what
+depends on it follows for the whole year: Medicaid and CHIP, the premium tax
+credit, WIC and net income. For a year's total, add one twelfth of the result
+with the flag and eleven twelfths of the result without it.
 
 For example, an Alaskan adult with \$24,400 of wages in 2024 has \$26,102 of
 federal gross income: the wages, a \$1,403.83 dividend and \$298.17 of relief.
