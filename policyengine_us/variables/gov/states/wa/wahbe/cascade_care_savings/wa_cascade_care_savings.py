@@ -1,4 +1,32 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import benchmark_premium
+
+
+def state_premium(tax_unit, period, parameters):
+    person = tax_unit.members
+    members = person("wa_cascade_care_savings_member_eligible", period)
+    omitted = tax_unit.any(
+        members
+        & ~person("is_aca_ptc_immigration_status_eligible", period)
+        & ~person("pays_aca_premium", period)
+    )
+    if not omitted.any():
+        return add(tax_unit, period, ["slcsp"])
+
+    annual = 0
+    for month in period.get_subperiods(MONTH):
+        premium = tax_unit("slcsp", month)
+        reprice = omitted
+        if has_input_for_period(tax_unit.simulation, "slcsp", month):
+            # Inputs are stored for the whole array. Only a positive quote
+            # supplies this return's price for this month.
+            reprice = omitted & (premium == 0)
+        if reprice.any():
+            # Price members together so only the three oldest children count.
+            modeled = benchmark_premium(tax_unit, month, parameters, members, members)
+            premium = where(reprice, modeled, premium)
+        annual = annual + premium
+    return annual
 
 
 class wa_cascade_care_savings(Variable):
@@ -51,7 +79,11 @@ class wa_cascade_care_savings(Variable):
         "Silver plan the Section 5(1)(d) cap actually references, so the two "
         "caps collapse to a single expression (this slightly "
         "overstates the cap since SLCSP exceeds the lowest-cost silver); the "
-        "Cascade "
+        "state keeps supplied monthly premiums for each return. When status "
+        "excludes an eligible member from the modeled benchmark, the state "
+        "prices all eligible members together for months without a supplied "
+        "price and subtracts the actual federal credit from the annual total. "
+        "The Cascade "
         "standard-plan enrollment requirement is treated as met by any "
         "otherwise-eligible Marketplace enrollee (a takeup-style "
         "approximation); and full-year enrollment is assumed via the "
@@ -70,9 +102,9 @@ class wa_cascade_care_savings(Variable):
         # credit. SLCSP (a MONTH variable summed to the year) proxies both the
         # enrolled plan and the county lowest-cost Cascade Silver plan, so the
         # lesser-of collapses to one expression.
-        slcsp_annual = add(tax_unit, period, ["slcsp"])
+        premium = state_premium(tax_unit, period, parameters)
         aca_ptc = tax_unit("aca_ptc", period)
-        cap = max_(0, slcsp_annual - aca_ptc)
+        cap = max_(0, premium - aca_ptc)
         annual = min_(base_annual, cap)
         eligible = tax_unit("wa_cascade_care_savings_eligible", period)
         return where(eligible, annual, 0)

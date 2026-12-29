@@ -523,3 +523,80 @@
     is_aca_ptc_eligible: [true, true]
     wa_cascade_care_savings_eligible: true
     wa_cascade_care_savings: 1_320
+
+- name: Scenario 15, state premiums include members excluded from the federal benchmark.
+  # Each age-40 quote is 12 * $400 * 1.6706 = $8,018.88. Under sections
+  # 4(3) and 5, even the separate filer gets min($8,018.88, 12 * $185).
+  period: 2027
+  input:
+    people:
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      authorized: {age: 40, immigration_status: ASYLUM_APPLICANT, has_asylum_application_employment_authorization: true, employment_income: 30_000}
+      undocumented: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 30_000}
+    tax_units:
+      visa_return: {members: [visa]}
+      authorized_return: {members: [authorized], filing_status: SEPARATE}
+      undocumented_return: {members: [undocumented]}
+    households:
+      visa_home: {members: [visa], state_code: WA, slcsp_age_0: 4_800}
+      authorized_home: {members: [authorized], state_code: WA, slcsp_age_0: 4_800}
+      undocumented_home: {members: [undocumented], state_code: WA, slcsp_age_0: 4_800}
+  output:
+    pays_aca_premium: [false, false, false]
+    slcsp: [0, 0, 0]
+    aca_ptc: [0, 0, 0]
+    wa_cascade_care_savings: [2_220, 2_220, 2_220]
+
+- name: Scenario 16, a supplied January price belongs only to its own return.
+  # Section 5(1)(d) caps the first award at $50 + 11 * $100 * 1.6706
+  # and the second at 12 * $100 * 1.6706. Neither reaches 12 * $185.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      second: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000}
+      covered: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 30_000, is_aca_eshi_eligible: true}
+    tax_units:
+      partial: {members: [first], slcsp: {2027-01: 50}}
+      modeled: {members: [second]}
+      employer: {members: [covered]}
+    households:
+      first_home: {members: [first], state_code: WA, slcsp_age_0: 1_200}
+      second_home: {members: [second], state_code: WA, slcsp_age_0: 1_200}
+      covered_home: {members: [covered], state_code: WA, slcsp_age_0: 4_800}
+  output:
+    slcsp: [50, 0, 0]
+    aca_ptc: [0, 0, 0]
+    wa_cascade_care_savings: [1_887.66, 2_004.72, 0]
+
+- name: Scenario 17, undocumented adult without Apple Health in 2026.
+  # Section 5 caps 12 * $250 at 12 * $400 * 1.6706 = $8,018.88.
+  period: 2026
+  input:
+    state_code: WA
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 30_000
+    slcsp_age_0: 4_800
+  output:
+    wa_apple_health_expansion_eligible: false
+    aca_ptc: 0
+    wa_cascade_care_savings: 3_000
+
+- name: Scenario 18, a mixed-status couple shares one state premium cap.
+  # The federal benchmark includes only the citizen. Section 5(1)(d)
+  # limits 12 * ($35 + $185) to 2 * $2,004.72 - $1,500 = $2,509.44.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      citizen: {age: 40, immigration_status: CITIZEN, employment_income: 20_000, is_tax_unit_head: true}
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 20_000, is_tax_unit_spouse: true}
+    tax_units:
+      couple: {members: [citizen, visa], filing_status: JOINT, aca_ptc: 1_500}
+    households:
+      home: {members: [citizen, visa], state_code: WA, slcsp_age_0: 1_200}
+  output:
+    slcsp: 2_004.72
+    wa_cascade_care_savings: 2_509.44
