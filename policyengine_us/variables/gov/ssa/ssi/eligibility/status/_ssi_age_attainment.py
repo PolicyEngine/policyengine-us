@@ -3,6 +3,9 @@ import numpy as np
 from policyengine_core.data_storage.store_history import next_sequence_number
 from policyengine_us.model_api import where
 
+# The first year of the model's SSI age limit.
+FIRST_AGE_LIMIT_YEAR = 1975
+
 
 def _entered_status(person, year):
     """Core fills omitted people with false when a household supplies status."""
@@ -41,7 +44,8 @@ def _entered_status(person, year):
 def ssi_abd_status(person, year):
     status = person("is_ssi_aged_blind_disabled", year)
     entered = _entered_status(person, year)
-    if np.isscalar(entered):
+    # Before the age limit's first year nobody's age can be tested.
+    if np.isscalar(entered) or year.start.year < FIRST_AGE_LIMIT_YEAR:
         return status
     calculated = (
         person("is_ssi_aged", year)
@@ -54,8 +58,9 @@ def ssi_abd_status(person, year):
 def ssi_age_attainment_month(person, period, parameters):
     """Return the attainment month, 0 for last December, or -1 if exempt."""
     year = period.this_year
-    # The model's age limit starts in 1975. Before that the annual test holds.
-    if year.start.year < 1975:
+    # Before the age limit's first year the entered annual status holds, so the
+    # model doesn't know the month in which somebody turned 65 in 1974.
+    if year.start.year < FIRST_AGE_LIMIT_YEAR:
         return np.full(person.count, -1)
 
     threshold = parameters(year).gov.ssa.ssi.eligibility.aged_threshold
@@ -83,6 +88,8 @@ def ssi_age_reached(person, period, parameters):
 
 def ssi_payment_deferred(person, period, parameters):
     """Section 204(d) covers both SSI and federally administered supplements."""
+    if period.start.year < FIRST_AGE_LIMIT_YEAR:
+        return False
     if not parameters(period).gov.ssa.ssi.payment_starts_month_after_eligibility:
         return False
     return period.start.month == ssi_age_attainment_month(person, period, parameters)
