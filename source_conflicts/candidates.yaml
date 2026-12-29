@@ -44358,9 +44358,10 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does California count interest and dividends from countable property as unearned income for aged, blind
-    and disabled Medi-Cal, as 22 CCR 50507(a)(19) and (20) list them with no exemption in the regulations, although
-    All County Welfare Directors Letter 05-17 exempts them for programs that use SSI income methodologies?
+  question: >-
+    Does California exclude interest and dividends from countable property for aged, blind and disabled
+    Medi-Cal after the gross income classification in 22 CCR 50507(a)(19) and (20), as All County Welfare
+    Directors Letter 05-17 directs for programs using SSI income methodologies?
   sources:
   - kind: statute
     citation: Cal. Welf. & Inst. Code 14005.40(c)(1) and (e)(1), version operative January 1, 2026
@@ -44402,12 +44403,12 @@ candidates:
     other: >-
       22 CCR 50507(a) lists under gross unearned income "(19) Dividends." and "(20) Interest payments from any source,
       including trust, trust deeds and contracts of sale." 22 CCR 50521 says "Income specified in Sections 50523
-      through 50544 shall be exempt", and none of those section headings names interest or dividends. Read alone, the
-      regulations count them. Section 50507 was last amended in 1997, before the federal exclusion.
+      through 50544 shall be exempt", and none of those section headings names interest or dividends. The headings alone do
+      not establish whether another exemption applies. Section 50507 was last amended in 1997, before the federal exclusion.
   example: >-
-    A Medi-Cal applicant aged 70 with $9,000 in a savings account earns $30 a month of interest. Letter 05-17 leaves
-    the $30 out of countable income. The regulation's list, read alone, adds $30 of unearned income, which changes the
-    result only when the applicant's other countable income is within $30 of the program's limit.
+    A Medi-Cal applicant aged 70 earns $30 a month on a countable savings account with $9,000. Letter 05-17
+    excludes the $30. If no exemption beyond the listed headings applies, the gross income reading would add
+    $30 to countable income.
   pe_us:
     follows: statute
     code:
@@ -44625,8 +44626,10 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Washington count interest and dividends as unearned income for SSI-related Apple Health, as the Health
-    Care Authority's Treatment of Income chart shows, although WAC 182-512-0860(26) excludes any interest or dividend?
+  question: >-
+    Does the Health Care Authority chart's classification of interest and dividends as unearned income for
+    SSI-related Apple Health describe gross income only, or does it imply a count after the exclusion in WAC
+    182-512-0860(26)?
   sources:
   - kind: statute
     citation: 42 U.S.C. 1382a(b)(23)
@@ -44638,7 +44641,7 @@ candidates:
     citation: WAC 182-512-0700(3)
     url: https://app.leg.wa.gov/WAC/default.aspx?cite=182-512-0700
   - kind: plan
-    citation: "Washington Medicaid State Plan, Attachment 2.6-A pages 7a, 9 and 10 #page 78,80-81"
+    citation: "Washington Medicaid State Plan, Attachment 2.6-A pages 7a, 9 and 11 #page 78,80-81"
     url: https://www.hca.wa.gov/assets/SP_Att_2_Coverage_and_Eligibility.pdf#page=78
   - kind: manual
     citation: Washington Health Care Authority, Apple Health eligibility manual, Treatment of Income chart (revised
@@ -44650,18 +44653,18 @@ candidates:
       institutionalized person". WAC 182-512-0700(3) says "The agency follows income and resource methodologies of the
       supplemental security income (SSI) program defined in federal law when determining eligibility for apple health
       SSI-related medical or medicare savings programs unless the agency adopts rules that are less restrictive than
-      those of the SSI program." The state plan, Attachment 2.6-A pages 7a, 9 and 10, marks SSI methods "and/or any
+      those of the SSI program." The state plan, Attachment 2.6-A pages 7a, 9 and 11, marks SSI methods "and/or any
       more liberal methods described in Supplement 8a to ATTACHMENT 2.6-A" for aged, blind and disabled individuals.
       42 U.S.C. 1382a(b)(23) excludes "interest or dividend income from resources" that are "not excluded under
       section 1382b(a)" or are "excluded pursuant to Federal law other than section 1382b(a)".
     other: >-
       The Treatment of Income chart has the row "Dividends or Interest" with "Unearned" in its "SSI-related medical"
-      column, where other rows of that column say "Excluded". Read alone, the chart counts dividends and interest as
-      unearned income.
+      column, where other rows of that column say "Excluded". This contrast suggests the income may count, but the
+      chart does not establish whether the exclusion has already been applied.
   example: >-
-    A Washington resident aged 70 with $1,800 in a savings account earns $6 a month of interest. WAC 182-512-0860(26)
-    leaves the $6 out of countable income. The chart's row, read alone, adds $6 of unearned income, which changes the
-    result only when the person's other countable income is within $6 of the limit of the group being tested.
+    A Washington resident aged 70 living alone earns $6 per month on a savings account with $1,800. WAC
+    182-512-0860(26) excludes the $6. If the chart describes income after exemptions, it would add $6 to the
+    count.
   pe_us:
     follows: statute
     code:
@@ -44951,8 +44954,10 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does Maine count interest and dividends from countable resources for SSI-related MaineCare, as its
-    eligibility rule leaves them in, although its state plan applies the income methodologies of the SSI program?
+  question: >-
+    Does MaineCare exclude interest and dividends on countable resources after classifying them as unearned
+    income, as its state plan's SSI methodology suggests, or does the treatment list in Part 17 leave them
+    in?
   sources:
   - kind: statute
     citation: 42 U.S.C. 1396a(r)(2)(A)
@@ -44970,6 +44975,9 @@ candidates:
     citation: 10-144 C.M.R. ch. 332, MaineCare Eligibility Manual (effective October 1, 2026), Part 17 sections 1, 3.1,
       3.4.48 and 3.4.51 and Part 16 section 4.46
     url: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
+  - kind: guidance
+    citation: U.S. Treasury, Direct deposit for HH savings bonds
+    url: https://www.treasurydirect.gov/savings-bonds/hh-bonds/hh-bonds-direct-deposit/
   readings:
     statute: >-
       State plan amendment ME-20-0005 (approved April 21, 2020, effective April 1, 2020) says "The state applies the
@@ -44986,14 +44994,16 @@ candidates:
       or unemployment compensation." Section 3.1 defines non-MAGI income as "the gross amount of income before any
       deductions (including but not limited to payroll deductions)." The treatment list in section 3.4 has no item
       excluding interest or dividends from countable resources and no item bringing in SSI or federal exclusions.
-      Section 3.4.51 says of Series HH savings bonds "The interest would be considered unearned income in the month
-      received", and Part 16 section 4.46 says "Savings Bonds – countable for SSI-Related categories". Section 3.4.48,
+      The Series HH example is historical. Treasury confirms that all HH bonds had matured and regular interest
+      payments ended on August 1, 2024. Section 3.4.51 says of Series HH savings bonds "The interest would
+      be considered unearned income in the month received", and Part 16 section 4.46 says "Savings Bonds – countable
+      for SSI-Related categories". Section 3.4.48,
       on the repayment of a loan, says "Money received as interest payments is considered income in the month
       received."
   example: >-
-    A Maine resident aged 70 receives $72 of interest on Series HH savings bonds every six months. Section 3.4.51
-    counts the $72 as unearned income in the month received. SSI methods count none of it, because the bonds are a
-    countable resource.
+    A Maine resident aged 70 receives $5 each month in 2026 from a countable savings account. If the
+    treatment list is exhaustive, all $5 would enter the income calculation. The state plan's SSI
+    methodology excludes it.
   pe_us:
     follows: statute
     code:
@@ -45005,7 +45015,7 @@ candidates:
   note: >-
     Open, with no ruling. PolicyEngine leaves interest and dividends out for Maine, which follows the plan's SSI
     methods. The rule does not say its treatment list is closed, and it never names savings-account interest; the
-    count rests on the definition, the list's silence and the express count of savings bond interest. Not read are the
+    possible count rests on the definition and the list's silence. Not read are the
     chapter's appendices and charts and any Non-MAGI Methodologies page later than ME-20-0005.
 - id: us-mi:medicaid-abd-interest-and-dividends
   program: medicaid
@@ -45193,8 +45203,9 @@ candidates:
   years:
     from: 2026
     type: calendar
-  question: Does New Mexico count interest on countable accounts for SSI-related Medicaid beyond the infrequent income
-    exclusion, as 8.215.500 NMAC leaves it in, although its state plan applies the methods of the SSI program only?
+  question: >-
+    Does the infrequent income exclusion in 8.215.500 NMAC leave recurring interest from countable accounts
+    in the Medicaid income calculation, or does the SSI methodology in the state plan exclude it?
   sources:
   - kind: statute
     citation: 42 U.S.C. 1396a(r)(2)(A)
@@ -45232,9 +45243,9 @@ candidates:
       payment on a promissory note or sales contract "is considered unearned income" while the note itself is a
       resource.
   example: >-
-    A New Mexico resident aged 70 with $5 of interest credited each month to a savings account has $5 of unearned
-    income under the rule, because monthly interest is not infrequent. SSI methods count none of it. Interest of $15
-    credited once a quarter falls within the $60 quarterly exclusion under both.
+    A New Mexico resident aged 70 receives $5 monthly on a countable savings account. If the listed
+    exclusions are exhaustive and the interest is too frequent to qualify, $5 a month would enter the count.
+    SSI methods exclude it regardless of frequency.
   pe_us:
     follows: statute
     code:
@@ -45369,9 +45380,11 @@ candidates:
       example counts interest on a savings account "because the interest was received more than once in the calendar
       quarter".
   example: >-
-    A Pennsylvania resident aged 70 with $5 of interest posted to a countable savings account every other month has $5
-    of unearned income in each of those months under the regulation and the handbook, because it arrives more than
-    once a quarter. SSI methods count none of it.
+    A Pennsylvania resident aged 70 receives $5 of interest on a countable savings account on April 1, June
+    1 and August 1, 2026, with no other interest or irregular income. The regulation and handbook count $5
+    in April and June because both payments arrive in the second quarter. They exclude the August payment
+    because it is the only payment in the third quarter and within the $20 limit. SSI methods exclude all
+    three payments.
   pe_us:
     follows: statute
     code:
@@ -45616,9 +45629,10 @@ candidates:
       applicable to the client's program as detailed in the Medicaid Eligibility Online Manual", and section 2(c) says
       "The provisions contained in manuals and bulletins shall be subordinate to this Chapter."
   example: >-
-    A Wyoming resident aged 70 with $5 of interest credited each month to a savings account has $5 of countable income
-    under Table 2. SSI methods count none of it. Interest received only once a quarter is exempt under the table's row
-    for infrequent income.
+    A Wyoming resident aged 70 receives $5 monthly on a countable savings account. Table 2 counts it and SSI
+    methods exclude it. If the resident instead receives $5 once per quarter from one account and no other
+    such income, the receipt falls within the $20 infrequent unearned income limit and no similar payment
+    occurs in the following month.
   pe_us:
     follows: statute
     code:
