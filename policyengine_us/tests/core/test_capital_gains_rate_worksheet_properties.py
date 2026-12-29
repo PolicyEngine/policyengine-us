@@ -32,8 +32,14 @@ from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.capital_
 from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.schedule_d_unrecaptured_section_1250_gain import (
     schedule_d_unrecaptured_section_1250_gain,
 )
+from policyengine_us.variables.household.demographic.person.is_related_to_head_or_spouse import (
+    is_related_to_head_or_spouse,
+)
 from policyengine_us.variables.household.demographic.tax_unit.is_tax_unit_dependent import (
     is_tax_unit_dependent,
+)
+from policyengine_us.variables.household.demographic.tax_unit.is_tax_unit_head_or_spouse import (
+    is_tax_unit_head_or_spouse,
 )
 from policyengine_us.variables.household.income.person.capital_gains.collectibles_gain_or_loss import (
     collectibles_gain_or_loss,
@@ -84,6 +90,8 @@ def _simulate(units, *, reverse_members=False):
     system.add_variables(
         *INPUT_CLASSES,
         is_tax_unit_dependent,
+        is_related_to_head_or_spouse,
+        is_tax_unit_head_or_spouse,
         unrecaptured_section_1250_gain,
         unrecaptured_section_1250_gain_before_losses,
         capital_gains_28_percent_rate_gain,
@@ -104,6 +112,7 @@ def _simulate(units, *, reverse_members=False):
             members.append(name)
             people[name] = {
                 "is_tax_unit_dependent": {PERIOD: dependent},
+                "is_tax_unit_head_or_spouse": {PERIOD: not dependent},
                 **{variable: {PERIOD: value} for variable, value in amounts.items()},
             }
         tax_units[f"t{i}"] = {
