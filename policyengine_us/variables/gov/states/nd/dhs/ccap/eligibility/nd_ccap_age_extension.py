@@ -21,3 +21,7 @@ class nd_ccap_age_extension(Variable):
         "of the 14th birthday (400-28-35-02)."
     )
     reference = "https://www.nd.gov/dhs/policymanuals/40028/Content/ML/2025/CCAP%20ML%203909%20Effective%20May.1.2025.pdf#page=3"
+
+    def formula(person, period, parameters):
+        # Override automatic input carryover for months without confirmation.
+        return person.filled_array(NDCCAPAgeExtension.NOT_STATED.index, dtype=np.int8)
