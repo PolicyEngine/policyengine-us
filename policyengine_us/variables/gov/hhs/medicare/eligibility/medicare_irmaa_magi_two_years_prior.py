@@ -120,7 +120,7 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         filer_amounts = parameters(
             period
         ).gov.irs.ald.filer_amounts_recorded_on_dependents
-        dependent = tax_unit.members("is_tax_unit_dependent", period)
+        filer = on_federal_return(tax_unit.members, period)
 
         def provided(variable, population):
             holder = simulation.get_holder(variable)
@@ -144,6 +144,6 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         for variable in PERSON_ADDITIONS:
             amount = provided(variable, tax_unit.members)
             if variable not in filer_amounts:
-                amount = where(dependent, 0, amount)
+                amount = where(filer, amount, 0)
             magi = magi + tax_unit.sum(amount)
         return magi
