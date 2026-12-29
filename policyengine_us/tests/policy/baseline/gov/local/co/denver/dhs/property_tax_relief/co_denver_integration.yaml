@@ -1303,3 +1303,191 @@
     # 372 + 628 * (29,450 - 12,060) / 29,450.
     co_denver_property_tax_relief_income: [12_060, 0]
     co_denver_property_tax_relief: [742.83, 0]
+
+# From 2025, use the published limits through eight. Above eight, add
+# 8% of the four-person limit per person beyond four (24 CFR 81.17).
+# Nine renters: 42,050 x 1.40 = 58,870. Ten: 42,050 x 1.48 = 62,234.
+# Nine owners: 104,200 x 1.40 = 145,880.
+- name: Case 41, 2025 renter with 8 people and $57000 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 8
+    rent: 9_600
+    co_denver_property_tax_relief_income: 57000
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 55550
+    co_denver_property_tax_relief: 0
+
+- name: Case 42, 2025 renter with 9 people and $57000 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    rent: 9_600
+    co_denver_property_tax_relief_income: 57000
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 58870
+    # 372 + 628 x 1870 / 58870 = 391.95.
+    co_denver_property_tax_relief: 391.95
+
+- name: Case 43, 2025 renter with 10 people and $57000 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 10
+    rent: 9_600
+    co_denver_property_tax_relief_income: 57000
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 62234
+    # 372 + 628 x 5234 / 62234 = 424.82.
+    co_denver_property_tax_relief: 424.82
+
+- name: Case 44, 2025 homeowner with 8 people and $140000 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 8
+    real_estate_taxes: 2_400
+    co_denver_property_tax_relief_income: 140000
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 137550
+    co_denver_property_tax_relief: 0
+
+- name: Case 45, 2025 homeowner with 9 people and $140000 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    real_estate_taxes: 2_400
+    co_denver_property_tax_relief_income: 140000
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 145880
+    # 372 + 1428 x 5880 / 145880 = 429.56.
+    co_denver_property_tax_relief: 429.56
+
+- name: Case 46, 2025 renter with 9 people and $58869.99 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    rent: 9_600
+    co_denver_property_tax_relief_income: 58869.99
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 58870
+    co_denver_property_tax_relief: 372
+
+- name: Case 47, 2025 renter with 9 people and $58870 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    rent: 9_600
+    co_denver_property_tax_relief_income: 58870
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 58870
+    co_denver_property_tax_relief: 372
+
+- name: Case 48, 2025 renter with 9 people and $58870.01 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    rent: 9_600
+    co_denver_property_tax_relief_income: 58870.01
+  output:
+    co_denver_property_tax_relief_renter_income_limit: 58870
+    co_denver_property_tax_relief: 0
+
+- name: Case 49, 2025 homeowner with 9 people and $145879.99 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    real_estate_taxes: 2_400
+    co_denver_property_tax_relief_income: 145879.99
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 145880
+    co_denver_property_tax_relief: 372
+
+- name: Case 50, 2025 homeowner with 9 people and $145880 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    real_estate_taxes: 2_400
+    co_denver_property_tax_relief_income: 145880
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 145880
+    co_denver_property_tax_relief: 372
+
+- name: Case 51, 2025 homeowner with 9 people and $145880.01 income.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    real_estate_taxes: 2_400
+    co_denver_property_tax_relief_income: 145880.01
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 145880
+    co_denver_property_tax_relief: 0
+
+- name: Case 52, 2024 renter with 9 people and $54768 income.
+  period: 2024
+  absolute_error_margin: 0.005
+  input:
+    age: 65
+    state_code: CO
+    county_fips: "08031"
+    in_denver: true
+    spm_unit_size: 9
+    rent: 9_600
+    co_denver_property_tax_relief_income: 54768
+  output:
+    # 130,400 x 1.40 x 0.30 = 54,768.
+    co_denver_property_tax_relief_renter_income_limit: 54768
+    co_denver_property_tax_relief: 372
