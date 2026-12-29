@@ -68,30 +68,16 @@ class sc_ccap_copay(Variable):
         exempt = protective | is_tanf | has_disabled_child | has_court_child
         weekly_copay_per_child = p.weekly_amounts.calc(tier)
 
-        # Head Start children have no copay (Section 2.15); only count
-        # non-Head-Start eligible children for the copay calculation.
-        # Non-Head-Start children are only covered when the unit qualifies
-        # through the standard or protective pathway (income + activity
-        # or protective services).  Head Start-only units pay $0.
+        # Head Start children have no copay (Section 2.15), and the exempt
+        # families above pay none. Count the other eligible children in care
+        # who meet the activity and care hours requirements.
         is_head_start = person("is_enrolled_in_head_start", period.this_year)
-        # Reported care days or hours establish participation independently
-        # of the missing-hours pricing fallback.
-        weekly_hours = person("childcare_hours_per_week", period.this_year)
-        daily_hours = person("childcare_hours_per_day", period.this_year)
-        monthly_days = person("childcare_attending_days_per_month", period.this_year)
-        weekly_days = person("childcare_days_per_week", period.this_year)
-        in_care = (
-            (weekly_hours > 0)
-            | (daily_hours > 0)
-            | (monthly_days > 0)
-            | (weekly_days > 0)
-        )
+        in_care = person("sc_ccap_in_care", period)
         income_eligible = spm_unit("sc_ccap_income_eligible", period)
-        activity_eligible = spm_unit("sc_ccap_activity_eligible", period)
-        covers_non_hs = (income_eligible & activity_eligible) | protective
+        activity_and_care = person("sc_ccap_activity_and_care_eligible", period)
         num_paying = where(
-            covers_non_hs,
-            spm_unit.sum(is_eligible & ~is_head_start & in_care),
+            income_eligible,
+            spm_unit.sum(is_eligible & ~is_head_start & in_care & activity_and_care),
             0,
         )
         uncapped_monthly = (

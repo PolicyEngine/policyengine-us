@@ -1,11 +1,24 @@
 description: Indiana provides this regular electric supplement in the highest income band or when electricity is included in rent under the Energy Assistance Program.
 values:
+  2019-10-01: 50
+  2020-10-01: 125
+  2022-10-01: 150
+  2023-10-01: 150
+  2024-10-01: 50
   2025-10-01: 50
 metadata:
   unit: currency-USD
   period: year
   label: Indiana EAP higher income electric payment
   reference:
+    - title: Indiana PY2021 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf
+    - title: Indiana PY2022 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=63
+    - title: Indiana PY2023 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf
+    - title: Indiana PY2024 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf
     # Page 72 holds the electricity-in-rent rule and page 73 the 45% to 60% chart.
     - title: Indiana PY2026 EAP Intake and Operations Manual, Section 8.7, pages 72-73
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=72

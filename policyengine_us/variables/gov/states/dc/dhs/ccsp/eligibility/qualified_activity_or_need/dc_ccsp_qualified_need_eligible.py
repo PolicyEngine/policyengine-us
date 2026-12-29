@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
+    child_rule,
+)
 
 
 class dc_ccsp_qualified_need_eligible(Variable):
@@ -10,15 +13,30 @@ class dc_ccsp_qualified_need_eligible(Variable):
     reference = "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=8"
 
     def formula(spm_unit, period, parameters):
+        return spm_unit.any(spm_unit.members("dc_ccsp_child_need", period))
+
+
+class dc_ccsp_child_need(Variable):
+    value_type = bool
+    entity = Person
+    label = "Qualified need for DC child care subsidies"
+    definition_period = MONTH
+    defined_for = StateCode.DC
+
+    def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.ccsp.age_threshold
-        person = spm_unit.members
+        spm_unit = person.spm_unit
         age = person("age_in_month", period)
         is_dependent = person("is_tax_unit_dependent", period)
         is_disabled = person("is_disabled", period)
         age_eligible = person("dc_ccsp_child_age_eligible", period)
         has_disabled_child = spm_unit.any(is_dependent & is_disabled & age_eligible)
-        # Income test waived when parent is disabled | child is homeless  | parent is teen parent (age <= 19)
-        income_test_waived = spm_unit("dc_ccsp_income_test_waived", period)
+        income_test_waived = child_rule(
+            person,
+            period,
+            "dc_ccsp_income_test_waived",
+            "dc_ccsp_child_income_test_waived",
+        )
         # Policy manual 2.4.2.6, children of elder caregivers: an individual
         # with responsibility for the day-to-day care of the child who is "age
         # 62 or older or receive[s] Social Security disability benefits or

@@ -1,0 +1,150 @@
+- name: Only one of two unrelated claimants has a payment history.
+  period: 2025
+  input:
+    people:
+      continuing:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+      unknown:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 52_000
+        weeks_unemployed: 20
+        unemployment_insurance_benefit_year_start_day: -143
+    households:
+      first:
+        members: [continuing]
+        state_code: {2024: NJ, 2025: NJ}
+      second:
+        members: [unknown]
+        state_code: NJ
+  output:
+    # Only the first has 20 x $854 paid. Six weeks remain for that
+    # claimant and the other can receive all 20 x $854 requested.
+    nj_ui_benefits_already_paid: [17_080, 0]
+    nj_ui: [5_124, 17_080]
+
+- name: An entered payment replaces the calculated payment.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: 17_080
+    households:
+      home:
+        members: [claimant]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # 26 x $854 - $17,080 = $5,124.
+    nj_ui: 5124
+
+- name: An entered zero overrides the previous benefit.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+        unemployment_insurance_benefits_already_paid: 0
+    households:
+      home:
+        members: [claimant]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # 20 x $854 = $17,080 with no deduction.
+    nj_ui: 17080
+
+- name: Without a previous start day the claim cannot be matched.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2025: -143}
+    households:
+      home:
+        members: [claimant]
+        state_code: {2024: NJ, 2025: NJ}
+  output:
+    # No deduction. 20 x $854 = $17,080.
+    nj_ui: 17080
+
+- name: Only this year has New Jersey entered.
+  period: 2025
+  input:
+    people:
+      claimant:
+        nj_ui_base_weeks: {2024: 26, 2025: 26}
+        nj_ui_base_period_wages: {2024: 52_000, 2025: 52_000}
+        weeks_unemployed: {2024: 20, 2025: 20}
+        unemployment_insurance_benefit_year_start_day: {2024: 224, 2025: -143}
+    households:
+      home:
+        members: [claimant]
+        state_code: NJ
+  output:
+    # No prior NJ benefit. 20 x $854 = $17,080.
+    nj_ui: 17080
+
+- name: The website defaults describe a new claim.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: 0
+    unemployment_insurance_benefits_already_paid: -1
+  output:
+    # 20 x $875 = $17,500.
+    nj_ui: 17500
+
+- name: Omitted defaults describe the same new claim.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+  output:
+    # 20 x $875 = $17,500.
+    nj_ui: 17500
+
+- name: A payment without a start day is ignored.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefits_already_paid: 17080
+  output:
+    # 20 x $875 = $17,500.
+    nj_ui: 17500
+
+- name: A parent and child without a claim receive no benefits.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 42_000
+        rent: 18_000
+      child:
+        age: 8
+    households:
+      home:
+        members: [parent, child]
+        state_code: NJ
+  output:
+    # Neither has any weeks out of work, so both receive $0.
+    nj_ui: [0, 0]

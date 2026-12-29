@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.ccsp.eligibility._va_ccsp_named_parents import (
+    named_parents,
+)
 from policyengine_us.variables.gov.states.va.dss.ccsp.income.va_ccsp_smi import (
     annual_smi_for_month,
 )
@@ -11,6 +14,7 @@ class va_ccsp_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.VA
     reference = (
+        "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=56",
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section40/",
         "https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.03/",
         "https://law.lis.virginia.gov/vacode/title22.1/chapter14.1/section22.1-289.08:2/",
@@ -22,7 +26,7 @@ class va_ccsp_income_eligible(Variable):
         p = gov.states.va.dss.ccsp.income
         p_loc = gov.states.va.dss.ccsp.localities
         countable_income = spm_unit("va_ccsp_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        fpg = spm_unit("va_ccsp_fpg", period)
         if has_input_for_period(spm_unit.simulation, "va_ccsp_smi", period):
             annual_smi = (
                 spm_unit("va_ccsp_smi", period).astype(np.float64) * MONTHS_IN_YEAR
@@ -47,14 +51,33 @@ class va_ccsp_income_eligible(Variable):
         fa_limit = min_(fpg * p.fairfax_alexandria_fpg_rate, exit_limit)
         initial_limit = where(is_fairfax_alexandria, fa_limit, initial_limit)
 
+        person = spm_unit.members
+        age = person("age", period.this_year)
+        adult = age >= 18
+        role = person("va_ccsp_family_role", period.this_year)
+        roles = role.possible_values
+        grandparent = person("is_grandparent_raising_grandchild", period.this_year)
+        caretaker = (role == roles.OTHER_CARETAKER) | (
+            (role == roles.NOT_STATED) & grandparent
+        )
+        _, all_in_care_have_parent = named_parents(spm_unit, period, adult, role)
+        has_parent = (
+            spm_unit.any(adult & (role == roles.PARENT)) | all_in_care_have_parent
+        )
+        caretaker_family = spm_unit.any(adult & caretaker) & ~has_parent
+        caretaker_limit = min_(fpg * p.other_caretaker_fpg_rate, exit_limit)
+        initial_limit = where(caretaker_family, caretaker_limit, initial_limit)
+
         enrolled = spm_unit("va_ccsp_enrolled", period)
         income_limit = where(enrolled, exit_limit, initial_limit)
 
         # The young-child route applies before kindergarten.
-        person = spm_unit.members
-        age = person("age", period.this_year)
-        started_school = p.young_child_excludes_kindergarten & person(
-            "is_in_k12_school", period.this_year
+        start = person("va_ccsp_kindergarten_start_month", period.this_year)
+        current_month = period.start.year * 100 + period.start.month
+        started_school = p.young_child_excludes_kindergarten & where(
+            start != 0,
+            start <= current_month,
+            person("is_in_k12_school", period.this_year),
         )
         has_young_child = spm_unit.any(
             (age < p.young_child_age_threshold) & ~started_school

@@ -1,11 +1,14 @@
 description: Indiana civil service annuity deduction cap per person under IC 6-3-2-3.7.
 values:
+  2015-01-01: 8_000
   2016-01-01: 16_000
 metadata:
   period: year
   unit: currency-USD
   label: Indiana civil service annuity deduction cap
   reference:
+    - title: IC 6-3-2-3.7(a)(1)(A)
+      href: https://iga.in.gov/ic/2026/Title_6/Article_3/Chapter_2.pdf#page=28
     - title: IC 6-3-2-3.7(a)(1)(B)
       href: https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-3.7
     - title: 2025 IT-40 Income Tax Form Instruction Booklet

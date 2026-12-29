@@ -9,7 +9,9 @@ class mn_ccap_has_started_kindergarten(Variable):
     documentation = (
         "Whole ages assume kindergarten from age five. For a five-year-old "
         "who has not started, enter false for that month or supply a fractional "
-        "January age to apply the September entry rule."
+        "January age to apply the September entry rule. If the child starts before "
+        "the September after their fifth birthday, enter true for each month "
+        "starting with the month kindergarten begins."
     )
     defined_for = StateCode.MN
     reference = "https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf#page=327"
