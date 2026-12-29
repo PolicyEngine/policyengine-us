@@ -145,8 +145,8 @@
       child:
         age: 18
         is_in_secondary_school: true
-        ky_ktap_is_full_time_secondary_student:
-          2026-07: false
+        ky_ktap_has_left_school:
+          2026-07: true
         monthly_age:
           2026-08: 19
     spm_units:

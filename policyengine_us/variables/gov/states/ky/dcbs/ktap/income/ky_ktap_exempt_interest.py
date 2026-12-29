@@ -14,6 +14,6 @@ class ky_ktap_exempt_interest(Variable):
     defined_for = StateCode.KY
 
     def formula(person, period, parameters):
-        # The general interest input does not identify corporate interest.
-        # Supply the exempt portion separately when the total includes it.
-        return person("interest_income", period)
+        interest = max_(person("interest_income", period), 0)
+        corporate = person("ky_ktap_corporate_interest", period)
+        return max_(interest - max_(corporate, 0), 0)

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ktap.eligibility.ky_ktap_has_left_school import (
+    left_school,
+)
 
 
 class ky_ktap_is_child(Variable):
@@ -20,12 +23,12 @@ class ky_ktap_is_child(Variable):
         # A child of 16 or 17 had to attend school or be a graduate. Nobody
         # needs to report attendance, as most children of that age attend.
         graduate = person("ky_ktap_has_high_school_diploma", period)
-        left_school = person("ky_ktap_has_left_school", period) & ~graduate
+        dropped_out = left_school(person, period) & ~graduate
         p = parameters(period).gov.states.ky.dcbs.ktap.eligibility
         return (
             (age < p.former_non_student_age_limit)
             | ((age < p.student_age_limit) & student)
-            | ((age < p.graduate_age_limit) & ~left_school)
+            | ((age < p.graduate_age_limit) & ~dropped_out)
         )
 
     # Monthly periods use the law at the first of the month. April is the

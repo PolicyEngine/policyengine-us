@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ktap.eligibility.ky_ktap_has_left_school import (
+    left_school,
+)
 
 
 class ky_ktap_is_full_time_secondary_student(Variable):
@@ -13,4 +16,5 @@ class ky_ktap_is_full_time_secondary_student(Variable):
     defined_for = StateCode.KY
 
     def formula(person, period, parameters):
-        return person("is_in_secondary_school", period.this_year)
+        in_school = person("is_in_secondary_school", period.this_year)
+        return in_school & ~left_school(person, period)

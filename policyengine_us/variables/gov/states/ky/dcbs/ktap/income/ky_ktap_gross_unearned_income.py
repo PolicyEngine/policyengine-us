@@ -33,8 +33,12 @@ class ky_ktap_gross_unearned_income(Variable):
         )
         # MS 2610(D): support for an SSI child may be paid to a caregiver.
         # Amounts paid directly to nonmembers were already removed above.
-        for_ssi = min_(
-            child_support, spm_unit("ky_ktap_support_for_ssi_children", period)
-        )
+        # If every child receives SSI, the support is for them. Otherwise the
+        # household says which part is.
+        child = person("ky_ktap_is_child", period)
+        ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+        only_ssi = spm_unit.any(child & ssi) & ~spm_unit.any(child & ~ssi)
+        entered = max_(spm_unit("ky_ktap_support_for_ssi_children", period), 0)
+        for_ssi = where(only_ssi, child_support, min_(child_support, entered))
         remaining = child_support - for_ssi
         return gross_unearned - for_ssi - min_(remaining, p.child_support_disregard)
