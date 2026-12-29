@@ -448,7 +448,7 @@ def eligible(person, period, parameters):
         if code == "MA":
             senior = age >= p.senior_age
             history = person("ma_commonhealth_consecutive_years", period)
-            working = (earned > 0) & (
+            meets_senior_work_test = (earned > 0) & (
                 (hours >= p.hours)
                 | (
                     person("ma_medicaid_worker_prior_hours", period)
@@ -468,7 +468,7 @@ def eligible(person, period, parameters):
             qualifies = (
                 qualifies
                 & above_standard
-                & (~senior | working | (history >= p.continuation_years))
+                & (~senior | meets_senior_work_test | (history >= p.continuation_years))
             )
         if code == "NC":
             # G.S. 108A-66.1(c)(4) requires more than the SSI earnings

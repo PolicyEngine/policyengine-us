@@ -1,0 +1,30 @@
+# MassHealth EOM 23-19 and 130 CMR 519.012(A) set work requirements
+# for CommonHealth seniors. NJ WorkAbility accepts verified part-time work.
+# https://www.mass.gov/doc/eligibility-operations-memo-23-19-updated-changes-to-masshealth-commonhealth-eligibility-for-seniors-0/download#page=1
+# https://www.nj.gov/humanservices/dds/programs/njworkability/
+- name: Massachusetts senior work hours do not restrict a New Jersey part-time worker in another household.
+  period: 2026
+  input:
+    people:
+      senior:
+        age: 66
+        meets_ssi_disability_criteria: true
+        employment_income: 36_000
+        medicaid_worker_buy_in_hours: {2026-09: 39, 2026-10: 40}
+        ma_medicaid_worker_prior_hours: {2026-09: 239, 2026-10: 239}
+      part_time_worker:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 12_000
+        medicaid_worker_buy_in_hours: {2026-09: 20, 2026-10: 20}
+    tax_units:
+      first: {members: [senior]}
+      second: {members: [part_time_worker]}
+    households:
+      massachusetts: {members: [senior], state_code: MA}
+      new_jersey: {members: [part_time_worker], state_code: NJ}
+  output:
+    # With fewer than 240 prior hours, the senior needs 40 this month.
+    medicaid_worker_buy_in_eligible:
+      2026-09: [false, true]
+      2026-10: [true, true]
