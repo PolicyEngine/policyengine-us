@@ -94,7 +94,11 @@ class in_tanf_unearned_income(Variable):
             return own
 
         gov = parameters(period).gov
-        p = gov.states["in"].fssa.tanf
+        # The first work expense and grant amounts are for October 1997.
+        # Earlier months use them too.
+        first_month = (1997, 10, 1)
+        amounts = parameters("1997-10-01").gov if period.start < first_month else gov
+        p = amounts.states["in"].fssa.tanf
         earned = person("tanf_gross_earned_income", period)
         after_expense = max_(earned - p.income.deductions.work_expense.amount, 0)
         # The federal age limit starts in July 2010. Earlier months use it too.
@@ -226,6 +230,12 @@ class in_tanf_unearned_income(Variable):
             grandparent_home |= between & grandparent
         middle &= ~minor & ~claimed
         presumed &= minor_parent | (~minor & ~claimed)
+        # An entered count that the ids explain, grown children included, leaves
+        # no other child.
+        everyone = np.ones(person.count, dtype=bool)
+        presumed &= (own_count <= 0) | (
+            own_count > linked_child_count(person, year, everyone)
+        )
         presumed = (presumed | middle) & outside & ~parent & (linked == 0) & ~elsewhere
         grandparent_home &= presumed
         # FSSA 3450.45.05: a spouse of a participating parent. In the
