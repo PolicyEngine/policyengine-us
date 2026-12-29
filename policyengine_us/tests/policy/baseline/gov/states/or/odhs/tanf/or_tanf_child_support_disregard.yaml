@@ -810,12 +810,14 @@
         own_children_in_household: 1
         or_tanf_caretaker_relative_status: {2026-08: NOT_CARETAKER}
         child_support_received: 1200
+        or_tanf_support_for_person: {2026-08: 100}
       second_student:
         age: 18
         is_full_time_student: true
         is_in_secondary_school: true
         own_children_in_household: 1
         child_support_received: 1200
+        or_tanf_support_for_person: {2026-08: 100}
       first_child: {age: 1}
       second_child: {age: 2}
     spm_units:
@@ -1254,3 +1256,74 @@
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50]}
     or_tanf: {2026-08: [416, 382]}
+
+- name: Two children receive their own support including a secondary student aged 18
+  # Each child reaches the $50 cap on $90 monthly support.
+  period: 2026
+  input:
+    people:
+      caretaker: {age: 45}
+      younger: {age: 17, child_support_received: 1080}
+      student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        own_children_in_household: 0
+        child_support_received: 1080
+      other_parent: {age: 38, child_support_received: 1200, or_tanf_support_for_person: {2026-08: 0}}
+      other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
+    spm_units:
+      unit: {members: [caretaker, younger, student]}
+      other: {members: [other_parent, other_child]}
+    households:
+      home: {members: [caretaker, younger, student], state_code: OR}
+      other: {members: [other_parent, other_child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: [100, 50]}
+
+- name: Only the secondary student aged 18 receives support beside a younger child
+  # Only the student reaches the $50 cap on $60 monthly support.
+  period: 2026
+  input:
+    people:
+      caretaker: {age: 45}
+      younger: {age: 17}
+      student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        own_children_in_household: 0
+        child_support_received: 720
+      other_parent: {age: 38, child_support_received: 1200, or_tanf_support_for_person: {2026-08: 0}}
+      other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
+    spm_units:
+      unit: {members: [caretaker, younger, student]}
+      other: {members: [other_parent, other_child]}
+    households:
+      home: {members: [caretaker, younger, student], state_code: OR}
+      other: {members: [other_parent, other_child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: [50, 50]}
+
+- name: A secondary student aged 18 receives support for an infant
+  # The student is a parent, so the infant gets the $50 disregard on $60.
+  period: 2026
+  input:
+    people:
+      infant: {age: 0}
+      student:
+        age: 18
+        is_full_time_student: true
+        is_in_secondary_school: true
+        own_children_in_household: 1
+        child_support_received: 720
+      other_parent: {age: 38, child_support_received: 1200, or_tanf_support_for_person: {2026-08: 0}}
+      other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
+    spm_units:
+      unit: {members: [student, infant]}
+      other: {members: [other_parent, other_child]}
+    households:
+      home: {members: [student, infant], state_code: OR}
+      other: {members: [other_parent, other_child], state_code: OR}
+  output:
+    or_tanf_child_support_disregard: {2026-08: [50, 50]}

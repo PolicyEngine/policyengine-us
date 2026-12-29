@@ -56,9 +56,13 @@ class or_tanf_child_support_disregard(Variable):
         # OAR 461-145-0080(1) attributes support to its beneficiary.
         # An allocation replaces the payee records for the entire unit.
         allocated = spm_unit.any(allocation >= 0)
-        # An adult reporting support is a payee for the other children.
-        # A qualifying student can receive their own support when alone.
-        adult_payee = (age >= ages.minor_child) & (reported > 0)
+        # A student within the child age limit keeps their own receipt
+        # unless they are a parent or a designated caretaker.
+        adult_payee = (
+            (age >= ages.minor_child)
+            & (reported > 0)
+            & ((age >= age_limit) | is_parent | is_caretaker)
+        )
         children = eligible_recipient & ~adult_payee
         direct = where(adult_payee, 0, reported)
         unpaid = children & (direct == 0)
