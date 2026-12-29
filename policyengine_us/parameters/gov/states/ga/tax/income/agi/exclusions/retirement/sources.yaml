@@ -41,6 +41,7 @@ values:
   - keogh_distributions
   - taxable_roth_conversions
   - ga_retirement_exclusion_countable_partnership_income
+  - ga_retirement_exclusion_countable_s_corp_income
   2021-01-01:
   - taxable_interest_income
   - ga_non_georgia_municipal_bond_interest
@@ -58,3 +59,4 @@ values:
   - taxable_roth_conversions
   # Ga. Comp. R. & Regs. 560-7-4-.02(4)(b)1, Schedule 1, page 2, line 13.
   - ga_retirement_exclusion_countable_partnership_income
+  - ga_retirement_exclusion_countable_s_corp_income

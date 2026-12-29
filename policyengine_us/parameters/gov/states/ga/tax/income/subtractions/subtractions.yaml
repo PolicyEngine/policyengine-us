@@ -11,8 +11,11 @@ description: Georgia subtracts these sources from adjusted gross income.
 # subtraction (SB 556 (2026)) is part of ga_investment_in_529_plan_deduction.
 # Georgia HB 223 (2025), Section 2-1 subtracts Hurricane Helene agricultural
 # disaster relief payments for tax years 2025 through 2029 (O.C.G.A. section
-# 48-7-27(a)(11.3)), so a 2030-01-01 entry removes it. O.C.G.A. section
-# 48-7-27(a)(5)(E)(ii) excludes veterans' survivors' income at any age.
+# 48-7-27(a)(11.3)), so a 2030-01-01 entry removes it. Its Section 2-1 also
+# subtracts Hurricane Helene federal crop insurance proceeds for tax year 2025
+# only (O.C.G.A. section 48-7-27(a)(11.4)), so only the 2025-01-01 entry lists
+# them. O.C.G.A. section 48-7-27(a)(5)(E)(ii) excludes veterans' survivors'
+# income at any age.
 values:
   2021-01-01:
     - us_govt_interest
@@ -38,6 +41,7 @@ values:
     - ga_investment_in_529_plan_deduction
     - ga_farmer_bridge_and_specialty_crop_payments
     - ga_hurricane_helene_disaster_relief_payments
+    - ga_hurricane_helene_crop_insurance_proceeds
     - ga_other_subtractions
   2026-01-01:
     - us_govt_interest
@@ -98,7 +102,7 @@ metadata:
       href: https://gov.georgia.gov/document/2026-signed-legislation/hb-1159/download#page=4
     - title: "Georgia HB 511 (2025), Sections 1-2 adding O.C.G.A. § 48-7-28.5(d)(1)-(2) - catastrophe savings account #page 3-4"
       href: https://gov.georgia.gov/document/2025-signed-legislation/hb-511/download#page=3
-    - title: Georgia HB 223 (2025), Section 2-1 adding O.C.G.A. § 48-7-27(a)(11.3) - Hurricane Helene disaster relief payments
+    - title: Georgia HB 223 (2025), Section 2-1 adding O.C.G.A. § 48-7-27(a)(11.3)-(11.4) - Hurricane Helene disaster relief payments and crop insurance proceeds
       href: https://gov.georgia.gov/document/2025-signed-legislation/hb-223/download#page=8
     - title: Georgia HB 1437 (2022), Section 2-3, O.C.G.A. § 48-7-27(a)(5)(E)(ii) - income of surviving family members of deceased veterans
       href: https://www.legis.ga.gov/api/legislation/document/20212022/212122#page=9

@@ -15,7 +15,8 @@ class ga_other_subtractions(Variable):
         "military retirement survivor benefits, Social Security, 529 plan "
         "contributions, overtime/tip exclusions, Farmer Bridge Assistance or "
         "Specialty Crop Farmers payments, Hurricane Helene agricultural "
-        "disaster relief payments, or catastrophe savings account "
+        "disaster relief payments or crop insurance proceeds, or catastrophe "
+        "savings account "
         "contributions or interest, which PolicyEngine computes or takes as "
         "inputs separately."
     )

@@ -30,7 +30,21 @@ def create_ga_dependent_exemption() -> Reform:
             else:
                 eligible_dependents = is_dependent
 
-            return tax_unit.sum(eligible_dependents)
+            count = tax_unit.sum(eligible_dependents)
+
+            # Unborn children count as dependents, as in the baseline
+            # ga_exemptions (O.C.G.A. § 48-7-26(a), HB 481 (2019) Section
+            # 12). They are under any age threshold, so they count whether
+            # or not the age limit is on.
+            p_ga = parameters(period).gov.states.ga.tax.income.exemptions
+            if p_ga.unborn_child.in_effect:
+                unborn = tax_unit_non_dep_add(tax_unit, period, ["current_pregnancies"])
+                return_is_claimable = tax_unit(
+                    "head_or_spouse_is_dependent_elsewhere_without_filing_exception",
+                    period,
+                )
+                count = count + where(return_is_claimable, 0, unborn)
+            return count
 
     class ga_dependent_exemption(Variable):
         value_type = float

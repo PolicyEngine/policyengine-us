@@ -21,7 +21,9 @@ class ga_hurricane_helene_disaster_relief_payments(Variable):
         "example in farm_operations_income. Do not include Farmer Bridge "
         "Assistance or Specialty Crop Farmers payments, which go in "
         "ga_farmer_bridge_and_specialty_crop_payments, or federal crop "
-        "insurance proceeds. The 2026 IT-511 booklet names no Schedule 1 line "
+        "insurance proceeds, which go in "
+        "ga_hurricane_helene_crop_insurance_proceeds for 2025. The 2026 "
+        "IT-511 booklet names no Schedule 1 line "
         "for this subtraction, which leaves Line 12, Other Adjustments."
     )
     reference = (

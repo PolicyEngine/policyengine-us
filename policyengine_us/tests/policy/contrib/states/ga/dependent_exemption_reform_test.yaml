@@ -109,3 +109,24 @@
   output:
     ga_exemptions: 0
     ga_dependent_exemption: 0
+
+- name: GA dependent exemption reform - unborn child counts with the age limit on
+  period: 2026
+  reforms: policyengine_us.reforms.states.ga.dependent_exemption.ga_dependent_exemption_reform.ga_dependent_exemption_reform
+  input:
+    gov.contrib.states.ga.dependent_exemption.in_effect: true
+    gov.contrib.states.ga.dependent_exemption.age_limit.in_effect: true
+    gov.contrib.states.ga.dependent_exemption.age_limit.threshold: 18
+    people:
+      head: {age: 40, employment_income: 60_000, is_tax_unit_head: true}
+      spouse: {age: 38, is_pregnant: true, is_tax_unit_spouse: true}
+      child1: {age: 10, is_tax_unit_dependent: true}
+      child2: {age: 20, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [head, spouse, child1, child2], filing_status: JOINT}}
+    households: {household: {members: [head, spouse, child1, child2], state_name: GA}}
+  # O.C.G.A. § 48-7-26(a), HB 481 (2019) Section 12: the unborn child is a
+  # dependent under any age threshold. The 20-year-old is over the limit.
+  # (1 child + 1 unborn) * 5,000 = 10,000.
+  output:
+    ga_eligible_dependents_count: 2
+    ga_exemptions: 10_000
