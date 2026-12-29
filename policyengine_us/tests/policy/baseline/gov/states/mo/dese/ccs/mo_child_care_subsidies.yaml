@@ -210,7 +210,7 @@
       2025-11: 1700
 
 - name: Howard monthly tops include equality and step down one cent later.
-  period: 2026-06
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -265,11 +265,13 @@
   output:
     # $2,644, $3,261 and $3,789 +/- $0.01. Deduct the fee for 20 days
     # from $1,800, then fund 100%, 80%, 60% or 50% of the remainder.
-    mo_ccs_copay: [100, 100, 150, 150, 150, 175, 175, 175, 200]
-    mo_ccs: [1700, 1700, 1320, 1320, 1320, 975, 975, 975, 800]
+    mo_ccs_copay:
+      2026-06: [100, 100, 150, 150, 150, 175, 175, 175, 200]
+    mo_ccs:
+      2026-06: [1700, 1700, 1320, 1320, 1320, 975, 975, 975, 800]
 
 - name: Howard totals override only their own unit and split annual cents survive deductions.
-  period: 2026-06
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -290,11 +292,11 @@
       t4: {members: [a4, b4]}
       t5: {members: [a5, b5]}
     spm_units:
-      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_adjusted_income: 2644.01}
-      s2: {members: [a2, b2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_countable_income: 3261.01}
+      s1: {members: [a1, b1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_adjusted_income: {2026-06: 2644.01}}
+      s2: {members: [a2, b2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_countable_income: {2026-06: 3261.01}}
       s3: {members: [a3, b3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
       s4: {members: [a4, b4], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
-      s5: {members: [a5, b5], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_adjusted_income: 0}
+      s5: {members: [a5, b5], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000, mo_ccs_adjusted_income: {2026-06: 0}}
     households:
       h1: {members: [a1, b1], state_code: MO, county: HOWARD_COUNTY_MO}
       h2: {members: [a2, b2], state_code: MO, county: HOWARD_COUNTY_MO}
@@ -304,8 +306,10 @@
   output:
     # $31,728.00 and $31,728.01 straddle the annualized $2,644 ceiling.
     # An explicit zero gets the $1 annual minimum fee.
-    mo_ccs_copay: [150, 175, 100, 150, 0.083333]
-    mo_ccs: [1320, 975, 1700, 1320, 1799.916667]
+    mo_ccs_copay:
+      2026-06: [150, 175, 100, 150, 0.083333]
+    mo_ccs:
+      2026-06: [1320, 975, 1700, 1320, 1799.916667]
 
 - name: A short Warren visit has no payment or fee.
   period: 2026
