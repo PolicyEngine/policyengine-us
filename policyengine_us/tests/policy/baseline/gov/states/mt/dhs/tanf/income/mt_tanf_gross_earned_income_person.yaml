@@ -284,3 +284,49 @@
   output:
     # The same $9,600 / 12 = $800 counts only before the modeled start.
     mt_tanf_gross_earned_income_person: {2022-12: 800, 2023-01: 0}
+
+- name: A disabled parent's wages count only in the month without SSI
+  period: 2025-01
+  input:
+    people:
+      parent:
+        age: 35
+        is_disabled: true
+        ssi: {2025-01: 500, 2025-02: 0}
+        employment_income_before_lsr: {2025: 7_200}
+      child:
+        age: 4
+    households:
+      household: {members: [parent, child], state_code: MT}
+  output:
+    # ARM 37.78.208(5) excludes January wages. One member gets $425 - $0.
+    # February wages = $7,200 / 12. ($600 - $200) * 0.75 = $300.
+    # The two-person grant is $575 - $300 = $275.
+    mt_tanf_gross_earned_income_person: {2025-01: [0, 0], 2025-02: [600, 0]}
+    mt_tanf_countable_income: {2025-01: 0, 2025-02: 300}
+    mt_tanf: {2025-01: 425, 2025-02: 275}
+
+- name: SSI excludes wages before the 2023 student rule
+  period: 2022-12
+  input:
+    state_code: {2022: MT}
+    age: {2022: 35}
+    ssi: {2022-12: 500}
+    employment_income_before_lsr: {2022: 7_200}
+  output:
+    # ARM 37.78.208(5) excludes all $7,200 / 12 = $600.
+    mt_tanf_gross_earned_income_person: 0
+
+- name: Positive SSI, reported receipt and foster care independently exclude wages
+  period: 2025-01
+  input:
+    state_code: [MT, MT, MT, MT, MT]
+    age: [35, 35, 35, 35, 16]
+    ssi: [-0.01, 0, 0.01, 0, 0]
+    receives_ssi: [false, false, false, true, false]
+    is_in_foster_care: [false, false, false, false, true]
+    is_in_k12_school: [false, false, false, false, false]
+    employment_income_before_lsr: {2025: [7_200, 7_200, 7_200, 7_200, 7_200]}
+  output:
+    # Only the first two keep $7,200 / 12 = $600 under ARM 37.78.208(5).
+    mt_tanf_gross_earned_income_person: [600, 600, 0, 0, 0]
