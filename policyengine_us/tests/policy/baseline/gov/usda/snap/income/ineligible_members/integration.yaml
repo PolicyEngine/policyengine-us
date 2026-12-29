@@ -2438,3 +2438,50 @@
     # $1,300 - $260 - $209 = $831. $1,080 - $415.50 = $664.50. $831 - $664.50 = $166.50,
     # rounded to $167; $546 - $51 = $495.
     snap: 495
+
+- name: Kansas prorates principal-home interest paid by the adult who exhausted the ABAWD time limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      earner:
+        age: 34
+        employment_income: 23_400
+        employment_income_before_lsr: 23_400
+        weekly_hours_worked_before_lsr: 35
+      adult:
+        age: 36
+        snap_abawd_countable_months_used: 3
+        home_mortgage_interest: 12_960
+      child:
+        age: 15
+    spm_units:
+      home:
+        members: [earner, adult, child]
+        tanf: 0
+    households:
+      household:
+        members: [earner, adult, child]
+        state_code: KS
+  output:
+    is_snap_abawd_exempt:
+      2026-01: [true, false, true]
+    # $1,080 x 2/3. Half of $1,950 - $390 - $209 is $675.50.
+    # In October the standard deduction rises to $217, leaving half of $1,343.
+    snap_counted_housing_cost:
+      2026-01: 720
+      2026-09: 720
+      2026-10: 720
+    snap_excess_shelter_expense_deduction:
+      2026-01: 44.5
+      2026-09: 44.5
+      2026-10: 48.5
+    snap_net_income:
+      2026-01: 1_307
+      2026-10: 1_295
+    # $546 - ceil(30% x $1,307), then $562 - ceil(30% x $1,295).
+    snap:
+      2026-01: 153
+      2026-09: 153
+      2026-10: 173
+      2026: 1_896

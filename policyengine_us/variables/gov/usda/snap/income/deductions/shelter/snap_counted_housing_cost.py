@@ -1,8 +1,57 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
+    own_entries,
+)
+from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
+    entered_amount,
+    exact_share,
+)
+
+
+def snap_housing_costs(spm_unit, period):
+    """Monthly bills by payer and total shelter costs before utilities."""
+    person = spm_unit.members
+    year = period.this_year
+    # A total entered for one home fills the other homes' housing_cost
+    # with zeros. Only an actual entry (including zero) replaces the bills.
+    direct = np.zeros(spm_unit.count, dtype=bool)
+    if has_input_for_period(spm_unit.simulation, "housing_cost", year):
+        entries = own_entries(spm_unit, "housing_cost", [period])
+        if entries is None:
+            # A whole-array input has no individual situation records.
+            direct[:] = True
+        else:
+            direct = np.array([value is not None for (value,) in entries])
+
+    mortgage = entered_amount(spm_unit("mortgage_payments", year))
+    # 7 CFR 273.9(d)(6)(ii)(A): continuing charges for the occupied home.
+    # A complete payment already includes interest. Do not infer principal.
+    use_interest = ~direct & (mortgage == 0)
+    interest = where(
+        spm_unit.project(use_interest),
+        entered_amount(person("home_mortgage_interest", year)),
+        0,
+    )
+    paid = (
+        entered_amount(person("rent", year))
+        + entered_amount(person("real_estate_taxes", year))
+        + interest
+    )
+    total = (
+        spm_unit.sum(paid)
+        + mortgage
+        + entered_amount(spm_unit("homeowners_association_fees", year))
+        + entered_amount(spm_unit("homeowners_insurance", year))
+    )
+    if direct.any():
+        total = where(direct, entered_amount(spm_unit("housing_cost", year)), total)
+    return paid / MONTHS_IN_YEAR, total / MONTHS_IN_YEAR
 
 
 class snap_counted_housing_cost(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
     definition_period = MONTH
     label = "SNAP counted housing cost"
@@ -21,6 +70,7 @@ class snap_counted_housing_cost(Variable):
     )
     unit = USD
     reference = (
+        "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(ii)(A)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)",
         "https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(d)(1)",
         # Kansas, item 6520 (2)(a)
@@ -32,14 +82,14 @@ class snap_counted_housing_cost(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         # Only expenses "either paid by or billed to the ineligible members"
-        # are prorated (7 CFR 273.11(c)(2)(iii)). Rent and property tax are
-        # entered for a person, so they count at that payer's share.
-        paid = add(person, period, ["rent", "real_estate_taxes"])
+        # are prorated (7 CFR 273.11(c)(2)(iii)).
+        paid, total = snap_housing_costs(spm_unit, period)
         paid_by_members = spm_unit.sum(paid)
-        counted = spm_unit.sum(paid * person("snap_payer_counted_share", period))
+        counted = spm_unit.sum(
+            paid * exact_share(person("snap_payer_counted_share", period))
+        )
         payer_share = counted / where(paid_by_members > 0, paid_by_members, 1)
         # The other costs, and a total that is entered directly, name no payer.
-        total = add(spm_unit, period, ["housing_cost"])
         no_payer_share = spm_unit("snap_expense_counted_share", period)
         has_payer = min_(paid_by_members, total)
         # Next to a bill with an unknown payer, counting only the rent or the

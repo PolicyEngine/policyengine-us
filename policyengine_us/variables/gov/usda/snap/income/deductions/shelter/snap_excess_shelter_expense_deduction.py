@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_counted_housing_cost import (
+    snap_housing_costs,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     counted_part,
     is_calculated,
@@ -25,7 +28,7 @@ def excess_shelter_expense_deduction(
     counted_cost = spm_unit("snap_counted_housing_cost", period)
     # Where every bill counts at the same share, a state that rounds to cents rounds
     # that part of the whole cost once.
-    total_cost = add(spm_unit, period, ["housing_cost"])
+    _, total_cost = snap_housing_costs(spm_unit, period)
     expense_share = spm_unit("snap_expense_counted_share", period)
     counted_cost = where(
         is_calculated(counted_cost, total_cost * expense_share),
