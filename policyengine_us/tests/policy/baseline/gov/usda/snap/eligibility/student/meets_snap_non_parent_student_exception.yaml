@@ -1179,3 +1179,29 @@
     # At zero wages, the $162 grant is below the standard deduction.
     spm_units:
       family0: {snap: 6462}
+
+- name: Georgia includes full-time college students through age 18 in the TANF family
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 13}
+      student: {is_full_time_college_student: true}
+    axes:
+      - - {name: age, index: 2, min: 17, max: 20, count: 4, period: 2026}
+    tax_units:
+      family: {members: [parent, child, student]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [student]}
+    spm_units:
+      family: {members: [parent, child, student]}
+    households:
+      home: {members: [parent, child, student], state_code: GA}
+  output:
+    # Georgia TANF §§ 1305 and 1347. The grant drops from $280 to $235.
+    tanf: [3360, 3360, 2820, 2820]
+    # Subtract 30% above $209/$217, rounded up, from each maximum.
+    # (785 - 22) * 9 + (808 - 19) * 3 or (546 - 8) * 9 + (562 - 6) * 3.
+    snap: [9234, 9234, 6510, 6510]

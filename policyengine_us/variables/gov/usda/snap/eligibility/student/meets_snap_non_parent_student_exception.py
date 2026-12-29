@@ -115,6 +115,8 @@ class meets_snap_non_parent_student_exception(Variable):
                 & (age == limits.non_student)
                 & (person("age_in_month", period.last_month) < limits.non_student)
             )
+            # Georgia TANF §§ 1305 and 1347 include full-time college students at 18.
+            child = child | person("ga_tanf_child_age_eligible", period)
             dependent = child & person("is_tax_unit_dependent", year)
             heads_family = person(
                 "is_tax_unit_head_or_spouse", year
