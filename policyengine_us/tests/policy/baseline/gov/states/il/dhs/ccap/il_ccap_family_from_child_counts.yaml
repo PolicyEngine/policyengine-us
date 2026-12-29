@@ -148,3 +148,32 @@
   output:
     # The mother attends school. Two people without countable income pay $1 a month.
     il_ccap: [11_988, 0]
+
+- name: A claimed college student with a baby beside a student who is entered
+  period: 2026
+  input:
+    people:
+      a_grandmother: {age: 45, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 66_000}
+      a_mother: {age: 20, person_id: 1, parent_1_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      a_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      b_grandmother: {age: 45, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 40_000}
+      b_mother: {age: 20, person_id: 1, parent_1_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      b_baby: {age: 1, person_id: 3, parent_1_id: 1, parent_2_id: 99, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12_000}
+      z_student: {age: 25, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, is_full_time_student: true}
+    tax_units:
+      a_1: {members: [a_grandmother, a_mother, a_baby]}
+      b_1: {members: [b_grandmother, b_mother, b_baby]}
+      z_1: {members: [z_student]}
+    spm_units:
+      a: {members: [a_grandmother, a_mother, a_baby]}
+      b: {members: [b_grandmother, b_mother, b_baby]}
+      z: {members: [z_student]}
+    households:
+      a: {members: [a_grandmother, a_mother, a_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      b: {members: [b_grandmother, b_mother, b_baby], state_code: IL, county_str: COOK_COUNTY_IL}
+      z: {members: [z_student], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # A student without work adds the income of the person who claims her.
+    # $66,000 is above the limits of $47,592 and $48,696 for two people.
+    # $40,000 is below them. The fee follows the mother's own income: $1 a month.
+    il_ccap: [0, 11_988, 0]

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_parent_meets_working_requirements import (
+    attends_school_full_time,
     parent_is_working,
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
@@ -153,7 +154,7 @@ def _student_claimers(person, period, parameters, role):
     )
     student = (
         (role == role.possible_values.RESPONSIBLE)
-        & person("is_full_time_student", year)
+        & attends_school_full_time(person, year)
         & ~parent_is_working(person, period)
         & ~teen_pupil
     )

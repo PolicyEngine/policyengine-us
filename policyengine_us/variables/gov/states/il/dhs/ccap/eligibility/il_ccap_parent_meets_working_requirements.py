@@ -22,6 +22,18 @@ def parent_is_working(person, period):
     )
 
 
+def attends_school_full_time(person, year):
+    # Another person's entry leaves this false for a student without one.
+    blank = ~reported(person, "is_full_time_student", year)
+    return person("is_full_time_student", year) | (
+        blank
+        & (
+            person("is_in_k12_school", year)
+            | person("is_full_time_college_student", year)
+        )
+    )
+
+
 class il_ccap_parent_meets_working_requirements(Variable):
     value_type = bool
     entity = SPMUnit
@@ -34,15 +46,6 @@ class il_ccap_parent_meets_working_requirements(Variable):
         person = spm_unit.members
         parents = working_parents(person, period)
         is_working = parent_is_working(person, period)
-        year = period.this_year
-        # Another person's entry leaves this false for a pupil without one.
-        blank = ~reported(person, "is_full_time_student", year)
-        is_full_time_student = person("is_full_time_student", year) | (
-            blank
-            & (
-                person("is_in_k12_school", year)
-                | person("is_full_time_college_student", year)
-            )
-        )
+        is_full_time_student = attends_school_full_time(person, period.this_year)
         ineligible_parent = parents & ~(is_working | is_full_time_student)
         return spm_unit.sum(ineligible_parent) == 0
