@@ -1,0 +1,122 @@
+# 8 CCR 1403-1 section 3.114(A)(1). In January 2025 the monthly ceiling
+# for two was 85% x 68% x $130,104 / 12 = $6,266.68.
+- name: An approval ends at $8,000 a month even without a prior state, but survives at $6,050.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent
+        age: 35
+        employment_income: {2024: 12_000, 2025: 96_000, 2026: 12_000}
+      child_1: &child
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 7_200
+      parent_2: *parent
+      child_2: *child
+      parent_3: *parent
+      child_3: *child
+      parent_4: {age: 35, employment_income: {2024: 12_000, 2025: 72_600, 2026: 12_000}}
+      child_4: *child
+    spm_units:
+      missing: &approval
+        members: [parent_1, child_1]
+        co_ccap_eligible: {2024-12: true}
+        co_ccap_is_in_entry_process: &no_review
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+        co_ccap_is_in_re_determination_process: *no_review
+      march:
+        <<: *approval
+        members: [parent_2, child_2]
+        co_ccap_is_in_entry_process: {<<: *no_review, 2026-03: true}
+      colorado: {<<: *approval, members: [parent_3, child_3]}
+      below: {<<: *approval, members: [parent_4, child_4]}
+    households:
+      home_1: &denver {members: [parent_1, child_1], state_code: CO, county: DENVER_COUNTY_CO}
+      home_2: {<<: *denver, members: [parent_2, child_2]}
+      home_3: {<<: *denver, members: [parent_3, child_3], state_code: {2025: CO, 2026: CO}}
+      home_4: {<<: *denver, members: [parent_4, child_4]}
+  output:
+    # March through December pays 10 x ($600 - $10). A full year pays 12 x $590.
+    co_child_care_subsidies: [0, 5_900, 0, 7_080]
+
+- name: A prior approval does not pay Colorado benefits in Texas.
+  period: 2026
+  input:
+    people:
+      parent_1: *parent
+      child_1: *child
+      parent_2: &worker {age: 35, employment_income: 12_000}
+      child_2: *child
+    spm_units:
+      missing: *approval
+      texas: {<<: *approval, members: [parent_2, child_2]}
+    households:
+      home_1: *denver
+      home_2: {members: [parent_2, child_2], state_code: TX}
+  output:
+    co_child_care_subsidies: [0, 0]
+
+- name: An ordinary Denver application and a January approval without a closure both pay all year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &families
+      parent_1: *worker
+      child_1: *child
+      parent_2: *worker
+      child_2: *child
+    spm_units:
+      ordinary: {members: [parent_1, child_1]}
+      open: &january
+        members: [parent_2, child_2]
+        co_ccap_is_in_entry_process: {<<: *no_review, 2026-01: true}
+        co_ccap_is_in_re_determination_process: *no_review
+    households: &homes
+      home_1: *denver
+      home_2: {<<: *denver, members: [parent_2, child_2]}
+  output:
+    co_child_care_subsidies: [7_080, 7_080]
+
+- name: Explicit February decisions close only the first case after January.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *families
+    spm_units:
+      closed:
+        <<: *january
+        members: [parent_1, child_1]
+        co_ccap_eligible: {2026-02: false}
+      continuing: {<<: *january, co_ccap_eligible: {2026-02: true}}
+    households: *homes
+  output:
+    co_child_care_subsidies: [590, 7_080]
+
+- name: A Denver family with no review entries receives a full year of care on its own.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: *worker
+      child_1: *child
+    spm_units:
+      family: {members: [parent_1, child_1]}
+    households:
+      home_1: *denver
+  output:
+    # $7,200 of care less 12 monthly fees of 1% of $1,000.
+    co_child_care_subsidies: 7_080

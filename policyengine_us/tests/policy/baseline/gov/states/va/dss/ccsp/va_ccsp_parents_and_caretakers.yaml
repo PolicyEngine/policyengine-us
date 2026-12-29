@@ -1,0 +1,318 @@
+- name: Students and other adults when the tax head is outside the family
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Below poverty, 12 x $480.
+      fallback0: {age: 60, employment_income: 24500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OUTSIDE_FAMILY}
+      fallback1: {age: 21, is_full_time_student: true, is_tax_unit_dependent: true}
+      fallback2: {age: 3, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # Below poverty, 12 x $480.
+      parent0: {age: 60, employment_income: 24500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OUTSIDE_FAMILY}
+      parent1: {age: 21, is_full_time_student: true, va_ccsp_family_role: PARENT, is_tax_unit_dependent: true}
+      parent2: {age: 3, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # Below poverty, 12 x $480.
+      linked0: {age: 60, employment_income: 24500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OUTSIDE_FAMILY}
+      linked1: {age: 21, is_full_time_student: true, person_id: 101, is_tax_unit_dependent: true}
+      linked2: {age: 3, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 101, is_tax_unit_dependent: true}
+      # Below poverty, 12 x $480.
+      included0: {age: 60, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      included1: {age: 21, is_full_time_student: true, is_tax_unit_dependent: true}
+      included2: {age: 3, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # Inactive adult in fallback, $0.
+      inactive0: {age: 60, employment_income: 24500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OUTSIDE_FAMILY}
+      inactive1: {age: 21, is_full_time_student: false, is_tax_unit_dependent: true}
+      inactive2: {age: 3, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # Inactive adult in fallback, $0.
+      uncle0: {age: 60, employment_income: 24500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OUTSIDE_FAMILY}
+      uncle1: {age: 21, is_full_time_student: true, is_tax_unit_dependent: true}
+      uncle2: {age: 3, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      uncle3: {age: 25, is_tax_unit_dependent: true}
+      # Below poverty, 12 x $480.
+      identified0: {age: 60, employment_income: 24500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OUTSIDE_FAMILY}
+      identified1: {age: 21, is_full_time_student: true, va_ccsp_family_role: PARENT, is_tax_unit_dependent: true}
+      identified2: {age: 3, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      identified3: {age: 25, is_tax_unit_dependent: true}
+    tax_units:
+      fallback: {members: [fallback0, fallback1, fallback2]}
+      parent: {members: [parent0, parent1, parent2]}
+      linked: {members: [linked0, linked1, linked2]}
+      included: {members: [included0, included1, included2]}
+      inactive: {members: [inactive0, inactive1, inactive2]}
+      uncle: {members: [uncle0, uncle1, uncle2, uncle3]}
+      identified: {members: [identified0, identified1, identified2, identified3]}
+    spm_units:
+      fallback: {members: [fallback0, fallback1, fallback2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      parent: {members: [parent0, parent1, parent2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      linked: {members: [linked0, linked1, linked2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      included: {members: [included0, included1, included2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      inactive: {members: [inactive0, inactive1, inactive2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      uncle: {members: [uncle0, uncle1, uncle2, uncle3], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      identified: {members: [identified0, identified1, identified2, identified3], spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      fallback: {members: [fallback0, fallback1, fallback2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      parent: {members: [parent0, parent1, parent2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      linked: {members: [linked0, linked1, linked2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      included: {members: [included0, included1, included2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      inactive: {members: [inactive0, inactive1, inactive2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      uncle: {members: [uncle0, uncle1, uncle2, uncle3], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      identified: {members: [identified0, identified1, identified2, identified3], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # fallback, parent, linked, included, inactive, uncle, identified
+    va_ccsp: [5760, 5760, 5760, 5760, 0, 0, 5760]
+
+- name: Only identified dependent parents and caretakers must meet the eight-hour test
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # January through August, 8 x ($480 - $60).
+      blank0: {age: 46, employment_income: 44000, weekly_hours_worked_before_lsr: 40}
+      blank1: {age: 45, is_disabled: false, is_tax_unit_dependent: true}
+      blank2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, va_ccsp_kindergarten_start_month: 202409, is_tax_unit_dependent: true}
+      # Second parent below 8 hours, $0.
+      entered0: {age: 46, employment_income: 44000, weekly_hours_worked_before_lsr: 40}
+      entered1: {age: 45, is_disabled: false, va_ccsp_family_role: PARENT, is_tax_unit_dependent: true}
+      entered2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, va_ccsp_kindergarten_start_month: 202409, is_tax_unit_dependent: true}
+      # Second parent below 8 hours, $0.
+      named0: {age: 46, employment_income: 44000, weekly_hours_worked_before_lsr: 40}
+      named1: {age: 45, is_disabled: false, person_id: 102, is_tax_unit_dependent: true}
+      named2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, va_ccsp_kindergarten_start_month: 202409, parent_2_id: 102, is_tax_unit_dependent: true}
+      # Second parent below 8 hours, $0.
+      below0: {age: 46, employment_income: 44000, weekly_hours_worked_before_lsr: 40}
+      below1: {age: 45, is_disabled: false, weekly_hours_worked_before_lsr: 7.99, va_ccsp_family_role: PARENT, is_tax_unit_dependent: true}
+      below2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, va_ccsp_kindergarten_start_month: 202409, is_tax_unit_dependent: true}
+      # January through August, 8 x ($480 - $60).
+      at0: {age: 46, employment_income: 44000, weekly_hours_worked_before_lsr: 40}
+      at1: {age: 45, is_disabled: false, weekly_hours_worked_before_lsr: 8, va_ccsp_family_role: PARENT, is_tax_unit_dependent: true}
+      at2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, va_ccsp_kindergarten_start_month: 202409, is_tax_unit_dependent: true}
+      # January through August, 8 x ($480 - $60).
+      above0: {age: 46, employment_income: 44000, weekly_hours_worked_before_lsr: 40}
+      above1: {age: 45, is_disabled: false, weekly_hours_worked_before_lsr: 8.01, va_ccsp_family_role: PARENT, is_tax_unit_dependent: true}
+      above2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, va_ccsp_kindergarten_start_month: 202409, is_tax_unit_dependent: true}
+      # January through August, 8 x ($480 - $60).
+      disabled0: {age: 46, employment_income: 44000, weekly_hours_worked_before_lsr: 40}
+      disabled1: {age: 45, is_disabled: true, va_ccsp_family_role: PARENT, is_tax_unit_dependent: true}
+      disabled2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, va_ccsp_kindergarten_start_month: 202409, is_tax_unit_dependent: true}
+      # January through August, 8 x ($480 - $60).
+      override0: {age: 46, employment_income: 44000, weekly_hours_worked_before_lsr: 40}
+      override1: {age: 45, is_disabled: false, va_ccsp_family_role: PARENT, is_tax_unit_dependent: true}
+      override2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, va_ccsp_kindergarten_start_month: 202409, is_tax_unit_dependent: true}
+      # Below $25,820, 12 x $480.
+      grown0: {age: 40, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      grown1: {age: 20, is_tax_unit_dependent: true}
+      grown2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # Below $25,820, 12 x $480.
+      retired0: {age: 40, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      retired1: {age: 68, is_grandparent_raising_grandchild: true, is_tax_unit_dependent: true}
+      retired2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # Inactive caretaker, $0.
+      caretaker0: {age: 40, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      caretaker1: {age: 50, va_ccsp_family_role: OTHER_CARETAKER, is_tax_unit_dependent: true}
+      caretaker2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+    tax_units:
+      blank: {members: [blank0, blank1, blank2]}
+      entered: {members: [entered0, entered1, entered2]}
+      named: {members: [named0, named1, named2]}
+      below: {members: [below0, below1, below2]}
+      at: {members: [at0, at1, at2]}
+      above: {members: [above0, above1, above2]}
+      disabled: {members: [disabled0, disabled1, disabled2]}
+      override: {members: [override0, override1, override2]}
+      grown: {members: [grown0, grown1, grown2]}
+      retired: {members: [retired0, retired1, retired2]}
+      caretaker: {members: [caretaker0, caretaker1, caretaker2]}
+    spm_units:
+      blank: {members: [blank0, blank1, blank2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      entered: {members: [entered0, entered1, entered2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      named: {members: [named0, named1, named2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      below: {members: [below0, below1, below2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      at: {members: [at0, at1, at2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      above: {members: [above0, above1, above2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      disabled: {members: [disabled0, disabled1, disabled2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      override: {members: [override0, override1, override2], spm_unit_pre_subsidy_childcare_expenses: 5760, meets_ccdf_activity_test: true}
+      grown: {members: [grown0, grown1, grown2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      retired: {members: [retired0, retired1, retired2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      caretaker: {members: [caretaker0, caretaker1, caretaker2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      blank: {members: [blank0, blank1, blank2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      entered: {members: [entered0, entered1, entered2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      named: {members: [named0, named1, named2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      below: {members: [below0, below1, below2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      at: {members: [at0, at1, at2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      above: {members: [above0, above1, above2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      disabled: {members: [disabled0, disabled1, disabled2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      override: {members: [override0, override1, override2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      grown: {members: [grown0, grown1, grown2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      retired: {members: [retired0, retired1, retired2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      caretaker: {members: [caretaker0, caretaker1, caretaker2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # blank, entered, named, below, at, above, disabled, override, grown, retired, caretaker
+    va_ccsp: [3360, 0, 0, 0, 3360, 3360, 3360, 3360, 5760, 5760, 0]
+
+- name: A parent for every child in care restores the ordinary locality limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # $53,000.00 > $38,730, $0.
+      guardian0: {age: 55, employment_income: 37000, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      guardian1: {age: 31, person_id: 103, employment_income: 16000, weekly_hours_worked_before_lsr: 30}
+      guardian2: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 103, is_tax_unit_dependent: true}
+      # $38,729.99 <= $38,730, 12 x ($480 - $60).
+      below0: {age: 55, employment_income: 22729.99, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      below1: {age: 31, person_id: 103, employment_income: 16000, weekly_hours_worked_before_lsr: 30}
+      below2: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 103, is_tax_unit_dependent: true}
+      # $38,730.00 <= $38,730, 12 x ($480 - $60).
+      exact0: {age: 55, employment_income: 22730, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      exact1: {age: 31, person_id: 103, employment_income: 16000, weekly_hours_worked_before_lsr: 30}
+      exact2: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 103, is_tax_unit_dependent: true}
+      # $38,730.01 > $38,730, $0.
+      above0: {age: 55, employment_income: 22730.01, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      above1: {age: 31, person_id: 103, employment_income: 16000, weekly_hours_worked_before_lsr: 30}
+      above2: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 103, is_tax_unit_dependent: true}
+      # $53,500 > $38,730, $0.
+      own0: {age: 55, person_id: 104, is_grandparent_raising_grandchild: true, employment_income: 53500, weekly_hours_worked_before_lsr: 40}
+      own1: {age: 10, immigration_status: CITIZEN, childcare_attending_days_per_month: 0, is_tax_unit_dependent: true}
+      own2: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 104, is_tax_unit_dependent: true}
+      # $57,000 < $64,550, 12 x ($480 - $120).
+      grandchild0: {age: 55, person_id: 104, is_grandparent_raising_grandchild: true, employment_income: 57000, weekly_hours_worked_before_lsr: 40}
+      grandchild1: {age: 12, immigration_status: CITIZEN, childcare_attending_days_per_month: 0, parent_1_id: 104, is_tax_unit_dependent: true}
+      grandchild2: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # $42,000 > $38,730, $0.
+      mother0: {age: 32, person_id: 105, employment_income: 42000, weekly_hours_worked_before_lsr: 40}
+      mother1: {age: 65, is_grandparent_raising_grandchild: true, is_tax_unit_dependent: true}
+      mother2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 105, is_tax_unit_dependent: true}
+      # $42,000 < $64,550, 12 x ($480 - $60).
+      unknown0: {age: 32, person_id: 105, employment_income: 42000, weekly_hours_worked_before_lsr: 40}
+      unknown1: {age: 65, is_grandparent_raising_grandchild: true, is_tax_unit_dependent: true}
+      unknown2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # $42,000 > $38,730, $0.
+      explicit0: {age: 32, person_id: 105, employment_income: 42000, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: PARENT}
+      explicit1: {age: 65, is_grandparent_raising_grandchild: true, is_tax_unit_dependent: true}
+      explicit2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # $56,500 < $78,000, 12 x ($480 - $60).
+      unlinked0: {age: 55, employment_income: 56500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      unlinked1: {age: 30, person_id: 106, is_full_time_student: true, is_tax_unit_dependent: true}
+      unlinked2: {age: 10, immigration_status: CITIZEN, childcare_attending_days_per_month: 0, parent_1_id: 106, is_tax_unit_dependent: true}
+      unlinked3: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # $56,500 > $46,800, $0.
+      both0: {age: 55, employment_income: 56500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      both1: {age: 30, person_id: 106, is_full_time_student: true, is_tax_unit_dependent: true}
+      both2: {age: 10, immigration_status: CITIZEN, childcare_attending_days_per_month: 0, parent_1_id: 106, is_tax_unit_dependent: true}
+      both3: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 106, is_tax_unit_dependent: true}
+      # $42,000 < $51,100, 12 x ($480 - $120).
+      aunt0: {age: 40, employment_income: 42000, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      aunt1: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # $42,000 < $51,100, 12 x ($480 - $120).
+      absent0: {age: 40, employment_income: 42000, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      absent1: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 800, parent_2_id: 801, is_tax_unit_dependent: true}
+      # $42,000 < $51,100, 12 x ($480 - $120).
+      outside0: {age: 40, employment_income: 42000, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      outside1: {age: 8, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 107, is_tax_unit_dependent: true}
+      outside2: {age: 35, person_id: 107, va_ccsp_family_role: OUTSIDE_FAMILY, is_tax_unit_dependent: true}
+    tax_units:
+      guardian: {members: [guardian0, guardian1, guardian2]}
+      below: {members: [below0, below1, below2]}
+      exact: {members: [exact0, exact1, exact2]}
+      above: {members: [above0, above1, above2]}
+      own: {members: [own0, own1, own2]}
+      grandchild: {members: [grandchild0, grandchild1, grandchild2]}
+      mother: {members: [mother0, mother1, mother2]}
+      unknown: {members: [unknown0, unknown1, unknown2]}
+      explicit: {members: [explicit0, explicit1, explicit2]}
+      unlinked: {members: [unlinked0, unlinked1, unlinked2, unlinked3]}
+      both: {members: [both0, both1, both2, both3]}
+      aunt: {members: [aunt0, aunt1]}
+      absent: {members: [absent0, absent1]}
+      outside: {members: [outside0, outside1, outside2]}
+    spm_units:
+      guardian: {members: [guardian0, guardian1, guardian2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      below: {members: [below0, below1, below2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      exact: {members: [exact0, exact1, exact2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      above: {members: [above0, above1, above2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      own: {members: [own0, own1, own2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      grandchild: {members: [grandchild0, grandchild1, grandchild2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      mother: {members: [mother0, mother1, mother2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      unknown: {members: [unknown0, unknown1, unknown2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      explicit: {members: [explicit0, explicit1, explicit2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      unlinked: {members: [unlinked0, unlinked1, unlinked2, unlinked3], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      both: {members: [both0, both1, both2, both3], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      aunt: {members: [aunt0, aunt1], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      absent: {members: [absent0, absent1], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      outside: {members: [outside0, outside1, outside2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      guardian: {members: [guardian0, guardian1, guardian2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      below: {members: [below0, below1, below2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      exact: {members: [exact0, exact1, exact2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      above: {members: [above0, above1, above2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      own: {members: [own0, own1, own2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      grandchild: {members: [grandchild0, grandchild1, grandchild2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      mother: {members: [mother0, mother1, mother2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      unknown: {members: [unknown0, unknown1, unknown2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      explicit: {members: [explicit0, explicit1, explicit2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      unlinked: {members: [unlinked0, unlinked1, unlinked2, unlinked3], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      both: {members: [both0, both1, both2, both3], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      aunt: {members: [aunt0, aunt1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      absent: {members: [absent0, absent1], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      outside: {members: [outside0, outside1, outside2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # guardian, below, exact, above, own, grandchild, mother, unknown, explicit, unlinked, both, aunt, absent, outside
+    va_ccsp: [0, 5040, 5040, 0, 0, 4320, 0, 5040, 0, 5040, 0, 4320, 4320, 4320]
+
+- name: Entries in one family leave omitted and explicit defaults in other families alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      # Inactive named parent, $0.
+      linked0: {age: 40, employment_income: 24500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: PARENT}
+      linked1: {age: 35, is_tax_unit_dependent: true, person_id: 108}
+      linked2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true, parent_2_id: 108}
+      # Below $25,820, 12 x $480.
+      omitted0: {age: 40, employment_income: 24500, weekly_hours_worked_before_lsr: 40}
+      omitted1: {age: 35, is_tax_unit_dependent: true}
+      omitted2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true}
+      # Below $25,820, 12 x $480.
+      defaults0: {age: 40, employment_income: 24500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: NOT_STATED, parent_1_id: 0, parent_2_id: 0, is_grandparent_raising_grandchild: false, va_ccsp_kindergarten_start_month: 0}
+      defaults1: {age: 35, is_tax_unit_dependent: true, va_ccsp_family_role: NOT_STATED, parent_1_id: 0, parent_2_id: 0, is_grandparent_raising_grandchild: false, va_ccsp_kindergarten_start_month: 0}
+      defaults2: {age: 5, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, is_tax_unit_dependent: true, va_ccsp_family_role: NOT_STATED, parent_1_id: 0, parent_2_id: 0, is_grandparent_raising_grandchild: false,
+          va_ccsp_kindergarten_start_month: 0}
+    tax_units:
+      linked: {members: [linked0, linked1, linked2]}
+      omitted: {members: [omitted0, omitted1, omitted2]}
+      defaults: {members: [defaults0, defaults1, defaults2]}
+    spm_units:
+      linked: {members: [linked0, linked1, linked2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      omitted: {members: [omitted0, omitted1, omitted2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+      defaults: {members: [defaults0, defaults1, defaults2], spm_unit_pre_subsidy_childcare_expenses: 5760}
+    households:
+      linked: {members: [linked0, linked1, linked2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      omitted: {members: [omitted0, omitted1, omitted2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+      defaults: {members: [defaults0, defaults1, defaults2], state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    # linked, omitted, defaults
+    va_ccsp: [0, 5760, 5760]
+
+- name: One of two attending children lacks a named parent
+  period: 2024
+  input:
+    people:
+      guardian: {age: 55, employment_income: 56500, weekly_hours_worked_before_lsr: 40, va_ccsp_family_role: OTHER_CARETAKER}
+      student: {age: 30, person_id: 109, is_full_time_student: true, is_tax_unit_dependent: true}
+      older: {age: 10, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 20, parent_1_id: 109}
+      younger: {age: 8, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 20}
+    tax_units:
+      family: {members: [guardian, student, older, younger]}
+    spm_units:
+      family:
+        members: [guardian, student, older, younger]
+        spm_unit_pre_subsidy_childcare_expenses: 5760
+    households:
+      family:
+        members: [guardian, student, older, younger]
+        state_code: VA
+        county: ACCOMACK_COUNTY_VA
+  output:
+    # The shared limit remains $78,000. Two copays give 12 x ($480 - 2 x $60).
+    va_ccsp: 4320

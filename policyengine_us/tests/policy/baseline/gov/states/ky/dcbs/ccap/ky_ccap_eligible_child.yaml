@@ -93,7 +93,7 @@
   output:
     ky_ccap: 8_400
 
-- name: Documented incapacity takes priority over the contrary entry.
+- name: The entry that no professional confirmed the incapacity decides.
   period: 2026
   input:
     <<: *family
@@ -101,7 +101,8 @@
       <<: *people
       child: {<<: *care, is_incapable_of_self_care: true, ky_ccap_child_can_care_for_self: true}
   output:
-    ky_ccap: 4_800
+    # Section 3(1)(b)2.a requires written proof. No covered days × $30 = $0.
+    ky_ccap: 0
 
 - name: Court supervision independently qualifies at 15.
   period: 2026
@@ -196,3 +197,72 @@
     ky_ccap_activity_eligible: {2026-01: true}
     ky_ccap_eligible_child: {2026-01: [false, false, true]}
     ky_ccap: 0
+
+- name: The proof requirement still applies at 18.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child:
+        <<: &unconfirmed
+          <<: *care
+          is_incapable_of_self_care: true
+          ky_ccap_child_can_care_for_self: true
+        age: 18
+  output:
+    ky_ccap: 0
+
+- name: Court supervision covers a 15-year-old even without proof of incapacity.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *unconfirmed, is_under_court_supervision: true}
+    spm_units: &large_bill
+      family: {<<: *bill, spm_unit_pre_subsidy_childcare_expenses: 9_600}
+  output:
+    # 240 days at $30 plus the $5 supplement.
+    ky_ccap: 8_400
+
+- name: At 12 ordinary coverage applies and incapacity earns no supplement.
+  period: 2026
+  input:
+    <<: *family
+    people:
+      <<: *people
+      child: {<<: *unconfirmed, age: 12}
+    spm_units: *large_bill
+  output:
+    # 240 days at $30.
+    ky_ccap: 7_200
+
+- name: Only the second family reports missing proof and both keep two federal qualifying children.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      child: {<<: *care, is_incapable_of_self_care: true}
+      other_parent: *parent
+      other_child: *unconfirmed
+      other_sibling: *home
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+      other_parent: {members: [other_parent]}
+      other_child: {members: [other_child]}
+      other_sibling: {members: [other_sibling]}
+    tax_units:
+      first: {members: *members}
+      second: {members: *other}
+    spm_units:
+      first: *bill
+      second: {<<: *bill, members: *other}
+    households:
+      first: {members: *members, state_code: KY}
+      second: {members: *other, state_code: KY}
+  output:
+    ky_ccap: [4_800, 0]
+    count_cdcc_eligible: [2, 2]

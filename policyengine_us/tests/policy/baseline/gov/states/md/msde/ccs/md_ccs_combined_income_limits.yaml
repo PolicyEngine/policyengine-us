@@ -43,14 +43,14 @@
     people:
       parent1:
         age: 30
-        employment_income: 76_000
+        employment_income: 73_000
         self_employment_income: 12_000
         long_term_capital_gains: 3_600
       parent2: {age: 31, md_ccs_business_property_sale_proceeds: 18_000}
       child1: {age: 3}
       parent3:
         age: 30
-        employment_income: 78_000
+        employment_income: 76_000
         self_employment_income: 12_000
         long_term_capital_gains: 3_600
       parent4: {age: 31, md_ccs_business_property_sale_proceeds: 18_000}
@@ -65,8 +65,9 @@
     # COMAR 13A.14.06.03F(8)(a)(i) deducts 30% from business income.
     # The personal gain is excluded under 13A.14.06.02B(28)(c)(v).
     # ($12,000 + $18,000) × 0.70 = $21,000 of business income counts.
-    # ($76,000 + $21,000) / 12 = $8,083.33 and ($78,000 + $21,000) / 12 = $8,250.
-    md_ccs_countable_income: [8_083.33, 8_250]
-    # The initial limit is $154,117 × 0.84 × 0.75 = $97,093.71 per year.
-    # $97,000 is below it and $99,000 is above it.
+    # ($73,000 + $21,000) / 12 = $7,833.33 and ($76,000 + $21,000) / 12 = $8,083.33.
+    md_ccs_countable_income: [7_833.33, 8_083.33]
+    # MSDE still posts the scale on the fiscal 2025 median. The initial limit is
+    # $149,249 × 0.84 × 0.75 = $94,026.87 per year.
+    # $94,000 is below it and $97,000 is above it.
     md_ccs_income_eligible: [true, false]

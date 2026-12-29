@@ -1,0 +1,63 @@
+from policyengine_core.periods import period
+
+from policyengine_us.tools.general import has_input_for_period
+
+
+STATE_INPUTS = ("state_code_str", "state_code", "state_name", "state_fips")
+STATUS_INPUTS = ("immigration_status", "immigration_status_str")
+
+STATE_INPUT_SOURCE = "ak_pfd_state_input_source"
+STATUS_INPUT_SOURCE = "ak_pfd_status_input_source"
+
+
+def record_alaska_pfd_input_sources(situation, default_period):
+    """Record which alias each row supplied before Core fills omitted rows."""
+    result = situation.copy()
+    for plural, aliases, source_variable in (
+        ("households", STATE_INPUTS, STATE_INPUT_SOURCE),
+        ("people", STATUS_INPUTS, STATUS_INPUT_SOURCE),
+    ):
+        entities = situation.get(plural)
+        if not isinstance(entities, dict):
+            continue
+
+        updated = entities.copy()
+        for name, entity in entities.items():
+            if not isinstance(entity, dict):
+                continue
+            sources = {}
+            for source, alias in enumerate(aliases, start=1):
+                values = entity.get(alias)
+                if not isinstance(values, dict):
+                    values = {default_period: values}
+                for year, value in values.items():
+                    if value is None or year is None:
+                        continue
+                    try:
+                        year = period(year)
+                    except (TypeError, ValueError):
+                        continue  # Core validates the original input.
+                    if year.unit == "year" and year.size == 1:
+                        sources.setdefault(str(year), source)
+            if sources:
+                updated[name] = {**entity, source_variable: sources}
+        result[plural] = updated
+    return result
+
+
+def supplied_alaska_pfd_inputs(population, year, aliases, source_variable):
+    """Yield each supplied alias and the rows for which it takes precedence."""
+    simulation = population.simulation
+    if has_input_for_period(simulation, source_variable, year):
+        sources = population(source_variable, year)
+        for source, alias in enumerate(aliases, start=1):
+            rows = sources == source
+            if rows.any():
+                yield alias, rows
+        return
+
+    # A flat situation or a directly supplied array gives every row a value.
+    for alias in aliases:
+        if has_input_for_period(simulation, alias, year):
+            yield alias, True
+            return

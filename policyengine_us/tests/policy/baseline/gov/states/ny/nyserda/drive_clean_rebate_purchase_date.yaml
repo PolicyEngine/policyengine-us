@@ -1,0 +1,211 @@
+# NYSERDA Drive Clean Implementation Manual, section 4, page 8
+# (not opened: refused; schedule from repository parameters):
+# https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/Drive-Clean-NY/implementation-manual.pdf#page=8
+# Through June 30, 2021: base MSRP limit $60,000 (flat $500 above $60,000);
+# range brackets: <20 mi $500, 20-39 mi $1,100, 40-119 mi $1,700, 120-199 mi $2,000, >=200 mi $2,000.
+# After June 30, 2021 (effective 2021-07-01): base MSRP limit $42,000 (flat $500 above $42,000);
+# range brackets: <20 mi $500, 20-39 mi $500, 40-119 mi $1,000, 120-199 mi $1,000, >=200 mi $2,000.
+
+- name: 2021 after June 30, $60,000 car with 200 miles gets flat rebate
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 60_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # After June 30, 2021, base MSRP $60,000 > $42,000 limit, so flat $500 rebate.
+    ny_drive_clean_rebate: 500
+
+- name: 2021 after June 30, $42,000 car at the MSRP limit with 200 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 42_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # After June 30, 2021, $42,000 is at the $42,000 limit (not over it); 200 >= 200 miles gives $2,000.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2021 after June 30, $42,001 car one dollar over the MSRP limit with 200 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 42_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # After June 30, 2021, $42,001 > $42,000 limit, so flat $500 rebate.
+    ny_drive_clean_rebate: 500
+
+- name: 2021 after June 30, $30,000 car with 10 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 10
+  output:
+    # After June 30, 2021, $30,000 <= $42,000 limit; 10 miles (< 20 miles) gives $500.
+    ny_drive_clean_rebate: 500
+
+- name: 2021 after June 30, $30,000 car with 20 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 20
+  output:
+    # After June 30, 2021, $30,000 <= $42,000 limit; 20 miles (20 to 39 miles) gives $500.
+    ny_drive_clean_rebate: 500
+
+- name: 2021 after June 30, $30,000 car with 40 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 40
+  output:
+    # After June 30, 2021, $30,000 <= $42,000 limit; 40 miles (40 to 119 miles) gives $1,000.
+    ny_drive_clean_rebate: 1_000
+
+- name: 2021 after June 30, $30,000 car with 120 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 120
+  output:
+    # After June 30, 2021, $30,000 <= $42,000 limit; 120 miles (120 to 199 miles) gives $1,000.
+    ny_drive_clean_rebate: 1_000
+
+- name: 2021 after June 30, $30,000 car with 200 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # After June 30, 2021, $30,000 <= $42,000 limit; 200 miles (>= 200 miles) gives $2,000.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2021 without after-June-30 entry, $60,000 car at the MSRP limit with 200 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 60_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # Entry defaults to false (on or before June 30, 2021); $60,000 <= $60,000 limit and 200 >= 200 miles gives $2,000.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2021 without after-June-30 entry, $60,001 car one dollar over the MSRP limit with 200 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 60_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # Entry defaults to false (on or before June 30, 2021); $60,001 > $60,000 limit gives flat $500.
+    ny_drive_clean_rebate: 500
+
+- name: 2021 without after-June-30 entry, $30,000 car with 20 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 20
+  output:
+    # Entry defaults to false (on or before June 30, 2021); $30,000 <= $60,000 limit and 20 miles (20 to 39 miles) gives $1,100.
+    ny_drive_clean_rebate: 1_100
+
+- name: 2019 ignores after-June-30 entry
+  period: 2019
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 50_000
+    ny_drive_clean_vehicle_electric_range: 120
+  output:
+    # Entry applies only in 2021; 2019 uses pre-July 2021 schedule ($50,000 <= $60,000 limit, 120 miles in 120 to 199 row) -> $2,000.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2024 ignores after-June-30 entry
+  period: 2024
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 120
+  output:
+    # Entry applies only in 2021; 2024 already uses post-June 30, 2021 schedule ($30,000 <= $42,000 limit, 120 miles in 120 to 199 row) -> $1,000.
+    ny_drive_clean_rebate: 1_000
+
+- name: Household outside New York receives no rebate
+  period: 2021
+  input:
+    state_code: NJ
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_purchased_after_june_30_2021: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # New York Drive Clean rebate covers only New York households (StateCode.NY), so NJ household gets $0.
+    ny_drive_clean_rebate: 0
+
+- name: Two New York households in 2021, one with the entry and one without
+  period: 2021
+  input:
+    people:
+      buyer_after_june:
+        age: 35
+      buyer_before_july:
+        age: 35
+    tax_units:
+      tax_unit_after_june:
+        members: [buyer_after_june]
+      tax_unit_before_july:
+        members: [buyer_before_july]
+    spm_units:
+      spm_unit_after_june:
+        members: [buyer_after_june]
+      spm_unit_before_july:
+        members: [buyer_before_july]
+    households:
+      household_after_june:
+        members: [buyer_after_june]
+        state_code: NY
+        ny_drive_clean_purchased_qualifying_vehicle: true
+        ny_drive_clean_purchased_after_june_30_2021: true
+        ny_drive_clean_vehicle_cost: 60_000
+        ny_drive_clean_vehicle_electric_range: 200
+      household_before_july:
+        members: [buyer_before_july]
+        state_code: NY
+        ny_drive_clean_purchased_qualifying_vehicle: true
+        ny_drive_clean_vehicle_cost: 60_000
+        ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # First household bought after June 30, 2021 ($60,000 > $42,000 limit -> $500);
+    # second household defaults to false ($60,000 <= $60,000 limit, 200 >= 200 miles -> $2,000).
+    ny_drive_clean_rebate:
+      - 500
+      - 2_000
