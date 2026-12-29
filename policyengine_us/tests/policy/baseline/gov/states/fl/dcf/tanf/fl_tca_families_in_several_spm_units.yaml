@@ -882,6 +882,96 @@
     # Without IDs pay 12 × ($180 + $95). With IDs pay 12 × $241.
     fl_tca: [2160, 1140, 2892, 0]
 
+- name: One unit excludes the SSI child's savings
+  period: "2026"
+  input:
+    people:
+      parent_a: {age: 41, person_id: 1, pre_subsidy_rent: 9600, bank_account_assets: 500}
+      child_a: {age: 5, person_id: 2, parent_1_id: 1, stock_assets: 200}
+      recipient_a: {age: 12, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, bond_assets: 1500, survivor_benefits: 1200}
+    tax_units:
+      a: {members: [parent_a, child_a, recipient_a]}
+    spm_units:
+      a1: {members: [parent_a, child_a, recipient_a]}
+    households:
+      a: {members: [parent_a, child_a, recipient_a], state_code: FL}
+  output:
+    # DCF 2220.0409. Only $500 + $200 counts. Pay 12 × $241.
+    fl_tca: [2892]
+
+- name: SSI savings do not affect the inclusive asset limit in joined or separate families
+  period: "2026"
+  input:
+    people:
+      parent_a: {age: 36, person_id: 1, pre_subsidy_rent: 9600, receives_ssi: *all_months, bank_account_assets: 2001}
+      child_a: {age: 8, person_id: 2, parent_1_id: 1}
+      parent_b: {age: 41, person_id: 1, pre_subsidy_rent: 9600, bank_account_assets: 500}
+      child_b: {age: 5, person_id: 2, parent_1_id: 1, stock_assets: 200}
+      recipient_b: {age: 12, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, bond_assets: 1500, survivor_benefits: 1200}
+      parent_c: {age: 41, person_id: 1, pre_subsidy_rent: 9600, bank_account_assets: 1799.99}
+      child_c: {age: 5, person_id: 2, parent_1_id: 1, stock_assets: 200}
+      recipient_c: {age: 12, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, bond_assets: 1500, survivor_benefits: 1200}
+      parent_d: {age: 41, person_id: 1, pre_subsidy_rent: 9600, bank_account_assets: 1800}
+      child_d: {age: 5, person_id: 2, parent_1_id: 1, stock_assets: 200}
+      recipient_d: {age: 12, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, bond_assets: 1500, survivor_benefits: 1200}
+      parent_e: {age: 41, person_id: 1, pre_subsidy_rent: 9600, bank_account_assets: 1800.01}
+      child_e: {age: 5, person_id: 2, parent_1_id: 1, stock_assets: 200}
+      recipient_e: {age: 12, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, bond_assets: 1500, survivor_benefits: 1200}
+      parent_f: {age: 41, person_id: 1, pre_subsidy_rent: 9600, bank_account_assets: 500}
+      child_f: {age: 5, person_id: 2, parent_1_id: 1, stock_assets: 200}
+      recipient_f: {age: 12, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, bond_assets: 1500, survivor_benefits: 1200}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b, recipient_b]}
+      c: {members: [parent_c, child_c, recipient_c]}
+      d: {members: [parent_d, child_d, recipient_d]}
+      e: {members: [parent_e, child_e, recipient_e]}
+      f: {members: [parent_f, child_f, recipient_f]}
+    spm_units:
+      a1: {members: [parent_a]}
+      a2: {members: [child_a]}
+      b1: {members: [parent_b, child_b]}
+      b2: {members: [recipient_b]}
+      c1: {members: [parent_c, child_c]}
+      c2: {members: [recipient_c]}
+      d1: {members: [parent_d, child_d]}
+      d2: {members: [recipient_d]}
+      e1: {members: [parent_e, child_e]}
+      e2: {members: [recipient_e]}
+      f1: {members: [parent_f, child_f, recipient_f]}
+    households:
+      a: {members: [parent_a, child_a], state_code: FL}
+      b: {members: [parent_b, child_b, recipient_b], state_code: FL}
+      c: {members: [parent_c, child_c, recipient_c], state_code: FL}
+      d: {members: [parent_d, child_d, recipient_d], state_code: FL}
+      e: {members: [parent_e, child_e, recipient_e], state_code: FL}
+      f: {members: [parent_f, child_f, recipient_f], state_code: FL}
+  output:
+    # 12 × $180 for one or 12 × $241 for two through $2,000 (section 414.075).
+    fl_tca: [0, 2160, 2892, 0, 2892, 0, 2892, 0, 0, 0, 2892]
+
+- name: A supplied savings total includes the full amount from each linked unit
+  period: "2026"
+  input:
+    people:
+      parent_a: {age: 36, person_id: 1, pre_subsidy_rent: 9600, receives_ssi: *all_months, bank_account_assets: 2001}
+      child_a: {age: 8, person_id: 2, parent_1_id: 1}
+      parent_b: {age: 36, person_id: 1, pre_subsidy_rent: 9600}
+      child_b: {age: 8, person_id: 2, parent_1_id: 1}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    spm_units:
+      a1: {members: [parent_a], spm_unit_cash_assets: 1500}
+      a2: {members: [child_a], spm_unit_cash_assets: 501}
+      b1: {members: [parent_b, child_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: FL}
+      b: {members: [parent_b, child_b], state_code: FL}
+  output:
+    # The first family reports $2,001. The second has no savings.
+    fl_tca: [0, 0, 2892]
+
 - name: Complete IDs keep the teenager out of the other family when units join
   period: "2026"
   input:
@@ -922,3 +1012,24 @@
   output:
     # The second family pays no rent. Together they get 12 × ($241 + $158).
     fl_tca: [2892, 1896]
+
+- name: An omitted savings total still counts personal savings beside an explicit zero
+  period: "2026"
+  input:
+    people:
+      parent_a: {age: 36, person_id: 1, pre_subsidy_rent: 9600, stock_assets: 2001}
+      child_a: {age: 8, person_id: 2, parent_1_id: 1}
+      parent_b: {age: 36, person_id: 1, pre_subsidy_rent: 9600, stock_assets: 2001}
+      child_b: {age: 8, person_id: 2, parent_1_id: 1}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    spm_units:
+      a1: {members: [parent_a, child_a], spm_unit_cash_assets: 0}
+      b1: {members: [parent_b, child_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: FL}
+      b: {members: [parent_b, child_b], state_code: FL}
+  output:
+    # Only the second family has countable savings above $2,000.
+    fl_tca: [2892, 0]
