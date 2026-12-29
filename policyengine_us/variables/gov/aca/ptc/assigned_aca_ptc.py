@@ -29,10 +29,8 @@ class assigned_aca_ptc(Variable):
 
     def formula_2027(tax_unit, period, parameters):
         use_monthly = uses_coverage_month_credit(tax_unit, period)
-        annual_credit = (
-            tax_unit("aca_ptc", period)
-            * tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
-            * tax_unit("effective_takes_up_aca", period)
+        annual_credit = tax_unit("aca_ptc_for_marketplace_months", period) * tax_unit(
+            "effective_takes_up_aca", period
         )
         if not use_monthly.any():
             return annual_credit

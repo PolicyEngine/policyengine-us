@@ -9,8 +9,7 @@ def annual_used_credit(tax_unit, period, parameters):
     # family (26 CFR 1.36B-3(d)(1)(i)); an enrollee outside the tax family
     # pays their own share of the policy.
     return min_(
-        tax_unit("aca_ptc", period)
-        * tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
+        tax_unit("aca_ptc_for_marketplace_months", period),
         max_(0, tax_unit("aca_ptc_coverage_family_premium", period)),
     )
 
