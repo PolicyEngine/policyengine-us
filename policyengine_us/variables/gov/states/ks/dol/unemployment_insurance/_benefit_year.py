@@ -60,18 +60,32 @@ def leaves_out_insured_wages(person, period):
     return (person(wages, period) > 0) & (person(wages, period.last_year) <= 0)
 
 
+def valid_paid_weeks(person, period, amount):
+    """A positive payment cannot exceed the full rate times the stated weeks."""
+    count = person("ks_ui_weeks_already_paid_reported", period)
+    rate = person("ks_ui_weekly_benefit_amount", period)
+    return (
+        (amount > 0)
+        & (count > 0)
+        & (count <= person("ks_ui_max_weeks", period))
+        & (amount <= count * rate)
+    )
+
+
 def is_year_entered(person, year):
     """Return whether each person's inputs give weeks out of work or a benefit.
 
     A zero can be a blank, as has_weeks_entered says. So only a benefit above zero
-    counts. Without weeks, it counts only if the year has no weekly earnings. A week
+    counts. Without weeks, it needs a valid paid count or no weekly earnings. A week
     with earnings can have paid the full or a reduced amount, so the dollars alone don't
     show how many weeks there were.
     """
     is_entered = has_weeks_entered(person, year)
     if has_input_for_period(person.simulation, "ks_ui", year):
         paid_full_weeks = person("ks_ui_gross_weekly_earnings", year) <= 0
-        is_entered = is_entered | (paid_full_weeks & (person("ks_ui", year) > 0))
+        paid = person("ks_ui", year)
+        counted = valid_paid_weeks(person, year.offset(1), paid)
+        is_entered = is_entered | ((paid_full_weeks | counted) & (paid > 0))
     return is_entered
 
 
@@ -122,7 +136,7 @@ def leaves_paid_weeks_open(person, period):
     """
     start_day = person("unemployment_insurance_benefit_year_start_day", period)
     paid = person("ks_ui_benefits_already_paid_reported", period)
-    was_paid = (start_day < 0) & (paid > 0)
+    was_paid = (start_day < 0) & (paid > 0) & ~valid_paid_weeks(person, period, paid)
     last_year = period.last_year
     earnings = "ks_ui_gross_weekly_earnings"
     if (

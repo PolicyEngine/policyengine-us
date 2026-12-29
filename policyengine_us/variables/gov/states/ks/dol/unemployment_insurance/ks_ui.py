@@ -276,7 +276,10 @@ class ks_ui(Variable):
       claim that year describes, whatever else is entered for it. With zero weeks,
       it describes no claim either, because the zero can be a blank. A benefit
       entered in ks_ui for that year counts without weeks if the year has no weekly
-      earnings. ks_ui_weeks_already_paid says how the model counts the weeks.
+      earnings or this year's ks_ui_weeks_already_paid_reported gives a
+      consistent count. Enter that count with the actual prior dollars to
+      settle partial weeks even without last year's weeks out of work. Leave
+      the waiting week out. Dollars and weeks reduce separate limits.
     - If some of those weeks had earnings, enter last year's
       ks_ui_gross_weekly_earnings too. Left blank, every week counts as paid in full.
       Then the model takes off too much money if it works out last year's benefit
@@ -293,7 +296,7 @@ class ks_ui(Variable):
       but then it gets no less than its own amounts pay after a waiting week. So if
       the claimant had no week out of work last year, enter zero as the amount
       already paid.
-    - An amount above zero can also leave the number of paid weeks open: last year
+    - Without a valid paid count, an amount above zero can also leave the number of paid weeks open: last year
       has weekly earnings, but its start day is blank. The claim then gets what a
       blank start day would give it too, but no more than is left after the fewest
       weeks that can have paid the amount. Last year's start day and weeks out of

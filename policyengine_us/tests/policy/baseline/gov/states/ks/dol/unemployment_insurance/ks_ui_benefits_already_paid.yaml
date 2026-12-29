@@ -2158,3 +2158,163 @@
     ks_ui_max_weeks: [26, 26, 26, 26, 26]
     ks_ui_weeks_already_paid: [15, 16, 16, 16, 16]
     ks_ui: [4488, 4080, 3672, 4080, 4080]
+
+- name: Four full or eight partial weeks for the same dollars
+  period: 2026
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: -214}
+        weeks_unemployed: {2026: 9}
+        ks_ui_gross_weekly_earnings: {2026: 0}
+        ks_ui_benefits_already_paid_reported: {2026: 1632}
+      p1:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: -214}
+        weeks_unemployed: {2026: 9}
+        ks_ui_gross_weekly_earnings: {2026: 0}
+        ks_ui_benefits_already_paid_reported: {2026: 1632}
+        ks_ui_weeks_already_paid_reported: {2026: 4}
+      p2:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: -214}
+        weeks_unemployed: {2026: 9}
+        ks_ui_gross_weekly_earnings: {2026: 0}
+        ks_ui_benefits_already_paid_reported: {2026: 1632}
+        ks_ui_weeks_already_paid_reported: {2026: 8}
+      p3:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 9}
+        ks_ui_gross_weekly_earnings: {2025: 306, 2026: 0}
+        ks_ui_benefits_already_paid_reported: {2026: 1632}
+        ks_ui_weeks_already_paid_reported: {2026: 8}
+      p4:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 9}
+        ks_ui_gross_weekly_earnings: {2026: 0}
+        ks_ui_weeks_already_paid_reported: {2026: 8}
+        ks_ui: {2025: 1632}
+      p5:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2026: 9}
+        ks_ui_gross_weekly_earnings: {2025: 306, 2026: 0}
+        ks_ui_weeks_already_paid_reported: {2026: 8}
+        ks_ui: {2025: 1632}
+      p6:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: -214}
+        weeks_unemployed: {2026: 9}
+        ks_ui_gross_weekly_earnings: {2026: 0}
+        ks_ui_benefits_already_paid_reported: {2026: 1632}
+        ks_ui_weeks_already_paid_reported: {2026: 3}
+      p7:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 28800, 2026: 28800}
+        ks_ui_quarters_with_wages: {2025: 3, 2026: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: -214}
+        weeks_unemployed: {2026: 9}
+        ks_ui_gross_weekly_earnings: {2025: 306, 2026: 0}
+        ks_ui_benefits_already_paid_reported: {2026: 1632}
+        ks_ui_weeks_already_paid_reported: {2026: 8}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2025: KS, 2026: KS}
+      h1:
+        members: [p1]
+        state_code: {2025: KS, 2026: KS}
+      h2:
+        members: [p2]
+        state_code: {2025: KS, 2026: KS}
+      h3:
+        members: [p3]
+        state_code: {2025: KS, 2026: KS}
+      h4:
+        members: [p4]
+        state_code: {2025: KS, 2026: KS}
+      h5:
+        members: [p5]
+        state_code: {2025: KS, 2026: KS}
+      h6:
+        members: [p6]
+        state_code: {2025: KS, 2026: KS}
+      h7:
+        members: [p7]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # 1632 = 4 x 408 = 8 x 204. Three weeks cannot pay 1632. Eight leave 8 x 408.
+    ks_ui_benefits_already_paid: [1632, 1632, 1632, 1632, 1632, 1632, 1632, 1632]
+    ks_ui_weeks_already_paid: [4, 4, 8, 8, 8, 8, 4, 8]
+    ks_ui: [3672, 3672, 3264, 3264, 3264, 3264, 3672, 3264]
+
+- name: The dollar ceiling needs actual prior payments even with a paid count
+  period: 2026
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 12240, 2026: 12240}
+        ks_ui_quarters_with_wages: {2025: 2, 2026: 2}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2025: 9, 2026: 7}
+        ks_ui_gross_weekly_earnings: {2026: 0}
+      p1:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 12240, 2026: 12240}
+        ks_ui_quarters_with_wages: {2025: 2, 2026: 2}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2025: 9, 2026: 7}
+        ks_ui_gross_weekly_earnings: {2026: 0}
+        ks_ui_benefits_already_paid_reported: {2026: 1632}
+        ks_ui_weeks_already_paid_reported: {2026: 8}
+      p2:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 12240, 2026: 12240}
+        ks_ui_quarters_with_wages: {2025: 2, 2026: 2}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2025: 9, 2026: 7}
+        ks_ui_gross_weekly_earnings: {2025: 306, 2026: 0}
+      p3:
+        ks_ui_high_quarter_wages: {2025: 9600, 2026: 9600}
+        ks_ui_base_period_wages: {2025: 12240, 2026: 12240}
+        ks_ui_quarters_with_wages: {2025: 2, 2026: 2}
+        unemployment_insurance_benefit_year_start_day: {2025: 152, 2026: -214}
+        weeks_unemployed: {2025: 9, 2026: 7}
+        ks_ui_gross_weekly_earnings: {2026: 0}
+        ks_ui_weeks_already_paid_reported: {2026: 8}
+    households:
+      h0:
+        members: [p0]
+        state_code: {2025: KS, 2026: KS}
+      h1:
+        members: [p1]
+        state_code: {2025: KS, 2026: KS}
+      h2:
+        members: [p2]
+        state_code: {2025: KS, 2026: KS}
+      h3:
+        members: [p3]
+        state_code: {2025: KS, 2026: KS}
+  output:
+    # 12240 / 3 = 4080. Subtract 8 x 408 without prior pay information, or 8 x 204.
+    ks_ui_benefits_already_paid: [3264, 1632, 1632, 3264]
+    ks_ui_weeks_already_paid: [8, 8, 8, 8]
+    ks_ui: [816, 2448, 2448, 816]
