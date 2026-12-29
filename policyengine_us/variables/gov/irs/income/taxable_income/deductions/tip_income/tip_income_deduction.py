@@ -30,17 +30,13 @@ def own_business_tips(person, period, tips):
         axis=0,
     )
     wages = max_(0, person("employment_income", period))
-    p = person.simulation.tax_benefit_system.parameters(
-        period
-    ).gov.irs.deductions.tip_income
-    if p.in_effect and p.sstb_transition_relief:
-        wages = max_(
-            wages,
-            max_(
-                person("irs_employment_income", period),
-                person("payroll_tax_gross_wages", period),
-            ),
+    relief = person("tip_income_sstb_transition_relief_applies", period)
+    if np.any(relief):
+        other_wages = max_(
+            person("irs_employment_income", period),
+            person("payroll_tax_gross_wages", period),
         )
+        wages = where(relief, max_(wages, other_wages), wages)
     return where(
         reported >= 0,
         min_(reported, tips),
@@ -64,12 +60,9 @@ def tips_outside_excluded_employer(person, period):
     )
     amount = person("sstb_employer_tip_income", period)
     excluded = person("tipped_employer_is_sstb", period)
-    p = person.simulation.tax_benefit_system.parameters(
-        period
-    ).gov.irs.deductions.tip_income
     claims_relief = (
         requirement_entered(person, period)
-        or (p.in_effect and p.sstb_transition_relief)
+        | person("tip_income_sstb_transition_relief_applies", period)
     ) & person(REQUIREMENT, period)
     # Assign tips to wages only once, before removing any employee tips.
     job_tips = max_(0, tips - known_business)

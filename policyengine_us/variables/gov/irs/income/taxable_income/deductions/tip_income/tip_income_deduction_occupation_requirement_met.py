@@ -42,7 +42,23 @@ class tip_income_deduction_occupation_requirement_met(Variable):
         p = parameters(period).gov.irs.deductions.tip_income
         code = person("treasury_tipped_occupation_code", period)
         in_listed_occupation = np.isin(code, p.listed_occupation_codes)
+        relief = person("tip_income_sstb_transition_relief_applies", period)
+        return in_listed_occupation & (
+            relief | ~is_sstb_for_tip_income_deduction(person, period)
+        )
+
+
+class tip_income_sstb_transition_relief_applies(Variable):
+    value_type = bool
+    entity = Person
+    label = "IRS transition relief applies to the tipped occupation"
+    definition_period = YEAR
+    reference = "https://www.irs.gov/pub/irs-drop/n-25-69.pdf#page=15"
+
+    def formula(person, period, parameters):
         # Candidate: us:qualified-tips-sstb-transition
-        if p.in_effect and p.sstb_transition_relief:
-            return in_listed_occupation
-        return in_listed_occupation & ~is_sstb_for_tip_income_deduction(person, period)
+        p = parameters(period).gov.irs.deductions.tip_income
+        if not (p.in_effect and p.sstb_transition_relief):
+            return False
+        code = person("treasury_tipped_occupation_code", period)
+        return np.isin(code, p.listed_occupation_codes)
