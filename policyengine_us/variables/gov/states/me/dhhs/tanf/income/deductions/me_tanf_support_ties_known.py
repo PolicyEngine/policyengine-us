@@ -25,8 +25,10 @@ class me_tanf_support_ties_known(Variable):
         member = np.zeros(person.count, dtype=bool)
         supported = np.zeros(person.count, dtype=bool)
         dependent = np.zeros(person.count, dtype=bool)
+        adult = np.zeros(person.count, dtype=bool)
         limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         for month in period.get_subperiods(MONTH):
+            adult |= person("age_in_month", month) >= limit.non_student
             dependent |= dependent_children(person, month, limit)
             included = person("me_tanf_is_assistance_unit_member", month)
             member |= included
@@ -34,7 +36,7 @@ class me_tanf_support_ties_known(Variable):
                 "me_tanf_excluded_from_assistance_group", month
             )
         rows, _, uncertain = support_rows(
-            spm_unit, period, limit, member, supported, dependent, check=True
+            spm_unit, period, adult, member, supported, dependent, check=True
         )
         # Each distinct set needs a separate chart. No adult may fund two.
         groups = np.unique(rows, axis=0)
@@ -50,17 +52,16 @@ def dependent_children(person, month, limit):
     return dependent & ~(adult & parent)
 
 
-def support_rows(spm_unit, year, limit, member, supported, dependent, check=False):
-    """Return sorted supporter indices for each person and flag unresolved ties."""
+def support_rows(spm_unit, year, adult, member, supported, dependent, check=False):
+    """Return sorted supporter indices for each person and flag unresolved ties.
+
+    `adult` says who is one in the month, or in any month of the year.
+    """
     person = spm_unit.members
     units = spm_unit.members_entity_id
-    age = person("age", year)
-    adult = member & (age >= limit.non_student)
-    rows = np.stack(list(household_member_indices(person)), axis=1)
-    valid = (rows >= 0) & (rows != np.arange(person.count)[:, None])
-    eligible = (
-        valid & adult[rows] & (units[rows] == units[:, None]) & supported[:, None]
-    )
+    rows, valid, older, named, complete, grandparent = home_ties(person, year)
+    able = member & adult
+    eligible = valid & able[rows] & (units[rows] == units[:, None]) & supported[:, None]
     couples = person.marital_unit.reference_entity.members_entity_id
     pair = person.marital_unit.nb_persons() == 2
     filer = person("is_tax_unit_head_or_spouse", year)
@@ -85,20 +86,12 @@ def support_rows(spm_unit, year, limit, member, supported, dependent, check=Fals
     spouse = partners.any(axis=1)
     child = supported & ~spouse & dependent
 
-    named = (rows == first[:, None]) | (rows == second[:, None])
-    complete = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
-    possible = (
-        valid
-        & (age[rows] >= age[:, None] + PARENT_AGE_GAP)
-        & (named | ~complete[:, None])
-    )
-    candidates = np.bincount(rows[possible], minlength=person.count)
+    possible = older & (named | ~complete[:, None])
+    # A child whose ID names somebody is in their count at any age.
+    candidates = np.bincount(rows[possible | named], minlength=person.count)
     count = person("own_children_in_household", year)
-    grandparent = person("is_grandparent_raising_grandchild", year)
     full = (count > 0) & (count >= candidates) & ~grandparent
-    parents = (
-        valid & (named | (possible & full[rows])) & (age[rows] >= limit.non_student)
-    )
+    parents = (named | (possible & full[rows])) & adult[rows]
     supporters = partners | (eligible & child[:, None] & parents)
     result = np.where(supporters, rows, -1)
     result.sort(axis=1)
@@ -123,23 +116,39 @@ def support_rows(spm_unit, year, limit, member, supported, dependent, check=Fals
     return result, spouse, uncertain
 
 
-def may_live_with_parent(person, year, limit):
-    """Whether the entries leave open that an adult at home is a parent.
+def home_ties(person, year):
+    """Who else is at home, who is old enough to be a parent, and who is named as one.
 
-    They rule out somebody who reports no own child, whose own children are all
-    named by parent IDs, or who raises a grandchild.
+    Also says who raises a grandchild. A child who names two other parents explains
+    that entry, so it says nothing about the other children at home.
     """
     age = person("age", year)
     rows = np.stack(list(household_member_indices(person)), axis=1)
     valid = (rows >= 0) & (rows != np.arange(person.count)[:, None])
     older = valid & (age[rows] >= age[:, None] + PARENT_AGE_GAP)
+    first, second = co_resident_parent_indices(person, year)
+    named = valid & ((rows == first[:, None]) | (rows == second[:, None]))
+    complete = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    of_others = older & (complete & person("is_child", year))[:, None] & ~named
+    explained = np.bincount(rows[of_others], minlength=person.count) > 0
+    grandparent = person("is_grandparent_raising_grandchild", year) & ~explained
+    return rows, valid, older, named, complete, grandparent
+
+
+def may_live_with_parent(person, year, adult):
+    """Whether the entries leave open that an adult at home is a parent.
+
+    They rule out somebody who reports no own child, whose own children are all
+    named by parent IDs, or who raises a grandchild.
+    """
+    rows, _, older, _, _, grandparent = home_ties(person, year)
     count = person("own_children_in_household", year)
     ruled_out = (
         reported_nonparent(person, year)
         | ((count > 0) & (linked_child_count(person, year) >= count))
-        | person("is_grandparent_raising_grandchild", year)
+        | grandparent
     )
-    open_parent = (age >= limit.non_student) & ~ruled_out
+    open_parent = adult & ~ruled_out
     return (older & open_parent[rows]).any(axis=1)
 
 

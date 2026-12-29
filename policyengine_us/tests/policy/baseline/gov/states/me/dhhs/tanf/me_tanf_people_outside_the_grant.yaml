@@ -1096,7 +1096,8 @@
     households:
       group0: {members: [adult, younger, other, child], state_code: ME}
   output:
-    # The entries don't settle who is whose parent, so main's amount stands.
+    # 2020 is before the rule of June 2024. $13,776 / 12 = $1,148 a month less the
+    # disregard leaves $520, and nothing comes off for the child on SSI.
     me_tanf: 5252
 
 - name: SSI spouse filing separately in 2026.
@@ -1172,7 +1173,8 @@
     households:
       group0: {members: [adult, child, younger], state_code: ME}
   output:
-    # The entries don't settle who is whose parent, so main's amount stands.
+    # 2020 is before the rule of June 2024. The child names the grandparent, but
+    # nothing comes off for the child on SSI.
     me_tanf: 2970
 
 - name: Excluded aunt claiming the child in 2026.
@@ -1775,7 +1777,8 @@
     households:
       g0: {members: [a, b, c, d, e], state_code: ME}
   output:
-    # The entries don't settle who is whose parent, so main's amount stands.
+    # Both adults support the first child and one of them the second child too. One
+    # income can't be split between two needs, so each return's own allocation stands.
     me_tanf: 11082
 
 - name: Overlapping supporters in 2024

@@ -70,7 +70,9 @@ def _claim_income(spm_unit, period, gov):
         return 0
     limit = gov.hhs.tanf.cash.eligibility.age_limit
     filer = person("is_tax_unit_head_or_spouse", year)
-    claimant = excluded & filer & (person("age", year) >= limit.non_student)
+    adult = person("age_in_month", period) >= limit.non_student
+    # The income of a relative whose spouse is in the grant counts already.
+    claimant = excluded & filer & adult & ~counts_income(person, period)
     dependent = (
         person("me_tanf_is_assistance_unit_member", period)
         & person("is_tax_unit_dependent", year)
@@ -82,7 +84,7 @@ def _claim_income(spm_unit, period, gov):
     identified = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
     all_nonparents = ~person.tax_unit.any(
         filer & ~reported_nonparent(person, year)
-    ) & ~may_live_with_parent(person, year, limit)
+    ) & ~may_live_with_parent(person, year, adult)
     claimed = person.tax_unit.any(claimant) & no_parent & (identified | all_nonparents)
     children = spm_unit.sum(dependent & claimed).astype(int)
     return rate * chart_amount(tanf, tanf.standard_of_need, children, True)

@@ -94,9 +94,11 @@ def _support_at_home(spm_unit, period, parameters, member, supported, income):
     units = spm_unit.members_entity_id
     gov = parameters(period).gov
     limit = gov.hhs.tanf.cash.eligibility.age_limit
-    dependent = dependent_children(spm_unit.members, period, limit)
+    person = spm_unit.members
+    dependent = dependent_children(person, period, limit)
+    adult = person("age_in_month", period) >= limit.non_student
     rows, spouse, _ = support_rows(
-        spm_unit, period.this_year, limit, member, supported, dependent
+        spm_unit, period.this_year, adult, member, supported, dependent
     )
     valid = rows[:, -1] >= 0
     if not np.any(valid):
