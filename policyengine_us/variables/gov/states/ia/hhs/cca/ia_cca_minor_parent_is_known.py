@@ -24,6 +24,10 @@ class ia_cca_minor_parent_is_known(Variable):
     entity = SPMUnit
     label = "Parent ids show if a minor parent applies for Iowa CCA"
     documentation = """
+    From January 2023, enter parent_1_id and parent_2_id for both parents
+    at home, including the father. Name the teen on each of the teen's
+    children, even outside paid care. Enter unrelated filers in separate
+    tax units. A child count alone cannot identify a parent.
     This is true if a child is in paid care and parent ids show whether that
     child's parent is a minor in the SPM unit. The minors in question have a
     child in the household or are out of school. This is false if one of them
@@ -41,13 +45,15 @@ class ia_cca_minor_parent_is_known(Variable):
     definition_period = MONTH
     defined_for = StateCode.IA
     reference = [
+        "https://www.legis.iowa.gov/docs/iac/chapter/01-11-2023.441.170.pdf#page=4",
+        "https://www.legis.iowa.gov/docs/code/599.1.pdf",
         "https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=2",
         "https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=4",
         "https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=5",
         "https://www.legis.iowa.gov/docs/code/237A.13.pdf",
     ]
 
-    def formula(spm_unit, period, parameters):
+    def formula_2023_01_01(spm_unit, period, parameters):
         year = period.this_year
         p = parameters(period).gov.states.ia.hhs.cca
         person = spm_unit.members
@@ -55,7 +61,6 @@ class ia_cca_minor_parent_is_known(Variable):
         in_care = is_in_paid_care(person, period)
         has_linked_child = minor & (child_count(person, year) > 0)
         reports_child = has_unlinked_child(person, period)
-        # Before 2027, the earnings of a minor out of school counted.
         is_out_of_school = (
             minor
             & (person("age", year) >= p.eligibility.child_age_limit)
@@ -107,8 +112,7 @@ class ia_cca_minor_parent_is_known(Variable):
             minor & (own_children_in_care == spm_unit.project(minors_children))
         )
         return (
-            p.income.count_minor_parent_earnings
-            & spm_unit.any(has_linked_child | may_have_unlinked_child)
+            spm_unit.any(has_linked_child | may_have_unlinked_child)
             & spm_unit.any(in_care)
             & ~is_unclear
             & ~spm_unit.any(is_open)

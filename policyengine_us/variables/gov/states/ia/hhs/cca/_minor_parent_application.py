@@ -63,14 +63,13 @@ def is_young(person, period, parameters):
 
 
 def is_minor(person, period, parameters):
-    """Whether each person is a minor and not a tax unit head or spouse.
-
-    Through 2026, the ages are those of the children whose earnings don't count,
-    with a higher age for a full-time student.
-    """
-    return is_young(person, period, parameters) & ~person(
-        "is_tax_unit_head_or_spouse", period.this_year
-    )
+    """Identify dependent minors by age (Iowa Code 599.1), independently of wages."""
+    year = period.this_year
+    if period.start.year < 2023:
+        return is_young(person, period, parameters) & ~person(
+            "is_tax_unit_head_or_spouse", year
+        )
+    return ~person("is_adult", year) & ~person("is_tax_unit_head_or_spouse", year)
 
 
 def is_of_age(person, period, parameters):
@@ -264,8 +263,9 @@ def minor_parent_family(person, period, parameters):
     """Return the parents and all members of a minor parent's own family.
 
     The family is the parents of the minor's child in care and those parents'
-    children, except a child who lives with another parent outside this
-    application (Employees' Manual 13-G, pages 55 and 56).
+    children. The minor's own children count even in free care. A partner's
+    other child living with both parents belongs with those parents instead
+    (Employees' Manual 13-G, pages 55 and 56).
     """
     year = period.this_year
     minors_child_in_care = (
@@ -277,7 +277,8 @@ def minor_parent_family(person, period, parameters):
     child = is_child_of(person, year, is_parent) & ~is_child_of(
         person, year, ~is_parent
     )
-    return is_parent, is_parent | child
+    applying_minor = is_parent & is_minor(person, period, parameters)
+    return is_parent, is_parent | child | is_child_of(person, year, applying_minor)
 
 
 def is_in_adults_family(person, period, parameters):
@@ -308,7 +309,15 @@ def is_in_adults_family(person, period, parameters):
     is_partner = child_count(person, year, is_child_of(person, year, belongs)) > 0
     in_split_family = ~on_minors_application & (belongs | ~is_partner)
     is_split = person.spm_unit("ia_cca_minor_parent_is_known", period)
-    return ~person("ia_cca_outside_family", period) & (in_split_family | ~is_split)
+    # A common baby links the teen to the partner, but not to the
+    # partner's other application when the teen's own family is outside.
+    outside = person("ia_cca_outside_family", period)
+    separate_teen = (
+        is_minor(person, period, parameters)
+        & is_child_of(person, year, outside)
+        & (child_count(person, year, on_minors_application) > 0)
+    )
+    return ~outside & ((in_split_family & ~separate_teen) | ~is_split)
 
 
 def yearly_income(person, period, parameters, counts_earnings):
@@ -342,11 +351,11 @@ def adults_yearly_income(spm_unit, period, parameters):
     year = period.this_year
     person = spm_unit.members
     in_family = is_in_adults_family(person, period, parameters)
-    is_single_child = is_child_of(person, year, in_family) & (
-        _ssi_spouse_index(person, year) < 0
-    )
-    counts_earnings = is_of_age(person, period, parameters) & ~(
-        is_single_child & is_young(person, period, parameters)
+    single = _ssi_spouse_index(person, year) < 0
+    dependent = ~person("is_tax_unit_head_or_spouse", year)
+    child = is_child_of(person, year, in_family)
+    counts_earnings = ~(
+        single & (dependent | child) & is_young(person, period, parameters)
     )
     return spm_unit.sum(
         yearly_income(person, period, parameters, counts_earnings) * in_family

@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application import (
     income_limit_rate,
     is_within_fpg_limit,
+    is_young,
     minor_parent_family,
     needs_aid,
     parents_meet_need,
@@ -31,7 +32,7 @@ class ia_cca_minor_parent_benefit(Variable):
     unit = USD
     label = "Iowa CCA benefit on a minor parent's application"
     documentation = """
-    From January 2027, the parent on an application is the parent of the child
+    From January 2023, the parent on an application is the parent of the child
     in care. For a minor parent, only the income and size of that parent's own
     family count. This is zero unless parent ids show that a minor's child is
     in paid care.
@@ -73,8 +74,15 @@ class ia_cca_minor_parent_benefit(Variable):
             spm_unit, period, is_parent, spm_unit.project(min_hours)
         )
 
+        # 170.2(1)(d)(13) and (35) exclude wages through 14, or 18 for
+        # full-time students, until the applying-parent exception takes effect.
+        counts_earnings = where(
+            p.income.count_minor_parent_earnings,
+            is_parent,
+            ~is_young(person, period, parameters),
+        )
         income = spm_unit.sum(
-            yearly_income(person, period, parameters, is_parent) * in_family
+            yearly_income(person, period, parameters, counts_earnings) * in_family
         )
         within_smi = income <= annual_smi_cap(spm_unit, period, parameters, size)
         income_eligible, basic_care_eligible = [
