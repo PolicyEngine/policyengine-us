@@ -889,7 +889,7 @@
       2026-01: [true, false, true]
     ar_tea: 1_944
 
-# Release restores the third member. $162 + 11 x $204 = $2,406.
+# January's 31 days are within the 45 days in 20 CAR § 502-403(c)(4)(A). All three count for 12 x $204 = $2,448.
 - name: A father spends January in jail and returns in February
   period: 2026
   input:
@@ -912,9 +912,9 @@
       home: {members: [mother, father, child], state_code: AR}
   output:
     ar_tea:
-      2026-01: 162
+      2026-01: 204
       2026-02: 204
-      2026: 2_406
+      2026: 2_448
 
 # Neither flag alone establishes full-month custody. Each family gets 12 x $204.
 - name: Short jail stays and public institution residence alone leave the grant unchanged
@@ -953,8 +953,8 @@
       father:
         age: 36
         person_id: 2
-        is_incarcerated: true
-        ssi_in_public_institution_full_month: true
+        is_incarcerated: {2026-01: true, 2026-02: true}
+        ssi_in_public_institution_full_month: {2026-01: true, 2026-02: true}
         tanf_gross_earned_income: 1_000
         bank_account_assets: {2026: 3_001}
       child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}

@@ -1,0 +1,358 @@
+# 20 CAR §§ 502-402, 502-403(c)(4)(A) and 502-519. Two full months exceed
+# 45 days. Two grants of $162 and ten of $204 total $2,364.
+- name: Two full months in jail leave two members until March
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      father:
+        age: 36
+        person_id: 2
+        is_incarcerated: {2026-01: true, 2026-02: true}
+        ssi_in_public_institution_full_month: {2026-01: true, 2026-02: true}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      unit1: {members: [mother, father, child]}
+    marital_units:
+      unit1: {members: [mother, father]}
+      unit2: {members: [child]}
+    spm_units:
+      unit1: {members: [mother, father, child]}
+    households:
+      home1: {members: [mother, father, child], state_code: AR}
+  output:
+    ar_tea:
+      2026-01: 162
+      2026-02: 162
+      2026-03: 204
+      2026: 2_364
+
+- name: January and March in jail are separate temporary absences
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      father:
+        age: 36
+        person_id: 2
+        is_incarcerated: {2026-01: true, 2026-03: true}
+        ssi_in_public_institution_full_month: {2026-01: true, 2026-03: true}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      unit1: {members: [mother, father, child]}
+    marital_units:
+      unit1: {members: [mother, father]}
+      unit2: {members: [child]}
+    spm_units:
+      unit1: {members: [mother, father, child]}
+    households:
+      home1: {members: [mother, father, child], state_code: AR}
+  output:
+    ar_tea: 2_448
+
+- name: December and January in jail are consecutive across years
+  period: 2026
+  input:
+    people:
+      mother: {age: {2025: 34, 2026: 35}, person_id: {2025: 1, 2026: 1}}
+      father:
+        age: {2025: 35, 2026: 36}
+        person_id: {2025: 2, 2026: 2}
+        is_incarcerated: {2025-12: true, 2026-01: true}
+        ssi_in_public_institution_full_month: {2025-12: true, 2026-01: true}
+      child: {age: {2025: 7, 2026: 8}, person_id: {2025: 3, 2026: 3}, parent_1_id: {2025: 1, 2026: 1}, parent_2_id: {2025: 2, 2026: 2}}
+    tax_units:
+      unit1: {members: [mother, father, child]}
+    marital_units:
+      unit1: {members: [mother, father]}
+      unit2: {members: [child]}
+    spm_units:
+      unit1: {members: [mother, father, child]}
+    households:
+      home1: {members: [mother, father, child], state_code: {2025: AR, 2026: AR}}
+  output:
+    ar_tea:
+      2025-12: 162
+      2026-01: 162
+      2026-02: 204
+      2026: 2_406
+
+- name: One month in jail leaves 800 dollars of countable earnings above the 513 dollar limit
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      father:
+        age: 36
+        person_id: 2
+        is_incarcerated: {2026-01: true}
+        ssi_in_public_institution_full_month: {2026-01: true}
+        tanf_gross_earned_income: {2026-01: 1_000}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      unit1: {members: [mother, father, child]}
+    marital_units:
+      unit1: {members: [mother, father]}
+      unit2: {members: [child]}
+    spm_units:
+      unit1: {members: [mother, father, child]}
+    households:
+      home1: {members: [mother, father, child], state_code: AR}
+  output:
+    ar_tea_countable_income: {2026-01: 800}
+    ar_tea: {2026-01: 0}
+
+- name: Grandmother claims the child whose only resident parent is in jail
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 56, person_id: 4}
+      daughter:
+        age: 31
+        person_id: 5
+        parent_1_id: 4
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      grandchild: {age: 7, person_id: 6, parent_1_id: 5, parent_2_id: 99}
+    tax_units:
+      unit1: {members: [grandmother, grandchild]}
+      unit2: {members: [daughter]}
+    marital_units:
+      unit1: {members: [grandmother]}
+      unit2: {members: [daughter]}
+      unit3: {members: [grandchild]}
+    spm_units:
+      unit1: {members: [grandmother, daughter, grandchild]}
+    households:
+      home1: {members: [grandmother, daughter, grandchild], state_code: AR}
+  output:
+    ar_tea: 1_944
+
+- name: The only resident parent claims the child while in jail
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 56, person_id: 4}
+      daughter:
+        age: 31
+        person_id: 5
+        parent_1_id: 4
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      grandchild: {age: 7, person_id: 6, parent_1_id: 5, parent_2_id: 99}
+    tax_units:
+      unit1: {members: [grandmother]}
+      unit2: {members: [daughter, grandchild]}
+    marital_units:
+      unit1: {members: [grandmother]}
+      unit2: {members: [daughter]}
+      unit3: {members: [grandchild]}
+    spm_units:
+      unit1: {members: [grandmother, daughter, grandchild]}
+    households:
+      home1: {members: [grandmother, daughter, grandchild], state_code: AR}
+  output:
+    ar_tea: 1_944
+
+- name: Grandmother and daughter each earn 1000 dollars a month while the daughter is in jail
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 56, person_id: 4, tanf_gross_earned_income: 12_000}
+      daughter:
+        age: 31
+        person_id: 5
+        parent_1_id: 4
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+        tanf_gross_earned_income: 12_000
+      grandchild: {age: 7, person_id: 6, parent_1_id: 5, parent_2_id: 99}
+    tax_units:
+      unit1: {members: [grandmother, grandchild]}
+      unit2: {members: [daughter]}
+    marital_units:
+      unit1: {members: [grandmother]}
+      unit2: {members: [daughter]}
+      unit3: {members: [grandchild]}
+    spm_units:
+      unit1: {members: [grandmother, daughter, grandchild]}
+    households:
+      home1: {members: [grandmother, daughter, grandchild], state_code: AR}
+  output:
+    ar_tea: 0
+
+- name: A mother on SSI still cares for the child while the father is in jail
+  period: 2026
+  input:
+    people:
+      mom: {age: 35, person_id: 7, receives_ssi: true}
+      dad:
+        age: 36
+        person_id: 8
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      kid: {age: 8, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units:
+      unit1: {members: [mom, dad, kid]}
+    marital_units:
+      unit1: {members: [mom, dad]}
+      unit2: {members: [kid]}
+    spm_units:
+      unit1: {members: [mom, dad, kid]}
+    households:
+      home1: {members: [mom, dad, kid], state_code: AR}
+  output:
+    ar_tea: 972
+
+- name: A stepfather cares for the child while the mother is in jail
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 35
+        person_id: 1
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      stepfather: {age: 36, person_id: 2}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      unit1: {members: [mother, stepfather, child]}
+    marital_units:
+      unit1: {members: [mother, stepfather]}
+      unit2: {members: [child]}
+    spm_units:
+      unit1: {members: [mother, stepfather, child]}
+    households:
+      home1: {members: [mother, stepfather, child], state_code: AR}
+  output:
+    ar_tea: 1_944
+
+- name: The grandmother joins and savings of the grandfather in jail stay out
+  period: 2026
+  input:
+    people:
+      grandfather:
+        age: 57
+        person_id: 1
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+        bank_account_assets: 3_500
+      grandmother: {age: 54, person_id: 2}
+      grandchild: {age: 6, person_id: 3, parent_1_id: 98, parent_2_id: 99}
+    tax_units:
+      unit1: {members: [grandfather, grandmother, grandchild]}
+    marital_units:
+      unit1: {members: [grandfather, grandmother]}
+      unit2: {members: [grandchild]}
+    spm_units:
+      unit1: {members: [grandfather, grandmother, grandchild]}
+    households:
+      home1: {members: [grandfather, grandmother, grandchild], state_code: AR}
+  output:
+    ar_tea: 1_944
+
+- name: The only caretaker is a grandfather in jail
+  period: 2026
+  input:
+    people:
+      grandfather:
+        age: 57
+        person_id: 1
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      grandchild: {age: 6, person_id: 3, parent_1_id: 98, parent_2_id: 99}
+    tax_units:
+      unit1: {members: [grandfather, grandchild]}
+    marital_units:
+      unit1: {members: [grandfather]}
+      unit2: {members: [grandchild]}
+    spm_units:
+      unit1: {members: [grandfather, grandchild]}
+    households:
+      home1: {members: [grandfather, grandchild], state_code: AR}
+  output:
+    ar_tea: 1_944
+
+- name: Two families sharing an SPM unit keep the five person grant
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, parent_1_id: 97}
+      father:
+        age: 36
+        person_id: 2
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      sister: {age: 32, person_id: 4, parent_1_id: 97}
+      cousin: {age: 5, person_id: 5, parent_1_id: 4, parent_2_id: 98}
+    tax_units:
+      unit1: {members: [mother, father, child]}
+      unit2: {members: [sister, cousin]}
+    marital_units:
+      unit1: {members: [mother, father]}
+      unit2: {members: [child]}
+      unit3: {members: [sister]}
+      unit4: {members: [cousin]}
+    spm_units:
+      unit1: {members: [mother, father, child, sister, cousin]}
+    households:
+      home1: {members: [mother, father, child, sister, cousin], state_code: AR}
+  output:
+    ar_tea_has_other_family: true
+    ar_tea:
+      2026-01: 286
+      2026: 3_432
+
+- name: Separate homes keep their own custody periods and caretaker decisions
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1}
+      father:
+        age: 36
+        person_id: 2
+        is_incarcerated: {2026-01: true, 2026-02: true}
+        ssi_in_public_institution_full_month: {2026-01: true, 2026-02: true}
+      child: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      grandmother: {age: 56, person_id: 4}
+      daughter:
+        age: 31
+        person_id: 5
+        parent_1_id: 4
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      grandchild: {age: 7, person_id: 6, parent_1_id: 5, parent_2_id: 99}
+      mom: {age: 35, person_id: 7, receives_ssi: true}
+      dad:
+        age: 36
+        person_id: 8
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      kid: {age: 8, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units:
+      unit1: {members: [mother, father, child]}
+      unit2: {members: [grandmother, grandchild]}
+      unit3: {members: [daughter]}
+      unit4: {members: [mom, dad, kid]}
+    marital_units:
+      unit1: {members: [mother, father]}
+      unit2: {members: [child]}
+      unit3: {members: [grandmother]}
+      unit4: {members: [daughter]}
+      unit5: {members: [grandchild]}
+      unit6: {members: [mom, dad]}
+      unit7: {members: [kid]}
+    spm_units:
+      unit1: {members: [mother, father, child]}
+      unit2: {members: [grandmother, daughter, grandchild]}
+      unit3: {members: [mom, dad, kid]}
+    households:
+      home1: {members: [mother, father, child], state_code: AR}
+      home2: {members: [grandmother, daughter, grandchild], state_code: AR}
+      home3: {members: [mom, dad, kid], state_code: AR}
+  output:
+    ar_tea:
+      2026-01: [162, 162, 81]
+      2026-03: [204, 162, 81]
+      2026: [2_364, 1_944, 972]

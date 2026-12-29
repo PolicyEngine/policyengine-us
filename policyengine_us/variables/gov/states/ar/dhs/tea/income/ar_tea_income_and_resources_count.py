@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
-    in_custody_all_month,
+    excluded_for_long_custody,
     outside_minor_parent_application,
     parent_or_stepparent,
     receives_ssi,
@@ -31,7 +31,7 @@ class ar_tea_income_and_resources_count(Variable):
         ssi = p.payment_standard.excludes_ssi_recipients & receives_ssi(person, period)
         resident_parent = parent_or_stepparent(
             person, period, p.eligibility
-        ) & ~in_custody_all_month(person, period)
+        ) & ~excluded_for_long_custody(person, period, p.eligibility)
         # 20 CAR § 502-510(a)(6): the income of a minor parent's own parents
         # doesn't count when they are left out of the application.
         outside = outside_minor_parent_application(person, period)
