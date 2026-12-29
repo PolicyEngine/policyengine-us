@@ -14,9 +14,9 @@ class tipped_employer_is_sstb(Variable):
         "an employer. If true, tips from the job don't count toward the "
         "federal tip income deduction. Tips from the person's own business "
         "(self_employment_tip_income) still follow the rule for businesses. "
-        "Each spouse has an entry of their own. "
-        "False is also the value for a blank entry, and it changes nothing: "
-        "the model then assumes an eligible employer wherever it did before. "
+        "On a joint return, true for one spouse identifies the other's "
+        "employer as allowed unless both enter true. Otherwise false and "
+        "blank leave the employer unknown. "
         "There are two reasons. Few employees have such an employer: at most "
         "about one in seven in the 11 occupations listed in "
         "gov.irs.deductions.tip_income.employee_occupation_groups, by the US "
@@ -27,9 +27,10 @@ class tipped_employer_is_sstb(Variable):
         "occupations until January 1 of the year after final regulations on "
         "this test. Entering tip_income_deduction_occupation_requirement_met "
         "as true claims that relief and overrides this entry. "
-        "If a person has several employers and only some are in such a trade, "
-        "leave this entry blank and leave those employers' tips out of "
-        "tip_income."
+        "With mixed employers, include all tips in tip_income and enter "
+        "sstb_employer_tip_income for the excluded portion instead. With an "
+        "own business, also enter self_employment_tip_income. Without that "
+        "split, tips are assigned to wages first."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/224#d_2_B",
