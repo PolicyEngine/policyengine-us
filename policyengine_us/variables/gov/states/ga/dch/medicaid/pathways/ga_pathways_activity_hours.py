@@ -1,8 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.sparse_overrides import with_reported_value
-from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.meets_snap_abawd_work_requirements import (
-    meets_snap_abawd_work_activity,
-)
 
 
 class ga_pathways_activity_hours(Variable):
@@ -76,8 +73,8 @@ class ga_pathways_activity_hours(Variable):
             "is_snap_workfare_participant", year
         )
         if p.snap_work_activity_counts and snap_participant.any():
-            compliant = snap_participant & meets_snap_abawd_work_activity(
-                person, period, parameters
+            compliant = snap_participant & person(
+                "is_fulfilling_snap_abawd_work_requirement", period
             )
             hours = max_(hours, compliant * p.required_hours)
         return with_reported_value(person, period, "ga_pathways_activity_hours", hours)

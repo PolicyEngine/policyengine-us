@@ -54,6 +54,7 @@ from policyengine_core.parameters.operations.propagate_parameter_metadata import
 from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
+from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
@@ -1517,6 +1518,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
             )
             if normalized_households is not None:
                 situation = {**situation, "households": normalized_households}
+            situation = record_alaska_pfd_input_sources(situation, default_period)
+            people = situation["people"]
             migrated_people, migrated_axes = _enter_inputs_before_response(
                 people, situation.get("axes"), default_period, self
             )
@@ -4652,6 +4655,9 @@ def _backfill_state_code_from_str(simulation):
     state_code_str = simulation.get_holder(source)
     for known_period in state_code_str.get_known_periods():
         array = state_code_str.get_array(known_period)
+        # A sparse string array can have other geography inputs on its omitted rows.
+        if (array == "").any():
+            continue
         simulation.set_input(target, known_period, StateCode.encode(array))
         state_code_str.delete_arrays(known_period)
 

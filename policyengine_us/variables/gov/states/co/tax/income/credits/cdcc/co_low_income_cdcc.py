@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    covered_children_charges,
+)
 
 
 class co_low_income_cdcc(Variable):
@@ -42,16 +45,18 @@ class co_low_income_cdcc(Variable):
             & ~filer_is_dependent
         )
         eligible_kids = tax_unit.sum(eligible_kid)
-        # tax_unit_childcare_expenses spreads the SPM unit's childcare
-        # expenses evenly across children, so apportion the under-age share
-        # over the number of children — not all CDCC qualifying individuals,
-        # which can include disabled adults whose care is funded by the
-        # separate care_expenses input.
+        # Estimate by child count only when individual charges are uncertain.
+        # Adult care has a separate input.
         total_children = add(tax_unit, period, ["is_child"])
         eligible_kid_ratio = np.zeros_like(total_children, dtype=float)
         mask = total_children > 0
         eligible_kid_ratio[mask] = eligible_kids[mask] / total_children[mask]
-        kid_expenses = care_expenses * eligible_kid_ratio
+        charges, settled = covered_children_charges(
+            tax_unit, period, eligible_kid, p.cdcc.low_income.child_age_threshold
+        )
+        kid_expenses = where(
+            settled, tax_unit.sum(charges), care_expenses * eligible_kid_ratio
+        )
         capped_kid_expenses = min_(  # Line 3
             kid_expenses, tax_unit("min_head_spouse_earned", period)
         )

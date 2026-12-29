@@ -12,9 +12,10 @@ class mn_homestead_credit_refund_qualified_property_taxes(Variable):
     # statement, including applicable mobile-home and home-use worksheets.
     documentation = (
         "Enter the qualified homestead bill once, including zero if known. "
-        "If omitted, the refund uses the tax unit’s real_estate_taxes. This "
-        "estimate uses this year’s taxes instead of next year’s bill and may "
-        "include non-homestead property or business use. Enter line 14 for "
+        "Otherwise, use the current Schedule M1PR-SR bill times the current "
+        "home-use share (100% if omitted). Without either bill, taxes paid "
+        "may include a cabin or business use and cannot reveal a later "
+        "decrease. Enter line 14 for "
         "mobile-home lot rent, shared ownership and other adjustments."
     )
     reference = (

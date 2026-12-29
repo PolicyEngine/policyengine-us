@@ -596,6 +596,9 @@ NO_RAILROAD_INCOME = {
     _STATE_CODE + "nm/hca/liheap/nm_liheap.py": SIGNAL,
     _STATE_CODE + "pa/dhs/liheap/payment/pa_liheap_supplement.py": SIGNAL,
     _STATE_CODE + "va/dss/eap/va_eap_disabled.py": SIGNAL,
+    # Looks for entries of last year's income. social_security has parts that can
+    # be entered. railroad_benefits has none and is checked by its own name.
+    _STATE_CODE + "va/dss/eap/va_eap_last_fall_known.py": "Entry check",
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/"
     "wa_pte_retired_due_to_disability.py": SIGNAL,
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
@@ -924,6 +927,8 @@ FEDERAL_GAPS = {
     "gov.hhs.medicaid.eligibility.categories.covered": (
         "Medicaid group list: state checks for other Medicaid groups"
     ),
+    # The category reads the work requirement, which reads Medicare eligibility.
+    "medicaid_category": "Medicaid category: AR, CT, IL, MI and MT programs",
     # These choose the Medicaid cost group that prices coverage. Under 65, reported
     # Social Security disability benefits put a person in the disabled group.
     "medicaid_cost_group": "Cost group: OR Healthier Oregon, WA Apple Health costs",
