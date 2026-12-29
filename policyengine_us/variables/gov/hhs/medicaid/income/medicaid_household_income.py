@@ -10,6 +10,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household impo
     medicaid_non_filer_member_sum,
     medicaid_tax_dependent_spouse_sum,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_member import (
+    annualized_energy_relief,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
 )
@@ -55,7 +58,10 @@ class medicaid_household_income(Variable):
         "listed dependents on different returns in a two-person marital unit "
         "share a household if they live together and are not separated. "
         "Entering dependent_lives_with_spouse anywhere defaults missing "
-        "entries to false for the whole run (policyengine-core #810)."
+        "entries to false for the whole run (policyengine-core #810). "
+        "Each counted recipient adds twelve times the taxable Alaska lump "
+        "sum only when "
+        "ak_energy_relief_received_in_medicaid_assessment_month is true."
     )
     definition_period = YEAR
     reference = (
@@ -65,7 +71,7 @@ class medicaid_household_income(Variable):
     )
 
     def formula(person, period, parameters):
-        return calculated_medicaid_household_income(person, period)
+        return calculated_medicaid_household_income(person, period, parameters)
 
 
 def _source_income_in_cents(person, period, parameters, magi, entered):
@@ -135,7 +141,7 @@ def _source_income_in_cents(person, period, parameters, magi, entered):
     return where(person.household.any(~known), magi, rebuilt)
 
 
-def calculated_medicaid_household_income(person, period, parameters=None, entered=None):
+def calculated_medicaid_household_income(person, period, parameters, entered=None):
     """Household dollars before the variable's single-precision storage."""
     non_filer_rules = person("medicaid_uses_non_filer_rules", period)
     # Sum in double-precision cents so offsetting members' cents cancel
@@ -158,7 +164,11 @@ def calculated_medicaid_household_income(person, period, parameters=None, entere
     non_filing_dependent = person("medicaid_is_tax_dependent", period) & (
         ~required_to_file
     )
-    tax_member_income = where(non_filing_dependent, 0, magi)
+    tax_member_income = where(
+        non_filing_dependent,
+        0,
+        magi + annualized_energy_relief(person, period.this_year, parameters) * 100,
+    )
     head_or_spouse = person("is_tax_unit_head_or_spouse", period)
     head_spouse_count = person.tax_unit("head_spouse_count", period)
     head_spouse_income = person.tax_unit.sum(head_or_spouse * member_income)

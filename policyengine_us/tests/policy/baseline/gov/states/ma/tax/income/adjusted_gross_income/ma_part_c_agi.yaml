@@ -1,0 +1,17 @@
+- name: The filer keeps their Part C gains when a dependent has a short-term loss
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: 10_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        short_term_capital_gains: -8_000
+    household:
+      state_code: MA
+  output:
+    ma_part_c_agi: 10_000
