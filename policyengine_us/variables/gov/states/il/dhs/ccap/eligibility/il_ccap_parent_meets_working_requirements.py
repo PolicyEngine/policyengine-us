@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_military_retirement_pay import (
+    working_parents,
+)
 
 
 class il_ccap_parent_meets_working_requirements(Variable):
@@ -11,7 +14,7 @@ class il_ccap_parent_meets_working_requirements(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        parents = working_parents(person, period)
         is_working = (
             add(
                 person,
@@ -25,5 +28,5 @@ class il_ccap_parent_meets_working_requirements(Variable):
             > 0
         )
         is_full_time_student = person("is_full_time_student", period)
-        ineligible_parent = head_or_spouse & ~(is_working | is_full_time_student)
+        ineligible_parent = parents & ~(is_working | is_full_time_student)
         return spm_unit.sum(ineligible_parent) == 0

@@ -1,10 +1,139 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_is_parent import (
+    OwnEntries,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     is_parent_of_any,
     linked_child_count,
     possible_parent,
 )
+
+
+class ILCCAPFamilyRole(Enum):
+    NOT_STATED = "No family role reported"
+    OUTSIDE = "Outside the applicant's family"
+    MEMBER = "Family member without responsibility for care"
+    RESPONSIBLE = "Parent or guardian responsible for care"
+
+
+class il_ccap_family_role(Variable):
+    value_type = Enum
+    possible_values = ILCCAPFamilyRole
+    default_value = ILCCAPFamilyRole.NOT_STATED
+    entity = Person
+    definition_period = YEAR
+    label = "Reported Illinois CCAP family role"
+    defined_for = StateCode.IL
+    documentation = "IDHS 01.01.02, example 9. Report independent relatives as outside."
+
+
+class il_ccap_resolved_family_role(Variable):
+    value_type = Enum
+    possible_values = ILCCAPFamilyRole
+    default_value = ILCCAPFamilyRole.NOT_STATED
+    entity = Person
+    definition_period = YEAR
+    label = "Illinois CCAP family role after resolving parent links"
+    defined_for = StateCode.IL
+
+    def formula_2026(person, period, parameters):
+        person = OwnEntries(person, period, period.start)
+        return _resolve_family(person, period.first_month)
+
+
+def _resolve_family(person, period):
+    eligible_child = person("il_ccap_eligible_child", period)
+    head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+    first, second = co_resident_parent_indices(person, period)
+    no_resident_parent = (first < 0) & (second < 0)
+    # A named parent filing on the child's return also brings in
+    # their spouse. A dependent parent does not bring in the filers.
+    unit = person.tax_unit.reference_entity.members_entity_id
+    parent_files = ((first >= 0) & (unit[first] == unit) & head_or_spouse[first]) | (
+        (second >= 0) & (unit[second] == unit) & head_or_spouse[second]
+    )
+    # A spare child count preserves the claimant fallback when a slot is
+    # blank. It cannot establish which child the claimant is raising.
+    year = period.this_year
+    other_slot_blank = ((first >= 0) & (person("parent_2_id", year) == 0)) | (
+        (second >= 0) & (person("parent_1_id", year) == 0)
+    )
+    other_parent = possible_parent(person, year) & person.tax_unit.any(
+        eligible_child & other_slot_blank
+    )
+    spouse_of_parent = person.marital_unit.any(
+        linked_child_count(person, year, eligible_child) > 0
+    ) & person.tax_unit.any(eligible_child)
+    responsible = (
+        head_or_spouse
+        & ~eligible_child
+        & (
+            person.tax_unit.any(eligible_child & (no_resident_parent | parent_files))
+            | other_parent
+            | spouse_of_parent
+        )
+    )
+    parent = is_parent_of_any(person, period.this_year, eligible_child)
+    if year.start.year < 2026:
+        return responsible | parent
+
+    role = person("il_ccap_family_role", year)
+    roles = role.possible_values
+    named = linked_child_count(person, year, eligible_child) > 0
+    spouse = person.marital_unit.any(named)
+    grandparent = linked_child_count(person, year, named) > 0
+    # Both distinct slots must be filled on every child. An explicit
+    # nonresident ID fills a slot, but a missing or duplicate ID does not.
+    one = person("parent_1_id", year)
+    two = person("parent_2_id", year)
+    complete = (one != 0) & (two != 0) & (one != two) & ~no_resident_parent
+    separate = (
+        head_or_spouse
+        & ~person.tax_unit.any(eligible_child | named)
+        & person.spm_unit.any(eligible_child)
+        & ~person.spm_unit.any(eligible_child & ~complete)
+    )
+    # Keep the original filer activity test for an unresolved claimant.
+    return select(
+        [
+            role == roles.OUTSIDE,
+            role == roles.MEMBER,
+            role == roles.RESPONSIBLE,
+            spouse | named,
+            grandparent | separate,
+            responsible | parent,
+            ~head_or_spouse,
+        ],
+        [
+            roles.OUTSIDE,
+            roles.MEMBER,
+            roles.RESPONSIBLE,
+            roles.RESPONSIBLE,
+            roles.OUTSIDE,
+            roles.RESPONSIBLE,
+            roles.MEMBER,
+        ],
+        default=roles.NOT_STATED,
+    )
+
+
+def family_size(spm_unit, period):
+    year = period.this_year
+    role = spm_unit.members("il_ccap_resolved_family_role", year)
+    outside = role == role.possible_values.OUTSIDE
+    return where(
+        spm_unit.any(outside), spm_unit.sum(~outside), spm_unit("spm_unit_size", year)
+    )
+
+
+def working_parents(person, period):
+    year = period.this_year
+    role = person("il_ccap_resolved_family_role", year)
+    return (role == role.possible_values.RESPONSIBLE) | (
+        (role == role.possible_values.NOT_STATED)
+        & person("is_tax_unit_head_or_spouse", year)
+    )
 
 
 class il_ccap_countable_military_retirement_pay(Variable):
@@ -21,39 +150,10 @@ class il_ccap_countable_military_retirement_pay(Variable):
     )
 
     def formula(person, period, parameters):
-        eligible_child = person("il_ccap_eligible_child", period)
-        head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        first, second = co_resident_parent_indices(person, period)
-        no_resident_parent = (first < 0) & (second < 0)
-        # A named parent filing on the child's return also brings in
-        # their spouse. A dependent parent does not bring in the filers.
-        unit = person.tax_unit.reference_entity.members_entity_id
-        parent_files = (
-            (first >= 0) & (unit[first] == unit) & head_or_spouse[first]
-        ) | ((second >= 0) & (unit[second] == unit) & head_or_spouse[second])
-        # Ids can leave out the child's other parent. A child of their own whom
-        # no id names, or a marital unit shared with a named parent, shows them.
-        year = period.this_year
-        other_slot_blank = ((first >= 0) & (person("parent_2_id", year) == 0)) | (
-            (second >= 0) & (person("parent_1_id", year) == 0)
-        )
-        other_parent = possible_parent(person, year) & person.tax_unit.any(
-            eligible_child & other_slot_blank
-        )
-        spouse_of_parent = person.marital_unit.any(
-            linked_child_count(person, year, eligible_child) > 0
-        ) & person.tax_unit.any(eligible_child)
-        responsible = (
-            head_or_spouse
-            & ~eligible_child
-            & (
-                person.tax_unit.any(
-                    eligible_child & (no_resident_parent | parent_files)
-                )
-                | other_parent
-                | spouse_of_parent
-            )
-        )
-        parent = is_parent_of_any(person, period.this_year, eligible_child)
+        if period.start.year < 2026:
+            responsible = _resolve_family(person, period)
+        else:
+            role = person("il_ccap_resolved_family_role", period.this_year)
+            responsible = role == role.possible_values.RESPONSIBLE
         pay = person("military_retirement_pay", period)
-        return where(responsible | parent, pay, 0)
+        return where(responsible, pay, 0)

@@ -59,16 +59,27 @@ def il_ccap_annual_countable_income(spm_unit, period, parameters):
     def yearly(variable):
         return _yearly_to_the_cent(person, variable, period.this_year)
 
-    gross_income = sum(yearly(source) for source in p.countable_income.sources)
+    role = person("il_ccap_resolved_family_role", period.this_year)
+    member = role != role.possible_values.OUTSIDE
+    # IDHS 01.02.03 exempts child earnings except for the applicant parent.
+    applicant = role == role.possible_values.RESPONSIBLE
+    gross_income = np.zeros(person.count, dtype=np.float64)
+    for source in p.countable_income.sources:
+        gross_income += yearly(source)
     child_earnings = (
-        yearly("earned_income") + yearly("farm_operations_income")
-    ) * person("is_child", period.this_year)
+        (yearly("earned_income") + yearly("farm_operations_income"))
+        * person("is_child", period.this_year)
+        * ~applicant
+    )
     child_support_paid = yearly("child_support_expense")
     return max_(
         spm_unit.sum(
-            gross_income
-            - child_earnings
-            - child_support_paid * p.deductions.child_support_rate
+            member
+            * (
+                gross_income
+                - child_earnings
+                - child_support_paid * p.deductions.child_support_rate
+            )
         ),
         0,
     )
