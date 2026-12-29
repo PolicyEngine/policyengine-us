@@ -568,3 +568,83 @@
   output:
     # The child qualifies the caretaker but is outside the grant, 12 x $450.
     wa_sfa: 5_400
+
+- name: Tax roles entered for another home don't take a couple's grant away
+  period: 2026
+  input:
+    people:
+      mother_a: {age: 32, immigration_status: TPS}
+      father_a: {age: 34, immigration_status: UNDOCUMENTED}
+      child_a: {age: 8, ssi: 11_928}
+      head: {age: 40, is_tax_unit_head: true}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      mother_b: {age: 36, immigration_status: TPS}
+      father_b: {age: 34, immigration_status: UNDOCUMENTED}
+      child_b: {age: 8, ssi: 11_928}
+    marital_units:
+      couple_a: {members: [mother_a, father_a]}
+      alone_a: {members: [child_a]}
+      neighbors: {members: [head, spouse]}
+      couple_b: {members: [mother_b, father_b]}
+      alone_b: {members: [child_b]}
+    tax_units:
+      return_a: {members: [mother_a, father_a, child_a]}
+      return_neighbors: {members: [head, spouse]}
+      return_b: {members: [mother_b, father_b, child_b]}
+    spm_units:
+      family_a: {members: [mother_a, father_a, child_a]}
+      family_neighbors: {members: [head, spouse]}
+      family_b: {members: [mother_b, father_b, child_b]}
+    households:
+      home_a: {members: [mother_a, father_a, child_a], state_code: WA}
+      home_neighbors: {members: [head, spouse], state_code: WA}
+      home_b: {members: [mother_b, father_b, child_b], state_code: WA}
+  output:
+    # Each mother is a unit of one, 12 x $450. The neighbors have no child.
+    wa_sfa: [5_400, 0, 5_400]
+
+- name: A count of own children identifies a parent whom the child's ids don't name
+  period: 2026
+  input:
+    people:
+      # The child names only the father.
+      mother_a: {age: 32, immigration_status: TPS, person_id: 1, own_children_in_household: 1}
+      father_a: {age: 34, immigration_status: UNDOCUMENTED, person_id: 2}
+      child_a: {age: 8, person_id: 3, parent_1_id: 2, ssi: 11_928}
+      # The grandmother claims the child, who names nobody.
+      mother_b: {age: 32, immigration_status: TPS, person_id: 1, own_children_in_household: 1}
+      grandmother_b: {age: 60, immigration_status: UNDOCUMENTED, person_id: 2}
+      child_b: {age: 8, person_id: 3, ssi: 11_928}
+      # The aunt's one child is her grown son.
+      aunt_c: {age: 45, immigration_status: TPS, person_id: 1, own_children_in_household: 1}
+      father_c: {age: 34, immigration_status: UNDOCUMENTED, person_id: 2}
+      child_c: {age: 8, person_id: 3, parent_1_id: 2, ssi: 11_928}
+      son_c: {age: 22, immigration_status: UNDOCUMENTED, person_id: 4, parent_1_id: 1}
+    marital_units:
+      couple_a: {members: [mother_a, father_a]}
+      child_alone_a: {members: [child_a]}
+      mother_alone_b: {members: [mother_b]}
+      grandmother_alone_b: {members: [grandmother_b]}
+      child_alone_b: {members: [child_b]}
+      aunt_alone_c: {members: [aunt_c]}
+      father_alone_c: {members: [father_c]}
+      child_alone_c: {members: [child_c]}
+      son_alone_c: {members: [son_c]}
+    tax_units:
+      return_a: {members: [mother_a, father_a, child_a]}
+      return_mother_b: {members: [mother_b]}
+      return_grandmother_b: {members: [grandmother_b, child_b]}
+      return_aunt_c: {members: [aunt_c]}
+      return_father_c: {members: [father_c, child_c]}
+      return_son_c: {members: [son_c]}
+    spm_units:
+      family_a: {members: [mother_a, father_a, child_a]}
+      family_b: {members: [mother_b, grandmother_b, child_b]}
+      family_c: {members: [aunt_c, father_c, child_c, son_c]}
+    households:
+      home_a: {members: [mother_a, father_a, child_a], state_code: WA}
+      home_b: {members: [mother_b, grandmother_b, child_b], state_code: WA}
+      home_c: {members: [aunt_c, father_c, child_c, son_c], state_code: WA}
+  output:
+    # 12 x $450 for each mother. The aunt has no eligible child living with her.
+    wa_sfa: [5_400, 5_400, 0]

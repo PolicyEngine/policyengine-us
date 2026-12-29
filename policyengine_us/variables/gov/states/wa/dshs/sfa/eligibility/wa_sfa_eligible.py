@@ -10,24 +10,38 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_demog
     get_wa_too_old_for_part_time_school,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 
 def _is_caretaker(person, period, children, adult):
-    """Use the child's parent links, or the adults on the child's return."""
+    """Use parent links, a count of own children or the adults on the return."""
     year = period.this_year
     first, second = co_resident_parent_indices(person, year)
     # A child's IDs may name absent parents, as for siblings living
     # together. In that case the return still identifies the caretaker.
     linked = (first >= 0) | (second >= 0)
-    filer = person("is_tax_unit_head", year) | person("is_tax_unit_spouse", year)
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    filer = head | person("is_tax_unit_spouse", year)
+    # A role entered for another home can leave this return without a head.
+    eldest = person.get_rank(person.tax_unit, -age, adult) < 2
+    filer = where(person.tax_unit.any(head), filer, eldest)
+    # A child can name one parent, or nobody, and live with an adult who
+    # reports more own children than the ids name.
+    reported = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
+    blank_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     index = np.arange(person.count)
     caretaker = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.spm_unit):
         parent = (first[member] == index) | (second[member] == index)
+        parent |= reported & blank_id[member] & (age >= age[member] + PARENT_AGE_GAP)
         same_return = tax_unit == tax_unit[member]
         caretaker |= (
             (member >= 0)
