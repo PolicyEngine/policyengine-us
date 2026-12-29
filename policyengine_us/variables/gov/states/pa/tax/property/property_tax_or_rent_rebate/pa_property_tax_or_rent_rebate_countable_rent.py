@@ -1,4 +1,86 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.pa.tax.property.property_tax_or_rent_rebate.pa_property_tax_or_rent_rebate_claimant_eligible import (
+    _personal_exception,
+    _separate_spouses,
+)
+
+
+def _rent_balance(rent, assistance_rent, months):
+    return where(
+        assistance_rent >= 0,
+        max_(0, rent - assistance_rent),
+        rent * (MONTHS_IN_YEAR - months) / MONTHS_IN_YEAR,
+    )
+
+
+def _shared_claim(tax_unit, period, parameters):
+    person = tax_unit.members
+    unit = person.marital_unit
+    pair = _separate_spouses(person, period)
+    taxes = add(tax_unit, period, ["real_estate_taxes"])
+    if not np.any(pair):
+        return pair, ~pair, 0, taxes
+
+    p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
+    income = person.tax_unit("pa_property_tax_or_rent_rebate_income", period)
+    same_income = unit.min(income) == unit.max(income)
+    own_rent = tax_unit.project(add(tax_unit, period, ["rent"]))
+    own_tax = tax_unit.project(taxes)
+    combined_tax = unit.sum(own_tax)
+    months = np.clip(
+        person("pa_property_tax_or_rent_rebate_public_assistance_months", period),
+        0,
+        MONTHS_IN_YEAR,
+    )
+    line_three = person(
+        "pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months", period
+    )
+    balance = where(
+        months < MONTHS_IN_YEAR,
+        _rent_balance(unit.sum(own_rent), line_three, months),
+        0,
+    )
+    candidate = (
+        pair
+        & person("pa_property_tax_or_rent_rebate_claimant_eligible", period)
+        & ((balance > 0) | (combined_tax > 0))
+    )
+    chosen = (
+        candidate
+        & (income <= p.income_limit)
+        & person("pa_property_tax_or_rent_rebate_designated_claimant", period)
+    )
+    unique = unit.sum(chosen) == 1
+    # Different incomes can make the election material. Without a unique
+    # claimant, leave those returns on their original individual basis.
+    shared = pair & (same_income | (unit.sum(candidate) == 1) | unique)
+    # Section 1305(d)(2): use the better Schedule D balance at equal income.
+    # Book that single claim to the sole eligible payer, then the first
+    # listed eligible head for a tie. No comparison of rebate amounts.
+    payer = candidate & ((own_rent > 0) | (own_tax > 0))
+    first = unit.reference_entity.members_position == 0
+    carrier = where(
+        unique,
+        chosen,
+        where(
+            unit.sum(payer) == 1,
+            payer,
+            candidate & (first | (unit.sum(candidate) == 1)),
+        ),
+    )
+    rent = where(same_income, unit.max(where(candidate, balance, 0)), balance)
+    # Never choose between different incomes by applying the cap. Pending
+    # an election, each return uses its own age and its own expenses.
+    individual = (
+        person("age", period.this_year) >= p.age_threshold
+    ) | _personal_exception(person, period, p)
+    allowed = where(shared, carrier, ~pair | individual)
+    property_tax = where(
+        tax_unit.any(pair),
+        tax_unit.sum(pair * allowed * where(shared, combined_tax, own_tax)),
+        taxes,
+    )
+    return shared, allowed, rent, property_tax
 
 
 class pa_property_tax_or_rent_rebate_countable_rent(Variable):
@@ -40,11 +122,10 @@ class pa_property_tax_or_rent_rebate_countable_rent(Variable):
             "pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months",
             period,
         )
-        countable_rent = where(
-            assistance_rent >= 0,
-            max_(0, rent - assistance_rent),
-            rent * (MONTHS_IN_YEAR - months) / MONTHS_IN_YEAR,
-        )
+        countable_rent = _rent_balance(rent, assistance_rent, months)
         # Either qualifying spouse may claim under section 1305(d)(2).
         can_claim = claimant_eligible & (months < MONTHS_IN_YEAR)
-        return tax_unit.max(where(can_claim, countable_rent, 0))
+        shared, allowed, balance, _ = _shared_claim(tax_unit, period, parameters)
+        return tax_unit.max(
+            where(allowed & can_claim, where(shared, balance, countable_rent), 0)
+        )
