@@ -1263,3 +1263,35 @@
   output:
     # At least twelve years apart, $600 less $90 and $248 exhausts the child's $248.
     in_tanf: [248, 0, 0]
+
+- name: June 2010 keeps both members when the only child receives SSI
+  period: 2010-06
+  input:
+    people:
+      parent: {age: {2010: 32}}
+      child: {age: {2010: 5}, receives_ssi: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2010: IN}}
+  output:
+    # Before the federal age limits begin, the two-person standard remains $229.
+    in_tanf_caretaker_only: false
+    in_tanf_participating_size: 2
+    in_tanf_payment_standard: 229
+
+- name: July 2010 counts one caretaker when the only child receives SSI
+  period: 2010-07
+  input:
+    people:
+      parent: {age: {2010: 32}}
+      child: {age: {2010: 5}, receives_ssi: true}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2010: IN}}
+  output:
+    # FSSA 2414.05.00 gives the caretaker the one-person standard of $139.
+    in_tanf_caretaker_only: true
+    in_tanf_participating_size: 1
+    in_tanf_payment_standard: 139

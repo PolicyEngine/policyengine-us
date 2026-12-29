@@ -14,6 +14,10 @@ class in_tanf_participating_size(Variable):
     )
 
     def formula(spm_unit, period, parameters):
+        # Keep the full size before the federal TANF age limits are available.
+        return spm_unit("spm_unit_size", period.this_year)
+
+    def formula_2010_07(spm_unit, period, parameters):
         # Preserve a supplied size even when only some members have records.
         size = spm_unit("spm_unit_size", period.this_year)
         outside = ~spm_unit.members("in_tanf_is_participating_member", period)

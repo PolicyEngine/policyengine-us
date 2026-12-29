@@ -9,7 +9,7 @@ class in_tanf_caretaker_only(Variable):
     defined_for = StateCode.IN
     reference = "https://www.in.gov/fssa/dfr/files/2400.pdf#page=29"
 
-    def formula(spm_unit, period, parameters):
+    def formula_2010_07(spm_unit, period, parameters):
         # FSSA 2414.05.00: SSI alone can exclude the last eligible child
         # without disqualifying the caretaker.
         person = spm_unit.members

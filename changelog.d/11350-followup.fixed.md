@@ -1,6 +1,6 @@
 Indiana TANF now sizes grants and income limits using participating family members, excludes SSI recipients' income, and counts only the income left after an ineligible parent's or stepparent's work expense and family allowance. Stepparents can deduct support and alimony paid outside the home. A blank parent slot can cause a close-in-age relative to count as a parent. For a mother with two children and an unlinked brother earning $2,000 a month in 2026, this gives $0 instead of $6,156 a year. Entering their shared parent or both children's parents restores $6,156.
 
-When SSI alone keeps the last eligible child out, one caretaker can qualify even with two parents at home. At January 2026 rates the annual grant without wages is $2,976. It falls to $2,076 at $300 a month and $1,962.03 at $337.99, then ends at $338.
+Before July 2010 the model keeps the full family size. From July 2010, when SSI alone keeps the last eligible child out, one caretaker can qualify even with two parents at home. At January 2026 rates the annual grant without wages is $2,976. It falls to $2,076 at $300 a month and $1,962.03 at $337.99, then ends at $338.
 
 A missing parent is now sought in the child's own family. A reported child count can cover missing parent IDs even when the other parent lives elsewhere. Age differences between spouses no longer rule out a parent. The oldest minor can be a parent to a child at least 12 years younger. With two citizen children, a citizen parent and an excluded spouse 18 years younger earning $600 a month, the annual grant is $3,012.
 
