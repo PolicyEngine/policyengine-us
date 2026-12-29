@@ -125,6 +125,11 @@ def net_income(person, period, parameters, earned, unearned):
     )
 
 
+def michigan_ftw_unearned_income(person, period, unearned):
+    # BEM 174 excludes unemployment compensation at entry and renewal.
+    return np.maximum(unearned - person("total_unemployment_compensation", period), 0)
+
+
 def countable(person, period, parameters):
     year = period.this_year
     state = person.household("state_code_str", year)
@@ -159,7 +164,7 @@ def countable(person, period, parameters):
     if (state == "MI").any():
         unearned = np.where(
             state == "MI",
-            np.maximum(unearned - person("total_unemployment_compensation", period), 0),
+            michigan_ftw_unearned_income(person, period, unearned),
             unearned,
         )
     income = net_income(person, period, parameters, wages, unearned)
@@ -251,7 +256,8 @@ def eligible(person, period, parameters):
         earned > 0,
     )
     extension = person("medicaid_worker_buy_in_work_extension", period) & (
-        np.isin(states, ["IA", "KS", "MD", "MN", "NC", "NV", "OH", "RI", "WA"]) | madi
+        np.isin(states, ["IA", "KS", "MD", "MI", "MN", "NC", "NV", "OH", "RI", "WA"])
+        | madi
     )
     if (
         not (working | extension | (states == "MA")).any()
@@ -304,7 +310,10 @@ def eligible(person, period, parameters):
         own_assets,
         shared,
     )
-    ongoing = person("medicaid_worker_buy_in_continuing", period)
+    # An approved Michigan interruption establishes prior FTW participation.
+    ongoing = person("medicaid_worker_buy_in_continuing", period) | (
+        (states == "MI") & extension
+    )
     for code, mask, p in schedules(person, period, parameters):
         qualifies = mask & disabled & (working | extension)
         # Some states require an earnings equivalent. Others separately
@@ -421,9 +430,10 @@ def eligible(person, period, parameters):
                 )
                 test = test | wjs
             if code == "MI":
+                unearned = michigan_ftw_unearned_income(person, period, other)
                 test = np.where(
                     ongoing,
-                    np.maximum(other - general, 0)
+                    np.maximum(unearned - general, 0)
                     <= poverty_line * p.ongoing_unearned_fpl,
                     test,
                 )

@@ -17,6 +17,9 @@ class medicaid_worker_buy_in_work_extension(Variable):
         # PDF pages 116-118
         "https://hhs.iowa.gov/media/4012/download#page=116",
         "https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=16",
+        "https://legislature.mi.gov/documents/2013-2014/publicact/pdf/2014-PA-0518.pdf#page=2",
+        # PDF pages 190-192
+        "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Mobile/BEM/BEM%20Mobile.pdf#page=190",
         "https://www.revisor.mn.gov/statutes/2026/cite/256B.057",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5",
     )
