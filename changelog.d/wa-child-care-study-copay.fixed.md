@@ -1,0 +1,3 @@
+Washington Working Connections Child Care now counts reported monthly work and approved part-time college study together toward 110 hours from July 2023 (WAC 110-15-0190). For a working student reaching 110 hours in Adams County in 2026, 30 instead of 10 preschool half days raises annual assistance by $6,381.60. Authorized care units still take precedence. Blank or -1 keeps the work-hours estimate.
+
+From September 2026, a reported prior assessment, including $0, caps the copay during the same unexpired authorization until reapplication (WAC 110-15-0085(4)). Lower fees and waivers still apply. Keeping a $65 fee after a September raise to the $165 tier adds $400 in 2026 assistance. Blank or -1 keeps the existing calculation.

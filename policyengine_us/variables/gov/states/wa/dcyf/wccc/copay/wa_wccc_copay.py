@@ -9,6 +9,29 @@ from policyengine_us.variables.gov.states.wa.dcyf.wccc.eligibility.wa_wccc_smi_l
 )
 
 
+class wa_wccc_prior_assessed_copay(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = MONTH
+    quantity_type = STOCK
+    defined_for = StateCode.WA
+    default_value = -1
+    unit = USD
+    label = "Washington WCCC prior assessed monthly copayment"
+    documentation = (
+        "Enter the monthly fee already in effect before the raise for the same "
+        "unexpired authorization, including zero. Leave blank or enter -1 if "
+        "unknown. This ceiling preserves lower fees and waivers. From October "
+        "2026 also indicate whether the pre-October authorization still applies."
+    )
+    reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0085"
+
+
+def _limit_to_assessment(spm_unit, period, amount):
+    prior = spm_unit("wa_wccc_prior_assessed_copay", period)
+    return where(prior >= 0, min_(prior, amount), amount)
+
+
 class wa_wccc_copay(Variable):
     value_type = float
     entity = SPMUnit
@@ -42,6 +65,8 @@ class wa_wccc_copay(Variable):
             income = annual_income(spm_unit, period, parameters)
             annual_smi = annual_smi_limit(spm_unit, period, parameters, 1)
         amount = _copay_at(income, annual_smi, period, parameters)
+        if (period.start.year, period.start.month) == (2026, 9):
+            amount = _limit_to_assessment(spm_unit, period, amount)
         return where(spm_unit("wa_wccc_copay_waived", period), 0, amount)
 
     def formula_2026_10_01(spm_unit, period, parameters):
@@ -51,7 +76,9 @@ class wa_wccc_copay(Variable):
         amount = _current_copay(spm_unit, period, parameters)
         if protected.any():
             kept = _kept_copay(spm_unit, period, parameters)
-            amount = where(protected, kept, amount)
+            amount = where(
+                protected, _limit_to_assessment(spm_unit, period, kept), amount
+            )
         return where(spm_unit("wa_wccc_copay_waived", period), 0, amount)
 
     def formula_2027_10_01(spm_unit, period, parameters):
