@@ -1,7 +1,8 @@
 description: The District of Columbia excludes residents at or above this age from the Health Care Alliance if they have other minimum essential coverage.
 values:
-  # Annual calculations first see the October change on January 1, 2027.
+  # January 1 calculations first use age 21 in 2026 and age 19 in 2027.
   0000-01-01: .inf
+  2025-10-01: 21
   2026-10-01: 19
 metadata:
   unit: year

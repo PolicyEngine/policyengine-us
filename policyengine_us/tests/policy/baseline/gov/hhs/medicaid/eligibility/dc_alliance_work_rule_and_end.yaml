@@ -361,8 +361,9 @@
     is_medicaid_eligible: [true, false]
     is_medicaid_ineligible_due_to_work_requirement: [false, true]
 
-# October 1, 2026 falls after the annual assessment date.
-- name: DC Alliance - Employer coverage before the annual exclusion
+# On January 1, 2026, 35 >= 21. Employer coverage excludes the applicant,
+# reducing the annual public cost from $10,178.05 x 0.22 = $2,239.17 to $0.
+- name: DC Alliance - Employer coverage excludes a 35-year-old in 2026
   period: 2026
   input:
     state_code: DC
@@ -370,7 +371,8 @@
     immigration_status: UNDOCUMENTED
     has_esi: true
   output:
-    is_medicaid_immigration_status_eligible: true
+    is_medicaid_immigration_status_eligible: false
+    medicaid: 0
 
 # Only the uninsured July applicant retains the full annual estimate.
 # The insured applicant previously cost $10,682.21 x 0.22 = $2,350.09.
@@ -406,3 +408,74 @@
     is_medicaid_immigration_status_eligible: [true, false, false, true, false, true, true]
     is_medicaid_eligible: [true, false, false, true, false, true, true]
     medicaid: [1537.67, 0, 0, 11099.23, 0, 11099.23, 2441.83]
+
+# January 1 precedes the October 1, 2025 start of the exclusion.
+- name: DC Alliance - Employer coverage at age 21 in 2025
+  period: 2025
+  input:
+    state_code: DC
+    age: 21
+    immigration_status: UNDOCUMENTED
+    has_esi: true
+  output:
+    is_medicaid_immigration_status_eligible: true
+
+# On January 1, 2026, only 20 is below 21.
+- name: DC Alliance - Employer coverage around age 21 in 2026
+  period: 2026
+  input:
+    state_code: [DC, DC, DC]
+    age: [20, 21, 22]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED, UNDOCUMENTED]
+    has_esi: [true, true, true]
+  output:
+    is_medicaid_immigration_status_eligible: [true, false, false]
+
+# On January 1, 2027, only 18 is below 19.
+- name: DC Alliance - Employer coverage around age 19 in 2027
+  period: 2027
+  input:
+    state_code: [DC, DC, DC]
+    age: [18, 19, 20]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED, UNDOCUMENTED]
+    has_esi: [true, true, true]
+  output:
+    is_medicaid_immigration_status_eligible: [true, false, false]
+
+# An offer alone does not cover the second applicant. The citizen qualifies
+# through the federal route regardless of employer coverage.
+- name: DC Alliance - Enrollment and offers in separate households in 2026
+  period: 2026
+  input:
+    people:
+      insured:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        has_esi: true
+      offered:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        offered_esi: true
+        has_esi: false
+      citizen:
+        age: 35
+        immigration_status: CITIZEN
+        has_esi: true
+    households:
+      insured_home: {members: [insured], state_code: DC}
+      offered_home: {members: [offered], state_code: DC}
+      citizen_home: {members: [citizen], state_code: DC}
+    tax_units:
+      insured_unit: {members: [insured]}
+      offered_unit: {members: [offered]}
+      citizen_unit: {members: [citizen]}
+    families:
+      insured_family: {members: [insured]}
+      offered_family: {members: [offered]}
+      citizen_family: {members: [citizen]}
+    spm_units:
+      insured_spm: {members: [insured]}
+      offered_spm: {members: [offered]}
+      citizen_spm: {members: [citizen]}
+  output:
+    is_medicaid_immigration_status_eligible: [false, true, true]
