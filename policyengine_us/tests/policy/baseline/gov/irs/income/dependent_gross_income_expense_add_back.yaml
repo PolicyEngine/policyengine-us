@@ -358,3 +358,43 @@
       m: {<<: *pa_m, claimed_as_dependent_on_another_return: true}
   output:
     medicaid_is_tax_dependent: [false, true]
+
+- <<: *base
+  name: Only the qualifying child keeps the other dependent credit at the 2025 limit
+  period: 2025
+  input:
+    people:
+      f: *f
+      m: {<<: *rent, expenses_deducted_from_business_and_rental_income: 1_400}
+      g: *f
+      child: {age: 17, is_tax_unit_dependent: true, rental_income: 5_200}
+    tax_units: {u: {members: [f, m]}, v: {members: [g, child]}}
+    marital_units: {a: {members: [f]}, b: {members: [m]}, c: {members: [g]}, d: {members: [child]}}
+    households:
+      h: {members: [f, m], state_code: NY}
+      j: {members: [g, child], state_code: NY}
+  output:
+    # IRC 24(h)(4), 152(c)-(d). $3,800 + $1,400 = $5,200 fails
+    # the strict test. The 17-year-old has no gross income test.
+    ctc_adult_individual_maximum: [0, 0, 0, 500]
+
+- <<: *base
+  name: A surviving spouse supports a grown child at the gross income limit
+  input:
+    <<: *home
+    people:
+      f: {<<: *f, person_id: 1, is_surviving_spouse: true}
+      m:
+        age: 30
+        person_id: 2
+        parent_1_id: 1
+        parent_provides_over_half_of_support: true
+        is_tax_unit_dependent: true
+        rental_income: 3_800
+        expenses_deducted_from_business_and_rental_income: 1_250
+  output:
+    # IRC 2(a)(1)(B) disregards $3,800 + $1,250 = $5,050 for
+    # surviving spouse status, but IRC 24(h)(4) does not.
+    surviving_spouse_eligible: true
+    standard_deduction: 29_200
+    ctc_adult_individual_maximum: [0, 0]

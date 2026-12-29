@@ -18,7 +18,8 @@ class expenses_deducted_from_business_and_rental_income(Variable):
         "Only the gross income tests for a dependent use this amount: "
         "IRC 152(d)(1)(B) and, through 2023, Montana's dependent exemption. "
         "For a surviving spouse's grown child, also enter parent_1_id and "
-        "parent_provides_over_half_of_support, because IRC 2(a)(1)(B) "
+        "the filer’s matching nonzero person_id, and set "
+        "parent_provides_over_half_of_support if true. IRC 2(a)(1)(B) "
         "sets the test aside. "
         "The default of zero tests the income amounts as entered."
     )
