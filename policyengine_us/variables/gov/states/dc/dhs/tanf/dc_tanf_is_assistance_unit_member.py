@@ -4,6 +4,9 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_excluded_student_age_dependent import (
+    outside_unit_by_student_age,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP as REPORTED_PARENT_AGE_GAP,
     group_member_indices,
@@ -368,4 +371,6 @@ class dc_tanf_is_assistance_unit_member(Variable):
             | two_families
             | sanction_unknown
         )
-        return (~receives_ssi & ~stranger | unsettled) & ~unrelated
+        # At 18 only a full-time secondary student is a qualifying sibling.
+        outside = outside_unit_by_student_age(person, period, parameters)
+        return (~receives_ssi & ~stranger | unsettled) & ~unrelated & ~outside

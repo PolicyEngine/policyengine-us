@@ -12,6 +12,12 @@ class wa_birth_to_three_eceap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     documentation = (
+        "Through June 2024 use the ordinary unit assessment. From July 2024 "
+        "apply care rules first, then verified applicant cents with the "
+        "applicant's size, then shared cents or annual totals with unit size. "
+        "Named parents need a settled family count. Itemized prior income in "
+        "this unit supersedes its prior total for a named family. A reported "
+        "size alone leaves the unit together. "
         "Monthly application income test using the same income lookback and "
         "care arrangement rules as preschool ECEAP. The Birth to Three income "
         "limit uses FPG through June 2026 and SMI beginning July 2026. The model "
@@ -32,7 +38,7 @@ class wa_birth_to_three_eceap_income_eligible(Variable):
         # so we cannot share the parent toggle.
         p = parameters(period).gov.states.wa.dcyf.eceap.birth_to_three_eceap
         income, basis, has_exact_income = eceap_income_and_basis(
-            person, period, parameters, p.uses_fpg
+            person, period, parameters, p.uses_fpg, birth_to_three=True
         )
         if p.uses_fpg:
             # Candidate: us-wa:eceap-2024-25-income-basis

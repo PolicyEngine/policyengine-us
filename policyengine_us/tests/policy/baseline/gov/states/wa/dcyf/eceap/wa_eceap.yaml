@@ -150,3 +150,1512 @@
     wa_eceap:
       2026-01: [0, 1_303.17]
       2026: [0, 15_638]
+
+- name: The host grandmother's Social Security is outside the named family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 101, age: 60, social_security: 60_000}
+      mother: {person_id: 102, age: 30, parent_1_id: 101}
+      child: {person_id: 103, age: 4, parent_1_id: 102, wa_eceap_parent_or_guardian_1_id: 102, wa_eceap_applicant_family_size: 2}
+    spm_units:
+      unit0: {members: [grandmother, mother, child], tanf: 0}
+    tax_units:
+      unit0: {members: [grandmother, mother, child]}
+    households:
+      unit0: {members: [grandmother, mother, child], state_code: WA}
+  output:
+    # Mother's $0 < $139,313 × 68% × 36% = $34,103.82. Slot = $15,638 / 12.
+    wa_eceap_family_income: 60_000
+    wa_eceap_income_eligible: {2026-01: [false, false, true]}
+    wa_eceap: {2026-01: [0, 0, 1_303.17]}
+
+- name: Without ECEAP entries the host remains in shared income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {person_id: 101, age: 60, social_security: 60_000}
+      mother: {person_id: 102, age: 30, parent_1_id: 101}
+      child: {person_id: 103, age: 4, parent_1_id: 102}
+    spm_units:
+      unit0: {members: [grandmother, mother, child], tanf: 0}
+    tax_units:
+      unit0: {members: [grandmother, mother, child]}
+    households:
+      unit0: {members: [grandmother, mother, child], state_code: WA}
+  output:
+    # $60,000 exceeds even $139,313 × 84% × 50% = $58,511.46.
+    wa_eceap_family_income: 60_000
+    wa_eceap_income_eligible: {2026-01: [false, false, false]}
+    wa_eceap: {2026-01: [0, 0, 0]}
+
+- name: A named guardian and an unrelated foster placement qualify separately.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 50_000, wa_eceap_child_support_paid: 20_000}
+      child: {person_id: 102, age: 4, parent_1_id: 998, parent_2_id: 999, wa_eceap_parent_or_guardian_1_id: 101}
+      foster: {person_id: 103, age: 4, is_in_foster_care: {2026-01: true}}
+    spm_units:
+      unit0: {members: [guardian, child, foster], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, child, foster]}
+    households:
+      unit0: {members: [guardian, child, foster], state_code: WA}
+  output:
+    # $50,000 − $20,000 < $34,103.82 for two. No grant means $0 below
+    # $139,313 × 52% × 36% = $26,079.39. Each receives $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 1_303.17]}
+
+- name: Naming parents separates deductions only within the reporting home.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: 75_000}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: 45_000}
+      b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
+      other_mother: {person_id: 105, age: 40, employment_income: 75_000}
+      c: {person_id: 106, age: 4}
+      other_daughter: {person_id: 107, age: 22, wa_eceap_child_support_paid: 45_000}
+      d: {person_id: 108, age: 4}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: 0}
+      unit1: {members: [other_mother, c, other_daughter, d], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+      unit2: {members: [other_mother, c]}
+      unit3: {members: [other_daughter, d]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+      unit1: {members: [other_mother, c, other_daughter, d], state_code: WA}
+  output:
+    # A has $75,000 above $139,313 × 36% = $50,152.68 and × 50% = $69,656.50.
+    # B has max($0 − $45,000, 0) = $0. C and D share $75,000 − $45,000.
+    # Each qualifying child receives $15,638 / 12.
+    wa_eceap_family_income: [30_000, 30_000]
+    wa_eceap: {2026-01: [0, 0, 0, 1_303.17, 0, 1_303.17, 0, 1_303.17]}
+
+- name: Verified monthly application income takes precedence for both applicants.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: 75_000}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: 45_000}
+      b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: 0, wa_eceap_application_family_income_cents: {2026-01: 3_000_000}}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+  output:
+    # 3,000,000 cents / 100 = $30,000 each, below $50,152.68. Slots = $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 0, 1_303.17]}
+
+- name: Named families a cent below, at and a cent above the 3-person standard limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: {person_id: 101, age: 30, employment_income: 42128.24}
+      below: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 3}
+      parent_at: {person_id: 103, age: 30, employment_income: 42128.25}
+      at: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103, wa_eceap_applicant_family_size: 3}
+      parent_above: {person_id: 105, age: 30, employment_income: 42128.26}
+      above: {person_id: 106, age: 4, wa_eceap_parent_or_guardian_1_id: 105, wa_eceap_applicant_family_size: 3}
+    spm_units:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], tanf: 0}
+    tax_units:
+      unit0: {members: [parent_below, below]}
+      unit1: {members: [parent_at, at]}
+      unit2: {members: [parent_above, above]}
+    households:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], state_code: WA}
+  output:
+    # $139,313 × 84% × 36% = $42,128.25.
+    # Monthly slot = $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 0, 1_303.17, 0, 0]}
+
+- name: Named families a cent below, at and a cent above the 4-person standard limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: {person_id: 101, age: 30, employment_income: 50152.67}
+      below: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4}
+      parent_at: {person_id: 103, age: 30, employment_income: 50152.68}
+      at: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103, wa_eceap_applicant_family_size: 4}
+      parent_above: {person_id: 105, age: 30, employment_income: 50152.69}
+      above: {person_id: 106, age: 4, wa_eceap_parent_or_guardian_1_id: 105, wa_eceap_applicant_family_size: 4}
+    spm_units:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], tanf: 0}
+    tax_units:
+      unit0: {members: [parent_below, below]}
+      unit1: {members: [parent_at, at]}
+      unit2: {members: [parent_above, above]}
+    households:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], state_code: WA}
+  output:
+    # $139,313 × 36% = $50,152.68.
+    # Monthly slot = $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 0, 1_303.17, 0, 0]}
+
+- name: Named families a cent below, at and a cent above the 4-person priority limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_below: {person_id: 101, age: 30, employment_income: 69656.49}
+      below: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4, wa_eceap_has_documented_priority_factor: true}
+      parent_at: {person_id: 103, age: 30, employment_income: 69656.50}
+      at: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103, wa_eceap_applicant_family_size: 4, wa_eceap_has_documented_priority_factor: true}
+      parent_above: {person_id: 105, age: 30, employment_income: 69656.51}
+      above: {person_id: 106, age: 4, wa_eceap_parent_or_guardian_1_id: 105, wa_eceap_applicant_family_size: 4, wa_eceap_has_documented_priority_factor: true}
+    spm_units:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], tanf: 0}
+    tax_units:
+      unit0: {members: [parent_below, below]}
+      unit1: {members: [parent_at, at]}
+      unit2: {members: [parent_above, above]}
+    households:
+      unit0: {members: [parent_below, below, parent_at, at, parent_above, above], state_code: WA}
+  output:
+    # $139,313 × 50% = $69,656.50 with a priority factor.
+    # Monthly slot = $15,638 / 12.
+    wa_eceap: {2026-01: [0, 1_303.17, 0, 1_303.17, 0, 0]}
+
+- name: The family-of-one limit overrides larger entered sizes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      guardian: {person_id: 101, age: 40, employment_income: 150_000}
+      below: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4, is_in_foster_care: {2026-01: true}, wa_eceap_care_grant_cents: {2026-01: 2607938}}
+      at: {person_id: 103, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4, is_in_foster_care: {2026-01: true}, wa_eceap_care_grant_cents: {2026-01: 2607939}}
+      above: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4, is_in_foster_care: {2026-01: true}, wa_eceap_care_grant_cents: {2026-01: 2607940}}
+    spm_units:
+      unit0: {members: [guardian, below, at, above], tanf: 0}
+    tax_units:
+      unit0: {members: [guardian, below, at, above]}
+    households:
+      unit0: {members: [guardian, below, at, above], state_code: WA}
+  output:
+    # $139,313 × 52% × 36% = $26,079.39, between $26,079.38 and $26,079.40.
+    wa_eceap_income_eligible: {2026-01: [false, true, true, false]}
+
+- name: An unrelated foster child is outside the parent's own child's family in February 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 25_000, person_id: 1}
+      own_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      foster_child: {age: 4, is_in_foster_care: {2022-02: true}}
+    spm_units:
+      unit: {members: [parent, own_child, foster_child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, own_child, foster_child]}
+    households:
+      home: {members: [parent, own_child, foster_child], state_code: WA}
+  output:
+    # $25,000 exceeds $18,310 × 130% = $23,803 for two. The foster
+    # child has no grant and receives the $11,309 / 12 school-day slot.
+    wa_eceap: {2022-02: [0, 0, 942.42]}
+
+- name: A foster child's grant exceeds the one-person risk-factor ceiling in March 2023.
+  period: 2023
+  input:
+    people:
+      parent: {age: 30, employment_income: 38_000}
+      spouse: {age: 30}
+      sibling: {age: 9}
+      foster_child:
+        age: 4
+        is_in_foster_care: {2023-03: true}
+        wa_eceap_care_grant_cents: {2023-03: 3_000_000}
+    spm_units:
+      unit: {members: [parent, spouse, sibling, foster_child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, spouse, sibling, foster_child]}
+    households:
+      home: {members: [parent, spouse, sibling, foster_child], state_code: WA}
+  output:
+    # $30,000 exceeds $14,580 × 200% = $29,160 even with a risk factor.
+    wa_eceap: {2023-03: [0, 0, 0, 0]}
+
+- name: Known parents exclude the host grandmother when a foster placement changes family size in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 2, social_security: 16_000}
+      mother: {age: 30, person_id: 1, parent_1_id: 2, employment_income: 20_000}
+      applicant: {age: 4, person_id: 3, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      unit: {members: [grandmother, mother, applicant, foster], tanf: 0}
+    tax_units:
+      unit: {members: [grandmother, mother, applicant, foster]}
+    households:
+      home: {members: [grandmother, mother, applicant, foster], state_code: WA}
+  output:
+    # $36,000 exceeds $24,860 × 130% for three. Mother's $20,000 is
+    # below $19,720 × 130% = $25,636 for two. Restore the $11,309 slot.
+    wa_eceap: [0, 0, 11_309, 0]
+
+- name: Known parents exclude the host grandmother when a foster placement changes family size in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother: {age: 60, person_id: 2, social_security: 16_000}
+      mother: {age: 30, person_id: 1, parent_1_id: 2, employment_income: 25_000}
+      applicant: {age: 4, person_id: 3, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+    spm_units:
+      unit: {members: [grandmother, mother, applicant, foster], tanf: 0, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      unit: {members: [grandmother, mother, applicant, foster]}
+    households:
+      home: {members: [grandmother, mother, applicant, foster], state_code: WA}
+  output:
+    # $41,000 exceeds $25,820 × 130% for three. Mother's $25,000 is
+    # below $20,440 × 130% = $26,572 for two. Basic Food alone pays
+    # 2 × $15,638 / 12 = $2,606.33. Both half-year rates give $13,473.50.
+    wa_eceap: [0, 0, 13_473.50, 0]
+
+- name: Sister B's TANF is outside sister A's verified application.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, person_id: 1, employment_income: 25_000}
+      b: {age: 31, person_id: 2}
+      applicant: {age: 4, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 2_500_000, 2024-02: 2_500_000, 2024-03: 2_500_000, 2024-04: 2_500_000, 2024-05: 2_500_000, 2024-06: 2_500_000, 2024-07: 2_500_000, 2024-08: 2_500_000, 2024-09: 2_500_000, 2024-10: 2_500_000, 2024-11: 2_500_000, 2024-12: 2_500_000}}
+      cousin: {age: 8, person_id: 4, parent_1_id: 2}
+    spm_units:
+      unit: {members: [a, b, applicant, cousin], tanf: 6_000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      unit: {members: [a, b, applicant, cousin]}
+    households:
+      home: {members: [a, b, applicant, cousin], state_code: WA}
+  output:
+    # $25,000 < $20,440 × 130% = $26,572 < $25,000 + $6,000.
+    # Basic Food alone pays $2,606.33 for November and December.
+    # All months pay ($11,309 + $15,638) / 2 = $13,473.50.
+    wa_eceap: [0, 0, 13_473.50, 0]
+
+# The four-person limit is $39,000 in 2023. Only the named mother
+# earns less than the two-person limit ($25,636) in both wage cases.
+# In 2024 a shared $36,000 qualifies until July and Basic Food adds
+# November and December, giving $11,309 / 2 + $15,638 / 6 = $8,260.83.
+- name: Grandmother and an unrelated placement in 2023 with no program ID.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      grandmother: {age: 60, person_id: 3, social_security: 16000}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      home: {members: [parent, child, grandmother, foster], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, grandmother, foster]}
+    households:
+      home: {members: [parent, child, grandmother, foster], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0, 0]
+
+- name: Grandmother and an unrelated placement in 2023 with only a size.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_applicant_family_size: 2}
+      grandmother: {age: 60, person_id: 3, social_security: 16000}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      home: {members: [parent, child, grandmother, foster], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, grandmother, foster]}
+    households:
+      home: {members: [parent, child, grandmother, foster], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0, 0]
+
+- name: Grandmother and an unrelated placement in 2023 with mother named.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      grandmother: {age: 60, person_id: 3, social_security: 16000}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      home: {members: [parent, child, grandmother, foster], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, grandmother, foster]}
+    households:
+      home: {members: [parent, child, grandmother, foster], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0, 0]
+
+- name: Grandmother and an unrelated placement in 2023 with both women named.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3}
+      grandmother: {age: 60, person_id: 3, social_security: 16000}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      home: {members: [parent, child, grandmother, foster], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, grandmother, foster]}
+    households:
+      home: {members: [parent, child, grandmother, foster], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0, 0]
+
+- name: Grandmother and an unrelated placement in 2023 with shared income above $39,000.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      grandmother: {age: 60, person_id: 3, social_security: 16000}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      home: {members: [parent, child, grandmother, foster], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, grandmother, foster]}
+    households:
+      home: {members: [parent, child, grandmother, foster], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0, 0]
+
+- name: Grandmother and an unrelated placement in 2023 with mother just below $25,636.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      grandmother: {age: 60, person_id: 3, social_security: 16000}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      home: {members: [parent, child, grandmother, foster], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, grandmother, foster]}
+    households:
+      home: {members: [parent, child, grandmother, foster], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0, 0]
+
+- name: Grandmother and an unrelated placement in 2024 with a smaller shared family from July.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      grandmother: {age: 60, person_id: 3, social_security: 16000}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+    spm_units:
+      home: {members: [parent, child, grandmother, foster], tanf: 0, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child, grandmother, foster]}
+    households:
+      home: {members: [parent, child, grandmother, foster], state_code: WA}
+  output:
+    wa_eceap: [0, 8260.83, 0, 0]
+
+- name: Grandmother and an unrelated placement in 2024 with mother named all year.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      grandmother: {age: 60, person_id: 3, social_security: 16000}
+      foster: {age: 8, person_id: 4, is_in_foster_care: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+    spm_units:
+      home: {members: [parent, child, grandmother, foster], tanf: 0, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child, grandmother, foster]}
+    households:
+      home: {members: [parent, child, grandmother, foster], state_code: WA}
+  output:
+    wa_eceap: [0, 13473.5, 0, 0]
+
+# Isolate the income pathway in 2026. The $40,000 parent needs a
+# third member, so a sibling's own income must be below $8,000.
+- name: A sibling receives $7999.99 of Social Security against $16,000 support costs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 40000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 16000, social_security: 7999.99}
+    spm_units:
+      home: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    wa_eceap: [0, 15638, 0]
+
+- name: A sibling receives $8000 of Social Security against $16,000 support costs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 40000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 16000, social_security: 8000}
+    spm_units:
+      home: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0]
+
+- name: A sibling receives $8000.01 of Social Security against $16,000 support costs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 40000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 16000, social_security: 8000.01}
+    spm_units:
+      home: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0]
+
+- name: Exactly half the support of an adult claimed on the parent’s return.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 10000, employment_income: 5000, is_tax_unit_dependent: true}
+    spm_units:
+      home: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0]
+
+- name: Exactly half the support of an adult claimed on another return.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 10000, employment_income: 5000, claimed_as_dependent_on_another_return: true}
+    spm_units:
+      home: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0]
+
+- name: A sibling names an absent parent but shares the named parent’s return.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30000, own_children_in_household: 2}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 10, person_id: 3, parent_1_id: 99}
+    spm_units:
+      home: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0]
+
+- name: An adopted adult without a link is claimed by the named parent.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30000, own_children_in_household: 2}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 29, person_id: 3, is_tax_unit_dependent: true}
+    spm_units:
+      home: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0]
+
+- name: An adopted adult without a link files separately.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30000, own_children_in_household: 2}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 29, person_id: 3}
+    spm_units:
+      home: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0]
+
+- name: Two named parents each report two children on separate returns.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 21000, own_children_in_household: 2}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3}
+      partner: {age: 38, person_id: 3, employment_income: 21000, own_children_in_household: 2}
+      older: {age: 9, person_id: 4}
+      eldest: {age: 11, person_id: 5}
+    spm_units:
+      home: {members: [parent, child, partner, older, eldest], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, older]}
+      return2: {members: [partner, eldest]}
+    households:
+      home: {members: [parent, child, partner, older, eldest], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0, 0, 0]
+
+- name: A supported adult filing separately without a reported size.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 40000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      relative: {age: 60, person_id: 3, care_and_support_costs: 18000}
+    spm_units:
+      home: {members: [parent, child, relative], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [relative]}
+    households:
+      home: {members: [parent, child, relative], state_code: WA}
+  output:
+    wa_eceap: [0, 15638, 0]
+
+- name: A child in relative care without a reported size.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 40000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      relative: {age: 8, person_id: 3, wa_eceap_kinship_care: true}
+    spm_units:
+      home: {members: [parent, child, relative], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, relative]}
+    households:
+      home: {members: [parent, child, relative], state_code: WA}
+  output:
+    wa_eceap: [0, 15638, 0]
+
+- name: Two named parents each report two children with family size four.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income: 21000, own_children_in_household: 2}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3, wa_eceap_applicant_family_size: 4}
+      partner: {age: 38, person_id: 3, employment_income: 21000, own_children_in_household: 2}
+      older: {age: 9, person_id: 4}
+      eldest: {age: 11, person_id: 5}
+    spm_units:
+      home: {members: [parent, child, partner, older, eldest], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, older]}
+      return2: {members: [partner, eldest]}
+    households:
+      home: {members: [parent, child, partner, older, eldest], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0, 0, 0]
+
+- name: A supported adult filing separately with a reported size of two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 40000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      relative: {age: 60, person_id: 3, care_and_support_costs: 18000}
+    spm_units:
+      home: {members: [parent, child, relative], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [relative]}
+    households:
+      home: {members: [parent, child, relative], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0]
+
+- name: A child in relative care with a reported size of two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 40000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      relative: {age: 8, person_id: 3, wa_eceap_kinship_care: true}
+    spm_units:
+      home: {members: [parent, child, relative], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child, relative]}
+    households:
+      home: {members: [parent, child, relative], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0]
+
+- name: Two applicants report sizes with ordinary links only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 75000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      other: {age: 38, person_id: 3, wa_eceap_child_support_paid: 45000}
+      toddler: {age: 2, person_id: 4, parent_1_id: 3, wa_eceap_applicant_family_size: 2, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    spm_units:
+      home: {members: [parent, child, other, toddler], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [other, toddler]}
+    households:
+      home: {members: [parent, child, other, toddler], state_code: WA}
+  output:
+    wa_eceap: [0, 15638, 0, 0]
+    wa_birth_to_three_eceap: [0, 0, 0, 23645]
+
+- name: Two applicants report sizes and name separate parents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 75000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      other: {age: 38, person_id: 3, wa_eceap_child_support_paid: 45000}
+      toddler: {age: 2, person_id: 4, parent_1_id: 3, wa_eceap_applicant_family_size: 2, wa_eceap_parent_or_guardian_1_id: 3, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    spm_units:
+      home: {members: [parent, child, other, toddler], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [other, toddler]}
+    households:
+      home: {members: [parent, child, other, toddler], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0, 0]
+    wa_birth_to_three_eceap: [0, 0, 0, 23645]
+
+- name: A sister without wages and her child leave the family open.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sister: {age: 36, person_id: 3, employment_income: 0}
+      cousin: {age: 8, person_id: 4, parent_1_id: 3}
+    spm_units:
+      home: {members: [parent, child, sister, cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sister, cousin]}
+    households:
+      home: {members: [parent, child, sister, cousin], state_code: WA}
+  output:
+    wa_eceap: [0, 13473.5, 0, 0]
+
+- name: Verified income excludes the sister’s grant.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 2500000, 2024-02: 2500000, 2024-03: 2500000, 2024-04: 2500000, 2024-05: 2500000, 2024-06: 2500000, 2024-07: 2500000, 2024-08: 2500000, 2024-09: 2500000, 2024-10: 2500000, 2024-11: 2500000, 2024-12: 2500000}}
+      sister: {age: 36, person_id: 3, employment_income: 0}
+      cousin: {age: 8, person_id: 4, parent_1_id: 3}
+    spm_units:
+      home: {members: [parent, child, sister, cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sister, cousin]}
+    households:
+      home: {members: [parent, child, sister, cousin], state_code: WA}
+  output:
+    wa_eceap: [0, 13473.5, 0, 0]
+
+- name: Verified income includes the mother’s grant.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 3100000, 2024-02: 3100000, 2024-03: 3100000, 2024-04: 3100000, 2024-05: 3100000, 2024-06: 3100000, 2024-07: 3100000, 2024-08: 3100000, 2024-09: 3100000, 2024-10: 3100000, 2024-11: 3100000, 2024-12: 3100000}}
+      sister: {age: 36, person_id: 3, employment_income: 0}
+      cousin: {age: 8, person_id: 4, parent_1_id: 3}
+    spm_units:
+      home: {members: [parent, child, sister, cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sister, cousin]}
+    households:
+      home: {members: [parent, child, sister, cousin], state_code: WA}
+  output:
+    wa_eceap: [0, 2606.33, 0, 0]
+
+# Both grant recipients produce the same entries. The shared $39,000
+# falls below $40,560 for four. With the whole grant, $31,000 exceeds
+# $26,572 for two, leaving Basic Food in November and December ($15,638 / 6).
+- name: The mother receives TANF beside her employed sister.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sister: {age: 36, person_id: 3, employment_income: 8000}
+      cousin: {age: 8, person_id: 4, parent_1_id: 3}
+    spm_units:
+      home: {members: [parent, child, sister, cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sister, cousin]}
+    households:
+      home: {members: [parent, child, sister, cousin], state_code: WA}
+  output:
+    wa_eceap: [0, 2606.33, 0, 0]
+
+- name: The employed sister receives TANF beside the mother.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sister: {age: 36, person_id: 3, employment_income: 8000}
+      cousin: {age: 8, person_id: 4, parent_1_id: 3}
+    spm_units:
+      home: {members: [parent, child, sister, cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sister, cousin]}
+    households:
+      home: {members: [parent, child, sister, cousin], state_code: WA}
+  output:
+    # The mother's verified $25,000 restores the slot if the grant is her sister's.
+    wa_eceap: [0, 2606.33, 0, 0]
+
+- name: Applicant cents remove the employed sister’s TANF.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 2500000, 2024-02: 2500000, 2024-03: 2500000, 2024-04: 2500000, 2024-05: 2500000, 2024-06: 2500000, 2024-07: 2500000, 2024-08: 2500000, 2024-09: 2500000, 2024-10: 2500000, 2024-11: 2500000, 2024-12: 2500000}}
+      sister: {age: 36, person_id: 3, employment_income: 8000}
+      cousin: {age: 8, person_id: 4, parent_1_id: 3}
+    spm_units:
+      home: {members: [parent, child, sister, cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sister, cousin]}
+    households:
+      home: {members: [parent, child, sister, cousin], state_code: WA}
+  output:
+    wa_eceap: [0, 13473.5, 0, 0]
+
+- name: Applicant cents include the mother’s TANF beside her employed sister.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 25000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 3100000, 2024-02: 3100000, 2024-03: 3100000, 2024-04: 3100000, 2024-05: 3100000, 2024-06: 3100000, 2024-07: 3100000, 2024-08: 3100000, 2024-09: 3100000, 2024-10: 3100000, 2024-11: 3100000, 2024-12: 3100000}}
+      sister: {age: 36, person_id: 3, employment_income: 8000}
+      cousin: {age: 8, person_id: 4, parent_1_id: 3}
+    spm_units:
+      home: {members: [parent, child, sister, cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [sister, cousin]}
+    households:
+      home: {members: [parent, child, sister, cousin], state_code: WA}
+  output:
+    wa_eceap: [0, 2606.33, 0, 0]
+
+- name: A verified prior total covers the unit without a host.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      home: {members: [parent, child], tanf: 0, wa_eceap_family_income: {2023: 85000}, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_eceap: [0, 2606.33]
+
+- name: A verified prior total covers the unit including a pensioner.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      host: {age: 65, person_id: 3, pension_income: 20000}
+    spm_units:
+      home: {members: [parent, child, host], tanf: 0, wa_eceap_family_income: {2023: 85000}, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [host]}
+    households:
+      home: {members: [parent, child, host], state_code: WA}
+  output:
+    wa_eceap: [0, 2606.33, 0]
+
+- name: A resident father appears only in the ordinary parent entries.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, parent_1_id: 1, parent_2_id: 3, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      father: {age: 38, person_id: 3, employment_income: 65000}
+    spm_units:
+      home: {members: [parent, child, father], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [father]}
+    households:
+      home: {members: [parent, child, father], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0]
+
+- name: A resident father appears in both sets of parent entries.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3, parent_1_id: 1, parent_2_id: 3, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      father: {age: 38, person_id: 3, employment_income: 65000}
+    spm_units:
+      home: {members: [parent, child, father], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [father]}
+    households:
+      home: {members: [parent, child, father], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0]
+
+- name: Support received by the applicant raises income to $37,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, child_support_received: 7000, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    spm_units:
+      home: {members: [parent, child], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_eceap: [0, 0]
+
+- name: A preschooler in foster care receives no grant.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 150000}
+      child: {age: 4, person_id: 2, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      home: {members: [parent, child], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_eceap: [0, 11309]
+
+- name: Relative care counts $15,200 before survivor benefits are listed.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30000}
+      child: {age: 4, person_id: 2, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 2000, ssi: 1200, social_security_disability: 12000, social_security_survivors: 10000}
+    spm_units:
+      home: {members: [parent, child], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_eceap: [0, 11309]
+
+- name: Two named parents exclude the host’s Social Security.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 32000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3}
+      partner: {age: 37, person_id: 3}
+      host: {age: 60, person_id: 4, social_security: 40000}
+    spm_units:
+      home: {members: [parent, child, partner, host], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [partner]}
+      return3: {members: [host]}
+    households:
+      home: {members: [parent, child, partner, host], state_code: WA}
+  output:
+    wa_eceap: [0, 15638, 0, 0]
+
+- name: A toddler in foster care shares caregiver income in February.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 150000}
+      child: {age: 2, person_id: 2, is_in_foster_care: {2022-02: true}}
+    spm_units:
+      home: {members: [parent, child], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_birth_to_three_eceap: {2022-02: [0, 0]}
+
+- name: A toddler excludes host wages for six months from July.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20000}
+      child: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      host: {age: 45, person_id: 3, employment_income: 80000}
+    spm_units:
+      home: {members: [parent, child, host], tanf: 0}
+    tax_units:
+      return1: {members: [parent, child]}
+      return2: {members: [host]}
+    households:
+      home: {members: [parent, child, host], state_code: WA}
+  output:
+    wa_birth_to_three_eceap: [0, 11822.5, 0]
+
+- name: Relative care and a foster toddler in separate homes in 2022.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 40, person_id: 1, employment_income: 30000}
+      h1_child: {age: 4, person_id: 2, wa_eceap_kinship_care: true, wa_eceap_kinship_care_grant: 2000, ssi: 1200, social_security_disability: 12000, social_security_survivors: 10000}
+      h2_parent: {age: 40, person_id: 1, employment_income: 150000}
+      h2_child: {age: 2, person_id: 2, is_in_foster_care: {2022-02: true}}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child], tanf: 0}
+      h2_home: {members: [h2_parent, h2_child], tanf: 0}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child]}
+      h2_return1: {members: [h2_parent, h2_child]}
+    households:
+      h1_home: {members: [h1_parent, h1_child], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0, 0]
+    wa_birth_to_three_eceap: {2022-02: [0, 0, 0, 0]}
+
+- name: Grandmother and placement cases reuse IDs across homes in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h1_child: {age: 4, person_id: 2, parent_1_id: 1}
+      h1_grandmother: {age: 60, person_id: 3, social_security: 16000}
+      h1_foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+      h2_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h2_child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_applicant_family_size: 2}
+      h2_grandmother: {age: 60, person_id: 3, social_security: 16000}
+      h2_foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+      h3_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h3_child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      h3_grandmother: {age: 60, person_id: 3, social_security: 16000}
+      h3_foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+      h4_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h4_child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3}
+      h4_grandmother: {age: 60, person_id: 3, social_security: 16000}
+      h4_foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+      h5_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h5_child: {age: 4, person_id: 2, parent_1_id: 1}
+      h5_grandmother: {age: 60, person_id: 3, social_security: 16000}
+      h5_foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+      h6_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h6_child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      h6_grandmother: {age: 60, person_id: 3, social_security: 16000}
+      h6_foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child, h1_grandmother, h1_foster], tanf: 0}
+      h2_home: {members: [h2_parent, h2_child, h2_grandmother, h2_foster], tanf: 0}
+      h3_home: {members: [h3_parent, h3_child, h3_grandmother, h3_foster], tanf: 0}
+      h4_home: {members: [h4_parent, h4_child, h4_grandmother, h4_foster], tanf: 0}
+      h5_home: {members: [h5_parent, h5_child, h5_grandmother, h5_foster], tanf: 0}
+      h6_home: {members: [h6_parent, h6_child, h6_grandmother, h6_foster], tanf: 0}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child, h1_grandmother, h1_foster]}
+      h2_return1: {members: [h2_parent, h2_child, h2_grandmother, h2_foster]}
+      h3_return1: {members: [h3_parent, h3_child, h3_grandmother, h3_foster]}
+      h4_return1: {members: [h4_parent, h4_child, h4_grandmother, h4_foster]}
+      h5_return1: {members: [h5_parent, h5_child, h5_grandmother, h5_foster]}
+      h6_return1: {members: [h6_parent, h6_child, h6_grandmother, h6_foster]}
+    households:
+      h1_home: {members: [h1_parent, h1_child, h1_grandmother, h1_foster], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child, h2_grandmother, h2_foster], state_code: WA}
+      h3_home: {members: [h3_parent, h3_child, h3_grandmother, h3_foster], state_code: WA}
+      h4_home: {members: [h4_parent, h4_child, h4_grandmother, h4_foster], state_code: WA}
+      h5_home: {members: [h5_parent, h5_child, h5_grandmother, h5_foster], state_code: WA}
+      h6_home: {members: [h6_parent, h6_child, h6_grandmother, h6_foster], state_code: WA}
+  output:
+    wa_eceap: [0, 11309, 0, 0, 0, 11309, 0, 0, 0, 11309, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11309, 0, 0]
+
+- name: Adult dependents and siblings on separate applications in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 40, person_id: 1, employment_income: 30000}
+      h1_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h1_sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 10000, employment_income: 5000, is_tax_unit_dependent: true}
+      h2_parent: {age: 40, person_id: 1, employment_income: 30000}
+      h2_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h2_sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 10000, employment_income: 5000, claimed_as_dependent_on_another_return: true}
+      h3_parent: {age: 40, person_id: 1, employment_income: 30000, own_children_in_household: 2}
+      h3_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h3_sibling: {age: 10, person_id: 3, parent_1_id: 99}
+      h4_parent: {age: 40, person_id: 1, employment_income: 30000, own_children_in_household: 2}
+      h4_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h4_sibling: {age: 29, person_id: 3, is_tax_unit_dependent: true}
+      h5_parent: {age: 40, person_id: 1, employment_income: 30000, own_children_in_household: 2}
+      h5_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h5_sibling: {age: 29, person_id: 3}
+      h6_parent: {age: 35, person_id: 1, employment_income: 21000, own_children_in_household: 2}
+      h6_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3}
+      h6_partner: {age: 38, person_id: 3, employment_income: 21000, own_children_in_household: 2}
+      h6_older: {age: 9, person_id: 4}
+      h6_eldest: {age: 11, person_id: 5}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child, h1_sibling], tanf: 0}
+      h2_home: {members: [h2_parent, h2_child, h2_sibling], tanf: 0}
+      h3_home: {members: [h3_parent, h3_child, h3_sibling], tanf: 0}
+      h4_home: {members: [h4_parent, h4_child, h4_sibling], tanf: 0}
+      h5_home: {members: [h5_parent, h5_child, h5_sibling], tanf: 0}
+      h6_home: {members: [h6_parent, h6_child, h6_partner, h6_older, h6_eldest], tanf: 0}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child, h1_sibling]}
+      h2_return1: {members: [h2_parent, h2_child]}
+      h2_return2: {members: [h2_sibling]}
+      h3_return1: {members: [h3_parent, h3_child, h3_sibling]}
+      h4_return1: {members: [h4_parent, h4_child, h4_sibling]}
+      h5_return1: {members: [h5_parent, h5_child]}
+      h5_return2: {members: [h5_sibling]}
+      h6_return1: {members: [h6_parent, h6_child, h6_older]}
+      h6_return2: {members: [h6_partner, h6_eldest]}
+    households:
+      h1_home: {members: [h1_parent, h1_child, h1_sibling], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child, h2_sibling], state_code: WA}
+      h3_home: {members: [h3_parent, h3_child, h3_sibling], state_code: WA}
+      h4_home: {members: [h4_parent, h4_child, h4_sibling], state_code: WA}
+      h5_home: {members: [h5_parent, h5_child, h5_sibling], state_code: WA}
+      h6_home: {members: [h6_parent, h6_child, h6_partner, h6_older, h6_eldest], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0, 0, 0, 0, 0, 11309, 0, 0, 11309, 0, 0, 11309, 0, 0, 11309, 0, 0, 0]
+
+- name: Named parents and foster care in separate homes in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 35, person_id: 1, employment_income: 21000, own_children_in_household: 2}
+      h1_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3, wa_eceap_applicant_family_size: 4}
+      h1_partner: {age: 38, person_id: 3, employment_income: 21000, own_children_in_household: 2}
+      h1_older: {age: 9, person_id: 4}
+      h1_eldest: {age: 11, person_id: 5}
+      h2_parent: {age: 40, person_id: 1, employment_income: 150000}
+      h2_child: {age: 4, person_id: 2, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child, h1_partner, h1_older, h1_eldest], tanf: 0}
+      h2_home: {members: [h2_parent, h2_child], tanf: 0}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child, h1_older]}
+      h1_return2: {members: [h1_partner, h1_eldest]}
+      h2_return1: {members: [h2_parent, h2_child]}
+    households:
+      h1_home: {members: [h1_parent, h1_child, h1_partner, h1_older, h1_eldest], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0, 0, 0, 0, 11309]
+
+- name: Shared housing with placements and cash grants in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h1_child: {age: 4, person_id: 2, parent_1_id: 1}
+      h1_grandmother: {age: 60, person_id: 3, social_security: 16000}
+      h1_foster: {age: 8, person_id: 4, is_in_foster_care: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+      h2_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h2_child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
+      h2_grandmother: {age: 60, person_id: 3, social_security: 16000}
+      h2_foster: {age: 8, person_id: 4, is_in_foster_care: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
+      h3_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h3_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h3_sister: {age: 36, person_id: 3, employment_income: 0}
+      h3_cousin: {age: 8, person_id: 4, parent_1_id: 3}
+      h4_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h4_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 2500000, 2024-02: 2500000, 2024-03: 2500000, 2024-04: 2500000, 2024-05: 2500000, 2024-06: 2500000, 2024-07: 2500000, 2024-08: 2500000, 2024-09: 2500000, 2024-10: 2500000, 2024-11: 2500000, 2024-12: 2500000}}
+      h4_sister: {age: 36, person_id: 3, employment_income: 0}
+      h4_cousin: {age: 8, person_id: 4, parent_1_id: 3}
+      h5_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h5_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 3100000, 2024-02: 3100000, 2024-03: 3100000, 2024-04: 3100000, 2024-05: 3100000, 2024-06: 3100000, 2024-07: 3100000, 2024-08: 3100000, 2024-09: 3100000, 2024-10: 3100000, 2024-11: 3100000, 2024-12: 3100000}}
+      h5_sister: {age: 36, person_id: 3, employment_income: 0}
+      h5_cousin: {age: 8, person_id: 4, parent_1_id: 3}
+      h6_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h6_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h6_sister: {age: 36, person_id: 3, employment_income: 8000}
+      h6_cousin: {age: 8, person_id: 4, parent_1_id: 3}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child, h1_grandmother, h1_foster], tanf: 0, receives_snap: {2024-11: true, 2024-12: true}}
+      h2_home: {members: [h2_parent, h2_child, h2_grandmother, h2_foster], tanf: 0, receives_snap: {2024-11: true, 2024-12: true}}
+      h3_home: {members: [h3_parent, h3_child, h3_sister, h3_cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+      h4_home: {members: [h4_parent, h4_child, h4_sister, h4_cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+      h5_home: {members: [h5_parent, h5_child, h5_sister, h5_cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+      h6_home: {members: [h6_parent, h6_child, h6_sister, h6_cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child, h1_grandmother, h1_foster]}
+      h2_return1: {members: [h2_parent, h2_child, h2_grandmother, h2_foster]}
+      h3_return1: {members: [h3_parent, h3_child]}
+      h3_return2: {members: [h3_sister, h3_cousin]}
+      h4_return1: {members: [h4_parent, h4_child]}
+      h4_return2: {members: [h4_sister, h4_cousin]}
+      h5_return1: {members: [h5_parent, h5_child]}
+      h5_return2: {members: [h5_sister, h5_cousin]}
+      h6_return1: {members: [h6_parent, h6_child]}
+      h6_return2: {members: [h6_sister, h6_cousin]}
+    households:
+      h1_home: {members: [h1_parent, h1_child, h1_grandmother, h1_foster], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child, h2_grandmother, h2_foster], state_code: WA}
+      h3_home: {members: [h3_parent, h3_child, h3_sister, h3_cousin], state_code: WA}
+      h4_home: {members: [h4_parent, h4_child, h4_sister, h4_cousin], state_code: WA}
+      h5_home: {members: [h5_parent, h5_child, h5_sister, h5_cousin], state_code: WA}
+      h6_home: {members: [h6_parent, h6_child, h6_sister, h6_cousin], state_code: WA}
+  output:
+    # H6 counts $31,000 for two with the unit's grant.
+    wa_eceap: [0, 8260.83, 0, 0, 0, 13473.5, 0, 0, 0, 13473.5, 0, 0, 0, 13473.5, 0, 0, 0, 2606.33, 0, 0, 0, 2606.33, 0, 0]
+
+- name: Grant recipients, verified cents and a toddler living with a host in 2024.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h1_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h1_sister: {age: 36, person_id: 3, employment_income: 8000}
+      h1_cousin: {age: 8, person_id: 4, parent_1_id: 3}
+      h2_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h2_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 2500000, 2024-02: 2500000, 2024-03: 2500000, 2024-04: 2500000, 2024-05: 2500000, 2024-06: 2500000, 2024-07: 2500000, 2024-08: 2500000, 2024-09: 2500000, 2024-10: 2500000, 2024-11: 2500000, 2024-12: 2500000}}
+      h2_sister: {age: 36, person_id: 3, employment_income: 8000}
+      h2_cousin: {age: 8, person_id: 4, parent_1_id: 3}
+      h3_parent: {age: 40, person_id: 1, employment_income: 25000}
+      h3_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-01: 3100000, 2024-02: 3100000, 2024-03: 3100000, 2024-04: 3100000, 2024-05: 3100000, 2024-06: 3100000, 2024-07: 3100000, 2024-08: 3100000, 2024-09: 3100000, 2024-10: 3100000, 2024-11: 3100000, 2024-12: 3100000}}
+      h3_sister: {age: 36, person_id: 3, employment_income: 8000}
+      h3_cousin: {age: 8, person_id: 4, parent_1_id: 3}
+      h4_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h4_child: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h4_host: {age: 45, person_id: 3, employment_income: 80000}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child, h1_sister, h1_cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+      h2_home: {members: [h2_parent, h2_child, h2_sister, h2_cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+      h3_home: {members: [h3_parent, h3_child, h3_sister, h3_cousin], tanf: 6000, receives_snap: {2024-11: true, 2024-12: true}}
+      h4_home: {members: [h4_parent, h4_child, h4_host], tanf: 0}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child]}
+      h1_return2: {members: [h1_sister, h1_cousin]}
+      h2_return1: {members: [h2_parent, h2_child]}
+      h2_return2: {members: [h2_sister, h2_cousin]}
+      h3_return1: {members: [h3_parent, h3_child]}
+      h3_return2: {members: [h3_sister, h3_cousin]}
+      h4_return1: {members: [h4_parent, h4_child]}
+      h4_return2: {members: [h4_host]}
+    households:
+      h1_home: {members: [h1_parent, h1_child, h1_sister, h1_cousin], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child, h2_sister, h2_cousin], state_code: WA}
+      h3_home: {members: [h3_parent, h3_child, h3_sister, h3_cousin], state_code: WA}
+      h4_home: {members: [h4_parent, h4_child, h4_host], state_code: WA}
+  output:
+    # H1 counts $31,000 for two. H2 verifies only $25,000.
+    wa_eceap: [0, 2606.33, 0, 0, 0, 13473.5, 0, 0, 0, 2606.33, 0, 0, 0, 0, 0]
+    wa_birth_to_three_eceap: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 11822.5, 0]
+
+- name: A named couple and a higher income family in separate homes in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 40, person_id: 1, employment_income: 32000}
+      h1_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3}
+      h1_partner: {age: 37, person_id: 3}
+      h1_host: {age: 60, person_id: 4, social_security: 40000}
+      h2_parent: {age: 32, person_id: 1, employment_income: 95000}
+      h2_child: {age: 4, person_id: 2}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child, h1_partner, h1_host], tanf: 0}
+      h2_home: {members: [h2_parent, h2_child], tanf: 0}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child]}
+      h1_return2: {members: [h1_partner]}
+      h1_return3: {members: [h1_host]}
+      h2_return1: {members: [h2_parent, h2_child]}
+    households:
+      h1_home: {members: [h1_parent, h1_child, h1_partner, h1_host], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child], state_code: WA}
+  output:
+    wa_eceap: [0, 15638, 0, 0, 0, 0]
+
+- name: Adult support boundaries and reported sizes in separate homes in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 45, person_id: 1, employment_income: 40000}
+      h1_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h1_sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 16000, social_security: 7999.99}
+      h2_parent: {age: 45, person_id: 1, employment_income: 40000}
+      h2_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h2_sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 16000, social_security: 8000}
+      h3_parent: {age: 45, person_id: 1, employment_income: 40000}
+      h3_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h3_sibling: {age: 20, person_id: 3, parent_1_id: 1, care_and_support_costs: 16000, social_security: 8000.01}
+      h4_parent: {age: 40, person_id: 1, employment_income: 40000}
+      h4_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h4_relative: {age: 60, person_id: 3, care_and_support_costs: 18000}
+      h5_parent: {age: 40, person_id: 1, employment_income: 40000}
+      h5_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h5_relative: {age: 8, person_id: 3, wa_eceap_kinship_care: true}
+      h6_parent: {age: 40, person_id: 1, employment_income: 40000}
+      h6_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h6_relative: {age: 60, person_id: 3, care_and_support_costs: 18000}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child, h1_sibling], tanf: 0}
+      h2_home: {members: [h2_parent, h2_child, h2_sibling], tanf: 0}
+      h3_home: {members: [h3_parent, h3_child, h3_sibling], tanf: 0}
+      h4_home: {members: [h4_parent, h4_child, h4_relative], tanf: 0}
+      h5_home: {members: [h5_parent, h5_child, h5_relative], tanf: 0}
+      h6_home: {members: [h6_parent, h6_child, h6_relative], tanf: 0}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child]}
+      h1_return2: {members: [h1_sibling]}
+      h2_return1: {members: [h2_parent, h2_child]}
+      h2_return2: {members: [h2_sibling]}
+      h3_return1: {members: [h3_parent, h3_child]}
+      h3_return2: {members: [h3_sibling]}
+      h4_return1: {members: [h4_parent, h4_child]}
+      h4_return2: {members: [h4_relative]}
+      h5_return1: {members: [h5_parent, h5_child, h5_relative]}
+      h6_return1: {members: [h6_parent, h6_child]}
+      h6_return2: {members: [h6_relative]}
+    households:
+      h1_home: {members: [h1_parent, h1_child, h1_sibling], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child, h2_sibling], state_code: WA}
+      h3_home: {members: [h3_parent, h3_child, h3_sibling], state_code: WA}
+      h4_home: {members: [h4_parent, h4_child, h4_relative], state_code: WA}
+      h5_home: {members: [h5_parent, h5_child, h5_relative], state_code: WA}
+      h6_home: {members: [h6_parent, h6_child, h6_relative], state_code: WA}
+  output:
+    wa_eceap: [0, 15638, 0, 0, 0, 0, 0, 0, 0, 0, 15638, 0, 0, 15638, 0, 0, 0, 0]
+
+- name: Separate applications for children with different support payments in 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 40, person_id: 1, employment_income: 40000}
+      h1_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h1_relative: {age: 8, person_id: 3, wa_eceap_kinship_care: true}
+      h2_parent: {age: 40, person_id: 1, employment_income: 75000}
+      h2_child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h2_other: {age: 38, person_id: 3, wa_eceap_child_support_paid: 45000}
+      h2_toddler: {age: 2, person_id: 4, parent_1_id: 3, wa_eceap_applicant_family_size: 2, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h3_parent: {age: 40, person_id: 1, employment_income: 75000}
+      h3_child: {age: 4, person_id: 2, parent_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h3_other: {age: 38, person_id: 3, wa_eceap_child_support_paid: 45000}
+      h3_toddler: {age: 2, person_id: 4, parent_1_id: 3, wa_eceap_applicant_family_size: 2, wa_eceap_parent_or_guardian_1_id: 3, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h4_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h4_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, parent_1_id: 1, parent_2_id: 3, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h4_father: {age: 38, person_id: 3, employment_income: 65000}
+      h5_parent: {age: 40, person_id: 1, employment_income: 20000}
+      h5_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_parent_or_guardian_2_id: 3, parent_1_id: 1, parent_2_id: 3, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      h5_father: {age: 38, person_id: 3, employment_income: 65000}
+      h6_parent: {age: 40, person_id: 1, employment_income: 30000}
+      h6_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, child_support_received: 7000, wa_eceap_meets_basic_food_requirement: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child, h1_relative], tanf: 0}
+      h2_home: {members: [h2_parent, h2_child, h2_other, h2_toddler], tanf: 0}
+      h3_home: {members: [h3_parent, h3_child, h3_other, h3_toddler], tanf: 0}
+      h4_home: {members: [h4_parent, h4_child, h4_father], tanf: 0}
+      h5_home: {members: [h5_parent, h5_child, h5_father], tanf: 0}
+      h6_home: {members: [h6_parent, h6_child], tanf: 0}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child, h1_relative]}
+      h2_return1: {members: [h2_parent, h2_child]}
+      h2_return2: {members: [h2_other, h2_toddler]}
+      h3_return1: {members: [h3_parent, h3_child]}
+      h3_return2: {members: [h3_other, h3_toddler]}
+      h4_return1: {members: [h4_parent, h4_child]}
+      h4_return2: {members: [h4_father]}
+      h5_return1: {members: [h5_parent, h5_child]}
+      h5_return2: {members: [h5_father]}
+      h6_return1: {members: [h6_parent, h6_child]}
+    households:
+      h1_home: {members: [h1_parent, h1_child, h1_relative], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child, h2_other, h2_toddler], state_code: WA}
+      h3_home: {members: [h3_parent, h3_child, h3_other, h3_toddler], state_code: WA}
+      h4_home: {members: [h4_parent, h4_child, h4_father], state_code: WA}
+      h5_home: {members: [h5_parent, h5_child, h5_father], state_code: WA}
+      h6_home: {members: [h6_parent, h6_child], state_code: WA}
+  output:
+    wa_eceap: [0, 0, 0, 0, 15638, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+    wa_birth_to_three_eceap: [0, 0, 0, 0, 0, 0, 23645, 0, 0, 0, 23645, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Prior earnings in a third home leave both verified totals intact.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1_parent: {age: 40, person_id: 1}
+      h1_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h2_parent: {age: 40, person_id: 1}
+      h2_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      h2_host: {age: 65, person_id: 3, pension_income: 20000}
+      h3_parent: {age: 39, person_id: 1, employment_income: {2023: 18000, 2024: 60000}}
+      h3_child: {age: 4, person_id: 2}
+    spm_units:
+      h1_home: {members: [h1_parent, h1_child], tanf: 0, wa_eceap_family_income: {2023: 85000}, receives_snap: {2024-11: true, 2024-12: true}}
+      h2_home: {members: [h2_parent, h2_child, h2_host], tanf: 0, wa_eceap_family_income: {2023: 85000}, receives_snap: {2024-11: true, 2024-12: true}}
+      h3_home: {members: [h3_parent, h3_child], tanf: {2023: 0, 2024: 0}, receives_snap: {2024-11: true, 2024-12: true}}
+    tax_units:
+      h1_return1: {members: [h1_parent, h1_child]}
+      h2_return1: {members: [h2_parent, h2_child]}
+      h2_return2: {members: [h2_host]}
+      h3_return1: {members: [h3_parent, h3_child]}
+    households:
+      h1_home: {members: [h1_parent, h1_child], state_code: WA}
+      h2_home: {members: [h2_parent, h2_child, h2_host], state_code: WA}
+      h3_home: {members: [h3_parent, h3_child], state_code: WA}
+  output:
+    wa_eceap: [0, 2606.33, 0, 2606.33, 0, 0, 13473.5]
+
+- name: Without a count both children qualify on $30,000 or less.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: 75_000}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: 45_000}
+      b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
+      other_mother: {person_id: 105, age: 40, employment_income: 75_000}
+      c: {person_id: 106, age: 4}
+      other_daughter: {person_id: 107, age: 22, wa_eceap_child_support_paid: 45_000}
+      d: {person_id: 108, age: 4}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: 0}
+      unit1: {members: [other_mother, c, other_daughter, d], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+      unit2: {members: [other_mother, c]}
+      unit3: {members: [other_daughter, d]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+      unit1: {members: [other_mother, c, other_daughter, d], state_code: WA}
+  output:
+    wa_eceap: {2026-01: [0, 1303.17, 0, 1303.17, 0, 1303.17, 0, 1303.17]}
+
+- name: Without a name the placement stays in the February 2022 shared size.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 25_000}
+      own_child: {age: 4}
+      foster_child: {age: 4, is_in_foster_care: {2022-02: true}}
+    spm_units:
+      unit: {members: [parent, own_child, foster_child], tanf: 0}
+    tax_units:
+      unit: {members: [parent, own_child, foster_child]}
+    households:
+      home: {members: [parent, own_child, foster_child], state_code: WA}
+  output:
+    wa_eceap: {2022-02: [0, 942.42, 942.42]}

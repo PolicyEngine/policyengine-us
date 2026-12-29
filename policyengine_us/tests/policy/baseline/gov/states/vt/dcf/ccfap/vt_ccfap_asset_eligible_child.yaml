@@ -1,0 +1,101 @@
+- name: The asset cap includes the last cent and excludes the next one
+  period: 2026-01
+  input:
+    people:
+      worker1: {age: 32, employment_income: 30_000}
+      baby1:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+      worker2: {age: 32, employment_income: 30_000}
+      baby2:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+        vt_ccfap_has_protective_services_authorization: false
+      worker3: {age: 32, employment_income: 30_000}
+      baby3:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+    tax_units:
+      a: {members: [worker1, baby1]}
+      b: {members: [worker2, baby2]}
+      c: {members: [worker3, baby3]}
+    spm_units:
+      a: {members: [worker1, baby1], spm_unit_assets: 999_999.99}
+      b: {members: [worker2, baby2], spm_unit_assets: 1_000_000}
+      c: {members: [worker3, baby3], spm_unit_assets: 1_000_000.01}
+    households:
+      a: {members: [worker1, baby1], state_code: VT}
+      b: {members: [worker2, baby2], state_code: VT}
+      c: {members: [worker3, baby3], state_code: VT}
+  output:
+    # 99,999,999 and 100,000,000 cents pass. 100,000,001 cents fails.
+    # At $30,000 the share is $0. $495 x 52 / 12 = $2,145 or $0 if over.
+    vt_ccfap_asset_eligible_child: [true, true, true, true, false, false]
+    vt_ccfap_eligible: [true, true, false]
+    vt_ccfap: [2_145, 2_145, 0]
+
+- name: No entries beyond Vermont give no child care payment
+  period: 2026-01
+  input:
+    state_code: VT
+  output:
+    # No eligible child or attendance, so the sum of provider payments is $0.
+    vt_ccfap_has_protective_services_authorization: false
+    vt_ccfap_eligible: false
+    vt_ccfap: 0
+
+- name: A monthly authorization in 2023 does not waive assets or exempt income
+  period: 2023-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 30_000}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_has_protective_services_authorization: true
+    spm_units:
+      family: {members: [parent, infant], spm_unit_assets: 1_000_000.01}
+    households:
+      home: {members: [parent, infant], state_code: VT}
+  output:
+    # $1,000,000.01 > $1,000,000 in the year before the waiver. No payment.
+    vt_ccfap_eligible_child: [false, true]
+    vt_ccfap_categorically_exempt: false
+    vt_ccfap_eligible: false
+    vt_ccfap: 0
+
+- name: October is the first month an authorization exempts an over-income family
+  period: 2024
+  input:
+    people:
+      parent: {age: 30, employment_income: 180_000}
+      infant:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        vt_ccfap_provider_type: LICENSED_CENTER
+        vt_ccfap_has_protective_services_authorization:
+          2024-09: true
+          2024-10: true
+    spm_units:
+      family: {members: [parent, infant], spm_unit_assets: 0}
+    households:
+      home: {members: [parent, infant], state_code: VT}
+  output:
+    # Even 575% of $20,440 is only $117,530. September and November pay $0.
+    # Only October exempts income and charges $0. $471 x 52 / 12 = $2,041.
+    vt_ccfap_categorically_exempt:
+      2024-09: false
+      2024-10: true
+      2024-11: false
+    vt_ccfap:
+      2024-09: 0
+      2024-10: 2_041
+      2024-11: 0

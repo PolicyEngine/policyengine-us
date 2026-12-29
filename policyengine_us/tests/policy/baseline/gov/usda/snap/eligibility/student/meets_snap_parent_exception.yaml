@@ -688,7 +688,7 @@
     meets_snap_parent_exception: [true, false, false]
     is_snap_ineligible_student: [false, true, false]
 
-- name: Case 45, Missouri lets both parents claim the exception before the 2025 modeling start.
+- name: Case 45, Missouri limits two parents to one caregiver claim in 2024.
   period: 2024
   input:
     people:
@@ -703,10 +703,12 @@
     households:
       household: {members: [person1, person2, person3, person4], state_code: MO}
   output:
-    meets_snap_parent_exception: [true, true, false, false]
-    is_snap_ineligible_student: [false, false, false, false]
+    # § 1135.025.00 (May 27, 2010): "only one adult in the household may
+    # claim this responsibility." The first student gets the one claim.
+    meets_snap_parent_exception: [true, false, false, false]
+    is_snap_ineligible_student: [false, true, false, false]
 
-- name: Case 46, Missouri applies one caregiver claim from the 2025 modeling start.
+- name: Case 46, Missouri allows one caregiver claim in 2025.
   period: 2025
   input:
     people:
@@ -724,7 +726,7 @@
     meets_snap_parent_exception: [true, false, false, false]
     is_snap_ineligible_student: [false, true, false, false]
 
-- name: Case 47, Missouri keeps one caregiver claim after the 2025 modeling start.
+- name: Case 47, Missouri keeps one caregiver claim in 2026.
   period: 2026
   input:
     people:

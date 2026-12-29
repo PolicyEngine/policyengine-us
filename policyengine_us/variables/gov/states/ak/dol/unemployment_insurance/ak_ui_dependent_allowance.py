@@ -12,21 +12,44 @@ from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_we
 )
 
 
+def _family_pair(person, year, filer, dependent):
+    """A two-person marital unit can group a filer and dependent or siblings."""
+    group = person.marital_unit
+    pair = group.nb_persons() == 2
+    # For a pair, subtracting one's own row leaves the other member's row.
+    row = np.arange(person.count)
+    other = np.where(pair, group.sum(row) - row, 0).astype(int)
+    unit = person.tax_unit.reference_entity.members_entity_id
+    claims = (unit == unit[other]) & (
+        (dependent & filer[other]) | (filer & dependent[other])
+    )
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    siblings = ((first != 0) & ((first == first[other]) | (first == second[other]))) | (
+        (second != 0) & ((second == first[other]) | (second == second[other]))
+    )
+    return pair & (claims | siblings)
+
+
 def dependent_count(person, period, p):
     tax_unit = person.tax_unit
     year = period.this_year
     age = person("age", year)
     filer = person("is_tax_unit_head_or_spouse", year)
-    married = state_is_married(person, year) | (
-        filer & tax_unit("tax_unit_married", year)
+    dependent = person("is_tax_unit_dependent", year)
+    family = _family_pair(person, year, filer, dependent)
+    # AS 23.20.350(g) and Benefit Policy Manual, Miscellaneous 120. The filing
+    # status can't be read here: it depends on unemployment compensation.
+    married = (
+        (state_is_married(person, year) & ~family)
+        | person("is_separated", year)
+        | (filer & tax_unit("tax_unit_married", year))
     )
     child = (age < p.child_age_limit) & ~married
     first, second = co_resident_parent_indices(person, period)
     at_home = (first >= 0) | (second >= 0)
     _, other_parents = parent_id_links(person, period, count_open_links=True)
-    on_return = (
-        child & person("is_tax_unit_dependent", period) & ~(at_home & other_parents)
-    )
+    on_return = child & dependent & ~(at_home & other_parents)
     claimant_count = where(filer, tax_unit.sum(on_return), 0)
 
     # Add each linked child only to parents who did not count them above.
