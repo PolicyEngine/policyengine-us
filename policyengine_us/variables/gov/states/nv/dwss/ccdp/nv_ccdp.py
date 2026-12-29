@@ -68,9 +68,12 @@ class nv_ccdp(Variable):
 def _monthly_age_rate(person, period, parameters, payable_child):
     daily_rate = person("nv_ccdp_provider_rate", period)
     # The standalone rate is gated by annual age. Recompute the rate for
-    # children whose reported monthly age differs, including before a birthday.
+    # monthly age changes and for certified children past the annual cutoff.
     age = person("age_in_month", period)
-    changed = payable_child & (age != person("age", period.this_year))
+    changed = payable_child & (
+        (age != person("age", period.this_year))
+        | ~person("nv_ccdp_eligible_child", period)
+    )
     if np.any(changed):
         ccdp = parameters(period).gov.states.nv.dwss.ccdp
         age_group = NVCCDPAgeGroup.encode(

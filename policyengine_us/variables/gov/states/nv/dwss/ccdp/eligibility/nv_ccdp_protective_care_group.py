@@ -17,7 +17,7 @@ class nv_ccdp_protective_care_group(Variable):
         foster = person("is_in_foster_care", period)
         protective = person("receives_or_needs_protective_services", year)
         p = parameters(period).gov.states.nv.dwss.ccdp.eligibility
-        dependent = person("age_in_month", period) < p.special_needs_child_age_limit
+        dependent = _eligibility_age(person, period) < p.special_needs_child_age_limit
         flagged = dependent & (foster | protective)
         if not np.any(flagged):
             return np.zeros(person.count, dtype=int)
@@ -53,8 +53,16 @@ class nv_ccdp_protective_care_group(Variable):
         return where(has_placement[group], group + 1, 0)
 
 
+def _eligibility_age(person, period):
+    # 45 CFR 98.21(a), MS 210 and 211: a birthday cannot end an open
+    # certificate. Use January as the earliest observed month this year.
+    age = person("age_in_month", period)
+    certified = person.spm_unit("nv_ccdp_in_certification_period", period)
+    january = person("age_in_month", period.this_year.first_month)
+    return where(certified, min_(age, january), age)
+
+
 def nv_ccdp_child_in_month(person, period, parameters):
-    # MS 210, 211 and 214: apply the age limit in the month of care.
     p = parameters(period).gov.states.nv.dwss.ccdp.eligibility
     year = period.this_year
     extended = (
@@ -63,6 +71,6 @@ def nv_ccdp_child_in_month(person, period, parameters):
         | (person("is_under_court_supervision", year) & p.court_supervision_extension)
     )
     limit = where(extended, p.special_needs_child_age_limit, p.child_age_limit)
-    return (person("age_in_month", period) < limit) & person(
+    return (_eligibility_age(person, period) < limit) & person(
         "is_ccdf_immigration_eligible_child", year
     )
