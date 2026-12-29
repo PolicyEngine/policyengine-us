@@ -1,4 +1,65 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_enrollment_status import (
+    NHCCAPEnrollmentStatus,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    household_member_indices,
+    linked_child_count,
+)
+
+
+def children_in_care(person, period):
+    enrollment = person("nh_ccap_enrollment_status", period)
+    expense = person("pre_subsidy_childcare_expenses", period.this_year)
+    linked = (enrollment == NHCCAPEnrollmentStatus.LINKED) | (
+        (enrollment == NHCCAPEnrollmentStatus.UNKNOWN) & (expense > 0)
+    )
+    return person("nh_ccap_eligible_child", period) & linked
+
+
+def reliable_ids(person, year):
+    # Generated row numbers and duplicate IDs cannot establish residence.
+    if not has_input_for_period(person.simulation, "person_id", year):
+        return np.zeros(person.count, dtype=bool)
+    ids = person("person_id", year)
+    rows = np.arange(person.count)
+    invalid = ids == 0
+    for member in household_member_indices(person):
+        invalid |= (member >= 0) & (member != rows) & (ids == ids[member])
+    return ~person.household.any(invalid)
+
+
+def activity_parents(spm_unit, period):
+    """He-C 6910.07(q) uses the same parents for activity and hours."""
+    person = spm_unit.members
+    year = period.this_year
+    fallback = person("is_tax_unit_head_or_spouse", year)
+    if year.start.year < 2024:
+        return fallback
+    care = children_in_care(person, period)
+    first, second = co_resident_parent_indices(person, year)
+    parents = linked_child_count(person, year, care) > 0
+    n_parents = (first >= 0).astype(int) + (second >= 0)
+    one = person("parent_1_id", year)
+    two = person("parent_2_id", year)
+    open_slot = (one == 0) | (two == 0) | (one == two)
+    other = person.household.any(~parents & (person("is_adult", year) | fallback))
+    # A single award cannot express different sets of parents. Require every
+    # child to name the entire set, all within the award unit.
+    units = spm_unit.members_entity_id
+    outside = ((first >= 0) & (units[first] != units)) | (
+        (second >= 0) & (units[second] != units)
+    )
+    settled = (
+        reliable_ids(person, year)
+        & (n_parents > 0)
+        & (n_parents == person.spm_unit.sum(parents))
+        & ~outside
+        & ~(open_slot & other)
+    )
+    use_links = spm_unit.any(care) & ~spm_unit.any(care & ~settled)
+    return where(spm_unit.project(use_links), parents, fallback)
 
 
 class nh_ccap_activity_eligible(Variable):
@@ -11,10 +72,10 @@ class nh_ccap_activity_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        parents = activity_parents(spm_unit, period)
         hours_worked = person("weekly_hours_worked", period.this_year)
         is_employed = hours_worked > 0
         is_student = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = is_employed | is_student | is_disabled
-        return spm_unit.sum(is_head_or_spouse & ~individually_eligible) == 0
+        return spm_unit.sum(parents & ~individually_eligible) == 0

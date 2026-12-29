@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_activity_eligible import (
+    activity_parents,
+)
 
 
 class nh_ccap_authorized_activity_hours(Variable):
@@ -11,8 +14,6 @@ class nh_ccap_authorized_activity_hours(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        parents = activity_parents(spm_unit, period)
         hours = person("weekly_hours_worked", period.this_year)
-        # He-C 6910.07(p): for two-parent households, use the lowest hours
-        head_spouse_hours = where(is_head_or_spouse, hours, np.inf)
-        return spm_unit.min(head_spouse_hours)
+        return spm_unit.min(where(parents, hours, np.inf))
