@@ -1,6 +1,7 @@
 - name: Age ineligible
   period: 2019
   input:
+    takes_up_csfp_if_eligible: true
     csfp_countable_income: 13_000
     spm_unit_fpg: 10_000
     age: 59
@@ -10,6 +11,7 @@
 - name: Income ineligible
   period: 2019
   input:
+    takes_up_csfp_if_eligible: true
     csfp_countable_income: 13_100
     spm_unit_fpg: 10_000
     age: 60
@@ -19,6 +21,7 @@
 - name: Eligible
   period: 2019
   input:
+    takes_up_csfp_if_eligible: true
     csfp_countable_income: 13_000
     spm_unit_fpg: 10_000
     age: 60
@@ -28,6 +31,7 @@
 - name: Case 4, eligible in 2024.
   period: 2024
   input:
+    takes_up_csfp_if_eligible: true
     csfp_countable_income: 13_000
     spm_unit_fpg: 10_000
     age: 60
@@ -37,6 +41,7 @@
 - name: Case 5, eligible in 2025 with updated amount.
   period: 2025
   input:
+    takes_up_csfp_if_eligible: true
     csfp_countable_income: 15_000
     spm_unit_fpg: 10_000
     age: 60
@@ -46,8 +51,38 @@
 - name: Case 6, eligible in 2026 with updated amount.
   period: 2026
   input:
+    takes_up_csfp_if_eligible: true
     csfp_countable_income: 15_000
     spm_unit_fpg: 10_000
     age: 60
   output:
+    commodity_supplemental_food_program: 651
+
+- name: Income eligible in California and age 60 from October
+  period: 2026
+  input:
+    state_code: CA
+    age: 60
+    monthly_age: {2026-01: 59, 2026-02: 59, 2026-03: 59, 2026-04: 59, 2026-05: 59, 2026-06: 59, 2026-07: 59, 2026-08: 59, 2026-09: 59, 2026-10: 60, 2026-11: 60, 2026-12: 60}
+  output:
+    # 3 x ($651 / 12) = $162.75.
+    commodity_supplemental_food_program: 162.75
+
+- name: Yearly age applies to every month
+  period: 2026
+  input:
+    state_code: CA
+    age: 60
+  output:
+    # 12 x ($651 / 12) = $651.
+    commodity_supplemental_food_program: 651
+
+- name: A yearly monthly_age entry does not divide a senior's age by twelve
+  period: 2026
+  input:
+    state_code: CA
+    age: 60
+    monthly_age: 60
+  output:
+    # 12 packages at $651 / 12 = $651.
     commodity_supplemental_food_program: 651

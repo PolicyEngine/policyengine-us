@@ -38,7 +38,7 @@ class uncapped_ssi_without_spousal_deeming(Variable):
         )
         # Countable income adds income deemed from an ineligible spouse to the
         # person's own countable income; remove it.
-        own_countable_income = person("ssi_countable_income", period) - person(
+        own_countable_income = person("ssi_countable_income_monthly", period) - person(
             "ssi_income_deemed_from_ineligible_spouse_monthly", period
         )
         # SSA applies the regular individual PMV to this individual
@@ -50,7 +50,7 @@ class uncapped_ssi_without_spousal_deeming(Variable):
         # dates food under 416.420(a), and the month's shelter value, as
         # ssi_countable_income does. Core divides YEAR-defined income by 12.
         pmv_applies = person("ssi_pmv_applies", period)
-        deeming_applies = person("is_ssi_spousal_deeming_applies", period.this_year)
+        deeming_applies = person("is_ssi_spousal_deeming_applies_monthly", period)
         individual_pmv = (
             p.amount.individual * p.income.ism.pmv_fbr_fraction
             + p.income.exclusions.general
@@ -61,12 +61,14 @@ class uncapped_ssi_without_spousal_deeming(Variable):
         )
         earned = max_(
             person("ssi_earned_income", period)
-            - person("ssi_blind_or_disabled_working_student_exclusion", period),
+            - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period),
             0,
         )
         unearned = (
             person("ssi_unearned_income", period)
-            + person("ssi_unearned_income_deemed_from_ineligible_parent", period)
+            + person(
+                "ssi_unearned_income_deemed_from_ineligible_parent_monthly", period
+            )
             + individual_ism
         )
         individual_countable = _apply_ssi_exclusions_monthly(

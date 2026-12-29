@@ -20,17 +20,20 @@ from hypothesis import strategies as st
 from policyengine_core.periods import period as make_period
 from policyengine_us import Simulation
 from policyengine_us.system import system
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_and_maintenance import (
-    ssi_in_kind_support_and_maintenance,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_month import (
+    SSIInKindSupportMonth,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_amount import (
-    ssi_pmv_amount,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_and_maintenance_monthly import (
+    ssi_in_kind_support_and_maintenance_monthly,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_amount_monthly import (
+    ssi_pmv_amount_monthly,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applies import (
     ssi_pmv_applies,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_countable_income import (
-    ssi_countable_income,
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_countable_income_monthly import (
+    ssi_countable_income_monthly,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status.ssi_federal_living_arrangement import (
     SSIFederalLivingArrangement,
@@ -42,6 +45,9 @@ from policyengine_us.variables.gov.ssa.ssi.ssi_if_takes_up import ssi_if_takes_u
 from policyengine_us.variables.gov.ssa.ssi.uncapped_ssi import uncapped_ssi
 from policyengine_us.variables.gov.ssa.ssi.uncapped_ssi_without_spousal_deeming import (
     uncapped_ssi_without_spousal_deeming,
+)
+from policyengine_us.variables.household.demographic.person.immigration_status import (
+    ImmigrationStatus,
 )
 
 YEARS = (2023, 2024, 2025)
@@ -283,9 +289,9 @@ def results():
             values = {
                 name: sim.calculate(name, period)
                 for name in (
-                    "ssi_countable_income",
-                    "ssi_in_kind_support_and_maintenance",
-                    "ssi_pmv_amount",
+                    "ssi_countable_income_monthly",
+                    "ssi_in_kind_support_and_maintenance_monthly",
+                    "ssi_pmv_amount_monthly",
                     "ssi",
                     "is_ssi_eligible_individual",
                 )
@@ -295,11 +301,16 @@ def results():
                 values[name] = sim.calculate(name, period)
             out[period] = values
         out[year] = sim.calculate("ssi_countable_income", year)
+    support_month = sim.calculate("ssi_in_kind_support_month", 2024).decode_to_str()
+    out["support_ends_ssi"] = support_month[:N] == "PAYMENT_MONTH"
     # Build the reference before caching any January 2026 state payments.
     out["independent_2026"] = _independent_reference_values(sim, reference_rows)
     out["actual_2026"] = _supplement_values(sim, reference_rows)
     out["reference_rows"] = reference_rows
-    for name in ("ssi_countable_income", "ssi_resources_deemed_from_ineligible_parent"):
+    for name in (
+        "ssi_countable_income_monthly",
+        "ssi_resources_deemed_from_ineligible_parent",
+    ):
         out[name] = sim.calculate(name, "2026-01")
     return out, food_only, no_income
 
@@ -317,19 +328,24 @@ def _months(out, year, name, months=range(1, 13)):
 @pytest.mark.parametrize("year", [2023, 2025])
 def test_months_match_when_nothing_changes_within_the_year(results, year):
     out, _, _ = results
-    for name in ("ssi_countable_income", "ssi_in_kind_support_and_maintenance"):
+    for name in (
+        "ssi_countable_income_monthly",
+        "ssi_in_kind_support_and_maintenance_monthly",
+    ):
         values = _months(out, year, name)
         _assert_constant(values)
     for name in ("ssi", *(SUPPLEMENTS[state] for state in STATES)):
         values = _months(out, year, name)
         _assert_constant(values)
     np.testing.assert_allclose(
-        out[year][:N], 12 * _months(out, year, "ssi_countable_income")[0], rtol=1e-6
+        out[year][:N],
+        12 * _months(out, year, "ssi_countable_income_monthly")[0],
+        rtol=1e-6,
     )
     # ISM is capped by the PMV, a monthly amount (one-third of the federal
     # benefit rate plus $20, well under $600), not an annual one.
-    ism = _months(out, year, "ssi_in_kind_support_and_maintenance")
-    pmv = _months(out, year, "ssi_pmv_amount")
+    ism = _months(out, year, "ssi_in_kind_support_and_maintenance_monthly")
+    pmv = _months(out, year, "ssi_pmv_amount_monthly")
     assert np.all(ism <= pmv + 1e-6)
     assert np.all(pmv < 600)
 
@@ -339,22 +355,38 @@ def test_2024_food_income_changes_payments_from_december(results):
     before = range(1, 12)
     after = [12]
     for name in (
-        "ssi_countable_income",
+        "ssi_countable_income_monthly",
         "ssi",
         *(SUPPLEMENTS[state] for state in STATES),
     ):
         values = _months(out, 2024, name)
         others = values[:, ~food_only]
         _assert_constant(others)
-        early = _months(out, 2024, name, before)[:, food_only]
-        late = _months(out, 2024, name, after)[:, food_only]
+        # Food that ends SSI stops counting in October instead (next test).
+        changes = food_only & ~out["support_ends_ssi"]
+        early = _months(out, 2024, name, before)[:, changes]
+        late = _months(out, 2024, name, after)[:, changes]
         _assert_constant(early)
         _assert_constant(late)
-    late_ism = _months(out, 2024, "ssi_in_kind_support_and_maintenance", after)
+    late_ism = _months(out, 2024, "ssi_in_kind_support_and_maintenance_monthly", after)
     assert not late_ism[:, food_only].any()
     ssi_nov = _months(out, 2024, "ssi", [11])[0]
     ssi_dec = _months(out, 2024, "ssi", [12])[0]
     assert np.all(ssi_dec >= ssi_nov - 1e-6)
+
+
+def test_food_that_ends_ssi_stops_counting_in_october_2024(results):
+    # Two people have $600 of Social Security and $200 of wages a month.
+    # With food they count $600 + $334.33 - $20 + ($200 - $65) / 2 = $981.83,
+    # more than the $943 rate. Each month's own income decides eligibility
+    # (42 U.S.C. 1382(c)(1)), so SSI ends through September. October's food
+    # doesn't count, and from then on SSI pays $943 - $580 - $67.50 = $295.50.
+    out, food_only, _ = results
+    ended = food_only & out["support_ends_ssi"]
+    assert ended.sum() == 2
+    ssi = _months(out, 2024, "ssi")[:, ended]
+    np.testing.assert_allclose(ssi[:9], 0, atol=1e-6)
+    np.testing.assert_allclose(ssi[9:], 295.5, atol=0.01)
 
 
 def test_continuing_food_support_counts_eleven_income_months(results):
@@ -364,7 +396,7 @@ def test_continuing_food_support_counts_eleven_income_months(results):
     assert checked.any()
     # January-November payments use income months before the September 30
     # exclusion. ISM = 11 * (943 / 3 + 20) = 3,677.666667 annually.
-    ism = _months(out, 2024, "ssi_in_kind_support_and_maintenance")[:, checked]
+    ism = _months(out, 2024, "ssi_in_kind_support_and_maintenance_monthly")[:, checked]
     np.testing.assert_allclose(ism.sum(axis=0), 11 * (943 / 3 + 20), atol=1e-3)
     np.testing.assert_allclose(ism[:11], 943 / 3 + 20, atol=1e-4)
     np.testing.assert_array_equal(ism[11], 0)
@@ -402,7 +434,9 @@ def test_reference_households_share_parental_resources_and_couple_income(results
         rows = out["reference_rows"][state]["people"]
         # The couple receives $14,400 / 12 = $1,200 monthly unearned
         # income. After the $20 exclusion, each spouse counts $590.
-        np.testing.assert_allclose(out["ssi_countable_income"][rows], [590, 590])
+        np.testing.assert_allclose(
+            out["ssi_countable_income_monthly"][rows], [590, 590]
+        )
 
 
 @pytest.mark.parametrize(
@@ -447,12 +481,16 @@ def test_pmv_reads_income_month_food_and_payment_month_shelter(
         person_reads[name] = str(period)
         if name == "ssi_federal_living_arrangement":
             return SSIFederalLivingArrangement.OWN_HOUSEHOLD
+        if name == "ssi_in_kind_support_month":
+            return SSIInKindSupportMonth.NOT_SHOWN
         if name == "ssi_food_from_others_only_on_or_after_food_exclusion":
             value = late_food and str(period) == "2024-09"
         elif name == "ssi_receives_food_from_others":
             value = food if period == support else False
         else:
             values = {
+                # One person, so no spouse shares the support.
+                "ssi_couple_computation_applies": False,
                 "ssi_receives_outside_shelter_support": shelter,
                 "ssi_receives_shelter_from_others_in_household": False,
             }
@@ -492,6 +530,7 @@ def test_pmv_reads_income_month_food_and_payment_month_shelter(
     # Other months must not cache irrelevant inputs before the model starts.
     assert flag_month == (str(income) if str(income) == "2024-09" else None)
     assert person_reads.pop("ssi_receives_food_from_others") == str(support)
+    assert person_reads.pop("ssi_in_kind_support_month") == str(year)
     assert set(person_reads.values()) == {str(payment)}
 
 
@@ -501,8 +540,13 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
     zero = np.zeros(3)
     values = {
         "ssi_couple_computation_applies": np.array([False, True, False]),
-        "is_ssi_spousal_deeming_applies": np.array([False, False, True]),
+        # Each row stands alone: the couple's row is its own spouse's.
+        "ssi_co_resident_spouse_index": np.array([-1, 1, -1]),
+        "immigration_status": ImmigrationStatus.encode(np.array(["CITIZEN"] * 3)),
+        "is_ssi_qualified_noncitizen": zero.astype(bool),
+        "is_ssi_spousal_deeming_applies_monthly": np.array([False, False, True]),
         "ssi_federal_living_arrangement": SSIFederalLivingArrangement.OWN_HOUSEHOLD,
+        "ssi_in_kind_support_month": SSIInKindSupportMonth.NOT_SHOWN,
         "ssi_receives_food_from_others": np.ones(3, dtype=bool),
         "ssi_receives_outside_shelter_support": zero.astype(bool),
         "ssi_receives_shelter_from_others_in_household": zero.astype(bool),
@@ -510,10 +554,11 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "ssi_shelter_support_value": zero,
         "ssi_marital_earned_income": zero,
         "ssi_blind_or_disabled_working_student_exclusion": zero,
+        "ssi_blind_or_disabled_working_student_exclusion_monthly": zero,
         "ssi_marital_unearned_income": zero,
         "ssi_earned_income": zero,
         "ssi_unearned_income": zero,
-        "ssi_unearned_income_deemed_from_ineligible_parent": zero,
+        "ssi_unearned_income_deemed_from_ineligible_parent_monthly": zero,
         "ssi_income_deemed_from_ineligible_spouse_monthly": zero,
         "is_ssi_aged_blind_disabled": np.ones(3, dtype=bool),
         "is_child": zero.astype(bool),
@@ -521,6 +566,20 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
 
     def person(name, period):
         return values[name]
+
+    # No one here has a student exclusion, so a couple's total is each row's zero.
+    person.marital_unit = SimpleNamespace(sum=lambda values: values)
+    # Direct formula calls supply monthly values and no annual overrides.
+    # Keep the normal annual-input check with an empty input receipt store.
+    person.simulation = SimpleNamespace(
+        get_holder=lambda name: SimpleNamespace(
+            variable=system.variables[name],
+            get_known_branch_periods=lambda: (),
+            _record_store=lambda period, sequence_number: None,
+        ),
+        tax_benefit_system=system,
+        _get_visible_branch_names=lambda: ("default",),
+    )
 
     def parameters(period):
         instant = getattr(period, "start", period)
@@ -535,9 +594,12 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
 
     formulas = (
         ("ssi_pmv_applies", ssi_pmv_applies),
-        ("ssi_pmv_amount", ssi_pmv_amount),
-        ("ssi_in_kind_support_and_maintenance", ssi_in_kind_support_and_maintenance),
-        ("ssi_countable_income", ssi_countable_income),
+        ("ssi_pmv_amount_monthly", ssi_pmv_amount_monthly),
+        (
+            "ssi_in_kind_support_and_maintenance_monthly",
+            ssi_in_kind_support_and_maintenance_monthly,
+        ),
+        ("ssi_countable_income_monthly", ssi_countable_income_monthly),
         ("ssi_amount_if_eligible", ssi_amount_if_eligible),
         (
             "uncapped_ssi_without_spousal_deeming",
@@ -553,14 +615,14 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
     # Spousal deeming uses half that PMV: 245.833333. January and February
     # retain the payment month's rate while reading the prior year's food dates.
     np.testing.assert_allclose(
-        values["ssi_pmv_amount"],
+        values["ssi_pmv_amount_monthly"],
         [943 / 3 + 20, 1_415 / 3 + 20, (1_415 / 3 + 20) / 2],
     )
     # Through November each spouse counts (491.666667 - 20) / 2 =
     # 235.833333, then receives 1,415 / 2 - 235.833333 = 471.666667.
     # December excludes food, so each spouse receives 1,415 / 2 = 707.50.
     countable = 0 if month == 12 else 1_415 / 6
-    assert values["ssi_countable_income"][1] == pytest.approx(countable)
+    assert values["ssi_countable_income_monthly"][1] == pytest.approx(countable)
     assert values["ssi_amount_if_eligible"][1] == pytest.approx(1_415 / 2)
     assert values["ssi_if_takes_up"][1] == pytest.approx(1_415 / 2 - countable)
     # Under deeming, 416.1163(e)(2) limits the payment to the individual rate
@@ -586,10 +648,9 @@ def test_annual_countable_income_input_reaches_each_month():
             "households": {"h": {"members": ["p"], "state_code": {"2025": "FL"}}},
         }
     )
-    for month in range(1, 13):
-        assert sim.calculate("ssi_countable_income", f"2025-{month:02d}")[
-            0
-        ] == pytest.approx(500)
+    for name in ("ssi_countable_income", "ssi_countable_income_monthly"):
+        for month in range(1, 13):
+            assert sim.calculate(name, f"2025-{month:02d}")[0] == pytest.approx(500)
 
 
 @pytest.mark.parametrize("year", YEARS)
@@ -598,8 +659,8 @@ def test_month_countable_income_is_that_months_ism_without_other_income(results,
     # is (20 CFR 416.1124, as _apply_ssi_exclusions_monthly applies it). With
     # no other income, each month's countable income is its ISM less $20.
     out, _, no_income = results
-    ism = _months(out, year, "ssi_in_kind_support_and_maintenance")
-    countable = _months(out, year, "ssi_countable_income")
+    ism = _months(out, year, "ssi_in_kind_support_and_maintenance_monthly")
+    countable = _months(out, year, "ssi_countable_income_monthly")
     # Countable income is computed only for an eligible individual or spouse;
     # these units are single people.
     eligible = _months(out, year, "is_ssi_eligible_individual").astype(bool)
@@ -608,3 +669,40 @@ def test_month_countable_income_is_that_months_ism_without_other_income(results,
     np.testing.assert_allclose(
         countable[checked], np.maximum(ism[checked] - 20, 0), atol=1e-4
     )
+
+
+def test_support_that_ends_ssi_turns_on_the_cent():
+    # 42 U.S.C. 1382(a) keeps income of 'not more than' the benefit rate
+    # eligible. In 2023 the presumed value less the $20 exclusion takes a third
+    # of the rate. That leaves $914 x 12 x 2 / 3 = $7,312 a year of other
+    # unearned income for one person and $1,371 x 12 x 2 / 3 = $10,968 for a
+    # couple. In wages, one person can have 2 x $7,312 + $780 = $15,404.
+    homes = [
+        ("social_security", [7_311.99], False),
+        ("social_security", [7_312], False),
+        ("social_security", [7_312.01], True),
+        ("social_security", [5_483.66, 5_484.33], False),
+        ("social_security", [5_483.67, 5_484.33], False),
+        ("social_security", [5_483.68, 5_484.33], True),
+        ("employment_income", [15_403.99], False),
+        ("employment_income", [15_404], False),
+        ("employment_income", [15_404.01], True),
+    ]
+    situation = {"people": {}, "households": {}, "tax_units": {}, "marital_units": {}}
+    expected = []
+    for i, (source, incomes, ends) in enumerate(homes):
+        members = [f"p{i}_{j}" for j in range(len(incomes))]
+        for name, income in zip(members, incomes):
+            situation["people"][name] = {
+                "age": {"2023": 70},
+                source: {"2023": income},
+                "ssi_receives_food_from_others": {"2023-01": True, "2023-02": False},
+            }
+            expected.append("PAYMENT_MONTH" if ends else "NOT_SHOWN")
+        for group in ("households", "tax_units", "marital_units"):
+            situation[group][f"{group}{i}"] = {"members": members}
+        situation["households"][f"households{i}"]["state_code"] = {"2023": "AL"}
+    months = Simulation(situation=situation).calculate(
+        "ssi_in_kind_support_month", 2023
+    )
+    assert list(months.decode_to_str()) == expected

@@ -1,9 +1,9 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
-    _ssi_couple_total,
-)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_couple_total,
 )
 
 
@@ -22,8 +22,7 @@ def ok_ssp_income(person, period, parameters, *, combined):
     for source in ssi.income.sources.unearned:
         if source not in p.excluded_unearned_sources:
             unearned = unearned + np.floor(max_(person(source, period), 0) + 0.5)
-    # 317:35-5-42(f)(11) excludes one-third of a child's child support.
-    # Federal SSI does not apply 20 CFR 416.1124(c)(11) yet (issue 10242).
+    # 317:35-5-42(f)(11) excludes one-third of a minor child's child support.
     child = person("is_child", period.this_year)
     unearned = max_(
         unearned
@@ -32,17 +31,15 @@ def ok_ssp_income(person, period, parameters, *, combined):
         * ssi.income.exclusions.child_support_share,
         0,
     )
-    # NOTE: the deemed parental income uses the federal ineligible-child
-    # allocation (couple FBR minus individual FBR, 497 in 2026); Appendix C-1
-    # Schedule VIII.C lists 498, so a sibling's allocation can be $1 lower.
-    # It also uses SSI's earned income, which excludes the parents' pre-tax
-    # health premiums that 317:35-5-42(b)(9)(A) counts as wages.
+    # The deemed parental income allocates only for children younger than 18
+    # (OAC 340:15-1-2, 340:15-1-6(b)(1)).
     unearned = unearned + person(
-        "ssi_unearned_income_deemed_from_ineligible_parent", period
+        "ok_ssp_unearned_income_deemed_from_ineligible_parent", period
     )
+    # Appendix C-1, Schedule VIII.E sets monthly and yearly student limits.
     earned = max_(
         earned
-        - person("ssi_blind_or_disabled_working_student_exclusion", period)
+        - person("ssi_blind_or_disabled_working_student_exclusion_monthly", period)
         - person("is_blind", period.this_year) * p.blind_earned_exclusion,
         0,
     )
@@ -62,7 +59,7 @@ def ok_ssp_income(person, period, parameters, *, combined):
     # disabled spouse who is not eligible (issue 10243), so the half equals the
     # deeming value (1/6 couple FBR + $10) even when 317:35-5-42(m)(4) deems
     # nothing and the individual value would apply.
-    ism = person("ssi_in_kind_support_and_maintenance", period)
+    ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
     ism = where(joint, ism / 2, ism)
     if combined:
         eligible = person("ok_ssp_eligible", period)

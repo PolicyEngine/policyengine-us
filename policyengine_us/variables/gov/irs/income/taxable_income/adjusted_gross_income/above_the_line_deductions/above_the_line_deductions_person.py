@@ -41,7 +41,7 @@ class above_the_line_deductions_person(Variable):
         "tax-unit-only deductions are not modeled here."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/62"
+    reference = "https://uscode.house.gov/us/usc/t26/s62/"
 
     def formula(person, period, parameters):
         tax_unit = person.tax_unit

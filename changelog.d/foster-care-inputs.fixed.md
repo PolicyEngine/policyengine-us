@@ -1,1 +1,1 @@
-Base Head Start's foster care route on the child's current placement (is_in_foster_care) instead of was_in_foster_care, and fix the was_in_foster_care label.
+Count Head Start and Early Head Start from a child's first qualifying foster placement and preserve eligibility for continuing participants.

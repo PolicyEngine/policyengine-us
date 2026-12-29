@@ -2,6 +2,14 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
     supplied_ira_contributions,
 )
+from policyengine_us.variables.household.expense.retirement._ira_contribution_allocation import (
+    IRAContributionAllocation,
+)
+from policyengine_us.variables.household.expense.retirement._roth_ira_phaseout import (
+    roth_ira_phaseout_fraction,
+    roth_ira_phaseout_range,
+    roth_ira_phased_limit,
+)
 
 
 class ira_contribution_limit(Variable):
@@ -78,3 +86,24 @@ class ira_contribution_limit(Variable):
         )
         compensation_limit = where(use_spousal_rule, spousal_compensation, compensation)
         return min_(dollar_limit, compensation_limit)
+
+    def formula_2026(person, period, parameters):
+        allocation = IRAContributionAllocation(person, period, parameters)
+        roth_cap = allocation.own_limit
+        earner_requests_roth = (
+            allocation.joint
+            & allocation.filer
+            & (allocation.compensation > allocation.spouse_compensation)
+            & (allocation.desired_roth > 0)
+        )
+        if allocation.supplied_roth is None and np.any(earner_requests_roth):
+            end, width = roth_ira_phaseout_range(person, period, allocation.phase_out)
+            fraction = roth_ira_phaseout_fraction(
+                person("roth_ira_magi", period), end, width
+            )
+            roth_cap = roth_ira_phased_limit(
+                allocation.own_limit, fraction, allocation.phase_out
+            )
+        return min_(
+            allocation.dollar_limit, allocation.shared_compensation_limit(roth_cap)
+        )

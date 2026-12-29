@@ -1,0 +1,19 @@
+description: Massachusetts counts income of people at or above this age under the Low Income Home Energy Assistance Program.
+# The Executive Office of Housing and Livable Communities describes eligibility
+# as based on "the combined gross annual income of residents 18 and older".
+# Plan section 1.9 leaves "Earned income of a child under the age of 18"
+# empty and has no row on other income of a child.
+values:
+  2025-10-01: 18
+
+metadata:
+  unit: year
+  period: year
+  label: Massachusetts LIHEAP minimum age for countable income
+  reference:
+    - title: Executive Office of Housing and Livable Communities, Enrollment Now Open for Massachusetts Home Energy Assistance Program
+      href: https://www.mass.gov/news/enrollment-now-open-for-massachusetts-home-energy-assistance-program
+    - title: Massachusetts FY2026 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2026/state-plans/MA_Plan_2026.pdf#page=7
+    - title: Massachusetts FY2027 LIHEAP State Plan, section 1.9
+      href: https://liheapch.acf.gov/docs/2027/state-plans/MA_Plan_2027.pdf#page=7

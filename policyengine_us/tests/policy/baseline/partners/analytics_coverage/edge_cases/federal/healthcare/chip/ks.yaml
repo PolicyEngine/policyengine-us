@@ -1,7 +1,8 @@
 # KS state divergences from the TX baseline: young-child (1-5) Medicaid limit
 # 1.54 FPL (TX 1.49), separate-CHIP cutoff 2.55 FPL (TX 2.06), and KS per-capita
-# separate CHIP = 136,581,734 / 72,018 = 1,896.49
-# (calibration.gov.hhs.cms.chip spending / enrollment, 2024 entries).
+# separate CHIP = 224,885,288 / 67,098 x 5,158 / 4,788 = 3,610.59
+# (calibration.gov.hhs.cms.chip spending / enrollment, 2025 entries, times the
+# growth in CMS CHIP spending per enrollee from 2025 to 2026).
 # Cases bracket the KS young-child Medicaid limit and the KS CHIP cutoff.
 - name: chip_child_age_5_below_ks_young_child_medicaid_limit (ks)
   period: 2026
@@ -106,7 +107,7 @@
         # 41,500 / 27,320 = 1.5190 FPL <= 1.54 KS young-child Medicaid limit
         # -> Medicaid (current-model calibration per-capita pin), not CHIP.
         # In TX (limit 1.49) the same child would be on CHIP instead.
-        medicaid: 9_147.26
+        medicaid: 5_598.99
         is_medicaid_eligible: true
         chip: 0.0
         chip_category: 3  # NONE
@@ -114,8 +115,8 @@
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 13_990.79
-        premium_tax_credit: 13_990.79
+        aca_ptc: 13_986.65
+        premium_tax_credit: 13_986.65
 # Below the KS separate-CHIP cutoff: 60,000 / 27,320 = 2.196 FPL is above the
 # TX baseline limit (2.06) but inside the KS window (1.38 older-child Medicaid
 # limit, 2.55 CHIP cutoff].
@@ -222,15 +223,15 @@
         medicaid: 0.0
         is_medicaid_eligible: false
         # 2.196 FPL in (1.38, 2.55] -> chip = KS per-capita
-        # 136,581,734 / 72,018 = 1,896.49.
-        chip: 1_896.49
+        # 224,885,288 / 67,098 x 5,158 / 4,788 = 3,610.59.
+        chip: 3_610.59
         chip_category: 0  # CHILD
         is_chip_eligible: true
         is_aca_ptc_eligible: false
     tax_units:
       tax_unit:
-        aca_ptc: 11_317.65
-        premium_tax_credit: 11_317.65
+        aca_ptc: 11_313.10
+        premium_tax_credit: 11_313.10
 # Above the KS separate-CHIP cutoff: 72,000 / 27,320 = 2.6354 FPL > 2.55
 # -> chip 0 (income route for the KS cutoff).
 - name: chip_child_age_8_above_ks_chip_cutoff (ks)
@@ -342,5 +343,5 @@
         is_aca_ptc_eligible: true
     tax_units:
       tax_unit:
-        aca_ptc: 14_319.09
-        premium_tax_credit: 14_319.09
+        aca_ptc: 14_311.67
+        premium_tax_credit: 14_311.67

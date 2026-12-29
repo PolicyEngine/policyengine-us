@@ -1,26 +1,53 @@
 description: Illinois counts these income sources as unearned income under the Temporary Assistance for Needy Families program.
 values:
   1997-07-01:
+    # 89 Ill. Adm. Code 112.100 counts all unearned income that is not
+    # specified as exempt, and defines unearned income as all income other
+    # than wages or self-employment profits. The exemptions in 112.110 don't
+    # include pensions, annuities, veterans benefits, Railroad Retirement,
+    # union benefits or contributions. IDHS PM 08-01-07-c budgets private
+    # pensions and union benefits as nonexempt income, and PM 08-01-07-e
+    # budgets contributions from relatives and non-relatives as nonexempt
+    # income.
+    # NOTE: 112.110(aa) disregards disability-based Social Security, Railroad
+    # Retirement and 100% VA disability payments up to the one-person SSI
+    # payment level. PM 08-01-07-c limits that to a parent's own disability.
+    # This list counts them in full.
+    # NOTE: 112.110(cc) and IDHS PM 08-01-07-q exempt up to $50 a quarter of
+    # petty income, such as cash gifts and prizes. No input singles out petty
+    # income. financial_assistance is help from friends or relatives, which PM
+    # 08-01-07-e budgets, so it counts in full.
+    # NOTE: PM 08-01-07-d budgets money in a child's custodial (UTMA) account
+    # only when it is paid to the child. No input separates that account's
+    # interest, dividends or sale profit, so they count in full.
     - social_security
+    - railroad_benefits
+    - veterans_benefits
     - disability_benefits
     - workers_compensation
     - total_unemployment_compensation
+    - pension_income
+    - military_retirement_income
+    - survivor_benefits
     - retirement_distributions
+    - strike_benefits
     - alimony_income
+    - financial_assistance
     - dividend_income
     - interest_income
-    - farm_operations_income
     - farm_rent_income
-    - capital_gains
+    - il_tanf_investment_sale_profit
     - debt_relief
     - illicit_income
     - miscellaneous_income
     # 89 Ill. Adm. Code 112.100(c) counts need based payments and cash assistance
     - general_assistance
-    #- pension_income # exempt
-    #- veterans_benefits # exempt
-    #- gi_cash_assistance # exempt
-    #- child_support_received # exempt
+    # 112.110(ee) exempts total child support payments made to an assistance unit.
+    #- child_support_received
+    # 112.110(mm) exempts, for up to 60 months, assistance from a non-general
+    # revenue research program on poverty or financial stability, which covers
+    # some guaranteed income pilots.
+    #- gi_cash_assistance
     #- rental_income # considered earned income if the individual is actively engaged in the management of the property
 
 metadata:
@@ -33,3 +60,9 @@ metadata:
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.100
     - title: Ill. Admin. Code tit. 89, § 112.110 - Exempt Unearned Income
       href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.110
+    - title: IDHS Policy Manual, PM 08-01-07-c - Government Benefits/Private Pensions/Union Benefits
+      href: https://www.dhs.state.il.us/page.aspx?item=15286
+    - title: IDHS Policy Manual, PM 08-01-07-d - Uniform Transfers to Minors Act
+      href: https://www.dhs.state.il.us/page.aspx?item=15288
+    - title: IDHS Policy Manual, PM 08-01-07-e - Contributions
+      href: https://www.dhs.state.il.us/page.aspx?item=15290

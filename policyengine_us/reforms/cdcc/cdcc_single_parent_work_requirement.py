@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_credit_earned_income import (
+    credit_earnings_by_role,
+)
 
 
 def create_cdcc_single_parent_work_requirement() -> Reform:
@@ -14,8 +17,8 @@ def create_cdcc_single_parent_work_requirement() -> Reform:
     allowing families to qualify if at least one parent works.
 
     Note: We override cdcc_relevant_expenses directly (rather than
-    min_head_spouse_earned) to avoid affecting state programs that also
-    use min_head_spouse_earned.
+    cdcc_credit_earned_income_limit) to avoid affecting state programs that also
+    use cdcc_credit_earned_income_limit.
     """
 
     class cdcc_relevant_expenses(Variable):
@@ -37,8 +40,7 @@ def create_cdcc_single_parent_work_requirement() -> Reform:
             # Reform: Use max of head/spouse earnings instead of min
             # This allows eligibility if at least one parent works
             is_joint = tax_unit("tax_unit_is_joint", period)
-            head_earnings = tax_unit("head_earned", period)
-            spouse_earnings = tax_unit("spouse_earned", period)
+            head_earnings, spouse_earnings = credit_earnings_by_role(tax_unit, period)
             earnings_cap = where(
                 is_joint, max_(head_earnings, spouse_earnings), head_earnings
             )
@@ -60,11 +62,11 @@ def create_cdcc_single_parent_work_requirement_reform(
 
     p = parameters.gov.contrib.cdcc.single_parent_work_requirement
 
-    # Check if reform is active in current period or next 5 years
+    # Check if reform is active in the lookahead window
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

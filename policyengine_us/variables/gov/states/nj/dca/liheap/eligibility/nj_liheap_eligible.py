@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class nj_liheap_eligible(Variable):
@@ -21,9 +20,13 @@ class nj_liheap_eligible(Variable):
     documentation = (
         "Automatic enrollment does not waive the income test, and regular heating has "
         "no asset test. The program is modeled from FY2022, when the 60% SMI standard "
-        "began; earlier periods return false. Striker and institutional-residence exclusions, full "
-        "utility-allowance coverage and payments by people outside the household need "
-        "inputs not available here. Unknown county is unsupported, not a legal denial."
+        "began; earlier periods return false. The SSI medical-facility flag "
+        "approximates residence in a licensed medical facility. The model has no "
+        "application date. The exclusion applies only if every member lives in a "
+        "facility each month from October through June. Other institutional settings, "
+        "striker exclusions, full utility-allowance coverage and payments by people "
+        "outside the household need inputs not available here. Unknown county is "
+        "unsupported, not a legal denial."
     )
 
     def formula(spm_unit, period, parameters):
@@ -39,17 +42,19 @@ class nj_liheap_eligible(Variable):
             person("is_full_time_student", period)
             & person("is_tax_unit_dependent", period)
         )
+        # N.J.A.C. 5:49-2.3(b)4 and handbook 2.3.B.4 exclude households
+        # residing in licensed medical facilities.
+        # Applications run from October through June (handbook 4.1.A).
+        # For a January start, the fiscal year began the previous October.
+        months_since_october = (period.start.month - 10) % MONTHS_IN_YEAR
+        october = period.first_month.offset(-months_since_october)
+        in_medical_facility = True
+        for offset in range(9):
+            month = october.offset(offset)
+            in_medical_facility = in_medical_facility & spm_unit.all(
+                person("ssi_lives_in_medical_treatment_facility", month)
+            )
         size = spm_unit("nj_liheap_household_size", period)
-        income = spm_unit("nj_liheap_countable_income", period)
-        limit = spm_unit("nj_liheap_income_limit", period)
-        # 42 U.S.C. 8624(b)(2)(B) bars excluding a household on income below 110%
-        # of the poverty guideline. The 60% SMI limit falls below that floor from
-        # household size 28 to 32 in FY2022 to FY2027.
-        p_hhs = parameters(period).gov.hhs.liheap
-        state_group = spm_unit.household("state_group_str", period)
-        guideline = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
-        floor = np.round(guideline * p_hhs.fpg_floor, 2)
-        income_eligible = (income <= limit) | (income < floor)
         # The modeled 60% SMI rules begin with FY2022 (BPU, October 19, 2021);
         # the earlier poverty-level standard is not encoded.
         return (
@@ -57,6 +62,7 @@ class nj_liheap_eligible(Variable):
             & (spm_unit("has_heating_expense", period) | heat_in_rent)
             & ~(heat_in_rent & subsidized)
             & ~dependent_students_only
+            & ~in_medical_facility
             & (size > 0)
-            & income_eligible
+            & spm_unit("nj_liheap_income_eligible", period)
         )

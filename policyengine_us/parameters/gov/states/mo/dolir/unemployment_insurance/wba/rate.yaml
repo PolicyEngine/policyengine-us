@@ -1,0 +1,14 @@
+description: Missouri applies this rate to the average wages in the two highest quarters of the base period to calculate the weekly benefit amount under the Unemployment Insurance program.
+
+values:
+  2008-01-01: 0.04
+
+metadata:
+  unit: /1
+  period: week
+  label: Missouri UI weekly benefit rate
+  reference:
+    - title: RSMo § 288.038
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=288.038
+    - title: Missouri Division of Employment Security Information for Workers
+      href: https://labor.mo.gov/sites/labor/files/media/pdf/2026/03/M-INF-170-11-AI_0.pdf#page=2

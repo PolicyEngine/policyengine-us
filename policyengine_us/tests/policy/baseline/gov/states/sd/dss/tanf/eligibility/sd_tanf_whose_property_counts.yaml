@@ -1,0 +1,686 @@
+# Rates for two people: $564 a month until June 2026 and $601 from July,
+# or $389 and $414 in shared living. The resource limit is $2,000.
+
+- name: A housemate's property doesn't count for a family that enters 0
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_is_shared_living: true
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 0
+      housemate_unit:
+        members: [housemate]
+    households:
+      home:
+        members: [parent, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # All $5,000 is the housemate's: 6 x $389 + 6 x $414 = $4,818.
+    sd_tanf: [4_818, 0]
+
+- name: Property that belongs half to each unit counts when each enters its half
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_is_shared_living: true
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 2_500
+      housemate_unit:
+        members: [housemate]
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 2_500
+    households:
+      home:
+        members: [parent, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # $2,500 is above $2,000.
+    sd_tanf: [0, 0]
+
+- name: Without an entry each unit has an equal share
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_is_shared_living: true
+      housemate_unit:
+        members: [housemate]
+    households:
+      home:
+        members: [parent, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # $5,000 / 2 = $2,500, above $2,000.
+    sd_tanf: [0, 0]
+
+- name: A family that owns all of the property enters all of it
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+      housemate:
+        age: 42
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_is_shared_living: true
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 3_000
+      housemate_unit:
+        members: [housemate]
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 0
+    households:
+      home:
+        members: [parent, child, housemate]
+        state_code: SD
+        household_other_real_estate_equity: 3_000
+  output:
+    # $3,000 is above $2,000. An equal share would be $1,500.
+    sd_tanf: [0, 0]
+
+- name: Trust land or property that can't be sold is entered as 0
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 0
+    households:
+      home:
+        members: [parent, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # ARSD 67:10:04:04(9) and 67:10:04:02: 6 x $564 + 6 x $601 = $6,990.
+    sd_tanf: 6_990
+
+- name: Property without an entry counts
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # $5,000 is above $2,000.
+    sd_tanf: 0
+
+- name: A waiver of six months while the property is for sale
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 8
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_reported_real_estate_equity:
+          2025-01: 0
+          2025-07: 5_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # ARSD 67:10:04:08: January to June 2025 pay 6 x $627 = $3,762. From July
+    # the entered $5,000 is above $2,000.
+    sd_tanf: 3_762
+
+- name: Entered equity at the limit passes
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 2_000
+    households:
+      home:
+        members: [parent, child]
+        state_code: SD
+  output:
+    sd_tanf: 6_990
+
+- name: Entered equity a cent above the limit doesn't pass
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 2_000.01
+    households:
+      home:
+        members: [parent, child]
+        state_code: SD
+  output:
+    sd_tanf: 0
+
+- name: The default entered for the year is no entry
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_reported_real_estate_equity: -1
+    households:
+      home:
+        members: [parent, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # As without an entry: $5,000 is above $2,000.
+    sd_tanf: 0
+
+- name: The default entered for the year keeps a small share
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child]
+        sd_tanf_reported_real_estate_equity: -1
+    households:
+      home:
+        members: [parent, child]
+        state_code: SD
+        household_other_real_estate_equity: 1_500
+  output:
+    # $1,500 is below $2,000: 6 x $564 + 6 x $601 = $6,990.
+    sd_tanf: 6_990
+
+- name: An entry holds until the same family enters another amount
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+      other_parent:
+        age: 36
+      other_child:
+        age: 7
+    spm_units:
+      first:
+        members: [parent, child]
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 0
+      second:
+        members: [other_parent, other_child]
+        sd_tanf_reported_real_estate_equity:
+          2026-03: 3_000
+    households:
+      first_home:
+        members: [parent, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+      second_home:
+        members: [other_parent, other_child]
+        state_code: SD
+  output:
+    # The first family's 0 of January holds for twelve months: $6,990. The
+    # second has no property in January and February, 2 x $564 = $1,128, and
+    # $3,000 from March.
+    sd_tanf: [6_990, 1_128]
+
+- name: A marked grandparent's property doesn't count
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 69
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+      grandchild:
+        age: 9
+        person_id: 2
+    spm_units:
+      family:
+        members: [grandparent, grandchild]
+    households:
+      home:
+        members: [grandparent, grandchild]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # The grandparent can't be in the assistance unit, ARSD 67:10:01:05(5). The
+    # table for a child without a parent, 67:10:05:05, gives
+    # 6 x $389 + 6 x $414 = $4,818.
+    sd_tanf: 4_818
+
+- name: A child whose parent lives elsewhere has a relative as caretaker
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 69
+        person_id: 1
+      grandchild:
+        age: 9
+        person_id: 2
+        parent_1_id: 9
+    spm_units:
+      family:
+        members: [grandparent, grandchild]
+    households:
+      home:
+        members: [grandparent, grandchild]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # The second id is blank, so $5,000 > $2,000 gives $0. Marking the
+    # grandparent gives the lawful 6 x $389 + 6 x $414 = $4,818.
+    sd_tanf: 0
+
+- name: A grandparent without any entry looks like a parent
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 69
+        person_id: 1
+      grandchild:
+        age: 9
+        person_id: 2
+    spm_units:
+      family:
+        members: [grandparent, grandchild]
+    households:
+      home:
+        members: [grandparent, grandchild]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    sd_tanf: 0
+
+- name: A mother in the unit makes the property count beside a marked grandmother
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+      child:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+      grandmother:
+        age: 66
+        person_id: 3
+        is_grandparent_raising_grandchild: true
+    spm_units:
+      family:
+        members: [mother, child, grandmother]
+    households:
+      home:
+        members: [mother, child, grandmother]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # The mother is a member, and the entries don't say whose property it is.
+    sd_tanf: 0
+
+- name: A member with a child of their own can be the parent whose id is blank
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 34
+        person_id: 1
+        own_children_in_household: 1
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 9
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home:
+        members: [adult, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # The child names one absent parent. The other id is blank, and the adult
+    # has a child in the home, so the adult can be the other parent.
+    sd_tanf: 0
+
+- name: A mother whom the child's only id leaves out looks like another relative
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 34
+        person_id: 1
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 9
+    spm_units:
+      family:
+        members: [mother, child]
+    households:
+      home:
+        members: [mother, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # The blank id can be the mother. Her $5,000 exceeds $2,000, giving $0.
+    sd_tanf: 0
+
+- name: An entered amount goes before the entries for parents
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 69
+        person_id: 1
+        is_grandparent_raising_grandchild: true
+      grandchild:
+        age: 9
+        person_id: 2
+    spm_units:
+      family:
+        members: [grandparent, grandchild]
+        sd_tanf_reported_real_estate_equity:
+          2026-01: 5_000
+    households:
+      home:
+        members: [grandparent, grandchild]
+        state_code: SD
+  output:
+    # The child's own land, for example.
+    sd_tanf: 0
+
+- name: One family's mark leaves another family's result alone
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 69
+        is_grandparent_raising_grandchild: true
+      grandchild:
+        age: 9
+      parent:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      first:
+        members: [grandparent, grandchild]
+      second:
+        members: [parent, child]
+    households:
+      first_home:
+        members: [grandparent, grandchild]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+      second_home:
+        members: [parent, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # The first family gets the table for a child without a parent,
+    # 6 x $389 + 6 x $414 = $4,818. The second family has no entry and $5,000
+    # of property: $0, as alone.
+    sd_tanf: [4_818, 0]
+
+- name: Unmarried parents' property counts without ids on one return
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+        own_children_in_household: 1
+      father:
+        age: 35
+        person_id: 2
+      child:
+        age: 9
+        person_id: 3
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    tax_units:
+      one:
+        members: [mother, father, child]
+    spm_units:
+      family:
+        members: [mother, father, child]
+    households:
+      home:
+        members: [mother, father, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # A parent lives in the unit, and $5,000 is above $2,000.
+    sd_tanf: 0
+
+- name: Unmarried parents' property counts with one id on one return
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+      father:
+        age: 35
+        person_id: 2
+      child:
+        age: 9
+        person_id: 3
+        parent_1_id: 1
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    tax_units:
+      one:
+        members: [mother, father, child]
+    spm_units:
+      family:
+        members: [mother, father, child]
+    households:
+      home:
+        members: [mother, father, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # A parent lives in the unit, and $5,000 is above $2,000.
+    sd_tanf: 0
+
+- name: Unmarried parents' property counts with one id and the other's child count on two returns
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+      father:
+        age: 35
+        person_id: 2
+        own_children_in_household: 1
+      child:
+        age: 9
+        person_id: 3
+        parent_1_id: 1
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    tax_units:
+      mothers:
+        members: [mother, child]
+      fathers:
+        members: [father]
+    spm_units:
+      family:
+        members: [mother, father, child]
+    households:
+      home:
+        members: [mother, father, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # A parent lives in the unit, and $5,000 is above $2,000.
+    sd_tanf: 0
+
+- name: Unmarried parents' property counts with both ids on two returns
+  period: 2026
+  input:
+    people:
+      mother:
+        age: 36
+        person_id: 1
+      father:
+        age: 35
+        person_id: 2
+      child:
+        age: 9
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+    marital_units:
+      mother_alone:
+        members: [mother]
+      father_alone:
+        members: [father]
+      child_alone:
+        members: [child]
+    tax_units:
+      mothers:
+        members: [mother, child]
+      fathers:
+        members: [father]
+    spm_units:
+      family:
+        members: [mother, father, child]
+    households:
+      home:
+        members: [mother, father, child]
+        state_code: SD
+        household_other_real_estate_equity: 5_000
+  output:
+    # A parent lives in the unit, and $5,000 is above $2,000.
+    sd_tanf: 0
+
+- name: A parent and a child without property don't move
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+      child:
+        age: 9
+    spm_units:
+      family:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: SD
+  output:
+    sd_tanf: 6_990
+
+- name: A parent and a full-time pupil of 18 with both entries don't move
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 44
+        is_full_time_student: false
+      pupil:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      family:
+        members: [parent, pupil]
+    households:
+      home:
+        members: [parent, pupil]
+        state_code: SD
+  output:
+    sd_tanf: 6_990

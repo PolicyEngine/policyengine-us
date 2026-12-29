@@ -1,0 +1,13 @@
+description: New York uses high-quarter rather than two-highest-quarter remuneration at or below this amount for claimants paid in two or three quarters under the Unemployment Insurance program.
+values:
+  # N.Y. Labor Law § 590(5)(a) text in force on January 1, 2026 (NYS Open
+  # Legislation revision from 2025-05-23); the enactment date is not verified.
+  # 2026-01-01 marks the start of modeled coverage.
+  2026-01-01: 4_000
+metadata:
+  unit: currency-USD
+  period: year
+  label: New York UI two-quarter high-quarter threshold
+  reference:
+    - title: N.Y. Labor Law § 590(5)(a)
+      href: https://www.nysenate.gov/legislation/laws/LAB/590

@@ -65,7 +65,7 @@ def _situation(rows):
             "age": {YEAR: 70},
             "employment_income": {YEAR: own_earned * 12},
             "pension_income": {YEAR: own_unearned * 12},
-            "ssi_in_kind_support_and_maintenance": {
+            "ssi_in_kind_support_and_maintenance_monthly": {
                 f"{YEAR}-{month:02}": ism if month == 1 else 0 for month in range(1, 13)
             },
         }
@@ -159,7 +159,7 @@ def test_spousal_ism_preserves_income_and_exclusion_invariants(rows):
         individual_payment,
     )
 
-    countable = simulation.calculate("ssi_countable_income", PERIOD)[0::2]
+    countable = simulation.calculate("ssi_countable_income_monthly", PERIOD)[0::2]
     deemed = simulation.calculate(
         "ssi_income_deemed_from_ineligible_spouse_monthly", PERIOD
     )[0::2]
@@ -324,7 +324,8 @@ def test_legacy_annual_override_replaces_cached_ineligible_parent_test():
 
 def test_annual_input_adapter_honors_dated_legacy_abolition():
     # Exercise the input adapter without constructing another policy system.
-    # Core checks abolition at the requested month before period conversion.
+    # The annual name was active January 1. Without an annual input, both
+    # months should calculate their own budgets.
     from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
         annual_input,
     )
@@ -350,4 +351,4 @@ def test_annual_input_adapter_honors_dated_legacy_abolition():
     )
     person = SimpleNamespace(simulation=simulation)
     assert annual_input(person, make_period("2026-01"), name) is None
-    assert annual_input(person, make_period("2026-07"), name) == 0
+    assert annual_input(person, make_period("2026-07"), name) is None

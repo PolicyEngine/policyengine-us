@@ -20,7 +20,6 @@ class va_ag_countable_income(Variable):
     """
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.va.dars.ag
         # Chapter B section 6 tests co-residence at the first moment of the
         # application month; subsequent placement in separate facilities does
         # not end the joint initial-month budget recorded by this input.
@@ -40,11 +39,11 @@ class va_ag_countable_income(Variable):
             - person("ssi_blind_or_disabled_working_student_exclusion", period),
             0,
         )
-        unearned = max_(
-            person("ssi_unearned_income", period)
-            - add(person, period, p.excluded_unearned_sources),
-            0,
-        )
+        # Chapter I section 24.1.1 excludes interest and dividends earned on
+        # countable resources, as SSI does (20 CFR 416.1124(c)(22)), so
+        # ssi_unearned_income leaves them out. Section 24.1.2 counts interest
+        # on some excluded resources, which the inputs do not identify.
+        unearned = max_(person("ssi_unearned_income", period), 0)
         earned = where(
             joint, state_couple_total(person, period.this_year, earned), earned
         )
@@ -66,7 +65,9 @@ class va_ag_countable_income(Variable):
         # although Chapter B section 6 makes the assistance unit the applicant
         # only.
         countable = where(
-            ssi > 0, person("ssi_countable_income", period) + ssi, non_ssi_countable
+            ssi > 0,
+            person("ssi_countable_income_monthly", period) + ssi,
+            non_ssi_countable,
         )
         exclusions = max_(person("va_ag_allowable_income_exclusions", period), 0)
         return max_(countable - exclusions, 0)

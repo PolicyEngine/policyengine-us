@@ -23,10 +23,8 @@ brackets:
           # rounded down to a multiple of $100. The index's 2025 value covers
           # calendar year 2024. Base mode adds values only after the last
           # value above. Like the standard deduction, this stays on
-          # gov.irs.uprating, whose window ends in July (#9105; open #9621
-          # moves it), not gov.irs.indexing.c_cpi_u, which the dependent
-          # amounts and educator cap use. gov.irs.uprating runs 0.6% to 1.0%
-          # below that index in 2028-2030 and about 1.0% below through 2037;
+          # gov.irs.uprating, which equals gov.irs.indexing.c_cpi_u (the
+          # dependent amounts' and educator cap's index) from tax year 2017;
           # gov/irs/deductions/standard/amount.yaml explains the split.
           base:
             period: 2025
@@ -37,9 +35,9 @@ brackets:
             interval: 100
         reference:
           - title: 26 U.S. Code § 24(h)(2) - Child tax credit amount
-            href: https://www.law.cornell.edu/uscode/text/26/24#h_2
+            href: https://uscode.house.gov/us/usc/t26/s24/#h-2
           - title: 26 U.S. Code § 24(i)(2) - Inflation adjustment for credit amount
-            href: https://www.law.cornell.edu/uscode/text/26/24#i_2
+            href: https://uscode.house.gov/us/usc/t26/s24/#i-2
           - title: 2027 IRS data release
             href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=8
           - title: 2026 IRS data release
@@ -52,7 +50,7 @@ brackets:
       metadata:
         reference:
         - title: 26 U.S. Code § 24(c)(1)
-          href: https://www.law.cornell.edu/uscode/text/26/24#c_1
+          href: https://uscode.house.gov/us/usc/t26/s24/#c-1
     amount:
       values:
         2013-01-01: 0

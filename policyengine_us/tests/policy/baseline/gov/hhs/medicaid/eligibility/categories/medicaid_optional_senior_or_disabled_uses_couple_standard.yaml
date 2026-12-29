@@ -59,7 +59,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_964
+        taxable_pension_income: 5_964
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -83,7 +83,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_965
+        taxable_pension_income: 5_965
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -208,7 +208,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_400
+        taxable_pension_income: 5_400
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -270,11 +270,13 @@
   output:
     medicaid_optional_senior_or_disabled_uses_couple_standard: [false, false]
 
-# A year reads this month-defined status in December, when the couple is home, so
-# income and limit agree: 8,000 + 22,000 - 240 = 29,760, or 14,880 each, is above
-# 21,640. Tested alone for the stay (20 CFR 416.414(b)(3)), person2's 21,760 is also
-# above 15,960, so person2 is not eligible in any month.
-- name: Case 12, a facility stay that ends within the year tests the couple on its December status.
+# The annual limit uses December's couple status; income sums monthly budgets.
+# January-June: (8,000 / 12 - 20) x 6 = 3,880 and
+# (22,000 / 12 - 20) x 6 = 10,880. July-December:
+# (30,000 / 12 - 20) / 2 x 6 = 7,440 each. Totals: 11,320 and 18,320. The
+# couple's 29,640 is above New Jersey's limit of 21,636 (1,803 x 12, the
+# monthly guideline rounded down).
+- name: Case 12, the annual couple limit uses December status while income follows each month's facility status.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -313,8 +315,11 @@
       2026-01: [false, false]
       2026-12: [true, true]
     medicaid_optional_senior_or_disabled_uses_couple_standard: [true, true]
-    medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640]
-    medicaid_optional_senior_or_disabled_countable_income: [14_880, 14_880]
+    medicaid_optional_senior_or_disabled_income_limit: [21_636, 21_636]
+    medicaid_optional_senior_or_disabled_countable_income: [11_320, 18_320]
+    medicaid_optional_senior_or_disabled_countable_income_monthly:
+      2026-06: [646.666667, 1_813.333333]
+      2026-07: [1_240, 1_240]
     is_optional_senior_or_disabled_income_eligible: [false, false]
     is_medicaid_eligible: [false, false]
     medicaid_category: [NONE, NONE]
@@ -336,7 +341,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 60
-        taxable_interest_income: 5_400
+        taxable_pension_income: 5_400
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -382,7 +387,7 @@
     is_optional_senior_or_disabled_income_eligible: [true, true]
     medicaid_category: [SENIOR_OR_DISABLED, ADULT]
 
-# HAR 17-1724.1-16(1) has no deeming threshold, so interest below SSI's 12 x 497 =
+# HAR 17-1724.1-16(1) has no deeming threshold, so a pension below SSI's 12 x 497 =
 # 5,964 still counts: 12,000 + 5,000 - 240 = 16,760. SSI tests the applicant alone:
 # 12,000 - 240 = 11,760 is below 12 x 994 = 11,928, so the applicant receives SSI.
 - name: Case 15, Hawaii counts spouse income below SSI's deeming threshold.
@@ -397,7 +402,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_000
+        taxable_pension_income: 5_000
     marital_units:
       marital_unit:
         members: [person1, person2]
@@ -735,7 +740,7 @@
     medicaid_optional_senior_or_disabled_income_limit: [11_928, 17_892, 11_928]
 
 # The example in us:medicaid-abd-budgeting-together-stricter-than-ssi. The spouse's
-# interest of 5,964 equals SSI's threshold, 12 x 497 = 5,964, so SSI deems nothing
+# pension of 5,964 equals SSI's threshold, 12 x 497 = 5,964, so SSI deems nothing
 # (20 CFR 416.1163(d)(1)). Arizona budgets the couple together (AHCCCS MA611 A):
 # 16,200 + 5,964 - 240 = 21,924 is above the two-person 21,640. Pennsylvania follows
 # SSI's rule and tests the applicant alone: 16,200 - 240 = 15,960 is within the
@@ -753,7 +758,7 @@
       person2:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_964
+        taxable_pension_income: 5_964
       person3:
         is_tax_unit_head: true
         age: 70
@@ -761,7 +766,7 @@
       person4:
         is_tax_unit_spouse: true
         age: 50
-        taxable_interest_income: 5_964
+        taxable_pension_income: 5_964
     tax_units:
       tax_unit1:
         members: [person1, person2]
@@ -786,3 +791,53 @@
     medicaid_optional_senior_or_disabled_income_limit: [21_640, 21_640, 15_960, 21_640]
     medicaid_optional_senior_or_disabled_countable_income: [21_924, 0, 15_960, 0]
     is_optional_senior_or_disabled_income_eligible: [false, false, true, true]
+
+- name: Annual Medicaid couple screens compare annual residual spouse income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimant:
+        age: 50
+        person_id: 1
+        is_tax_unit_head: true
+        is_ssi_disabled: true
+      spouse:
+        age: 48
+        person_id: 2
+        is_tax_unit_spouse: true
+        ssi_unearned_income: 7_200
+      student:
+        age: 16
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        employment_income: 12_000
+        is_full_time_student: true
+    tax_units:
+      family:
+        members: [claimant, spouse, student]
+    marital_units:
+      parents:
+        members: [claimant, spouse]
+      student_unit:
+        members: [student]
+    households:
+      home:
+        members: [claimant, spouse, student]
+        state_code: FL
+  output:
+    people:
+      student:
+        ssi_ineligible_child_allocation: 4_700
+      claimant:
+        ssi_unearned_income_deemed_from_ineligible_spouse: 2_500
+        is_ssi_spousal_deeming_applies_monthly:
+          2026-01: false
+          2026-12: true
+        # The public annual stock follows December. The annual screens compare
+        # 2,500 with (1,491 - 994) * 12 = 5,964 and keep the individual standard.
+        is_ssi_spousal_deeming_applies: true
+        medicaid_optional_senior_or_disabled_uses_couple_standard: false
+        medicaid_medically_needy_uses_couple_standard: false
