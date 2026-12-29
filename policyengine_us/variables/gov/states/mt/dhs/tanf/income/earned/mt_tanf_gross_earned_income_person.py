@@ -15,9 +15,9 @@ class mt_tanf_gross_earned_income_person(Variable):
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501.12.23.pdf#page=2",
-        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF502.12.23.pdf#page=5",
         "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.415",
         "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.103",
+        # PDF pages 2, 5
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF502.12.23.pdf#page=2",
     )
     defined_for = StateCode.MT

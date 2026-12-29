@@ -5,7 +5,8 @@ values:
     - child_support_received
     - alimony_income
     - pension_income
-    - military_retirement_income
+    - military_retirement_pay
+    - military_retirement_pay_survivors
     - dividend_income
     - interest_income
     - rental_income

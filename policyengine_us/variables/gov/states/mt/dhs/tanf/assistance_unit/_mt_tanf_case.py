@@ -171,6 +171,13 @@ def _deemed_income(person, period, tanf, gross_income):
 def case_unearned_income(person, period, sources, couple=None):
     """ARM 37.78.208(1) and manual 501-1 count support once for the children."""
     income = add(person, period, sources.unearned)
+    # A supplied military total suppresses the calculated total for everyone
+    # (Core #810). Count the listed parts first and fill only missing amounts.
+    total = "military_retirement_income"
+    if has_input_for_period(person.simulation, total, period.this_year):
+        parts = [s for s in sources.unearned if s.startswith("military_retirement_")]
+        military = add(person, period, parts)
+        income = income + where(military == 0, person(total, period), 0)
     excluded = income_excluded(person, period)
     received = person("child_support_received", period)
     if not received.any():
