@@ -409,13 +409,12 @@
   input:
     state_code: MO
     <<: &august_start
-      <<: &level_one_resident
+      <<: &no_ssi
         age: 70
-        social_security: 15000
-        total_unemployment_compensation: 600
         ssi_countable_resources: 0
         ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
       social_security: 19608
+      total_unemployment_compensation: 600
       unemployment_compensation_start_month: 8
       weeks_unemployed: 4
       mo_ssp_living_arrangement: {2026-08: RCF_LEVEL_I, 2026-09: NONE}
@@ -428,7 +427,10 @@
   period: 2026
   input:
     state_code: MO
-    <<: *level_one_resident
+    <<: &level_one_resident
+      <<: *no_ssi
+      social_security: 15000
+      total_unemployment_compensation: 600
     unemployment_compensation_start_month: 7
     weeks_unemployed: 8
     mo_ssp_living_arrangement: {2026-07: RCF_LEVEL_I, 2026-08: NONE}
