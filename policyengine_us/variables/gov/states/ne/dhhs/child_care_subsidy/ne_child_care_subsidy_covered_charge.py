@@ -49,19 +49,30 @@ class ne_child_care_subsidy_covered_charge(Variable):
         # younger, unless the child has a special need. So one bill for the
         # unit is for its children within those ages, whatever their
         # immigration status, and never for another teenager.
+        age = person("age_in_month", period)
         in_care_ages = (
-            (person("age", period.this_year) < p.age_threshold.base + 1)
+            (age < p.age_threshold.base + 1)
             | person("ne_dhhs_has_special_needs", period.this_year)
             | eligible_child
         )
         # An expired age-13 authorization ends payment for that child. Keep
         # their share of the annual bill instead of paying it to a sibling.
-        age = person("age", period.this_year)
-        at_extension_age = (age >= p.age_threshold.base + 1) & (
-            age < p.age_threshold.enrolled + 1
+        expired = ~in_care_ages & (age < p.age_threshold.enrolled + 1)
+        months = (
+            period.last_year.get_subperiods(MONTH)
+            + period.this_year.get_subperiods(MONTH)[: period.start.month - 1]
         )
-        for month in period.this_year.get_subperiods(MONTH)[: period.start.month - 1]:
-            in_care_ages |= at_extension_age & person(
+        for month in reversed(months):
+            if not np.any(expired & ~in_care_ages):
+                break
+            previously_covered = expired
+            if month.this_year != period.this_year:
+                previously_covered = expired & person.spm_unit(
+                    "ne_child_care_subsidy_enrolled", month
+                )
+                if not np.any(previously_covered):
+                    continue
+            in_care_ages |= previously_covered & person(
                 "ne_child_care_subsidy_eligible_child", month
             )
         shares_bill = is_child & in_care_ages & in_care & ~charge_reported

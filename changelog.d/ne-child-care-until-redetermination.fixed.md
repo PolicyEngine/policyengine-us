@@ -1,1 +1,1 @@
-Use each child's age at Nebraska child care redetermination to preserve aid for later birthdays and keep expired shares from passing to siblings during the same calendar year.
+Nebraska child care aid for a child who turns 13 ends at the next eligibility review, even when a sibling stays enrolled into the next year. For children aged 12 and 13 who split a $2,400 annual bill with no fee and have a February review, annual aid falls from $2,400 to $1,300.

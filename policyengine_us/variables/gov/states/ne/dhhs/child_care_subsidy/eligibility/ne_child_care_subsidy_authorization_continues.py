@@ -21,7 +21,7 @@ class ne_child_care_subsidy_authorization_continues(Variable):
     def formula(person, period, parameters):
         # 392 NAC 2-004(E) extends coverage only through the current period.
         p = parameters(period).gov.states.ne.dhhs.child_care_subsidy.age_threshold
-        age = person("age", period.this_year)
+        age = person("age_in_month", period)
         special_needs = person("ne_dhhs_has_special_needs", period.this_year)
         within_limit = (age < p.base + 1) | (
             special_needs & (age < p.special_needs + 1)
@@ -30,15 +30,31 @@ class ne_child_care_subsidy_authorization_continues(Variable):
         # After the review month, continued enrollment implies the extension
         # is still needed if no child qualifies under the ordinary age limits.
         can_enroll_without_extension = person.spm_unit.any(family_child & within_limit)
-        months = period.this_year.get_subperiods(MONTH)[: period.start.month]
+        # An extension can cross New Year. Look back through the prior
+        # year as a child can be 13 in parts of two calendar years.
+        months = (
+            period.last_year.get_subperiods(MONTH)
+            + period.this_year.get_subperiods(MONTH)[: period.start.month]
+        )
         closed = np.zeros_like(within_limit)
         for month in months:
             reviewed = person.spm_unit(
                 "ne_child_care_subsidy_at_redetermination", month
             )
-            at_limit = person("age_in_month", month) >= p.base + 1
+            if month.this_year != period.this_year:
+                # A review alone does not establish prior enrollment.
+                reviewed = reviewed & person.spm_unit(
+                    "ne_child_care_subsidy_enrolled", month
+                )
+            if not np.any(reviewed):
+                continue
+            review_age = person("age_in_month", month)
             if month != period:
-                reviewed = reviewed & can_enroll_without_extension
-            closed |= reviewed & at_limit
+                # A reported birthday settles even a lone child's cutoff.
+                age_entered = person("medicaid_ltss_monthly_age_explicit_marker", month)
+                reviewed = reviewed & (can_enroll_without_extension | age_entered)
+            closed |= (
+                reviewed & (review_age >= p.base + 1) & (review_age < p.enrolled + 1)
+            )
         enrolled = person.spm_unit("ne_child_care_subsidy_enrolled", period)
         return enrolled & ~closed

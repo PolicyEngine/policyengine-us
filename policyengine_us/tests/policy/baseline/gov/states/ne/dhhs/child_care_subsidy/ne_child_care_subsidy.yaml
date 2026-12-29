@@ -2071,3 +2071,73 @@
       "2026-03": [100, 200, 100]
       "2026-06": [100, 200, 100]
       "2026-12": [100, 200, 100]
+
+- name: January review preserves the share established in December
+  period: 2026
+  input:
+    people:
+      younger: {age: {2025: 8, 2026: 9}}
+      older: {age: {2025: 13, 2026: 13}}
+    spm_units:
+      family:
+        members: [younger, older]
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 2_400, 2026: 2_400}
+        ne_child_care_subsidy_eligible: &covered {"2025-12": true, "2026-01": true, "2026-02": true}
+        ne_child_care_subsidy_enrolled: *covered
+        ne_child_care_subsidy_at_redetermination: {"2025-12": false, "2026-01": true, "2026-02": false}
+        ne_child_care_subsidy_family_fee: {"2025-12": 0, "2026-01": 0, "2026-02": 0}
+    households:
+      home: {members: [younger, older], state_code: {2025: NE, 2026: NE}}
+  output:
+    # $2,400 / 12 / 2 = $100 each. Only the younger child's share survives review.
+    ne_child_care_subsidy: {"2025-12": 200, "2026-01": 100, "2026-02": 100}
+
+- name: A June birthday and November review keep the older share closed through January
+  period: 2026
+  input:
+    people:
+      younger: {age: {2026: 9, 2027: 10}}
+      older:
+        age: {2026: 12, 2027: 13}
+        monthly_age: {"2026-05": 12, "2026-06": 13, "2026-10": 13, "2026-11": 13, "2026-12": 13, "2027-01": 13}
+    spm_units:
+      family:
+        members: [younger, older]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 2_400, 2027: 2_400}
+        ne_child_care_subsidy_enrolled: &months {"2026-10": true, "2026-11": true, "2026-12": true, "2027-01": true}
+        ne_child_care_subsidy_eligible: *months
+        ne_child_care_subsidy_at_redetermination: {"2026-10": false, "2026-11": true, "2026-12": false, "2027-01": false}
+        ne_child_care_subsidy_family_fee: {"2026-10": 0, "2026-11": 0, "2026-12": 0, "2027-01": 0}
+    households:
+      home: {members: [younger, older], state_code: {2026: NE, 2027: NE}}
+  output:
+    # $200 per month less the expired $100 share from November onward.
+    ne_child_care_subsidy: {"2026-10": 200, "2026-11": 100, "2026-12": 100, "2027-01": 100}
+
+- name: Only the family reporting a lone child's age at review has a known cutoff
+  period: 2026
+  input:
+    people:
+      known: {age: {2026: 13}, monthly_age: {"2026-02": 13}}
+      unknown: {age: {2026: 13}}
+    spm_units:
+      first: &lone
+        members: [known]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 1_200}
+        ne_child_care_subsidy_enrolled: &first_quarter {"2026-01": true, "2026-02": true, "2026-03": true}
+        ne_child_care_subsidy_eligible: *first_quarter
+        ne_child_care_subsidy_at_redetermination: {"2026-01": false, "2026-02": true, "2026-03": false}
+        ne_child_care_subsidy_family_fee: {"2026-01": 0, "2026-02": 0, "2026-03": 0}
+      second:
+        <<: *lone
+        members: [unknown]
+    households:
+      a: {members: [known], state_code: {2026: NE}}
+      b: {members: [unknown], state_code: {2026: NE}}
+  output:
+    # $1,200 / 12 = $100. At a known age of 13 the child stays closed.
+    # With yearly age alone, March enrollment still implies $100 of care.
+    ne_child_care_subsidy:
+      "2026-01": [100, 100]
+      "2026-02": [0, 0]
+      "2026-03": [0, 100]
