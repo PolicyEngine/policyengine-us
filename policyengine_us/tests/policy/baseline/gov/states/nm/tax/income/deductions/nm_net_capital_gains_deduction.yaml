@@ -4574,3 +4574,53 @@
   output:
     # NMSA 7-2-34 gives 40% of 4,500 unless the couple are dependents.
     nm_net_capital_gains_deduction: [1800, 1800, 0, 1800]
+
+- name: 2024 only the surviving filer supplies the late spouse age
+  period: 2024
+  input:
+    people:
+      older_adult: {age: 40}
+      older_partner: {age: 17}
+      older_young: {age: 16, employment_income: 70000, deceased_spouse_age: 21}
+      blank_adult: {age: 40}
+      blank_partner: {age: 17, deceased_spouse_age: 50}
+      blank_young: {age: 16, employment_income: 70000}
+      same_adult: {age: 40}
+      same_partner: {age: 17}
+      same_young: {age: 16, employment_income: 70000, deceased_spouse_age: 16}
+      equal_adult: {age: 40}
+      equal_partner: {age: 17}
+      equal_young: {age: 16, employment_income: 70000, deceased_spouse_age: 17}
+      above_adult: {age: 40}
+      above_partner: {age: 17}
+      above_young: {age: 16, employment_income: 70000, deceased_spouse_age: 18}
+    tax_units:
+      older: {members: [older_adult, older_partner, older_young], filing_status: JOINT, adjusted_gross_income: 70000}
+      blank: {members: [blank_adult, blank_partner, blank_young], filing_status: JOINT, adjusted_gross_income: 70000}
+      same: {members: [same_adult, same_partner, same_young], filing_status: JOINT, adjusted_gross_income: 70000}
+      equal: {members: [equal_adult, equal_partner, equal_young], filing_status: JOINT, adjusted_gross_income: 70000}
+      above: {members: [above_adult, above_partner, above_young], filing_status: JOINT, adjusted_gross_income: 70000}
+    marital_units:
+      older_pair: {members: [older_adult, older_partner]}
+      older_single: {members: [older_young]}
+      blank_pair: {members: [blank_adult, blank_partner]}
+      blank_single: {members: [blank_young]}
+      same_pair: {members: [same_adult, same_partner]}
+      same_single: {members: [same_young]}
+      equal_pair: {members: [equal_adult, equal_partner]}
+      equal_single: {members: [equal_young]}
+      above_pair: {members: [above_adult, above_partner]}
+      above_single: {members: [above_young]}
+    households:
+      older_home: {members: [older_adult, older_partner, older_young], state_code: NM}
+      blank_home: {members: [blank_adult, blank_partner, blank_young], state_code: NM}
+      same_home: {members: [same_adult, same_partner, same_young], state_code: NM}
+      equal_home: {members: [equal_adult, equal_partner, equal_young], state_code: NM}
+      above_home: {members: [above_adult, above_partner, above_young], state_code: NM}
+  absolute_error_margin: 0.01
+  output:
+    # IRC 152(c)(3) requires the sibling to be strictly younger than either spouse.
+    # 768 + 4.9% of (70,000 - 29,200 - 4,000 - 24,000) less 207 per child.
+    nm_taxable_income: [36800, 36800, 36800, 36800, 36800]
+    nm_ctc_qualifying_children: [1, 0, 0, 0, 1]
+    nm_income_tax: [1188.20, 1395.20, 1395.20, 1395.20, 1188.20]

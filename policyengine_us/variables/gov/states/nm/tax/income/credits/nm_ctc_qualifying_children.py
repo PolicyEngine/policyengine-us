@@ -40,11 +40,23 @@ class nm_ctc_qualifying_children(Variable):
             tax_unit, period, parameters
         )
         missed = None
+        age = person("age", period)
         if period.start.year >= 2023:
             marked, settled = filers_marked_as_dependents(tax_unit, period, parameters)
             missed = missed_dependents(tax_unit, period, parameters, marked, settled)
             filer &= ~missed
-        oldest_filer_age = tax_unit.max(where(filer, person("age", period), 0))
+            # In the year of death either spouse can meet the age test
+            # (IRS Publication 501). Only the survivor supplies the age.
+            status = tax_unit("filing_status", period)
+            survivor = (status == status.possible_values.JOINT) & (
+                tax_unit.sum(filer) == 1
+            )
+            age = where(
+                filer & tax_unit.project(survivor),
+                max_(age, person("deceased_spouse_age", period)),
+                age,
+            )
+        oldest_filer_age = tax_unit.max(where(filer, age, 0))
         return qualifying_children_for_age(
             tax_unit, period, parameters, oldest_filer_age, missed
         )
