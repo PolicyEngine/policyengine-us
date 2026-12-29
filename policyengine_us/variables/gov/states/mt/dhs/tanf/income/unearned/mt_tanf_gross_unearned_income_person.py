@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
     case_unearned_income,
-    _on_ssi,
     outside_case,
 )
 
@@ -29,5 +28,4 @@ class mt_tanf_gross_unearned_income_person(Variable):
         unearned = case_unearned_income(person, period, sources)
         # Part of the income of a relative's spouse is deemed to the case.
         outside, deemed = outside_case(person, period, parameters)
-        excluded = _on_ssi(person, period) | person("is_in_foster_care", period)
-        return where(outside, deemed, where(excluded, 0, unearned))
+        return where(outside, deemed, unearned)

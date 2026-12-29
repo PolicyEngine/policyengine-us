@@ -1,1 +1,1 @@
-Exclude the income of SSI recipients and foster children from Montana TANF and count military retirement and survivor payments for other family members.
+Montana TANF now excludes SSI recipients’ and foster children’s own earnings and unearned income while counting support collected for eligible children. A parent on SSI with a $3,600 annual pension now contributes $0 instead of $3,600 to annual countable income. Military retirement and survivor payments count for other members.
