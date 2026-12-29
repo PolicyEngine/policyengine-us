@@ -19,7 +19,11 @@ class il_bap_support_share(Variable):
     )
     documentation = (
         "Enter the share of this person's total financial support for the claim "
-        "year provided by the claimant alone or together with their spouse. "
+        "year (the calendar year before the grant year) provided by the claimant "
+        "alone or together with their spouse. If unstated for that year, the "
+        "grant-year answer or estimate applies. Use prior-year income for the "
+        "claimant and spouse when complete, otherwise grant-year income. "
+        "In 2026, qualifying can raise annual CTA benefits by $420 ($900 vs $480). "
         "Half or less rules out counting this person as an additional resident. "
         "More than half alone does not establish residence or the other conditions. "
         "Leave blank to retain the estimate based on tax and household information."
