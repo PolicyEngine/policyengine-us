@@ -1,5 +1,8 @@
 import numpy as np
 
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 from policyengine_us.model_api import add, max_, min_, where
 from policyengine_us.tools.general import (
     has_input_for_period,
@@ -249,10 +252,10 @@ def dependents_agi(person, period, parameters, side):
     gross, business_income, business_loss = own_income(
         person, period, parameters, side, dependent=True
     )
-    lives_with_spouse = person("dependent_lives_with_spouse", period)
+    separate_limit = dependent_uses_separate_loss_limit(person, period)
 
     def limit(amounts):
-        return where(lives_with_spouse, amounts["SEPARATE"], amounts["SINGLE"])
+        return where(separate_limit, amounts["SEPARATE"], amounts["SINGLE"])
 
     agi = gross - min_(business_loss, business_income + limit(ald.loss.max))
     net = cents(person, period, "capital_gains", side)

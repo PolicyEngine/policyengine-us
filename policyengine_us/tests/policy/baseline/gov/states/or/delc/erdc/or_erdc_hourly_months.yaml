@@ -1,0 +1,49 @@
+# An entry for one month says how that month is billed, and no other.
+- name: Families enter hourly bills for different months or for the whole year
+  period: 2026
+  input:
+    people:
+      january: {age: {2026: 4}, or_erdc_provider_bills_by_hour: {2026-01: true}}
+      february: {age: {2026: 4}, or_erdc_provider_bills_by_hour: {2026-02: true}}
+      all_year: {age: {2026: 4}, or_erdc_provider_bills_by_hour: {2026: true}}
+    households:
+      first: {members: [january], state_code: {2026: OR}}
+      second: {members: [february], state_code: {2026: OR}}
+      third: {members: [all_year], state_code: {2026: OR}}
+  output:
+    or_erdc_provider_bills_by_hour:
+      2026-01: [true, false, true]
+      2026-02: [false, true, true]
+      2026-03: [false, false, true]
+      2026-12: [false, false, true]
+
+- name: A family alone enters an hourly bill for January
+  period: 2026
+  input:
+    people:
+      january: {age: {2026: 4}, or_erdc_provider_bills_by_hour: {2026-01: true}}
+    households:
+      first: {members: [january], state_code: {2026: OR}}
+  output:
+    or_erdc_provider_bills_by_hour: {2026-01: true, 2026-02: false, 2026-12: false}
+
+- name: A flat fee in November after an hourly bill in October
+  period: 2026-11
+  input:
+    people:
+      child:
+        age: {2026: 4}
+        or_erdc_eligible_child: true
+        or_erdc_filing_group_member: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_monthly_care_hours: 80
+        or_erdc_monthly_billed_hours: 125
+        or_erdc_monthly_billed_charge: 625
+        or_erdc_provider_bills_by_hour: {2026-10: true}
+    spm_units:
+      family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # The limit is 100 hours x $11. $625 - $10 = $615.
+    or_erdc: 615

@@ -1,0 +1,1 @@
+Correct Maine TANF income and child-only grants for families with SSI recipients, part-time pupils or rental losses. In 2026 a parent with a $200 monthly rental loss and a child receiving $300 a month in survivors benefits gets $5,889 a year instead of $8,289. The loss no longer reduces the child's income.
