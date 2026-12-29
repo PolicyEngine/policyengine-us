@@ -2189,8 +2189,12 @@
       horizons_payer: {age: 70, employment_income: 37_200}
       horizons_patient: {age: 70, other_medical_expenses: 13_200, pa_ssp_care_home: PERSONAL_CARE}
       # Wages of 3,800 are above both limits, so the couple has no result to keep.
+      # The Medicare Savings Programs count this spouse alone, (3,800 - 85) / 2 =
+      # 1,857.50, so the Part B premium of 202.90 is the spouse's own cost. Alone
+      # 1,857.50 - 202.90 - 1,300 = 354.60 <= 425 only if this spouse owes the
+      # other's costs. The couple: 2,037.50 - 202.90 - 1,300 = 534.60 > 442.
       gross_payer: {age: 70, employment_income: 45_600}
-      gross_patient: {age: 70, taxable_private_pension_income: 2_400, other_medical_expenses: 18_000, pa_ssp_care_home: PERSONAL_CARE}
+      gross_patient: {age: 70, taxable_private_pension_income: 2_400, other_medical_expenses: 15_600, pa_ssp_care_home: PERSONAL_CARE}
     marital_units:
       m1: {members: [supplement_payer, supplement_patient]}
       m2: {members: [personal_care_payer, personal_care_patient]}
