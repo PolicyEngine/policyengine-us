@@ -42,5 +42,9 @@ class medicaid_coverage_months_if_enrolled(Variable):
         medically_needy = category == category.possible_values.MEDICALLY_NEEDY
         if medically_needy.any():
             spenddown = person("medicaid_medically_needy_coverage_months", period)
-            months = where(medically_needy, spenddown, months)
+            # Family spenddown excludes months already covered by the extension.
+            covered = min_(
+                spenddown + transitional_months(person, period), MONTHS_IN_YEAR
+            )
+            months = where(medically_needy, covered, months)
         return months

@@ -10,8 +10,9 @@ class medicaid_family_medically_needy_expenses(Variable):
     documentation = (
         "Enter the total verified bills applicable to this applicant in "
         "this budget month, including qualifying relatives' bills. Exclude "
-        "third-party payments and expenses used in earlier months. Florida "
-        "can count paid and unpaid bills. "
+        "third-party payments except qualifying state or local public funds. "
+        "Florida can count paid and unpaid bills, including an unpaid balance "
+        "not previously applied to a successful spenddown. "
         "Annual out-of-pocket totals do not establish eligibility or dates."
     )
     reference = (
