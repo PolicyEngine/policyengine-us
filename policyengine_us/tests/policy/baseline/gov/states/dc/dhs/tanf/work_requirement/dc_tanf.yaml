@@ -45,9 +45,10 @@
     households:
       home: {members: [parent, child1, child2], state_code: {2026: DC}}
   output:
-    # $803 × 94% = $754.82. From October 2027, $803 × 75% = $602.25.
+    # Round down after the sanction: $803 × 94% = $754.82 → $754.
+    # From October 2027, $803 × 75% = $602.25 → $602.
     dc_tanf_work_sanction_rate: 0.06
-    dc_tanf: 754.82
+    dc_tanf: 754
 
 - name: The higher sanction begins in October
   period: 2027-10
@@ -64,9 +65,10 @@
     households:
       home: {members: [parent, child1, child2], state_code: {2027: DC}}
   output:
-    # $803 × 94% = $754.82. From October 2027, $803 × 75% = $602.25.
+    # Round down after the sanction: $803 × 94% = $754.82 → $754.
+    # From October 2027, $803 × 75% = $602.25 → $602.
     dc_tanf_work_sanction_rate: {2027-09: 0.06, 2027-10: 0.25}
-    dc_tanf: {2027-09: 754.82, 2027-10: 602.25}
+    dc_tanf: {2027-09: 754, 2027-10: 602}
 
 - name: Two parents without paid work
   period: 2026-10
@@ -131,4 +133,64 @@
   output:
     # $1,000 monthly earnings less $160 exceeds the $803 standard.
     dc_tanf_income_eligible: false
+    dc_tanf: 0
+
+- name: Half a dollar left after the applicant earnings deduction
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, employment_income: {2026: 11_550}, weekly_hours_worked: {2026: 30}}
+      first: {age: {2026: 3}}
+      second: {age: {2026: 7}}
+    spm_units:
+      family: {members: [parent, first, second], is_tanf_enrolled: {2026-10: false}}
+    households:
+      home: {members: [parent, first, second], state_code: {2026: DC}}
+  output:
+    # $11,550 / 12 - $160 = $802.50. Round $803 - $802.50 = $0.50 down to $0.
+    dc_tanf_countable_income: 802.5
+    dc_tanf_eligible: true
+    dc_tanf: 0
+
+- name: The sanction applies only to the family reporting it and precedes rounding
+  period: 2026-10
+  input:
+    people:
+      parent_a: {age: {2026: 30}}
+      first_a: {age: {2026: 3}}
+      second_a: {age: {2026: 7}}
+      parent_b: {age: {2026: 30}}
+      first_b: {age: {2026: 3}}
+      second_b: {age: {2026: 7}}
+    spm_units:
+      sanctioned:
+        members: [parent_a, first_a, second_a]
+        is_tanf_enrolled: {2026-10: true}
+        dc_tanf_countable_income: {2026-10: 0.50}
+        dc_tanf_work_sanction: {2026-10: true}
+      training:
+        members: [parent_b, first_b, second_b]
+        is_tanf_enrolled: {2026-10: true}
+        dc_tanf_countable_income: {2026-10: 0.50}
+    tax_units:
+      unit_a: {members: [parent_a, first_a, second_a]}
+      unit_b: {members: [parent_b, first_b, second_b]}
+    households:
+      home_a: {members: [parent_a, first_a, second_a], state_code: {2026: DC}}
+      home_b: {members: [parent_b, first_b, second_b], state_code: {2026: DC}}
+  output:
+    # ($803 - $0.50) × 94% = $754.35 → $754. Without a penalty, $802.50 → $802.
+    dc_tanf_work_sanction_rate: [0.06, 0]
+    dc_tanf: [754, 802]
+
+- name: One cent below the grant limit still qualifies but pays zero
+  period: 2026-10
+  input:
+    state_code: DC
+    dc_tanf_basic_eligibility_requirements: true
+    dc_tanf_standard_payment: 803
+    dc_tanf_countable_income: 802.99
+  output:
+    # $803 - $802.99 = $0.01, rounded down to $0.
+    dc_tanf_income_eligible: true
     dc_tanf: 0
