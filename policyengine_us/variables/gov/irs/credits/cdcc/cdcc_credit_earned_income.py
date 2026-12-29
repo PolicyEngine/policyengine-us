@@ -30,10 +30,10 @@ class cdcc_credit_earned_income(Variable):
         compensation = where(known, taxable, 0)
         calculated = care_earnings(person, period, compensation)
 
-        def with_benefits(amount):
+        def with_benefits(amount, can_recover=True):
             # A floored zero can conceal losses that offset line 26.
             return where(
-                (amount == 0) & (calculated < compensation),
+                can_recover & (amount == 0) & (calculated < compensation),
                 calculated,
                 max_(0, amount + compensation),
             )
@@ -41,7 +41,11 @@ class cdcc_credit_earned_income(Variable):
         earnings = calculated
         personal = earnings_entry(person, "cdcc_earned_income", period)
         if personal is not None:
-            earnings = where(personal[0], with_benefits(personal[1]), earnings)
+            entered, amount = personal
+            if not getattr(person.simulation, "_cdcc_has_input_rows", True):
+                # Before Core 3.50, a stored zero also represents a blank.
+                entered = amount != 0
+            earnings = where(entered, with_benefits(amount), earnings)
         tax_unit = person.tax_unit
         for role in ("head", "spouse"):
             entry = earnings_entry(person.simulation.tax_unit, f"{role}_earned", period)
@@ -50,8 +54,17 @@ class cdcc_credit_earned_income(Variable):
                 applies = person(f"is_tax_unit_{role}", period) & tax_unit.project(
                     entered
                 )
+                # Gross wages include the benefits. Below that amount we
+                # cannot tell how much of the loss offsets compensation.
+                wages = np.float64(person("employment_income", period))
+                benefits = max_(
+                    person("dependent_care_employer_benefits", period), compensation
+                )
+                can_recover = np.round(wages, 2) >= np.round(np.float64(benefits), 2)
                 earnings = where(
-                    applies, with_benefits(tax_unit.project(amount)), earnings
+                    applies,
+                    with_benefits(tax_unit.project(amount), can_recover),
+                    earnings,
                 )
         return earnings
 

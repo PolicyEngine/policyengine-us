@@ -9,12 +9,36 @@ from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_earned_income import (
 )
 
 
+def _remember_role_inputs(add_value):
+    """On older Core, keep an unrelated role override off personal credit rows."""
+
+    @wraps(add_value)
+    def record(
+        builder, entity, variable, instance_index, instance_id, period_str, value
+    ):
+        result = add_value(
+            builder, entity, variable, instance_index, instance_id, period_str, value
+        )
+        if variable.name in ("head_earned", "spouse_earned") and value is not None:
+            year = str(period_str)
+            if year in builder.input_buffer.get("cdcc_earned_income", {}):
+                values = builder.input_buffer[variable.name][year]
+                if not hasattr(builder, "_cdcc_role_rows"):
+                    builder._cdcc_role_rows = {}
+                rows = builder._cdcc_role_rows.setdefault(variable.name, {})
+                rows.setdefault(year, (values, set()))[1].add(instance_index)
+        return result
+
+    return record
+
+
 def _preserve_sparse_earnings(finalize):
     """Keep the annual rows Core would otherwise fill with input zeros."""
 
     @wraps(finalize)
     def finalize_earnings(builder, population):
         if population.entity.key == TaxUnit.key and population.simulation is not None:
+            population.simulation._cdcc_has_input_rows = hasattr(builder, "input_rows")
             entries = {}
             for name in (
                 "head_earned",
@@ -23,7 +47,11 @@ def _preserve_sparse_earnings(finalize):
                 "cdcc_earned_income",
             ):
                 for year, (values, rows) in (
-                    getattr(builder, "input_rows", {}).get(name, {}).items()
+                    getattr(
+                        builder, "input_rows", getattr(builder, "_cdcc_role_rows", {})
+                    )
+                    .get(name, {})
+                    .items()
                 ):
                     if (
                         len(rows) == len(values)
@@ -60,6 +88,10 @@ def _preserve_sparse_earnings(finalize):
 if not getattr(
     SimulationBuilder.finalize_variables_init, "_preserves_cdcc_entries", False
 ):
+    if not hasattr(SimulationBuilder(), "input_rows"):
+        SimulationBuilder.add_variable_value = _remember_role_inputs(
+            SimulationBuilder.add_variable_value
+        )
     SimulationBuilder.finalize_variables_init = _preserve_sparse_earnings(
         SimulationBuilder.finalize_variables_init
     )
@@ -86,20 +118,29 @@ def earnings_entry(population, name, period):
 def exclusion_earnings(tax_unit, period, role):
     name = f"{role}_earned"
     amount = tax_unit(name, period)
+    if not getattr(tax_unit.simulation, "_cdcc_has_input_rows", True):
+        return amount
     entry = earnings_entry(tax_unit, name, period)
     if entry is not None and entry[0].all():
         return amount
     person = tax_unit.members
     personal = earnings_entry(person, "cdcc_earned_income", period)
-    if personal is not None and not personal[0].all():
-        # Core fills omitted personal inputs with zero. Restore those rows
-        # for lines 18 and 19 without including taxable benefits.
-        earnings = where(personal[0], personal[1], care_earnings(person, period))
+    is_role = person(f"is_tax_unit_{role}", period)
+    if personal is not None:
+        entered, earnings = personal
+        missing = is_role & ~entered
+        # Lines 18 and 19 omit benefits. Before the self-employment rates
+        # start, only supplied adjusted earnings can restore a missing row.
+        if missing.any() and (
+            period.start.year >= 2013
+            or has_input_for_period(tax_unit.simulation, "adjusted_earnings", period)
+        ):
+            earnings = where(missing, care_earnings(person, period), earnings)
     elif entry is None:
         return amount
     else:
         earnings = person("cdcc_earned_income", period)
-    calculated = tax_unit.sum(person(f"is_tax_unit_{role}", period) * earnings)
+    calculated = tax_unit.sum(is_role * earnings)
     return calculated if entry is None else where(entry[0], amount, calculated)
 
 
