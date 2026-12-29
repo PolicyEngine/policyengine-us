@@ -511,3 +511,25 @@
       person2:
         msp_countable_income: 1_730
   absolute_error_margin: 0.01
+
+- name: Rhode Island counts a dependent child in the first full month of the November 2016 rule.
+  period: 2016-12
+  input:
+    people:
+      applicant:
+        person_id: {2016: 101}
+        age: {2016: 68}
+        is_medicare_eligible: {2016: true}
+        is_medicaid_eligible: {2016: false}
+        msp_countable_income: 1_100
+      child:
+        parent_1_id: {2016: 101}
+        age: {2016: 12}
+        ssi: 0
+    households:
+      home: {members: [applicant, child], state_code: {2016: RI}}
+  output:
+    people:
+      applicant:
+        # $1,100 exceeds $11,880 / 12 for one but falls below $16,020 / 12 for two.
+        msp_category: QMB
