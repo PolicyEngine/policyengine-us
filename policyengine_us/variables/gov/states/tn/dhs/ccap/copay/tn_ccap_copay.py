@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tn.dhs.ccap.tn_ccap import (
+    assigned_paid_care,
+)
 
 
 class tn_ccap_copay(Variable):
@@ -30,8 +33,6 @@ class tn_ccap_copay(Variable):
 
         person = spm_unit.members
         is_eligible_child = person("tn_ccap_eligible_child", period)
-        # Reported care days or hours establish participation independently
-        # of the missing-hours pricing fallback.
         weekly_hours = person("childcare_hours_per_week", period.this_year)
         daily_hours = person("childcare_hours_per_day", period.this_year)
         monthly_days = person("childcare_attending_days_per_month", period.this_year)
@@ -41,6 +42,7 @@ class tn_ccap_copay(Variable):
             | (daily_hours > 0)
             | (monthly_days > 0)
             | (weekly_days > 0)
+            | assigned_paid_care(person, period.this_year)
         )
         is_paying_child = is_eligible_child & in_care
         n_paying = spm_unit.sum(is_paying_child)
