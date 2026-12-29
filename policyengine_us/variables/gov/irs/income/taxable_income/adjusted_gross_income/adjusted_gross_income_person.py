@@ -20,11 +20,13 @@ class adjusted_gross_income_person(Variable):
 
     def formula(person, period, parameters):
         gross_income = person("irs_gross_income", period)
-        # A tax unit dependent's deductions are on their own return, as
-        # irs_gross_income leaves their income off this one.
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        # Apply the same return membership as irs_gross_income.
+        on_return = ~person("is_tax_unit_dependent", period) & (
+            person("is_related_to_head_or_spouse", period)
+            | person("is_tax_unit_head_or_spouse", period)
+        )
         deductions = person("above_the_line_deductions_person", period)
-        agi = gross_income - not_dependent * deductions
+        agi = gross_income - on_return * deductions
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            agi += not_dependent * person("basic_income_person", period)
+            agi += on_return * person("basic_income_person", period)
         return agi

@@ -19,10 +19,13 @@ def taxable_ss_magi_amount(tax_unit, period, parameters):
     income_sources_without_ss.append("tax_exempt_interest_income")
     gross_income = 0
     person = tax_unit.members
-    not_dependent = ~person("is_tax_unit_dependent", period)
+    on_return = ~person("is_tax_unit_dependent", period) & (
+        person("is_related_to_head_or_spouse", period)
+        | person("is_tax_unit_head_or_spouse", period)
+    )
     for source in income_sources_without_ss:
         # Add positive values only - losses are deducted later.
-        gross_income += not_dependent * max_(0, add(person, period, [source]))
+        gross_income += on_return * max_(0, add(person, period, [source]))
     gross_income = tax_unit.sum(gross_income)
     # IRC 86(b)(2)(A): determined without regard to section 911. Income
     # inputs are net of the section 911 amounts; add them back in full
