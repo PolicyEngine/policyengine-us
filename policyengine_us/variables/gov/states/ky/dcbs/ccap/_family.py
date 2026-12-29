@@ -4,8 +4,10 @@ import numpy as np
 
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
+    reported,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     linked_child_count,
     possible_parent,
@@ -133,9 +135,30 @@ def parents(person, period, role, child):
     one_return = unit.min(np.where(child, tax_id, np.inf)) == unit.max(
         np.where(child, tax_id, -np.inf)
     )
-    room = unit.any(child & available) & (family_count(person, period, known) < 2)
+    open_child = child & available
+    room = unit.any(open_child) & (family_count(person, period, known) < 2)
     other = candidate & ~tax.any(child) & ~claims_parent & one_return & room
-    return known, other
+    # A separate filer's blank report leaves a possible co-parent. An
+    # entered zero, or a link explaining a grandparent's role, does not.
+    age = person("age_in_month", period)
+    youngest = unit.min(np.where(open_child, age, np.inf))
+    identified = known | other
+    identified |= (role == 0) & spouse_of(person, year, identified)
+    blank = ~reported(person, "own_children_in_household", year) & ~reported(
+        person, "is_parent", year
+    )
+    possible = (
+        (role == 0)
+        & filer
+        & ~tax.any(child)
+        & ~claims_parent
+        & (family_count(person, period, identified) < 2)
+        & blank
+        & (linked_child_count(person, year) == 0)
+        & (age >= 18)
+        & (age >= youngest + PARENT_AGE_GAP)
+    )
+    return known, other | possible
 
 
 def caregivers(person, period):
@@ -159,6 +182,11 @@ def caregivers(person, period):
     )
     other_return = person.tax_unit.any(unlinked_child) & ~person.tax_unit.any(known)
     use_filers = (family_count(person, period, known) == 0) | other_return
-    estimated = fallback & use_filers
+    # A separate return without a child must pass the parent checks above.
+    estimated = (
+        fallback
+        & use_filers
+        & (person.tax_unit.any(child) | ~person.spm_unit.any(child))
+    )
     primary = known | other | estimated
     return primary | (unknown & spouse_of(person, year, primary))

@@ -352,6 +352,7 @@
       housemate_b:
         age: 46
         person_id: 6
+        own_children_in_household: 0
         employment_income: 15_600
         weekly_hours_worked_before_lsr: 10
     marital_units:
@@ -439,3 +440,237 @@
     ky_ccap_family_size: 2
     ky_ccap_countable_income: 1_900
     ky_ccap_copay: 200
+
+- name: Case 13, both parents named on two returns.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      father: {age: 34, person_id: 2, own_children_in_household: 1}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    spm_units:
+      u: {members: [mother, father, child]}
+    households:
+      h: {members: [mother, father, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The father works zero hours, below five.
+    ky_ccap_is_caretaker: {2025-01: [true, true, false]}
+    ky_ccap: 0
+
+- name: Case 14, only mother named and father leaves count blank on two returns.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      father: {age: 34, person_id: 2}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+    spm_units:
+      u: {members: [mother, father, child]}
+    households:
+      h: {members: [mother, father, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The father works zero hours, below five.
+    ky_ccap_is_caretaker: {2025-01: [true, true, false]}
+    ky_ccap: 0
+
+- name: Case 15, aunt reports no children on two returns.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      aunt: {age: 34, person_id: 2, own_children_in_household: 0}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [aunt]}
+    spm_units:
+      u: {members: [mother, aunt, child]}
+    households:
+      h: {members: [mother, aunt, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The aunt has no children. A lone parent gets ($41 - $12) × 20 × 12.
+    ky_ccap_is_caretaker: {2025-01: [true, false, false]}
+    ky_ccap: 6_960
+
+- name: Case 16, both parents named on two returns beside a fully reported family.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      father: {age: 34, person_id: 2, own_children_in_household: 1}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      parent: {age: 31, person_id: 4, own_children_in_household: 1, is_parent: true, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      relative: {age: 35, person_id: 5, own_children_in_household: 0, is_parent: false}
+      preschooler:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 7
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+      t3: {members: [parent, preschooler]}
+      t4: {members: [relative]}
+    spm_units:
+      u: {members: [mother, father, child]}
+      v: {members: [parent, relative, preschooler]}
+    households:
+      h: {members: [mother, father, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      j: {members: [parent, relative, preschooler], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The father works zero hours, below five. A lone parent gets ($41 - $12) × 20 × 12.
+    ky_ccap_is_caretaker: {2025-01: [true, true, false, true, false, false]}
+    ky_ccap: [0, 6_960]
+
+- name: Case 17, only mother named and father leaves count blank on two returns beside a fully reported family.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      father: {age: 34, person_id: 2}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      parent: {age: 31, person_id: 4, own_children_in_household: 1, is_parent: true, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      relative: {age: 35, person_id: 5, own_children_in_household: 0, is_parent: false}
+      preschooler:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 7
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [father]}
+      t3: {members: [parent, preschooler]}
+      t4: {members: [relative]}
+    spm_units:
+      u: {members: [mother, father, child]}
+      v: {members: [parent, relative, preschooler]}
+    households:
+      h: {members: [mother, father, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      j: {members: [parent, relative, preschooler], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The father works zero hours, below five. A lone parent gets ($41 - $12) × 20 × 12.
+    ky_ccap_is_caretaker: {2025-01: [true, true, false, true, false, false]}
+    ky_ccap: [0, 6_960]
+
+- name: Case 18, aunt reports no children on two returns beside a fully reported family.
+  period: 2025
+  input:
+    people:
+      mother: {age: 32, person_id: 1, own_children_in_household: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      aunt: {age: 34, person_id: 2, own_children_in_household: 0}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      parent: {age: 31, person_id: 4, own_children_in_household: 1, is_parent: true, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      relative: {age: 35, person_id: 5, own_children_in_household: 0, is_parent: false}
+      preschooler:
+        age: 4
+        person_id: 6
+        parent_1_id: 4
+        parent_2_id: 7
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [aunt]}
+      t3: {members: [parent, preschooler]}
+      t4: {members: [relative]}
+    spm_units:
+      u: {members: [mother, aunt, child]}
+      v: {members: [parent, relative, preschooler]}
+    households:
+      h: {members: [mother, aunt, child], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+      j: {members: [parent, relative, preschooler], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # The aunt has no children. A lone parent gets ($41 - $12) × 20 × 12.
+    ky_ccap_is_caretaker: {2025-01: [true, false, false, true, false, false]}
+    ky_ccap: [6_960, 6_960]
+
+- name: Case 19, a possible second parent must be at least twelve years older.
+  period: 2025
+  input:
+    people:
+      mother: {age: 40, person_id: 1}
+      child: {age: 8, parent_1_id: 1, immigration_status: CITIZEN}
+      adult:
+        age: 20
+        monthly_age: {2025-01: 19, 2025-02: 20, 2025-03: 21}
+    tax_units:
+      t1: {members: [mother, child]}
+      t2: {members: [adult]}
+    spm_units:
+      unit: {members: [mother, child, adult]}
+    households:
+      home: {members: [mother, child, adult], state_code: KY}
+  output:
+    # The age gaps are 11, 12 and 13 years.
+    people:
+      adult:
+        ky_ccap_is_caretaker: {2025-01: false, 2025-02: true, 2025-03: true}
