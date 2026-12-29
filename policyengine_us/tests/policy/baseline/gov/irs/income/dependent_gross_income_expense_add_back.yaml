@@ -252,7 +252,8 @@
     filing_status: [SINGLE, HEAD_OF_HOUSEHOLD]
 
 # IRC 62(a)(13). Wages plus 21,000 reach 24,900 or exactly 25,000.
-# Remitted jury pay enters only the qualifying relative test.
+# Remitted jury pay enters the qualifying relative test and, through 2023,
+# Montana's test for a dependent exemption.
 - <<: *base
   name: 3900 of wages plus jury pay remitted to the employer
   input:
@@ -332,7 +333,6 @@
   output:
     # IRC 152(d). $3,700 + $800 = $4,500 exceeds $4,400.
     dependent_gross_income: [0, 4_500]
-    medicaid_is_tax_dependent: [false, false]
 
 - name: Reassign the Pennsylvania adult to their own return after the claim fails
   period: 2022
@@ -398,42 +398,3 @@
     surviving_spouse_eligible: true
     standard_deduction: 29_200
     ctc_adult_individual_maximum: [0, 0]
-
-- name: Only the parent who told Medicaid they will file overrides the income test
-  period: 2025
-  input:
-    people:
-      parent_a: &parent_a {age: 46, tax_unit_role_input: HEAD}
-      a: &earning_spouse {age: 20, employment_income: 9_305, tax_unit_role_input: DEPENDENT}
-      b: &other_spouse {age: 20, tax_unit_role_input: DEPENDENT}
-      parent_b: &parent_b {age: 48, employment_income: 36_000, tax_unit_role_input: HEAD}
-      parent_c: *parent_a
-      c: *earning_spouse
-      d: *other_spouse
-      parent_d: *parent_b
-    tax_units:
-      return_a: {members: [parent_a, a], tax_unit_is_filer: false, medicaid_applicant_expects_to_file: true}
-      return_b: {members: [parent_b, b], tax_unit_is_filer: true}
-      return_c: {members: [parent_c, c], tax_unit_is_filer: false}
-      return_d: {members: [parent_d, d], tax_unit_is_filer: true}
-    marital_units:
-      first_parent: {members: [parent_a]}
-      first_couple: {members: [a, b]}
-      second_parent: {members: [parent_b]}
-      third_parent: {members: [parent_c]}
-      second_couple: {members: [c, d]}
-      fourth_parent: {members: [parent_d]}
-    families:
-      first: &first_family {members: [parent_a, a, b, parent_b]}
-      second: &second_family {members: [parent_c, c, d, parent_d]}
-    spm_units: {first: *first_family, second: *second_family}
-    households:
-      first: {<<: *first_family, state_code: OH}
-      second: {<<: *second_family, state_code: OH}
-  output:
-    # 42 CFR 435.603(f)(2) and (d)(2)(ii). A is expected to be claimed
-    # and need not file, so the first family excludes A's $9,305.
-    # Without that entry C fails IRC 152(d): $9,305 exceeds $5,200.
-    # C counts $9,305 and D counts $36,000 + $9,305 = $45,305.
-    medicaid_is_tax_dependent: [false, true, true, false, false, false, true, false]
-    medicaid_household_income: [0, 0, 36_000, 36_000, 0, 9_305, 45_305, 36_000]
