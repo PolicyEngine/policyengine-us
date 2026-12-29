@@ -446,3 +446,23 @@
     va_up_tanf_eligibility: false
     va_tanf_unit_size: 1
     va_tanf: 366
+
+- name: Virginia deems no income before the grant standards begin in 2015
+  period: 2012-01
+  input:
+    people:
+      parent:
+        age: {2012: 32}
+        immigration_status: {2012: UNDOCUMENTED}
+      child:
+        age: {2012: 8}
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2012: VA}
+  output:
+    va_tanf_income_deemed_from_ineligible_adults: 0
+    va_tanf_unearned_income_before_deductions: 0

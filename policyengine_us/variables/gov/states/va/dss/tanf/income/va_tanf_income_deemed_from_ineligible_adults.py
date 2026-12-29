@@ -28,7 +28,8 @@ class va_tanf_income_deemed_from_ineligible_adults(Variable):
     )
     reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=82"
 
-    def formula_2010_11(spm_unit, period, parameters):
+    # The model has grant standards, and so the allowance below, from 2015.
+    def formula_2015(spm_unit, period, parameters):
         person = spm_unit.members
         member = person("va_tanf_unit_member", period)
         parent = (
