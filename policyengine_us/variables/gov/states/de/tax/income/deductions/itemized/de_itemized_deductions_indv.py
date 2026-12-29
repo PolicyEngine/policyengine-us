@@ -19,6 +19,7 @@ EXPENSE_SOURCES = {
 # Deductions that count only the head's and spouse's expenses, so a
 # dependent's expense leaves nothing unallocated.
 FILER_ONLY_DEDUCTIONS = (
+    "de_capped_real_estate_tax",
     "charitable_deduction",
     "wagering_losses_deduction",
     "itemized_educator_expense_deduction",
@@ -199,8 +200,7 @@ class de_itemized_deductions_indv(Variable):
                     min_(limit, max_(amount - limit, preferred)),
                     traced,
                 )
-                # TIM 2019-1 applies from 2018. Keep dependent payments
-                # prorated and skip a full cap, where only one split fits.
+                # TIM 2019-1 applies from 2018. Skip a full cap, where only one split fits.
                 if period.start.year >= 2018:
                     property_tax = traced
                     unit = person.tax_unit
