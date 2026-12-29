@@ -1,0 +1,1 @@
+Fixed SNAP time limits for parents on cash aid. The model assumes compliance in covered months unless a refusal or applicable sanction shows otherwise. In 2026 examples, ending Arkansas aid after January reduces annual SNAP by $2,752, calculating a blank time-limit answer restores $3,000, and recognizing a D.C. work sanction reduces SNAP by $3,000.

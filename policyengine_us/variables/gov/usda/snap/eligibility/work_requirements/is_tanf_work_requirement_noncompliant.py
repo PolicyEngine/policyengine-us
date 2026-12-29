@@ -7,12 +7,14 @@ class is_tanf_work_requirement_noncompliant(Variable):
     label = "Does not comply with TANF work requirements"
     documentation = (
         "Whether this person does not comply with the work requirements of the "
-        "Temporary Assistance for Needy Families (TANF) program. SNAP's time "
-        "limit takes a parent in a family with a TANF cash grant to comply, "
-        "because States cut or end the grant of a family whose parent refuses "
-        "to work. Set true to say otherwise. A January entry applies to every "
-        "later month of the same year until another month is entered. "
-        "This doesn't change the grant."
+        "Temporary Assistance for Needy Families (TANF) program. SNAP assumes "
+        "a covered parent complies in months with aid, or all year when only "
+        "annual receipt is known. A reported refusal or applicable D.C. work "
+        "sanction defeats that assumption. A yearly answer starts the year. "
+        "Each monthly answer applies until this person's next answer or year "
+        "end. False clears a reported refusal but not a sanction. An explicit "
+        "SNAP time-limit answer controls its own period. This input does not "
+        "change the grant."
     )
     definition_period = MONTH
     default_value = False

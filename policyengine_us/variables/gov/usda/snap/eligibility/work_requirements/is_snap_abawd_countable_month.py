@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.meets_snap_work_requirements_person import (
+    follows_tanf_work_rule,
+)
 
 
 class is_snap_abawd_countable_month(Variable):
@@ -19,4 +22,6 @@ class is_snap_abawd_countable_month(Variable):
             & ~person("is_fulfilling_snap_abawd_work_requirement", period)
             & ~person("is_snap_abawd_exempt", period)
             & ~person("has_snap_abawd_household_child", period)
+            # 7 CFR 273.24(b) counts only nonexempt months.
+            & ~follows_tanf_work_rule(person, period, parameters)
         )
