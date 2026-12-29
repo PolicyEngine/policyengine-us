@@ -69,7 +69,7 @@ def spenddown_budgets(person, period, parameters):
             ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
             covered = (
                 (person("monthly_age", month) < groups.child.age_limit.AR)
-                | person("is_medically_needy_caretaker_for_medicaid", period)
+                | person("ar_medicaid_medically_needy_caretaker", month)
                 | person("is_pregnant", period)
             )
             omit = (
@@ -119,7 +119,8 @@ def family_coverage(person, period, parameters):
     """Count each qualifying month and identify direct eligibility for ACA."""
     state = person.household("state_code_str", period)
     pregnancy = person("is_pregnant", period)
-    parent = person("is_medically_needy_caretaker_for_medicaid", period)
+    annual_parent = person("is_medically_needy_caretaker_for_medicaid", period)
+    ar = state == "AR"
     any_direct = np.zeros(person.count, dtype=bool)
     protected = np.zeros(person.count, dtype=bool)
     count = np.zeros(person.count, dtype=int)
@@ -132,6 +133,13 @@ def family_coverage(person, period, parameters):
         groups = parameters(
             month
         ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
+        parent = annual_parent
+        if ar.any():
+            parent = np.where(
+                ar,
+                person("ar_medicaid_medically_needy_caretaker", month),
+                annual_parent,
+            )
         pregnant = groups.pregnant[state].astype(bool) & pregnancy
         child = groups.child.child[state].astype(bool) & (
             (person("monthly_age", month) < groups.child.age_limit[state])

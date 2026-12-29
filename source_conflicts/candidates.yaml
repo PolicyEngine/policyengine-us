@@ -7411,11 +7411,14 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/caretaker_relative/requires_deprivation.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    - policyengine_us/variables/gov/states/ar/dhs/medicaid/eligibility/ar_medicaid_medically_needy_caretaker.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/_family_coverage.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
   note: 'Ruled 2026-12-09: the approved amendment imports the mandatory group''s caretaker definition, so PE-US requires no
-    deprived child from August 1, 2026, which a model year first reads in 2027. The manual keeps its deprivation pages in
+    deprived child from August 1, 2026. The monthly family budget applies the change in August, while the annual
+    category first reads it in 2027. The manual keeps its deprivation pages in
     the edition created August 25, 2026, so the plan and the manual differ from that date. The period before August 1, 2026
     is the entry us-ar:medicaid-medically-needy-caretaker-deprivation-before-2026-08.'
 - id: us-ar:medicaid-medically-needy-caretaker-deprivation-before-2026-08

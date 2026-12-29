@@ -1,0 +1,57 @@
+- name: Arkansas drops the deprivation test for two working parents starting in August 2026.
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        is_tax_unit_head: true
+        weekly_hours_worked_before_lsr: 40
+      parent2:
+        age: 33
+        is_tax_unit_spouse: true
+        weekly_hours_worked_before_lsr: 40
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent1, parent2, child]
+    families:
+      family:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: AR
+  output:
+    ar_medicaid_medically_needy_caretaker:
+      2026-07: [false, false, false]
+      2026-08: [true, true, false]
+    medicaid_family_medically_needy_coverage_months: [5, 5, 12]
+
+- name: Arkansas drops July from a retroactive quarter for a caretaker who first qualifies in August.
+  period: 2026
+  input:
+    state_code: AR
+    age: 35
+    is_medicaid_caretaker_of_dependent_child: true
+    is_medically_needy_caretaker_for_medicaid: false
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_retroactive: {2026-07: true, 2026-08: true, 2026-09: true}
+    medicaid_family_medically_needy_income: 61_300
+    medicaid_family_medically_needy_expenses: {2026-08: 10_001}
+  output:
+    # The bill covers two months of excess income but cannot cover three.
+    medicaid_family_medically_needy_coverage_months: 2
+
+- name: Arkansas keeps a single parent of a deprived child in the group across the amendment.
+  period: 2026
+  input:
+    state_code: AR
+    age: 35
+    is_medicaid_caretaker_of_dependent_child: true
+    is_medically_needy_caretaker_for_medicaid: true
+  output:
+    ar_medicaid_medically_needy_caretaker:
+      2026-07: true
+      2026-08: true
