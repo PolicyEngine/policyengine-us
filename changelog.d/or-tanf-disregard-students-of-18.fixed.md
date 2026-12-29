@@ -1,0 +1,5 @@
+Oregon TANF now disregards up to $50 per month in current support for a qualifying full-time secondary student age 18. With two caretakers, $100 in monthly support and no other income, twelve monthly grants at the 2026 standard total $5,472 instead of $4,872. The calculation caps support by beneficiary and excludes negative support from calculated income.
+
+From February 2014, current support after the disregard counts toward eligibility but does not reduce the grant for a family with one caretaker relative. If nobody enters who the caretakers are, the only adult in the family counts as the one caretaker.
+
+Without an allocation, Oregon TANF shares adult receipts among children without direct payments, or among all children if each receives support. In 2026, an 18-year-old student parent receiving $100 a month for an infant with no other income gets $5,184 a year. If the support is for the parent, allocating it to the parent gives the same $5,184. With two children, $18 in monthly wages and payments of $83 and $48 to a child and parent respectively, annual aid is $5,964 for separate beneficiaries and $5,964 when both payments are allocated to the same child.

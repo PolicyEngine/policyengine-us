@@ -470,6 +470,10 @@ FORMULA_READS = {
     "oh_rss": INCOME_TEST,
     "ok_ssp": COUNTS,
     "or_ssp": RECEIPT,
+    "or_tanf": (
+        "takes the counted child support that the state keeps back out of the "
+        "income that lowers a one-caretaker family's grant"
+    ),
     "pa_ssp": RECEIPT,
     "pa_tanf": INCOME_TEST,
     "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
@@ -591,6 +595,7 @@ RULED_READS = {
     "ny_safety_net_assistance_for_benefits": {"ny_ssp", "ssi"},
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
+    "or_tanf": {"child_support_received"},
     "pa_ssp": {"ssi"},
     # Reduced-price meals calculate free meals first, so that a branch that
     # supplies them drops the value, and test whether a caller supplied them.
