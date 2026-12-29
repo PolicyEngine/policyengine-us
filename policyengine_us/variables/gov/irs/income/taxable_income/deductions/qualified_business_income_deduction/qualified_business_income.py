@@ -181,4 +181,10 @@ def net_qbi(
         if income:
             qualified = person(source + "_would_be_qualified", period)
             result += (person(income, period) - deductions.get(source, 0)) * qualified
+    if not passive_part:
+        # The legacy business_is_sstb flag is handled later by qbid_amount.
+        service_only = service > 0
+        result = result - person("qbi_tip_income_exclusion", period) * (
+            service_only == sstb
+        )
     return result

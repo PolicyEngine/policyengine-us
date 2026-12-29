@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
+    under_age_limit,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     savings_by_person,
@@ -33,7 +34,12 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     p = parameters(period).gov
     snap = p.usda.snap
     person = spm_unit.members
-    disregarded = person("ar_tea_qualifying_child", period) & (
+    age_limit = p.states.ar.dhs.tea.eligibility.child_age_limit
+    # A minor parent can belong to the unit without being a qualifying child.
+    minor_member = person("ar_tea_unit_member", period) & under_age_limit(
+        person, period, age_limit
+    )
+    disregarded = (person("ar_tea_qualifying_child", period) | minor_member) & (
         person("ar_tea_gross_earned_income", period) == 0
     )
     wages = add(
@@ -143,6 +149,7 @@ class meets_snap_categorical_eligibility(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2019-title7/html/USCODE-2019-title7-chap51-sec2014.htm",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(i)",
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(vii)",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-2.pdf#page=28",
     )
 
     def formula(spm_unit, period, parameters):
@@ -196,8 +203,17 @@ class meets_snap_categorical_eligibility(Variable):
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
-        receives_qualifying_benefit = all_members_receive_ssi | (
-            receives_tanf_cash & ~without_cash
+        # A withheld Nebraska grant covers the ADC unit. The rule needs every
+        # member of the household to receive ADC or SSI.
+        ne_withheld = spm_unit("ne_adc_has_unissued_grant", period)
+        if ne_withheld.any():
+            ne_withheld = ne_withheld & spm_unit.all(
+                person("ne_adc_unit_member", period)
+                | receives_ssi
+                | person("is_snap_excluded_member", period)
+            )
+        receives_qualifying_benefit = (
+            all_members_receive_ssi | (receives_tanf_cash & ~without_cash) | ne_withheld
         )
         for program in spm_level_programs:
             receives = add(spm_unit, period, [program]) > 0

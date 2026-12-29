@@ -27,9 +27,9 @@ OUTPUTS = (
     "il_liheap",
     "il_ihwap_categorically_eligible",
     "il_ihwap_eligible",
-    "la_school_readiness_credit",
-    "la_school_readiness_credit_non_refundable",
-    "la_school_readiness_credit_refundable",
+    "la_refundable_school_readiness_credit",
+    "la_non_refundable_school_readiness_credit_potential",
+    "la_non_refundable_school_readiness_credit",
 )
 
 
@@ -82,7 +82,8 @@ def _calculate(households):
             situation["tax_units"][f"tax_unit_{i}_{j}"] = {
                 "members": members,
                 "la_refundable_cdcc": {YEAR: credit},
-                "la_non_refundable_cdcc": {YEAR: 0},
+                "la_non_refundable_cdcc_potential": {YEAR: credit},
+                "la_income_tax_before_non_refundable_credits": {YEAR: earnings * 0.03},
             }
         for group in ("families", "spm_units", "households"):
             situation[group][f"{group}_{i}"] = {"members": household_members}

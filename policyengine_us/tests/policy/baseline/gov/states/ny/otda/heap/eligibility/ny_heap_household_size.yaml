@@ -302,3 +302,525 @@
   output:
     ny_heap_household_size: 0
     ny_heap: 0
+
+- name: Case 9, foster placement from March with $30000 wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-03: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000) / 12) = 2500 monthly, $400 + $61, no SSI supplement.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 30000
+    ny_heap: 461
+
+- name: Case 10, foster placement from March with $50000 wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 50000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-03: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((50000) / 12) = 4166 monthly, $400, above Tier I.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 49992
+    ny_heap: 400
+
+- name: Case 11, foster placement from March with $70000 wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 70000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-03: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((70000) / 12) = 5833 monthly, above $5,611 for three.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 69996
+    ny_heap: 0
+
+- name: Case 12, foster placement from November with $30000 wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-11: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000) / 12) = 2500 monthly, $400 + $61, no SSI supplement.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 30000
+    ny_heap: 461
+
+- name: Case 13, foster placement from November with $50000 wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 50000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-11: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((50000) / 12) = 4166 monthly, $400, above Tier I.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 49992
+    ny_heap: 400
+
+- name: Case 14, foster placement from November with $70000 wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 70000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-11: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((70000) / 12) = 5833 monthly, above $5,611 for three.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 69996
+    ny_heap: 0
+
+- name: Case 15, adoption after June with both parent IDs.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, person_id: 1, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0, person_id: 2}
+      older: {age: 10, ssi: 0, parent_1_id: 1, parent_2_id: 2}
+      younger:
+        age: 8
+        ssi: 8000
+        parent_1_id: 1
+        parent_2_id: 2
+        is_in_foster_care: {2026-02: true, 2026-07: false}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000 + 8000) / 12) = 3166 monthly, $400 + $61 + $35 for SSI.
+    ny_heap_household_size: 4
+    ny_heap_countable_income: 37992
+    ny_heap: 496
+
+- name: Case 16, adoption after June without IDs.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-02: true, 2026-07: false}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000 + 8000) / 12) = 3166 monthly, $400 + $61 + $35 for SSI.
+    ny_heap_household_size: 4
+    ny_heap_countable_income: 37992
+    ny_heap: 496
+
+- name: Case 17, own child placed elsewhere in November with both adults reporting two children.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, own_children_in_household: 2}
+      spouse: {age: 42, ssi: 0, own_children_in_household: 2}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-11: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000 + 8000) / 12) = 3166 monthly, $400 + $61 + $35 for SSI.
+    ny_heap_household_size: 4
+    ny_heap_countable_income: 37992
+    ny_heap: 496
+
+- name: Case 18, own child placed elsewhere in November with a resident parent ID.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, person_id: 1}
+      spouse: {age: 42, ssi: 0, person_id: 2}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        parent_1_id: 1
+        is_in_foster_care: {2026-11: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000 + 8000) / 12) = 3166 monthly, $400 + $61 + $35 for SSI.
+    ny_heap_household_size: 4
+    ny_heap_countable_income: 37992
+    ny_heap: 496
+
+- name: Case 19, own child placed elsewhere in November indistinguishable from a new foster placement (lawful $496).
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-11: true}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000) / 12) = 2500 monthly, $400 + $61, no SSI supplement.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 30000
+    ny_heap: 461
+
+- name: Case 20, full-year foster placement.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: true
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000) / 12) = 2500 monthly, $400 + $61, no SSI supplement.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 30000
+    ny_heap: 461
+
+- name: Case 21, January-only foster placement.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+        is_in_foster_care: {2026-01: true, 2026-02: false}
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000) / 12) = 2500 monthly, $400 + $61, no SSI supplement.
+    ny_heap_household_size: 3
+    ny_heap_countable_income: 30000
+    ny_heap: 461
+
+- name: Case 22, nephew with SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000 + 8000) / 12) = 3166 monthly, $400 + $61 + $35 for SSI.
+    ny_heap_household_size: 4
+    ny_heap_countable_income: 37992
+    ny_heap: 496
+
+- name: Case 23, unreported placement looks like a nephew (lawful $461).
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 30000, ssi: 0, own_children_in_household: 1}
+      spouse: {age: 42, ssi: 0}
+      older: {age: 10, ssi: 0}
+      younger:
+        age: 8
+        ssi: 8000
+    tax_units:
+      unit:
+        members: [parent, spouse, older, younger]
+    spm_units:
+      unit:
+        members: [parent, spouse, older, younger]
+        heating_type: NATURAL_GAS
+        gas_expense: 1200
+        snap: 0
+        tanf: 0
+    households:
+      home:
+        members: [parent, spouse, older, younger]
+        state_code: NY
+  output:
+    # floor((30000 + 8000) / 12) = 3166 monthly, $400 + $61 + $35 for SSI.
+    ny_heap_household_size: 4
+    ny_heap_countable_income: 37992
+    ny_heap: 496
+
+- name: Case 24, ordinary family alone.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      child: {age: 10}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], heating_type: NATURAL_GAS, gas_expense: 1200}
+    households:
+      family: {members: [parent, child], state_code: NY}
+  output:
+    # $3,333 monthly exceeds Tier I for one or two. No vulnerable member counts.
+    ny_heap_household_size: 2
+    ny_heap: 400
+
+- name: Case 25, unrelated foster household cannot change the ordinary family.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000}
+      child: {age: 10}
+      carer: {age: 42, employment_income: 40000}
+      foster: {age: 4, is_in_foster_care: {2026-03: true}}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [carer, foster]}
+    spm_units:
+      family: {members: [parent, child], heating_type: NATURAL_GAS, gas_expense: 1200}
+      other: {members: [carer, foster], heating_type: NATURAL_GAS, gas_expense: 1200}
+    households:
+      family: {members: [parent, child], state_code: NY}
+      other: {members: [carer, foster], state_code: NY}
+  output:
+    # $3,333 monthly exceeds Tier I for one or two. No vulnerable member counts.
+    ny_heap_household_size: [2, 1]
+    ny_heap: [400, 400]
+
+- name: Case 26, explicit false foster status and zero counts.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, employment_income: 40000, is_in_foster_care: false, own_children_in_household: 0}
+      child: {age: 10, is_in_foster_care: false, own_children_in_household: 0}
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child], heating_type: NATURAL_GAS, gas_expense: 1200}
+    households:
+      family: {members: [parent, child], state_code: NY}
+  output:
+    # $3,333 monthly exceeds Tier I for one or two. No vulnerable member counts.
+    ny_heap_household_size: 2
+    ny_heap: 400

@@ -99,6 +99,7 @@ UPRATING_READERS = (
     "gov.states.ak.dpa.ssp.income_eligibility_standard.individual",
     "gov.states.ia.hhs.ssa.rcf_personal_needs",
     "gov.states.md.tax.income.agi.subtractions.pension.max_amount",
+    "gov.states.mo.dss.ssp.sab.consolidated_standard",
     "gov.states.nc.ncdhhs.sa.rate.basic",
     "gov.states.nc.ncdhhs.sa.rate.enhanced",
     "gov.states.ok.dhs.ssp.child_allocation",

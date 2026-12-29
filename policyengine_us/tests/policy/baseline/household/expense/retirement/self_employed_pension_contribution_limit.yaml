@@ -570,7 +570,7 @@
     employment_income:
       2026: [156_000, 156_000, 156_000]
     retirement_plan_sponsor_prior_year_fica_wages: [156_000, 156_000, -1]
-    self_employed_pension_sponsor_prior_year_fica_wages: [-1, 0, 156_000]
+    self_employed_pension_sponsor_prior_year_fica_wages: [156_000, 0, 156_000]
     self_employed_pension_earned_income: [55_000, 55_000, 55_000]
     self_employed_pension_contributions: [45_000, 45_000, 45_000]
   output:

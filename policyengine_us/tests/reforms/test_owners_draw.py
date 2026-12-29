@@ -219,6 +219,7 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "self_employment_income_without_material_participation": 0,
         "estate_income": 0,
         "passive_estate_income": 0,
+        "qbi_tip_income_exclusion": 0,
         **{
             f"{source}_would_be_qualified": True
             for source in [*QBI_SOURCES, "sstb_self_employment_income"]

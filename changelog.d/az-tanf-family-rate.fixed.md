@@ -1,0 +1,1 @@
+Arizona TANF now uses the monthly child-only application to select the 130% poverty guideline limit. An aunt applying with her niece in 2026 faces a modeled annual limit of $21,640 instead of $28,132, with no change to their grant.

@@ -7,6 +7,7 @@ class is_medicaid_immigration_status_eligible(Variable):
     label = "Person is eligible for Medicaid due to immigration status"
     definition_period = YEAR
     reference = (
+        "https://dhcf.dc.gov/service/dc-health-care-alliance-adults-alliance",
         "https://uscode.house.gov/us/usc/t42/s1396b/#v",
         "https://uscode.house.gov/us/usc/t42/s1396b/#v-4-A",
         "https://uscode.house.gov/us/usc/t8/s1641/",
@@ -26,10 +27,11 @@ class is_medicaid_immigration_status_eligible(Variable):
             "is_federal_medicaid_immigration_status_eligible", period
         )
 
-        # Special handling for undocumented immigrants in states that cover them
+        # Special handling for undocumented immigrants in states that cover
+        # them. Asylum applicants without lawful presence follow the same rules.
         undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
+        ) | person("is_asylum_applicant_without_lawful_presence", period)
         state = person.household("state_code_str", period)
         state_covers_undocumented = p.undocumented_immigrant[state].astype(bool)
         # Some states cover undocumented immigrants only during pregnancy and
