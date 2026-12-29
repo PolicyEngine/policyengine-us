@@ -1819,7 +1819,14 @@
       parent: {age: 40, person_id: 1}
       child: {age: 2, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1}
     spm_units:
-      unit: {members: [parent, child], tanf: 0, wa_eceap_family_income: 85_000}
+      unit:
+        members: [parent, child]
+        tanf: 0
+        wa_eceap_family_income: 85_000
+        # No itemized wages are available to the separate Basic Food test.
+        is_snap_eligible: {2024-11: false, 2024-12: false}
+        receives_snap: {2024-11: false, 2024-12: false}
+        snap: {2024-11: 0, 2024-12: 0}
     tax_units:
       unit1: {members: [parent, child]}
     households:
