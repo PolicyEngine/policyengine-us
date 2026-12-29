@@ -69,7 +69,9 @@ class ct_c4k_family_fee(Variable):
             if assessment.start.year < period.start.year:
                 # Prior-year wages can be missing. Keep a genuine unearned-only
                 # assessment when any countable income was supplied.
-                missing = spm_unit("ct_c4k_countable_income", assessment) == 0
+                zero = spm_unit("ct_c4k_countable_income", assessment) == 0
+                confirmed = spm_unit("ct_c4k_zero_income_at_assessment", period)
+                missing = zero & ~(confirmed | entered_zero(spm_unit, assessment))
                 assessed_fee = where(
                     missing,
                     assessed_family_fee(spm_unit, period, standard, scale),
@@ -77,6 +79,27 @@ class ct_c4k_family_fee(Variable):
                 )
             fee = where(assessment_months == month, assessed_fee, fee)
         return fee
+
+
+def entered_zero(spm_unit, assessment):
+    # A stored array includes default zeros for units that supplied nothing.
+    # The US builder retains the original entity records for YAML inputs too.
+    simulation = spm_unit.simulation
+    situation = (
+        simulation.situation_input
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    units = situation.get("spm_units", {})
+    month = str(assessment)
+    result = np.zeros(spm_unit.count, dtype=bool)
+    if not units:
+        return result
+    for index, unit_id in enumerate(spm_unit.ids):
+        income = units.get(unit_id, {}).get("ct_c4k_countable_income")
+        if isinstance(income, dict):
+            result[index] = income.get(month) == 0
+    return result
 
 
 def assessment_smi(spm_unit, period, assessment, parameters):
