@@ -1422,3 +1422,17 @@
     al_ssp:
       2026-03: [60, 56]
       2026-04: [0, 56]
+
+- name: Alabama pays the Level A supplement to a qualifying SSI recipient in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_payment_category: IHC_LEVEL_A
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+  output:
+    # Alabama DHR Rule 660-2-4-.19a, in-home care level A.
+    ssi: 735
+    al_ssp: 60
