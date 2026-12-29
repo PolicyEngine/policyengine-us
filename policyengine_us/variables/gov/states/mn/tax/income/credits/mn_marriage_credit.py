@@ -9,6 +9,9 @@ class mn_marriage_credit(Variable):
     definition_period = YEAR
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/290.0675",
+        # Through 2018: subdivision 1(d), and 2018 Schedule M1MA, line 11
+        "https://www.revisor.mn.gov/statutes/2018/cite/290.0675#stat.290.0675.1",
+        "https://www.revenue.state.mn.us/sites/default/files/2018-11/m1ma_18.pdf#page=1",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1ma_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2023-01/m1ma_22.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1ma-26.pdf#page=1",
@@ -33,7 +36,9 @@ class mn_marriage_credit(Variable):
         # determine credit amount
         std_ded = mn_itax.deductions.standard.base[filing_status]
         fractional_std_ded = p.standard_deduction_fraction * std_ded
-        taxinc1 = max_(0, min_income - fractional_std_ded)
+        # Through 2018 the amount for one exemption came off as well.
+        exemption = mn_itax.exemptions.filers_included * mn_itax.exemptions.amount
+        taxinc1 = max_(0, min_income - fractional_std_ded - exemption)
         itax1 = mn_itax.rates.single.calc(taxinc1)
         taxinc2 = max_(0, taxinc0 - taxinc1)
         itax2 = mn_itax.rates.single.calc(taxinc2)

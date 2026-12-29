@@ -16,6 +16,7 @@ class is_medicaid_immigration_status_eligible(Variable):
         "https://www.nysenate.gov/legislation/laws/SOS/366",
         "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXVII/Chapter118E/Section16D",
         "https://legislature.vermont.gov/statutes/section/33/019/02092",
+        "https://code.dccouncil.gov/us/dc/council/laws/26-189",
     )
 
     def formula(person, period, parameters):
@@ -64,6 +65,14 @@ class is_medicaid_immigration_status_eligible(Variable):
         state_funded_eligible = (
             undocumented_eligible | child_eligible_regardless_of_status
         ) & ~person("vt_ihip_has_disqualifying_health_coverage", period)
+        # D.C. Law 26-189 § 5123(a)(1) limits the Alliance route only.
+        alliance = parameters(period).gov.states.dc.dhcf.alliance
+        dc_insured = (
+            (state == "DC")
+            & (age >= alliance.min_age)
+            & (add(person, period, alliance.disqualifying_health_coverage) > 0)
+        )
+        state_funded_eligible = state_funded_eligible & ~dc_insured
 
         ca_eligible_regardless_of_immigration_status = person(
             "is_ca_medicaid_immigration_status_eligible", period

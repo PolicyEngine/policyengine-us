@@ -38,7 +38,7 @@ def non_itemizer_charitable_deduction(tax_unit, period, parameters, agi_variable
     # Section 170(p) covers current-year cash gifts to section 170(b)(1)(A)
     # organizations. The inputs cannot distinguish supporting organizations
     # or donor-advised funds, which the statute excludes.
-    cash = person("resolved_charitable_cash_donations_50_pct", period)
+    cash = person("federal_scholarship_charitable_cash_donations", period)
     eligible_cash = tax_unit.sum(where(eligible, cash, 0))
     # Candidate: us:2021-non-itemizer-charity-cash-ceiling
     # Candidate: us:non-itemizer-charity-cash-ceiling

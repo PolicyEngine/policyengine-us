@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
     medicaid_claiming_tax_unit_value,
     medicaid_external_claimed_sum,
+    medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household import (
     medicaid_filer_spouse_sum,
@@ -50,7 +51,11 @@ class medicaid_household_income(Variable):
         "claims) are added signed and excluded from the relatives' "
         "groups. In a child-age applicant's household, a parent who is also "
         "child-age is counted only as a parent. Unmarried co-resident parents "
-        "are each counted only when positive."
+        "are each counted only when positive. Without parent links, two "
+        "listed dependents on different returns in a two-person marital unit "
+        "share a household if they live together and are not separated. "
+        "Entering dependent_lives_with_spouse anywhere defaults missing "
+        "entries to false for the whole run (policyengine-core #810)."
     )
     definition_period = YEAR
     reference = (
@@ -121,7 +126,9 @@ def calculated_medicaid_household_income(person, period):
             person("is_tax_unit_head", period) * separate_spouse_income
         ),
     )
-    tax_member_income_sum = person.tax_unit.sum(tax_member_income)
+    tax_member_income_sum = person.tax_unit.sum(
+        tax_member_income * medicaid_in_current_tax_household(person, period.this_year)
+    )
     tax_household_income = tax_member_income_sum + filer_separate_spouse_income
     # With parent links, every dependent shares the taxpayer's
     # household, including that taxpayer's flagged separately filing

@@ -359,6 +359,13 @@ FORMULA_PARTS = {
     "census_retirement_distributions": ("retirement_distributions",),
     # The federally administered payment plus the amount the state pays.
     "ia_ssa": ("ia_ssa_federal",),
+    # The main benefit plus the clothing and infant allowances of members in
+    # the teen parent's unit (106 CMR 704.236).
+    "ma_tafdc_if_claimed": (
+        "ma_tafdc_potential_main_benefit",
+        "ma_tafdc_clothing_allowance",
+        "ma_tafdc_infant_benefit",
+    ),
     # SSI, unless Safety Net Assistance takes its place.
     "ssi": ("ssi_if_takes_up",),
     # The head's or spouse's share of the tax unit's gain or loss.
@@ -494,6 +501,15 @@ FORMULA_READS = {
 # part of the formula's variable nor a variable it is part of): what someone
 # read it with. Formulas not named here read none.
 RULED_READS = {
+    # The first three reads identify self-employment alone. The last two
+    # detect entered SSI. None of these reads adds income to the payment.
+    "ak_ssp": {
+        "employment_income",
+        "self_employment_income",
+        "sstb_self_employment_income",
+        "ssi",
+        "ssi_if_takes_up",
+    },
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
@@ -515,6 +531,8 @@ RULED_READS = {
     },
     "co_oap": {"ssi"},
     "co_state_supplement": {"ssi"},
+    # Through support_decisions, which tests the support at each renewal.
+    "co_tanf": {"child_support_received"},
     "ct_tfa": {"child_support_received"},
     "employer_payroll_tax_fixed_employer_cost_change": {
         "employer_federal_unemployment_tax",
@@ -643,6 +661,8 @@ RULED_READS = {
 READS_BY_COMPUTED_NAME = {
     "ak_ssp",
     "capital_gains_behavioral_response",
+    # The names are the monthly support reports and the renewal month.
+    "co_tanf",
     # Its income parts come from the lists of cash aid income sources.
     "ct_tfa",
     "employer_payroll_tax_fixed_employer_cost_change",
