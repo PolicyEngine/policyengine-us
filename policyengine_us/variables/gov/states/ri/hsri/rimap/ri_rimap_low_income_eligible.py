@@ -13,7 +13,7 @@ class ri_rimap_low_income_eligible(Variable):
         # PDF pages 1, 3: the statutory eligibility criteria (p.1) and the
         # Plan Year 2027 Rhode Island Applicable Percentage Table (p.3).
         "https://healthsourceri.com/wp-content/uploads/2027-RIMAP-Final-Parameters.pdf#page=1",
-        "https://www.law.cornell.edu/uscode/text/26/36B#a",
+        "https://uscode.house.gov/us/usc/t26/s36B/#a",
     )
     documentation = (
         "A tax unit qualifies for the main Rhode Island Marketplace "

@@ -9,9 +9,9 @@ class ctc_refundable_maximum(Variable):
     documentation = "The maximum refundable CTC for this person."
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#a",
-        "https://www.law.cornell.edu/uscode/text/26/24#h",
-        "https://www.law.cornell.edu/uscode/text/26/24#i",
+        "https://uscode.house.gov/us/usc/t26/s24/#a",
+        "https://uscode.house.gov/us/usc/t26/s24/#h",
+        "https://uscode.house.gov/us/usc/t26/s24/#i",
         "https://www.irs.gov/pub/irs-prior/f1040--2021.pdf",
         "https://www.irs.gov/pub/irs-prior/f1040s8--2021.pdf",
     )

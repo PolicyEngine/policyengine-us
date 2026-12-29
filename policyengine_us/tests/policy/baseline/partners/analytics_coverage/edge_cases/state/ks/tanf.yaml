@@ -20,8 +20,7 @@
 # self_employment_income_before_lsr, matching the SNAP partner edge-case
 # files: TANF earned income sources
 # (gov/hhs/tanf/cash/income/sources/earned.yaml) read the before-LSR
-# variables, and the YAML harness does not fan employment_income out to
-# its before-LSR component the way the Simulation situation path does.
+# variables.
 - name: Case 1, eligible 3-person family with 2 earners in a Group III county gets payment standard minus countable income.
   period: 2026
   absolute_error_margin: 0.1

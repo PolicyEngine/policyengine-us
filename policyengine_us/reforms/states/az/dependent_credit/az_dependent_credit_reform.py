@@ -15,7 +15,7 @@ def create_az_dependent_credit() -> Reform:
         definition_period = YEAR
         defined_for = StateCode.AZ
 
-        def formula(tax_unit, period, parameters):
+        def formula_2019(tax_unit, period, parameters):
             person = tax_unit.members
             p_base = parameters(
                 period
@@ -29,8 +29,13 @@ def create_az_dependent_credit() -> Reform:
             filer_is_dependent = tax_unit(
                 "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
             )
-            dependent = person("is_tax_unit_dependent", period) & ~tax_unit.project(
-                filer_is_dependent
+            claims_parent_or_grandparent_exemption = (
+                person("az_parents_grandparents_exemption", period) > 0
+            )
+            dependent = (
+                person("is_tax_unit_dependent", period)
+                & ~tax_unit.project(filer_is_dependent)
+                & ~claims_parent_or_grandparent_exemption
             )
             age = person("age", period)
             if p.age_limit.in_effect:
@@ -98,17 +103,8 @@ def create_az_refundable_dependent_credit() -> Reform:
             potential = tax_unit("az_dependent_tax_credit_potential", period)
             # This refund inherits the baseline
             # gov.states.az.tax.income.credits.non_refundable ordering: the
-            # stranded (unused) dependent credit is whatever this ordered list
-            # leaves after higher-priority credits consume liability. That
-            # baseline list currently applies the charitable credit before the
-            # dependent/family credits, contrary to AZ Forms 140/301, which
-            # apply the dependent and family credits first. In baseline the
-            # ordering is invisible (same total, same az_income_tax), but with
-            # this refund on it can strand the dependent credit and pay a
-            # refund the form would not. Reordering the baseline list to
-            # dependent, family, then charitable is tracked as a separate
-            # follow-up issue rather than fixed in this reform (see
-            # https://github.com/PolicyEngine/policyengine-us/issues/9559).
+            # stranded (unused) dependent credit is whatever liability this
+            # ordered list leaves after any credits listed before it.
             ordered_credits = parameters(
                 period
             ).gov.states.az.tax.income.credits.non_refundable

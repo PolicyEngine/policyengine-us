@@ -1,0 +1,12 @@
+description: Indiana pays this minimum monthly grant to qualifying ongoing families under the Temporary Assistance for Needy Families program.
+values:
+  2011-10-01: 10
+metadata:
+  unit: currency-USD
+  period: month
+  label: Indiana TANF minimum grant for continuing families
+  reference:
+    - title: Indiana DFR Program Policy Manual, Section 3450.35.05
+      href: https://www.in.gov/fssa/dfr/files/3400.pdf#page=42
+    - title: Indiana TANF State Plan Renewal effective January 1, 2023, Solely-State Funded Cash Assistance Minimum Grants
+      href: https://www.in.gov/fssa/dfr/files/TANF-State-Plan-Renewal-eff-Jan-1-2023.pdf#page=27

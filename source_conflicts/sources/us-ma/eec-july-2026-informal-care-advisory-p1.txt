@@ -1,0 +1,6 @@
+Source: https://www.mass.gov/doc/ccfa-26-07informal-care-fy26-rate-increaseadvisory/download#page=1
+Retrieved: 2026-12-01
+SHA-256 (source PDF): 3f87427f3e24562d917d409a1344047fc8bf7864c865bfc2182e8f2e5de6715f
+Page 1 excerpt extracted with pdftotext -layout and line breaks joined.
+
+Services provided before July 1, 2026 will continue to be reimbursed at FY26 rates.

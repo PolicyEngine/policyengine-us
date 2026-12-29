@@ -10,7 +10,7 @@ class medicare_part_b_premium_before_buy_in(Variable):
     defined_for = "medicare_part_b_enrolled"
     reference = (
         "https://www.ecfr.gov/current/title-42/section-407.42",
-        "https://www.law.cornell.edu/uscode/text/42/1395v#d",
+        "https://uscode.house.gov/us/usc/t42/s1395v/#d",
     )
     documentation = (
         "Annual Medicare Part B premium a Part B enrollee owes, net of "
@@ -23,5 +23,5 @@ class medicare_part_b_premium_before_buy_in(Variable):
 
     def formula(person, period, parameters):
         gross_premium = person("gross_medicare_part_b_premium", period)
-        msp_coverage = person("msp_part_b_premium_coverage", period)
+        msp_coverage = person("msp_part_b_premium_coverage_before_medicaid", period)
         return max_(gross_premium - msp_coverage, 0)

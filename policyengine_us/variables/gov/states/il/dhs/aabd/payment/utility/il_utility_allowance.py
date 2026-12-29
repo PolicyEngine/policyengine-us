@@ -28,8 +28,8 @@ class il_aabd_utility_allowance(Variable):
         for expense in p.utility.utility_types:
             source = expense
             # Honor a supplied bill. Otherwise use the pre-subsidy amount
-            # because the modeled discounts are California-only and CARE
-            # can read SNAP through WIC or Medicaid.
+            # because the modeled discounts apply only in California and
+            # Georgia, and CARE can read SNAP through WIC or Medicaid.
             if expense == "electricity_expense" and not has_input_for_period(
                 spm_unit.simulation, expense, period.this_year
             ):
