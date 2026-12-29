@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     caretaker_relative,
+    in_custody_all_month,
     meets_status_test,
     outside_minor_parent_application,
     parent_or_stepparent,
@@ -19,7 +20,8 @@ class ar_tea_unit_member(Variable):
         "recipients, people without a qualifying immigration status and people "
         "outside an application for a minor parent and her child stay out. "
         "Without a qualifying child there is no grant. Then this marks every "
-        "adult without SSI, whatever their status, for the amounts shown."
+        "adult without SSI who is not in custody all month, whatever their "
+        "immigration status, for the amounts shown."
     )
     definition_period = MONTH
     defined_for = StateCode.AR
@@ -34,7 +36,9 @@ class ar_tea_unit_member(Variable):
         p = parameters(period).gov.states.ar.dhs.tea
         age_limit = p.eligibility.child_age_limit
         ssi = p.payment_standard.excludes_ssi_recipients & receives_ssi(person, period)
-        can_join = ~ssi & meets_status_test(person, period)
+        # A parent in custody all month lives away even when SSI stops.
+        available = ~ssi & ~in_custody_all_month(person, period)
+        can_join = available & meets_status_test(person, period)
         child = person("ar_tea_qualifying_child", period)
         adult_member = can_join & (
             parent_or_stepparent(person, period, p.eligibility)
@@ -46,7 +50,9 @@ class ar_tea_unit_member(Variable):
         # Without a qualifying child nobody is eligible, so this only sets the
         # amounts shown for a household that fails.
         no_child = ~person.spm_unit.any(child)
-        other_adult = no_child & ~ssi & (person("age_in_month", period) >= age_limit)
+        other_adult = (
+            no_child & available & (person("age_in_month", period) >= age_limit)
+        )
         # 20 CAR § 502-402(f)(1): an application for a minor parent and her
         # child only leaves out her own parents.
         outside = outside_minor_parent_application(person, period)

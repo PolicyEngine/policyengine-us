@@ -36,6 +36,13 @@ def receives_ssi(person, period):
     return person("receives_ssi", period) | (person("ssi", period) > 0)
 
 
+def in_custody_all_month(person, period):
+    """Neither a short jail stay nor public institution residence alone suffices."""
+    return person("is_incarcerated", period) & person(
+        "ssi_in_public_institution_full_month", period
+    )
+
+
 def under_age_limit(person, period, age_limit):
     age = person("age_in_month", period)
     return (age >= 0) & (age < age_limit)
@@ -720,6 +727,7 @@ def may_be_unshown_parent(person, period, p):
         child[member[is_parent]] = False
     outside = (
         ~person("ar_tea_income_and_resources_count", period)
+        & ~in_custody_all_month(person, period)
         & person("ar_tea_immigration_status_eligible", period)
         & ~receives_ssi(person, period)
         & ~outside_minor_parent_application(person, period)
