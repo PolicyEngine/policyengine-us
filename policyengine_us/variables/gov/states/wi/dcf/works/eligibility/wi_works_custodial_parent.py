@@ -16,8 +16,9 @@ class wi_works_custodial_parent(Variable):
     label = "Wisconsin Works custodial parent"
     definition_period = MONTH
     documentation = (
-        "Without parent IDs, a positive own-child count or a reported "
-        "parent with a dependent child in the unit establishes custody. "
+        "When a dependent child lives in the unit, a positive own-child "
+        "count or reported parenthood is taken as custody. The count can "
+        "include grown children. Parent IDs settle whose child it is. "
         "Without another custodial parent, a head or spouse "
         "claiming a child in the home can apply. Set this flag false for a "
         "noncustodial claimant. With IDs, report custody on each child using "
