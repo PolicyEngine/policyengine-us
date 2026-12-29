@@ -225,14 +225,14 @@ def eligible(person, period, parameters):
         | (person("social_security_disability", period) > 0)
     )
     improved = person("medicaid_worker_buy_in_medically_improved", period)
+    # 405 IAC 2-9-7 requires a medical review team finding after basic
+    # participation. The verified improvement input includes both facts.
+    madi = (states == "IN") & improved
     working = np.where(
-        np.isin(states, ["AZ", "MT", "UT"]),
+        np.isin(states, ["AZ", "MT", "UT"]) | madi,
         person("medicaid_worker_buy_in_working", period),
         earned > 0,
     )
-    # 405 IAC 2-9-7 requires a medical review team finding after basic
-    # participation. This input includes both facts for Indiana MADI.
-    madi = (states == "IN") & improved
     extension = person("medicaid_worker_buy_in_work_extension", period) & (
         np.isin(states, ["KS", "MD", "MN", "NC", "NV", "OH", "RI", "WA"]) | madi
     )
@@ -324,10 +324,10 @@ def eligible(person, period, parameters):
                 mask & disabled & ((earned > 0) | (spouse_value(earned, spouse) > 0))
             )
         if code == "IN":
-            # 405 IAC 2-9-5(b)-(g) allows an approved interruption of
-            # work in MADI. Age, resources and countable income still apply.
-            enough = earned >= wage * p.minimum_wage_multiplier
-            qualifies = (qualifies & enough) | (madi & (enough | extension))
+            # 405 IAC 2-9-5(a)-(g). A final paycheck alone cannot establish
+            # ongoing employment. Approved MADI leave waives only the work test.
+            meets_work = working & (earned >= wage * p.minimum_wage_multiplier)
+            qualifies = mask & (disabled | improved) & (meets_work | extension)
         if "min_age" in p:
             qualifies = qualifies & (age >= p.min_age)
         if "max_age" in p and p.max_age is not None:
