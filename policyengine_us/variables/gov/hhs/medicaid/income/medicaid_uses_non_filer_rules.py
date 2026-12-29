@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    nonresident_parent_claim,
+)
 
 
 class medicaid_uses_non_filer_rules(Variable):
@@ -30,6 +33,11 @@ class medicaid_uses_non_filer_rules(Variable):
                 period,
             )
         )
+
+        # (f)(2)(iii) changes the child's household, not either filer's.
+        known = person("medicaid_has_known_claiming_tax_unit", period)
+        if np.any(known):
+            dependent_exception |= known & nonresident_parent_claim(person, period)
 
         return (
             (~is_tax_filer & ~is_tax_dependent)

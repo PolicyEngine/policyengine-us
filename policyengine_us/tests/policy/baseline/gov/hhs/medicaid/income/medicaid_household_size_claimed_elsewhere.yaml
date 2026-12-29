@@ -1,5 +1,6 @@
 # Ohio expansion, 2026: ceil(15,960 x 1.38 / 12) x 12 = 22,032.
-# With two people, ceil(21,640 x 1.38 / 12) x 12 = 29,868.
+# Two people: (ceil(21,640 x 1.33 / 12) + ceil(21,640 x .05 / 12))
+# x 12 = (2,399 + 91) x 12 = 29,880.
 # Under 42 CFR 435.603(f)(1)-(3), only the child counts both residents.
 - name: Ohio mother one cent below the one-person limit.
   period: 2026
@@ -61,7 +62,8 @@
   output: *child_only
 
 - name: Only the father in the other home claims the child.
-  # Father plus child = 2. Child shares the known claimant's $30,000.
+  # Father plus child = 2 under (f)(1). Under (f)(2)(iii) and (f)(3)
+  # the child counts the resident mother's $25,000 plus $0.
   period: 2026
   input: &homes
     people: &parents
@@ -85,7 +87,7 @@
       second: {<<: *alone, state_code: OH}
   output:
     medicaid_household_size: [1, 2, 2]
-    medicaid_household_income: [25000, 30000, 30000]
+    medicaid_household_income: [25000, 25000, 30000]
 
 - name: The mother's own unit as claimant overrides the outside flag.
   # Mother plus child = 2, father alone = 1.
@@ -163,7 +165,8 @@
     medicaid_household_income: [25000, 30000, 55000, 55000]
 
 - name: Married adult dependents on one return stay together.
-  # Under (f)(4), retain both spouses with the filer, 1 + 2 = 3.
+  # (f)(1) gives mother 1 + 1 = 2. The in-law counts the couple, 1 + 1.
+  # Under (f)(2) and (4) the child adds the spouse to mother's two = 3.
   period: 2026
   input:
     families:
@@ -182,7 +185,7 @@
       mother: {members: [mother]}
       couple: {members: [in_law, adult_child]}
   output:
-    medicaid_household_size: [3, 2, 3]
+    medicaid_household_size: [2, 2, 3]
 
 - name: An outside claim leaves the unrelated Ohio pair at the two-person limit schedule.
   # Both earn $25,000, between the two limits. Only the first mother loses eligibility.
@@ -245,3 +248,111 @@
   output:
     medicaid_household_size: [4, 4, 4, 4]
     medicaid_household_income: [55000, 55000, 55000, 55000]
+
+- name: The child listed on the absent father's return counts for his coverage.
+  # (f)(1) counts father plus child. (f)(2)(iii) gives the child the
+  # mother's $30,000. The father's $25,000 lies between $22,032 and $29,880.
+  period: 2026
+  input:
+    <<: *homes
+    people: &listed_people
+      mother: {<<: *worker, person_id: 1, employment_income: 30000}
+      child: {age: 8, parent_1_id: 1, parent_2_id: 2, medicaid_tax_dependent_exception_non_custodial_parent: true}
+      father: {age: 36, person_id: 2, employment_income: 25000}
+    tax_units:
+      resident: {members: [mother]}
+      other: {members: [father, child]}
+  output:
+    medicaid_household_size: [1, 2, 2]
+    medicaid_household_income: [30000, 30000, 25000]
+    is_medicaid_eligible: [false, true, true]
+
+- name: A known claimant on the listed return and an unrelated resident mother.
+  # The known claim alone establishes (f)(2)(iii). Without resolved
+  # residence the exception still removes the child from the listed unit.
+  period: 2026
+  input:
+    people:
+      <<: *listed_people
+      child: {age: 8, parent_1_id: 1, parent_2_id: 2, medicaid_claiming_tax_unit_id: 20}
+      neighbor: *worker
+      other_child: {age: 8, medicaid_tax_dependent_exception_non_custodial_parent: true}
+    marital_units:
+      <<: *single
+      father: *alone
+      neighbor: {members: [neighbor]}
+      other_child: {members: [other_child]}
+    tax_units:
+      resident: {members: [mother], tax_unit_id: 10}
+      other: {members: [father, child], tax_unit_id: 20}
+      neighbors: *neighbors
+    families:
+      first: *both
+      second: *alone
+      neighbors: *neighbors
+    spm_units:
+      first: *both
+      second: *alone
+      neighbors: *neighbors
+    households:
+      first: *home
+      second: {<<: *alone, state_code: OH}
+      neighbors: {<<: *neighbors, state_code: OH}
+  output:
+    medicaid_household_size: [1, 2, 2, 1, 2]
+    medicaid_household_income: [30000, 30000, 25000, 25000, 25000]
+    is_medicaid_eligible: [false, true, true, false, true]
+
+- name: A declared minor spouse counts once for the married child.
+  # (f)(4) adds the spouse to the child's two, with no extra income.
+  period: 2026
+  input:
+    people:
+      mother: &filer {age: 49, person_id: 1, employment_income: 35000, tax_unit_role_input: HEAD}
+      in_law: &minor {age: 17, tax_unit_role_input: DEPENDENT, claimed_as_dependent_on_another_return: true}
+      adult_child: &married_child {age: 21, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    marital_units: &marriage
+      mother: {members: [mother]}
+      couple: {members: [in_law, adult_child]}
+    tax_units:
+      unit: *adults
+    families:
+      family: *adults
+    spm_units:
+      unit: *adults
+    households:
+      home: {<<: *adults, state_code: OH}
+  output:
+    medicaid_household_size: [2, 2, 3]
+    medicaid_household_income: [35000, 0, 35000]
+
+- name: Two mothers with one and two claimed adults respectively.
+  # Only the second mother claims both. $29,880 < $35,000 < $37,704.
+  period: 2026
+  input:
+    people:
+      mother: *filer
+      in_law: {<<: *minor, age: 20}
+      adult_child: *married_child
+      second_mother: {<<: *filer, person_id: 2}
+      second_in_law: {age: 20, tax_unit_role_input: DEPENDENT}
+      second_child: {<<: *married_child, parent_1_id: 2}
+    marital_units:
+      <<: *marriage
+      second_mother: {members: [second_mother]}
+      second_couple: {members: [second_in_law, second_child]}
+    tax_units:
+      unit: *adults
+      second: &second_adults {members: [second_mother, second_in_law, second_child]}
+    families:
+      family: *adults
+      second: *second_adults
+    spm_units:
+      unit: *adults
+      second: *second_adults
+    households:
+      home: {<<: *adults, state_code: OH}
+      second: {<<: *second_adults, state_code: OH}
+  output:
+    medicaid_household_size: [2, 2, 3, 3, 2, 3]
+    medicaid_household_income: [35000, 0, 35000, 35000, 0, 35000]

@@ -663,3 +663,36 @@
     medicaid_claimed_by_parent_in_tax_unit: [false, false, true, false, false, true, true, false]
     medicaid_household_size: [1, 2, 3, 2, 2, 3, 3, 2]
     medicaid_household_income: [0, 9_305, 45_305, 36_000, 28_000, 28_000, 36_000, 36_000]
+
+- name: A second couple's explicit answers leave the first couple's marriage intact.
+  # 2025 joint gross $27,291 exceeds $26,840 + $450. Each spouse counts
+  # that income plus only their own parent. The other parent counts $40,000
+  # + $17,000 because the second couple report living apart (IRC 6012(f)(2)).
+  period: 2025
+  input:
+    people:
+      <<: *counts
+      other_parent_a: {age: 46, employment_income: 40_000, tax_unit_role_input: HEAD}
+      other_a: {age: 19, employment_income: 17_000, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      other_b: {age: 19, tax_unit_role_input: DEPENDENT, dependent_lives_with_spouse: false}
+      other_parent_b: {age: 48, employment_income: 40_000, tax_unit_role_input: HEAD}
+    tax_units:
+      <<: *two_returns
+      other_return_a: {members: [other_parent_a, other_a]}
+      other_return_b: {members: [other_parent_b, other_b]}
+    marital_units:
+      <<: *couple_of_dependents
+      other_parent_a: {members: [other_parent_a]}
+      other_couple: {members: [other_a, other_b]}
+      other_parent_b: {members: [other_parent_b]}
+    families:
+      family: *all_four
+      other_family: *other_four
+    spm_units:
+      unit: *all_four
+      other_unit: *other_four
+    households:
+      home: {<<: *all_four, state_code: OH}
+      other_home: {<<: *other_four, state_code: OH}
+  output:
+    medicaid_household_income: [43_727, 55_291, 63_291, 47_564, 57_000, 17_000, 0, 40_000]
