@@ -15,10 +15,12 @@ class me_ccap(Variable):
 
         person = spm_unit.members
         is_eligible_child = person("me_ccap_eligible_child", period)
+        member = person("me_ccap_family_member", period)
         weekly_market_rate = person("me_ccap_market_rate", period)
         weekly_to_monthly = WEEKS_IN_YEAR / MONTHS_IN_YEAR
         max_reimbursement = (
-            spm_unit.sum(weekly_market_rate * is_eligible_child) * weekly_to_monthly
+            spm_unit.sum(weekly_market_rate * (is_eligible_child & member))
+            * weekly_to_monthly
         )
 
         actual_expenses = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)

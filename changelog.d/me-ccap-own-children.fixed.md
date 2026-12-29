@@ -1,0 +1,3 @@
+Maine's 2019 CCSP rule §1(58) includes stepparents. Two absent parent IDs or an unlinked foster placement no longer exclude a resident adult when only the eligible child can explain the adult's own-child count. Explicit monthly exclusions still apply. In Cumberland County in 2022, counting a stepparent's $60,000 wages reduces aid from $13,680.16 to $0.
+
+Under §3.C.2, when only one ward has care, only that ward's income and market rate count. In 2023 a four-year-old gains $13,680.16 (52 × $263.08) when an older ward's $62,000 support is excluded. With no support, the same cap reduces aid from $15,000 to $13,680.16. Use separate SPM units and bills for multiple wards in care.

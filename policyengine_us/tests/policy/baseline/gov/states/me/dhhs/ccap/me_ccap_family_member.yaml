@@ -111,10 +111,15 @@
   input:
     <<: *guardian
     people:
-      adult: {<<: *adult, me_ccap_outside_family: {2024-07: true}}
+      adult: {<<: *adult, me_ccap_outside_family: {2024-07: true, 2024-08: false}}
       child: *child
   output:
-    me_ccap: {2024-06: 793.35, 2024-07: 1_140.01}
+    me_ccap_family_member:
+      2024-06: [true, true]
+      2024-07: [false, true]
+      2024-08: [true, true]
+    # August uses the Region 1 rate. min(15,000, 52 x 300) less 52 x 80, divided by 12.
+    me_ccap: {2024-06: 793.35, 2024-07: 1_140.01, 2024-08: 903.33}
 
 - name: A foster parent's income is excluded throughout 2026
   period: 2026
@@ -600,3 +605,113 @@
   output:
     # $70,000 exceeds the two-person limit, whichever home comes first.
     me_ccap: [0, 0]
+
+- name: An own child count distinguishes a stepparent from guardians in other homes
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {<<: *adult, own_children_in_household: 1}
+      child: *absent
+      guardian: {<<: *adult, person_id: 3}
+      ward: {<<: *absent, person_id: 4, parent_1_id: 10, parent_2_id: 11}
+      other_guardian: {<<: *adult, person_id: 5, own_children_in_household: 0}
+      other_ward: {<<: *absent, person_id: 6, parent_1_id: 12, parent_2_id: 13}
+    spm_units:
+      first: {members: *pair, spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      second: {members: &guardian_pair [guardian, ward], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      third: {members: &third_pair [other_guardian, other_ward], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      first: {members: *pair}
+      second: {members: *guardian_pair}
+      third: {members: *third_pair}
+    households:
+      first: *home
+      second: {<<: *home, members: *guardian_pair}
+      third: {<<: *home, members: *third_pair}
+  output:
+    # §1(58) includes stepparents. $60,000 exceeds both 2022 limits
+    # for two people (85% x 68% x $93,560 through September, then $98,914
+    # as the four-person SMI). Each ward gets 52 x $263.08.
+    me_ccap_family_member: {2022-01: [true, true, false, true, false, true]}
+    me_ccap: [0, 13_680.16, 13_680.16]
+
+- name: Only the younger ward needs care and the older ward receives support
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      adult: &student_guardian {<<: *adult, employment_income: 0, weekly_hours_worked: 0, is_full_time_student: true}
+      child: *absent
+      sibling: &older_ward
+        <<: *absent
+        person_id: 3
+        age: 8
+        parent_1_id: 10
+        parent_2_id: 11
+        childcare_hours_per_day: 0
+        childcare_days_per_week: 0
+        child_support_received: 62_000
+  output:
+    # §3.C.2 counts the four-year-old alone. No income or fee.
+    me_ccap_family_member: {2023-01: [false, true, false]}
+    me_ccap_countable_income: {2023-01: 0}
+    me_ccap_parent_fee: {2023-01: 0}
+    me_ccap: 13_680.16
+
+- name: The older ward adds no market rate even without support
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      adult: *student_guardian
+      child: *absent
+      sibling: {<<: *older_ward, child_support_received: 0}
+  output:
+    # Only the four-year-old's 52 x $263.08 caps the $15,000 bill.
+    me_ccap: 13_680.16
+
+- name: A linked teenager accounts for the adult's only reported child
+  period: 2022
+  input:
+    <<: *mixed
+    people:
+      adult: {<<: *adult, own_children_in_household: 1}
+      child: *absent
+      sibling: &teen {<<: *child, person_id: 3, age: 16, parent_1_id: 1}
+  output:
+    me_ccap_family_member: {2022-01: [false, true, false]}
+
+- name: A linked teenager leaves one reported child unexplained
+  period: 2022
+  input:
+    <<: *mixed
+    people:
+      adult: {<<: *adult, own_children_in_household: 2}
+      child: *absent
+      sibling: *teen
+  output:
+    me_ccap_family_member: {2022-01: [true, true, true]}
+
+- name: An unlinked foster placement cannot override the only own child
+  period: 2026
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, own_children_in_household: 1}
+      child: {<<: *child, is_in_foster_care: true}
+  output:
+    me_ccap_family_member: {2026-01: [true, true]}
+
+- name: Two wards with care retain the combined mask
+  period: 2023
+  input:
+    <<: *mixed
+    people:
+      adult: *student_guardian
+      child: *absent
+      sibling: {<<: *older_ward, childcare_hours_per_day: 8, childcare_days_per_week: 5}
+  output:
+    me_ccap_family_member: {2023-01: [false, true, true]}

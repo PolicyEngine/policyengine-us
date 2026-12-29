@@ -13,7 +13,9 @@ class me_ccap_outside_family(Variable):
         "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf",
     )
     documentation = (
-        "No means unspecified. Enter yes for an SPM unit member outside the "
+        "Enter yes for each month outside the family and an explicit no "
+        "in the month the person rejoins. No restores the ordinary inference. "
+        "Use yes for an SPM unit member outside the "
         "child's family under Maine's family size chart (§3.C.2, now §2). "
         "Include an unmarried partner with no child in common and that "
         "partner's own children. Do not mark the child's other parent, a "
@@ -23,7 +25,9 @@ class me_ccap_outside_family(Variable):
         "else except the child. Under the earlier chart this also covers "
         "an adult acting in loco parentis when neither parent lives with "
         "the child. Through June 2024 the model infers this from two "
-        "known absent parents. July is a proxy for the chart change. "
+        "known absent parents unless a resident parent's own-child count "
+        "requires this child (§1(58) includes stepparents). July is a proxy "
+        "for the chart change. "
         "Only the child's income counts. Omit an "
         "outside child's bill from spm_unit_pre_subsidy_childcare_expenses. "
         "Use separate SPM units for children in care from different families."
