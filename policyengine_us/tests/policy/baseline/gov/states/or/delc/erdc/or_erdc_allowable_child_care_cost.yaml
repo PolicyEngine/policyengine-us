@@ -1,4 +1,4 @@
-- name: An hourly charge counts for the payable hours only.
+- name: The whole charge counts up to the rate limit for the payable hours.
   period: 2026-11
   absolute_error_margin: 0.01
   input:
@@ -27,10 +27,9 @@
       above_published_rate: {members: [above_published_rate], state_code: {2026: OR}}
   output:
     # The limit is 60 * 1.25 = 75 hours.
-    # 450 / 90 = 5 an hour, and 75 * 5 = 375, below 75 * 11 = 825.
-    # 75 billed hours are all payable, so the whole 450 counts.
-    # 1,200 / 90 = 13.33 an hour is held to 11: 75 * 11 = 825.
-    or_erdc_allowable_child_care_cost: [375, 450, 825]
+    # The rate limit is 75 * 11 = 825. The charge of 450 is below it, for 90
+    # billed hours and for 75. The charge of 1,200 is held to 825.
+    or_erdc_allowable_child_care_cost: [450, 450, 825]
 
 - name: A full-time monthly charge is not cut to the payable hours.
   period: 2026-11
@@ -163,3 +162,26 @@
     # min(20 * 11, 200) - 10 = 190 in each month.
     or_erdc_charged_hours: {2026-11: [43, 20], 2026-12: [215, 20]}
     or_erdc: {2026-11: [390, 190], 2026-12: [1_490, 190]}
+
+- name: A flat monthly fee counts in full with a part-time authorization.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        or_erdc_eligible_child: true
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+        or_erdc_age_group: PRESCHOOL
+        or_erdc_monthly_care_hours: 108
+        or_erdc_monthly_billed_hours: 172
+        or_erdc_monthly_billed_charge: 1_000
+    spm_units: {family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 5}}
+    households: {home: {members: [child], state_code: {2026: OR}}}
+  output:
+    # 108 * 1.25 = 135 payable hours, one short of the monthly rate, so the
+    # limit is 135 * 11 = 1,485. The fee of 1,000 is below it.
+    or_erdc_payable_hours: 135
+    or_erdc_maximum_monthly_rate: 1_485
+    or_erdc_allowable_child_care_cost: 1_000
+    or_erdc: 995

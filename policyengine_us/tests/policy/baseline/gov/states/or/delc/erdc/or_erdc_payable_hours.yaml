@@ -223,9 +223,9 @@
     # 37,320 / 12 = 3,110 a month, below 50 * 4.3 * 15.55 = 3,343.25.
     # 3,110 / 15.55 = 200 hours, held to 172, and 172 * 1.25 = 215.
     or_erdc_payable_hours: [0, 215]
-    # 1,250 * 215 / 250 = 1,075, less the copay of 10.
-    or_erdc_allowable_child_care_cost: 1_075
-    or_erdc: 1_065
+    # The charge of 1,250 is below 215 * 11 = 2,365. Less the copay of 10.
+    or_erdc_allowable_child_care_cost: 1_250
+    or_erdc: 1_240
 
 - name: Earnings that buy 172 and 173 hours give the same payable hours.
   period: 2026-11
@@ -348,6 +348,7 @@
       family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
     households: {home: {members: [child], state_code: {2026: OR}}}
   output:
-    # min(230, 215 * 1.25, 215) = 215. 1,150 / 230 * 215 - 10 = 1,065.
+    # min(230, 215 * 1.25, 215) = 215. The charge of 1,150 is below the rate
+    # limit for 215 hours, so 1,150 - 10 = 1,140.
     or_erdc_payable_hours: 215
-    or_erdc: 1_065
+    or_erdc: 1_140
