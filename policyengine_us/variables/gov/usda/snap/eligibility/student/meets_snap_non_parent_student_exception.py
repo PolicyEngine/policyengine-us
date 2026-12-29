@@ -130,13 +130,13 @@ class meets_snap_non_parent_student_exception(Variable):
             )
             other_parent = person.spm_unit.sum(parent) > person.marital_unit.sum(parent)
 
-            # Model assumption: a parent is at least 12 years older than
-            # their child. A missing parent id leaves that possibility open.
+            # A missing parent id leaves open the possibility of parenthood.
             missing_id = (person("parent_1_id", year) == 0) | (
                 person("parent_2_id", year) == 0
             )
             youngest = person.spm_unit.min(where(child & missing_id, age, np.inf))
-            could_be_parent = age >= youngest + 12
+            work = parameters(period).gov.usda.snap.work_requirements
+            could_be_parent = age >= youngest + work.parent_child_age_difference
             excluded = (
                 ~person.marital_unit.any(parent)
                 & other_parent

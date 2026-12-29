@@ -1205,3 +1205,27 @@
     # Subtract 30% above $209/$217, rounded up, from each maximum.
     # (785 - 22) * 9 + (808 - 19) * 3 or (546 - 8) * 9 + (562 - 6) * 3.
     snap: [9234, 9234, 6510, 6510]
+
+- name: A student could be a parent at an age difference of 12 years
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+      student: {is_full_time_college_student: true}
+    axes:
+      - - {name: age, index: 2, min: 19, max: 21, count: 3, period: 2026}
+    tax_units:
+      family: {members: [parent, child]}
+      separate: {members: [student]}
+    marital_units:
+      p: {members: [parent]}
+      c: {members: [child]}
+      s: {members: [student]}
+    spm_units:
+      family: {members: [parent, child, student], tanf: 1200}
+    households:
+      home: {members: [parent, child, student], state_code: WI}
+  output:
+    meets_snap_non_parent_student_exception:
+      2026-01: [false, false, false, false, false, true, false, false, true]
