@@ -234,9 +234,11 @@
   absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 41, social_security: 5_820}
-      child: {age: 8}
+      parent: {person_id: 1, age: 41, social_security: 5_820}
+      child: {person_id: 2, parent_1_id: 1, age: 8}
       daughter:
+        person_id: 3
+        parent_1_id: 1
         age: 20
         employment_income_before_lsr: 40_800
         weekly_hours_worked_before_lsr: 40
