@@ -329,3 +329,53 @@
     # Bulletin 16-36, PDF p. 13: $956.94 - $733 federal SSI = $223.94.
     vt_aabd_federal: 223.94
     vt_aabd: 223.94
+
+- name: January 2017 Level III, custodial and Medicaid institution rates.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, vt_aabd_care_setting: RESIDENTIAL_CARE_LEVEL_III}
+      person2: {age: 70, vt_aabd_care_setting: CUSTODIAL_CARE}
+      person3:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      single1: {members: [person1]}
+      single2: {members: [person2]}
+      single3: {members: [person3]}
+    households:
+      care: {members: [person1], state_code: VT}
+      family: {members: [person2], state_code: VT}
+      institution: {members: [person3], state_code: VT}
+  output:
+    # POMS SI 01415.049 M.2.a, codes C, H and I.
+    vt_aabd: [48.38, 98.69, 17.66]
+
+- name: January 2020 Medicaid institution rate.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # POMS SI 01415.052 M.2.a, OS I total $72.66 less $30 federal SSI.
+    vt_aabd: 42.66
+
+- name: January 2024 custodial family home couple rate.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, vt_aabd_care_setting: CUSTODIAL_CARE}
+      person2: {age: 70, vt_aabd_care_setting: CUSTODIAL_CARE}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: VT}
+  output:
+    # POMS SI 01415.056 M.2.b, OS H couple $356.12 / 2.
+    vt_aabd: [178.06, 178.06]

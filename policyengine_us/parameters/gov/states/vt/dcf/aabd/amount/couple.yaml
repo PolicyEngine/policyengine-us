@@ -7,6 +7,14 @@ metadata:
   breakdown:
     - vt_aabd_living_arrangement
   reference:
+    - title: POMS SI 01415.049 M.2.b, Vermont couple payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#m2b
+    - title: POMS SI 01415.052 M.2.b, Vermont couple payment levels (January 2020)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415052#m2b
+    - title: POMS SI 01415.055 M.2.b, Vermont couple payment levels (January 2023)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415055#m2b
+    - title: POMS SI 01415.056 M.2.b, Vermont couple payment levels (January 2024)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415056#m2b
     - title: POMS SI 01415.058 M.2.b, Vermont January 2026 couple payment levels
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#m2b
     - title: Vermont DCF Bulletin 16-36, P-2740A SSI/AABD Payment Maximums (2015–2017)
@@ -31,24 +39,27 @@ INDEPENDENT:
   2024-01-01: 105.8
 
 HOUSEHOLD_OF_ANOTHER:
-  2026-01-01: 51.69
+  2017-01-01: 48.31
+  2024-01-01: 51.69
 
 RESIDENTIAL_CARE_LEVEL_III:
-  2026-01-01: 103.54
+  2017-01-01: 96.77
+  2024-01-01: 103.54
 
 RESIDENTIAL_CARE_LEVEL_IV:
   2015-01-01: 562.06
-  2022-01-01: 562.06
-  2023-01-01: 562.06
   2024-01-01: 601.4
-  2025-01-01: 601.4
-  2026-01-01: 601.4
 
 CUSTODIAL_CARE:
-  2026-01-01: 356.12
+  2017-01-01: 332.82
+  2024-01-01: 356.12
 
 MEDICAID_INSTITUTION:
-  2026-01-01: 99.85
+  2017-01-01: 35.33
+  # SSA administers code I and publishes $85.32 for 2020–23 (M.2.b).
+  # Vermont P-2740A lists $85.33, one cent higher.
+  2020-01-01: 85.32
+  2024-01-01: 99.85
 
 NONE:
-  2026-01-01: 0
+  2017-01-01: 0
