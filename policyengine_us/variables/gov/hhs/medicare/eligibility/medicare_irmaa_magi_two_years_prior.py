@@ -2,8 +2,11 @@ from functools import reduce
 
 from policyengine_core.errors import VariableNotFoundError
 from policyengine_us.model_api import *
-from policyengine_us.tools.social_security_inputs import SOCIAL_SECURITY_COMPONENTS
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.tools.social_security_inputs import SOCIAL_SECURITY_COMPONENTS
+from policyengine_us.variables.gov.states.va.dss.eap.va_eap_last_fall_known import (
+    SOURCE_PARTS,
+)
 from policyengine_us.variables.gov.hhs.medicare.eligibility.medicare_irmaa_tax_year_magi import (
     PERSON_ADDITIONS,
     TAX_UNIT_ADDITIONS,
@@ -42,29 +45,17 @@ RETURN_TOTALS = {"adjusted_gross_income", "medicare_irmaa_tax_year_magi"}
 INCOME_COMPONENTS = {
     "irs_gross_income",
     "employment_income",
-    "employment_income_before_lsr",
-    "self_employment_income_before_lsr",
-    "sstb_self_employment_income_before_lsr",
     "total_self_employment_income",
     "capital_losses",
     "net_business_loss",
     "loss_ald",
-    "partnership_income",
-    "s_corp_income",
     "other_net_gain",
     "short_term_capital_gains",
     "long_term_capital_gains",
     "long_term_capital_gains_before_response",
     "ordinary_dividend_income",
-    "qualified_dividend_income",
-    "non_qualified_dividend_income",
-    "taxable_public_pension_income",
-    "taxable_private_pension_income",
-    "taxable_ira_distributions",
-    "taxable_sep_distributions",
-    "keogh_distributions",
-    "unemployment_compensation",
     "total_unemployment_compensation",
+    "modeled_state_unemployment_compensation",
     "social_security",
     "disability_benefits",
     "strike_benefits",
@@ -131,6 +122,10 @@ def income_years(tax_unit, period, parameters):
             *TAX_UNIT_ADDITIONS,
         }
     )
+    # Reuse the prior-income component map for these federal aggregates.
+    # Only the date comes from the parts. MAGI still uses the full totals,
+    # including modeled unemployment insurance.
+    sources |= {part for source in sources for part in SOURCE_PARTS.get(source, ())}
     for name in sorted(sources):
         try:
             holder = sim.get_holder(name)
@@ -153,12 +148,8 @@ def income_years(tax_unit, period, parameters):
                 continue
             if holder.population.entity.key == "person":
                 roles = when if year >= FIRST_MODELED_YEAR else period
-                if (
-                    name
-                    not in parameters(
-                        roles
-                    ).gov.irs.ald.filer_amounts_recorded_on_dependents
-                ):
+                ald = parameters(roles).gov.irs.ald
+                if name not in ald.filer_amounts_recorded_on_dependents:
                     present &= ~tax_unit.members("is_tax_unit_dependent", roles)
                 present = tax_unit.any(present)
             years[present] = np.minimum(years[present], year)
