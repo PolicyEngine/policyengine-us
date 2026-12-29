@@ -38,18 +38,21 @@ class de_poc(Variable):
         expenses = person("pre_subsidy_childcare_expenses", period)
         child_payment = max_(min_(expenses, weekly_rate * weeks_per_month), 0)
         paid = referred | ordinary_eligible
-        # Use individual caps only when every eligible child has a bill,
-        # including an explicitly reported zero (DSSM 11006.3–11006.4).
+        # A reported zero means free care. Missing entries use negative zero,
+        # and a calculated share of the family bill is not an entry.
         entered = reported(person, "pre_subsidy_childcare_expenses", period.this_year)
-        complete = ~spm_unit.any(eligible & ~entered)
-        individual = spm_unit.sum(where(paid, child_payment, 0))
-        # Split a pooled bill among eligible children, then cap the paid share.
-        share = (
-            pre_subsidy_childcare_expenses
-            * spm_unit.sum(paid)
-            / max_(spm_unit.sum(eligible), 1)
-        )
-        paid_cap = spm_unit.sum(where(paid, weekly_rate, 0)) * weeks_per_month
-        authorized_expenses = where(complete, individual, min_(share, paid_cap))
+        entered = entered & ~((expenses == 0) & np.signbit(expenses))
+        individual = spm_unit.sum(where(paid & entered, child_payment, 0))
+
+        # Deduct full child charges, even for unpaid siblings or care above
+        # the reimbursement cap, before splitting the unassigned balance.
+        child = eligible | person("is_child", period.this_year)
+        assigned = spm_unit.sum(where(child & entered, max_(expenses, 0), 0))
+        balance = max_(pre_subsidy_childcare_expenses - assigned, 0)
+        missing = eligible & ~entered
+        paid_missing = paid & missing
+        share = balance * spm_unit.sum(paid_missing) / max_(spm_unit.sum(missing), 1)
+        paid_cap = spm_unit.sum(where(paid_missing, weekly_rate, 0)) * weeks_per_month
+        authorized_expenses = individual + min_(share, paid_cap)
         dfs_case = spm_unit.any(person("de_poc_has_active_dfs_referral", period))
         return max_(where(dfs_case, authorized_expenses, capped_expenses) - copay, 0)

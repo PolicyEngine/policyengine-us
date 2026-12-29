@@ -751,3 +751,205 @@
   output:
     # The January 11 rule first applies on February 1. Divide $48,000 or $36,000 by 12.
     de_poc_countable_income: {2020-12: 4000, 2021-01: 4000, 2021-02: 3000}
+
+- name: A family total alone is split between both eligible children.
+  period: 2026
+  input:
+    people:
+      only_parent: {age: 38, employment_income: 83000, is_tax_unit_dependent: false}
+      only_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      only_sibling: {age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      only: {members: [only_parent, only_child, only_sibling]}
+    spm_units:
+      only: {members: [only_parent, only_child, only_sibling], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      only: {members: [only_parent, only_child, only_sibling], state_code: DE}
+  output:
+    # Only the referred child is paid, so $6,000 / 2 = $3,000.
+    de_poc: 3000
+
+- name: Free care in one home leaves another home's unknown bill alone.
+  period: 2026
+  input:
+    people:
+      unknown_parent: {age: 38, employment_income: 83000, is_tax_unit_dependent: false}
+      unknown_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      unknown_sibling: {age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+      free_parent: {age: 38, employment_income: 83000, is_tax_unit_dependent: false}
+      free_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        pre_subsidy_childcare_expenses: 0
+      free_sibling: {age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      unknown: {members: [unknown_parent, unknown_child, unknown_sibling]}
+      free: {members: [free_parent, free_child, free_sibling]}
+    spm_units:
+      unknown: {members: [unknown_parent, unknown_child, unknown_sibling], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      free: {members: [free_parent, free_child, free_sibling], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unknown: {members: [unknown_parent, unknown_child, unknown_sibling], state_code: DE}
+      free: {members: [free_parent, free_child, free_sibling], state_code: DE}
+  output:
+    # Split the first bill equally. The second bill belongs to the unpaid sibling.
+    de_poc: [3000, 0]
+
+- name: Negative zero marks missing charges even beside a reported zero.
+  period: 2026
+  input:
+    people:
+      missing_parent: {age: 38, employment_income: 83000, is_tax_unit_dependent: false, pre_subsidy_childcare_expenses: -0.0}
+      missing_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        pre_subsidy_childcare_expenses: -0.0
+      missing_sibling: {age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: -0.0}
+      free_parent: {age: 38, employment_income: 83000, is_tax_unit_dependent: false}
+      free_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        pre_subsidy_childcare_expenses: 0
+      free_sibling: {age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      missing: {members: [missing_parent, missing_child, missing_sibling]}
+      free: {members: [free_parent, free_child, free_sibling]}
+    spm_units:
+      missing: {members: [missing_parent, missing_child, missing_sibling], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      free: {members: [free_parent, free_child, free_sibling], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      missing: {members: [missing_parent, missing_child, missing_sibling], state_code: DE}
+      free: {members: [free_parent, free_child, free_sibling], state_code: DE}
+  output:
+    # All three missing entries preserve the $3,000 share. Free care pays $0.
+    de_poc: [3000, 0]
+
+- name: A larger family bill cannot turn free referred care into paid care.
+  period: 2026
+  input:
+    people:
+      free_parent: {age: 38, employment_income: 83000, is_tax_unit_dependent: false}
+      free_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        pre_subsidy_childcare_expenses: 0
+      free_sibling: {age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      free: {members: [free_parent, free_child, free_sibling]}
+    spm_units:
+      free: {members: [free_parent, free_child, free_sibling], spm_unit_pre_subsidy_childcare_expenses: 18000}
+    households:
+      free: {members: [free_parent, free_child, free_sibling], state_code: DE}
+  output:
+    # The unpaid sibling alone shares the remaining $18,000.
+    de_poc: 0
+
+- name: A referred child's bill counts with or without a matching family total.
+  period: 2026
+  input:
+    people:
+      alone_parent: {age: 38, employment_income: 72000, is_tax_unit_dependent: false}
+      alone_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        pre_subsidy_childcare_expenses: 12000
+      alone_sibling: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+      both_parent: {age: 38, employment_income: 72000, is_tax_unit_dependent: false}
+      both_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        pre_subsidy_childcare_expenses: 12000
+      both_sibling: {age: 8, is_tax_unit_dependent: true, childcare_hours_per_day: 8}
+    tax_units:
+      alone: {members: [alone_parent, alone_child, alone_sibling]}
+      both: {members: [both_parent, both_child, both_sibling]}
+    spm_units:
+      alone: {members: [alone_parent, alone_child, alone_sibling]}
+      both: {members: [both_parent, both_child, both_sibling], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      alone: {members: [alone_parent, alone_child, alone_sibling], state_code: DE}
+      both: {members: [both_parent, both_child, both_sibling], state_code: DE}
+  output:
+    # $1,000 a month is below both caps ($1,105 through September, then $1,215.50).
+    de_poc: [12000, 12000]
+
+- name: Subtract the unpaid sibling's full bill before paying for unpriced care.
+  period: 2026
+  input:
+    people:
+      partial_parent: {age: 38, employment_income: 83000, is_tax_unit_dependent: false}
+      partial_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      partial_sibling: {age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 15000}
+      excess_parent: {age: 38, employment_income: 83000, is_tax_unit_dependent: false}
+      excess_child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_day: 8
+        de_poc_has_active_dfs_referral:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      excess_sibling: {age: 9, is_tax_unit_dependent: true, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 7200}
+    tax_units:
+      partial: {members: [partial_parent, partial_child, partial_sibling]}
+      excess: {members: [excess_parent, excess_child, excess_sibling]}
+    spm_units:
+      partial: {members: [partial_parent, partial_child, partial_sibling], spm_unit_pre_subsidy_childcare_expenses: 18000}
+      excess: {members: [excess_parent, excess_child, excess_sibling], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      partial: {members: [partial_parent, partial_child, partial_sibling], state_code: DE}
+      excess: {members: [excess_parent, excess_child, excess_sibling], state_code: DE}
+  output:
+    # The sibling's charge exceeds the school-age cap. Pay max(total minus charge, 0).
+    de_poc: [3000, 0]

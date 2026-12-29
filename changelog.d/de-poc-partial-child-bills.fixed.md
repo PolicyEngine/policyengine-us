@@ -1,0 +1,1 @@
+Delaware Purchase of Care now honors a referred child's bill when a sibling's charge is unknown. Reporting free care prevents a $3,000 annual overpayment on a $6,000 family bill. Reporting $12,000 for the referred child corrects a $12,000 shortfall without a family total or a $6,000 shortfall with a matching total.
