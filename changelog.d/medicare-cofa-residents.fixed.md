@@ -1,1 +1,1 @@
-Recognize lawful Compact of Free Association residents on the Medicare work-history and disability entitlement routes.
+Recognize lawful Compact residents on Medicare's work history, disability, ALS and end-stage renal disease entitlement routes.

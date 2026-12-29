@@ -1,0 +1,81 @@
+Source: https://jobs.utah.gov/infosource/eligibilitymanual/200_Program_Eligibility_Requirements/215-2B_Eligible_Non-Citizen_Status_-_SNAP_TANF_Non-FEP_and_TANF_Needy_Family.htm
+Whole page, policy effective October 1, 2026, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 91a3312f7d2a0f1606e4808884497edcd30041dfad343c353d2e7ee7bf71b319
+
+Child Care, Financial and SNAP Eligibility Policy Manual
+
+Click here to see this page in full context
+
+215-2B Qualified Non-Citizen Status - SNAP and GA
+
+  ---------------------------------
+  See Most Recent Obsolete Policy
+  ---------------------------------
+
+Policy Effective: October 1, 2026
+
+For non-citizens to be eligible for the Supplemental Nutrition Assistance Program (SNAP) and General Assistance (GA), they must be qualified non-citizens. The qualified non-citizen status must be verified through a SAVE search. When unable to verify immigration status through a SAVE search, the non-citizen must provide proof of qualified status in the form of documentation issued by United States Citizenship and Immigration Services (USCIS).
+
+Qualified Non-citizens
+
+A Cuban or Haitian entrant admitted under Section 501(e) of the Refugee Education Assistance Act of 1980 or a Cuban/Haitian entrant that is paroled under section 212 (d) (5) of the INA.
+
+ Citizens of Freely Associated States (COFAs).
+
+The Freely Associated States are Palau, Micronesia, and the Marshall Islands.
+
+Lawful permanent residents (LPRs).
+
+Lawful Permanent Residents must live in the U.S. under a qualified status for a total of 5 years. The 5-year waiting period (5-year bar) begins on the date the immigrant obtains status as a qualified non-citizen through the USCIS.
+
+Exemptions to the 5-Year Bar
+
+1.   Individuals in the following groups who have been granted LPR status do not have to wait for 5 years and are eligible for SNAP and General Assistance as soon as they obtain LPR status.
+
+a.    Refugees
+
+b.    Hmong or Highland Laotian Tribal Members 
+
+c.    American Indians Born Abroad (Mexico & Canada)
+
+d.    Asylees
+
+e.    Iraq and Afghan Special Immigrants (SIV)
+
+f.    Deportation withheld
+
+g.    Non-SI Afghan Parolees paroled between July 31, 2021, and September 30, 2023
+
+If entered before or after the date above, the waiting period applies.
+
+h.    Parolees from Ukraine paroled between February 24, 2022, and September 30, 2024
+
+i.   If entered before or after the date above, the waiting period applies.
+
+i.    Refugees who have been paroled
+
+j.    Victims of severe forms of trafficking
+
+Note: Their SAVE system response must state a non-citizen status code listed above and show LPR-employment authorized under the system response.
+
+2.   U.S. veteran or U.S. active military duty.  There is no time limit.   
+
+3.   Spouse or dependent children of a U.S. veteran or U.S. active military personnel.  There is no time limit except for a dependent child.  When a dependent child is no longer dependent, the child loses qualified non-citizen status obtained from a veteran or active military duty parent.
+
+4.   An LPR who meets one of the following criteria:
+
+a.   An individual who has 40 qualifying quarters.
+
+b.   A child under the age of 18 regardless of entry date into the United States.
+
+c.   An individual receiving disability payments or assistance (including disability related Medicaid) as described in policy 254, regardless of when they entered the United States.
+
+Note: For sponsored non-citizens, see additional requirements in policy 260
+
+See Also:
+
+215-2 - Qualified Non-Citizen Status
+
+215-2A - Qualified Non-Citizen Status - FEP, FEP-TP, AA, EA, CC, TANF Non-FEP and TANF Needy Family
+
+215-2C - Qualified Non-citizen Status - RCA

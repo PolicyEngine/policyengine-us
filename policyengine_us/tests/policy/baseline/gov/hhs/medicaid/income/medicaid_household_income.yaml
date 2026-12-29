@@ -724,3 +724,261 @@
     people:
       parent1:
         medicaid_household_income: 4_500
+
+- name: Medicaid income leaves out energy relief that a reform counts as taxable_ak_energy_relief
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, taxable_ak_energy_relief]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    # $26,539 of wages + the $1,000 dividend + $200 of energy relief.
+    irs_gross_income: 27_739
+    # The premium tax credit uses the year's income.
+    aca_magi: 27_739
+    # $26,539 + $1,000. The limit is $27,540.
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+    is_medicaid_eligible: true
+
+- name: Medicaid income leaves out energy relief that a reform counts as ak_energy_relief
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    # The same $27,739 as when the reform counts taxable_ak_energy_relief.
+    irs_gross_income: 27_739
+    # The premium tax credit uses the year's income.
+    aca_magi: 27_739
+    # $26,539 + $1,000. The limit is $27,540.
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+    is_medicaid_eligible: true
+
+- name: Medicaid income leaves out a 2023 energy relief payment that a reform taxes directly
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief]
+    age: 40
+    employment_income: 23_500
+    ak_energy_relief: 662
+    state_code: AK
+  output:
+    # Current law leaves the payment out of gross income.
+    taxable_ak_energy_relief: 0
+    # $23,500 of wages + the $1,312 dividend + $662 of energy relief.
+    irs_gross_income: 25_474
+    # $23,500 + $1,312. The limit is 138% of the $18,210 Alaska poverty
+    # guideline, rounded up to $2,095 a month, or $25,140 a year.
+    medicaid_magi: 24_812
+    medicaid_household_income: 24_812
+    is_medicaid_eligible: true
+
+- name: Alaska relief listed after its taxable part counts once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, taxable_ak_energy_relief, ak_energy_relief]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    ak_energy_relief: 200
+    taxable_ak_energy_relief: 0
+    irs_gross_income: 27_739
+    aca_magi: 27_739
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+
+- name: Alaska relief listed before its taxable part counts once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief, taxable_ak_energy_relief]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    ak_energy_relief: 200
+    taxable_ak_energy_relief: 0
+    irs_gross_income: 27_739
+    aca_magi: 27_739
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+
+- name: Alaska relief omitted from gross income under both names
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    ak_energy_relief: 200
+    taxable_ak_energy_relief: 200
+    irs_gross_income: 27_539
+    aca_magi: 27_539
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+
+- name: Alaska Medicaid counts relief only for the first applicant this month
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 24_400
+        ak_energy_relief_received_in_medicaid_assessment_month: true
+      second:
+        age: 40
+        employment_income: 24_400
+        ak_energy_relief_received_in_medicaid_assessment_month: false
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_code: AK}
+      second: {members: [second], state_code: AK}
+  output:
+    irs_gross_income: [26_102, 26_102]
+    aca_magi: [26_102, 26_102]
+    medicaid_magi: [25_803.83, 25_803.83]
+    medicaid_household_income: [29_381.87, 25_803.83]
+    is_medicaid_eligible: [false, true]
+
+- name: Alaska Medicaid counts directly taxed relief only for the recipient this month in 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief]
+    people:
+      first:
+        age: 40
+        employment_income: 26_121.81
+        ak_energy_relief: 662.19
+        ak_energy_relief_received_in_medicaid_assessment_month: true
+      second:
+        age: 40
+        employment_income: 26_121.81
+        ak_energy_relief: 662.19
+        ak_energy_relief_received_in_medicaid_assessment_month: false
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_code: AK}
+      second: {members: [second], state_code: AK}
+  output:
+    irs_gross_income: [28_096, 28_096]
+    aca_magi: [28_096, 28_096]
+    medicaid_magi: [27_433.81, 27_433.81]
+    medicaid_household_income: [35_380.09, 27_433.81]
+
+- name: Alaska Medicaid counts directly taxed relief only for the recipient this month in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief]
+    people:
+      first:
+        age: 40
+        employment_income: 26_539
+        ak_energy_relief_received_in_medicaid_assessment_month: true
+      second:
+        age: 40
+        employment_income: 26_539
+        ak_energy_relief_received_in_medicaid_assessment_month: false
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_code: AK}
+      second: {members: [second], state_code: AK}
+  output:
+    irs_gross_income: [28_241, 28_241]
+    aca_magi: [28_241, 28_241]
+    medicaid_magi: [27_942.83, 27_942.83]
+    medicaid_household_income: [31_520.87, 27_942.83]
+
+- name: Alaska Medicaid counts directly taxed relief only for the recipient this month in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief]
+    people:
+      first:
+        age: 40
+        employment_income: 26_539
+        ak_energy_relief_received_in_medicaid_assessment_month: true
+      second:
+        age: 40
+        employment_income: 26_539
+        ak_energy_relief_received_in_medicaid_assessment_month: false
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_code: AK}
+      second: {members: [second], state_code: AK}
+  output:
+    irs_gross_income: [27_739, 27_739]
+    aca_magi: [27_739, 27_739]
+    medicaid_magi: [27_539, 27_539]
+    medicaid_household_income: [29_939, 27_539]
+
+- name: Alaska Medicaid leaves out relief when neither applicant received it this month
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 24_400
+        ak_energy_relief_received_in_medicaid_assessment_month: false
+      second:
+        age: 40
+        employment_income: 24_400
+        ak_energy_relief_received_in_medicaid_assessment_month: false
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_code: AK}
+      second: {members: [second], state_code: AK}
+  output:
+    irs_gross_income: [26_102, 26_102]
+    aca_magi: [26_102, 26_102]
+    medicaid_magi: [25_803.83, 25_803.83]
+    medicaid_household_income: [25_803.83, 25_803.83]
+
+- name: Alaska Medicaid defaults to a month without relief for both applicants
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 24_400
+      second:
+        age: 40
+        employment_income: 24_400
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    households:
+      first: {members: [first], state_code: AK}
+      second: {members: [second], state_code: AK}
+  output:
+    irs_gross_income: [26_102, 26_102]
+    aca_magi: [26_102, 26_102]
+    medicaid_magi: [25_803.83, 25_803.83]
+    medicaid_household_income: [25_803.83, 25_803.83]

@@ -41,3 +41,7 @@ For each conflict it gives what each source says, a worked example, the
 reading this model takes and why, and the code and tests that implement it.
 The code marks the deciding line with `# Source conflict <jurisdiction>:<id>`. See
 [CONTRIBUTING.md](CONTRIBUTING.md#source-conflicts).
+
+## How to cite
+
+If you use PolicyEngine US in your research, please cite the PolicyEngine JOSS paper (DOI [10.21105/joss.11115](https://doi.org/10.21105/joss.11115)) or use GitHub's "Cite this repository" button (`CITATION.cff`).

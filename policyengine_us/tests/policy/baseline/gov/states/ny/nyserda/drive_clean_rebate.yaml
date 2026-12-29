@@ -199,3 +199,71 @@
   output:
     # $50,000 > $42,000 cap, so flat $500 (2,000 - 1,500 = 500).
     ny_drive_clean_rebate: 500
+
+# Exact limits. A calendar year reads the values in force on January 1, so 2021
+# uses the table for purchases through June 30, 2021 and 2022 the later one.
+- name: 2021 rebate at 119 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 119
+  output:
+    # 119 miles is in the 40 to 119 mile row.
+    ny_drive_clean_rebate: 1_700
+
+- name: 2021 rebate at 120 miles
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 30_000
+    ny_drive_clean_vehicle_electric_range: 120
+  output:
+    # 120 miles is the first mile of the 120 to 199 mile row.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2021 rebate at the MSRP limit
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 60_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $60,000 is at the limit, not over it.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2021 rebate one dollar over the MSRP limit
+  period: 2021
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 60_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $60,001 is over the $60,000 limit.
+    ny_drive_clean_rebate: 500
+
+- name: 2022 rebate at the MSRP limit
+  period: 2022
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 42_000
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $42,000 is at the limit, not over it.
+    ny_drive_clean_rebate: 2_000
+
+- name: 2022 rebate one dollar over the MSRP limit
+  period: 2022
+  input:
+    state_code: NY
+    ny_drive_clean_purchased_qualifying_vehicle: true
+    ny_drive_clean_vehicle_cost: 42_001
+    ny_drive_clean_vehicle_electric_range: 200
+  output:
+    # $42,001 is over the $42,000 limit.
+    ny_drive_clean_rebate: 500

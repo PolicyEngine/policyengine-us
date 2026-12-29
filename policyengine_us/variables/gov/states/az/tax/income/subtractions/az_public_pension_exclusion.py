@@ -28,9 +28,9 @@ class az_public_pension_exclusion(Variable):
         survivor_pay = person("military_retirement_pay_survivors", period)
         surviving_spouse = person("is_surviving_spouse", period)
         on_line_29b = surviving_spouse & p_military.surviving_spouse_eligible
-        pension_income = person("taxable_public_pension_income", period) + where(
-            on_line_29b, 0, survivor_pay
-        )
+        pension_income = person(
+            "taxable_in_state_and_federal_public_pension_income", period
+        ) + where(on_line_29b, 0, survivor_pay)
         eligible_pension_income = pension_income * head_or_spouse
         total_allowed_pension_exclusion = min_(
             p.public_pension_cap, eligible_pension_income

@@ -1,0 +1,1092 @@
+# People outside the assistance unit: an undocumented immigrant (COMAR 07.03.03.06
+# C(1)) and an SSI recipient (C(12)). A share of the first one's income counts, and
+# none of the second one's (TCA Manual 907.1 and 907.2 B).
+# Standards: $328 for one person and $727 for three until December 2024, and $348 for
+# one and $612 for two from January 2026.
+
+- name: Case 1, the manual's first example of an ineligible parent.
+  period: 2023-01
+  input:
+    people:
+      parent:
+        age: {2023: 35}
+        immigration_status: {2023: UNDOCUMENTED}
+        employment_income_before_lsr: {2023: 6_500}
+      child1:
+        age: {2023: 5}
+      child2:
+        age: {2023: 8}
+      child3:
+        age: {2023: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        is_tanf_enrolled: false
+        md_tca_childcare_deduction: 200
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2023: MD}
+  output:
+    # TCA Manual 907, Example 1: $125 a week * 4 = $500.
+    # Test: ($500 * 80% - $200) / 4 * 3 = $150.
+    md_tca_assistance_unit_size: 3
+    md_tca_countable_income: 150
+    md_tca_eligible: true
+    # Payment: ($500 * 60% - $200) / 4 * 3 = $75. $727 - $75 = $652.
+    md_tca_payment_countable_income: 75
+    md_tca: 652
+
+- name: Case 2, the manual's second example of an ineligible parent.
+  period: 2023-01
+  input:
+    people:
+      parent:
+        age: {2023: 35}
+        immigration_status: {2023: UNDOCUMENTED}
+        employment_income_before_lsr: {2023: 5_200}
+      child:
+        age: {2023: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+        md_tca_childcare_deduction: 100
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2023: MD}
+  output:
+    # TCA Manual 907, Example 2: $400 a month.
+    # Test: ($400 * 80% - $100) / 2 * 1 = $110.
+    md_tca_countable_income: 110
+    md_tca_eligible: true
+    # Payment: ($400 * 60% - $100) / 2 * 1 = $70. $328 - $70 = $258.
+    md_tca_payment_countable_income: 70
+    md_tca: 258
+
+- name: Case 3, an undocumented parent with wages and two children, one of them on SSI.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 10_400}
+      child1:
+        age: {2026: 5}
+        ssi: 300
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # Only the second child is in the unit.
+    md_tca_assistance_unit_size: 1
+    md_tca_maximum_benefit: 348
+    # $200 a week * 4 * 60% = $480. $480 / 2 * 1 = $240.
+    md_tca_countable_income: 240
+    # $348 - $240.
+    md_tca: 108
+
+- name: Case 4, a citizen parent on SSI beside an undocumented parent.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        ssi: 300
+        social_security_disability: {2026: 6_000}
+      parent2:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 3_600}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: MD}
+  output:
+    # Only the child is in the unit. None of the $500 of Social Security counts, and
+    # half of the $300 pension does: $300 / 2 * 1 = $150.
+    md_tca_assistance_unit_size: 1
+    md_tca_countable_income: 150
+    # $348 - $150.
+    md_tca: 198
+
+- name: Case 5, support that a parent on SSI pays doesn't come off the unit's income.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        ssi: 300
+        social_security_disability: {2026: 6_000}
+        child_support_expense: {2026: 600}
+      parent2:
+        age: {2026: 35}
+        taxable_pension_income: {2026: 1_200}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: MD}
+  output:
+    # The $50 of support is paid from income that doesn't count.
+    md_tca_assistance_unit_size: 2
+    md_tca_countable_income: 100
+    # $612 - $100.
+    md_tca: 512
+
+- name: Case 6, an undocumented parent whose only child gets SSI.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 3_600}
+      child:
+        age: {2026: 5}
+        ssi: 300
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # Nobody is in the unit.
+    md_tca_assistance_unit_size: 0
+    md_tca_maximum_benefit: 0
+    md_tca_countable_income: 0
+    md_tca_eligible: false
+    md_tca: 0
+
+- name: Case 7, an undocumented parent, and one child's SSI starts in July.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        taxable_pension_income: 4_175.88
+      child1:
+        age: 5
+        ssi:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+      child2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MD
+  output:
+    # Manual 903.3 drops cents from $347.99 before the share.
+    # January to June: $347 * 2/3 truncated to $231.33, and 6 * ($612 - $231) = $2,286.
+    # July to December: $347 / 2 = $173.50, and 6 * ($348 - $173) = $1,050.
+    md_tca: 3_336
+
+- name: Case 8, only the SSI recipient is left out in November 2022.
+  period: 2022-11
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        immigration_status: {2022: UNDOCUMENTED}
+        taxable_pension_income: {2022: 1_800}
+      child1:
+        age: {2022: 5}
+        ssi: 300
+      child2:
+        age: {2022: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2022: MD}
+  output:
+    md_tca_assistance_unit_size: 2
+    md_tca_maximum_benefit: 575
+    # $1,800 / 12.
+    md_tca_countable_income: 150
+    # $575 - $150.
+    md_tca: 425
+
+- name: Case 9, both are left out from December 2022.
+  period: 2022-12
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        immigration_status: {2022: UNDOCUMENTED}
+        taxable_pension_income: {2022: 1_800}
+      child1:
+        age: {2022: 5}
+        ssi: 300
+      child2:
+        age: {2022: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2022: MD}
+  output:
+    md_tca_assistance_unit_size: 1
+    md_tca_maximum_benefit: 328
+    # $150 / 2 * 1.
+    md_tca_countable_income: 75
+    # $328 - $75.
+    md_tca: 253
+
+- name: Case 10, support above the disregard counts for two children.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        child_support_received: {2026: 7_200}
+      child1:
+        age: {2026: 5}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # Human Services 5-310(a)(4)(i) leaves out $200 of $600 for two children.
+    md_tca_assistance_unit_size: 2
+    md_tca_countable_income: 400
+    # $612 - $400.
+    md_tca: 212
+
+- name: Case 11, support after the disregard falls below the two-person standard.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        child_support_received: 9_276
+      child1:
+        age: 5
+      child2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MD
+  output:
+    # $773 - $200 = $573, below $612. Pay 12 x ($612 - $573).
+    md_tca: 468
+
+- name: Case 12, support that an undocumented parent pays comes off only the parent's own income.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 4_800}
+        child_support_received: {2026: 3_000}
+        child_support_expense: {2026: 1_200}
+      child1:
+        age: {2026: 5}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # ($250 - $200) support + ($400 - $100) / 3 * 2 = $250.
+    md_tca_countable_income: 250
+    # $612 - $250.
+    md_tca: 362
+
+- name: Case 13, support paid doesn't come off the children's support.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        child_support_received: 9_600
+        child_support_expense: 3_600
+      child1:
+        age: 5
+      child2:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: MD
+  output:
+    # Support paid cannot reduce the children's $800 - $200. Pay 12 x ($612 - $600).
+    md_tca: 144
+
+- name: Case 14, the only child is undocumented.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 18_200
+        child_support_expense: 7_764
+      child:
+        age: 5
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The parent is left, but no child is in the unit.
+    md_tca: 0
+
+- name: Case 15, the only child is undocumented and the other parent is pregnant.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+      parent2:
+        age: {2026: 35}
+        is_pregnant: {2026: true}
+      child:
+        age: {2026: 5}
+        immigration_status: {2026: UNDOCUMENTED}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: MD}
+  output:
+    # The unborn child counts, and the second parent is a unit of one.
+    md_tca_assistance_unit_size: 1
+    md_tca_eligible: true
+    md_tca: 348
+
+- name: Case 16, an undocumented pregnant parent and a citizen parent.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        is_pregnant: {2026: true}
+      parent2:
+        age: {2026: 35}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2]
+    households:
+      household:
+        members: [parent1, parent2]
+        state_code: {2026: MD}
+  output:
+    # The child is expected to be eligible when born.
+    md_tca_eligible: true
+    md_tca: 348
+
+- name: Case 17, a citizen child beside an undocumented one.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child1:
+        age: {2026: 5}
+        immigration_status: {2026: UNDOCUMENTED}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    md_tca_assistance_unit_size: 2
+    md_tca_eligible: true
+    md_tca: 612
+
+- name: Case 18, the only child is undocumented in November 2022.
+  period: 2022-11
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+      child:
+        age: {2022: 5}
+        immigration_status: {2022: UNDOCUMENTED}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2022: MD}
+  output:
+    # The new rules start in December 2022.
+    md_tca: 575
+
+- name: Case 19, the cents of support paid don't come off.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 10_400}
+        child_support_expense: {2026: 336.12}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $28.01 a month. Test: $800 * 80% - $28 = $612, equal to the standard.
+    md_tca_countable_income: 612
+    md_tca_eligible: false
+    md_tca: 0
+
+- name: Case 20, one dollar more of support paid.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 10_400}
+        child_support_expense: {2026: 348}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # Test: $640 - $29 = $611, below $612. Payment: $480 - $29 = $451.
+    md_tca_countable_income: 611
+    # $612 - $451.
+    md_tca: 161
+
+- name: Case 21, care costs beside a child on SSI at 99 hours of work.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 17_680}
+        monthly_hours_worked: {2026: 99}
+      child1:
+        age: {2026: 5}
+        ssi: 300
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+        childcare_expenses: {2026: 2_400}
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # One child is in the unit, so at most $100 comes off.
+    md_tca_childcare_deduction: 100
+    # ($1,360 * 60% - $100) / 2 * 1 = $358, above $348.
+    md_tca_countable_income: 358
+    md_tca: 0
+
+- name: Case 22, care costs beside a child on SSI at 100 hours of work.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 17_680}
+        monthly_hours_worked: {2026: 100}
+      child1:
+        age: {2026: 5}
+        ssi: 300
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+        childcare_expenses: {2026: 2_400}
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # From 100 hours a month it's $200 for the one child.
+    md_tca_childcare_deduction: 200
+    # ($1,360 * 60% - $200) / 2 * 1 = $308.
+    md_tca_countable_income: 308
+    # $348 - $308.
+    md_tca: 40
+
+- name: Case 23, care costs beside an undocumented child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 15_600}
+        monthly_hours_worked: {2026: 99}
+      child1:
+        age: {2026: 5}
+        immigration_status: {2026: UNDOCUMENTED}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+        childcare_expenses: {2026: 2_400}
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    md_tca_childcare_deduction: 100
+    # $1,200 * 60% - $100 = $620, above the $612 for two.
+    md_tca: 0
+
+- name: Case 24, care costs for an incapacitated adult on SSI.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 10_400}
+        monthly_hours_worked: {2026: 99}
+      grandparent:
+        age: {2026: 60}
+        ssi: 300
+        is_incapable_of_self_care: {2026: true}
+        care_expenses: {2026: 1_200}
+      child:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, grandparent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, grandparent, child]
+        state_code: {2026: MD}
+  output:
+    # The adult only has to live in the home.
+    md_tca_childcare_deduction: 100
+    # $612 - ($800 * 60% - $100).
+    md_tca: 232
+
+- name: Case 25, every child raises the limit on care costs in October 2022.
+  period: 2022-10
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        monthly_hours_worked: {2022: 99}
+      child1:
+        age: {2022: 5}
+        ssi: 300
+      child2:
+        age: {2022: 8}
+        immigration_status: {2022: UNDOCUMENTED}
+      child3:
+        age: {2022: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        childcare_expenses: {2022: 4_800}
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2022: MD}
+  output:
+    # 3 * $100, below the $400 of care.
+    md_tca_childcare_deduction: 300
+
+- name: Case 26, a child on SSI no longer does in November 2022.
+  period: 2022-11
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        monthly_hours_worked: {2022: 99}
+      child1:
+        age: {2022: 5}
+        ssi: 300
+      child2:
+        age: {2022: 8}
+        immigration_status: {2022: UNDOCUMENTED}
+      child3:
+        age: {2022: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        childcare_expenses: {2022: 4_800}
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2022: MD}
+  output:
+    md_tca_childcare_deduction: 200
+
+- name: Case 27, an undocumented child no longer does in December 2022.
+  period: 2022-12
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        monthly_hours_worked: {2022: 99}
+      child1:
+        age: {2022: 5}
+        ssi: 300
+      child2:
+        age: {2022: 8}
+        immigration_status: {2022: UNDOCUMENTED}
+      child3:
+        age: {2022: 10}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2, child3]
+        childcare_expenses: {2022: 4_800}
+    households:
+      household:
+        members: [parent, child1, child2, child3]
+        state_code: {2022: MD}
+  output:
+    md_tca_childcare_deduction: 100
+
+- name: Case 28, support received by an undocumented parent of 17 who heads the tax unit.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 17}
+        immigration_status: {2026: UNDOCUMENTED}
+        is_tax_unit_head: {2026: true}
+        child_support_received: {2026: 3_600}
+      child:
+        age: {2026: 1}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $300 less the $100 disregard for the baby.
+    md_tca_countable_income: 200
+    # $348 - $200.
+    md_tca: 148
+
+- name: Case 29, a share of the support entered on an undocumented child counts.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+      child1:
+        age: {2026: 5}
+        immigration_status: {2026: UNDOCUMENTED}
+        child_support_received: {2026: 3_600}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # It may be that child's own. $300 / 3 * 2 = $200.
+    md_tca_countable_income: 200
+    # $612 - $200.
+    md_tca: 412
+
+- name: Case 30, two families in one calculation.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+      child1:
+        age: {2026: 5}
+        immigration_status: {2026: UNDOCUMENTED}
+      parent2:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        child_support_received: {2026: 1_200}
+      child2:
+        age: {2026: 5}
+        immigration_status: {2026: CITIZEN}
+    spm_units:
+      spm_unit1:
+        members: [parent1, child1]
+      spm_unit2:
+        members: [parent2, child2]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: {2026: MD}
+      household2:
+        members: [parent2, child2]
+        state_code: {2026: MD}
+  output:
+    # No child in the first unit. In the second, $348 - ($100 - $100).
+    md_tca: [0, 348]
+
+- name: Case 31, a wage earner with a $128.90 monthly pension.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 7852
+        taxable_pension_income: 1546.8
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # $151 weekly x 4 = $604. $483.20 + $128 passes, so 12 x ($612 - floor($362.40 + $128)).
+    md_tca: 1464
+
+- name: Case 32, a wage earner with a $228.90 monthly pension and verified support paid.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 7852
+        taxable_pension_income: 2746.8
+        child_support_expense: 1206
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # $151 weekly x 4 = $604. $228 - $100 = $128. $483.20 + $128 passes, so 12 x ($612 - floor($362.40 + $128)).
+    md_tca: 1464
+
+- name: Case 33, a wage earner with a $129 monthly pension.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 7852
+        taxable_pension_income: 1548
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # $151 weekly x 4 = $604. $483.20 + $129 exceeds $612.
+    md_tca: 0
+
+- name: Case 34, a nonfiling minor receives $600 monthly for one baby.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        own_children_in_household: 1
+        child_support_received: 7200
+      child:
+        age: 1
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The minor's share is $600 / 2. Pay 12 x ($348 - $300).
+    md_tca: 576
+
+- name: Case 35, a nonfiling minor receives $300 monthly for one baby.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        own_children_in_household: 1
+        child_support_received: 3600
+      child:
+        age: 1
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # The minor's share is $300 / 2. Pay 12 x ($348 - $150).
+    md_tca: 2376
+
+- name: Case 36, a nonfiling minor receives $300 monthly for one baby linked by ID.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        person_id: 11
+        child_support_received: 3600
+      child:
+        age: 1
+        person_id: 12
+        parent_1_id: 11
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: MD
+  output:
+    # A parent link leaves the same $300 / 2 share. Pay 12 x ($348 - $150).
+    md_tca: 2376
+
+- name: Case 37, a nonfiling minor receives $764 monthly for two children.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        own_children_in_household: 2
+        child_support_received: 9168
+      child:
+        age: 1
+      other_child:
+        age: 2
+    spm_units:
+      unit:
+        members: [parent, child, other_child]
+    households:
+      household:
+        members: [parent, child, other_child]
+        state_code: MD
+  output:
+    # $764 x 2/3 gives $509.33. Pay 12 x ($612 - $509).
+    md_tca: 1236
+
+- name: Case 38, a parent on SSI receives support for two children.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        ssi: 3600
+        child_support_received: 3600
+      child:
+        age: 5
+      other_child:
+        age: 1
+    spm_units:
+      unit:
+        members: [parent, child, other_child]
+    households:
+      household:
+        members: [parent, child, other_child]
+        state_code: MD
+  output:
+    # Two children, so 12 x ($612 - ($300 - $200)).
+    md_tca: 6144
+
+- name: Case 39, an undocumented child receives support.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+      child:
+        age: 5
+      other_child:
+        age: 10
+        immigration_status: UNDOCUMENTED
+        child_support_received: 5820
+    spm_units:
+      unit:
+        members: [parent, child, other_child]
+    households:
+      household:
+        members: [parent, child, other_child]
+        state_code: MD
+  output:
+    # $485 x 2/3 gives $323.33, so 12 x ($612 - $323).
+    md_tca: 3468
+
+- name: Case 40, parent evidence and a child's own support in unrelated families.
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        own_children_in_household: 1
+        child_support_received: 3600
+      child1:
+        age: 1
+      parent2:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        person_id: 11
+        child_support_received: 3600
+      child2:
+        age: 1
+        person_id: 12
+        parent_1_id: 11
+      parent3:
+        age: 17
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        child_support_received: 3600
+        is_parent: true
+      child3:
+        age: 1
+      parent4:
+        age: 35
+      child4:
+        age: 5
+      other_child4:
+        age: 10
+        immigration_status: UNDOCUMENTED
+        child_support_received: 5820
+    spm_units:
+      unit1:
+        members: [parent1, child1]
+      unit2:
+        members: [parent2, child2]
+      unit3:
+        members: [parent3, child3]
+      unit4:
+        members: [parent4, child4, other_child4]
+    households:
+      household1:
+        members: [parent1, child1]
+        state_code: MD
+      household2:
+        members: [parent2, child2]
+        state_code: MD
+      household3:
+        members: [parent3, child3]
+        state_code: MD
+      household4:
+        members: [parent4, child4, other_child4]
+        state_code: MD
+  output:
+    # Each minor's $300 / 2 leaves 12 x ($348 - $150). The last unit keeps $289 monthly.
+    md_tca: [2376, 2376, 2376, 3468]
