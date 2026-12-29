@@ -160,7 +160,7 @@
     az_tanf_child_only_application: false
     az_tanf_fpg_rate: 1.3
 
-- name: Only the July kinship placement affects its family's July rate.
+- name: With unallocated support and no request both families keep the July base rate.
   period: 2026-07
   input:
     people:
@@ -178,9 +178,9 @@
       first: {members: [aunt, younger, older], state_code: {2026: AZ}}
       second: {members: [other_aunt, other_younger, other_older], state_code: {2026: AZ}}
   output:
-    # Annual limits are $27,320 × 1.30 = $35,516 and $27,320 × 1 = $27,320.
+    # Neither family requested child-only aid. Both annual limits are $27,320 × 1 = $27,320.
     az_tanf_child_only_application: [false, false]
-    az_tanf_fpg_rate: [1.3, 1]
+    az_tanf_fpg_rate: [1, 1]
 
 - name: A relative without a recorded request gets the base rate.
   period: 2026-07
@@ -209,3 +209,179 @@
         az_tanf_kinship_foster_child: {"2026-07": false}
   output:
     az_tanf_fpg_rate: 1
+
+- name: An aunt receives support and reports a placement without a request.
+  period: 2026-07
+  input: &support_placement
+    <<: *no_request
+    people: &nieces
+      aunt: *payee
+      younger: *seven
+      older: &placed_niece
+        age: {2026: 10}
+        az_tanf_kinship_foster_child: {"2026-07": true}
+  output:
+    # With unallocated support, az_tanf_child_only_applicant decides the rate.
+    az_tanf_child_only_application: false
+    az_tanf_fpg_rate: 1
+
+- name: The aunt explicitly declines child-only aid for the older niece.
+  period: 2026-07
+  input:
+    <<: *support_placement
+    people:
+      <<: *nieces
+      older:
+        <<: *placed_niece
+        az_tanf_child_only_applicant: {"2026-07": false}
+  output:
+    az_tanf_child_only_application: false
+    az_tanf_fpg_rate: 1
+
+- name: The aunt requests aid for the older niece in kinship care.
+  period: 2026-07
+  input:
+    <<: *support_placement
+    people:
+      <<: *nieces
+      older: &applying_niece
+        <<: *placed_niece
+        az_tanf_child_only_applicant: {"2026-07": true}
+  output:
+    az_tanf_child_only_application: false
+    az_tanf_fpg_rate: 1.3
+
+- name: Two workers share care expenses and both children have placements without requests.
+  period: 2026-07
+  input: &shared_care
+    people: &workers
+      relative:
+        age: {2026: 45}
+        own_children_in_household: {2026: 0}
+        employment_income_before_lsr: {2026: 3_000}
+      younger: &placed_child
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        az_tanf_kinship_foster_child: {"2026-07": true}
+      older: &placed_teen
+        age: {2026: 16}
+        employment_income_before_lsr: {2026: 1_440}
+        az_tanf_kinship_foster_child: {"2026-07": true}
+    spm_units:
+      unit: {members: [relative, younger, older], childcare_expenses: {2026: 1_200}}
+    tax_units:
+      unit: {members: [relative, younger, older]}
+    households:
+      home: {members: [relative, younger, older], state_code: {2026: AZ}}
+  output:
+    # With shared care expenses, az_tanf_child_only_applicant decides the rate.
+    az_tanf_child_only_application: false
+    az_tanf_fpg_rate: 1
+
+- name: The working relative declines child-only aid for both children in kinship care.
+  period: 2026-07
+  input:
+    <<: *shared_care
+    people:
+      <<: *workers
+      younger:
+        <<: *placed_child
+        az_tanf_child_only_applicant: {"2026-07": false}
+      older:
+        <<: *placed_teen
+        az_tanf_child_only_applicant: {"2026-07": false}
+  output:
+    az_tanf_child_only_application: false
+    az_tanf_fpg_rate: 1
+
+- name: The working relative requests aid for both children in kinship care.
+  period: 2026-07
+  input:
+    <<: *shared_care
+    people:
+      <<: *workers
+      younger:
+        <<: *placed_child
+        az_tanf_child_only_applicant: {"2026-07": true}
+      older:
+        <<: *placed_teen
+        az_tanf_child_only_applicant: {"2026-07": true}
+  output:
+    az_tanf_child_only_application: false
+    az_tanf_fpg_rate: 1.3
+
+- name: Only the younger child applies and only the working teenager has a placement.
+  period: 2026-07
+  input:
+    <<: *shared_care
+    people:
+      <<: *workers
+      younger:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        az_tanf_child_only_applicant: {"2026-07": true}
+  output:
+    az_tanf_fpg_rate: 1.3
+
+- name: Without support the placement still qualifies the aunt under the existing application rules.
+  period: 2026-07
+  input:
+    <<: *support_placement
+    people:
+      <<: *nieces
+      aunt: *relative
+  output:
+    az_tanf_child_only_application: true
+    az_tanf_fpg_rate: 1.3
+
+- name: Both nieces have July placements but only the first family requests aid in July.
+  period: 2026-07
+  input:
+    people:
+      aunt: *payee
+      younger: *seven
+      older: *applying_niece
+      other_aunt: *payee
+      other_younger: *seven
+      other_older:
+        <<: *placed_niece
+        az_tanf_child_only_applicant: {"2026-06": true}
+    spm_units: *kinship_units
+    tax_units: *kinship_units
+    households:
+      first: {members: [aunt, younger, older], state_code: {2026: AZ}}
+      second: {members: [other_aunt, other_younger, other_older], state_code: {2026: AZ}}
+  output:
+    az_tanf_child_only_application: [false, false]
+    az_tanf_fpg_rate: [1.3, 1]
+
+- name: In January 2015 a placement alone leaves the aunt with support at the base rate.
+  period: 2015-01
+  input: &first_month
+    people: &first_family
+      aunt:
+        age: {2015: 45}
+        own_children_in_household: {2015: 0}
+        child_support_received: {2015: 1_200}
+      younger: {age: {2015: 7}}
+      older: &first_placement
+        age: {2015: 10}
+        az_tanf_kinship_foster_child: {"2015-01": true}
+    spm_units: *support_unit
+    tax_units: *support_unit
+    households:
+      home: {members: [aunt, younger, older], state_code: {2015: AZ}}
+  output:
+    az_tanf_fpg_rate: 1
+
+- name: In January 2015 a request for the older niece raises the rate despite unallocated support.
+  period: 2015-01
+  input:
+    <<: *first_month
+    people:
+      <<: *first_family
+      older:
+        <<: *first_placement
+        az_tanf_child_only_applicant: {"2015-01": true}
+  output:
+    az_tanf_fpg_rate: 1.3
