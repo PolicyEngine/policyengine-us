@@ -255,10 +255,7 @@ def eligible(person, period, parameters):
         person("medicaid_worker_buy_in_working", period),
         earned > 0,
     )
-    extension = person("medicaid_worker_buy_in_work_extension", period) & (
-        np.isin(states, ["IA", "KS", "MD", "MI", "MN", "NC", "NV", "OH", "RI", "WA"])
-        | madi
-    )
+    extension = person("medicaid_worker_buy_in_work_extension_applies", period)
     if (
         not (working | extension | (states == "MA")).any()
         or not (disabled | improved | (states == "MT")).any()
@@ -351,7 +348,8 @@ def eligible(person, period, parameters):
             )
         if code == "IN":
             # 405 IAC 2-9-5(a)-(g). A final paycheck alone cannot establish
-            # ongoing employment. Approved MADI leave waives only the work test.
+            # ongoing employment. Both basic and improved members can retain
+            # coverage during an approved interruption under subsection (c).
             meets_work = working & (earned >= wage * p.minimum_wage_multiplier)
             qualifies = mask & (disabled | improved) & (meets_work | extension)
         if "min_age" in p:

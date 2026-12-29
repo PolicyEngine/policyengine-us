@@ -9,8 +9,11 @@ class medicaid_worker_buy_in_work_extension(Variable):
     documentation = (
         "Enter only months approved under the state job loss or leave rule, "
         "including required work connection and prior participation. For "
-        "Indiana MADI, report up to 12 months of approved involuntary job "
-        "loss or temporary medical leave, subject to quarterly verification. "
+        "Indiana basic and medically improved MEDWorks members, report "
+        "involuntary job loss or temporary medical leave with a timely "
+        "request and quarterly verification. In Indiana, Iowa and Michigan "
+        "supply medicaid_worker_buy_in_work_extension_start_date to apply "
+        "the time limit to the reported months. "
         "This does not waive premiums or financial requirements."
     )
     reference = (
@@ -21,6 +24,7 @@ class medicaid_worker_buy_in_work_extension(Variable):
         # PDF pages 190-192
         "https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Mobile/BEM/BEM%20Mobile.pdf#page=190",
         "https://www.revisor.mn.gov/statutes/2026/cite/256B.057",
+        "https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-6/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5",
     )
 
