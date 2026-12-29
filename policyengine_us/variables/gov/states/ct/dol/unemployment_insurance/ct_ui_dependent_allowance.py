@@ -3,7 +3,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
 )
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
-    filers_share_marital_unit,
+    filers,
 )
 from policyengine_us.variables.gov.states.ct.dol.unemployment_insurance.ct_ui_shared_children import (
     child_age_eligible,
@@ -61,9 +61,11 @@ class ct_ui_dependent_allowance(Variable):
     during the three-month period preceding the beginning of the benefit
     year, or who has a mental or physical disability that is expected to
     continue for a long or indefinite time or who is pregnant." The model
-    uses proxies: the other filer in the same marital unit for the
-    lawful spouse living in the same household, zero annual employment
-    income for the three-month employment test, and is_disabled for the
+    uses the two filers in a marital unit who share a household, even on
+    separate returns. Dependents do not count. With more filers, only a
+    head and spouse on the same return identify a pair. A qualifying spouse
+    adds $390 over 26 weeks at $15 before caps. The model uses zero annual
+    employment income for the three-month employment test and is_disabled for the
     long-term disability. CT DOL's benefits guide also requires the spouse
     to be "unemployed"; the regulation does not, and the model does not
     apply that condition.
@@ -168,14 +170,37 @@ class ct_ui_dependent_allowance(Variable):
         employment_income = person("employment_income", period)
         pregnant = person("is_pregnant", period)
         nonworking = (employment_income <= 0) | disabled | pregnant
-        spouse_candidate = head_or_spouse & nonworking & ~receives_benefits
-        partner_candidates = tax_unit.sum(spouse_candidate) - spouse_candidate
-        married = filers_share_marital_unit(person, period)
-        has_dependent_spouse = married & head_or_spouse & (partner_candidates > 0)
+        partner = spouse_index(person, period)
+        has_dependent_spouse = (partner >= 0) & (nonworking & ~receives_benefits)[
+            partner
+        ]
 
         return capped_allowance(
             person, period, p, (children + has_dependent_spouse) * p.amount
         )
+
+
+def spouse_index(person, period):
+    """Index of the co-resident spouse, or -1 without an identifiable pair."""
+    filer = filers(person, period) & ~person("is_tax_unit_dependent", period)
+    household = person.household.reference_entity.members_entity_id
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    head = person("is_tax_unit_head", period)
+    rows = np.arange(person.count)
+    pair = person.marital_unit.sum(filer) == 2
+    two_on_return = person.tax_unit.sum(filer) == 2
+    partner = np.full(person.count, -1, dtype=int)
+    for member in group_member_indices(person.marital_unit):
+        other = (
+            (member >= 0)
+            & (member != rows)
+            & filer
+            & filer[member]
+            & (household == household[member])
+        )
+        joint = two_on_return & (tax_unit == tax_unit[member]) & (head != head[member])
+        partner = where(other & (pair | joint), member, partner)
+    return partner
 
 
 def capped_allowance(person, period, p, allowance):
