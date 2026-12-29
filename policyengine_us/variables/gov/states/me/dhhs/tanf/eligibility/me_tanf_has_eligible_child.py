@@ -35,13 +35,21 @@ class me_tanf_has_eligible_child(Variable):
         )
         child = age < age_limit.non_student
         pupil = secondary_student & attendance & ~child & (age < age_limit.student)
+        chart = period.start.date >= date(2019, 10, 1)
+        # Rule 118A II F(1) allows a child receiving SSI to qualify a
+        # caretaker. Test immigration eligibility separately from membership.
+        eligible_status = person("me_tanf_immigration_eligible_person", period)
+        eligible_child = child & (eligible_status | (not chart))
         if not np.any(pupil):
-            return spm_unit.any(child)
+            return spm_unit.any(eligible_child)
 
         residence = person("me_tanf_pupil_lives_with_relative", year)
-        status = person("is_citizen_or_legal_immigrant", year)
+        status = where(
+            below_federal_limit,
+            eligible_status | (not chart),
+            person("is_citizen_or_legal_immigrant", year),
+        )
         # Before the first child-only chart, keep the earlier payment proxy.
-        chart = period.start.date >= date(2019, 10, 1)
         if not chart or np.any(
             pupil & (below_federal_limit | (person.spm_unit.nb_persons() > 2))
         ):
@@ -75,6 +83,4 @@ class me_tanf_has_eligible_child(Variable):
             residence = where(unresolved | (not chart), earlier, residence)
             # Below 19, retain the school route for unresolved relationships.
             residence = where(below_federal_limit, possible, residence)
-        return spm_unit.any(
-            child | (pupil & residence & (status | (below_federal_limit & (not chart))))
-        )
+        return spm_unit.any(eligible_child | (pupil & residence & status))
