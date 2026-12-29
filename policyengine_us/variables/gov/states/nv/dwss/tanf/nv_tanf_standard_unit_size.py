@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class nv_tanf_meets_immigration_requirement(Variable):
@@ -12,8 +15,8 @@ class nv_tanf_meets_immigration_requirement(Variable):
     )
     documentation = (
         "Use the month-end list from May 2015, including Compact residents "
-        "for all of March 2024. A true annual entry qualifies the person. "
-        "False can also mean blank and does not override a qualifying status."
+        "for all of March 2024. An explicit annual true or false takes "
+        "precedence over that person's status. Only blanks use the list."
     )
 
     def formula(person, period, parameters):
@@ -23,10 +26,14 @@ class nv_tanf_meets_immigration_requirement(Variable):
         year = period.this_year
         p = parameters(period.stop).gov.dhs.immigration
         status = person("immigration_status", year)
-        return (
-            person("is_citizen_or_legal_immigrant", year)
-            | (status == status.possible_values.CITIZEN)
-            | np.isin(status.decode_to_str(), p.qualified_noncitizen_status)
+        qualifies = (status == status.possible_values.CITIZEN) | np.isin(
+            status.decode_to_str(), p.qualified_noncitizen_status
+        )
+        # Core stores false for blanks when another person supplies an answer.
+        return where(
+            reported(person, "is_citizen_or_legal_immigrant", year),
+            person("is_citizen_or_legal_immigrant", year),
+            qualifies,
         )
 
 
@@ -35,10 +42,8 @@ class nv_tanf_standard_unit_size(Variable):
     entity = SPMUnit
     label = "Nevada TANF unit size for the need and payment standards"
     documentation = (
-        "Members whose immigration_status doesn't qualify are left out. False for "
-        "is_citizen_or_legal_immigrant alone leaves nobody out: once anybody enters "
-        "that variable, the engine stores false for everybody who left it blank "
-        "(PolicyEngine/policyengine-core#810)."
+        "Use the same person-level immigration decision as eligibility. "
+        "The minimum of one applies only to the standards tables."
     )
     definition_period = MONTH
     reference = (

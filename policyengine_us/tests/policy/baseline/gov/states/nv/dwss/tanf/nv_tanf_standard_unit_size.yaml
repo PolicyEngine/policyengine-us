@@ -194,7 +194,7 @@
     nv_tanf_payment_standard: 320
     nv_tanf: 320
 
-- name: False for the parent without a status reads the same as a blank
+- name: An explicit false excludes the parent even without a reported status
   period: 2026-01
   input:
     people:
@@ -212,9 +212,9 @@
         members: [parent, child]
         state_code: NV
   output:
-    # Enter immigration_status to leave the parent out.
-    nv_tanf_standard_unit_size: 2
-    nv_tanf: 320
+    # A-630.1.2 leaves only the child. C-140.1 pays $254 - $0 = $254.
+    nv_tanf_standard_unit_size: 1
+    nv_tanf: 254
 
 - name: Another family's entry doesn't change the size of a family that left it blank
   period: 2026-01
@@ -497,3 +497,23 @@
     # In the last case an established parent link prevails over OUTSIDE_NO_DUTY.
     nv_tanf_countable_income: [0, 0, 300, 300, 210, 0, 300]
     nv_tanf: [320, 320, 20, 20, 110, 320, 20]
+
+- name: An explicit false in one home leaves another home's blank citizens eligible
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: 32, is_citizen_or_legal_immigrant: false}
+      child_1: {age: 7, is_citizen_or_legal_immigrant: false}
+      parent_2: {age: 32}
+      child_2: {age: 7}
+    spm_units:
+      first: {members: [parent_1, child_1]}
+      second: {members: [parent_2, child_2]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: NV}
+      home_2: {members: [parent_2, child_2], state_code: NV}
+  output:
+    # The table minimum cannot confer eligibility. Both blank citizens qualify.
+    nv_tanf_standard_unit_size: [1, 2]
+    nv_tanf_eligible: [false, true]
+    nv_tanf: [0, 320]
