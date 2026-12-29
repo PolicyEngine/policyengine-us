@@ -1,0 +1,93 @@
+# 20 CFR 416.414. Only January meets both conditions for the child rate.
+# With no income, annual SSI is $30 + 11 × $994 = $10,964.
+- name: January-only private coverage for a child alone.
+  period: 2026
+  input:
+    state_code: CO
+    age: 12
+    is_ssi_disabled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_private_insurance_helps_pay_majority_of_care:
+      2026-01: true
+  output:
+    ssi: 10_964
+
+- name: January-only private coverage beside another child's February entry.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 12
+        is_ssi_disabled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care:
+          2026-01: true
+      second:
+        age: 12
+        is_ssi_disabled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_private_insurance_helps_pay_majority_of_care:
+          2026-02: true
+    families:
+      first_families: {members: [first]}
+      second_families: {members: [second]}
+    tax_units:
+      first_tax_units: {members: [first]}
+      second_tax_units: {members: [second]}
+    marital_units:
+      first_marital_units: {members: [first]}
+      second_marital_units: {members: [second]}
+    spm_units:
+      first_spm_units: {members: [first]}
+      second_spm_units: {members: [second]}
+    households:
+      first_households: {members: [first], state_code: CO}
+      second_households: {members: [second], state_code: CO}
+  output:
+    ssi: [10_964, 10_964]
+
+- name: January-only facility residence for a child alone.
+  period: 2026
+  input:
+    state_code: CO
+    age: 12
+    is_ssi_disabled: true
+    ssi_private_insurance_helps_pay_majority_of_care: true
+    ssi_lives_in_medical_treatment_facility:
+      2026-01: true
+  output:
+    ssi: 10_964
+
+- name: January-only facility residence beside another child's February entry.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 12
+        is_ssi_disabled: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+        ssi_lives_in_medical_treatment_facility:
+          2026-01: true
+      second:
+        age: 12
+        is_ssi_disabled: true
+        ssi_private_insurance_helps_pay_majority_of_care: true
+        ssi_lives_in_medical_treatment_facility:
+          2026-02: true
+    families:
+      first_families: {members: [first]}
+      second_families: {members: [second]}
+    tax_units:
+      first_tax_units: {members: [first]}
+      second_tax_units: {members: [second]}
+    marital_units:
+      first_marital_units: {members: [first]}
+      second_marital_units: {members: [second]}
+    spm_units:
+      first_spm_units: {members: [first]}
+      second_spm_units: {members: [second]}
+    households:
+      first_households: {members: [first], state_code: CO}
+      second_households: {members: [second], state_code: CO}
+  output:
+    ssi: [10_964, 10_964]

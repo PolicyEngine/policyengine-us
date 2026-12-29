@@ -6,6 +6,8 @@ class ssi_private_insurance_helps_pay_majority_of_care(Variable):
     entity = Person
     label = "Private insurance alone or with Medicaid pays most of SSI medical care"
     definition_period = MONTH
+    # Count reported months without carrying a true input into later months.
+    calculate_output = calculate_output_add
     reference = "https://www.ecfr.gov/current/title-20/section-416.414"
     documentation = """
     Private health insurance alone, or private health insurance combined with
