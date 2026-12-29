@@ -1,6 +1,6 @@
 # ($5,000 - $85) / 2 x 12 = $29,490 before $60,000 in expenses.
 # Wages exceed 2.5 x $15,650 = $39,125. DACA has no federal match.
-- name: Full state coverage replaces emergency coverage and the premium credit.
+- name: Full state coverage replaces emergency coverage and preserves the premium credit.
   period: 2025
   input:
     state_code: NY
@@ -17,8 +17,9 @@
     medicaid_category: MEDICALLY_NEEDY
     is_emergency_medicaid_eligible: false
     medicaid_federal_share: 0
-    # The model lets every kind of Medicaid bar the credit, medically needy coverage too.
-    aca_ptc: 0
+    # 398% of the ACA guideline gives 8.45%. State-funded spenddown
+    # alone does not bar the credit: $7,932 - 8.45% x $60,000 = $2,862.
+    aca_ptc: 2_862
 
 # 12 x ceil(1.38 x $15,650 / 12) = $21,600.
 # $29,490 - $21,600 = $7,890 required.
@@ -189,7 +190,8 @@
     is_medicaid_eligible: true
 
 # ($2,500 - $85) / 2 x 12 = $14,490 < 12 x $1,836 = $22,032.
-- name: DACA is outside the plan in 2026.
+# The January 1 model does not resolve the actual midyear transition.
+- name: DACA is outside the plan in the annual 2026 model.
   period: 2026
   input:
     state_code: NY
@@ -364,3 +366,172 @@
   output:
     ny_non_magi_daca_medicaid_eligible: [true, true, true]
     medicaid_category: [SENIOR_OR_DISABLED, SENIOR_OR_DISABLED, MEDICALLY_NEEDY]
+
+# ($40,000 - 12 x $85) / 2 = $19,490. The NY disability cost is
+# $42,922.92 x (16,486 / 15,474) x 0.89 = $40,699.77 if enrolled.
+# $40,000 / $15,060 truncates to 265%, so the contribution is 4.60%.
+# $7,932 - $1,840 = $6,092. Net income is $32,727.10 + $6,092.
+- name: State spenddown preserves the Marketplace credit with or without Medicaid take-up.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enrolled:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 40_000
+        takes_up_medicaid_if_eligible: true
+      declined:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 40_000
+        takes_up_medicaid_if_eligible: false
+    tax_units:
+      enrolled_tax_units:
+        members: [enrolled]
+      declined_tax_units:
+        members: [declined]
+    marital_units:
+      enrolled_marital_units:
+        members: [enrolled]
+      declined_marital_units:
+        members: [declined]
+    families:
+      enrolled_families:
+        members: [enrolled]
+      declined_families:
+        members: [declined]
+    spm_units:
+      enrolled_spm_units:
+        members: [enrolled]
+      declined_spm_units:
+        members: [declined]
+    households:
+      enrolled_households:
+        members: [enrolled]
+        state_code: NY
+      declined_households:
+        members: [declined]
+        state_code: NY
+  output:
+    is_medicaid_eligible: [true, true]
+    medicaid_enrolled: [true, false]
+    medicaid_cost: [40_699.77, 0]
+    aca_ptc: [6_092, 6_092]
+    used_aca_ptc: [6_092, 6_092]
+    household_net_income: [38_819.10, 38_819.10]
+
+# Only the first household reports qualifying coverage. The second keeps
+# the $7,932 - 4.60% x $40,000 credit.
+- name: Reported qualifying coverage bars only the family reporting it.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 40_000
+        has_qualifying_non_marketplace_health_coverage_at_interview: true
+      other:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 40_000
+    tax_units:
+      covered_tax_units:
+        members: [covered]
+      other_tax_units:
+        members: [other]
+    marital_units:
+      covered_marital_units:
+        members: [covered]
+      other_marital_units:
+        members: [other]
+    families:
+      covered_families:
+        members: [covered]
+      other_families:
+        members: [other]
+    spm_units:
+      covered_spm_units:
+        members: [covered]
+      other_spm_units:
+        members: [other]
+    households:
+      covered_households:
+        members: [covered]
+        state_code: NY
+      other_households:
+        members: [other]
+        state_code: NY
+  output:
+    ny_non_magi_daca_medicaid_eligible: [true, true]
+    is_aca_marketplace_enrollee: [false, true]
+    aca_ptc: [0, 6_092]
+
+# 2 x $21,600 + 12 x $85 = $44,220 before medical expenses.
+- name: The last cent of earnings allowed without medical bills is included.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_219.99
+      limit:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_220
+      above:
+        age: 34
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 44_220.01
+    tax_units:
+      below_tax_units:
+        members: [below]
+      limit_tax_units:
+        members: [limit]
+      above_tax_units:
+        members: [above]
+    marital_units:
+      below_marital_units:
+        members: [below]
+      limit_marital_units:
+        members: [limit]
+      above_marital_units:
+        members: [above]
+    families:
+      below_families:
+        members: [below]
+      limit_families:
+        members: [limit]
+      above_families:
+        members: [above]
+    spm_units:
+      below_spm_units:
+        members: [below]
+      limit_spm_units:
+        members: [limit]
+      above_spm_units:
+        members: [above]
+    households:
+      below_households:
+        members: [below]
+        state_code: NY
+      limit_households:
+        members: [limit]
+        state_code: NY
+      above_households:
+        members: [above]
+        state_code: NY
+  output:
+    ny_non_magi_daca_medicaid_eligible: [true, true, false]
+    is_medicaid_eligible: [true, true, false]

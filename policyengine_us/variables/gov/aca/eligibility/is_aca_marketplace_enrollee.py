@@ -135,6 +135,35 @@ class is_aca_marketplace_enrollee(Variable):
             exchange_determined, has_undetermined_coverage, has_barring_coverage
         )
 
+        # State-funded NY spenddown alone does not establish minimum
+        # essential coverage. Neither eligibility nor the enrollment inferred
+        # from it should remove the credit. Keep independent coverage reports
+        # and apply the Exchange determination to the same sources as above.
+        ny_non_magi = person("ny_non_magi_daca_medicaid_eligible", period)
+        if ny_non_magi.any():
+            category = person("medicaid_category", period)
+            spenddown = ny_non_magi & (
+                category == category.possible_values.MEDICALLY_NEEDY
+            )
+            inferred = ["is_medicaid_eligible"]
+            if not has_input_for_period(person.simulation, "medicaid_enrolled", period):
+                inferred.append("medicaid_enrolled")
+            other_sources = [source for source in sources if source not in inferred]
+            other_undetermined = [
+                source
+                for source in other_sources
+                if source not in p.exchange_determination_coverage
+            ]
+            is_coverage_eligible = where(
+                spenddown,
+                ~where(
+                    exchange_determined,
+                    add(person, period, other_undetermined) > 0,
+                    add(person, period, other_sources) > 0,
+                ),
+                is_coverage_eligible,
+            )
+
         in_coverage_gap = in_medicaid_coverage_gap(person, period, parameters)
 
         # Puerto Rico, Guam and the Virgin Islands have no Exchange: 36B(c)(2)(A)

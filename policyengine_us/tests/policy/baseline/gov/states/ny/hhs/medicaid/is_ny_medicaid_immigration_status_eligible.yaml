@@ -470,8 +470,9 @@
     is_medicaid_eligible: true
     ny_non_magi_daca_medicaid_eligible: true
     medicaid_federal_share: 0
-    # The model lets every kind of Medicaid bar the credit, medically needy coverage too.
-    aca_ptc: 0
+    # 398% of the ACA guideline gives 8.45%. State-funded spenddown
+    # alone does not bar the credit: $7,932 - 8.45% x $60,000 = $2,862.
+    aca_ptc: 2_862
     is_basic_health_program_eligible: false
 
 # A child who passes the Medicaid immigration test has a parent's income
