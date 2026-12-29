@@ -1,0 +1,312 @@
+# IRC 62(a)(4), 702(c) and 86. Net income of 3,800 plus half of
+# 42,000 is 24,800, below 25,000. No benefits enter gross income.
+# IRC 152(d)(1)(B) requires less than 5,050 in 2024 and 5,200 in 2025.
+- &base
+  name: Net rents alone when no expenses are supplied
+  period: 2024
+  input: &home
+    people:
+      f: &f {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      m: &rent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        social_security_retirement: 42_000
+        rental_income: 3_800
+    tax_units: {u: {members: [f, m]}}
+    marital_units: {a: {members: [f]}, b: {members: [m]}}
+    spm_units: {s: {members: [f, m]}}
+    households: {h: {members: [f, m], state_code: NY}}
+  output: &passes
+    dependent_taxable_ss_magi: [0, 3_800]
+    dependent_taxable_social_security: [0, 0]
+    dependent_gross_income: [0, 3_800]
+    filing_status: HEAD_OF_HOUSEHOLD
+    standard_deduction: 21_900
+    ny_exemptions: 1_000
+
+- <<: *base
+  name: Net rent plus 1000 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *rent
+        expenses_deducted_from_business_and_rental_income: 1000
+  output:
+    <<: *passes
+    dependent_gross_income: [0, 4800]  # 3,800 + 1000
+
+- <<: *base
+  name: Net rent plus 1249.99 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *rent
+        expenses_deducted_from_business_and_rental_income: 1249.99
+  output:
+    <<: *passes
+    dependent_gross_income: [0, 5049.99]  # 3,800 + 1249.99
+
+- <<: *base
+  name: Net rent plus 1250 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *rent
+        expenses_deducted_from_business_and_rental_income: 1250
+  output: &fails
+    <<: *passes
+    dependent_gross_income: [0, 5050]  # 3,800 + 1250
+    filing_status: SINGLE
+    standard_deduction: 14_600
+    ny_exemptions: 0
+
+- <<: *base
+  name: Net rent plus 1250.01 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *rent
+        expenses_deducted_from_business_and_rental_income: 1250.01
+  output:
+    <<: *fails
+    dependent_gross_income: [0, 5050.01]  # 3,800 + 1250.01
+
+- <<: *base
+  name: Net partnership plus 0 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m: &partnership
+        <<: *rent
+        rental_income: 0
+        partnership_income: 3_800
+  output:
+    <<: *passes
+    dependent_gross_income: [0, 3800]  # 3,800 + 0
+
+- <<: *base
+  name: Net partnership plus 1000 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *partnership
+        expenses_deducted_from_business_and_rental_income: 1000
+  output:
+    <<: *passes
+    dependent_gross_income: [0, 4800]  # 3,800 + 1000
+
+- <<: *base
+  name: Net partnership plus 1249.99 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *partnership
+        expenses_deducted_from_business_and_rental_income: 1249.99
+  output:
+    <<: *passes
+    dependent_gross_income: [0, 5049.99]  # 3,800 + 1249.99
+
+- <<: *base
+  name: Net partnership plus 1250 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *partnership
+        expenses_deducted_from_business_and_rental_income: 1250
+  output:
+    <<: *fails
+    dependent_gross_income: [0, 5050]  # 3,800 + 1250
+
+- <<: *base
+  name: Net partnership plus 1250.01 of expenses in 2024
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *partnership
+        expenses_deducted_from_business_and_rental_income: 1250.01
+  output:
+    <<: *fails
+    dependent_gross_income: [0, 5050.01]  # 3,800 + 1250.01
+
+- <<: *base
+  name: Net rent plus 1250 of expenses in 2025
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: *f
+      m: {<<: *rent, expenses_deducted_from_business_and_rental_income: 1250}
+  output:
+    <<: *passes
+    dependent_gross_income: [0, 5050]  # 3,800 + 1250
+    standard_deduction: 23_625
+
+- <<: *base
+  name: Net rent plus 1399.99 of expenses in 2025
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: *f
+      m: {<<: *rent, expenses_deducted_from_business_and_rental_income: 1399.99}
+  output:
+    <<: *passes
+    dependent_gross_income: [0, 5199.99]  # 3,800 + 1399.99
+    standard_deduction: 23_625
+
+- <<: *base
+  name: Net rent plus 1400 of expenses in 2025
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: *f
+      m: {<<: *rent, expenses_deducted_from_business_and_rental_income: 1400}
+  output:
+    <<: *fails
+    dependent_gross_income: [0, 5200]  # 3,800 + 1400
+    standard_deduction: 15_750
+
+- <<: *base
+  name: Net rent plus 1400.01 of expenses in 2025
+  period: 2025
+  input:
+    <<: *home
+    people:
+      f: *f
+      m: {<<: *rent, expenses_deducted_from_business_and_rental_income: 1400.01}
+  output:
+    <<: *fails
+    dependent_gross_income: [0, 5200.01]  # 3,800 + 1400.01
+    standard_deduction: 15_750
+
+- <<: *base
+  name: Rental loss already floored at zero
+  input:
+    <<: *home
+    people:
+      f: *f
+      m: &loss {<<: *rent, rental_income: -2_000}
+  output:
+    dependent_gross_income: [0, 0]
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- <<: *base
+  name: Restore only gross rents on a loss
+  input:
+    <<: *home
+    people:
+      f: *f
+      m: {<<: *loss, expenses_deducted_from_business_and_rental_income: 7_000}
+  output:
+    # 7,000 of expenses less the 2,000 loss already ignored.
+    dependent_gross_income: [0, 5_000]
+    filing_status: HEAD_OF_HOUSEHOLD
+
+- <<: *base
+  name: Ignore filer expenses and negative dependent expenses
+  input:
+    <<: *home
+    people:
+      f: {<<: *f, expenses_deducted_from_business_and_rental_income: 2_000}
+      m: {<<: *rent, expenses_deducted_from_business_and_rental_income: -500}
+  output:
+    <<: *passes
+    dependent_gross_income_expense_add_back: [0, 0]
+
+- <<: *base
+  name: Only the first household reaches the limit
+  input:
+    people:
+      f: *f
+      m: {<<: *rent, expenses_deducted_from_business_and_rental_income: 1_250}
+      g: *f
+      n: *rent
+    tax_units: {u: {members: [f, m]}, v: {members: [g, n]}}
+    marital_units: {a: {members: [f]}, b: {members: [m]}, c: {members: [g]}, d: {members: [n]}}
+    spm_units: {s: {members: [f, m]}, t: {members: [g, n]}}
+    households:
+      h: {members: [f, m], state_code: NY}
+      j: {members: [g, n], state_code: NY}
+  output:
+    # 3,800 + 1,250 = 5,050 in the first household only.
+    dependent_gross_income: [0, 5_050, 0, 3_800]
+    filing_status: [SINGLE, HEAD_OF_HOUSEHOLD]
+
+# IRC 62(a)(13). Wages plus 21,000 reach 24,900 or exactly 25,000.
+# Remitted jury pay enters only the qualifying relative test.
+- <<: *base
+  name: 3900 of wages plus jury pay remitted to the employer
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *rent
+        rental_income: 0
+        employment_income: 3900
+        expenses_deducted_from_business_and_rental_income: 900
+  output:
+    <<: *passes
+    dependent_taxable_ss_magi: [0, 3900]
+    dependent_gross_income: [0, 4_800]  # 3900 + 900
+
+- <<: *base
+  name: 4000 of wages plus jury pay remitted to the employer
+  input:
+    <<: *home
+    people:
+      f: *f
+      m:
+        <<: *rent
+        rental_income: 0
+        employment_income: 4000
+        expenses_deducted_from_business_and_rental_income: 1050
+  output:
+    <<: *fails
+    dependent_taxable_ss_magi: [0, 4000]
+    dependent_gross_income: [0, 5_050]  # 4000 + 1050
+
+- name: Each business loss offsets expenses once and estate losses do not
+  period: 2024
+  input:
+    people:
+      head: {age: 50, is_tax_unit_head: true}
+      spouse:
+        age: 50
+        is_tax_unit_spouse: true
+        expenses_deducted_from_business_and_rental_income: 500
+      relative:
+        age: 30
+        is_tax_unit_dependent: true
+        self_employment_income: -100
+        sstb_self_employment_income: -200
+        s_corp_income: -300
+        farm_operations_income: -400
+        farm_rent_income: -500
+        rental_income: -600
+        estate_income: -700
+        expenses_deducted_from_business_and_rental_income: 3_000
+    tax_units: {u: {members: [head, spouse, relative]}}
+    marital_units: {a: {members: [head, spouse]}, b: {members: [relative]}}
+  output:
+    # 3,000 - (100 + 200 + 300 + 400 + 500 + 600) = 900.
+    dependent_gross_income_expense_add_back: [0, 0, 900]
