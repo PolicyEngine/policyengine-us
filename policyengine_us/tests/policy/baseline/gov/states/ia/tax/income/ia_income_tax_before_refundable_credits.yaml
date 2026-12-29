@@ -306,3 +306,103 @@
     ia_is_tax_exempt: false
     ia_income_tax_before_refundable_credits: 100
 
+- name: 2023 separate spouses in one Iowa tax unit qualify for the combined exemption
+  period: 2023
+  input:
+    people:
+      filer: {age: 66, employment_income: 20_000}
+      spouse: {age: 66, employment_income: 5_000}
+    tax_units:
+      couple: {members: [filer, spouse], filing_status: SEPARATE}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Iowa Code 422.5(3)(a): $20,000 + $5,000 <= $32,000.
+    ia_is_tax_exempt: true
+    ia_income_tax_before_refundable_credits: 0
+
+- name: 2025 separate spouses in one Iowa tax unit qualify for the combined exemption
+  period: 2025
+  input:
+    people:
+      filer: {age: 66, employment_income: 20_000}
+      spouse: {age: 66, employment_income: 5_000}
+    tax_units:
+      couple: {members: [filer, spouse], filing_status: SEPARATE}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Iowa Code 422.5(3)(a): $20,000 + $5,000 <= $32,000.
+    ia_is_tax_exempt: true
+    ia_income_tax_before_refundable_credits: 0
+
+- name: 2025 separate spouses in one Iowa tax unit pay the whole alternate tax
+  period: 2025
+  input:
+    people:
+      filer: {age: 66, employment_income: 30_000}
+      spouse: {age: 66, employment_income: 5_000}
+    tax_units:
+      couple: {members: [filer, spouse], filing_status: SEPARATE}
+    households:
+      household: {members: [filer, spouse], state_code: IA}
+  output:
+    # Iowa Code 422.5(3)(b): ($30,000 + $5,000 - $32,000) * 4.3%
+    # = $129 for the unit. Subtract $80 of credits to get $49.
+    ia_alternate_tax_consolidated: 129
+    ia_income_tax_before_refundable_credits: 49
+
+- name: Separate spouses sharing a tax unit cross each combined limit by one cent
+  period: 2025
+  absolute_error_margin: 0.00005
+  input:
+    people:
+      head0: {age: 40}
+      spouse0: {age: 40}
+      head1: {age: 40}
+      spouse1: {age: 40}
+      head2: {age: 40}
+      spouse2: {age: 40}
+      head3: {age: 40}
+      spouse3: {age: 65}
+      head4: {age: 40}
+      spouse4: {age: 65}
+      head5: {age: 40}
+      spouse5: {age: 65}
+    tax_units:
+      young_below:
+        members: [head0, spouse0]
+        filing_status: SEPARATE
+        ia_modified_income: 13_499.99
+      young_at:
+        members: [head1, spouse1]
+        filing_status: SEPARATE
+        ia_modified_income: 13_500
+      young_above:
+        members: [head2, spouse2]
+        filing_status: SEPARATE
+        ia_modified_income: 13_500.01
+      senior_below:
+        members: [head3, spouse3]
+        filing_status: SEPARATE
+        ia_modified_income: 31_999.99
+      senior_at:
+        members: [head4, spouse4]
+        filing_status: SEPARATE
+        ia_modified_income: 32_000
+      senior_above:
+        members: [head5, spouse5]
+        filing_status: SEPARATE
+        ia_modified_income: 32_000.01
+    households:
+      young_below: {members: [head0, spouse0], state_code: IA}
+      young_at: {members: [head1, spouse1], state_code: IA}
+      young_above: {members: [head2, spouse2], state_code: IA}
+      senior_below: {members: [head3, spouse3], state_code: IA}
+      senior_at: {members: [head4, spouse4], state_code: IA}
+      senior_above: {members: [head5, spouse5], state_code: IA}
+  output:
+    # Iowa Code 422.5(2)-(3): only income above $13,500 or $32,000
+    # loses the exemption. Each $0.01 excess gives $0.01 * 4.3%.
+    ia_is_tax_exempt: [true, true, false, true, true, false]
+    ia_alternate_tax_consolidated: [0, 0, 0.00043, 0, 0, 0.00043]

@@ -8,7 +8,7 @@ class ia_regular_tax_consolidated(Variable):
     unit = USD
     definition_period = YEAR
     reference = "https://revenue.iowa.gov/media/2748/download?inline"
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula(tax_unit, period, parameters):
         taxable_income = tax_unit("ia_taxable_income_consolidated", period)

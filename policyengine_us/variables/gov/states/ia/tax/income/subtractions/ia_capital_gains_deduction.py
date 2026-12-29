@@ -17,7 +17,7 @@ class ia_capital_gains_deduction(Variable):
         "https://www.legis.iowa.gov/docs/code/422.7.pdf#page=4",
         "https://revenue.iowa.gov/media/4435/download?inline=#page=74",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ia.tax.income.subtractions.capital_gains

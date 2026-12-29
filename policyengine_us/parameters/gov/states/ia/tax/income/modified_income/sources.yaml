@@ -8,7 +8,9 @@ values:
     - ia_taxable_income_consolidated
     - taxable_income_deductions
     - qualified_business_income_deduction
-
+    - ia_net_operating_loss_carryover
+    # From 2025 the formula leaves out the part Iowa does not tax.
+    - form_4972_lumpsum_distributions
 
 metadata:
   unit: list
@@ -24,3 +26,5 @@ metadata:
     href: https://revenue.iowa.gov/media/2721/download?inline#page=37
   - title: 2023 Iowa Alternate Tax Worksheet
     href: https://revenue.iowa.gov/media/2754/download?inline
+  - title: 2025 IA 1040 Expanded Instructions, line 4 additions
+    href: https://revenue.iowa.gov/media/4435/download?inline#page=10

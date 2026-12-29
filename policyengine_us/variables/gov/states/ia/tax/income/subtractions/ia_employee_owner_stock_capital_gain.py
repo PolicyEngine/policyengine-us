@@ -20,4 +20,4 @@ class ia_employee_owner_stock_capital_gain(Variable):
         "https://www.legis.iowa.gov/docs/code/422.7.pdf#page=11",
         "https://revenue.iowa.gov/media/4396/download?inline=#page=2",
     )
-    defined_for = StateCode.IA
+    defined_for = "ia_income_tax_base_applies"

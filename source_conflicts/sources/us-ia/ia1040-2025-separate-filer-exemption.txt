@@ -1,0 +1,6 @@
+Source: https://revenue.iowa.gov/media/4435/download?inline#page=11
+Retrieved: 2026-11-29
+SHA-256 (source PDF): e7cf068dbcafb5319afa6efbebde5120d8850811d4ff4d66654e1ba5687af343
+Extraction: pdftotext -layout, page 11, filing status 3, item a.
+
+Your Iowa taxable income from all sources, IA 1040, line 4, with the additions above, is $9,000 or less.
