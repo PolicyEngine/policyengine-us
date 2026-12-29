@@ -108,3 +108,147 @@
     # Eleven months of $9.50 are paid without the entry, and March is withheld.
     tanf: [104.5, 120]
     is_tanf_recipient_paid_or_withheld: [true, true]
+
+- name: March overrides only March with {2026 = true, 2026-03 = false}
+  period: 2026
+  input:
+    people:
+      p0: {age: 35, employment_income_before_lsr: 18_132}
+      a0: {age: 8, is_tax_unit_dependent: true}
+      b0: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit0:
+        members: [p0, a0, b0]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true, 2026-03: false}
+    tax_units:
+      unit0: {members: [p0, a0, b0]}
+    households:
+      unit0: {members: [p0, a0, b0], state_code: OH}
+  output:
+    # $9.50 for each unconfirmed month.
+    tanf: [9.5]
+
+- name: March overrides only March with {2026-03 = false, 2026 = true}
+  period: 2026
+  input:
+    people:
+      p1: {age: 35, employment_income_before_lsr: 18_132}
+      a1: {age: 8, is_tax_unit_dependent: true}
+      b1: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit1:
+        members: [p1, a1, b1]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026-03: false, 2026: true}
+    tax_units:
+      unit1: {members: [p1, a1, b1]}
+    households:
+      unit1: {members: [p1, a1, b1], state_code: OH}
+  output:
+    # $9.50 for each unconfirmed month.
+    tanf: [9.5]
+
+- name: March overrides only March with {2026 = false, 2026-03 = true}
+  period: 2026
+  input:
+    people:
+      p2: {age: 35, employment_income_before_lsr: 18_132}
+      a2: {age: 8, is_tax_unit_dependent: true}
+      b2: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit2:
+        members: [p2, a2, b2]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: false, 2026-03: true}
+    tax_units:
+      unit2: {members: [p2, a2, b2]}
+    households:
+      unit2: {members: [p2, a2, b2], state_code: OH}
+  output:
+    # $9.50 for each unconfirmed month.
+    tanf: [104.5]
+
+- name: March overrides only March with {2026-03 = true, 2026 = false}
+  period: 2026
+  input:
+    people:
+      p3: {age: 35, employment_income_before_lsr: 18_132}
+      a3: {age: 8, is_tax_unit_dependent: true}
+      b3: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit3:
+        members: [p3, a3, b3]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026-03: true, 2026: false}
+    tax_units:
+      unit3: {members: [p3, a3, b3]}
+    households:
+      unit3: {members: [p3, a3, b3], state_code: OH}
+  output:
+    # $9.50 for each unconfirmed month.
+    tanf: [104.5]
+
+- name: March overrides only March with {2026 = true, 2026-03 = false}, {2026-03 = false, 2026 = true}, {2026 = false, 2026-03 = true}, {2026-03 = true, 2026 = false}, no confirmation
+  period: 2026
+  input:
+    people:
+      p0: {age: 35, employment_income_before_lsr: 18_132}
+      a0: {age: 8, is_tax_unit_dependent: true}
+      b0: {age: 5, is_tax_unit_dependent: true}
+      p1: {age: 35, employment_income_before_lsr: 18_132}
+      a1: {age: 8, is_tax_unit_dependent: true}
+      b1: {age: 5, is_tax_unit_dependent: true}
+      p2: {age: 35, employment_income_before_lsr: 18_132}
+      a2: {age: 8, is_tax_unit_dependent: true}
+      b2: {age: 5, is_tax_unit_dependent: true}
+      p3: {age: 35, employment_income_before_lsr: 18_132}
+      a3: {age: 8, is_tax_unit_dependent: true}
+      b3: {age: 5, is_tax_unit_dependent: true}
+      p4: {age: 35, employment_income_before_lsr: 18_132}
+      a4: {age: 8, is_tax_unit_dependent: true}
+      b4: {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      unit0:
+        members: [p0, a0, b0]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: true, 2026-03: false}
+      unit1:
+        members: [p1, a1, b1]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026-03: false, 2026: true}
+      unit2:
+        members: [p2, a2, b2]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026: false, 2026-03: true}
+      unit3:
+        members: [p3, a3, b3]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2026-03: true, 2026: false}
+      unit4:
+        members: [p4, a4, b4]
+        is_tanf_enrolled: {2026: true}
+        takes_up_tanf_if_eligible: true
+    tax_units:
+      unit0: {members: [p0, a0, b0]}
+      unit1: {members: [p1, a1, b1]}
+      unit2: {members: [p2, a2, b2]}
+      unit3: {members: [p3, a3, b3]}
+      unit4: {members: [p4, a4, b4]}
+    households:
+      unit0: {members: [p0, a0, b0], state_code: OH}
+      unit1: {members: [p1, a1, b1], state_code: OH}
+      unit2: {members: [p2, a2, b2], state_code: OH}
+      unit3: {members: [p3, a3, b3], state_code: OH}
+      unit4: {members: [p4, a4, b4], state_code: OH}
+  output:
+    # $9.50 for each unconfirmed month.
+    tanf: [9.5, 9.5, 104.5, 104.5, 114]
