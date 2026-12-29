@@ -37,9 +37,10 @@ class msp_countable_income(Variable):
     2. $65 earned income exclusion
     3. 50% of remaining earned income excluded
 
-    For married couples where both spouses are Medicare-eligible, both spouses'
-    incomes are combined before exclusions are applied, and the $20 exclusion is
-    taken once on the combined income.
+    Two Medicare spouses normally combine income before taking one federal
+    $20 exclusion. When exactly one is in qualifying medical care, each uses
+    their own income and exclusion for that month. When both are in care,
+    the couple computation continues (20 CFR 416.414(b)(2)-(3)).
 
     A spouse who is not on Medicare and is eligible for SSI (20 CFR 416.1801(c))
     is not an ineligible spouse, so nothing is deemed from that spouse and the

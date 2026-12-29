@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_spo
     msp_countable_amounts,
     msp_spouse_income,
     msp_spouses_combine_income,
+    msp_spouses_test_separately,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
@@ -26,7 +27,7 @@ class msp_tests_as_couple(Variable):
     )
     documentation = """
     Whether SSI's spouse rules count a spouse's income for this person, which also
-    makes the two-person poverty guideline the income limit. That holds when both
+    makes the two-person poverty guideline the income limit. Normally this holds when both
     spouses are on Medicare, or when an ineligible spouse's income after allocations
     for ineligible children is more than the difference between the couple and
     individual benefit rates (20 CFR 416.1163(d)(2)). If it is not more, nothing is
@@ -36,9 +37,9 @@ class msp_tests_as_couple(Variable):
     family-size memorandum of October 2, 1997 describes. Deeming cannot leave a person
     better off than their own income would (416.1163(e)(2)), so a person whose own
     income against the one-person guideline is the stricter test is tested alone,
-    which gives the less generous of the two tiers. A medical treatment facility
-    that separates a couple also leaves each spouse tested alone (416.414(b)(3)),
-    unless both are on Medicare, when the model still tests them together. A person
+    which gives the less generous of the two tiers. When exactly one of two Medicare
+    spouses is in qualifying medical care, each uses the one-person guideline for
+    that month. Both in care still use the couple guideline (416.414(b)(2)-(3)). A person
     with no co-resident spouse (_ssi_spouse_index) is always tested alone.
     """
 
@@ -49,9 +50,7 @@ class msp_tests_as_couple(Variable):
         p = parameters(period).gov.ssa.ssi.amount
         rate_difference = (p.couple - p.individual) * MONTHS_IN_YEAR
         spouse_income_is_deemed = spouse_earned + spouse_unearned > rate_difference
-        split_by_facility = person("ssi_claim_is_joint", year) & ~person(
-            "ssi_couple_computation_applies", period
-        )
+        split_by_facility = msp_spouses_test_separately(person, period, spouse)
         # 20 CFR 416.1163(e)(2): "Your SSI benefit under the deeming rules cannot
         # be higher than it would be if deeming did not apply." Each tier is a
         # share of the poverty guideline, so the stricter test is the one with the

@@ -38,8 +38,9 @@ class is_qi_eligible(Variable):
         )
         asset_eligible = person("msp_asset_eligible", period)
 
-        # The state's own limits apply where they are higher. Income at the SLMB
-        # limit falls into QI (42 CFR 435.124(b) and 435.125(b)).
+        # At 120% of poverty the federal QI band begins (42 CFR 435.124(b)
+        # and 435.125(b)). A higher state QMB limit or an inclusive SLMB
+        # limit can still cover that income and take priority over QI.
         qmb, slmb, qi = msp_tier_limits(person, period, parameters)
         income_eligible = qi & ~qmb & ~slmb
 

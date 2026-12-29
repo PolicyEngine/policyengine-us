@@ -11,16 +11,36 @@ def msp_spouse_value(values: ArrayLike, spouse: ArrayLike) -> ArrayLike:
     return values[np.maximum(spouse, 0)] * (spouse >= 0)
 
 
+def msp_spouses_test_separately(
+    person: Population, period: Period, spouse: ArrayLike
+) -> ArrayLike:
+    # SSI separates a joint claim for computation in the affected months.
+    joint = person("ssi_claim_is_joint", period.this_year)
+    split = joint & ~person("ssi_couple_computation_applies", period)
+    # Two Medicare beneficiaries need not have a joint SSI claim. Apply
+    # 20 CFR 416.414(b)(2)-(3) to that pair using SSI's classification.
+    medicare = person("is_medicare_eligible", period.this_year)
+    both = medicare & msp_spouse_value(medicare, spouse)
+    arrangement = person("ssi_federal_living_arrangement", period)
+    in_care = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+    one_in_care = in_care != msp_spouse_value(in_care, spouse)
+    return split | (~joint & both & one_in_care)
+
+
 def msp_spouses_combine_income(
     person: Population, period: Period, spouse: ArrayLike
 ) -> ArrayLike:
-    # Spouses who are both on Medicare are tested together, against the
+    # Unless separated for the month, two Medicare spouses are tested against the
     # two-person guideline. CMS's family-size memorandum of October 2, 1997
     # treats people in the SSI-related poverty-level groups "as individuals or,
     # if both members of a couple were eligible, as a couple", so a couple with
     # one spouse on Medicare is not tested together, even an eligible SSI couple.
     is_medicare_eligible = person("is_medicare_eligible", period.this_year)
-    return is_medicare_eligible & msp_spouse_value(is_medicare_eligible, spouse)
+    return (
+        is_medicare_eligible
+        & msp_spouse_value(is_medicare_eligible, spouse)
+        & ~msp_spouses_test_separately(person, period, spouse)
+    )
 
 
 def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> tuple:
