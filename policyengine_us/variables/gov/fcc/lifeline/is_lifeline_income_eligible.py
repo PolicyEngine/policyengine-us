@@ -126,9 +126,9 @@ def california_months(spm_unit, period, parameters, ratio, supplied):
         qualifies = income <= limit * 100
         if supplied.any():
             remaining = limit * 100 - untaxed
-            ratio_limit = (
-                remaining / (100 * spm_unit("spm_unit_fpg", period))
-            ).astype(np.float32)
+            ratio_limit = (remaining / (100 * spm_unit("spm_unit_fpg", period))).astype(
+                np.float32
+            )
             qualifies = where(supplied, ratio <= ratio_limit, qualifies)
         months += covered & qualifies
     return months
