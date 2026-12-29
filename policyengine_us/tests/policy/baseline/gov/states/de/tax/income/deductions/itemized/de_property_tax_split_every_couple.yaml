@@ -392,10 +392,11 @@
       u2: {members: [u2p0, u2p1], state_code: DE}
   output:
     # Care gives T(77000) + T(25000) - 330 - 100 = 4636.50.
-    # The child's 8000 prorated 80:30 hits the 5000 limit, giving
-    # T(75000) + T(27000) - 330. The parent pays T(72000) - 220.
-    de_itemized_deductions_indv: [3000, 5000, 0, 5000, 3000, 0, 8000, 0]
-    de_income_tax: [4636.5, 4715.5, 3515.5]
+    # 26 CFR 1.164-1(a) excludes the child's entire 8000. Each spouse
+    # takes 3250 standard, so T(76750) + T(26750) - 330 equals
+    # 4049 + 1098.125 - 330 = 4817.125. The parent pays T(72000) - 220.
+    de_itemized_deductions_indv: [3000, 5000, 0, 0, 0, 0, 8000, 0]
+    de_income_tax: [4636.5, 4817.125, 3515.5]
 
 - name: 2024 An entered split stays in both columns
   period: 2024

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
+    received_tanf,
+)
 
 
 class de_tanf_net_income_eligible(Variable):
@@ -18,17 +21,12 @@ class de_tanf_net_income_eligible(Variable):
         # Applicants: $90 + childcare, compare to Payment Standard
         # Recipients: $90 + childcare + $30+1/3, compare to Standard of Need
         # A family that received TANF in any of the four prior months takes the
-        # recipient test. Read reported receipt too: when another family in the
-        # run enters is_tanf_enrolled for a month, this one's reads false.
+        # recipient test, using each family's corrected receipt history.
         p = parameters(period).gov.states.de.dhss.tanf.income
-        is_recipient = spm_unit("is_tanf_enrolled", period)
+        is_recipient = received_tanf(spm_unit, period)
         for months_ago in range(1, int(p.recipient_lookback_months) + 1):
             month = period.offset(-months_ago, MONTH)
-            is_recipient = (
-                is_recipient
-                | spm_unit("is_tanf_enrolled", month)
-                | spm_unit("receives_tanf", month)
-            )
+            is_recipient = is_recipient | received_tanf(spm_unit, month)
 
         # Income must be below the limit. Round the gap, because amounts are
         # stored in single precision. Some limits end in half a cent, so keep

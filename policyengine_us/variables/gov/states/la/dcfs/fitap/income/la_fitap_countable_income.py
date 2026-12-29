@@ -8,10 +8,11 @@ class la_fitap_countable_income(Variable):
     documentation = (
         "Enter a child's support and Social Security with that child. Support "
         "entered with a parent without SSI counts in full. Support entered "
-        "with an adult on SSI counts only if the home has children, none "
-        "receives SSI and the adult is not a possible grown child. When "
-        "la_fitap_ssi_income_rule_applies is false, the grant stays as it "
-        "was before the income change."
+        "with an adult on SSI counts when all children are included, unless "
+        "the support belongs solely to an excluded recipient or the yearly "
+        "rule falls back. When la_fitap_ssi_income_rule_applies is false, "
+        "the previous income calculation is preserved for the year. Eligibility "
+        "can still change if the only child receives SSI."
     )
     unit = USD
     definition_period = MONTH
@@ -59,15 +60,19 @@ class la_fitap_countable_income(Variable):
             ]
             unearned = where(excluded, add(person, period, sources), unearned)
 
-        # B-620-8: an adult's entry identifies the included children's share
-        # only when no child in the home is excluded.
+        # B-620-8 counts only the included children's share.
         limit = p.hhs.tanf.cash.eligibility.age_limit
         student = person("is_in_secondary_school", period)
         child = person("age", period.this_year) < where(
             student, limit.student, limit.non_student
         )
         all_children_included = spm_unit.any(child) & ~spm_unit.any(child & excluded)
-        adult_support = spm_unit.sum(where(excluded & ~child, child_support, 0))
+        for_excluded_recipient = person(
+            "la_fitap_support_for_excluded_recipient", period.this_year
+        )
+        adult_support = spm_unit.sum(
+            where(excluded & ~child & ~for_excluded_recipient, child_support, 0)
+        )
         countable = (
             spm_unit.sum(earned)
             + spm_unit.sum(unearned)

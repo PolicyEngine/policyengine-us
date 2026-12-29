@@ -39,7 +39,7 @@ class co_ptc_rebate_eligible(Variable):
         # Income must be less than the limit, C.R.S. 39-31-101(3)(b).
         # Candidate: us-co:ptc-rebate-income-limit-boundary until registered.
         eligible = demographic_eligible & (income < income_limit)
-        dac = parameters(period).gov.states.co.tax.income.credits.disability_assistance
-        if dac.in_effect:
-            return eligible & ~tax_unit("co_dac_elected", period)
-        return eligible
+        effective_election = tax_unit("co_dac_elected", period) & tax_unit(
+            "co_dac_eligible_before_rebate", period
+        )
+        return eligible & ~effective_election

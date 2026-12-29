@@ -1,0 +1,872 @@
+- name: Child only applicant without rent
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Floor($6,810 × 36% / 12) = $204.
+    az_tanf: 204
+
+- name: Kinship foster child without rent
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}}
+      niece: {age: {2026: 8}, az_tanf_kinship_foster_child: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Floor($6,810 × 36% / 12) = $204.
+    az_tanf: 204
+
+- name: Aunt also raising her own child
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, own_children_in_household: {2026: 1}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      own_child: {age: {2026: 9}}
+    tax_units: {tax: {members: [aunt, niece, own_child]}}
+    spm_units: {unit: {members: [aunt, niece, own_child]}}
+    households: {home: {members: [aunt, niece, own_child], state_code: {2026: AZ}}}
+  output:
+    # Only the niece applies. Floor($204.30) = $204.
+    az_tanf: 204
+
+- name: Two nieces without rent
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      second_niece: {age: {2026: 7}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece, second_niece]}}
+    spm_units: {unit: {members: [aunt, niece, second_niece]}}
+    households: {home: {members: [aunt, niece, second_niece], state_code: {2026: AZ}}}
+  output:
+    # Floor(($6,810 + $2,380) × 36% / 12) = $275.
+    az_tanf: 275
+
+- name: Support without rent
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}}
+      niece: {age: {2026: 8}, child_support_received: {2026: 1800}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Floor($204.30 − $150) = $54.
+    az_tanf: 54
+
+- name: June before the shelter exception
+  period: 2010-06
+  input:
+    people:
+      aunt: {age: {2010: 45}, tanf_gross_earned_income: {2010-06: 0}, tanf_gross_unearned_income: {2010-06: 0}}
+      niece:
+        age: {2010: 8}
+        az_tanf_child_only_applicant: {2010-06: true}
+        tanf_gross_earned_income: {2010-06: 0}
+        tanf_gross_unearned_income: {2010-06: 0}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], childcare_expenses: {2010: 0}}}
+    households: {home: {members: [aunt, niece], state_code: {2010: AZ}}}
+  output:
+    # Floor($163.44 × 63%) = $102.
+    az_tanf: 102
+
+- name: July with the shelter exception
+  period: 2010-07
+  input:
+    people:
+      aunt: {age: {2010: 45}, tanf_gross_earned_income: {2010-07: 0}, tanf_gross_unearned_income: {2010-07: 0}}
+      niece:
+        age: {2010: 8}
+        az_tanf_child_only_applicant: {2010-07: true}
+        tanf_gross_earned_income: {2010-07: 0}
+        tanf_gross_unearned_income: {2010-07: 0}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], childcare_expenses: {2010: 0}}}
+    households: {home: {members: [aunt, niece], state_code: {2010: AZ}}}
+  output:
+    # Floor($6,810 × 28.8% / 12) = $163.
+    az_tanf: 163
+
+- name: Citizen child of a barred parent
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 45}
+        own_children_in_household: {2026: 1}
+        immigration_status: {2026: LEGAL_PERMANENT_RESIDENT}
+        years_since_us_entry: {2026: 1}
+      child: {age: {2026: 8}}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: AZ}}}
+  output:
+    # A parent applies. Floor($204.30 × 63%) = $128.
+    az_tanf: 128
+
+- name: No child-only application or rent
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: {2026: 45}, own_children_in_household: {2026: 1}}
+      child: {age: {2026: 8}}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: AZ}}}
+  output:
+    # Two people receive $275.70 × 63% = $173.691.
+    az_tanf: 173.69
+
+- name: Aunt paying rent
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Floor($204.30) = $204.
+    az_tanf: 204
+
+- name: Young adult receives his own support
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      youth: {age: {2026: 20}, child_support_received: {2026: 1800}}
+    tax_units: {tax: {members: [aunt, niece]}, other: {members: [youth]}}
+    spm_units: {unit: {members: [aunt, niece, youth]}}
+    households: {home: {members: [aunt, niece, youth], state_code: {2026: AZ}}}
+    marital_units: {aunt: {members: [aunt]}, niece: {members: [niece]}, youth: {members: [youth]}}
+  output:
+    # Separate payee excluded. Floor($204.30) = $204.
+    az_tanf: 204
+
+- name: Aunt receives support
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}, child_support_received: {2026: 1800}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Floor($204.30 − $1,800 / 12) = $54.
+    az_tanf: 54
+
+- name: Separately filing husband receives support
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      husband: {age: {2026: 46}, child_support_received: {2026: 1800}}
+    tax_units: {tax: {members: [aunt, niece]}, other: {members: [husband]}}
+    spm_units: {unit: {members: [aunt, niece, husband]}}
+    households: {home: {members: [aunt, niece, husband], state_code: {2026: AZ}}}
+    marital_units: {aunt: {members: [aunt, husband]}, niece: {members: [niece]}}
+  output:
+    # Floor($204.30 − $1,800 / 12) = $54.
+    az_tanf: 54
+
+- name: No adult on the niece’s return
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}, child_support_received: {2026: 1800}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt]}, other: {members: [niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Floor($204.30 − $1,800 / 12) = $54.
+    az_tanf: 54
+
+- name: Unmarried uncle receives support on another return
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      uncle: {age: {2026: 46}, child_support_received: {2026: 1800}}
+    tax_units: {tax: {members: [aunt, niece]}, other: {members: [uncle]}}
+    spm_units: {unit: {members: [aunt, niece, uncle]}}
+    households: {home: {members: [aunt, niece, uncle], state_code: {2026: AZ}}}
+    marital_units: {aunt: {members: [aunt]}, niece: {members: [niece]}, uncle: {members: [uncle]}}
+  output:
+    # Separate payee excluded. Floor($204.30) = $204.
+    az_tanf: 204
+
+- name: Support attributed directly to the niece instead
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}}
+      niece: {age: {2026: 8}, child_support_received: {2026: 1800}, az_tanf_child_only_applicant: {2026-07: true}}
+      uncle: {age: {2026: 46}}
+    tax_units: {tax: {members: [aunt, niece]}, other: {members: [uncle]}}
+    spm_units: {unit: {members: [aunt, niece, uncle]}}
+    households: {home: {members: [aunt, niece, uncle], state_code: {2026: AZ}}}
+    marital_units: {aunt: {members: [aunt]}, niece: {members: [niece]}, uncle: {members: [uncle]}}
+  output:
+    # Floor($204.30 − $1,800 / 12) = $54.
+    az_tanf: 54
+
+- name: Grandmother applies only for the grandchild whose parents live elsewhere
+  period: 2026-07
+  input:
+    people:
+      grandmother: {age: {2026: 60}, pre_subsidy_rent: {2026: 7200}}
+      grandchild: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      daughter: {age: {2026: 20}, child_support_received: {2026: 3600}}
+      baby: {age: {2026: 1}}
+    tax_units: {tax: {members: [grandmother, grandchild]}, other: {members: [daughter, baby]}}
+    spm_units: {unit: {members: [grandmother, grandchild, daughter, baby]}}
+    households: {home: {members: [grandmother, grandchild, daughter, baby], state_code: {2026: AZ}}}
+    marital_units: {grandmother: {members: [grandmother]}, grandchild: {members: [grandchild]}, daughter: {members: [daughter]}, baby: {members: [baby]}}
+  output:
+    # The daughter’s $3,600 belongs to her baby. Floor($204.30) = $204.
+    az_tanf: 204
+
+- name: Ineligible niece and support for an unmarked child
+  period: 2026-07
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        own_children_in_household: {2026: 1}
+        child_support_received: {2026: 480}
+      niece: {age: {2026: 8}, immigration_status: {2026: UNDOCUMENTED}, az_tanf_child_only_applicant: {2026-07: true}}
+      own_child: {age: {2026: 9}}
+    tax_units: {tax: {members: [aunt, niece, own_child]}}
+    spm_units: {unit: {members: [aunt, niece, own_child]}}
+    households: {home: {members: [aunt, niece, own_child], state_code: {2026: AZ}}}
+  output:
+    # Zero qualifying applicants give a $0 grant.
+    az_tanf: 0
+
+- name: 420 monthly support and 0 pension in month 6
+  period: 2026-06
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        child_support_received: {2026: 2520}
+        tanf_gross_unearned_income: {2026-01: 420, 2026-02: 420, 2026-03: 420, 2026-04: 420, 2026-05: 420, 2026-06: 420, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-06: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Count $420 against $204.30 and floor at whole dollars, never below zero.
+    az_tanf: 0
+
+- name: 420 monthly support and 0 pension in month 7
+  period: 2026-07
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        child_support_received: {2026: 2520}
+        tanf_gross_unearned_income: {2026-01: 420, 2026-02: 420, 2026-03: 420, 2026-04: 420, 2026-05: 420, 2026-06: 420, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Count $0 against $204.30 and floor at whole dollars, never below zero.
+    az_tanf: 204
+
+- name: 300 monthly support and 0 pension in month 6
+  period: 2026-06
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        child_support_received: {2026: 1800}
+        tanf_gross_unearned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-06: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Count $300 against $204.30 and floor at whole dollars, never below zero.
+    az_tanf: 0
+
+- name: 300 monthly support and 0 pension in month 7
+  period: 2026-07
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        child_support_received: {2026: 1800}
+        tanf_gross_unearned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Count $0 against $204.30 and floor at whole dollars, never below zero.
+    az_tanf: 204
+
+- name: 300 monthly support and 100 pension in month 6
+  period: 2026-06
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        pension_income: {2026: 1200}
+        child_support_received: {2026: 1800}
+        tanf_gross_unearned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-06: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Count $150 against $204.30 and floor at whole dollars, never below zero.
+    az_tanf: 54
+
+- name: 300 monthly support and 100 pension in month 7
+  period: 2026-07
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        pension_income: {2026: 1200}
+        child_support_received: {2026: 1800}
+        tanf_gross_unearned_income: {2026-01: 400, 2026-02: 400, 2026-03: 400, 2026-04: 400, 2026-05: 400, 2026-06: 400, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # Count $100 against $204.30 and floor at whole dollars, never below zero.
+    az_tanf: 104
+
+- name: A monthly report leaves another family’s annual support intact
+  period: 2026-07
+  input:
+    people:
+      first_aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        child_support_received: {2026: 2520}
+        tanf_gross_unearned_income: {2026-01: 420, 2026-02: 420, 2026-03: 420, 2026-04: 420, 2026-05: 420, 2026-06: 420, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      first_niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      other_aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}, child_support_received: {2026: 1800}}
+      other_niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {first_tax: {members: [first_aunt, first_niece]}, other_tax: {members: [other_aunt, other_niece]}}
+    spm_units: {first_unit: {members: [first_aunt, first_niece]}, other_unit: {members: [other_aunt, other_niece]}}
+    households: {first_home: {members: [first_aunt, first_niece], state_code: {2026: AZ}}, other_home: {members: [other_aunt, other_niece], state_code: {2026: AZ}}}
+    marital_units: {first_aunt: {members: [first_aunt]}, first_niece: {members: [first_niece]}, other_aunt: {members: [other_aunt]}, other_niece: {members: [other_niece]}}
+  output:
+    # July support is $0 and $1,800 / 12 respectively. Floor $204.30 and $54.30.
+    az_tanf: [204, 54]
+
+- name: Annual income of 2388.00 at the payment minimum
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}}
+      niece: {age: {2026: 8}, child_support_received: {2026: 2388}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # $204.30 − $2,388.00 / 12 = $5.30. Pay only awards of at least $10.
+    az_tanf: 0
+    az_tanf_eligible: true
+
+- name: Annual income of 2331.60 at the payment minimum
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}}
+      niece: {age: {2026: 8}, child_support_received: {2026: 2331.6}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # $204.30 − $2,331.60 / 12 = $10.00. Pay only awards of at least $10.
+    az_tanf: 10
+    az_tanf_eligible: true
+
+- name: Annual income of 2331.72 at the payment minimum
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, pre_subsidy_rent: {2026: 7200}}
+      niece: {age: {2026: 8}, child_support_received: {2026: 2331.72}, az_tanf_child_only_applicant: {2026-07: true}}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # $204.30 − $2,331.72 / 12 = $9.99. Pay only awards of at least $10.
+    az_tanf: 0
+    az_tanf_eligible: true
+
+- name: Annual income of 3188.40 at the payment minimum
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        own_children_in_household: {2026: 1}
+        pension_income: {2026: 3188.4}
+      child: {age: {2026: 8}}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: AZ}}}
+  output:
+    # $275.70 − $3,188.40 / 12 = $10.00. Pay only awards of at least $10.
+    az_tanf: 10
+    az_tanf_eligible: true
+
+- name: Annual income of 3188.52 at the payment minimum
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        own_children_in_household: {2026: 1}
+        pension_income: {2026: 3188.52}
+      child: {age: {2026: 8}}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: AZ}}}
+  output:
+    # $275.70 − $3,188.52 / 12 = $9.99. Pay only awards of at least $10.
+    az_tanf: 0
+    az_tanf_eligible: true
+
+- name: Small award in month 5 of 2010
+  period: 2010-05
+  input:
+    people:
+      aunt:
+        age: {2010: 45}
+        pre_subsidy_rent: {2010: 7200}
+        tanf_gross_earned_income: {2010-05: 0}
+        tanf_gross_unearned_income: {2010-05: 0}
+      niece:
+        age: {2010: 8}
+        child_support_received: {2010: 1896}
+        az_tanf_child_only_applicant: {2010-05: true}
+        tanf_gross_earned_income: {2010-05: 0}
+        tanf_gross_unearned_income: {2010-05: 158}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], childcare_expenses: {2010: 0}}}
+    households: {home: {members: [aunt, niece], state_code: {2010: AZ}}}
+  output:
+    # Floor($163.44 − $158) = $5. No minimum yet.
+    az_tanf: 5
+
+- name: Small award in month 7 of 2010
+  period: 2010-07
+  input:
+    people:
+      aunt:
+        age: {2010: 45}
+        pre_subsidy_rent: {2010: 7200}
+        tanf_gross_earned_income: {2010-07: 0}
+        tanf_gross_unearned_income: {2010-07: 0}
+      niece:
+        age: {2010: 8}
+        child_support_received: {2010: 1896}
+        az_tanf_child_only_applicant: {2010-07: true}
+        tanf_gross_earned_income: {2010-07: 0}
+        tanf_gross_unearned_income: {2010-07: 158}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], childcare_expenses: {2010: 0}}}
+    households: {home: {members: [aunt, niece], state_code: {2010: AZ}}}
+  output:
+    # Floor($163.44 − $158) = $5. Below $10, pay zero.
+    az_tanf: 0
+
+- name: Working parent without overrides
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 2280}
+      child: {age: {2026: 8}}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: {2026: AZ}}}
+  output:
+    # $275.70 − ($190 − $90) × 70% = $205.70.
+    az_tanf: 205.7
+
+- name: Working parent with explicit Arizona defaults
+  period: 2026-07
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 7200}
+        own_children_in_household: {2026: 1}
+        employment_income_before_lsr: {2026: 2280}
+        az_tanf_child_only_applicant: {2026-07: false}
+        az_tanf_kinship_foster_child: {2026-07: false}
+        az_tanf_immigration_bar_exception: {2026-07: false}
+        az_tanf_student_meets_requirements: {2026-07: 0}
+        az_tanf_child_lives_with_caretaker: {2026-07: 0}
+        az_tanf_ordinary_parole: {2026: false}
+      child:
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {2026-07: false}
+        az_tanf_kinship_foster_child: {2026-07: false}
+        az_tanf_immigration_bar_exception: {2026-07: false}
+        az_tanf_student_meets_requirements: {2026-07: 0}
+        az_tanf_child_lives_with_caretaker: {2026-07: 0}
+        az_tanf_ordinary_parole: {2026: false}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child], az_tanf_cash_assets: {2026-07: -1}, az_tanf_real_estate_equity: {2026-07: -1}, az_tanf_excluded_real_estate_equity: {2026-07: 0}}}
+    households: {home: {members: [parent, child], state_code: {2026: AZ}}}
+  output:
+    # $275.70 − ($190 − $90) × 70% = $205.70.
+    az_tanf: 205.7
+
+# R6-12-705(C) withholds a grant under $10 and "the assistance unit remains eligible for
+# CA for all other purposes".
+- name: Head Start counts the withheld grant of a niece
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 25_000, pre_subsidy_rent: 7_200}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_child_only_applicant: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], takes_up_snap_if_eligible: false}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    # Floor($204.30 − $199) = $5. Below $10, pay zero.
+    tanf: 0
+    az_tanf_withheld_aid: true
+    is_tanf_recipient_paid_or_withheld: true
+    people:
+      niece:
+        is_head_start_categorically_eligible: true
+        head_start_qualifying_months: 12
+
+- name: The withheld grant of a niece with the default entries of the website
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 25_000, pre_subsidy_rent: 7_200, child_support_received: 0, is_full_time_college_student: false}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_child_only_applicant: true, pre_subsidy_rent: 0, is_full_time_college_student: false}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], takes_up_snap_if_eligible: false, takes_up_tanf_if_eligible: true, receives_tanf: false, receives_snap: false}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true
+    people:
+      niece: {is_head_start_categorically_eligible: true, head_start_qualifying_months: 12}
+
+- name: A withheld grant covers the months before SNAP in July
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 90_000, pre_subsidy_rent: 7_200}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_kinship_foster_child: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], snap: 0, receives_snap: {2026-07: true}}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    tanf: 0
+    people:
+      niece: {head_start_qualifying_months: 12}
+
+- name: School meals and energy aid count a withheld kinship foster grant and SNAP does not
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 90_000, pre_subsidy_rent: 7_200}
+      niece: {age: 8, child_support_received: 2_388, az_tanf_kinship_foster_child: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], heating_type: ELECTRICITY, pre_subsidy_electricity_expense: 1_800}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    tanf: 0
+    is_tanf_recipient_paid_or_withheld: true
+    meets_school_meal_categorical_eligibility: true
+    az_liheap_categorically_eligible: true
+    az_liheap: 160
+    # 7 CFR 273.2(j)(2)(i)(A) asks that "all members" get aid. The aunt gets none.
+    meets_snap_categorical_eligibility: {2026-01: false}
+    snap: 0
+
+- name: A student who gets withheld aid keeps SNAP
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent: {age: 35, pre_subsidy_rent: 7_200, pension_income: 3_240, is_full_time_college_student: true}
+      child: {age: 12}
+    tax_units: {tax: {members: [parent, child]}}
+    spm_units: {unit: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: AZ}}
+  output:
+    # $275.70 − $270 = $5.70. Below $10, pay zero.
+    tanf: 0
+    meets_snap_non_parent_student_exception: {2026-01: [true, false]}
+    # The most for two people: $546 × 9 + $562 × 3.
+    snap: 6_600
+
+- name: Students who get no part of the withheld grant
+  period: 2026
+  input:
+    people:
+      aunt: {age: 35, pre_subsidy_rent: 7_200, is_full_time_college_student: true}
+      niece: {age: 12, child_support_received: 2_388, az_tanf_child_only_applicant: true}
+      parent: {age: 45, pre_subsidy_rent: 7_200, pension_income: 4_080}
+      grown_child: {age: 19, is_full_time_college_student: true}
+      child: {age: 12}
+    tax_units:
+      aunt_tax: {members: [aunt, niece]}
+      parent_tax: {members: [parent, grown_child, child]}
+    spm_units:
+      aunt_unit: {members: [aunt, niece]}
+      parent_unit: {members: [parent, grown_child, child]}
+    households:
+      aunt_home: {members: [aunt, niece], state_code: AZ}
+      parent_home: {members: [parent, grown_child, child], state_code: AZ}
+  output:
+    # $204.30 − $199 and $347.10 − $340 are below $10.
+    tanf: [0, 0]
+    az_tanf_withheld_aid: [true, true]
+    people:
+      aunt: {meets_snap_non_parent_student_exception: {2026-01: false}}
+      grown_child: {meets_snap_non_parent_student_exception: {2026-01: false}}
+
+- name: Families at the limits of a withheld grant
+  period: 2026
+  input:
+    people:
+      paid_aunt: &aunt {age: 45, pre_subsidy_rent: 7_200}
+      paid_niece: &niece {age: 8, child_support_received: 2_331.60, az_tanf_child_only_applicant: true}
+      small_aunt: *aunt
+      small_niece: {<<: *niece, child_support_received: 2_331.72}
+      over_aunt: *aunt
+      over_niece: {<<: *niece, child_support_received: 2_451.72}
+      other_aunt: *aunt
+      other_niece: {<<: *niece, child_support_received: 2_388}
+      nevada_aunt: *aunt
+      nevada_niece: {<<: *niece, child_support_received: 2_388}
+    tax_units:
+      paid_tax: {members: [paid_aunt, paid_niece]}
+      small_tax: {members: [small_aunt, small_niece]}
+      over_tax: {members: [over_aunt, over_niece]}
+      other_tax: {members: [other_aunt, other_niece]}
+      nevada_tax: {members: [nevada_aunt, nevada_niece]}
+    spm_units:
+      paid: {members: [paid_aunt, paid_niece]}
+      small: {members: [small_aunt, small_niece]}
+      over: {members: [over_aunt, over_niece]}
+      other: {members: [other_aunt, other_niece], takes_up_tanf_if_eligible: false}
+      nevada: {members: [nevada_aunt, nevada_niece]}
+    households:
+      paid_home: {members: [paid_aunt, paid_niece], state_code: AZ}
+      small_home: {members: [small_aunt, small_niece], state_code: AZ}
+      over_home: {members: [over_aunt, over_niece], state_code: AZ}
+      other_home: {members: [other_aunt, other_niece], state_code: AZ}
+      nevada_home: {members: [nevada_aunt, nevada_niece], state_code: NV}
+  output:
+    # $204.30 less $194.30, $194.31 and $204.31. The fourth family doesn't apply.
+    az_tanf: [120, 0, 0, 0, 0]
+    az_tanf_withheld_aid: [false, true, false, false, false]
+
+- name: An entered zero counts instead of the withheld grant
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, pre_subsidy_rent: 7_200}
+      niece: {age: 8, child_support_received: 2_388, az_tanf_child_only_applicant: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], tanf: 0}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    is_tanf_recipient_paid_or_withheld: false
+
+- name: Entered receipt of cash aid still opens SNAP
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 90_000, pre_subsidy_rent: 7_200}
+      niece: {age: 8, child_support_received: 2_388, az_tanf_kinship_foster_child: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece], is_tanf_recipient_paid_or_withheld: true}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    az_tanf_withheld_aid: true
+    meets_snap_categorical_eligibility: {2026-01: true}
+
+- name: Grants under $10 in 2009
+  period: 2009
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    az_tanf_eligible: true
+    az_tanf_payment_standard: 163.44 * 12
+    az_tanf_countable_income: 158 * 12
+  output:
+    # $163.44 − $158 = $5.44. No minimum yet.
+    tanf: 5.44 * 12
+    az_tanf_withheld_aid: false
+    is_tanf_recipient_paid_or_withheld: true
+
+- name: Grants under $10 in 2011
+  period: 2011
+  input:
+    state_code: AZ
+    az_tanf_eligible: true
+    az_tanf_payment_standard: 163.44 * 12
+    az_tanf_countable_income: 158 * 12
+  output:
+    # $163.44 − $158 = $5.44. Below $10, pay zero.
+    tanf: 0
+    az_tanf_withheld_aid: true
+    is_tanf_recipient_paid_or_withheld: true
+
+- name: Support reported for January only is spread over the other months
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 45, pre_subsidy_rent: 7_200, child_support_received: 1_800, tanf_gross_unearned_income: {2026-01: 150}}
+      niece: {age: 8, az_tanf_child_only_applicant: true}
+      parent:
+        age: 45
+        pre_subsidy_rent: 7_200
+        tanf_gross_unearned_income: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      child: {age: 8}
+    tax_units:
+      aunt_tax: {members: [aunt, niece]}
+      parent_tax: {members: [parent, child]}
+    spm_units:
+      aunt_unit: {members: [aunt, niece]}
+      parent_unit: {members: [parent, child]}
+    households:
+      aunt_home: {members: [aunt, niece], state_code: AZ}
+      parent_home: {members: [parent, child], state_code: AZ}
+  output:
+    # The aunt's months from February hold zeros, because the parent reports for them.
+    # ($1,800 - $150) / 11 = $150 a month. $204.30 - $150 = $54.30, paid as $54.
+    # The parent and child get $275.70 - $100 = $175.70. 12 x $54 and 12 x $175.70.
+    az_tanf: [648, 2_108.40]
+
+- name: Support that the reports use up leaves nothing for the blank months
+  period: 2026
+  input:
+    people:
+      aunt:
+        age: 45
+        pre_subsidy_rent: 7_200
+        child_support_received: 1_800
+        tanf_gross_unearned_income: {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300}
+      niece: {age: 8, az_tanf_child_only_applicant: true}
+    tax_units: {tax: {members: [aunt, niece]}}
+    spm_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: AZ}}
+  output:
+    # $300 is above $204.30 through June. From July nothing is left: 6 x $204.
+    az_tanf: 1_224
+
+- name: Another family's grant for January leaves the withheld grant of a niece
+  period: 2026
+  input:
+    people:
+      aunt: {age: 45, employment_income: 25_000, pre_subsidy_rent: 7_200}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_child_only_applicant: true}
+      parent: {age: 45, pre_subsidy_rent: 7_200}
+      child: {age: 4}
+    tax_units:
+      aunt_tax: {members: [aunt, niece]}
+      parent_tax: {members: [parent, child]}
+    spm_units:
+      aunt_unit: {members: [aunt, niece], takes_up_snap_if_eligible: false}
+      parent_unit: {members: [parent, child], az_tanf: {2026-01: 200}}
+    households:
+      aunt_home: {members: [aunt, niece], state_code: AZ}
+      parent_home: {members: [parent, child], state_code: AZ}
+  output:
+    # $204.30 - $199 = $5.30 is under $10 and isn't paid. January shows a zero for the
+    # aunt only because the other family enters its grant. February to December count.
+    az_tanf_withheld_aid: [true, false]
+    is_tanf_recipient_paid_or_withheld: [true, true]
+    people:
+      niece:
+        is_head_start_categorically_eligible: true
+
+- name: A withheld grant opens Head Start beside a family that enters its own aid status
+  period: 2026
+  input:
+    people:
+      parent: {age: 30}
+      child: {age: 4}
+      aunt: {age: 45, employment_income: 90_000, pre_subsidy_rent: 7_200}
+      niece: {age: 4, child_support_received: 2_388, az_tanf_kinship_foster_child: true}
+    tax_units:
+      tax0: {members: [parent, child]}
+      tax1: {members: [aunt, niece]}
+    spm_units:
+      unit0: {members: [parent, child], is_tanf_recipient_paid_or_withheld: true}
+      unit1: {members: [aunt, niece], takes_up_snap_if_eligible: false}
+    households:
+      home0: {members: [parent, child], state_code: AZ}
+      home1: {members: [aunt, niece], state_code: AZ}
+  output:
+    # The entry of the first family stores false for the second one.
+    az_tanf_withheld_aid: [false, true]
+    is_head_start_categorically_eligible: [true, true, true, true]
+
+- name: A grown student on a return without children gets no part of the withheld grant
+  period: 2026
+  absolute_error_margin: 1
+  input:
+    people:
+      parent: {age: 45, pre_subsidy_rent: 7_200, pension_income: 5_022}
+      child: {age: 12}
+      sibling: {age: 13}
+      student: {age: 20, is_full_time_college_student: true}
+    tax_units:
+      tax: {members: [parent, child, sibling]}
+      own: {members: [student]}
+    spm_units: {unit: {members: [parent, child, sibling, student]}}
+    households: {home: {members: [parent, child, sibling, student], state_code: AZ}}
+  output:
+    meets_snap_non_parent_student_exception: {2026-01: [false, false, false, false]}
+    # The most for three people: $785 x 9 + $808 x 3.
+    snap: 9_489
