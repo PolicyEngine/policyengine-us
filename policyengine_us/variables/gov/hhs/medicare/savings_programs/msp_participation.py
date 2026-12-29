@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
+    meets_209b_medicaid_criteria,
+)
 
 
 def ssi_brings_medicaid(person, year, parameters, *, before_medicaid=False):
@@ -15,7 +18,14 @@ def ssi_brings_medicaid(person, year, parameters, *, before_medicaid=False):
     # Section 209(b) spenddown depends on the premium before the state
     # determines Medicaid. Only use that determination for final payments.
     if not before_medicaid and np.any(classified == states.SECTION_209B):
-        covered = covered | person("is_209b_ssi_recipient_for_medicaid", year)
+        # The annual recipient flag reads December's reported SSI. Here the
+        # caller checks receipt in the month for which the premium is due.
+        if has_input_for_period(
+            person.simulation, "is_209b_ssi_recipient_for_medicaid", year
+        ):
+            covered = covered | person("is_209b_ssi_recipient_for_medicaid", year)
+        else:
+            covered = covered | meets_209b_medicaid_criteria(person, year, parameters)
     return (is_covered & (classified == states.SECTION_1634)) | (covered & applies)
 
 

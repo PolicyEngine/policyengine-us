@@ -74,3 +74,18 @@
     msp_participation: {2026-01: true}
     msp_part_a_premium_coverage: 6_780
     medicare_part_a_premium: 0
+
+- name: Case 5, Minnesota applies its own criteria to January-only reported SSI.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 68
+    ssi: 0
+    receives_ssi: {2026-01: true, 2026-02: false}
+    medicare_quarters_of_coverage: 0
+    medicaid_enrolled: true
+    takes_up_msp_if_eligible: false
+  output:
+    msp_participation: {2026-01: true, 2026-02: false}
+    msp_part_a_premium_coverage: 565
