@@ -1,11 +1,18 @@
 description: Iowa limits initial Child Care Assistance eligibility for basic care to families with income at or below this share of the federal poverty level.
 values:
-  2024-07-01: 1.6
+  # Preserve the previous backfill before the documented period.
+  2015-01-01: 1.6
+  2022-07-01: 1.45
+  2023-07-01: 1.6
 
 metadata:
   unit: /1
   period: year
   label: Iowa CCA initial basic income limit (share of FPL)
   reference:
+    - title: IAC 441-170.2(1), January 11, 2023 edition
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-11-2023.441.170.pdf
+    - title: 2023 Iowa Acts HF 707, basic care income limit
+      href: https://www.legis.iowa.gov/docs/publications/ACTS/90GA/Session.1/HF707.pdf
     - title: IAC 441-170.2(1)"a"(1) — Income (initial, basic care 160% FPL)
       href: https://www.legis.iowa.gov/docs/iac/chapter/441.170.pdf#page=3

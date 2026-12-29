@@ -318,12 +318,12 @@ def yearly_income(person, period, parameters, counts_earnings):
     def total(variables):
         amounts = 0
         for name in variables:
-            is_yearly = person.entity.get_variable(name).definition_period == YEAR
-            amount = person(name, period.this_year if is_yearly else period)
-            amounts = amounts + np.round(
-                amount.astype(np.float64) * (1 if is_yearly else MONTHS_IN_YEAR), 2
-            )
-        return amounts
+            # SSI is monthly. All other listed sources are annual.
+            monthly = name == "ssi"
+            amount = person(name, period if monthly else period.this_year)
+            cents = np.rint(amount.astype(np.float64) * 100)
+            amounts = amounts + cents * (MONTHS_IN_YEAR if monthly else 1)
+        return amounts / 100
 
     # A net loss from self-employment doesn't offset other income.
     earnings = total(sources.earned_sources) + max_(
@@ -387,11 +387,21 @@ def income_limit_rate(spm_unit, period, parameters, has_special_needs):
 
 def income_for_fpg_limit(spm_unit, period, parameters):
     """Annual countable income for the same family as ia_cca_family_size."""
-    monthly = spm_unit("ia_cca_countable_income", period)
+    # Match the whole-unit fallback in ia_cca_countable_income, but sum
+    # the original sources before converting to a monthly float.
+    person = spm_unit.members
+    year = period.this_year
+    p = parameters(period).gov.states.ia.hhs.cca.income
+    counts = (
+        person("is_tax_unit_head_or_spouse", year)
+        | (p.count_minor_parent_earnings & person("is_parent", year))
+        | ~is_young(person, period, parameters)
+    )
+    whole_unit = spm_unit.sum(yearly_income(person, period, parameters, counts))
     return where(
         spm_unit("ia_cca_uses_family_rules", period),
         adults_yearly_income(spm_unit, period, parameters),
-        np.round(monthly.astype(np.float64) * MONTHS_IN_YEAR, 2),
+        whole_unit,
     )
 
 
