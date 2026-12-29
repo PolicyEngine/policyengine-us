@@ -879,3 +879,95 @@
   output:
     ms_ccpp_copay_waived: true
     ms_ccpp: 650
+
+- name: A dependent adult parent must meet the weekly activity threshold.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_hours0: {age: {2025: 31}, person_id: {2025: 1}, employment_income: {2025: 0}, parent_1_id: {2025: 2}, is_tax_unit_dependent: {2025: true}, weekly_hours_worked_before_lsr: {2025: 0}}
+      claimant_hours0: {age: {2025: 56}, person_id: {2025: 2}, military_retirement_pay: {2025: 36000}, is_full_time_student: {2025: true}, weekly_hours_worked_before_lsr: {2025: 40}}
+      child_hours0: {age: {2025: 3}, person_id: {2025: 3}, is_tax_unit_dependent: {2025: true}, parent_1_id: {2025: 1}, childcare_hours_per_day: {2025: 8}, childcare_hours_per_week: {2025: 40}, ms_ccpp_provider_type: {2025: CENTER}}
+      parent_hours24: {age: {2025: 31}, person_id: {2025: 1}, employment_income: {2025: 0}, parent_1_id: {2025: 2}, is_tax_unit_dependent: {2025: true}, weekly_hours_worked_before_lsr: {2025: 24}}
+      claimant_hours24: {age: {2025: 56}, person_id: {2025: 2}, military_retirement_pay: {2025: 36000}, is_full_time_student: {2025: true}, weekly_hours_worked_before_lsr: {2025: 40}}
+      child_hours24: {age: {2025: 3}, person_id: {2025: 3}, is_tax_unit_dependent: {2025: true}, parent_1_id: {2025: 1}, childcare_hours_per_day: {2025: 8}, childcare_hours_per_week: {2025: 40}, ms_ccpp_provider_type: {2025: CENTER}}
+      parent_hours25: {age: {2025: 31}, person_id: {2025: 1}, employment_income: {2025: 0}, parent_1_id: {2025: 2}, is_tax_unit_dependent: {2025: true}, weekly_hours_worked_before_lsr: {2025: 25}}
+      claimant_hours25: {age: {2025: 56}, person_id: {2025: 2}, military_retirement_pay: {2025: 36000}, is_full_time_student: {2025: true}, weekly_hours_worked_before_lsr: {2025: 40}}
+      child_hours25: {age: {2025: 3}, person_id: {2025: 3}, is_tax_unit_dependent: {2025: true}, parent_1_id: {2025: 1}, childcare_hours_per_day: {2025: 8}, childcare_hours_per_week: {2025: 40}, ms_ccpp_provider_type: {2025: CENTER}}
+      parent_hours26: {age: {2025: 31}, person_id: {2025: 1}, employment_income: {2025: 0}, parent_1_id: {2025: 2}, is_tax_unit_dependent: {2025: true}, weekly_hours_worked_before_lsr: {2025: 26}}
+      claimant_hours26: {age: {2025: 56}, person_id: {2025: 2}, military_retirement_pay: {2025: 36000}, is_full_time_student: {2025: true}, weekly_hours_worked_before_lsr: {2025: 40}}
+      child_hours26: {age: {2025: 3}, person_id: {2025: 3}, is_tax_unit_dependent: {2025: true}, parent_1_id: {2025: 1}, childcare_hours_per_day: {2025: 8}, childcare_hours_per_week: {2025: 40}, ms_ccpp_provider_type: {2025: CENTER}}
+    marital_units:
+      parent_hours0: {members: [parent_hours0]}
+      claimant_hours0: {members: [claimant_hours0]}
+      child_hours0: {members: [child_hours0]}
+      parent_hours24: {members: [parent_hours24]}
+      claimant_hours24: {members: [claimant_hours24]}
+      child_hours24: {members: [child_hours24]}
+      parent_hours25: {members: [parent_hours25]}
+      claimant_hours25: {members: [claimant_hours25]}
+      child_hours25: {members: [child_hours25]}
+      parent_hours26: {members: [parent_hours26]}
+      claimant_hours26: {members: [claimant_hours26]}
+      child_hours26: {members: [child_hours26]}
+    tax_units:
+      claimant_hours0: {members: [claimant_hours0, parent_hours0, child_hours0]}
+      claimant_hours24: {members: [claimant_hours24, parent_hours24, child_hours24]}
+      claimant_hours25: {members: [claimant_hours25, parent_hours25, child_hours25]}
+      claimant_hours26: {members: [claimant_hours26, parent_hours26, child_hours26]}
+    spm_units:
+      parent_hours0: {members: [parent_hours0, claimant_hours0, child_hours0], spm_unit_pre_subsidy_childcare_expenses: {2025: 4800}}
+      parent_hours24: {members: [parent_hours24, claimant_hours24, child_hours24], spm_unit_pre_subsidy_childcare_expenses: {2025: 4800}}
+      parent_hours25: {members: [parent_hours25, claimant_hours25, child_hours25], spm_unit_pre_subsidy_childcare_expenses: {2025: 4800}}
+      parent_hours26: {members: [parent_hours26, claimant_hours26, child_hours26], spm_unit_pre_subsidy_childcare_expenses: {2025: 4800}}
+    households:
+      parent_hours0: {members: [parent_hours0, claimant_hours0, child_hours0], state_code: {2025: MS}}
+      parent_hours24: {members: [parent_hours24, claimant_hours24, child_hours24], state_code: {2025: MS}}
+      parent_hours25: {members: [parent_hours25, claimant_hours25, child_hours25], state_code: {2025: MS}}
+      parent_hours26: {members: [parent_hours26, claimant_hours26, child_hours26], state_code: {2025: MS}}
+  output:
+    # The student grandfather is outside. At 25 hours the fee is waived and 12 x $400 remains.
+    ms_ccpp: [0, 0, 4800, 4800]
+
+- name: The separately filing parent and child form a family of two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_inactive: {age: {2026: 27}, person_id: {2026: 1}, employment_income: {2026: 18000}, parent_1_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      claimant_inactive: {age: {2026: 56}, person_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 0}}
+      child_inactive: {age: {2026: 3}, person_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      parent_over: {age: {2026: 27}, person_id: {2026: 1}, employment_income: {2026: 52277.86}, parent_1_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      claimant_over: {age: {2026: 56}, person_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_over: {age: {2026: 3}, person_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      parent_october: {age: {2026: 27}, person_id: {2026: 1}, employment_income: {2026: 49539.33}, parent_1_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      claimant_october: {age: {2026: 56}, person_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_october: {age: {2026: 3}, person_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+    marital_units:
+      parent_inactive: {members: [parent_inactive]}
+      claimant_inactive: {members: [claimant_inactive]}
+      child_inactive: {members: [child_inactive]}
+      parent_over: {members: [parent_over]}
+      claimant_over: {members: [claimant_over]}
+      child_over: {members: [child_over]}
+      parent_october: {members: [parent_october]}
+      claimant_october: {members: [claimant_october]}
+      child_october: {members: [child_october]}
+    tax_units:
+      parent_inactive: {members: [parent_inactive]}
+      claimant_inactive: {members: [claimant_inactive, child_inactive]}
+      parent_over: {members: [parent_over]}
+      claimant_over: {members: [claimant_over, child_over]}
+      parent_october: {members: [parent_october]}
+      claimant_october: {members: [claimant_october, child_october]}
+    spm_units:
+      parent_inactive: {members: [parent_inactive, claimant_inactive, child_inactive], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      parent_over: {members: [parent_over, claimant_over, child_over], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      parent_october: {members: [parent_october, claimant_october, child_october], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+    households:
+      parent_inactive: {members: [parent_inactive, claimant_inactive, child_inactive], state_code: {2026: MS}}
+      parent_over: {members: [parent_over, claimant_over, child_over], state_code: {2026: MS}}
+      parent_october: {members: [parent_october, claimant_october, child_october], state_code: {2026: MS}}
+  output:
+    # Limits are $49,539.22 and $52,034.45. October pays 3 x ($400 - $49,000 x 6.5% / 12 rounded).
+    ms_ccpp: [4800, 0, 403.74]
