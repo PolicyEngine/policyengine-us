@@ -24,15 +24,21 @@ class nm_low_income_comprehensive_tax_rebate(Variable):
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nm.tax.income.rebates.low_income
 
-        # PIT-RC lines 13-14 use both spouses' income for the row, but
-        # line 2h counts exemptions on this return. Add in whole cents so
-        # stored float32 amounts at a table boundary stay on that row.
+        # Add in whole cents to preserve income table boundaries.
         income = tax_unit("nm_modified_gross_income", period)
         cents = np.round(income.astype(np.float64) * 100)
         combined = joint_return_amount(tax_unit, period, cents)
         agi = where(combined == cents, income, combined / 100)
         exemptions = tax_unit(
             "nm_low_income_comprehensive_tax_rebate_exemptions", period
+        )
+
+        every_filer_dependent = tax_unit("every_filer_is_dependent_elsewhere", period)
+        eligible = ~every_filer_dependent & (exemptions > 0)
+        # NMSA 7-2-14(A) requires half the joint rebate, so add exemptions
+        # as in 2022 PIT-RC line 3. The 2025 line 3 subtracts the spouse's.
+        exemptions = joint_return_amount(
+            tax_unit, period, where(every_filer_dependent, 0, exemptions)
         )
 
         rebate = select(
@@ -59,10 +65,4 @@ class nm_low_income_comprehensive_tax_rebate(Variable):
             p.divisor,
             1,
         )
-        # NMSA 7-2-14(A) allows the rebate only to a resident "who is not a
-        # dependent of another individual"; on a joint return the spouse who
-        # is not may still claim it (PIT-RC). The table starts at one
-        # exemption.
-        every_filer_dependent = tax_unit("every_filer_is_dependent_elsewhere", period)
-        eligible = ~every_filer_dependent & (exemptions > 0)
         return where(eligible, rebate / divisor, 0)

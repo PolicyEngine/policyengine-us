@@ -19797,6 +19797,33 @@ candidates:
   note: 'Statute governs (2026-10-19 rule): PE-US follows the regulation. The guides and the FFY2026 ISD 017 card apply
     110%, and 8.150.620.10 C lets the secretary adjust point values, not the cutoff. Code not yet on main: nm_liheap,
     gov.states.nm.hca.liheap.payment.income_points.low_income_fpg_rate.'
+- id: us-nm:low-income-rebate-separate-return-exemptions
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Do spouses filing separately add or subtract the other spouse's exemptions for the low-income rebate?
+  sources:
+  - kind: statute
+    citation: NMSA 1978, Section 7-2-14(A)
+    url: https://law.justia.com/codes/new-mexico/chapter-7/article-2/section-7-2-14/
+  - kind: form
+    citation: 2022 New Mexico PIT-RC, lines 3 and 14
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/1afc56af-ea90-4d48-82e5-1f9aeb43255a/PITbook2022.pdf#page=58
+  - kind: form
+    citation: 2025 New Mexico PIT-RC, line 3
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf
+  readings:
+    statute: Each eligible spouse receives half the joint rebate. The 2022 form adds lines 2g and 2h on line 3 and halves the rebate on line 14.
+    form: Line 3 of the 2025 form subtracts the spouse's exemptions.
+  example: In 2025, two spouses aged 65 with $13,500 combined have six exemptions and each receives half of $448.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/tax/income/rebates/low_income_comprehensive/nm_low_income_comprehensive_tax_rebate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13749
+  state: open
 - id: us-nm:medical-care-credit-mixed-age-spouses
   program: income-tax
   years:
