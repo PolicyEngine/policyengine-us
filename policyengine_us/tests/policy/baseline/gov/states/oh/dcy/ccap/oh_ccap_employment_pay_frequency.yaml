@@ -1,0 +1,296 @@
+# OAC 5180:2-16-03(J)(3), from August 2026 5180:6-1-03(J)(3): pay received by
+# the week, every two weeks or twice a month loses its cents, is multiplied by
+# 4.3, 2.15 or 2, and loses its cents again. Monthly pay only loses its cents.
+#
+# The families have one parent with a toddler in full-time center care in
+# Franklin County for $9,600 / 12 = $800 a month. The state's ceiling is
+# $292.15 x 52 / 12 = $1,265.98, so the family gets $800 minus its copayment.
+# Monthly guidelines for two: $21,150 / 12 = $1,762.50 through September 2026,
+# $21,640 / 12 = $1,803.33 from October. For three from October:
+# $27,320 / 12 = $2,276.67.
+
+- name: Weekly pay decides eligibility and copayments for four families, with and without the entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &p1
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 31_200 # $600 a week
+        child_support_received: 1_272 # $106 a month
+        oh_ccap_employment_pay_frequency: WEEKLY
+      child1: &c1
+        age: 2
+        is_tax_unit_dependent: true
+        is_disabled: true
+        immigration_status: CITIZEN
+        oh_ccap_provider_type: CENTER
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 9_600
+      parent2: &p2
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 24_960 # $480 a week
+        child_support_received: 1_020 # $85 a month
+        oh_ccap_employment_pay_frequency: WEEKLY
+      child2: &c2
+        <<: *c1
+        is_disabled: false
+      parent3: &p3
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 31_460 # $605 a week
+        oh_ccap_employment_pay_frequency: WEEKLY
+      child3: *c2
+      parent4: {<<: *p1, oh_ccap_employment_pay_frequency: UNSPECIFIED}
+      child4: *c1
+      parent5: {<<: *p2, oh_ccap_employment_pay_frequency: UNSPECIFIED}
+      child5: *c2
+      parent6: {<<: *p3, oh_ccap_employment_pay_frequency: UNSPECIFIED}
+      child6: *c2
+    tax_units:
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+      home3: {members: [parent3, child3]}
+      home4: {members: [parent4, child4]}
+      home5: {members: [parent5, child5]}
+      home6: {members: [parent6, child6]}
+    spm_units:
+      home1: {members: [parent1, child1], oh_ccap_enrolled: false}
+      home2: {members: [parent2, child2], oh_ccap_enrolled: true}
+      home3: {members: [parent3, child3], oh_ccap_enrolled: false}
+      home4: {members: [parent4, child4], oh_ccap_enrolled: false}
+      home5: {members: [parent5, child5], oh_ccap_enrolled: true}
+      home6: {members: [parent6, child6], oh_ccap_enrolled: false}
+    households:
+      home1: {members: [parent1, child1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home2: {members: [parent2, child2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home3: {members: [parent3, child3], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home4: {members: [parent4, child4], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home5: {members: [parent5, child5], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home6: {members: [parent6, child6], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    oh_ccap_countable_income:
+      # 1: $600 x 4.3 = $2,580, plus $106. 2: $480 x 4.3 = $2,064, plus $85.
+      # 3: $605 x 4.3 = $2,601.50, counted as $2,601.
+      # 4: $31,200 / 12 = $2,600, plus $106. 5: $24,960 / 12 = $2,080, plus $85.
+      # 6: $31,460 / 12 = $2,621.67, counted as $2,621.
+      2026-01: [2_686, 2_149, 2_601, 2_706, 2_165, 2_621]
+      2026-10: [2_686, 2_149, 2_601, 2_706, 2_165, 2_621]
+    oh_ccap_income_eligible:
+      # The special needs limit is 150%: $2,643.75, rounded up to $2,644, and
+      # $2,705 from October. The limit for a new family is 145%: $2,556, and
+      # $2,615 from October. An enrolled family may have up to 300%.
+      2026-01: [false, true, false, false, true, false]
+      2026-10: [true, true, true, false, true, false]
+    oh_ccap_copay:
+      # 2 and 5 in January: above 120% ($2,115), so 125%: $2,204 x 0.084 = $185.14.
+      # 1 in October: 150%, $2,705 x 0.0875 = $236.69. 2: at most 120%,
+      # $2,164 x 0.0805 = $174.20. 3: 145%, $2,615 x 0.0875 = $228.81.
+      # 5: $2,165 is above $2,164, so 125%: $2,255 x 0.084 = $189.42.
+      # 4: 155%, $2,796 x 0.0875 = $244.65. 6: 150%, as for 1.
+      2026-10: [237, 174, 229, 245, 189, 237]
+    # 1: 3 x ($800 - $237) = $1,689. 2: 9 x ($800 - $185) + 3 x ($800 - $174) = $7,413.
+    # 3: 3 x ($800 - $229) = $1,713. 5: 9 x ($800 - $185) + 3 x ($800 - $189) = $7,368.
+    oh_ccap: [1_689, 7_413, 1_713, 0, 7_368, 0]
+    # In the other months, 1, 3, 4 and 6 are above that limit and below 200%, $3,525
+    # through September. So they get the Child Care Choice Voucher: the lower of $800 for
+    # a toddler at a center and the $800 charge, for 9, 9, 12 and 12 months.
+    oh_ccvp: [7_200, 0, 7_200, 9_600, 0, 9_600]
+
+- name: An enrolled family of three with $1,000 a week pays the copayment of the band below.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &q1
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 52_000}
+        oh_ccap_employment_pay_frequency: {2026: WEEKLY}
+      child1: &d1
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9_600}
+      sibling1: &s1
+        age: {2026: 14}
+        is_tax_unit_dependent: {2026: true}
+      parent2:
+        <<: *q1
+        oh_ccap_employment_pay_frequency: {2026: UNSPECIFIED}
+      child2: *d1
+      sibling2: *s1
+    tax_units:
+      home1: {members: [parent1, child1, sibling1]}
+      home2: {members: [parent2, child2, sibling2]}
+    spm_units:
+      home1: {members: [parent1, child1, sibling1], oh_ccap_enrolled: true}
+      home2: {members: [parent2, child2, sibling2], oh_ccap_enrolled: true}
+    households:
+      home1: {members: [parent1, child1, sibling1], state_code: {2026: OH}, county_str: {2026: FRANKLIN_COUNTY_OH}}
+      home2: {members: [parent2, child2, sibling2], state_code: {2026: OH}, county_str: {2026: FRANKLIN_COUNTY_OH}}
+  output:
+    # $1,000 x 4.3 = $4,300, at most 190%: $4,325.67, rounded up to $4,326,
+    # x 0.0875 = $378.53. $52,000 / 12 = $4,333.33, counted as $4,333, is in the
+    # 195% band: $4,440 x 0.0875 = $388.50, which rounds up.
+    oh_ccap_countable_income: [4_300, 4_333]
+    oh_ccap_copay: [379, 389]
+    oh_ccap: [421, 411]
+
+- name: Every pay frequency drops the cents of the paycheck and of the monthly amount.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      weekly: {age: {2026: 30}, employment_income: {2026: 31_460}, oh_ccap_employment_pay_frequency: {2026: WEEKLY}}
+      biweekly: {age: {2026: 30}, employment_income: {2026: 31_460}, oh_ccap_employment_pay_frequency: {2026: BIWEEKLY}}
+      semimonthly: {age: {2026: 30}, employment_income: {2026: 24_012}, oh_ccap_employment_pay_frequency: {2026: SEMIMONTHLY}}
+      monthly: {age: {2026: 30}, employment_income: {2026: 24_012}}
+      hourly: {age: {2026: 30}, employment_income: {2026: 31_969.60}, oh_ccap_employment_pay_frequency: {2026: WEEKLY}}
+      cent_below: {age: {2026: 30}, employment_income: {2026: 31_199.48}, oh_ccap_employment_pay_frequency: {2026: WEEKLY}}
+    tax_units: &homes
+      home1: {members: [weekly]}
+      home2: {members: [biweekly]}
+      home3: {members: [semimonthly]}
+      home4: {members: [monthly]}
+      home5: {members: [hourly]}
+      home6: {members: [cent_below]}
+    spm_units: *homes
+    households:
+      home1: {members: [weekly], state_code: {2026: OH}}
+      home2: {members: [biweekly], state_code: {2026: OH}}
+      home3: {members: [semimonthly], state_code: {2026: OH}}
+      home4: {members: [monthly], state_code: {2026: OH}}
+      home5: {members: [hourly], state_code: {2026: OH}}
+      home6: {members: [cent_below], state_code: {2026: OH}}
+  output:
+    # $605 x 4.3 = $2,601.50. $1,210 x 2.15 = $2,601.50. $24,012 / 24 = $1,000.50,
+    # so $1,000 x 2 = $2,000; a twelfth is $2,001. 40 hours at $15.37 are $614.80,
+    # so $614 x 4.3 = $2,640.20. $599.99 a week counts as $599 x 4.3 = $2,575.70.
+    oh_ccap_countable_income: [2_601, 2_601, 2_000, 2_001, 2_640, 2_575]
+
+- name: Weekly pay on either side of the limit for a new family of two.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: {2026: 30}, employment_income: {2026: 31_616}, oh_ccap_employment_pay_frequency: {2026: WEEKLY}}
+      child1: {age: {2026: 2}}
+      parent2: {age: {2026: 30}, employment_income: {2026: 31_668}, oh_ccap_employment_pay_frequency: {2026: WEEKLY}}
+      child2: {age: {2026: 2}}
+    tax_units: &pairs
+      home1: {members: [parent1, child1]}
+      home2: {members: [parent2, child2]}
+    spm_units: *pairs
+    households:
+      home1: {members: [parent1, child1], state_code: {2026: OH}}
+      home2: {members: [parent2, child2], state_code: {2026: OH}}
+  output:
+    # The limit is $2,615. $608 x 4.3 = $2,614.40 and $609 x 4.3 = $2,618.70.
+    oh_ccap_countable_income: [2_614, 2_618]
+    oh_ccap_income_eligible: [true, false]
+
+- name: The exact support payment comes off the converted wages before the cents drop.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      payer:
+        age: {2026: 30}
+        employment_income: {2026: 31_200}
+        child_support_expense: {2026: 1_205.04}
+        oh_ccap_employment_pay_frequency: {2026: WEEKLY}
+    households:
+      home: {members: [payer], state_code: {2026: OH}}
+  output:
+    # $600 x 4.3 = $2,580. $2,580 - $100.42 = $2,479.58.
+    oh_ccap_countable_income: 2_479
+
+- name: Two earners in one family each use their own pay frequency.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      weekly: {age: {2026: 30}, employment_income: {2026: 31_200}, oh_ccap_employment_pay_frequency: {2026: WEEKLY}}
+      biweekly: {age: {2026: 31}, employment_income: {2026: 18_200}, oh_ccap_employment_pay_frequency: {2026: BIWEEKLY}}
+    households:
+      home: {members: [weekly, biweekly], state_code: {2026: OH}}
+  output:
+    # $600 x 4.3 = $2,580 and $700 x 2.15 = $1,505.
+    oh_ccap_countable_income: 4_085
+
+- name: Wages of a person on SSI don't count, whatever the pay frequency.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        ssi: 800
+        employment_income: {2026: 12_000}
+        oh_ccap_employment_pay_frequency: {2026: WEEKLY}
+    households:
+      home: {members: [parent], state_code: {2026: OH}}
+  output:
+    oh_ccap_countable_income: 0
+
+- name: Business profit beside weekly wages stays an exact twelfth of the year.
+  period: 2026-10
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income: {2026: 31_200}
+        self_employment_income: {2026: 6_100}
+        oh_ccap_employment_pay_frequency: {2026: WEEKLY}
+    households:
+      home: {members: [parent], state_code: {2026: OH}}
+  output:
+    # $600 x 4.3 = $2,580. $6,100 / 12 = $508.333.
+    oh_ccap_countable_income: 3_088.333
+
+- name: The rule of February 2022 converts weekly wages in the same way.
+  period: 2024-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      with_entry: {age: {2024: 30}, employment_income: {2024: 31_200}, oh_ccap_employment_pay_frequency: {2024: WEEKLY}}
+      without_entry: {age: {2024: 30}, employment_income: {2024: 31_200}}
+    tax_units: &two
+      home1: {members: [with_entry]}
+      home2: {members: [without_entry]}
+    spm_units: *two
+    households:
+      home1: {members: [with_entry], state_code: {2024: OH}}
+      home2: {members: [without_entry], state_code: {2024: OH}}
+  output:
+    # $600 x 4.3 = $2,580. The other family has no entry: $31,200 / 12 = $2,600.
+    oh_ccap_countable_income: [2_580, 2_600]
+
+- name: The ordinary family with monthly pay and no entry keeps its subsidy.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 24_000}
+      child:
+        age: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 9_600}
+    households:
+      home: {members: [parent, child], state_code: {2026: OH}, county_str: {2026: FRANKLIN_COUNTY_OH}}
+  output:
+    # $24,000 / 12 = $2,000, in the 115% band: $2,073.83, rounded up to $2,074,
+    # x 0.077 = $159.70. $800 - $160 = $640.
+    oh_ccap_countable_income: 2_000
+    oh_ccap_copay: 160
+    oh_ccap: 640

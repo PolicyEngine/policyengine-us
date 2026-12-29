@@ -1,0 +1,4 @@
+Source: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-400-106
+Extraction: Operative minimum from MCL 400.106(1)(b)(iii), for one- and two-person families.
+
+must be not less than 100% of the payment standards generally used to determine eligibility in the family independence program.

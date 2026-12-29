@@ -12,6 +12,24 @@ metadata:
   breakdown:
   - filing_status
   reference:
+  - title: 2015 Minnesota Schedule M1M, line 1
+    href: https://web.archive.org/web/20161215065750/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_15.pdf#page=1
+  - title: 2016 Minnesota Schedule M1M, line 1
+    href: https://web.archive.org/web/20171025233202/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_16.pdf#page=1
+  - title: 2017 Minnesota Schedule M1M, line 1
+    href: https://web.archive.org/web/20180729072039/http://www.revenue.state.mn.us/Forms_and_Instructions/m1m_17.pdf#page=1
+  - title: Minnesota Statutes 2018, section 290.0131, subdivision 12, tax years through 2018
+    href: https://www.revisor.mn.gov/statutes/2018/cite/290.0131#stat.290.0131.12
+  - title: 2018 Minnesota Schedule M1SA, Worksheet for Line 28, step 6
+    href: https://www.revenue.state.mn.us/sites/default/files/2021-11/m1sa_18.pdf#page=8
+  - title: Minnesota Statutes 2019, section 290.0122, subdivision 2
+    href: https://www.revisor.mn.gov/statutes/2019/cite/290.0122#stat.290.0122.2
+  - title: Minnesota Laws 2019, First Special Session, chapter 6, article 1, section 16
+    href: https://www.revisor.mn.gov/laws/2019/1/Session+Law/Chapter/6/
+  - title: 2019 Minnesota Schedule M1SA, Worksheet for Line 26, step 6
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1sa_19.pdf#page=7
+  - title: 2020 Minnesota Schedule M1SA, Worksheet for Line 26, step 6
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1sa_20.pdf#page=8
   - title: Minnesota Statutes 2021, 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (b), (d), tax year 2021
     href: https://www.revisor.mn.gov/statutes/2021/cite/290.0122#stat.290.0122.2
   - title: Minnesota Statutes 2022, 290.0122 ITEMIZED DEDUCTIONS. Subd. 2 (b), (d), tax year 2022
@@ -40,6 +58,12 @@ metadata:
     href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=1
 
 JOINT:
+  2015-01-01: 184_000
+  2016-01-01: 184_850
+  2017-01-01: 186_350
+  2018-01-01: 190_050
+  2019-01-01: 194_650
+  2020-01-01: 197_850
   2021-01-01: 199_850
   2022-01-01: 206_050
   2023-01-01: 220_650
@@ -48,6 +72,12 @@ JOINT:
   2026-01-01: 244_400
   2027-01-01: 252_350
 HEAD_OF_HOUSEHOLD:
+  2015-01-01: 184_000
+  2016-01-01: 184_850
+  2017-01-01: 186_350
+  2018-01-01: 190_050
+  2019-01-01: 194_650
+  2020-01-01: 197_850
   2021-01-01: 199_850
   2022-01-01: 206_050
   2023-01-01: 220_650
@@ -56,6 +86,12 @@ HEAD_OF_HOUSEHOLD:
   2026-01-01: 244_400
   2027-01-01: 252_350
 SURVIVING_SPOUSE:
+  2015-01-01: 184_000
+  2016-01-01: 184_850
+  2017-01-01: 186_350
+  2018-01-01: 190_050
+  2019-01-01: 194_650
+  2020-01-01: 197_850
   2021-01-01: 199_850
   2022-01-01: 206_050
   2023-01-01: 220_650
@@ -64,6 +100,12 @@ SURVIVING_SPOUSE:
   2026-01-01: 244_400
   2027-01-01: 252_350
 SINGLE:
+  2015-01-01: 184_000
+  2016-01-01: 184_850
+  2017-01-01: 186_350
+  2018-01-01: 190_050
+  2019-01-01: 194_650
+  2020-01-01: 197_850
   2021-01-01: 199_850
   2022-01-01: 206_050
   2023-01-01: 220_650
@@ -72,6 +114,12 @@ SINGLE:
   2026-01-01: 244_400
   2027-01-01: 252_350
 SEPARATE:
+  2015-01-01: 92_000
+  2016-01-01: 92_425
+  2017-01-01: 93_175
+  2018-01-01: 95_025
+  2019-01-01: 97_325
+  2020-01-01: 98_925
   2021-01-01: 99_925
   2022-01-01: 103_025
   2023-01-01: 110_325

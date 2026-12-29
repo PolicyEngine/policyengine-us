@@ -19,3 +19,58 @@
     hud_gross_rent: 500
   output:
     hud_hap: 240
+
+- name: Case 3, the gross rent is above the Georgia DCA standard from September only.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    tenant_pays_utilities: true
+    age: 40
+    employment_income: 12_000
+    pre_subsidy_rent: 8_172
+  output:
+    # $681 rent and a $219 utility allowance, or $900 a month.
+    hud_gross_rent: 10_800
+    # 30% of $12,000, or $300 a month.
+    hud_ttp: 3_600
+    # January to August: rent of 900, below the standard of 970, less 300.
+    # September to December: standard of 873 less 300.
+    hud_hap: 600 * 8 + 573 * 4
+
+- name: Case 4, the gross rent is above the Georgia DCA standard once the kept rate ends.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    county_fips: "13033"
+    zip_code: "30442"
+    bedrooms: 2
+    tenant_pays_utilities: true
+    receives_housing_assistance: true
+    age: 40
+    employment_income: 12_000
+    pre_subsidy_rent: 8_532
+  output:
+    # $711 rent and a $219 utility allowance, or $930 a month.
+    hud_gross_rent: 11_160
+    hud_ttp: 3_600
+    # January to August: rent of 930, below the kept rate of 970, less 300.
+    # September to December: January 2027 rate of 900 less 300.
+    hud_hap: 630 * 8 + 600 * 4
+
+- name: Case 5, an entered maximum subsidy caps the payment of a family in Texas.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    pha_payment_standard: 12_000
+    hud_ttp: 3_600
+    hud_gross_rent: 7_800
+    hud_max_subsidy: 500
+  output:
+    # Without the entry, the rent less the tenant payment gives 7_800 - 3_600 = 4_200.
+    hud_hap: 500

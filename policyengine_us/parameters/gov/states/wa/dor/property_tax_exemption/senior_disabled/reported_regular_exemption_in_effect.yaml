@@ -1,0 +1,16 @@
+description: PolicyEngine calculates the additional regular levy assessed-value exemption for these verified Washington collection years.
+values:
+  0000-01-01: false
+  2024-01-01: true
+  2027-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Washington senior and disabled property tax reported assessment calculation in effect
+  reference:
+    - title: 2023 Washington Laws chapter 147, sections 1 and 2
+      href: https://lawfilesext.leg.wa.gov/biennium/2023-24/Htm/Bills/Session%20Laws/House/1355-S.SL.htm
+    - title: RCW 84.36.381 application notes for 2025 c 200 and 2026 c 163
+      href: https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.381
+    - title: Washington DOR 2024–2026 county income thresholds
+      href: https://dor.wa.gov/sites/default/files/2023-08/Income_ThreshTY24-26.pdf

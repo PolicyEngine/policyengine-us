@@ -1,0 +1,86 @@
+# 26 USC 32(a)(2)(B) compares the taxpayer's own income with the start of the
+# phase-out: $19,520 in 2021 and $19,330 in 2020 for one filer with children. A
+# relative on the return files no joint return, and their income doesn't count.
+
+- name: Laid-off mother with a daughter who earns a little, one grandchild, 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 17_000, 2021: 0}, unemployment_compensation: {2021: 18_000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 0, 2021: 4_000}}
+      child_0: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, child_0]}
+    households:
+      mother: {members: [mother, daughter, child_0], state_code: WA}
+  output:
+    # 34% x 17,000 = 5,780, at most 3,618. The mother's $18,000 is below $19,520.
+    eitc: 3_618
+
+- name: Laid-off mother with a daughter who earns a little, two grandchildren, 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 17_000, 2021: 0}, unemployment_compensation: {2021: 18_000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 0, 2021: 4_000}}
+      child_0: {age: 3, person_id: 3, parent_1_id: 2}
+      child_1: {age: 5, person_id: 4, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, child_0, child_1]}
+    households:
+      mother: {members: [mother, daughter, child_0, child_1], state_code: WA}
+  output:
+    # 40% x 17,000 = 6,800, at most 5,980.
+    eitc: 5_980
+
+- name: Laid-off mother with a daughter who earns a little, three grandchildren, 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 17_000, 2021: 0}, unemployment_compensation: {2021: 18_000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 0, 2021: 4_000}}
+      child_0: {age: 3, person_id: 3, parent_1_id: 2}
+      child_1: {age: 5, person_id: 4, parent_1_id: 2}
+      child_2: {age: 7, person_id: 5, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, child_0, child_1, child_2]}
+    households:
+      mother: {members: [mother, daughter, child_0, child_1, child_2], state_code: WA}
+  output:
+    # 45% x 17,000 = 7,650, at most 6,728.
+    eitc: 6_728
+
+- name: Laid-off mother with a daughter who earns a little, one grandchild, 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 55, person_id: 1, employment_income: {2019: 17_000, 2020: 0}, unemployment_compensation: {2020: 18_000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 0, 2020: 4_000}}
+      child_0: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, child_0]}
+    households:
+      mother: {members: [mother, daughter, child_0], state_code: WA}
+  output:
+    # 34% x 17,000 = 5,780, at most 3,584. The mother's $18,000 is below $19,330.
+    eitc: 3_584
+
+- name: Laid-off daughter files and her retired mother has a small pension, 2021
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {age: 55, person_id: 1, taxable_private_pension_income: {2021: 4_000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: {2019: 17_000, 2021: 5_000}, unemployment_compensation: {2021: 13_000}}
+      child_0: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, child_0]}
+    households:
+      mother: {members: [mother, daughter, child_0], state_code: WA}
+  output:
+    # The daughter's $18,000 is below $19,520, and the mother's $4,000 is hers.
+    eitc: 3_618

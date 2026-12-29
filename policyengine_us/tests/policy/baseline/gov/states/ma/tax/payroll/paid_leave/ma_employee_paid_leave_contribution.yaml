@@ -121,3 +121,114 @@
     ma_employee_paid_leave_contribution: 442.29
     # 60% * 0.70% = 0.42%; 0.42% * 192,300 = 807.66; 807.66 + 442.29 = 1,249.95.
     ma_employer_paid_leave_contribution: 1_249.95
+
+- name: Massachusetts PFML 2019 partial deduction share applies to the October-to-December contribution.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    employment_income: 100_000
+    employer_headcount: 25
+    employer_state_payroll_premium_deduction_share: 0.5
+    state_code: MA
+  output:
+    # 0.13% + 40% * 0.62% = 0.378% for one quarter of the year is 0.0945%;
+    # 0.0945% * 100,000 = 94.50 permitted, of which the employer deducts half.
+    ma_employee_paid_leave_contribution: 47.25
+    # 60% * 0.62% = 0.372% for one quarter is 0.093%; 0.093% * 100,000 = 93.00,
+    # plus the 47.25 the employer does not deduct.
+    ma_employer_paid_leave_contribution: 140.25
+
+- name: Massachusetts PFML applies the full rate to wages paid entirely in Q4 2019.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 20_000
+    ma_paid_leave_2019_q4_wages: 20_000
+  output:
+    # Employee: (0.13% + 40% * 0.62%) * 20,000 = 75.60.
+    ma_employee_paid_leave_contribution: 75.60
+    # Employer: 60% * 0.62% * 20,000 = 74.40.
+    ma_employer_paid_leave_contribution: 74.40
+
+- name: Massachusetts PFML caps wages paid entirely in Q4 2019 at 132900.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 160_000
+    ma_paid_leave_2019_q4_wages: 160_000
+    employer_total_ma_paid_leave_taxable_wages: 132_900
+  output:
+    # min(160,000, 132,900) = 132,900 covered wages.
+    ma_paid_leave_taxable_wages: 132_900
+    # 0.378% * 132,900 = 502.36.
+    ma_employee_paid_leave_contribution: 502.36
+    # 0.372% * 132,900 = 494.39 on each employer path.
+    ma_employer_paid_leave_contribution: 494.39
+    employer_total_additional_state_payroll_tax: 494.39
+
+- name: Massachusetts PFML estimates Q4 2019 wages before applying the cap.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 160_000
+  output:
+    # min(160,000 / 4, 132,900) = 40,000 covered wages.
+    ma_paid_leave_taxable_wages: 40_000
+    # 0.378% * 40,000 = 151.20; 0.372% * 40,000 = 148.80.
+    ma_employee_paid_leave_contribution: 151.20
+    ma_employer_paid_leave_contribution: 148.80
+
+- name: Massachusetts PFML permits withholding the entire medical contribution in 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    employer_headcount: 25
+    employment_income: 10_000
+    gov.states.ma.tax.payroll.paid_leave.family_rate: 0
+  output:
+    # Medical only: 100% * 0.18% * 10,000 = 18.00. Employer pays 0%.
+    ma_employee_paid_leave_contribution: 18
+    ma_employer_paid_leave_contribution: 0
+
+- name: Massachusetts estimates Q4 wages for each worker with missing wages.
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        employment_income: 20_000
+        employer_headcount: 25
+        ma_paid_leave_2019_q4_wages: 20_000
+        employer_total_ma_paid_leave_taxable_wages: 20_000
+      b:
+        employment_income: 20_000
+        employer_headcount: 25
+        employer_total_taxable_earnings_for_social_security: 20_000
+    households:
+      ma: {members: [a, b], state_code: MA}
+  output:
+    # A supplies 20,000. B has 20,000 / 4 = 5,000 in estimated Q4 pay.
+    # Employee pays 0.13% + 40% * 0.62% = 0.378%.
+    ma_employee_paid_leave_contribution: [75.60, 18.90]
+    # Employer pays 60% * 0.62% = 0.372%.
+    ma_employer_paid_leave_contribution: [74.40, 18.60]
+    employer_total_additional_state_payroll_tax: [74.40, 18.60]
+
+- name: Massachusetts reports estimated and explicitly zero Q4 wages.
+  period: 2019
+  input:
+    people:
+      a: {employment_income: 160_000}
+      b: {employment_income: 160_000, ma_paid_leave_2019_q4_wages: 0}
+    households:
+      ma: {members: [a, b], state_code: MA}
+  output:
+    # A's even-pay estimate is 160,000 / 4 = 40,000. B reports zero.
+    ma_paid_leave_2019_q4_wages: [40_000, 0]

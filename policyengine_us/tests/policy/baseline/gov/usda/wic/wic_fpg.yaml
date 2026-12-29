@@ -58,3 +58,37 @@
     current_pregnancies: 2
   output:
     wic_fpg: 1_830
+
+- name: Case 8, a Georgia caregiver and own child have a two-person guideline when a foster child shares their home.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {}
+      child: {}
+      foster_child:
+        is_in_foster_care: true
+    spm_units:
+      family:
+        members: [adult, child, foster_child]
+    households:
+      household:
+        members: [adult, child, foster_child]
+        state_code: {2026: GA}
+  output:
+    wic_fpg: 1_803.33
+
+- name: Case 9, a Georgia caregiver's pregnancy still counts when a foster child shares the home.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      caregiver: {age: 30, is_pregnant: true}
+      own_child: {age: 2}
+      foster_child: {age: 4, is_in_foster_care: true}
+    spm_units:
+      family: {members: [caregiver, own_child, foster_child]}
+    households:
+      household: {members: [caregiver, own_child, foster_child], state_code: GA}
+  output:
+    wic_fpg: 2_276.67  # Three people: $27,320 / 12

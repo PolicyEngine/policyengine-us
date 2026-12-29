@@ -226,6 +226,8 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                     v_obj, "is_deleted", False
                 ):
                     return val
+                if v_obj.definition_period != year.unit:
+                    return val
                 try:
                     ab = parameters(year).gov.abolitions
                     if var_name in ab and bool(ab[var_name]):
@@ -270,6 +272,8 @@ class ok_medicaid_ltss_income_trust_invalid(Variable):
                 if getattr(v_obj, "is_neutralized", False) or getattr(
                     v_obj, "is_deleted", False
                 ):
+                    return False
+                if v_obj.definition_period != p_check.unit:
                     return False
                 try:
                     ab = parameters(p_check).gov.abolitions
