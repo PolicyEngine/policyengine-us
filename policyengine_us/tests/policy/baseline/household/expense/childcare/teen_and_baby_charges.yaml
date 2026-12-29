@@ -71,3 +71,71 @@
   output:
     # 20 percent of $3,000, the limit for one.
     cdcc: [600, 600]
+
+- name: Only the qualifying child's care counts on each unrelated return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer0: {age: 48, person_id: 1, employment_income: 60000, is_tax_unit_head: true}
+      teen0: {age: 17, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500}
+      baby0: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2}
+      older0: {age: 14, person_id: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+      filer1: {age: 48, person_id: 11, employment_income: 60000, is_tax_unit_head: true}
+      teen1: {age: 17, person_id: 12, is_tax_unit_dependent: true, is_parent: true, pre_subsidy_childcare_expenses: 500}
+      baby1: {age: 1, person_id: 13, is_tax_unit_dependent: true}
+      older1: {age: 14, person_id: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+      filer2: {age: 48, person_id: 21, employment_income: 40000, is_tax_unit_head: true}
+      teen2: {age: 16, person_id: 22, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby2: {age: 1, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 22}
+      sibling2: {age: 2, person_id: 24, is_tax_unit_dependent: true, parent_2_id: 22, pre_subsidy_childcare_expenses: 500}
+      filer3: {age: 48, person_id: 31, employment_income: 60000, is_tax_unit_head: true}
+      teen3: {age: 17, person_id: 32, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby3: {age: 1, person_id: 33, is_tax_unit_dependent: true, parent_1_id: 32, pre_subsidy_childcare_expenses: 500}
+      filer4: {age: 48, person_id: 41, employment_income: 60000, is_tax_unit_head: true}
+      teen4: {age: 17, person_id: 42, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby4: {age: 1, person_id: 43, is_tax_unit_dependent: true, parent_1_id: 42, pre_subsidy_childcare_expenses: 0}
+      filer5: {age: 48, person_id: 51, employment_income: 60000, is_tax_unit_head: true}
+      teen5: {age: 17, person_id: 52, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby5: {age: 1, person_id: 53, is_tax_unit_dependent: true, parent_1_id: 52}
+      filer6: {age: 48, person_id: 61, employment_income: 60000, is_tax_unit_head: true}
+      teen6: {age: 17, person_id: 62, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby6: {age: 1, person_id: 63, is_tax_unit_dependent: true, parent_1_id: 62}
+      filer7: {age: 48, person_id: 71, employment_income: 60000, is_tax_unit_head: true}
+      teen7: {age: 17, person_id: 72, is_tax_unit_dependent: true, is_parent: true, pre_subsidy_childcare_expenses: 500}
+      baby7: {age: 1, person_id: 73, is_tax_unit_dependent: true, parent_1_id: 71}
+      older7: {age: 14, person_id: 74, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+    tax_units:
+      linked: {members: [filer0, teen0, baby0, older0], tax_unit_childcare_expenses: 2500}
+      flag: {members: [filer1, teen1, baby1, older1], tax_unit_childcare_expenses: 2500}
+      siblings: {members: [filer2, teen2, baby2, sibling2], tax_unit_childcare_expenses: 3500}
+      charged: {members: [filer3, teen3, baby3], tax_unit_childcare_expenses: 3500}
+      free: {members: [filer4, teen4, baby4], tax_unit_childcare_expenses: 3000}
+      blank: {members: [filer5, teen5, baby5], tax_unit_childcare_expenses: 3000}
+      unpaid: {members: [filer6, teen6, baby6], tax_unit_childcare_expenses: 0}
+      different: {members: [filer7, teen7, baby7, older7], tax_unit_childcare_expenses: 2500}
+    spm_units:
+      linked: {members: [filer0, teen0, baby0, older0], child_care_subsidies: 0}
+      flag: {members: [filer1, teen1, baby1, older1], child_care_subsidies: 0}
+      siblings: {members: [filer2, teen2, baby2, sibling2], child_care_subsidies: 0}
+      charged: {members: [filer3, teen3, baby3], child_care_subsidies: 0}
+      free: {members: [filer4, teen4, baby4], child_care_subsidies: 0}
+      blank: {members: [filer5, teen5, baby5], child_care_subsidies: 0}
+      unpaid: {members: [filer6, teen6, baby6], child_care_subsidies: 0}
+      different: {members: [filer7, teen7, baby7, older7], child_care_subsidies: 0}
+    households:
+      linked: {members: [filer0, teen0, baby0, older0], state_code: FL}
+      flag: {members: [filer1, teen1, baby1, older1], state_code: FL}
+      siblings: {members: [filer2, teen2, baby2, sibling2], state_code: FL}
+      charged: {members: [filer3, teen3, baby3], state_code: FL}
+      free: {members: [filer4, teen4, baby4], state_code: FL}
+      blank: {members: [filer5, teen5, baby5], state_code: FL}
+      unpaid: {members: [filer6, teen6, baby6], state_code: FL}
+      different: {members: [filer7, teen7, baby7, older7], state_code: FL}
+  output:
+    # IRC §21(b)(2)(A)(ii). By ID or flag, ($2,500 - $2,000) x 20% = $100.
+    # Two siblings, one blank, give ($500 + $3,000) x 22% = $770.
+    # One baby's $500, free care and blank give $100, $0 and $600 at 20%.
+    # No taxpayer payment or a flag beside another parent's baby gives $0.
+    cdcc_qualifying_childcare_expenses: [500, 500, 3500, 500, 0, 3000, 0, 0]
+    cdcc: [100, 100, 770, 100, 0, 600, 0, 0]

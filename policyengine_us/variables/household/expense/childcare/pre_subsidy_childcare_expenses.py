@@ -27,11 +27,15 @@ class pre_subsidy_childcare_expenses(Variable):
         "if unable to care for themselves. A charge on a dependent unable to "
         "care for themselves is for their own care. If the dependent pays, "
         "enter only the filer's payments in tax_unit_childcare_expenses. "
-        "A parent able to care for themselves, "
-        "including a teen identified by is_parent, a positive "
-        "own_children_in_household count or a child's parent ID, can report "
-        "the family bill. As with an SPM unit total or another adult payer, "
-        "the model then treats the bill as care for qualifying individuals. "
+        "Enter zero there if someone else paid it all. A positive "
+        "own_children_in_household count still permits a family bill. "
+        "For the federal credit (IRC §21, IRS Publication 503), a dependent "
+        "teen's charge counts once for a qualifying child under 13 on the "
+        "return who names the teen as parent, or an unlinked child when "
+        "only is_parent identifies the teen. Leave the child's charge blank "
+        "(negative zero) for this treatment. Enter zero for free care. "
+        "In 2025, excluding another teen's $2,000 at 20% cuts the credit "
+        "by $400. Counting $3,000 for a blank sibling at 22% adds $660. "
         "Enter separate charges when only some care qualifies and care days "
         "for each child attending in Wyoming."
     )
@@ -135,7 +139,7 @@ def get_childcare_bill(spm_unit, period, minors_only=False):
     return bill
 
 
-def childcare_charge_allocation(tax_unit, period):
+def childcare_charge_allocation(tax_unit, period, *, federal=False):
     """Return which bills support a ceiling, an exact split, and the unassigned amount."""
     person = tax_unit.members
     name = "pre_subsidy_childcare_expenses"
@@ -168,6 +172,13 @@ def childcare_charge_allocation(tax_unit, period):
         | ((linked > 0) & (linked_with_charge == 0))
         | (person("is_parent", period) & (linked == 0) & ~other_charge)
     )
+    if federal:
+        # Only the independent own-child count lets a dependent minor
+        # report a pooled bill. The CDCC assigns other teen charges itself.
+        dependent = person("is_tax_unit_dependent", period)
+        parent = parent & (
+            ~dependent | (person("own_children_in_household", period) > 0)
+        )
     # IRC 21(b)(2): either filer can pay even when unable to care for
     # themselves. A dependent in that position has a charge for their care.
     payer = person("is_tax_unit_head_or_spouse", period) | (
