@@ -9,8 +9,7 @@
 # income to the nearest dollar before reading them. The $150 band begins above 42%
 # SMI per the operational fee charts; the State Plan summary's "43%" is superseded.
 # TANF/NEON (is_tanf_enrolled) and homelessness waive the family copay.
-# From July 2024 CPS/foster placements are exempt separately. An ordinary
-# child in the same home can still owe a copay.
+# A CPS/foster placement or protective services for an eligible child waives it too.
 # Family of 3, period 2025-01 -> monthly SMI = 6_721.82.
 
 - name: Income below 33% SMI yields a zero copay.
@@ -336,7 +335,7 @@
 
 # A child receiving protective services with both parent IDs unknown stays
 # in the ordinary income group. The waiver still applies when that child is
-# eligible for care and there are no other eligible children owing a copay.
+# eligible for care.
 
 - name: A child receiving/needing protective services waives the copay.
   period: 2025-01
@@ -1652,7 +1651,7 @@
     # $35,523 / 12 = $2,960.25 rounds to $2,960, the last dollar in the $90 band.
     nv_ccdp_copay: 90
 
-- name: In July 2024 a foster placement leaves the ordinary pair on the two-person copay chart.
+- name: In July 2024 a foster placement waives the copay of the ordinary pair.
   period: 2024-07
   absolute_error_margin: 0.01
   input:
@@ -1669,6 +1668,6 @@
     households:
       home: {members: [adult, own, foster], state_code: {2024: NV}}
   output:
-    # Exclude the placement and its $1,000/month. The two-person chart
-    # charges 1% from $1,977 through $2,309, so $2,000 costs $20.
-    nv_ccdp_copay: 20
+    # The two-person chart charges 1% from $1,977 through $2,309, $20 on
+    # $2,000, but the placement waives the household's copay.
+    nv_ccdp_copay: 0

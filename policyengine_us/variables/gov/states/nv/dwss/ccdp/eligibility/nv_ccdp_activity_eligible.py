@@ -48,10 +48,17 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
         return spm_unit.project(ordinary)
 
     # MS 216.4: verify the foster or CPS caretakers' purpose of care.
-    # A shared return alone cannot establish a caretaker. Use the licensed
-    # parents in this home or an explicit determination of approved activity.
+    # The group is a child placed with a licensed family (MS 216.4.3), so the
+    # placement already implies the license. Use the parents entered as
+    # licensed. If the home enters none, use the filers who claim the child.
     active, covered = _activity_status(person, period, _minor_parents(person, period))
-    caretaker = person("is_licensed_foster_parent", period) & ~placed
+    licensed = person("is_licensed_foster_parent", period) & ~placed
+    claimant = (
+        person.tax_unit.any(placed)
+        & person("is_tax_unit_head_or_spouse", period.this_year)
+        & ~placed
+    )
+    caretaker = where(spm_unit.project(spm_unit.any(licensed)), licensed, claimant)
     verified = spm_unit.any(caretaker & active) & ~spm_unit.any(caretaker & ~covered)
     verified |= spm_unit("meets_ccdf_activity_test", period.this_year)
     waiver = person("nv_ccdp_protective_care_activity_waiver", period)

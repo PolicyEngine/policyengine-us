@@ -545,7 +545,7 @@
     # placement has $0 income and gets its $14,400 / 12 / 2 = $600 share.
     nv_ccdp: 600
 
-- name: The ordinary care group owes its copay alongside an exempt foster placement.
+- name: A foster placement waives the copay of the household's own child too.
   period: 2026-01
   input:
     people:
@@ -557,10 +557,10 @@
     households:
       home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
   output:
-    # $24,000 / 12 = $2,000 falls in the traditional two-person $90 band.
-    # The placement is exempt. Total = $600 - $90 + $600 = $1,110.
-    nv_ccdp_copay: 90
-    nv_ccdp: 1110
+    # $24,000 / 12 = $2,000 falls in the traditional two-person $90 band,
+    # but the placement waives the household's copay. $600 + $600 = $1,200.
+    nv_ccdp_copay: 0
+    nv_ccdp: 1200
 
 - name: Equal explicit charges stay with each child even if hours are missing.
   period: 2026-01
@@ -625,7 +625,7 @@
     nv_ccdp_eligible: true
     nv_ccdp: 600
 
-- name: An ordinary copay cannot reduce a foster placement payment.
+- name: Each child's own charge is paid whole beside a foster placement.
   period: 2026-01
   input:
     people:
@@ -637,9 +637,8 @@
     households:
       home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
   output:
-    # The traditional group's $50 charge minus its $90 copay floors
-    # at zero. The placement still receives $7,200 / 12 = $600.
-    nv_ccdp: 600
+    # The placement waives the copay. $7,200 / 12 + $600 / 12 = $650.
+    nv_ccdp: 650
 
 - name: Placement income stays out of the ordinary income test.
   period: 2026-01
@@ -654,8 +653,8 @@
       home: {members: [adult, foster, own], state_code: NV, county: CLARK_COUNTY_NV}
   output:
     # The ordinary pair's $2,000 is under $2,339. The foster child's $2,200
-    # is above $1,789. The ordinary payment is $600 minus the $90 copay.
-    nv_ccdp: 510
+    # is above $1,789. The ordinary payment is $600 without a copay.
+    nv_ccdp: 600
 
 - name: A pooled toddler bill stays intact beside an unrelated itemized home.
   period: 2026-01
@@ -678,7 +677,7 @@
     # Both earn $1,500 a month, inside the zero copay band.
     nv_ccdp: [600, 1600]
 
-- name: A working tax filer alone cannot establish placement activity.
+- name: A working filer who claims a foster child passes with the license left blank.
   period: 2026-01
   input:
     people:
@@ -691,8 +690,9 @@
     households:
       home: {members: [filer, foster], state_code: NV, county: CLARK_COUNTY_NV}
   output:
-    # $7,200 / 12 = $600, but no verified caretaker activity or waiver.
-    nv_ccdp: 0
+    # MS 216.4.3 places foster children with licensed families, and the
+    # filer works. The child's own income is $0. $7,200 / 12 = $600.
+    nv_ccdp: 600
 
 - name: The month of care determines the thirteenth and nineteenth birthday cutoffs.
   period: 2026

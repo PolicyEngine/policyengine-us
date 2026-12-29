@@ -85,26 +85,17 @@ class nv_ccdp_copay(Variable):
         if period.start >= instant("2024-07-01"):
             is_eligible_child = nv_ccdp_child_in_month(person, period, parameters)
             placed = person("nv_ccdp_protective_care_group", period) > 0
-            # Keep the existing protective-services copay waiver when both
-            # IDs are unknown, without excluding the family's income.
-            year = period.this_year
-            protected_without_ids = (
-                person("receives_or_needs_protective_services", year)
-                & (person("parent_1_id", year) == 0)
-                & (person("parent_2_id", year) == 0)
-            )
-            exempt = placed | protected_without_ids
-            # nv_ccdp subtracts this copay only from ordinary reimbursements.
-            # A placement cannot waive an ordinary child's share in a mixed home.
-            has_exempt_child = spm_unit.any(is_eligible_child & exempt)
-            has_paying_child = spm_unit.any(is_eligible_child & ~exempt)
-            protective_waiver = has_exempt_child & ~has_paying_child
         else:
-            # Before July 2024 the protective-care waiver covered the family.
             is_eligible_child = person("nv_ccdp_eligible_child", period)
-            protective = person("is_in_foster_care", period) | person(
-                "receives_or_needs_protective_services", period.this_year
-            )
-            protective_waiver = spm_unit.any(is_eligible_child & protective)
+            placed = False
+        # MS 163 and State Plan Section 3.3.1 waive the copay of a household with
+        # a child placed with it or a family that receives protective services,
+        # its other children included.
+        protective = (
+            placed
+            | person("is_in_foster_care", period)
+            | person("receives_or_needs_protective_services", period.this_year)
+        )
+        protective_waiver = spm_unit.any(is_eligible_child & protective)
         is_homeless = spm_unit.household("is_homeless", period.this_year)
         return where(is_tanf_enrolled | protective_waiver | is_homeless, 0, copay)
