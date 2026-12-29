@@ -1,0 +1,1 @@
+SNAP now recognizes qualifying state supplements for people who meet SSI blindness or disability criteria even when their income rules out federal SSI. For a California renter with a $1,100 monthly pension, $400.50 monthly rent including utilities and $100 in monthly medical expenses, 2026 SNAP rises from $291 to $2,622.

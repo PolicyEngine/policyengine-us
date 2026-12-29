@@ -1,0 +1,147 @@
+# 7 CFR 271.2, Elderly or disabled member (3), and WIC 12150.
+# CA independent living: $1,100 - $20 = $1,080 countable, above the $994
+# federal rate. $1,233.94 - $1,080 = $153.94 SSP. SNAP counts both payments.
+# Utilities are included in the $4,806 annual rent ($400.50/month).
+# $100 medical costs exceed $35, so California allows its $150 standard.
+# FY 2026: $1,253.94 - $209 - $150 = $894.94 before shelter.
+# $400.50 + $663 - $447.47 = $616.03 excess. Net $278.91 rounds to $279.
+# $298 - ceil(0.30 * $279) = $214.
+# FY 2027 (CDSS I-40-26): $1,253.94 - $217 - $150 = $886.94.
+# $400.50 + $686 - $443.47 = $643.03 excess. Net $243.91 rounds to $244.
+# $306 - ceil(0.30 * $244) = $232. Calendar 2026: 9 * $214 + 3 * $232 = $2,622.
+- name: California supplement alone qualifies a disabled renter for SNAP deductions
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &renter
+    state_code: CA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 13_200
+    rent: 4_806
+    tenant_pays_utilities: false
+    other_medical_expenses: 1_200
+  output:
+    ssi: 0
+    ca_state_supplement_person:
+      2026-01: 153.94
+    is_usda_disabled: true
+    snap_excess_medical_expense_deduction:
+      2026-01: 150
+    snap_utility_allowance:
+      2026-01: 663
+      2026-10: 686
+    snap: 2_622
+
+- name: California pension one cent over the supplement limit
+  period: 2026
+  input:
+    <<: *renter
+    pension_income: 15_047.40  # 12 * ($1,233.94 + $20 + $0.01)
+  output:
+    ssi: 0
+    ca_state_supplement_person: 0
+    is_usda_disabled: false
+
+- name: California renter without a disability
+  period: 2026
+  input:
+    state_code: CA
+    age: 45
+    pension_income: 13_200
+    rent: 4_806
+    tenant_pays_utilities: false
+    other_medical_expenses: 1_200
+  output:
+    ca_state_supplement_person: 0
+    is_usda_disabled: false
+
+- name: California renter receiving federal SSI still qualifies
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    pension_income: 10_800
+  output:
+    # $994 - ($900 - $20) = $114 SSI. Gross remains $1,253.94.
+    ssi: 1_368
+    ca_state_supplement_person: 2_879.28
+    is_usda_disabled: true
+    snap: 2_622
+
+- name: Declining the supplement leaves the same renter without the deductions
+  period: 2026
+  input:
+    <<: *renter
+    takes_up_ssi_if_eligible: false
+  output:
+    ca_state_supplement_person: 0
+    is_usda_disabled: false
+    # Net $891 then $883. 9 * ($298 - $268) + 3 * ($306 - $265).
+    snap: 393
+
+- name: New Jersey blind recipient with only a state payment
+  period: 2026
+  input:
+    state_code: NJ
+    age: 45
+    is_blind: true
+    pension_income: 12_240
+  output:
+    ssi: 0
+    # POMS SI 01415.058 J, ($31.25 - ($1,000 - $994)) * 12.
+    nj_ssp: 303
+    is_usda_disabled: true
+
+- name: New York disabled recipient with only a state payment
+  period: 2026
+  input:
+    state_code: NY
+    age: 45
+    meets_ssi_disability_criteria: true
+    pension_income: 12_240
+  output:
+    ssi: 0
+    # Living alone, ($87 - ($1,000 - $994)) * 12.
+    ny_ssp: 972
+    is_usda_disabled: true
+
+- name: Separate California households retain their own computed supplements and SNAP
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: &person
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 13_200
+        rent: 4_806
+        other_medical_expenses: 1_200
+      second:
+        <<: *person
+        pension_income: 10_800
+    spm_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    households:
+      one: {members: [first], state_code: CA, tenant_pays_utilities: false}
+      two: {members: [second], state_code: CA, tenant_pays_utilities: false}
+  output:
+    ssi: [0, 1_368]
+    ca_state_supplement_person: [1_847.28, 2_879.28]
+    is_usda_disabled: [true, true]
+    snap: [2_622, 2_622]
+
+- name: A supplement based on age alone does not establish disability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 67
+    pension_income: 13_200
+  output:
+    ssi: 0
+    ca_state_supplement_person: 1_847.28
+    is_usda_disabled: false
+    is_usda_elderly: true

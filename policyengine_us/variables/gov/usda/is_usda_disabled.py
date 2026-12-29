@@ -8,7 +8,8 @@ class is_usda_disabled(Variable):
     documentation = (
         "Meets the benefit-receipt half of the SNAP 'elderly or disabled "
         "member' definition (7 CFR 271.2), which counts any SSI receipt, "
-        "whether based on age, blindness, or disability."
+        "whether based on age, blindness, or disability. Paragraph (3) also "
+        "counts state supplements based on SSI blindness or disability."
     )
     label = "USDA disabled status"
     reference = "https://www.ecfr.gov/current/title-7/section-271.2"
@@ -19,4 +20,15 @@ class is_usda_disabled(Variable):
         # and amount entries (ssi, social_security_disability) count when
         # positive over the period.
         received = [add(person, period, [program]) > 0 for program in programs]
-        return np.logical_or.reduce(received)
+        qualifies = np.logical_or.reduce(received)
+        blind_or_disabled = person("is_blind", period) | person(
+            "is_ssi_disabled", period
+        )
+        if not np.any(blind_or_disabled & ~qualifies):
+            return qualifies
+
+        supplements = parameters(period).gov.usda.state_supplement_programs
+        receives_supplement = np.logical_or.reduce(
+            [add(person, period, [program]) > 0 for program in supplements]
+        )
+        return qualifies | (blind_or_disabled & receives_supplement)
