@@ -1359,3 +1359,97 @@
         members: [p1, p2, p3]
         is_married: true
   output: {tn_ff: 4116}
+
+- name: Two earners each take the disregard with or without an excluded grown child
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, takes_up_ssi_if_eligible: false, employment_income: 12000, own_children_in_household: 3}
+      p2: {age: 41, takes_up_ssi_if_eligible: false, employment_income: 12000, own_children_in_household: 3}
+      p3: {age: 5, takes_up_ssi_if_eligible: false}
+      p4: {age: 8, takes_up_ssi_if_eligible: false}
+      p5: {age: 20, takes_up_ssi_if_eligible: false}
+      p6: {age: 40, takes_up_ssi_if_eligible: false, employment_income: 12000, own_children_in_household: 2}
+      p7: {age: 41, takes_up_ssi_if_eligible: false, employment_income: 12000, own_children_in_household: 2}
+      p8: {age: 5, takes_up_ssi_if_eligible: false}
+      p9: {age: 8, takes_up_ssi_if_eligible: false}
+    spm_units:
+      g1: {members: [p1, p2, p3, p4, p5]}
+      g2: {members: [p6, p7, p8, p9]}
+    households:
+      g1: {members: [p1, p2, p3, p4, p5], state_code: TN}
+      g2: {members: [p6, p7, p8, p9], state_code: TN}
+  output:
+    # Four members in each home. 12 x ($1,752 - 2 x $750) under .16(1)(c)5.
+    tn_ff: [3024, 3024]
+
+- name: Absent parents and a grantee spouse, incomplete links, and a lone aunt
+  period: 2026
+  input:
+    people:
+      p1: {age: 60, takes_up_ssi_if_eligible: false, person_id: 1}
+      p2: {age: 58, takes_up_ssi_if_eligible: false, person_id: 2, immigration_status: UNDOCUMENTED, employment_income: 20400}
+      p3: {age: 5, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 8, parent_2_id: 9}
+      p4: {age: 60, takes_up_ssi_if_eligible: false, person_id: 1}
+      p5: {age: 58, takes_up_ssi_if_eligible: false, person_id: 2, immigration_status: UNDOCUMENTED, employment_income: 18000}
+      p6: {age: 5, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 8, parent_2_id: 9}
+      p7: {age: 60, takes_up_ssi_if_eligible: false, person_id: 1}
+      p8: {age: 58, takes_up_ssi_if_eligible: false, person_id: 2, immigration_status: UNDOCUMENTED, employment_income: 18000}
+      p9: {age: 5, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 8}
+      p10: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 24000}
+      p11: {age: 5, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 8, parent_2_id: 9}
+    spm_units:
+      g1: {members: [p1, p2, p3]}
+      g2: {members: [p4, p5, p6]}
+      g3: {members: [p7, p8, p9]}
+      g4: {members: [p10, p11]}
+    households:
+      g1: {members: [p1, p2, p3], state_code: TN}
+      g2: {members: [p4, p5, p6], state_code: TN}
+      g3: {members: [p7, p8, p9], state_code: TN}
+      g4: {members: [p10, p11], state_code: TN}
+    families:
+      g1: {members: [p1, p2, p3], is_married: true}
+      g2: {members: [p4, p5, p6], is_married: true}
+      g3: {members: [p7, p8, p9], is_married: true}
+      g4: {members: [p10, p11]}
+  output:
+    # .13(7)(f) nets $1,450 or $1,250 against $1,370. Last two get $343 or $244 monthly.
+    tn_ff: [0, 1440, 4116, 2928]
+
+- name: Deeming allowance for a grown dependent requires supplied tax roles
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 22800, tax_unit_role_input: HEAD}
+      p2: {age: 8, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      p3: {age: 19, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 1, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      p4: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, immigration_status: UNDOCUMENTED, employment_income: 22800}
+      p5: {age: 8, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 1}
+      p6: {age: 19, takes_up_ssi_if_eligible: false, person_id: 3, parent_1_id: 1, is_full_time_student: true}
+    spm_units:
+      g1: {members: [p1, p2, p3]}
+      g2: {members: [p4, p5, p6]}
+    households:
+      g1: {members: [p1, p2, p3], state_code: TN}
+      g2: {members: [p4, p5, p6], state_code: TN}
+    tax_units:
+      g1: {members: [p1, p2, p3]}
+      g2: {members: [p4, p5, p6]}
+  output:
+    # .13(7)(d) subtracts $1,370 or $976 from $1,750. Grants are $244 or $202 monthly.
+    tn_ff: [2928, 2424]
+
+- name: Disabled parent without SSI
+  period: 2026
+  input:
+    people:
+      p1: {age: 40, takes_up_ssi_if_eligible: false, person_id: 1, is_disabled: true}
+      p2: {age: 5, takes_up_ssi_if_eligible: false, person_id: 2, parent_1_id: 1}
+    spm_units:
+      g1: {members: [p1, p2]}
+    households:
+      g1: {members: [p1, p2], state_code: TN}
+  output:
+    # .20(1)(d)4 adds $100 to $343 for twelve months.
+    tn_ff: 5316
