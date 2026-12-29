@@ -46,9 +46,9 @@
     households:
       home: {members: [parent, older, younger], state_code: WY}
   output:
-    # While the older child is 17, the support can be their own. It counts in December.
-    # 6 * $541 + 5 * $563 + ($563 - $300) = $6,324.
-    wy_power: 6_324
+    # While the older child is a dependent child, the support can be their own. A pupil
+    # who turns 18 in December still is one: 6 * $541 + 6 * $563 = $6,624.
+    wy_power: 6_624
 
 - name: A parent on SSI receives support for a member beside another child on SSI
   period: 2026

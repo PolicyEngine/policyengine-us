@@ -3,8 +3,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
 )
 from policyengine_us.variables.gov.states.wy.dfs.power.income.wy_power_student_earnings_exempt import (
-    _entered,
-    _full_time_pupil,
+    secondary_pupil,
 )
 
 
@@ -15,17 +14,7 @@ def _receives_ssi(person, period):
 def _dependent_child(person, period, parameters, age=None):
     # W.S. 42-2-104(b), as in wy_power_parent_of_ssi_child.
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    year = period.this_year
-    student = person("is_in_secondary_school", year)
-    # Without an own answer, a pupil who turns 18 from September on is taken to
-    # finish the school year.
-    august = year.first_month.offset(7, "month")
-    turns_18_later = (person("age", year) < 18) & (person("age_in_month", august) < 18)
-    student = student | (
-        turns_18_later
-        & ~_entered(person, "is_in_secondary_school", year)
-        & _full_time_pupil(person, period)
-    )
+    student = secondary_pupil(person, period)
     if age is None:
         age = person("age_in_month", period)
     return age < where(student, p.student, p.non_student)
@@ -56,9 +45,12 @@ class wy_power_unit_member(Variable):
         "Under W.S. 42-2-104(b), enter monthly_age across a birthday. "
         "For an 18-year-old pupil, enter is_in_secondary_school as true "
         "even on a separate return. Zero wages and full-time college attendance "
-        "do not establish secondary attendance. Blank and false both use the "
-        "nonstudent limit, but a blank pupil whose yearly age is 17 and who "
-        "turns 18 from September on stays a dependent child through December. "
+        "do not establish secondary attendance. Without an entry, a pupil who "
+        "turns 18 from September on, or from June on with a yearly age of 17, "
+        "stays a dependent child through December. Enter is_full_time_student "
+        "or is_in_k12_school as false for a school leaver. False for "
+        "is_in_secondary_school counts "
+        "as a blank. A pupil who turns 19 before June is no dependent child. "
         "Before 18, a pupil's wages count only if is_full_time_student or "
         "is_in_k12_school is false. "
         "If overriding wy_power_unit_member, enter a value "

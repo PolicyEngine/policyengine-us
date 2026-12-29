@@ -43,6 +43,26 @@ def _full_time_pupil(person, period):
     )
 
 
+def secondary_pupil(person, period):
+    """Whether a child of 18 is still in high school and will finish before 19.
+
+    W.S. 42-2-104(b). Without an answer, a pupil who turns 18 late enough in the
+    year is taken to be in the last grade until December.
+    """
+    year = period.this_year
+    in_may = person("age_in_month", year.first_month.offset(4, "month"))
+    in_august = person("age_in_month", year.first_month.offset(7, "month"))
+    # Who turns 19 before June can't finish high school in June before 19.
+    entered = person("is_in_secondary_school", year) & (in_may < 19)
+    # The website enters false for a blank, so false says nothing here. An entry
+    # on full-time, K-12 or college attendance does.
+    late_birthday = where(person("age", year) < 18, in_may < 18, in_august < 18)
+    left_school = person("is_full_time_college_student", year) | (
+        _entered(person, "is_in_k12_school", year) & ~person("is_in_k12_school", year)
+    )
+    return entered | (late_birthday & _full_time_pupil(person, period) & ~left_school)
+
+
 class wy_power_student_earnings_exempt(Variable):
     value_type = bool
     entity = Person
