@@ -248,3 +248,193 @@
     # $2,400 / 12 = $200 and ($1,200 + $3,600) / 12 = $400.
     mt_tanf_gross_unearned_income_person: [200, 0, 400, 0]
     mt_tanf_countable_income: [200, 400]
+
+# Manual 201-1 includes both resident parents. TANF 001 sets the
+# three-person standard at $725 and the income limit at $622.
+# 12 * ($725 - $152) = $6,876 and 12 * ($725 - $544) = $2,172.
+
+- name: One parent claims the other with 152 monthly retired pay
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, person_id: 1, is_tax_unit_head: true, ssi: 0}
+      coparent: {age: 32, person_id: 2, is_tax_unit_dependent: true, ssi: 0, military_retirement_pay: 1_824}
+      child: {age: 7, person_id: 3, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+    tax_units:
+      return: {tax_unit_id: 1, members: [parent, coparent, child]}
+    spm_units:
+      unit: {members: [parent, coparent, child], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [parent, coparent, child], state_code: MT}
+  output:
+    mt_tanf: 6_876
+
+- name: One parent claims the other with 544 monthly retired pay
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, person_id: 1, is_tax_unit_head: true, ssi: 0}
+      coparent: {age: 32, person_id: 2, is_tax_unit_dependent: true, ssi: 0, military_retirement_pay: 6_528}
+      child: {age: 7, person_id: 3, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+    tax_units:
+      return: {tax_unit_id: 1, members: [parent, coparent, child]}
+    spm_units:
+      unit: {members: [parent, coparent, child], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [parent, coparent, child], state_code: MT}
+  output:
+    mt_tanf: 2_172
+
+- name: The claimed parent files separately with 152 monthly retired pay
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, person_id: 1, is_tax_unit_head: true, ssi: 0}
+      coparent: {age: 32, person_id: 2, is_tax_unit_head: true, ssi: 0, military_retirement_pay: 1_824, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+      child: {age: 7, person_id: 3, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+    tax_units:
+      return: {tax_unit_id: 1, members: [parent, child]}
+      separate: {tax_unit_id: 2, members: [coparent]}
+    spm_units:
+      unit: {members: [parent, coparent, child], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [parent, coparent, child], state_code: MT}
+  output:
+    mt_tanf: 6_876
+
+- name: The claimed parent files separately with 544 monthly retired pay
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, person_id: 1, is_tax_unit_head: true, ssi: 0}
+      coparent: {age: 32, person_id: 2, is_tax_unit_head: true, ssi: 0, military_retirement_pay: 6_528, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 1}
+      child: {age: 7, person_id: 3, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+    tax_units:
+      return: {tax_unit_id: 1, members: [parent, child]}
+      separate: {tax_unit_id: 2, members: [coparent]}
+    spm_units:
+      unit: {members: [parent, coparent, child], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [parent, coparent, child], state_code: MT}
+  output:
+    mt_tanf: 2_172
+
+- name: One return and two returns in unrelated homes with different retired pay
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, person_id: 1, is_tax_unit_head: true, ssi: 0}
+      coparent: {age: 32, person_id: 2, is_tax_unit_dependent: true, ssi: 0, military_retirement_pay: 1_824}
+      child: {age: 7, person_id: 3, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 1, parent_2_id: 2}
+      parent_other: {age: 34, person_id: 11, is_tax_unit_head: true, ssi: 0}
+      coparent_other: {age: 32, person_id: 12, is_tax_unit_head: true, ssi: 0, military_retirement_pay: 6_528, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 11}
+      child_other: {age: 7, person_id: 13, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 11, parent_2_id: 12}
+    marital_units:
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+      parent_other: {members: [parent_other]}
+      coparent_other: {members: [coparent_other]}
+      child_other: {members: [child_other]}
+    tax_units:
+      return: {tax_unit_id: 1, members: [parent, coparent, child]}
+      return_other: {tax_unit_id: 11, members: [parent_other, child_other]}
+      separate_other: {tax_unit_id: 12, members: [coparent_other]}
+    spm_units:
+      unit: {members: [parent, coparent, child], mt_tanf_meets_work_requirements: true}
+      unit_other: {members: [parent_other, coparent_other, child_other], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [parent, coparent, child], state_code: MT}
+      home_other: {members: [parent_other, coparent_other, child_other], state_code: MT}
+  output:
+    mt_tanf: [6_876, 2_172]
+
+- name: Reversing the retired pay in two unrelated homes
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, person_id: 1, is_tax_unit_head: true, ssi: 0}
+      coparent: {age: 32, person_id: 2, is_tax_unit_dependent: true, ssi: 0, military_retirement_pay: 6_528}
+      child: {age: 7, person_id: 3, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 1, parent_2_id: 2}
+      parent_other: {age: 34, person_id: 11, is_tax_unit_head: true, ssi: 0}
+      coparent_other: {age: 32, person_id: 12, is_tax_unit_head: true, ssi: 0, military_retirement_pay: 1_824, claimed_as_dependent_on_another_return: true, medicaid_claiming_tax_unit_id: 11}
+      child_other: {age: 7, person_id: 13, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 11, parent_2_id: 12}
+    marital_units:
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+      parent_other: {members: [parent_other]}
+      coparent_other: {members: [coparent_other]}
+      child_other: {members: [child_other]}
+    tax_units:
+      return: {tax_unit_id: 1, members: [parent, coparent, child]}
+      return_other: {tax_unit_id: 11, members: [parent_other, child_other]}
+      separate_other: {tax_unit_id: 12, members: [coparent_other]}
+    spm_units:
+      unit: {members: [parent, coparent, child], mt_tanf_meets_work_requirements: true}
+      unit_other: {members: [parent_other, coparent_other, child_other], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [parent, coparent, child], state_code: MT}
+      home_other: {members: [parent_other, coparent_other, child_other], state_code: MT}
+  output:
+    mt_tanf: [2_172, 6_876]
+# Keep the existing two-person result in both cases below.
+# 12 * ($575 - $152) = $5,076.
+
+- name: A grandparent claims both named parents
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, person_id: 1, is_tax_unit_head: true, ssi: 0}
+      parent: {age: 34, person_id: 2, is_tax_unit_dependent: true, ssi: 0}
+      coparent: {age: 32, person_id: 3, is_tax_unit_dependent: true, ssi: 0, military_retirement_pay: 1_824}
+      child: {age: 7, person_id: 4, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 2, parent_2_id: 3}
+    marital_units:
+      grandparent: {members: [grandparent]}
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+    tax_units:
+      return: {tax_unit_id: 1, members: [grandparent, parent, coparent, child]}
+    spm_units:
+      unit: {members: [grandparent, parent, coparent, child], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [grandparent, parent, coparent, child], state_code: MT}
+  output:
+    mt_tanf: 5_076
+
+- name: Only one parent is named on the child
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, person_id: 1, is_tax_unit_head: true, ssi: 0}
+      coparent: {age: 32, person_id: 2, is_tax_unit_dependent: true, ssi: 0, military_retirement_pay: 1_824}
+      child: {age: 7, person_id: 3, is_tax_unit_dependent: true, ssi: 0, parent_1_id: 1}
+    marital_units:
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+    tax_units:
+      return: {tax_unit_id: 1, members: [parent, coparent, child]}
+    spm_units:
+      unit: {members: [parent, coparent, child], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [parent, coparent, child], state_code: MT}
+  output:
+    mt_tanf: 5_076

@@ -34,7 +34,28 @@ def is_tanf_parent(person, period):
     # filing separately can have one. Use the same roles for work and payment.
     filer = person("is_tax_unit_head_or_spouse", year)
     minor_parent = person("is_child", year) & person("is_parent", year)
-    return (filer | minor_parent) & ~person("mt_tanf_eligible_child", period)
+    child = person("mt_tanf_eligible_child", period)
+    # Manual 201-1 includes both parents. A dependent belongs here only
+    # when the same child names the claiming filer as the other parent.
+    adult = person("is_adult", year)
+    dependent = person("is_tax_unit_dependent", year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    tax = person.tax_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    together = (
+        child
+        & (first >= 0)
+        & (second >= 0)
+        & adult[first]
+        & adult[second]
+        & (unit[first] == unit)
+        & (unit[second] == unit)
+        & (tax[first] == tax[second])
+    )
+    claimed = person.filled_array(False)
+    for parent, other in ((first, second), (second, first)):
+        claimed[parent[together & filer[other]]] = True
+    return (filer | minor_parent | (claimed & dependent)) & ~child
 
 
 def _on_ssi(person, period):
