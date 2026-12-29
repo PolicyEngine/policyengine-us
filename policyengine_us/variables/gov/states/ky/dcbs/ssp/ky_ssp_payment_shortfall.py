@@ -32,11 +32,12 @@ class ky_ssp_payment_shortfall(Variable):
         "receive caretaker services split their combined shortfall. Spouses "
         "in care homes or community integration keep separate budgets, "
         "unless they share an arrangement and one would be ineligible alone. "
-        "In the first month, each counts half of the couple's income. Two "
-        "spouses split one shortfall if nothing is entered for the month "
-        "before, if they have different arrangements or share a family care "
-        "home and SSI is entered as zero for one who could have it, or if "
-        "only one of two caretaker spouses takes it up."
+        "In the first month, each counts half of the couple's income. For a "
+        "January, that takes an entry for December. From February on, two "
+        "spouses split one shortfall if they entered nothing for the month "
+        "before. They also split it if they have different arrangements or "
+        "share a family care home and SSI is entered as zero for one who "
+        "could have it, or if only one of two caretaker spouses takes it up."
     )
     unit = USD
     definition_period = MONTH

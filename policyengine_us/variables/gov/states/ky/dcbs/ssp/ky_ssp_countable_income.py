@@ -11,6 +11,9 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input imp
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def _ky_ssp_homes(category):
@@ -28,16 +31,16 @@ def _ky_ssp_spouse_row(person, period):
 
 
 def _ky_ssp_month_before(person, period):
-    """The category of the month before, and whether an entry shows it."""
+    """The category of the month before, and whether the couple entered it."""
     before = period.last_month
     earlier = person("ky_ssp_category", before)
-    entered = has_input_for_period(person.simulation, "ky_ssp_category", before)
     # An entry for one household gives everyone else in the run NONE
-    # (https://github.com/PolicyEngine/policyengine-core/issues/810), and that
-    # counts as entered.
-    shown = earlier != earlier.possible_values.NONE
-    either = shown | shown[_ky_ssp_spouse_row(person, period)]
-    return earlier, either | entered
+    # (https://github.com/PolicyEngine/policyengine-core/issues/810), so NONE
+    # counts only for a person who entered it.
+    shown = (earlier != earlier.possible_values.NONE) | reported(
+        person, "ky_ssp_category", before
+    )
+    return earlier, shown | shown[_ky_ssp_spouse_row(person, period)]
 
 
 def _ky_ssp_first_month(person, period):
@@ -45,7 +48,7 @@ def _ky_ssp_first_month(person, period):
     because the separate budgets start in the next one.
 
     The category of the month before shows it. For a January, that takes an entry
-    for December. If the run has none, the person was there before.
+    for December. If the couple has none, the person was there before.
     """
     earlier, known = _ky_ssp_month_before(person, period)
     category = person("ky_ssp_category", period)

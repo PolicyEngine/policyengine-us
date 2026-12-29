@@ -618,7 +618,7 @@
       2026-01: [616, 0]
       2026-02: [616, 0]
 
-- name: One household's December entry gives another household a first month in January
+- name: One household's December entry leaves another household's January as it is alone
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -644,13 +644,72 @@
       first: {members: [a, b], state_code: {2025: KY, 2026: KY}}
       second: {members: [c, d], state_code: {2025: KY, 2026: KY}}
   output:
-    # The second couple's December reads NONE without an entry
-    # (https://github.com/PolicyEngine/policyengine-core/issues/810), so January
-    # counts as its first month. First couple, MS 2400 D.1: $1,610 - $3,100 / 2.
-    # Second couple, C.2: $1,610 - ($1,500 + $300) / 2 for each. Its income exceeds
-    # the couple's SSI rate of $1,491. If it lived there before, it has to enter its
-    # own December, which gives $110 and $596.
-    ky_ssp: [60, 0, 710, 710]
+    # First couple, MS 2400 D.1: $1,610 - $3,100 / 2. The second couple entered
+    # nothing for December, so it was there before, as in a run of its own. C.3:
+    # $1,610 - $1,500 and $1,610 - $300 - $714 of SSI for one person.
+    ky_ssp: [60, 0, 110, 596]
+
+- name: Couples who were there before keep their January beside a household with a December entry
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single:
+        age: {2025: 70, 2026: 70}
+        ky_ssp_category: {2025-12: PCH, 2026-01: PCH}
+      a:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 18_528}
+        ky_ssp_category: {2026: PCH}
+      b:
+        age: {2025: 70, 2026: 70}
+        social_security: {2026: 13_200}
+        ky_ssp_category: {2026: FCH}
+      c:
+        age: {2025: 70, 2026: 70}
+        ky_ssp_category: {2026: PCH}
+      d:
+        age: {2025: 70, 2026: 70}
+        takes_up_ssi_if_eligible: {2026: false}
+    marital_units:
+      alone: {members: [single]}
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    households:
+      alone: {members: [single], state_code: {2025: KY, 2026: KY}}
+      first: {members: [a, b], state_code: {2025: KY, 2026: KY}}
+      second: {members: [c, d], state_code: {2025: KY, 2026: KY}}
+  output:
+    # $1,610 - $994. First couple: $1,610 - $1,544 and $1,166 - $1,100. Second
+    # couple, whose other spouse doesn't take up SSI: $1,610 - $994.
+    ky_ssp: [616, 66, 66, 616, 0]
+
+- name: Another household's entry for October leaves a couple's November as it is alone
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single:
+        age: {2026: 70}
+        ky_ssp_category: {2026-10: PCH, 2026-11: PCH}
+      a:
+        age: {2026: 70}
+        social_security: {2026: 19_200}
+        ky_ssp_category: {2026-11: PCH}
+      b:
+        age: {2026: 70}
+        social_security: {2026: 13_200}
+        ky_ssp_category: {2026-11: FCH}
+    marital_units:
+      alone: {members: [single]}
+      pair: {members: [a, b]}
+    households:
+      alone: {members: [single], state_code: {2026: KY}}
+      pair: {members: [a, b], state_code: {2026: KY}}
+  output:
+    # November may be the couple's first month or a gap in its entries, so it keeps
+    # one budget: ($1,610 + $1,166 - $2,700) / 2 for each.
+    ky_ssp: [616, 38, 38]
 
 - name: Two couples enter a personal care home in January with December entered for both
   period: 2026-01
