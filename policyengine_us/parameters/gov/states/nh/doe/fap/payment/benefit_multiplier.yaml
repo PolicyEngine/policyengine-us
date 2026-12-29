@@ -1,8 +1,6 @@
 description: New Hampshire provides this share of the delivered-fuel scheduled benefit under the Fuel Assistance Program.
-# Rounding up to whole dollars reproduces all 24 published utility cells in
-# each year. The PY2027 schedule states the 25% utility reduction. The PY26
-# chart states no rate: 0.625 is inferred from its utility table, every cell
-# of which equals the deliverable-heat cell times 0.625, rounded up.
+# The PY25 and PY26 utility tables imply a 0.625 multiplier. PY25 rounds
+# half up and PY26 rounds up. The PY2027 schedule states a 25% reduction.
 # SOLAR takes the electricity row because heating_expense reads a solar
 # home's bill as its grid electricity bill. OTHER has no row on page 77 and
 # no fuel on the application, and UNSPECIFIED names no fuel; zero marks an
@@ -43,6 +41,8 @@ metadata:
   breakdown:
     - heating_type
   reference:
+    - title: 24-25 New Hampshire Fuel Assistance Program income guidelines and benefits, Utility Heat Benefits
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/NH_BenefitMatrix_2025.pdf#page=1
     - title: PY26 New Hampshire Fuel Assistance Program Benefits, Utility Heat Benefits
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/NH_BenefitMatrix_2026.pdf#page=1
     - title: PY2027 New Hampshire Fuel Assistance Program Procedures Manual, Benefit Determination, Fuel Cost, Efficiency, and Benefit Multiplier

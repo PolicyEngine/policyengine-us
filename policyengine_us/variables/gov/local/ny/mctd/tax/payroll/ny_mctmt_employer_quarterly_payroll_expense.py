@@ -15,6 +15,9 @@ class ny_mctmt_employer_quarterly_payroll_expense(Variable):
     unit = USD
     defined_for = StateCode.NY
 
+    # Keep the override's cents through the threshold and rate checks.
+    dtype = np.float64
+
     def formula(person, period, parameters):
         override = person("employer_quarterly_payroll_expense_override", period)
         proxy = (

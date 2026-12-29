@@ -1,7 +1,14 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 class ri_ui_weekly_benefit_amount(Variable):
+    documentation = """
+    Without a reported second-highest quarter, use the lowest possible weekly
+    rate. The largest of the three remaining quarters must be at least their
+    average, rounded up to the next cent, and cannot exceed the high quarter.
+    """
+
     value_type = float
     entity = Person
     label = "Rhode Island UI weekly benefit amount"
@@ -12,9 +19,20 @@ class ri_ui_weekly_benefit_amount(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ri.dlt.unemployment_insurance.wba
-        high = person("ri_ui_high_quarter_wages", period)
-        second = person("ri_ui_second_high_quarter_wages", period)
-        # § 28-44-6(a)(4), (7): 3.85% of the average of the two highest
-        # quarters, rounded down to a whole dollar, within agency limits.
-        calculated = np.floor(p.rate * (high + second) / 2)
-        return clip(calculated, p.min_amount, p.max_amount)
+        return weekly_amount(person, period, p)
+
+
+def weekly_amount(person, period, p):
+    high = person("ri_ui_high_quarter_wages", period)
+    second = person("ri_ui_second_high_quarter_wages", period)
+    # § 28-44-6(a)(4), (7): 3.85% of the average of the two highest
+    # quarters, rounded down to a whole dollar, within agency limits.
+    # Work in whole cents before taking the percentage.
+    high_cents = whole_cents(high)
+    remaining = whole_cents(person("ri_ui_base_period_wages", period)) - high_cents
+    minimum_second = clip(np.ceil(remaining / 3), 0, high_cents)
+    two_quarters_cents = high_cents + where(
+        second < 0, minimum_second, whole_cents(second)
+    )
+    calculated = np.floor(np.round(two_quarters_cents * p.rate, 6) / 200)
+    return clip(calculated, p.min_amount, p.max_amount)

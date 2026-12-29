@@ -16,11 +16,11 @@ from policyengine_us.tools.social_security.cola import (
     cola_factor,
     read_parameter_events,
 )
+from policyengine_us.tools.social_security.history import year_in_range
 from policyengine_us.tools.social_security.household import (
     attainment_month,
-    claiming_factor,
+    claiming_factor_at,
     full_retirement_age_months,
-    month_string,
 )
 from policyengine_us.tools.social_security.parameters import (
     bend_points_at,
@@ -58,6 +58,12 @@ def _choice(value):
     return value
 
 
+def _entitlement_number(year, month):
+    if not 1 <= month <= 12:
+        raise ValueError("Social Security entitlement month must lie in [1, 12]")
+    return year_in_range(int(year)) * 12 + int(month) - 1
+
+
 def _disability_proxy_year(parameters, year, scenario):
     if scenario == "current_year":
         return year
@@ -74,8 +80,13 @@ def _disability_proxy_year(parameters, year, scenario):
     return max(1983, year - 1)
 
 
-def _record_basis(person, period, parameters, component):
-    """Resolve supplied record information before any labelled age proxy."""
+def _record_basis(person, period, parameters, component, rows=None):
+    """Resolve supplied record information before any labelled age proxy.
+
+    ``rows``, if given, limits the inference to those records. The others are
+    treated as having no reported amount, so no per-record check or inference
+    runs for them.
+    """
     prefix = f"social_security_{component}"
     year = period.start.year
     amounts = person(f"{prefix}_reported", period)
@@ -87,6 +98,8 @@ def _record_basis(person, period, parameters, component):
             "Reported Social Security benefits must be finite and nonnegative"
         )
     positive = reported & (amounts > 0)
+    if rows is not None:
+        positive = positive & np.asarray(rows, dtype=bool)
     n = len(amounts)
     if not np.any(positive):
         return dict(
@@ -124,6 +137,10 @@ def _record_basis(person, period, parameters, component):
             adjustments[i] = Fraction(
                 0
             )  # Unknown until the selected scenario is usable.
+            # Every supplied year is checked, also one that the scenario doesn't
+            # read. Zero means that the record has none.
+            if entitlement[i] > 0:
+                year_in_range(entitlement[i])
         # An entitlement date is a claim date, not age-62 eligibility. In its
         # absence the scoring year's age rebuilds the cohort independently.
         # A link without an explicit computation basis is not permission to
@@ -169,16 +186,9 @@ def _record_basis(person, period, parameters, component):
                 and entitlement[i] > 0
                 and 744 <= months[i] <= 840
             ):
-                if not 1 <= entitlement_months[i] <= 12:
-                    raise ValueError(
-                        "Social Security entitlement month must lie in [1, 12]"
-                    )
-                observed_birth_month = (
-                    int(entitlement[i]) * 12
-                    + int(entitlement_months[i])
-                    - 1
-                    - int(months[i])
-                )
+                observed_birth_month = _entitlement_number(
+                    entitlement[i], entitlement_months[i]
+                ) - int(months[i])
                 cohort = observed_birth_month // 12
             birth = date(cohort, 1, 2)
             exact_birth = False
@@ -222,11 +232,7 @@ def _record_basis(person, period, parameters, component):
                 if not known_birth_months[i] or entitlement[i] <= 0:
                     missing_claim_age[i] = True
                     continue
-                if not 1 <= entitlement_months[i] <= 12:
-                    raise ValueError(
-                        "Social Security entitlement month must lie in [1, 12]"
-                    )
-                claim = int(entitlement[i]) * 12 + int(entitlement_months[i]) - 1
+                claim = _entitlement_number(entitlement[i], entitlement_months[i])
                 claim_months = claim - attainment_month(birth, 0)
             else:
                 claim_months = {
@@ -243,9 +249,7 @@ def _record_basis(person, period, parameters, component):
             # The annual in-payment approximation uses fully credited DRCs.
             # Partial entitlement years/deferred same-year credits require the
             # household monthly ledger rather than annual survey inversion.
-            adjustments[i] = claiming_factor(
-                birth, month_string(claim), month_string((claim // 12 + 1) * 12)
-            )
+            adjustments[i] = claiming_factor_at(birth, claim, (claim // 12 + 1) * 12)
     elif component == "disability":
         years = np.where(years > 0, years, entitlement)
         missing = positive & (years <= 0)
@@ -297,8 +301,12 @@ def _record_basis(person, period, parameters, component):
     )
 
 
-def reported_pia_ratio_output(person, period, parameters, component, field):
-    """Named Person diagnostics and factor using one unreformed source basis."""
+def reported_pia_ratio_output(person, period, parameters, component, field, rows=None):
+    """Named Person diagnostics and factor using one unreformed source basis.
+
+    ``rows``, if given, limits the inference to those records. The others get
+    the value of a record with no reported amount: factor 1, zero diagnostics.
+    """
     if field == "factor":
         year = period.start.year
         custom = any(
@@ -319,7 +327,7 @@ def reported_pia_ratio_output(person, period, parameters, component, field):
                     "Reported Social Security benefits must be finite and nonnegative"
                 )
             return np.ones(len(amount))
-    basis = _record_basis(person, period, parameters, component)
+    basis = _record_basis(person, period, parameters, component, rows)
     if field in basis and field != "claiming_adjustment":
         return basis[field]
     if field == "claiming_adjustment":

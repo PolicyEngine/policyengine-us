@@ -24,8 +24,8 @@ class ok_federal_eitc_prior_year_earned_income(Variable):
     defined_for = StateCode.OK
     documentation = """
     The filers' earned income for the preceding year, measured as IRC
-    32(c)(2) measures this year's (eitc_earned_income), so the election
-    compares the two years on the same basis.
+    32(c)(2) measures this year's (ok_federal_eitc_earned_income), so the
+    election compares the two years on the same basis.
     """
 
     def formula(tax_unit, period, parameters):

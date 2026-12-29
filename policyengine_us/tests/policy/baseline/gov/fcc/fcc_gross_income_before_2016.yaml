@@ -1,0 +1,799 @@
+- name: California dependent wages in 2014
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 12200, irs_gross_income: 12200}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3910}
+    spm_units:
+      ca:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ca:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # (12,200 + 3,910) / 15,730.
+    fcc_gross_income_person: [12200, 3910]
+    fcc_fpg_ratio: 1.024158
+
+- name: California dependent wages in 2009
+  period: 2009
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 12200, irs_gross_income: 12200}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3910}
+    spm_units:
+      ca:
+        members: [parent, child]
+        spm_unit_fpg: 14570
+    households:
+      ca:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # (12,200 + 3,910) / 14,570.
+    fcc_gross_income_person: [12200, 3910]
+    fcc_fpg_ratio: 1.105697
+
+- name: Higher entered dependent gross income
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 12200, irs_gross_income: 12200}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3910, irs_gross_income: 4500}
+    spm_units:
+      ca:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ca:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # max(4,500, 3,910) = 4,500.
+    fcc_gross_income_person: [12200, 4500]
+
+- name: No wages entered
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, irs_gross_income: 12200}
+      child: {age: 16, is_tax_unit_dependent: true}
+    spm_units:
+      ca:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ca:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # No entered wages or gross income for the child gives zero.
+    fcc_gross_income_person: [12200, 0]
+
+- name: Occasional work in the fallback
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 12200, irs_gross_income: 12200}
+      child: {age: 16, is_tax_unit_dependent: true, self_employment_income: 900}
+    spm_units:
+      ca:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ca:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # The 900 is self-employment, leaving zero entered wages.
+    fcc_gross_income_person: [12200, 0]
+
+- name: Filer wages above entered income
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 15000, irs_gross_income: 13000}
+      child: {age: 16, is_tax_unit_dependent: true}
+    spm_units:
+      ca:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ca:
+        members: [parent, child]
+        state_code: CA
+  output:
+    # The filer keeps 13,000 even though wages are 15,000.
+    fcc_gross_income_person: [13000, 0]
+
+- name: Nebraska alone, interest 0
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 8100, irs_gross_income: 8100, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3500, taxable_interest_income: 0,
+        taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0}
+    spm_units:
+      ne:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ne:
+        members: [parent, child]
+        state_code: NE
+  output:
+    # (8,100 + 3,500 + 0) / 15,730.
+    fcc_gross_income_person: [8100, 3500]
+    fcc_fpg_ratio: [0.737444]
+
+- name: Nebraska first, interest 0
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 8100, irs_gross_income: 8100, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3500, taxable_interest_income: 0,
+        taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0}
+      adult: {age: 45, employment_income: 11000, irs_gross_income: 11000, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+    spm_units:
+      ne:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+      ak:
+        members: [adult]
+        spm_unit_fpg: 14580
+    households:
+      ne:
+        members: [parent, child]
+        state_code: NE
+      ak:
+        members: [adult]
+        state_code: AK
+    tax_units:
+      ne:
+        members: [parent, child]
+      ak:
+        members: [adult]
+    families:
+      ne:
+        members: [parent, child]
+      ak:
+        members: [adult]
+  output:
+    # (8,100 + 3,500 + 0) / 15,730. Alaska uses 11,000 / 14,580.
+    fcc_gross_income_person: [8100, 3500, 11000]
+    fcc_fpg_ratio: [0.737444, 0.754458]
+
+- name: Nebraska last, interest 0
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      adult: {age: 45, employment_income: 11000, irs_gross_income: 11000, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      parent: {age: 41, employment_income: 8100, irs_gross_income: 8100, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3500, taxable_interest_income: 0,
+        taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0}
+    spm_units:
+      ak:
+        members: [adult]
+        spm_unit_fpg: 14580
+      ne:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ak:
+        members: [adult]
+        state_code: AK
+      ne:
+        members: [parent, child]
+        state_code: NE
+    tax_units:
+      ak:
+        members: [adult]
+      ne:
+        members: [parent, child]
+    families:
+      ak:
+        members: [adult]
+      ne:
+        members: [parent, child]
+  output:
+    # (8,100 + 3,500 + 0) / 15,730. Alaska uses 11,000 / 14,580.
+    fcc_gross_income_person: [11000, 8100, 3500]
+    fcc_fpg_ratio: [0.754458, 0.737444]
+
+- name: Nebraska with entered zero dividend, interest 0
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 8100, irs_gross_income: 8100, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3500, taxable_interest_income: 0,
+        taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0}
+      adult: {age: 45, employment_income: 11000, irs_gross_income: 11000, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0, ak_permanent_fund_dividend: 0}
+    spm_units:
+      ne:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+      ak:
+        members: [adult]
+        spm_unit_fpg: 14580
+    households:
+      ne:
+        members: [parent, child]
+        state_code: NE
+      ak:
+        members: [adult]
+        state_code: AK
+    tax_units:
+      ne:
+        members: [parent, child]
+      ak:
+        members: [adult]
+    families:
+      ne:
+        members: [parent, child]
+      ak:
+        members: [adult]
+  output:
+    # (8,100 + 3,500 + 0) / 15,730. Alaska uses 11,000 / 14,580.
+    fcc_gross_income_person: [8100, 3500, 11000]
+    fcc_fpg_ratio: [0.737444, 0.754458]
+
+- name: Nebraska alone, interest 200
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 8100, irs_gross_income: 8100, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3500, taxable_interest_income: 200,
+        taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0}
+    spm_units:
+      ne:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ne:
+        members: [parent, child]
+        state_code: NE
+  output:
+    # (8,100 + 3,500 + 200) / 15,730.
+    fcc_gross_income_person: [8100, 3700]
+    fcc_fpg_ratio: [0.750159]
+
+- name: Nebraska first, interest 200
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 8100, irs_gross_income: 8100, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3500, taxable_interest_income: 200,
+        taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0}
+      adult: {age: 45, employment_income: 11000, irs_gross_income: 11000, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+    spm_units:
+      ne:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+      ak:
+        members: [adult]
+        spm_unit_fpg: 14580
+    households:
+      ne:
+        members: [parent, child]
+        state_code: NE
+      ak:
+        members: [adult]
+        state_code: AK
+    tax_units:
+      ne:
+        members: [parent, child]
+      ak:
+        members: [adult]
+    families:
+      ne:
+        members: [parent, child]
+      ak:
+        members: [adult]
+  output:
+    # (8,100 + 3,500 + 200) / 15,730. Alaska uses 11,000 / 14,580.
+    fcc_gross_income_person: [8100, 3700, 11000]
+    fcc_fpg_ratio: [0.750159, 0.754458]
+
+- name: Nebraska last, interest 200
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      adult: {age: 45, employment_income: 11000, irs_gross_income: 11000, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      parent: {age: 41, employment_income: 8100, irs_gross_income: 8100, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3500, taxable_interest_income: 200,
+        taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0}
+    spm_units:
+      ak:
+        members: [adult]
+        spm_unit_fpg: 14580
+      ne:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+    households:
+      ak:
+        members: [adult]
+        state_code: AK
+      ne:
+        members: [parent, child]
+        state_code: NE
+    tax_units:
+      ak:
+        members: [adult]
+      ne:
+        members: [parent, child]
+    families:
+      ak:
+        members: [adult]
+      ne:
+        members: [parent, child]
+  output:
+    # (8,100 + 3,500 + 200) / 15,730. Alaska uses 11,000 / 14,580.
+    fcc_gross_income_person: [11000, 8100, 3700]
+    fcc_fpg_ratio: [0.754458, 0.750159]
+
+- name: Nebraska with entered zero dividend, interest 200
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 8100, irs_gross_income: 8100, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 3500, taxable_interest_income: 200,
+        taxable_unemployment_compensation: 0, taxable_social_security: 0, dependent_taxable_social_security: 0}
+      adult: {age: 45, employment_income: 11000, irs_gross_income: 11000, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0, ak_permanent_fund_dividend: 0}
+    spm_units:
+      ne:
+        members: [parent, child]
+        spm_unit_fpg: 15730
+      ak:
+        members: [adult]
+        spm_unit_fpg: 14580
+    households:
+      ne:
+        members: [parent, child]
+        state_code: NE
+      ak:
+        members: [adult]
+        state_code: AK
+    tax_units:
+      ne:
+        members: [parent, child]
+      ak:
+        members: [adult]
+    families:
+      ne:
+        members: [parent, child]
+      ak:
+        members: [adult]
+  output:
+    # (8,100 + 3,500 + 200) / 15,730. Alaska uses 11,000 / 14,580.
+    fcc_gross_income_person: [8100, 3700, 11000]
+    fcc_fpg_ratio: [0.750159, 0.754458]
+
+- name: Alaska dependent counts 6211
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 24595, irs_gross_income: 24595, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 6211, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+    spm_units:
+      ak:
+        members: [parent, child]
+        spm_unit_fpg: 19660
+    households:
+      ak:
+        members: [parent, child]
+        state_code: AK
+  output:
+    # max(0, 6,211 + 0) = 6,211.
+    fcc_gross_income_person: [24595, 6211]
+
+- name: Alaska dependent counts 6711
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 24595, irs_gross_income: 24595, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 6211, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0, ak_permanent_fund_dividend: 500}
+    spm_units:
+      ak:
+        members: [parent, child]
+        spm_unit_fpg: 19660
+    households:
+      ak:
+        members: [parent, child]
+        state_code: AK
+  output:
+    # max(0, 6,211 + 500) = 6,711.
+    fcc_gross_income_person: [24595, 6711]
+
+- name: Alaska dependent counts 7000
+  period: 2014
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 24595, irs_gross_income: 24595, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0}
+      child: {age: 16, is_tax_unit_dependent: true, employment_income: 6211, taxable_unemployment_compensation: 0,
+        taxable_social_security: 0, dependent_taxable_social_security: 0, irs_gross_income: 7000}
+    spm_units:
+      ak:
+        members: [parent, child]
+        spm_unit_fpg: 19660
+    households:
+      ak:
+        members: [parent, child]
+        state_code: AK
+  output:
+    # max(7000, 6,211 + 0) = 7,000.
+    fcc_gross_income_person: [24595, 7000]
+
+- name: Florida retiree with 16800 Social Security
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      retiree: {age: 70, social_security: 16800, taxable_pension_income: 2400, ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      fl:
+        members: [retiree]
+        phone_cost: 360
+        snap: 0
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+  output:
+    # 16,800 + 2,400 = 19,200. At or below 1.35 x 11,770, pay 12 x 9.25.
+    fcc_gross_income_person: [19200]
+    fcc_fpg_ratio: 1.631266
+    lifeline: 0
+
+- name: Florida retiree with 10000 Social Security
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      retiree: {age: 70, social_security: 10000, taxable_pension_income: 2400, ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      fl:
+        members: [retiree]
+        phone_cost: 360
+        snap: 0
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+  output:
+    # 10,000 + 2,400 = 12,400. At or below 1.35 x 11,770, pay 12 x 9.25.
+    fcc_gross_income_person: [12400]
+    fcc_fpg_ratio: 1.053526
+    lifeline: 111
+
+- name: Florida retiree with 13489.49 Social Security
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      retiree: {age: 70, social_security: 13489.49, taxable_pension_income: 2400, ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      fl:
+        members: [retiree]
+        phone_cost: 360
+        snap: 0
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+  output:
+    # 13,489.49 + 2,400 = 15,889.49. At or below 1.35 x 11,770, pay 12 x 9.25.
+    fcc_gross_income_person: [15889.49]
+    lifeline: 111
+
+- name: Florida retiree with 13489.5 Social Security
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      retiree: {age: 70, social_security: 13489.5, taxable_pension_income: 2400, ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      fl:
+        members: [retiree]
+        phone_cost: 360
+        snap: 0
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+  output:
+    # 13,489.5 + 2,400 = 15,889.5. At or below 1.35 x 11,770, pay 12 x 9.25.
+    fcc_gross_income_person: [15889.5]
+    lifeline: 111
+
+- name: Florida retiree with 13489.51 Social Security
+  period: 2015
+  absolute_error_margin: 0.001
+  input:
+    people:
+      retiree: {age: 70, social_security: 13489.51, taxable_pension_income: 2400, ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      fl:
+        members: [retiree]
+        phone_cost: 360
+        snap: 0
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+  output:
+    # 13,489.51 + 2,400 = 15,889.51. At or below 1.35 x 11,770, pay 12 x 9.25.
+    fcc_gross_income_person: [15889.51]
+    lifeline: 0
+
+- name: Retired couple
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      head: {age: 70, social_security: 7000, taxable_pension_income: 8000, ssi: 0, medicaid_enrolled: false}
+      spouse: {age: 70, social_security: 7000, taxable_pension_income: 0, is_tax_unit_spouse: true, ssi: 0,
+        medicaid_enrolled: false}
+    spm_units:
+      fl:
+        members: [head, spouse]
+        phone_cost: 360
+        snap: 0
+    households:
+      fl:
+        members: [head, spouse]
+        state_code: FL
+  output:
+    # (14,000 + 8,000) / 15,930 exceeds 1.35.
+    fcc_gross_income_person: [15000, 7000]
+    fcc_fpg_ratio: 1.381042
+    lifeline: 0
+
+- name: Nevada survivor benefits of 5100
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 14600, ssi: 0, medicaid_enrolled: false}
+      child: {age: 17, employment_income: 2100, is_tax_unit_dependent: true, social_security_survivors: 5100,
+        ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      nv:
+        members: [parent, child]
+        phone_cost: 360
+        snap: 0
+    households:
+      nv:
+        members: [parent, child]
+        state_code: NV
+  output:
+    # (14,600 + 2,100 + 5,100) / 15,930. Up to 1.35 pays 12 x 9.25.
+    fcc_gross_income_person: [14600, 7200]
+    fcc_fpg_ratio: 1.368487
+    lifeline: 0
+
+- name: Nevada survivor benefits of 4000
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 14600, ssi: 0, medicaid_enrolled: false}
+      child: {age: 17, employment_income: 2100, is_tax_unit_dependent: true, social_security_survivors: 4000,
+        ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      nv:
+        members: [parent, child]
+        phone_cost: 360
+        snap: 0
+    households:
+      nv:
+        members: [parent, child]
+        state_code: NV
+  output:
+    # (14,600 + 2,100 + 4,000) / 15,930. Up to 1.35 pays 12 x 9.25.
+    fcc_gross_income_person: [14600, 6100]
+    fcc_fpg_ratio: 1.299435
+    lifeline: 111
+
+- name: Taxable benefits counted once for filer
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      retiree: {age: 70, social_security: 18000, taxable_pension_income: 30000}
+    spm_units:
+      fl:
+        members: [retiree]
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+  output:
+    # 38,750 + (18,000 - 8,750) = 48,000.
+    fcc_gross_income_person: [48000]
+
+- name: Taxable survivor benefits counted once
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 20000}
+      child: {age: 16, is_tax_unit_dependent: true, taxable_interest_income: 26000, social_security_survivors: 4000}
+    spm_units:
+      fl:
+        members: [parent, child]
+    households:
+      fl:
+        members: [parent, child]
+        state_code: FL
+  output:
+    # 26,000 + 4,000 includes the taxable 1,500 once.
+    fcc_gross_income_person: [20000, 30000]
+
+- name: Tax definition in 2016
+  period: 2016
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      retiree: {age: 70, social_security: 16800, taxable_pension_income: 2400}
+    spm_units:
+      fl:
+        members: [retiree]
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+  output:
+    # 2,400 pension plus zero taxable benefits.
+    fcc_gross_income_person: [2400]
+
+- name: Entered filer total in 2015
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      retiree: {age: 70, social_security: 15000, taxable_pension_income: 0, irs_gross_income: 3000}
+    spm_units:
+      fl:
+        members: [retiree]
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+  output:
+    # Keep 3,000 because it may already include benefits.
+    fcc_gross_income_person: [3000]
+
+- name: Wage earner alone
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      worker: {age: 40, employment_income: 18000}
+    spm_units:
+      nv:
+        members: [worker]
+    households:
+      nv:
+        members: [worker]
+        state_code: NV
+  output:
+    # 18,000 of wages only.
+    fcc_gross_income_person: [18000]
+
+- name: Separate households with calculated income
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      retiree: {age: 70, social_security: 16800, taxable_pension_income: 2400}
+      worker: {age: 40, employment_income: 18000}
+    spm_units:
+      fl:
+        members: [retiree]
+      nv:
+        members: [worker]
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+      nv:
+        members: [worker]
+        state_code: NV
+    tax_units:
+      fl:
+        members: [retiree]
+      nv:
+        members: [worker]
+    families:
+      fl:
+        members: [retiree]
+      nv:
+        members: [worker]
+  output:
+    # 16,800 + 2,400 for the retiree and 18,000 for the worker.
+    fcc_gross_income_person: [19200, 18000]
+
+- name: Mixed entered and absent filer totals
+  period: 2015
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      retiree: {age: 70, social_security: 16800, taxable_pension_income: 2400}
+      worker: {age: 40, employment_income: 18000, irs_gross_income: 18000}
+    spm_units:
+      fl:
+        members: [retiree]
+      nv:
+        members: [worker]
+    households:
+      fl:
+        members: [retiree]
+        state_code: FL
+      nv:
+        members: [worker]
+        state_code: NV
+    tax_units:
+      fl:
+        members: [retiree]
+      nv:
+        members: [worker]
+    families:
+      fl:
+        members: [retiree]
+      nv:
+        members: [worker]
+  output:
+    # Known limitation, the entered array holds zero for the retiree.
+    fcc_gross_income_person: [0, 18000]
+
+- name: Wages and rent only in 2025
+  period: 2025
+  absolute_error_margin: 1.0e-06
+  input:
+    people:
+      parent: {age: 41, employment_income: 20000, rent: 12000}
+      child: {age: 16, employment_income: 3000}
+    spm_units:
+      fl:
+        members: [parent, child]
+  output:
+    # 20,000 + 3,000 without a rent deduction.
+    fcc_gross_income_person: [20000, 3000]

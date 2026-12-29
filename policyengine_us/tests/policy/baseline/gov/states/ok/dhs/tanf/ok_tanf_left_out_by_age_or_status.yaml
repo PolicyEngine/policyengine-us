@@ -1,0 +1,229 @@
+# OAC 340:10-3-56(a)(3)(F): nobody without qualifying immigration status is in
+# the case. (a)(1) and (2) let in no other adult than the parents, and in some
+# cases a stepparent or caretaker.
+# https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-56
+# OAC 340:10-3-57(h)(2), (f)(2) before September 2025: such a parent's income
+# counts like a stepparent's: the pay less $120, half of the rest, plus other
+# income, less the need standard of $398 for one person.
+# https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-57
+# Payment standards: IX-A $180, $225 and $292 for one, two and three people
+# with an adult. IX-B $104 and $205 for one and two children alone.
+# https://oklahoma.gov/content/dam/ok/en/okdhs/documents/searchcenter/okdhsformresults/c-1.pdf#page=4
+
+- name: Undocumented parent and citizen child at five levels of pay
+  period: 2026-07
+  input:
+    people:
+      parent_a: &parent {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}}
+      child_a: &child {age: {2026: 6}}
+      parent_b: {<<: *parent, employment_income: {2026: 7_200}}
+      child_b: *child
+      parent_c: {<<: *parent, employment_income: {2026: 12_000}}
+      child_c: *child
+      parent_d: {<<: *parent, employment_income: {2026: 13_248}}
+      child_d: *child
+      parent_e: {<<: *parent, employment_income: {2026: 13_248.24}}
+      child_e: *child
+    tax_units: &homes
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+      d: {members: [parent_d, child_d]}
+      e: {members: [parent_e, child_e]}
+    spm_units: *homes
+    households:
+      a: {members: [parent_a, child_a], state_code: {2026: OK}}
+      b: {members: [parent_b, child_b], state_code: {2026: OK}}
+      c: {members: [parent_c, child_c], state_code: {2026: OK}}
+      d: {members: [parent_d, child_d], state_code: {2026: OK}}
+      e: {members: [parent_e, child_e], state_code: {2026: OK}}
+  output:
+    ok_tanf_payment_standard: [104, 104, 104, 104, 104]
+    # $600: ($600 - $120) / 2 = $240, below $398, so nothing counts.
+    # $1,000: $440 - $398 = $42, and $104 - $42 = $62.
+    # $1,104: $492 - $398 = $94, and $104 - $94 = $10, the smallest payment.
+    # $1,104.02: $94.01 counts. $9.99 is below $10, so nothing is paid.
+    ok_tanf: [104, 104, 62, 10, 0]
+
+- name: Citizen mother, undocumented father and citizen child
+  period: 2026-07
+  input:
+    people:
+      mother: {age: {2026: 33}}
+      father: {age: {2026: 35}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 12_000}}
+      child: {age: {2026: 6}}
+    tax_units: &family
+      home: {members: [mother, father, child]}
+    spm_units: *family
+    households: {home: {members: [mother, father, child], state_code: {2026: OK}}}
+  output:
+    ok_tanf_is_assistance_unit_member: [true, false, true]
+    # ($1,000 - $120) / 2 - $398 = $42. $225 for two - $42 = $183.
+    ok_tanf_income_from_outside_case: 42
+    ok_tanf: 183
+
+- name: Care costs come off an undocumented parent's pay
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}, employment_income: {2026: 13_200}}
+      baby: {age: {2026: 1}}
+      child: {age: {2026: 4}}
+    tax_units: &care_home
+      home: {members: [parent, baby, child]}
+    spm_units: {home: {members: [parent, baby, child], childcare_expenses: {2026: 4_200}}}
+    households: {home: {members: [parent, baby, child], state_code: {2026: OK}}}
+  output:
+    # Care of $350 is within the limits of $200 and $175.
+    ok_tanf_dependent_care_deduction: 350
+    # ($1,100 - $120) / 2 - $350 = $140, below $398. Without care $92 counts.
+    ok_tanf_income_from_outside_case: 0
+    ok_tanf: 205
+
+- name: An undocumented child qualifies nobody, and a citizen brother does
+  period: 2026-07
+  input:
+    people:
+      parent_a: {age: {2026: 34}}
+      older_a: &undocumented_child {age: {2026: 9}, immigration_status: {2026: UNDOCUMENTED}}
+      parent_b: {age: {2026: 34}}
+      older_b: *undocumented_child
+      younger_b: {age: {2026: 5}}
+    tax_units: &two_homes
+      a: {members: [parent_a, older_a]}
+      b: {members: [parent_b, older_b, younger_b]}
+    spm_units: *two_homes
+    households:
+      a: {members: [parent_a, older_a], state_code: {2026: OK}}
+      b: {members: [parent_b, older_b, younger_b], state_code: {2026: OK}}
+  output:
+    # (a)(1)(A) asks for at least one eligible child. The second case has the
+    # parent and the younger child: $225.
+    ok_tanf_eligible: [false, true]
+    ok_tanf: [0, 225]
+
+- name: An undocumented parent before and from July 2023
+  period: 2023-07
+  input:
+    people:
+      parent: {age: {2023: 34}, immigration_status: {2023: UNDOCUMENTED}}
+      child: {age: {2023: 6}}
+    tax_units: &pair {home: {members: [parent, child]}}
+    spm_units: *pair
+    households: {home: {members: [parent, child], state_code: {2023: OK}}}
+  output:
+    # The model leaves people out for status from July 2023, with Schedule IX-B.
+    ok_tanf: {2023-06: 225, 2023-07: 104}
+
+- name: A dependent of 19 is outside the case with pay and savings
+  period: 2026-07
+  input:
+    people:
+      parent_a: &head {age: {2026: 45}, tax_unit_role_input: {2026: HEAD}}
+      older_a:
+        age: {2026: 19}
+        tax_unit_role_input: {2026: DEPENDENT}
+        employment_income: {2026: 18_000}
+        bank_account_assets: {2026: 3_000}
+      child_a: &young {age: {2026: 8}, tax_unit_role_input: {2026: DEPENDENT}}
+      parent_b: *head
+      older_b: {age: {2026: 18}, tax_unit_role_input: {2026: DEPENDENT}}
+      child_b: *young
+      parent_c: *head
+      older_c: {age: {2026: 20}, tax_unit_role_input: {2026: DEPENDENT}, own_children_in_household: {2026: 1}}
+      child_c: {age: {2026: 1}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units: &three_homes
+      a: {members: [parent_a, older_a, child_a]}
+      b: {members: [parent_b, older_b, child_b]}
+      c: {members: [parent_c, older_c, child_c]}
+    spm_units: *three_homes
+    households:
+      a: {members: [parent_a, older_a, child_a], state_code: {2026: OK}}
+      b: {members: [parent_b, older_b, child_b], state_code: {2026: OK}}
+      c: {members: [parent_c, older_c, child_c], state_code: {2026: OK}}
+  output:
+    # Pay of $1,500 a month and $3,000 of savings belong to nobody in the case.
+    # At 18, without an entry for school, and with a child of their own, the
+    # older one stays in the case: $292 for three.
+    ok_tanf_left_out_by_age_or_status: [false, true, false, false, false, false, false, false, false]
+    ok_tanf_payment_standard: [225, 292, 292]
+    ok_tanf: [225, 292, 292]
+
+- name: A mother of 20 whose own parent claims her from another home
+  period: 2026-07
+  input:
+    people:
+      grandparent: *head
+      mother: {age: {2026: 20}, tax_unit_role_input: {2026: DEPENDENT}}
+      child: {age: {2026: 1}, tax_unit_role_input: {2026: DEPENDENT}}
+    tax_units: {return: {members: [grandparent, mother, child]}}
+    spm_units:
+      elsewhere: {members: [grandparent]}
+      case: {members: [mother, child]}
+    households:
+      elsewhere: {members: [grandparent], state_code: {2026: OK}}
+      home: {members: [mother, child], state_code: {2026: OK}}
+  output:
+    # The person who claims her isn't in the home, so she stays in the case.
+    ok_tanf_left_out_by_age_or_status: [false, false, false]
+    ok_tanf: [0, 225]
+
+- name: The household's car beside a dependent of 19
+  period: 2026-07
+  input:
+    people:
+      parent_a: *head
+      older_a: &nineteen {age: {2026: 19}, tax_unit_role_input: {2026: DEPENDENT}}
+      child_a: *young
+      parent_b: *head
+      older_b: {<<: *nineteen, ok_tanf_owns_household_vehicle: {2026-07: true}}
+      child_b: *young
+      parent_c: *head
+      older_c: {<<: *nineteen, receives_ssi: {2026-07: true}}
+      child_c: *young
+    tax_units: *three_homes
+    spm_units: *three_homes
+    households:
+      a: {members: [parent_a, older_a, child_a], state_code: {2026: OK}, household_vehicles_equity: {2026: 9_000}}
+      b: {members: [parent_b, older_b, child_b], state_code: {2026: OK}, household_vehicles_equity: {2026: 9_000}}
+      c: {members: [parent_c, older_c, child_c], state_code: {2026: OK}, household_vehicles_equity: {2026: 9_000}}
+  output:
+    # $9,000 - $5,000 = $4,000 exceeds $2,250 unless the dependent owns the
+    # car. Beside somebody on SSI an unnamed owner's car doesn't count.
+    ok_tanf_countable_vehicle_equity: [4_000, 0, 0]
+    ok_tanf: [0, 225, 225]
+
+- name: A pregnant daughter of 17 with her mother in and out of the case
+  period: 2026-07
+  input:
+    people:
+      mother_a: *head
+      daughter_a: &daughter {age: {2026: 17}, is_pregnant: {2026: true}, tax_unit_role_input: {2026: DEPENDENT}}
+      mother_b: {<<: *head, receives_ssi: {2026-07: true}}
+      daughter_b: *daughter
+    tax_units: &mothers
+      a: {members: [mother_a, daughter_a]}
+      b: {members: [mother_b, daughter_b]}
+    spm_units: *mothers
+    households:
+      a: {members: [mother_a, daughter_a], state_code: {2026: OK}}
+      b: {members: [mother_b, daughter_b], state_code: {2026: OK}}
+  output:
+    # A mother and her child are two people, $225. OAC 340:10-3-59(e): a
+    # pregnant recipient without another child in the case gets IX-A for one.
+    # https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-59
+    ok_tanf_assistance_unit_size: [2, 1]
+    ok_tanf: [225, 180]
+
+- name: Parent, child and every new entry at its default
+  period: 2026-07
+  input:
+    people:
+      parent: {age: {2026: 34}, immigration_status: {2026: CITIZEN}, ok_tanf_birth_month: {2026: 0}, employment_income: {2026: 6_000}, weekly_hours_worked: {2026: 20}}
+      child: {age: {2026: 6}, immigration_status: {2026: CITIZEN}, ok_tanf_birth_month: {2026: 0}}
+    tax_units: *pair
+    spm_units: *pair
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # ($500 - $120) / 2 = $190. $225 - $190 = $35, as before.
+    ok_tanf: 35

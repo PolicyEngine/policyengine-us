@@ -32,5 +32,5 @@ class co_denver_renter_property_tax_relief(Variable):
             spm_unit, period, parameters, income_limit, p.amount.renter
         )
         # The cap applies to the rounded amount (D.R.M.C. 53-497(d), now (b)).
-        rent_paid = add(spm_unit, period, ["rent"])
+        rent_paid = spm_unit("co_denver_property_tax_relief_applicant_rent", period)
         return min_(scaled_amount, rent_paid)
