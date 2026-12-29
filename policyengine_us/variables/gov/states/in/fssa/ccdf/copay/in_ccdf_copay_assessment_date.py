@@ -10,8 +10,10 @@ class in_ccdf_copay_assessment_date(Variable):
         "Supply the latest date the agency assessed the copay, including "
         "at redetermination or after approving a reduction. Enter the date "
         "for each month covered by that assessment. The calculation uses the "
-        "model inputs from the assessment month. Omit it to assess the copay "
-        "using the current month's inputs."
+        "assessment month's income and in_ccdf_program_year and that year's "
+        "state_code and spm_unit_size. If the prior Indiana household record "
+        "is missing, enter the authorized monthly in_ccdf_copay_at_assessment "
+        "for each affected month. Omit the date to use current monthly facts."
     )
     default_value = date.max
     reference = (
