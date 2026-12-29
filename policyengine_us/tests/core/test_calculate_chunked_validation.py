@@ -921,6 +921,10 @@ def test_rejects_one_tax_unit_chunk_if_an_answer_is_stored(
             data.tax_unit[name] = [0.0, 0.0]
 
     # Each default chunk holds one of the file's two tax units.
+    nebraska = name in ("refundable_ctc", "is_tax_unit_spouse")
+    if nebraska:
+        dataset.household["state_fips"] = 31
+        dataset.person["age"] = [36, 7, 47, 9]
     source = dataset
     if layout == "multi_year":
         # Only the second year stores the amount.
@@ -933,7 +937,10 @@ def test_rejects_one_tax_unit_chunk_if_an_answer_is_stored(
     if layout == "variable_centric":
         source = str(write_variable_centric(tmp_path / "population.h5", dataset))
     with pytest.raises(ValueError, match=f"exactly one tax unit.* {name} differently"):
-        calculate(source)
+        if nebraska:
+            _calculate_two_homes(source, "ne_income_tax")
+        else:
+            calculate(source)
 
 
 def _washington_homes(count):
@@ -988,3 +995,32 @@ def test_one_tax_unit_alone_reads_a_stored_zero_differently():
     # Each home in a chunk of its own would get the first answer.
     with pytest.raises(ValueError, match="exactly one tax unit"):
         untaxed(2, [0, 1])
+
+
+def _calculate_two_homes(source, variable):
+    from policyengine_us import Microsimulation
+
+    def factory(chunk):
+        if isinstance(chunk, USSingleYearDataset):
+            chunk = USMultiYearDataset(datasets=[chunk])
+        return Microsimulation(dataset=chunk)
+
+    return calculate_chunked(factory, [variable], YEAR, 2, dataset=source)
+
+
+def test_washington_ages_with_stored_refundable_ctc(dataset):
+    dataset.household["state_fips"] = 53
+    dataset.person["age"] = [36, 7, 47, 9]
+    dataset.tax_unit["refundable_ctc"] = 0.0
+    result = _calculate_two_homes(dataset, "age")
+    assert result.entities["person"]["age"].tolist() == [36, 7, 47, 9]
+
+
+def test_nebraska_tax_with_stored_ctc_value(dataset):
+    dataset.household["state_fips"] = 31
+    dataset.person["age"] = [36, 7, 47, 9]
+    dataset.tax_unit["ctc_value"] = 0.0
+    with pytest.raises(
+        ValueError, match="exactly one tax unit.* ctc_value differently"
+    ):
+        _calculate_two_homes(dataset, "ne_income_tax")

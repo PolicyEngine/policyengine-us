@@ -53,6 +53,8 @@ _POPULATION_AGGREGATES = POPULATION_AGGREGATE_VARIABLES
 _SINGLE_TAX_UNIT_INPUTS = (
     "filer_tax_exempt_social_security",
     "tax_exempt_social_security",
+)
+_NE_EXEMPTION_INPUTS = (
     "ctc",
     "ctc_value",
     "refundable_ctc",
@@ -60,6 +62,15 @@ _SINGLE_TAX_UNIT_INPUTS = (
     "is_tax_unit_spouse",
     "is_tax_unit_head_or_spouse",
 )
+
+
+def _reject_single_tax_unit(stored):
+    raise ValueError(
+        "A chunk holding exactly one tax unit can read a stored zero of "
+        f"{' or '.join(stored)} differently from the whole file "
+        "(wa_pte_tax_exempt_social_security.py, ne_exemptions.py); use fewer chunks or "
+        "different household_chunks."
+    )
 
 
 class _HouseholdLocalCalculations:
@@ -73,6 +84,8 @@ class _HouseholdLocalCalculations:
     """
 
     def _check_period_consistency(self, period, variable):
+        if variable.name == "ne_exemptions" and self._ne_exemption_inputs:
+            _reject_single_tax_unit(self._ne_exemption_inputs)
         if variable.name in _POPULATION_AGGREGATES:
             raise ValueError(
                 f"Cannot calculate {variable.name} in household chunks: "
@@ -92,7 +105,7 @@ def _guarded_class(simulation_class):
     )
 
 
-def _guard(simulation, seen=None):
+def _guard(simulation, seen=None, ne_inputs=()):
     seen = set() if seen is None else seen
     if id(simulation) in seen:
         return
@@ -107,11 +120,12 @@ def _guard(simulation, seen=None):
         simulation.macro_cache_write = False
     if not isinstance(simulation, _HouseholdLocalCalculations):
         simulation.__class__ = _guarded_class(type(simulation))
+    simulation._ne_exemption_inputs = ne_inputs
     for branch in simulation.branches.values():
-        _guard(branch, seen)
+        _guard(branch, seen, ne_inputs)
     baseline = getattr(simulation, "baseline", None)
     if baseline is not None:
-        _guard(baseline, seen)
+        _guard(baseline, seen, ne_inputs)
 
 
 def _detach_simulation_links(root):
@@ -503,8 +517,9 @@ def calculate_chunked(
     can pair SSI spouses differently), are rejected before any chunk is built.
     So is a chunk holding exactly one of several tax units when the file stores
     ``filer_tax_exempt_social_security`` or ``tax_exempt_social_security``, which
-    the Washington property tax exemption can read differently, or a federal
-    child tax credit or filer role, which Nebraska's personal exemption can.
+    the Washington property tax exemption can read differently. For stored
+    federal child credits or filer roles, reject such a chunk only when the
+    Nebraska personal exemption formula would run.
     Custom reform formulas must also be household-local: population
     reductions, ranking and random draws depending on population order are
     not supported.
@@ -555,12 +570,8 @@ def calculate_chunked(
     stored = [name for name in _SINGLE_TAX_UNIT_INPUTS if source.stores(name)]
     _, tax_units = np.unique(assignments[positions["tax_unit"]], return_counts=True)
     if stored and len(positions["tax_unit"]) > 1 and (tax_units == 1).any():
-        raise ValueError(
-            "A chunk holding exactly one tax unit can read a stored zero of "
-            f"{' or '.join(stored)} differently from the whole file "
-            "(wa_pte_tax_exempt_social_security.py, ne_exemptions.py); use fewer chunks or "
-            "different household_chunks."
-        )
+        _reject_single_tax_unit(stored)
+    ne_inputs = tuple(name for name in _NE_EXEMPTION_INPUTS if source.stores(name))
     tables = {}
     variable_entities = {}
     for chunk in np.unique(assignments):
@@ -572,7 +583,8 @@ def calculate_chunked(
         try:
             chunk_dataset = source.chunk(masks)
             simulation = sim_factory(chunk_dataset)
-            _guard(simulation)
+            isolated = len(positions["tax_unit"]) > 1 and masks["tax_unit"].sum() == 1
+            _guard(simulation, ne_inputs=ne_inputs if isolated else ())
             dropped = (
                 sorted(
                     set(source.unmatched) & set(simulation.tax_benefit_system.variables)
