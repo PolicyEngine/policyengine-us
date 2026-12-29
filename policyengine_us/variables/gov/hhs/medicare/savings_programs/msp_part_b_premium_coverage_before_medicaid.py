@@ -25,7 +25,7 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
     """
 
     def formula(person, period, parameters):
-        enrolled = person("medicare_enrolled", period)
+        enrolled = person("medicare_part_b_enrolled", period)
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
         )
@@ -43,7 +43,14 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
             income_eligible = qmb | slmb | federal_qi
             asset_eligible = person("msp_asset_eligible", month)
             eligible_for_coverage = (
-                (person("medicare_part_a_enrolled", month) | (enrolled & qmb))
+                (
+                    person("medicare_part_a_enrolled", month)
+                    | (
+                        enrolled
+                        & qmb
+                        & ~person("is_before_medicare_disability_entitlement", month)
+                    )
+                )
                 & income_eligible
                 & asset_eligible
                 & immigration_eligible

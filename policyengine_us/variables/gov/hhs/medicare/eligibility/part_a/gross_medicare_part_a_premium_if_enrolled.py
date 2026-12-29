@@ -23,9 +23,9 @@ class gross_medicare_part_a_premium_if_enrolled(Variable):
 
     def formula(person, period, parameters):
         # 42 CFR 406.26(a)(3): a state with a Part A buy-in agreement enrolls a
-        # Medicare enrollee who qualifies for QMB in premium Part A and pays
+        # Part B enrollee who qualifies for QMB in premium Part A and pays
         # the premium, so a QMB month is covered even without reported Part A.
-        bought_in = person("medicare_enrolled", period.this_year) & person(
+        bought_in = person("medicare_part_b_enrolled", period.this_year) & person(
             "is_qmb_eligible", period
         )
         covered = person("medicare_part_a_enrolled", period) | bought_in

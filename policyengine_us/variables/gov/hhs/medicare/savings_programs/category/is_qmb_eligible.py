@@ -27,6 +27,9 @@ class is_qmb_eligible(Variable):
         # waits for an enrollment period (42 CFR 406.21(c)(5)), are not
         # modeled.
         medicare_eligible = person("is_medicare_eligible", period.this_year)
+        medicare_eligible = medicare_eligible & ~person(
+            "is_before_medicare_disability_entitlement", period
+        )
         # QMB, SLMB and QI are federal Medicaid benefits, so the federal Medicaid
         # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
         # applies. State-funded Medicaid coverage does not open them.

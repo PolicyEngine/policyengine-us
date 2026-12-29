@@ -32,21 +32,14 @@ class medicare_part_a_enrolled(Variable):
             person("railroad_benefits_excluding_lump_sums", year) > 0
         )
         automatic = age_eligible & premium_free & retirement
-        # 42 CFR 406.6(b)(1) and 42 U.S.C. 426(b), (h). With ALS and
-        # unknown duration, assume payments have already begun.
-        duration = person("months_receiving_social_security_disability", year)
-        months = duration - (MONTHS_IN_YEAR - period.start.month)
+        # SSDI brings automatic Part A in month 25, or month one with ALS.
         disability = (
             ~age_eligible
             & person("is_medicare_eligible", year)
-            & (person("social_security_disability", year) > 0)
+            & person("meets_medicare_disability_entitlement", year)
             & ~person("meets_medicare_esrd_entitlement", year)
         )
-        has_started = where(
-            person("has_als", year),
-            (duration == 0) | (months > 0),
-            months > p.min_months_receiving_social_security_disability,
-        )
+        has_started = ~person("is_before_medicare_disability_entitlement", period)
         needs_part_b = age_eligible & ~premium_free
         enrolled = person("medicare_enrolled", year) & (
             ~needs_part_b | person("medicare_part_b_enrolled", year)

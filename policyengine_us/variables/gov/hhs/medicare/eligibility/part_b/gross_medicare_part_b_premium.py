@@ -8,7 +8,11 @@ class gross_medicare_part_b_premium(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = "is_medicare_eligible"
-    reference = "https://www.medicare.gov/basics/costs/medicare-costs#partB"
+    reference = (
+        "https://www.medicare.gov/basics/costs/medicare-costs#partB",
+        "https://www.law.cornell.edu/uscode/text/42/1395q#a_2_A",
+        "https://www.law.cornell.edu/uscode/text/42/1395r#a_2",
+    )
     documentation = "Annual Medicare Part B premium before Medicare Savings Program coverage, including any income-related monthly adjustment amount. Based on modified adjusted gross income from 2 years prior, or from the benefit year when gov.simulation.medicare_irmaa_uses_current_year_income is true (medicare_irmaa_magi)."
 
     def formula(person, period, parameters):
@@ -49,7 +53,10 @@ class gross_medicare_part_b_premium(Variable):
             ],
         )
 
-        # IRMAA amounts are monthly, multiply by MONTHS_IN_YEAR to get annual.
-        # Base is already annual.
-        annual_irmaa = irmaa_amount * MONTHS_IN_YEAR
-        return base + annual_irmaa
+        # Part B cannot begin before disability entitlement. Keep the base
+        # annual rate intact for programs that calculate one month's payment.
+        covered_months = MONTHS_IN_YEAR - sum(
+            person("is_before_medicare_disability_entitlement", month)
+            for month in period.get_subperiods(MONTH)
+        )
+        return (base / MONTHS_IN_YEAR + irmaa_amount) * covered_months

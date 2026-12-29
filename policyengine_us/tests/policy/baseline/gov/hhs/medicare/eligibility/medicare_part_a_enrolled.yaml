@@ -31,9 +31,7 @@
 
 # Only a person 65 or over must hold Part B to buy Part A (42 CFR 406.20(b)). This
 # person, under 65, has received Social Security disability benefits for 36 months,
-# past the 24 months 42 U.S.C. 426(b) requires, so is entitled to Part A. The model
-# reads 20 quarters as no premium-free Part A, so only the age test keeps the Part B
-# condition from applying.
+# past the 24 months 42 U.S.C. 426(b) requires, so is entitled to premium-free Part A.
 - name: A Medicare enrollee under 65 has Part A without Part B.
   period: 2026-01
   input:
@@ -83,3 +81,48 @@
       2026-06: 0
       2026-07: 202.90
     msp_part_b_premium_coverage: 1_217.40
+
+- name: A QMB with automatic disability entitlement has no Part A premium to buy in.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    medicare_quarters_of_coverage: 30
+    social_security_disability: 12_000
+    months_receiving_social_security_disability: 36
+    takes_up_medicare_if_eligible: false
+  output:
+    medicare_part_a_enrolled: {2026-01: true}
+    msp_part_a_premium_coverage: 0
+    msp: {2026-01: 202.90}
+
+- name: No Part A buy-in when the applicant holds neither Part A nor Part B.
+  period: 2026
+  input:
+    age: 70
+    state_code: TX
+    medicare_quarters_of_coverage: 20
+    pension_income: 10_000
+    medicare_part_b_enrolled: false
+  output:
+    medicare_part_a_enrolled: {2026-01: false}
+    gross_medicare_part_a_premium_if_enrolled: 0
+    msp_part_b_premium_coverage: 0
+    msp: 0
+
+- name: Disability coverage beginning in July gives six gross Part B premiums and six payments.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: TX
+    social_security_disability: 18_240
+    medicare_quarters_of_coverage: 30
+    months_receiving_social_security_disability: 30
+  output:
+    is_before_medicare_disability_entitlement: {2026-06: true, 2026-07: false}
+    gross_medicare_part_b_premium: 1_217.40
+    msp_part_b_premium_coverage: 1_217.40
+    medicare_part_b_premium_before_buy_in: 0
+    medicare_part_b_premium: 0

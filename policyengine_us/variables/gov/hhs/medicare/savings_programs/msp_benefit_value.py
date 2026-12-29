@@ -32,7 +32,7 @@ class msp_benefit_value(Variable):
 
         # A state can enroll a Part A beneficiary into Part B (42 CFR 407.40(c)).
         enrolled = person("medicare_part_a_enrolled", period) | (
-            is_qmb & person("medicare_enrolled", period.this_year)
+            is_qmb & person("medicare_part_b_enrolled", period.this_year)
         )
 
         return enrolled * (

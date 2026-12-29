@@ -12,7 +12,7 @@ def covered_premium(person, period, parameters, excludes_qi=False):
 
     ``excludes_qi`` marks people whose other Medicaid closes the QI group.
     """
-    enrolled = person("medicare_enrolled", period)
+    enrolled = person("medicare_part_b_enrolled", period)
     monthly_standard_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
     # MSP coverage is a federal Medicaid benefit, so the federal Medicaid
     # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
@@ -26,7 +26,14 @@ def covered_premium(person, period, parameters, excludes_qi=False):
         qmb, slmb, _ = msp_tier_limits(person, month, parameters)
         in_qi_band = ~qmb & ~slmb
         eligible_for_coverage = (
-            (person("medicare_part_a_enrolled", month) | (enrolled & qmb))
+            (
+                person("medicare_part_a_enrolled", month)
+                | (
+                    enrolled
+                    & qmb
+                    & ~person("is_before_medicare_disability_entitlement", month)
+                )
+            )
             & person("msp_income_eligible", month)
             & asset_eligible
             & immigration_eligible
