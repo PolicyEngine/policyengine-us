@@ -935,7 +935,7 @@
     people:
       parent: *ccsp_applicant
       child: &january_provider
-        <<: &preschool {<<: *school_child, age: 3, childcare_attending_days_per_month: 10}
+        <<: &preschool {age: 3, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_attending_days_per_month: 10}
         va_ccsp_provider_county: {2024-01: FAIRFAX_COUNTY_VA}
     households:
       home: {members: [parent, child], state_code: VA, county: ARLINGTON_COUNTY_VA}
