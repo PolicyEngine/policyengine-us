@@ -32,8 +32,11 @@ def contribution_income(spm_unit, period, parameters):
         # Zero is an income, not a gap, if the parents worked or studied that month.
         known = (income > 0) | spm_unit("ak_ccap_parent_in_eligible_activity", earlier)
         income = np.where(known & (elapsed <= months), income, np.inf)
+        # April and August 2019 manuals §4100-2 B. A lower contribution
+        # effective in April through July stays in force until renewal.
+        protected = earlier.start.year == 2019 and 4 <= earlier.start.month <= 7
         first = (elapsed == months) & (certified == 0)
-        held = np.where(first, np.minimum(held, income), held)
+        held = np.where(first | protected, np.minimum(held, income), held)
         incomes.append(income)
         if len(incomes) >= LASTING_MONTHS:
             # A lasting fall keeps its contribution when income rises again.
