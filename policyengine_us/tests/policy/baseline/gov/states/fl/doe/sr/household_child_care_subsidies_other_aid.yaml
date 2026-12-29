@@ -1,0 +1,151 @@
+# Miami-Dade, 2026. At $28 × 16 × 12 = $5,376 with no copay, only
+# other aid can cover the $2,100 after-school bill.
+
+- name: Other aid pays after-school care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 32}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+      sibling: {age: 9, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 5376, spm_unit_work_expenses: 0, child_care_subsidies: 7176}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 5,376 + min(1,800, 2,100).
+    household_child_care_subsidies: 7176
+
+- name: Provider keeps the excess on a smaller bill
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 32}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+      sibling: {age: 9, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0, child_care_subsidies: 7176}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 7,176 - (5,376 - 2,400).
+    household_child_care_subsidies: 4200
+
+- name: One cent of other aid counts
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 32}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+      sibling: {age: 9, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 5376, spm_unit_work_expenses: 0, child_care_subsidies: 5376.01}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 5,376 + 0.01.
+    household_child_care_subsidies: 5376.01
+
+- name: School Readiness alone covers regular care
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 32}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+      sibling: {age: 9, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 5376, spm_unit_work_expenses: 0}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 28 × 16 × 12.
+    household_child_care_subsidies: 5376
+
+- name: No regular bill leaves only other aid
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 32}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+      sibling: {age: 9, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 0, spm_unit_work_expenses: 0, child_care_subsidies: 7176}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 7,176 - 5,376.
+    household_child_care_subsidies: 1800
+
+- name: A total alone includes the modeled payment
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 32}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+      sibling: {age: 9, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0, child_care_subsidies: 3600}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # 3,600 - min(3,600 - 2,400, 2,976).
+    household_child_care_subsidies: 2400
+
+- name: An explicit zero leaves all other aid available
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 32}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+      sibling: {age: 9, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 2400, spm_unit_work_expenses: 0, child_care_subsidies: 3600, fl_sr: 0}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+  output:
+    # min(3,600, 2,400 + 2,100).
+    household_child_care_subsidies: 3600
+
+- name: Florida and a separate Texas family keep their own bills
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000, weekly_hours_worked_before_lsr: 32}
+      child: {age: 4, immigration_status: CITIZEN, childcare_attending_days_per_month: 16, childcare_hours_per_day: 8}
+      sibling: {age: 9, childcare_attending_days_per_month: 0, after_school_expenses: 2100}
+      texan: {age: 37}
+      pupil: {age: 9, after_school_expenses: 2100, childcare_attending_days_per_month: 16}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+      texas: {members: [texan, pupil]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 5376, spm_unit_work_expenses: 0, child_care_subsidies: 7176}
+      texas: {members: [texan, pupil], spm_unit_pre_subsidy_childcare_expenses: 2400, child_care_subsidies: 3600}
+    households:
+      family: {members: [parent, child, sibling], state_code: FL, county_str: MIAMI_DADE_COUNTY_FL}
+      texas: {members: [texan, pupil], state_code: TX}
+  output:
+    # Florida 5,376 + 1,800 and Texas min(3,600, 2,400 + 2,100).
+    household_child_care_subsidies: [7176, 3600]

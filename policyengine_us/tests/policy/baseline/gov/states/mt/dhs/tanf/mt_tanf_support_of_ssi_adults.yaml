@@ -1,0 +1,52 @@
+# ARM 37.78.208(5) and manual 501-1 leave out the income of a person on SSI.
+# Manual 201-1 keeps a grown child out of the case.
+- name: Support of a grown daughter on SSI stays out of the case
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: 38, person_id: 1, is_tax_unit_head: true}
+      child0: {age: 5, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      daughter0: {age: 20, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, receives_ssi: true, child_support_received: 3600}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      daughter0: {members: [daughter0]}
+    tax_units:
+      home0: {members: [mother0, child0, daughter0]}
+    spm_units:
+      home0: {members: [mother0, child0, daughter0]}
+    households:
+      home0: {members: [mother0, child0, daughter0], state_code: MT}
+  output:
+    # The mother and the young child get $575.
+    mt_tanf: 575
+
+- name: Support that a mother on SSI collects still counts beside that home
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: 38, person_id: 1, is_tax_unit_head: true}
+      child0: {age: 5, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      daughter0: {age: 20, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, receives_ssi: true, child_support_received: 3600}
+      mother1: {age: 38, person_id: 11, is_tax_unit_head: true, receives_ssi: true, child_support_received: 3600}
+      child1: {age: 5, person_id: 12, parent_1_id: 11, is_tax_unit_dependent: true}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      daughter0: {members: [daughter0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+    tax_units:
+      home0: {members: [mother0, child0, daughter0]}
+      home1: {members: [mother1, child1]}
+    spm_units:
+      home0: {members: [mother0, child0, daughter0]}
+      home1: {members: [mother1, child1]}
+    households:
+      home0: {members: [mother0, child0, daughter0], state_code: MT}
+      home1: {members: [mother1, child1], state_code: MT}
+  output:
+    # First home as above. In the second the child alone gets $425 - $300.
+    mt_tanf: [575, 125]

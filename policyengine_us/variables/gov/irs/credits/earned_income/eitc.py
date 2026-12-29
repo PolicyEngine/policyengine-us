@@ -6,11 +6,54 @@ from policyengine_us.variables.gov.irs.credits.earned_income.eitc_phased_in impo
 from policyengine_us.variables.gov.irs.credits.earned_income.eitc_reduction import (
     phase_out,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    tax_unit_parent_indices,
+)
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    meets_qualifying_relative_income_test,
+)
 
 
-def election_earnings(tax_unit, period, election_year):
+def election_earnings(tax_unit, period, election_year, parameters):
     # Use both current spouses even if their dependency status changed.
-    dependent = tax_unit.members("is_tax_unit_dependent", period)
+    person = tax_unit.members
+    dependent = person("is_tax_unit_dependent", period)
+    parent_ids = (person("parent_1_id", period), person("parent_2_id", period))
+    if (parent_ids[0] != 0).any() or (parent_ids[1] != 0).any():
+        # Select rows, since parent IDs can be negative or name absent parents.
+        rows = np.arange(person.count)
+        head = tax_unit.max(where(person("is_tax_unit_head", period), rows, -1)).astype(
+            int
+        )
+        spouse = tax_unit.max(
+            where(person("is_tax_unit_spouse", period), rows, -1)
+        ).astype(int)
+        inferred = (
+            ~tax_unit("tax_unit_roles_supplied", period) & (head >= 0) & (spouse >= 0)
+        )
+        head = head[inferred]
+        spouse = spouse[inferred]
+        related = np.zeros(head.size, dtype=bool)
+        for parent in tax_unit_parent_indices(person, period):
+            related |= (parent[head] == spouse) | (parent[spouse] == head)
+        for first in parent_ids:
+            for second in parent_ids:
+                related |= (first[head] != 0) & (first[head] == second[spouse])
+
+        if related.any():
+            # Only the election changes. Either adult could be the filer.
+            below = meets_qualifying_relative_income_test(
+                person,
+                period,
+                parameters,
+                person("irs_gross_income", period),
+                parameters(period).gov.irs.income.exemption.amount,
+                includes_care_benefits=True,
+            )
+            identified = related & (below[head] ^ below[spouse])
+            relative = where(below[head], head, spouse)
+            dependent = dependent.copy()
+            dependent[relative[identified]] = True
     if (dependent == tax_unit.members("is_tax_unit_dependent", election_year)).all():
         return tax_unit("eitc_earned_income", election_year)
     with temporary_override_branch(
@@ -43,7 +86,7 @@ class eitc(Variable):
             # TCDTRA section 211 and ARPA section 9626 substitute only
             # earnings. Keep return-year AGI, rates, and eligibility.
             current = tax_unit("eitc_earned_income", period)
-            prior = election_earnings(tax_unit, period, election_year)
+            prior = election_earnings(tax_unit, period, election_year, parameters)
             alternative = min_(
                 phase_in(tax_unit, period, prior),
                 max_(0, maximum - phase_out(tax_unit, period, prior)),
