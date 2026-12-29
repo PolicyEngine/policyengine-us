@@ -1,0 +1,58 @@
+# One person files a return that isn't joint, and only that person's payments count.
+# Without entered roles the model takes an unmarried partner for a spouse.
+- name: The partner enters two beneficiaries of their own
+  period: 2026
+  input:
+    people:
+      older: {age: 38, employment_income: 100_000, investment_in_529_plan_indv: 25_570}
+      younger: {age: 34, investment_in_529_plan_indv: 23_393, count_529_contribution_beneficiaries: 2}
+      child: {age: 7}
+    marital_units:
+      first: {members: [older]}
+      second: {members: [younger]}
+      third: {members: [child]}
+    tax_units:
+      return: {members: [older, younger, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [older, younger, child], state_code: CO}
+  output:
+    # The filer's own payments, below one limit of $26,200.
+    co_collegeinvest_subtraction: 25_570
+
+- name: The filer enters two beneficiaries
+  period: 2026
+  input:
+    people:
+      older: {age: 38, employment_income: 100_000, investment_in_529_plan_indv: 41_200, count_529_contribution_beneficiaries: 2}
+      younger: {age: 34, investment_in_529_plan_indv: 5_000}
+      child: {age: 7}
+    marital_units:
+      first: {members: [older]}
+      second: {members: [younger]}
+      third: {members: [child]}
+    tax_units:
+      return: {members: [older, younger, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [older, younger, child], state_code: CO}
+  output:
+    # Below two limits of $26,200.
+    co_collegeinvest_subtraction: 41_200
+
+- name: Only the younger adult pays
+  period: 2026
+  input:
+    people:
+      older: {age: 38, employment_income: 100_000}
+      younger: {age: 34, investment_in_529_plan_indv: 10_000}
+      child: {age: 7}
+    marital_units:
+      first: {members: [older]}
+      second: {members: [younger]}
+      third: {members: [child]}
+    tax_units:
+      return: {members: [older, younger, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [older, younger, child], state_code: CO}
+  output:
+    # The older adult may be a dependent parent of the filer.
+    co_collegeinvest_subtraction: 10_000

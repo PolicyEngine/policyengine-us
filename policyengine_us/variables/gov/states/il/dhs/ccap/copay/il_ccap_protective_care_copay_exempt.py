@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_protective_care_category import (
+    in_approved_protective_care_group,
+)
 
 
 class il_ccap_protective_care_copay_exempt(Variable):
@@ -10,7 +13,8 @@ class il_ccap_protective_care_copay_exempt(Variable):
     reference = "https://www.dhs.state.il.us/page.aspx?item=54862"
 
     def formula(spm_unit, period, parameters):
-        is_homeless = spm_unit.household("is_homeless", period.this_year)
+        is_homeless = spm_unit("il_ccap_homeless", period)
+        approved_group = in_approved_protective_care_group(spm_unit, period, parameters)
         receives_protective_services = (
             add(
                 spm_unit,
@@ -20,4 +24,4 @@ class il_ccap_protective_care_copay_exempt(Variable):
             > 0
         )
         override = spm_unit("il_ccap_protective_care_override", period)
-        return is_homeless | receives_protective_services | override
+        return is_homeless | approved_group | receives_protective_services | override

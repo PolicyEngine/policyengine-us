@@ -37,16 +37,16 @@ class part_d_lis(Variable):
         application_month = np.clip(
             person("part_d_lis_application_month", period), 1, MONTHS_IN_YEAR
         )
-        automatic = person("part_d_lis_automatic_enrollment", period)
+        deemed = person("part_d_lis_deemed_eligible", period)
         first_month = application_month
-        if automatic.any():
+        if deemed.any():
             deemed_month = np.clip(
                 person("part_d_lis_first_deemed_month", period), 1, MONTHS_IN_YEAR
             )
-            first_month = where(automatic, deemed_month, application_month)
+            first_month = where(deemed, deemed_month, application_month)
             # Deemed status is a minimum period, so a later deeming month
             # does not shorten an award by application.
-            earlier = automatic & (application_month < deemed_month)
+            earlier = deemed & (application_month < deemed_month)
             if earlier.any():
                 applied = (
                     person("takes_up_part_d_lis_if_eligible", period)

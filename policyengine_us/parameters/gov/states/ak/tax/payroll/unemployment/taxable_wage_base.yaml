@@ -12,6 +12,7 @@ values:
   2024-01-01: 49_700
   2025-01-01: 51_700
   2026-01-01: 54_200
+  2027-01-01: 56_900
 
 metadata:
   period: year
@@ -28,3 +29,5 @@ metadata:
       href: https://labor.alaska.gov/estax/2025-industry-rates.html
     - title: Alaska Department of Labor and Workforce Development, Alaska Unemployment Insurance Tax Rates for New (Industry) Employers, 2026
       href: https://labor.alaska.gov/estax/2026-industry-rates.html
+    - title: Alaska Department of Labor and Workforce Development, Alaska Unemployment Insurance Tax Rates for New (Industry) Employers, 2027
+      href: https://labor.alaska.gov/estax/2027-industry-rates.html

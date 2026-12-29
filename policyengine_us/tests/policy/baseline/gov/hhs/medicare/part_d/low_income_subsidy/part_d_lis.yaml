@@ -155,11 +155,11 @@
   output:
     # $50,000 exceeds both $11,170 x 150% and $11,570 + $1,500.
     # The supplied MSP eligibility proxies participation (42 CFR 423.773(c)(1),
-    # PDF p. 3). With LIS take-up, the full-year average is 1 x $2,045
+    # PDF p. 3). With LIS take-up, July to December covers 6/12 of $2,045
     # (2021 Medicare Trustees report, Table IV.B9, PDF p. 157).
     part_d_lis_deemed_eligible: true
     part_d_lis_automatic_enrollment: false
-    part_d_lis: 2_045
+    part_d_lis: 1_022.50
 
 - name: First dated automatic award, earlier application and prior-year carryover.
   period: 2026

@@ -1,0 +1,60 @@
+description: The Department of Education assesses this share of the adjusted available income of parents, and of independent students with dependents other than a spouse, under the Student Aid Index formula.
+brackets:
+  - threshold:
+      2024-01-01: 0
+    rate:
+      2024-01-01: 0.22
+  - threshold:
+      2024-01-01: 20_600
+      2025-01-01: 21_300
+      2026-01-01: 21_800
+      2027-01-01: 22_600
+    rate:
+      2024-01-01: 0.25
+  - threshold:
+      2024-01-01: 25_800
+      2025-01-01: 26_700
+      2026-01-01: 27_300
+      2027-01-01: 28_300
+    rate:
+      2024-01-01: 0.29
+  - threshold:
+      2024-01-01: 31_000
+      2025-01-01: 32_000
+      2026-01-01: 32_800
+      2027-01-01: 34_000
+    rate:
+      2024-01-01: 0.34
+  - threshold:
+      2024-01-01: 36_300
+      2025-01-01: 37_500
+      2026-01-01: 38_400
+      2027-01-01: 39_900
+    rate:
+      2024-01-01: 0.4
+  - threshold:
+      2024-01-01: 41_500
+      2025-01-01: 42_900
+      2026-01-01: 43_900
+      2027-01-01: 45_600
+    rate:
+      2024-01-01: 0.47
+metadata:
+  type: marginal_rate
+  threshold_unit: currency-USD
+  threshold_period: year
+  rate_unit: /1
+  label: Student Aid Index assessment of adjusted available income
+  reference:
+    - title: 20 U.S.C. 1087oo(e) - Assessment schedule
+      href: https://uscode.house.gov/us/usc/t20/s1087oo/#e
+    - title: 20 U.S.C. 1087qq(d) - Assessment schedule
+      href: https://uscode.house.gov/us/usc/t20/s1087qq/#d
+    - title: 2024-25 FAFSA Pell Eligibility and SAI Guide, Table A5
+      href: https://fsapartners.ed.gov/sites/default/files/2024-01/20242025FAFSAPellEligibilityandSAIGuide.pdf#page=18
+    - title: 2025-26 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table A5
+      href: https://fsapartners.ed.gov/sites/default/files/2024-08/20252026StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=18
+    - title: 2026-27 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table A5
+      href: https://fsapartners.ed.gov/sites/default/files/2025-06/202627StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=18
+    - title: 2027-28 Student Aid Index (SAI) and Pell Grant Eligibility Guide, Table A5
+      href: https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=19

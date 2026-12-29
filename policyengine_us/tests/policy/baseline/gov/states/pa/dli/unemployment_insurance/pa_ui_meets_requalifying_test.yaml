@@ -1,0 +1,223 @@
+# Section 4(w)(2): a claimant with an earlier benefit year needs wages from
+# covered work, done since that year began, of at least 6 x its weekly benefit
+# rate. A high quarter of $7,500 and base-year wages of $12,000 give a new
+# weekly benefit rate of $295. The base year is $7,500 in one quarter and $4,500
+# in the next, earned before the claimant applied for the prior benefit year
+# late in that second quarter.
+
+- name: Case 1, wages exactly 6 x the prior weekly benefit rate, with nothing paid in the prior benefit year.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 495
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_970
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # 6 x 495 = 2,970.
+    pa_ui_meets_requalifying_test: true
+
+- name: Case 2, wages one cent below 6 x the prior weekly benefit rate.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 495
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_969.99
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # 2,969.99 < 6 x 495 = 2,970. The test applies though nothing was paid.
+    pa_ui_meets_requalifying_test: false
+
+- name: Case 3, a claimant marked only as paid in the prior benefit year is tested.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 495
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_969.99
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # A claimant paid in a benefit year had one. 2,969.99 < 2,970.
+    pa_ui_meets_requalifying_test: false
+
+- name: Case 4, a claimant marked only as paid in the prior benefit year who has requalified.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 495
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_970
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # 6 x 495 = 2,970.
+    pa_ui_meets_requalifying_test: true
+
+- name: Case 5, the rate is the one before the 3.2 percent reduction.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 605
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 3_510
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # 6 x the reduced 585 = 3,510 would pass; 6 x 605 = 3,630 does not.
+    pa_ui_meets_requalifying_test: false
+
+- name: Case 6, a new weekly benefit rate below the prior one does not lower the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 495
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 1_770
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # 6 x the new 295 = 1,770 would pass; 6 x 495 = 2,970 does not.
+    pa_ui_meets_requalifying_test: false
+
+- name: Case 7, a new weekly benefit rate above the prior one does not raise the test.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_prior_weekly_benefit_amount: 100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 600
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # 6 x 100 = 600, below 6 x the new 295 = 1,770.
+    pa_ui_meets_requalifying_test: true
+
+- name: Case 8, a prior benefit year with no prior rate entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100_000
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # A benefit year has a weekly benefit rate. 6 x 0 = 0 must not pass every
+    # claimant.
+    pa_ui_meets_requalifying_test: false
+
+- name: Case 9, a prior rate entered without a prior benefit year.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+        unemployment_insurance_prior_weekly_benefit_amount: 495
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # Section 4(w)(2) tests only an application filed after "a preceding benefit
+    # year".
+    pa_ui_meets_requalifying_test: true
+
+- name: Case 10, a first claim, with no history entered.
+  period: 2026
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: 7_500
+        pa_ui_base_period_wages: 12_000
+        pa_ui_credit_weeks: 24
+    households:
+      household:
+        members: [person1]
+        state_code: PA
+  output:
+    # The defaults describe a first claim.
+    pa_ui_meets_requalifying_test: true
+
+- name: Case 11, claim history entered for 2026 stays in the same dollars in 2028.
+  period: 2028
+  input:
+    people:
+      person1:
+        pa_ui_high_quarter_wages: {2026: 7_500}
+        pa_ui_base_period_wages: {2026: 12_000}
+        pa_ui_credit_weeks: {2026: 24}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 495}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_969.99}
+      person2:
+        pa_ui_high_quarter_wages: {2026: 7_500}
+        pa_ui_base_period_wages: {2026: 12_000}
+        pa_ui_credit_weeks: {2026: 24}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_prior_weekly_benefit_amount: {2026: 495}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_970}
+    households:
+      household:
+        members: [person1, person2]
+        state_code: {2026: PA, 2028: PA}
+  output:
+    # Neither amount grows with incomes as other dollar inputs do.
+    # 6 x 495 = 2,970, as in Cases 1 and 2.
+    unemployment_insurance_has_prior_benefit_year: [true, true]
+    unemployment_insurance_prior_weekly_benefit_amount: [495, 495]
+    unemployment_insurance_insured_wages_since_prior_benefit_year: [2_969.99, 2_970]
+    pa_ui_meets_requalifying_test: [false, true]

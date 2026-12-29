@@ -1,6 +1,9 @@
 from policyengine_us.model_api import MONTH, np
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.tools.part_d_lis_payment_inputs import payment_allocation
+from policyengine_us.tools.part_d_lis_payment_inputs import (
+    msp_payment_entered,
+    payment_allocation,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
@@ -58,44 +61,84 @@ def full_benefit_medicaid_enrolled(person, period):
     return enrolled & (~state_only_route | title_xix)
 
 
-def first_deemed_month(person, period, *, dated_only):
-    """First qualifying month in this period, or zero if none is known.
-
-    Section 1619(b) status alone does not qualify. 42 U.S.C. 1382h(b)(1)
-    treats it as SSI receipt only for Title XIX, so it counts here through
-    full-benefit Medicaid enrollment.
-    """
-    medicaid = full_benefit_medicaid_enrolled(person, period.this_year)
-    # Full-benefit Medicaid enrollment is annual, so treat it as continuing
-    # throughout the year unless the caller supplies a determination.
-    first = np.where(medicaid, period.start.month, 0)
-    for month in period.get_subperiods(MONTH):
-        if np.all(first == 1) or (dated_only and np.all(first > 0)):
-            break
-        qualifies = person.filled_array(False)
-        reported = monthly_input(person, month, "receives_ssi")
+def ssi_receipt(person, month, *, dated_only):
+    """Only a dated cash payment or receipt report establishes carryover."""
+    paid = person("ssi", month) > 0
+    reported = monthly_input(person, month, "receives_ssi")
+    if dated_only:
+        allocated = payment_allocation(person, month, "ssi")
+        if allocated is not None:
+            paid = paid & ~allocated
         if reported is not None:
-            # Core can copy an annual flag or an earlier monthly report into
-            # later months. Only a dated report establishes carryover.
-            if dated_only:
-                allocated = payment_allocation(person, month, "receives_ssi")
-                if allocated is not None:
-                    reported = reported & ~allocated
-            qualifies = qualifies | reported
-        for name, payment in (
-            ("ssi", person("ssi", month)),
-            ("msp", monthly_input(person, month, "msp")),
-        ):
-            if payment is None or not np.any(payment > 0):
-                continue
-            positive = payment > 0
-            allocated = payment_allocation(person, month, name)
+            allocated = payment_allocation(person, month, "receives_ssi")
             if allocated is not None:
-                # An undated annual total establishes participation in the
-                # current year, but cannot establish second-half receipt.
-                if not dated_only:
-                    first = np.where(positive & allocated, 1, first)
-                positive = positive & ~allocated
-            qualifies = qualifies | positive
+                reported = reported & ~allocated
+    return paid if reported is None else paid | reported
+
+
+def dated_ssi_receipt(person, period):
+    receives_ssi = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        receives_ssi = receives_ssi | ssi_receipt(person, month, dated_only=True)
+    return receives_ssi
+
+
+def first_automatic_month(person, period):
+    """Section 1619(b) status alone counts only through full-benefit Medicaid."""
+    medicaid = full_benefit_medicaid_enrolled(person, period)
+    first = np.where(medicaid, 1, 0)
+    for month in period.get_subperiods(MONTH):
+        if np.all(first == 1):
+            break
+        # An undated MSP total confirms participation without a start date.
+        undated = msp_payment_entered(person, month, dated=False)
+        first = np.where(undated, 1, first)
+        qualifies = ssi_receipt(person, month, dated_only=False) | msp_payment_entered(
+            person, month, dated=True
+        )
         first = np.where((first == 0) & qualifies, month.start.month, first)
     return first
+
+
+def msp_eligible_in_month(person, month):
+    """MSP eligibility in a month: modeled from 2015, supplied before then."""
+    if month.start.year >= FIRST_MODELED_YEAR:
+        return person("msp_eligible", month)
+    # Modeled MSP eligibility needs federal Medicaid screening parameters.
+    supplied = monthly_input(person, month, "msp_eligible")
+    return person.filled_array(False) if supplied is None else supplied
+
+
+def msp_eligibility_proxy(person, period):
+    """Find MSP eligibility in any month, to stand in for participation."""
+    eligible = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        eligible |= msp_eligible_in_month(person, month)
+    return eligible
+
+
+def reported_msp_participation(person, period):
+    """Find reported MSP payments, dated or not."""
+    participates = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        participates |= msp_payment_entered(person, month, dated=True)
+        participates |= msp_payment_entered(person, month, dated=False)
+    return participates
+
+
+def dated_msp_participation(person, period, *, use_eligibility):
+    """Find MSP participation in these months of a year.
+
+    A payment entered for a month counts in that month. A yearly total
+    confirms participation without its months, so it counts in a month in
+    which the person is also eligible for the program, if use_eligibility.
+    """
+    participates = person.filled_array(False)
+    for month in period.get_subperiods(MONTH):
+        participates |= msp_payment_entered(person, month, dated=True)
+        if not use_eligibility:
+            continue
+        undated = msp_payment_entered(person, month, dated=False)
+        if undated.any():
+            participates |= undated & msp_eligible_in_month(person, month)
+    return participates

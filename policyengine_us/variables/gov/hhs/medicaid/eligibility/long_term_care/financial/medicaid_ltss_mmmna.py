@@ -64,7 +64,7 @@ class medicaid_ltss_mmmna(Variable):
         "latest values, so projected years can raise only the maximum."
     )
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/1396r-5#d",
+        "https://uscode.house.gov/us/usc/t42/s1396r-5/#d",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/cib05282025.pdf#page=2",
         "https://www.medicaid.gov/sites/default/files/2026-04/cib04272026.pdf#page=2",
         "https://fhb.hhs.texas.gov/sites/default/files/documents/mepd-26-2.pdf#page=465",

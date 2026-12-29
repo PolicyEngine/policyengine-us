@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.part_d.low_income_subsidy._part_d_lis_deeming import (
+    first_automatic_month,
+)
 
 
 class part_d_lis_automatic_enrollment(Variable):
@@ -22,4 +25,6 @@ class part_d_lis_automatic_enrollment(Variable):
     )
 
     def formula_2006(person, period, parameters):
-        return person("part_d_lis_first_deemed_month", period) > 0
+        reported = person("part_d_lis_reported_first_deemed_month", period)
+        known = (reported > 0) & (reported <= MONTHS_IN_YEAR)
+        return known | (first_automatic_month(person, period) > 0)

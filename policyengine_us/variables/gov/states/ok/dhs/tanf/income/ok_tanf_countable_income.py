@@ -11,6 +11,8 @@ class ok_tanf_countable_income(Variable):
         "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8",
         # PDF pages 564-565
         "https://oklahoma.gov/content/dam/ok/en/omma/content/rulemaking-process/rules/Register_Volume-42_Issue-20.pdf#page=564",
+        # The income of somebody on SSI doesn't count: 2022 packet, item 15
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=35",
     )
     defined_for = StateCode.OK
 
@@ -25,4 +27,6 @@ class ok_tanf_countable_income(Variable):
         # OAC 340:10-3-33(b) exempts dependent care expenses from earnings.
         dependent_care = spm_unit("ok_tanf_dependent_care_deduction", period)
         earned_after_care = max_(earned_income - dependent_care, 0)
-        return max_(earned_after_care + unearned_income, 0)
+        # OAC 340:10-3-57(e)(5) adds what counts from adults outside the case.
+        outside_income = spm_unit("ok_tanf_income_from_outside_case", period)
+        return max_(earned_after_care + unearned_income + outside_income, 0)
