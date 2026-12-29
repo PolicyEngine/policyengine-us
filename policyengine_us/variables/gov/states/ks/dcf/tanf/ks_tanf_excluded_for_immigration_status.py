@@ -21,7 +21,13 @@ class ks_tanf_excluded_for_immigration_status(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        lacks_status = ~person("is_citizen_or_legal_immigrant", period)
+        if not lacks_status.any():
+            return lacks_status
+
+        # Apply the same child definition before the federal series starts.
+        age_date = max(str(period.start), "2010-07-01")
+        p = parameters(age_date).gov.hhs.tanf.cash.eligibility.age_limit
         student = person("is_in_secondary_school", period)
         child = person("age", period) < where(student, p.student, p.non_student)
         parent = is_parent_of_child_in_spm_unit(person, period, child)
@@ -43,4 +49,4 @@ class ks_tanf_excluded_for_immigration_status(Variable):
                 & same_unit
                 & (unlinked_child[other] | (joint & responsible[other]))
             )
-        return excluded & ~person("is_citizen_or_legal_immigrant", period)
+        return excluded & lacks_status
