@@ -565,7 +565,7 @@
     de_itemized_deductions_indv: [7200, 0, 0]
     de_income_tax: [4736.8]
 
-- name: 2024 An entered separate status establishes the couple
+- name: 2024 Separate status alone is insufficient for a spousal split
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -580,6 +580,81 @@
     households:
       u0: {members: [u0p0, u0p1], state_code: DE}
   output:
-    # At half the supplied filing status cap, T(67500) + T(28500) - 220 = 4413.75.
+    # PIT-RES p. 12 allows a choice between spouses. Separate status alone
+    # leaves only the required 4000 - 2500 = 1500 shift under the column cap.
+    # T(68500) + T(27500) - 220 = 3504.50 + 1139.75 - 220 = 4424.25.
+    de_itemized_deductions_indv: [11500, 2500]
+    de_income_tax: [4424.25]
+
+- name: 2024 A shared marital unit allows spouses filing separately to choose
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      u0p0: {age: 45, employment_income: 80000, deductible_mortgage_interest: 10000}
+      u0p1: {age: 42, employment_income: 30000, real_estate_taxes: 4000}
+    marital_units:
+      u0: {members: [u0p0, u0p1]}
+    tax_units:
+      u0: {members: [u0p0, u0p1], filing_status: SEPARATE}
+    households:
+      u0: {members: [u0p0, u0p1], state_code: DE}
+  output:
+    # Spouses can shift 2500. T(67500) + T(28500) - 220
+    # = 3438.50 + 1195.25 - 220 = 4413.75.
     de_itemized_deductions_indv: [12500, 1500]
     de_income_tax: [4413.75]
+
+- name: 2025 Separate status with omitted roles beside a couple with complete roles
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      u0p0: {age: 45, employment_income: 68000, deductible_mortgage_interest: 7000}
+      u0p1: {age: 42, employment_income: 4000, real_estate_taxes: 4000}
+      u1p0: {age: 45, employment_income: 68000, deductible_mortgage_interest: 7000, tax_unit_role_input: HEAD}
+      u1p1: {age: 42, employment_income: 4000, real_estate_taxes: 4000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      u0p0: {members: [u0p0]}
+      u0p1: {members: [u0p1]}
+      u1p0: {members: [u1p0]}
+      u1p1: {members: [u1p1]}
+    tax_units:
+      u0: {members: [u0p0, u0p1], filing_status: SEPARATE}
+      u1: {members: [u1p0, u1p1], filing_status: SEPARATE}
+    households:
+      u0: {members: [u0p0, u0p1], state_code: DE}
+      u1: {members: [u1p0, u1p1], state_code: DE}
+  output:
+    # 30 Del. C. §§ 1102(a)(14) and 1110. Only the second home names a spouse.
+    # First home pools 72000 - 11000 = 61000. Tax is 2943.50 + .066 * 1000
+    # - 220 = 2789.50, below the columns' 3009.50 - 110 + 0 = 2899.50.
+    # Spouses can shift all 4000. On 57000 and 4000 the columns give
+    # 1001 + .0555 * 32000 - 110 + max(44 - 110, 0) = 2667.
+    de_itemized_deductions_indv: [7000, 4000, 11000, 0]
+    de_income_tax: [2789.5, 2667]
+
+- name: 2025 Separate status with unspecified roles beside a couple with complete roles
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      u0p0: {age: 45, employment_income: 68000, deductible_mortgage_interest: 7000, tax_unit_role_input: UNSPECIFIED}
+      u0p1: {age: 42, employment_income: 4000, real_estate_taxes: 4000, tax_unit_role_input: UNSPECIFIED}
+      u1p0: {age: 45, employment_income: 68000, deductible_mortgage_interest: 7000, tax_unit_role_input: HEAD}
+      u1p1: {age: 42, employment_income: 4000, real_estate_taxes: 4000, tax_unit_role_input: SPOUSE}
+    marital_units:
+      u0p0: {members: [u0p0]}
+      u0p1: {members: [u0p1]}
+      u1p0: {members: [u1p0]}
+      u1p1: {members: [u1p1]}
+    tax_units:
+      u0: {members: [u0p0, u0p1], filing_status: SEPARATE}
+      u1: {members: [u1p0, u1p1], filing_status: SEPARATE}
+    households:
+      u0: {members: [u0p0, u0p1], state_code: DE}
+      u1: {members: [u1p0, u1p1], state_code: DE}
+  output:
+    # UNSPECIFIED gives the same payer and spouse calculations as omitted roles.
+    de_itemized_deductions_indv: [7000, 4000, 11000, 0]
+    de_income_tax: [2789.5, 2667]

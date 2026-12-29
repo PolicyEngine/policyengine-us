@@ -226,10 +226,8 @@ class de_itemized_deductions_indv(Variable):
                         married |= unit.any(person("is_tax_unit_spouse", period))
                     if has_input_for_period(person.simulation, "filing_status", period):
                         status = unit("filing_status", period)
-                        values = status.possible_values
-                        married |= (status == values.JOINT) | (
-                            status == values.SEPARATE
-                        )
+                        # A separate filer's spouse may be absent.
+                        married |= status == status.possible_values.JOINT
                     eligible &= legacy | married
                     # While the SALT phase-out applies, require an unreduced
                     # cap under both joint and separate income tests.
