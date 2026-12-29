@@ -43363,7 +43363,7 @@ candidates:
   readings:
     statute: Each earner has a separate exemption of up to $400 a month.
     form: The monthly net income limit is $775 for two recipients.
-  example: Each spouse earns $559 a month and can exempt $391.80. Together they have $334.40 of countable income, leaving $40.60 of the $375 grant. The form excludes them at $1,016.59 net.
+  example: Each spouse earns $559 a month and can exempt $391.80. Before deductions, $375 - ($1,118 - 2 × $391.80) = $40.60. After deductions, $375 - ($1,016.59 - $783.60) = $142.01. The form still excludes them at $1,016.59 net.
   pe_us:
     follows: conflicting-source
     code:
