@@ -170,3 +170,21 @@
     ira_active_participant: [true, false]
     ira_219g_deductible_limit: [0, 3_500]
     traditional_ira_deduction: [0, 3_500]
+
+- name: A reported Roth solo 401(k) deferral establishes IRA plan coverage
+  period: 2025
+  input:
+    age: 40
+    self_employment_income: 105_000
+    self_employed_pension_elective_deferrals: 1_200
+    traditional_ira_contributions_desired: 1_000
+    filing_status: SINGLE
+    ira_219g_magi: 95_000
+  output:
+    # The $1,200 deferral establishes coverage. $95,000 exceeds the
+    # $89,000 cutoff, so the $1,000 IRA contribution is nondeductible.
+    ira_active_participant: true
+    traditional_ira_deduction: 0
+    self_employed_pension_contribution_ald_person: 0
+    # $1,200 Roth deferral + $1,000 IRA contribution = $2,200.
+    savers_credit_qualified_contributions: 2_200
