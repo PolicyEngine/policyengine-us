@@ -7642,6 +7642,12 @@ candidates:
     citation: Idaho Department of Health and Welfare, Apply for Child Care, maximum monthly income limits effective
       October 2025
     url: https://healthandwelfare.idaho.gov/services-programs/children-families/apply-child-care
+  - kind: rulemaking
+    citation: Idaho Administrative Bulletin, September 2025, page 29, adoption of the 130% limit
+    url: https://adminrules.idaho.gov/bulletin/2025/09.pdf#page=29
+  - kind: policy
+    citation: Idaho Senate Concurrent Resolution 128 (2026), page 2
+    url: https://legislature.idaho.gov/wp-content/uploads/sessioninfo/2026/legislation/SCR128.pdf#page=2
   readings:
     statute: No statute supplied. Under IDAPA 16.06.12.070.01, "When applying, a family's income cannot exceed one
       hundred seventy-five percent (175%) of FPG for a family of the same size."
@@ -7664,7 +7670,8 @@ candidates:
     like a Treasury regulation; if it does and 070.01 reads as clear text, new applicants return to 175%. The 2026
     Legislature enacted none of S1374 (155% at application), S1419 (135%) and H0958 (175%). The department also
     applies 130% at recertification, with a phase-out; the model keeps enrolled families on the 85% of state median
-    income limit.
+    income limit. The department adopted a 130% rule in September 2025. In 2026 the Legislature declared it
+    "null, void, and of no force and effect" in Senate Concurrent Resolution 128. Section 070.01 still reads 175%.
 - id: us-id:liheap-fy2027-size-nine-limit
   program: liheap
   years:
