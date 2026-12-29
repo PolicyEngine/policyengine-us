@@ -1315,3 +1315,16 @@
   output:
     # The same as with blank months from July. 6 x ($1,515 - $1,491).
     ak_ssp: [144, 0]
+
+- name: A pensioner's Alaska budget includes no SSI when SSI is abolished
+  period: 2026
+  input:
+    gov.ssa.ssi.abolish_ssi: true
+    state_code: {2026: AK}
+    age: {2026: 70}
+    pension_income: 1_560
+    ssi_marital_unearned_income: {2026-01: 240, 2026-02: 0}
+  output:
+    # February shares the remaining pension, ($1,560 - $240) / 11 = $120.
+    # After the $20 exclusion and $0 SSI, countable income is $100.
+    ak_ssp_countable_income: {2026-02: 100}
