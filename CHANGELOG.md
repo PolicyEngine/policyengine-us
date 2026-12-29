@@ -1,3 +1,11 @@
+## [2.299.5] - 2026-12-29
+
+### Fixed
+
+- Restore the disabled Medicaid cost group for people under 65 eligible through California’s 250% Working Disabled Program or Illinois Health Benefits for Workers with Disabilities. In 2026, a 30-year-old California worker earning $26,000 without employer coverage is valued at $42,000.30 instead of $9,548.58. Recalculate any stored `medicaid_slcsp_relative_cost_index` on the full dataset because membership changes in both the disabled and other adult groups.
+- Corrected the payroll history test to allow monthly Vermont Child Care Contribution rate changes, including a hypothetical August 1, 2024 end after the July 1, 2024 start. Contribution amounts are unchanged. Reported covered wages can account for pay dates after a later start or before repeal. A change between two positive rates may require separate effective rates for the employee and employer.
+
+
 ## [2.299.4] - 2026-12-29
 
 ### Fixed
