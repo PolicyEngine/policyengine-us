@@ -24,7 +24,7 @@ class de_ssp(Variable):
             _ssi_couple_total(person, period.this_year, eligible.astype(int)) == 2
         )
         per_person_amount = where(is_couple, p.couple / 2, p.individual)
-        uncapped_ssi = person("uncapped_ssi", period)
+        uncapped_ssi = person("uncapped_ssi_before_combined_limit", period)
         reduction = max_(0, -uncapped_ssi)
         supplement = max_(0, per_person_amount - reduction)
         return where(

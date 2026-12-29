@@ -25,7 +25,7 @@ class ia_ssa_nonfinancial_eligible(Variable):
         # FIP if they might be eligible". An applicant whose income would
         # qualify for SSI must take it up; one over income for SSI need not.
         pursues_ssi = person("takes_up_ssi_if_eligible", period.this_year) | (
-            person("uncapped_ssi", period) <= 0
+            person("uncapped_ssi_before_combined_limit", period) <= 0
         )
         # SMME disability excludes the substantial gainful activity screen:
         # Iowa Code 249.3(4)(a)(2) says SGA "shall not preclude a determination

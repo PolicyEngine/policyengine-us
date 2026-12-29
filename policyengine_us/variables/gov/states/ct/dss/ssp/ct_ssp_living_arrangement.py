@@ -26,7 +26,7 @@ class ct_ssp_living_arrangement(Variable):
     )
 
     def formula(person, period):
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         in_medical_facility = (
             arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
         )

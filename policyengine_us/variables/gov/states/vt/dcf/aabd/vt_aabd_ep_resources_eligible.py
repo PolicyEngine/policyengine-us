@@ -15,7 +15,7 @@ class vt_aabd_ep_resources_eligible(Variable):
 
     def formula(person, period, parameters):
         receives = (
-            (person("ssi", period) > 0)
+            (person("ssi_before_combined_limit", period) > 0)
             | person("receives_ssi", period)
             | (person("vt_aabd_federal", period) > 0)
         )

@@ -11,7 +11,7 @@ class al_ssp_eligible(Variable):
 
     def formula(person, period, parameters):
         is_ssi_eligible = person("is_ssi_eligible", period)
-        receives_ssi = person("uncapped_ssi", period) > 0
+        receives_ssi = person("uncapped_ssi_before_combined_limit", period) > 0
         payment_category = person("al_ssp_payment_category", period)
         grandfathered = person("al_ssp_grandfathered", period)
         values = payment_category.possible_values

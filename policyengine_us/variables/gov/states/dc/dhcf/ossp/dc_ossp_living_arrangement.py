@@ -25,7 +25,7 @@ class dc_ossp_living_arrangement(Variable):
     )
 
     def formula(person, period, parameters):
-        federal_la = person("ssi_federal_living_arrangement", period)
+        federal_la = person("ssi_state_supplement_living_arrangement", period)
         in_medical_facility = (
             federal_la == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )

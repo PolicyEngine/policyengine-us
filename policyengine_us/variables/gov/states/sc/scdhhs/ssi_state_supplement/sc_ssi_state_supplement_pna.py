@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    before_combined_limit,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
@@ -23,7 +26,12 @@ class sc_ssi_state_supplement_pna(Variable):
         p = parameters(
             period
         ).gov.states.sc.scdhhs.ssi_state_supplement.personal_needs_allowance
-        ssi_only = person("sc_ssi_state_supplement_countable_income", period) == 0
+        ssi_only = (
+            before_combined_limit(
+                person, period, "sc_ssi_state_supplement_countable_income"
+            )
+            == 0
+        )
         return where(ssi_only, p.ssi_only, p.other_income)
 
     def formula_2023_01_01(person, period, parameters):
@@ -32,7 +40,12 @@ class sc_ssi_state_supplement_pna(Variable):
         ).gov.states.sc.scdhhs.ssi_state_supplement.personal_needs_allowance
         # Manual section 103.10: the higher amount goes to a resident who
         # "receives any income from other sources", before SSI's disregards.
-        countable = person("sc_ssi_state_supplement_countable_income", period) != 0
+        countable = (
+            before_combined_limit(
+                person, period, "sc_ssi_state_supplement_countable_income"
+            )
+            != 0
+        )
 
         year = period.this_year
         own_earned = person("ssi_earned_income", year) > 0

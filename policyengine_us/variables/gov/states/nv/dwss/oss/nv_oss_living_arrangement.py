@@ -24,7 +24,7 @@ class nv_oss_living_arrangement(Variable):
     def formula(person, period, parameters):
         care = person("nv_oss_care_setting", period)
         settings = care.possible_values
-        federal = person("ssi_federal_living_arrangement", period)
+        federal = person("ssi_state_supplement_living_arrangement", period)
         arrangements = federal.possible_values
         excluded = (
             (federal == arrangements.MEDICAL_TREATMENT_FACILITY)

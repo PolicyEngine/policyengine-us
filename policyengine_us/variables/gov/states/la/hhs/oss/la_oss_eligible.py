@@ -24,7 +24,7 @@ class la_oss_eligible(Variable):
         # LTC residents whose countable income sits above the FBR but below
         # the PNA.
         ssi_eligible = person("is_ssi_eligible", period)
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         in_medical_facility = (
             arrangement == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY
         )

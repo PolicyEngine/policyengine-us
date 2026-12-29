@@ -44,14 +44,18 @@ class ri_ssp_living_arrangement(Variable):
     """
 
     def formula(person, period, parameters):
-        federal = person("ssi_federal_living_arrangement", period)
+        federal = person("ssi_state_supplement_living_arrangement", period)
+        combined_title_xix = person(
+            "ssi_medical_facility_rate_due_to_combined_coverage", period
+        ) & person("is_in_medicaid_facility", period)
         # Category D is used with federal living arrangement A only (POMS SI
         # BOS01415.012 B.1), so a Title XIX facility resident is Category E.
         # Certified residents are in federal arrangement A, so certified care
         # precedes the household of another.
         return select(
             [
-                federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY,
+                combined_title_xix
+                | (federal == SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY),
                 person("ri_ssp_certified_residential_care", period),
                 federal == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD,
             ],

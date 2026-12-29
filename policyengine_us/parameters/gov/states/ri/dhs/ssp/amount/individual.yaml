@@ -24,7 +24,14 @@ RESIDENTIAL_CARE:
   2026-01-01: 332
 
 MEDICAID_INSTITUTION:
-  2026-01-01: 45
+  metadata:
+    reference:
+      - title: R.I. Gen. Laws § 40-6-27(a)(3), monthly institutional allowance
+        href: https://webserver.rilegislature.gov/Statutes/TITLE40/40-6/40-6-27.htm
+      - title: 218-RICR-20-00-5, Section 5.1.1, Category E
+        href: https://risos-apa-production-public.s3.amazonaws.com/DHS/REG_13426_20260109151518643.pdf#page=1
+  values:
+    2026-01-01: 45
 
 NONE:
   2026-01-01: 0

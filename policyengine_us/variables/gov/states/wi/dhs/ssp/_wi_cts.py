@@ -6,7 +6,11 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def cts_ssi_recipient(person, period):
-    return (person("ssi", period) > 0) | person("receives_ssi", period)
+    # A child limited to $30 only because of private insurance counts as without
+    # the limit: on SSI, even when the child's own income uses up the $30.
+    return (person("ssi_before_combined_limit", period) > 0) | person(
+        "receives_ssi", period
+    )
 
 
 def cts_relationships(person, period):

@@ -28,8 +28,10 @@ class sd_ssp_independent(Variable):
             for name in list(earned_sources) + unearned_sources
         ]
         own_income = sum(floored_sources)
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        arrangement = person("ssi_federal_living_arrangement", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         la = arrangement.possible_values
         independent = (arrangement == la.OWN_HOUSEHOLD) | (
             arrangement == la.ANOTHER_PERSONS_HOUSEHOLD

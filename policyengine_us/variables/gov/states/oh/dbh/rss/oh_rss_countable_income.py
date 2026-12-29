@@ -40,7 +40,7 @@ class oh_rss_countable_income(Variable):
         # NOTE: SSI's joint-claim test reads only aged, blind or disabled
         # status, so a spouse who declines SSI is still budgeted jointly
         # (#10138).
-        federal_ssi = person("ssi", period)
+        federal_ssi = person("ssi_before_combined_limit", period)
         federal_ssi = where(
             couple,
             _ssi_couple_total(person, period.this_year, federal_ssi),

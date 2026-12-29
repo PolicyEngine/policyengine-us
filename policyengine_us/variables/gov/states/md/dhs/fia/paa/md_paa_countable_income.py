@@ -36,10 +36,21 @@ class md_paa_countable_income(Variable):
         adjusted_earned = max_(earned - student_exclusion, 0)
         # COMAR 07.03.07.07 B(10) counts "dividends, interest", which SSI
         # excludes (20 CFR 416.1124(c)(22)).
+        # Read the month's own deemed income: a month on SSI's $30 facility rate
+        # has none (20 CFR 416.1165(g)(6)) and must not lower other months. A
+        # child limited to $30 only because of private insurance keeps the amount
+        # that would count without the limit (POMS SI 00520.011 C.6).
+        parental_deemed = person(
+            "ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_limit",
+            period,
+        )
         unearned = (
             _ssi_couple_income(person, period, "ssi_gross_unearned_income")
-            + person("ssi_unearned_income_deemed_from_ineligible_parent", period)
-            + person("ssi_in_kind_support_and_maintenance_monthly", period)
+            + parental_deemed
+            + person(
+                "ssi_in_kind_support_and_maintenance_monthly_before_combined_limit",
+                period,
+            )
         )
         personal_countable = _apply_ssi_exclusions_monthly(
             adjusted_earned,

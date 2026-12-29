@@ -40,9 +40,11 @@ class ct_ssp_countable_income(Variable):
         # together. The model does not track that month.
         arrangement = person("ct_ssp_living_arrangement", period)
         in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY
-        total_unearned = add(
-            person, period, ["ssi_gross_unearned_income", "ssi"]
-        ) + where(in_facility, 0, deemed_unearned)
+        total_unearned = (
+            person("ssi_gross_unearned_income", period)
+            + person("ssi_before_combined_limit", period)
+            + where(in_facility, 0, deemed_unearned)
+        )
         # NOTE: DSS documents this protection for the Medicaid patient share
         # (UP-11-10, page 2). Applying it to the State Supplement budget is the
         # model's reading.

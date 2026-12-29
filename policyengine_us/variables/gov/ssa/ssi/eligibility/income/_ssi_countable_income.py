@@ -18,12 +18,14 @@ def ssi_countable_income(
     *,
     earned_income=None,
     spousal_deemed=None,
+    ism=None,
 ):
     """Apply SSI exclusions, using supplied income components when available.
 
     ``unearned_income`` replaces the person's own (or eligible couple's
     combined) unearned income for a program that counts sources SSI excludes.
     ``earned_income`` replaces their earnings before the student exclusion.
+    ``ism`` replaces in-kind support for a program outside SSI's $30 limit.
     """
     # SI 00820.510 E.2 applies one student exclusion to the same spouses
     # whose wages enter the budget.
@@ -43,7 +45,8 @@ def ssi_countable_income(
         )
 
     # Count ISM before exclusions under 20 CFR 416.1140.
-    ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
+    if ism is None:
+        ism = person("ssi_in_kind_support_and_maintenance_monthly", period)
 
     total_unearned = unearned_income + parent_deemed + ism
 

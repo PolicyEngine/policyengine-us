@@ -31,7 +31,7 @@ class wi_ssi_e(Variable):
         p = parameters(period).gov.states.wi.dhs.ssp.exceptional_expense
         # Recipients in the "household of another" (one-third reduction)
         # arrangement are not eligible for SSI-E (P-20679 3.1.1).
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         household_of_another = (
             arrangement == arrangement.possible_values.ANOTHER_PERSONS_HOUSEHOLD
         )

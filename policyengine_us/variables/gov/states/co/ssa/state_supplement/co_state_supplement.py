@@ -15,7 +15,7 @@ class co_state_supplement(Variable):
 
     def formula(person, period, parameters):
         income = person("co_state_supplement_countable_income", period)
-        ssi = person("ssi", period)
+        ssi = person("ssi_before_combined_limit", period)
         total_countable_income = ssi + income
         p = parameters(period).gov.states.co.ssa.state_supplement
         # 9 CCR 2503-5 3.548(B), 3.549(B): the grant is the standard less

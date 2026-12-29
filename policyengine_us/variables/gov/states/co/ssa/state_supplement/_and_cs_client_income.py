@@ -20,7 +20,7 @@ def and_cs_client_income(person, period, parameters):
     # 3.520.79 counts in-kind support and maintenance as unearned income.
     ism = person("co_ssa_in_kind_support_and_maintenance", period)
     unearned = person("ssi_unearned_income", period) + ism
-    ssi = person("ssi", period)
+    ssi = person("ssi_before_combined_limit", period)
     # 3.549(A)(2)(c)(1): a married client's $20 disregard is split with the
     # spouse. As in Old Age Pension's 3.533(A)(2)(c), a declared spouse
     # counts even when living apart, and a default marital unit counts only

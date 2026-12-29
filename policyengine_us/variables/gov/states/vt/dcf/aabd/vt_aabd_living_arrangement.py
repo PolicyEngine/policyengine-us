@@ -48,7 +48,7 @@ class vt_aabd_living_arrangement(Variable):
     """
 
     def formula(person, period, parameters):
-        federal = person("ssi_federal_living_arrangement", period)
+        federal = person("ssi_state_supplement_living_arrangement", period)
         setting = person("vt_aabd_care_setting", period)
         settings = setting.possible_values
         # POMS SI 01415.058 M.2.a pairs codes C, G and H only with federal

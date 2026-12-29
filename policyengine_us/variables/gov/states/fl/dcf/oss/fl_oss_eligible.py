@@ -68,10 +68,14 @@ class fl_oss_eligible(Variable):
         # 02302.010 B.2.b lists Florida among the States that do not
         # supplement 1619(a) payments; the model follows the Florida rule
         # (candidate us:ssi-state-supplement-section-1619a-recipients).
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         # FAC 65A-2.033(2): income within OSS income standard (Group 2).
         income_standard = person("fl_oss_income_standard", period)
-        countable_income = person("ssi_countable_income_monthly", period)
+        countable_income = person(
+            "ssi_countable_income_monthly_before_combined_limit", period
+        )
         income_within_standard = countable_income <= income_standard
         return (
             categorically_eligible

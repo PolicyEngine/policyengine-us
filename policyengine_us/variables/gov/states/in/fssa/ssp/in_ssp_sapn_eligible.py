@@ -17,11 +17,13 @@ class in_ssp_sapn_eligible(Variable):
 
     def formula_2002_07_01(person, period, parameters):
         # IC 12-15-32-6.5: must be "a recipient of assistance under the federal SSI program"
-        is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
+        is_ssi_recipient = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         age = person("age", period.this_year)
         p = parameters(period).gov.states["in"].fssa.ssp
         age_eligible = age >= p.age_threshold
-        arrangement = person("ssi_federal_living_arrangement", period)
+        arrangement = person("ssi_state_supplement_living_arrangement", period)
         in_medicaid_facility = (
             arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
         )

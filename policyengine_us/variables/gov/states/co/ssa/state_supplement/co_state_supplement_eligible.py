@@ -15,7 +15,9 @@ class co_state_supplement_eligible(Variable):
         # "receiving SSI due to a disability or blindness". 3.548(A)
         # calculates grants "on an individual basis with just one client per
         # case", so each member of an SSI couple qualifies on their own.
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         is_disabled = person("is_ssi_disabled", period.this_year)
         is_blind = person("is_blind", period.this_year)
         disabled_or_blind = is_disabled | is_blind

@@ -51,7 +51,7 @@ class sd_ssp_care(Variable):
         # SSI to apply, and 67:46:01:14 disqualifies one who fails to take
         # advantage of it; a resident over income for SSI need not apply.
         pursues_ssi = person("takes_up_ssi_if_eligible", period.this_year) | (
-            person("uncapped_ssi", period) <= 0
+            person("uncapped_ssi_before_combined_limit", period) <= 0
         )
         eligible = (
             person("sd_ssp_care_certified", period)
@@ -81,7 +81,7 @@ class sd_ssp_care(Variable):
         own_income = (
             max_(person("ssi_earned_income", period), 0)
             + max_(person("ssi_gross_unearned_income", period), 0)
-            + person("ssi", period)
+            + person("ssi_before_combined_limit", period)
         )
         # ARSD 67:46:04:10(6), applied to the payment by 67:46:06:03: when both
         # spouses enter care in the same month, their combined income is shared

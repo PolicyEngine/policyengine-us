@@ -49,6 +49,10 @@ class ca_capi_countable_income(Variable):
                 person, period, parameters, recipients=recipients
             )
 
+        # CAPI pays people who can't get SSI, so SSI's $30 limit doesn't apply.
+        ism = person(
+            "ssi_in_kind_support_and_maintenance_monthly_before_combined_limit", period
+        )
         return ssi_countable_income(
-            person, period, parameters, parent_deemed=parent_deemed
+            person, period, parameters, parent_deemed=parent_deemed, ism=ism
         )

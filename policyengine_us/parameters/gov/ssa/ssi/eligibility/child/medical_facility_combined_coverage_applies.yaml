@@ -1,0 +1,14 @@
+description: The Social Security Administration lets children under age 18 qualify for the reduced medical facility rate when Medicaid and private health insurance together pay more than half the cost of care.
+values:
+  0000-01-01: false
+  1996-12-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: SSI medical facility combined coverage rule in effect
+  reference:
+    - title: "Pub. L. 104-193, sec. 214, 110 Stat. 2195-2196 #page 91-92"
+      href: https://www.govinfo.gov/content/pkg/PLAW-104publ193/pdf/PLAW-104publ193.pdf#page=91
+    - title: SSA POMS SI 00520.011 A and C.1 - Determination of Applicability of $30 Payment Limit
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0500520011

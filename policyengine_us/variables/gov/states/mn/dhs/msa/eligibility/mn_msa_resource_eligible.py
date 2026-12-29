@@ -26,7 +26,9 @@ class mn_msa_resource_eligible(Variable):
         # liquid stocks/bonds, non-excluded vehicles, business accounts) but
         # we don't track that breakdown at the moment.
         p = parameters(period).gov.states.mn.dhs.msa.eligibility
-        receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        receives_ssi = (person("ssi_before_combined_limit", period) > 0) | person(
+            "receives_ssi", period
+        )
         countable_resources = person("ssi_countable_resources", period.this_year)
         unit_resources = _ssi_couple_total(
             person, period.this_year, countable_resources

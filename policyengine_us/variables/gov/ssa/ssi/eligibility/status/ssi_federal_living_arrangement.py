@@ -11,6 +11,35 @@ class SSIFederalLivingArrangement(Enum):
     MEDICAL_TREATMENT_FACILITY = "Medical treatment facility"
 
 
+def household_arrangements(person, period):
+    """Whether each person fits the parental or another person's household.
+
+    A caller tests these in order, after any medical facility test.
+    """
+    # 20 CFR § 416.1165: Child under 18 with ineligible parent
+    # in the tax unit. Under-22 students are excluded because
+    # is_ssi_ineligible_parent keys off is_child (age < 18);
+    # extending to under-22 students requires updating the
+    # deeming framework.
+    has_ineligible_parent = (
+        person.tax_unit.sum(person.tax_unit.members("is_ssi_ineligible_parent", period))
+        > 0
+    )
+    child_in_parental = (
+        _ssi_parental_deeming_child(person, period) & has_ineligible_parent
+    )
+
+    # 20 CFR § 416.1131–1133: In another person's household
+    # AND receives shelter AND others pay all meals (the
+    # one-third reduction gateway conditions)
+    another_household = (
+        person("ssi_lives_in_another_persons_household", period)
+        & person("ssi_receives_shelter_from_others_in_household", period)
+        & person("ssi_others_pay_all_meals", period)
+    )
+    return child_in_parental, another_household
+
+
 class ssi_federal_living_arrangement(Variable):
     value_type = Enum
     entity = Person
@@ -30,48 +59,14 @@ class ssi_federal_living_arrangement(Variable):
         # in parental household, then another person's household,
         # then own household as residual.
 
-        # 42 USC § 1382(e)(1)(A), 20 CFR § 416.414:
-        # Medical treatment facility with Medicaid paying >50%
-        is_medical_facility = person(
+        medicaid_facility = person(
             "ssi_lives_in_medical_treatment_facility", period
         ) & person("ssi_medicaid_pays_majority_of_care", period)
-
-        # 20 CFR § 416.1165: Child under 18 with ineligible parent
-        # in the tax unit. Under-22 students are excluded because
-        # is_ssi_ineligible_parent keys off is_child (age < 18);
-        # extending to under-22 students requires updating the
-        # deeming framework.
-        has_ineligible_parent = (
-            person.tax_unit.sum(
-                person.tax_unit.members("is_ssi_ineligible_parent", period)
-            )
-            > 0
+        is_medical_facility = medicaid_facility | person(
+            "ssi_medical_facility_rate_due_to_combined_coverage", period
         )
-        is_child_in_parental = (
-            ~is_medical_facility
-            & _ssi_parental_deeming_child(person, period)
-            & has_ineligible_parent
-        )
-
-        # 20 CFR § 416.1131–1133: In another person's household
-        # AND receives shelter AND others pay all meals (the
-        # one-third reduction gateway conditions)
-        in_another_household = person("ssi_lives_in_another_persons_household", period)
-        receives_shelter = person(
-            "ssi_receives_shelter_from_others_in_household", period
-        )
-        all_meals_paid = person("ssi_others_pay_all_meals", period)
-        is_another_household = (
-            ~is_medical_facility
-            & ~is_child_in_parental
-            & in_another_household
-            & receives_shelter
-            & all_meals_paid
-        )
-
-        # 20 CFR § 416.1132(c): Own household (residual)
         return select(
-            [is_medical_facility, is_child_in_parental, is_another_household],
+            [is_medical_facility, *household_arrangements(person, period)],
             [
                 SSIFederalLivingArrangement.MEDICAL_TREATMENT_FACILITY,
                 SSIFederalLivingArrangement.CHILD_IN_PARENTAL_HOUSEHOLD,

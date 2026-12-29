@@ -57,7 +57,7 @@ class va_ag_countable_income(Variable):
             / MONTHS_IN_YEAR
         )
         non_ssi_countable = where(joint, non_ssi_countable / 2, non_ssi_countable)
-        ssi = person("ssi", period)
+        ssi = person("ssi_before_combined_limit", period)
         # Chapter D uses SSA's verified net income for current SSI recipients;
         # non-SSI institutional recipients have individual income budgets.
         # NOTE: in the entry month of a resident whose spouse stays home, SSA
@@ -66,7 +66,7 @@ class va_ag_countable_income(Variable):
         # only.
         countable = where(
             ssi > 0,
-            person("ssi_countable_income_monthly", period) + ssi,
+            person("ssi_countable_income_monthly_before_combined_limit", period) + ssi,
             non_ssi_countable,
         )
         exclusions = max_(person("va_ag_allowable_income_exclusions", period), 0)

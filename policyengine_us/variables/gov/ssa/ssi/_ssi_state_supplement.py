@@ -44,6 +44,7 @@ def ssi_state_supplement(
     couple_rate,
     federal_payment_rules=True,
     joint=None,
+    use_actual_ssi=False,
 ):
     """Apply SSI-based supplement income, couple and spouse-deeming rules.
 
@@ -55,13 +56,18 @@ def ssi_state_supplement(
     Sources: 20 CFR 416.2025; POMS SI 01320.430 D, SI 02005.030 G,
     SI 02001.005 and SI 02001.010. Callers apply state-specific eligibility.
     Pass joint only where a state's couple test differs from SSI's.
+    Use actual SSI where the state tests income against the reduced rate.
     """
     if joint is None:
         joint = person("ssi_couple_computation_applies", period)
     couple_total = _ssi_couple_total(person, period.this_year, couple_rate / 2)
     standard = where(joint, couple_total / 2, individual_rate)
-    countable = person("ssi_countable_income_monthly", period)
-    federal_amount = person("ssi_amount_if_eligible", period)
+    if use_actual_ssi:
+        countable = person("ssi_countable_income_monthly", period)
+        federal_amount = person("ssi_amount_if_eligible", period)
+    else:
+        countable = person("ssi_countable_income_monthly_before_combined_limit", period)
+        federal_amount = person("ssi_amount_if_eligible_before_combined_limit", period)
     excess = max_(countable - federal_amount, 0)
     payment = max_(standard - excess, 0)
 
@@ -69,7 +75,7 @@ def ssi_state_supplement(
     deemed = person("ssi_income_deemed_from_ineligible_spouse_monthly", period)
     own_income = max_(countable - deemed, 0)
     ssi = parameters(period).gov.ssa.ssi
-    federal_la = person("ssi_federal_living_arrangement", period)
+    federal_la = person("ssi_state_supplement_living_arrangement", period)
     own_federal_amount = ssi.amount.individual * where(
         federal_la == SSIFederalLivingArrangement.ANOTHER_PERSONS_HOUSEHOLD,
         1 - ssi.amount.one_third_reduction_rate,

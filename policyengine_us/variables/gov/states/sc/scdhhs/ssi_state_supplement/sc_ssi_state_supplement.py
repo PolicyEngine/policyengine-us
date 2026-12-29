@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    before_combined_limit,
+)
 
 
 class sc_ssi_state_supplement(Variable):
@@ -16,8 +19,10 @@ class sc_ssi_state_supplement(Variable):
     def formula(person, period, parameters):
         gov = parameters(period).gov
         net_income_limit = gov.states.sc.scdhhs.ssi_state_supplement.net_income_limit
-        countable_income = person("sc_ssi_state_supplement_countable_income", period)
-        ssi = person("ssi", period)
+        countable_income = before_combined_limit(
+            person, period, "sc_ssi_state_supplement_countable_income"
+        )
+        ssi = person("ssi_before_combined_limit", period)
         # MPPM 403.05.03B caps ordinary payments even when SSI is zero.
         cap_exempt = person(
             "sc_ssi_state_supplement_ssi_application_month", period
