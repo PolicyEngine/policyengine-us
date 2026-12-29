@@ -445,3 +445,45 @@
       a: {<<: *a, is_separated: true}
   output:
     medicaid_household_size: [2, 2, 2, 2]
+
+- name: A student dependent lives with a separately filing spouse without parent IDs.
+  # Under (f)(2) and (4) the student adds $19,000 to the parent's $28,000.
+  period: 2025
+  input: &student_home
+    people:
+      pa: *pa
+      student: {age: 19, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      spouse: {age: 21, employment_income: 19_000, tax_unit_role_input: HEAD}
+    tax_units:
+      parent: {members: [pa, student], filing_status: HEAD_OF_HOUSEHOLD}
+      separate: {members: [spouse], filing_status: SEPARATE}
+    marital_units:
+      parent: {members: [pa]}
+      couple: {members: [student, spouse]}
+    families:
+      family: &trio {members: [pa, student, spouse]}
+    spm_units:
+      unit: *trio
+    households:
+      home: {<<: *trio, state_code: OH}
+  output:
+    people:
+      pa:
+        medicaid_household_size: 2
+        medicaid_household_income: 28_000
+      student:
+        medicaid_household_size: 3
+        medicaid_household_income: 47_000
+
+- name: A student dependent does not count a spouse living elsewhere.
+  period: 2025
+  input:
+    <<: *student_home
+    households:
+      home: {members: [pa, student], state_code: OH}
+      away: {members: [spouse], state_code: OH}
+  output:
+    people:
+      student:
+        medicaid_household_size: 2
+        medicaid_household_income: 28_000

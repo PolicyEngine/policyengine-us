@@ -167,7 +167,8 @@
     medicaid_household_income: [25000, 30000, 55000, 55000]
 
 - name: Married adult dependents on one return stay together.
-  # Under (f)(4), retain both spouses with the filer, 1 + 2 = 3.
+  # Under (f)(1) the mother counts herself and her one dependent = 2.
+  # Under (f)(4) that dependent adds the spouse claimed elsewhere = 3.
   period: 2026
   input:
     families:
@@ -186,7 +187,7 @@
       mother: {members: [mother]}
       couple: {members: [in_law, adult_child]}
   output:
-    medicaid_household_size: [3, 2, 3]
+    medicaid_household_size: [2, 2, 3]
 
 - name: An outside claim leaves the unrelated Ohio pair at the two-person limit schedule.
   # Both earn $25,000, between the two limits. Only the first mother loses eligibility.
@@ -308,3 +309,66 @@
   output:
     medicaid_household_size: [1, 2, 2, 2, 2]
     medicaid_household_income: [30000, 30000, 25000, 25000, 25000]
+
+- name: A dependent counts a 17-year-old spouse whom the mother does not claim.
+  # $29,880 < $35,000 <= $37,704. Only the couple adds a spouse under (f)(4).
+  period: 2026
+  input: &young_couple
+    people: &young
+      mother: {age: 49, person_id: 1, employment_income: 35000, tax_unit_role_input: HEAD}
+      in_law: &young_spouse {age: 17, tax_unit_role_input: DEPENDENT, claimed_as_dependent_on_another_return: true}
+      adult_child: {age: 21, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      mother: {members: [mother]}
+      couple: {members: [in_law, adult_child]}
+    tax_units:
+      unit: *adults
+    families:
+      family: *adults
+    spm_units:
+      unit: *adults
+    households:
+      home: {<<: *adults, state_code: OH}
+  output:
+    people:
+      mother:
+        medicaid_household_size: 2
+        is_medicaid_eligible: false
+      adult_child:
+        medicaid_household_size: 3
+        is_medicaid_eligible: true
+
+- name: The dependent also counts the spouse's expected child once.
+  period: 2026
+  input:
+    <<: *young_couple
+    people:
+      <<: *young
+      in_law: {<<: *young_spouse, current_pregnancies: 1}
+  output:
+    people:
+      mother:
+        medicaid_household_size: 2
+        medicaid_household_pregnancies: 0
+      adult_child:
+        medicaid_household_size: 4
+        medicaid_household_pregnancies: 1
+
+- name: Omitting marital units does not make the parent a dependent's spouse.
+  period: 2026
+  input:
+    people:
+      mother: {<<: *worker, tax_unit_role_input: HEAD}
+      child: {<<: *child, age: 18, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: *both
+    families:
+      family: *both
+    spm_units:
+      unit: *both
+    households:
+      home: *home
+  output:
+    people:
+      mother:
+        medicaid_household_size: 1
