@@ -745,3 +745,156 @@
     # rounded ceilings are $1,789, $2,138 and $3,708. Each pair
     # earns the ceiling and $1 more. Eligible placements get $7,200 / 12.
     nv_ccdp: [600, 0, 600, 0, 600, 0]
+
+# In each pair the unrelated family earns $1,500/month and pays no copay.
+# Its $600/month bill and the first family's $400/child are below the rate cap.
+
+- name: Protective services at home with the own-child count only and high wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000, own_children_in_household: 2}
+      child: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800}
+      sibling: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800}
+      other_parent: {age: 35, person_id: 11, own_children_in_household: 1, employment_income: 18_000}
+      other_child: {age: 2, person_id: 12, parent_1_id: 11, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      first: {members: [parent, child, sibling]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, child, sibling], meets_ccdf_activity_test: true}
+      other_unit: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NV, county: CLARK_COUNTY_NV}
+      other_home: {members: [other_parent, other_child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $6,000/month exceeds the three-person intake limit all year.
+    nv_ccdp: [0, 7200]
+
+- name: Protective services at home with parent IDs only and high wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000, person_id: 1}
+      child: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800, person_id: 2, parent_1_id: 1}
+      sibling: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800, person_id: 3, parent_2_id: 1}
+      other_parent: {age: 35, person_id: 11, own_children_in_household: 1, employment_income: 18_000}
+      other_child: {age: 2, person_id: 12, parent_1_id: 11, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      first: {members: [parent, child, sibling]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, child, sibling], meets_ccdf_activity_test: true}
+      other_unit: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NV, county: CLARK_COUNTY_NV}
+      other_home: {members: [other_parent, other_child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $6,000/month exceeds the three-person intake limit all year.
+    nv_ccdp: [0, 7200]
+
+- name: Protective services at home with neither count nor parent IDs and high wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      child: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800}
+      sibling: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800}
+      other_parent: {age: 35, person_id: 11, own_children_in_household: 1, employment_income: 18_000}
+      other_child: {age: 2, person_id: 12, parent_1_id: 11, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      first: {members: [parent, child, sibling]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, child, sibling], meets_ccdf_activity_test: true}
+      other_unit: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, child, sibling], state_code: NV, county: CLARK_COUNTY_NV}
+      other_home: {members: [other_parent, other_child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $6,000/month exceeds the three-person intake limit all year.
+    nv_ccdp: [0, 7200]
+
+- name: Protective services at home with the own-child count only and low wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 15_600, own_children_in_household: 1}
+      child: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800}
+      other_parent: {age: 35, person_id: 11, own_children_in_household: 1, employment_income: 18_000}
+      other_child: {age: 2, person_id: 12, parent_1_id: 11, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, child], state_code: NV, county: CLARK_COUNTY_NV}
+      other_home: {members: [other_parent, other_child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $1,300/month is below the two-person zero-copay ceiling. 12 x $400.
+    nv_ccdp: [4800, 7200]
+
+- name: Protective services at home with parent IDs only and low wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 15_600, person_id: 1}
+      child: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800, person_id: 2, parent_1_id: 1}
+      other_parent: {age: 35, person_id: 11, own_children_in_household: 1, employment_income: 18_000}
+      other_child: {age: 2, person_id: 12, parent_1_id: 11, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, child], state_code: NV, county: CLARK_COUNTY_NV}
+      other_home: {members: [other_parent, other_child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $1,300/month is below the two-person zero-copay ceiling. 12 x $400.
+    nv_ccdp: [4800, 7200]
+
+- name: Protective services at home with neither count nor parent IDs and low wages.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 15_600}
+      child: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800}
+      other_parent: {age: 35, person_id: 11, own_children_in_household: 1, employment_income: 18_000}
+      other_child: {age: 2, person_id: 12, parent_1_id: 11, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [parent, child]}
+      other_unit: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, child], state_code: NV, county: CLARK_COUNTY_NV}
+      other_home: {members: [other_parent, other_child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $1,300/month is below the two-person zero-copay ceiling. 12 x $400.
+    nv_ccdp: [4800, 7200]
+
+- name: A relative reports the absent mother's ID for a protective placement.
+  period: 2026
+  input:
+    people:
+      relative: {age: 45, person_id: 1, employment_income: 72_000}
+      child: {age: 2, person_id: 2, parent_2_id: 99, immigration_status: CITIZEN, receives_or_needs_protective_services: true, pre_subsidy_childcare_expenses: 4_800}
+      other_parent: {age: 35, person_id: 11, own_children_in_household: 1, employment_income: 18_000}
+      other_child: {age: 2, person_id: 12, parent_1_id: 11, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      first: {members: [relative, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      unit: {members: [relative, child], meets_ccdf_activity_test: true}
+      other_unit: {members: [other_parent, other_child]}
+    households:
+      home: {members: [relative, child], state_code: NV, county: CLARK_COUNTY_NV}
+      other_home: {members: [other_parent, other_child], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # The child has no income. The relative's $6,000/month is excluded.
+    nv_ccdp: [4800, 7200]

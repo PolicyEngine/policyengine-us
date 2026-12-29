@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
+    _parent_indices,
 )
 
 
@@ -22,10 +22,10 @@ class nv_ccdp_protective_care_group(Variable):
         if not np.any(flagged):
             return np.zeros(person.count, dtype=int)
 
-        first, second = co_resident_parent_indices(person, year)
-        without_parent = (first < 0) & (second < 0)
-        # Treat a linked co-resident parent as a return to the traditional
-        # household for CPS. The foster flag identifies a formal placement.
+        parents = np.stack((person("parent_1_id", year), person("parent_2_id", year)))
+        first, second = _parent_indices(person, year, person.spm_unit)
+        # Missing IDs do not establish a placement, even for siblings.
+        without_parent = np.any(parents != 0, axis=0) & (first < 0) & (second < 0)
         placed = flagged & (foster | without_parent)
         unit = person.spm_unit.reference_entity
         candidate = dependent & (foster | without_parent) & person.spm_unit.any(placed)
@@ -33,7 +33,6 @@ class nv_ccdp_protective_care_group(Variable):
 
         # Either parent ID can connect siblings, including when the parent is
         # absent. Scope each link to the SPM unit and join through half-siblings.
-        parents = np.stack((person("parent_1_id", year), person("parent_2_id", year)))
         slot, sibling = np.nonzero((parents != 0) & candidate)
         if sibling.size:
             keys = np.column_stack(
