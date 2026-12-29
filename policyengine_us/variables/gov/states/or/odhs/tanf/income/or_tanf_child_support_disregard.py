@@ -56,19 +56,24 @@ class or_tanf_child_support_disregard(Variable):
         # OAR 461-145-0080(1) attributes support to its beneficiary.
         # An allocation replaces the payee records for the entire unit.
         allocated = spm_unit.any(allocation >= 0)
-        support = where(spm_unit.project(allocated), max_(allocation, 0), reported)
+        # An adult reporting support is a payee for the other children.
+        # A qualifying student can receive their own support when alone.
+        adult_payee = (age >= ages.minor_child) & (reported > 0)
+        children = eligible_recipient & ~adult_payee
+        direct = where(adult_payee, 0, reported)
+        unpaid = children & (direct == 0)
+        recipients = where(spm_unit.project(spm_unit.any(unpaid)), unpaid, children)
+        pool = spm_unit.sum(where(adult_payee, reported, 0))
+        count = spm_unit.sum(recipients)
+        share = pool / max_(count, 1)
+        inferred = where(
+            spm_unit.project(count > 0),
+            direct + where(recipients, spm_unit.project(share), 0),
+            reported,
+        )
+        support = where(spm_unit.project(allocated), max_(allocation, 0), inferred)
         disregard = p.income.child_support_disregard
         capped = spm_unit.sum(
             where(eligible_recipient, min_(support, disregard.per_child), 0)
         )
-        # Older records put all support on an adult payee without naming
-        # beneficiaries. Keep the minor-child limit for those records only.
-        adult_payee = (
-            (age >= ages.secondary_student)
-            & ~full_time_secondary_student
-            & (caretaker_status == statuses.UNKNOWN)
-        )
-        adult_only = ~spm_unit.any((reported > 0) & ~adult_payee)
-        minors = spm_unit.sum(eligible_recipient & (age < ages.minor_child))
-        capped = where(~allocated & adult_only, minors * disregard.per_child, capped)
         return min_(min_(capped, disregard.max), spm_unit.sum(reported))
