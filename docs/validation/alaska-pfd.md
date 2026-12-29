@@ -20,6 +20,73 @@ status; supply explicit roles or dependent status when constructing a household.
 The regular dividend appears on [2022 Schedule 1, line
 8g](https://www.irs.gov/pub/irs-prior/f1040s1--2022.pdf#page=1).
 
+## Who files the return
+
+For an annual 2026 calculation, enter `tax_unit_role_input` for **every**
+member and specify joint filing for spouses. Ages 18 and 17 could also
+describe siblings. With no wages, the couple reports 2 × \$1,200 = \$2,400.
+
+```yaml
+people:
+  head: {age: 18, tax_unit_role_input: HEAD, employment_income: 0}
+  spouse: {age: 17, tax_unit_role_input: SPOUSE, employment_income: 0}
+tax_units:
+  joint: {members: [head, spouse], filing_status: JOINT}
+households:
+  home: {members: [head, spouse], state_code: AK}
+```
+
+The same issue arises at 17 and 16. With \$38,000 in wages, the spouses
+report \$40,400 of joint AGI and neither has dependent income.
+
+```yaml
+people:
+  head: {age: 17, tax_unit_role_input: HEAD, employment_income: 19000}
+  spouse: {age: 16, tax_unit_role_input: SPOUSE, employment_income: 19000}
+tax_units:
+  joint: {members: [head, spouse], filing_status: JOINT}
+households:
+  home: {members: [head, spouse], state_code: AK}
+```
+
+For a supported unmarried partner who qualifies as a dependent, enter
+`HEAD` and `DEPENDENT` and omit joint filing. Without complete roles the
+usual defaults apply. Age alone cannot establish marriage.
+
+### An adult child's separate return
+
+A nondisabled 25-year-old is past the qualifying child age in IRC 152(c)(3).
+In 2026, \$4,200 of wages plus \$1,000 and \$200 gives \$5,400, above the
+\$5,300 qualifying relative limit in IRC 152(d)(1)(B) and
+[Rev. Proc. 2025-32](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf).
+With support and relationship established, \$4,099.99 of pay passes that
+income test. At \$4,100 or more it fails. This limit does not apply to a
+qualifying child.
+
+```yaml
+people:
+  parent: {age: 50, employment_income: 73000, tax_unit_role_input: HEAD}
+  spouse: {age: 50, tax_unit_role_input: SPOUSE}
+  adult:
+    age: 25
+    employment_income: 4200
+    is_permanently_and_totally_disabled: false
+    tax_unit_role_input: HEAD
+tax_units:
+  parents: {members: [parent, spouse], filing_status: JOINT}
+  own: {members: [adult], filing_status: SINGLE}
+households:
+  home: {members: [parent, spouse, adult], state_code: AK}
+```
+
+The parents report \$75,400. The adult's \$16,100 single standard deduction
+leaves no taxable income. Entering the adult as a dependent instead would
+limit the deduction under IRC 63(c)(5) to \$4,200 + \$450 = \$4,650,
+leaving \$750 taxable at 10% and \$75 of tax. It would also raise the parents'
+premium tax credit income from \$75,400 to \$80,800. Setting only
+`is_tax_unit_dependent: false` in their unit puts the adult's income on
+their return. Supply the separate unit to keep the income on its own return.
+
 ## Who receives the dividend
 
 `ak_permanent_fund_dividend_eligible` applies the status test in [AS

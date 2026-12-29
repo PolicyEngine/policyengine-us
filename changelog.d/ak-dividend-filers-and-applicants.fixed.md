@@ -1,0 +1,6 @@
+Added Alaska examples and tests for spouses aged 18 and 17 or 17 and 16.
+Complete HEAD and SPOUSE roles and joint filing put $38,000 of wages and
+two $1,200 payments on the younger couple's return as $40,400 of AGI.
+A separate return for the 25-year-old with $5,400 of income avoids $75 of
+dependent tax and lowers the parents' premium tax credit income by $5,400.
+Age and income alone do not reassign roles or returns.
