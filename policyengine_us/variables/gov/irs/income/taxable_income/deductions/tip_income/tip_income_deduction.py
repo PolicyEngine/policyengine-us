@@ -30,6 +30,17 @@ def own_business_tips(person, period, tips):
         axis=0,
     )
     wages = max_(0, person("employment_income", period))
+    p = person.simulation.tax_benefit_system.parameters(
+        period
+    ).gov.irs.deductions.tip_income
+    if p.in_effect and p.sstb_transition_relief:
+        wages = max_(
+            wages,
+            max_(
+                person("irs_employment_income", period),
+                person("payroll_tax_gross_wages", period),
+            ),
+        )
     return where(
         reported >= 0,
         min_(reported, tips),
@@ -53,7 +64,13 @@ def tips_outside_excluded_employer(person, period):
     )
     amount = person("sstb_employer_tip_income", period)
     excluded = person("tipped_employer_is_sstb", period)
-    claims_relief = requirement_entered(person, period) & person(REQUIREMENT, period)
+    p = person.simulation.tax_benefit_system.parameters(
+        period
+    ).gov.irs.deductions.tip_income
+    claims_relief = (
+        requirement_entered(person, period)
+        or (p.in_effect and p.sstb_transition_relief)
+    ) & person(REQUIREMENT, period)
     # Assign tips to wages only once, before removing any employee tips.
     job_tips = max_(0, tips - known_business)
     exclude_all = (amount < 0) & excluded & ~claims_relief
@@ -163,7 +180,10 @@ def qualified_tips_from_sources(person, period, parameters, tips):
         amount_entered | spouse_confirms | np.isin(code, groups)
     )
     only_own_business_is_sstb = (
-        (code > 0)
+        np.isin(
+            code,
+            parameters(period).gov.irs.deductions.tip_income.listed_occupation_codes,
+        )
         & (person("sstb_self_employment_income", period) > 0)
         & ~person("business_is_sstb", period)
         & (not requirement_entered(person, period))
@@ -193,6 +213,11 @@ def compute_tip_income_deduction(tax_unit, period, parameters, magi):
     increments = np.floor(magi_excess / p.phase_out.increment)
     phase_out_amount = increments * p.phase_out.increment * p.phase_out.rate
     limited_tips = limit_self_employment_tips(person, period, tip_income, business_tips)
+    if p.sstb_transition_relief and has_input_for_period(
+        person.simulation, "tip_income_after_sstb_net_income_limit", period
+    ):
+        supplied = person("tip_income_after_sstb_net_income_limit", period)
+        limited_tips = where(supplied >= 0, min_(limited_tips, supplied), limited_tips)
     qualified_tip_income = min_(
         limited_tips,
         qualified_tips_from_sources(person, period, parameters, tip_income),

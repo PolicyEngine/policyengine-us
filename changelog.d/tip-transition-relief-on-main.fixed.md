@@ -1,0 +1,1 @@
+The federal tip deduction now uses Treasury’s final occupation list and lets scenarios apply IRS transition relief while keeping business income limits. In 2025, a worker with $5,000 in tips under an unlisted positive code now deducts $0 instead of $5,000. Georgia applies its own exclusion for specified service employers even when federal relief is selected.
