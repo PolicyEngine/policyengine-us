@@ -7,9 +7,7 @@ import numpy as np
 import pytest
 from policyengine_core.periods import period as make_period
 
-from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance import (
-    _benefit_year_start,
-)
+from policyengine_us.variables.gov.states import _ui_continuing_claims
 from policyengine_us.variables.gov.states.mt.dli.unemployment_insurance._benefit_year_start import (
     continues_last_years_claim,
     read_at_claim_start,
@@ -24,7 +22,7 @@ def years_with_weeks(monkeypatch):
     def has_input(simulation, name, period):
         return name == "weeks_unemployed" and period.start.year in years
 
-    monkeypatch.setattr(_benefit_year_start, "has_input_for_period", has_input)
+    monkeypatch.setattr(_ui_continuing_claims, "has_input_for_period", has_input)
     return years
 
 

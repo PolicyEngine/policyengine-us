@@ -109,7 +109,7 @@
     nh_fanf_eligible: false
     nh_fanf: 0
 
-- name: Case 5, SSI recipient excluded from income.
+- name: Case 5, a parent's SSI exceeds the payment standard.
   period: 2024-01
   input:
     people:
@@ -127,10 +127,11 @@
         members: [person1, person2]
         state_code: NH
   output:
-    # SSI excluded
-    nh_fanf_countable_income: 0
-    nh_fanf_eligible: true
-    nh_fanf: 1_022
+    # He-W 654.04(c)-(d): all $10,000 of the parent's monthly SSI counts.
+    # $10,000 exceeds the $1,022 standard, so the grant is $0.
+    nh_fanf_countable_income: 10_000
+    nh_fanf_eligible: false
+    nh_fanf: 0
 
 - name: Case 6, earned and unearned income combined.
   period: 2024-01
@@ -675,3 +676,783 @@
     nh_fanf_eligible: [true, true]
     # 1,332.50 - 1,322.50 = 10, and 1,332.50 - 1,327 = 5.50.
     nh_fanf: [10, 0]
+
+- name: A dependent student's wages do not reduce the family's grant.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+      child:
+        age:
+          2026: 16
+        is_in_secondary_school:
+          2026: true
+        is_full_time_student:
+          2026: true
+        employment_income_before_lsr:
+          2026: 18_000
+    spm_units:
+      unit:
+        members: [parent, child]
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # $18,000 / 12 = $1,500 excluded. The grant is $1,082 - $0.
+    nh_fanf_countable_earned_income_for_eligibility: 0
+    nh_fanf_countable_earned_income: 0
+    nh_fanf: 1_082
+
+- name: February receipt qualifies the family for recipient rules in March and April.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 16_848
+      child:
+        age:
+          2026: 16
+    spm_units:
+      unit:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-02: true
+        spm_unit_cash_assets:
+          2026: 3_000
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # $1,404 x 50% = $702 < $1,082, and $3,000 < $5,000.
+    # The grant is $1,082 - $702 = $380 each month.
+    nh_fanf_countable_earned_income_for_eligibility:
+      2026-03: 702
+      2026-04: 702
+    nh_fanf_eligible:
+      2026-03: true
+      2026-04: true
+    nh_fanf:
+      2026-03: 380
+      2026-04: 380
+
+- name: Child support paid increases the family's grant.
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age:
+          2026: 30
+        employment_income_before_lsr:
+          2026: 12_000
+        child_support_expense:
+          2026: 1_200
+      child:
+        age:
+          2026: 16
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code:
+          2026: NH
+  output:
+    # $1,000 x 80% - $100 = $700 for eligibility. $1,000 x 50% - $100
+    # = $400 for the benefit. The grant is $1,082 - $400 = $682.
+    nh_fanf_countable_income_for_eligibility: 700
+    nh_fanf_countable_income: 400
+    nh_fanf: 682
+
+# He-W 652.03(a) and 654.20(b)-(e). Use $1,082 for two members.
+# At $800 wages, pay 12 x ($1,082 - $400), plus eligible support.
+
+- name: Grandmother pays child support
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 21600
+        parent_1_id: 3
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 70
+        person_id: 3
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        child_support_expense: 3600
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 0
+
+- name: Grandmother receives SSI without paying support
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 21600
+        parent_1_id: 3
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 70
+        person_id: 3
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 0
+
+- name: Adult sibling pays child support
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        child_support_expense: 3600
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 8184
+
+- name: Adult sibling pays alimony
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        alimony_expense: 3600
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 8184
+
+- name: Adult sibling pays both kinds of support
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        child_support_expense: 1800
+        alimony_expense: 1800
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 8184
+
+- name: Parent pays child support
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+        child_support_expense: 3600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+    spm_units:
+      unit:
+        members: [parent, child]
+    households:
+      home:
+        members: [parent, child]
+        state_code: NH
+  output:
+    nh_fanf: 11784
+
+- name: Spouse without earnings pays from combined income
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 38
+        person_id: 3
+        child_support_expense: 3600
+    marital_units:
+      parent:
+        members: [parent, other]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 15192
+
+- name: Grandmother lives with a working pupil
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 7200
+        parent_1_id: 3
+      child:
+        age: 16
+        person_id: 2
+        parent_1_id: 1
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 7200
+      other:
+        age: 70
+        person_id: 3
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 9384
+
+- name: Applicant exceeds the two-person standard
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 16848
+        parent_1_id: 3
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 70
+        person_id: 3
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 0
+
+- name: Parent pays support but still exceeds the standard
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 22800
+        parent_1_id: 3
+        child_support_expense: 3600
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 70
+        person_id: 3
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 0
+
+- name: February receipt covers seven months
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 25200
+        parent_1_id: 3
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 70
+        person_id: 3
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        is_tanf_enrolled: {2026-02: true}
+        spm_unit_cash_assets: 3000
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 224
+
+- name: Parent support survives the size correction
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+        parent_1_id: 3
+        child_support_expense: 1200
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 70
+        person_id: 3
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 9384
+
+- name: Grandmother has wages and unearned income
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+        parent_1_id: 3
+      child:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other:
+        age: 70
+        person_id: 3
+        child_support_expense: 3600
+        employment_income_before_lsr: 6000
+        social_security_retirement: 2400
+    marital_units:
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+      other:
+        members: [other]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [parent, child, other]
+    households:
+      home:
+        members: [parent, child, other]
+        state_code: NH
+  output:
+    nh_fanf: 8184
+
+- name: Sibling and spouse payments in separate homes
+  period: 2026
+  input:
+    people:
+      parent6:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child6:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other6:
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        child_support_expense: 3600
+      parent10:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child10:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other10:
+        age: 38
+        person_id: 3
+        child_support_expense: 3600
+    marital_units:
+      parent6:
+        members: [parent6]
+      child6:
+        members: [child6]
+      other6:
+        members: [other6]
+      parent10:
+        members: [parent10, other10]
+      child10:
+        members: [child10]
+    tax_units:
+      family6:
+        members: [parent6, child6]
+      relative6:
+        members: [other6]
+      family10:
+        members: [parent10, child10]
+      relative10:
+        members: [other10]
+    spm_units:
+      unit6:
+        members: [parent6, child6, other6]
+      unit10:
+        members: [parent10, child10, other10]
+    households:
+      home6:
+        members: [parent6, child6, other6]
+        state_code: NH
+      home10:
+        members: [parent10, child10, other10]
+        state_code: NH
+  output:
+    nh_fanf: [8184, 15192]
+
+- name: Spouse and sibling payments in reverse order
+  period: 2026
+  input:
+    people:
+      parent10:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child10:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other10:
+        age: 38
+        person_id: 3
+        child_support_expense: 3600
+      parent6:
+        age: 40
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child6:
+        age: 9
+        person_id: 2
+        parent_1_id: 1
+      other6:
+        age: 25
+        person_id: 3
+        parent_1_id: 1
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+        child_support_expense: 3600
+    marital_units:
+      parent10:
+        members: [parent10, other10]
+      child10:
+        members: [child10]
+      parent6:
+        members: [parent6]
+      child6:
+        members: [child6]
+      other6:
+        members: [other6]
+    tax_units:
+      family10:
+        members: [parent10, child10]
+      relative10:
+        members: [other10]
+      family6:
+        members: [parent6, child6]
+      relative6:
+        members: [other6]
+    spm_units:
+      unit10:
+        members: [parent10, child10, other10]
+      unit6:
+        members: [parent6, child6, other6]
+    households:
+      home10:
+        members: [parent10, child10, other10]
+        state_code: NH
+      home6:
+        members: [parent6, child6, other6]
+        state_code: NH
+  output:
+    nh_fanf: [15192, 8184]
+
+- name: An adult sibling pays support before and after the February 2016 rule change
+  period: 2016
+  input:
+    people:
+      parent:
+        age: {2016: 45}
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child:
+        age: {2016: 9}
+        person_id: 2
+        parent_1_id: 1
+      sibling:
+        age: {2016: 25}
+        person_id: 3
+        parent_1_id: 1
+        nh_fanf_gross_unearned_income: {2016-02: 0, 2016-03: 200}
+        child_support_expense: 1200
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family: {members: [parent, child]}
+      relative: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {2016: NH}
+  output:
+    # February counts $9,600 / 12 x 50% - $1,200 / 12 = $300. March adds $200 and still deducts support.
+    # The model applies the backdated 60% rate to all three members, $20,160 x 60% / 12 = $1,008.
+    nh_fanf_countable_income:
+      2016-02: 300
+      2016-03: 500
+    nh_fanf_payment_standard:
+      2016-03: 1008

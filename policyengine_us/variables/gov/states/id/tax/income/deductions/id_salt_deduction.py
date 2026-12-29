@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 
 
 class id_salt_deduction(Variable):
@@ -23,8 +26,8 @@ class id_salt_deduction(Variable):
         cap = tax_unit("salt_cap", period)
         # Federal Schedule A line 5b - State and local real estate taxes
         # Federal Schedule A line 5c - State and local personal property taxes
-        property_taxes = add(
-            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        property_taxes = filer_real_estate_taxes(tax_unit, period) + tax_unit(
+            "personal_property_tax_deduction", period
         )
         salt_above_cap = state_and_local_tax + property_taxes > cap
         # When line 5d exceeds the limit, subtract lines 5b and 5c from line 5e.

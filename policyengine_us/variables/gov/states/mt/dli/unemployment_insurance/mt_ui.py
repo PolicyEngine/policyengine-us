@@ -40,9 +40,12 @@ class mt_ui(Variable):
     condition and the 40-hour rule (39-51-2101(1)(b)(i) and (2)), since
     PolicyEngine has no weekly-hours input. mt_ui_gross_weekly_earnings holds
     the countable earnings of one representative claimed week and applies to
-    every paid week; with uneven earnings an average can misstate the total.
-    At a $400 weekly benefit amount, two paid weeks with $0 and $300 of
-    earnings pay $700, while $150 in each pays $750. See
+    every paid week. Earnings up to a quarter of the weekly benefit amount
+    don't lower a payment, so with uneven earnings a plain average pays too
+    much. Count each paid week's earnings as at least that quarter, then enter
+    the average. At a $400 weekly benefit amount, two paid weeks with $0 and
+    $300 of earnings pay $700. They count as $100 and $300, and $200 in each
+    week pays the same $700, while $150 in each pays $750. See
     mt_ui_gross_weekly_earnings for which pay counts and in which week.
 
     Wages. The wage inputs describe the claim's applicable base period: the

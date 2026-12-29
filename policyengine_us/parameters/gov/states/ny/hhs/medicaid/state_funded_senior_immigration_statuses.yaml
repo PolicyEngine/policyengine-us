@@ -6,6 +6,16 @@ values:
   2015-01-01:
     - LEGAL_PERMANENT_RESIDENT
     - TPS
+  # Social Services Law section 366(1)(g)(4)(a) covers people aged 65 or older
+  # who are "otherwise eligible for medical assistance under this section, but
+  # for their immigration status". It names no status, so a work permit or a
+  # visa makes no difference. Undocumented seniors follow
+  # gov.hhs.medicaid.eligibility.undocumented.aged from the same date.
+  2024-01-01:
+    - LEGAL_PERMANENT_RESIDENT
+    - TPS
+    - ASYLUM_APPLICANT
+    - NONIMMIGRANT
 
 metadata:
   unit: list
