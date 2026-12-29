@@ -599,8 +599,12 @@ release</a>.</p>
 <section id="energy-relief-in-federal-gross-income">
 <h2>Energy relief in federal gross income<a class="headerlink" href="#energy-relief-in-federal-gross-income" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">taxable_ak_energy_relief</span></code> holds the part of <code class="docutils literal notranslate"><span class="pre">ak_energy_relief</span></code> in federal gross
-income, and <code class="docutils literal notranslate"><span class="pre">gov.irs.gross_income.ak_energy_relief_excluded</span></code> sets that part by
-year.</p>
+income under <a class="reference external" href="https://uscode.house.gov/us/usc/t26/s61/">IRC § 61</a>, subject to
+<code class="docutils literal notranslate"><span class="pre">gov.irs.gross_income.ak_energy_relief_excluded</span></code> by year. When a reform lists
+<code class="docutils literal notranslate"><span class="pre">ak_energy_relief</span></code> directly, the taxable component returns zero in either
+order. In 2026, counting both names would add a second $200 to $26,539 of
+wages, $1,000 of regular PFD and $200 of relief. Gross income and ACA MAGI
+are $27,739, and Medicaid MAGI is $27,539.</p>
 <p>The model leaves the 2022 program’s payment out. This follows <a class="reference external" href="https://www.irs.gov/newsroom/irs-issues-guidance-on-state-tax-payments-to-help-taxpayers">IRS IR-2023-23,
 including its Alaska
 footnote</a>:
@@ -650,30 +654,34 @@ stays in federal gross income.</p>
 </section>
 <section id="energy-relief-in-medicaid-and-chip-income">
 <h2>Energy relief in Medicaid and CHIP income<a class="headerlink" href="#energy-relief-in-medicaid-and-chip-income" title="Link to this heading">¶</a></h2>
-<p>Medicaid and CHIP income leave the energy relief out. <a class="reference external" href="https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2">42 CFR §
+<p>Medicaid and CHIP count taxable relief in one month. <a class="reference external" href="https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2">42 CFR §
 435.603(e)(1)</a>
 says: “An amount received as a lump sum is counted as income only in the month
 received.” Alaska calls the 2024 relief a one-time payment and paid it in
-October, so it doesn’t count in the other eleven months. The model spreads a
-year’s income evenly over twelve months and has no assessment month. Counting
-the relief all year would deny people who qualify in those eleven months. For
-someone assessed in the month of receipt, the model therefore understates
-income.</p>
+October, so it doesn’t count in the other eleven months. The model cannot
+identify the assessment month. Choose one month for the situation and set
+<code class="docutils literal notranslate"><span class="pre">ak_energy_relief_received_in_medicaid_assessment_month</span></code> to true for each person
+paid that month. False or omitted means no receipt that month. The flag
+defaults to false each year. Medicaid MAGI continues to exclude the lump sum.
+Household income then stands for the marked month at a yearly rate, and what
+depends on it follows for the whole year: Medicaid and CHIP, the premium tax
+credit, WIC and net income. For a year’s total, add one twelfth of the result
+with the flag and eleven twelfths of the result without it.</p>
 <p>For example, an Alaskan adult with $24,400 of wages in 2024 has $26,102 of
 federal gross income: the wages, a $1,403.83 dividend and $298.17 of relief.
 Their Medicaid income is $25,803.83, under the $25,968 limit, so they qualify.
 If they applied in October, when the payment arrived, that month’s whole payment
 would count. Their annualized income would be $25,803.83 + 12 × $298.17 =
-$29,381.87, over the limit. The model can’t select that month, so it shows them
-as eligible.</p>
+$29,381.87, over the limit. This annual rate represents one extra $298.17
+in October. Divide each month’s rate by twelve before adding the months.</p>
 <p>The regular dividend recurs every year, and the model still counts one twelfth
 of it each month. That follows Alaska’s own practice: in Medicaid hearing
 decisions from 2017 to 2022 (OAH 17-0517-MDE, 17-0907-MDE, 18-0781-MDE and
 22-0286-MDE), the year’s dividend counts as one twelfth in each month assessed.
 Those decisions don’t cover a one-time relief payment.</p>
 <p>A federal reform can count the relief under either name,
-<code class="docutils literal notranslate"><span class="pre">taxable_ak_energy_relief</span></code> or <code class="docutils literal notranslate"><span class="pre">ak_energy_relief</span></code>. Medicaid leaves out whichever
-one the list of gross income sources holds, and nothing when it holds neither.</p>
+<code class="docutils literal notranslate"><span class="pre">taxable_ak_energy_relief</span></code> or <code class="docutils literal notranslate"><span class="pre">ak_energy_relief</span></code>. The receipt month includes
+the payment once even with both names, and nothing with neither.</p>
 <p>The relief still counts in federal amounts that Medicaid and the premium tax
 credit use:</p>
 <ul class="simple">
