@@ -1,0 +1,12 @@
+description: Alabama lists this reduced monthly federal benefit rate for individuals in its published SSP chart, with zero indicating use of the federal calculation.
+values:
+  1995-01-01: 0
+  2021-01-01: 529.34
+  2022-01-01: 0
+metadata:
+  label: Alabama SSP published reduced individual federal benefit rate
+  unit: currency-USD
+  period: month
+  reference:
+    - title: Alabama DHR Public Assistance Payment Manual, Appendix I, January 2021 chart, page 24
+      href: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-4-Public-Assistance-Payment-Manual.pdf#page=24
