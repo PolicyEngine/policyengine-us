@@ -1,6 +1,7 @@
 # IDAPA 16.03.04.178 and 7 CFR 273.2(j)(2)(i): SNAP skips its savings and income
 # tests only if every member of the household receives TAFI, AABD or SSI. A
-# grandmother outside the TAFI family receives none, so her savings count.
+# grandmother outside the TAFI family receives none, so her savings count. An entered
+# grant doesn't say whom it covers and counts for the whole home.
 - name: A grandmother outside the TAFI family has savings above the limits
   period: 2025
   absolute_error_margin: 0.01
