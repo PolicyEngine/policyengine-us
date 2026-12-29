@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.ok.dhs.ccs.eligibility._determination import (
     income_test_waived,
     meets_nonincome_tests,
@@ -85,14 +88,6 @@ def _applies_again(spm_unit, month, open_on_income):
     return ended & ~open_on_income
 
 
-def _has_enrolled_entry(spm_unit, month):
-    """Return whether ok_ccs_enrolled has an entry this month, for any family."""
-    return any(
-        has_input_for_period(spm_unit.simulation, "ok_ccs_enrolled", period)
-        for period in (month, month.this_year)
-    )
-
-
 def _months_followed(period, parameters):
     """Yield the months in which to follow each family's records, oldest first.
 
@@ -125,20 +120,18 @@ def _follow_records(spm_unit, period, parameters):
     for month in _months_followed(period, parameters):
         recorded = spm_unit("ok_ccs_certified_assets", month) >= 0
         months_since = months_since + 1
-        entered = _has_enrolled_entry(spm_unit, month)
+        # Only the family's own false entry during an approval shows it left.
+        entered = reported(spm_unit, "ok_ccs_enrolled", month)
         enrolled = spm_unit("ok_ccs_enrolled", month)
-        if entered and not enrolled.any():
-            # An entry for one family sets this input for all of them, so false is
-            # sure to be an entry only if no family has true. Then the family left.
-            closed = closed | approved
+        closed = closed | (approved & entered & ~enrolled)
         # A renewal is due 12 months after the last one (OAC 340:40-9-1(b)), so a
-        # family recorded in that month renews, unless ok_ccs_enrolled has an entry
-        # or the family needs a new application.
+        # family recorded in that month renews unless it has its own entry for
+        # that month or needs a new application.
         # In any other month, the records do not show whether the family renews or
         # applies again, and they do not show whether a case closed over the chart
         # limit was reopened. Then ok_ccs_enrolled decides.
         renewal_due = approved & ~closed & (months_since == MONTHS_IN_YEAR)
-        renewal_due = recorded & renewal_due & (not entered)
+        renewal_due = recorded & renewal_due & ~entered
         if renewal_due.any():
             kept_care = _kept_care_on_income(spm_unit, month)
             open_on_income = open_on_income & (kept_care | ~renewal_due)

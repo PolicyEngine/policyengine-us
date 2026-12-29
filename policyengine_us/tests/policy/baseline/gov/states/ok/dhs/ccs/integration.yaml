@@ -874,3 +874,199 @@
         ok_ccs: {2027-04: 0, 2027-12: 0, 2028-01: 0, 2028-12: 0}
       brother_stops_and_sister_starts:
         ok_ccs: {2028-04: 0, 2028-12: 0}
+
+# $3,500 is above $3,008 to enter and below $3,829 to renew. January is
+# still within the old approval, even for a family that reported leaving.
+# Each paid month gives 16 x $31.50 - $223 = $281, or $3,372 for 12 months.
+- name: Case 28, A reported leaving in August.
+  period: 2027-02
+  input:
+    people: &one_family
+      parent: *parent_42_000
+      child: *child_16_days
+    spm_units:
+      a: &family_a
+        members: [parent, child]
+        ok_ccs_certified_assets: &februaries {2026-02: 0, 2027-02: 0}
+        spm_unit_pre_subsidy_childcare_expenses: &bill {2026: 12_000, 2027: 12_000}
+        ok_ccs_enrolled: {2026-08: false}
+    tax_units: &one_tax_unit
+      first: &first_tax {members: [parent, child]}
+    households: &one_household
+      first: &first_home {members: [parent, child], state_code: {2026: OK, 2027: OK}}
+  output: &january_only
+    ok_ccs:
+      2027-01: 281
+      2027-02: 0
+      2027-03: 0
+      2027-04: 0
+      2027-05: 0
+      2027-06: 0
+      2027-07: 0
+      2027-08: 0
+      2027-09: 0
+      2027-10: 0
+      2027-11: 0
+      2027-12: 0
+      2027: 281
+
+- name: Case 29, B reported enrollment in August.
+  period: 2027-02
+  input:
+    people: *one_family
+    spm_units:
+      b: &family_b
+        <<: *family_a
+        ok_ccs_enrolled: {2026-08: true}
+    tax_units: *one_tax_unit
+    households: *one_household
+  output: &all_year
+    ok_ccs:
+      2027-01: 281
+      2027-02: 281
+      2027-03: 281
+      2027-04: 281
+      2027-05: 281
+      2027-06: 281
+      2027-07: 281
+      2027-08: 281
+      2027-09: 281
+      2027-10: 281
+      2027-11: 281
+      2027-12: 281
+      2027: 3_372
+
+- name: Case 30, C has no enrollment entry and renews on the anniversary.
+  period: 2027-02
+  input:
+    people: *one_family
+    spm_units:
+      c: &family_c
+        members: [parent, child]
+        ok_ccs_certified_assets: *februaries
+        spm_unit_pre_subsidy_childcare_expenses: *bill
+    tax_units: *one_tax_unit
+    households: *one_household
+  output: *all_year
+
+- name: Case 31, D reports a new application in February.
+  period: 2027-02
+  input:
+    people: *one_family
+    spm_units:
+      d: &family_d
+        <<: *family_c
+        ok_ccs_enrolled: {2027-02: false}
+    tax_units: *one_tax_unit
+    households: *one_household
+  output: *january_only
+
+- name: Case 32, B's true does not erase A's departure.
+  period: 2027-02
+  input: &two_families
+    people: &two_pairs
+      <<: *one_family
+      parent_2: *parent_42_000
+      child_2: *child_16_days
+    spm_units:
+      a: *family_a
+      b: &second_b {<<: *family_b, members: [parent_2, child_2]}
+    tax_units: &two_tax_units
+      first: *first_tax
+      second: {members: [parent_2, child_2]}
+    households: &two_households
+      first: *first_home
+      second: {<<: *first_home, members: [parent_2, child_2]}
+  output:
+    spm_units: {a: *january_only, b: *all_year}
+
+- name: Case 33, B before A gives the same amounts.
+  period: 2027-02
+  input:
+    <<: *two_families
+    spm_units:
+      b: *family_b
+      a: &second_a {<<: *family_a, members: [parent_2, child_2]}
+  output:
+    spm_units: {b: *all_year, a: *january_only}
+
+- name: Case 34, A's departure does not close C's approval.
+  period: 2027-02
+  input:
+    <<: *two_families
+    spm_units:
+      a: *family_a
+      c: {<<: *family_c, members: [parent_2, child_2]}
+  output:
+    spm_units: {a: *january_only, c: *all_year}
+
+- name: Case 35, C before A gives the same amounts.
+  period: 2027-02
+  input:
+    <<: *two_families
+    spm_units: {c: *family_c, a: *second_a}
+  output:
+    spm_units: {c: *all_year, a: *january_only}
+
+- name: Case 36, D's February entry does not prevent C's renewal.
+  period: 2027-02
+  input:
+    <<: *two_families
+    spm_units:
+      c: *family_c
+      d: {<<: *family_d, members: [parent_2, child_2]}
+  output:
+    spm_units: {c: *all_year, d: *january_only}
+
+- name: Case 37, only B and C renew when all four families are together.
+  period: 2027-02
+  input:
+    people:
+      <<: *two_pairs
+      parent_3: *parent_42_000
+      child_3: *child_16_days
+      parent_4: *parent_42_000
+      child_4: *child_16_days
+    spm_units:
+      a: *family_a
+      b: *second_b
+      c: {<<: *family_c, members: [parent_3, child_3]}
+      d: {<<: *family_d, members: [parent_4, child_4]}
+    tax_units:
+      <<: *two_tax_units
+      third: {members: [parent_3, child_3]}
+      fourth: {members: [parent_4, child_4]}
+    households:
+      <<: *two_households
+      third: {<<: *first_home, members: [parent_3, child_3]}
+      fourth: {<<: *first_home, members: [parent_4, child_4]}
+  output:
+    spm_units: {a: *january_only, b: *all_year, c: *all_year, d: *january_only}
+
+- name: Case 38, A reports false for all of 2026.
+  period: 2027-02
+  input:
+    people: *one_family
+    spm_units:
+      a: &annual_a {<<: *family_c, ok_ccs_enrolled: {2026: false}}
+    tax_units: *one_tax_unit
+    households: *one_household
+  output: *january_only
+
+- name: Case 39, A's yearly false and B's monthly true apply separately.
+  period: 2027-02
+  input:
+    <<: *two_families
+    spm_units: {a: *annual_a, b: *second_b}
+  output:
+    spm_units: {a: *january_only, b: *all_year}
+
+- name: Case 40, C reports false for both years and must meet the entry limit.
+  period: 2027-02
+  input:
+    people: *one_family
+    spm_units:
+      c: {<<: *family_c, ok_ccs_enrolled: {2026: false, 2027: false}}
+    tax_units: *one_tax_unit
+    households: *one_household
+  output: *january_only
