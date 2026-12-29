@@ -933,3 +933,219 @@
     # September: 729 - 500. October: 556 - (500 - 209).
     me_tanf_dependent_allocation: {2019-09: 0, 2019-10: 209}
     me_tanf: {2019-09: 229, 2019-10: 265}
+
+- name: Declared nonparent beside an unknown family in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 15936, is_parent: false}
+      child: {age: 8, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      younger: {age: 5}
+      worker: {age: 35, employment_income_before_lsr: 13776}
+      sibling: {age: 8, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      baby: {age: 5}
+    tax_units:
+      group0: {members: [adult, child, younger]}
+      group1: {members: [worker, sibling, baby]}
+    spm_units:
+      group0: {members: [adult, child, younger]}
+      group1: {members: [worker, sibling, baby]}
+    households:
+      group0: {members: [adult, child, younger], state_code: ME}
+      group1: {members: [worker, sibling, baby], state_code: ME}
+  output:
+    # Count 610 and 520. Only the second gets the allocation of 296 then 303.
+    me_tanf: [2169, 6822]
+
+- name: Only own child identified and niece names one absent parent in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 13776, person_id: 11, own_children_in_household: 1}
+      child: {age: 8, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, parent_1_id: 99}
+      younger: {age: 5, parent_1_id: 11}
+    tax_units:
+      group0: {members: [adult, child, younger]}
+    spm_units:
+      group0: {members: [adult, child, younger]}
+    households:
+      group0: {members: [adult, child, younger], state_code: ME}
+  output:
+    # 9 x (786 - 520) + 3 x (805 - 520).
+    me_tanf: 3249
+
+- name: No relationship entries in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 13776}
+      child: {age: 8, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      younger: {age: 5}
+    tax_units:
+      group0: {members: [adult, child, younger]}
+    spm_units:
+      group0: {members: [adult, child, younger]}
+    households:
+      group0: {members: [adult, child, younger], state_code: ME}
+  output:
+    # 9 x (266 + 296) + 3 x (285 + 303).
+    me_tanf: 6822
+
+- name: Website zeros in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 13776, own_children_in_household: 0}
+      child: {age: 8, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, own_children_in_household: 0}
+      younger: {age: 5, own_children_in_household: 0}
+    tax_units:
+      group0: {members: [adult, child, younger]}
+    spm_units:
+      group0: {members: [adult, child, younger]}
+    households:
+      group0: {members: [adult, child, younger], state_code: ME}
+  output:
+    # 9 x (266 + 296) + 3 x (285 + 303).
+    me_tanf: 6822
+
+- name: Dependent daughter is the mother in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 60, employment_income_before_lsr: 13296, is_tax_unit_head: true}
+      other: {age: 25, person_id: 22, is_tax_unit_dependent: true}
+      child: {age: 8, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, parent_1_id: 22}
+      younger: {age: 5, parent_1_id: 22}
+    tax_units:
+      group0: {members: [adult, other, child, younger]}
+    spm_units:
+      group0: {members: [adult, other, child, younger]}
+    households:
+      group0: {members: [adult, other, child, younger], state_code: ME}
+  output:
+    # Only the mother can allocate. 9 x (1052 - 500) + 3 x (1078 - 500).
+    me_tanf: 6702
+
+- name: Parents filing apart in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 13776, person_id: 11}
+      other: {age: 35, person_id: 22}
+      child: {age: 8, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, parent_1_id: 22, parent_2_id: 11}
+      younger: {age: 5}
+    tax_units:
+      group0: {members: [adult, younger]}
+      group1: {members: [other, child]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [other]}
+      three: {members: [child]}
+      four: {members: [younger]}
+    spm_units:
+      group0: {members: [adult, younger, other, child]}
+    households:
+      group0: {members: [adult, younger, other, child], state_code: ME}
+  output:
+    # 9 x (1052 - 520 + 296) + 3 x (1078 - 520 + 303).
+    me_tanf: 10035
+
+- name: Parents filing apart in 2020.
+  period: 2020
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 13776, person_id: 11}
+      other: {age: 35, person_id: 22}
+      child: {age: 8, receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}, parent_1_id: 22, parent_2_id: 11}
+      younger: {age: 5}
+    tax_units:
+      group0: {members: [adult, younger]}
+      group1: {members: [other, child]}
+    marital_units:
+      one: {members: [adult]}
+      two: {members: [other]}
+      three: {members: [child]}
+      four: {members: [younger]}
+    spm_units:
+      group0: {members: [adult, younger, other, child]}
+    households:
+      group0: {members: [adult, younger, other, child], state_code: ME}
+  output:
+    # Keep the earlier rule. 5 x 226 + 4 x 225 + 3 x 235.
+    me_tanf: 2735
+
+- name: SSI spouse filing separately in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 13776}
+      child: {age: 35, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      younger: {age: 5}
+    tax_units:
+      group0: {members: [adult, younger]}
+      group1: {members: [child]}
+    marital_units:
+      couple: {members: [adult, child]}
+      single: {members: [younger]}
+    spm_units:
+      group0: {members: [adult, younger, child]}
+    households:
+      group0: {members: [adult, younger, child], state_code: ME}
+  output:
+    # After allocating 500 then 512 the caps bind at 686 then 705.
+    me_tanf: 8289
+
+- name: SSI spouse filing separately in 2020.
+  period: 2020
+  input:
+    people:
+      adult: {age: 35, employment_income_before_lsr: 13776}
+      child: {age: 35, receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}}
+      younger: {age: 5}
+    tax_units:
+      group0: {members: [adult, younger]}
+      group1: {members: [child]}
+    marital_units:
+      couple: {members: [adult, child]}
+      single: {members: [younger]}
+    spm_units:
+      group0: {members: [adult, younger, child]}
+    households:
+      group0: {members: [adult, younger, child], state_code: ME}
+  output:
+    # Keep the earlier rule. 9 x 36 + 3 x 43.
+    me_tanf: 453
+
+- name: Grandparent supporting own child in 2026.
+  period: 2026
+  input:
+    people:
+      adult: {age: 55, employment_income_before_lsr: 13776, person_id: 11, is_grandparent_raising_grandchild: true}
+      child: {age: 8, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, parent_1_id: 11}
+      younger: {age: 5}
+    tax_units:
+      group0: {members: [adult, child, younger]}
+    spm_units:
+      group0: {members: [adult, child, younger]}
+    households:
+      group0: {members: [adult, child, younger], state_code: ME}
+  output:
+    # 9 x (266 + 296) + 3 x (285 + 303).
+    me_tanf: 6822
+
+- name: Grandparent supporting own child in 2020.
+  period: 2020
+  input:
+    people:
+      adult: {age: 55, employment_income_before_lsr: 13776, person_id: 11, is_grandparent_raising_grandchild: true}
+      child: {age: 8, receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}, parent_1_id: 11}
+      younger: {age: 5}
+    tax_units:
+      group0: {members: [adult, child, younger]}
+    spm_units:
+      group0: {members: [adult, child, younger]}
+    households:
+      group0: {members: [adult, child, younger], state_code: ME}
+  output:
+    # Keep the earlier rule. 9 x 36 + 3 x 43.
+    me_tanf: 453
