@@ -19,8 +19,11 @@ class vt_reach_up_parent_share_status(Variable):
         "Whether the state pays the family a parent share in the month, the part "
         "above the disregard of the child support it collects. If not stated, "
         "the program compares a twelfth of the year's child support with the "
-        "disregard. A stated month overrides the family's yearly answer for "
-        "that month alone. Neither entry changes the amount of support."
+        "disregard. With no yearly entry or with a yearly RECEIVES or "
+        "DOES_NOT_RECEIVE, a stated month applies only to that month. With "
+        "a yearly NOT_STATED, it applies until the next stated month or "
+        "year end. If payments start or stop, enter all twelve months. "
+        "These answers do not change the amount of support."
     )
     definition_period = MONTH
     defined_for = StateCode.VT
@@ -31,15 +34,18 @@ class vt_reach_up_parent_share_status(Variable):
     )
 
     def set_input(holder, period, array):
-        # Start each month from the original year, never the preceding month.
         yearly = holder._to_array(array)
+        unanswered = yearly == VTReachUpParentShareStatus.NOT_STATED
+        current = yearly.copy()
         branch = get_input_branch(holder)
         for month in period.get_subperiods(MONTH):
             monthly = get_stored_input(holder, month, branch)
             answer = yearly.copy()
             if monthly is not None:
                 stated = monthly != VTReachUpParentShareStatus.NOT_STATED
+                current[stated] = monthly[stated]
                 answer[stated] = monthly[stated]
+            answer[unanswered] = current[unanswered]
             holder._set(month, answer, branch)
 
     # Read the requested month without carrying a previous answer forward.
