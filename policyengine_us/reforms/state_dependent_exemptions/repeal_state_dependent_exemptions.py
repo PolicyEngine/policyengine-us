@@ -370,29 +370,6 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 return p.personal.amount[filing_status]
             return 0
 
-    class in_base_exemptions(Variable):
-        value_type = float
-        entity = TaxUnit
-        label = "Indiana base exemptions"
-        unit = USD
-        definition_period = YEAR
-        reference = "http://iga.in.gov/legislative/laws/2021/ic/titles/006#6-3-1-3.5"  # (a)(3)-(4)
-        defined_for = StateCode.IN
-
-        def formula(tax_unit, period, parameters):
-            p = parameters(period).gov.states["in"].tax.income.exemptions
-            if repeal_in_effect(parameters, period):
-                return tax_unit("head_spouse_count", period) * p.base.amount
-            # As in the baseline: the dependent taxpayer test allows the
-            # filers' own exemptions only.
-            filer_is_dependent = tax_unit(
-                "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
-            )
-            dependents = tax_unit("tax_unit_dependents", period)
-            entered_size = tax_unit("tax_unit_size", period)
-            size = where(entered_size > 0, entered_size, tax_unit.nb_persons())
-            return max_(size - dependents * filer_is_dependent, 0) * p.base.amount
-
     class ia_exemption_credit(Variable):
         value_type = float
         entity = TaxUnit
@@ -424,42 +401,6 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
             return (
                 adult_count + hoh_bonus
             ) * exemption.personal + additional_count * exemption.additional
-
-    class ma_income_tax_exemption_threshold(Variable):
-        value_type = float
-        entity = TaxUnit
-        label = "MA income tax exemption threshold"
-        unit = USD
-        documentation = "MA AGI threshold below which an individual is exempt from State income tax."
-        definition_period = YEAR
-        reference = "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleIX/Chapter62/Section5"
-        defined_for = StateCode.MA
-
-        def formula(tax_unit, period, parameters):
-            filing_status = tax_unit("ma_filing_status", period)
-            tax = parameters(period).gov.states.ma.tax.income
-            exempt_status = tax.exempt_status.limit
-            personal_exemptions_added = (
-                exempt_status.personal_exemption_added[filing_status]
-                * tax.exemptions.personal[filing_status]
-            )
-            threshold = exempt_status.base[filing_status] + personal_exemptions_added
-            if repeal_in_effect(parameters, period):
-                return threshold
-            # As in the baseline: a filer whom another taxpayer can claim has
-            # no dependents, outside the claimant filing exception.
-            filer_is_dependent = tax_unit(
-                "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
-            )
-            dependents = where(
-                filer_is_dependent, 0, tax_unit("tax_unit_dependents", period)
-            )
-            return (
-                threshold
-                + exempt_status.dependent_exemption_added[filing_status]
-                * dependents
-                * tax.exemptions.dependent
-            )
 
     class wi_base_exemption(Variable):
         value_type = float
@@ -601,6 +542,34 @@ def create_repeal_state_dependent_exemptions(*, activate=False) -> Reform:
                 formula = repeal_dependent_amount_formula(
                     self.get_variable("ma_part_b_dependent_exemption")
                 )
+
+            indiana = self.get_variable("in_base_exemptions")
+            massachusetts = self.get_variable("ma_income_tax_exemption_threshold")
+
+            class in_base_exemptions(Variable):
+                defined_for = StateCode.IN
+
+                def formula(tax_unit, period, parameters):
+                    if not repeal_in_effect(parameters, period):
+                        return indiana.get_formula(period)(tax_unit, period, parameters)
+                    p = parameters(period).gov.states["in"].tax.income.exemptions
+                    return tax_unit("head_spouse_count", period) * p.base.amount
+
+            class ma_income_tax_exemption_threshold(Variable):
+                defined_for = StateCode.MA
+
+                def formula(tax_unit, period, parameters):
+                    if not repeal_in_effect(parameters, period):
+                        return massachusetts.get_formula(period)(
+                            tax_unit, period, parameters
+                        )
+                    status = tax_unit("ma_filing_status", period)
+                    tax = parameters(period).gov.states.ma.tax.income
+                    limit = tax.exempt_status.limit
+                    return limit.base[status] + (
+                        limit.personal_exemption_added[status]
+                        * tax.exemptions.personal[status]
+                    )
 
             class in_additional_exemptions(Variable):
                 defined_for = StateCode.IN
