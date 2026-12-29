@@ -869,7 +869,7 @@
     # When presumed, $409 - ($600 - $90 - $248) = $147.
     in_tanf: [409, 147, 147]
 
-- name: Parents must be less than 16 years apart for imputation
+- name: Without an entered marriage a named parent and a second adult must be less than 16 years apart
   period: 2026-01
   absolute_error_margin: 0.001
   input:

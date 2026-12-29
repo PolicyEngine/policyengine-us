@@ -13,6 +13,51 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # are this much older than a child, or have children this many years apart.
 GRANDPARENT_AGE_GAP = 45
 SIBLING_AGE_GAP = 20
+# Without an entry, two adults this many years apart aren't taken for a couple or
+# for the parents of one child.
+PARTNER_AGE_GAP = 16
+
+
+def _partner_rows(person, year, age, shared_return):
+    """The row of each person's spouse in the unit, or -1.
+
+    Entered marital units stand. Without them the model pairs the two oldest
+    adults of a tax unit by age. If the tax units are missing too, several homes
+    share one, and it finds no pair in most of them. So a home without a pair
+    gets its own here, by the same ages, and another home changes nothing.
+    """
+    row = np.arange(person.count)
+    unit = person.spm_unit.members_entity_id
+    marital = person.marital_unit
+    together = (marital.nb_persons() == 2) & (marital.min(unit) == marital.max(unit))
+    guessed = marital("is_couple_inferred_from_ages", year)
+    close = marital.max(age) - marital.min(age) < PARTNER_AGE_GAP
+    couple = together & (~guessed | close)
+    partner = where(couple, marital.sum(row) - row, -1).astype(int)
+
+    open_home = shared_return & ~person.spm_unit.any(marital.nb_persons() == 2)
+    if not open_home.any():
+        return partner
+    apart = person("is_separated", year)
+    student = person("is_full_time_student", year)
+    first_age = person.spm_unit.max(where(age >= 18, age, -1))
+    first = person.spm_unit.max(where(age == first_age, row, -1)).astype(int)
+    # A pupil under 24 or anyone under 19 can be the older adult's child.
+    grown = (age >= 24) | ((age >= 19) & ~student)
+    other = grown & (row != first)
+    second_age = person.spm_unit.max(where(other, age, -1))
+    oldest_other = where(other & (age == second_age), row, -1)
+    second = person.spm_unit.max(oldest_other).astype(int)
+    pair = (
+        open_home
+        & (first_age >= 18)
+        & (second >= 0)
+        & (first_age - second_age < PARTNER_AGE_GAP)
+        & ~apart[first]
+        & ~apart[second]
+    )
+    partner = where(pair & (row == first), second, partner)
+    return where(pair & (row == second), first, partner).astype(int)
 
 
 class in_tanf_unearned_income(Variable):
@@ -106,7 +151,7 @@ class in_tanf_unearned_income(Variable):
         anchor = where(without_ids & one_parent, reported, anchor)
         no_parent = unnamed & ~person.spm_unit.any(parent)
         anchor = where(no_parent, head, anchor)
-        marriage = person.marital_unit.reference_entity.members_entity_id
+        partner = _partner_rows(person, year, age, shared_return)
         open_child = in_unit & free_slot & (anchor >= 0) & (unit[anchor] == unit)
         presumed = np.zeros(person.count, dtype=bool)
         minor_parent = (
@@ -133,37 +178,33 @@ class in_tanf_unearned_income(Variable):
                 | (second[other] == row)
             )
             plausible = (
-                (marriage == marriage[other])
+                (partner == other)
                 | (
                     (age >= age[member] + PARENT_AGE_GAP)
-                    & (np.abs(age - age[other]) < 16)
+                    & (np.abs(age - age[other]) < PARTNER_AGE_GAP)
                 )
             ) & ~related
+            # The spouse of the other parent comes before any third adult.
+            plausible &= (partner[other] < 0) | (partner[other] == row)
+            # If the child names only somebody who isn't at home, either adult
+            # can be the parent who is. Then both count, as without any id.
             presumed |= (
                 (member >= 0)
                 & open_child[member]
-                & (
-                    (no_parent[member] & (row == other))
-                    | (
-                        plausible
-                        & (
-                            without_ids[member]
-                            | ~no_parent[member]
-                            | (marriage == marriage[other])
-                        )
-                    )
-                )
+                & ((no_parent[member] & (row == other)) | plausible)
             )
             # The head or oldest person can be the grandparent. A younger adult
             # then is the parent, or a spouse much younger than the head. Neither
             # tax nor marital units settle this, as they can be worked out from
             # ages, and in another way beside another home.
-            grandparent = age[other] - age[member] >= GRANDPARENT_AGE_GAP
+            grandparent = (age[other] - age[member] >= GRANDPARENT_AGE_GAP) & (
+                partner != other
+            )
             between = (
                 (member >= 0)
                 & open_child[member]
                 & no_parent[member]
-                & (age[other] - age >= 16)
+                & (age[other] - age >= PARTNER_AGE_GAP)
                 & (
                     age - age[member]
                     >= where(grandparent, PARENT_AGE_GAP, SIBLING_AGE_GAP)
@@ -173,12 +214,13 @@ class in_tanf_unearned_income(Variable):
             middle |= between
             grandparent_home |= between & grandparent
         middle &= ~minor
-        presumed &= (~minor | minor_parent) & (
-            minor_parent
-            | missing_head
-            | shared_return
-            | ~person("is_tax_unit_dependent", year)
-        )
+        # A role worked out from ages can change with another home's entries, so
+        # only an entry shows that an adult is a dependent.
+        role = person("tax_unit_role_input", year)
+        claimed = role == role.possible_values.DEPENDENT
+        if has_input_for_period(person.simulation, "is_tax_unit_dependent", year):
+            claimed = claimed | person("is_tax_unit_dependent", year)
+        presumed &= minor_parent | (~minor & ~claimed)
         presumed = (
             (presumed | middle)
             & outside
@@ -192,13 +234,15 @@ class in_tanf_unearned_income(Variable):
         unlinked_couple = (
             presumed & ~grandparent_home & person.spm_unit.any(in_unit & no_parent)
         )
+        married = partner >= 0
         stepparent = (
             outside
             & ~minor
             & ~parent
+            & married
             & (
-                person.marital_unit.any(participating & parent)
-                | (unlinked_couple & person.marital_unit.any(participating & ~minor))
+                (participating & parent)[partner]
+                | (unlinked_couple & (participating & ~minor)[partner])
             )
         )
         # A minor parent cannot also be their own dependent.
@@ -213,12 +257,10 @@ class in_tanf_unearned_income(Variable):
 
         # Count only a nonparticipating spouse with no income, never oneself.
         dependent = outside & (earned <= 0) & (unearned <= 0)
-        spouse = (person.marital_unit.sum(dependent) > dependent) & ~grandparent_home
+        spouse = married & dependent[partner] & ~grandparent_home
         # Section 3450.45.05 excludes common children and has no spouse
         # allowance. Section 3450.45.10.05 covers natural parents instead.
-        common = (
-            child & (first >= 0) & (second >= 0) & (marriage[first] == marriage[second])
-        )
+        common = child & (first >= 0) & (second >= 0) & (partner[first] == second)
         separate = children - linked_child_count(person, year, common)
         size = where(stepparent, 1 + separate, 1 + children + spouse)
         grant = p.amount_of_assistance
