@@ -398,3 +398,37 @@
   output:
     # $474 x 1.2423 - $579 = $9.8502. ACT 292 gives $589 - $579 = $10.
     oh_owf: [9.85, 9.85]
+
+- name: January 2027 standard for three separates a payable grant from a withheld one
+  period: 2027
+  input:
+    people:
+      adult1: {age: 35, employment_income_before_lsr: 18_132}
+      adult2: {age: 35, employment_income_before_lsr: 18_684}
+      child1: &older27 {age: 8, is_tax_unit_dependent: true}
+      child2: &younger27 {age: 5, is_tax_unit_dependent: true}
+      child3: *older27
+      child4: *younger27
+    spm_units:
+      first:
+        members: &first27 [adult1, child1, child2]
+        is_tanf_enrolled: {2027: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2027: true}
+      second:
+        members: &second27 [adult2, child3, child4]
+        is_tanf_enrolled: {2027: true}
+        takes_up_tanf_if_eligible: true
+        oh_owf_budget_confirmed: {2027: true}
+    tax_units:
+      first: {members: *first27}
+      second: {members: *second27}
+    households:
+      first: {members: *first27, state_code: OH}
+      second: {members: *second27, state_code: OH}
+  output:
+    # ACT 301 gives $663. Subtract ($1,511 or $1,557 minus $250) / 2.
+    # $32.50 x 12 = $390. OAC 5101:1-23-40(E) withholds the $9.50 grant.
+    oh_owf_grant_withheld:
+      2027-01: [false, true]
+    tanf: [390, 0]
