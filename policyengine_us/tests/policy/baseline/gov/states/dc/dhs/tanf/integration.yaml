@@ -1017,7 +1017,9 @@
     # they don't count: 803 - (700 - 160) = $263. If the other adult is a relative, the
     # law gives 629 - 540 = $89, but the model still pays for the relative. So in home 5
     # the grandparent stays in, and $5,000 is over $4,500.
-    dc_tanf: [983, 0, 983, 803, 0, 263]
+    # In home 3 the two IDs exclude both relatives. The parent's $160 is
+    # fully disregarded, leaving $629 for the parent and child.
+    dc_tanf: [983, 0, 629, 803, 0, 263]
 
 - name: Case 31, the work sanction is still 6% in October 2026.
   period: 2026-10
@@ -1385,8 +1387,8 @@
     # If the parent gets SSI, a stepparent is not in the unit and no income of theirs counts (D.C.
     # Code 4-205.15(a)(1A) and 4-205.22(b)(1A)(C)): $504 for the child alone. For a second parent
     # it is 629 - (460 - 160) = $329. Without ids the model takes that. In the last home the ids
-    # name another parent, and the parent on SSI stays in: 803 - 300 = $503.
-    dc_tanf: [329, 329, 503]
+    # name another parent, so the stepparent's $460 is outside the child's $504 grant.
+    dc_tanf: [329, 329, 504]
 
 - name: Case 41, an adult who claims only an unrelated child beside a child whose parent gets SSI.
   period: 2026-09
@@ -1633,7 +1635,7 @@
       home_13: {members: [sister_on_ssi_13, child_13, other_sister_13, other_child_13], state_code: {2026: DC}}
   output:
     # Without an entry the model counts everybody and keeps its earlier date for the 25%: 983 *
-    # 0.75 = $737.25 and 803 * 0.75 = $602.25. With the ids of both parents it is 803 * 0.94 =
+    # 0.75 = $737.25. With the ids of both parents it is 803 * 0.94 =
     # $754.82 and 629 * 0.94 = $591.26, as the law says. A grown child is not in the unit by law
     # ($754.82 and $591.26), but the model counts that child: $737.25. In the home with one other
     # adult the payment for two is lower than that: $591.26. A pregnant woman alone gets 504 * 0.94
@@ -1643,7 +1645,9 @@
     # all three, so the parent stays in. Two unmarried adults without SSI get $754.82, which is
     # right for parents. Two sisters are two units, 504 + 591.26 by law. Each claims a child, so
     # the earlier date does not hold for them: 983 * 0.94 = $924.02.
-    dc_tanf: [737.25, 754.82, 602.25, 591.26, 737.25, 737.25, 591.26, 473.76, 591.26, 754.82, 602.25, 754.82, 924.02]
+    # In home 3 the separate pregnant filer cannot trigger the early cut.
+    # The combined grant pays 803 * 0.94 = $754.82.
+    dc_tanf: [737.25, 754.82, 754.82, 591.26, 737.25, 737.25, 591.26, 473.76, 591.26, 754.82, 602.25, 754.82, 924.02]
 
 - name: Case 44, only the parent on SSI works.
   period: 2026-09
@@ -1785,14 +1789,10 @@
       home_5: {members: [parent_on_ssi_5, child_5, other_child_5, relative_5], state_code: {2026: DC}}
       home_6: {members: [parent_on_ssi_6, child_6, other_child_6, relative_6], state_code: {2026: DC}}
   output:
-    # By law the relative is not in the unit, and the children get $629. The model counts the
-    # relative. With the parent on SSI in the unit too it is 983 * 0.75 = $737.25, which is nearer to
-    # that than 803 * 0.94 = $754.82 without the parent. But everybody together has 1,970 + 2,990 =
-    # $4,960 here, over the limit of $3,000, and would get nothing. So the parent stays out: $754.82.
-    # With $3,000 together the parent is in, and with one cent more out. With a parent of 61 the
-    # limit is $4,750 from October 2026: 1,970 + 2,780 meets it, and one cent more doesn't. In
-    # the last home $4,960 is entered for all, and the parent lists 1,970 of it.
-    dc_tanf: [754.82, 737.25, 754.82, 737.25, 754.82, 754.82]
+    # Both children name the parent on SSI and an absent parent. Only
+    # $1,970 counts, including when pooled ($4,960 - $2,990). The two
+    # children have no work obligation and receive the full $629.
+    dc_tanf: [629, 629, 629, 629, 629, 629]
 
 - name: Case 47, a grown child with an own tax return, with and without countable income in October 2026.
   period: 2026-10
@@ -4373,8 +4373,8 @@
       home: {members: [recipient, child, filer, claimed], state_code: {2026: DC}}
       nearby_households: {members: [neighbor, dependent], state_code: {2026: DC}}
   output:
-    # The filer is a parent, so the first child may be theirs too, and the wages
-    # count. The same home gets $0 when it is calculated alone.
+    # Only the GAC child names the filer. The first child's relationship stays
+    # open and the fallback counts the wages, leaving $0. The neighbor gets $629 * 12.
     dc_tanf: [0, 7548]
 
 - name: Case 159, The parent on SSI stays out if the early cut would leave less than the children's own payment.
@@ -4399,3 +4399,519 @@
     # apply early and can't settle whether the parent on SSI counts. By law the
     # grown child is out too, and $460.29 is due.
     dc_tanf: 629.49
+
+- name: Case 160, Only the GAC child names the filer, without a neighbor.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: 61, ssi: 9600, person_id: 1, own_children_in_household: 1}
+      child: {age: 12, is_tax_unit_dependent: true, person_id: 2}
+      filer: {age: 35, weekly_hours_worked: 35, employment_income: 13200, person_id: 3}
+      claimed: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 4, parent_1_id: 3}
+    tax_units:
+      return_1_1: {members: [recipient, child]}
+      return_1_2: {members: [filer, claimed]}
+    spm_units:
+      unit_1: {members: [recipient, child, filer, claimed]}
+    households:
+      home_1: {members: [recipient, child, filer, claimed], state_code: DC}
+  output:
+    # As in Case 158, $1,100 - $160 exhausts the grant.
+    dc_tanf: 0
+
+- name: Case 161, The TANF child names the SSI parent and an absent parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: 61, ssi: 9600, person_id: 1, own_children_in_household: 1}
+      child: {age: 12, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      filer: {age: 35, weekly_hours_worked: 35, employment_income: 13200, person_id: 3}
+      claimed: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 4, parent_1_id: 3}
+    tax_units:
+      return_1_1: {members: [recipient, child]}
+      return_1_2: {members: [filer, claimed]}
+    spm_units:
+      unit_1: {members: [recipient, child, filer, claimed]}
+    households:
+      home_1: {members: [recipient, child, filer, claimed], state_code: DC}
+  output:
+    # The filer is outside the grant. The child gets $504 * 12.
+    dc_tanf: 6048
+
+- name: Case 162, A neighbor's parent report cannot change either child's links.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient_1: {age: 61, ssi: 9600, person_id: 1, own_children_in_household: 1}
+      child_1: {age: 12, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      filer_1: {age: 35, weekly_hours_worked: 35, employment_income: 13200, person_id: 3}
+      claimed_1: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 4, parent_1_id: 3}
+      neighbor_2: {age: 37, is_parent: true, weekly_hours_worked: 40, employment_income: 1920}
+      dependent_2: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      return_1_1: {members: [recipient_1, child_1]}
+      return_1_2: {members: [filer_1, claimed_1]}
+      return_2_1: {members: [neighbor_2, dependent_2]}
+    spm_units:
+      unit_1: {members: [recipient_1, child_1, filer_1, claimed_1]}
+      unit_2: {members: [neighbor_2, dependent_2]}
+    households:
+      home_1: {members: [recipient_1, child_1, filer_1, claimed_1], state_code: DC}
+      home_2: {members: [neighbor_2, dependent_2], state_code: DC}
+  output:
+    # The same $504 * 12 and the neighbor's $629 * 12.
+    dc_tanf: [6048, 7548]
+
+- name: Case 163, Both adults report parenthood on separate returns without IDs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient_1: {age: 61, ssi: 9600, is_parent: true}
+      child_1: {age: 12, is_tax_unit_dependent: true}
+      filer_1: {age: 35, weekly_hours_worked: 35, is_parent: true, bank_account_assets: 3500}
+      claimed_1: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      recipient_2: {age: 61, ssi: 9600, is_parent: true}
+      child_2: {age: 12, is_tax_unit_dependent: true}
+      filer_2: {age: 35, weekly_hours_worked: 35, is_parent: true, employment_income: 5508}
+      claimed_2: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      recipient_3: {age: 61, ssi: 9600, is_parent: true}
+      child_3: {age: 12, is_tax_unit_dependent: true}
+      filer_3: {age: 35, weekly_hours_worked: 35, is_parent: true, veterans_benefits: 3588}
+      claimed_3: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      return_1_1: {members: [recipient_1, child_1]}
+      return_1_2: {members: [filer_1, claimed_1]}
+      return_2_1: {members: [recipient_2, child_2]}
+      return_2_2: {members: [filer_2, claimed_2]}
+      return_3_1: {members: [recipient_3, child_3]}
+      return_3_2: {members: [filer_3, claimed_3]}
+    spm_units:
+      unit_1: {members: [recipient_1, child_1, filer_1, claimed_1]}
+      unit_2: {members: [recipient_2, child_2, filer_2, claimed_2]}
+      unit_3: {members: [recipient_3, child_3, filer_3, claimed_3]}
+    households:
+      home_1: {members: [recipient_1, child_1, filer_1, claimed_1], state_code: DC}
+      home_2: {members: [recipient_2, child_2, filer_2, claimed_2], state_code: DC}
+      home_3: {members: [recipient_3, child_3, filer_3, claimed_3], state_code: DC}
+  output:
+    # $3,500 exceeds $3,000. Either $459 - $160 or $299 in full
+    # leaves ($629 - $299) * 12 for the child and second parent.
+    dc_tanf: [0, 3960, 3960]
+
+- name: Case 164, Exclude relatives' accounts with two parent reports or two child links.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, is_parent: true}
+      child_1: {age: 8, is_tax_unit_dependent: true}
+      other_1: {age: 35, weekly_hours_worked: 35, employment_income: 7920, is_parent: true, bank_account_assets: 2900}
+      relative_1: {age: 70, ssi: 9600, bank_account_assets: 1950}
+      parent_2: {age: 35, weekly_hours_worked: 35, employment_income: 8580, person_id: 1}
+      child_2: {age: 8, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      relative_2: {age: 37, person_id: 3, bank_account_assets: 3500}
+      grandparent_2: {age: 70, ssi: 9600, person_id: 4, bank_account_assets: 1950}
+      neighbor_3: {age: 37, is_parent: true, weekly_hours_worked: 40, employment_income: 1920}
+      dependent_3: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      return_1_1: {members: [parent_1, child_1]}
+      return_1_2: {members: [other_1]}
+      return_1_3: {members: [relative_1]}
+      return_2_1: {members: [parent_2, child_2]}
+      return_2_2: {members: [relative_2]}
+      return_2_3: {members: [grandparent_2]}
+      return_3_1: {members: [neighbor_3, dependent_3]}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, other_1, relative_1]}
+      unit_2: {members: [parent_2, child_2, relative_2, grandparent_2]}
+      unit_3: {members: [neighbor_3, dependent_3]}
+    households:
+      home_1: {members: [parent_1, child_1, other_1, relative_1], state_code: DC}
+      home_2: {members: [parent_2, child_2, relative_2, grandparent_2], state_code: DC}
+      home_3: {members: [neighbor_3, dependent_3], state_code: DC}
+  output:
+    # Only $2,900 counts. ($803 - $660 + $160) * 12 for three.
+    # With an absent parent, ($629 - $715 + $160) * 12 for two.
+    dc_tanf: [3636, 888, 7548]
+
+- name: Case 165, Payment standards change in October for a worker and a parent on SSI.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 35, weekly_hours_worked: 35, employment_income: 7379.88, person_id: 1}
+      child_1: {age: 8, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      relative_1: {age: 37, person_id: 3, bank_account_assets: 3500}
+      grandparent_1: {age: 70, ssi: 9600, person_id: 4, bank_account_assets: 1950}
+      recipient_2: {age: 61, ssi: 9600, person_id: 1, own_children_in_household: 1, employment_income: 9600, social_security_disability: 3600}
+      child_2: {age: 12, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      filer_2: {age: 35, weekly_hours_worked: 35, employment_income: 13200, person_id: 3}
+      claimed_2: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 4, parent_1_id: 3}
+    tax_units:
+      return_1_1: {members: [parent_1, child_1]}
+      return_1_2: {members: [relative_1]}
+      return_1_3: {members: [grandparent_1]}
+      return_2_1: {members: [recipient_2, child_2]}
+      return_2_2: {members: [filer_2, claimed_2]}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, relative_1, grandparent_1]}
+      unit_2: {members: [recipient_2, child_2, filer_2, claimed_2]}
+    households:
+      home_1: {members: [parent_1, child_1, relative_1, grandparent_1], state_code: DC}
+      home_2: {members: [recipient_2, child_2, filer_2, claimed_2], state_code: DC}
+  output:
+    # 9 * ($560 - $454.99) + 3 * ($612 - $454.99) for the worker.
+    # $800 - $90 + $300 = $1,010. After $450 or $490, $560 or $520
+    # exhausts the respective $450 or $490 child grant.
+    dc_tanf: [1416.12, 0]
+
+- name: Case 166, An SSI parent's income counts with blank or zero hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient_1: {age: 61, ssi: 9600, person_id: 1, own_children_in_household: 1, employment_income: 9600, social_security_disability: 3600}
+      child_1: {age: 12, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      filer_1: {age: 35, weekly_hours_worked: 35, employment_income: 13200, person_id: 3}
+      claimed_1: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 4, parent_1_id: 3}
+      recipient_2: {age: 61, ssi: 9600, person_id: 1, own_children_in_household: 1, weekly_hours_worked: 0, social_security_disability: 10800}
+      child_2: {age: 12, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      filer_2: {age: 35, weekly_hours_worked: 35, employment_income: 13200, person_id: 3}
+      claimed_2: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 4, parent_1_id: 3}
+    tax_units:
+      return_1_1: {members: [recipient_1, child_1]}
+      return_1_2: {members: [filer_1, claimed_1]}
+      return_2_1: {members: [recipient_2, child_2]}
+      return_2_2: {members: [filer_2, claimed_2]}
+    spm_units:
+      unit_1: {members: [recipient_1, child_1, filer_1, claimed_1]}
+      unit_2: {members: [recipient_2, child_2, filer_2, claimed_2]}
+    households:
+      home_1: {members: [recipient_1, child_1, filer_1, claimed_1], state_code: DC}
+      home_2: {members: [recipient_2, child_2, filer_2, claimed_2], state_code: DC}
+  output:
+    # $800 - $90 + $300 - $504 = $506 exceeds $504. Disability
+    # alone leaves ($504 - ($900 - $504)) * 12.
+    dc_tanf: [0, 1296]
+
+- name: Case 167, Enrolled parents at the asset limit with individual and pooled balances.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient_1: {age: 40, ssi: 9600, person_id: 1, bank_account_assets: 500, employment_income: 13200}
+      child_1: {age: 8, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      worker_1: {age: 35, weekly_hours_worked: 35, employment_income: 1920, person_id: 2, bank_account_assets: 2990}
+      filer_1: {age: 39, person_id: 4, bank_account_assets: 1500}
+      claimed_1: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 5}
+      recipient_2: {age: 40, ssi: 9600, person_id: 1, bank_account_assets: 499.99, employment_income: 13200}
+      child_2: {age: 8, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      worker_2: {age: 35, weekly_hours_worked: 35, employment_income: 1920, person_id: 2, bank_account_assets: 2500}
+      filer_2: {age: 39, person_id: 4, bank_account_assets: 1500}
+      claimed_2: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 5}
+      recipient_3: {age: 40, ssi: 9600, person_id: 1, bank_account_assets: 499.99, employment_income: 13200}
+      child_3: {age: 8, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      worker_3: {age: 35, weekly_hours_worked: 35, employment_income: 1920, person_id: 2, bank_account_assets: 2500}
+      filer_3: {age: 39, person_id: 4, bank_account_assets: 1500}
+      claimed_3: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 5}
+      recipient_4: {age: 40, ssi: 9600, person_id: 1, bank_account_assets: 500, employment_income: 13200}
+      child_4: {age: 8, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      worker_4: {age: 35, weekly_hours_worked: 35, employment_income: 1920, person_id: 2, bank_account_assets: 2500}
+      filer_4: {age: 39, person_id: 4, bank_account_assets: 1500}
+      claimed_4: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 5}
+      recipient_5: {age: 40, ssi: 9600, person_id: 1, bank_account_assets: 500, employment_income: 13200}
+      child_5: {age: 8, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      worker_5: {age: 35, weekly_hours_worked: 35, employment_income: 1920, person_id: 2, bank_account_assets: 2500}
+      filer_5: {age: 39, person_id: 4, bank_account_assets: 1500}
+      claimed_5: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 5}
+      recipient_6: {age: 40, ssi: 9600, person_id: 1, bank_account_assets: 500.01, employment_income: 13200}
+      child_6: {age: 8, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      worker_6: {age: 35, weekly_hours_worked: 35, employment_income: 1920, person_id: 2, bank_account_assets: 2500}
+      filer_6: {age: 39, person_id: 4, bank_account_assets: 1500}
+      claimed_6: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 5}
+      recipient_7: {age: 40, ssi: 9600, person_id: 1, bank_account_assets: 500.01, employment_income: 13200}
+      child_7: {age: 8, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      worker_7: {age: 35, weekly_hours_worked: 35, employment_income: 1920, person_id: 2, bank_account_assets: 2500}
+      filer_7: {age: 39, person_id: 4, bank_account_assets: 1500}
+      claimed_7: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, person_id: 5}
+    tax_units:
+      return_1_1: {members: [recipient_1, child_1]}
+      return_1_2: {members: [worker_1]}
+      return_1_3: {members: [filer_1, claimed_1]}
+      return_2_1: {members: [recipient_2, child_2]}
+      return_2_2: {members: [worker_2]}
+      return_2_3: {members: [filer_2, claimed_2]}
+      return_3_1: {members: [recipient_3, child_3]}
+      return_3_2: {members: [worker_3]}
+      return_3_3: {members: [filer_3, claimed_3]}
+      return_4_1: {members: [recipient_4, child_4]}
+      return_4_2: {members: [worker_4]}
+      return_4_3: {members: [filer_4, claimed_4]}
+      return_5_1: {members: [recipient_5, child_5]}
+      return_5_2: {members: [worker_5]}
+      return_5_3: {members: [filer_5, claimed_5]}
+      return_6_1: {members: [recipient_6, child_6]}
+      return_6_2: {members: [worker_6]}
+      return_6_3: {members: [filer_6, claimed_6]}
+      return_7_1: {members: [recipient_7, child_7]}
+      return_7_2: {members: [worker_7]}
+      return_7_3: {members: [filer_7, claimed_7]}
+    spm_units:
+      unit_1: {members: [recipient_1, child_1, worker_1, filer_1, claimed_1], is_tanf_enrolled: true}
+      unit_2: {members: [recipient_2, child_2, worker_2, filer_2, claimed_2], is_tanf_enrolled: true}
+      unit_3: {members: [recipient_3, child_3, worker_3, filer_3, claimed_3], is_tanf_enrolled: true, spm_unit_cash_assets: 4499.99}
+      unit_4: {members: [recipient_4, child_4, worker_4, filer_4, claimed_4], is_tanf_enrolled: true}
+      unit_5: {members: [recipient_5, child_5, worker_5, filer_5, claimed_5], is_tanf_enrolled: true, spm_unit_cash_assets: 4500}
+      unit_6: {members: [recipient_6, child_6, worker_6, filer_6, claimed_6], is_tanf_enrolled: true}
+      unit_7: {members: [recipient_7, child_7, worker_7, filer_7, claimed_7], is_tanf_enrolled: true, spm_unit_cash_assets: 4500.01}
+    households:
+      home_1: {members: [recipient_1, child_1, worker_1, filer_1, claimed_1], state_code: DC}
+      home_2: {members: [recipient_2, child_2, worker_2, filer_2, claimed_2], state_code: DC}
+      home_3: {members: [recipient_3, child_3, worker_3, filer_3, claimed_3], state_code: DC}
+      home_4: {members: [recipient_4, child_4, worker_4, filer_4, claimed_4], state_code: DC}
+      home_5: {members: [recipient_5, child_5, worker_5, filer_5, claimed_5], state_code: DC}
+      home_6: {members: [recipient_6, child_6, worker_6, filer_6, claimed_6], state_code: DC}
+      home_7: {members: [recipient_7, child_7, worker_7, filer_7, claimed_7], state_code: DC}
+  output:
+    # Exclude the GAC filer's $1,500. $2,990 + $500 fails. With $2,500,
+    # $499.99 and $500 qualify, $500.01 fails. $1,100 - $90 - $504 = $506
+    # and $160 is disregarded, leaving ($629 - $506) * 12.
+    dc_tanf: [0, 1476, 1476, 1476, 1476, 0, 0]
+
+- name: Case 168, Unmarried parents of an infant file separately.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      infant: {age: 0, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      other: {age: 35, person_id: 2}
+      grandparent: {age: 70, ssi: 9600, person_id: 4, employment_income: 8520}
+    tax_units:
+      return_1_1: {members: [parent, infant]}
+      return_1_2: {members: [other]}
+      return_1_3: {members: [grandparent]}
+    spm_units:
+      unit_1: {members: [parent, infant, other, grandparent], is_tanf_enrolled: true}
+    households:
+      home_1: {members: [parent, infant, other, grandparent], state_code: DC}
+  output:
+    # Neither parent is single in the grant. $803 * .94 * 12.
+    dc_tanf: 9057.84
+
+- name: Case 169, Two parent reports and a separate pregnant filer in different homes.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, is_parent: true}
+      child_1: {age: 6, is_tax_unit_dependent: true}
+      other_1: {age: 35, is_parent: true}
+      relative_1: {age: 70, ssi: 9600, bank_account_assets: 1950}
+      recipient_2: {age: 45, ssi: 9600}
+      older_2: {age: 8, is_tax_unit_dependent: true}
+      younger_2: {age: 6, is_tax_unit_dependent: true}
+      relative_2: {age: 35, is_pregnant: true}
+    tax_units:
+      return_1_1: {members: [parent_1, child_1]}
+      return_1_2: {members: [other_1]}
+      return_1_3: {members: [relative_1]}
+      return_2_1: {members: [recipient_2, older_2, younger_2]}
+      return_2_2: {members: [relative_2]}
+    spm_units:
+      unit_1: {members: [parent_1, child_1, other_1, relative_1], is_tanf_enrolled: true}
+      unit_2: {members: [recipient_2, older_2, younger_2, relative_2], is_tanf_enrolled: true}
+    households:
+      home_1: {members: [parent_1, child_1, other_1, relative_1], state_code: DC}
+      home_2: {members: [recipient_2, older_2, younger_2, relative_2], state_code: DC}
+  output:
+    # 9 * .94 + 3 * .75 = 10.71. Apply to $803 for two parents and
+    # a child, or $983 for the combined grant with the pregnant filer.
+    dc_tanf: [8600.13, 10527.93]
+
+- name: Case 170, Unpaid hours or age protect the caregiver's share.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 40, weekly_hours_worked: 30}
+      child1_1: {age: 9, is_tax_unit_dependent: true}
+      child2_1: {age: 9, is_tax_unit_dependent: true}
+      child3_1: {age: 9, is_tax_unit_dependent: true}
+      grown_1: {age: 20}
+      parent_2: {age: 40, weekly_hours_worked: 30, person_id: 1}
+      child1_2: {age: 9, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      child2_2: {age: 9, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 91}
+      child3_2: {age: 9, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1, parent_2_id: 91}
+      grown_2: {age: 20, person_id: 8}
+      parent_3: {age: 40, weekly_hours_worked: 30}
+      child1_3: {age: 9, is_tax_unit_dependent: true}
+      child2_3: {age: 9, is_tax_unit_dependent: true}
+      child3_3: {age: 9, is_tax_unit_dependent: true}
+      child4_3: {age: 9, is_tax_unit_dependent: true}
+      grown_3: {age: 20}
+      parent_4: {age: 40, weekly_hours_worked: 30, person_id: 1}
+      child1_4: {age: 9, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      child2_4: {age: 9, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 91}
+      child3_4: {age: 9, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1, parent_2_id: 91}
+      child4_4: {age: 9, is_tax_unit_dependent: true, person_id: 5, parent_1_id: 1, parent_2_id: 91}
+      grown_4: {age: 20, person_id: 8}
+      parent_5: {age: 62}
+      child1_5: {age: 9, is_tax_unit_dependent: true}
+      child2_5: {age: 9, is_tax_unit_dependent: true}
+      child3_5: {age: 9, is_tax_unit_dependent: true}
+      grown_5: {age: 20}
+      parent_6: {age: 62, person_id: 1}
+      child1_6: {age: 9, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      child2_6: {age: 9, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 91}
+      child3_6: {age: 9, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1, parent_2_id: 91}
+      grown_6: {age: 20, person_id: 8}
+      parent_7: {age: 62}
+      child1_7: {age: 9, is_tax_unit_dependent: true}
+      child2_7: {age: 9, is_tax_unit_dependent: true}
+      child3_7: {age: 9, is_tax_unit_dependent: true}
+      child4_7: {age: 9, is_tax_unit_dependent: true}
+      grown_7: {age: 20}
+      parent_8: {age: 62, person_id: 1}
+      child1_8: {age: 9, is_tax_unit_dependent: true, person_id: 2, parent_1_id: 1, parent_2_id: 91}
+      child2_8: {age: 9, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 91}
+      child3_8: {age: 9, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1, parent_2_id: 91}
+      child4_8: {age: 9, is_tax_unit_dependent: true, person_id: 5, parent_1_id: 1, parent_2_id: 91}
+      grown_8: {age: 20, person_id: 8}
+    tax_units:
+      return_1_1: {members: [parent_1, child1_1, child2_1, child3_1]}
+      return_1_2: {members: [grown_1]}
+      return_2_1: {members: [parent_2, child1_2, child2_2, child3_2]}
+      return_2_2: {members: [grown_2]}
+      return_3_1: {members: [parent_3, child1_3, child2_3, child3_3, child4_3]}
+      return_3_2: {members: [grown_3]}
+      return_4_1: {members: [parent_4, child1_4, child2_4, child3_4, child4_4]}
+      return_4_2: {members: [grown_4]}
+      return_5_1: {members: [parent_5, child1_5, child2_5, child3_5]}
+      return_5_2: {members: [grown_5]}
+      return_6_1: {members: [parent_6, child1_6, child2_6, child3_6]}
+      return_6_2: {members: [grown_6]}
+      return_7_1: {members: [parent_7, child1_7, child2_7, child3_7, child4_7]}
+      return_7_2: {members: [grown_7]}
+      return_8_1: {members: [parent_8, child1_8, child2_8, child3_8, child4_8]}
+      return_8_2: {members: [grown_8]}
+    spm_units:
+      unit_1: {members: [parent_1, child1_1, child2_1, child3_1, grown_1], is_tanf_enrolled: true}
+      unit_2: {members: [parent_2, child1_2, child2_2, child3_2, grown_2], is_tanf_enrolled: true}
+      unit_3: {members: [parent_3, child1_3, child2_3, child3_3, child4_3, grown_3], is_tanf_enrolled: true}
+      unit_4: {members: [parent_4, child1_4, child2_4, child3_4, child4_4, grown_4], is_tanf_enrolled: true}
+      unit_5: {members: [parent_5, child1_5, child2_5, child3_5, grown_5], is_tanf_enrolled: true}
+      unit_6: {members: [parent_6, child1_6, child2_6, child3_6, grown_6], is_tanf_enrolled: true}
+      unit_7: {members: [parent_7, child1_7, child2_7, child3_7, child4_7, grown_7], is_tanf_enrolled: true}
+      unit_8: {members: [parent_8, child1_8, child2_8, child3_8, child4_8, grown_8], is_tanf_enrolled: true}
+    households:
+      home_1: {members: [parent_1, child1_1, child2_1, child3_1, grown_1], state_code: DC}
+      home_2: {members: [parent_2, child1_2, child2_2, child3_2, grown_2], state_code: DC}
+      home_3: {members: [parent_3, child1_3, child2_3, child3_3, child4_3, grown_3], state_code: DC}
+      home_4: {members: [parent_4, child1_4, child2_4, child3_4, child4_4, grown_4], state_code: DC}
+      home_5: {members: [parent_5, child1_5, child2_5, child3_5, grown_5], state_code: DC}
+      home_6: {members: [parent_6, child1_6, child2_6, child3_6, grown_6], state_code: DC}
+      home_7: {members: [parent_7, child1_7, child2_7, child3_7, child4_7, grown_7], state_code: DC}
+      home_8: {members: [parent_8, child1_8, child2_8, child3_8, child4_8, grown_8], state_code: DC}
+  output:
+    # Unlinked, the filer stays but .75 of $1,136 or $1,335 would leave
+    # less than $983 or $1,136, so use 10.71. Linked, the filer is out
+    # and the working or exempt parent gets $983 or $1,136 times 12.
+    dc_tanf: [12166.56, 11796, 14297.85, 13632, 12166.56, 11796, 14297.85, 13632]
+
+- name: Case 171, Both minors name both parents in Case 159.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: {2027: 40}, ssi: {2027: 9600}, person_id: {2027: 1}}
+      worker: {age: {2027: 40}, weekly_hours_worked: {2027: 14}, employment_income: {2027: 13200}, person_id: {2027: 2}}
+      younger: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}, person_id: {2027: 3}, parent_1_id: {2027: 1}, parent_2_id: {2027: 2}}
+      older: {age: {2027: 11}, is_tax_unit_dependent: {2027: true}, person_id: {2027: 4}, parent_1_id: {2027: 1}, parent_2_id: {2027: 2}}
+      grown: {age: {2027: 20}, person_id: {2027: 5}}
+    tax_units:
+      return_1_1: {members: [recipient, worker, younger, older]}
+      return_1_2: {members: [grown]}
+    spm_units:
+      unit_1: {members: [recipient, worker, younger, older, grown], is_tanf_enrolled: true}
+    households:
+      home_1: {members: [recipient, worker, younger, older, grown], state_code: {2027: DC}}
+  output:
+    # The grown filer leaves. ($803 - ($1,100 - $160) / 3) * .94.
+    dc_tanf: 460.29
+
+- name: Case 172, The early sanction must leave the children's $629 to the cent.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient_1: {age: {2027: 40}, ssi: {2027: 9600}}
+      worker_1: {age: {2027: 40}, weekly_hours_worked: {2027: 14}, employment_income: {2027: 12624.12}}
+      younger_1: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      older_1: {age: {2027: 11}, is_tax_unit_dependent: {2027: true}}
+      grown_1: {age: {2027: 20}}
+      recipient_2: {age: {2027: 40}, ssi: {2027: 9600}}
+      worker_2: {age: {2027: 40}, weekly_hours_worked: {2027: 14}, employment_income: {2027: 12624.24}}
+      younger_2: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      older_2: {age: {2027: 11}, is_tax_unit_dependent: {2027: true}}
+      grown_2: {age: {2027: 20}}
+      recipient_3: {age: {2027: 40}, ssi: {2027: 9600}}
+      worker_3: {age: {2027: 40}, weekly_hours_worked: {2027: 14}, employment_income: {2027: 12624.36}}
+      younger_3: {age: {2027: 9}, is_tax_unit_dependent: {2027: true}}
+      older_3: {age: {2027: 11}, is_tax_unit_dependent: {2027: true}}
+      grown_3: {age: {2027: 20}}
+    tax_units:
+      return_1_1: {members: [recipient_1, worker_1, younger_1, older_1]}
+      return_1_2: {members: [grown_1]}
+      return_2_1: {members: [recipient_2, worker_2, younger_2, older_2]}
+      return_2_2: {members: [grown_2]}
+      return_3_1: {members: [recipient_3, worker_3, younger_3, older_3]}
+      return_3_2: {members: [grown_3]}
+    spm_units:
+      unit_1: {members: [recipient_1, worker_1, younger_1, older_1, grown_1], is_tanf_enrolled: true}
+      unit_2: {members: [recipient_2, worker_2, younger_2, older_2, grown_2], is_tanf_enrolled: true}
+      unit_3: {members: [recipient_3, worker_3, younger_3, older_3, grown_3], is_tanf_enrolled: true}
+    households:
+      home_1: {members: [recipient_1, worker_1, younger_1, older_1, grown_1], state_code: {2027: DC}}
+      home_2: {members: [recipient_2, worker_2, younger_2, older_2, grown_2], state_code: {2027: DC}}
+      home_3: {members: [recipient_3, worker_3, younger_3, older_3, grown_3], state_code: {2027: DC}}
+  output:
+    # ($1,136 - (wages - $160) / 3) * .75 gives $628.9975, $628.995
+    # and $628.9925. Only the last misses, so it pays
+    # ($983 - $892.03 / 3) * .94 = $644.52.
+    dc_tanf: [629, 629, 644.52]
+
+- name: Case 173, The two links in Case 171 remove the grown filer throughout 2027.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      recipient: {age: 40, ssi: 9600}
+      worker: {age: 40, weekly_hours_worked: 14, employment_income: 13200}
+      younger: {age: 9, is_tax_unit_dependent: true}
+      older: {age: 11, is_tax_unit_dependent: true}
+      grown: {age: 20}
+      recipient2: {age: 40, ssi: 9600, person_id: 1}
+      worker2: {age: 40, weekly_hours_worked: 14, employment_income: 13200, person_id: 2}
+      younger2: {age: 9, is_tax_unit_dependent: true, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      older2: {age: 11, is_tax_unit_dependent: true, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      grown2: {age: 20, person_id: 5, own_children_in_household: 0, is_parent: false}
+    tax_units:
+      parents: {members: [recipient, worker, younger, older]}
+      separate: {members: [grown]}
+      parents2: {members: [recipient2, worker2, younger2, older2]}
+      separate2: {members: [grown2]}
+    spm_units:
+      unit: {members: [recipient, worker, younger, older, grown], is_tanf_enrolled: true}
+      unit2: {members: [recipient2, worker2, younger2, older2, grown2], is_tanf_enrolled: true}
+    households:
+      home: {members: [recipient, worker, younger, older, grown], state_code: DC}
+      home2: {members: [recipient2, worker2, younger2, older2, grown2], state_code: DC}
+  output:
+    # ($983 or $803 - $940 / 3) * (9 * .94 + 3 * .75).
+    # The difference is $180 * 10.71 = $1,927.80.
+    dc_tanf: [7172.13, 5244.33]

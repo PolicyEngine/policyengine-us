@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_identified_parent,
+)
 
 
 class dc_tanf_work_requirement_exempt(Variable):
@@ -35,6 +38,11 @@ class dc_tanf_work_requirement_exempt(Variable):
         )
         single_parent_exempt = (has_infant & ~joint & is_head) | (
             has_own_infant & only_parent
+        )
+        identified = dc_tanf_identified_parent(person, period) & member
+        two_parents = person.spm_unit.sum(identified) > 1
+        single_parent_exempt = where(
+            enrolled & identified, has_own_infant & ~two_parents, single_parent_exempt
         )
         # (5) Person older than 60 can exempt
         elderly = age > p.elderly_age_threshold

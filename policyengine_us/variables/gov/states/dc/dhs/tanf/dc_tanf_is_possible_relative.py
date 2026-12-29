@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_identified_nonparent,
     dc_tanf_parent_entries,
 )
 
@@ -16,10 +17,9 @@ class dc_tanf_is_possible_relative(Variable):
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
-        # A parent is in the TANF unit. Another adult isn't, except for a caretaker
-        # relative who asks for it. The model counts all of them. An adult who claims
-        # a child looks like a parent. Of the others, only own_children_in_household
-        # or a parent id shows a parent.
+        # Only unresolved relationships need the fallback. A complete
+        # pair of links can rule a filer out even if a count includes a
+        # stepchild. For other families retain the existing caretaker test.
         home = person.spm_unit
         child = person("dc_pap_eligible_child", period)
         related_child = child & ~person("dc_gac_eligible_child", period)
@@ -29,4 +29,9 @@ class dc_tanf_is_possible_relative(Variable):
         # Who claims only an unrelated child says nothing about a related one at home.
         claims_other = head_or_spouse & person.tax_unit.any(child)
         caretaker = claims | (claims_other & ~home.any(related_child))
-        return ~child & ~parent & ~caretaker
+        return (
+            ~child
+            & ~parent
+            & ~caretaker
+            & ~dc_tanf_identified_nonparent(person, period)
+        )

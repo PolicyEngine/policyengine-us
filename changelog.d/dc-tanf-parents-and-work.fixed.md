@@ -1,0 +1,5 @@
+Correct D.C. TANF grants when each TANF child names two distinct parents in one family or both parents report parenthood for the only child without conflicting links. A GAC child's links alone leave the other child's relationship open. With five children, counts alone can still leave a separate filer in the unit and pay $0 instead of $13,632 in 2026.
+
+Count an identified SSI parent's income and savings even without work hours or after enrollment. In 2026, $900 monthly disability income leaves $1,296 a year for one child. For an enrolled couple with $1,100 monthly wages on SSI and $160 from the other parent, savings of $3,000 allow $1,476 a year and $3,000.01 allows nothing.
+
+Apply the two-parent work rule to enrolled parents filing separately and protect working and exempt caregivers from an early sanction. In 2027 a parent working 30 unpaid hours with three children and an unresolved adult filer gets $12,166.56. A separate pregnant filer no longer triggers the early cut. The model still combines the grants in the two-child example, paying $10,527.93 instead of a possible $12,945.84 separately.

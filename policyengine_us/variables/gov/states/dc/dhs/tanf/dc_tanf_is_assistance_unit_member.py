@@ -7,6 +7,9 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
 from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_excluded_student_age_dependent import (
     outside_unit_by_student_age,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_countable_income import (
+    dc_tanf_person_income,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     has_parent_ids,
@@ -29,6 +32,52 @@ def dc_tanf_earlier_sanction_rate(parameters, period):
     """The work sanction's share a year ahead: the model had it a year early."""
     p = parameters(period.offset(1, "year")).gov.states.dc.dhs.tanf
     return p.work_requirement.sanction.rate
+
+
+def dc_tanf_parent_evidence(person, period):
+    """Resolve one family from the TANF children's own links or two reports."""
+    year = period.this_year
+    home = person.spm_unit
+    minor = person("dc_pap_eligible_child", period)
+    child = minor & ~person("dc_gac_eligible_child", period)
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    complete = (first != 0) & (second != 0) & (first != second)
+    linked = linked_child_count(person, year, child)
+    children = home.sum(child)
+    # A shared parent can live elsewhere. Do not combine separate families.
+    shares = np.zeros(person.count, dtype=int)
+    for row in group_member_indices(home):
+        same = (
+            (first == first[row])
+            | (first == second[row])
+            | (second == first[row])
+            | (second == second[row])
+        )
+        shares += (row >= 0) & child[row] & same
+    named = ~home.any(child & ~complete) & home.any(child & (shares == children))
+    # Inferred is_parent includes links from GAC and grown children.
+    reported = np.zeros(person.count, dtype=bool)
+    if has_input_for_period(person.simulation, "is_parent", year):
+        reported = person("is_parent", year) & ~minor
+    pair = (
+        (children == 1)
+        & (home.sum(reported) == 2)
+        & ~home.any(
+            (child & has_parent_ids(person, year))
+            | (reported & (linked_child_count(person, year) > linked))
+        )
+    )
+    parent = (named & (linked > 0)) | (pair & reported)
+    return parent, home.any(parent) & ~parent & ~minor
+
+
+def dc_tanf_identified_parent(person, period):
+    return dc_tanf_parent_evidence(person, period)[0]
+
+
+def dc_tanf_identified_nonparent(person, period):
+    return dc_tanf_parent_evidence(person, period)[1]
 
 
 def dc_tanf_parent_entries(person, period, child):
@@ -63,11 +112,83 @@ def dc_tanf_parent_entries(person, period, child):
     # One family also has a child who shares a parent with each of the others.
     one_family = home.any(parent_of_all | (child & (siblings == children)))
     linked = linked_child_count(person, year, child) > 0
-    parent_unknown = child & ((ids[0] == 0) | (ids[1] == 0))
-    parent = parent_of_all | linked
+    parent_unknown = child & ((ids[0] == 0) | (ids[1] == 0) | (ids[0] == ids[1]))
+    known, unrelated = dc_tanf_parent_evidence(person, period)
+    parent = known | ((parent_of_all | linked) & ~unrelated)
     named = (children > 0) & ~home.any(parent_unknown)
-    others_named = named & ~child & ~parent
+    others_named = unrelated | (named & ~child & ~parent)
     return younger_children > 0, parent, others_named, one_family
+
+
+def dc_tanf_early_cut(person, period, parameters, members):
+    """Test the proposed unit without reading final membership or income."""
+    home = person.spm_unit
+    p = parameters(period).gov.states.dc.dhs.tanf
+    table = p.standard_payment
+    work = p.work_requirement
+    year = period.this_year
+    child = person("dc_pap_eligible_child", period)
+    gac = person("dc_gac_eligible_child", period)
+    related = child & ~gac
+    ssi = dc_tanf_receives_ssi(person, period)
+    adult = person("is_tax_unit_head_or_spouse", period)
+    earned, other, support = dc_tanf_person_income(person, period, parameters)
+    income = earned + other
+    filer = (
+        members
+        & adult
+        & ~ssi
+        & ~person.tax_unit.any(child)
+        & person("dc_tanf_is_possible_relative", period)
+        & ~person("is_pregnant", year)
+        & (income <= 0)
+    )
+    old_enough, parent, others_named, _ = dc_tanf_parent_entries(
+        person, period, related
+    )
+    possible_second = (
+        home.any(parent & ssi)
+        & ~home.any(parent & ~ssi)
+        & home.any(filer & old_enough & ~others_named)
+    )
+    unresolved = home.any(filer) & (
+        home.any(members & ssi) | home.any(filer & ~old_enough)
+    )
+    age = person("age_in_month", period)
+    youngest = home.min(where(related, age, np.inf))
+    exempt = (age > work.work_exempted.elderly_age_threshold) | person(
+        "is_full_time_college_student", period
+    )
+    hours = person("weekly_hours_worked", year)
+    enough = hours >= work.required_hours.single_parent.amount.calc(youngest)
+    heads = members & adult
+    combined = home.sum(heads * hours) >= work.required_hours.two_parents.amount
+    works = where(home.sum(heads) > 1, combined, enough)
+    fails = home.any(heads & ~exempt & ~works)
+    caregiver = adult & (person.tax_unit.any(related) | parent)
+    protected = members & ~ssi & (related | (caregiver & (exempt | enough)))
+    size = min_(home.sum(members), table.max_unit_size).astype(int)
+    kept = min_(home.sum(protected), table.max_unit_size).astype(int)
+    disregard = min_(home.sum(members * support), p.income.deductions.child_support)
+    care = home("dc_tanf_childcare_deduction", period)
+    counted = max_(home.sum(members * income) - disregard - care, 0)
+    rate = dc_tanf_earlier_sanction_rate(parameters, period)
+    reduced = max_(table.amount[size] - counted, 0) * (1 - rate)
+    # Excluding a student-age dependent after this comparison would
+    # make the proposed and final units differ.
+    outside = outside_unit_by_student_age(person, period, parameters)
+    advance = (
+        ~home.any(outside & members)
+        & home("is_tanf_enrolled", period)
+        & fails
+        & home.any(related)
+        & ~home.any(~members & ~gac)
+        & unresolved
+        & ~possible_second
+        & ~home.any(age < work.work_exempted.infant_age_threshold)
+        & (np.round(reduced, 2) >= table.amount[kept])
+    )
+    return advance, reduced
 
 
 class dc_tanf_is_assistance_unit_member(Variable):
@@ -132,29 +253,24 @@ class dc_tanf_is_assistance_unit_member(Variable):
             & home.any(receives_ssi & (claims | parent))
         )
 
-        # A parent is in the unit. A grown child or another relative isn't, but the
-        # model counts them. For somebody without a child on their own tax return,
-        # only own_children_in_household or a parent id tells which.
+        # Compare grants only when the entries still leave a relative's
+        # relationship to the TANF children open.
         unknown = person("dc_tanf_is_possible_relative", period) & ~stranger
         unknown_adult = home.any(unknown & ~receives_ssi)
         # Until that is entered, people on SSI stay in the unit if the income of
         # either one, or the hours of the person on SSI, can change the grant.
         # Otherwise a relative's wages would count against a smaller payment.
-        income = add(
-            person,
-            period,
-            [
-                "dc_tanf_earned_income_after_disregard_person",
-                "dc_tanf_gross_unearned_income",
-            ],
+        earned, other, monthly_support = dc_tanf_person_income(
+            person, period, parameters
         )
+        income = earned + other
         hours = person("weekly_hours_worked", year)
         matters = (receives_ssi & ((income > 0) | (hours > 0))) | (
             unknown & (income > 0)
         )
         # The same goes for child support above the disregard, if some of it is
         # from a person on SSI who may be no parent of the children at home.
-        support = person("child_support_received", year).astype(np.float64) * ~stranger
+        support = monthly_support * 12 * ~stranger
         disregard = p.income.deductions.child_support
         above_disregard = np.round(home.sum(support) / 12, 2) > disregard
         # An adult's entry doesn't identify the beneficiary when only some
@@ -291,31 +407,13 @@ class dc_tanf_is_assistance_unit_member(Variable):
         )
         pregnant = person("is_pregnant", year) & other_adult & ~parent & ~receives_ssi
         two_families = (several & ~one_family) | home.any(pregnant)
-        # A separate filer may be the second parent when the child names
-        # only the parent on SSI. A sanction alone cannot put both in the unit.
-        other_filer = (
-            unknown & ~receives_ssi & head_or_spouse & ~person.tax_unit.any(child)
+        cut_applies, sanctioned_grant = dc_tanf_early_cut(
+            person, period, parameters, larger
         )
-        linked_only = (
-            home.any(parent & receives_ssi)
-            & home.any(other_filer & old_enough & ~others_named)
-            & ~home.any(parent & ~receives_ssi)
-        )
-        early = dc_tanf_earlier_sanction_rate(parameters, period)
-        sanctioned_grant = grant(larger, savings_of_all, early)
-        # dc_tanf_work_sanction_rate makes the early cut only if it leaves the
-        # payment for the children and an exempt caregiver without SSI.
-        kept = (related_child | (claims & exempt)) & ~receives_ssi
-        kept_size = min_(home.sum(kept), table.max_unit_size).astype(int)
-        cut_applies = np.round(sanctioned_grant, 2) >= table.amount[kept_size]
         sanction_unknown = (
-            enrolled
-            & ~home.any(infant)
-            & home.any(other_filer)
-            & ~linked_only
+            cut_applies
             & ~all_over_limit
             & ~over_limit
-            & cut_applies
             & (sanctioned_grant < small_grant)
             & (abs(sanctioned_grant - target) < abs(small_grant - target))
         )
@@ -331,4 +429,14 @@ class dc_tanf_is_assistance_unit_member(Variable):
         )
         # At 18 only a full-time secondary student is a qualifying sibling.
         outside = outside_unit_by_student_age(person, period, parameters)
-        return (~receives_ssi & ~stranger | unsettled) & ~gac_child & ~outside
+        # Complete evidence excludes separate filers. When the child's
+        # parent gets SSI, the stepparent also stays out (§§ 4-205.15(a)(1A),
+        # 4-205.22(b)(1A)(C)). Preserve the combined pregnancy grant.
+        known, unrelated = dc_tanf_parent_evidence(person, period)
+        separate = ~claims | home.any(known & receives_ssi)
+        excluded = unrelated & head_or_spouse & separate & ~pregnant
+        settled = home.any(known) & ~home.any(pregnant)
+        fallback = (~receives_ssi & ~stranger) | unsettled
+        return (
+            where(settled, ~receives_ssi & ~excluded, fallback) & ~gac_child & ~outside
+        )

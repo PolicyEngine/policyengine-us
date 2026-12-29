@@ -4568,14 +4568,21 @@ candidates:
     follows: conflicting-source
     code:
     - policyengine_us/variables/gov/states/dc/dhs/tanf/dc_tanf_is_assistance_unit_member.py
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/income/dc_tanf_countable_income.py
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/income/unearned/dc_tanf_countable_unearned_income.py
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/dc_tanf_countable_resources.py
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/work_requirement/dc_tanf_is_working.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13248
     - https://github.com/PolicyEngine/policyengine-us/pull/13449
   state: ruled
-  note: The Code controls. The model checks a working SSI parent's wages when applicants rely on that parent's
-    hours or when excluding a separate filer who claims an unrelated child. In other homes it can still leave out
-    income and assets that the Code counts. In 2026 the Code counts nothing for a parent with one child up to
-    $594 of monthly wages or $504 of other income alone.
+  note: The Code controls over ESA manual pages 101, 242 and 250. An identified SSI parent stays outside
+    the grant. Count that parent's assets and net income regardless of hours or enrollment, counting child
+    support only once. For one child in 2026, $594 of wages or $504 of other income alone contributes zero.
+    Two distinct parent IDs on every TANF child in one family or two uncontradicted reports for the only
+    TANF child distinguish parents from other filers. Counts, partial links and links from GAC children
+    can leave the relationship unresolved. In those cases the model can still omit parental income or
+    savings or include a relative. A pooled balance alone cannot identify the excluded person's share.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
