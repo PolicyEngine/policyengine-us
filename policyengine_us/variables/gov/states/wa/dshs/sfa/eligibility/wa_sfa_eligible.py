@@ -6,6 +6,35 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
     _wa_cash_income_eligible,
 )
+from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_demographic_eligible import (
+    get_wa_too_old_for_part_time_school,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
+    has_parent_ids,
+)
+
+
+def _is_caretaker(person, period, children, adult):
+    """Use the child's parent links, or the adults on the child's return."""
+    year = period.this_year
+    first, second = co_resident_parent_indices(person, year)
+    linked = has_parent_ids(person, year)
+    filer = person("is_tax_unit_head", year) | person("is_tax_unit_spouse", year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    index = np.arange(person.count)
+    caretaker = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(person.spm_unit):
+        parent = (first[member] == index) | (second[member] == index)
+        same_return = tax_unit == tax_unit[member]
+        caretaker |= (
+            (member >= 0)
+            & (member != index)
+            & children[member]
+            & (parent | (~linked[member] & same_return & adult & filer))
+        )
+    return caretaker
 
 
 class wa_sfa_eligible(Variable):
@@ -15,6 +44,7 @@ class wa_sfa_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     reference = (
+        "https://app.leg.wa.gov/wac/default.aspx?cite=388-400-0005",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-400-0010",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-404-0005",
         "https://app.leg.wa.gov/wac/default.aspx?cite=388-408-0020",
@@ -28,12 +58,25 @@ class wa_sfa_eligible(Variable):
         # in the unit (WAC 388-408-0020(1)(d)), so that person's status doesn't count.
         person = spm_unit.members
         in_unit = ~get_wa_ssi_applies(person, period, parameters)
-        has_sfa_eligible_immigrant = spm_unit.any(
-            person("wa_sfa_immigration_status_eligible", period) & in_unit
+        sfa = person("wa_sfa_immigration_status_eligible", period)
+        tanf = person("wa_tanf_immigration_status_eligible", period)
+        year = period.this_year
+        p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+        student = person("is_in_secondary_school", year)
+        age = person("age", year)
+        child = (age < where(student, p.student, p.non_student)) & ~(
+            get_wa_too_old_for_part_time_school(person, period, parameters)
         )
-        has_tanf_eligible_immigrant = spm_unit.any(
-            person("wa_tanf_immigration_status_eligible", period) & in_unit
+        # A child on SSI can qualify a caretaker without receiving a grant.
+        caretaker = _is_caretaker(
+            person, period, child & (sfa | tanf), age >= p.non_student
         )
+        # In a one-person unit the demographic test below, including an
+        # entered result, can only refer to that person.
+        alone = person.spm_unit.nb_persons() == 1
+        basis = child | person("is_pregnant", period) | caretaker | alone
+        has_sfa_eligible_immigrant = spm_unit.any(sfa & in_unit & basis)
+        has_tanf_eligible_immigrant = spm_unit.any(tanf & in_unit)
         immigration_pathway = has_sfa_eligible_immigrant & ~has_tanf_eligible_immigrant
 
         # Pathway B: 19-20 year old student, per WAC 388-400-0010(2)(c) and

@@ -316,7 +316,173 @@
     households:
       home: {members: [mother, father], state_code: {2026: WA}}
   output:
-    # By WAC 388-400-0005(3) nothing is due: the pregnant person has no status. The model
-    # doesn't ask whether the status and the pregnancy belong to the same person.
-    wa_sfa: 450
+    # WAC 388-400-0005(3) and 388-400-0010. Neither person has both
+    # a qualifying status and a pregnancy, so zero people qualify and $0 is due.
+    wa_sfa: 0
     wa_tanf: 0
+
+- name: A man with DACA cannot use his undocumented partner's pregnancy
+  period: 2026
+  input:
+    people:
+      man: *parent2026
+      partner: &pregnant_partner {age: 28, immigration_status: UNDOCUMENTED, is_pregnant: true}
+    spm_units:
+      unit: {members: [man, partner]}
+    households:
+      home: {members: [man, partner], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: An adult with DACA and an undocumented younger brother
+  period: 2026
+  input:
+    people:
+      adult: {age: 24, immigration_status: DACA, person_id: 1, parent_1_id: 3}
+      brother: {age: 15, immigration_status: UNDOCUMENTED, person_id: 2, parent_1_id: 3}
+    spm_units:
+      unit: {members: [adult, brother]}
+    households:
+      home: {members: [adult, brother], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: A parent in the five-year bar with an undocumented child
+  period: 2026
+  input:
+    people:
+      parent: &barred {age: 34, immigration_status: LEGAL_PERMANENT_RESIDENT, years_since_us_entry: 2}
+      child: &undocumented {age: 8, immigration_status: UNDOCUMENTED}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: Support of $570 a month does not qualify an undocumented child
+  period: 2026
+  input:
+    people:
+      parent: *barred
+      child: {<<: *undocumented, child_support_received: 6_840}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_sfa: 0
+
+- name: A parent in the five-year bar and a child with TPS
+  period: 2026
+  input:
+    people:
+      parent: *barred
+      child: &protected {age: 8, immigration_status: TPS}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # Both count, 12 x $570.
+    wa_sfa: 6_840
+
+- name: A pregnant woman with DACA alone for the year
+  period: 2026
+  input:
+    age: 30
+    state_code: WA
+    immigration_status: DACA
+    is_pregnant: true
+  output:
+    # One person, 12 x $450.
+    wa_sfa: 5_400
+
+- name: A child of 17 with DACA and two undocumented parents in 2026
+  period: 2026
+  input:
+    people:
+      mother: &mother {age: 41, immigration_status: UNDOCUMENTED}
+      father: &father {age: 42, immigration_status: UNDOCUMENTED}
+      child: &teen {age: 17, immigration_status: DACA, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: WA}
+  output:
+    # Only the child counts, 12 x $450.
+    wa_sfa: 5_400
+
+- name: A citizen child on SSI qualifies a parent with DACA
+  period: 2026
+  input:
+    people:
+      parent: *parent2026
+      child: {<<: *child2026, is_disabled: true, ssi: 11_928}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    # Only the parent counts, as for the mother in the five-year bar in wa_tanf.yaml.
+    wa_sfa: 5_400
+
+- name: Pregnancy and child status stay within each of three separate families
+  period: 2026
+  input:
+    people:
+      man: *parent2026
+      partner: *pregnant_partner
+      parent: *barred
+      protected: *protected
+      mother: *mother
+      father: *father
+      teen: *teen
+    spm_units:
+      couple: {members: [man, partner]}
+      pair: {members: [parent, protected]}
+      family: {members: [mother, father, teen]}
+    households:
+      first: {members: [man, partner], state_code: WA}
+      second: {members: [parent, protected], state_code: WA}
+      third: {members: [mother, father, teen], state_code: WA}
+  output:
+    wa_sfa: [0, 6_840, 5_400]
+
+- name: The qualifying age and status must belong to the same child
+  period: 2026
+  input:
+    people:
+      parent: *parent2026
+      younger: *undocumented
+      older:
+        age: 18
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+        monthly_age: {2026-05: 17, 2026-06: 18, 2026-07: 18}
+        ssi: {2026-05: 994, 2026-06: 994, 2026-07: 994}
+    spm_units:
+      unit: {members: [parent, younger, older]}
+    households:
+      home: {members: [parent, younger, older], state_code: WA}
+  output:
+    # The citizen child on SSI qualifies the parent through the birthday month.
+    wa_sfa: {2026-05: 450, 2026-06: 450, 2026-07: 0}
+
+- name: Only the named parent can use a citizen child's status when the child gets SSI
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *parent2026, person_id: 1}
+      parent: {age: 29, immigration_status: UNDOCUMENTED, person_id: 2}
+      child: {<<: *child2026, person_id: 3, parent_2_id: 2, ssi: 994}
+    tax_units:
+      joint: {members: [adult, parent, child]}
+    spm_units:
+      unit: {members: [adult, parent, child]}
+    households:
+      home: {members: [adult, parent, child], state_code: WA}
+  output:
+    wa_sfa: 0
