@@ -1,0 +1,38 @@
+# 42 U.S.C. 1396u-5(c)(1)(A), (6). Each state and DC pays for enrollees
+# with full Title XIX benefits and a Part D plan in the same month.
+- name: Part D enrollment must coincide with full federally covered Medicaid benefits.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      dc_dual:
+        medicaid_enrolled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicare_part_d_enrolled: true
+      wy_dual:
+        medicaid_enrolled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicare_part_d_enrolled: true
+      msp_only:
+        msp_category: {2027-09: QMB}
+        medicaid_enrolled: false
+        is_federal_medicaid_immigration_status_eligible: true
+        medicare_part_d_enrolled: true
+      no_drug_plan:
+        medicaid_enrolled: true
+        is_federal_medicaid_immigration_status_eligible: true
+        medicare_part_d_enrolled: false
+      state_only:
+        medicaid_enrolled: true
+        is_federal_medicaid_immigration_status_eligible: false
+        medicare_part_d_enrolled: true
+    households:
+      district: {members: [dc_dual], state_code: DC}
+      wyoming: {members: [wy_dual], state_code: WY}
+      california: {members: [msp_only, no_drug_plan, state_only], state_code: CA}
+  output:
+    medicare_part_d_full_benefit_dual_eligible:
+      2027-09: [true, true, false, false, false]
+    # CMS January to September 2027, Attachment 1, pages 3 and 4.
+    medicare_part_d_state_contribution:
+      2027-09: [122.53, 307.18, 0, 0, 0]

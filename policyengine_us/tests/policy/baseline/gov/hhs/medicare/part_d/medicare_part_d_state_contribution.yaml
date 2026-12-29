@@ -1,0 +1,96 @@
+- name: Texas pays Medicare for each month of full Medicaid and Part D coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 70
+    medicaid_category: SENIOR_OR_DISABLED
+    medicaid_enrolled: true
+    medicare_part_d_enrolled: true
+    medicaid_cost: 10_000
+    is_chip_eligible: false
+    msp_category: NONE
+    snap: 0
+  output:
+    # CMS 2026 schedules, Attachment 1. 9 x $154.01 + 3 x $158.95.
+    medicare_part_d_state_contribution:
+      2026-09: 154.01
+      2026-10: 158.95
+      2026: 1_862.94
+    # The transfer leaves Medicaid and its 59.83% FMAP split unchanged.
+    medicaid: 10_000
+    medicaid_federal_cost: 5_983
+    medicaid_state_cost: 4_017
+    federal_benefit_cost: 4_120.06
+    state_benefit_cost: 5_879.94
+
+- name: Reported months of dual coverage span the October rate change.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 70
+    medicaid_enrolled: true
+    medicaid_category: SENIOR_OR_DISABLED
+    medicaid_category_monthly:
+      2026-01: NONE
+      2026-02: NONE
+      2026-03: NONE
+      2026-04: NONE
+      2026-05: NONE
+      2026-06: NONE
+      2026-07: NONE
+      2026-08: NONE
+      2026-09: SENIOR_OR_DISABLED
+      2026-10: SENIOR_OR_DISABLED
+      2026-11: NONE
+      2026-12: NONE
+    medicaid_cost_if_enrolled: 12_000
+    medicare_part_d_enrolled: true
+    is_chip_eligible: false
+    msp_category: NONE
+    snap: 0
+  output:
+    # Only September and October count, for $154.01 + $158.95.
+    medicaid_coverage_months_if_enrolled: 2
+    medicare_part_d_state_contribution:
+      2026-08: 0
+      2026-09: 154.01
+      2026-10: 158.95
+      2026-11: 0
+      2026: 312.96
+    medicaid: 2_000
+    federal_benefit_cost: 883.64
+    state_benefit_cost: 1_116.36
+
+- name: South Dakota's temporary FMAP increase ends in June 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    medicaid_enrolled: true
+    medicare_part_d_enrolled: true
+  output:
+    # CMS 2025 schedules, Attachment 1. Six, three and three months.
+    medicare_part_d_state_contribution:
+      2025-06: 201.38
+      2025-07: 225.40
+      2025-10: 235.29
+      2025: 2_590.35
+
+- name: A declined purchase does not trigger a Part D bill for the state.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 45
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    is_medicaid_eligible: true
+    medicaid_enrolled: true
+    is_federal_medicaid_immigration_status_eligible: true
+    medicare_part_d_enrolled: true
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-01: true, 2026-02: true}
+    takes_up_medicaid_buy_in: {2026-02: false}
+    medicaid_medically_needy_coverage_months: 0
+  output:
+    medicare_part_d_state_contribution: {2026-01: 226.45, 2026-02: 0, 2026-03: 0, 2026: 226.45}
