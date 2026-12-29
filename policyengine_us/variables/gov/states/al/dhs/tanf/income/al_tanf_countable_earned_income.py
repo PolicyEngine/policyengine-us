@@ -1,10 +1,38 @@
+from datetime import date
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.al.dhs.tanf.income.al_tanf_countable_income import (
+    _restore_cents,
+)
 
 
 def _monthly_amount(amount):
     """Recover annual cents without dropping fractions of a monthly cent."""
     scale = MONTHS_IN_YEAR * 100
     return np.rint(amount.astype(np.float64) * scale) / scale
+
+
+def _monthly_wages(person, period, sources):
+    year = period.this_year
+    annual = np.zeros(person.count, dtype=np.float64)
+    for source in sources:
+        annual += _restore_cents(person(source, year))
+
+    # As in §3225(E), reconcile only actual entries. Core fills an absent
+    # worker's pay with zero when another worker supplies that month.
+    gross = "tanf_gross_earned_income"
+    posted = np.zeros(person.count, dtype=np.float64)
+    current = np.zeros(person.count, dtype=np.float64)
+    for month in year.get_subperiods(MONTH):
+        if has_input_for_period(person.simulation, gross, month):
+            amount = _monthly_amount(person(gross, month))
+            posted += max_(amount, 0)
+            if month == period:
+                current = amount
+
+    # Allow six cents of rounding across twelve payments.
+    complete = (posted > 0) & (np.abs(posted - annual) < 0.065)
+    return where((current != 0) | complete, current, annual / MONTHS_IN_YEAR)
 
 
 class al_tanf_countable_earned_income(Variable):
@@ -33,7 +61,11 @@ class al_tanf_countable_earned_income(Variable):
         # deductions in (b) and (c) apply.
         p = parameters(period).gov.states.al.dhs.tanf.income
         person = spm_unit.members
-        wages = _monthly_amount(person("tanf_gross_earned_income", period))
+        if period.start.date < date(2021, 1, 1):
+            wages = _monthly_amount(person("tanf_gross_earned_income", period))
+        else:
+            cash = parameters(period).gov.hhs.tanf.cash
+            wages = _monthly_wages(person, period, cash.income.sources.earned)
         # Manual §3115(B)(1) rounds each earner's deduction to cents.
         cents = np.round(wages * p.work_expense_rate * 100, 6)
         deductions = np.sign(cents) * np.floor(np.abs(cents) + 0.5) / 100

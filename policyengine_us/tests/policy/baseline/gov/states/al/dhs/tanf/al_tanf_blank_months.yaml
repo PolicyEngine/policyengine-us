@@ -120,3 +120,139 @@
       # The first parent's January keeps $300. The second parent's January too.
       2026-01: [301, 301]
       2026-12: [300, 300]
+
+- name: January pay accounts for the worker's entire year
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 1_200}
+      child1:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+  output:
+    # January counts $1,200 - $360 = $840. Eleven months pay $304 each.
+    al_tanf_countable_earned_income:
+      2026-01: 840
+      2026-02: 0
+    al_tanf:
+      2026-01: 0
+      2026: 3_344
+
+- name: January and February pay belong to different families
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 1_200}
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-02: 1_200}
+      child2:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+  output:
+    al_tanf_countable_earned_income:
+      2026-01: [840, 0]
+      2026-02: [0, 840]
+    al_tanf: [3_344, 3_344]
+
+- name: February and January pay in reversed family order
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-02: 1_200}
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 1_200}
+      child2:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+  output:
+    al_tanf_countable_earned_income:
+      2026-01: [0, 840]
+      2026-02: [840, 0]
+    al_tanf: [3_344, 3_344]
+
+- name: Partial and absent wage reports keep their own averages beside complete reports
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 1_200}
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-02: 1_200}
+      child2:
+        age: 6
+      parent3:
+        age: 35
+        employment_income_before_lsr: 1_200
+        tanf_gross_earned_income: {2026-01: 100}
+      child3:
+        age: 6
+      parent4:
+        age: 35
+        employment_income_before_lsr: 1_200
+      child4:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+      unit4: {members: [parent4, child4]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+      unit4: {members: [parent4, child4]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+      unit3: {members: [parent3, child3], state_code: AL}
+      unit4: {members: [parent4, child4], state_code: AL}
+  output:
+    # Both remaining parents count $100 - $30 each month. 12 x $234 = $2,808.
+    al_tanf_countable_earned_income:
+      2026-01: [840, 0, 70, 70]
+      2026-02: [0, 840, 70, 70]
+    al_tanf: [3_344, 3_344, 2_808, 2_808]
