@@ -65,7 +65,7 @@ class ga_pathways_eligible(Variable):
         # The final medically needy category also checks demonstration coverage.
         # Its underlying eligibility criteria can be checked before assigning either.
         if "is_medically_needy_for_medicaid" in medicaid.covered:
-            other_categories.append("meets_medicaid_medically_needy_requirements")
+            other_categories.append("meets_medicaid_medically_needy_limits")
         otherwise_eligible = add(person, year, other_categories) > 0
         if "is_parent_for_medicaid" in medicaid.covered:
             # The annual parent category already uses December's budget.

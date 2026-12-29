@@ -2566,6 +2566,38 @@ candidates:
   state: unreviewed
   note: 'The rule requires statutory timing rather than the model''s 2025-11-01 proxy; verify commencement and authorized
     transitions before changing it. Code not yet on main: is_snap_sua_hr1_in_effect, snap_utility_allowance_type.'
+- id: us-ca:snap-ineligible-member-expenses
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: When an eligible member of a California household pays the rent and an ineligible noncitizen has income or pays part of the rent, does SNAP count what the eligible member pays in full, or prorate the whole rent?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(2)(iii)
+    url: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+  - kind: regulation
+    citation: "California MPP 63-502.373(b) and 63-502.375 (manual letter FS-06-04, effective November 1, 2006) #page 53 and 57"
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman05.pdf#page=53
+  - kind: regulation
+    citation: "California MPP 63-503.442(c)(2) and (3) (manual letter FS-06-04, effective November 1, 2006) #page 52"
+    url: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/fsman06.pdf#page=52
+  - kind: guidance
+    citation: "California All-County Letter 99-64, proration examples 3 and 4 #page 34 and 35"
+    url: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl99/99-64.PDF#page=34
+  readings:
+    federal-regulation: 'Only the costs "either paid by or billed to the ineligible members" are divided among all members.'
+    state-proration: 'MPP 63-502.373(b): if ineligible noncitizens "pay part or all of the deductible expenses, the expenses (excluding the utility allowance) will be prorated among all members". MPP 63-502.375(a)(2): "If one ineligible noncitizen contributes or has income, count all ineligible noncitizens."'
+    state-net-amount: 'MPP 63-503.442(c)(3): if the ineligible member shares the costs, "deduct the excluded member''s contribution from the applicable expense and the net amount is the Food Stamp household''s allowable deduction."'
+  example: A citizen parent and an undocumented parent, both with wages, live with their citizen child. Each pays $450 of a $900 rent. The federal rule counts $750, MPP 63-502.375 counts $600 and MPP 63-503.442(c)(3) counts $450. PolicyEngine counts $750.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. PolicyEngine follows the federal regulation in California, as in the other states that prorate. California's own sections differ from each other. All the texts count the rent in full when the ineligible noncitizen has no income, pays nothing and is not billed for the rent. A capture of the texts is source_conflicts/sources/us-ca/mpp-63-502-373-375-and-63-503-442-2006.txt.
 - id: us-ca:ssp-blind-couple-food-allowance
   program: ssi-ssp
   years:
@@ -6090,6 +6122,43 @@ candidates:
     describes. Without the cap, 40 times the alternate amount exceeds 1.5 times the high quarter for every high quarter
     that yields more than $26, so no claim that fails the 150 percent test could pass. The ga_ui_weekly_benefit_amount.yaml
     test "Highest-quarter alternate calculation" pins the inclusive reading at exactly $14,600.
+- id: us-ga:snap-single-parent-student-one-parent-limit
+  program: snap
+  years:
+    from: 2010
+    type: program
+    note: program year as the program defines it
+  question: Can two single parents who share a Georgia SNAP assistance unit and study full-time both use the federal
+    single-parent student exemption, or does Georgia's one-parent limit reach it?
+  sources:
+  - kind: statute
+    citation: 7 U.S.C. 2015(e)(8)
+    url: https://www.law.cornell.edu/uscode/text/7/2015
+  - kind: regulation
+    citation: 7 CFR 273.5(b)(10)
+    url: https://www.law.cornell.edu/cfr/text/7/273.5
+  - kind: manual
+    citation: Georgia DFCS SNAP Policy Manual, section 3245, Students
+    url: https://pamms.dhs.ga.gov/dfcs/snap/3245/
+  readings:
+    statute: Each full-time student who is a single parent responsible for a child under 12 is exempt. The regulation
+      applies this where only one parent of the child is in the household, and sets no limit per household.
+    other: Only one parent in the assistance unit can claim the status of a caretaker responsible for a dependent child,
+      in the manual's definition for all of its child care exemptions.
+  example: Two sisters share a home and meals. Each studies full-time and is the only parent there of one child under
+    six. PE-US exempts both if each child's parent ids name one parent in the home and one who isn't there, and one of them
+    without such ids. A literal reading of the manual exempts one.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/student/child_care_claim_cap/per_household.yaml
+    - policyengine_us/variables/gov/usda/snap/eligibility/student/meets_snap_parent_exception.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12400
+    - https://github.com/PolicyEngine/policyengine-us/pull/13072
+  state: unreviewed
+  note: Missouri's manual puts its one-adult limit on the under-six and six-to-eleven exemptions only. Verify how
+    Georgia applies its sentence when the parents have different children.
 - id: us-ga:tanf-gross-income-ceiling-equality
   program: tanf
   years:
@@ -27830,6 +27899,31 @@ candidates:
   state: unreviewed
   note: 'PE-US follows the rounded standards as a disputable gap-fill; verify statutory rounding requirements and
     applicability of the undated precedent. Code not yet on main: medicaid_ltss_mmmna.'
+- id: us-wa:snap-ineligible-member-expenses
+  program: snap
+  years:
+    from: 2018
+    type: federal-fiscal
+  question: Does SNAP in Washington prorate rent that is billed to an ineligible noncitizen without income, as the federal rule says, or count it in full, as the state's rule implies?
+  sources:
+  - kind: regulation
+    citation: 7 CFR 273.11(c)(2)(iii)
+    url: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)
+  - kind: regulation
+    citation: WAC 388-450-0140(3)(c) (last amended effective January 1, 2024)
+    url: https://app.leg.wa.gov/wac/default.aspx?cite=388-450-0140
+  readings:
+    federal-regulation: 'The costs "either paid by or billed to the ineligible members" are divided among all members, whether or not the ineligible member has income.'
+    state-rule: '"We divide the ineligible member''s allowable expenses evenly among all members of the AU when the ineligible member has income". So the costs of an ineligible member without income are not divided.'
+  example: A $900 rent is billed to an undocumented parent without income, who lives with a citizen parent and their citizen child. The federal rule counts $600 and Washington's rule counts $900. PolicyEngine counts $600 if the rent is entered for the undocumented parent.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/usda/snap/income/deductions/shelter/snap_counted_housing_cost.py
+    - policyengine_us/variables/gov/usda/snap/income/ineligible_members/snap_payer_counted_share.py
+    prs: []
+  state: unreviewed
+  note: No statute is supplied. PolicyEngine follows the federal regulation in Washington, as in the other states that prorate. Both texts count rent in full if an eligible member pays it and no part is billed to the ineligible member, and they divide rent that an ineligible member with income pays. A capture of the state's text is source_conflicts/sources/us-wa/wac-388-450-0140-2024.txt.
 - id: us-wa:ui-new-employer-minimum-rate
   program: unemployment-insurance
   years:
@@ -31824,6 +31918,56 @@ candidates:
   note: PE-US uses the USDA-published minimum where rounding from the published maximum gives a dollar less.
     It uses a $1 adjustment in the 48 states and DC for FY2023 and FY2027, Alaska Rural 1 and Guam for FY2025,
     and Hawaii for FY2026. The adjustments represent the Secretary's published determination for those years.
+- id: us:snap-under-six-student-care-by-non-parent
+  program: snap
+  years:
+    from: 2022
+    type: program
+    note: program year as the program defines it
+  question: Can a student who is not the child's parent have SNAP's student exemption for the care of a child under six?
+  sources:
+  - kind: statute
+    citation: 7 U.S.C. 2015(e)(5)(A)
+    url: https://www.law.cornell.edu/uscode/text/7/2015
+  - kind: regulation
+    citation: 7 CFR 273.5(b)(8)
+    url: https://www.law.cornell.edu/cfr/text/7/273.5
+  - kind: manual
+    citation: Utah eligibility manual, section 257, Students in Institutions of Higher Learning, effective November 1, 2026
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/200_Program_Eligibility_Requirements/257_Students_in_Institutions_of_Higher_Learning_Food_SNAP.htm
+  - kind: manual
+    citation: Montana SNAP 201-5, Student Status, effective July 20, 2022, page 4
+    url: https://dphhs.mt.gov/assets/hcsd/snapmanual/SNAP201.5.pdf#page=4
+  - kind: manual
+    citation: North Dakota SNAP policy manual, section 204, Student Status, revised May 16, 2025
+    url: https://www.nd.gov/dhs/policymanuals/SNAP/Content/204%20Student%20Status.htm
+  readings:
+    statute: The exemption is for "a parent with responsibility for the care of a dependent child under age 6".
+    other: The regulation exempts a student who is "responsible for the care of a dependent household member under the
+      age of 6". Utah's exemption "is not limited to parents of the child but applies to all adult students in the
+      household". Montana and North Dakota say, "Relationship to the child is not a consideration."
+  example: Two sisters in Utah share a home and meals with the younger sister's three-year-old. Both are students, and the
+    older sister gives the care. The regulation and the manual exempt her. The statute names only a parent.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/usda/snap/student/child_care_claim_cap/parents_only.yaml
+    - policyengine_us/variables/gov/usda/snap/eligibility/student/meets_snap_parent_exception.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13072
+  state: unreviewed
+  note: PE-US has no input for who gives the care. Where a state limits the claims, the parents whom the ids name come
+    first for their child, with fewer work hours first in California, Illinois, Kansas and Washington when known.
+    Otherwise and for ties, the lower estimated net income after shelter comes first, then lower counted income and list order. A student who heads a tax unit can have a claim
+    without being a parent, for a child whom no such parent needs. If a child under six has no parent id, students who
+    aren't married to each other take the claims in list order, after the parents whom an id names. A full-time student
+    whom parent ids show as the child's only parent in the home is exempt outside that order, which uses up one of that
+    parent's children. Georgia's manual (section 3245) asks that the student be the child's parent, or have parental control if no parent is present.
+    It also says "the student is responsible for the physical care of the child". This is a further condition because
+    treating physical care alone as sufficient would undo the restriction on parental control when a parent is present. PE-US
+    follows it there. If both ids of every child under six are known and name a parent in the home, no other student has
+    a claim, except a full-time student whose own child under 12 has an unknown parent id. Verify older editions of
+    Utah's page.
 - id: us:snap-waiting-period-age-based-ssi
   program: snap
   years:

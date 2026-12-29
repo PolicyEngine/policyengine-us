@@ -155,7 +155,7 @@
     age: 42
     weekly_hours_worked: 20
     medicaid_income_level: 0.9
-    meets_medicaid_medically_needy_requirements: true
+    meets_medicaid_medically_needy_limits: true
   output:
     ga_pathways_eligible:
       2026-12: false

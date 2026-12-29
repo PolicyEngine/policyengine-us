@@ -26,6 +26,7 @@ class is_medically_needy_for_medicaid(Variable):
     )
 
     def formula(person, period, parameters):
+        meets_limits = person("meets_medicaid_medically_needy_limits", period)
         ma = parameters(period).gov.hhs.medicaid
         other_categories = [
             category
@@ -37,6 +38,4 @@ class is_medically_needy_for_medicaid(Variable):
             )
         ]
         not_in_other_pathway = add(person, period, other_categories) == 0
-        return not_in_other_pathway & person(
-            "meets_medicaid_medically_needy_requirements", period
-        )
+        return meets_limits & not_in_other_pathway
