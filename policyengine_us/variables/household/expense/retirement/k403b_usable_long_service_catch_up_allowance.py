@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import (
+    contribution_parts,
     reaches_regular_limit,
 )
 
@@ -27,9 +28,11 @@ class k403b_usable_long_service_catch_up_allowance(Variable):
         # the limit, the person chooses which one returns the excess, 26 U.S.C.
         # 402(g)(2)(A), so the model's proportional cut doesn't decide.
         p = parameters(period).gov.irs.gross_income.retirement_contributions
+        ft, t = contribution_parts(person, period, "traditional_403b_contributions")
+        fr, r = contribution_parts(person, period, "roth_403b_contributions")
         reached = reaches_regular_limit(
-            max_(person("traditional_403b_contributions_desired", period), 0),
-            max_(person("roth_403b_contributions_desired", period), 0),
+            ft + t,
+            fr + r,
             getattr(p.limit, "401k"),
         )
         return where(reached, allowance, 0)
