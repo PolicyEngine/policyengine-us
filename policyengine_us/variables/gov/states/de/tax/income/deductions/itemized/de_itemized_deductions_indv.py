@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    payments_count_on_return,
+)
 
 
 # The person-level expenses each itemized deduction is built from. A deduction
@@ -181,7 +184,12 @@ class de_itemized_deductions_indv(Variable):
                 ) * _share(filer_premium_expense, total_premium_expense)
                 amount = max_(amount - premiums, 0)
             expense = add(person, period, expense_sources)
-            if deduction in FILER_ONLY_DEDUCTIONS:
+            if deduction in ("de_capped_real_estate_tax", "charitable_deduction"):
+                expense = (
+                    payments_count_on_return(person.tax_unit.reference_entity, period)
+                    * expense
+                )
+            elif deduction in FILER_ONLY_DEDUCTIONS:
                 expense = head_or_spouse * expense
             total_expense = person.tax_unit.sum(expense)
             traced = amount * _share(head_or_spouse * expense, total_expense)
@@ -198,8 +206,7 @@ class de_itemized_deductions_indv(Variable):
                     min_(limit, max_(amount - limit, preferred)),
                     traced,
                 )
-                # TIM 2019-1 applies from 2018. Keep dependent payments
-                # prorated and skip a full cap, where only one split fits.
+                # TIM 2019-1 applies from 2018. Skip a full cap, where only one split fits.
                 if period.start.year >= 2018:
                     property_tax = traced
                     unit = person.tax_unit

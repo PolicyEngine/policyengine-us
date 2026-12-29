@@ -1,0 +1,10 @@
+description: Medicaid and CHIP require this many days pending for young asylum applicants without work authorization.
+values:
+  2009-04-01: 180
+metadata:
+  unit: day
+  period: year
+  label: Asylum application min pending days for Medicaid and CHIP
+  reference:
+    - title: CMS State Health Official Letter 10-006, item 5
+      href: https://downloads.cms.gov/cmsgov/archived-downloads/smdl/downloads/sho10006.pdf#page=3

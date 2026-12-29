@@ -18,13 +18,15 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
     permanently residing under color of law, Deferred Action for Childhood
     Arrivals recipients among them. Seniors aged 65 or older with Temporary
     Protected Status or lawful permanent residence pass the state-funded
-    test when they fail the federal immigration test. The Essential Plan
-    was due to take DACA recipients aged 19 to 64 with income up to 250% of
-    the poverty level from August 1, 2024. New York returned Essential Plan
-    3 and 4 recipients to Medicaid on July 1, 2026. This annual test reads
-    the schedule on January 1, so only 2025 and 2026 exclude ages 19 to 64.
-    From 2027 all DACA recipients pass this test. Medicaid income limits
-    and other eligibility requirements still apply.
+    test when they fail the federal immigration test. From 2024 so do
+    seniors with a pending asylum application or a valid nonimmigrant
+    status. The Essential Plan was due to take DACA recipients aged 19 to 64
+    with income up to 250% of the poverty level from August 1, 2024. New
+    York returned Essential Plan 3 and 4 recipients to Medicaid on July 1,
+    2026. This annual test reads the schedule on January 1, so only 2025 and
+    2026 exclude ages 19 to 64. From 2027 all DACA recipients pass this
+    test. Medicaid income limits and other eligibility requirements still
+    apply.
     """
     defined_for = StateCode.NY
 
@@ -38,7 +40,8 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
         )
         # NY Social Services Law § 366(1)(g)(4)(a) uses the same age-65
         # threshold as the Medicaid aged group. Aliessa and GIS 16 MA/004
-        # establish the route for these statuses before that provision.
+        # establish the route for permanent residents and TPS holders before
+        # that provision.
         aged = person("is_ssi_aged", period)
         state_funded_senior_status = np.isin(
             immigration_status_str, p.state_funded_senior_immigration_statuses
