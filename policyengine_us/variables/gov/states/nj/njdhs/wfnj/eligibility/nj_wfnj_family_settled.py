@@ -57,7 +57,9 @@ class nj_wfnj_family_settled(Variable):
       years younger, apart from the spouse. Spouses at least 12 years apart
       also need a child whose ids name both. Ids can also name a stepparent, so
       a count of zero for an adult whom an id names leaves the grant unchanged
-      unless an id names another parent at home. Other zeros settle nothing,
+      unless an id names another parent at home or nj_wfnj_other_adult
+      identifies an outsider and the remaining parents are off SSI.
+      Other zeros settle nothing,
       because a program can fill them in for blank entries. For married adults,
       each spouse needs the count, without stepchildren. Without
       these entries, one adult or a couple with children is enough if neither
@@ -270,7 +272,10 @@ class nj_wfnj_family_settled(Variable):
         lone_stepparent = spm_unit.any(child & adult_named) & ~spm_unit.any(
             child & other_parent
         )
-        parent_unclear = parent_unclear | lone_stepparent
+        # With an independently identified outsider, zero counts can be
+        # defaults. Keep the safeguard for a named adult on SSI.
+        identified_family = spm_unit.any(other) & ~spm_unit.any(adult & on_ssi)
+        parent_unclear = parent_unclear | (lone_stepparent & ~identified_family)
         settled = (may_lower | may_raise) & ~parent_unclear
         # The pay of somebody outside the unit doesn't matter.
         unclear = ~part_time_student & (hours_unknown | school_unknown)

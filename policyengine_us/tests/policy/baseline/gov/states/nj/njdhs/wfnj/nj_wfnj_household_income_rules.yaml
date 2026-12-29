@@ -3710,3 +3710,29 @@
   output:
     # Only the parent gets 12 x (425 - 300 + 120).
     nj_wfnj: [0, 2_940]
+
+- name: A named SSI stepparent and a named SSI parent with Social Security
+  period: 2026
+  input:
+    people:
+      step: {age: 45, receives_ssi: true, social_security: 3_600, person_id: 1, own_children_in_household: 0}
+      step1: {age: 8, person_id: 2, parent_1_id: 1}
+      parent: {age: 45, receives_ssi: true, social_security: 3_600, person_id: 3, own_children_in_household: 1}
+      parent1: {age: 8, person_id: 4, parent_1_id: 3}
+    marital_units:
+      step: {members: [step]}
+      step1: {members: [step1]}
+      parent: {members: [parent]}
+      parent1: {members: [parent1]}
+    tax_units:
+      step: {members: [step, step1]}
+      parent: {members: [parent, parent1]}
+    spm_units:
+      step: {members: [step, step1]}
+      parent: {members: [parent, parent1]}
+    households:
+      step: {members: [step, step1], state_code: NJ}
+      parent: {members: [parent, parent1], state_code: NJ}
+  output:
+    # 12 x 214 for the stepchild. The parent’s monthly 300 exceeds 214.
+    nj_wfnj: [2_568, 0]
