@@ -88,7 +88,8 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
                 when = to_period(axis.get("period") or default)
                 if not any(when.contains(p) for p in periods):
                     continue
-                values = np.linspace(axis["min"], axis["max"], count).astype(int)
+                maximum = axis.get("max", axis["min"]) if count == 1 else axis["max"]
+                values = np.linspace(axis["min"], maximum, count).astype(int)
                 index = axis.get("index", 0)
                 for change, value in zip(changes[index::size], values[grid.ravel()]):
                     change[when] = value

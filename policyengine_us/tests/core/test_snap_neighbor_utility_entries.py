@@ -290,3 +290,54 @@ def test_assistance_chart_preserves_incomplete_neighbor():
     # January alone leaves the basic allowance, 9 x 124 + 3 x 139.
     axes = [[assistance_axis(YEAR, index=1)]]
     assert snap(units, rent=7_806, axes=axes) == [1_533, 705, 1_533, 1_737]
+
+
+def one_point(value, index=0):
+    axis = assistance_axis(YEAR, index)
+    axis.update(min=value, count=1)
+    del axis["max"]
+    return axis
+
+
+# With no bills, January pays 24. From February the heating allowance gives
+# 24 + 8 x 141 + 3 x 156 = 1,620. Without it, 9 x 24 + 3 x 36 = 324.
+@pytest.mark.parametrize(
+    "axis, expected",
+    [(one_point(1), 1_620), ({**one_point(1), "max": 1}, 1_620), (one_point(0), 324)],
+)
+def test_one_point_keeps_january(axis, expected):
+    units = {"first": {ENTRY: {YEAR: False, MONTHS[0]: False}}}
+    assert snap(units, rent=7_806, axes=[[axis]]) == [expected]
+
+
+def test_parallel_one_point_axes_keep_separate_answers():
+    units = {
+        name: {ENTRY: {YEAR: False, MONTHS[0]: False}} for name in ("first", "second")
+    }
+    axes = [[one_point(1), one_point(0, index=1)]]
+    assert snap(units, rent=7_806, axes=axes) == [1_620, 324]
+
+
+def test_one_point_with_independent_income_axis_preserves_neighbor():
+    units = {"first": {ENTRY: {YEAR: False, MONTHS[0]: False}}, "neighbor": {}}
+    income = {
+        "name": "social_security_retirement",
+        "period": YEAR,
+        "index": 0,
+        "min": 15_000,
+        "max": 16_200,
+        "count": 2,
+    }
+    # At 16,200 a year, January pays the minimum of 24. From February,
+    # 1,141 - (650.50 + 388 - 570.50) = 673, giving 298 - 202 = 96.
+    # From October, 1,133 - (650.50 + 402 - 566.50) = 647, giving 306 - 195 = 111.
+    # The year pays 24 + 8 x 96 + 3 x 111 = 1,125.
+    axes = [[one_point(1)], [income]]
+    assert snap(units, rent=7_806, axes=axes) == [1_620, 324, 1_125, 324]
+
+
+def test_one_point_without_maximum_in_ohio():
+    units = {"first": {ENTRY: {YEAR: False, MONTHS[0]: False}}}
+    simulation = renters(units, rent=7_806, axes=[[one_point(0)]])
+    simulation.set_input("state_code", YEAR, ["OH"])
+    assert simulation.calculate("snap", 2026).round(2).tolist() == [324]
