@@ -1049,3 +1049,177 @@
       2026-10: 279
       # 3 x 295 + 6 x 262 + 3 x 279.
       2026: 3_294
+
+# Georgia SNAP Manual section 3617: the heating and cooling allowance goes to a household
+# that "includes an elderly or disabled member AND received a low-income energy
+# assistance payment (LIHEAP) in the month of application or the previous 12 months".
+# Each renter below has heat in the rent and pays for a telephone and water, which give
+# the limited allowance without the assistance. The allowances are $405 and $358 from
+# October 2025.
+- name: Georgia, energy assistance gives a renter with disability benefits the heating allowance
+  period: 2026
+  input:
+    age: [40, 40, 40]
+    social_security_disability: [14_400, 14_400, 14_400]
+    state_code: [GA, GA, GA]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true]
+    phone_expense: [600, 600, 600]
+    water_expense: [480, 480, 480]
+    # Georgia needs no full year of entries: a missing month (-1) counts as false.
+    has_snap_qualifying_energy_assistance: {2026: [true, false, -1]}
+  output:
+    has_snap_elderly_disabled_member: [true, true, true]
+    snap_utility_allowance_type:
+      2026-01: [SUA, LUA, LUA]
+      2026-12: [SUA, LUA, LUA]
+    snap_utility_allowance:
+      2026-01: [405, 358, 358]
+
+# Before the 2025 limit, Georgia gave the allowance to any household with the
+# assistance. A household certified before July 4, 2025 keeps it until its next
+# recertification.
+- name: Georgia, energy assistance gives a renter without disability benefits the heating allowance in 2025
+  period: 2025
+  input:
+    age: 40
+    weekly_hours_worked_before_lsr: 30
+    state_code: GA
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    phone_expense: 600
+    water_expense: 480
+    has_snap_qualifying_energy_assistance: {2025: true}
+  output:
+    has_snap_elderly_disabled_member: false
+    snap_utility_allowance_type:
+      2025-06: SUA
+      2025-08: SUA
+      2025-12: SUA
+    snap_utility_allowance:
+      2025-06: 394
+      2025-12: 405
+
+# Georgia certified these households for 12 months at most, so a period that began
+# before July 4, 2025 ends by June 2026. From July 2026 the assistance counts only with
+# an elderly or disabled member. The model uses the law's date, not the November 1, 2025
+# date in Georgia's manual.
+- name: Georgia, the allowance for energy assistance without an elderly or disabled member ends after June 2026
+  period: 2026
+  input:
+    age: [40, 40]
+    weekly_hours_worked_before_lsr: [30, 30]
+    social_security_disability: [0, 14_400]
+    state_code: [GA, GA]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    phone_expense: [600, 600]
+    water_expense: [480, 480]
+    has_snap_qualifying_energy_assistance: {2026: [true, true]}
+  output:
+    has_snap_elderly_disabled_member: [false, true]
+    snap_utility_allowance_type:
+      2026-06: [SUA, SUA]
+      2026-07: [LUA, SUA]
+
+# Georgia leaves out only the share of an actual bill paid by a member who can't get
+# SNAP (section 3635). The heating allowance from energy assistance stays whole.
+- name: Georgia, a home with a member who can't get SNAP because of immigration status keeps the allowance for energy assistance
+  period: 2026
+  input:
+    people:
+      head: {age: 40, social_security_disability: 14_400}
+      spouse: {age: 38, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 0}
+    tax_units:
+      tax_unit: {members: [head, spouse]}
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        phone_expense: 600
+        water_expense: 480
+        has_snap_qualifying_energy_assistance: {2026: true}
+    households:
+      household:
+        members: [head, spouse]
+        state_code: GA
+  output:
+    is_snap_immigration_status_eligible:
+      2026-01: [true, false]
+    snap_utility_allowance_type:
+      2026-01: SUA
+    snap_utility_allowance:
+      2026-01: 405
+
+# A household certified before July 4, 2025 keeps the allowance in October, and one that
+# applies in September doesn't get it. Georgia's manual would still give it in October
+# (source_conflicts/candidates.yaml). The model has no certification date, so the entry
+# is true for the first household and false for the second.
+- name: Georgia, a renter who applies in September 2025 without disability benefits gets the limited allowance
+  period: 2025
+  input:
+    age: [40, 40]
+    weekly_hours_worked_before_lsr: [30, 30]
+    state_code: [GA, GA]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    phone_expense: [600, 600]
+    water_expense: [480, 480]
+    has_snap_qualifying_energy_assistance: {2025: [true, false]}
+  output:
+    has_snap_elderly_disabled_member: [false, false]
+    snap_utility_allowance_type:
+      2025-10: [SUA, LUA]
+    snap_utility_allowance:
+      2025-10: [405, 358]
+
+# Kentucky would need all twelve months (full_year_entries_required).
+- name: Georgia, an entry for January alone counts in January
+  period: 2026
+  input:
+    age: 40
+    social_security_disability: 14_400
+    state_code: GA
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    phone_expense: 600
+    water_expense: 480
+    has_snap_qualifying_energy_assistance: {2026-01: true}
+  output:
+    snap_utility_allowance_type:
+      2026-01: SUA
+      2026-02: LUA
+    snap_utility_allowance:
+      2026-01: 405
+      2026-02: 358
+
+# The allowance is $350 from October 2015 and $391 from October 2016 (SNAP QC Technical
+# Documentation, Table F.7). The renter's disability benefits are $1,200 a month and the
+# rent, with heat, is $800.
+- name: Georgia, energy assistance gives a renter with disability benefits the heating allowance in 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    social_security_disability: 14_400
+    state_code: GA
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    rent: 9_600
+    phone_expense: 600
+    has_snap_qualifying_energy_assistance: {2016: true}
+  output:
+    snap_utility_allowance:
+      2016-01: 350
+      2016-10: 391
+    # January: 800 + 350 - 522.50 (half of 1,200 - 155).
+    # October: 800 + 391 - 521.50 (half of 1,200 - 157).
+    snap_excess_shelter_expense_deduction:
+      2016-01: 627.5
+      2016-10: 669.5
+    snap:
+      # 194 - 126 (30% of 418 = 125.40, rounded up).
+      2016-01: 68
+      # 194 - 113 (30% of 374 = 112.20, rounded up).
+      2016-10: 81
