@@ -62,6 +62,27 @@ def tea_unit_is_known(spm_unit, period):
     return arkansas & has_child & ~other_family
 
 
+def outside_idaho_tafi_family(person, period, parameters):
+    """Whether a calculated Idaho TAFI grant leaves the person without cash.
+
+    IDAPA 16.03.04.178 asks for TAFI, AABD or SSI for every member of the
+    household. Entered TANF doesn't say whom it covers, so it counts for
+    everybody, as in the other states.
+    """
+    idaho = person.household("state_code_str", period) == "ID"
+    yearly_entries = {"tanf", "tanf_if_takes_up", "is_tanf_recipient_paid_or_withheld"}
+    if not idaho.any() or _payment_decides(
+        person, period.this_year, yearly_entries, parameters
+    ):
+        return np.zeros_like(idaho)
+    return (
+        idaho
+        & ~person.spm_unit("receives_tanf", period)
+        & ~person("id_tafi_family_member", period)
+        & (person("id_aabd", period) <= 0)
+    )
+
+
 def tanf_cash_this_month(spm_unit, period, parameters):
     """Whether the unit receives TANF cash this month, by the yearly recipient status.
 

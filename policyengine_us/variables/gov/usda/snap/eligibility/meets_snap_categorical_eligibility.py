@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     under_age_limit,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    outside_idaho_tafi_family,
     savings_by_person,
     snap_savings_limit,
     tanf_cash_this_month,
@@ -200,6 +201,13 @@ class meets_snap_categorical_eligibility(Variable):
                     without_cash = without_cash & ~(
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
+        # Idaho asks for TAFI, AABD or SSI for everybody (IDAPA 16.03.04.178).
+        # Somebody outside the TAFI family has none, so the ordinary tests decide.
+        without_cash = without_cash | spm_unit.any(
+            outside_idaho_tafi_family(person, period, parameters)
+            & ~receives_ssi
+            & ~person("is_snap_excluded_member", period)
+        )
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )

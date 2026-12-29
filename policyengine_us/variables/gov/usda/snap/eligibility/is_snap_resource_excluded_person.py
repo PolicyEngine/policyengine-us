@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    outside_idaho_tafi_family,
     tanf_cash_this_month,
     tea_unit_is_known,
 )
@@ -32,6 +33,8 @@ class is_snap_resource_excluded_person(Variable):
         )
         # 7 CFR 273.2(j) counts grants withheld below the minimum.
         unit_receives_tanf |= spm_unit("tanf_grant_withheld", period)
+        # Idaho's calculated grant covers the TAFI family alone.
+        unit_receives_tanf &= ~outside_idaho_tafi_family(person, period, parameters)
         unit_is_known = tea_unit_is_known(spm_unit, period)
         if not unit_is_known.any():
             return receives_ssi | unit_receives_tanf
