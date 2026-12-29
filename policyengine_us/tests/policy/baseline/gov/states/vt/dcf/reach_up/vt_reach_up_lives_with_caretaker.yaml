@@ -200,3 +200,49 @@
     vt_reach_up_dependent_child: {2026-06: [false, true]}
     # No income. ($942 + $308) * 0.496 = $620.
     vt_reach_up: {2026-06: 620}
+
+- name: Two unlinked young adults and a baby do not establish a caretaker for the teen.
+  period: 2026-01
+  input: &unlinked
+    people:
+      teen: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 8_280}
+      older: {age: 21, pre_subsidy_rent: 3_696}
+      baby: {age: 1}
+    marital_units:
+      teen: {members: [teen]}
+      older: {members: [older]}
+      baby: {members: [baby]}
+    spm_units:
+      family: {members: [teen, older, baby]}
+    households:
+      family: {members: [teen, older, baby], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # $8,280 / 12 = $690. Keep ($690 - $350) * 0.75 = $255 countable.
+    # Floor(($1,236 + $308) * 0.496 - $255) = $510.
+    vt_reach_up_dependent_child: [false, false, true]
+    vt_reach_up: 510
+
+- name: Unlinked teenage co-parents keep the ordinary disregard.
+  period: 2026-01
+  input:
+    <<: *unlinked
+    people:
+      teen: {age: 17, is_full_time_student: true, employment_income_before_lsr: 9_600}
+      older: {age: 19, pre_subsidy_rent: 3_696}
+      baby: {age: 1}
+  output:
+    # Floor($765.824 - ($800 - $350) * 0.75) = $428.
+    vt_reach_up: 428
+
+- name: An explicit substitute caretaker settles the younger student's status.
+  period: 2026-01
+  input:
+    <<: *unlinked
+    people:
+      teen: {age: 17, is_full_time_student: true, employment_income_before_lsr: 8_280, vt_reach_up_lives_with_caretaker: true}
+      older: {age: 21, pre_subsidy_rent: 3_696}
+      baby: {age: 1}
+  output:
+    # Only the younger parent's $690 is excluded. Floor($765.824 - $0) = $765.
+    vt_reach_up_dependent_child: [true, false, true]
+    vt_reach_up: 765

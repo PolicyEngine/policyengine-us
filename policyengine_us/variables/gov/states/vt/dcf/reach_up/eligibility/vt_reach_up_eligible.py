@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
+    entered,
+)
 
 
 class vt_reach_up_eligible(Variable):
@@ -15,6 +18,14 @@ class vt_reach_up_eligible(Variable):
             people("vt_reach_up_dependent_child", period)
             | people("is_pregnant", period)
         )
+        # Preserve a supplied demographic decision for that unit alone.
+        supplied = entered(spm_unit, "is_demographic_tanf_eligible", period)
+        if np.any(supplied):
+            demographic_eligible = where(
+                supplied,
+                spm_unit("is_demographic_tanf_eligible", period),
+                demographic_eligible,
+            )
         immigration_eligible = (
             add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
         )

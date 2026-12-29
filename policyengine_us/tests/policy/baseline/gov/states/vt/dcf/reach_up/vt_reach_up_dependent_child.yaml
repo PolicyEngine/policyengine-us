@@ -423,3 +423,86 @@
     vt_reach_up_countable_earned_income_person: {2026-06: [0, 300]}
     # $620 - $300 = $320.
     vt_reach_up: {2026-06: 320}
+
+- name: An enrolled 18-year-old retains full-time status beside an explicitly part-time peer.
+  period: 2026-01
+  input: &two_homes
+    people:
+      adult1: &payer {age: 40, pre_subsidy_rent: 3_696}
+      youth1: &enrolled {age: 18, is_in_secondary_school: true}
+      adult2: *payer
+      youth2: {<<: *enrolled, is_full_time_student: false}
+    marital_units:
+      a: {members: [adult1]}
+      b: {members: [youth1]}
+      c: {members: [adult2]}
+      d: {members: [youth2]}
+    tax_units:
+      first: {members: [adult1, youth1]}
+      second: {members: [adult2, youth2]}
+    spm_units:
+      first: {members: [adult1, youth1]}
+      second: {members: [adult2, youth2]}
+    households:
+      first: {members: [adult1, youth1], state_code: VT, county: WASHINGTON_COUNTY_VT}
+      second: {members: [adult2, youth2], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # ($942 + $308) * 0.496 = $620. Part-time attendance alone ends eligibility after 18.
+    vt_reach_up_full_time_secondary_student: [false, true, false, false]
+    vt_reach_up: [620, 0]
+
+- name: Part-time K-12 enrollment excludes wages without imputing attendance for a dropout.
+  period: 2026-01
+  input:
+    <<: *two_homes
+    people:
+      adult1: *payer
+      youth1: {age: 14, is_in_k12_school: true, is_full_time_student: false, employment_income_before_lsr: 6_000}
+      adult2: *payer
+      youth2: {age: 14, is_full_time_student: false, is_in_secondary_school: false, employment_income_before_lsr: 6_000}
+  output:
+    # $6,000 / 12 = $500. Exclude all for the pupil. For the dropout,
+    # ($500 - $350) * 0.75 = $112.50 and floor($620 - $112.50) = $507.
+    vt_reach_up_countable_earned_income_person: [0, 0, 0, 112.50]
+    vt_reach_up: [620, 507]
+
+- name: Monthly school and caretaker answers in one home leave another student's grant intact.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      adult1: *payer
+      youth1: &older_student
+        age: 20
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 14_400
+      adult2: *payer
+      youth2:
+        <<: *older_student
+        vt_reach_up_student: {2026-01: false}
+        vt_reach_up_full_time_secondary_student: {2026-02: false}
+        vt_reach_up_lives_with_caretaker: {2026-03: false}
+  output:
+    # $14,400 / 12 = $1,200. The first student keeps $620 after exclusion.
+    # Withdrawal, part-time study and living apart each disqualify the second.
+    # ($1,200 - $350) * 0.75 = $637.50 when countable.
+    vt_reach_up_countable_earned_income_person:
+      2026-01: [0, 0, 0, 637.50]
+      2026-02: [0, 0, 0, 637.50]
+      2026-03: [0, 0, 0, 637.50]
+    vt_reach_up: {2026-01: [620, 0], 2026-02: [620, 0], 2026-03: [620, 0]}
+
+- name: Before Act 133 an on-time student ages out in the month of turning 19.
+  period: 2023
+  input:
+    <<: *family
+    people:
+      adult: *adult
+      youth:
+        <<: *youth
+        age: 18
+        monthly_age: {2023-05: 18.95, 2023-06: 19.03}
+  output:
+    # May excludes $1,200, leaving $620. June has no child or disability delay.
+    vt_reach_up: {2023-05: 620, 2023-06: 0}

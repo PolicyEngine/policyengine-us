@@ -1,4 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.eligibility.vt_reach_up_lives_with_caretaker import (
+    vt_reach_up_lives_with_caretaker,
+)
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.eligibility.vt_reach_up_full_time_secondary_student import (
+    vt_reach_up_full_time_secondary_student,
+)
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
+    resolved,
+)
 
 
 class vt_reach_up_dependent_child(Variable):
@@ -33,8 +42,16 @@ def _qualifies(person, period, child_limit, student_limit):
     on_time = person("vt_reach_up_expected_to_finish_on_time", period)
     delayed = person("vt_reach_up_disability_delays_completion", period)
     birthday = (age == student_limit) & (previous_age < student_limit)
-    student = person("vt_reach_up_full_time_secondary_student", period)
-    qualifies = ((age < student_limit) & (on_time | delayed)) | (birthday & delayed)
-    return person("vt_reach_up_lives_with_caretaker", period) & (
-        minor | (student & qualifies)
+    student = resolved(
+        person,
+        period,
+        "vt_reach_up_full_time_secondary_student",
+        vt_reach_up_full_time_secondary_student.formula,
     )
+    qualifies = ((age < student_limit) & (on_time | delayed)) | (birthday & delayed)
+    return resolved(
+        person,
+        period,
+        "vt_reach_up_lives_with_caretaker",
+        vt_reach_up_lives_with_caretaker.formula,
+    ) & (minor | (student & qualifies))
