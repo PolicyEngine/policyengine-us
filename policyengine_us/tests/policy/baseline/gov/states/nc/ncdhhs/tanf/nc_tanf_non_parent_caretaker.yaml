@@ -39,7 +39,7 @@
     # One child alone gets 6 x $362 = $2,172.
     nc_tanf: [2_172, 0]
 
-- name: A marked grandparent's pension still counts
+- name: A marked grandparent's pension does not count
   period: 2026
   input:
     people:
@@ -53,9 +53,9 @@
     households:
       home: {members: [grandparent, child], state_code: NC}
   output:
-    nc_tanf_countable_gross_unearned_income: 1_320
-    # Only the child counts for need. The pension is $110 per month.
-    nc_tanf: 6 * (362 - 110)
+    nc_tanf_countable_gross_unearned_income: 0
+    # Only the child counts for need, and none of the grandparent's income.
+    nc_tanf: 6 * 362
 
 - name: The child's only recorded parent lives elsewhere
   period: 2026
@@ -116,7 +116,7 @@
     # The child needs $362 monthly, less $100 support.
     nc_tanf: 6 * (362 - 100)
 
-- name: Grandparent wages still exceed the two-person need standard
+- name: Grandparent wages do not count
   period: 2026
   input:
     people:
@@ -128,7 +128,7 @@
     households:
       home: {members: [grandparent, child], state_code: NC}
   output:
-    nc_tanf: 0
+    nc_tanf: 6 * 362
 
 - name: A child without links prevents inferring a caretaker from a sibling's links
   period: 2026

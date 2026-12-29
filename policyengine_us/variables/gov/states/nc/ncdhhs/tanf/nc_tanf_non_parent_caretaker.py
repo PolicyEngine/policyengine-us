@@ -17,7 +17,8 @@ class nc_tanf_non_parent_caretaker(Variable):
         "https://policies.ncdhhs.gov/wp-content/uploads/wf-114_1-2-2024.pdf#page=2"
     )
 
-    def formula(person, period, parameters):
+    # The age limit for children starts in 1997, as the program does.
+    def formula_1997(person, period, parameters):
         age_limit = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility.age_limit
         child = person("age", period) < age_limit
         parent = is_parent_of_child_in_spm_unit(person, period, child)
