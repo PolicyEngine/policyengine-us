@@ -336,12 +336,13 @@
 <p>PolicyEngine automatically calculates <code class="docutils literal notranslate"><span class="pre">ak_permanent_fund_dividend</span></code> and
 <code class="docutils literal notranslate"><span class="pre">ak_energy_relief</span></code> for each person who lives in Alaska, holds one of the
 immigration statuses in the dividend statute, and takes up the dividend. These
-amounts are calculated benefits, rather than imputed income or fixed default
-inputs. PolicyEngine cannot resolve the statute’s other tests from its inputs:
-an application, residence on the application date and during all of the prior
-calendar year, 72 consecutive hours of presence in the prior two years,
-allowable absences, Selective Service compliance, or a felony sentence or
-conviction-based incarceration during that year. <code class="docutils literal notranslate"><span class="pre">is_incarcerated</span></code> records no
+amounts are calculated benefits. Beginning with the 2026 dividend, the model
+also checks supplied qualifying-year residence and immigration status. Annual
+inputs cannot establish residence throughout that year or on the application
+date. The model also lacks inputs for filing an application, 72 consecutive
+hours of presence in the prior two years, allowable absences, Selective Service
+compliance, and a felony sentence or conviction-based incarceration during
+that year. <code class="docutils literal notranslate"><span class="pre">is_incarcerated</span></code> records no
 conviction and does not tie to that year, so it does not affect the dividend.
 Supplying wages and other known income does not disable either calculation.</p>
 <p>The regular PFD is included in federal gross income for nondependent people.
@@ -389,7 +390,18 @@ may adopt the United States as their domicile.</p></li>
 <p>Alaska tests the status a person holds during the qualifying year and on the
 application date (15 AAC 23.154(e)), and under 15 AAC 23.154(c) an alien’s
 qualifying year starts on January 1 after the person gains the status.
-PolicyEngine has no status history, so it reads the status for the dividend year.</p>
+For dividends before 2026, PolicyEngine reads the dividend-year status.
+From the 2026 dividend on, the model reads the year before the dividend, the qualifying year.
+Supply that year’s <code class="docutils literal notranslate"><span class="pre">state_code_str</span></code>, <code class="docutils literal notranslate"><span class="pre">state_code</span></code>, <code class="docutils literal notranslate"><span class="pre">state_name</span></code>, or <code class="docutils literal notranslate"><span class="pre">state_fips</span></code> for
+each household and <code class="docutils literal notranslate"><span class="pre">immigration_status</span></code> or <code class="docutils literal notranslate"><span class="pre">immigration_status_str</span></code> for each
+person. If a row omits a history input, its dividend-year check applies.
+Enter the state of residence for that year. Washington residence in 2025
+means no 2026 payment, even for someone who now lives in Alaska. An Alaskan
+away only for an allowable absence under AS 43.23.008, such as military
+service or full-time study, enters Alaska for 2025. An otherwise eligible
+applicant then receives $1,000 plus $200, or $1,200 instead of $0.
+Annual immigration status cannot establish the exact grant date. Use the take-up input when the grant date makes
+the applicant ineligible.</p>
 <p><code class="docutils literal notranslate"><span class="pre">takes_up_ak_permanent_fund_dividend_if_eligible</span></code> covers the statute’s other
 tests and anyone who does not apply. It defaults to true, so a household
 calculation pays every eligible Alaska resident unless an input says otherwise.
@@ -405,8 +417,29 @@ calendar years before the dividend year qualify. The Division <a class="referenc
 applications</a> for a child
 “born on or before December 31st of the qualifying year.” A child born during the
 qualifying year qualifies only under (c), and only through a parent eligible for
-that dividend. <code class="docutils literal notranslate"><span class="pre">ak_permanent_fund_dividend_eligible</span></code> tests the child’s own
-status, not a parent’s eligibility.</p>
+that dividend. Beginning in 2026, supply <code class="docutils literal notranslate"><span class="pre">birth_year</span></code> to apply the cutoff.
+For a 2026 dividend, a birth year of 2026 denies both payments.</p>
+<p>Supply <code class="docutils literal notranslate"><span class="pre">parent_1_id</span></code> or <code class="docutils literal notranslate"><span class="pre">parent_2_id</span></code> and matching <code class="docutils literal notranslate"><span class="pre">person_id</span></code> values to link a
+child to parents in the household. Count each distinct nonzero ID once.
+For a child born in the qualifying year, no ID or an ID that matches nobody
+in the home leaves the child’s own result unchanged. This includes a parent
+living elsewhere, even if that parent appears in another household in the
+same calculation. With two linked parents, one must qualify. One linked
+parent who fails the tests rules out the baby only if nobody else aged 18
+or older in the home qualifies independently. Another qualifying adult
+could be the parent whose ID was omitted.</p>
+</section>
+<section id="foreign-born-adoptees">
+<h3>Foreign-born adoptees<a class="headerlink" href="#foreign-born-adoptees" title="Link to this heading">¶</a></h3>
+<p>Enter <code class="docutils literal notranslate"><span class="pre">adopted_this_year</span></code> as true for the year of adoption. The immigration
+timing exception has no two-year limit. The model checks the dividend year
+and the preceding 18 years, regardless of current age. It applies the same
+parent rules as for a qualifying-year birth. When the exception applies,
+the prior year’s status cannot disqualify the adoptee, who must still have
+an eligible status in the dividend year. <a class="reference external" href="https://pfd.alaska.gov/docs/permanentfunddividendlibraries/statutes-and-regulations/2023-statutes-and-regulations.pdf?sfvrsn=70043cac_1#page=62">15 AAC 23.154(f), printed p. 56</a></p>
+</section>
+<section id="birth-years-in-survey-data">
+<h3>Birth years in survey data<a class="headerlink" href="#birth-years-in-survey-data" title="Link to this heading">¶</a></h3>
 <p>PolicyEngine cannot identify a child born during the dividend year from <code class="docutils literal notranslate"><span class="pre">age</span></code>,
 because a child aged 0 may have a birth date in either calendar year. Populace
 takes <code class="docutils literal notranslate"><span class="pre">age</span></code> from the CPS ASEC, which the Census Bureau <a class="reference external" href="https://www.census.gov/topics/income-poverty/poverty/guidance/surveys-programs.html">conducts in February,
@@ -420,10 +453,10 @@ records as <code class="docutils literal notranslate"><span class="pre">source_y
 96% of them have birth dates in 2022 or 2023 and can qualify under (c). If every
 survey fell in the dividend year instead, 71% to 87% could. The ranges run from
 mid-February to mid-April interviews. <code class="docutils literal notranslate"><span class="pre">birth_year</span></code>, which subtracts <code class="docutils literal notranslate"><span class="pre">age</span></code> from
-the year, would put all of them in the dividend year. So the model pays a
-resident aged 0 unless the take-up input says otherwise. Set that input to false
-for a child born during the dividend year, or for a child born during the
-qualifying year who has no eligible parent.</p>
+the year, would put all of them in the dividend year. The model uses only a
+birth year supplied as an input for the cutoff. If birth year or parent links
+are unavailable, set take-up to false for a child who fails the corresponding
+requirement.</p>
 </section>
 <section id="recipients-in-microsimulation">
 <h3>Recipients in microsimulation<a class="headerlink" href="#recipients-in-microsimulation" title="Link to this heading">¶</a></h3>
@@ -732,6 +765,8 @@ supplied <code class="docutils literal notranslate"><span class="pre">medicaid_m
 <li><a class="reference internal" href="#">Alaska Permanent Fund Dividend in model comparisons</a><ul>
 <li><a class="reference internal" href="#who-receives-the-dividend">Who receives the dividend</a><ul>
 <li><a class="reference internal" href="#children-under-one">Children under one</a></li>
+<li><a class="reference internal" href="#foreign-born-adoptees">Foreign-born adoptees</a></li>
+<li><a class="reference internal" href="#birth-years-in-survey-data">Birth years in survey data</a></li>
 <li><a class="reference internal" href="#recipients-in-microsimulation">Recipients in microsimulation</a></li>
 </ul>
 </li>
