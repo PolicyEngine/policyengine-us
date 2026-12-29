@@ -1,0 +1,25 @@
+- name: Maine excludes a dependent's real estate tax before phaseout
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 150_000
+        charitable_cash_donations: 30_000
+        real_estate_taxes: 250
+      child:
+        age: 9
+        real_estate_taxes: 3_000
+    tax_units:
+      unit:
+        members: [head, child]
+        state_and_local_sales_or_income_tax: 5_400
+    households:
+      home:
+        members: [head, child]
+        state_name: ME
+  output:
+    # 36 M.R.S. 5125(3)(A-1) and 26 CFR 1.164-1(a). After removing
+    # SALT, add only the filer's property tax to the gifts.
+    # min(35,250, 30,000 + 250) = 30,250. The child paid the other 3,000.
+    me_itemized_deductions_pre_phaseout: 30_250

@@ -19,6 +19,7 @@ def election_earnings(
 ):
     # Start with return-year roles. An inferred spouse may be a relative.
     single_start = np.zeros(tax_unit.count, dtype=bool)
+    relative_income = np.zeros(tax_unit.count)
     person = tax_unit.members
     dependent = person("is_tax_unit_dependent", period)
     parent_ids = (person("parent_1_id", period), person("parent_2_id", period))
@@ -47,16 +48,20 @@ def election_earnings(
 
         if (parent_pair | siblings).any():
             # Only the election changes. Either adult could be the filer.
+            gross_income = person("irs_gross_income", period)
             below = meets_qualifying_relative_income_test(
                 person,
                 period,
-                person("irs_gross_income", period),
+                parameters,
+                gross_income,
                 parameters(period).gov.irs.income.exemption.amount,
+                includes_care_benefits=True,
             )
             identified = (parent_pair | siblings) & (below[head] ^ below[spouse])
             relative = where(below[head], head, spouse)
             dependent = dependent.copy()
             dependent[relative[identified]] = True
+            relative_income[inferred] = where(identified, gross_income[relative], 0)
 
             # Keep the same earnings even when the links cannot settle
             # filing status. A disabled sibling may be a qualifying child
@@ -94,7 +99,9 @@ def election_earnings(
             {"is_tax_unit_dependent": dependent},
         ) as branch:
             earnings = branch.calculate("eitc_earned_income", election_year)
-    return (earnings, single_start) if with_single_start else earnings
+    if with_single_start:
+        return earnings, single_start, relative_income
+    return earnings
 
 
 class eitc(Variable):
@@ -118,14 +125,15 @@ class eitc(Variable):
             # TCDTRA section 211 and ARPA section 9626 substitute only
             # earnings. Keep return-year AGI, rates, and eligibility.
             current = tax_unit("eitc_earned_income", period)
-            prior, single_start = election_earnings(
+            prior, single_start, relative_income = election_earnings(
                 tax_unit, period, election_year, parameters, with_single_start=True
             )
             reduction = phase_out(tax_unit, period, prior)
             if single_start.any():
                 children = tax_unit("eitc_child_count", period)
                 single = parameters(period).gov.irs.credits.eitc.phase_out.start
-                agi = tax_unit("adjusted_gross_income", period)
+                # IRC 32(a)(2)(B) counts the taxpayer's income, not the relative's.
+                agi = tax_unit("adjusted_gross_income", period) - relative_income
                 rate = tax_unit("eitc_phase_out_rate", period)
                 income = max_(prior[single_start], agi[single_start])
                 excess = np.round(income.astype(np.float64), 2) - single.calc(

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
     DEPENDENT_GROSS_INCOME_SOURCE_OVERRIDES,
@@ -138,8 +141,7 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
         "capital_gains" in sources and "non_sch_d_capital_gains" in sources
     )
 
-    # A dependent who lives with their spouse files separately; any other
-    # files as single.
+    # Keep the business loss test separate from the capital loss limit.
     lives_with_spouse = person("dependent_lives_with_spouse", period)
 
     income = 0
@@ -176,7 +178,7 @@ def dependent_income_and_deductions(person, period, parameters, whole_cents=Fals
         # which is lower for a married individual filing separately.
         capital_loss_limit = p.ald.loss.capital.max
         loss_limit = deduct_losses * where(
-            lives_with_spouse,
+            dependent_uses_separate_loss_limit(person, period),
             capital_loss_limit["SEPARATE"],
             capital_loss_limit["SINGLE"],
         )

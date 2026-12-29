@@ -14,6 +14,23 @@
     # 34% x 9,000 = 3,060 without the daughter's 2019 wages.
     eitc: 3060
 
+- name: Grown daughter with taxable care benefits on her mother's 2021 return
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 55, person_id: -1, employment_income: {2019: 9000, 2021: 5000}}
+      daughter: {age: 25, person_id: 2, parent_1_id: -1, employment_income: {2019: 5000, 2021: 2500}, taxable_dependent_care_benefits_reported: {2021: 1000}}
+      grandchild: {age: 3, person_id: 3, parent_1_id: 2}
+    tax_units:
+      mother: {members: [mother, daughter, grandchild]}
+    households:
+      mother: {members: [mother, daughter, grandchild], state_code: WA}
+  output:
+    # The benefits count once: 2,500 + 1,000 is below 4,300, so the daughter is
+    # the relative. 34% x the mother's 9,000 of 2019 = 3,060.
+    eitc: 3060
+
 - name: Grown daughter on her mother's 2020 return
   period: 2020
   absolute_error_margin: 0.005

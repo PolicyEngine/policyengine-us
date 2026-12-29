@@ -606,3 +606,23 @@
     ssi_claim_is_joint: [true, true]
     meets_ssi_resource_test: [true, true]
     ma_state_supplement: [100.86, 100.86]
+
+- name: A spouse's month in jail leaves the individual rate at home and no SSP for the inmate.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      at_home: {age: 70, is_tax_unit_head: true}
+      jailed:
+        age: 72
+        is_tax_unit_spouse: true
+        ssi_in_public_institution_full_month: {2026-01: true}
+    marital_units:
+      couple: {members: [at_home, jailed]}
+    households:
+      household: {members: [at_home, jailed], state_code: MA}
+  output:
+    # February's couple rate is paid to both, because only January is entered.
+    ssi: {2026-01: [994, 0], 2026-02: [745.5, 745.5]}
+    # The aged individual rate of $128.82 minus $0 income. The inmate gets $0.
+    ma_state_supplement: [128.82, 0]
