@@ -168,20 +168,34 @@ def parents(person, period, role, child):
     # age and the filer's count covers every minor on the return, they share a
     # child as soon as their two counts exceed the people who are young enough to
     # be a child of either: those in their SPM units, and those who name the
-    # claimed adult. A housemate in a unit of their own isn't one of them.
+    # claimed adult. A housemate in a unit of their own isn't one of them, nor is
+    # anybody whose two parent IDs name others. If as many children name the filer
+    # as the filer reports, nobody else at home is the filer's child.
     minors = tax.sum((age_years < 18) & ~candidate)
     row = np.arange(person.count)
     first, second = co_resident_parent_indices(person, year)
     unit_id = person.spm_unit.reference_entity.members_entity_id
     filer_unit = tax.max(np.where(filer, unit_id, -1))
-    oldest = np.where(filer, age_years, np.maximum(age_years, oldest_filer))
+    filer_row = tax.max(np.where(filer, row, -1))
+    filer_count = tax.max(np.where(filer, counts, 0))
+    filer_links = tax.max(np.where(filer, linked_child_count(person, year), 0))
+    all_named = (filer_links > 0) & (filer_links >= filer_count)
+    two_ids = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
     young_enough = np.zeros(person.count)
     for member in household_member_indices(person):
+        names_adult = (first[member] == row) | (second[member] == row)
+        names_filer = (first[member] == filer_row) | (second[member] == filer_row)
         near = (unit_id[member] == unit_id) | (unit_id[member] == filer_unit)
-        near |= (first[member] == row) | (second[member] == row)
-        gap = oldest - age_years[member]
-        young_enough += (member >= 0) & near & (gap >= PARENT_AGE_GAP)
-    filer_count = tax.max(np.where(filer, counts, 0))
+        near |= names_adult
+        own = age_years - age_years[member] >= PARENT_AGE_GAP
+        of_filer = np.where(
+            all_named,
+            names_filer,
+            oldest_filer - age_years[member] >= PARENT_AGE_GAP,
+        )
+        young = np.where(filer, own, own | of_filer)
+        others_child = two_ids[member] & ~names_adult & ~names_filer
+        young_enough += (member >= 0) & near & young & ~others_child
     second_parent = (
         ~filer
         & candidate
