@@ -168,3 +168,122 @@
     ssi_countable_resources: 33_039
   output:
     is_medically_needy_for_medicaid: false
+
+# Projected NY limits under Social Services Law § 366(2)(a)(4) and (7).
+# $22,840.36 × 138% rounds up to $31,520, then × 150% gives $47,280.
+- name: Case 13, New York couples around the projected 2028 resource limit.
+  period: 2028
+  input:
+    people:
+      head0:
+        age: 70
+        is_tax_unit_head: true
+        social_security_retirement: 18_120
+        medicaid_medically_needy_medical_expenses: 4_000
+        bank_account_assets: 47_280.50
+      spouse0:
+        age: 68
+        is_tax_unit_spouse: true
+        social_security_retirement: 18_120
+        medicaid_medically_needy_medical_expenses: 4_000
+      head1:
+        age: 70
+        is_tax_unit_head: true
+        social_security_retirement: 18_120
+        medicaid_medically_needy_medical_expenses: 4_000
+        bank_account_assets: 47_279.99
+      spouse1:
+        age: 68
+        is_tax_unit_spouse: true
+        social_security_retirement: 18_120
+        medicaid_medically_needy_medical_expenses: 4_000
+      head2:
+        age: 70
+        is_tax_unit_head: true
+        social_security_retirement: 18_120
+        medicaid_medically_needy_medical_expenses: 4_000
+        bank_account_assets: 40_000.01
+      spouse2:
+        age: 68
+        is_tax_unit_spouse: true
+        social_security_retirement: 18_120
+        medicaid_medically_needy_medical_expenses: 4_000
+        bank_account_assets: 7_279.99
+      head3:
+        age: 70
+        is_tax_unit_head: true
+        social_security_retirement: 18_120
+        medicaid_medically_needy_medical_expenses: 4_000
+        bank_account_assets: 47_280.01
+      spouse3:
+        age: 68
+        is_tax_unit_spouse: true
+        social_security_retirement: 18_120
+        medicaid_medically_needy_medical_expenses: 4_000
+    marital_units:
+      unit0:
+        members: [head0, spouse0]
+      unit1:
+        members: [head1, spouse1]
+      unit2:
+        members: [head2, spouse2]
+      unit3:
+        members: [head3, spouse3]
+    tax_units:
+      unit0:
+        members: [head0, spouse0]
+      unit1:
+        members: [head1, spouse1]
+      unit2:
+        members: [head2, spouse2]
+      unit3:
+        members: [head3, spouse3]
+    families:
+      unit0:
+        members: [head0, spouse0]
+      unit1:
+        members: [head1, spouse1]
+      unit2:
+        members: [head2, spouse2]
+      unit3:
+        members: [head3, spouse3]
+    spm_units:
+      unit0:
+        members: [head0, spouse0]
+      unit1:
+        members: [head1, spouse1]
+      unit2:
+        members: [head2, spouse2]
+      unit3:
+        members: [head3, spouse3]
+    households:
+      unit0:
+        members: [head0, spouse0]
+        state_code: NY
+      unit1:
+        members: [head1, spouse1]
+        state_code: NY
+      unit2:
+        members: [head2, spouse2]
+        state_code: NY
+      unit3:
+        members: [head3, spouse3]
+        state_code: NY
+  output:
+    meets_medicaid_medically_needy_limits: [false, false, true, true, true, true, false, false]
+    is_optional_senior_or_disabled_asset_eligible: [false, false, true, true, true, true, false, false]
+    is_medically_needy_for_medicaid: [false, false, true, true, true, true, false, false]
+
+# $17,637.58 × 138% rounds up to $24,340, then × 150% gives $36,510.
+- name: Case 14, New York singles around the projected 2030 resource limit.
+  period: 2030
+  input:
+    state_code: [NY, NY, NY]
+    age: [70, 70, 70]
+    social_security_retirement: [25_000, 25_000, 25_000]
+    medicaid_medically_needy_medical_expenses: [5_000, 5_000, 5_000]
+    bank_account_assets: [36_509.99, 36_510, 36_510.01]
+  output:
+    meets_medicaid_medically_needy_limits: [true, true, false]
+    is_optional_senior_or_disabled_asset_eligible: [true, true, false]
+    is_medically_needy_for_medicaid: [true, true, false]

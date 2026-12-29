@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.meets_medicaid_medically_needy_limits import (
+    ny_resource_limit,
+    resource_cents,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
     _ssi_spouse_index,
@@ -118,6 +122,16 @@ class is_optional_senior_or_disabled_asset_eligible(Variable):
             p.assets.limit.couple[state],
             p.assets.limit.individual[state],
         )
+        in_ny = state == "NY"
+        if in_ny.any():
+            ny_limit = ny_resource_limit(person, period, parameters, uses_couple_limit)
+            if ny_limit is not None:
+                # New York excludes deemed parental resources above.
+                cents = _ssi_couple_total(
+                    person, period, resource_cents(personal_assets)
+                )
+                assets = where(in_ny, cents / 100, assets)
+                state_limit = where(in_ny, ny_limit, state_limit)
         # Flagged states use the QMB / Medicare Savings Program resource
         # standard instead of a state dollar limit.
         msp = parameters(period).gov.hhs.medicare.savings_programs.eligibility.asset

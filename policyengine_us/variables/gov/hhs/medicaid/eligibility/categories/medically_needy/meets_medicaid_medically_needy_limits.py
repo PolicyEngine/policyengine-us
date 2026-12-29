@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     couple_budget_total,
     spouses_split_by_facility,
@@ -45,6 +46,25 @@ class meets_medicaid_medically_needy_limits(Variable):
     def formula(person, period, parameters):
         expenses = person("medicaid_medically_needy_medical_expenses", period)
         return meets_limits(person, period, parameters, expenses)
+
+
+def ny_resource_limit(person, period, parameters, couple):
+    """SSL § 366(2)(a)(4), (7): round each annual standard up separately."""
+    gov = parameters(period).gov
+    rate = gov.states.ny.hhs.medicaid.resource_rate
+    if not rate:
+        return None
+    mn = gov.hhs.medicaid.eligibility.categories.medically_needy
+    geography = person.household("state_group_str", period)
+    guideline = fpg(where(couple, 2, 1), geography, period, parameters)
+    # Suppress floating-point noise at exact dollars before each ceiling.
+    income = np.ceil(np.round(guideline * mn.limit.income.fpg_rate.NY, 8))
+    return np.ceil(np.round(income * rate, 8))
+
+
+def resource_cents(resources):
+    # Recover each stored cent before summing across people.
+    return np.rint(resources.astype(np.float64) * 100)
 
 
 def meets_limits(person, period, parameters, medical_expenses):
@@ -118,6 +138,15 @@ def meets_limits(person, period, parameters, medical_expenses):
         mn.limit.assets.couple[state],
         mn.limit.assets.individual[state],
     )
+    in_ny = state == "NY"
+    if in_ny.any():
+        ny_limit = ny_resource_limit(person, period, parameters, is_joint)
+        if ny_limit is not None:
+            cents = marital_unit.sum(
+                resource_cents(own_resources) + resource_cents(deemed)
+            )
+            assets = where(in_ny, cents / 100, assets)
+            asset_limit = where(in_ny, ny_limit, asset_limit)
     under_limits = (income <= income_limit) & (assets <= asset_limit)
     return is_aged_blind_or_disabled & in_category & under_limits
 

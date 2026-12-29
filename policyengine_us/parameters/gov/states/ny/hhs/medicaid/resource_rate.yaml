@@ -1,0 +1,14 @@
+description: New York projects the Medicaid resource limit as this share of the rounded annual income standard.
+values:
+  # Use the published dollar limits through 2026.
+  2015-01-01: 0
+  2027-01-01: 1.5
+metadata:
+  unit: /1
+  period: year
+  label: New York Medicaid projected resource limit as a share of income
+  reference:
+    - title: New York Social Services Law § 366(2)(a)(4) and (7)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: "New York DOH GIS 26 MA/05, Attachment 1, 2026 Income and Resource Standards #page 1-2"
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/gis/26ma05_att1.pdf#page=1
