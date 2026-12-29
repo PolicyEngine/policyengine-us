@@ -1295,11 +1295,11 @@
       g: {members: [parent_g, first_g, second_g], state_code: CO}
       h: {members: [parent_h, first_h, second_h], state_code: CO}
   output:
-    # b: January counts 12 x $550 and denies aid. July counts $0,
-    # restoring eligibility for July through December: 6 x $620 = $3,720.
-    co_tanf_countable_child_support: [6000, 0, 6600, 6600, 6600, 6600, 6600, 6600]
-    co_tanf_income_eligible: [false, true, true, true, true, true, true, true]
-    co_tanf: [0, 3720, 3720, 4340, 4960, 5580, 6200, 6820]
+    # b has no new reports in July. January's 12 x $550 = $6,600
+    # remains above $5,052 need, leaving 0 x $620 payable.
+    co_tanf_countable_child_support: [6000, 6600, 6600, 6600, 6600, 6600, 6600, 6600]
+    co_tanf_income_eligible: [false, false, true, true, true, true, true, true]
+    co_tanf: [0, 0, 3720, 4340, 4960, 5580, 6200, 6820]
 
 - name: Six positive reports must total strictly over $3,000 for each family.
   period: 2026
@@ -2066,11 +2066,11 @@
   output:
     # Aid is $620 a month. Support that ended in December doesn't count at a
     # renewal in March, June or December: 12 x $620 = $7,440. With a renewal in
-    # January or July, January denies aid and July counts no support, restoring
-    # 6 x $620 = $3,720. Support since August 2025 ends aid at the
+    # January or July, d and e still have $6,600 > $5,052 at July without
+    # new reports, leaving 0 x $620. Support since August 2025 ends aid at the
     # February renewal, six months before the one in August: $620. Support from
     # July to December 2025 isn't six months of reports in February: $7,440.
-    co_tanf: [7_440, 7_440, 7_440, 3_720, 3_720, 620, 7_440]
+    co_tanf: [7_440, 7_440, 7_440, 0, 0, 620, 7_440]
 
 - name: Either renewal gives the same grant and leaves each neighboring family on its January default.
   period: 2026
@@ -2220,6 +2220,398 @@
     # September, August and December denials leave 8, 7 and 11 x $620.
     # A January-February gap clears March. Resumption leads to September
     # denial, while no further payments leave all 12 x $620 payable.
-    # Each second family uses January alone: July-December receipts deny
-    # the year in j and l, and the others receive 12 x $620.
-    co_tanf: [4960, 7440, 4960, 7440, 4340, 7440, 4340, 7440, 4960, 0, 7440, 0, 6820, 7440, 6820, 7440]
+    # Each second family defaults to January and July. In j and l the
+    # six explicit zeros restore July through December, 6 x $620 = $3,720.
+    co_tanf: [4960, 7440, 4960, 7440, 4340, 7440, 4340, 7440, 4960, 3720, 7440, 3720, 6820, 7440, 6820, 7440]
+
+- name: Direct support alone faces strict $510 need, including a county-only zero.
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32}
+      a1: {age: 7}
+      a2: {age: 8}
+      a3: {age: 9}
+      b0: {age: 32}
+      b1: {age: 7}
+      b2: {age: 8}
+      b3: {age: 9}
+      c0: {age: 32}
+      c1: {age: 7}
+      c2: {age: 8}
+      c3: {age: 9}
+      d0: {age: 32}
+      d1: {age: 7}
+      d2: {age: 8}
+      d3: {age: 9}
+      e0: {age: 32}
+      e1: {age: 7}
+      e2: {age: 8}
+      e3: {age: 9}
+    spm_units:
+      a:
+        members: [a0, a1, a2, a3]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2015-07: 520, 2015-08: 520, 2015-09: 520, 2015-10: 520, 2015-11: 520, 2015-12: 520, 2016-01: 520, 2016-02: 520, 2016-03: 520, 2016-04: 520, 2016-05: 520, 2016-06: 520, 2016-07: 520, 2016-08: 520, 2016-09: 520, 2016-10: 520, 2016-11: 520, 2016-12: 520}
+        co_tanf_direct_child_support_received: {2016-01: 510, 2016-02: 510, 2016-03: 510, 2016-04: 510, 2016-05: 510, 2016-06: 510, 2016-07: 510, 2016-08: 510, 2016-09: 510, 2016-10: 510, 2016-11: 510, 2016-12: 510}
+      b:
+        members: [b0, b1, b2, b3]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2015-07: 520, 2015-08: 520, 2015-09: 520, 2015-10: 520, 2015-11: 520, 2015-12: 520, 2016-01: 520, 2016-02: 520, 2016-03: 520, 2016-04: 520, 2016-05: 520, 2016-06: 520, 2016-07: 520, 2016-08: 520, 2016-09: 520, 2016-10: 520, 2016-11: 520, 2016-12: 520}
+        co_tanf_direct_child_support_received: {2016-01: 509.99, 2016-02: 509.99, 2016-03: 509.99, 2016-04: 509.99, 2016-05: 509.99, 2016-06: 509.99, 2016-07: 509.99, 2016-08: 509.99, 2016-09: 509.99, 2016-10: 509.99, 2016-11: 509.99, 2016-12: 509.99}
+      c:
+        members: [c0, c1, c2, c3]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2015-07: 520, 2015-08: 520, 2015-09: 520, 2015-10: 520, 2015-11: 520, 2015-12: 520, 2016-01: 520, 2016-02: 520, 2016-03: 520, 2016-04: 520, 2016-05: 520, 2016-06: 520, 2016-07: 520, 2016-08: 520, 2016-09: 520, 2016-10: 520, 2016-11: 520, 2016-12: 520}
+        co_tanf_direct_child_support_received: {2016-01: 510.01, 2016-02: 510.01, 2016-03: 510.01, 2016-04: 510.01, 2016-05: 510.01, 2016-06: 510.01, 2016-07: 510.01, 2016-08: 510.01, 2016-09: 510.01, 2016-10: 510.01, 2016-11: 510.01, 2016-12: 510.01}
+      d:
+        members: [d0, d1, d2, d3]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2015-07: 520, 2015-08: 520, 2015-09: 520, 2015-10: 520, 2015-11: 520, 2015-12: 520, 2016-01: 520, 2016-02: 520, 2016-03: 520, 2016-04: 520, 2016-05: 520, 2016-06: 520, 2016-07: 520, 2016-08: 520, 2016-09: 520, 2016-10: 520, 2016-11: 520, 2016-12: 520}
+        co_tanf_direct_child_support_received: {2016-01: 0, 2016-02: 0, 2016-03: 0, 2016-04: 0, 2016-05: 0, 2016-06: 0, 2016-07: 0, 2016-08: 0, 2016-09: 0, 2016-10: 0, 2016-11: 0, 2016-12: 0}
+      e:
+        members: [e0, e1, e2, e3]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2015-07: 520, 2015-08: 520, 2015-09: 520, 2015-10: 520, 2015-11: 520, 2015-12: 520, 2016-01: 520, 2016-02: 520, 2016-03: 520, 2016-04: 520, 2016-05: 520, 2016-06: 520, 2016-07: 520, 2016-08: 520, 2016-09: 520, 2016-10: 520, 2016-11: 520, 2016-12: 520}
+        co_tanf_direct_child_support_received: {2016-01: 520, 2016-02: 520, 2016-03: 520, 2016-04: 520, 2016-05: 520, 2016-06: 520, 2016-07: 520, 2016-08: 520, 2016-09: 520, 2016-10: 520, 2016-11: 520, 2016-12: 520}
+    households:
+      a: {members: [a0, a1, a2, a3], state_code: CO}
+      b: {members: [b0, b1, b2, b3], state_code: CO}
+      c: {members: [c0, c1, c2, c3], state_code: CO}
+      d: {members: [d0, d1, d2, d3], state_code: CO}
+      e: {members: [e0, e1, e2, e3], state_code: CO}
+  output:
+    # Only $509.99 and $0 pass. Pay 12 × ($561 − direct). Equality at $510 fails.
+    co_tanf: [0, 612.12, 0, 6732, 0]
+
+- name: January direct support exceeds $421 and July counts six $550 reports.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32}
+      a1: {age: 7}
+      a2: {age: 8}
+    spm_units:
+      a:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2017-01: 550, 2017-02: 550, 2017-03: 550, 2017-04: 550, 2017-05: 550, 2017-06: 550, 2017-07: 550, 2017-08: 550, 2017-09: 550, 2017-10: 550, 2017-11: 550, 2017-12: 550}
+        co_tanf_direct_child_support_received: {2017-01: 550, 2017-02: 550, 2017-03: 550, 2017-04: 550, 2017-05: 550, 2017-06: 550, 2017-07: 550, 2017-08: 550, 2017-09: 550, 2017-10: 550, 2017-11: 550, 2017-12: 550}
+    households:
+      a: {members: [a0, a1, a2], state_code: CO}
+  output:
+    # January fails on $550 direct. July fails on $3,300 × 2 > $5,052.
+    co_tanf: 0
+
+- name: Entered annual support reduces payments once except for months with direct reports.
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32}
+      a1: {age: 7}
+      a2: {age: 8}
+      a3: {age: 9}
+      b0: {age: 32}
+      b1: {age: 7}
+      b2: {age: 8}
+      c0: {age: 32}
+      c1: {age: 7}
+      c2: {age: 8}
+      d0: {age: 32}
+      d1: {age: 7}
+      d2: {age: 8}
+      e0: {age: 32}
+      e1: {age: 7}
+      e2: {age: 8}
+      f0: {age: 32}
+      f1: {age: 7}
+      f2: {age: 8}
+    spm_units:
+      a:
+        members: [a0, a1, a2, a3]
+        co_tanf_countable_child_support: 6119.99
+      b:
+        members: [b0, b1, b2]
+        co_tanf_countable_child_support: 3000
+      c:
+        members: [c0, c1, c2]
+        co_tanf_countable_child_support: 3000
+        co_tanf_direct_child_support_received: {2016-01: 0, 2016-02: 100}
+      d:
+        members: [d0, d1, d2]
+        co_tanf_countable_child_support: 3000
+        co_tanf_countable_gross_unearned_income: 3000
+      e:
+        members: [e0, e1, e2]
+        co_tanf_countable_gross_unearned_income: 0
+        co_tanf_countable_child_support: 6600
+      f:
+        members: [f0, f1, f2]
+        co_tanf_current_child_support_received: {2016-01: 550}
+    households:
+      a: {members: [a0, a1, a2, a3], state_code: CO}
+      b: {members: [b0, b1, b2], state_code: CO}
+      c: {members: [c0, c1, c2], state_code: CO}
+      d: {members: [d0, d1, d2], state_code: CO}
+      e: {members: [e0, e1, e2], state_code: CO}
+      f: {members: [f0, f1, f2], state_code: CO}
+  output:
+    # $6,732 − $6,119.99; $5,544 − $3,000; $5,544 − $100 − 10 × $250. Gross overrides both inputs.
+    co_tanf: [612.01, 2544, 2944, 2544, 5544, 0]
+
+- name: An unnamed July renewal denies the last six months.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32}
+      a1: {age: 7}
+      a2: {age: 8}
+    spm_units:
+      a:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+    households:
+      a: {members: [a0, a1, a2], state_code: CO}
+  output:
+    # Six × $550 = $3,300, annualized to $6,600 > $5,052. Pay 6 × $620.
+    co_tanf: 3720
+
+- name: Both default and named reviews remain independent of other families entering overrides.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32}
+      a1: {age: 7}
+      a2: {age: 8}
+      b0: {age: 32}
+      b1: {age: 7}
+      b2: {age: 8}
+      c0: {age: 32}
+      c1: {age: 7}
+      c2: {age: 8}
+      d0: {age: 32}
+      d1: {age: 7}
+      d2: {age: 8}
+      e0: {age: 32}
+      e1: {age: 7}
+      e2: {age: 8}
+      f0: {age: 32}
+      f1: {age: 7}
+      f2: {age: 8}
+      g0: {age: 32}
+      g1: {age: 7}
+      g2: {age: 8}
+    spm_units:
+      a:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+      b:
+        members: [b0, b1, b2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+        co_tanf_redetermination_month: 0
+      c:
+        members: [c0, c1, c2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+        co_tanf_redetermination_month: 1
+      d:
+        members: [d0, d1, d2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+        co_tanf_redetermination_month: 7
+      e:
+        members: [e0, e1, e2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+        co_tanf_countable_child_support: 0
+      f:
+        members: [f0, f1, f2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+        co_tanf_countable_child_support: 6600
+      g:
+        members: [g0, g1, g2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 550, 2026-02: 550, 2026-03: 550, 2026-04: 550, 2026-05: 550, 2026-06: 550}
+        co_tanf_countable_gross_unearned_income: 0
+    households:
+      a: {members: [a0, a1, a2], state_code: CO}
+      b: {members: [b0, b1, b2], state_code: CO}
+      c: {members: [c0, c1, c2], state_code: CO}
+      d: {members: [d0, d1, d2], state_code: CO}
+      e: {members: [e0, e1, e2], state_code: CO}
+      f: {members: [f0, f1, f2], state_code: CO}
+      g: {members: [g0, g1, g2], state_code: CO}
+  output:
+    # The first four receive 6 × $620. A zero override allows 12 months and $6,600 denies all.
+    co_tanf: [3720, 3720, 3720, 3720, 7440, 0, 7440]
+
+- name: July needs six positive months totaling strictly more than $3,000.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32}
+      a1: {age: 7}
+      a2: {age: 8}
+      b0: {age: 32}
+      b1: {age: 7}
+      b2: {age: 8}
+      c0: {age: 32}
+      c1: {age: 7}
+      c2: {age: 8}
+      d0: {age: 32}
+      d1: {age: 7}
+      d2: {age: 8}
+    spm_units:
+      a:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500}
+      b:
+        members: [b0, b1, b2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500}
+      c:
+        members: [c0, c1, c2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 499.99}
+      d:
+        members: [d0, d1, d2]
+        is_tanf_enrolled: true
+        co_tanf_current_child_support_received: {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500.01}
+    households:
+      a: {members: [a0, a1, a2], state_code: CO}
+      b: {members: [b0, b1, b2], state_code: CO}
+      c: {members: [c0, c1, c2], state_code: CO}
+      d: {members: [d0, d1, d2], state_code: CO}
+  output:
+    # Five reports, $3,000 and $2,999.99 allow 12 × $620. Only $3,000.01 denies July.
+    co_tanf: [7440, 7440, 7440, 3720]
+
+- name: Silence preserves a January denial while reported zeros restore six payments.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32}
+      a1: {age: 7}
+      a2: {age: 8}
+      b0: {age: 32}
+      b1: {age: 7}
+      b2: {age: 8}
+      c0: {age: 32}
+      c1: {age: 7}
+      c2: {age: 8}
+      d0: {age: 32}
+      d1: {age: 7}
+      d2: {age: 8}
+      e0: {age: 32}
+      e1: {age: 7}
+      e2: {age: 8}
+      f0: {age: 32}
+      f1: {age: 7}
+      f2: {age: 8}
+    spm_units:
+      a:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 0
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      b:
+        members: [b0, b1, b2]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 0
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0}
+      c:
+        members: [c0, c1, c2]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      d:
+        members: [d0, d1, d2]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 1
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0}
+      e:
+        members: [e0, e1, e2]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 7
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550}
+      f:
+        members: [f0, f1, f2]
+        is_tanf_enrolled: true
+        co_tanf_redetermination_month: 7
+        co_tanf_current_child_support_received: {2025-07: 550, 2025-08: 550, 2025-09: 550, 2025-10: 550, 2025-11: 550, 2025-12: 550, 2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0}
+    households:
+      a: {members: [a0, a1, a2], state_code: CO}
+      b: {members: [b0, b1, b2], state_code: CO}
+      c: {members: [c0, c1, c2], state_code: CO}
+      d: {members: [d0, d1, d2], state_code: CO}
+      e: {members: [e0, e1, e2], state_code: CO}
+      f: {members: [f0, f1, f2], state_code: CO}
+  output:
+    # For each renewal pair, silence leaves $6,600 countable. Zeros restore 6 × $620.
+    co_tanf: [0, 3720, 0, 3720, 0, 3720]
+
+- name: A July budget defaults to July and January decisions.
+  period: year:2026-07
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32}
+      a1: {age: 7}
+      a2: {age: 8}
+    spm_units:
+      a:
+        members: [a0, a1, a2]
+        is_tanf_enrolled: {2026-07: true}
+        co_tanf_current_child_support_received: {2026-07: 550, 2026-08: 550, 2026-09: 550, 2026-10: 550, 2026-11: 550, 2026-12: 550}
+    households:
+      a: {members: [a0, a1, a2], state_code: CO}
+  output:
+    # The January denial leaves July through December at 6 × $620.
+    co_tanf: 3720
+
+- name: Annual support and interest keep their cents beside a family without an override.
+  period: 2016
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a0: {age: 32, interest_income: 3119.98}
+      a1: {age: 7}
+      a2: {age: 8}
+      a3: {age: 9}
+      b0: {age: 32, interest_income: 3119.99}
+      b1: {age: 7}
+      b2: {age: 8}
+      b3: {age: 9}
+      c0: {age: 32}
+      c1: {age: 7}
+      c2: {age: 8}
+    spm_units:
+      a:
+        members: [a0, a1, a2, a3]
+        co_tanf_countable_child_support: {2016: 3000.01}
+      b:
+        members: [b0, b1, b2, b3]
+        co_tanf_countable_child_support: {2016: 3000.01}
+      c:
+        members: [c0, c1, c2]
+        co_tanf_current_child_support_received: {2016-01: 550}
+    households:
+      a: {members: [a0, a1, a2, a3], state_code: CO}
+      b: {members: [b0, b1, b2, b3], state_code: CO}
+      c: {members: [c0, c1, c2], state_code: CO}
+  output:
+    # Only a passes. $6,732 − $6,119.99 = $612.01. Equality fails for b.
+    co_tanf_countable_gross_unearned_income: [6119.99, 6120, 6600]
+    co_tanf: [612.01, 0, 0]
