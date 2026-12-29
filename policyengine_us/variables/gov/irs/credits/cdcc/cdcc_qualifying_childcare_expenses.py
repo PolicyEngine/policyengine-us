@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     childcare_charge_allocation,
+    cdcc_teen_reporters,
 )
 
 
@@ -30,11 +31,12 @@ class cdcc_qualifying_childcare_expenses(Variable):
         dependent_filer = tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
-        usable, _, unassigned = childcare_charge_allocation(tax_unit, period)
+        age_limit = parameters(period).gov.irs.credits.cdcc.eligibility.child_age
+        reporters = cdcc_teen_reporters(person, period, qualifying_child, age_limit)
+        usable, _, unassigned = childcare_charge_allocation(tax_unit, period, reporters)
         if np.any(usable):
             # Care before the birthday counts. Disability entries alone do
             # not establish whether the person can care for themselves.
-            age_limit = parameters(period).gov.irs.credits.cdcc.eligibility.child_age
             uncertain = (person("age", period) == age_limit) | (
                 (
                     person("is_disabled", period)
@@ -46,6 +48,8 @@ class cdcc_qualifying_childcare_expenses(Variable):
             charge = person("pre_subsidy_childcare_expenses", period).astype(np.float64)
             # Only an omitted charge (-0.0) can absorb the unassigned balance.
             missing = tax_unit.any(possible & np.signbit(charge))
-            ceiling = tax_unit.sum(charge * possible) + missing * unassigned
+            ceiling = (
+                tax_unit.sum(charge * (possible | reporters)) + missing * unassigned
+            )
             childcare = where(usable, min_(childcare, ceiling), childcare)
         return where(dependent_filer & ~tax_unit.any(qualifying_child), 0, childcare)
