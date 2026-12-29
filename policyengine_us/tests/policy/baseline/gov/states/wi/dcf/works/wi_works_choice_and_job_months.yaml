@@ -1027,3 +1027,87 @@
       excess: {members: [excess_a, excess_c], state_code: WI}
   output:
     wi_works: [5226, 3918, 3918, 5226, 2616]
+
+- name: Unlinked parent with a child on the SSI recipient’s return alone
+  period: 2026
+  input:
+    people:
+      # A positive count or declaration gives 12 x $653 unless denied.
+      own_a: {age: 34, own_children_in_household: 1}
+      own_g: {age: 65, ssi: 12000}
+      own_c: {age: 5}
+    marital_units:
+      own_a: {members: [own_a]}
+      own_g: {members: [own_g]}
+      own_c: {members: [own_c]}
+    tax_units:
+      own_a: {members: [own_a]}
+      own_gc: {members: [own_g, own_c]}
+    spm_units:
+      own_agc: {members: [own_a, own_g, own_c]}
+    households:
+      own: {members: [own_a, own_g, own_c], state_code: WI}
+  output:
+    wi_works: [7836]
+
+- name: Unlinked parent with a child on the SSI recipient’s return beside explicit parent answers
+  period: 2026
+  input:
+    people:
+      # A positive count or declaration gives 12 x $653 unless denied.
+      own_a: {age: 34, own_children_in_household: 1}
+      own_g: {age: 65, ssi: 12000}
+      own_c: {age: 5}
+      yes_a: {age: 34, is_parent: true}
+      yes_g: {age: 65, ssi: 12000}
+      yes_c: {age: 5}
+      denied_a: {age: 34, own_children_in_household: 1, is_parent: false}
+      denied_g: {age: 65, ssi: 12000}
+      denied_c: {age: 5}
+      blank_a: {age: 34}
+      blank_g: {age: 65, ssi: 12000}
+      blank_c: {age: 5}
+      zero_a: {age: 34, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0}
+      zero_g: {age: 65, ssi: 12000}
+      zero_c: {age: 5}
+    marital_units:
+      own_a: {members: [own_a]}
+      own_g: {members: [own_g]}
+      own_c: {members: [own_c]}
+      yes_a: {members: [yes_a]}
+      yes_g: {members: [yes_g]}
+      yes_c: {members: [yes_c]}
+      denied_a: {members: [denied_a]}
+      denied_g: {members: [denied_g]}
+      denied_c: {members: [denied_c]}
+      blank_a: {members: [blank_a]}
+      blank_g: {members: [blank_g]}
+      blank_c: {members: [blank_c]}
+      zero_a: {members: [zero_a]}
+      zero_g: {members: [zero_g]}
+      zero_c: {members: [zero_c]}
+    tax_units:
+      own_a: {members: [own_a]}
+      own_gc: {members: [own_g, own_c]}
+      yes_a: {members: [yes_a]}
+      yes_gc: {members: [yes_g, yes_c]}
+      denied_a: {members: [denied_a]}
+      denied_gc: {members: [denied_g, denied_c]}
+      blank_a: {members: [blank_a]}
+      blank_gc: {members: [blank_g, blank_c]}
+      zero_a: {members: [zero_a]}
+      zero_gc: {members: [zero_g, zero_c]}
+    spm_units:
+      own_agc: {members: [own_a, own_g, own_c]}
+      yes_agc: {members: [yes_a, yes_g, yes_c]}
+      denied_agc: {members: [denied_a, denied_g, denied_c]}
+      blank_agc: {members: [blank_a, blank_g, blank_c]}
+      zero_agc: {members: [zero_a, zero_g, zero_c]}
+    households:
+      own: {members: [own_a, own_g, own_c], state_code: WI}
+      declared: {members: [yes_a, yes_g, yes_c], state_code: WI}
+      denied: {members: [denied_a, denied_g, denied_c], state_code: WI}
+      blank: {members: [blank_a, blank_g, blank_c], state_code: WI}
+      zero: {members: [zero_a, zero_g, zero_c], state_code: WI}
+  output:
+    wi_works: [7836, 7836, 0, 0, 0]
