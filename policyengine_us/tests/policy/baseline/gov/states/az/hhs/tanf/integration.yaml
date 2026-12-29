@@ -980,3 +980,25 @@
     # Floor($6,810 × 36% / 12 - $0) = $204.
     az_tanf_payment_standard: 204.30
     az_tanf: 204
+
+- name: Scenario 26, relative and niece receive $2,300 including the child's $0.30.
+  period: 2026-07
+  input:
+    people:
+      aunt:
+        age: {2026: 45}
+        pre_subsidy_rent: {2026: 6_000}
+        tanf_gross_unearned_income: 2299.70
+      niece:
+        age: {2026: 8}
+        az_tanf_child_only_applicant: {"2026-07": true}
+        tanf_gross_unearned_income: 0.30
+    spm_units: {unit: {members: [aunt, niece]}}
+    tax_units: {unit: {members: [aunt, niece]}}
+    households: {home: {members: [aunt, niece], state_code: {2026: AZ}}}
+  output:
+    # $2,300 × 12 = $27,600 <= $21,640 × 1.30 = $28,132.
+    # Floor($204.30 - $0.30) = $204, or $2,448 for twelve identical months.
+    az_tanf_fpg_rate: 1.3
+    az_tanf_income_eligible: true
+    az_tanf: 204
