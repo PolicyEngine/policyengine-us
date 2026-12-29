@@ -733,7 +733,7 @@
   output:
     nd_tanf: 0
 
-- name: A prior zero report still counts despite new land
+- name: New land supersedes a prior zero report
   period: 2026
   input:
     people:
@@ -749,7 +749,8 @@
     households:
       home: {members: [a, b], state_code: ND, household_other_real_estate_equity: 21000}
   output:
-    nd_tanf: 8868
+    # $21,000 exceeds both $6,000 and $15,000.
+    nd_tanf: 0
 
 - name: A second unit in the home prevents inferring a sale
   period: 2026
@@ -1272,7 +1273,7 @@
   output:
     nd_tanf: [240, 0, 0]
 
-- name: Neither member of the second family has eligible status / A prior zero report still counts despite new land
+- name: Neither member of the second family has eligible status / New land supersedes a prior zero report
   period: 2026
   input:
     people:
@@ -1300,7 +1301,7 @@
       home: {members: [a, b, c, d], state_code: ND}
       home2: {members: [a2, b2], state_code: ND, household_other_real_estate_equity: 21000}
   output:
-    nd_tanf: [8868, 8868]
+    nd_tanf: [8868, 0]  # Only home two exceeds both limits with $21,000.
 
 - name: Full time and due to finish before 19 / A report alone does not prove a sale
   period: 2026

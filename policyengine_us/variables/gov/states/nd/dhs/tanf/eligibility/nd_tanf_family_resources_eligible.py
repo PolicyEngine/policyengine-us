@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_countable_real_estate_equity import (
+    countable_equity,
+)
 
 
 def within_limit(cash, equity, size, p):
@@ -37,7 +40,9 @@ class nd_tanf_family_resources_eligible(Variable):
         share = max_(share, 0).astype(np.float64)
         assigned = spm.sum(where(head, share, 0))
         fraction = share / where(assigned > 0, assigned, 1)
-        total = spm("nd_tanf_countable_real_estate_equity", period)
+        total = spm.reference_entity.project(
+            countable_equity(spm.reference_entity, period)
+        )
         equity = tax_unit.sum(where(head, fraction * total, 0))
 
         from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_resources_eligible import (

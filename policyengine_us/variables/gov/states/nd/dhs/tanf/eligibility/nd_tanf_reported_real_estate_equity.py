@@ -13,7 +13,10 @@ class nd_tanf_reported_real_estate_equity(Variable):
         "the same home, reports its members' equal shares. The amount applies to every "
         "month of the year. Enter one amount for each year, not for a single month. "
         "When equity changes within a year, enter nd_tanf_countable_real_estate_equity "
-        "for the months concerned. -1 means the unit has not reported an amount."
+        "for the months concerned. -1 leaves the last actual report in force. "
+        "For one return occupying the home, report zero again if new land "
+        "is also exempt. A sale needs earlier positive household equity and "
+        "a later household entry of zero."
     )
     unit = USD
     quantity_type = STOCK

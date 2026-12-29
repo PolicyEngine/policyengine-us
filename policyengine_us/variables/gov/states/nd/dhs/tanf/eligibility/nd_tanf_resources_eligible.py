@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_countable_real_estate_equity import (
+    countable_equity,
+)
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_family_resources_eligible import (
     within_limit,
 )
@@ -97,7 +100,7 @@ class nd_tanf_resources_eligible(Variable):
         person = spm_unit.members
         outside, own_assets, unassigned = family_assets(person, period)
         cash_assets = spm_unit.sum(own_assets) + spm_unit.max(unassigned)
-        real_estate_equity = spm_unit("nd_tanf_countable_real_estate_equity", period)
+        real_estate_equity = countable_equity(spm_unit, period)
         # The table starts at one person. A unit with nobody left gets no grant.
         unit_size = max_(
             spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside), 1

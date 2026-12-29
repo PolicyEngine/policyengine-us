@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_countable_real_estate_equity import (
+    countable_equity,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -77,7 +80,9 @@ class nd_tanf_is_separate_family_head(Variable):
         student = dependent & (person("age", year) == 18)
         for month in year.get_subperiods(MONTH):
             care = spm("nd_tanf_work_child_care_expenses", month)
-            equity = spm("nd_tanf_countable_real_estate_equity", month)
+            equity = spm.reference_entity.project(
+                countable_equity(spm.reference_entity, month)
+            )
             split = split & (care == 0) & (owned | (equity == 0))
             if np.any(student):
                 attending = person("nd_tanf_is_full_time_student", month)
