@@ -41,29 +41,56 @@ def _entered_dependent(person, year):
     return dependent
 
 
+def _is_relative(person, year, other):
+    """Whether the entered ids make somebody the other's parent, child or sibling."""
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    ids = person("person_id", year)
+    related = (ids != 0) & ((ids == first[other]) | (ids == second[other]))
+    for link in (first, second):
+        related |= (link != 0) & (
+            (link == ids[other]) | (link == first[other]) | (link == second[other])
+        )
+    return related
+
+
+def _married_couple(person, year, age):
+    """Entered couples, and those guessed from ages only if they are likely.
+
+    Without entered marital units the model pairs the two oldest adults of a
+    tax unit, who can be a parent and a grandparent, or siblings.
+    """
+    marital = person.marital_unit
+    units = person.spm_unit.reference_entity.members_entity_id
+    couple = (marital.nb_persons() == 2) & (marital.min(units) == marital.max(units))
+    guessed = marital("is_couple_inferred_from_ages", year)
+    if not (couple & guessed).any():
+        return couple
+    row = np.arange(person.count)
+    other = where(couple, marital.sum(row) - row, row).astype(int)
+    dependent = _entered_dependent(person, year)
+    likely = (
+        (marital.max(age) - marital.min(age) < MAX_PARENT_AGE_DIFFERENCE)
+        & ~_is_relative(person, year, other)
+        & ~dependent
+        & ~dependent[other]
+    )
+    return couple & (~guessed | likely)
+
+
 def _presumed_parent(person, year, age, age_limit, unresolved, named):
     candidate = (
         (age >= age_limit)
         & ~_entered_dependent(person, year)
         & ~person("claimed_as_dependent_on_another_return", year)
     )
-    first = person("parent_1_id", year)
-    second = person("parent_2_id", year)
     ids = person("person_id", year)
     units = person.spm_unit.reference_entity.members_entity_id
     presumed = np.zeros(person.count, dtype=bool)
     for child in household_member_indices(person):
         parent = named[child]
         # Exclude the named parent, their parents, children and siblings.
-        related = (ids == ids[parent]) | (
-            (ids != 0) & ((ids == first[parent]) | (ids == second[parent]))
-        )
-        for link in (first, second):
-            related |= (link != 0) & (
-                (link == ids[parent])
-                | (link == first[parent])
-                | (link == second[parent])
-            )
+        related = (ids == ids[parent]) | _is_relative(person, year, parent)
         presumed |= (
             (child >= 0)
             & unresolved[child]
@@ -98,10 +125,8 @@ def _family_members(
             person, year
         )
     parent |= person.spm_unit.any(children & one_id) & reported
-    married = (person.marital_unit.nb_persons() == 2) & (
-        person.marital_unit.min(units) == person.marital_unit.max(units)
-    )
     age = age_in_tafi_month(person, period)
+    married = _married_couple(person, year, age)
     if presume_parent:
         named = max_(first, second)
         unresolved = children & one_id & linked & ~married[named]
