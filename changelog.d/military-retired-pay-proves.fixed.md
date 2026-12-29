@@ -1,1 +1,0 @@
-Read military retired pay as proof of two facts that had to be entered separately: North Carolina's 20 years of service when no years are entered, and veteran status for New Jersey's $6,000 exemption, on either side of a joint return.
