@@ -1185,3 +1185,29 @@
       2026:
       - false
       - true
+
+# Secondary school attendance is taken as full time unless the caller sets
+# is_full_time_student to false, so the secondary-school input alone
+# reaches the 42 CFR 435.4 student option.
+- name: Case 33, an 18-year-old with only the secondary-school input qualifies the parent in Texas
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        medicaid_income_level: 0.1
+      student:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        medicaid_income_level: 0.1
+    tax_units:
+      tax_unit:
+        members: [head, student]
+    households:
+      household:
+        members: [head, student]
+        state_code: TX
+  output:
+    is_parent_for_medicaid: [true, false]

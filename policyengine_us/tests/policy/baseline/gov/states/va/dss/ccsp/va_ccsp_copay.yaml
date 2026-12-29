@@ -303,7 +303,7 @@
         spm_unit_fpg: 24000
   output:
     # $2,500 / $2,000 = 125% FPG. Only one vendor qualifies.
-    # min(1 × $60, 5% × $2,500) = $60.
+    # January 2024: min(1 × $60, 7% × $2,500 = $175) = $60.
     va_ccsp_copay: 60
 
 - name: FY 2026 copay starts in July and respects income and payable days.

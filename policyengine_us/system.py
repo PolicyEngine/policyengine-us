@@ -1366,6 +1366,88 @@ def _install_ltci_multidim_hook():
 _install_ltci_multidim_hook()
 
 
+def _mark_mt_rebate_unmarried_filers(situation, default_period):
+    """Keep supplied singleton memberships distinct from Core's defaults."""
+    if not situation.get("marital_units") or not situation.get("tax_units"):
+        return situation
+
+    from .tools.marital_units import (
+        _LeaveToCore,
+        _dated_values,
+        _is_true,
+        _membership,
+        _role_name,
+        _to_age_number,
+        _ADULT_AGE,
+    )
+
+    def entered(row, variable):
+        for start, value in _dated_values(row, variable, default_period):
+            if start is None or start.year == 2021:
+                return value
+
+    people = situation.get("people", {})
+    units = situation["tax_units"]
+    changed = {}
+    try:
+        homes = _membership(situation, "households", people)
+        pairs = _membership(situation, "marital_units", people)
+        singles = {
+            ("supplied", key)
+            for key, group in situation["marital_units"].items()
+            if len(group.get("members", [])) == 1
+        }
+        married = {
+            name
+            for family in situation.get("families", {}).values()
+            if _is_true(entered(family, "is_married"))
+            for name in family["members"]
+        }
+        for key, unit in units.items():
+            if entered(unit, "filing_status") is not None or any(
+                _is_true(entered(unit, field))
+                for field in (
+                    "tax_unit_married",
+                    "cohabitating_spouses",
+                    "mt_files_separately",
+                )
+            ):
+                continue
+            adults = []
+            for name in unit["members"]:
+                row = people[name]
+                child = entered(row, "is_child")
+                if child is None:
+                    age = _to_age_number(entered(row, "age"))
+                    if age is None:
+                        break
+                    child = age < _ADULT_AGE
+                if not _is_true(child):
+                    adults.append(name)
+            else:
+                if len(adults) != 2:
+                    continue
+                first, second = adults
+                if not homes[first] or homes[first] != homes[second]:
+                    continue
+                if any(
+                    pairs[name] not in singles
+                    or name in married
+                    or _is_true(entered(people[name], "is_tax_unit_spouse"))
+                    or _role_name(entered(people[name], "tax_unit_role_input"))
+                    == "SPOUSE"
+                    for name in adults
+                ):
+                    continue
+                changed[key] = {**unit, "mt_rebate_unmarried_filer": {"2021": True}}
+    except (_LeaveToCore, KeyError, TypeError, AttributeError):
+        # Leave malformed groups to Core's situation validation.
+        return situation
+    if not changed:
+        return situation
+    return {**situation, "tax_units": {**units, **changed}}
+
+
 class CountryTaxBenefitSystem(TaxBenefitSystem):
     """
     The tax-benefit system for the United States.
@@ -1433,6 +1515,7 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 if entered:
                     record[marker] = entered
         situation = complete_missing_tax_unit_roles(situation, default_period)
+        situation = _mark_mt_rebate_unmarried_filers(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
         situation = mark_oss_income_inputs(situation, default_period)
         people = situation.get("people")
@@ -1684,6 +1767,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                         p_str: (1 if p_str in supplied else 0) for p_str in all_periods
                     }
 
+            # Record answers before sparse boolean inputs default to false.
+            _mark_explicit_sparse_inputs("is_veteran", "nj_veteran_status_entered")
             _mark_explicit_sparse_inputs(
                 "medicaid_ltss_home_ownership_share",
                 "medicaid_ltss_home_ownership_share_explicit_marker",
@@ -4206,8 +4291,13 @@ def _normalize_household_states(people, households, default_period, axes=None):
             if value is not None and not (variable == source and value == "")
         }
 
+    def covered_years(date):
+        span = period(date)
+        return range(span.start.year, span.stop.year + 1)
+
     rows = []
     code_periods = set()
+    mixed_dates = False
     for index, (hh_name, household) in enumerate(households.items()):
         if not isinstance(household, dict):
             return None
@@ -4216,12 +4306,12 @@ def _normalize_household_states(people, households, default_period, axes=None):
             states.update(dated_values(household, target))
             names = dated_values(household, "state_name")
             fips = dated_values(household, "state_fips")
-            # Core builds one array across households. A monthly input and
-            # a yearly input can overwrite each other, even on different rows.
+            # With different periods for the same year, leave each household's
+            # state inputs to Core but still record who supplied a state.
             for date in states.keys() | names.keys() | fips.keys():
-                year = period(date).start.year
-                if state_periods.setdefault(year, date) != date:
-                    return None
+                for year in covered_years(date):
+                    if state_periods.setdefault(year, date) != date:
+                        mixed_dates = True
         except (ValueError, TypeError):
             # Leave invalid periods to Core's validation.
             return None
@@ -4243,12 +4333,35 @@ def _normalize_household_states(people, households, default_period, axes=None):
         code_periods.update(states)
         rows.append((index, hh_name, household, states, names, fips, swept_dates))
 
-    if not code_periods:
-        return None
-
     # Build updated copies atomically so caller dicts are never mutated and a
     # partial failure leaves the original situation intact.
     updated_households = {hh_name: dict(hh) for hh_name, hh in households.items()}
+
+    # In a year for which only some homes give a state, Core stores the default,
+    # California, for the others. Record which homes gave one, over any default
+    # that a caller stored for the record itself.
+    given = {
+        hh_name: (states.keys() | names.keys() | fips.keys() | swept_dates) - {None}
+        for _, hh_name, _, states, names, fips, swept_dates in rows
+    }
+    if mixed_dates:
+        for hh_name, home_dates in given.items():
+            given[hh_name] = {
+                str(year) for date in home_dates for year in covered_years(date)
+            }
+    dates = set().union(*given.values())
+    some_blank = any(home_dates != dates for home_dates in given.values())
+    if some_blank:
+        for hh_name, home_dates in given.items():
+            updated_households[hh_name]["state_was_entered"] = {
+                date: date in home_dates for date in sorted(dates)
+            }
+
+    if mixed_dates or not code_periods:
+        if not some_blank:
+            return None
+        return _include_unlisted_people(people, updated_households)
+
     by_code = None
     if swept_field == "state_fips":
         from .tools.geography.county_helpers import state_fips_by_state_code
@@ -4302,6 +4415,10 @@ def _normalize_household_states(people, households, default_period, axes=None):
         # household once state_code/state_name/state_fips has been normalized.
         updated.pop(source, None)
 
+    return _include_unlisted_people(people, updated_households)
+
+
+def _include_unlisted_people(people, updated_households):
     if len(updated_households) >= 2:
         # Core sizes the input arrays before adding a home for each unlisted person.
         # Include those rows now so they receive state_code's own default.

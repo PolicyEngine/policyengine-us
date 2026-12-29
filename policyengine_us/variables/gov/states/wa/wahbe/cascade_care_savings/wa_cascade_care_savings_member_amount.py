@@ -43,15 +43,11 @@ class wa_cascade_care_savings_member_amount(Variable):
         "under 19), per Policy Section 4(1)(f), which also avoids double "
         "counting with the Medicaid-cost proxy in healthcare_benefit_value; it "
         "further requires the member not be premium-tax-credit-eligible, so "
-        "Groups 1 and 3 are mutually exclusive. Other Group 2 members "
-        "(lawfully present but premium-tax-credit-ineligible for other "
-        "reasons) get no amount in the model, because Group 3 requires an "
-        "UNDOCUMENTED immigration status. The PY2027 amounts memo (p. 6) "
-        "moves lawfully present members who lose the federal premium tax "
-        "credit in 2027 to the non-federally subsidized group, so in the "
-        "model a refugee or asylee at about 180% of the federal poverty line, "
-        "for example, gets $0 in 2027. This is a known limitation (issue "
-        "9553). The monthly amount is annualized by "
+        "Groups 1 and 3 are mutually exclusive. From 2027 Group 2 includes visa holders and "
+        "qualifying asylum applicants, including those with work permits, "
+        "who lose the credit because of status (amounts memo, p. 6). "
+        "Refugees, asylees and others losing the credit still get $0 "
+        "through this route (issue 9553). The monthly amount is annualized by "
         "MONTHS_IN_YEAR, assuming full-year enrollment."
     )
 
@@ -72,7 +68,7 @@ class wa_cascade_care_savings_member_amount(Variable):
         immigration_status = person("immigration_status", period)
         undocumented = (
             immigration_status == immigration_status.possible_values.UNDOCUMENTED
-        )
+        ) | person("is_asylum_applicant_without_lawful_presence", period)
         apple_health_expansion = person("wa_apple_health_expansion_eligible", period)
         apple_health_kids = person("wa_apple_health_kids_eligible", period)
         group_3 = undocumented & ~apple_health_expansion & ~apple_health_kids & ~group_1
@@ -80,9 +76,13 @@ class wa_cascade_care_savings_member_amount(Variable):
         # have no federal subsidy (see wa_cascade_care_savings_member_eligible).
         # Count eligible enrollees before the household cap, including a
         # covered child who adds no marginal premium (Policy Section 5(1)(c)).
-        group_2 = person("is_aca_marketplace_enrollee", period) & ~person(
+        outside_tax_family = person("is_aca_marketplace_enrollee", period) & ~person(
             "is_aca_tax_family_member", period
         )
+        barred_by_status = person(
+            "wa_cascade_care_savings_credit_barred_by_status", period
+        )
+        group_2 = outside_tax_family | (barred_by_status & ~group_1)
         # Policy Section 5(1)(b): from PY2027 the federally subsidized amount
         # depends on the tax-filing household's income (Section 4(12)) as a
         # share of FPL. The eligibility gate reads the same exact ratio for

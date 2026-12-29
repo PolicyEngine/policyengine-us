@@ -33,14 +33,18 @@ def household_energy_relief(tax_unit, period, parameters, family, outside):
     return tax_unit.sum((counted & ~outside) * relief)
 
 
-def signed_magi_household_income(tax_unit, period, parameters, family=None):
+def signed_magi_household_income(
+    tax_unit, period, parameters, family=None, additions=None
+):
     """Combine the return and required dependents, before the zero floor.
 
     It leaves out Alaska's one-time energy relief (42 CFR 435.603(e)(1)).
     """
     person = tax_unit.members
     dependent = magi_dependents(person, period)
-    additions = parameters(period).gov.hhs.medicaid.income.modification
+    medicaid_additions = parameters(period).gov.hhs.medicaid.income.modification
+    if additions is None:
+        additions = medicaid_additions
     total = tax_unit("adjusted_gross_income", period) + add(tax_unit, period, additions)
     relief = one_time_energy_relief(person, period, parameters)
     # irs_gross_income counts sources for everyone but dependents.
@@ -76,15 +80,24 @@ def signed_magi_household_income(tax_unit, period, parameters, family=None):
         if family is not None:
             required = required & family
         if required.any():
-            total = total + tax_unit.sum(
-                required * person("medicaid_magi_person", period)
-            )
+            dependent_income = person("medicaid_magi_person", period)
+            if (
+                "tax_exempt_social_security" in medicaid_additions
+                and "tax_exempt_social_security" not in additions
+            ):
+                dependent_income = dependent_income - person(
+                    "dependent_tax_exempt_social_security", period
+                )
+            total = total + tax_unit.sum(required * dependent_income)
     return total
 
 
-def magi_household_income(tax_unit, period, parameters, family=None):
+def magi_household_income(tax_unit, period, parameters, family=None, additions=None):
     """Floor the combined income at zero."""
-    return max_(0, signed_magi_household_income(tax_unit, period, parameters, family))
+    return max_(
+        0,
+        signed_magi_household_income(tax_unit, period, parameters, family, additions),
+    )
 
 
 class medicaid_magi(Variable):
