@@ -17,8 +17,14 @@ def contribution_income(spm_unit, period, parameters):
     months = months_since_certification(spm_unit, period)
     smi_rate = parameters.gov.states.ak.dpa.ccap.income.smi_rate
     copay = parameters(period).gov.states.ak.dpa.ccap.copay
+    # Zero elapsed months also covers a missing or future start. Only an
+    # entered average can be positive in the actual first month.
+    start = certification_start(spm_unit, period).astype("datetime64[M]")
+    first_month = start == np.datetime64(period.start.date, "M")
     running = (
-        (months > 0) & (certified > 0) & copay.temporary_decrease_disregard_in_effect
+        ((months > 0) | first_month)
+        & (certified > 0)
+        & copay.temporary_decrease_disregard_in_effect
     )
     held = np.where(certified > 0, np.minimum(countable, certified), countable)
     held = np.where(running, certified, held)
