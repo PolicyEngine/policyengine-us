@@ -188,3 +188,113 @@
       2026-02: [false, true, true, true, true, true]
     # 298 x 9 + 306 x 3, 546 x 9 + 562 x 3, and 298 + 546 x 8 + 562 x 3.
     snap: [3600, 6600, 6352]
+
+- name: A monthly time-limit answer of false applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {2026-01: false}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: &families
+      home_1: {members: [parent_1, child_1]}
+      home_2: {members: [parent_2, child_2]}
+    spm_units: *families
+    marital_units: &singles
+      p1: {members: [parent_1]}
+      c1: {members: [child_1]}
+      p2: {members: [parent_2]}
+      c2: {members: [child_2]}
+    households: &homes
+      home_1: {members: [parent_1, child_1], state_code: AR}
+      home_2: {members: [parent_2, child_2], state_code: AR}
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: false}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A monthly time-limit answer of true applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {2026-01: true}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: true}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A text year time-limit answer of false applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {"2026": false}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: false}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A text year time-limit answer of true applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {"2026": true}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: true}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A numeric year time-limit answer of false applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {2026: false}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: false}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: A numeric year time-limit answer of true applies only to that parent
+  period: 2026
+  input:
+    people:
+      parent_1: {age: 43, meets_snap_abawd_work_requirements: {2026: true}}
+      child_1: {age: 15}
+      parent_2: {age: 43}
+      child_2: {age: 15}
+    tax_units: *families
+    spm_units: *families
+    marital_units: *singles
+    households: *homes
+  output:
+    people:
+      parent_1: {meets_snap_work_requirements_person: {2026-01: true}}
+      parent_2: {meets_snap_work_requirements_person: {2026-01: true}}

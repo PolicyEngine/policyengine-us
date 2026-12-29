@@ -1019,3 +1019,163 @@
     # leaving the three-person maximum for one family and two for the other.
     # 768 x 9 + 785 x 3 and 536 x 9 + 546 x 3.
     snap: [9267, 6462]
+
+- name: Arkansas student aunt in TEA on a wage chart with a numeric year
+  period: 2025
+  input:
+    axes:
+      - - {name: employment_income, period: 2025, min: 0, max: 1200, count: 3}
+    people:
+      grandmother:
+        age: {2025: 57}
+        person_id: {2025: 1}
+        ar_tea_unit_member: {2025: false}
+      child:
+        age: {2025: 13}
+        person_id: {2025: 2}
+        parent_1_id: {2025: 8}
+        parent_2_id: {2025: 9}
+        ar_tea_unit_member: {2025: true}
+      aunt:
+        age: {2025: 29}
+        person_id: {2025: 3}
+        parent_1_id: {2025: 1}
+        is_full_time_college_student: {2025: true}
+        ar_tea_unit_member: {2025: true}
+    tax_units:
+      family: {members: [grandmother, child]}
+      student: {members: [aunt]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [aunt]}
+    spm_units:
+      family: {members: [grandmother, child, aunt]}
+    households:
+      home: {members: [grandmother, child, aunt], state_code: {2025: AR}}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, true, false, false, true, false, false, true]
+    # At zero wages, the $162 grant is below the standard deduction.
+    spm_units:
+      family0: {snap: 9267}
+
+- name: Arkansas student aunt outside TEA on a wage chart with a numeric year
+  period: 2025
+  input:
+    axes:
+      - - {name: employment_income, period: 2025, min: 0, max: 1200, count: 3}
+    people:
+      grandmother:
+        age: {2025: 57}
+        person_id: {2025: 1}
+        ar_tea_unit_member: {2025: true}
+      child:
+        age: {2025: 13}
+        person_id: {2025: 2}
+        parent_1_id: {2025: 8}
+        parent_2_id: {2025: 9}
+        ar_tea_unit_member: {2025: true}
+      aunt:
+        age: {2025: 29}
+        person_id: {2025: 3}
+        parent_1_id: {2025: 1}
+        is_full_time_college_student: {2025: true}
+        ar_tea_unit_member: {2025: false}
+    tax_units:
+      family: {members: [grandmother, child]}
+      student: {members: [aunt]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [aunt]}
+    spm_units:
+      family: {members: [grandmother, child, aunt]}
+    households:
+      home: {members: [grandmother, child, aunt], state_code: {2025: AR}}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, false, false, false, false, false, false, false]
+    # At zero wages, the $162 grant is below the standard deduction.
+    spm_units:
+      family0: {snap: 6462}
+
+- name: Arkansas student aunt in TEA on a wage chart with a text year
+  period: 2025
+  input:
+    axes:
+      - - {name: employment_income, period: 2025, min: 0, max: 1200, count: 3}
+    people:
+      grandmother:
+        age: {"2025": 57}
+        person_id: {"2025": 1}
+        ar_tea_unit_member: {"2025": false}
+      child:
+        age: {"2025": 13}
+        person_id: {"2025": 2}
+        parent_1_id: {"2025": 8}
+        parent_2_id: {"2025": 9}
+        ar_tea_unit_member: {"2025": true}
+      aunt:
+        age: {"2025": 29}
+        person_id: {"2025": 3}
+        parent_1_id: {"2025": 1}
+        is_full_time_college_student: {"2025": true}
+        ar_tea_unit_member: {"2025": true}
+    tax_units:
+      family: {members: [grandmother, child]}
+      student: {members: [aunt]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [aunt]}
+    spm_units:
+      family: {members: [grandmother, child, aunt]}
+    households:
+      home: {members: [grandmother, child, aunt], state_code: {"2025": AR}}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, true, false, false, true, false, false, true]
+    # At zero wages, the $162 grant is below the standard deduction.
+    spm_units:
+      family0: {snap: 9267}
+
+- name: Arkansas student aunt outside TEA on a wage chart with a text year
+  period: 2025
+  input:
+    axes:
+      - - {name: employment_income, period: 2025, min: 0, max: 1200, count: 3}
+    people:
+      grandmother:
+        age: {"2025": 57}
+        person_id: {"2025": 1}
+        ar_tea_unit_member: {"2025": true}
+      child:
+        age: {"2025": 13}
+        person_id: {"2025": 2}
+        parent_1_id: {"2025": 8}
+        parent_2_id: {"2025": 9}
+        ar_tea_unit_member: {"2025": true}
+      aunt:
+        age: {"2025": 29}
+        person_id: {"2025": 3}
+        parent_1_id: {"2025": 1}
+        is_full_time_college_student: {"2025": true}
+        ar_tea_unit_member: {"2025": false}
+    tax_units:
+      family: {members: [grandmother, child]}
+      student: {members: [aunt]}
+    marital_units:
+      g: {members: [grandmother]}
+      c: {members: [child]}
+      a: {members: [aunt]}
+    spm_units:
+      family: {members: [grandmother, child, aunt]}
+    households:
+      home: {members: [grandmother, child, aunt], state_code: {"2025": AR}}
+  output:
+    meets_snap_non_parent_student_exception:
+      2025-01: [false, false, false, false, false, false, false, false, false]
+    # At zero wages, the $162 grant is below the standard deduction.
+    spm_units:
+      family0: {snap: 6462}
