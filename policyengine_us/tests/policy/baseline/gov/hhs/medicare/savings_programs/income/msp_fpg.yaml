@@ -171,7 +171,7 @@
       2026-12: [1_330, 1_330]
 
 - name: Both Medicare spouses in care, both at home, and only the first spouse in care
-  period: 2026-07
+  period: 2026
   absolute_error_margin: 0.01
   input:
     people:
@@ -207,12 +207,15 @@
       apart: {members: [fifth, sixth], state_code: PA}
   output:
     # 20 CFR 416.414(b)(2)-(3): only the last pair gets separate exclusions.
-    msp_tests_as_couple: [true, true, true, true, false, false]
-    msp_countable_income: [2_230, 2_230, 2_230, 2_230, 1_230, 980]
-    msp_fpg: [1_803.33, 1_803.33, 1_803.33, 1_803.33, 1_330, 1_330]
+    msp_tests_as_couple:
+      2026-07: [true, true, true, true, false, false]
+    msp_countable_income:
+      2026-07: [2_230, 2_230, 2_230, 2_230, 1_230, 980]
+    msp_fpg:
+      2026-07: [1_803.33, 1_803.33, 1_803.33, 1_803.33, 1_330, 1_330]
 
 - name: Medicare spouses without a joint SSI claim also separate when one is in care
-  period: 2026-07
+  period: 2026
   input:
     people:
       first:
@@ -230,6 +233,9 @@
       home: {members: [first, second], state_code: PA}
   output:
     # Separate $20 exclusions and the individual $15,960 / 12 guideline.
-    msp_tests_as_couple: [false, false]
-    msp_countable_income: [1_230, 980]
-    msp_fpg: [1_330, 1_330]
+    msp_tests_as_couple:
+      2026-07: [false, false]
+    msp_countable_income:
+      2026-07: [1_230, 980]
+    msp_fpg:
+      2026-07: [1_330, 1_330]
