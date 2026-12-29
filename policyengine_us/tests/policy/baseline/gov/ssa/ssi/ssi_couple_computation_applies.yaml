@@ -138,3 +138,58 @@
     # Not a joint claim → couple computation does not apply
     ssi_claim_is_joint: [false, false]
     ssi_couple_computation_applies: [false, false]
+
+- name: Case 6, an unrelated facility resident does not separate the spouses.
+  period: 2026-01
+  input:
+    people:
+      claimant:
+        age: 72
+        is_tax_unit_head: true
+      spouse:
+        age: 68
+        is_tax_unit_spouse: true
+      unrelated:
+        age: 40
+        is_tax_unit_head: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    tax_units:
+      couple:
+        members: [claimant, spouse]
+      unrelated:
+        members: [unrelated]
+    households:
+      household:
+        members: [claimant, spouse, unrelated]
+  output:
+    ssi_claim_is_joint: [true, true, false]
+    ssi_couple_computation_applies: [true, true, false]
+
+- name: One full month in jail with the same annual marital unit
+  period: 2026-01
+  input:
+    people:
+      jailed:
+        age: 72
+        is_tax_unit_head: true
+        ssi_in_public_institution_full_month:
+          2026-01: false
+          2026-02: true
+          2026-03: false
+      at_home:
+        age: 70
+        is_tax_unit_spouse: true
+    marital_units:
+      couple:
+        members: [jailed, at_home]
+  output:
+    ssi_couple_computation_applies:
+      2026-01: [true, true]
+      2026-02: [false, false]
+      2026-03: [true, true]
+    # In January and March, $1,491 / 2 each. In February, $0 and $994.
+    ssi:
+      2026-01: [745.5, 745.5]
+      2026-02: [0, 994]
+      2026-03: [745.5, 745.5]

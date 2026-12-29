@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.la_general_relief_spouse_case import (
+    SCHEDULE_START,
+)
 
 
 class la_general_relief_rent_contribution(Variable):
@@ -8,16 +11,24 @@ class la_general_relief_rent_contribution(Variable):
     label = "Los Angeles County General Relief rent contribution"
     definition_period = MONTH
     defined_for = "la_general_relief_eligible"
-    reference = "https://drive.google.com/file/d/1Oc7UuRFxJj-eDwTeox92PtmRVGnG9RjW/view?usp=sharing"
+    reference = (
+        "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/gr/homelessness/housing-subsidy-management-program.html#custom-title-f75ca3f760",
+        "https://dpss.lacounty.gov/content/dam/dpss/documents/en/gr/gr-housing-subsidy/PA%206182%20%28English%29%20ADA%20APPROVED.pdf#page=1",
+    )
 
     def formula(spm_unit, period, parameters):
-        married = add(spm_unit, period, ["is_married"])
+        # DPSS 46-103 and PA 6182 use the GR 44-203 participant count.
+        married = (
+            spm_unit("la_general_relief_spouse_case", period)
+            if period.start.date >= SCHEDULE_START
+            else add(spm_unit, period, ["is_married"])
+        )
         p = parameters(period).gov.local.ca.la.general_relief
-        # If filers are receiving the housing subsidy
-        # they are obligate to commit an amount of their GR towards rent
-        # which is deducted here and added to the housing subsidy amount
+        # PA 6182, page 1, item 2 deducts the contribution from cash GR.
+        # Read the independent county allowance before the final payment
+        # cap, so the landlord payment can depend on this contribution.
         receive_housing_subsidy = (
-            spm_unit("la_general_relief_housing_subsidy", period) > 0
+            spm_unit("la_general_relief_housing_subsidy_amount", period) > 0
         )
         rent_contributions = where(
             married,

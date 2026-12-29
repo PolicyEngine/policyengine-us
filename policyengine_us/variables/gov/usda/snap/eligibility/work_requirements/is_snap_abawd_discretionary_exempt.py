@@ -13,10 +13,10 @@ class is_snap_abawd_discretionary_exempt(Variable):
         "exemptions are individually assigned by state caseworkers and are "
         "unobservable in survey data, so this input defaults to false and is "
         "intended to be assigned at data-construction time (e.g., in "
-        "populace) among covered individuals."
+        "Microcosm) among covered individuals."
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_6",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#g",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-6",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(g)",
     )

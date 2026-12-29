@@ -1,0 +1,11 @@
+description: Intermediate CPI-U percentage rounding interval in percentage points for indexing federal spousal impoverishment standards under 42 USC 1396r-5(g) for years the federal standards are projected rather than published (0 applies the CPI-U ratio without rounding the percentage).
+values:
+  1989-01-01: 0
+
+metadata:
+  unit: /1
+  period: year
+  label: Federal Medicaid LTSS cumulative CPI percentage rounding interval
+  reference:
+    - title: 42 USC 1396r-5(g) - Indexing dollar amounts
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396r-5.htm

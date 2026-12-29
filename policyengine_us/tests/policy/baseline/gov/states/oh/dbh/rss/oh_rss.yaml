@@ -1,0 +1,723 @@
+- name: Case 1, full SSI.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    # No other income: SSI pays the 994 federal benefit rate.
+    ssi: 994
+    oh_rss_countable_income: 994
+    # 1,600 fee + 200 allowance - SSI 994 = 806.
+    oh_rss: 806
+
+- name: Case 2, non SSI Social Security.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    # SSA Monthly Statistical Snapshot, August 2026, Table 2: average
+    # disabled-worker benefit $1,635.90; 1,635.90 x 12 = 19,630.80.
+    social_security_disability: 19_630.8
+  output:
+    # 1,635.90 - 20 = 1,615.90 > 994, so no SSI.
+    ssi: 0
+    oh_rss_countable_income: 1_615.9
+    # 1,800 - 1,615.90 = 184.10.
+    oh_rss: 184.1
+
+- name: Case 3, countable income exactly at the income standard.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    oh_rss_countable_income: 1_800
+  output:
+    oh_rss_eligible: true
+    # 5160:1-5-01(E)(4)(b): income equal to the 1,800 standard is ineligible.
+    oh_rss: 0
+
+- name: Case 4, countable income one dollar below the income standard.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    oh_rss_countable_income: 1_799
+  output:
+    # 1,800 - 1,799 = 1.
+    oh_rss: 1
+
+- name: Case 5, income above threshold.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    # SSA Monthly Statistical Snapshot, August 2026, Table 2: average
+    # retired-worker benefit $2,087.52; 2,087.52 x 12 = 25,050.24.
+    social_security_retirement: 25_050.24
+  output:
+    # 2,087.52 - 20 = 2,067.52 > 994, so no SSI.
+    ssi: 0
+    oh_rss_countable_income: 2_067.52
+    # 2,067.52 > 1,800 standard.
+    oh_rss: 0
+
+- name: Case 6, earned income exclusion.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    # Ohio minimum wage $11.00 (US DOL state minimum wage table) x 5 hours
+    # x 52 weeks = 2,860.
+    employment_income: 2_860
+  output:
+    # 2,860 / 12 = 238.33; (238.33 - 20 - 65) / 2 = 76.67.
+    ssi_countable_income: 76.67
+    # 994 - 76.67 = 917.33.
+    ssi: 917.33
+    # Same exclusions: 76.67 + SSI 917.33 = 994.
+    oh_rss_countable_income: 994
+    # 1,800 - 994 = 806.
+    oh_rss: 806
+
+- name: Case 7, no care certification.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: false
+    medicaid_enrolled: true
+  output:
+    oh_rss: 0
+
+- name: Case 8, ineligible for Medicaid.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    oh_rss_medicaid_eligible: false
+  output:
+    oh_rss: 0
+
+- name: Case 9, age seventeen.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 17
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    meets_ssi_disability_criteria: true
+  output:
+    # Below the minimum age of 18 (5122-36-02(A)(1)).
+    oh_rss: 0
+
+- name: Case 10, age eighteen disabled.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 18
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    meets_ssi_disability_criteria: true
+  output:
+    # 1,600 + 200 - SSI 994 = 806.
+    oh_rss: 806
+
+- name: Case 11, not aged blind or disabled.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 40
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    oh_rss: 0
+
+- name: Case 12, resource boundary.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    ssi_countable_resources: 2_000
+  output:
+    # 2,000 <= 2,000 individual limit; 1,800 - SSI 994 = 806.
+    oh_rss: 806
+
+- name: Case 13, excess resources.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    ssi_countable_resources: 2_001
+  output:
+    # 2,001 > 2,000 individual limit.
+    oh_rss: 0
+
+- name: Case 14, out of state.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    oh_rss: 0
+
+- name: Case 15, partial first month sixteen days.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    oh_rss_partial_month_days: 16
+  output:
+    # 806 / 31 days = 26.00 a day; 26.00 x 16 days = 416.
+    oh_rss: 416
+
+- name: Case 16, zero partial-month days pays the full month.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    oh_rss_partial_month_days: 0
+  output:
+    # 0 means a full month: 1,600 + 200 - SSI 994 = 806.
+    oh_rss: 806
+
+- name: Case 17, interest and dividends excluded from RSS income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 55
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    meets_ssi_disability_criteria: true
+    # SSA Monthly Statistical Snapshot, August 2026: average disabled-worker
+    # benefit $1,635.90; $1,636 x 12 = 19,632.
+    social_security_disability: 19_632
+    # $1,200 in savings at 4% and $400 in a dividend fund at 3%.
+    bank_account_assets: 1_200
+    taxable_interest_income: 48
+    stock_assets: 400
+    qualified_dividend_income: 12
+  output:
+    oh_rss_eligible: true
+    # 20 CFR 416.1124(c)(22) excludes the 48 / 12 = 4 of interest and the
+    # 12 / 12 = 1 of dividends, leaving the 1,636 of Social Security.
+    ssi_unearned_income: 1_636
+    # 1,636 - 20 = 1,616.
+    ssi_countable_income: 1_616
+    # 994 - 1,616 < 0.
+    ssi: 0
+    # 5160:1-3-03.2(D)(2)(v) excludes them too: 1,636 - 20 = 1,616; SSI 0.
+    oh_rss_countable_income: 1_616
+    # Resources 1,200 + 400 = 1,600 <= 2,000; 1,800 - 1,616 = 184.
+    oh_rss: 184
+
+- name: Case 18, disabled working student earnings excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 20
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    meets_ssi_disability_criteria: true
+    is_full_time_college_student: true
+    # Ohio minimum wage $11.00 (US DOL state minimum wage table) x 15 hours
+    # x 52 weeks = 8,580.
+    employment_income: 8_580
+    # SSA Monthly Statistical Snapshot, August 2026: average benefit for
+    # children of deceased workers $1,181.07; $1,181 x 12 = 14,172.
+    social_security_survivors: 14_172
+  output:
+    oh_rss_eligible: true
+    # 8,580 / 12 = 715 < 2,410 monthly limit; 8,580 a year < 9,730 cap.
+    ssi_blind_or_disabled_working_student_exclusion: 715
+    # Earned 715 - 715 = 0; unearned 1,181 - 20 = 1,161.
+    ssi_countable_income: 1_161
+    # 994 - 1,161 < 0.
+    ssi: 0
+    # Same exclusion: 0 earned + (1,181 - 20) unearned + SSI 0 = 1,161.
+    oh_rss_countable_income: 1_161
+    # 1,800 - 1,161 = 639. Without the exclusion, (715 - 65) / 2 = 325 more
+    # would count and pay 314.
+    oh_rss: 639
+
+- name: Case 19, Medicaid enrollment computed by the model.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+  output:
+    # An aged SSI recipient qualifies for Ohio Medicaid with no input.
+    medicaid_enrolled: true
+    oh_rss_eligible: true
+    ssi: 994
+    # 1,600 + 200 - SSI 994 = 806.
+    oh_rss: 806
+
+# 5122-36-05 sets the fee and allowance with no cost-of-living adjustment, so
+# the 2027 SSI increase lowers RSS by the same amount.
+- name: Case 20, fixed RSS income standard with the 2027 SSI rate.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    # 2027 SSI federal benefit rate.
+    ssi: 1_029
+    # 1,600 + 200 - SSI 1,029 = 771.
+    oh_rss: 771
+
+# 42 CFR 435.232 (SPA 15-015, Attachment 2.2-A): Ohio covers people who receive
+# only a state supplement and would be eligible for SSI except for income.
+- name: Case 21, non SSI Social Security with Medicaid computed by the model.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    # Case 2's average disabled-worker benefit, with no Medicaid input.
+    social_security_disability: 19_630.8
+  output:
+    # 1,635.90 - 20 = 1,615.90 > 994, so no SSI; SSI's other criteria are met.
+    ssi: 0
+    oh_rss_eligible: true
+    # 1,800 - 1,615.90 = 184.10.
+    oh_rss: 184.1
+
+- name: Case 22, partial first month with a whole-cent daily amount from monthly income.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    # 17,249.52 / 12 = 1,437.46 a month, a payment that divides into whole
+    # cents a day.
+    social_security_retirement: 17_249.52
+    oh_rss_partial_month_days: 16
+  output:
+    # 1,437.46 - 20 = 1,417.46 > 994, so no SSI.
+    oh_rss_countable_income: 1_417.46
+    # 1,800 - 1,417.46 = 382.54; 382.54 / 31 = 12.34 a day exactly;
+    # 12.34 x 16 days = 197.44.
+    oh_rss: 197.44
+
+# OAC 5160:1-5-01(E)(2) combines spouses in the same RSS living arrangement. OAC 5160:1-3-03.2 applies one $20 exclusion: ($300 + $200 - $20) / 2 = $240 each; the third adult has $400 - $20 = $380. The $1,600 allowable fee plus $200 personal needs gives grants of $1,560, $1,560 and $1,420.
+# https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-5-01
+- name: Ohio pools only the RSS couple income
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      husband:
+        age:
+          2026: 70
+        is_tax_unit_head:
+          2026: true
+        oh_rss_eligible: true
+        ssi: 0
+        ssi_unearned_income:
+          2026: 3600
+      wife:
+        age:
+          2026: 70
+        is_tax_unit_spouse:
+          2026: true
+        oh_rss_eligible: true
+        ssi: 0
+        ssi_unearned_income:
+          2026: 2400
+      third_adult:
+        age:
+          2026: 70
+        is_tax_unit_dependent:
+          2026: true
+        oh_rss_eligible: true
+        ssi: 0
+        ssi_unearned_income:
+          2026: 4800
+    tax_units:
+      tax_unit:
+        members: [husband, wife, third_adult]
+    households:
+      household:
+        members: [husband, wife, third_adult]
+        state_code:
+          2026: OH
+  output:
+    oh_rss_countable_income: [240, 240, 380]
+    oh_rss: [1560, 1560, 1420]
+
+- name: Ohio RSS facility fee changes on July 1, 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    medicaid_enrolled: true
+    oh_rss_certified:
+      2023-06: true
+      2023-07: true
+  output:
+    ssi:
+      2023-06: 914
+      2023-07: 914
+    oh_rss:
+      # June: 1,100 facility fee + 200 personal needs allowance - 914 SSI.
+      2023-06: 386
+      # July: 1,600 facility fee + 200 personal needs allowance - 914 SSI.
+      2023-07: 886
+
+- name: Ohio RSS from January 2016
+  period: 2016-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    ssi: 733
+    # 1,100 facility fee + 200 personal needs allowance - 733 SSI = 567.
+    oh_rss: 567
+
+- name: Ohio RSS partial first month rounds the daily amount up to a dollar in January 2016
+  period: 2016-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    oh_rss_partial_month_days: 16
+  output:
+    # 567 / 31 days = 18.29, or 19 a day; 19 x 16 days = 304.
+    oh_rss: 304
+
+- name: Ohio RSS partial first month still rounds the daily amount to a dollar in May 2018
+  period: 2018-05
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: OH}
+    age: {2018: 65}
+    oh_rss_certified: true
+    medicaid_enrolled: {2018: true}
+    oh_rss_partial_month_days: 16
+  output:
+    # 750 SSI - 20 = 730; 1,300 - 730 = 570.
+    # 570 / 31 days = 18.39, or 19 a day; 19 x 16 days = 304.
+    oh_rss: 304
+
+- name: Ohio RSS partial first month rounds the daily amount to a cent in June 2018
+  period: 2018-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: OH}
+    age: {2018: 65}
+    oh_rss_certified: true
+    medicaid_enrolled: {2018: true}
+    oh_rss_partial_month_days: 16
+  output:
+    # 1,300 - 750 SSI = 550; 550 / 30 days = 18.34; 18.34 x 16 days = 293.44.
+    oh_rss: 293.44
+
+- name: Ohio RSS subtracts the $20 disregard from SSI in January 2017
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    ssi: 735
+    # 735 SSI - 20 = 715; 1,300 - 715 = 585.
+    oh_rss_countable_income: 715
+    oh_rss: 585
+
+- name: Ohio RSS subtracts one $20 disregard from Social Security and SSI together
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    social_security_retirement: 3_600
+  output:
+    # 300 a month of Social Security - 20 = 280; SSI is 735 - 280 = 455.
+    ssi: 455
+    # 300 + 455 - 20 = 735, with the disregard used once; 1,300 - 735 = 565.
+    oh_rss_countable_income: 735
+    oh_rss: 565
+
+- name: Ohio RSS disregard starts to cover SSI in August 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    medicaid_enrolled: true
+    oh_rss_certified: {2016-07: true, 2016-08: true}
+  output:
+    # July: 1,300 - 733 = 567. August: 1,300 - (733 - 20) = 587.
+    oh_rss: {2016-07: 567, 2016-08: 587}
+
+- name: Ohio RSS disregard stops covering SSI in June 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    medicaid_enrolled: true
+    oh_rss_certified: {2018-05: true, 2018-06: true}
+  output:
+    # May: 1,300 - (750 - 20) = 570. June: 1,300 - 750 = 550.
+    oh_rss: {2018-05: 570, 2018-06: 550}
+
+- name: Ohio RSS subtracts the $20 disregard from Social Security in June 2018
+  period: 2018-06
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: OH}
+    age: {2018: 65}
+    oh_rss_certified: true
+    medicaid_enrolled: {2018: true}
+    social_security_retirement: {2018: 12_000}
+  output:
+    # 1,000 - 20 = 980 > 750, so no SSI. 1,300 - 980 = 320.
+    ssi: 0
+    oh_rss: 320
+
+- name: Ohio RSS subtracts one $20 disregard from a couple's SSI in January 2017
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse1: {age: {2017: 70}, medicaid_enrolled: {2017: true}, oh_rss_certified: true}
+      spouse2: {age: {2017: 70}, medicaid_enrolled: {2017: true}, oh_rss_certified: true}
+    marital_units: {couple: {members: [spouse1, spouse2]}}
+    tax_units: {unit: {members: [spouse1, spouse2]}}
+    spm_units: {unit: {members: [spouse1, spouse2]}}
+    households: {home: {members: [spouse1, spouse2], state_code: {2017: OH}}}
+  output:
+    # 1,103 of SSI for the couple - 20 = 1,083, or 541.50 each.
+    oh_rss_countable_income: [541.5, 541.5]
+    # 1,300 - 541.50 = 758.50 each.
+    oh_rss: [758.5, 758.5]
+
+- name: Ohio RSS takes the $20 disregard from SSI before earnings in January 2017
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 65
+    oh_rss_certified: true
+    medicaid_enrolled: true
+    employment_income: 6_000
+  output:
+    # 500 a month of wages: (500 - 20 - 65) / 2 = 207.50; SSI is 735 - 207.50.
+    ssi: 527.5
+    # 527.50 - 20 = 507.50, and (500 - 65) / 2 = 217.50.
+    oh_rss_countable_income: 725
+    # 1,300 - 725 = 575.
+    oh_rss: 575
+
+- name: Ohio RSS couple with $2,600 of countable income in June 2023
+  period: 2023-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse1: {age: {2023: 70}, medicaid_enrolled: {2023: true}, oh_rss_certified: true, social_security_retirement: {2023: 15_720}}
+      spouse2: {age: {2023: 70}, medicaid_enrolled: {2023: true}, oh_rss_certified: true, social_security_retirement: {2023: 15_720}}
+    marital_units: {couple: {members: [spouse1, spouse2]}}
+    tax_units: {unit: {members: [spouse1, spouse2]}}
+    spm_units: {unit: {members: [spouse1, spouse2]}}
+    households: {home: {members: [spouse1, spouse2], state_code: {2023: OH}}}
+  output:
+    # 2 x 1,310 - 20 = 2,600, or 1,300 each. 1,300 - 1,300 = 0.
+    oh_rss_countable_income: [1300, 1300]
+    oh_rss: [0, 0]
+
+- name: Case 24, section 1619(a) recipient earning above SGA gets SSI and RSS.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    # $21,600 / 12 = $1,800 per month, above the 2026 non-blind SGA amount of $1,690.
+    employment_income: 21_600
+    ssi_section_1619a_continuing_recipient: true
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    is_ssi_disabled_only_under_section_1619a: true
+    # Countable earned income: ($1,800 - $20 - $65) / 2 = $857.50.
+    # SSI: $994 - $857.50 = $136.50.
+    ssi: 136.5
+    # 5160:1-5-01 counts SSI as income and does not bar its receipt.
+    oh_rss_eligible: true
+    # Countable income: $857.50 earned + $136.50 SSI = $994.
+    oh_rss_countable_income: 994
+    # RSS: $1,600 allowable fee + $200 personal needs allowance - $994 = $806.
+    oh_rss: 806
+
+- name: Case 25, section 1619(a) continuing recipient earning below SGA meets RSS eligibility.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: OH
+    age: 40
+    is_blind: false
+    meets_ssi_disability_criteria: true
+    # $12,000 / 12 = $1,000 per month, below the 2026 non-blind SGA amount of $1,690.
+    employment_income: 12_000
+    ssi_section_1619a_continuing_recipient: true
+    oh_rss_certified: true
+    medicaid_enrolled: true
+  output:
+    is_ssi_disabled_only_under_section_1619a: false
+    oh_rss_eligible: true
+
+- name: Ohio RSS for a retired applicant with $2,000 in resources
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 65
+    social_security_retirement: 12_168
+    oh_rss_certified: true
+    ssi_countable_resources: 2_000
+  output:
+    # $12,168 / 12 - $20 = $994. $1,800 - $994 = $806.
+    oh_rss: 806
+
+- name: Ohio RSS for a retired applicant with $2,000.01 in resources
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 65
+    social_security_retirement: 12_168
+    oh_rss_certified: true
+    ssi_countable_resources: 2_000.01
+  output:
+    # $2,000.01 - $2,000 = $0.01 over the limit, so RSS is $0.
+    oh_rss: 0
+
+- name: Ohio RSS for a blind applicant declining SSI with $2,000 in resources
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    oh_rss_certified: true
+    ssi_countable_resources: 2_000
+  output:
+    # No income or SSI. $1,800 - $0 = $1,800.
+    oh_rss: 1800
+
+- name: Ohio RSS for a blind applicant declining SSI with $2,000.01 in resources
+  period: 2026-01
+  input:
+    state_code: OH
+    age: 40
+    is_blind: true
+    takes_up_ssi_if_eligible: false
+    oh_rss_certified: true
+    ssi_countable_resources: 2_000.01
+  output:
+    # $2,000.01 - $2,000 = $0.01 over the limit, so RSS is $0.
+    oh_rss: 0
+
+- name: Ohio RSS for one certified spouse with $3,000 in combined resources
+  period: 2026-01
+  input:
+    people:
+      spouse1:
+        age: {2026: 65}
+        social_security_retirement: {2026: 9_066}
+        ssi_countable_resources: {2026: 1_500}
+        oh_rss_certified: true
+      spouse2:
+        age: {2026: 65}
+        social_security_retirement: {2026: 9_066}
+        ssi_countable_resources: {2026: 1_500}
+        oh_rss_certified: false
+    marital_units: {couple: {members: [spouse1, spouse2]}}
+    tax_units: {unit: {members: [spouse1, spouse2]}}
+    spm_units: {unit: {members: [spouse1, spouse2]}}
+    households: {home: {members: [spouse1, spouse2], state_code: {2026: OH}}}
+  output:
+    # $1,500 + $1,500 = $3,000. Only the certified spouse receives RSS.
+    # $9,066 / 12 = $755.50. $1,800 - ($755.50 - $20) = $1,064.50.
+    oh_rss: [1_064.50, 0]
+
+- name: Ohio RSS for one certified spouse with $3,000.01 in combined resources
+  period: 2026-01
+  input:
+    people:
+      spouse1:
+        age: {2026: 65}
+        social_security_retirement: {2026: 9_066}
+        ssi_countable_resources: {2026: 1_500}
+        oh_rss_certified: true
+      spouse2:
+        age: {2026: 65}
+        social_security_retirement: {2026: 9_066}
+        ssi_countable_resources: {2026: 1_500.01}
+        oh_rss_certified: false
+    marital_units: {couple: {members: [spouse1, spouse2]}}
+    tax_units: {unit: {members: [spouse1, spouse2]}}
+    spm_units: {unit: {members: [spouse1, spouse2]}}
+    households: {home: {members: [spouse1, spouse2], state_code: {2026: OH}}}
+  output:
+    # $1,500 + $1,500.01 exceeds $3,000 by $0.01, so neither spouse is paid.
+    oh_rss: [0, 0]

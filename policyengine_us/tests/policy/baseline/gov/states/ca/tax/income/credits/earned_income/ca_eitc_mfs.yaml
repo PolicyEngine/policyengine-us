@@ -1,0 +1,567 @@
+- name: Childless MFS cannot receive California or federal EITC in 2023
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+    tax_units:
+      unit:
+        members: [parent]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [parent]
+        state_code: CA
+  output:
+    ca_eitc: 0
+    eitc: 0
+    ca_yctc: 0
+
+- name: Childless MFS cannot receive California or federal EITC in 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+    tax_units:
+      unit:
+        members: [parent]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [parent]
+        state_code: CA
+  output:
+    ca_eitc: 0
+    eitc: 0
+    ca_yctc: 0
+
+- name: MFS parent without separation cannot receive CalEITC or YCTC in 2023
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+        is_separated: false
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc: 0
+    ca_yctc: 0
+    eitc: 0
+
+- name: MFS parent without separation cannot receive CalEITC or YCTC in 2025
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+        is_separated: false
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        cohabitating_spouses: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    ca_eitc: 0
+    ca_yctc: 0
+    eitc: 0
+
+- name: MFS parent living apart for the last six months qualifies in 2023
+  period: 2023
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    eitc_marital_eligible: true
+    eitc_eligible: true
+    ca_eitc_eligible: true
+    eitc: 2_937.26
+    ca_eitc: 1_304.835
+    ca_yctc: 1_117
+
+- name: MFS parent with legal separation and separate year-end households qualifies in 2025
+  period: 2025
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        eitc_legal_separation_and_apart_at_year_end: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    eitc_marital_eligible: true
+    eitc_eligible: true
+    ca_eitc_eligible: true
+    eitc: 2_937.26
+    ca_eitc: 1_548.173
+    ca_yctc: 1_189
+
+- name: Childless MFS remains ineligible even with both separation facts
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+    tax_units:
+      unit:
+        members: [parent]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+        eitc_legal_separation_and_apart_at_year_end: true
+    households:
+      household:
+        members: [parent]
+        state_code: CA
+  output:
+    eitc_marital_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+    eitc: 0
+
+- name: A child who did not live with the MFS filer for more than half the year cannot enable the exception
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+        eitc_legal_separation_and_apart_at_year_end: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    eitc_marital_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+    eitc: 0
+
+- name: A qualifying child without a valid SSN still satisfies the MFS exception
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        ssn_card_type: NONE
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    is_eitc_qualifying_child: [false, true]
+    eitc_child_count: 0
+    eitc_marital_eligible: true
+    eitc_eligible: true
+    ca_eitc_eligible: true
+    ca_yctc: 1_189
+
+- name: CalEITC and the federal zero-child credit both reach a separated parent aged 20 whose child lacks an SSN
+  # The child without an SSN meets the federal separated-spouse exception
+  # (IRC 32(d)(2)(B), counted before identification) and, from 2021,
+  # establishes federal eligibility without the childless age test
+  # (32(c)(1)(A)(i)), but stays out of the amount (32(c)(3)(D)). Federal
+  # zero-child 2025: min(649, 0.0765 x 8,639 = 660.88) = 649, below the
+  # 10,620 phase-out start. CalEITC applies its own rules and is unchanged.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 20
+        employment_income: 8_639
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        ssn_card_type: NONE
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        eitc_legal_separation_and_apart_at_year_end: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    eitc_child_count: 0
+    eitc_marital_eligible: true
+    eitc_eligible: true
+    eitc: 649
+    ca_eitc_eligible: true
+    ca_yctc: 1_189
+
+- name: CalEITC does not import the federal filer's SSN restriction
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8_639
+        ssn_card_type: NONE
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        eitc_legal_separation_and_apart_at_year_end: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    eitc_marital_eligible: true
+    eitc_eligible: false
+    ca_eitc_eligible: true
+    ca_yctc: 1_189
+
+- name: Zero earnings do not bypass the YCTC marital eligibility requirement
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 0
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    eitc_marital_eligible: false
+    ca_eitc_eligible: false
+    ca_eitc: 0
+    ca_yctc: 0
+
+- name: Zero earnings preserve YCTC for an MFS parent satisfying the separation exception
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 0
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+    tax_units:
+      unit:
+        members: [parent, child]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    eitc_marital_eligible: true
+    ca_eitc_eligible: true
+    ca_eitc: 0
+    ca_yctc: 1_189
+
+# With wages of $10,000 and one child the credit is
+# 85% × 34% × ($6,998 - ($10,000 - $6,998)) = $1,154.84.
+# The final phase-out starts only near $11,800.
+# The fourth return doesn't say whether the partners lived apart, so it keeps
+# the young child credit that a return without ca_separate_return gets.
+- name: Separate California parents must also meet the living apart test
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, employment_income: 10_000}
+      b: {age: 30, employment_income: 10_000}
+      c: {age: 30, employment_income: 10_000}
+      d: {age: 30, short_term_capital_gains: -35_640}
+      ca: {age: 3}
+      cb: {age: 3}
+      cc: {age: 3}
+      cd: {age: 3}
+    tax_units:
+      together:
+        members: [a, ca]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: false
+      apart:
+        members: [b, cb]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+      single:
+        members: [c, cc]
+        filing_status: SINGLE
+      omitted:
+        members: [d, cd]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+    households:
+      first: {members: [a, ca], state_code: CA}
+      second: {members: [b, cb], state_code: CA}
+      third: {members: [c, cc], state_code: CA}
+      fourth: {members: [d, cd], state_code: CA}
+  output:
+    ca_eitc_eligible: [false, true, true, true]
+    ca_eitc: [0, 1_154.84, 1_154.84, 0]
+    ca_yctc: [0, 1_189, 1_189, 1_189]
+
+# A parent with wages of $10,000, a child of 3 and a separate California return.
+# The credit for 2025 is worked out above. For 2026 it is
+# 85% × 34% × ($7,236 - ($10,000 - $7,236)) = $1,292.41.
+- name: Separate California parent who leaves living apart blank keeps CalEITC in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 10_000}
+      child: {age: 3}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_eitc_eligible: true
+    ca_eitc: 1_154.84
+
+# These are the values that a website stores for entries that nobody filled in.
+- name: Separate California parent with the default of each living apart entry keeps CalEITC in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 10_000, is_separated: false}
+      child: {age: 3}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        ca_federal_agi_adjustment: 0
+        eitc_spouses_lived_apart_last_six_months: null
+        eitc_legal_separation_and_apart_at_year_end: false
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_eitc_eligible: true
+    ca_eitc: 1_154.84
+
+- name: Separate California parent who enters that the partners lived together gets no CalEITC in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 10_000}
+      child: {age: 3}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: false
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_eitc_eligible: false
+    ca_eitc: 0
+
+- name: Living apart entries of separate California parents reach no other return in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, employment_income: 10_000}
+      b: {age: 30, employment_income: 10_000}
+      c: {age: 30, employment_income: 10_000}
+      ca: {age: 3}
+      cb: {age: 3}
+      cc: {age: 3}
+    tax_units:
+      blank:
+        members: [a, ca]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+      together:
+        members: [b, cb]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: false
+      apart:
+        members: [c, cc]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      first: {members: [a, ca], state_code: CA}
+      second: {members: [b, cb], state_code: CA}
+      third: {members: [c, cc], state_code: CA}
+  output:
+    ca_eitc_eligible: [true, false, true]
+    ca_eitc: [1_154.84, 0, 1_154.84]
+
+- name: Separate California parent who leaves living apart blank keeps CalEITC in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 10_000}
+      child: {age: 3}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_eitc_eligible: true
+    ca_eitc: 1_292.41
+
+# These are the values that a website stores for entries that nobody filled in.
+- name: Separate California parent with the default of each living apart entry keeps CalEITC in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 10_000, is_separated: false}
+      child: {age: 3}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        ca_federal_agi_adjustment: 0
+        eitc_spouses_lived_apart_last_six_months: null
+        eitc_legal_separation_and_apart_at_year_end: false
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_eitc_eligible: true
+    ca_eitc: 1_292.41
+
+- name: Separate California parent who enters that the partners lived together gets no CalEITC in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 10_000}
+      child: {age: 3}
+    tax_units:
+      separate_return:
+        members: [parent, child]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: false
+    households:
+      home: {members: [parent, child], state_code: CA}
+  output:
+    ca_eitc_eligible: false
+    ca_eitc: 0
+
+- name: Living apart entries of separate California parents reach no other return in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 30, employment_income: 10_000}
+      b: {age: 30, employment_income: 10_000}
+      c: {age: 30, employment_income: 10_000}
+      ca: {age: 3}
+      cb: {age: 3}
+      cc: {age: 3}
+    tax_units:
+      blank:
+        members: [a, ca]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+      together:
+        members: [b, cb]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: false
+      apart:
+        members: [c, cc]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: true
+    households:
+      first: {members: [a, ca], state_code: CA}
+      second: {members: [b, cb], state_code: CA}
+      third: {members: [c, cc], state_code: CA}
+  output:
+    ca_eitc_eligible: [true, false, true]
+    ca_eitc: [1_292.41, 0, 1_292.41]

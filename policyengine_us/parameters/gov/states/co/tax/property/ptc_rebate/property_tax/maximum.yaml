@@ -1,0 +1,20 @@
+description: Colorado provides up to this property tax grant, before the income phase-out, under the Property Tax/Rent/Heat Rebate program.
+values:
+  2023-01-01: 872
+  2024-01-01: 905
+  # The Department of Revenue publishes only the 2025 combined maximum of
+  # 1_178. This is the 2024 amount adjusted for inflation under (2)(d), using
+  # the factor implied by the published 2025 income limits; with the heat
+  # maximum it sums to 1_178.
+  2025-01-01: 924
+metadata:
+  unit: currency-USD
+  period: year
+  label: Colorado PTC rebate maximum property tax grant
+  reference:
+    - title: C.R.S. 39-31-101(2)(d), as amended by HB24-1268
+      href: https://content.leg.colorado.gov/sites/default/files/documents/2024A/bills/sl/2024a_sl_475.pdf#page=3
+    - title: Colorado Department of Revenue, PTC updates to the Commission on Property Tax, March 7, 2025, 2024 PTC grant and income amounts
+      href: https://leg.colorado.gov/summary_attachments/67/download#page=9
+    - title: Colorado Department of Revenue, Property Tax/Rent/Heat Credit (PTC) Rebate, 2025 maximum rebate
+      href: https://tax.colorado.gov/PTC-rebate

@@ -8,12 +8,14 @@ class ca_amti(Variable):
     defined_for = StateCode.CA
     unit = USD
     definition_period = YEAR
-    reference = "https://www.ftb.ca.gov/forms/2022/2022-540-p.pdf"
+    reference = (
+        "https://www.ftb.ca.gov/forms/2022/2022-540-p.pdf#page=1",
+        "https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html",
+    )
 
     def formula(tax_unit, period, parameters):
-        filing_status = tax_unit("filing_status", period)
+        filing_status = tax_unit("ca_filing_status", period)
         p = parameters(period).gov.states.ca.tax.income.amt.exemption
-        p_us = parameters(period).gov.irs.income.amt.capital_gains
 
         amti_before_ded = tax_unit("ca_pre_exemption_amti", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
@@ -24,7 +26,7 @@ class ca_amti(Variable):
         # Line 3
         reduced_amti = max_(amti_before_ded - maximum_exemption, 0)
         # Line 4
-        reduced_amti_rate = reduced_amti * p_us.capital_gain_excess_tax_rate
+        reduced_amti_rate = reduced_amti * p.phase_out_rate
         # Line 5
         separate_amti_calc = min_(reduced_amti_rate, p.amount[filing_status])
 

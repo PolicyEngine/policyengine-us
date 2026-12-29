@@ -16,8 +16,8 @@ class wi_shares_time_category(Variable):
     label = "Wisconsin Shares authorization time category"
     defined_for = StateCode.WI
     reference = (
+        # PDF pages 111,155
         "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=111",
-        "https://dcf.wisconsin.gov/wisconsin-shares/wisconsin-shares-handbook-july-2026#page=155",
     )
 
     def formula(person, period, parameters):

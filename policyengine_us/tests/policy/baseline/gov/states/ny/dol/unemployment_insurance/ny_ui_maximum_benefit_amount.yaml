@@ -1,0 +1,12 @@
+- name: Twenty-six times weekly rate
+  # $200 * 26 = $5,200.
+  period: 2026
+  input:
+    state_code: NY
+    ny_ui_high_quarter_wages: 5_200
+    ny_ui_second_high_quarter_wages: 5_200
+    ny_ui_base_period_wages: 10_400
+    ny_ui_quarters_with_wages: 2
+  output:
+    ny_ui_weekly_benefit_amount: 200
+    ny_ui_maximum_benefit_amount: 5_200

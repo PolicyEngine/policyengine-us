@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as period_
 from policyengine_core.periods import instant
+from policyengine_us.reforms.credit_order import set_personal_credit_order
 
 
 def non_refundable_ss_credit_reform() -> Reform:
@@ -38,8 +39,12 @@ def non_refundable_ss_credit_reform() -> Reform:
         unit = "/1"
 
         def formula(tax_unit, period, parameters):
-            # compute taxable income that is taxed at the main rates
-            full_taxable_income = tax_unit("taxable_income", period)
+            # compute taxable income that is taxed at the main rates; a
+            # taxpayer excluding foreign earned income adds the excluded
+            # amount back (26 U.S.C. 911(f)(1)(A))
+            full_taxable_income = tax_unit(
+                "taxable_income_plus_section_911_exclusion", period
+            )
             cg_exclusion = tax_unit(
                 "capital_gains_excluded_from_taxable_income", period
             )
@@ -84,22 +89,25 @@ def non_refundable_ss_credit_reform() -> Reform:
             return highest_rate
 
     def modify_parameters(parameters):
-        parameters.gov.irs.credits.non_refundable.update(
-            start=instant("2026-01-01"),
-            value=[
-                "foreign_tax_credit",
-                "cdcc",
-                "non_refundable_american_opportunity_credit",
-                "lifetime_learning_credit",
-                "savers_credit",
-                "residential_clean_energy_credit",
-                "energy_efficient_home_improvement_credit",
-                "elderly_disabled_credit",
-                "new_clean_vehicle_credit",
-                "used_clean_vehicle_credit",
-                "non_refundable_ctc",
-                "ss_credit",
-            ],
+        # The baseline order of gov.irs.credits.non_refundable, with the
+        # Social Security credit after the other credits that precede the
+        # Child Tax Credit. It precedes the CTC and, like every credit, the
+        # residential clean energy credit (26 U.S.C. 25D(c)).
+        credits_before_ctc = [
+            "foreign_tax_credit",
+            "cdcc",
+            "elderly_disabled_credit",
+            "non_refundable_american_opportunity_credit",
+            "lifetime_learning_credit",
+            "savers_credit",
+            "energy_efficient_home_improvement_credit",
+            "used_clean_vehicle_credit",
+            "new_clean_vehicle_credit",
+            "ss_credit",
+        ]
+        credits = parameters.gov.irs.credits
+        set_personal_credit_order(
+            credits, credits_before_ctc, start=instant("2026-01-01")
         )
         return parameters
 
@@ -126,9 +134,9 @@ def create_non_refundable_ss_credit_reform(parameters, period, bypass: bool = Fa
     current_period = period_(period)
     reform_active = False
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if parameter(current_period).in_effect:
-            # If in any of the next five years, the boolean is true,
+            # If in any year of the lookahead window, the boolean is true,
             # set the boolean reform_active to true, and stop the check,
             # i.e., assume the reform is active in all subsequent years.
             reform_active = True

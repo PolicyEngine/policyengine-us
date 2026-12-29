@@ -1,7 +1,9 @@
 description: Wisconsin excludes this amount of vehicle equity from countable resources under the Wisconsin Works program.
 
 values:
-  1997-05-01: 10_000
+  # No grant existed before September 1997. January lets the annual
+  # countable resources calculation run for those first four months.
+  1997-01-01: 10_000
 
 metadata:
   unit: currency-USD
@@ -11,4 +13,4 @@ metadata:
     - title: W-2 Manual 3.3.4 - Counting Assets
       href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/03/03.3.4_COUNTING_ASSETS.htm
     - title: Wisconsin Administrative Code DCF 101.09(3)(b)
-      href: https://docs.legis.wisconsin.gov/code/admin_code/dcf/101_199/101/09/3/b
+      href: https://docs.legis.wisconsin.gov/code/register/2021/790b/insert/dcf101.pdf#page=5

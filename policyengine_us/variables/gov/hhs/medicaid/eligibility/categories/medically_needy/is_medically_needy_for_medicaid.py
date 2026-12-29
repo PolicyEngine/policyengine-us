@@ -15,41 +15,27 @@ class is_medically_needy_for_medicaid(Variable):
         "administration beyond the annual expense proxy."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/part-435/subpart-D"
+    reference = (
+        "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-D",
+        "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(i)",
+        "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
+        "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
+        "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
+        # Virginia M0530.300-301, PDF pages 83-85.
+        "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
+    )
 
     def formula(person, period, parameters):
-        in_category = person("is_in_medicaid_medically_needy_category", period)
-        is_aged_blind_or_disabled = person("is_ssi_aged_blind_disabled", period)
-        personal_income = person("ssi_countable_income", period)
-        medical_expenses = person("medicaid_medically_needy_medical_expenses", period)
-        personal_assets = person("ssi_countable_resources", period)
-        tax_unit = person.tax_unit
-        income = tax_unit.sum(personal_income - medical_expenses)
-        assets = tax_unit.sum(personal_assets)
+        meets_limits = person("meets_medicaid_medically_needy_limits", period)
         ma = parameters(period).gov.hhs.medicaid
-        mn = ma.eligibility.categories.medically_needy
-        is_joint = person.tax_unit("tax_unit_is_joint", period)
-        state = person.household("state_code_str", period)
-        income_limit = MONTHS_IN_YEAR * where(
-            is_joint,
-            mn.limit.income.couple[state],
-            mn.limit.income.individual[state],
-        )
-        asset_limit = where(
-            is_joint,
-            mn.limit.assets.couple[state],
-            mn.limit.assets.individual[state],
-        )
-        under_limits = (income <= income_limit) & (assets <= asset_limit)
         other_categories = [
             category
             for category in ma.eligibility.categories.covered
-            if category != "is_medically_needy_for_medicaid"
+            if category
+            not in (
+                "is_medically_needy_for_medicaid",
+                "is_transitional_for_medicaid",
+            )
         ]
         not_in_other_pathway = add(person, period, other_categories) == 0
-        return (
-            is_aged_blind_or_disabled
-            & in_category
-            & not_in_other_pathway
-            & under_limits
-        )
+        return meets_limits & not_in_other_pathway

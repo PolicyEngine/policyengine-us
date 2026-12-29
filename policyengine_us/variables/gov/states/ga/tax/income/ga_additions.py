@@ -8,9 +8,11 @@ class ga_additions(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://houpl.org/wp-content/uploads/2023/01/2022-IT-511_Individual_Income_Tax_-Booklet-compressed.pdf#page=14"
-        "https://www.zillionforms.com/2021/I2122607361.PDF#page14"
+        "https://dor.georgia.gov/document/document/2022-it-511-individual-income-tax-booklet/download#page=15",
+        "https://www.zillionforms.com/2021/I2122607361.PDF#page14",
     )
     defined_for = StateCode.GA
 
-    adds = "gov.states.ga.tax.income.additions.additions"
+    def formula(tax_unit, period, parameters):
+        p = parameters(period).gov.states.ga.tax.income.additions
+        return tax_unit_non_dep_add(tax_unit, period, p.additions)

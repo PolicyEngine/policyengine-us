@@ -1,0 +1,35 @@
+description: Mississippi sets these income bands for an eligible household of 18 members under the Low Income Home Energy Assistance Program.
+brackets:
+  - threshold:
+      2025-10-01: -.inf
+    amount:
+      2025-10-01: 1
+  - threshold:
+      2025-10-01: 27_288
+      2026-10-01: 28_130
+    amount:
+      2025-10-01: 2
+  - threshold:
+      2025-10-01: 54_575
+      2026-10-01: 56_260
+    amount:
+      2025-10-01: 3
+  # The FY2026 matrix prints no band above 84,849, below the size-18 income limit of
+  # 86,392. Zero denotes an interval not covered by the published matrix.
+  # The FY2027 matrix prints three bands for this size, so .inf retires this bracket.
+  - threshold:
+      2025-10-01: 84_849
+      2026-10-01: .inf
+    amount:
+      2025-10-01: 0
+metadata:
+  type: single_amount
+  threshold_unit: currency-USD
+  amount_unit: /1
+  period: year
+  label: Mississippi LIHEAP income bands for household size 18
+  reference:
+    - title: Mississippi FY2026 benefit matrix, household size 18, page 6
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/MS_BenefitMatrix_Heat-Cool_2026.pdf#page=6
+    - title: Mississippi FY2027 LIHEAP State Plan, 2027 LIHEAP Benefit Matrix, household size 18
+      href: https://www.mdhs.ms.gov/wp-content/uploads/2026/10/FY-2027-LIHEAP-State-Plan-Final-Unmarked.pdf#page=52

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
 
 
 class md_montgomery_eitc(Variable):
@@ -7,9 +8,7 @@ class md_montgomery_eitc(Variable):
     label = "Montgomery County, Maryland EITC"
     unit = USD
     definition_period = YEAR
-    reference = (
-        "https://www3.montgomerycountymd.gov/311/Solutions.aspx?SolutionId=1-4DAM0I"
-    )
+    reference = "https://www2.montgomerycountymd.gov/mcgportalapps/Press_Detail.aspx?Item_ID=44684"
     defined_for = StateCode.MD
 
     def formula(tax_unit, period, parameters):
@@ -18,7 +17,7 @@ class md_montgomery_eitc(Variable):
         ).gov.local.md.montgomery_county.tax.income.credits.eitc.refundable
 
         # Check whether unit is in montgomery county
-        county = tax_unit.household("county_str", period)
+        county = md_county_str(tax_unit.household, period)
         in_montgomery = county == "MONTGOMERY_COUNTY_MD"
 
         # state EITC

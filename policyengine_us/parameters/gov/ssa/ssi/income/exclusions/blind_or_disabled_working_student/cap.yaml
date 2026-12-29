@@ -25,6 +25,7 @@ values:
   2024-01-01: 9_230
   2025-01-01: 9_460
   2026-01-01: 9_730
+  2027-01-01: 10_080
 metadata:
   uprating:
     parameter: gov.ssa.uprating
@@ -36,7 +37,7 @@ metadata:
   period: year
   reference:
     - title: 20 CFR § 416.1112 - Earned income we do not count.
-      href: https://www.law.cornell.edu/cfr/text/20/416.1112#c_3
+      href: https://www.ecfr.gov/current/title-20/section-416.1112#p-416.1112(c)(3)
     - title: 2011 Annual Report of the SSI Program - B. INCOME AND RESOURCE EXCLUSIONS
       href: https://www.ssa.gov/oact/ssir/SSI11/Exclusions.html#39619
     - title: 2012 Annual Report of the SSI Program - B. INCOME AND RESOURCE EXCLUSIONS
@@ -67,3 +68,5 @@ metadata:
       href: https://www.ssa.gov/OACT/ssir/SSI24/V_E_WorkIncentives.html
     - title: Student Earned Income Exclusion for SSI
       href: https://www.ssa.gov/oact/cola/studentEIE.html
+    - title: 2027 Cost-of-Living Adjustment (COLA) Fact Sheet
+      href: https://www.ssa.gov/news/en/cola/factsheets/2027.html

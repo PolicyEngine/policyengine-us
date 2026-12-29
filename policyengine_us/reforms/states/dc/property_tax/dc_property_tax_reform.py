@@ -10,8 +10,8 @@ def create_dc_property_tax_credit() -> Reform:
         unit = USD
         definition_period = YEAR
         reference = (
-            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=49"
-            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=47"
+            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=49",
+            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=47",
         )
         defined_for = "takes_up_dc_ptc"
 
@@ -22,12 +22,15 @@ def create_dc_property_tax_credit() -> Reform:
             # Income based eligibility criteria does not apply when the credit
             # is phased out.
             eligible = tax_unit("dc_ptc_eligible", period)
+            # The reform keeps D.C. Code 47-1806.06(k): no credit through a
+            # claimant who was a dependent, unless 65 or older.
+            has_claimant = tax_unit("dc_ptc_has_eligible_claimant", period)
             if p.phase_out.applies:
                 income_limit = tax_unit("dc_ptc_income_limit", period)
                 income = tax_unit("adjusted_gross_income", period)
                 income_excess = max_(0, income - income_limit)
-                return max_(0, amount - p.phase_out.rate * income_excess)
-            return amount * eligible
+                return max_(0, amount - p.phase_out.rate * income_excess) * has_claimant
+            return amount * eligible * has_claimant
 
     class dc_ptc_eligible(Variable):
         value_type = bool
@@ -35,8 +38,8 @@ def create_dc_property_tax_credit() -> Reform:
         label = "DC property tax credit eligible"
         definition_period = YEAR
         reference = (
-            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=49"
-            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=47"
+            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=49",
+            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=47",
         )
         defined_for = StateCode.DC
 
@@ -52,8 +55,8 @@ def create_dc_property_tax_credit() -> Reform:
         label = "DC property tax credit income limit"
         definition_period = YEAR
         reference = (
-            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=49"
-            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=47"
+            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=49",
+            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=47",
         )
         defined_for = StateCode.DC
 
@@ -73,8 +76,8 @@ def create_dc_property_tax_credit() -> Reform:
         label = "DC property tax credit elderly head or spouse present"
         definition_period = YEAR
         reference = (
-            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=49"
-            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=47"
+            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=49",
+            "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=47",
         )
         defined_for = StateCode.DC
 
@@ -104,7 +107,7 @@ def create_dc_property_tax_credit_reform(parameters, period, bypass: bool = Fals
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

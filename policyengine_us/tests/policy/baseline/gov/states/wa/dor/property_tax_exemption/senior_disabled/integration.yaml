@@ -2,13 +2,14 @@
 # Property Tax Exemption (RCW 84.36.379-389; WAC 458-16A-100..150).
 #
 # Eligibility: someone who is the tax-unit head (or spouse in a joint return)
-# satisfies the age threshold (62 pre-2020, 61 from 2020) OR is_disabled;
+# satisfies the age threshold (62 at collection-year end), retired from regular
+# gainful employment by reason of disability, or the disabled veteran pathway;
 # the tax unit owns an occupied residence (real_estate_taxes > 0);
 # combined disposable income (annual) <= Tier 3 threshold for the household's county.
 #
 # Combined disposable income (RCW 84.36.383):
 #   add-backs: AGI + tax_exempt_pension_income + military_basic_pay
-#              + tax_exempt_social_security + tax_exempt_interest_income
+#              + wa_pte_tax_exempt_social_security + tax_exempt_interest_income
 #              + wa_pte_cotenant_disposable_income (occupying cotenants' AGI)
 #              (veterans_benefits omitted — statute excludes VA disability,
 #              DIC, attendant-care, medical-aid; our aggregate is dominated
@@ -61,13 +62,14 @@
     wa_pte_tier: 1
     wa_senior_disabled_property_tax_exemption: 5_184
 
-- name: Case 2, eligible disabled person under age threshold qualifies for Tier 1.
+- name: Case 2, person under age threshold retired by reason of disability qualifies for Tier 1.
   period: 2024
   input:
     people:
       person1:
         age: 45
         is_disabled: true
+        wa_pte_retired_due_to_disability: true
         real_estate_taxes: 4_800
         assessed_property_value: 500_000
     tax_units:
@@ -426,3 +428,96 @@
     wa_pte_combined_disposable_income: 67_500
     wa_pte_tier: 1
     wa_senior_disabled_property_tax_exemption: 5_340
+
+- name: Case 15, an owner aged 61 in collection year 2024 does not qualify by age.
+  period: 2024
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 61
+    real_estate_taxes: 5_000
+    assessed_property_value: 500_000
+    adjusted_gross_income: 25_000
+    is_veteran: false
+    wa_pte_retired_due_to_disability: false
+  output:
+    # 61 - 1 = 60 at December 31, 2023; compare with the filing-year minimum of 61.
+    # Eligible Tier 1 amount: 5,000 x 0.30 + 500,000 x 0.60 x 0.007 = 3,600.
+    # Regular rate = 5,000 x 0.70 / 500,000 = 0.007; no eligibility gives zero.
+    wa_pte_categorical_eligible: false
+    wa_pte_eligible: false
+    wa_senior_disabled_property_tax_exemption: 0
+
+- name: Case 16, an owner aged 62 in collection year 2024 qualifies by age.
+  period: 2024
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 62
+    real_estate_taxes: 5_000
+    assessed_property_value: 500_000
+    adjusted_gross_income: 25_000
+    is_veteran: false
+    wa_pte_retired_due_to_disability: false
+  output:
+    # 62 - 1 = 61 at December 31, 2023; compare with the filing-year minimum of 61.
+    # Eligible Tier 1 amount: 5,000 x 0.30 + 500,000 x 0.60 x 0.007 = 3,600.
+    # Regular rate = 5,000 x 0.70 / 500,000 = 0.007.
+    wa_pte_categorical_eligible: true
+    wa_pte_eligible: true
+    wa_senior_disabled_property_tax_exemption: 3_600
+
+- name: Case 17, an entered untaxed total below a grandchild's benefits is the owner's own.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 6_000
+      grandchild:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [owner, grandchild]
+        adjusted_gross_income: 59_000
+        tax_exempt_social_security: 3_000
+    households:
+      household:
+        members: [owner, grandchild]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    wa_pte_tax_exempt_social_security: 3_000
+
+# The home of case 17 with an assessed value. Income is 59,000 + 3,000 = 62,000,
+# between the King County limits of 60,000 and 72,000. Of the 6,000 tax, 30% or
+# 1,800 is fully exempt. The rest is 4,200 / 700,000 = 0.006 of the value, on
+# 70,000 of it: 420. Together 2,220.
+- name: Case 18, an entered untaxed total counts toward the second income limit.
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 6_000
+        assessed_property_value: 700_000
+        medicare_part_b_premium: 0
+      grandchild:
+        age: 10
+        is_tax_unit_dependent: true
+        social_security_survivors: 12_000
+    tax_units:
+      tax_unit:
+        members: [owner, grandchild]
+        adjusted_gross_income: 59_000
+        tax_exempt_social_security: 3_000
+    households:
+      household:
+        members: [owner, grandchild]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    wa_pte_combined_disposable_income: 62_000
+    wa_senior_disabled_property_tax_exemption: 2_220

@@ -15,3 +15,561 @@
      state_code: NC
   output:
     nc_military_retirement_deduction: 0
+
+# G.S. 105-153.5(b) allows only items included in the taxpayer's adjusted gross
+# income, and (b)(5a)a. only the pay of a retired member with 20 years of
+# service or a medical retirement. A tax unit dependent's pay is not in the
+# filer's federal AGI (the dependent files their own return).
+
+- name: A dependent's military retirement pay is not deducted from the filer's income.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 45
+        employment_income: 60_000
+      person2:
+        # An elderly parent claimed as a qualifying relative.
+        age: 80
+        is_tax_unit_dependent: true
+        years_in_military: 25
+        military_retirement_pay: 4_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    nc_military_retirement_deduction: 0
+
+- name: The head's qualifying pay is deducted and the dependent's is not.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        years_in_military: 22
+        military_retirement_pay: 20_000
+      person2:
+        age: 78
+        is_tax_unit_dependent: true
+        years_in_military: 20
+        military_retirement_pay: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    nc_military_retirement_deduction: 20_000
+
+- name: A spouse's pay counts only if the spouse meets the service test.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        years_in_military: 20
+        military_retirement_pay: 20_000
+      person2:
+        age: 48
+        years_in_military: 4
+        military_retirement_pay: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # The spouse served 4 years and was not medically retired.
+    nc_military_retirement_deduction: 20_000
+
+# G.S. 105-153.5(b)(5a)b. also allows Survivor Benefit Plan payments to the
+# beneficiary of a retired member who meets the (5a)a. test. Eligibility turns
+# on the deceased member's service, recorded as
+# nc_military_retirement_survivor_eligible, not on the beneficiary's own.
+
+- name: A spouse's qualifying survivor benefits are deducted with the retiree's own pay.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 60_000
+        years_in_military: 20
+        military_retirement_pay: 20_000
+      person2:
+        # A civilian spouse receiving Survivor Benefit Plan payments as the
+        # beneficiary of a former spouse who retired after 20 years.
+        age: 48
+        military_retirement_pay: 10_000
+        nc_military_retirement_survivor_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    nc_military_retirement_deduction: 30_000
+    adjusted_gross_income: 90_000
+    # (90,000 AGI - 30,000 military deduction - 25,500 joint standard
+    # deduction) * 4.25%. Dropping the spouse's SBP increases tax by $425.
+    nc_income_tax: 1_466.25
+
+- name: Qualifying survivor benefits do not make an early retiree's own pay deductible.
+  period: 2025
+  input:
+    age: 50
+    years_in_military: 15
+    is_permanently_disabled_veteran: false
+    military_retirement_pay: 20_000
+    # The deceased member met the service test, but the recipient does not.
+    military_retirement_pay_survivors: 10_000
+    nc_military_retirement_survivor_eligible: true
+    state_code: NC
+  output:
+    adjusted_gross_income: 30_000
+    nc_military_retirement_deduction: 10_000
+
+- name: Explicit own-pay eligibility is preserved with separate nonqualifying survivor benefits.
+  period: 2025
+  input:
+    age: 50
+    military_retirement_pay: 20_000
+    military_retirement_pay_survivors: 10_000
+    # The caller supplies own-pay eligibility instead of service inputs.
+    nc_military_retirement_deduction_eligible: true
+    nc_military_retirement_survivor_eligible: false
+    state_code: NC
+  output:
+    adjusted_gross_income: 30_000
+    nc_military_retirement_deduction: 20_000
+
+- name: Explicit ineligibility is preserved when another filer qualifies and survivor pay is separate.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        military_retirement_pay: 20_000
+        nc_military_retirement_deduction_eligible: true
+      person2:
+        age: 48
+        years_in_military: 20
+        military_retirement_pay: 10_000
+        military_retirement_pay_survivors: 5_000
+        # The head opens the unit's gate, but the spouse's explicit false
+        # input must not be overridden by recomputing their service test.
+        nc_military_retirement_deduction_eligible: false
+        nc_military_retirement_survivor_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    adjusted_gross_income: 35_000
+    nc_military_retirement_deduction: 20_000
+
+- name: Survivor benefits from a member who did not qualify are not deducted.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        years_in_military: 20
+        military_retirement_pay: 20_000
+      person2:
+        age: 48
+        military_retirement_pay_survivors: 10_000
+        nc_military_retirement_survivor_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    nc_military_retirement_deduction: 20_000
+
+- name: A surviving spouse filing alone deducts qualifying survivor benefits recorded separately.
+  period: 2025
+  input:
+    age: 70
+    military_retirement_pay_survivors: 12_000
+    nc_military_retirement_survivor_eligible: true
+    state_code: NC
+  output:
+    nc_military_retirement_deduction: 12_000
+
+- name: Survivor benefits recorded separately are not deducted without a qualifying member.
+  period: 2025
+  input:
+    age: 70
+    years_in_military: 20
+    military_retirement_pay_survivors: 12_000
+    nc_military_retirement_survivor_eligible: false
+    state_code: NC
+  output:
+    # The filer's own service does not make another member's survivor
+    # benefits deductible.
+    nc_military_retirement_deduction: 0
+
+- name: A dependent child's qualifying survivor benefits are not deducted from the filer's income.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+      person2:
+        age: 12
+        is_tax_unit_dependent: true
+        military_retirement_pay_survivors: 6_000
+        nc_military_retirement_survivor_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit1:
+        members: [person1]
+      marital_unit2:
+        members: [person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    nc_military_retirement_deduction: 0
+
+- name: Explicit ineligibility excludes survivor pay even when another filer qualifies.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 50
+        years_in_military: 20
+        military_retirement_pay: 20_000
+        # Supplying the spouse's eligibility makes this variable an input
+        # for every member, so also supply the qualifying head's value.
+        nc_military_retirement_deduction_eligible: true
+      person2:
+        age: 48
+        military_retirement_pay_survivors: 5_000
+        # The head opens the unit's gate, but the spouse's explicit false
+        # must also exclude separately recorded survivor benefits.
+        nc_military_retirement_deduction_eligible: false
+        nc_military_retirement_survivor_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    adjusted_gross_income: 25_000
+    nc_military_retirement_deduction: 20_000
+
+- name: Qualifying military pay reduces 2021 taxable income once
+  period: 2021
+  input:
+    state_code: NC
+    filing_status: SINGLE
+    age: 60
+    years_in_military: 22
+    military_retirement_pay: 30_000
+    adjusted_gross_income: 70_750
+  output:
+    nc_military_retirement_deduction: 30_000
+    nc_deductions: 40_750
+    nc_taxable_income: 30_000
+    nc_income_tax_before_credits: 1_575
+
+- name: Military pay doesn't reduce 2020 taxable income, the year before the deduction began
+  period: 2020
+  input:
+    state_code: NC
+    filing_status: SINGLE
+    age: 60
+    years_in_military: 22
+    military_retirement_pay: 30_000
+    adjusted_gross_income: 70_750
+  output:
+    # 70,750 - 10,750 standard deduction = 60,000, taxed at 5.25%.
+    nc_deductions: 10_750
+    nc_taxable_income: 60_000
+    nc_income_tax_before_credits: 3_150
+
+# Homes that enter the retired pay and no years of service. Nobody who draws
+# retired pay served zero years, so 0 means "not entered" and the condition of
+# G.S. 105-153.5(b)(5a)a. counts as met. Entered years still decide.
+
+- name: A retiree who enters only the pay owes no 2025 tax.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    military_retirement_pay: 40_000
+    state_code: NC
+  output:
+    # 40,000 - 40,000 leaves nothing above the 12,750 standard deduction.
+    # Without the deduction: (40,000 - 12,750) * 4.25% = 1,158.13.
+    adjusted_gross_income: 40_000
+    nc_military_retirement_deduction: 40_000
+    nc_income_tax: 0
+
+- name: A retiree who enters only the pay owes no 2026 tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    military_retirement_pay: 40_000
+    state_code: NC
+  output:
+    # Without the deduction: (40,000 - 12,750) * 3.99% = 1,087.28.
+    nc_military_retirement_deduction: 40_000
+    nc_income_tax: 0
+
+- name: The website's default entries (0 and false) give the same result as no entry.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    military_retirement_pay: 40_000
+    military_retirement_pay_survivors: 0
+    years_in_military: 0
+    is_permanently_disabled_veteran: false
+    nc_military_retirement_survivor_eligible: false
+    state_code: NC
+  output:
+    nc_military_retirement_deduction: 40_000
+    nc_income_tax: 0
+
+- name: A working retiree who enters no years is taxed on the wages only.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    employment_income: 60_000
+    military_retirement_pay: 40_000
+    state_code: NC
+  output:
+    # (100,000 - 40,000 - 12,750) * 4.25% = 47,250 * 4.25% = 2,008.13.
+    nc_military_retirement_deduction: 40_000
+    nc_income_tax: 2_008.125
+
+- name: An early retiree with 15 years entered is still taxed in full.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    years_in_military: 15
+    military_retirement_pay: 40_000
+    state_code: NC
+  output:
+    # (40,000 - 12,750) * 4.25% = 27,250 * 4.25% = 1,158.13.
+    nc_military_retirement_deduction: 0
+    nc_income_tax: 1_158.125
+
+- name: Two retirees on one return, with years entered for one of them, both deduct their pay.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 50
+        employment_income: 60_000
+        years_in_military: 22
+        military_retirement_pay: 20_000
+      person2:
+        age: 48
+        military_retirement_pay: 10_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: NC
+  output:
+    # (90,000 - 30,000 - 25,500) * 4.25% = 34,500 * 4.25% = 1,466.25.
+    nc_military_retirement_deduction: 30_000
+    nc_income_tax: 1_466.25
+
+- name: An ordinary private pension gets no military deduction.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 45
+    taxable_private_pension_income: 40_000
+    state_code: NC
+  output:
+    # (40,000 - 12,750) * 4.25% = 1,158.13, as before.
+    nc_military_retirement_deduction: 0
+    nc_income_tax: 1_158.125
+
+- name: A survivor annuity without an entry about the member stays taxed next to the recipient's own pay.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    military_retirement_pay: 20_000
+    military_retirement_pay_survivors: 12_000
+    state_code: NC
+  output:
+    # Only the recipient's own 20,000 counts; the annuity needs
+    # nc_military_retirement_survivor_eligible.
+    nc_military_retirement_deduction: 20_000
+
+- name: A survivor annuity alone, without an entry about the member, is not deducted.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    military_retirement_pay_survivors: 40_000
+    state_code: NC
+  output:
+    nc_military_retirement_deduction: 0
+    nc_income_tax: 1_158.125
+
+- name: Each early retiree's own service or medical retirement determines the deduction.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      early:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 17
+        is_permanently_disabled_veteran: false
+      below:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 19
+        is_permanently_disabled_veteran: false
+      threshold:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 20
+        is_permanently_disabled_veteran: false
+      above:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 21
+        is_permanently_disabled_veteran: false
+      unknown:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        is_permanently_disabled_veteran: false
+      zero:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 0
+        military_retirement_pay_survivors: 0
+        nc_military_retirement_survivor_eligible: false
+        is_permanently_disabled_veteran: false
+      medical:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 17
+        is_permanently_disabled_veteran: true
+    tax_units:
+      early:
+        members: [early]
+      below:
+        members: [below]
+      threshold:
+        members: [threshold]
+      above:
+        members: [above]
+      unknown:
+        members: [unknown]
+      zero:
+        members: [zero]
+      medical:
+        members: [medical]
+    households:
+      early:
+        members: [early]
+        state_code: NC
+      below:
+        members: [below]
+        state_code: NC
+      threshold:
+        members: [threshold]
+        state_code: NC
+      above:
+        members: [above]
+        state_code: NC
+      unknown:
+        members: [unknown]
+        state_code: NC
+      zero:
+        members: [zero]
+        state_code: NC
+      medical:
+        members: [medical]
+        state_code: NC
+  output:
+    # (155,000 - 12,750) x 4.75% = 6,756.875. Deducting 70,000 saves 3,325.
+    nc_military_retirement_deduction: [0, 0, 70_000, 70_000, 70_000, 70_000, 70_000]
+    nc_income_tax_before_credits: [6_756.875, 6_756.875, 3_431.875, 3_431.875, 3_431.875, 3_431.875, 3_431.875]
+
+- name: A retiree who omits service years gets the same presumption alone.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 45
+    employment_income: 85_000
+    military_retirement_pay: 70_000
+  output:
+    nc_military_retirement_deduction: 70_000
+    nc_income_tax_before_credits: 3_431.875

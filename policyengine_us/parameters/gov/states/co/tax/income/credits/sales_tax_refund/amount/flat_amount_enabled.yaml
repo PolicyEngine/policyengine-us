@@ -1,4 +1,8 @@
-description: Colorado allows for a flat sales tax refund credit if this is true. 
+description: >-
+  Colorado allows for a flat sales tax refund credit if this is true. The refund is
+  attributed to the modeled eligibility tax year, even when the return and payment occur
+  later. This is the residual sales tax refund mechanism, separate from Colorado Cash
+  Back; in_effect controls whether the refund is available.
 values:
   2021-01-01: false
   2023-01-01: true
@@ -10,7 +14,7 @@ metadata:
   label: Colorado sales tax refund credit flat amount enabled
   reference:
     - title: 2022 Colorado Individual Income Tax Filing Guide
-      href: https://tax.colorado.gov/sites/tax/files/documents/DR_0104_Book_2022.pdf#page=23
+      href: https://tax.colorado.gov/sites/tax/files/documents/DR_104_Book_2022.pdf#page=23
     - title: 2023 Colorado Individual Income Tax Filing Guide
       href: https://leg.colorado.gov/sites/default/files/documents/2023A/bills/fn/2023a_hb1311_00.pdf#page=3
     - title: 2024 Colorado State Sales Tax Refund

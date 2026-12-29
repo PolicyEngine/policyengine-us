@@ -175,5 +175,35 @@
         members: [person1, person2]
         state_code: VA
   output:
-    # Not a dependent -> ineligible even though age < 13
-    va_ccsp_child_eligible: [false, false]
+    # 8VAC20-790-20(A)(5): the resident citizen is 10 < 13 and lives
+    # with the applicant (35 >= 13), regardless of who claims the child.
+    va_ccsp_child_eligible: [false, true]
+
+- name: Enrollment can extend a supervised child's care but cannot make either applicant a child.
+  period: 2024-01
+  input:
+    people:
+      applicant:
+        age: 18
+        is_disabled: true
+        tax_unit_role_input: HEAD
+        immigration_status: CITIZEN
+      spouse:
+        age: 18
+        is_disabled: true
+        tax_unit_role_input: SPOUSE
+        immigration_status: CITIZEN
+      child:
+        age: 18
+        is_under_court_supervision: true
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+    tax_units:
+      tax: {members: [applicant, spouse, child]}
+    spm_units:
+      family: {members: [applicant, spouse, child], va_ccsp_enrolled: true}
+    households:
+      home: {members: [applicant, spouse, child], state_code: VA}
+  output:
+    # Only the supervised dependent is in care at 18 under section 40(L).
+    va_ccsp_child_eligible: [false, false, true]

@@ -261,6 +261,9 @@
         members: [person1, person2]
         # $100/month * 12 = $1,200/year
         childcare_expenses: 1_200
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
     households:
       household:
         members: [person1, person2]
@@ -365,10 +368,22 @@
     # Months 7-12 (no disregard): countable = $625
     # Annual: 6 * 312.50 + 6 * 625 = 5,625
     ky_ktap_countable_earned_income: 5_625
-    # Gross limit: 552 * 1.85 = $1,021.2
-    # $800/mo < $1,021.2 -> income eligible
+    # $800 gross each month is below the published $1,021 limit.
     ky_ktap_income_eligible: true
-    ky_ktap_eligible: true
+    # $312.50 < $552 in January–June; $625 > $552 in July–December.
+    ky_ktap_eligible:
+      2024-01: true
+      2024-02: true
+      2024-03: true
+      2024-04: true
+      2024-05: true
+      2024-06: true
+      2024-07: false
+      2024-08: false
+      2024-09: false
+      2024-10: false
+      2024-11: false
+      2024-12: false
     # Months 1-6: deficit = $552 - $312.50 = $239.50
     #   benefit = min(0.55 * $239.50, $450) = $131.725
     # Months 7-12: deficit = max($552 - $625, 0) = $0, benefit = $0
@@ -432,6 +447,9 @@
       spm_unit:
         members: [person1, person2]
         childcare_expenses: 4_800
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
     households:
       household:
         members: [person1, person2]
@@ -888,6 +906,9 @@
       spm_unit:
         members: [parent, infant]
         childcare_expenses: 6_000
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
     households:
       household:
         members: [parent, infant]
@@ -910,6 +931,9 @@
       spm_unit:
         members: [parent, toddler]
         childcare_expenses: 6_000
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
     households:
       household:
         members: [parent, toddler]
@@ -936,6 +960,9 @@
       spm_unit:
         members: [parent, child]
         childcare_expenses: 6_000
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
     households:
       household:
         members: [parent, child]
@@ -984,6 +1011,9 @@
       spm_unit:
         members: [parent, infant, teen]
         childcare_expenses: 6_000
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
     households:
       household:
         members: [parent, infant, teen]
@@ -1013,6 +1043,9 @@
         members: [parent, child]
         # Work expense $175 + dependent care cap $175 = $350
         childcare_expenses: 6_000
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
     households:
       household:
         members: [parent, child]
@@ -1077,6 +1110,9 @@
       spm_unit:
         members: [parent, infant]
         childcare_expenses: 6_000
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
         spm_unit_cash_assets: 0
     households:
       household:
@@ -1245,6 +1281,9 @@
         members: [parent, child]
         # $50/month * 12 = $600/year (below $175 cap)
         childcare_expenses: 600
+        # Set as an input so the child care caps apply
+        # (921 KAR 2:016 Section 5(3)(b)1.c).
+        ky_ktap_ineligible_without_child_care_disregard: true
     households:
       household:
         members: [parent, child]

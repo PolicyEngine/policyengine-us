@@ -5,7 +5,7 @@
     employment_income: 2_000 * 12
     hud_gross_rent: 1_000 * 12
     # 2022 AMI.
-    # https://sfmohcd.org/sites/default/files/Documents/MOH/BMR%20Ownership/2022%20AMI-IncomeLimits.pdf
+    # https://api.sf.gov/documents/48907/2022_AMI-IncomeLimits.pdf
     ami: 138_550
     # 2019 1BR payment standard.
     # https://sfmohcd.org/sites/default/files/Documents/MOH/Asset%20Management/2019%20AMI_RentLimits-HMFA.pdf
@@ -173,3 +173,27 @@
     hud_gross_rent: 12_000 + 298 * 12
     hud_hap: 11_976
     housing_assistance: 11_976
+
+- name: A one-person household with no income in Los Angeles County pays HUD's minimum rent of $25 a month.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        pre_subsidy_rent: 1_500 * 12
+    households:
+      household:
+        members: [person1]
+        county_fips: "06037"
+        in_la: true
+        bedrooms: 1
+        is_sro: false
+        # Rent includes utilities.
+        tenant_pays_utilities: false
+  output:
+    # 24 CFR 5.630(a): no less than a minimum monthly rent of $25, $300 a year.
+    hud_minimum_rent: 300
+    hud_ttp: 300
+    # Rent less the tenant payment: 18_000 - 300.
+    housing_assistance: 17_700

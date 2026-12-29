@@ -1,0 +1,17 @@
+description: Texas sets the minimum weekly benefit amount at this amount under the Unemployment Insurance program.
+
+values:
+  # § 207.002(d) sets October 1. TWC's table gives the first effective
+  # claim Sundays, October 5, 2025 and October 4, 2026.
+  2025-10-01: 75
+  2026-10-01: 76
+
+metadata:
+  unit: currency-USD
+  period: week
+  label: Texas UI minimum weekly benefit amount
+  reference:
+    - title: Tex. Labor Code § 207.002(a-2)–(e)
+      href: https://tcss.legis.texas.gov/resources/LA/htm/LA.207.htm#207.002
+    - title: TWC Eligibility and Benefit Amounts
+      href: https://www.twc.texas.gov/programs/unemployment-benefits/eligibility-benefit-amounts

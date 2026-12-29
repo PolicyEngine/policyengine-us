@@ -6,6 +6,10 @@ WATCA_REFERENCES = [
         "title": "Working Americans' Tax Cut Act",
         "href": "https://www.vanhollen.senate.gov/imo/media/doc/working_americans_tax_cut_act_bill_text.pdf",
     },
+    {
+        "title": "S. 4083 (119th Congress), Working Americans' Tax Cut Act, as introduced",
+        "href": "https://www.govinfo.gov/content/pkg/BILLS-119s4083is/html/BILLS-119s4083is.htm",
+    },
 ]
 
 
@@ -17,15 +21,31 @@ def create_watca() -> Reform:
         definition_period = YEAR
         unit = USD
         reference = WATCA_REFERENCES
-        documentation = "Section 1A(d): AGI + foreign income exclusions (sec 911, 931, 933) + non-taxable Social Security."
+        documentation = (
+            "Section 1A(d): AGI + foreign income exclusions (sec 911, 931, 933) "
+            "+ the filers' non-taxable Social Security. A tax unit dependent's "
+            "benefits are the dependent's own and stay out."
+        )
 
-        adds = [
-            "adjusted_gross_income",
-            "foreign_earned_income_exclusion",
-            "specified_possession_income",
-            "puerto_rico_income",
-            "tax_exempt_social_security",
-        ]
+        def formula(tax_unit, period, parameters):
+            exclusions = above_the_line(
+                parameters,
+                period,
+                ["specified_possession_income", "puerto_rico_income"],
+            )
+            return add(
+                tax_unit,
+                period,
+                [
+                    "adjusted_gross_income",
+                    "foreign_earned_income_exclusion",
+                    *exclusions,
+                    # Section 1A(d)(2): "the portion of the taxpayer's social
+                    # security benefits (as defined in section 86(d)) which is
+                    # not included in gross income under section 86".
+                    "filer_social_security_excluded_from_agi",
+                ],
+            )
 
     class watca_surtax_magi(Variable):
         value_type = float
@@ -52,7 +72,11 @@ def create_watca() -> Reform:
         label = "Eligible for WATCA alternative maximum tax"
         definition_period = YEAR
         reference = WATCA_REFERENCES
-        documentation = "Section 1A(b): MAGI < 175% of exemption, and not claimed as dependent on another return."
+        documentation = (
+            "Section 1A(b): MAGI < 175% of exemption. Retains the reform's "
+            "modeled actual-dependent-claim restriction, which is not stated "
+            "in the cited bill's section 1A(b)(2)."
+        )
 
         def formula(tax_unit, period, parameters):
             magi = tax_unit("watca_alternative_tax_magi", period)
@@ -61,9 +85,10 @@ def create_watca() -> Reform:
             exemption_amount = p.amount[filing_status]
             income_limit = exemption_amount * p.income_limit_multiple
             income_eligible = magi < income_limit
-            head_dependent = tax_unit("head_is_dependent_elsewhere", period)
-            spouse_dependent = tax_unit("spouse_is_dependent_elsewhere", period)
-            not_dependent = ~head_dependent & ~spouse_dependent
+            person = tax_unit.members
+            claimed = person("claimed_as_dependent_on_another_return", period)
+            filer = person("is_tax_unit_head_or_spouse", period)
+            not_dependent = ~tax_unit.any(claimed & filer)
             return income_eligible & not_dependent
 
     class watca_alternative_max_tax(Variable):
@@ -120,15 +145,7 @@ def create_watca() -> Reform:
         unit = USD
 
         def formula(tax_unit, period, parameters):
-            standard_tax = add(
-                tax_unit,
-                period,
-                [
-                    "income_tax_main_rates",
-                    "capital_gains_tax",
-                    "alternative_minimum_tax",
-                ],
-            )
+            standard_tax = tax_unit("income_tax_before_surtax", period)
             alternative_max = tax_unit("watca_alternative_max_tax", period)
             eligible = tax_unit("watca_alternative_tax_eligible", period)
             # The alternative max tax cap is not separately gated by
@@ -149,7 +166,11 @@ def create_watca() -> Reform:
             # be treated as tax for purposes of credits or AMT. Adding it
             # here (before credits) means credits could offset it.
             # Fixing this requires restructuring the tax computation chain.
-            return tax_after_cap + surtax
+            # Section 1A caps the tax imposed under section 1. The repayment
+            # of excess advance premium tax credit is imposed by section
+            # 36B(f)(2), so the cap leaves it in place.
+            ptc_repayment = tax_unit("excess_advance_ptc_repayment", period)
+            return tax_after_cap + surtax + ptc_repayment
 
     class reform(Reform):
         def apply(self):
@@ -171,7 +192,7 @@ def create_watca_reform(parameters, period, bypass: bool = False):
     current_period = period_(period)
     reform_active = False
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if parameter(current_period).in_effect:
             reform_active = True
             break

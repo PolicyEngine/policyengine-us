@@ -9,9 +9,8 @@ class commodity_supplemental_food_program_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.usda.csfp
-        # CFR defines CSFP income similarly to WIC income.
-        # Assume resources are counted at the SPM unit level.
-        fpg = person.spm_unit("school_meal_fpg_ratio", period)
+        income = person.spm_unit("csfp_countable_income", period)
+        fpg = income / person.spm_unit("spm_unit_fpg", period)
         age = person("age", period)
 
         age_eligible = age >= p.min_age
@@ -23,6 +22,11 @@ class commodity_supplemental_food_program_eligible(Variable):
         in_ma = state_code == StateCode.MA
         in_il = state_code == StateCode.IL
         income_eligible = where(in_tx, tx_income_eligible, federal_income_eligible)
+        # Texas also uses December participation for annual income eligibility.
+        december = period.first_month.offset(11)
+        income_eligible = income_eligible | person(
+            "tx_dta_csfp_categorically_eligible", december
+        )
         # Kansas CSFP State Plan (effective 2025-04-11), page 4, under the
         # 7 CFR 247.9(b)(1) state option: participation in a listed program
         # bypasses the income limit only. The helper is monthly; reading it at

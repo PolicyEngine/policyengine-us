@@ -103,3 +103,12 @@
     childcare_attending_days_per_month: 22
   output:
     wi_shares_time_category: PART_TIME
+
+- name: Case 10, six hours a day over fifteen monthly days exceed twenty hours a week.
+  period: 2026-01
+  input:
+    state_code: WI
+    childcare_hours_per_day: 6
+    childcare_attending_days_per_month: 15
+  output:
+    wi_shares_time_category: FULL_TIME

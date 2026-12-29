@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.ca_calworks_receives_aid import (
+    receives_calworks_aid,
+)
 
 
 class ca_calworks_child_care_eligible(Variable):
@@ -7,16 +10,16 @@ class ca_calworks_child_care_eligible(Variable):
     label = "Eligible for the California CalWORKs Child Care"
     definition_period = YEAR
     defined_for = StateCode.CA
-    reference = "http://epolicy.dpss.lacounty.gov/epolicy/epolicy/server/general/projects_responsive/ePolicyMaster/index.htm?&area=general&type=responsivehelp&ctxid=&project=ePolicyMaster#t=mergedProjects%2FChild%20Care%2FChild_Care%2F1210_Overview%2F1210_Overview.htm%23Backgroundbc-3&rhtocid=_3_3_0_2"
+    reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/child-care/overview.html"
 
     def formula(spm_unit, period, parameters):
         # This variable is inside the federal tanf dependency tree (state
         # TANF countable income deducts childcare_expenses, which nets out
         # child_care_subsidies, which includes ca_calworks_child_care), so
-        # reading tanf here is circular. Read ca_tanf and apply the take-up
+        # reading tanf here is circular. Read receipt and apply the take-up
         # gate directly instead, which is equivalent for CA households.
         receives_calworks = (
-            (spm_unit("ca_tanf", period) > 0)
+            receives_calworks_aid(spm_unit, period, "ca_tanf", parameters)
             & spm_unit("takes_up_tanf_if_eligible", period)
         ) | (add(spm_unit, period, ["receives_tanf"]) > 0)
         age_eligible = spm_unit("ca_calworks_child_care_age_eligible", period)

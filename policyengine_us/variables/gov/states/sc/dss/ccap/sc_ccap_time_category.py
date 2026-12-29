@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.childcare import childcare_hours_for_weekly_schedule
+from policyengine_us.tools.childcare import DAYS_IN_WEEK
 
 
 class SCCCAPTimeCategory(Enum):
@@ -15,15 +15,17 @@ class sc_ccap_time_category(Variable):
     definition_period = MONTH
     label = "South Carolina CCAP care schedule category"
     defined_for = StateCode.SC
-    reference = (
-        "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=37"
-    )
+    reference = "https://www.scchildcare.org/media/ubhdm1at/1-13-2025_policy-manual.pdf#page=204"
 
     def formula(person, period, parameters):
-        hours = childcare_hours_for_weekly_schedule(person, period)
+        hours = person("sc_ccap_weekly_care_hours", period)
+        protected_hours = person("sc_ccap_protected_care_hours", period)
+        hours = where(protected_hours > 0, max_(hours, protected_hours), hours)
+        # Keep the state's schedule and protected hours. With neither,
+        # even seven care days may leave a child below full time.
+        daily_hours = person("childcare_hours_per_day", period.this_year)
+        hours = where(hours > 0, hours, daily_hours * DAYS_IN_WEEK)
         p = parameters(period).gov.states.sc.dss.ccap.time_category
-        # Policy Manual Section 2.1.6: full-time care requires 25 or more hours
-        # per week (reduced from 30 effective 10/01/2024).
         # Unknown hours retain full-time pricing, subject to Head Start below.
         standard_category = where(
             hours == 0, SCCCAPTimeCategory.FULL_TIME, p.hours.calc(hours)

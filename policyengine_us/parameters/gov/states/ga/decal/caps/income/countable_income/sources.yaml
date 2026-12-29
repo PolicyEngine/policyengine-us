@@ -3,7 +3,7 @@ values:
   2026-03-02:
     - employment_income
     - self_employment_income
-    - unemployment_compensation
+    - total_unemployment_compensation
     - workers_compensation
     - alimony_income
     - child_support_received
@@ -13,6 +13,10 @@ values:
     - dividend_income
     - pension_income
     - social_security_retirement
+    # Section 8.4.1 counts retirement and pension income. Section 8.4.2 excludes
+    # only disability and survivors benefits from the Social Security
+    # Administration, and the Railroad Retirement Board pays these benefits.
+    - railroad_benefits_excluding_lump_sums
     - military_basic_pay
     # The following are counted per CAPS Policy Manual §8.4 but have
     # no matching variables:

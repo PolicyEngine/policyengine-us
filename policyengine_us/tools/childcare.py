@@ -8,29 +8,25 @@ DAYS_IN_WEEK = 7
 def _care_days_per_week(person, period):
     """Prefer weekly attendance; otherwise annualize monthly attendance.
 
-    Reported weekly days take precedence and are never rounded. Monthly
-    attendance is annualized with 12/52, but calendar months have 20 to 23
-    weekdays, so that ratio never yields exactly five days a week (20 days
-    give 4.6, 22 give 5.1). Without rounding, a five-weekday schedule sitting
-    on a legal threshold (5 h/day in KY/WY, 20 h/wk in TN/WI, 7 h/day in AR)
-    would flip pricing category, so derived weekly days of at least one day
-    are rounded to whole days. Sparser attendance keeps its fractional weekly
-    average so weekly hours still concentrate on the actual care days.
+    Approximate a 20–23 weekday month as a five-day week, so a schedule
+    on the threshold stays there. Keep fractional averages otherwise.
     """
     weekly_days = person("childcare_days_per_week", period.this_year)
     monthly_days = person("childcare_attending_days_per_month", period.this_year)
     derived_days = monthly_days * MONTHS_IN_YEAR / WEEKS_IN_YEAR
-    rounded_days = where(derived_days >= 1, np.round(derived_days), derived_days)
+    weekday_month = (monthly_days >= 20) & (monthly_days <= 23)
+    rounded_days = where(weekday_month, 5, derived_days)
     return where(weekly_days > 0, weekly_days, rounded_days)
 
 
-def childcare_hours_for_daily_schedule(person, period):
+def childcare_hours_for_daily_schedule(person, period, *, require_days=False):
     """Use daily hours or convert weekly hours for a binary pricing category.
 
     With no reported attendance frequency, the weekly hours give an upper
     bound on hours in any single care day (care occurs on at least one day
     per week): classify as part day only when that bound is in the state's
-    part-day range. Otherwise retain full-time pricing. This bound is not
+    part-day range. Where unknown hours default to part time, require_days
+    prevents treating this bound as a full-time authorization. This bound is not
     actual daily care hours and must not be used for hourly payments or
     attendance calculations. These conversions are local to pricing: shared
     input variables stay intact.
@@ -41,7 +37,7 @@ def childcare_hours_for_daily_schedule(person, period):
     converted_hours = np.divide(
         weekly_hours,
         days,
-        out=weekly_hours.copy(),
+        out=where(require_days, 0, weekly_hours),
         where=days > 0,
     )
     return where(daily_hours > 0, daily_hours, converted_hours)

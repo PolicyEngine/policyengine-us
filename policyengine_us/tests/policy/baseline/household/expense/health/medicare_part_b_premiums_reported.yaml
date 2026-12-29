@@ -1,0 +1,21 @@
+- name: Annual reported Part B premiums follow the monthly index ratio per person
+  period: 2050
+  absolute_error_margin: 0.02
+  input:
+    people:
+      payer:
+        medicare_part_b_premiums_reported: {2035: 4_327.20}
+      zero:
+        medicare_part_b_premiums_reported: {2035: 0}
+      refund:
+        medicare_part_b_premiums_reported: {2035: -360.60}
+    households:
+      household:
+        members: [payer, zero, refund]
+  output:
+    medicare_part_b_premiums_reported:
+      2035: [4_327.20, 0, -360.60]
+      # Multiply each 2035 input by $751.2601 / $360.60.
+      2050: [9_015.12, 0, -751.26]
+      # Multiply by $4,612.4579 / $360.60, using the frozen 2100 index.
+      2101: [55_349.49, 0, -4_612.46]

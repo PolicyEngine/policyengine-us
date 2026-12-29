@@ -78,9 +78,23 @@
     casualty_loss: 15_000
   output:
     # Charitable: 5,000
-    # Medical: 10,000 - (100,000 * 0.075) = 2,500
+    # NY Medical (Form IT-196 lines 1-4): 10,000 - (100,000 * 0.10) = 0
+    # (the federal 7.5% floor would give 2,500)
     # NY SALT: 12,000 real estate only (sales tax 3,000 added back per s.615(c)(1))
     # NY Misc: 4,000 - (100,000 * 0.02) = 2,000
     # NY Casualty: 15,000 - (100,000 * 0.10) = 5,000
-    # Total: 5,000 + 2,500 + 12,000 + 2,000 + 5,000 = 26,500
-    ny_itemized_deductions_max: 26_500
+    # Total: 5,000 + 0 + 12,000 + 2,000 + 5,000 = 24,000
+    ny_itemized_deductions_max: 24_000
+
+- name: NY counts other limited expenses with employee expenses and tax preparation fees
+  period: 2026
+  input:
+    state_code: NY
+    employment_income: 100_000
+    unreimbursed_business_employee_expenses: 1_000
+    tax_preparation_fees: 500
+    other_limited_miscellaneous_deductions: 1_500
+  output:
+    misc_deduction: 0
+    # Form IT-196 lines 21 to 28: 1,000 + 500 + 1,500 - 2% * 100,000.
+    ny_misc_deduction: 1_000

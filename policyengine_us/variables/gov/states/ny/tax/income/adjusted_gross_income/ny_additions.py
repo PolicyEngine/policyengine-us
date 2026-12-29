@@ -8,10 +8,14 @@ class ny_additions(Variable):
     unit = USD
     documentation = "Additions to NY AGI over federal AGI."
     definition_period = YEAR
-    dict(
-        title="N.Y. Comp. Codes R. & Regs. tit. 20 § 112.2",
-        href="https://casetext.com/regulation/new-york-codes-rules-and-regulations/title-20-department-of-taxation-and-finance/chapter-ii-income-taxes-and-estate-taxes/subchapter-a-new-york-state-personal-income-tax-under-article-22-of-the-tax-law/article-2-residents/part-112-new-york-adjusted-gross-income-of-a-resident-individual/section-1122-modifications-increasing-federal-adjusted-gross-income",
+    reference = (
+        # N.Y. Comp. Codes R. & Regs. tit. 20 § 112.2
+        "https://www.law.cornell.edu/regulations/new-york/20-NYCRR-112.2",
+        # N.Y. Tax Law § 612(b)(43), (43-a)
+        "https://www.nysenate.gov/legislation/laws/TAX/612",
+        # 2025 Form IT-225-I, A-219 and A-222
+        "https://www.tax.ny.gov/pdf/2025/inc/it225i_2025.pdf#page=13",
     )
     defined_for = StateCode.NY
 
-    # No additions modeled in PolicyEngine US.
+    adds = "gov.states.ny.tax.income.agi.additions.sources"

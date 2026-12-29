@@ -10,10 +10,15 @@ class ms_tanf_countable_income(Variable):
     defined_for = StateCode.MS
     reference = (
         "https://www.mdhs.ms.gov/wp-content/uploads/2018/02/MDHS_TANF-Eligibility-Flyer.pdf",
-        "https://www.law.cornell.edu/regulations/mississippi/Miss-Code-tit-18-pt-19",
+        # PDF pages 263, 458, 469, 474-476
+        "https://www.sos.ms.gov/adminsearch/ACCode/00000330c.pdf#page=458",
     )
     # NOTE: Mississippi has 6-month and 3-month total earned income disregards
     # that cannot be tracked in PolicyEngine. This simplified implementation
-    # uses gross income without those time-limited disregards.
+    # does not apply those time-limited disregards.
 
-    adds = ["tanf_gross_earned_income", "tanf_gross_unearned_income"]
+    adds = [
+        "ms_tanf_countable_earned_income",
+        "ms_tanf_gross_unearned_income",
+        "ms_tanf_stepparent_income",
+    ]

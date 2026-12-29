@@ -23,7 +23,9 @@ def create_al_dependent_exemption() -> Reform:
             else:
                 eligible = is_dependent
             count = tax_unit.sum(eligible)
-            per_dependent = where(p.amount < 0, p_base.dependent.calc(al_agi), p.amount)
+            per_dependent = where(
+                p.amount < 0, p_base.dependent.calc(al_agi, right=True), p.amount
+            )
             return count * per_dependent
 
     class reform(Reform):
@@ -42,7 +44,7 @@ def create_al_dependent_exemption_reform_fn(parameters, period, bypass: bool = F
     reform_active = False
     current_period = period_(period)
 
-    for i in range(5):
+    for i in range(STRUCTURAL_REFORM_CHECK_YEARS):
         if p(current_period).in_effect:
             reform_active = True
             break

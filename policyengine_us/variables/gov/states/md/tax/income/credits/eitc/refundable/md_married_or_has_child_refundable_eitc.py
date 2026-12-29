@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.state_eitc_helpers import has_eitc_qualifying_child
 
 
 class md_married_or_has_child_refundable_eitc(Variable):
@@ -9,9 +10,7 @@ class md_married_or_has_child_refundable_eitc(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = (
-        "https://www.marylandtaxes.gov/forms/21_forms/Resident_Booklet.pdf#page=23"
-    )
+    reference = "https://interactive.marylandtaxes.gov/Individuals/iFile_ChooseForm/PriorYearForms/Resident_Booklet_2021.pdf#page=23"
     defined_for = StateCode.MD
 
     def formula(tax_unit, period, parameters):
@@ -23,12 +22,14 @@ class md_married_or_has_child_refundable_eitc(Variable):
         # Childless filers who fail only the federal minimum-age test may still
         # claim the Maryland credit, computed on a pro forma federal EITC that
         # disregards the § 32 minimum-age requirement (2025 Resident Booklet,
-        # Instruction 18). With-child filers face no federal age test.
-        childless = tax_unit("eitc_child_count", period) == 0
+        # Instruction 18). With-child filers face no federal age test. From
+        # 2020 both paths disregard the § 32(m) limitation (§ 10-704(c)(1)(i),
+        # (c)(2)(iii), (c)(3)(i)2), so an ITIN filer, spouse or child counts.
+        childless = ~has_eitc_qualifying_child(tax_unit, period)
         federal_eitc = where(
             childless,
             tax_unit("federal_eitc_without_age_minimum", period),
-            tax_unit("eitc", period),
+            tax_unit("md_federal_eitc_without_ssn_requirement", period),
         )
         md_tax = tax_unit("md_income_tax_before_credits", period)
         p = parameters(

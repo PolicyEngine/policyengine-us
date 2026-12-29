@@ -1,12 +1,17 @@
-description: California provides CalWORKs assistance units the exempt maximum aid payment if they participate in any of these programs.
+description: >-
+  California provides the higher CalWORKs maximum aid payment when each
+  parent, aided stepparent and caretaker relative in the home receives
+  at least one of these benefits.
 
 metadata:
   unit: list
   period: year
   label: California CalWORKs exempt breakdown
   reference:
+    - title: CDSS Manual of Policies and Procedures, Eligibility and Assistance Standards, Sections 89-110.21 and .22
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=36
     - title: Los Angeles Department of Public Social Services E-Policy | CalWORKs Exempt Definition
-      href: https://epolicy.dpss.lacounty.gov/epolicy/epolicy/server/general/projects_responsive/ePolicyMaster/index.htm?&area=general&type=responsivehelp&ctxid=&project=ePolicyMaster#t=mergedProjects%2FCalWORKs%2FCalWORKs%2F44-315_CalWORKs_Maximum_Aid_Payment_Levels%2F44-315_CalWORKs_Maximum_Aid_Payment_Levels.htm%23Policybc-2&rhtocid=_3_1_8_4_1
+      href: https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/payments/calworks-maximum-aid-payment.html
 values:
   2015-07-01:
     - ssi

@@ -7,8 +7,15 @@ class va_non_refundable_eitc_if_claimed(Variable):
     label = "Virginia non-refundable EITC if claimed"
     unit = USD
     definition_period = YEAR
-    reference = "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2022-760-instructions.pdf#page=32"
-    defined_for = StateCode.VA
+    reference = (
+        "https://law.lis.virginia.gov/vacode/title58.1/chapter3/section58.1-339.8/",
+        # PDF pages 31-32
+        "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2022-760-instructions.pdf#page=31",
+    )
+    # Va. Code 58.1-339.8(D) bars every credit under subsection B, so the
+    # EITC (B 2 and B 3) has the same eligibility as the low-income credit
+    # (B 1), including the bar on a dependent's return.
+    defined_for = "va_low_income_tax_credit_eligible"
 
     def formula(tax_unit, period, parameters):
         federal_eitc = tax_unit("eitc", period)

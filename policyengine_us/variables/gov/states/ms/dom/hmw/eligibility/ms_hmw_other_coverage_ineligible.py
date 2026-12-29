@@ -15,6 +15,7 @@ class ms_hmw_other_coverage_ineligible(Variable):
     def formula(person, period, parameters):
         other_coverage_categories = [
             "is_ssi_recipient_for_medicaid",
+            "is_deemed_newborn_for_medicaid",
             "is_infant_for_medicaid",
             "is_young_child_for_medicaid",
             "is_older_child_for_medicaid",
@@ -30,16 +31,13 @@ class ms_hmw_other_coverage_ineligible(Variable):
         age = person("age", period)
         p = parameters(period).gov.hhs.chip.child
         income_limit = p.income_limit[state_code]
-        istatus = person("immigration_status", period)
-        undocumented = istatus == istatus.possible_values.UNDOCUMENTED
-        daca = istatus == istatus.possible_values.DACA
-        # Mirror the immigration gate in is_chip_eligible_child.
-        immigration_eligible = ~(undocumented | daca)
+        # Share the CHIP immigration test with is_chip_eligible_child.
+        immigration_eligible = person("is_chip_immigration_status_eligible", period)
         potentially_chip_child_eligible = (
             (age < p.max_age)
             & (income_limit > 0)
             & immigration_eligible
-            & (person("medicaid_income_level", period) <= income_limit)
+            & (person("chip_income_level", period) <= income_limit)
             & ~person("has_esi", period)
         )
         return (add(person, period, other_coverage_categories) == 0) & (

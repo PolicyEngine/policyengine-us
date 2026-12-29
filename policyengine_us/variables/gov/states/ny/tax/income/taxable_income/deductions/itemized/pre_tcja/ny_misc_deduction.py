@@ -16,7 +16,8 @@ class ny_misc_deduction(Variable):
     NY Tax Law § 615 requires itemized deductions to be computed using
     pre-TCJA federal rules. Unlike federal rules post-2017, NY still
     allows miscellaneous itemized deductions subject to the 2% AGI floor.
-    These include unreimbursed employee expenses and tax preparation fees.
+    These include unreimbursed employee expenses, tax preparation fees and
+    other expenses, such as investment fees (Form IT-196 line 24).
     """
 
     def formula(tax_unit, period, parameters):
@@ -24,5 +25,7 @@ class ny_misc_deduction(Variable):
         # with the 2% AGI floor (not suspended like federal post-2017)
         p = parameters(period).gov.irs.deductions.itemized.misc
         expenses = tax_unit("total_misc_deductions", period)
-        misc_floor = p.floor * tax_unit("positive_agi", period)
+        # IT-196 line 26: recomputed federal AGI (IT-201 line 19a).
+        agi = max_(0, tax_unit("ny_recomputed_federal_agi", period))
+        misc_floor = p.floor * agi
         return max_(0, expenses - misc_floor)

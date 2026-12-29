@@ -1,1 +1,1 @@
-Use alternate daily and weekly care-hour inputs when determining child care subsidy pricing in thirteen states, recognize weekly care inputs for Florida copays, and derive Florida's monthly attendance days for the benefit cap from weekly care days when monthly days are not reported.
+Use reported daily or weekly care hours to price child care assistance in thirteen states while preserving explicit schedules and attendance requirements.

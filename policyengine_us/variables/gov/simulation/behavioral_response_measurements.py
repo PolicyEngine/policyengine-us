@@ -1,16 +1,36 @@
 from policyengine_us.model_api import *
+from policyengine_us.spm import BEHAVIORAL_RESPONSE_CACHE_ATTR, clone_spm_system
+from policyengine_us.tools.period_branch import (
+    drop_inherited_values,
+    open_temporarily,
+    setting_up_branch,
+)
 
 BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH = "behavioral_response_measurement"
 BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH = (
     "baseline_behavioral_response_measurement"
 )
-BEHAVIORAL_RESPONSE_CACHE_ATTR = "_behavioral_response_measurements"
 NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES = (
     "employment_income_behavioral_response",
     "self_employment_income_behavioral_response",
     "sstb_self_employment_income_behavioral_response",
     "capital_gains_behavioral_response",
+    # Hours read the labor supply response. A branch measured while that
+    # response is being calculated returns zero for it (its re-entry guard),
+    # but one measured first for the capital gains response would calculate
+    # it, and its measurements, again, wherever a program reads hours.
+    "weekly_hours_worked_behavioural_response",
 )
+# Situations and datasets name these aggregates, but each aggregate adds a
+# behavioral response to a pre-response input. Simulations store the value on
+# the pre-response input and derive the aggregate from it.
+PRE_RESPONSE_INPUTS = {
+    "employment_income": "employment_income_before_lsr",
+    "self_employment_income": "self_employment_income_before_lsr",
+    "sstb_self_employment_income": "sstb_self_employment_income_before_lsr",
+    "weekly_hours_worked": "weekly_hours_worked_before_lsr",
+    "long_term_capital_gains": "long_term_capital_gains_before_response",
+}
 BEHAVIORAL_RESPONSE_INPUT_VARIABLES = (
     "employment_income_before_lsr",
     "self_employment_income_before_lsr",
@@ -30,11 +50,68 @@ def _copy_behavioral_response_inputs(branch, person, period):
 
 
 def _behavioral_response_cache(simulation):
-    cache = getattr(simulation, BEHAVIORAL_RESPONSE_CACHE_ATTR, None)
+    """This simulation's measurements, by period.
+
+    Each simulation has its own dictionary: ``SPMSimulationMixin`` gives a
+    clone an empty one and a branch a copy of its parent's, and drops it with
+    the rest of the cached formula output (``_invalidate_all_caches``).
+    """
+    cache = simulation.__dict__.get(BEHAVIORAL_RESPONSE_CACHE_ATTR)
     if cache is None:
         cache = {}
-        setattr(simulation, BEHAVIORAL_RESPONSE_CACHE_ATTR, cache)
+        simulation.__dict__[BEHAVIORAL_RESPONSE_CACHE_ATTR] = cache
     return cache
+
+
+def _baseline_measurement_branch(simulation):
+    """Branch ``simulation`` under baseline policy, keeping only its inputs.
+
+    The baseline measurement applies baseline policy to the inputs of the
+    simulation being measured, as the reform measurement applies the
+    simulation's own policy to them. ``simulation.baseline`` has the baseline
+    policy, but its inputs need not be the simulation's:
+
+    - A branch shares its parent's baseline, so that baseline holds the
+      parent's inputs.
+    - A reform simulation branches its baseline at the end of construction,
+      so inputs set on the simulation afterwards never reach it.
+
+    ``simulation.get_branch("baseline")``, used before, was worse: for a branch
+    it made a new branch under the *reform* policy, so the response was
+    measured against the reform itself and came out zero.
+
+    So branch the simulation itself and give the branch a private copy of the
+    baseline policy, as core does for a reform simulation's own baseline. Then
+    drop every array the branch copied except inputs: the rest was calculated
+    under the reform. Like that baseline, the branch has no baseline of its own,
+    so its behavioural responses are zero.
+
+    A simulation with no baseline (one built without a reform, or a reform
+    simulation's own baseline) has no reform to respond to: its own policy is
+    the baseline, so both measurements match and every change is zero, as
+    before. The labour-supply response returns zero before measuring, but
+    ``income_elasticity_lsr``, ``substitution_elasticity_lsr`` and the
+    ``relative_*_change`` variables measure without that check.
+    """
+    baseline = simulation.baseline if simulation.baseline is not None else simulation
+    with setting_up_branch(
+        simulation, BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH
+    ) as branch:
+        branch.tax_benefit_system = clone_spm_system(baseline.tax_benefit_system)
+        branch.baseline = None
+        # The copied holders were built for reform policy; its entities or
+        # ETERNITY storage may differ from the baseline's, as after subsampling.
+        # Binding drops the holders and inputs the baseline policy cannot use.
+        branch._rebind_holders()
+        # The branch runs under another system than the simulation whose list of
+        # input variables it copied, so it keeps its own, as core's baseline does.
+        branch.input_variables = list(branch.input_variables)
+        drop_inherited_values(branch)
+        branch._isolate_parameter_tracing()
+        # The policy copy's receipts list the counties the baseline read; record
+        # the ones this branch reads, which are the simulation's.
+        branch._record_own_county_input_types()
+    return branch
 
 
 def get_behavioral_response_measurements(person, period):  # pragma: no cover
@@ -46,18 +123,23 @@ def get_behavioral_response_measurements(person, period):  # pragma: no cover
     if period_key in cache:
         return cache[period_key]
 
-    measurement_branch = simulation.get_branch(
-        BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, clone_system=True
-    )
-    baseline_parent = simulation.get_branch("baseline")
-    baseline_branch = baseline_parent.get_branch(
-        BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, clone_system=True
-    )
-    baseline_branch.tax_benefit_system.parameters.simulation = (
-        measurement_branch.tax_benefit_system.parameters.simulation
-    )
-
-    try:
+    with (
+        open_temporarily(
+            simulation,
+            BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH,
+            lambda: simulation.get_branch(
+                BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, clone_system=True
+            ),
+        ) as measurement_branch,
+        open_temporarily(
+            simulation,
+            BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH,
+            lambda: _baseline_measurement_branch(simulation),
+        ) as baseline_branch,
+    ):
+        baseline_branch.tax_benefit_system.parameters.simulation = (
+            measurement_branch.tax_benefit_system.parameters.simulation
+        )
         for branch in (measurement_branch, baseline_branch):
             _neutralize_behavioral_responses(branch)
             _copy_behavioral_response_inputs(branch, person, period)
@@ -84,11 +166,6 @@ def get_behavioral_response_measurements(person, period):  # pragma: no cover
         simulation.macro_cache_read = False
         simulation.macro_cache_write = False
         return measurements
-    finally:
-        baseline_parent.branches.pop(
-            BASELINE_BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, None
-        )
-        simulation.branches.pop(BEHAVIORAL_RESPONSE_MEASUREMENT_BRANCH, None)
 
 
 def earnings_before_lsr(person, period):

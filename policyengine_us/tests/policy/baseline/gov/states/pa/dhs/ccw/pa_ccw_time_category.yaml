@@ -135,3 +135,12 @@
     childcare_hours_per_week: 5
   output:
     pa_ccw_time_category: FULL_TIME
+
+- name: Case 13, ten weekly hours over ten monthly days average less than five hours a day.
+  period: 2026-01
+  input:
+    state_code: PA
+    childcare_hours_per_week: 10
+    childcare_attending_days_per_month: 10
+  output:
+    pa_ccw_time_category: PART_TIME

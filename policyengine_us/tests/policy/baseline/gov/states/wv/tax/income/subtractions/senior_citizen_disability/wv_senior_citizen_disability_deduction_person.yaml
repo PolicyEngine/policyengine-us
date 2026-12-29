@@ -1,6 +1,7 @@
 - name: Not eligible person.
   period: 2022
   input:
+    state_code: WV
     wv_senior_citizen_disability_deduction_eligible_person: false
     wv_senior_citizen_disability_deduction_total_modifications: 1_000
     adjusted_gross_income_person: 20_000
@@ -11,6 +12,7 @@
 - name: Capped AGI is reduced by the modifications amount.
   period: 2022
   input:
+    state_code: WV
     wv_senior_citizen_disability_deduction_eligible_person: true
     wv_senior_citizen_disability_deduction_total_modifications: 3_000
     adjusted_gross_income_person: 20_000
@@ -20,6 +22,7 @@
 - name: Uncapped AGI is reduced by the modifications amount.
   period: 2022
   input:
+    state_code: WV
     wv_senior_citizen_disability_deduction_eligible_person: true
     wv_senior_citizen_disability_deduction_total_modifications: 3_000
     adjusted_gross_income_person: 5_000
@@ -29,8 +32,349 @@
 - name: Capped AGI is reduced by the modifications.
   period: 2022
   input:
+    state_code: WV
     wv_senior_citizen_disability_deduction_eligible_person: true
     wv_senior_citizen_disability_deduction_total_modifications: 9_000
     adjusted_gross_income_person: 20_000
   output:
     wv_senior_citizen_disability_deduction_person: 0
+
+# Schedule M line 47, box (c), excludes lines 35-46 before the $8,000
+# cap; box (d) then subtracts lines 29-34. Sources: 2025 IT-140 PDF
+# pages 5-6 and 29-30; 2024 PDF pages 5-6 and 29; 2018 PDF page 5;
+# 2014 PDF page 9.
+- name: A senior with a taxable state refund subtracts no more than own income.
+  period: 2025
+  input:
+    age: 66
+    employment_income: 4_000
+    salt_refund_income: 2_000
+    state_code: WV
+  output:
+    adjusted_gross_income_person: 6_000
+    # Box (c) = min(6,000 - 2,000, 8,000) = 4,000; box (d) = 0.
+    wv_senior_citizen_disability_deduction_person: 4_000
+    wv_subtractions: 6_000
+    wv_agi: 0
+
+- name: The 2024 line 49 excludes taxable state refunds from box c.
+  period: 2024
+  input:
+    age: 66
+    adjusted_gross_income_person: 6_000
+    salt_refund_income: 2_000
+    state_code: WV
+  output:
+    # min(6,000 - 2,000, 8,000) - 0 = 4,000.
+    wv_senior_citizen_disability_deduction_person: 4_000
+
+- name: The 2018 form already excludes refunds before capping remaining income.
+  period: 2018
+  input:
+    state_code: WV
+    wv_senior_citizen_disability_deduction_eligible_person: true
+    adjusted_gross_income_person: 6_000
+    salt_refund_income: 2_000
+    wv_senior_citizen_disability_deduction_total_modifications: 0
+  output:
+    # min(6,000 - 2,000, 8,000) - 0 = 4,000.
+    wv_senior_citizen_disability_deduction_person: 4_000
+
+- name: The 2014 worksheet excludes refunds from available income.
+  period: 2014
+  input:
+    state_code: WV
+    wv_senior_citizen_disability_deduction_eligible_person: true
+    adjusted_gross_income_person: 6_000
+    salt_refund_income: 2_000
+    wv_senior_citizen_disability_deduction_total_modifications: 1_000
+  output:
+    # Available income = 6,000 - 2,000 - 1,000 = 3,000.
+    # Remaining allowance = 8,000 - 1,000 = 7,000; min = 3,000.
+    wv_senior_citizen_disability_deduction_person: 3_000
+
+- name: Only the refund recipient's box c is reduced on a joint return.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        employment_income: 4_000
+        salt_refund_income: 2_000
+      spouse:
+        age: 68
+        employment_income: 6_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: WV
+  output:
+    # Head: min(6,000 - 2,000, 8,000); spouse: min(6,000, 8,000).
+    wv_senior_citizen_disability_deduction_person: [4_000, 6_000]
+    wv_senior_citizen_disability_deduction: 10_000
+    wv_subtractions: 12_000
+    wv_agi: 0
+
+- name: Only the military pay recipient's box c is reduced on a joint return.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        adjusted_gross_income_person: 6_000
+      spouse:
+        age: 68
+        adjusted_gross_income_person: 6_000
+        military_service_income: 2_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: WV
+  output:
+    # Head: min(6,000, 8,000); spouse: min(6,000 - 2,000, 8,000).
+    wv_senior_citizen_disability_deduction_person: [6_000, 4_000]
+    wv_senior_citizen_disability_deduction: 10_000
+    wv_subtractions: 12_000
+
+- name: A 529 contribution preserves both spouses' senior modifications.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        adjusted_gross_income_person: 6_000
+        investment_in_529_plan_indv: 2_000
+      spouse:
+        age: 68
+        adjusted_gross_income_person: 6_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    marital_units:
+      marital_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: WV
+  output:
+    # Filers deduct the contribution in addition to both
+    # senior modifications: 6,000 + 6,000 + 2,000 = 14,000.
+    wv_529_plan_deduction: 2_000
+    wv_senior_citizen_disability_deduction_person: [6_000, 6_000]
+    wv_subtractions: 14_000
+
+- name: Income still above the cap after exclusions leaves the modification unchanged.
+  period: 2025
+  input:
+    age: 66
+    adjusted_gross_income_person: 20_000
+    military_service_income: 2_000
+    salt_refund_income: 1_000
+    investment_in_529_plan_indv: 1_000
+    wv_senior_citizen_disability_deduction_total_modifications: 3_000
+    state_code: WV
+  output:
+    # min(20,000 - 3,000, 8,000) - 3,000 = 5,000.
+    wv_senior_citizen_disability_deduction_person: 5_000
+
+- name: Box d is subtracted after excluding refunds and applying the cap.
+  period: 2025
+  input:
+    age: 66
+    adjusted_gross_income_person: 10_000
+    salt_refund_income: 3_000
+    us_govt_interest_person: 2_000
+    state_code: WV
+  output:
+    wv_senior_citizen_disability_deduction_total_modifications: 2_000
+    # min(10,000 - 3,000, 8,000) - 2,000 = 5,000.
+    wv_senior_citizen_disability_deduction_person: 5_000
+    wv_subtractions: 10_000
+
+- name: Remaining income exactly at the cap is reduced by box d.
+  period: 2025
+  input:
+    age: 66
+    adjusted_gross_income_person: 10_000
+    salt_refund_income: 2_000
+    us_govt_interest_person: 1_000
+    state_code: WV
+  output:
+    # min(10,000 - 2,000, 8,000) - 1,000 = 7,000.
+    wv_senior_citizen_disability_deduction_person: 7_000
+
+- name: Exclusions exceeding AGI leave no senior modification.
+  period: 2025
+  input:
+    age: 66
+    adjusted_gross_income_person: 1_000
+    salt_refund_income: 2_000
+    state_code: WV
+  output:
+    # max(0, min(1,000 - 2,000, 8,000)) = 0.
+    wv_senior_citizen_disability_deduction_person: 0
+
+- name: Negative AGI leaves no senior modification.
+  period: 2025
+  input:
+    age: 66
+    adjusted_gross_income_person: -1_000
+    salt_refund_income: 2_000
+    state_code: WV
+  output:
+    wv_senior_citizen_disability_deduction_person: 0
+
+- name: A qualifying disabled person retains the additional 529 deduction.
+  period: 2025
+  input:
+    age: 50
+    is_permanently_and_totally_disabled: true
+    adjusted_gross_income_person: 6_000
+    investment_in_529_plan_indv: 1_000
+    state_code: WV
+  output:
+    # min(6,000, 8,000) - 0 = 6,000, plus the separate contribution.
+    wv_senior_citizen_disability_deduction_person: 6_000
+    wv_529_plan_deduction: 1_000
+    wv_subtractions: 7_000
+
+- name: Each spouse's $8,000 limit uses their own AGI, after their own IRA deduction.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 67
+        employment_income: 6_000
+        traditional_ira_contributions: 2_000
+      spouse:
+        age: 66
+        employment_income: 20_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: WV
+  output:
+    # W. Va. Code 11-21-12(c): up to $8,000 of each eligible individual's
+    # federal AGI. Before: [5_000, 8_000].
+    wv_senior_citizen_disability_deduction_person: [4_000, 8_000]
+
+# W. Va. Code sections 11-21-12(c)(9) and 11-21-12a: filers deduct contribution
+# payments separately from their senior modifications.
+- name: A senior's contribution does not reduce the senior modification.
+  period: 2025
+  input:
+    state_code: WV
+    age: 66
+    is_tax_unit_head: true
+    adjusted_gross_income_person: 6_000
+    investment_in_529_plan_indv: 2_000
+    wv_senior_citizen_disability_deduction_total_modifications: 0
+  output:
+    # min(6,000, 8,000) - 0 = 6,000. Line 39 is separate.
+    wv_senior_citizen_disability_deduction_person: 6_000
+    wv_529_plan_deduction: 2_000
+
+- name: From 2014, the 529 contribution leaves the senior income cap unchanged.
+  period: 2014
+  input:
+    state_code: WV
+    wv_senior_citizen_disability_deduction_eligible_person: true
+    adjusted_gross_income_person: 6_000
+    investment_in_529_plan_indv: 2_000
+    wv_senior_citizen_disability_deduction_total_modifications: 0
+  output:
+    # min(6,000, 8,000) - 0 = 6,000. Line 39 is separate.
+    wv_senior_citizen_disability_deduction_person: 6_000
+
+- name: Refund exclusions and modifications still apply independently of contributions.
+  period: 2025
+  input:
+    state_code: WV
+    age: 66
+    adjusted_gross_income_person: 6_000
+    investment_in_529_plan_indv: 2_000
+    salt_refund_income: 1_000
+    wv_senior_citizen_disability_deduction_total_modifications: 500
+  output:
+    # Subtract the taxable refund before the cap and box (d) afterward.
+    # The separate contribution leaves the senior base unchanged.
+    # min(6,000 - 1,000, 8,000) - 500 = 4,500.
+    wv_senior_citizen_disability_deduction_person: 4_500
+
+- name: A senior's additional 529 deduction remains available on a joint return.
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        adjusted_gross_income_person: 6_000
+        investment_in_529_plan_indv: 2_000
+        wv_senior_citizen_disability_deduction_total_modifications: 0
+      spouse:
+        age: 60
+        adjusted_gross_income_person: 40_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        filing_status: JOINT
+        adjusted_gross_income: 46_000
+        wv_additions: 0
+        wv_low_income_earned_income_exclusion: 0
+    households:
+      household:
+        members: [head, spouse]
+        state_code: WV
+  output:
+    # Only the head qualifies. 46,000 - (6,000 + 2,000) = 38,000.
+    # Two exemptions leave 38,000 - 4,000 = 34,000 taxable.
+    wv_senior_citizen_disability_deduction_person: [6_000, 0]
+    wv_529_plan_deduction: 2_000
+    wv_subtractions: 8_000
+    wv_agi: 38_000
+    wv_taxable_income: 34_000
+
+- name: A 529 contribution leaves a senior modification at the cap unchanged.
+  period: 2025
+  input:
+    age: 66
+    adjusted_gross_income_person: 9_000
+    investment_in_529_plan_indv: 2_000
+    state_code: WV
+  output:
+    # min(9,000, 8,000) = 8,000. Excluding the contribution from the base would
+    # give min(9,000 - 2,000, 8,000) = 7,000.
+    wv_senior_citizen_disability_deduction_person: 8_000
+
+- name: A senior deducts a contribution in full and pays no tax on negative state AGI.
+  period: 2025
+  input:
+    state_code: WV
+    age: 66
+    employment_income: 6_000
+    investment_in_529_plan_indv: 2_000
+  output:
+    # 6,000 - (6,000 + 2,000) = -2,000; taxable income floors at zero.
+    adjusted_gross_income: 6_000
+    wv_senior_citizen_disability_deduction_person: 6_000
+    wv_529_plan_deduction: 2_000
+    wv_subtractions: 8_000
+    wv_agi: -2_000
+    wv_taxable_income: 0
+    wv_income_tax_before_refundable_credits: 0

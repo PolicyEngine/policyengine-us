@@ -9,14 +9,36 @@ class nj_ccap_eligible_child(Variable):
     defined_for = StateCode.NJ
     reference = (
         "https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-15-5-2",
-        "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=14",
+        "https://www.childcarenj.gov/ChildCareNJ/media/media_library/CCDF_State_Plan_for_New_Jersey_FFY25-27.pdf#page=20",
+        "https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol1/pdf/CFR-2025-title45-vol1-sec98-21.pdf#page=2",
+        "https://acf.gov/sites/default/files/documents/occ/NJ-Accepted-ACF118-CCDF-FFY-2025-2027-Appendix.pdf#page=2",
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.nj.njdhs.ccap.age_threshold
+        p = parameters(period).gov.states.nj.njdhs.ccap
         age = person("age", period.this_year)
         is_disabled = person("is_disabled", period.this_year)
-        age_eligible = where(is_disabled, age < p.special_needs, age < p.child)
+        # The FFY 2025-2027 Initial Plan (certified 2024-09-27; approved
+        # 2024-11-09), section 2.2.1(c), and earlier plans elect the
+        # 45 CFR 98.20(a)(1)(ii) court-supervision age extension through 18.
+        # N.J.A.C. 10:15-1.3(a) lists the under-13 and under-19 disabled
+        # children and the SSI, Title IV-E and N.J.A.C. 10:90-2.7
+        # dependent-child cases, but no court route. Ordinary income, activity
+        # and copay rules still apply.
+        court_supervision = (
+            person("is_under_court_supervision", period.this_year)
+            & p.eligibility.court_supervision_extension
+        )
+        continuing_authorization = (
+            person("nj_ccap_child_in_active_authorization", period)
+            & p.eligibility.active_authorization_preserves_age_eligibility
+        )
+        base_age_eligible = where(
+            is_disabled | court_supervision,
+            age < p.age_threshold.special_needs,
+            age < p.age_threshold.child,
+        )
+        age_eligible = base_age_eligible | continuing_authorization
         is_dependent = person("is_tax_unit_dependent", period.this_year)
         immigration_eligible = person(
             "is_ccdf_immigration_eligible_child", period.this_year

@@ -1,0 +1,32 @@
+description: Ohio sets this payment reduction per federal poverty percentage point under the Home Energy Assistance Program.
+# The 2021 values carry through 2022; no final 2022 workbook was found.
+# For 2024 and 2025, these estimates use (46% - 38%) / 100 x $950 = 0.76
+# and (25% - 22%) / 100 x $950 = 0.285, applying the final 2023 workbook's
+# method and winter cost to draft cover percentages. No current formula
+# sheet or interior award table verifies those assumptions. The 2026 value is
+# from the full FY2026 matrix workbook (a draft, see the intercept; sheet PAYMENTS): credits of 31% at 50%
+# of poverty (F142) and 29% at 150% (F146), so (31% - 29%) / 100 x the $950
+# propane winter cost = 0.19 (see the intercept). The 2027 estimate uses this slope.
+values:
+  2021-01-01: 0.9813
+  2023-01-01: 1.33
+  2024-01-01: 0.76
+  2025-01-01: 0.285
+  2026-01-01: 0.19
+metadata:
+  unit: currency-USD
+  period: year
+  label: Ohio HEAP payment reduction per poverty percentage point
+  reference:
+    - title: Ohio 2021 FINAL HEAP Benefit Matrix
+      href: https://liheapch.acf.gov/sites/default/files/webfiles/docs/OH_BenefitMatrix_2022.pdf#page=11
+    - title: Ohio 2023 FINAL LIHEAP Benefit Matrix
+      href: https://liheapch.acf.gov/docs/2024/benefits-matricies/OH_BenefitMatrix_2024.pdf#page=11
+    - title: Ohio 2024 DRAFT LIHEAP Benefit Matrix
+      href: https://liheapch.acf.gov/docs/2025/benefits-matricies/OH_BenefitMatrix_2025.pdf#page=1
+    - title: Ohio 2025 DRAFT LIHEAP Benefit Matrix
+      href: https://liheapch.acf.gov/docs/2026/benefits-matricies/OH_BenefitMatrix_2026.pdf#page=1
+    - title: Ohio FY2027 LIHEAP State Plan, revision 1, items 2.5-2.6 (attached FY2026 matrix; 2026 value)
+      href: https://dam.assets.ohio.gov/image/upload/jfs.ohio.gov/Energy%20and%20Community%20Assistance/DETAILED_MODEL_PLAN_LIHEAP__10_01_2026.pdf#page=10
+    - title: Ohio FY2026 LIHEAP Benefit Matrix workbook (draft, October 22, 2025), sheets PAYMENTS (D5, F142, F146, D157) and FORECAST (C38)
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/OH_BenefitMatrix_2027.xlsx

@@ -1,4 +1,4 @@
-description: Utah reduces the child tax credit by the following rate, based on state adjusted gross income and tax exempt interest income.
+description: Utah reduces the child tax credit by this rate of modified adjusted gross income (total income plus tax-exempt interest) above the reduction start.
 values:
   2024-01-01: 0.1
 metadata:
@@ -13,6 +13,6 @@ metadata:
     - title: Utah Code §59-10-1047 (4) # Current version; last viewed on 2025-02-07
       href: https://le.utah.gov/xcode/Title59/Chapter10/59-10-S1047.html
     - title: Utah Child Tax Credit
-      href: https://incometax.utah.gov/credits/child-tax-credit
+      href: https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf#page=24
     - title: 2025 Utah TC-40 Instructions, Child Tax Credit Worksheet
-      href: https://tax.utah.gov/forms/drafts/tc-40inst.pdf#page=24
+      href: https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf#page=24
