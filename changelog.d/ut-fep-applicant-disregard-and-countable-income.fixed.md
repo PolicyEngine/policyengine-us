@@ -1,1 +1,0 @@
-Leave a child's earnings out of Utah's Family Employment Program income tests or grant when the child's required activity or schooling qualifies, compare income with both limits in cents, and accept child support paid in a single month.

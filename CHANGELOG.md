@@ -1,3 +1,28 @@
+## [2.295.7] - 2026-12-29
+
+### Fixed
+
+- Apply a combined Colorado CollegeInvest limit based on the filers’ beneficiary count, raising the 2026 subtraction for a single filer paying $20,000 each for two beneficiaries from $26,200 to $40,000. Enter co_collegeinvest_contributions_over_limit when any beneficiary receives more than the annual limit. Each return uses its own total or the filers’ individual payments, excluding dependent payments and counting negative amounts as zero.
+- Corrected Kentucky K-TAP monthly eligibility, income exclusions and payment group size. In 2026 a parent with two children, $14,028 in wages and $10,000 in bank savings receives $442.20 for the year, up from $0. Before April 2023 a child of 16 or 17 counts unless `ky_ktap_has_left_school` says that the child left school without a diploma.
+- Montana TANF now excludes SSI recipients’ and foster children’s own earnings and unearned income while counting support collected for eligible children. A parent on SSI with a $3,600 annual pension now contributes $0 instead of $3,600 to annual countable income. Military retirement and survivor payments count for other members.
+
+  When a child names both resident adult parents and one claims the other, Montana TANF includes both. With $152 in monthly retired pay, their 2026 annual grant is $6,876. Support entered on a parent receiving SSI counts in full when a child can receive it. With one child on SSI and one without, $300 a month in support leaves $1,500 a year. Enter support on the child it belongs to if the child receives SSI or paid foster care.
+- North Dakota TANF applies separate grants and resource limits when parent IDs or own-child counts establish separate families in one home and the other entries settle each budget, raising 2026 aid for two parents with one child each from $14,100 to $17,736 a year. Land and cash count separately only when entries identify their owners. An old land report stops counting when household equity falls to $0 for a single return covering the whole home.
+- New Hampshire’s Child Care Scholarship excludes a full-time pupil’s wages under age 20 when a parent ID, a parent’s own-child count or the new residence entry shows the pupil lives with a specified relative.
+  For a parent earning $93,000 and a pupil earning $12,000, the 2026 award rises from $7,204.34 to $8,044.99.
+  Families with unresolved pupil earnings keep their previous result.
+  From 2024, the income limit and poverty guidelines change each July, and weekly fees change only above 100% and 138% of the guideline.
+  For a parent and child earning $21,600 with $6,240 in covered care, the 2026 scholarship falls from $6,240 to $6,110 because the family owes $5 a week through June.
+- Apply New Jersey’s $636 weekly unemployment maximum to claims starting in 2014. This reduces 26 full payments by up to $6,214 in 2014 and $260 for claims continuing into 2015. Limit estimated prior payments to weeks completed before January 1, counting from the Sunday of the week the claim began.
+- Used the hours and charge that a provider bills for each month to set Oregon Employment Related Day Care payments, with the rule's limits on payable hours and the full-time monthly rate for primary providers only. For an Area A preschooler billed 43 hours each month in 2026 with 215 hours authorized, $1,500 in monthly charges and a $10 copay, annual payments fall from $17,880 to $5,556.
+- Extended the self-employed retirement deduction to farm and partnership plans, applied separate limits where specified, and corrected its attribution for health insurance and qualified business income.
+
+  For 2026, sharing a $3,000 plan deduction between a $20,000 farm and a $20,000 service business changes ordinary QBI, which includes $20,000 of rent, from $38,587.05 to $37,087.05, and service QBI from $15,587.05 to $17,087.05. Sharing a $10,000 plan deduction across $40,000 of farm and $60,000 of service profits changes QBI from $40,000 and $50,000 to $36,000 and $54,000. Naming Schedule C alone keeps $40,000 and $50,000.
+- Leave a child's earnings out of Utah's Family Employment Program income tests or grant when the child's required activity or schooling qualifies, compare income with both limits in cents, and accept child support paid in a single month.
+- Fixed Nebraska ADC for Compact resident children starting in April 2024, the first month beginning after the March 9 federal change. A citizen parent and one such child with no income or assets now receive $4,167 instead of $0 for 2024. Whether Nebraska pays for part of March remains unconfirmed.
+- Correct Maine TANF income and child-only grants for families with SSI recipients, part-time pupils or rental losses. In 2026 a parent with a $200 monthly rental loss and a child receiving $300 a month in survivors benefits gets $5,889 a year instead of $8,289. The loss no longer reduces the child's income.
+
+
 ## [2.295.6] - 2026-12-29
 
 ### Fixed

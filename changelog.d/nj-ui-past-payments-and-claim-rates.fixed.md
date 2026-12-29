@@ -1,1 +1,0 @@
-Apply New Jersey’s $636 weekly unemployment maximum to claims starting in 2014. This reduces 26 full payments by up to $6,214 in 2014 and $260 for claims continuing into 2015. Limit estimated prior payments to weeks completed before January 1, counting from the Sunday of the week the claim began.
