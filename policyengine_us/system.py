@@ -1408,6 +1408,30 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         route_payroll_overrides(situation)
         situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
+        # Preserve each original answer before role completion and Core's
+        # zero filling. A supplied zero income is itself meaningful.
+        for group, source, marker in (
+            ("people", "is_tax_unit_dependent", "aca_nondependent_entered"),
+            ("tax_units", "medicaid_magi", "aca_base_income_entered"),
+        ):
+            records = situation.get(group)
+            if not isinstance(records, dict):
+                continue
+            for record in records.values():
+                if not isinstance(record, dict) or record.get(source) is None:
+                    continue
+                values = record[source]
+                if not isinstance(values, dict):
+                    values = {default_period: values}
+                entered = {
+                    year: True
+                    for year, value in values.items()
+                    if year is not None
+                    and value is not None
+                    and (source == "medicaid_magi" or not value)
+                }
+                if entered:
+                    record[marker] = entered
         situation = complete_missing_tax_unit_roles(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
         situation = mark_oss_income_inputs(situation, default_period)
