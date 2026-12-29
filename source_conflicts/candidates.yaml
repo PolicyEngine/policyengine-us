@@ -11333,7 +11333,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/8942
   state: unreviewed
-  note: 'PE-US follows the manual and regulation: the scale is keyed to assistance unit size, proxied by SPM unit
+  note: 'PE-US follows the manual and regulation: the scale is keyed to assistance unit size, based on benefit group
     size and capped at seven, and the parameter''s comment records the web app''s Number of Children label (benefit/payment_maximum.yaml,
     ky_ktap_payment_maximum.py). The KY FACES page is written for kinship caregivers, whose child-only cases count
     only the children, so the label may describe that audience; confirm which count the agency applies.'
