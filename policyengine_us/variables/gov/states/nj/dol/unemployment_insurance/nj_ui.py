@@ -159,8 +159,10 @@ class nj_ui(Variable):
     before January 1 as a negative unemployment_insurance_benefit_year_start_day.
     Enter actual unemployment_insurance_benefits_already_paid for this claim
     before January 1, including zero if nothing was paid. A blank or -1 uses
-    last year's modeled benefit only when the starts and weeks match this
-    claim, capped at full weeks elapsed times last year's weekly payment.
+    last year's nj_ui only when the starts and weeks match this claim.
+    Count full weeks from Sunday at last year's weekly payment as the limit.
+    After a full week, use a positive reported total in full if last year's
+    base weeks, wages and weekly payment are all zero.
     Without a match nothing is deducted. In each year count only weeks on
     this claim ending that year. For partial work enter each year's gross
     weekly earnings, including zero when work stops. Enter actual payments
