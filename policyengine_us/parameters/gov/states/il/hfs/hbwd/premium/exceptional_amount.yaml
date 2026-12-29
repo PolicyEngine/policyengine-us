@@ -1,0 +1,10 @@
+description: Illinois charges this monthly Health Benefits for Workers with Disabilities premium where the sixth earned income band meets the third unearned income band.
+values:
+  2022-04-01: 79
+metadata:
+  unit: currency-USD
+  period: month
+  label: Illinois HBWD premium for earned income of $1,251–1,500 and unearned income of $501–750
+  reference:
+    - title: 89 Ill. Adm. Code § 120.510(n)(3)
+      href: https://ilga.gov/commission/jcar/admincode/089/089001200I05100R.html

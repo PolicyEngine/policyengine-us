@@ -6,7 +6,7 @@ class vt_ccfap_assigned_family_share(Variable):
     entity = Person
     unit = USD
     definition_period = MONTH
-    defined_for = "vt_ccfap_eligible_child"
+    defined_for = "vt_ccfap_payable_child"
     label = "Vermont CCFAP family share assigned to the child's provider"
     reference = (
         # PDF pages 10 and 12
@@ -30,8 +30,10 @@ class vt_ccfap_assigned_family_share(Variable):
         # the same age take the share in the order they are listed.
         spm_unit = person.spm_unit
         rate = person("vt_ccfap_child_rate", period)
-        age = person("age", period.this_year)
-        eligible = spm_unit("vt_ccfap_eligible", period)
+        age = person("age_in_month", period)
+        eligible = spm_unit("vt_ccfap_eligible", period) & person(
+            "vt_ccfap_payable_child", period
+        )
         order = person.get_rank(spm_unit, age, eligible & (rate > 0))
         remaining = max_(spm_unit("vt_ccfap_family_share", period), 0)
         assigned = np.zeros_like(rate)

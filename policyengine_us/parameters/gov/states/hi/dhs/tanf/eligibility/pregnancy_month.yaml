@@ -1,0 +1,10 @@
+description: Hawaii provides Temporary Assistance for Needy Families based on pregnancy beginning in this month of pregnancy.
+values:
+  2009-06-26: 9
+metadata:
+  unit: month
+  period: month
+  label: Hawaii TANF first qualifying month of pregnancy
+  reference:
+    - title: "Hawaii Administrative Rules § 17-656.1-15(e) #page 18-19"
+      href: https://humanservices.hawaii.gov/wp-content/uploads/2018/09/656.1.pdf#page=18
