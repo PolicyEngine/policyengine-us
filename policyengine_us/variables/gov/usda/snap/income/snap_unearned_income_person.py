@@ -1,7 +1,14 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.unemployment_compensation_months import (
+    months_of_receipt,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
     counted_pay,
+    entered_pay,
 )
 
 
@@ -21,7 +28,7 @@ def monthly_unemployment(person, period):
     ):
         return average
     start = person(start_name, year)
-    months = person("unemployment_compensation_months", year)
+    months = months_of_receipt(person, year)
     known = (
         (total > 0)
         & (start > 0)
@@ -29,10 +36,10 @@ def monthly_unemployment(person, period):
         & (months < MONTHS_IN_YEAR)
         & (start + months <= MONTHS_IN_YEAR + 1)
     )
-    if not has_input_for_period(simulation, "unemployment_compensation_months", year):
-        if not has_input_for_period(simulation, "weeks_unemployed", year):
-            return average
-        known &= person("weeks_unemployed", year) > 0
+    entered = reported(person, "unemployment_compensation_months", year)
+    known &= entered | (person("weeks_unemployed", year) > 0)
+    # A complete monthly record says when the pay came, so it isn't dated again.
+    known &= ~entered_pay(person, year, "monthly_unemployment_compensation")
     # Check every month so conflicting receipt flags keep the annual
     # average throughout the year.
     for month in year.get_subperiods(MONTH):
@@ -57,8 +64,9 @@ def excludes_account_interest(person, period, parameters):
 def unearned_source(person, period, source):
     if source != "total_unemployment_compensation":
         return add(person, period, [source])
-    # Amounts entered for every month count first, then a dated claim, then
-    # the year's average.
+    # A complete monthly record counts in its months where
+    # snap_counts_pay_by_month allows it, and as the year's average elsewhere.
+    # Without one, a dated claim counts in its months, then the average.
     amount = monthly_unemployment(person, period)
     return counted_pay(person, period, "monthly_unemployment_compensation", amount)
 
