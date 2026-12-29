@@ -1,0 +1,60 @@
+# Before April 2023 a child of 16 or 17 had to attend school or be a graduate.
+# Without an entry the child counts as attending.
+- name: A parent with one child of 16 and nothing entered about school in 2022
+  period: 2022
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 16}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  output:
+    # The maximum for two people is $225 a month.
+    ky_ktap: 2_700
+
+- name: The same family in 2023
+  period: 2023
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 16}
+    spm_units: {family: {members: [parent, child]}}
+    households: {home: {members: [parent, child], state_code: KY}}
+  output:
+    # The maximum rose to $450 in March: 2 × $225 + 10 × $450 = $4,950.
+    ky_ktap: 4_950
+
+- name: Children of 16 and 10, and a family whose child of 17 left school
+  period: 2022
+  input:
+    people:
+      parent: {age: 40}
+      older: {age: 16}
+      younger: {age: 10}
+      other_parent: {age: 40}
+      other_child:
+        age: 17
+        ky_ktap_has_left_school: {2022-01: true, 2022-02: true, 2022-03: true, 2022-04: true, 2022-05: true, 2022-06: true, 2022-07: true, 2022-08: true, 2022-09: true, 2022-10: true, 2022-11: true, 2022-12: true}
+    tax_units:
+      first: {members: [parent, older, younger]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, older, younger]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first: {members: [parent, older, younger], state_code: KY}
+      second: {members: [other_parent, other_child], state_code: KY}
+  output:
+    # The maximum for three people is $262 a month. The other family has no
+    # child who qualifies.
+    ky_ktap: [3_144, 0]
+
+- name: A student of 18 needs an entry, as before
+  period: 2022-01
+  input:
+    people:
+      without_entry: {age: 18}
+      student: {age: 18, is_in_secondary_school: true}
+    households: {home: {members: [without_entry, student], state_code: KY}}
+  output:
+    ky_ktap_is_child: [false, true]

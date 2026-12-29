@@ -408,3 +408,31 @@
     # Only the 20,000 of interest entered federal deductions.
     deductible_mortgage_insurance_premiums: 0
     mn_itemized_deductions: 20_000
+
+- name: The repeal leaves 2018 deductions as they were
+  period: 2018
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    state_code: [MN, MN]
+    filing_status: [SINGLE, SINGLE]
+    adjusted_gross_income: [240_000, 478_000]
+    interest_deduction: [26_294, 15_000]
+  output:
+    # 26,294 - 3% * 49,950, and the 6,500 standard deduction, which does not
+    # fall with income in 2018.
+    mn_itemized_deductions: [24795.50, 6_500]
+    mn_standard_deduction: [6_500, 6_500]
+
+- name: The repeal keeps Minnesota's deduction for job expenses in 2026
+  period: 2026
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    state_code: MN
+    adjusted_gross_income: 100_000
+    deductible_mortgage_interest: 20_000
+    unreimbursed_business_employee_expenses: 5_000
+  output:
+    # 20,000 + (5,000 - 2% * 100,000)
+    mn_itemized_deductions: 23_000
