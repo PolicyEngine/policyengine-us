@@ -18,13 +18,44 @@ SIBLING_AGE_GAP = 20
 PARTNER_AGE_GAP = 16
 
 
-def _partner_rows(person, year, age, shared_return):
+def _siblings(other, id1, id2):
+    """Whether the entered parent ids give each person a parent of the other."""
+    return ((id1 != 0) & ((id1 == id1[other]) | (id1 == id2[other]))) | (
+        (id2 != 0) & ((id2 == id1[other]) | (id2 == id2[other]))
+    )
+
+
+def _parent_and_child(other, first, second):
+    """Whether the entered parent ids make one the parent of the other."""
+    row = np.arange(other.size)
+    return (
+        (first == other)
+        | (second == other)
+        | (first[other] == row)
+        | (second[other] == row)
+    )
+
+
+def _marital_units_entered(simulation):
+    """Whether the marital units come from the caller, not from a guess.
+
+    Both attributes hold the situation as it was entered. Datasets have none,
+    and their marital units always stand.
+    """
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    return not situation or situation.get("marital_units") is not None
+
+
+def _partner_rows(person, year, age, shared_return, related, claimed):
     """The row of each person's spouse in the unit, or -1.
 
     Entered marital units stand. Without them the model pairs the two oldest
     adults of a tax unit by age. If the tax units are missing too, several homes
     share one, and it finds no pair in most of them. So a home without a pair
-    gets its own here, by the same ages, and another home changes nothing.
+    gets its own here, by the same ages. Ages make no couple of relatives or of
+    somebody entered as a dependent.
     """
     row = np.arange(person.count)
     unit = person.spm_unit.members_entity_id
@@ -32,8 +63,11 @@ def _partner_rows(person, year, age, shared_return):
     together = (marital.nb_persons() == 2) & (marital.min(unit) == marital.max(unit))
     guessed = marital("is_couple_inferred_from_ages", year)
     close = marital.max(age) - marital.min(age) < PARTNER_AGE_GAP
-    couple = together & (~guessed | close)
-    partner = where(couple, marital.sum(row) - row, -1).astype(int)
+    other = where(together, marital.sum(row) - row, -1).astype(int)
+    likely = close & ~related(other) & ~claimed & ~claimed[other]
+    partner = where(~guessed | likely, other, -1)
+    if _marital_units_entered(person.simulation):
+        return partner
 
     open_home = shared_return & ~person.spm_unit.any(marital.nb_persons() == 2)
     if not open_home.any():
@@ -44,9 +78,9 @@ def _partner_rows(person, year, age, shared_return):
     first = person.spm_unit.max(where(age == first_age, row, -1)).astype(int)
     # A pupil under 24 or anyone under 19 can be the older adult's child.
     grown = (age >= 24) | ((age >= 19) & ~student)
-    other = grown & (row != first)
-    second_age = person.spm_unit.max(where(other, age, -1))
-    oldest_other = where(other & (age == second_age), row, -1)
+    others = grown & (row != first)
+    second_age = person.spm_unit.max(where(others, age, -1))
+    oldest_other = where(others & (age == second_age), row, -1)
     second = person.spm_unit.max(oldest_other).astype(int)
     pair = (
         open_home
@@ -55,6 +89,9 @@ def _partner_rows(person, year, age, shared_return):
         & (first_age - second_age < PARTNER_AGE_GAP)
         & ~apart[first]
         & ~apart[second]
+        & ~related(second)[first]
+        & ~claimed[first]
+        & ~claimed[second]
     )
     partner = where(pair & (row == first), second, partner)
     return where(pair & (row == second), first, partner).astype(int)
@@ -151,7 +188,17 @@ class in_tanf_unearned_income(Variable):
         anchor = where(without_ids & one_parent, reported, anchor)
         no_parent = unnamed & ~person.spm_unit.any(parent)
         anchor = where(no_parent, head, anchor)
-        partner = _partner_rows(person, year, age, shared_return)
+        # A role worked out from ages can change with another home's entries, so
+        # only an entry shows that an adult is a dependent.
+        role = person("tax_unit_role_input", year)
+        claimed = role == role.possible_values.DEPENDENT
+        if has_input_for_period(person.simulation, "is_tax_unit_dependent", year):
+            claimed = claimed | person("is_tax_unit_dependent", year)
+
+        def relatives(other):
+            return _siblings(other, id1, id2) | _parent_and_child(other, first, second)
+
+        partner = _partner_rows(person, year, age, shared_return, relatives, claimed)
         open_child = in_unit & free_slot & (anchor >= 0) & (unit[anchor] == unit)
         presumed = np.zeros(person.count, dtype=bool)
         minor_parent = (
@@ -167,16 +214,8 @@ class in_tanf_unearned_income(Variable):
         grandparent_home = np.zeros(person.count, dtype=bool)
         for member in group_member_indices(person.spm_unit):
             other = anchor[member]
-            siblings = ((id1 != 0) & ((id1 == id1[other]) | (id1 == id2[other]))) | (
-                (id2 != 0) & ((id2 == id1[other]) | (id2 == id2[other]))
-            )
-            related = (
-                siblings
-                | (first == other)
-                | (second == other)
-                | (first[other] == row)
-                | (second[other] == row)
-            )
+            siblings = _siblings(other, id1, id2)
+            related = siblings | _parent_and_child(other, first, second)
             plausible = (
                 (partner == other)
                 | (
@@ -213,13 +252,7 @@ class in_tanf_unearned_income(Variable):
             )
             middle |= between
             grandparent_home |= between & grandparent
-        middle &= ~minor
-        # A role worked out from ages can change with another home's entries, so
-        # only an entry shows that an adult is a dependent.
-        role = person("tax_unit_role_input", year)
-        claimed = role == role.possible_values.DEPENDENT
-        if has_input_for_period(person.simulation, "is_tax_unit_dependent", year):
-            claimed = claimed | person("is_tax_unit_dependent", year)
+        middle &= ~minor & ~claimed
         presumed &= minor_parent | (~minor & ~claimed)
         presumed = (
             (presumed | middle)
