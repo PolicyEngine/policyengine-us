@@ -56,7 +56,9 @@ class md_ccs_income_eligible(Variable):
             p.posted_limit.continuation.calc(size),
             p.posted_limit.initial.calc(size),
         )
-        annual_limit = where(posted_limit > 0, posted_limit, annual_limit)
+        # Only replace rounding differences, preserving a different reported median.
+        use_posted = (posted_limit > 0) & (np.abs(posted_limit - annual_limit) < 1)
+        annual_limit = where(use_posted, posted_limit, annual_limit)
         annual_income = annual_assessment(spm_unit, period, parameters)
         # Compare annual ten-thousandths of a dollar. Both percentage factors
         # retain their full precision without binary noise at equality.
