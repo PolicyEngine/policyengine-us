@@ -42,6 +42,12 @@ def joint_income_candidates(person, period, parameters):
             cents("capital_gains"),
         )
 
+    # Unlike the dependent gross income test, the AGI comparison includes
+    # taxable care benefits (IRC 129) and each person’s IRA deduction (IRC 219).
+    if "taxable_dependent_care_benefits" in sources:
+        other = other + cents("taxable_dependent_care_benefits")
+    other = other - cents("traditional_ira_deduction")
+
     # Net both spouses' amounts before applying IRC 1211(b) and 461(l).
     loss = irs.ald.loss
 

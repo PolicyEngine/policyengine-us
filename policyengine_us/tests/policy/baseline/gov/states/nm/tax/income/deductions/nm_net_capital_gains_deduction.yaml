@@ -4467,3 +4467,110 @@
     # 620,000 rental loss to 610,000. The distribution nets to 109,999.99.
     # Without AGI neither couple is identified, so both still count.
     nm_net_capital_gains_deduction: [0, 40000, 43999.996, 48000]
+
+- name: 2024 joint filer after the IRC 219 deduction, with and without a tie
+  period: 2024
+  input:
+    people:
+      named_adult: {age: 40, is_permanently_and_totally_disabled: true, long_term_capital_gains: 120000, tax_unit_role_input: DEPENDENT}
+      named_partner: {age: 17, tax_unit_role_input: DEPENDENT}
+      named_young: {age: 16, employment_income: 90000.50, long_term_capital_gains: 30000, traditional_ira_contributions: 0.50, tax_unit_role_input: HEAD}
+      tie_adult: {age: 40, is_permanently_and_totally_disabled: true, long_term_capital_gains: 120000}
+      tie_partner: {age: 17}
+      tie_young: {age: 16, employment_income: 90000.50, long_term_capital_gains: 30000, traditional_ira_contributions: 0.50}
+      lower_adult: {age: 40, is_permanently_and_totally_disabled: true, long_term_capital_gains: 119999.75}
+      lower_partner: {age: 17}
+      lower_young: {age: 16, employment_income: 90000.50, long_term_capital_gains: 30000, traditional_ira_contributions: 0.50}
+    tax_units:
+      named: {members: [named_adult, named_partner, named_young], filing_status: JOINT, adjusted_gross_income: 120000}
+      tie: {members: [tie_adult, tie_partner, tie_young], filing_status: JOINT, adjusted_gross_income: 120000}
+      lower: {members: [lower_adult, lower_partner, lower_young], filing_status: JOINT, adjusted_gross_income: 120000}
+    marital_units:
+      named_pair: {members: [named_adult, named_partner]}
+      named_single: {members: [named_young]}
+      tie_pair: {members: [tie_adult, tie_partner]}
+      tie_single: {members: [tie_young]}
+      lower_pair: {members: [lower_adult, lower_partner]}
+      lower_single: {members: [lower_young]}
+    households:
+      named_home: {members: [named_adult, named_partner, named_young], state_code: NM}
+      tie_home: {members: [tie_adult, tie_partner, tie_young], state_code: NM}
+      lower_home: {members: [lower_adult, lower_partner, lower_young], state_code: NM}
+  absolute_error_margin: 0.01
+  output:
+    # 90,000.50 + 30,000 - 0.50 ties 120,000 but exceeds 119,999.75.
+    # Only complete roles resolve the tie in favor of the survivor.
+    # Tax = 768 + 4.9% of (120,000 - 29,200 - deductions - 24,000) less 77.
+    nm_net_capital_gains_deduction: [12000, 48000, 12000]
+    nm_deduction_for_certain_dependents: [4000, 0, 4000]
+    nm_ctc_qualifying_children: [1, 1, 1]
+    nm_income_tax: [3180.20, 1612.20, 3180.20]
+
+- name: 2024 taxable care benefits keep the parents as joint filers
+  period: 2024
+  input:
+    people:
+      loss_adult: {age: 40, employment_income: 120000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits: 1000}
+      loss_partner: {age: 17}
+      loss_young: {age: 16, employment_income: 90000, long_term_capital_gains: 40000, short_term_capital_gains: -10000}
+      gain_adult: {age: 40, employment_income: 120000, dependent_care_employer_benefits: 1000, taxable_dependent_care_benefits: 1000}
+      gain_partner: {age: 17}
+      gain_young: {age: 16, employment_income: 90000, long_term_capital_gains: 30000}
+    tax_units:
+      loss: {members: [loss_adult, loss_partner, loss_young], filing_status: JOINT, adjusted_gross_income: 120000}
+      gain: {members: [gain_adult, gain_partner, gain_young], filing_status: JOINT, adjusted_gross_income: 120000}
+    marital_units:
+      loss_pair: {members: [loss_adult, loss_partner]}
+      loss_single: {members: [loss_young]}
+      gain_pair: {members: [gain_adult, gain_partner]}
+      gain_single: {members: [gain_young]}
+    households:
+      loss_home: {members: [loss_adult, loss_partner, loss_young], state_code: NM}
+      gain_home: {members: [gain_adult, gain_partner, gain_young], state_code: NM}
+  absolute_error_margin: 0.01
+  output:
+    # IRC 129 brings wages of 119,000 back to 120,000. The gains are the child’s.
+    # 768 + 4.9% of (120,000 - 29,200 - 24,000) less 77.
+    nm_net_capital_gains_deduction: [0, 0]
+    nm_ctc_qualifying_children: [1, 1]
+    nm_income_tax: [3964.20, 3964.20]
+
+- name: 2024 missing wages leave joint filers unresolved without complete roles
+  period: 2024
+  input:
+    people:
+      blank_adult: {age: 17, long_term_capital_gains: 4500}
+      blank_partner: {age: 17}
+      blank_young: {age: 17}
+      unknown_adult: {age: 17, long_term_capital_gains: 4500, tax_unit_role_input: UNSPECIFIED}
+      unknown_partner: {age: 17, tax_unit_role_input: UNSPECIFIED}
+      unknown_young: {age: 17, tax_unit_role_input: UNSPECIFIED}
+      survivor_adult: {age: 17, long_term_capital_gains: 4500, tax_unit_role_input: DEPENDENT}
+      survivor_partner: {age: 17, tax_unit_role_input: DEPENDENT}
+      survivor_young: {age: 17, tax_unit_role_input: HEAD}
+      couple_adult: {age: 17, long_term_capital_gains: 4500, tax_unit_role_input: HEAD}
+      couple_partner: {age: 17, tax_unit_role_input: SPOUSE}
+      couple_young: {age: 17, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      blank: {members: [blank_adult, blank_partner, blank_young], filing_status: JOINT, adjusted_gross_income: 60000}
+      unknown: {members: [unknown_adult, unknown_partner, unknown_young], filing_status: JOINT, adjusted_gross_income: 60000}
+      survivor: {members: [survivor_adult, survivor_partner, survivor_young], filing_status: JOINT, adjusted_gross_income: 60000}
+      couple: {members: [couple_adult, couple_partner, couple_young], filing_status: JOINT, adjusted_gross_income: 60000}
+    marital_units:
+      blank_pair: {members: [blank_adult, blank_partner]}
+      blank_single: {members: [blank_young]}
+      unknown_pair: {members: [unknown_adult, unknown_partner]}
+      unknown_single: {members: [unknown_young]}
+      survivor_pair: {members: [survivor_adult, survivor_partner]}
+      survivor_single: {members: [survivor_young]}
+      couple_pair: {members: [couple_adult, couple_partner]}
+      couple_single: {members: [couple_young]}
+    households:
+      blank_home: {members: [blank_adult, blank_partner, blank_young], state_code: NM}
+      unknown_home: {members: [unknown_adult, unknown_partner, unknown_young], state_code: NM}
+      survivor_home: {members: [survivor_adult, survivor_partner, survivor_young], state_code: NM}
+      couple_home: {members: [couple_adult, couple_partner, couple_young], state_code: NM}
+  absolute_error_margin: 0.01
+  output:
+    # NMSA 7-2-34 gives 40% of 4,500 unless the couple are dependents.
+    nm_net_capital_gains_deduction: [1800, 1800, 0, 1800]
