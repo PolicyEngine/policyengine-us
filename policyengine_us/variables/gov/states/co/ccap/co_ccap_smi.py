@@ -21,13 +21,23 @@ class co_ccap_smi(Variable):
 
 
 def co_ccap_smi_limit(spm_unit, period, parameters, rate):
-    smi = spm_unit("co_ccap_smi", period)
-    calculated_limit = np.round(smi * rate, 2)
-    # The published ceiling can change with a new edition during a program year.
-    p = parameters(period).gov.states.co.ccap.published_smi_limit
     size = spm_unit("spm_unit_size", period.this_year)
     in_colorado = spm_unit.household("state_code_str", period.this_year) == "CO"
+    # An earlier year without a reported state still needs Colorado’s ceiling.
+    reported_smi = spm_unit("co_ccap_smi", period)
+    # Keep both medians at the same precision as income at the cent boundary.
+    monthly_smi = where(
+        in_colorado,
+        reported_smi,
+        (
+            smi(size, "CO", co_ccap_parameter_instant(period), parameters)
+            / MONTHS_IN_YEAR
+        ).astype(reported_smi.dtype),
+    )
+    calculated_limit = np.round(monthly_smi * rate, 2)
+    # The published ceiling can change with a new edition during a program year.
+    p = parameters(period).gov.states.co.ccap.published_smi_limit
     published_limit = np.select(
         [size == 1, size == 4], [p.one_person, p.four_people]
     ).astype(calculated_limit.dtype)
-    return where(in_colorado & (published_limit > 0), published_limit, calculated_limit)
+    return where(published_limit > 0, published_limit, calculated_limit)

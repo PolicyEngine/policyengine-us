@@ -186,20 +186,12 @@
     in_eap: 200
 
 - name: Case 7, elderly widow with Social Security retirement and a pension.
-  # Section 6.1 (page 55) counts the Social Security check net of the Medicare
-  # Part B premium. Social Security: $1,800 x 12 = $21,600 retirement. Pension:
-  # $5,000. The 2026 standard Part B premium is $202.90 x 12 = $2,434.80; her
-  # countable income ($26,600 / 12 - $20 = $2,196.67 a month) is above the
-  # Medicare Savings Program limit, so she pays it.
-  # Income: ($21,600 - $2,434.80) + $5,000 = $24,165.20.
-  # Computed SSI: $2,196.67 a month exceeds the $994 federal benefit rate, so SSI is $0.
-  # Size 1 SMI: floor($107,555 x 0.52) = $55,928; 60% limit floor($33,556.80) = $33,556.
-  # Three-month income: $24,165.20 x 3 / 12 = $6,041.30, above the band 1 ceiling
-  # floor($55,928 x 0.30 x 3 / 12) = $4,194 and within the band 2 ceiling
-  # floor($55,928 x 0.45 x 3 / 12) = $6,291, so band 2 (5 points, $100 electric).
-  # Counted gross, $26,600 x 3 / 12 = $6,650 would be band 3 (2 points, $50).
-  # Points: 5 income + 3 single-family + 6 wood + 2 vulnerable (age 60 or older) = 16.
-  # Heating 16 x $25 = $400; electric $100; total $500.
+  # $26,600 / 12 - $20 = $2,196.67 falls below Indiana's SLMB limit
+  # of $1,330 x 1.70 = $2,261. Section 6.1 counts the whole check.
+  # $21,600 + $5,000 = $26,600. Three months = $6,650, above the
+  # band 2 ceiling of floor($55,928 x 0.45 / 4) = $6,291.
+  # Band 3 gives 2 income + 3 single-family + 6 wood + 2 vulnerable
+  # points. Heating is 13 x $25 = $325, plus $50 electric = $375.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -220,14 +212,14 @@
         state_code: IN
   output:
     social_security: 21_600
-    medicare_part_b_premium: 2_434.8
+    medicare_part_b_premium: 0
     ssi: 0
     heating_expense: 900
     in_eap_household_size: 1
     in_eap_smi: 55_928
-    in_eap_income: 24_165.2
+    in_eap_income: 26_600
     in_eap_eligible: true
-    in_eap: 500
+    in_eap: 375
 
 - name: Case 8, disabled part-time worker qualifies as vulnerable through computed SSI.
   # The adult meets the SSI disability criteria and earns $1,000 a month ($12,000),
@@ -1491,8 +1483,10 @@
 - name: Case 30, PY2025 keeps a live-in caregiver's SPM unit apart and counts the pay.
   # Through PY2025 each SPM unit stands alone, so the caregiver's pay still counts there.
   # Retiree: $5,000 for three months is between $4,029 and $6,044: 4 + 3 + 0 (natural gas) +
-  # 2 (aged 80) = 9 points x $25 + $75 = $300. Caregiver: $7,000 is above $6,044, and
-  # $28,000 is within $32,236: 2 + 3 + 0 = 5 points x $25 + $50 = $175.
+  # 2 (aged 80) = 9 points x $25 + $75 = $300. Both bills tie, so the first
+  # unit gets both payments and the caregiver gets $0. Section 3.2 (pp. 19-20)
+  # would count both people but exclude the stipend. With $5,000 for two,
+  # (6 + 3 + 0 + 2) x $25 + $100 = $375, still $75 above the model.
   period: 2025
   input:
     people:
@@ -1523,7 +1517,7 @@
   output:
     in_eap_separate_household: [true, true]
     in_eap_income: [20_000, 28_000]
-    in_eap: [300, 175]
+    in_eap: [300, 0]
 
 - name: Case 31, PY2027 SPM units stand alone where an earner can be a live-in caregiver or a roommate.
   # Section 3.2 (pages 21-22) counts a roommate's income but not the stipend of a live-in
@@ -2421,3 +2415,1382 @@
   output:
     in_eap_household_member: [true, false, true, true, true, true, true, false, true, true, false]
     in_eap: [0, 0, 200, 0, 0, 0, 0]
+
+- name: Case 40, PY2020 single adult without income.
+  # Gas heat and electricity: (6 + 3 + 0) x $25 + $100 = $325.
+  period: 2020
+  input:
+    people:
+      resident1:
+        age: 40
+    spm_units:
+      family1:
+        members: [resident1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [resident1]
+        state_code: IN
+  output:
+    in_eap: 325
+
+- name: Case 41, PY2021 single adult without income.
+  # Gas heat and electricity: (8 + 2 + 2) x $25 + $125 = $425.
+  period: 2021
+  input:
+    people:
+      resident1:
+        age: 40
+    spm_units:
+      family1:
+        members: [resident1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [resident1]
+        state_code: IN
+  output:
+    in_eap: 425
+
+- name: Case 42, PY2022 single adult without income.
+  # Sections 8.3-8.7 and 8.11: (8 + 2 + 2) x $25 + $125 = $425.
+  period: 2022
+  input:
+    people:
+      resident1:
+        age: 40
+    spm_units:
+      family1:
+        members: [resident1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [resident1]
+        state_code: IN
+  output:
+    in_eap: 425
+
+- name: Case 43, PY2023 single adult without income.
+  # Gas heat and electricity: (8 + 2 + 3) x $25 + $150 = $475.
+  period: 2023
+  input:
+    people:
+      resident1:
+        age: 40
+    spm_units:
+      family1:
+        members: [resident1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [resident1]
+        state_code: IN
+  output:
+    in_eap: 475
+
+- name: Case 44, PY2024 single adult without income.
+  # Gas heat and electricity: (8 + 2 + 3) x $25 + $150 = $475.
+  period: 2024
+  input:
+    people:
+      resident1:
+        age: 40
+    spm_units:
+      family1:
+        members: [resident1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [resident1]
+        state_code: IN
+  output:
+    in_eap: 475
+
+- name: Case 45, PY2025 single adult without income.
+  # Gas heat and electricity: (6 + 3 + 0) x $25 + $100 = $325.
+  period: 2025
+  input:
+    people:
+      resident1:
+        age: 40
+    spm_units:
+      family1:
+        members: [resident1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [resident1]
+        state_code: IN
+  output:
+    in_eap: 325
+
+- name: Case 46, PY2024 foster child excluded.
+  # One person, $7,250 per quarter: (4 + 2 + 3) x $25 + $150 = $375.
+  period: 2024
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 29000
+      child1:
+        age: 9
+        is_in_foster_care: true
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: IN
+  output:
+    in_eap: 375
+
+- name: Case 47, PY2024 young child.
+  # Age three adds four points: (8 + 2 + 3 + 4) x $25 + $150 = $575.
+  period: 2024
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 0
+      child1:
+        age: 3
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [parent1, child1]
+        state_code: IN
+  output:
+    in_eap: 575
+
+- name: Case 48, PY2024 propane in a flat.
+  # Bulk fuel: (8 + 1 + 12) x $25 + $150 = $675.
+  period: 2024
+  input:
+    people:
+      resident1:
+        age: 40
+        employment_income: 0
+    spm_units:
+      family1:
+        members: [resident1]
+        heating_type: PROPANE
+        pre_subsidy_electricity_expense: 1000
+        bottled_gas_expense: 1000
+        in_eap_dwelling_type: MULTI_UNIT
+    households:
+      home1:
+        members: [resident1]
+        state_code: IN
+  output:
+    in_eap: 675
+
+- name: Case 49, PY2025 spouse in prison.
+  # Member: $34,000 for two, (2 + 3) x $25 + $50 = $175.
+  # Boarder or unstated: the bill payer alone exceeds $32,236. Other units have no bills.
+  period: 2025
+  input:
+    people:
+      resident1:
+        age: 40
+        employment_income: 34000
+      spouse1:
+        age: 41
+        is_incarcerated: true
+      renter1:
+        age: 29
+        employment_income: 0
+        in_eap_resident_type: MEMBER
+      resident2:
+        age: 40
+        employment_income: 34000
+      spouse2:
+        age: 41
+        is_incarcerated: true
+      renter2:
+        age: 29
+        employment_income: 0
+        in_eap_resident_type: BOARDER
+      resident3:
+        age: 40
+        employment_income: 34000
+      spouse3:
+        age: 41
+        is_incarcerated: true
+      renter3:
+        age: 29
+        employment_income: 0
+    spm_units:
+      family1:
+        members: [resident1, spouse1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [renter1]
+      family2:
+        members: [resident2, spouse2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [renter2]
+      family3:
+        members: [resident3, spouse3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other3:
+        members: [renter3]
+    households:
+      home1:
+        members: [resident1, spouse1, renter1]
+        state_code: IN
+      home2:
+        members: [resident2, spouse2, renter2]
+        state_code: IN
+      home3:
+        members: [resident3, spouse3, renter3]
+        state_code: IN
+  output:
+    in_eap: [175, 0, 0, 0, 0, 0]
+
+- name: Case 50, PY2025 child in care.
+  # Member: $40,724 for two, (2 + 3) x $25 + $50 = $175.
+  # Boarder or unstated: the bill payer alone exceeds $32,236. Other units have no bills.
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 36792
+      child1:
+        age: 6
+        is_in_residential_care_facility: true
+      renter1:
+        age: 29
+        employment_income: 3932
+        in_eap_resident_type: MEMBER
+      parent2:
+        age: 40
+        employment_income: 36792
+      child2:
+        age: 6
+        is_in_residential_care_facility: true
+      renter2:
+        age: 29
+        employment_income: 3932
+        in_eap_resident_type: BOARDER
+      parent3:
+        age: 40
+        employment_income: 36792
+      child3:
+        age: 6
+        is_in_residential_care_facility: true
+      renter3:
+        age: 29
+        employment_income: 3932
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [renter1]
+      family2:
+        members: [parent2, child2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [renter2]
+      family3:
+        members: [parent3, child3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other3:
+        members: [renter3]
+    households:
+      home1:
+        members: [parent1, child1, renter1]
+        state_code: IN
+      home2:
+        members: [parent2, child2, renter2]
+        state_code: IN
+      home3:
+        members: [parent3, child3, renter3]
+        state_code: IN
+  output:
+    in_eap: [175, 0, 0, 0, 0, 0]
+
+- name: Case 51, PY2027 only adult on exchange.
+  # An exchange student cannot apply. Unstated: $1,500 quarterly, (9 + 3 + 1) x $25 + $125 = $450.
+  period: 2027
+  input:
+    people:
+      student1:
+        age: 20
+        employment_income: 6000
+        is_tax_unit_dependent: false
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+        in_eap_resident_type: EXCHANGE_STUDENT
+      child1:
+        age: 17
+      student2:
+        age: 20
+        employment_income: 6000
+        is_tax_unit_dependent: false
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      child2:
+        age: 17
+    spm_units:
+      family1:
+        members: [student1, child1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      family2:
+        members: [student2, child2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [student1, child1]
+        state_code: IN
+      home2:
+        members: [student2, child2]
+        state_code: IN
+  output:
+    in_eap: [0, 450]
+
+- name: Case 52, PY2027 exchange student sharing a unit.
+  # One qualified person: $32,000 gives (2 + 3 + 1) x $25 + $50 = $200.
+  # Unstated: $38,000 exceeds $34,635.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 40
+        employment_income: 32000
+      student1:
+        age: 20
+        employment_income: 6000
+        is_tax_unit_dependent: false
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+        in_eap_resident_type: EXCHANGE_STUDENT
+      peer1:
+        age: 24
+        employment_income: 0
+        immigration_status: UNDOCUMENTED
+      host2:
+        age: 40
+        employment_income: 32000
+      student2:
+        age: 20
+        employment_income: 6000
+        is_tax_unit_dependent: false
+        is_full_time_college_student: true
+        immigration_status: UNDOCUMENTED
+      peer2:
+        age: 24
+        employment_income: 0
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      family1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [student1, peer1]
+      family2:
+        members: [host2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [student2, peer2]
+    households:
+      home1:
+        members: [host1, student1, peer1]
+        state_code: IN
+      home2:
+        members: [host2, student2, peer2]
+        state_code: IN
+  output:
+    in_eap: [200, 0, 0, 0]
+
+- name: Case 53, PY2027 guest staying under three months.
+  # $34,600 gives (2 + 3 + 1) x $25 + $50 = $200. Unstated: $52,500 exceeds $45,292.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 40
+        employment_income: 34600
+      guest1:
+        age: 40
+        employment_income: 17900
+        in_eap_resident_type: GUEST
+      host2:
+        age: 40
+        employment_income: 34600
+      guest2:
+        age: 40
+        employment_income: 17900
+    spm_units:
+      family1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [guest1]
+      family2:
+        members: [host2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [guest2]
+    households:
+      home1:
+        members: [host1, guest1]
+        state_code: IN
+      home2:
+        members: [host2, guest2]
+        state_code: IN
+  output:
+    in_eap: [200, 0, 0, 0]
+
+- name: Case 54, PY2027 adult foster youth living with another adult.
+  # $32,000 for two gives (5 + 3 + 1) x $25 + $100 = $325. Unstated: $57,000 exceeds the three-person limit.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 40
+        employment_income: 32000
+      youth1:
+        age: 19
+        employment_income: 25000
+        is_in_foster_care: true
+        in_eap_resident_type: FOSTER_CHILD
+      peer1:
+        age: 24
+        employment_income: 0
+      host2:
+        age: 40
+        employment_income: 32000
+      youth2:
+        age: 19
+        employment_income: 25000
+        is_in_foster_care: true
+      peer2:
+        age: 24
+        employment_income: 0
+    spm_units:
+      family1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [youth1, peer1]
+      family2:
+        members: [host2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [youth2, peer2]
+    households:
+      home1:
+        members: [host1, youth1, peer1]
+        state_code: IN
+      home2:
+        members: [host2, youth2, peer2]
+        state_code: IN
+  output:
+    in_eap: [325, 0, 0, 0]
+
+- name: Case 61, PY2026 boarder counts from October 2025.
+  # $34,000 for two gives (2 + 3 + 1) x $25 + $50 = $200. Alone the host exceeds $33,556.
+  period: 2026
+  input:
+    people:
+      host1:
+        age: 40
+        employment_income: 34000
+      boarder1:
+        age: 40
+        employment_income: 0
+        in_eap_resident_type: BOARDER
+    spm_units:
+      family1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [boarder1]
+    households:
+      home1:
+        members: [host1, boarder1]
+        state_code: IN
+  output:
+    in_eap: [200, 0]
+
+- name: Case 62, PY2027 stated member in prison all year.
+  # Only one resident remains. $35,000 exceeds $34,635.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 40
+        employment_income: 35000
+      spouse1:
+        age: 40
+        employment_income: 0
+        is_incarcerated: true
+        in_eap_resident_type: MEMBER
+    spm_units:
+      family1:
+        members: [host1, spouse1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [host1, spouse1]
+        state_code: IN
+  output:
+    in_eap: 0
+
+- name: Case 63, PY2027 exchange status without study inputs.
+  # $32,000 gives (2 + 3 + 1) x $25 + $50 = $200. Unstated: $38,000 exceeds $34,635.
+  period: 2027
+  input:
+    people:
+      host1:
+        age: 40
+        employment_income: 32000
+      student1:
+        age: 20
+        employment_income: 6000
+        immigration_status: UNDOCUMENTED
+        in_eap_resident_type: EXCHANGE_STUDENT
+      host2:
+        age: 40
+        employment_income: 32000
+      student2:
+        age: 20
+        employment_income: 6000
+        immigration_status: UNDOCUMENTED
+    spm_units:
+      family1:
+        members: [host1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [student1]
+      family2:
+        members: [host2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [student2]
+    households:
+      home1:
+        members: [host1, student1]
+        state_code: IN
+      home2:
+        members: [host2, student2]
+        state_code: IN
+  output:
+    in_eap: [200, 0, 0, 0]
+
+- name: Case 64, PY2026 recent earnings replace annual estimates.
+  # $6,000 quarterly for two gives (5 + 3 + 1) x $25 + $100 = $325. Unstated: $54,000 exceeds the limit.
+  period: 2026
+  input:
+    people:
+      first1:
+        age: 40
+        employment_income: 24000
+        in_eap_income_last_three_months: 4000
+      second1:
+        age: 40
+        employment_income: 30000
+        in_eap_income_last_three_months: 2000
+      first2:
+        age: 40
+        employment_income: 24000
+      second2:
+        age: 40
+        employment_income: 30000
+    spm_units:
+      family1:
+        members: [first1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [second1]
+      family2:
+        members: [first2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [second2]
+    households:
+      home1:
+        members: [first1, second1]
+        state_code: IN
+      home2:
+        members: [first2, second2]
+        state_code: IN
+  output:
+    in_eap: [325, 0, 0, 0]
+
+- name: Case 65, PY2027 recent earnings replace annual estimates.
+  # $6,000 quarterly for two gives (5 + 3 + 1) x $25 + $100 = $325. Unstated: $54,000 exceeds the limit.
+  period: 2027
+  input:
+    people:
+      first1:
+        age: 40
+        employment_income: 24000
+        in_eap_income_last_three_months: 4000
+      second1:
+        age: 40
+        employment_income: 30000
+        in_eap_income_last_three_months: 2000
+      first2:
+        age: 40
+        employment_income: 24000
+      second2:
+        age: 40
+        employment_income: 30000
+    spm_units:
+      family1:
+        members: [first1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [second1]
+      family2:
+        members: [first2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [second2]
+    households:
+      home1:
+        members: [first1, second1]
+        state_code: IN
+      home2:
+        members: [first2, second2]
+        state_code: IN
+  output:
+    in_eap: [325, 0, 0, 0]
+
+- name: Case 66, PY2027 zero recent pay and explicit defaults.
+  # $12,000 + four times zero gives (9 + 3 + 1) x $25 + $125 = $450.
+  # Omitted or default inputs: $48,000 exceeds $45,292.
+  period: 2027
+  input:
+    people:
+      first1:
+        age: 40
+        employment_income: 12000
+      second1:
+        age: 40
+        employment_income: 36000
+        in_eap_income_last_three_months: 0
+      first2:
+        age: 40
+        employment_income: 12000
+      second2:
+        age: 40
+        employment_income: 36000
+      first3:
+        age: 40
+        employment_income: 12000
+        in_eap_income_last_three_months: -1
+        in_eap_resident_type: NOT_STATED
+      second3:
+        age: 40
+        employment_income: 36000
+        in_eap_income_last_three_months: -1
+        in_eap_resident_type: NOT_STATED
+    spm_units:
+      family1:
+        members: [first1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other1:
+        members: [second1]
+      family2:
+        members: [first2]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other2:
+        members: [second2]
+      family3:
+        members: [first3]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      other3:
+        members: [second3]
+    households:
+      home1:
+        members: [first1, second1]
+        state_code: IN
+      home2:
+        members: [first2, second2]
+        state_code: IN
+      home3:
+        members: [first3, second3]
+        state_code: IN
+  output:
+    in_eap: [450, 0, 0, 0, 0, 0]
+
+- name: Case 67, PY2025 parent and two children.
+  # $3,000 quarterly, no vulnerability: (6 + 3) x $25 + $100 = $325.
+  period: 2025
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 12000
+      child1:
+        age: 8
+      teen1:
+        age: 15
+    spm_units:
+      family1:
+        members: [parent1, child1, teen1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [parent1, child1, teen1]
+        state_code: IN
+  output:
+    in_eap: 325
+
+- name: Case 68, PY2026 parent and two children.
+  # $3,000 quarterly, no vulnerability: (9 + 3 + 1) x $25 + $125 = $450.
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 12000
+      child1:
+        age: 8
+      teen1:
+        age: 15
+    spm_units:
+      family1:
+        members: [parent1, child1, teen1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [parent1, child1, teen1]
+        state_code: IN
+  output:
+    in_eap: 450
+
+- name: Case 69, PY2027 parent and two children.
+  # $3,000 quarterly, no vulnerability: (9 + 3 + 1) x $25 + $125 = $450.
+  period: 2027
+  input:
+    people:
+      parent1:
+        age: 40
+        employment_income: 12000
+      child1:
+        age: 8
+      teen1:
+        age: 15
+    spm_units:
+      family1:
+        members: [parent1, child1, teen1]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home1:
+        members: [parent1, child1, teen1]
+        state_code: IN
+  output:
+    in_eap: 450
+
+- name: Case 70, PY2022 parent and two children with separate utility bills.
+  # $6,000 for three months puts three people in the middle band.
+  # (6 + 2 + 2) x $25 + $125 = $375.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 24_000
+      child:
+        age: 8
+      teen:
+        age: 15
+    spm_units:
+      family:
+        members: [parent, child, teen]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home:
+        members: [parent, child, teen]
+        state_code: IN
+  output:
+    in_eap: 375
+
+- name: Case 71, PY2022 a visiting child brings no vulnerability points.
+  # $3,000 for one counted adult. (8 + 2 + 2) x $25 + $125 = $425.
+  period: 2022
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 12_000
+      visitor:
+        age: 4
+        in_eap_resident_type: GUEST
+    spm_units:
+      family:
+        members: [parent, visitor]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home:
+        members: [parent, visitor]
+        state_code: IN
+  output:
+    in_eap: 425
+
+- name: Case 72, PY2021 single adult with propane heat.
+  # (8 + 2 + 11) x $25 + $125 = $650.
+  period: 2021
+  input:
+    state_code: IN
+    age: 40
+    heating_type: PROPANE
+    bottled_gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap: 650
+
+- name: Case 73, PY2022 single adult with propane heat.
+  # (8 + 2 + 11) x $25 + $125 = $650.
+  period: 2022
+  input:
+    state_code: IN
+    age: 40
+    heating_type: PROPANE
+    bottled_gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap: 650
+
+- name: Case 74, PY2023 single adult with propane heat.
+  # (8 + 2 + 12) x $25 + $150 = $700.
+  period: 2023
+  input:
+    state_code: IN
+    age: 40
+    heating_type: PROPANE
+    bottled_gas_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap: 700
+
+- name: Case 75, PY2020 two units with equal gas and electric bills.
+  # Each unit receives (6 + 3 + 0) x $25 + $100 = $325.
+  period: 2020
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [325, 325]
+
+- name: Case 76, PY2021 two units with equal gas and electric bills.
+  # The first unit wins both ties. (8 + 2 + 2) x $25 + $125 = $425.
+  period: 2021
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [425, 0]
+
+- name: Case 77, PY2022 two units with equal gas and electric bills.
+  # The first unit wins both ties. (8 + 2 + 2) x $25 + $125 = $425.
+  period: 2022
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [425, 0]
+
+- name: Case 78, PY2024 two units with equal gas and electric bills.
+  # The first unit wins both ties. (8 + 2 + 3) x $25 + $150 = $475.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [475, 0]
+
+- name: Case 79, PY2025 two units with equal gas and electric bills.
+  # The first unit wins both ties. (6 + 3 + 0) x $25 + $100 = $325.
+  period: 2025
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [325, 0]
+
+- name: Case 80, PY2024 each unit pays one utility.
+  # Gas earns (8 + 2 + 3) x $25 = $325. Electricity pays $150.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 0
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 0
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [325, 150]
+
+- name: Case 81, PY2024 only the second unit pays bills.
+  # Only the payer gets (8 + 2 + 3) x $25 + $150 = $475.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 0
+        pre_subsidy_electricity_expense: 0
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [0, 475]
+
+- name: Case 82, PY2024 different units pay the larger bills.
+  # The second unit gets (8 + 2 + 3) x $25 = $325 for heat. The first gets $150.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+      b:
+        age: 40
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 500
+        pre_subsidy_electricity_expense: 1000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 500
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [150, 325]
+
+- name: Case 83, PY2027 a possible caregiver and an older adult retain separate awards.
+  # The older adult gets (9 + 3 + 1 + 2) x $25 + $125 = $500.
+  # The earner gets (9 + 3 + 1) x $25 + $125 = $450.
+  period: 2027
+  input:
+    people:
+      a:
+        age: 61
+        ssi: 0
+      b:
+        age: 40
+        employment_income: 10_000
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap_separate_household: [true, true]
+    in_eap: [500, 450]
+
+- name: Case 84, PY2024 a stated roommate affects only the first home.
+  # The first home's $50,000 exceeds the two-person limit. In the second,
+  # only the payer's $5,000 quarterly counts. (6 + 2 + 3) x $25 + $150 = $425.
+  period: 2024
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 20_000
+      b:
+        age: 40
+        employment_income: 30_000
+        in_eap_resident_type: MEMBER
+      c:
+        age: 40
+        employment_income: 20_000
+      d:
+        age: 40
+        employment_income: 30_000
+    spm_units:
+      unit_a:
+        members: [a]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      unit_b:
+        members: [b]
+        heating_type: NATURAL_GAS
+        gas_expense: 0
+        pre_subsidy_electricity_expense: 0
+      unit_c:
+        members: [c]
+        heating_type: NATURAL_GAS
+        gas_expense: 1000
+        pre_subsidy_electricity_expense: 1000
+      unit_d:
+        members: [d]
+        heating_type: NATURAL_GAS
+        gas_expense: 0
+        pre_subsidy_electricity_expense: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+      other_home:
+        members: [c, d]
+        state_code: IN
+  output:
+    in_eap_separate_household: [false, false, true, true]
+    in_eap: [0, 0, 425, 0]
+
+- name: Case 85, PY2021 gas and electricity included in rent.
+  # Gas still earns fuel points. (8 + 2) x $25 + $125 = $375.
+  period: 2021
+  input:
+    state_code: IN
+    age: 40
+    heating_type: NATURAL_GAS
+    tenant_pays_utilities: false
+    rent: 12
+  output:
+    in_eap: 375
+
+- name: Case 86, PY2022 gas and electricity included in rent.
+  # No dwelling or fuel points. 8 x $25 + $125 = $325.
+  period: 2022
+  input:
+    state_code: IN
+    age: 40
+    heating_type: NATURAL_GAS
+    tenant_pays_utilities: false
+    rent: 12
+  output:
+    in_eap: 325
+
+- name: Case 87, PY2023 gas and electricity included in rent.
+  # 8 x $25 + $150 = $350.
+  period: 2023
+  input:
+    state_code: IN
+    age: 40
+    heating_type: NATURAL_GAS
+    tenant_pays_utilities: false
+    rent: 12
+  output:
+    in_eap: 350
+
+- name: Case 88, PY2025 gas and electricity included in rent.
+  # Fixed income points. 2 x $25 + $50 = $100.
+  period: 2025
+  input:
+    state_code: IN
+    age: 40
+    heating_type: NATURAL_GAS
+    tenant_pays_utilities: false
+    rent: 12
+  output:
+    in_eap: 100
+
+- name: Case 89, PY2024 utilities in rent across income bands and at the rent minimum.
+  # Quarterly incomes of $0, $5,000 and $6,500 earn 8, 6 and 4 points.
+  # At $12 annual rent, points x $25 + $150 gives $350, $300 and $250.
+  # At $11 annual rent, neither payment is due.
+  period: 2024
+  input:
+    state_code: [IN, IN, IN, IN]
+    age: [40, 40, 40, 40]
+    employment_income: [0, 20_000, 26_000, 0]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    tenant_pays_utilities: [false, false, false, false]
+    rent: [12, 12, 12, 11]
+  output:
+    in_eap: [350, 300, 250, 0]
+
+- name: Case 90, PY2024 parent and two children with separate utility bills.
+  # $6,000 quarterly for three people. (8 + 2 + 3) x $25 + $150 = $475.
+  period: 2024
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 24_000
+      child:
+        age: 8
+      teen:
+        age: 15
+    spm_units:
+      family:
+        members: [parent, child, teen]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home:
+        members: [parent, child, teen]
+        state_code: IN
+  output:
+    in_eap: 475
+
+- name: Case 91, PY2026 parent and two children with separate utility bills.
+  # $6,000 quarterly for three people. (9 + 3 + 1) x $25 + $125 = $450.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 24_000
+      child:
+        age: 8
+      teen:
+        age: 15
+    spm_units:
+      family:
+        members: [parent, child, teen]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home:
+        members: [parent, child, teen]
+        state_code: IN
+  output:
+    in_eap: 450
+
+- name: Case 92, PY2027 parent and two children with separate utility bills.
+  # $6,000 quarterly for three people. (9 + 3 + 1) x $25 + $125 = $450.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 24_000
+      child:
+        age: 8
+      teen:
+        age: 15
+    spm_units:
+      family:
+        members: [parent, child, teen]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home:
+        members: [parent, child, teen]
+        state_code: IN
+  output:
+    in_eap: 450

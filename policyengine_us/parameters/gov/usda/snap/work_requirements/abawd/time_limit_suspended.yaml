@@ -6,11 +6,8 @@ values:
   # COVID-19 public health emergency is lifted. The emergency ended on
   # May 11, 2023, so the suspension covers April 2020 through June 2023.
   2020-04-01: true
-  # The model doesn't count months. In law, unless a person did not comply with
-  # a program the State offered, the earliest loss of benefits after the
-  # suspension was October 2023: their months through June 2023 don't count
-  # toward the limit (section 2301; see also 89 FR 102372), and 7 U.S.C.
-  # 2015(o)(2) takes three countable months.
+  # Section 2301(b) resets the count in July. July through September
+  # are the first three possible countable months after the suspension.
   2023-07-01: false
 metadata:
   unit: bool

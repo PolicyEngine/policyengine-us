@@ -13,6 +13,7 @@ class nm_works_net_income_eligible(Variable):
         "https://www.srca.nm.gov/nmac/nmregister/xxxiv/08.102.500emeramend_xxxiv18.pdf#page=1",
         "https://www.srca.nm.gov/parts/title08/08.102.0520.html",
         "https://www.srca.nm.gov/parts/title08/08.102.0620.html",
+        "https://www.srca.nm.gov/wp-content/uploads/attachments/08.102.0520.pdf#page=2",
     )
     defined_for = StateCode.NM
 
@@ -28,7 +29,8 @@ class nm_works_net_income_eligible(Variable):
         return countable_income < payment_standard
 
     def formula_2024_07_01(spm_unit, period, parameters):
-        # 8.102.520.8(C) requires net income below the standard of need.
+        # 8.102.520.8(C) requires net income below the standard of need
+        # (the payment standard).
         countable_income = floor_nm_works_countable_income(
             spm_unit("nm_works_countable_income", period)
         )

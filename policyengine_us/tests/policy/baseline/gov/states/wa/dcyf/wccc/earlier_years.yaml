@@ -1,0 +1,49 @@
+# The age limit for equivalency training has no value before 2015 in the model.
+- name: WA, 2014, a working parent
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        employment_income: 12000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    wa_wccc_activity_eligible: true
+
+- name: WA, 2014, a jobless parent
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: WA
+  output:
+    wa_wccc_activity_eligible: false
