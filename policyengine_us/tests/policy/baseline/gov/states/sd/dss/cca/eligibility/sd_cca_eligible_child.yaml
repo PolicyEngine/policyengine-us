@@ -603,3 +603,90 @@
     sd_cca_graduation_expected: {2026: ["NO", "NO", "YES", "YES", "YES", "YES", "YES", "YES", "NO", "NO", "NO"]}
   output:
     sd_cca_eligible_child: [true, false, true, false, false, true, true, false, true, true, true]
+
+# ARSD 67:47:01:03. At 18 the student needs expected graduation.
+# An omitted answer uses enrollment. Twelve months at $300 give $3,600.
+
+- name: Incapable students with graduation omitted, expected and ruled out
+  period: 2026
+  input:
+    people:
+      adult6:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        employment_income: 15600
+        weekly_hours_worked: 30
+      child6:
+        age: 18
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 18
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+      adult7:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        employment_income: 15600
+        weekly_hours_worked: 30
+      child7:
+        age: 18
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 18
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        sd_cca_graduation_expected: "YES"
+      adult8:
+        age: 35
+        is_tax_unit_head: true
+        is_tax_unit_head_or_spouse: true
+        employment_income: 15600
+        weekly_hours_worked: 30
+      child8:
+        age: 18
+        is_tax_unit_head: false
+        is_tax_unit_head_or_spouse: false
+        is_tax_unit_dependent: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: 18
+        is_incapable_of_self_care: true
+        is_in_secondary_school: true
+        sd_cca_graduation_expected: "NO"
+    tax_units:
+      return6:
+        members: [adult6, child6]
+      return7:
+        members: [adult7, child7]
+      return8:
+        members: [adult8, child8]
+    spm_units:
+      unit6:
+        members: [adult6, child6]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+      unit7:
+        members: [adult7, child7]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+      unit8:
+        members: [adult8, child8]
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home6:
+        members: [adult6, child6]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      home7:
+        members: [adult7, child7]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+      home8:
+        members: [adult8, child8]
+        state_code: SD
+        county_str: MINNEHAHA_COUNTY_SD
+  output:
+    sd_cca: [3600, 3600, 0]
