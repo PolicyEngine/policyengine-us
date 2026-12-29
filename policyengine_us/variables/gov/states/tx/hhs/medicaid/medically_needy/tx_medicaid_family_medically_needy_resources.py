@@ -31,5 +31,5 @@ class tx_medicaid_family_medically_needy_resources(Variable):
         )
         ssi_recipient = person("receives_ssi", period) | (person("ssi", period) > 0)
         return tx_medically_needy_budget(
-            person, period.this_year, where(ssi_recipient, 0, assets)
+            person, period, where(ssi_recipient, 0, assets), parameters
         )

@@ -33,4 +33,4 @@ class tx_medicaid_family_medically_needy_income(Variable):
             "medicaid_person_is_required_to_file", year
         )
         income = where(excluded, 0, person("medicaid_magi_person", period))
-        return max_(tx_medically_needy_budget(person, year, income), 0)
+        return max_(tx_medically_needy_budget(person, period, income, parameters), 0)

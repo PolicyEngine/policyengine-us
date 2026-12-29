@@ -96,3 +96,77 @@
     tx_medicaid_family_medically_needy_eligible:
       2026-03: [false, false]
     is_medically_needy_for_medicaid: [false, false]
+
+- name: Pregnant student aged 19 with no spenddown or bills whose parent claims her.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 42
+        person_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 84_000
+      student:
+        age: 19
+        person_id: 102
+        parent_1_id: 101
+        tax_unit_role_input: DEPENDENT
+        is_pregnant: true
+        is_full_time_student: true
+        medicaid_cost_if_enrolled: 12_000
+    tax_units:
+      unit: {members: [mother, student], tax_unit_is_filer: true}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [student]}
+    households:
+      home: {members: [mother, student], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_income: {2026-03: [7_000, 0]}
+    tx_medicaid_family_medically_needy_spend_down: {2026-03: [6_611.15, 0]}
+    tx_medicaid_family_medically_needy_eligible: {2026-03: [false, true]}
+    medicaid_medically_needy_coverage_months: [0, 12]
+    medicaid: [0, 12_000]
+
+- name: Child has an elderly co-resident parent in a different family group.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 39
+        person_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 72_000
+        bank_account_assets: 2_500
+        medicaid_cost_if_enrolled: 0
+      father:
+        age: 60
+        person_id: 102
+        tax_unit_role_input: HEAD
+        medicaid_cost_if_enrolled: 0
+      child:
+        age: 10
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        tax_unit_role_input: DEPENDENT
+        medicaid_family_medically_needy_expenses: {2026-04: 6_000}
+        medicaid_cost_if_enrolled: 12_000
+    families:
+      familyA: {members: [mother, child]}
+      familyB: {members: [father]}
+    tax_units:
+      a: {members: [mother, child], tax_unit_is_filer: true}
+      b: {members: [father], tax_unit_is_filer: false}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [father]}
+      c: {members: [child]}
+    households:
+      home: {members: [mother, father, child], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_resources: {2026-04: [2_500, 0, 2_500]}
+    tx_medicaid_family_medically_needy_eligible: {2026-04: [false, true, true]}
+    medicaid: [0, 0, 1_000]
