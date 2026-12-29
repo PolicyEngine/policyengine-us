@@ -493,12 +493,12 @@
     households:
       a: {members: [mother, child, grandmother], state_code: {2027: ID}}
   output:
-    # 309 - 0.60 × 500 = 9.
+    # 309 - 0.60 × 500 = 9. Grants under $10 aren't paid.
     id_tafi_work_incentive_amount: 309
     id_tafi_countable_earned_income: 300
     id_tafi_countable_unearned_income: 0
     id_tafi_resources_eligible: true
-    id_tafi: 9
+    id_tafi: 0
 
 - name: Both children name their mother and their grandmother receives AABD
   period: 2027-01
@@ -729,7 +729,7 @@
     id_tafi_countable_earned_income: [300, 360, 0, 0, 900, 0, 0]
     id_tafi_countable_unearned_income: [0, 0, 0, 400, 0, 0, 0]
     id_tafi_resources_eligible: [true, true, true, false, true, true, true]
-    id_tafi: [9, 29, 309, 0, 0, 309, 309]
+    id_tafi: [0, 29, 309, 0, 0, 309, 309]
 
 - name: A monthly cash override applies only to its own family
   period: 2027-01
