@@ -20,27 +20,26 @@ def family_heads(person, year):
     )
     # Section 63(6) also requires no children in common living at home.
     first, second = co_resident_parent_indices(person, year)
-    shared = child & (first >= 0) & (second >= 0) & (tax_id[first] != tax_id[second])
-    parent = np.zeros(person.count, dtype=bool)
-    parent[first[shared]] = True
-    parent[second[shared]] = True
-    # A tax unit head of 18 in secondary school isn't their own child.
+    # Each dependent must name a parent on this return. A link across
+    # returns rules out separate budgets, even if only one parent is named.
     filer = person("is_tax_unit_head_or_spouse", year)
+    local = ((first >= 0) & (tax_id[first] == tax_id) & filer[first]) | (
+        (second >= 0) & (tax_id[second] == tax_id) & filer[second]
+    )
+    other = ((first >= 0) & (tax_id[first] != tax_id)) | (
+        (second >= 0) & (tax_id[second] != tax_id)
+    )
+    # A tax unit head of 18 in secondary school isn't their own child.
     tested = (
         person("is_tax_unit_head", year)
         & ~minor
         & tax.any(child & ~filer)
         & (tax.min(unit) == tax.max(unit))
-        & ~tax.any(married_across_units | parent)
+        & ~tax.any(married_across_units | (child & ~filer & (~local | other)))
     )
-    # Keep one test for everybody if a student with a return or parents of a
-    # common child would be in none of the tested families.
-    left_out = parent | (child & filer & ~tested)
-    return tested & ~person.spm_unit.any(left_out)
-
-
-def separate_family_test(equity, heads):
-    return (equity > 0) & (heads > 1)
+    # Keep the existing budget if any return cannot be assigned, including
+    # a student filing separately. Only the members of this SPM unit decide.
+    return tested & ~person.spm_unit.any(~tax.any(tested))
 
 
 def within_limit(cash, equity, size, p):
@@ -56,9 +55,8 @@ class nd_tanf_family_resources_eligible(Variable):
     label = "North Dakota TANF resource eligibility of a parent-child filing unit"
     documentation = (
         "Tests each independent parent-child tax unit in a shared SPM unit "
-        "against its own limit. Without parent IDs, unmarried parents in separate "
-        "tax units with children are treated as separate families. The SPM unit "
-        "still receives a single grant."
+        "against its own limit, with or without land. Parent links are required "
+        "for each dependent child. Without them the unit keeps one budget."
     )
     definition_period = MONTH
     defined_for = StateCode.ND
@@ -76,25 +74,22 @@ class nd_tanf_family_resources_eligible(Variable):
         head = family_heads(person, year)
         spm = person.spm_unit
         share = person.tax_unit("nd_tanf_family_real_estate_share", year)
-        reported = head & (share >= 0)
-        assigned = spm.sum(where(reported, share, 0))
-        remaining = spm.sum(head & ~reported)
-        equal = max_(1 - assigned, 0) / max_(remaining, 1)
-        fraction = where(reported, share, equal)
+        assigned = spm.sum(where(head, share.astype(np.float64), 0))
+        valid = ~spm.any(head & ~((share >= 0) & (share <= 1))) & np.isclose(
+            assigned, 1, rtol=0, atol=np.finfo(share.dtype).eps
+        )
+        families = max_(spm.sum(head), 1)
+        fraction = where(valid, share / where(valid, assigned, 1), 1 / families)
         total = spm("nd_tanf_countable_real_estate_equity", period)
         equity = tax_unit.sum(where(head, fraction * total, 0))
 
-        included = ~person("nd_tanf_receives_ssi", period)
-        accounts = [
-            np.round(person(source, year).astype(np.float64), 2)
-            for source in ("bank_account_assets", "stock_assets", "bond_assets")
-        ]
-        assets = sum(accounts)
-        # Subtract everyone's accounts, including SSI recipients', before
-        # dividing cash that has no identified owner among the families.
-        unit_cash = np.round(spm("spm_unit_cash_assets", year).astype(np.float64), 2)
-        unassigned = max_(unit_cash - spm.sum(assets), 0)
-        cash = tax_unit.sum(where(included, assets, 0))
-        cash += tax_unit.sum(where(head, unassigned / max_(spm.sum(head), 1), 0))
+        from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_resources_eligible import (
+            family_assets,
+        )
+
+        outside, assets, unassigned = family_assets(person, period)
+        included = ~outside
+        cash = tax_unit.sum(assets)
+        cash += tax_unit.sum(where(head, unassigned / families, 0))
         size = tax_unit.sum(included)
         return tax_unit.any(head) & (size > 0) & within_limit(cash, equity, size, p)

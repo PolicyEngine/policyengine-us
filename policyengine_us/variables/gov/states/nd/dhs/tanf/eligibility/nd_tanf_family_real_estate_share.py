@@ -7,9 +7,9 @@ class nd_tanf_family_real_estate_share(Variable):
     label = "Reported family share of North Dakota TANF real estate equity"
     documentation = (
         "Fraction from 0 to 1 of the SPM unit's countable equity owned by this "
-        "parent-child tax unit for this year. In a shared SPM unit, families "
-        "without a reported share (-1) divide the remaining equity equally. "
-        "If reporting every share, provide fractions that sum to one."
+        "parent-child tax unit for this year. Reported shares must sum to one. "
+        "If any share is missing (-1), out of range or the total is invalid, "
+        "the families divide the equity equally."
     )
     definition_period = YEAR
     default_value = -1

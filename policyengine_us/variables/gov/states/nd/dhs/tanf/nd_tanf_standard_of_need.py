@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_family_resources_eligible import (
+    family_heads,
+)
 
 
 class nd_tanf_standard_of_need(Variable):
@@ -47,4 +50,15 @@ class nd_tanf_standard_of_need(Variable):
         caretaker_count_capped = min_(caretaker_count, 2).astype(int)
         child_count_capped = min_(child_count, p.max_children).astype(int)
 
-        return p.standard_of_need[caretaker_count_capped][child_count_capped]
+        combined = p.standard_of_need[caretaker_count_capped][child_count_capped]
+        # Section 63(6) budgets each independent family separately.
+        head = family_heads(person, period.this_year)
+        split = spm_unit.sum(head) > 1
+        if not np.any(split):
+            return combined
+        tax = person.tax_unit
+        adults = min_(tax.sum(is_caretaker & ~unapproved & included), 2).astype(int)
+        children = min_(tax.sum(is_child & included), p.max_children).astype(int)
+        standard = p.standard_of_need[adults][children]
+        passes = head & ~person("nd_tanf_family_resources_ineligible", period)
+        return where(split, spm_unit.sum(where(passes, standard, 0)), combined)
