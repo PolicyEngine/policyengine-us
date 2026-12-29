@@ -113,3 +113,172 @@
   output:
     co_omnisalud_eligible: [false]
     co_omnisalud: 0
+
+# Assume a program place. Public Law 119-21 section 71301 changes the
+# federal status test in 2027. Only the parent needs OmniSalud.
+
+- name: Visa and work-authorized asylum parents in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500}
+      child_1: {age: 6, immigration_status: CITIZEN}
+      applicant:
+        age: 40
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        employment_income: 31_500
+      child_2: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      first: {members: [visa, child_1], slcsp: 8_000}
+      second: {members: [applicant, child_2], slcsp: 8_000}
+    households:
+      home_1: {members: [visa, child_1], state_code: CO}
+      home_2: {members: [applicant, child_2], state_code: CO}
+  output:
+    is_aca_ptc_immigration_status_eligible: [false, true, false, true]
+    co_omnisalud_eligible: [true, false, true, false]
+    aca_ptc: [0, 0]
+    used_aca_ptc: [0, 0]
+    # $8,000 - 12 x $15.
+    co_omnisalud: [7_820, 7_820]
+
+- name: Visa and work-authorized asylum parents in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      visa: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500}
+      child_1: {age: 6, immigration_status: CITIZEN}
+      applicant:
+        age: 40
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        employment_income: 31_500
+      child_2: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      first: {members: [visa, child_1], slcsp: 8_000}
+      second: {members: [applicant, child_2], slcsp: 8_000}
+    households:
+      home_1: {members: [visa, child_1], state_code: CO}
+      home_2: {members: [applicant, child_2], state_code: CO}
+  output:
+    is_aca_ptc_immigration_status_eligible: [true, true, true, true]
+    co_omnisalud_eligible: [false, false, false, false]
+    co_omnisalud: [0, 0]
+
+- name: Medicaid coverage and income at exactly 150 percent each bar assistance
+  period: 2027
+  input:
+    people:
+      covered: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500, is_medicaid_eligible: true}
+      child_1: {age: 6, immigration_status: CITIZEN}
+      at_limit: {age: 40, immigration_status: NONIMMIGRANT, medicaid_income_level: 1.5}
+      child_2: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      first: {members: [covered, child_1], slcsp: 8_000}
+      second: {members: [at_limit, child_2], slcsp: 8_000}
+    households:
+      home_1: {members: [covered, child_1], state_code: CO}
+      home_2: {members: [at_limit, child_2], state_code: CO}
+  output:
+    co_omnisalud_eligible: [false, false, false, false]
+    co_omnisalud: [0, 0]
+
+- name: A full year of contributions leaves only the excess above $180
+  period: 2027
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+    tax_units:
+      first: {members: [below], slcsp: 179.99}
+      second: {members: [equal], slcsp: 180}
+      third: {members: [above], slcsp: 180.01}
+    households:
+      home_1: {members: [below], state_code: CO}
+      home_2: {members: [equal], state_code: CO}
+      home_3: {members: [above], state_code: CO}
+  output:
+    co_omnisalud: [0, 0, 0.01]
+
+# $4,800 annually supplies $400 each month. At age 40 the quote is
+# $400 x 1.6706 = $668.24, or $8,018.88 before any contribution.
+- name: A visa parent uses their own quote without a federal premium
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500}
+      child: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud_eligible: [true, false]
+    slcsp: 0
+    co_omnisalud: 7_838.88
+
+- name: Undocumented adult without an entered benchmark in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 20_000
+    immigration_status: UNDOCUMENTED
+    slcsp_age_0: 4_800
+  output:
+    co_omnisalud: 7_838.88
+
+- name: Undocumented adult without an entered benchmark in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 20_000
+    immigration_status: UNDOCUMENTED
+    slcsp_age_0: 4_800
+  output:
+    co_omnisalud: 8_018.88
+
+- name: Citizen without an entered benchmark in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    state_code: CO
+    age: 40
+    employment_income: 20_000
+    immigration_status: CITIZEN
+    slcsp_age_0: 4_800
+  output:
+    co_omnisalud: 0
+
+- name: A January benchmark applies only to its own return and month
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 31_500}
+      child: {age: 6, immigration_status: CITIZEN}
+      adult: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      other: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [adult]}
+      third:
+        members: [other]
+        slcsp:
+          2027-01: 500
+    households:
+      home_1: {members: [parent, child], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [adult], state_code: CO, slcsp_age_0: 4_800}
+      home_3: {members: [other], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Third return gets $500 + 11 x $668.24 - $180.
+    co_omnisalud: [7_838.88, 7_838.88, 7_670.64]
