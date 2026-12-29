@@ -800,16 +800,32 @@ def _january_pay(person, period, stored, estimate):
     if not people or not has_input_for_period(sim, name, period):
         return fallback
 
-    # Only a month key identifies January. Sparse SSI inputs use negative
-    # zero for an omitted row. A reported zero rules out a wage estimate.
-    january = str(period.first_month)
-    entries = []
-    for row in people.values():
-        pay = row.get(name)
-        value = pay.get(january) if isinstance(pay, dict) else None
-        entries.append(np.nan if value is None else float(value))
-    reported = np.resize(entries, person.count)
-    entered = np.isfinite(reported) & ~((reported == 0) & np.signbit(reported))
+    # The saved rows precede expansion. Repeating them is safe only when
+    # the axes leave every person's SSI earnings unchanged.
+    axes = situation.get("axes") or []
+    if (not axes and person.count > len(people)) or any(
+        axis["name"] == name for group in axes for axis in group
+    ):
+        return fallback
+
+    check = getattr(holder.variable, "check_set_value", None)
+    if not callable(check):
+        return fallback
+
+    def entry(pay, month):
+        value = pay.get(str(month)) if isinstance(pay, dict) else None
+        if value is None:
+            return np.nan
+        try:
+            amount = check(value)
+        except (TypeError, ValueError, ArithmeticError):
+            return np.nan
+        # Core marks omitted rows in sparse inputs with negative zero.
+        return np.nan if amount == 0 and np.signbit(amount) else amount
+
+    entries = [entry(row.get(name), period.first_month) for row in people.values()]
+    reported = np.resize(np.asarray(entries, dtype=np.float64), person.count)
+    entered = np.isfinite(reported)
     return where(entered, np.round(reported, 2), fallback)
 
 
