@@ -76,7 +76,8 @@ def family_index(person, period):
 
     When children live in different units, combine them only if they all
     name the same parent. If they all name the same two parents, who live in
-    different units, one of the two units takes the whole family.
+    different units, one of the two units takes the whole family. A parent who
+    joins another unit brings their other children until their 19th birthday.
     """
     year = period.this_year
     own = person.spm_unit.reference_entity.members_entity_id
@@ -92,6 +93,10 @@ def family_index(person, period):
     filer = person("is_tax_unit_head_or_spouse", year)
     partner = spouse_of(person, year, applicant | (local & filer & (role != 2)))
     joins = applicant | (partner & (role != 2))
+    first, second = co_resident_parent_indices(person, year)
+    joins |= (person("age_in_month", period) < 19) & (
+        ((first >= 0) & joins[first]) | ((second >= 0) & joins[second])
+    )
     index = np.where(unique & ~local & joins, target, own)
     shared = local & applicant & (links == home.sum(child))
     anchor = home.max(np.where(shared, own, -1))
@@ -160,14 +165,23 @@ def parents(person, period, role, child):
     explained = tax.sum(dependent_parent * np.maximum(counts, np.maximum(links, 1)))
     own_child = tax.sum(child) > explained
     # An unmarried filer can claim the other parent. If both are about the same
-    # age and report children, and the filer's count covers every minor on the
-    # return and everybody at home young enough to be the claimed adult's child,
-    # no child is left that only the claimed adult's count describes.
+    # age and the filer's count covers every minor on the return, they share a
+    # child as soon as their two counts exceed the people who are young enough to
+    # be a child of either: those in their SPM units, and those who name the
+    # claimed adult. A housemate in a unit of their own isn't one of them.
     minors = tax.sum((age_years < 18) & ~candidate)
+    row = np.arange(person.count)
+    first, second = co_resident_parent_indices(person, year)
+    unit_id = person.spm_unit.reference_entity.members_entity_id
+    filer_unit = tax.max(np.where(filer, unit_id, -1))
+    oldest = np.where(filer, age_years, np.maximum(age_years, oldest_filer))
     young_enough = np.zeros(person.count)
     for member in household_member_indices(person):
-        gap = age_years - age_years[member]
-        young_enough += (member >= 0) & (gap >= PARENT_AGE_GAP)
+        near = (unit_id[member] == unit_id) | (unit_id[member] == filer_unit)
+        near |= (first[member] == row) | (second[member] == row)
+        gap = oldest - age_years[member]
+        young_enough += (member >= 0) & near & (gap >= PARENT_AGE_GAP)
+    filer_count = tax.max(np.where(filer, counts, 0))
     second_parent = (
         ~filer
         & candidate
@@ -175,11 +189,11 @@ def parents(person, period, role, child):
         & (np.abs(age_years - oldest_filer) < PARENT_AGE_GAP)
         & (tax.sum(filer) == 1)
         & (minors > 0)
-        & (tax.max(np.where(filer, counts, 0)) >= np.maximum(minors, young_enough))
+        & (filer_count >= minors)
+        & (counts + filer_count > young_enough)
     )
     local_child = tax.any(child & available & ~candidate)
-    # A filer whose count covers everybody at home young enough to be their child
-    # is a parent too, also if the child names only the adult whom they claim.
+    # A filer whose count covers all of these people is a parent too, also if the child names only the adult whom they claim.
     covers_all = filer & (young_enough > 0) & (counts >= young_enough)
     local = (
         candidate
