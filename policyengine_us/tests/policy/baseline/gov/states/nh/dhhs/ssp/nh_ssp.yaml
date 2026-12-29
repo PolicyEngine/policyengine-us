@@ -1129,3 +1129,58 @@
     nh_ssp_countable_income: [1_933, 1_933]
     # $1,934 - $1,933 = $1, below the He-W 670.03(a)(4) minimum of $2.
     nh_ssp: [0, 0]
+
+- name: Case 64, New Hampshire 2017 independent standard.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NH
+    age: 70
+    nh_ssp_living_arrangement: INDEPENDENT
+  output:
+    # NH-17-0001, standard $749 less SSI after the $13 disregard.
+    ssi: 735
+    nh_ssp_countable_income: 722
+    nh_ssp: 27
+
+- name: Case 65, New Hampshire 2018 subsidized community residence standard.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NH
+    age: 70
+    nh_ssp_living_arrangement: SUBSIDIZED_COMMUNITY_RESIDENCE
+  output:
+    # NH-18-0001, standard $826 less SSI after the $13 disregard.
+    ssi: 750
+    nh_ssp_countable_income: 737
+    nh_ssp: 89
+
+- name: Case 66, New Hampshire 2019 enhanced family care standard.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NH
+    age: 70
+    nh_ssp_living_arrangement: ENHANCED_FAMILY_CARE
+  output:
+    # NH-19-0001, standard $965 less SSI after the $13 disregard.
+    ssi: 771
+    nh_ssp_countable_income: 758
+    nh_ssp: 207
+
+- name: Case 67, independent New Hampshire couple in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 70}
+    marital_units:
+      couple: {members: [person1, person2]}
+    households:
+      home: {members: [person1, person2], state_code: NH}
+  output:
+    # NH-17-0001, $1,104 less ($1,103 SSI - $20), split equally.
+    nh_ssp_countable_income: [1_083, 1_083]
+    nh_ssp: [10.5, 10.5]
