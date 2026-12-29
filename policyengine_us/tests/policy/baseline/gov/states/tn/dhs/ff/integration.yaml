@@ -209,13 +209,13 @@
         members: [person1, person2, person3]
         state_code: TN
   output:
-    # Pre-2021 values: CNS size 3 = $1,066, SPA = $185, disregard = $150
+    # Pre-2021 values: CNS size 3 = $1,066, SPA = $277, disregard = $150
     # GIS = $1,066 * 1.85 = $1,972.10
     # Gross: $500 < $1,972.10 - passes
     # Countable: $500 - $150 = $350 < $1,066 - passes
     # Deficit: $1,066 - $350 = $716
-    # Benefit: min($185, $716) = $185
-    tn_ff: 185
+    # Benefit: min($277, $716) = $277
+    tn_ff: 277
 
 - name: Case 10, earned income with childcare deduction.
   period: 2024-01

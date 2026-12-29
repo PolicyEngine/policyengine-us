@@ -1,0 +1,14 @@
+description: Michigan requires a claimant paid in the prior benefit year to earn at least this multiple of that year's weekly benefit rate before setting up a new benefit year under the Unemployment Insurance program.
+
+values:
+  # MCL 421.46(c). The multiple is older, but its enactment date is unverified;
+  # October 1, 2000 is where min_total_wages_multiplier starts.
+  2000-10-01: 5
+
+metadata:
+  unit: /1
+  period: year
+  label: Michigan UI requalifying pay multiple of the prior weekly benefit rate
+  reference:
+    - title: MCL 421.46(c)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=MCL-421-46

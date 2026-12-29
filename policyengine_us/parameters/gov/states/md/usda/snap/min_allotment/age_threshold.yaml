@@ -1,12 +1,21 @@
-description: Maryland supplements the Supplemental Nutritional Assistant Program minimum allotment for households that include individuals this age or older. 
+description: Maryland supplements the Supplemental Nutrition Assistance Program benefit of households that include an individual this age or older.
 values:
   2016-10-01: 62
+  # Chapters 374 and 375 of 2024 lower the age to 60 from October 1, 2024.
+  # Chapter 324 of 2022 changed only the amount.
+  2024-10-01: 60
 metadata:
   unit: year
   period: year
-  label: Maryland SNAP age threshold for supplement minimum allotment 
+  label: Maryland SNAP age threshold for supplement minimum allotment
   reference:
-    - title: House Bill 456 (2022 Legislation)
-      href: https://mgaleg.maryland.gov/2022RS/bills/hb/hb0456T.pdf#page=2
-    - title: Md. Code, Hum. Servs. § 5-501 (d)
+    - title: Chapter 696 of 2016 (SB 758), adding Md. Code, Hum. Servs. § 5-501(d)
+      href: https://mgaleg.maryland.gov/2016RS/Chapters_noln/CH_696_sb0758e.pdf#page=1
+    - title: Department of Legislative Services, SB 35 (2024) fiscal and policy note, current law
+      href: https://mgaleg.maryland.gov/2024RS/fnotes/bil_0005/sb0035.pdf#page=2
+    - title: Chapter 374 of 2024 (SB 35), amending Md. Code, Hum. Servs. § 5-501(d)
+      href: https://mgaleg.maryland.gov/2024RS/Chapters_noln/CH_374_sb0035t.pdf#page=2
+    - title: Chapter 375 of 2024 (HB 666), amending Md. Code, Hum. Servs. § 5-501(d)
+      href: https://mgaleg.maryland.gov/2024RS/Chapters_noln/CH_375_hb0666t.pdf#page=2
+    - title: Md. Code, Hum. Servs. § 5-501(d)
       href: https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=ghu&section=5-501&enactments=false
