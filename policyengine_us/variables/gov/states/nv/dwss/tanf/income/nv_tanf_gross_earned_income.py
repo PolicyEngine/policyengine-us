@@ -1,4 +1,85 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
+)
+
+
+class NVTANFSupportStatus(Enum):
+    UNSPECIFIED = "Unspecified"
+    OUTSIDE_NO_DUTY = "Outside the case with no support duty"
+    OBLIGATED_PARENT = "Parent with a support duty"
+
+
+class nv_tanf_support_status(Variable):
+    value_type = Enum
+    possible_values = NVTANFSupportStatus
+    default_value = NVTANFSupportStatus.UNSPECIFIED
+    entity = Person
+    label = "Nevada TANF monthly support determination"
+    definition_period = MONTH
+    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
+    documentation = (
+        "Use OUTSIDE_NO_DUTY or OBLIGATED_PARENT when parent IDs are incomplete. "
+        "A linked parent retains the duty. UNSPECIFIED preserves the ordinary "
+        "wage treatment when the relationship is unclear."
+    )
+
+
+class nv_tanf_is_obligated_parent(Variable):
+    value_type = bool
+    entity = Person
+    label = "Parent responsible for a Nevada TANF dependent child"
+    definition_period = MONTH
+    defined_for = StateCode.NV
+    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
+
+    def formula_2025_08_01(person, period, parameters):
+        child = person("nv_tanf_is_dependent_child", period)
+        # Only named parents establish a link. Do not impute from a tax return.
+        linked = is_parent_of_child_in_spm_unit(
+            person, period, child & has_parent_ids(person, period.this_year)
+        )
+        status = person("nv_tanf_support_status", period)
+        return linked | (status == NVTANFSupportStatus.OBLIGATED_PARENT)
+
+
+class nv_tanf_exclude_outside_earnings(Variable):
+    value_type = bool
+    entity = Person
+    label = "Exclude Nevada TANF earnings of an outside adult without a support duty"
+    definition_period = MONTH
+    defined_for = StateCode.NV
+    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
+    documentation = (
+        "From the August 2025 A-600 edition, infer an outside grandparent only "
+        "when a parent names them, every dependent child names two distinct "
+        "parents and the grandparent is outside the assistance unit."
+    )
+
+    def formula_2025_08_01(person, period, parameters):
+        year = period.this_year
+        child = person("nv_tanf_is_dependent_child", period)
+        first = person("parent_1_id", year)
+        second = person("parent_2_id", year)
+        complete = (first != 0) & (second != 0) & (first != second)
+        parent = person("nv_tanf_is_obligated_parent", period)
+        grandparent = is_parent_of_child_in_spm_unit(
+            person, period, parent & has_parent_ids(person, year)
+        )
+        outside = (
+            grandparent
+            & ~person("nv_tanf_is_assistance_unit_member", period)
+            & person.spm_unit.any(child)
+            & ~person.spm_unit.any(child & ~complete)
+        )
+        status = person("nv_tanf_support_status", period)
+        determined = status == NVTANFSupportStatus.OUTSIDE_NO_DUTY
+        adult_age = parameters(
+            period
+        ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        adult = person("age_in_month", period) >= adult_age
+        return adult & ~child & ~parent & (outside | determined)
 
 
 class nv_tanf_gross_earned_income(Variable):
@@ -33,7 +114,8 @@ class nv_tanf_gross_earned_income(Variable):
 
         exempt = minor_student & np.logical_not(window_elapsed)
         earnings = nv_tanf_earnings_without_business_losses(person, period)
-        return where(exempt, 0, earnings)
+        outside = person("nv_tanf_exclude_outside_earnings", period)
+        return where(exempt | outside, 0, earnings)
 
 
 def nv_tanf_earnings_without_business_losses(person, period):
