@@ -38,6 +38,9 @@ class meets_medicaid_medically_needy_limits(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
         "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
         "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.10",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.20",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.60",
         # Virginia M0530.300-301, PDF pages 83-85.
         "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
     )
@@ -77,6 +80,22 @@ def meets_limits(person, period, parameters, medical_expenses):
     unit_income = personal_income + person(
         "medicaid_medically_needy_income_from_spouse", period
     )
+    # Illinois tests the same MANG(AABD) income before and after
+    # spenddown. Its count already includes any spouse income. Keep
+    # supplied SSI budgets, including a supplied zero, as given.
+    if (
+        np.any(state == "IL")
+        and annual_input(person, period, "ssi_countable_income") is None
+    ):
+        il_income = sum(
+            person(
+                "medicaid_optional_senior_or_disabled_countable_income_monthly", month
+            )
+            if monthly_input(person, month, "ssi_countable_income_monthly") is None
+            else person("medicaid_medically_needy_ssi_countable_income_monthly", month)
+            for month in period.get_subperiods(MONTH)
+        )
+        unit_income = where(state == "IL", il_income, unit_income)
     income = (
         where(
             uses_couple_standard,

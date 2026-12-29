@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class il_hbwd_eligible(Variable):
@@ -38,8 +39,17 @@ class il_hbwd_eligible(Variable):
                 "is_medically_needy_for_medicaid",
                 "is_ssi_recipient_for_medicaid",
                 "is_working_disabled_buy_in_for_medicaid",
+                "is_medicaid_1115_mec_adult",
             )
         ]
+        # Illinois only has reported section 1115 adult coverage. Evaluating
+        # another state's demonstration can lead back to this buy-in when
+        # both states appear in one simulation.
+        demonstration = "is_medicaid_1115_mec_adult"
+        if demonstration in categories and has_input_for_period(
+            person.simulation, demonstration, year
+        ):
+            without_spenddown.append(demonstration)
         ssi_recipient_without_spenddown = (
             ("is_ssi_recipient_for_medicaid" in categories)
             & person("is_ssi_recipient_for_medicaid", year)

@@ -1587,3 +1587,67 @@
   output:
     medicaid_optional_senior_or_disabled_countable_income: [10_740, 10_740, 0]
     is_optional_senior_or_disabled_income_eligible: [true, true, true]
+
+# One IL-700-T allowance leaves (12,000 - 2,925) x 4.95% = 449.21
+# withheld. Deduct 744 OASDI, 600 earned exemption and 300 general exemption.
+- name: Illinois excludes a qualified pension from the wage withholding base.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 12_000
+    taxable_private_pension_income: 6_120
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 16_026.79
+    is_optional_senior_or_disabled_income_eligible: false
+
+- name: Illinois honors zero reported withholding on the same wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 12_000
+    taxable_private_pension_income: 6_120
+    il_withheld_income_tax: 0
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 16_476
+
+# Active farm profit of 40 a month gets a 30 earned exemption.
+# (1,343 - 25 + 40 - 30) x 12 = 15,936.
+- name: Illinois applies the earned exemption to active farm profit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    farm_operations_income: 480
+    tax_exempt_pension_income: 16_116
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 15_936
+    is_optional_senior_or_disabled_income_eligible: true
+
+- name: Illinois exempts only the ten dollar pension when the remaining income is outside contributions.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    financial_assistance: 16_020
+    pension_income: 120
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 16_020
+    is_optional_senior_or_disabled_income_eligible: false
+
+# Section 120.330(c) drops cents on the 1,355.50 monthly payment.
+- name: Illinois drops cents from one monthly pension check before the exemption.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    taxable_private_pension_income: 16_266
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 15_960
+    is_optional_senior_or_disabled_income_eligible: true

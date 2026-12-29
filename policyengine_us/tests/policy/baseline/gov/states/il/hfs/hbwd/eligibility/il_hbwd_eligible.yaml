@@ -299,3 +299,15 @@
     medicaid_category: SSI_RECIPIENT
     il_hbwd_eligible:
       2026-01: false
+
+- name: Case 19, reported demonstration coverage bars the Illinois buy-in.
+  period: 2026
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    employment_income: 40_000
+    is_medicaid_1115_mec_adult: true
+  output:
+    il_hbwd_eligible:
+      2026-01: false

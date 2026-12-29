@@ -1,0 +1,29 @@
+# MANG(AABD) counts 22,800 - 900 exemptions - 818.40 Social Security
+# tax - 508.61 Illinois withholding = 20,572.99. The 2026 individual
+# limit is 15,960, leaving 4,612.99 to spend down.
+- name: Case 1, an Illinois senior falls one dollar short of the required spenddown.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 13_200
+    social_security_retirement: 9_600
+    medicaid_medically_needy_medical_expenses: 4_612
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: 20_572.99
+    meets_medicaid_medically_needy_limits: false
+    is_medically_needy_for_medicaid: false
+
+- name: Case 2, another dollar of expenses satisfies the Illinois spenddown.
+  period: 2026
+  input:
+    state_code: IL
+    age: 70
+    employment_income: 13_200
+    social_security_retirement: 9_600
+    medicaid_medically_needy_medical_expenses: 4_613
+  output:
+    meets_medicaid_medically_needy_limits: true
+    is_medically_needy_for_medicaid: true
+    medicaid_category: MEDICALLY_NEEDY

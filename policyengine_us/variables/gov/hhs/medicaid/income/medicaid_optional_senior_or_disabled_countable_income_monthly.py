@@ -46,6 +46,9 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.362",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.370",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.372",
+        # PDF pages 3-4
+        "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/withholding/documents/2026/il-700-t.pdf#page=3",
+        "https://tax.illinois.gov/questionsandanswers/answer.99.html",
         # Section 209(b) states deduct SSI payments from income
         "https://www.law.cornell.edu/cfr/text/42/435.121",
         # One-third of a child's support payments: SSI, Minnesota, Virginia
@@ -101,76 +104,11 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             )
             / MONTHS_IN_YEAR
         )
-        # Illinois budgets MANG(AABD) income by its own rules (89 Ill. Adm. Code
-        # 120). 120.330(a) counts all unearned income not specified as exempt, so
-        # sources on SSI's list that AABD's list leaves out count too. Rent is
-        # one of them (ssi_rental_income): 120.360(b) limits earned income to
-        # wages and self-employment profits. A loss on one source is not income
-        # and does not reduce another. In-kind income does not count: "Unearned
-        # income in-kind shall be exempt" (120.340(b)). AABD's list includes SSI,
-        # which 42 CFR 435.121(f)(1)(i) deducts.
-        # NOTE: There is no input for actively managing a property, so a
-        # self-employed landlord's rent also counts as unearned.
-        gov = parameters(period).gov
-        il_aabd = gov.states.il.dhs.aabd.income
-        il_other_sources = [
-            source
-            for source in gov.ssa.ssi.income.sources.unearned
-            if source not in il_aabd.sources.unearned
-        ]
-        il_unearned = max_(
-            sum(
-                max_(add(person, period, [source]), 0)
-                for source in [*il_aabd.sources.unearned, *il_other_sources]
+        if np.any(state == "IL"):
+            il_countable = _illinois_countable_income(
+                person, period, parameters, couple_computation
             )
-            - person("ssi", period),
-            0,
-        )
-        # A client has "only one $25.00 exemption" (120.335(a)(1)). It comes off
-        # income other than SSI, unearned first and then earnings.
-        il_flat = il_aabd.exemption.flat
-        il_flat_on_earnings = max_(il_flat - il_unearned, 0)
-        il_earnings = max_(
-            person("il_aabd_gross_earned_income", period)
-            - person("rental_income", period),
-            0,
-        )
-        # 120.370(a) lists the employment expenses exempt for MANG(AABD). Child care
-        # is not on that list, so the cash AABD child care exemption (113.125(b))
-        # is left out.
-        # NOTE: 120.372(d) takes employment and child care expenses off
-        # self-employment profits first and figures the exemption on what is
-        # left. Profits are treated like wages here.
-        il_expenses = add(
-            person,
-            period,
-            [
-                source
-                for source in il_aabd.exemption.sources
-                if source != "il_aabd_child_care_expense_exemption"
-            ],
-        )
-        # 120.362(b) exempts "the first $20.00 of gross earned income and one-half
-        # of the next $60.00" or, for blind people, "The first $85.00 of the gross
-        # earned income and one-half of the amount in excess of $85.00".
-        il_earned_exemption = where(
-            person("is_blind", period.this_year),
-            il_aabd.exemption.blind.calc(il_earnings),
-            il_aabd.exemption.elderly_or_disabled.calc(il_earnings),
-        )
-        il_own_countable = max_(il_unearned - il_flat, 0) + max_(
-            il_earnings - il_earned_exemption - il_expenses - il_flat_on_earnings,
-            0,
-        )
-        il_countable = where(
-            couple_computation,
-            _ssi_couple_total(person, period, il_own_countable),
-            il_own_countable,
-        ) + person(
-            "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
-            period,
-        )
-        personal_countable = where(state == "IL", il_countable, personal_countable)
+            personal_countable = where(state == "IL", il_countable, personal_countable)
 
         # 22 CCR 50555.2 deducts person-paid premiums, Part B only when the
         # person pays it. From 12/2020 (ACWDL 20-18, 20-24) CA disregards Part B
@@ -260,3 +198,86 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             max_(personal_countable + spousal_deemed - deductions, 0),
         )
         return where(is_aged_blind_disabled, countable, 0)
+
+
+def _illinois_countable_income(person, period, parameters, couple_computation):
+    # Illinois budgets MANG(AABD) income by its own rules (89 Ill. Adm. Code
+    # 120). 120.330(a) counts all unearned income not specified as exempt, so
+    # sources on SSI's list that AABD's list leaves out count too. Rent is
+    # one of them (ssi_rental_income): 120.360(b) limits earned income to
+    # wages and self-employment profits. A loss on one source is not income
+    # and does not reduce another. In-kind income does not count: "Unearned
+    # income in-kind shall be exempt" (120.340(b)). AABD's list includes SSI,
+    # which 42 CFR 435.121(f)(1)(i) deducts.
+    # NOTE: There is no input for actively managing a property, so a
+    # self-employed landlord's rent also counts as unearned.
+    gov = parameters(period).gov
+    il_aabd = gov.states.il.dhs.aabd.income
+    il_other_sources = [
+        source
+        for source in gov.ssa.ssi.income.sources.unearned
+        if source not in il_aabd.sources.unearned
+    ]
+    # Section 120.330(c) drops cents per payment. Assume one monthly
+    # pension check. Other sources, including wages, have unknown pay
+    # frequencies, so keep their prorated amounts.
+    pension = np.floor(max_(person("pension_income", period), 0))
+    il_unearned = pension + sum(
+        max_(add(person, period, [source]), 0)
+        for source in [*il_aabd.sources.unearned, *il_other_sources]
+        if source
+        not in (
+            "ssi",
+            "pension_income",
+            "farm_operations_income",
+            "financial_assistance",
+        )
+    )
+    # Section 120.335(a)(1) excludes outside contributions from the $25
+    # exemption. Apply it once to other unearned income, then earnings.
+    contributions = max_(person("financial_assistance", period), 0)
+    il_flat = il_aabd.exemption.flat
+    il_flat_on_earnings = max_(il_flat - il_unearned, 0)
+    # Schedule F profit is earned under 120.372. Farm rent stays unearned.
+    il_earnings = max_(
+        person("il_aabd_gross_earned_income", period) - person("rental_income", period),
+        0,
+    ) + max_(person("farm_operations_income", period), 0)
+    # Section 120.370(a) allows payroll withholding and Social Security
+    # tax. Assume one Illinois allowance on wages if withholding is unknown.
+    # Federal withholding and other unreported employment expenses are
+    # unavailable. Cash AABD's wage-based child care deduction is inapplicable.
+    withheld = annual_input(person, period, "il_withheld_income_tax")
+    if withheld is None:
+        tax = gov.states.il.tax.income
+        wages = person("employment_income", period)
+        il_withholding = (
+            max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
+        )
+    else:
+        il_withholding = withheld / MONTHS_IN_YEAR
+    il_expenses = person("employee_social_security_tax", period) + il_withholding
+    # 120.362(b) exempts "the first $20.00 of gross earned income and one-half
+    # of the next $60.00" or, for blind people, "The first $85.00 of the gross
+    # earned income and one-half of the amount in excess of $85.00".
+    il_earned_exemption = where(
+        person("is_blind", period.this_year),
+        il_aabd.exemption.blind.calc(il_earnings),
+        il_aabd.exemption.elderly_or_disabled.calc(il_earnings),
+    )
+    il_own_countable = (
+        contributions
+        + max_(il_unearned - il_flat, 0)
+        + max_(
+            il_earnings - il_earned_exemption - il_expenses - il_flat_on_earnings,
+            0,
+        )
+    )
+    return where(
+        couple_computation,
+        _ssi_couple_total(person, period, il_own_countable),
+        il_own_countable,
+    ) + person(
+        "medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent_monthly",
+        period,
+    )
