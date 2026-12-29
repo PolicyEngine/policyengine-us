@@ -25,14 +25,17 @@ class ca_marin_general_relief_case_capi(Variable):
         return max_(tax_unit_capi, marital_unit_capi)
 
     def formula_2026_01_01(person, period, parameters):
-        # Sections 4.6 and 4.9 count dependent children's income. The
-        # countable CAPI decision is annual, so use December age and the
-        # first full year under the July 2025 standards.
+        # Sections 4.6 and 4.9 count a dependent child's income. A tax
+        # claim alone does not identify a child (Section 4.6.3). Keep
+        # separate cases when the relationship is unknown.
         p = parameters(period).gov.local.ca.marin.general_relief.eligibility
         year = period.this_year
-        december = year.first_month.offset(11)
-        young = person("age_in_month", december) < p.separate_case_age
-        child = person("is_tax_unit_dependent", year) & young
+        young = person("age_in_month", period) < p.separate_case_age
+        child = (
+            person("is_tax_unit_dependent", year)
+            & person("is_child_of_tax_head", year)
+            & young
+        )
         head_or_spouse = person("is_tax_unit_head_or_spouse", year)
         capi = person("ca_capi_person", period)
         tax_unit_capi = person.tax_unit.sum(capi * head_or_spouse)
