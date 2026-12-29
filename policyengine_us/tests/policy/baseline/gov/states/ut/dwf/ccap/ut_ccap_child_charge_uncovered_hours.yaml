@@ -157,3 +157,40 @@
       home_0: {members: [parent, child_1, child_8, child_14], state_code: UT}
   output:
     ut_ccap: 5_700
+
+- name: Only the uncovered teenager has hours and no charge is reported for the club
+  period: 2026
+  input: &club
+    people: &club_people
+      parent: {age: 32, own_children_in_household: 3, weekly_hours_worked_before_lsr: 40, employment_income: 18_000}
+      youngest: {age: 2, ut_ccap_provider_type: LICENSED_CENTER, pre_subsidy_childcare_expenses: 0}
+      pupil: &pupil {age: 7, ut_ccap_provider_type: LICENSED_CENTER}
+      teen: &teen {age: 15, ut_ccap_provider_type: LICENSED_CENTER, childcare_hours_per_week: 10}
+    spm_units:
+      family: {members: [parent, youngest, pupil, teen], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      home: {members: [parent, youngest, pupil, teen], state_code: UT}
+  output:
+    ut_ccap: 0
+
+- name: A zero charge for the teenager's free club leaves the bill to the pupil
+  period: 2026
+  input:
+    <<: *club
+    people:
+      <<: *club_people
+      teen: {<<: *teen, pre_subsidy_childcare_expenses: 0}
+  output:
+    # Table 3 caps the pupil's $900 monthly charge at $660 for 12 months.
+    ut_ccap: 7_920
+
+- name: Hours for both older children split the bill between them
+  period: 2026
+  input:
+    <<: *club
+    people:
+      <<: *club_people
+      pupil: {<<: *pupil, childcare_hours_per_week: 40}
+  output:
+    # Only the pupil's half of $10,800 is covered.
+    ut_ccap: 5_400
