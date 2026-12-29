@@ -27,6 +27,7 @@
 - name: Failing Medicaid work requirements prevents ACA premium payment
   period: 2027
   input:
+    state_code: ID
     age: 40
     medicaid_category: ADULT
     immigration_status: CITIZEN

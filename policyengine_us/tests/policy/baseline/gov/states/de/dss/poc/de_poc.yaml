@@ -241,6 +241,96 @@
   output:
     de_poc: 0
 
+- name: Protective need alone does not confer the DFS exemption.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      child: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+              receives_or_needs_protective_services: true}
+    tax_units: {family: {members: [parent, child]}}
+    spm_units: {family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}}
+    households: {home: {members: [parent, child], state_code: DE}}
+  output:
+    # $72,000 / 12 = $6,000 > $21,640 * 2 / 12. Pay $0.
+    de_poc_countable_income: 6_000
+    de_poc_income_eligible: false
+    de_poc_eligible: false
+    de_poc: 0
+
+- name: An active DFS referral establishes need for the referred child that month.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35}
+      referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                 de_poc_has_active_dfs_referral: {"2026-01": true},
+                 pre_subsidy_childcare_expenses: 6_000}
+      sibling: {age: 9, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                pre_subsidy_childcare_expenses: 1_200}
+    tax_units: {family: {members: [parent, referred, sibling]}}
+    spm_units: {family: {members: [parent, referred, sibling], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    households: {home: {members: [parent, referred, sibling], state_code: DE}}
+  output:
+    # January: $6,000 / 12 = $500 with no copay. The sibling's $100
+    # fails the need test. February: no referral or qualifying activity.
+    de_poc_activity_eligible: false
+    de_poc_eligible: {"2026-01": true, "2026-02": false}
+    de_poc_copay: 0
+    de_poc: {"2026-01": 500, "2026-02": 0}
+
+- name: An ineligible sibling's bill cannot be paid under a DFS authorization.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                 de_poc_has_active_dfs_referral: true, pre_subsidy_childcare_expenses: 0}
+      sibling: {age: 16, pre_subsidy_childcare_expenses: 6_000}
+    tax_units: {family: {members: [parent, referred, sibling]}}
+    spm_units: {family: {members: [parent, referred, sibling], spm_unit_pre_subsidy_childcare_expenses: 6_000}}
+    households: {home: {members: [parent, referred, sibling], state_code: DE}}
+  output:
+    # Pay $0 for the referred child's $0 bill. The sibling's full
+    # $6,000 annual bill remains unsubsidized.
+    de_poc: 0
+    child_care_subsidies: {"2026": 0}
+    childcare_expenses: {"2026": 6_000}
+
+- name: An unused DFS authorization cannot increase another child's payment.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                 de_poc_has_active_dfs_referral: true, pre_subsidy_childcare_expenses: 12_000}
+      other_referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                       de_poc_has_active_dfs_referral: true, pre_subsidy_childcare_expenses: 0}
+      sibling: {age: 9, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                pre_subsidy_childcare_expenses: 0}
+    tax_units: {family: {members: [parent, referred, other_referred, sibling]}}
+    spm_units: {family: {members: [parent, referred, other_referred, sibling], spm_unit_pre_subsidy_childcare_expenses: 12_000}}
+    households: {home: {members: [parent, referred, other_referred, sibling], state_code: DE}}
+  output:
+    # Only the first child incurs a bill. Pay min($12,000 / 12,
+    # $190 * 52 / 12) = $823.33.
+    de_poc: 823.33
+
+- name: A DFS-only case can report expenses directly for the child.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72_000}
+      referred: {age: 8, immigration_status: CITIZEN, childcare_hours_per_day: 8,
+                 de_poc_has_active_dfs_referral: true, pre_subsidy_childcare_expenses: 6_000}
+    tax_units: {family: {members: [parent, referred]}}
+    spm_units: {family: {members: [parent, referred]}}
+    households: {home: {members: [parent, referred], state_code: DE}}
+  output:
+    # The reported $6,000 / 12 = $500 is below the child's monthly cap.
+    de_poc: 500
+
 - name: October application limit determines the school-age subsidy.
   period: 2026-10
   absolute_error_margin: 0.01
@@ -361,3 +451,303 @@
     # min(190 * 52 / 12, 6_000 / 12) = 500. Both months pay 500 - 350 = 150.
     # Without the cap, November would pay 500 - 6_000 * 7% = 80.
     de_poc: {2026-10: 150, 2026-11: 150}
+
+- name: October 2025 includes an enrolled family of three one dollar a month under the limit.
+  period: 2025-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2025: 35}, employment_income: {2025: 79_944}}
+      first: {age: {2025: 5}, is_tax_unit_dependent: {2025: true}, childcare_hours_per_day: {2025: 8}}
+      second: {age: {2025: 2}, is_tax_unit_dependent: {2025: true}, childcare_hours_per_day: {2025: 8}}
+    tax_units:
+      unit: {members: [parent, first, second]}
+    spm_units:
+      family:
+        members: [parent, first, second]
+        de_poc_enrolled: true
+        de_poc_at_redetermination: true
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 28_800}
+    households:
+      home: {members: [parent, first, second], state_code: {2025: DE}}
+  output:
+    # Delaware's table lists 6,663 a month for three people at redetermination.
+    # 79,944 / 12 = 6,662. 510 * 52 / 12 - 6,662 * 7% = 1,743.66.
+    de_poc: 1_743.66
+
+- name: A family of five at the September 2026 renewal limit keeps its payment in October.
+  period: 2026-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 112_968}}
+      a: {age: {2026: 5}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b: {age: {2026: 2}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      c: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      d: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      unit: {members: [parent, a, b, c, d]}
+    spm_units:
+      family:
+        members: [parent, a, b, c, d]
+        de_poc_enrolled: {2026-09: true, 2026-10: true}
+        de_poc_at_redetermination: {2026-09: true, 2026-10: true}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 28_800}
+    households:
+      home: {members: [parent, a, b, c, d], state_code: {2026: DE}}
+  output:
+    # Delaware's table lists 9,414 a month for five people at redetermination.
+    # 112,968 / 12 = 9,414. Both months pay 2,400 - 9,414 * 7% = 1,741.02.
+    de_poc: {2026-09: 1_741.02, 2026-10: 1_741.02}
+
+- name: An approved foster teenager outside the tax dependents receives full-time center care.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 33}, employment_income: {2026: 24_000}}
+      teen:
+        age: {2026: 14}
+        is_tax_unit_dependent: {2026: false}
+        is_in_foster_care: {2026-09: true, 2026-10: true}
+        de_poc_special_needs_approved: {2026-09: true, 2026-10: true}
+        childcare_hours_per_day: {2026: 8}
+    tax_units:
+      unit: {members: [parent, teen]}
+    spm_units:
+      family:
+        members: [parent, teen]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 14_400}
+    households:
+      home: {members: [parent, teen], state_code: {2026: DE}}
+  output:
+    # Approval extends eligibility in October. Fee waived at $2,000 monthly.
+    # min(1,200, 239.40 * 52 / 12) = 1,037.40.
+    de_poc_age_group: {2026-09: [NONE, NONE], 2026-10: [NONE, SCHOOL_AGE_FULL_TIME]}
+    de_poc_maximum_weekly_benefit: [0, 239.40]
+    de_poc: {2026-09: 0, 2026-10: 1_037.40}
+
+- name: A student's loss cannot qualify an ordinary sibling for DFS payments.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {'2026': 63_000}}
+      referred: {age: {2026: 8}, childcare_hours_per_day: {2026: 8}, de_poc_has_active_dfs_referral: true,
+                 pre_subsidy_childcare_expenses: {'2026': 1_200}}
+      student: {age: {2026: 12}, immigration_status: {2026: CITIZEN}, childcare_hours_per_day: {2026: 8},
+                self_employment_income: {'2026': -6_000},
+                pre_subsidy_childcare_expenses: {'2026': 6_000}}
+    tax_units: {family: {members: [parent, referred, student]}}
+    spm_units: {family: {members: [parent, referred, student], meets_ccdf_activity_test: {2026: true}}}
+    households: {home: {members: [parent, referred, student], state_code: {2026: DE}}}
+  output:
+    # Exclude the student's $6,000 loss. $63,000 / 12 = $5,250 > $5,123.
+    # Only the referred child's $1,200 / 12 = $100 is paid, with no fee.
+    de_poc_countable_income: 5_250
+    de_poc_income_eligible: false
+    de_poc_copay: 0
+    de_poc: 100
+
+- name: A minor student's wages do not put the family over the October application limit.
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {'2026': 61_476}}
+      child: {age: {2026: 8}, immigration_status: {2026: CITIZEN}, childcare_hours_per_day: {2026: 8}}
+      student: {age: {2026: 17}, employment_income: {'2026': 6_000}}
+    tax_units: {family: {members: [parent, child, student]}}
+    spm_units: {family: {members: [parent, child, student], meets_ccdf_activity_test: {2026: true},
+                         spm_unit_pre_subsidy_childcare_expenses: {'2026': 6_000}}}
+    households: {home: {members: [parent, child, student], state_code: {2026: DE}}}
+  output:
+    # Exclude the student's wages. $61,476 / 12 = $5,123, exactly the limit.
+    # $6,000 / 12 - $5,123 * 7% = $500 - $358.61 = $141.39.
+    de_poc_countable_income: 5_123
+    de_poc_income_eligible: true
+    de_poc_copay: 358.61
+    de_poc: 141.39
+
+- name: A teenager does not share the referred child's bill.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 30000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, de_poc_has_active_dfs_referral: {2026-01: true, 2026-10: true}}
+      sibling: {age: {2026: 16}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child, sibling], state_code: {2026: DE}}
+  output:
+    # Only the four-year-old qualifies for the $1,000 bill.
+    de_poc:
+      2026-01: 1000
+      2026-10: 1000
+
+- name: A child bill in another home leaves the family bill intact.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 30000}, is_tax_unit_dependent: {2026: false}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, de_poc_has_active_dfs_referral: {2026-01: true, 2026-10: true}}
+      a_sibling: {age: {2026: 16}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 30000}, is_tax_unit_dependent: {2026: false}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, de_poc_has_active_dfs_referral: {2026-01: true, 2026-10: true}, pre_subsidy_childcare_expenses: {2026: 12000}}
+    tax_units:
+      a_family: {members: [a_parent, a_child, a_sibling]}
+      b_family: {members: [b_parent, b_child]}
+    spm_units:
+      a_family: {members: [a_parent, a_child, a_sibling], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_child]}
+    households:
+      a_family: {members: [a_parent, a_child, a_sibling], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_child], state_code: {2026: DE}}
+  output:
+    # Both bills cover one eligible child.
+    de_poc:
+      2026-01: [1000, 1000]
+      2026-10: [1000, 1000]
+
+- name: The family bill uses the combined rate of the authorized children.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 30000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, de_poc_has_active_dfs_referral: {2026-01: true, 2026-10: true}}
+      sibling: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: {2026: 24000}}
+    households:
+      family: {members: [parent, child, sibling], state_code: {2026: DE}}
+  output:
+    # Cap $2,000 at (255 + 190) * 52 / 12 until October, then (280.50 + 190) * 52 / 12.
+    de_poc:
+      2026-01: 1928.33
+      2026-10: 2000
+
+- name: Only the referred child qualifies above the income limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 72000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, de_poc_has_active_dfs_referral: {2026-01: true, 2026-10: true}}
+      sibling: {age: {2026: 9}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child, sibling], state_code: {2026: DE}}
+  output:
+    # Pay half of the $1,000 family bill.
+    de_poc:
+      2026-01: 500
+      2026-10: 500
+
+- name: A teenager with no school entries is presumed enrolled.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}}
+    tax_units:
+      family: {members: [parent, child, teen]}
+    spm_units:
+      family: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child, teen], state_code: {2026: DE}}
+  output:
+    # $36,000 is below the waiver threshold.
+    de_poc:
+      2026-01: 1000
+      2026-10: 1000
+
+- name: A teenager who left school has countable wages.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}, is_in_k12_school: {2026: false}, is_full_time_student: {2026: false}}
+    tax_units:
+      family: {members: [parent, child, teen]}
+    spm_units:
+      family: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child, teen], state_code: {2026: DE}}
+  output:
+    # $56,000 qualifies only in October. Subtract 7% of $56,000 / 12.
+    de_poc:
+      2026-01: 0
+      2026-10: 673.33
+
+- name: One worker's school entries do not change another family's student status.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      a_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      a_teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}}
+      b_parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      b_child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      b_teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}, is_in_k12_school: {2026: false}, is_full_time_student: {2026: false}}
+    tax_units:
+      a_family: {members: [a_parent, a_child, a_teen]}
+      b_family: {members: [b_parent, b_child, b_teen]}
+    spm_units:
+      a_family: {members: [a_parent, a_child, a_teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+      b_family: {members: [b_parent, b_child, b_teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      a_family: {members: [a_parent, a_child, a_teen], state_code: {2026: DE}}
+      b_family: {members: [b_parent, b_child, b_teen], state_code: {2026: DE}}
+  output:
+    # Count $36,000 and $56,000 respectively.
+    de_poc:
+      2026-01: [1000, 0]
+      2026-10: [1000, 673.33]
+
+- name: The outside family entry cannot exclude a minor worker.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2026: 35}, employment_income: {2026: 36000}, is_tax_unit_dependent: {2026: false}}
+      child: {age: {2026: 4}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}}
+      teen: {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 20000}, is_in_k12_school: {2026: false}, is_full_time_student: {2026: false}, de_poc_is_outside_family: {2026: true}}
+    tax_units:
+      family: {members: [parent, child, teen]}
+    spm_units:
+      family: {members: [parent, child, teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}}
+    households:
+      family: {members: [parent, child, teen], state_code: {2026: DE}}
+  output:
+    # The 17-year-old's $20,000 still counts.
+    de_poc:
+      2026-01: 0
+      2026-10: 673.33
+
+- name: Pupil earnings first leave monthly income in February 2021.
+  period: 2021-01
+  input:
+    people:
+      parent: {age: {2020: 35, 2021: 36}, employment_income: {2020: 36000, 2021: 36000}}
+      pupil: {age: {2020: 16, 2021: 16}, employment_income: {2020: 12000, 2021: 12000}}
+    tax_units: {unit: {members: [parent, pupil]}}
+    spm_units: {family: {members: [parent, pupil]}}
+    households: {home: {members: [parent, pupil], state_code: {2020: DE, 2021: DE}}}
+  output:
+    # The January 11 rule first applies on February 1. Divide $48,000 or $36,000 by 12.
+    de_poc_countable_income: {2020-12: 4000, 2021-01: 4000, 2021-02: 3000}

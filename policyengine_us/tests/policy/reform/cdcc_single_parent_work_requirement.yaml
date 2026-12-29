@@ -209,3 +209,32 @@
         state_code: TX
   output:
     cdcc_relevant_expenses: 3_000
+
+- name: Reform counts taxable benefits after a farm loss
+  period: 2021
+  reforms: policyengine_us.reforms.cdcc.cdcc_single_parent_work_requirement.cdcc_single_parent_work_requirement
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 6000
+        dependent_care_employer_benefits: 3000
+        farm_operations_income: -2000
+      spouse:
+        age: 34
+        employment_income: 1000
+      younger:
+        age: 4
+      older:
+        age: 8
+    tax_units:
+      unit:
+        members: [parent, spouse, younger, older]
+        tax_unit_childcare_expenses: 6000
+        dependent_care_assistance_qualified_expenses: 6000
+    households:
+      home:
+        members: [parent, spouse, younger, older]
+        state_code: TX
+  output:
+    cdcc_relevant_expenses: 3000
