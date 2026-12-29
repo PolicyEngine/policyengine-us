@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import benchmark_premium
+from policyengine_us.variables.gov.states.co.hcpf.omnisalud.eligibility.co_omnisalud_immigration_status_eligible import (
+    visa_or_authorized_applicant,
+)
 
 
 class co_omnisalud(Variable):
@@ -27,6 +30,11 @@ class co_omnisalud(Variable):
     def formula_2023(tax_unit, period, parameters):
         eligible = tax_unit.members("co_omnisalud_eligible", period)
         enrollees = tax_unit.sum(eligible)
+        marketplace = tax_unit.members("is_aca_marketplace_enrollee", period)
+        other_coverage = tax_unit.any(marketplace & ~eligible)
+        previously_eligible = tax_unit.any(
+            eligible & ~visa_or_authorized_applicant(tax_unit.members, period)
+        )
         subsidy = np.zeros(tax_unit.count)
         for month in period.get_subperiods(MONTH):
             p = parameters(month).gov.states.co.hcpf.omnisalud
@@ -35,10 +43,17 @@ class co_omnisalud(Variable):
             premium = np.zeros(tax_unit.count)
             if has_input_for_period(tax_unit.simulation, "slcsp", month):
                 premium = tax_unit("slcsp", month)
-            if (premium <= 0).any():
+            use_quote = (premium <= 0) | other_coverage
+            if use_quote.any():
                 quote = benchmark_premium(
                     tax_unit, month, parameters, eligible, eligible
                 )
-                premium = where(premium > 0, premium, quote)
+                # Without a separate price, preserve the pre-expansion
+                # benefit for mixed returns, including its full premium.
+                fallback = other_coverage & (quote <= 0)
+                if fallback.any():
+                    prior = tax_unit("slcsp", month) * previously_eligible
+                    subsidy += where(fallback, prior, 0)
+                premium = where(use_quote, quote, premium)
             subsidy += max_(premium - enrollees * p.monthly_contribution, 0)
         return subsidy

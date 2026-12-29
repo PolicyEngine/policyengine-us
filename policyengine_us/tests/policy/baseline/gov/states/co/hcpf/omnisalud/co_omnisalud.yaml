@@ -397,3 +397,104 @@
       home_3: {members: [above, child_3], state_code: CO, slcsp_age_0: 4_800}
   output:
     co_omnisalud: [7_820, 0, 0]
+
+- name: A citizen's Marketplace price does not set the spouse's subsidy
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      c1: &senior {age: 64, immigration_status: CITIZEN, employment_income: 16_000}
+      visa: &visa {age: 21, immigration_status: NONIMMIGRANT, employment_income: 15_500}
+      c2: *senior
+      applicant: &applicant
+        age: 21
+        immigration_status: ASYLUM_APPLICANT
+        has_asylum_application_employment_authorization: true
+        employment_income: 15_500
+      c3: &young {age: 35, immigration_status: CITIZEN, employment_income: 16_000}
+      older: &older_spouse {age: 60, immigration_status: UNDOCUMENTED, employment_income: 15_500}
+      c4: &old {age: 60, immigration_status: CITIZEN, employment_income: 16_000}
+      younger: &younger_spouse {age: 35, immigration_status: UNDOCUMENTED, employment_income: 15_500}
+      c5: *senior
+      v2: *visa
+      c6: *senior
+      a2: *applicant
+      c7: *young
+      o2: *older_spouse
+      c8: *old
+      y2: *younger_spouse
+      single: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+    marital_units:
+      m1: {members: [c1, visa]}
+      m2: {members: [c2, applicant]}
+      m3: {members: [c3, older]}
+      m4: {members: [c4, younger]}
+      m5: {members: [c5, v2]}
+      m6: {members: [c6, a2]}
+      m7: {members: [c7, o2]}
+      m8: {members: [c8, y2]}
+      m9: {members: [single]}
+    tax_units:
+      t1: {members: [c1, visa], slcsp: 18_823.68}
+      t2: {members: [c2, applicant], slcsp: 18_823.68}
+      t3: {members: [c3, older], slcsp: 7_667.52}
+      t4: {members: [c4, younger], slcsp: 17_028.96}
+      t5: {members: [c5, v2]}
+      t6: {members: [c6, a2]}
+      t7: {members: [c7, o2]}
+      t8: {members: [c8, y2]}
+      t9: {members: [single], slcsp: 8_000}
+    households:
+      h1: {members: [c1, visa], state_code: CO, slcsp_age_0: 4_800}
+      h2: {members: [c2, applicant], state_code: CO, slcsp_age_0: 4_800}
+      h3: {members: [c3, older], state_code: CO, slcsp_age_0: 4_800}
+      h4: {members: [c4, younger], state_code: CO, slcsp_age_0: 4_800}
+      h5: {members: [c5, v2], state_code: CO, slcsp_age_0: 4_800}
+      h6: {members: [c6, a2], state_code: CO, slcsp_age_0: 4_800}
+      h7: {members: [c7, o2], state_code: CO, slcsp_age_0: 4_800}
+      h8: {members: [c8, y2], state_code: CO, slcsp_age_0: 4_800}
+      h9: {members: [single], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # $4,800 times 1.3072, 3.5477 or 1.5974, less $180.
+    co_omnisalud: [6_094.56, 6_094.56, 16_848.96, 7_487.52, 6_094.56, 6_094.56, 16_848.96, 7_487.52, 7_820]
+
+- name: An unrelated return first keeps its own entered price
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      single: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 18_000}
+      citizen: {age: 64, immigration_status: CITIZEN, employment_income: 16_000}
+      visa: {age: 21, immigration_status: NONIMMIGRANT, employment_income: 15_500}
+    marital_units:
+      first: {members: [single]}
+      second: {members: [citizen, visa]}
+    tax_units:
+      first: {members: [single], slcsp: 8_000}
+      second: {members: [citizen, visa], slcsp: 18_823.68}
+    households:
+      home_1: {members: [single], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [citizen, visa], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [7_820, 6_094.56]
+
+- name: Mixed returns without a separate quote retain their previous benefits
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      c1: {age: 64, immigration_status: CITIZEN, employment_income: 16_000}
+      visa: {age: 21, immigration_status: NONIMMIGRANT, employment_income: 15_500}
+      c2: {age: 35, immigration_status: CITIZEN, employment_income: 16_000}
+      spouse: {age: 60, immigration_status: UNDOCUMENTED, employment_income: 15_500}
+    marital_units:
+      m1: {members: [c1, visa]}
+      m2: {members: [c2, spouse]}
+    tax_units:
+      first: {members: [c1, visa], slcsp: 18_823.68}
+      second: {members: [c2, spouse], slcsp: 7_667.52}
+    households:
+      home_1: {members: [c1, visa], state_code: CO, slcsp_age_0: 0}
+      home_2: {members: [c2, spouse], state_code: CO, slcsp_age_0: 0}
+  output:
+    co_omnisalud: [0, 7_667.52]
