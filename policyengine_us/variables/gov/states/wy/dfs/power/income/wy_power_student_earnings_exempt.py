@@ -1,6 +1,26 @@
 from policyengine_us.model_api import *
 
 
+def _entered(person, name, year):
+    """Whether each person has an own entry of this input for the year."""
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, year):
+        return person.filled_array(False)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    entered = []
+    for row in ((situation or {}).get("people") or {}).values():
+        entry = row.get(name)
+        if isinstance(entry, dict):
+            entry = entry.get(str(year), entry.get(year.start.year))
+        entered.append(entry is not None)
+    if not any(entered) or person.count % len(entered):
+        # An array supplies everybody's entry.
+        return person.filled_array(True)
+    return np.tile(entered, person.count // len(entered))
+
+
 class wy_power_student_earnings_exempt(Variable):
     value_type = bool
     entity = Person
@@ -11,8 +31,8 @@ class wy_power_student_earnings_exempt(Variable):
         "W.S. 42-2-202(d)(iii) excludes a dependent full-time student's "
         "earnings before age 18, except for minor parents. Ages 5 through 17 "
         "in the month default to full-time attendance unless is_full_time_student "
-        "or is_in_k12_school is entered for anybody in the calculation. Then "
-        "enter true for each full-time pupil, and false for each school leaver. "
+        "or is_in_k12_school is entered for the person. Enter false for each "
+        "school leaver. "
         "Every adult in the SPM unit, on SSI or not, is presumed to be a caretaker. "
         "Set wy_power_student_earnings_exempt to false if none provides care."
     )
@@ -23,14 +43,13 @@ class wy_power_student_earnings_exempt(Variable):
         age = person("age_in_month", period)
         lives_with_adult = person.spm_unit.any(age >= 18)
         full_time = person("is_full_time_student", year)
-        entered = [
-            has_input_for_period(person.simulation, name, year)
-            for name in ("is_full_time_student", "is_in_k12_school")
-        ]
-        if not any(entered):
-            # The default for the year stops at a yearly age of 18. Take the
-            # months before the birthday in, from the same starting age.
-            full_time = full_time | (age >= 5)
+        entered = _entered(person, "is_full_time_student", year) | _entered(
+            person, "is_in_k12_school", year
+        )
+        # The default for the year stops at a yearly age of 18. Take the months
+        # before the birthday in, from the same starting age. Another person's
+        # entry turns the yearly default off for everybody.
+        full_time = full_time | (~entered & (age >= 5))
         return (
             (age < 18)
             & full_time
