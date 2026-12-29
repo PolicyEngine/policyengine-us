@@ -47,7 +47,7 @@ class ok_stc_exemptions(Variable):
         # 68 O.S. 5011(D)(2): no exemption for a person who "during all or any
         # part of the calendar year" was an inmate in the custody of the
         # Department of Corrections.
-        inmate = add(person, period, ["is_incarcerated"]) > 0
+        inmate = any_month(person, period, ["is_incarcerated"])
         # Section 5011(D) excludes only the blind and age exemptions, inmates
         # and part-year nonresidents. A spouse who died during the year keeps
         # the exemption the Income Tax Act allows on the survivor's joint

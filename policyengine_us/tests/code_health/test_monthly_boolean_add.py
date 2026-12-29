@@ -31,9 +31,6 @@ KNOWN = {
         ("ks_tanf_is_assistance_unit_member", "receives_ssi"),
         ("nc_tanf_ssi_recipient", "receives_ssi"),
     },
-    "A mistake: the law counts prison in any part of the calendar year": {
-        ("ok_stc_exemptions", "is_incarcerated"),
-    },
     "Nobody has checked which month the source asks about": {
         ("ca_calworks_child_care_eligible", "receives_tanf"),
         (

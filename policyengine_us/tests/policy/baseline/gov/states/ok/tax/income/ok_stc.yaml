@@ -959,3 +959,210 @@
     # domiciled in this state during the entire calendar year" claim, and
     # Form 538-S agrees. The model gave 1 * 40 = 40 before.
     ok_stc: 0
+
+- name: OK STC - 2026 - spouse custody - January only
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 15_000
+      spouse:
+        age: 35
+        is_incarcerated:
+          2026-01: true
+      child1:
+        age: 5
+      child2:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: OK
+  output:
+    # Section 5011(D)(2) and (E): 4 - 1 = 3 exemptions at $40 each.
+    ok_stc_exemptions: 3
+    ok_stc: 120
+
+- name: OK STC - 2026 - spouse custody - December only
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 15_000
+      spouse:
+        age: 35
+        is_incarcerated:
+          2026-12: true
+      child1:
+        age: 5
+      child2:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: OK
+  output:
+    # Section 5011(D)(2) and (E): 4 - 1 = 3 exemptions at $40 each.
+    ok_stc_exemptions: 3
+    ok_stc: 120
+
+- name: OK STC - 2026 - spouse custody - January and March
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 15_000
+      spouse:
+        age: 35
+        is_incarcerated:
+          2026-01: true
+          2026-03: true
+      child1:
+        age: 5
+      child2:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: OK
+  output:
+    # Section 5011(D)(2) and (E): 4 - 1 = 3 exemptions at $40 each.
+    ok_stc_exemptions: 3
+    ok_stc: 120
+
+- name: OK STC - 2026 - spouse custody - all year
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 15_000
+      spouse:
+        age: 35
+        is_incarcerated: true
+      child1:
+        age: 5
+      child2:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: OK
+  output:
+    # Section 5011(D)(2) and (E): 4 - 1 = 3 exemptions at $40 each.
+    ok_stc_exemptions: 3
+    ok_stc: 120
+
+- name: OK STC - 2026 - spouse custody - no custody
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 15_000
+      spouse:
+        age: 35
+        is_incarcerated: false
+      child1:
+        age: 5
+      child2:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: OK
+  output:
+    # Section 5011(D)(2) and (E): 4 - 0 = 4 exemptions at $40 each.
+    ok_stc_exemptions: 4
+    ok_stc: 160
+
+- name: OK STC - 2026 - spouse custody - prior December only
+  period: 2026
+  input:
+    people:
+      head:
+        age: 35
+        employment_income: 15_000
+      spouse:
+        age: 35
+        is_incarcerated:
+          2025-12: true
+      child1:
+        age: 5
+      child2:
+        age: 7
+    tax_units:
+      tax_unit:
+        members: [head, spouse, child1, child2]
+        filing_status: JOINT
+    households:
+      household:
+        members: [head, spouse, child1, child2]
+        state_code: OK
+  output:
+    # Section 5011(D)(2) and (E): 4 - 0 = 4 exemptions at $40 each.
+    ok_stc_exemptions: 4
+    ok_stc: 160
+
+- name: OK STC - 2026 - January custody affects only the incarcerated single filer
+  period: 2026
+  input:
+    people:
+      first:
+        age: 35
+        employment_income: 5_000
+        is_incarcerated:
+          2026-01: true
+      second:
+        age: 35
+        employment_income: 5_000
+        is_incarcerated: false
+    tax_units:
+      first_return:
+        members: [first]
+      second_return:
+        members: [second]
+    families:
+      first_family:
+        members: [first]
+      second_family:
+        members: [second]
+    spm_units:
+      first_unit:
+        members: [first]
+      second_unit:
+        members: [second]
+    households:
+      first_home:
+        members: [first]
+        state_code: OK
+      second_home:
+        members: [second]
+        state_code: OK
+  output:
+    # Only the first filer loses an exemption: 0 * $40 and 1 * $40.
+    ok_stc_exemptions: [0, 1]
+    ok_stc: [0, 40]
