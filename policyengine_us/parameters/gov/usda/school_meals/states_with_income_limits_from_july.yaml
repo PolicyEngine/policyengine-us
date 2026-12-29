@@ -1,0 +1,25 @@
+description: In these states, the model applies each year's school meal income limits from July, and the limits of the year before from January through June.
+# USDA prescribes the income limits for each 12-month period from July 1
+# through June 30, in every state and every year (42 U.S.C. 1758(b)(1)(A)). In a
+# state that is not listed, the model applies the limits that start in July to
+# the whole calendar year.
+# Georgia's list starts in 2025, the first year in which the model has its copay
+# coverage. Before that, the meal rates and the pandemic waiver also change
+# within the year, and the model follows neither. Changing the limits alone would
+# move some families further from the lawful amount.
+values:
+  0000-01-01: []
+  2025-01-01:
+    - GA
+
+metadata:
+  unit: list
+  period: year
+  label: States where school meal income limits change in July
+  reference:
+    - title: 42 U.S. Code § 1758(b)(1)(A) - Income guidelines for the 12-month period beginning July 1
+      href: https://uscode.house.gov/us/usc/t42/s1758/#b-1-A
+    - title: "USDA Child Nutrition Programs income eligibility guidelines, SY 2025-26, 90 FR 11938 #page 1-2"
+      href: https://www.govinfo.gov/content/pkg/FR-2025-03-13/pdf/2025-03821.pdf#page=1
+    - title: "USDA Child Nutrition Programs income eligibility guidelines, SY 2026-27, 91 FR 17932 #page 2-3"
+      href: https://www.govinfo.gov/content/pkg/FR-2026-04-09/pdf/2026-06842.pdf#page=2
