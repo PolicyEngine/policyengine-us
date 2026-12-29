@@ -31,11 +31,6 @@ def _heap_disability(person, period):
     for source in sorted(inputs, key=lambda p: p.start):
         if source.start > period.start:
             break
-        if (
-            source != period
-            and not simulation.tax_benefit_system.auto_carry_over_input_variables
-        ):
-            continue
         answers = person(flag, source)
         supplied = np.ones(person.count, dtype=bool)
         if records and person.count % len(records) == 0:
