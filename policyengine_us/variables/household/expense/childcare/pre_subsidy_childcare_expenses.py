@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs import (
     get_tx_ccs_gross_expenses,
 )
@@ -13,12 +16,15 @@ class pre_subsidy_childcare_expenses(Variable):
     entity = Person
     label = "Pre subsidy child care expenses"
     documentation = (
-        "Enter the charge for each child's care on that child, not on the "
-        "parent who pays, before subsidies. Individual charges "
-        "determine whose care counts for care credits and on which return. "
-        "With only an SPM unit total, or with a charge entered on an adult "
-        "who pays, the model cannot distinguish the children "
-        "and treats the whole bill as care for the qualifying children."
+        "Enter each charge before subsidies on the person receiving care. "
+        "For care credits, a charge on someone unable to care for themselves "
+        "is for their own care, even if they are a parent. A capable parent, "
+        "including a teen identified by is_parent, a positive "
+        "own_children_in_household count or a child's parent ID, can report "
+        "the family bill. As with an SPM unit total or another adult payer, "
+        "the model then treats the bill as care for qualifying individuals. "
+        "Enter separate charges when only some care qualifies and care days "
+        "for each child attending in Wyoming."
     )
     definition_period = YEAR
     # Keep omitted entries numerically zero but distinct from reported free care.
@@ -101,12 +107,14 @@ def childcare_charge_allocation(tax_unit, period):
     )
     bill = get_childcare_bill(spm_unit, period, minors_only=True)
     gross = np.rint(bill.astype(np.float64) * 100)
-    # A charge on a filer, a self-sufficient adult, or a parent (even a
-    # dependent under 18) can name who pays the family bill.
-    payer = (
+    # IRC 21(b): a person needing care can have their own qualifying charge.
+    # A direct is_parent input elsewhere masks both computed parent signals.
+    payer = ~person("is_incapable_of_self_care", period) & (
         person("is_tax_unit_head_or_spouse", period)
+        | ~person("is_child", period)
+        | person("is_parent", period)
         | (person("own_children_in_household", period) > 0)
-        | ~(person("is_child", period) | person("is_incapable_of_self_care", period))
+        | (linked_child_count(person, period) > 0)
     )
     names_payer = spm_unit.any((charge > 0) & payer)
     usable = (
