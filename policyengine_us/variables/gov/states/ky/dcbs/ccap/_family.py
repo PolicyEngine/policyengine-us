@@ -125,6 +125,16 @@ def family_count(person, period, flag):
     return np.bincount(index, weights=flag)[index]
 
 
+def shares_child_with_filer(person, year, child, filer):
+    """Whether an eligible child names both this person and a filer as parents."""
+    first, second = co_resident_parent_indices(person, year)
+    both = child & (first >= 0) & (second >= 0)
+    rows = np.arange(person.count)
+    return np.isin(rows, first[both & filer[second]]) | np.isin(
+        rows, second[both & filer[first]]
+    )
+
+
 def parents(person, period, role, child):
     """Identify parents before estimating the applicant from filing roles."""
     year = period.this_year
@@ -147,13 +157,28 @@ def parents(person, period, role, child):
     counts = person("own_children_in_household", year)
     explained = tax.sum(dependent_parent * np.maximum(counts, np.maximum(links, 1)))
     own_child = tax.sum(child) > explained
+    # An unmarried filer can claim the other parent. If both are about the same
+    # age and report children, and the filer's count covers every minor on the
+    # return, no child is left that only the claimed adult's count describes.
+    minors = tax.sum((age_years < 18) & ~candidate)
+    second_parent = (
+        ~filer
+        & candidate
+        & (counts > 0)
+        & (np.abs(age_years - oldest_filer) < PARENT_AGE_GAP)
+        & (tax.sum(filer) == 1)
+        & (minors > 0)
+        & (tax.max(np.where(filer, counts, 0)) >= minors)
+    )
     local_child = tax.any(child & available & ~candidate)
     local = candidate & local_child & (~claims_parent | own_child) & (filer | younger)
+    local |= second_parent & local_child
     # Sections 1(28) and 4(1)(a): a filer's grown child does not share
     # responsibility for the filer's own child unless they report role 1.
-    # A claimed second parent does.
+    # A claimed second parent does, also one whom the child names beside the filer.
     claiming_caregiver = claims_parent & (role != 2) & (linked | local)
-    excluded = dependent_parent & younger & tax.any(claiming_caregiver)
+    names_both = shares_child_with_filer(person, year, child, filer)
+    excluded = dependent_parent & younger & ~names_both & tax.any(claiming_caregiver)
     known = (role == 1) | ((role != 2) & (linked | local) & ~excluded)
 
     # An unmarried co-parent may file separately. Only use an unexplained
