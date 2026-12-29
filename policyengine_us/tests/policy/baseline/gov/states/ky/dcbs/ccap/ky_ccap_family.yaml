@@ -213,7 +213,7 @@
     ky_ccap_copay: 100
     ky_ccap: 720
 
-- name: Case 6, verified employment preserves the copayment on actual income.
+- name: Case 6, verified child care employment waives the copayment.
   period: 2025-01
   input:
     people:
@@ -240,13 +240,12 @@
         county_str: JEFFERSON_COUNTY_KY
   output:
     # $60,000 / 12 = $5,000 exceeds $4,217. Certification supplies
-    # activity compliance and excludes $5,000 for eligibility only.
-    # The charge is $24,000 / 12 / 20 = $100 per day, over $41.
-    # Charge $15 × 20 = $300. Pay ($41 - $15) × 20 = $520.
+    # activity compliance. MS 3040(L)(7) assesses zero income for the fee.
+    # Pay min($24,000 / 12 / 20, $41) × 20 - $0 = $820.
     ky_ccap_countable_income: 5_000
     ky_ccap_eligible: true
-    ky_ccap_copay: 300
-    ky_ccap: 520
+    ky_ccap_copay: 0
+    ky_ccap: 820
 
 - name: Case 7, birthday months change the child age tests independently.
   period: 2025

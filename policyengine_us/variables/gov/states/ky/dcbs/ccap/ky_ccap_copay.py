@@ -72,7 +72,9 @@ class ky_ccap_copay(Variable):
         # count across children approximates the family's days with any child in
         # care without double-charging shared days.
         days = family_care_days(spm_unit, period, monthly_care_days * in_care)
-        return daily_family_fee * days
+        # MS 3040(L)(7) assesses verified workers at zero income.
+        worker = spm_unit("ky_ccap_child_care_worker_exclusion_applies", period)
+        return where(worker, 0, daily_family_fee * days)
 
     def formula_2024_11_18(spm_unit, period, parameters):
         # 922 KAR 2:160 (eff. 11-18-2024) Section 11(3)(a): the CCAP Daily
@@ -122,4 +124,5 @@ class ky_ccap_copay(Variable):
         # for the family; the maximum care-day count across children
         # approximates the family's days with any child in care.
         days = family_care_days(spm_unit, period, monthly_care_days * in_care)
-        return where(is_protection_permanency, 0, daily_family_fee * days)
+        worker = spm_unit("ky_ccap_child_care_worker_exclusion_applies", period)
+        return where(is_protection_permanency | worker, 0, daily_family_fee * days)
