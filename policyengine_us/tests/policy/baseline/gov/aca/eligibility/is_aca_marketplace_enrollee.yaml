@@ -245,3 +245,124 @@
         state_code: CA
   output:
     is_aca_marketplace_enrollee: [false, true]
+
+- name: Case 7, Connecticut disabled and blind filers keep Medicaid and the same federal credit as a filer without expenses.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      disabled: &ct_filer
+        age: 52
+        is_tax_unit_head: true
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        bank_account_assets: 1_000
+        social_security_disability: 24_240
+        other_medical_expenses: 13_600
+        is_medicare_eligible: false
+        medicare_enrolled: false
+      blind:
+        <<: *ct_filer
+        is_disabled: false
+        meets_ssi_disability_criteria: false
+        is_blind: true
+      without_expenses: {<<: *ct_filer, other_medical_expenses: 0}
+    tax_units:
+      a: {members: [disabled]}
+      b: {members: [blind]}
+      c: {members: [without_expenses]}
+    marital_units:
+      a: {members: [disabled]}
+      b: {members: [blind]}
+      c: {members: [without_expenses]}
+    households:
+      a: {members: [disabled], state_code: CT}
+      b: {members: [blind], state_code: CT}
+      c: {members: [without_expenses], state_code: CT}
+  output:
+    # $24,240 - 12 x $20 = $24,000. Only the first two get below
+    # the projected $875 x 12 limit, at $24,000 - $13,600 = $10,400.
+    ssi_countable_income: [24_000, 24_000, 24_000]
+    medicaid_medically_needy_income_limit: [10_500, 10_500, 10_500]
+    is_medically_needy_for_medicaid: [true, true, false]
+    is_medicaid_eligible: [true, true, false]
+    medicaid_enrolled: [true, true, false]
+    medicaid: [37_629.82, 37_629.82, 0]
+    is_aca_marketplace_enrollee: [true, true, true]
+    is_aca_ptc_eligible: [true, true, true]
+    # Forecast benchmark less $24,240 x 4.16%, using unrounded inputs.
+    aca_ptc: [19_569.06, 19_569.06, 19_569.06]
+
+- name: Case 8, Connecticut spend-down begins one cent above the limit and leaves independent coverage intact.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below: &below_limit
+        <<: *ct_filer
+        ssi_countable_income: 10_499.99
+        other_medical_expenses: 1
+      exact: {<<: *below_limit, ssi_countable_income: 10_500}
+      above: &spend_down {<<: *below_limit, ssi_countable_income: 10_500.01}
+      medicare: {<<: *spend_down, is_medicare_eligible: true}
+      reported: {<<: *spend_down, has_medicaid_health_coverage_at_interview: true}
+      adult: {<<: *spend_down, is_adult_for_medicaid: true}
+      transitional: {<<: *spend_down, is_transitional_for_medicaid: true}
+    tax_units:
+      # Illustrative inputs, separate from the forecast above.
+      a: &fixed_plan
+        members: [below]
+        aca_magi: 24_240
+        slcsp: 20_538.66
+        aca_required_contribution_percentage: 0.04
+      b: {<<: *fixed_plan, members: [exact]}
+      c: {<<: *fixed_plan, members: [above]}
+      d: {<<: *fixed_plan, members: [medicare]}
+      e: {<<: *fixed_plan, members: [reported]}
+      f: {<<: *fixed_plan, members: [adult]}
+      g: {<<: *fixed_plan, members: [transitional]}
+    marital_units:
+      a: {members: [below]}
+      b: {members: [exact]}
+      c: {members: [above]}
+      d: {members: [medicare]}
+      e: {members: [reported]}
+      f: {members: [adult]}
+      g: {members: [transitional]}
+    households:
+      a: {members: [below], state_code: CT}
+      b: {members: [exact], state_code: CT}
+      c: {members: [above], state_code: CT}
+      d: {members: [medicare], state_code: CT}
+      e: {members: [reported], state_code: CT}
+      f: {members: [adult], state_code: CT}
+      g: {members: [transitional], state_code: CT}
+  output:
+    # $10,500.01 - $1 = $10,499.01. Those at or below the limit
+    # before the deduction already qualified without a spend-down.
+    is_medicaid_eligible: [true, true, true, true, true, true, true]
+    is_aca_marketplace_enrollee: [false, false, true, false, false, false, false]
+    # $20,538.66 - $24,240 x 4% = $20,538.66 - $969.60.
+    aca_ptc: [0, 0, 19_569.06, 0, 0, 0, 0]
+
+- name: Case 9, only one of two Connecticut filers reports qualifying coverage directly.
+  period: 2028
+  input:
+    people:
+      first: *spend_down
+      second:
+        <<: *spend_down
+        has_qualifying_non_marketplace_health_coverage_at_interview: true
+    tax_units:
+      a: {<<: *fixed_plan, members: [first]}
+      b: {<<: *fixed_plan, members: [second]}
+    marital_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first], state_code: CT}
+      b: {members: [second], state_code: CT}
+  absolute_error_margin: 0.01
+  output:
+    is_aca_marketplace_enrollee: [true, false]
+    aca_ptc: [19_569.06, 0]

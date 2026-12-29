@@ -1,4 +1,45 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.meets_medicaid_medically_needy_limits import (
+    meets_limits,
+)
+
+
+def medicaid_requires_spend_down(person, period, parameters):
+    # State medically needy income and resource limits begin in 2018.
+    if period.start.year < 2018:
+        return False
+    eligible = person("is_medicaid_eligible", period)
+    if not eligible.any():
+        return eligible
+    category = person("medicaid_category", period)
+    needy = eligible & (category == category.possible_values.MEDICALLY_NEEDY)
+    if not needy.any():
+        return needy
+
+    # The medically needy pathway excludes other covered categories except
+    # transitional Medicaid. Check that and the routes outside that list.
+    other_coverage = any_(
+        person,
+        period,
+        [
+            "is_transitional_for_medicaid",
+            "ms_hmw_eligible",
+            "ca_ffyp_eligible",
+            "il_hbi_eligible",
+            "ri_medicaid_state_funded_postpartum_eligible",
+        ],
+    )
+    # CMS SHO 14-002, p. 7: medically needy coverage without a required
+    # spend-down can be minimum essential coverage. Compare the same
+    # annual household budget with and without deductible expenses.
+    expenses = person("medicaid_medically_needy_medical_expenses", period)
+    return (
+        needy
+        & person("is_medically_needy_for_medicaid", period)
+        & ~other_coverage
+        & meets_limits(person, period, parameters, expenses)
+        & ~meets_limits(person, period, parameters, np.zeros_like(expenses))
+    )
 
 
 def in_medicaid_coverage_gap(person, period, parameters):
@@ -38,6 +79,8 @@ class is_aca_marketplace_enrollee(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/cfr/text/45/155.305#a",
+        "https://www.ecfr.gov/current/title-26/section-1.5000A-2#p-1.5000A-2(b)(2)(v)",
+        "https://www.medicaid.gov/federal-policy-guidance/downloads/sho-14-002.pdf#page=7",
         "https://uscode.house.gov/us/usc/t26/s36B/#c-1",
         # The credit's plans are those enrolled in through an Exchange
         # established by a State (36B(c)(2)(A)); "State" means the 50 States
@@ -140,7 +183,10 @@ class is_aca_marketplace_enrollee(Variable):
         # the credit is unresolved. Preserve the credit for both groups
         # while still counting independently reported coverage.
         ny_non_magi = person("ny_non_magi_daca_medicaid_eligible", period)
-        if ny_non_magi.any():
+        exempt_medicaid = ny_non_magi | medicaid_requires_spend_down(
+            person, period, parameters
+        )
+        if exempt_medicaid.any():
             inferred = ["is_medicaid_eligible"]
             if not has_input_for_period(person.simulation, "medicaid_enrolled", period):
                 inferred.append("medicaid_enrolled")
@@ -151,7 +197,7 @@ class is_aca_marketplace_enrollee(Variable):
                 if source not in p.exchange_determination_coverage
             ]
             is_coverage_eligible = where(
-                ny_non_magi,
+                exempt_medicaid,
                 ~where(
                     exchange_determined,
                     add(person, period, other_undetermined) > 0,
