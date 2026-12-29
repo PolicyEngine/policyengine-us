@@ -21805,16 +21805,16 @@ candidates:
     other: 'The Guidelines and the 2023-2024 application print 175% of the poverty guideline at every size: $81,602.50
       at size 8 in 2022-2023 and $88,480 in 2023-2024.'
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/maximum_fpg_household_size.yaml
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/fpg_rate.yaml
     - policyengine_us/variables/gov/states/oh/odjfs/liheap/eligibility/oh_liheap_income_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9975
-  state: unreviewed
-  note: PE-US keeps the printed limits for these seasons, and the comment records that from size 8 they exceed the
-    federal ceiling (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml, oh_liheap_income_limit.py).
+  state: ruled
+  note: 42 U.S.C. 8624(b)(2)(B) limits Ohio's printed amounts to the greater of 150% of poverty and 60% of
+    size-adjusted state median income in both seasons.
     The statute-first rule requires capping these seasons at the federal ceiling; verify the ceiling amounts for
     each season.
 - id: us-md:eitc-federal-claim
