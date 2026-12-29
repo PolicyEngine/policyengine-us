@@ -117,9 +117,20 @@ def complete_missing_tax_unit_roles(situation, default_period=None):
                         # Leave partial or malformed lists to tax_unit_roles_supplied.
                         roles = None
                     if roles and all(role in _ROLE_FLAGS for role in roles.values()):
+                        # A return has one head and one spouse. A true flag of
+                        # another member names them before the roles do.
+                        named = {
+                            flag
+                            for flag in (_HEAD, _SPOUSE)
+                            if any(_is_true(inputs[name].get(flag)) for name in members)
+                        }
                         for name, role in roles.items():
                             flag = _ROLE_FLAGS[role]
-                            if year in years[flag] and flag not in inputs[name]:
+                            if (
+                                year in years[flag]
+                                and flag not in inputs[name]
+                                and flag not in named
+                            ):
                                 additions.setdefault(flag, {})[name] = True
                         continue
                 # An adult without pay may be the couple's relative.
