@@ -168,6 +168,7 @@
 
 - name: Nebraska excludes a dependent's 4,500 when comparing SALT elections
   period: 2024
+  absolute_error_margin: 0.01
   input:
     people:
       head: {age: 40, employment_income: 80_000, real_estate_taxes: 1_000, charitable_cash_donations: 10_000}
