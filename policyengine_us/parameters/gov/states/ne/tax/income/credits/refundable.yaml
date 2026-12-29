@@ -16,6 +16,14 @@ values:
     - ne_refundable_ctc
     - ne_school_readiness_credit
 
+  2026-01-01:
+    - ne_cdcc_refundable
+    - ne_eitc
+    - ne_stillborn_credit
+    - ne_refundable_ctc
+    - ne_school_readiness_credit
+    - ne_adoption_credit
+
 metadata:
   unit: list
   period: year
@@ -37,3 +45,7 @@ metadata:
     href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=18
   - title: Nebraska Revised Statute | Chapter 77 | §7203
     href: https://nebraskalegislature.gov/laws/statutes.php?statute=77-7203
+  - title: "2026 Nebraska Individual Income Tax Booklet, Lines 42-52 #page 16-18"
+    href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=16
+  - title: Neb. Rev. Stat. § 77-3172 (Adoption Tax Credit Act)
+    href: https://nebraskalegislature.gov/laws/statutes.php?statute=77-3172

@@ -1,0 +1,18 @@
+description: Nebraska provides this share of the federal adoption credit as a refundable credit under the Adoption Tax Credit Act.
+values:
+  2021-01-01: 0
+  2026-01-01: 0.1
+
+metadata:
+  unit: /1
+  period: year
+  label: Nebraska adoption tax credit rate
+  reference:
+    - title: Neb. Rev. Stat. § 77-3172(1)-(2)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=77-3172
+    - title: Nebraska LB 647 (2025), § 8
+      href: https://nebraskalegislature.gov/FloorDocs/109/PDF/Slip/LB647.pdf#page=2
+    - title: 2026 Nebraska Individual Income Tax Booklet, Line 52
+      href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=18
+    - title: 2026 Nebraska Form 1040N, Line 52
+      href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_1040n.pdf#page=2

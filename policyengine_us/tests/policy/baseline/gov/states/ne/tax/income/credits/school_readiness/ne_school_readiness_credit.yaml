@@ -272,3 +272,14 @@
     state_code: [NE, NE, NE, NE, NE, NE, NE, NE, NE]
   output:
     ne_school_readiness_credit: [0, 0, 2_373, 2_683, 2_992, 3_302, 3_611, 3_611, 0]
+
+# Neb. Rev. Stat. § 77-3605(1) and (5): all five base amounts apply to taxable
+# years from January 1, 2024; level 4 is $3,200.
+- name: Eligible, level 4 in 2024
+  period: 2024
+  input:
+    ne_school_readiness_credit_eligible_worker: true
+    ne_school_readiness_credit_child_care_worker_rating: 4
+    state_code: NE
+  output:
+    ne_school_readiness_credit: 3_200
