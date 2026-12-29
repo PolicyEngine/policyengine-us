@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mn.tax.income.credits.cdcc.mn_cdcc import (
+    mn_cdcc as baseline_mn_cdcc,
+)
 
 
 # Repealing Minnesota Bill HF1938 to pre 2023 rules
@@ -217,6 +220,12 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         defined_for = StateCode.MN
 
         def formula(tax_unit, period, parameters):
+            if period.start.year <= 2020:
+                return where(
+                    tax_unit("mn_cdcc_eligible", period),
+                    baseline_mn_cdcc.formula(tax_unit, period, parameters),
+                    0,
+                )
             p = parameters(period).gov.states.mn.tax.income.credits.cdcc
             # The pre-2023 credit was the IRC 21 credit (Minn. Stat. 290.067,
             # subd. 1(a)), as in the baseline: IRC 21(e)(2) and (4) for

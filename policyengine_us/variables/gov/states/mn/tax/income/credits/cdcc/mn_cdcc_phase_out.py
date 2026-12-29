@@ -25,11 +25,23 @@ class mn_cdcc_phase_out(Variable):
     def formula(tax_unit, period, parameters):
         # Through 2016 the maximum fell by $18 ($36 for two or more) for each
         # $350 of income, or part of it, above the threshold. Schedule M1CD
-        # adds nontaxable income on lines 2 to 5, which is not counted here.
+        # lines 2–5 add back excluded retirement savings. Recover cents
+        # before combining sources and filers so a step stays inclusive.
         p = parameters(period).gov.states.mn.tax.income.credits.cdcc
         dep_count = tax_unit("mn_cdcc_dependent_count", period)
         maximum = p.reduced_base_amount.calc(dep_count)
         income = np.round(tax_unit("adjusted_gross_income", period).astype(float), 2)
+        person = tax_unit.members
+        filer = person("is_tax_unit_head_or_spouse", period)
+        for source in (
+            "traditional_401k_contributions",
+            "traditional_403b_contributions",
+            "traditional_ira_deduction",
+            "self_employed_pension_contribution_ald_person",
+        ):
+            amount = np.round(person(source, period).astype(np.float64), 2)
+            income = income + tax_unit.sum(amount * filer)
+        income = np.round(income, 2)
         excess = max_(0, income - p.phaseout_threshold)
         steps = np.ceil(excess / p.phaseout_step.income)
         return maximum * max_(0, 1 - p.phaseout_step.fraction * steps)

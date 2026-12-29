@@ -2,6 +2,12 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
     credit_exclusion,
 )
+from policyengine_us.variables.gov.irs.income.adjusted_earnings import (
+    adjusted_earnings_before_floor,
+)
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     tax_unit_parent_indices,
@@ -22,6 +28,9 @@ class mn_cdcc(Variable):
     reference = (
         "https://www.revisor.mn.gov/statutes/2015/cite/290.067#stat.290.067.2",
         "https://www.revisor.mn.gov/statutes/2017/cite/290.067#stat.290.067.1",
+        "https://www.revisor.mn.gov/statutes/2022/cite/290.067#stat.290.067.1",
+        "https://www.revisor.mn.gov/statutes/2023/cite/290.067#stat.290.067.1",
+        "https://www.irs.gov/pub/irs-prior/i2441--2018.pdf#page=4",
         "https://www.revisor.mn.gov/laws/2017/1/1/",
         # 2018 Schedule M1CD, Worksheet for Child Born in 2018
         "https://www.revenue.state.mn.us/sites/default/files/2018-11/m1cd_18.pdf#page=2",
@@ -66,12 +75,9 @@ class mn_cdcc(Variable):
             maximum_eligible_expenses,
             tax_unit("cdcc_credit_earned_income_limit", period),
         )
-        if period.start.year <= 2020:
-            # Subd. 1(c) through 2022: a couple filing jointly, with a child
-            # born during the year and no dependent care assistance, is deemed
-            # to have paid the lesser of its combined earned income and the
-            # maximum for one child, with or without actual expenses. The rule
-            # also applies after 2020, where it is not modeled yet.
+        if 2015 <= period.start.year <= 2025:
+            # Subd. 1(c) required a joint return through 2022. From 2023
+            # mn_cdcc_eligible supplies the remaining filing restrictions.
             person = tax_unit.members
             # The child must be the couple's own, not a grandchild or another
             # person's child. Without parent ids, a newborn counts as theirs.
@@ -82,28 +88,42 @@ class mn_cdcc(Variable):
                 | ((second >= 0) & filer[second])
                 | ~has_parent_ids(person, period)
             )
-            newborns = tax_unit.sum(
-                person("is_cdcc_eligible", period)
-                & (person("age", period) < 1)
-                & own_child
-            )
+            qualifying = person("is_cdcc_eligible", period)
+            age = person("age", period)
+            newborns = tax_unit.sum(qualifying & (age < 1) & own_child)
             filing_status = tax_unit("filing_status", period)
             joint = filing_status == filing_status.possible_values.JOINT
             assistance = tax_unit_non_dep_sum(
                 "dependent_care_employer_benefits", tax_unit, period
             )
-            combined_earnings = add(tax_unit, period, ["head_earned", "spouse_earned"])
+            # Form 2441 instructions, p. 4. Preserve business losses until
+            # the newborn worksheet combines both filers' earnings.
+            earnings = (
+                adjusted_earnings_before_floor(person, period)
+                + person("farm_operations_income", period)
+                + person("partnership_self_employment_net_earnings", period)
+            )
+            combined_earnings = max_(tax_unit.sum(earnings * filer), 0)
             deemed_expenses = where(
-                joint & (assistance <= 0),
+                (joint | (period.start.year >= 2023)) & (assistance <= 0),
                 min_(
                     p.maximum_expense * min_(newborns, p.maximum_dependents),
                     combined_earnings,
                 ),
                 0,
             )
-            # The worksheet adds an older child's actual expenses. The credit
-            # reads one total for all children, so it takes the larger amount.
-            capped_expenses = max_(capped_expenses, deemed_expenses)
+            # M1CD steps 4a–4c. Only a child's own entry identifies care
+            # distinct from the newborn's. Retain the ordinary limits on
+            # out-of-pocket costs, including the effect of subsidies.
+            charge = "pre_subsidy_childcare_expenses"
+            older = qualifying & (age >= 1) & person("is_child", period)
+            entered = reported(person, charge, period) & older
+            older_costs = tax_unit.sum(person(charge, period) * entered)
+            childcare = tax_unit("cdcc_qualifying_childcare_expenses", period)
+            actual = min_(older_costs, min_(childcare, capped_expenses))
+            capped_expenses = max_(
+                capped_expenses, min_(expense_limit, deemed_expenses + actual)
+            )
         # calculate pre-phaseout credit amount
         # Line 5
         agi = tax_unit("adjusted_gross_income", period)
