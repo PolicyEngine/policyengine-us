@@ -14,7 +14,6 @@ class unused_aca_ptc(Variable):
     def formula(tax_unit, period, parameters):
         return max_(
             0,
-            tax_unit("aca_ptc", period)
-            * tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
+            tax_unit("aca_ptc_for_marketplace_months", period)
             - tax_unit("used_aca_ptc", period),
         )

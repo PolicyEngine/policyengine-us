@@ -23,5 +23,5 @@ class medicare_part_b_premium_before_buy_in(Variable):
 
     def formula(person, period, parameters):
         gross_premium = person("gross_medicare_part_b_premium", period)
-        msp_coverage = person("msp_part_b_premium_coverage", period)
+        msp_coverage = person("msp_part_b_premium_coverage_before_medicaid", period)
         return max_(gross_premium - msp_coverage, 0)
