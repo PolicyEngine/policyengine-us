@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_or_carry_over
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -100,12 +99,12 @@ class oh_liheap(Variable):
         )
         targeting = payment.targeted
         age = spm_unit.members("age", period)
-        # Use general disability as a proxy only when nobody in the
-        # simulation supplied permanent and total disability for this year.
-        flag = "is_permanently_and_totally_disabled"
-        disabled = spm_unit.members(flag, period)
-        if not has_input_or_carry_over(spm_unit.simulation, flag, period):
-            disabled = spm_unit.members("is_disabled", period)
+        # The Guidelines ask for a permanent and total disability. General
+        # disability counts as well: policyengine.org stores a blank entry as
+        # false, so a false can't show that the disability isn't permanent.
+        disabled = spm_unit.members(
+            "is_permanently_and_totally_disabled", period
+        ) | spm_unit.members("is_disabled", period)
         targeted_member = (age >= targeting.elderly_age) | disabled
         if targeting.young_child_in_effect:
             # A child is five until the sixth birthday, also with a fractional age.
