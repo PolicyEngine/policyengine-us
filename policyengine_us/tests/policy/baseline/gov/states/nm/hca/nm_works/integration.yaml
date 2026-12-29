@@ -846,3 +846,278 @@
   output:
     # $22,656 is exactly 12 times $1,888.
     nm_works_gross_income_eligible: true
+
+- name: Six people at 85 percent of the October guideline alone
+  period: 2026
+  input:
+    people: &six_people
+      a: {age: 42, employment_income_before_lsr: 18853, is_tax_unit_head: true}
+      b: {age: 41, employment_income_before_lsr: 18853, is_tax_unit_spouse: true}
+      c: {age: 3}
+      d: {age: 5}
+      e: {age: 7}
+      f: {age: 9}
+    marital_units: &six_marriages
+      couple: {members: [a, b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+    tax_units:
+      family: &six_return {members: &six [a, b, c, d, e, f]}
+    spm_units:
+      family: &six_unit {members: *six, childcare_expenses: 8400}
+    households:
+      family: &six_home {members: *six, state_code: NM}
+  output:
+    # $37,706 = 85% of $44,360. $887 - floor(($37,706/12 - $450)/2 - $700).
+    nm_works: {2026-10: 241, 2026-11: 241, 2026-12: 241, 2026: 723}
+
+- name: Six people at the limit before a reduced case
+  period: 2026
+  input:
+    people: &both_people
+      <<: *six_people
+      parent: {age: 35, person_id: 1, parent_1_id: 2, employment_income_before_lsr: 18408}
+      child: {age: 5, parent_1_id: 1}
+      grandparent: {age: 70, person_id: 2}
+    marital_units: &both_marriages
+      <<: *six_marriages
+      parent: {members: [parent]}
+      child: {members: [child]}
+      grandparent: {members: [grandparent]}
+    tax_units: &both_returns
+      family: *six_return
+      parents: {members: [parent, child]}
+      grandparent: {members: [grandparent]}
+    spm_units:
+      family: *six_unit
+      reduced: &reduced_unit {members: [parent, child, grandparent]}
+    households:
+      family: *six_home
+      reduced: &reduced_home {members: [parent, child, grandparent], state_code: NM}
+  output:
+    nm_works: {2026-10: [241, 0], 2026-11: [241, 0], 2026-12: [241, 0], 2026: [723, 0]}
+
+- name: Six people at the limit after a reduced case
+  period: 2026
+  input:
+    people: *both_people
+    marital_units: *both_marriages
+    tax_units: *both_returns
+    spm_units:
+      reduced: *reduced_unit
+      family: *six_unit
+    households:
+      reduced: *reduced_home
+      family: *six_home
+  output:
+    nm_works: {2026-10: [0, 241], 2026-11: [0, 241], 2026-12: [0, 241], 2026: [0, 723]}
+
+- name: Six people one cent below and above the October annual limit
+  period: 2026
+  input:
+    people:
+      <<: *six_people
+      a: {age: 42, employment_income_before_lsr: 18852.99, is_tax_unit_head: true}
+      g: {age: 42, employment_income_before_lsr: 18853.01, is_tax_unit_head: true}
+      h: {age: 41, employment_income_before_lsr: 18853, is_tax_unit_spouse: true}
+      i: {age: 3}
+      j: {age: 5}
+      k: {age: 7}
+      l: {age: 9}
+    tax_units:
+      below: *six_return
+      above: {members: &above [g, h, i, j, k, l]}
+    spm_units:
+      below: *six_unit
+      above: {members: *above, childcare_expenses: 8400}
+    households:
+      below: *six_home
+      above: {members: *above, state_code: NM}
+  output:
+    nm_works: {2026-10: [241, 0], 2026: [723, 0]}
+
+- name: One reported child identifies the undocumented parent across returns
+  period: 2026
+  input:
+    people:
+      a: &parent {age: 45, immigration_status: UNDOCUMENTED, own_children_in_household: 1}
+      b: &pupil {age: 18, immigration_status: CITIZEN, is_in_secondary_school: true}
+      c: *parent
+      d: {<<: *pupil, social_security_survivors: 3000}
+      e: *parent
+      f: {<<: *pupil, social_security_survivors: 3923.88}
+      g: *parent
+      h: &at_standard {<<: *pupil, social_security_survivors: 3924}
+      i: *parent
+      j: {<<: *pupil, social_security_survivors: 3924.12}
+      k: {<<: *parent, immigration_status: CITIZEN}
+      l: *at_standard
+      m: &earning {<<: *parent, employment_income_before_lsr: 7200}
+      n: *pupil
+      o: {<<: *parent, bank_account_assets: 0.01}
+      p: *pupil
+    tax_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      k: {members: [k]}
+      l: {members: [l]}
+      m: {members: [m]}
+      n: {members: [n]}
+      o: {members: [o]}
+      p: {members: [p]}
+    spm_units:
+      zero: {members: [a, b]}
+      partial: {members: [c, d]}
+      below: {members: [e, f]}
+      at: {members: [g, h]}
+      above: {members: [i, j]}
+      citizen: {members: [k, l]}
+      wages: {members: [m, n]}
+      savings: {members: [o, p]}
+    households:
+      zero: {members: [a, b], state_code: NM}
+      partial: {members: [c, d], state_code: NM}
+      below: {members: [e, f], state_code: NM}
+      at: {members: [g, h], state_code: NM}
+      above: {members: [i, j], state_code: NM}
+      citizen: {members: [k, l], state_code: NM}
+      wages: {members: [m, n], state_code: NM}
+      savings: {members: [o, p], state_code: NM}
+  output:
+    # 12 times $327 less floored monthly benefits. The citizen pair gets $439 less $327.
+    nm_works: [3924, 924, 12, 0, 0, 1344, 0, 0]
+
+- name: On one return keep the existing wage treatment when support is unresolved
+  period: 2026
+  input:
+    people:
+      first: *parent
+      child: {age: 5}
+      second: *earning
+      other: {age: 5}
+    tax_units: &pairs
+      one: {members: [first, child]}
+      two: {members: [second, other]}
+    spm_units: *pairs
+    households:
+      one: {members: [first, child], state_code: NM}
+      two: {members: [second, other], state_code: NM}
+  output:
+    # 12 x $327 or, with wages, 12 x ($439 - floor(($600 - $125)/2)).
+    nm_works: [3924, 2424]
+
+- name: Exclude both grandparents only when links or marriage identify both
+  period: 2026
+  input:
+    people:
+      a: &mother {age: 35, person_id: 1, parent_1_id: 2}
+      b: &young {age: 5, parent_1_id: 1}
+      c: &grandmother {age: 62, person_id: 2}
+      d: &man {age: 64, social_security_retirement: 6000}
+      e: *mother
+      f: *young
+      g: *grandmother
+      h: *man
+      i: &linked {<<: *mother, parent_2_id: 3}
+      j: *young
+      k: *grandmother
+      l: &grandfather {<<: *man, person_id: 3}
+      m: *linked
+      n: *young
+      o: *grandmother
+      p: *grandfather
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      cd: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      i: {members: [i]}
+      j: {members: [j]}
+      kl: {members: [k, l]}
+      m: {members: [m]}
+      n: {members: [n]}
+      o: {members: [o]}
+      p: {members: [p]}
+    tax_units:
+      ab: {members: [a, b]}
+      cd: {members: [c, d]}
+      ef: {members: [e, f]}
+      g: {members: [g]}
+      h: {members: [h]}
+      ij: {members: [i, j]}
+      kl: {members: [k, l]}
+      mn: {members: [m, n]}
+      o: {members: [o]}
+      p: {members: [p]}
+    spm_units:
+      married: {members: [a, b, c, d]}
+      unknown: {members: [e, f, g, h]}
+      both: {members: [i, j, k, l]}
+      linked: {members: [m, n, o, p]}
+    households:
+      married: {members: [a, b, c, d], state_code: NM}
+      unknown: {members: [e, f, g, h], state_code: NM}
+      both: {members: [i, j, k, l], state_code: NM}
+      linked: {members: [m, n, o, p], state_code: NM}
+  output:
+    # 8.102.400.11(B). 12 x $439, or 12 x ($663 - $500) if unresolved.
+    nm_works: [5268, 1956, 5268, 5268]
+
+- name: A linked grandparent's cents do not affect the two members' liquid resources
+  period: 2026
+  input:
+    people:
+      a: &adult {age: 36, person_id: 1, parent_1_id: 2}
+      b: &kid {age: 4, parent_1_id: 1}
+      c: &elder {age: 61, person_id: 2, bank_account_assets: 1499.99}
+      d: *adult
+      e: *kid
+      f: {<<: *elder, bank_account_assets: 1500}
+      g: *adult
+      h: *kid
+      i: {<<: *elder, bank_account_assets: 1500.01}
+      j: *adult
+      k: *kid
+      l: {<<: *elder, bank_account_assets: 5000.10}
+      m: *adult
+      n: *kid
+      o: {<<: *elder, bank_account_assets: 1500}
+    tax_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      gh: {members: [g, h]}
+      i: {members: [i]}
+      jk: {members: [j, k]}
+      l: {members: [l]}
+      mn: {members: [m, n]}
+      o: {members: [o]}
+    spm_units:
+      below: {members: [a, b, c], spm_unit_cash_assets: 1499.99}
+      at: {members: [d, e, f], spm_unit_cash_assets: 1500}
+      above: {members: [g, h, i], spm_unit_cash_assets: 1500.01}
+      high: {members: [j, k, l], spm_unit_cash_assets: 5000.10}
+      mismatch: {members: [m, n, o], spm_unit_cash_assets: 1500.01}
+    households:
+      below: {members: [a, b, c], state_code: NM}
+      at: {members: [d, e, f], state_code: NM}
+      above: {members: [g, h, i], state_code: NM}
+      high: {members: [j, k, l], state_code: NM}
+      mismatch: {members: [m, n, o], state_code: NM}
+  output:
+    # 8.102.500.8(A)(3). Only the last unit has unexplained savings.
+    nm_works: [5268, 5268, 5268, 5268, 0]
