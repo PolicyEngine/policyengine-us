@@ -562,6 +562,9 @@ NO_RAILROAD_INCOME = {
     # Title II benefits. The payment counts railroad benefits by month, through
     # SSI's list of unearned income.
     _STATE_CODE + "hi/dhs/oss/_hi_oss_budget_month.py": SOCIAL_SECURITY_ONLY,
+    # HAR 17-656.1-2 names "A recipient of Supplemental Security Income or
+    # Social Security Disability Insurance" as not work eligible.
+    _STATE_CODE + "hi/dhs/tanf/eligibility/hi_tanf_work_eligible_person.py": SIGNAL,
     _STATE_CODE + "il/hfs/hbwd/eligibility/il_hbwd_disability_eligible.py": SIGNAL,
     # 89 Ill. Adm. Code 120.73(d) leaves "the annual Retirement Survivors
     # Disability Insurance (RSDI) Cost of Living Adjustment (COLA)" out of SLIB
