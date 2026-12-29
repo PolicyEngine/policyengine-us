@@ -43,10 +43,16 @@ def _resident_filer_roles(person, year, adult):
     return recorded | head | spouse
 
 
-def caretaker_checks(person, year, child, adult, need):
+def caretaker_checks(person, period, child, adult, need):
     """Return person masks for a known caretaker and an unmet service need."""
+    year = period.this_year
     home = person.household.reference_entity.members_entity_id
-    filer = _resident_filer_roles(person, year, adult)
+    status = person("vt_ccfap_primary_caretaker_status", period)
+    primary = status == status.possible_values.PRIMARY_CARETAKER
+    # A confirmed minor caretaker is not an additional child needing care.
+    only_child = person.household.sum(child | (~adult & ~primary)) == 1
+    excluded = only_child & (status == status.possible_values.NOT_PRIMARY_CARETAKER)
+    filer = _resident_filer_roles(person, year, adult) & ~excluded
     claimant, claimant_missing = _resident_checks(person.tax_unit, home, filer, need)
 
     # Resolve both links in the household, even on separate returns. If
@@ -60,12 +66,15 @@ def caretaker_checks(person, year, child, adult, need):
 
     # When the claimant lives elsewhere, a child count can identify the
     # parent of an only child. Sharing an SPM unit alone proves nothing.
-    only_child = person.household.sum(child | ~adult) == 1
-    candidate = possible_parent(person, year)
+    candidate = possible_parent(person, year) & ~excluded
     counted, counted_missing = _resident_checks(person.spm_unit, home, candidate, need)
     counted &= only_child & ~has_parent_ids(person, year)
-    identified = linked | claimant | counted
+    # An explicit guardian has a service obligation even on another return.
+    guardian, guardian_missing = _resident_checks(
+        person.household, home, primary & only_child, need
+    )
+    identified = linked | claimant | counted | guardian
     missing = np.where(
         linked, parent_missing, np.where(claimant, claimant_missing, counted_missing)
     )
-    return identified, missing
+    return identified, missing | guardian_missing

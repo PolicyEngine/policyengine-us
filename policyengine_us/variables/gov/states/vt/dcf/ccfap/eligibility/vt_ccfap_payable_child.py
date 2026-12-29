@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.eligibility.vt_ccfap_meets_activity_test import (
+    service_need,
+)
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
     entered,
 )
@@ -23,4 +26,21 @@ class vt_ccfap_payable_child(Variable):
             person("vt_ccfap_eligible_child", period),
             person("vt_ccfap_child_before_assets", period),
         )
-        return child & person("vt_ccfap_asset_eligible_child", period)
+        payable = child & person("vt_ccfap_asset_eligible_child", period)
+        if period.start < (2009, 2, 9):
+            return payable
+
+        # Only split mixed service needs. The family test still handles
+        # uniform outcomes and direct determinations remain authoritative.
+        unit = person.spm_unit.reference_entity
+        _, blocked = service_need(unit, period)
+        if not np.any(blocked):
+            return payable
+        override = entered(unit, "vt_ccfap_eligible", period) | entered(
+            unit, "vt_ccfap_meets_activity_test", period
+        )
+        return payable & (
+            ~blocked
+            | supplied
+            | unit.project(override | unit("vt_ccfap_categorically_exempt", period))
+        )
