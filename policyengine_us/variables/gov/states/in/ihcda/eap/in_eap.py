@@ -75,7 +75,6 @@ class in_eap(Variable):
         # fuel points: the PY2024-25 matrix gave natural gas and electric heat zero
         # fuel points but still paid the award on the income and dwelling points.
         award_fuel = np.isin(fuel.decode_to_str(), p.benefit.heating_award_fuels)
-        heating_burden = where(heat_in_rent, rent_paid, heating_bill & award_fuel)
         # Everyone in the residence is one household (Section 3.2), and a household
         # gets one heating award and one electric payment (Section 8.11). Each goes to
         # the SPM unit that pays the largest bill for it. For heat, a unit with a bill
@@ -86,6 +85,14 @@ class in_eap(Variable):
         shared_awards = (
             p.eligibility.exclusions_apply and not p.eligibility.boarder_counted
         )
+        # Unstated residents in different units could be roommates or
+        # boarders. Keep the previous estimate for these unresolved homes
+        # until resident type establishes whose income counts.
+        multiple_units = spm_unit.nb_persons() < spm_unit.household.nb_persons()
+        unresolved = separate & multiple_units & shared_awards
+        kerosene = fuel == fuel.possible_values.KEROSENE
+        award_fuel = award_fuel & ~(unresolved & kerosene)
+        heating_burden = where(heat_in_rent, rent_paid, heating_bill & award_fuel)
         separate_awards = separate & (not shared_awards)
         eligible = spm_unit("in_eap_eligible", period)
         pays_heating = eligible & heating_burden
@@ -113,8 +120,16 @@ class in_eap(Variable):
         dwelling_points = where(separate, reported_points, residence_points)
         # Section 8.4 awards zero dwelling points whenever heat is included in rent.
         dwelling_points = where(heat_in_rent, 0, dwelling_points)
+        uncertain_fuel = (
+            kerosene
+            | (fuel == fuel.possible_values.UNSPECIFIED)
+            | (fuel == fuel.possible_values.SOLAR)
+        )
         fuel_points = where(
-            heat_in_rent & (not p.benefit.fuel_points_in_rent), 0, fuel_points
+            heat_in_rent
+            & ((not p.benefit.fuel_points_in_rent) | (unresolved & uncertain_fuel)),
+            0,
+            fuel_points,
         )
         age = person("age", period)
         # Reuse available benefit-receipt evidence. Doctor certification with a pending

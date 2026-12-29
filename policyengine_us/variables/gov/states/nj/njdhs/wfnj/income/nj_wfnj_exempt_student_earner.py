@@ -18,10 +18,13 @@ class nj_wfnj_exempt_student_earner(Variable):
     reference = "https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=127"
     documentation = """
     Only settled families leave out a full-time middle or secondary pupil's pay.
-    At 16 or 17 assume a dependent who isn't a parent attends full-time unless
-    their own is_in_k12_school or is_full_time_student is false. Ignore false
-    filled in for someone else's entry or supplied as the default for
-    is_in_secondary_school. At 18 a part-time pupil is outside the settled unit.
+    Under N.J.A.C. 10:90-3.19(a)7, assume full-time attendance for dependent
+    nonparents aged 16 or 17. Their own is_full_time_student=false always
+    defeats this presumption. Their is_in_k12_school=false does so only without
+    positive middle or secondary school evidence. Blank histories and false
+    school defaults cannot distinguish a pupil from a school leaver. The rule
+    does not expressly address equivalent training alone.
+    At 18 a part-time pupil is outside the settled unit.
 
     For other pupils use is_in_secondary_school or nj_wfnj_is_middle_school_student
     and require full-time attendance if the full-time field is supplied.
@@ -29,9 +32,10 @@ class nj_wfnj_exempt_student_earner(Variable):
 
     def formula(person, period, parameters):
         year = period.this_year
-        student = person("is_in_secondary_school", year) | person(
+        school_evidence = person("is_in_secondary_school", year) | person(
             "nj_wfnj_is_middle_school_student", year
         )
+        student = school_evidence
         # (a)7i: "children who are full-time students".
         if has_input_for_period(person.simulation, "is_full_time_student", year):
             student = student & person("is_full_time_student", year)
@@ -43,5 +47,7 @@ class nj_wfnj_exempt_student_earner(Variable):
         part_time = entered_for(person, "is_full_time_student", year) & ~person(
             "is_full_time_student", year
         )
-        full_time = where(teen, ~out_of_school & ~part_time, student)
+        full_time = where(
+            teen, (school_evidence | ~out_of_school) & ~part_time, student
+        )
         return full_time & person("nj_wfnj_dependent_child", period)

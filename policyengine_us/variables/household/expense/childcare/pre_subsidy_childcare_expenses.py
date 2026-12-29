@@ -101,11 +101,12 @@ def childcare_charge_allocation(tax_unit, period):
     )
     bill = get_childcare_bill(spm_unit, period, minors_only=True)
     gross = np.rint(bill.astype(np.float64) * 100)
-    # Nobody pays for the child care of a filer, or of another adult who can
-    # care for themselves. A charge entered for one names who pays, not whose
-    # care it is, so it settles nothing.
-    payer = person("is_tax_unit_head_or_spouse", period) | ~(
-        person("is_child", period) | person("is_incapable_of_self_care", period)
+    # A charge on a filer, a self-sufficient adult, or a parent (even a
+    # dependent under 18) can name who pays the family bill.
+    payer = (
+        person("is_tax_unit_head_or_spouse", period)
+        | (person("own_children_in_household", period) > 0)
+        | ~(person("is_child", period) | person("is_incapable_of_self_care", period))
     )
     names_payer = spm_unit.any((charge > 0) & payer)
     usable = (
@@ -121,3 +122,16 @@ def childcare_charge_allocation(tax_unit, period):
         & spm_unit.any(person("is_child", period))
     )
     return usable, exact, max_(total - entered, 0) / 100
+
+
+def covered_children_charges(tax_unit, period, covered, age_limit):
+    """Each covered child's charge, and whether the charges settle the return's bill.
+
+    A child of exactly the age limit may have been covered before the birthday,
+    so a charge for one keeps the calculation without charges.
+    """
+    person = tax_unit.members
+    charge = person("pre_subsidy_childcare_expenses", period)
+    _, exact, _ = childcare_charge_allocation(tax_unit, period)
+    at_limit = (person("age", period) == age_limit) & ~covered & (charge > 0)
+    return charge * covered, exact & ~tax_unit.any(at_limit)

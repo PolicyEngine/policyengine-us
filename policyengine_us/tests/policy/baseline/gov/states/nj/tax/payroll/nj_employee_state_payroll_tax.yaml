@@ -347,3 +347,44 @@
     nj_employee_family_leave_insurance_contribution: 0
     nj_employee_state_payroll_tax: 0
     employee_state_payroll_tax: 0
+
+- name: Two unrelated town employees have different disability coverage and the same family leave coverage.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      covered:
+        age: 40
+        employment_income: 60_000
+      excluded:
+        age: 40
+        employment_income: 60_000
+        nj_public_employment_excluded_from_temporary_disability_insurance: true
+    households:
+      first:
+        members: [covered]
+        state_code: NJ
+      second:
+        members: [excluded]
+        state_code: NJ
+  output:
+    nj_temporary_disability_insurance_taxable_wages: [60_000, 0]
+    nj_family_leave_insurance_taxable_wages: [60_000, 60_000]
+    # Below the $138,200 cap, only the covered worker pays 0.47% of $60,000.
+    nj_employee_temporary_disability_insurance_contribution: [282, 0]
+    # Both pay 0.28% of $60,000. TDI and FLI alone total $450 and $168.
+    nj_employee_family_leave_insurance_contribution: [168, 168]
+    nj_employee_unemployment_insurance_contribution: [138.465, 138.465]
+    nj_employee_workforce_fund_contribution: [15.385, 15.385]
+
+- name: A town employee with an explicit false disability exclusion pays both contributions.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    employment_income: 60_000
+    state_code: NJ
+    nj_public_employment_excluded_from_temporary_disability_insurance: false
+  output:
+    nj_employee_temporary_disability_insurance_contribution: 282
+    nj_employee_family_leave_insurance_contribution: 168

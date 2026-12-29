@@ -2,18 +2,15 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
-MONTHS_IN_QUARTER = 3
-
-
 def ma_paid_leave_covered_year_fraction(period, parameters):
-    quarters = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
+    months = period.get_subperiods(MONTH)
     covered = 0
-    for quarter in quarters:
-        p = parameters(quarter).gov.states.ma.tax.payroll.paid_leave
+    for month in months:
+        p = parameters(month).gov.states.ma.tax.payroll.paid_leave
         if p.family_rate > 0 or p.medical_rate > 0:
             covered += 1
     # A zero annual rate needs no adjustment to annual wages.
-    return covered / len(quarters) if covered else 1
+    return covered / len(months) if covered else 1
 
 
 class ma_paid_leave_2019_q4_wages(Variable):
@@ -23,7 +20,7 @@ class ma_paid_leave_2019_q4_wages(Variable):
     documentation = (
         "Covered gross wages paid October through December 2019, before "
         "the Social Security wage cap. If omitted, the contribution "
-        "calculation estimates one quarter of annual wages."
+        "calculation assumes equal pay in each active month."
     )
     definition_period = YEAR
     unit = USD
@@ -39,6 +36,21 @@ class ma_paid_leave_2019_q4_wages(Variable):
         return payroll_value(person, period, "ma_paid_leave_2019_q4_wages", estimate)
 
 
+class ma_paid_leave_excluded(Variable):
+    value_type = bool
+    entity = Person
+    label = "Employment outside Massachusetts PFML coverage"
+    documentation = (
+        "Set to true for employment outside PFML, including "
+        "employment by a municipality that has not opted in under chapter "
+        "175M section 10. Coverage is not inferred from occupation."
+    )
+    definition_period = YEAR
+    default_value = False
+    defined_for = StateCode.MA
+    reference = "https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXII/Chapter175M/Section10"
+
+
 class ma_paid_leave_taxable_wages(Variable):
     value_type = float
     entity = Person
@@ -46,16 +58,22 @@ class ma_paid_leave_taxable_wages(Variable):
     documentation = (
         "Wages subject to Massachusetts PFML contributions, including federal "
         "pre-tax payroll deductions and capped at the Social Security "
-        "contribution and benefit base."
+        "contribution and benefit base. Absent reported 2019 fourth-quarter "
+        "wages, assume equal monthly pay and count only active months in "
+        "partial years, including hypothetical rate repeals."
     )
     definition_period = YEAR
     unit = USD
     defined_for = StateCode.MA
 
     def formula(person, period, parameters):
-        wages = person("employment_income", period)
-        if ma_paid_leave_covered_year_fraction(period, parameters) < 1:
+        if period.start.year == 2019:
             wages = person("ma_paid_leave_2019_q4_wages", period)
+        else:
+            fraction = ma_paid_leave_covered_year_fraction(period, parameters)
+            wages = person("employment_income", period) * fraction
+        excluded = person("ma_paid_leave_excluded", period)
+        wages = where(excluded, 0, wages)
         return min_(
             max_(0, wages), parameters(period).gov.irs.payroll.social_security.cap
         )
@@ -87,10 +105,10 @@ class employer_ma_paid_leave_covered_wages(Variable):
     entity = Person
     label = "Massachusetts PFML covered wages used for employer totals"
     documentation = (
-        "Uses reported covered wages when available. In 2019, estimates "
-        "covered wages from one quarter of gross annual payroll, limited by "
+        "Uses reported covered wages when available. In partial years, estimates "
+        "covered wages from equal monthly gross payroll, limited by "
         "annual taxable Social Security payroll when available. If the only "
-        "reported payroll is already capped, uses one quarter of that total. "
+        "reported payroll is already capped, prorates that total. "
         "Supply covered wages for an exact total with individual wage caps."
     )
     definition_period = YEAR
