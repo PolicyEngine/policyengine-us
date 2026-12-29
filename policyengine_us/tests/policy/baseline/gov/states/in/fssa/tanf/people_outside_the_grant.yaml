@@ -1162,3 +1162,104 @@
   output:
     # The excluded spouse's wages still exhaust the $513 grant.
     in_tanf: [0, 409]
+
+- name: Child counts cover open slots even when the named parent is absent
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 30}, person_id: {2026: 1}, own_children_in_household: {2026: 2}}
+      father0: {age: {2026: 46}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2500, own_children_in_household: {2026: 2}}
+      child0: {age: {2026: 5}, parent_1_id: {2026: 1}}
+      sibling0: {age: {2026: 8}, parent_1_id: {2026: 1}}
+      mother1: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000, own_children_in_household: {2026: 2}}
+      child1: {age: {2026: 5}, parent_1_id: {2026: 91}}
+      sibling1: {age: {2026: 8}, parent_1_id: {2026: 91}}
+    marital_units:
+      mother0: {members: [mother0]}
+      father0: {members: [father0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+    tax_units:
+      other0: {members: [father0]}
+      return0: {members: [mother0, child0, sibling0]}
+      family1: {members: [mother1, child1, sibling1]}
+    spm_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [mother1, child1, sibling1]}
+    households:
+      family0: {members: [mother0, father0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [mother1, child1, sibling1], state_code: {2026: IN}}
+  output:
+    # After $90 and $248, each excluded parent's income exhausts the grant.
+    in_tanf: [0, 0]
+
+- name: Spouses eighteen years apart without links
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 50}}
+      father0: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      child0: {age: {2026: 5}}
+      sibling0: {age: {2026: 8}}
+      mother1: {age: {2026: 50}}
+      father1: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2500}
+      child1: {age: {2026: 5}}
+      sibling1: {age: {2026: 8}}
+    marital_units:
+      mother0: {members: [mother0, father0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      mother1: {members: [mother1, father1]}
+      child1: {members: [child1]}
+      sibling1: {members: [sibling1]}
+    tax_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [mother1, father1, child1, sibling1]}
+    spm_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [mother1, father1, child1, sibling1]}
+    households:
+      family0: {members: [mother0, father0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [mother1, father1, child1, sibling1], state_code: {2026: IN}}
+  output:
+    # $600 less $90 and $248 leaves $262 against $513. At $2,500 nothing remains.
+    in_tanf: [251, 0]
+
+- name: Oldest minor with a child eleven twelve or thirteen years younger
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 17}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      child0: {age: {2026: 6}}
+      mother1: {age: {2026: 17}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      child1: {age: {2026: 5}}
+      mother2: {age: {2026: 17}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      child2: {age: {2026: 4}}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      mother1: {members: [mother1]}
+      child1: {members: [child1]}
+      mother2: {members: [mother2]}
+      child2: {members: [child2]}
+    tax_units:
+      family0: {members: [mother0, child0]}
+      family1: {members: [mother1, child1]}
+      family2: {members: [mother2, child2]}
+    spm_units:
+      family0: {members: [mother0, child0]}
+      family1: {members: [mother1, child1]}
+      family2: {members: [mother2, child2]}
+    households:
+      family0: {members: [mother0, child0], state_code: {2026: IN}}
+      family1: {members: [mother1, child1], state_code: {2026: IN}}
+      family2: {members: [mother2, child2], state_code: {2026: IN}}
+  output:
+    # At least twelve years apart, $600 less $90 and $248 exhausts the child's $248.
+    in_tanf: [248, 0, 0]

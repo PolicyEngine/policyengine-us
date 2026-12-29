@@ -54,6 +54,26 @@ class in_tanf_unearned_income(Variable):
         for index in (first, second):
             valid = in_unit & (index >= 0) & (unit[index] == unit)
             parent[index[valid]] = True
+        age = person("age", year)
+        id1 = person("parent_1_id", year)
+        id2 = person("parent_2_id", year)
+        free_slot = (id1 == 0) | (id2 == 0)
+        # A count covering every open slot can identify the second parent
+        # even when the first ID points outside the home. A grown child
+        # could account for the count instead.
+        open_count = person.spm_unit.sum(in_unit & free_slot)
+        possible_grown = np.zeros(person.count, dtype=int)
+        for member in group_member_indices(person.spm_unit):
+            possible_grown += (
+                (member >= 0) & ~minor[member] & (age >= age[member] + PARENT_AGE_GAP)
+            )
+        own_count = person("own_children_in_household", year)
+        parent |= (
+            ~minor
+            & (open_count > 0)
+            & (own_count - linked >= open_count)
+            & (own_count - linked > possible_grown)
+        )
         parent |= possible_parent(person, year) & person.spm_unit.any(
             in_unit & ~has_parent_ids(person, year)
         )
@@ -61,7 +81,6 @@ class in_tanf_unearned_income(Variable):
         # A blank slot can hide an unmarried parent. Compare each candidate
         # with the named parent, the sole reported parent, or the head of
         # this child's return. These age comparisons are imputations.
-        age = person("age", year)
         row = np.arange(person.count)
         head = person.tax_unit.max(
             where(person("is_tax_unit_head", year), row, -1)
@@ -69,9 +88,7 @@ class in_tanf_unearned_income(Variable):
         # A default tax unit can span several homes. Its head and inferred
         # dependents are not reliable parent roles in another home.
         oldest = person.spm_unit.max(age)
-        local = person.spm_unit.max(where((age == oldest) & ~minor, row, -1)).astype(
-            int
-        )
+        local = person.spm_unit.max(where(age == oldest, row, -1)).astype(int)
         missing_head = (head < 0) | (unit[head] != unit)
         head = where(missing_head, local, head)
         shared_return = person.tax_unit.min(unit) != person.tax_unit.max(unit)
@@ -81,11 +98,18 @@ class in_tanf_unearned_income(Variable):
         anchor = where(without_ids & one_parent, reported, anchor)
         no_parent = without_ids & ~person.spm_unit.any(parent)
         anchor = where(no_parent, head, anchor)
-        id1 = person("parent_1_id", year)
-        id2 = person("parent_2_id", year)
-        free_slot = (id1 == 0) | (id2 == 0)
+        marriage = person.marital_unit.reference_entity.members_entity_id
         open_child = in_unit & free_slot & (anchor >= 0) & (unit[anchor] == unit)
         presumed = np.zeros(person.count, dtype=bool)
+        minor_parent = (
+            minor
+            & (age == oldest)
+            & (
+                age
+                >= person.spm_unit.min(where(in_unit & free_slot, age, np.inf))
+                + PARENT_AGE_GAP
+            )
+        )
         for member in group_member_indices(person.spm_unit):
             other = anchor[member]
             siblings = ((id1 != 0) & ((id1 == id1[other]) | (id1 == id2[other]))) | (
@@ -99,10 +123,12 @@ class in_tanf_unearned_income(Variable):
                 | (second[other] == row)
             )
             plausible = (
-                (age >= age[member] + PARENT_AGE_GAP)
-                & (np.abs(age - age[other]) < 16)
-                & ~related
-            )
+                (marriage == marriage[other])
+                | (
+                    (age >= age[member] + PARENT_AGE_GAP)
+                    & (np.abs(age - age[other]) < 16)
+                )
+            ) & ~related
             presumed |= (
                 (member >= 0)
                 & open_child[member]
@@ -110,10 +136,15 @@ class in_tanf_unearned_income(Variable):
             )
         presumed &= (
             outside
-            & ~minor
+            & (~minor | minor_parent)
             & ~parent
             & (linked == 0)
-            & (missing_head | shared_return | ~person("is_tax_unit_dependent", year))
+            & (
+                minor_parent
+                | missing_head
+                | shared_return
+                | ~person("is_tax_unit_dependent", year)
+            )
             & ~person("claimed_as_dependent_on_another_return", year)
         )
         # FSSA 3450.45.05: a spouse of a participating parent. In the
@@ -128,11 +159,13 @@ class in_tanf_unearned_income(Variable):
                 | (unlinked_couple & person.marital_unit.any(participating & ~minor))
             )
         )
+        # A minor parent cannot also be their own dependent.
+        child = child & ~minor_parent
         children = linked_child_count(person, year, child)
         # An absent parent's id leaves room for the reported parent only
         # when the other slot is blank and neither id resolves at home.
         unlinked = child & free_slot & (first < 0) & (second < 0)
-        remaining = max_(person("own_children_in_household", year) - linked, 0)
+        remaining = max_(own_count - linked, 0)
         remaining = where(presumed, person.spm_unit.sum(child & without_ids), remaining)
         children = children + min_(remaining, person.spm_unit.sum(unlinked)).astype(int)
 
@@ -141,7 +174,6 @@ class in_tanf_unearned_income(Variable):
         spouse = person.marital_unit.sum(dependent) > dependent
         # Section 3450.45.05 excludes common children and has no spouse
         # allowance. Section 3450.45.10.05 covers natural parents instead.
-        marriage = person.marital_unit.reference_entity.members_entity_id
         common = (
             child & (first >= 0) & (second >= 0) & (marriage[first] == marriage[second])
         )
