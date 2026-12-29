@@ -1,6 +1,16 @@
+from datetime import date
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.ccap.eligibility.me_ccap_outside_family import (
+    monthly_status,
+)
+from policyengine_us.variables.gov.states.me.dhhs.ccap.eligibility.me_ccap_guardian import (
+    MECCAPGuardian,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_member_indices,
+    linked_child_count,
+    possible_parent,
 )
 
 
@@ -17,7 +27,7 @@ class me_ccap_family_member(Variable):
 
     def formula(person, period, parameters):
         child = person("me_ccap_eligible_child", period)
-        foster = person("is_in_foster_care", period)
+        foster = monthly_status(person, period, "is_in_foster_care")
         first = person("parent_1_id", period.this_year)
         second = person("parent_2_id", period.this_year)
         linked = (first != 0) | (second != 0)
@@ -42,7 +52,22 @@ class me_ccap_family_member(Variable):
             both = (first != 0) & (second != 0) & (first != second)
             independent |= reliable & absent & (foster | (older_chart & both))
 
+        outside = monthly_status(person, period, "me_ccap_outside_family")
+        if period.start.date >= date(2019, 11, 26):
+            # §1(58) includes stepparents. An unexplained count identifies
+            # this child only when nobody else could be the adult's child.
+            year = period.this_year
+            guardian = person("me_ccap_guardian", year) == MECCAPGuardian.YES
+            unlinked = person("own_children_in_household", year) > linked_child_count(
+                person, year
+            )
+            parent = (
+                possible_parent(person, year) & unlinked & ~child & ~outside & ~guardian
+            )
+            only_pair = person.household.sum(np.ones(person.count)) == 2
+            independent &= ~(only_pair & person.spm_unit.any(parent))
+
         children_only = person.spm_unit.any(child) & ~person.spm_unit.any(
             child & ~independent
         )
-        return ~person("me_ccap_outside_family", period) & (~children_only | child)
+        return ~outside & (~children_only | child)
