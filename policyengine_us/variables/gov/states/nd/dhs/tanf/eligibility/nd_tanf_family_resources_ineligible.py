@@ -31,5 +31,6 @@ class nd_tanf_family_resources_ineligible(Variable):
         child = person("is_person_demographic_tanf_eligible", period) & ~person(
             "nd_tanf_is_caretaker", period
         )
-        passes = passes & tax.any(status & ~excluded) & tax.any(child)
+        deprived = person("nd_tanf_meets_deprivation_requirement", period)
+        passes = passes & tax.any(status & ~excluded) & tax.any(child & deprived)
         return split & tax.any(head) & ~passes
