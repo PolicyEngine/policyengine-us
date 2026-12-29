@@ -1386,6 +1386,100 @@
       2026-01: [294, 294]
     al_tanf: [120, 120]
 
+- name: Gross receipts below, at and above the dollar exclusion
+  period: 2026
+  input:
+    people:
+      parent1:
+        age: 35
+        tanf_gross_unearned_income:
+          2026-01: 0.99
+          2026-02: 0.99
+          2026-03: 0.99
+          2026-04: 0.99
+          2026-05: 0.99
+          2026-06: 0.99
+          2026-07: 0.99
+          2026-08: 0.99
+          2026-09: 0.99
+          2026-10: 0.99
+          2026-11: 0.99
+          2026-12: 0.99
+      child1:
+        age: 6
+      parent2:
+        age: 35
+        tanf_gross_unearned_income:
+          2026-01: 1
+          2026-02: 1
+          2026-03: 1
+          2026-04: 1
+          2026-05: 1
+          2026-06: 1
+          2026-07: 1
+          2026-08: 1
+          2026-09: 1
+          2026-10: 1
+          2026-11: 1
+          2026-12: 1
+      child2:
+        age: 6
+      parent3:
+        age: 35
+        tanf_gross_unearned_income:
+          2026-01: 1.01
+          2026-02: 1.01
+          2026-03: 1.01
+          2026-04: 1.01
+          2026-05: 1.01
+          2026-06: 1.01
+          2026-07: 1.01
+          2026-08: 1.01
+          2026-09: 1.01
+          2026-10: 1.01
+          2026-11: 1.01
+          2026-12: 1.01
+      child3:
+        age: 6
+      parent4:
+        age: 35
+        employment_income_before_lsr: 5_040
+        tanf_gross_unearned_income:
+          2026-01: 0.99
+          2026-02: 0.99
+          2026-03: 0.99
+          2026-04: 0.99
+          2026-05: 0.99
+          2026-06: 0.99
+          2026-07: 0.99
+          2026-08: 0.99
+          2026-09: 0.99
+          2026-10: 0.99
+          2026-11: 0.99
+          2026-12: 0.99
+      child4:
+        age: 6
+    spm_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+      unit4: {members: [parent4, child4]}
+    tax_units:
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+      unit3: {members: [parent3, child3]}
+      unit4: {members: [parent4, child4]}
+    households:
+      unit1: {members: [parent1, child1], state_code: AL}
+      unit2: {members: [parent2, child2], state_code: AL}
+      unit3: {members: [parent3, child3], state_code: AL}
+      unit4: {members: [parent4, child4], state_code: AL}
+  output:
+    # 12 x $304 or 12 x $303. With wages, $420 - $126 leaves the $10 minimum.
+    al_tanf_countable_income:
+      2026-01: [0, 1, 1.01, 294]
+    al_tanf: [3_648, 3_636, 3_636, 120]
+
 - name: Full-time pupil wages and parent wages with December interest
   period: 2026
   input:
