@@ -5648,15 +5648,17 @@ def _file_capital_loss_carryover_sums(simulation):
                 else:
                     amount = branch.get_array(override, period)
                     entered = amount != UNENTERED_CAPITAL_LOSS_CARRYOVER
-                if supplied is None:
-                    split_entered = any(
-                        period in input_periods[leaf] for leaf in leaves
+                # A zero total clears projections only for parts left blank.
+                replace = {}
+                for leaf in leaves:
+                    part_entered = (
+                        period in input_periods[leaf]
+                        if supplied is None
+                        else supplied.get((leaf, str(period)), False)
                     )
-                else:
-                    split_entered = np.logical_or(
-                        *(supplied.get((leaf, str(period)), False) for leaf in leaves)
+                    replace[leaf] = entered & (
+                        (amount != 0) | np.logical_not(part_entered)
                     )
-                replace = entered & ((amount != 0) | np.logical_not(split_entered))
                 _file_capital_loss_carryover(branch, total, period, amount, replace)
                 if period in input_periods[override]:
                     branch.delete_arrays(override, period)
@@ -5680,22 +5682,22 @@ def _restore_unentered_carryovers(simulation, leaf, period, entered):
         simulation.set_input(leaf, period, np.where(entered, values, projected))
 
 
-def _file_capital_loss_carryover(simulation, total, period, amount, replace=True):
+def _file_capital_loss_carryover(simulation, total, period, amount, replace=None):
     own, estate_or_trust = CAPITAL_LOSS_CARRYOVER_SUMS[total]
-    if np.any(replace):
-        replace_all = np.all(replace)
-        for leaf, value in ((own, amount), (estate_or_trust, np.zeros_like(amount))):
+    for leaf, value in ((own, amount), (estate_or_trust, np.zeros_like(amount))):
+        mask = True if replace is None else replace[leaf]
+        if np.any(mask):
             holder = simulation.get_holder(leaf)
             has_source = bool(holder.get_input_periods(simulation.branch_name)) or (
                 not holder.variable.is_input_variable()
             )
             if leaf == estate_or_trust and not has_source:
                 continue
-            if not replace_all:
+            if not np.all(mask):
                 current = (
                     np.asarray(simulation.calculate(leaf, period)) if has_source else 0
                 )
-                value = np.where(replace, value, current)
+                value = np.where(mask, value, current)
             simulation.set_input(leaf, period, value)
     simulation.delete_arrays(total, period)
 

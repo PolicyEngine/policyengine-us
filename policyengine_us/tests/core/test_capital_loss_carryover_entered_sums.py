@@ -1,6 +1,7 @@
 """A capital loss carryover sum entered as an input is filed as the person's
 own carryover at construction and on later writes. At construction,
-an explicit zero clears earlier carryovers unless split inputs are supplied.
+an explicit zero clears each part omitted for that person and year and
+keeps the amount of each part entered.
 YAML tests build Core simulations, so these API tests run through
 ``policyengine_us.Simulation``.
 
@@ -12,9 +13,8 @@ Invariants:
 2. People: a sum entered for one person leaves another person's leaves for
    the same year alone.
 3. Replacement: a nonzero sum entered for a person replaces the leaves entered
-   for that person for the same year; a zero sum leaves them. It also replaces
-   an estate or trust carryover that would uprate from an earlier year, and a
-   zero sum entered for a later year stays zero.
+   for that person for the same year. A zero sum keeps each entered part
+   and clears each omitted part, including any projected from an earlier year.
 4. Branches: every branch that exists when the simulation is built, as a
    reform's baseline does, gets the same filing, so a reform that changes
    nothing changes no result in a later year.
@@ -336,3 +336,121 @@ def test_filing_reaches_branches_that_exist_at_construction():
             simulation.calculate(name, 2026),
             err_msg=name,
         )
+
+
+def _exhausted_loss(term, source, gain, neighbor=False):
+    total = f"{term}_term_capital_loss_carryover"
+    other = "own_" if source == "estate_or_trust_" else "estate_or_trust_"
+    # The 2024 gain absorbed the entire loss. Schedule D reports zero net.
+    head = {
+        "age": {2025: 70},
+        "rent": {2025: 6_000},
+        f"{term}_term_capital_gains": {2024: 0, 2025: gain},
+        source + total: {2024: 3_000},
+        other + total: {2025: 0},
+    }
+    head.setdefault(total, {})[2025] = 0
+    people = {"head": head}
+    if neighbor:
+        people["neighbor"] = {"age": {2025: 70}, "own_" + total: {2024: 500}}
+    return {
+        "people": people,
+        **{
+            group: {name: {"members": [name]} for name in people}
+            for group in ("tax_units", "families", "spm_units", "marital_units")
+        },
+        "households": {
+            name: {"members": [name], "state_code": {2025: "AZ"}} for name in people
+        },
+    }
+
+
+@pytest.mark.parametrize("term", TERMS)
+@pytest.mark.parametrize("source", ["own_", "estate_or_trust_", ""])
+@pytest.mark.parametrize("neighbor", [False, True])
+def test_zero_total_clears_omitted_part_for_renter(term, source, neighbor):
+    simulation = Simulation(situation=_exhausted_loss(term, source, 1_000, neighbor))
+    total = f"{term}_term_capital_loss_carryover"
+    # Only the neighbor's $500 grows by the 2025 factor of 1.25836053.
+    amounts = np.asarray(simulation.calculate(total, 2025), dtype=np.float64)
+    np.testing.assert_array_equal(
+        np.rint(amounts * 100), [0, 62_918] if neighbor else [0]
+    )
+    assert simulation.calculate(total, 2026)[0] == 0
+    # Form 140PTC line D adds back nothing. Rent caps the $502 credit
+    # at 15% of $6,000 ($900), so the full credit is payable.
+    for name, expected in [
+        ("az_property_tax_credit_capital_gains", 1_000),
+        ("az_property_tax_credit_income", 1_000),
+        ("az_property_tax_credit", 502),
+    ]:
+        assert simulation.calculate(name, 2025)[0] == expected, name
+
+
+@pytest.mark.parametrize(
+    "wages, collectibles, tax",
+    [
+        (300_000, 8_000, 74_034.75),
+        (300_000, 0, 72_994.75),
+        (100_000, 0, 15_913.00),
+        (100_000, 15_000, 16_683.00),
+    ],
+)
+def test_zero_total_clears_loss_on_schedule_d(wages, collectibles, tax):
+    source = "estate_or_trust_" if collectibles else "own_"
+    situation = _exhausted_loss("long", source, 20_000)
+    person = situation["people"]["head"]
+    person["employment_income"] = {2025: wages}
+    person["collectibles_gain_or_loss"] = {2025: collectibles}
+    situation["tax_units"]["head"]["unrecaptured_section_1250_gain_before_losses"] = {
+        2025: 9_000
+    }
+    simulation = Simulation(situation=situation)
+    # Schedule D worksheets subtract no loss on lines 5 and 16. At $300,000,
+    # ordinary tax plus NIIT is $68,334.75 + $760. The gains add $4,940
+    # (8,000 x 28% + 9,000 x 25% + 3,000 x 15%) or $3,900 without collectibles.
+    assert round(float(simulation.calculate("income_tax", 2025)[0]) * 100) == round(
+        tax * 100
+    )
+    if collectibles:
+        assert (
+            simulation.calculate("capital_gains_28_percent_rate_gain", 2025)[0]
+            == collectibles
+        )
+    else:
+        assert (
+            simulation.calculate("schedule_d_unrecaptured_section_1250_gain", 2025)[0]
+            == 9_000
+        )
+
+
+@pytest.mark.parametrize("term", TERMS)
+def test_total_with_explicit_parts_and_prior_loss(term):
+    total = f"{term}_term_capital_loss_carryover"
+    own, estate = "own_" + total, "estate_or_trust_" + total
+    simulation = Simulation(
+        situation={
+            "people": {
+                "cleared": {
+                    own: {2024: 3_000, 2025: 0},
+                    estate: {2025: 0},
+                    total: {2025: 0},
+                },
+                "filled": {own: {2025: 0}, estate: {2025: 0}, total: {2025: 3_000}},
+                "partial": {own: {2024: 3_000}, estate: {2025: 500}, total: {2025: 0}},
+            }
+        }
+    )
+    np.testing.assert_array_equal(simulation.calculate(total, 2025), [0, 3_000, 500])
+
+
+@pytest.mark.parametrize("term", TERMS)
+def test_total_axis_beside_zero_part(term):
+    total = f"{term}_term_capital_loss_carryover"
+    situation = _exhausted_loss(term, "own_", 1_000)
+    situation["people"]["head"].pop(total)
+    situation["axes"] = [
+        [{"name": total, "period": 2025, "count": 2, "min": 0, "max": 50}]
+    ]
+    simulation = Simulation(situation=situation)
+    np.testing.assert_array_equal(simulation.calculate(total, 2025), [0, 50])

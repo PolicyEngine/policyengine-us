@@ -559,8 +559,7 @@ def test_carryover_leaves_match_their_sums():
         m["short_term_capital_loss_carryover"] > 0 and m["role"] == "dependent"
         for m in members
     )
-    # The two cohorts run in separate simulations: a sum entered for anyone in
-    # a simulation is an input for everyone in it.
+    # Run the cohorts separately so each uses one form of entry.
     summed = Simulation(situation=_situation(summed_units))
     leaves = Simulation(situation=_situation(leaf_units))
     # The short-term memo is added back, so line J is the year's own result.

@@ -1145,7 +1145,8 @@
         age: 70
         # Own gains 4,000 less the trust's 3,000 loss transferred in 2025.
         long_term_capital_gains: 1_000
-        # Final Form 1041 K-1 box 11 code D; d1107 keeps it a carryover.
+        # Under 26 CFR § 1.642(h)-1(a), the beneficiary takes the final
+        # Form 1041 K-1 box 11 code D loss as a carryover.
         estate_or_trust_long_term_capital_loss_carryover: 3_000
         rent: 5_000
     tax_units:
@@ -1229,8 +1230,8 @@
         age: 70
         long_term_capital_gains: 4_000
         # Final Form 1041 K-1 box 11 code C, on Schedule D line 5: the year's
-        # short-term result is that 3,000 loss alone. Max's d1512 ruling
-        # (2026-10-14) treats it like code D under d1107.
+        # short-term result is that 3,000 loss alone. Under 26 CFR § 1.642(h)-1(a),
+        # the beneficiary takes the loss as a carryover.
         short_term_capital_gains: -3_000
         estate_or_trust_short_term_capital_loss_carryover: 3_000
         rent: 5_000
