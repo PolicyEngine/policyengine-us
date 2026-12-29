@@ -1764,3 +1764,166 @@
     min_head_spouse_earned: [2000, 5000]
     cdcc_credit_earned_income_limit: [3000, 6000]
     cdcc_potential: [1500, 2500]
+
+- name: Zero head or spouse earnings preserve losses against taxable benefits
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 3000, self_employment_income: -5500}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 3000, self_employment_income: -4000}
+      child2: {age: 4}
+      older2: {age: 8}
+      head3: {age: 35, employment_income: 60000}
+      spouse3: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 3000, self_employment_income: -5500}
+      child3: {age: 4}
+      older3: {age: 8}
+      head4: {age: 35, employment_income: 60000}
+      spouse4: {age: 35, employment_income: 5000, dependent_care_employer_benefits: 3000, taxable_dependent_care_benefits_reported: 3000, self_employment_income: -4000}
+      child4: {age: 4}
+      older4: {age: 8}
+    tax_units:
+      unit1:
+        members: [parent1, child1, older1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        head_earned: 0
+      unit2:
+        members: [parent2, child2, older2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        head_earned: 0
+      unit3:
+        members: [head3, spouse3, child3, older3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        spouse_earned: 0
+      unit4:
+        members: [head4, spouse4, child4, older4]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 8000
+        dependent_care_assistance_qualified_expenses: 8000
+        spouse_earned: 0
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [head3, spouse3, child3, older3], state_code: FL}
+      home4: {members: [head4, spouse4, child4, older4], state_code: FL}
+  output:
+    # $5,000 including taxable benefits less the loss, floored at zero.
+    dependent_care_assistance_exclusion: [0, 0, 0, 0]
+    cdcc_credit_earned_income_limit: [0, 1000, 0, 1000]
+    cdcc: [0, 500, 0, 500]
+
+- name: Personal care earnings alone do not increase AGI
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, cdcc_earned_income: 20000}
+      child1: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1: {members: [parent1, child1], state_code: FL}
+  output:
+    # 35% with no AGI, or 32% after three phase-out increments on wages.
+    cdcc_credit_earned_income_limit: 20000
+    cdcc_potential: 1050
+    cdcc: 0
+
+- name: Wages count towards both care earnings and AGI
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, employment_income: 20000}
+      child1: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1: {members: [parent1, child1], state_code: FL}
+  output:
+    # 35% with no AGI, or 32% after three phase-out increments on wages.
+    cdcc_credit_earned_income_limit: 20000
+    cdcc_potential: 960
+    cdcc: 0
+
+- name: Personal care earnings leave another family's wages intact
+  period: 2025
+  input:
+    people:
+      parent1: {age: 35, cdcc_earned_income: 20000}
+      child1: {age: 4}
+      parent2: {age: 35, employment_income: 20000}
+      child2: {age: 4}
+    tax_units:
+      unit1:
+        members: [parent1, child1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+      unit2:
+        members: [parent2, child2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3000
+    households:
+      home1: {members: [parent1, child1], state_code: FL}
+      home2: {members: [parent2, child2], state_code: FL}
+  output:
+    # 35% with no AGI, or 32% after three phase-out increments on wages.
+    cdcc_credit_earned_income_limit: [20000, 20000]
+    cdcc_potential: [1050, 960]
+    cdcc: [0, 0]
+
+- name: Personal zero, positive earnings, omitted earnings and a head override
+  period: 2021
+  input:
+    people:
+      parent1: {age: 35, employment_income: 5000, cdcc_earned_income: 0}
+      child1: {age: 4}
+      older1: {age: 8}
+      parent2: {age: 35, employment_income: 5000, cdcc_earned_income: 2000}
+      child2: {age: 4}
+      older2: {age: 8}
+      parent3: {age: 35, employment_income: 5000}
+      child3: {age: 4}
+      older3: {age: 8}
+      parent4: {age: 35, employment_income: 5000, cdcc_earned_income: 2000}
+      child4: {age: 4}
+      older4: {age: 8}
+    tax_units:
+      unit1:
+        members: [parent1, child1, older1]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+      unit2:
+        members: [parent2, child2, older2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+      unit3:
+        members: [parent3, child3, older3]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+      unit4:
+        members: [parent4, child4, older4]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 8000
+        head_earned: 1200
+    households:
+      home1: {members: [parent1, child1, older1], state_code: FL}
+      home2: {members: [parent2, child2, older2], state_code: FL}
+      home3: {members: [parent3, child3, older3], state_code: FL}
+      home4: {members: [parent4, child4, older4], state_code: FL}
+  output:
+    # Half of the applicable earnings, all below $8,000 of expenses.
+    cdcc_credit_earned_income_limit: [0, 2000, 5000, 1200]
+    cdcc: [0, 1000, 2500, 600]
+    min_head_spouse_earned: [0, 2000, 5000, 1200]

@@ -4,6 +4,9 @@ from functools import wraps
 from policyengine_core.simulations import SimulationBuilder
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_earned_income import (
+    care_earnings,
+)
 
 
 def _preserve_sparse_earnings(finalize):
@@ -13,7 +16,12 @@ def _preserve_sparse_earnings(finalize):
     def finalize_earnings(builder, population):
         if population.entity.key == TaxUnit.key and population.simulation is not None:
             entries = {}
-            for name in ("head_earned", "spouse_earned", "min_head_spouse_earned"):
+            for name in (
+                "head_earned",
+                "spouse_earned",
+                "min_head_spouse_earned",
+                "cdcc_earned_income",
+            ):
                 for year, (values, rows) in (
                     getattr(builder, "input_rows", {}).get(name, {}).items()
                 ):
@@ -24,7 +32,8 @@ def _preserve_sparse_earnings(finalize):
                         continue
                     mask = np.zeros(len(values), dtype=bool)
                     mask[list(rows)] = True
-                    repeats = builder.get_count("tax_units") // len(values)
+                    entity = Person if name == "cdcc_earned_income" else TaxUnit
+                    repeats = builder.get_count(entity.plural) // len(values)
                     entries[name, year] = (
                         np.tile(mask, repeats),
                         np.tile(values, repeats),
@@ -56,12 +65,12 @@ if not getattr(
     )
 
 
-def earnings_entry(tax_unit, name, period):
+def earnings_entry(population, name, period):
     """Return an annual mask and amounts, or None for a calculated variable."""
-    simulation = tax_unit.simulation
+    simulation = population.simulation
     sparse = getattr(simulation, "_cdcc_entries", {}).get((name, str(period)))
     if has_input_for_period(simulation, name, period):
-        values = tax_unit(name, period)
+        values = population(name, period)
         if (
             sparse is None
             or name == "min_head_spouse_earned"
@@ -78,13 +87,20 @@ def exclusion_earnings(tax_unit, period, role):
     name = f"{role}_earned"
     amount = tax_unit(name, period)
     entry = earnings_entry(tax_unit, name, period)
-    if entry is None or entry[0].all():
+    if entry is not None and entry[0].all():
         return amount
     person = tax_unit.members
-    calculated = tax_unit.sum(
-        person(f"is_tax_unit_{role}", period) * person("cdcc_earned_income", period)
-    )
-    return where(entry[0], amount, calculated)
+    personal = earnings_entry(person, "cdcc_earned_income", period)
+    if personal is not None and not personal[0].all():
+        # Core fills omitted personal inputs with zero. Restore those rows
+        # for lines 18 and 19 without including taxable benefits.
+        earnings = where(personal[0], personal[1], care_earnings(person, period))
+    elif entry is None:
+        return amount
+    else:
+        earnings = person("cdcc_earned_income", period)
+    calculated = tax_unit.sum(person(f"is_tax_unit_{role}", period) * earnings)
+    return calculated if entry is None else where(entry[0], amount, calculated)
 
 
 def lesser_head_spouse_earned(

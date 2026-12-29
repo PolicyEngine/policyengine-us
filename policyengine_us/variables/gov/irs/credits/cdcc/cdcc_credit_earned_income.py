@@ -28,7 +28,20 @@ class cdcc_credit_earned_income(Variable):
             person.tax_unit("dependent_care_assistance_qualified_expenses", period) > 0
         ) | (person("taxable_dependent_care_benefits_reported", period) >= 0)
         compensation = where(known, taxable, 0)
-        earnings = care_earnings(person, period, compensation)
+        calculated = care_earnings(person, period, compensation)
+
+        def with_benefits(amount):
+            # A floored zero can conceal losses that offset line 26.
+            return where(
+                (amount == 0) & (calculated < compensation),
+                calculated,
+                max_(0, amount + compensation),
+            )
+
+        earnings = calculated
+        personal = earnings_entry(person, "cdcc_earned_income", period)
+        if personal is not None:
+            earnings = where(personal[0], with_benefits(personal[1]), earnings)
         tax_unit = person.tax_unit
         for role in ("head", "spouse"):
             entry = earnings_entry(person.simulation.tax_unit, f"{role}_earned", period)
@@ -38,7 +51,7 @@ class cdcc_credit_earned_income(Variable):
                     entered
                 )
                 earnings = where(
-                    applies, max_(0, tax_unit.project(amount) + compensation), earnings
+                    applies, with_benefits(tax_unit.project(amount)), earnings
                 )
         return earnings
 
