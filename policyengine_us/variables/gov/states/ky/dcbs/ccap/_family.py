@@ -75,7 +75,8 @@ def family_index(person, period):
     """Use the child's SPM unit for a linked caregiver in a split home.
 
     When children live in different units, combine them only if they all
-    name the same parent in a single child-bearing unit.
+    name the same parent. If they all name the same two parents, who live in
+    different units, one of the two units takes the whole family.
     """
     year = period.this_year
     own = person.spm_unit.reference_entity.members_entity_id
@@ -94,7 +95,7 @@ def family_index(person, period):
     index = np.where(unique & ~local & joins, target, own)
     shared = local & applicant & (links == home.sum(child))
     anchor = home.max(np.where(shared, own, -1))
-    clear = anchor == home.min(np.where(shared, own, np.inf))
+    clear = anchor >= 0
     return np.where(~unique & clear & (child | joins), anchor, index).astype(int)
 
 
@@ -177,7 +178,15 @@ def parents(person, period, role, child):
         & (tax.max(np.where(filer, counts, 0)) >= np.maximum(minors, young_enough))
     )
     local_child = tax.any(child & available & ~candidate)
-    local = candidate & local_child & (~claims_parent | own_child) & (filer | younger)
+    # A filer whose count covers everybody at home young enough to be their child
+    # is a parent too, also if the child names only the adult whom they claim.
+    covers_all = filer & (young_enough > 0) & (counts >= young_enough)
+    local = (
+        candidate
+        & local_child
+        & (~claims_parent | own_child | covers_all)
+        & (filer | younger)
+    )
     local |= second_parent & local_child
     # Sections 1(28) and 4(1)(a): a filer's grown child does not share
     # responsibility for the filer's own child unless they report role 1.
