@@ -1,0 +1,11 @@
+description: Mississippi institutional Medicaid LTSS special income limit as a share of the individual SSI federal benefit rate (strict less-than ceiling under 23 Miss. Admin. Code Pt. 105, R. 7.4).
+values:
+  2026-01-01: 3
+metadata:
+  unit: /1
+  label: Mississippi Medicaid LTSS special income limit rate
+  reference:
+    - title: 23 Miss. Admin. Code Pt. 105, R. 7.4 (Institutional Eligibility Based on Total Income)
+      href: https://www.sos.ms.gov/adminsearch/ACCode/00000524c.pdf#page=26
+    - title: 42 U.S.C. § 1396b(f)(4)(C)
+      href: https://www.govinfo.gov/content/pkg/USCODE-2024-title42/html/USCODE-2024-title42-chap7-subchapXIX-sec1396b.htm

@@ -1,48 +1,3 @@
-- name: Single filer contribution below max credit
-  period: 2025
-  input:
-    state_code: OR
-    filing_status: SINGLE
-    investment_in_529_plan_indv: 100
-  output:
-    or_529_credit: 100
-
-- name: Single filer contribution above max credit
-  period: 2025
-  input:
-    state_code: OR
-    filing_status: SINGLE
-    investment_in_529_plan_indv: 500
-  output:
-    or_529_credit: 180
-
-- name: Joint filer contribution above max credit
-  period: 2025
-  input:
-    state_code: OR
-    filing_status: JOINT
-    investment_in_529_plan_indv: 1_000
-  output:
-    or_529_credit: 360
-
-- name: Joint filer contribution below max credit
-  period: 2025
-  input:
-    state_code: OR
-    filing_status: JOINT
-    investment_in_529_plan_indv: 200
-  output:
-    or_529_credit: 200
-
-- name: Zero contributions
-  period: 2025
-  input:
-    state_code: OR
-    filing_status: SINGLE
-    investment_in_529_plan_indv: 0
-  output:
-    or_529_credit: 0
-
 - name: 2026 single filer at the top of the 100 percent band
   absolute_error_margin: 0.01
   period: 2026
@@ -160,3 +115,100 @@
   output:
     # min(180, 50% x 600 = 300) = 180.
     or_529_credit: 180
+
+- name: Separate returns split each couple's joint credit in proportion to income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, employment_income: 40_000, investment_in_529_plan_indv: 4_000}
+      person2: {age: 42, employment_income: 120_000, investment_in_529_plan_indv: 4_000}
+      person3: {age: 39, employment_income: 40_000, investment_in_529_plan_indv: 600}
+      person4: {age: 38, employment_income: 40_000}
+    marital_units:
+      couple1: {members: [person1, person2]}
+      couple2: {members: [person3, person4]}
+    tax_units:
+      unit1: {members: [person1], filing_status: SEPARATE}
+      unit2: {members: [person2], filing_status: SEPARATE}
+      unit3: {members: [person3], filing_status: SEPARATE}
+      unit4: {members: [person4], filing_status: SEPARATE}
+    households:
+      home1: {members: [person1, person2], state_code: OR}
+      home2: {members: [person3, person4], state_code: OR}
+  output:
+    # Couple 1 splits the $380 cap 25/75. Couple 2 splits 25% of $600
+    # equally even though only one spouse made the contribution.
+    spouse_separate_adjusted_gross_income: [120_000, 40_000, 40_000, 40_000]
+    or_529_credit: [95, 285, 75, 75]
+
+- name: With one return, the credit cannot exceed the filer's share of the joint maximum.
+  period: 2026
+  input:
+    state_code: OR
+    filing_status: SEPARATE
+    adjusted_gross_income: 40_000
+    spouse_separate_adjusted_gross_income: 120_000
+    investment_in_529_plan_indv: 3_000
+  output:
+    or_529_credit: 95
+
+- name: Zero and negative adjusted gross income both use the full contribution.
+  period: 2026
+  input:
+    people:
+      person1: {age: 45, investment_in_529_plan_indv: 125}
+      person2: {age: 42, investment_in_529_plan_indv: 100}
+    tax_units:
+      unit1: {members: [person1], adjusted_gross_income: 0}
+      unit2: {members: [person2], adjusted_gross_income: -1_000}
+    households:
+      home1: {members: [person1], state_code: OR}
+      home2: {members: [person2], state_code: OR}
+  output:
+    or_529_credit: [125, 100]
+
+- name: Single filer contribution below max credit
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 100
+  output:
+    or_529_credit: 100
+
+- name: Single filer contribution above max credit
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 500
+  output:
+    or_529_credit: 180
+
+- name: Joint filer contribution above max credit
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: JOINT
+    investment_in_529_plan_indv: 1_000
+  output:
+    or_529_credit: 360
+
+- name: Joint filer contribution below max credit
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: JOINT
+    investment_in_529_plan_indv: 200
+  output:
+    or_529_credit: 200
+
+- name: Zero contributions
+  period: 2025
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 0
+  output:
+    or_529_credit: 0

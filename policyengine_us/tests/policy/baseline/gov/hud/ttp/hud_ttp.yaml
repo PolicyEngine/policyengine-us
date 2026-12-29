@@ -7,3 +7,13 @@
     hud_minimum_rent: 4
   output:
     hud_ttp: 4
+
+- name: A family with no income pays the monthly minimum rent for each month.
+  period: 2025
+  input:
+    hud_ttp_income_share: 0
+    hud_ttp_adjusted_income_share: 0
+    housing_designated_welfare: 0
+  output:
+    # 24 CFR 5.628(a) and 5.630(a): $25 a month, $300 a year.
+    hud_ttp: 300

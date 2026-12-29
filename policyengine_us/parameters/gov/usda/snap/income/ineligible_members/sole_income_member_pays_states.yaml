@@ -1,0 +1,23 @@
+description: These states treat all shelter and dependent care expenses as paid by an ineligible member with prorated income when only that member has income under the Supplemental Nutrition Assistance Program.
+values:
+  # Texas Works Handbook A-1362.3 divides expenses "billed to or paid by the
+  # disqualified member" and adds: "If only the disqualified member has income, the
+  # expenses must be considered to be paid by that member." The revision effective
+  # April 1, 2010 already has this rule. The section covers members disqualified for
+  # citizenship, the time limit for adults without dependents, or a missing Social
+  # Security number.
+  # It speaks of one member. The model applies it too when two such members are the
+  # only ones with income, because the amount doesn't depend on which of them pays.
+  2010-04-01:
+    - TX
+metadata:
+  label: SNAP states where a sole ineligible member with income pays all expenses
+  period: year
+  unit: list
+  reference:
+    - title: Texas Works Handbook A-1362.3, Budgeting for Members Disqualified for Citizenship (Revision 20-3, effective July 1, 2020)
+      href: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1360-determining-countable-income-special-household-situations
+    - title: Texas Works Handbook A-1362.3 (Revision 10-2, effective April 1, 2010, archived October 27, 2012)
+      href: https://web.archive.org/web/20121027175332/https://www.dads.state.tx.us/Handbooks/TexasWorks/A/1300/1300.htm
+    - title: 7 CFR 273.11(c)(2)(iii)
+      href: https://www.ecfr.gov/current/title-7/section-273.11#p-273.11(c)(2)(iii)

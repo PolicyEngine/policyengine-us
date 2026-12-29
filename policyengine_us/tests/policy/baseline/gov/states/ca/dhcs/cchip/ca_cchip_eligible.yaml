@@ -222,9 +222,11 @@
   output:
     ca_cchip_eligible: false
 
-# The county handbook excludes children with employer-sponsored coverage
-# available, even when not enrolled; the ACA offer input is the model's proxy.
-- name: Case 14, uninsured child with employer coverage available is not eligible.
+# 42 CFR 457.310(b)(2)(ii) excludes only a child who is covered, and
+# California's CHIP state plan adopts no access test (section 4.1.7 is
+# unchecked), so an employer offer the child has not taken does not exclude
+# the child.
+- name: Case 14, uninsured child offered affordable employer coverage is eligible.
   period: 2025
   input:
     age: 8
@@ -236,7 +238,7 @@
     offered_aca_disqualifying_esi: true
   output:
     has_chip_disqualifying_health_coverage: false
-    ca_cchip_eligible: false
+    ca_cchip_eligible: true
 
 # CMS SHO #12-002 excludes DACA from the CHIP lawfully residing option.
 - name: Case 15, child with DACA status is not eligible.
@@ -373,4 +375,104 @@
     medicaid_income_level: 3
   output:
     is_chip_immigration_status_eligible: true
+    ca_cchip_eligible: true
+
+- name: Case 21, undocumented child fails both immigration tests in 2016.
+  period: 2016
+  input:
+    age: 10
+    state_code: CA
+    county_str: SANTA_CLARA_COUNTY_CA
+    immigration_status: UNDOCUMENTED
+    is_pregnant: false
+    medicaid_income_level: 3
+  output:
+    is_ca_medicaid_immigration_status_eligible: false
+    is_chip_immigration_status_eligible: false
+    ca_cchip_eligible: false
+
+- name: Case 22, undocumented child passes the Medi-Cal immigration test in 2017 but remains ineligible for CCHIP.
+  period: 2017
+  input:
+    age: 10
+    state_code: CA
+    county_str: SANTA_CLARA_COUNTY_CA
+    immigration_status: UNDOCUMENTED
+    is_pregnant: false
+    medicaid_income_level: 3
+  output:
+    is_ca_medicaid_immigration_status_eligible: true
+    is_chip_immigration_status_eligible: false
+    ca_cchip_eligible: false
+
+# Cases 23 and 24 describe employer offers with the offer inputs. An offer
+# the child has not taken does not exclude the child from CCHIP, whatever it
+# costs; enrolled coverage does (has_chip_disqualifying_health_coverage).
+# Case 23 is married parents with one child in 2026: the three-person FPG is
+# 15,960 + 2 x 5,680 = 27,320, so wages of 80,000 are 80,000 / 27,320 = 2.928
+# times the FPG, above the 2.66 Medi-Cal child limit (72,671.20) and at or
+# below the 3.22 CCHIP limit (87,970.40). The federal affordability line is
+# 0.0996 x 80,000 = 7,968.
+- name: Case 23, an uninsured child whose parent is offered family coverage is eligible.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 80_000
+        offered_esi: true
+        esi_self_only_required_contribution: 2_000
+        esi_family_coverage_offered: true
+        esi_family_required_contribution: 9_000
+      person2:
+        age: 38
+      person3:
+        age: 8
+        immigration_status: CITIZEN
+    families:
+      family:
+        members: [person1, person2, person3]
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: CA
+        county_str: SAN_FRANCISCO_COUNTY_CA
+  output:
+    aca_magi: 80_000
+    medicaid_income_level: [2.928, 2.928, 2.928]
+    is_medicaid_eligible: [false, false, false]
+    # Self-only 2,000 <= 7,968 bars the employee from the premium tax credit.
+    # Family 9,000 > 7,968, so the offer does not bar the spouse or child.
+    offered_aca_disqualifying_esi: [true, false, false]
+    has_chip_disqualifying_health_coverage: [false, false, false]
+    ca_cchip_eligible: [false, false, true]
+
+- name: Case 24, an uninsured child offered coverage by the child's own employer is eligible.
+  period: 2026
+  input:
+    age: 17
+    state_code: CA
+    county_str: SANTA_CLARA_COUNTY_CA
+    is_medicaid_eligible: false
+    medicaid_income_level: 3
+    employment_income: 10_000
+    offered_esi: true
+    esi_self_only_required_contribution: 3_000
+  output:
+    # Self-only 3,000 > 996 (0.0996 x 10,000), so the offer does not bar the
+    # child from the premium tax credit either.
+    offered_aca_disqualifying_esi: false
+    has_chip_disqualifying_health_coverage: false
     ca_cchip_eligible: true

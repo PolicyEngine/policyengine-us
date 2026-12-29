@@ -20,6 +20,11 @@ class ca_cchip_eligible(Variable):
         # CHIP state plan: Population 1/CCHIP, age 0 up to 19, above 261 up to
         # and including 317 percent of the FPL, three counties.
         "https://www.dhcs.ca.gov/wp-content/uploads/2025/10/SPA-24-0012-Approval.pdf#page=23",
+        # CHIP state plan section 4.1.7, access to or coverage under other
+        # health coverage: the box is unchecked (printed page 81).
+        "https://www.medicaid.gov/CHIP/Downloads/CA-24-0012.pdf#page=84",
+        # Santa Clara County Medi-Cal Handbook, CCHIP: three counties, ages
+        # 0 to 19, and family income between 266 and 322 percent of the FPL.
         "https://stgenssa.sccgov.org/debs/program_handbooks/medi-cal/assets/35StCtyAdminHealthIns/CCHIP.htm",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho-12-002.pdf#page=1",
     )
@@ -39,13 +44,12 @@ class ca_cchip_eligible(Variable):
         # recipients and SHO #26-001 leaves intact after October 2026.
         immigration_eligible = person("is_chip_immigration_status_eligible", period)
         # WIC § 15853(a)(1)(A)-(B): the child must not qualify for the optional
-        # targeted low-income children group or no-cost Medi-Cal. The Medi-Cal
-        # exclusion is a complete floor: WIC § 14007.8 state-funded Medi-Cal
-        # (is_ca_medicaid_immigration_status_eligible) covers children under 19
-        # regardless of immigration status, and CCHIP shares Medi-Cal's age and
-        # residency rules, so every CCHIP-county child at or below the 266 percent
-        # FPL Medi-Cal child limit is Medi-Cal-eligible and no explicit lower-bound
-        # parameter is needed.
+        # targeted low-income children group or no-cost Medi-Cal. The annual
+        # model applies the WIC § 14007.8 expansion of state-funded Medi-Cal
+        # for undocumented children under 19 from 2017. The expansion took
+        # effect May 1, 2016. In earlier model years, these children still
+        # fail the CHIP immigration test. The Medi-Cal exclusion supplies
+        # the 266 percent FPL income floor for children who pass that test.
         medicaid_eligible = person("is_medicaid_eligible", period)
         # WIC § 15853(a)(1)(A): the child "does not qualify for the optional
         # targeted low-income children group or the Access program". The
@@ -57,15 +61,19 @@ class ca_cchip_eligible(Variable):
         # otherwise CCHIP-eligible; chip_category reads both variables (acyclic).
         mcap_eligible = person("is_chip_fcep_eligible_person", period)
         income_eligible = medicaid_income_eligible(
-            person, period, parameters, p.income_limit
+            person, period, parameters, p.income_limit, chip=True
         )
+        # 42 CFR 457.310(b)(2)(ii) excludes a child who is "covered under a
+        # group health plan or under health insurance coverage". 42 CFR
+        # 457.320(a)(7) lets a state plan add a standard on "access to, or
+        # coverage under, other health coverage", and California's plan adds
+        # none (section 4.1.7 is unchecked). WIC § 15853(a)(1) has no employer
+        # coverage condition either. So an employer offer the child has not
+        # taken does not exclude the child; enrolled coverage does.
+        # Candidate: us-ca:cchip-employer-coverage-available
         has_disqualifying_coverage = person(
             "has_chip_disqualifying_health_coverage", period
         )
-        # The county handbook also excludes children with employer coverage
-        # available, with no affordability test; the ACA affordable offer input
-        # is the closest available proxy.
-        offered_esi = person("offered_aca_disqualifying_esi", period)
         return (
             in_cchip_county
             & age_eligible
@@ -74,5 +82,4 @@ class ca_cchip_eligible(Variable):
             & ~mcap_eligible
             & income_eligible
             & ~has_disqualifying_coverage
-            & ~offered_esi
         )

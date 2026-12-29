@@ -9,7 +9,9 @@ class dc_employer_paid_leave_tax(Variable):
     definition_period = YEAR
     unit = USD
     defined_for = StateCode.DC
+    reference = "https://code.dccouncil.gov/us/dc/council/code/sections/32-541.03"
 
     def formula(person, period, parameters):
-        rate = parameters(period).gov.states.dc.tax.payroll.paid_leave.employer_rate
-        return rate * person("dc_paid_leave_taxable_wages", period)
+        return person("dc_employer_paid_leave_tax_rate", period) * person(
+            "dc_paid_leave_taxable_wages", period
+        )
