@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    counted_pay,
+)
 
 
 class snap_earned_income_person(Variable):
@@ -40,6 +43,10 @@ class snap_earned_income_person(Variable):
             participant & (monthly_wages >= 0),
             earned - person("employment_income", period) + monthly_wages,
             earned - work_study_pay,
+        )
+        entry = counted_pay(person, period, "monthly_employment_income", -1)
+        counted = where(
+            entry >= 0, earned - person("employment_income", period) + entry, counted
         )
         excluded_child = person("snap_excluded_child_earner", period)
         return counted * ~excluded_child
