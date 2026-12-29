@@ -169,7 +169,7 @@
   input:
     people:
       mother: {person_id: 101, age: 40, employment_income: 75_000}
-      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4}
       daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: 45_000}
       b: {person_id: 104, age: 2, wa_eceap_parent_or_guardian_1_id: 103}
     spm_units:
@@ -181,7 +181,7 @@
       unit0: {members: [mother, a, daughter, b], state_code: WA}
   output:
     # $75,000 exceeds $69,656.50. The toddler has max($0 − $45,000, 0) = $0,
-    # below $33,000 × 130% = $42,900. Slot = $23,645 / 12.
+    # below $21,640 × 130% = $28,132 for two. Slot = $23,645 / 12.
     wa_eceap: {2026-01: [0, 0, 0, 0]}
     wa_birth_to_three_eceap: {2026-01: [0, 0, 0, 1_970.42]}
 
@@ -209,7 +209,7 @@
     # Monthly slot = $23,645 / 12.
     wa_birth_to_three_eceap: {2026-01: [0, 1_970.42, 0, 1_970.42, 0, 0]}
 
-- name: Birth to Three applies the preschool family-of-one date to a foster toddler in February 2022.
+- name: Birth to Three uses shared income for a foster toddler in February 2022.
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -223,6 +223,25 @@
     households:
       home: {members: [guardian, toddler], state_code: WA}
   output:
-    # No grant, so $0 is below $13,590 × 130% = $17,667.
-    # The model uses its earliest available slot rate, $23,645 / 12.
-    wa_birth_to_three_eceap: {2022-02: [0, 1_970.42]}
+    # Before July 2024, $150,000 exceeds $18,310 × 130% = $23,803.
+    wa_birth_to_three_eceap: {2022-02: [0, 0]}
+
+- name: Without a count the preschooler shares the support deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: 75_000}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: 45_000}
+      b: {person_id: 104, age: 2, wa_eceap_parent_or_guardian_1_id: 103}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+  output:
+    wa_eceap: {2026-01: [0, 1303.17, 0, 0]}
+    wa_birth_to_three_eceap: {2026-01: [0, 0, 0, 1970.42]}

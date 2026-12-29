@@ -1389,14 +1389,14 @@
     # $139,313 × 68% × 36% = $34,103.82 to the cent.
     wa_eceap_income_eligible: {2026-01: [false, false]}
 
-- name: A reported size alone changes the limit for one applicant.
+- name: A reported size with a named parent changes the limit for one applicant.
   period: 2026
   absolute_error_margin: 0.01
   input:
     people:
       mother: {person_id: 101, age: 30, employment_income: 40_000}
       a: {person_id: 102, age: 4}
-      b: {person_id: 103, age: 4, wa_eceap_applicant_family_size: 2}
+      b: {person_id: 103, age: 4, wa_eceap_applicant_family_size: 2, wa_eceap_parent_or_guardian_1_id: 101}
     spm_units:
       unit0: {members: [mother, a, b], tanf: 0}
     tax_units:
@@ -1466,7 +1466,7 @@
   input:
     people:
       mother: {person_id: 101, age: 40, employment_income: {2025: 75_000, 2026: 0}}
-      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101, wa_eceap_applicant_family_size: 4}
       daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: {2025: 45_000}}
       b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
     spm_units:
@@ -1665,7 +1665,7 @@
       sibling: {age: 8, person_id: 3, parent_1_id: 1}
       host: {age: 60, person_id: 4, employment_income: 80_000}
       other: {age: 30, person_id: 1, employment_income: 40_000}
-      applicant: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      applicant: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2}
       grandparent: {age: 60, person_id: 3}
     spm_units:
       one: {members: [parent, child, sibling, host], tanf: 0}
@@ -1719,7 +1719,7 @@
     # $85,000 exceeds 130% of $25,820 for three.
     wa_birth_to_three_eceap: [0, 0, 0]
 
-- name: The own-child count fills a missing link.
+- name: A dependent on the named parent's return counts without a link.
   period: 2024
   absolute_error_margin: 0.01
   input:
@@ -1851,8 +1851,9 @@
     households:
       home: {members: [parent, child, host], state_code: WA}
   output:
-    # $20,000 is below $26,572. The host's $80,000 is excluded.
-    wa_birth_to_three_eceap: [0, 23_645, 0]
+    # Shared $100,000 exceeds $33,566 through June. From July $20,000
+    # is below $26,572, giving six months × $23,645 / 12.
+    wa_birth_to_three_eceap: [0, 11_822.50, 0]
 
 - name: Supported relatives and older siblings in separate homes use their own facts.
   period: 2024
@@ -1915,3 +1916,138 @@
     wa_eceap_income_eligible:
       2024-07: [false, false, false, false]
       2024-08: [false, true, false, false]
+
+- name: A count without an ECEAP ID keeps the shared limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 30, employment_income: 40_000}
+      a: {person_id: 102, age: 4}
+      b: {person_id: 103, age: 4, wa_eceap_applicant_family_size: 2}
+    spm_units:
+      unit0: {members: [mother, a, b], tanf: 0}
+    tax_units:
+      unit0: {members: [mother, a, b]}
+    households:
+      unit0: {members: [mother, a, b], state_code: WA}
+  output:
+    wa_eceap_income_eligible: {2026-01: [true, true, true]}
+
+- name: An unresolved family uses shared prior earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {person_id: 101, age: 40, employment_income: {2025: 75_000, 2026: 0}}
+      a: {person_id: 102, age: 4, wa_eceap_parent_or_guardian_1_id: 101}
+      daughter: {person_id: 103, age: 22, wa_eceap_child_support_paid: {2025: 45_000}}
+      b: {person_id: 104, age: 4, wa_eceap_parent_or_guardian_1_id: 103}
+    spm_units:
+      unit0: {members: [mother, a, daughter, b], tanf: {2025: 0, 2026: 0}}
+    tax_units:
+      unit0: {members: [mother, a]}
+      unit1: {members: [daughter, b]}
+    households:
+      unit0: {members: [mother, a, daughter, b], state_code: WA}
+  output:
+    wa_eceap_income_eligible: {2026-01: [true, true, true, true]}
+
+- name: An unlinked grandparent leaves the second family open.
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, person_id: 1, employment_income: 40_000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 8, person_id: 3, parent_1_id: 1}
+      host: {age: 60, person_id: 4, employment_income: 80_000}
+      other: {age: 30, person_id: 1, employment_income: 40_000}
+      applicant: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      grandparent: {age: 60, person_id: 3}
+    spm_units:
+      one: {members: [parent, child, sibling, host], tanf: 0}
+      two: {members: [other, applicant, grandparent], tanf: 0}
+    tax_units:
+      one: {members: [parent, child, sibling, host]}
+      two: {members: [other, applicant, grandparent]}
+    households:
+      one: {members: [parent, child, sibling, host], state_code: WA}
+      two: {members: [other, applicant, grandparent], state_code: WA}
+  output:
+    wa_eceap_income_eligible: {2026-01: [false, true, false, false, true, true, true]}
+
+- name: Shared amounts keep the unit size until the applicant verifies a separate amount.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 2, wa_eceap_applicant_income_cents: {2024-09: 3_000_000}}
+      host: {age: 45, person_id: 3, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, host], tanf: 0, wa_eceap_family_income: 30_000, wa_eceap_application_family_income_cents: {2024-08: 3_000_000}}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [host]}
+    households:
+      home: {members: [parent, child, host], state_code: WA}
+  output:
+    # $26,572 for two < $30,000 < $33,566 for three.
+    wa_eceap_income_eligible:
+      2024-07: [true, true, true]
+      2024-08: [true, true, true]
+      2024-09: [true, false, true]
+
+- name: A sibling's child support counts but the sibling's Social Security does not.
+  period: 2023
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 30_000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      sibling: {age: 10, person_id: 3, parent_1_id: 1, child_support_received: 2_319, social_security: 10_000}
+    spm_units:
+      unit: {members: [parent, child, sibling], tanf: 0}
+    tax_units:
+      family: {members: [parent, child, sibling]}
+    households:
+      home: {members: [parent, child, sibling], state_code: WA}
+  output:
+    # $32,319 exceeds the three-person limit of $32,318.
+    wa_eceap_income_eligible: {2023-01: [false, false, false]}
+
+- name: A count fills the last place for a sibling on a return shared with a host.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 31_866}
+      host: {age: 60, person_id: 2, employment_income: 47_022}
+      child: {age: 4, person_id: 3, wa_eceap_parent_or_guardian_1_id: 1, wa_eceap_applicant_family_size: 3}
+      sibling: {age: 10, person_id: 4, child_support_received: 7_000}
+    spm_units:
+      unit: {members: [parent, host, child, sibling], tanf: 0}
+    tax_units:
+      family: {members: [parent, host, child, sibling]}
+    households:
+      home: {members: [parent, host, child, sibling], state_code: WA}
+  output:
+    # Only the sibling can fill the third place. $38,866 exceeds $33,566.
+    wa_eceap_income_eligible: {2024-07: [false, false, false, false]}
+
+- name: The toddler's named family first applies in July 2024.
+  period: 2024
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 20_000}
+      child: {age: 2, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      host: {age: 45, person_id: 3, employment_income: 80_000}
+    spm_units:
+      unit: {members: [parent, child, host], tanf: 0}
+    tax_units:
+      family: {members: [parent, child]}
+      other: {members: [host]}
+    households:
+      home: {members: [parent, child, host], state_code: WA}
+  output:
+    wa_birth_to_three_eceap_income_eligible:
+      2024-06: [false, false, false]
+      2024-07: [false, true, false]
+      2024-08: [false, true, false]
