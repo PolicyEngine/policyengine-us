@@ -1344,3 +1344,26 @@
       h5: {members: [p5], state_code: MD}
   output:
     md_ccs_income_eligible: [true, true, false, true, true, false]
+
+- name: Two applicants still use the frozen median in November 2024.
+  period: 2024-11
+  input:
+    state_code: MD
+    age: 30
+    spm_unit_size: 2
+    employment_income: 63_652
+  output:
+    # $124,807 x 68% x 75% = $63,651.57 before the December scale.
+    md_ccs_income_eligible: false
+
+- name: Two renewing members still use the frozen median in March 2024.
+  period: 2024-03
+  input:
+    state_code: MD
+    age: 30
+    spm_unit_size: 2
+    md_ccs_enrolled: true
+    employment_income: 75_000
+  output:
+    # $124,807 x 68% x 85% = $72,138.446 before the April scale.
+    md_ccs_income_eligible: false
