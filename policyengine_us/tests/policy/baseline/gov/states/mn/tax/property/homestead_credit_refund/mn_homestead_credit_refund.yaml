@@ -631,7 +631,7 @@
     # ($4,000 - $1,000) x 68% + $304 versus ($4,000 - $1,600) x 63% + $225.
     mn_homestead_credit_refund: [2_344, 1_737, 2_344]
 
-- name: The new statement and Worksheet 5 entries leave 2024 claims unchanged
+- name: A 2024 claimant counts Worksheet 5 income but still uses taxes paid
   period: 2024
   input:
     state_code: MN
@@ -641,6 +641,35 @@
     mn_special_refund_current_property_taxes: 0
     mn_homestead_credit_refund_co_occupant_income: 30_000
   output:
+    # Minn. Stat. § 290A.05(a) includes the nondependent adult child's
+    # $30,000 once, bringing $50,000 to $80,000. The $0 bill is ignored.
+    mn_homestead_credit_refund_household_income: 80_000
+    # 2024 schedule: ($4,000 - 2% of $80,000) x 63% = $1,512 instead
+    # of ($4,000 - 2% of $50,000) x 68% = $2,040.
+    mn_homestead_credit_refund: 1_512
+
+- name: A blank Worksheet 5 leaves 2024 household income unchanged
+  period: 2024
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+    mn_special_refund_current_property_taxes: 0
+  output:
     mn_homestead_credit_refund_household_income: 50_000
     # ($4,000 - 2% of $50,000) x 68%.
+    mn_homestead_credit_refund: 2_040
+
+- name: An explicit zero on Worksheet 5 matches a blank in 2024
+  period: 2024
+  input:
+    state_code: MN
+    age: 34
+    employment_income: 50_000
+    real_estate_taxes: 4_000
+    mn_special_refund_current_property_taxes: 0
+    mn_homestead_credit_refund_co_occupant_income: 0
+  output:
+    mn_homestead_credit_refund_household_income: 50_000
     mn_homestead_credit_refund: 2_040
