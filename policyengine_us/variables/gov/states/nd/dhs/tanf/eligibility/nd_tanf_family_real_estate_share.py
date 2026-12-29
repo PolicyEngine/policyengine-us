@@ -8,8 +8,9 @@ class nd_tanf_family_real_estate_share(Variable):
     documentation = (
         "Fraction from 0 to 1 of the SPM unit's countable equity owned by this "
         "parent-child tax unit for this year. Reported shares must sum to one. "
-        "If any share is missing (-1), out of range or the total is invalid, "
-        "the families divide the equity equally."
+        "An omitted share (-1) counts as zero, so a sole owner can enter 1. "
+        "If shares are invalid or incomplete and equity counts in any month, "
+        "the unit keeps one budget for the year."
     )
     definition_period = YEAR
     default_value = -1

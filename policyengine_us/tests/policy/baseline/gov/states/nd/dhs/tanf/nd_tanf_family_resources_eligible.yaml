@@ -5,6 +5,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       b:
         person_id: {"2026": 2}
         parent_1_id: {"2026": 1}
@@ -12,6 +13,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -28,8 +30,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -58,6 +62,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       b:
         person_id: {"2026": 2}
         parent_1_id: {"2026": 1}
@@ -65,6 +70,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -81,8 +87,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -111,6 +119,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       b:
         person_id: {"2026": 2}
         parent_1_id: {"2026": 1}
@@ -118,6 +127,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -134,8 +144,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -164,6 +176,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         bank_account_assets: {"2026": 500.01}
       b:
         person_id: {"2026": 2}
@@ -172,6 +185,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -214,6 +228,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       b:
         person_id: {"2026": 2}
         parent_1_id: {"2026": 1}
@@ -221,6 +236,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -228,6 +244,7 @@
       e:
         person_id: {"2026": 5}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       f:
         person_id: {"2026": 6}
         parent_1_id: {"2026": 5}
@@ -235,6 +252,7 @@
       g:
         person_id: {"2026": 7}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       h:
         person_id: {"2026": 8}
         parent_1_id: {"2026": 7}
@@ -265,8 +283,10 @@
         nd_tanf_family_real_estate_share: {"2026": 0}
       third:
         members: [e, f]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       fourth:
         members: [g, h]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       one:
         members: [a, b, c, d]
@@ -370,13 +390,14 @@
   output:
     nd_tanf: 0
 
-- name: Each sister has $20,000 of unit cash plus $1,000 of land.
+- name: Unassigned cash of $40,000 keeps the sisters on one budget.
   period: 2026-04
   input:
     people:
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       b:
         person_id: {"2026": 2}
         parent_1_id: {"2026": 1}
@@ -384,6 +405,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -396,8 +418,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -410,13 +434,15 @@
   output:
     nd_tanf: 0
 
-- name: Each sister has $5,000 of unit cash plus $9,000 of land.
+- name: Each sister has $5,000 in savings and owns half of the $18,000 lot.
   period: 2026-04
   input:
     people:
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
+        bank_account_assets: {"2026": 5000}
       b:
         person_id: {"2026": 2}
         parent_1_id: {"2026": 1}
@@ -424,6 +450,8 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
+        bank_account_assets: {"2026": 5000}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -436,12 +464,13 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
-        spm_unit_cash_assets: {"2026": 10000}
     households:
       home:
         members: [a, b, c, d]
@@ -458,6 +487,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       b:
         person_id: {"2026": 2}
         parent_1_id: {"2026": 1}
@@ -465,6 +495,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -499,6 +530,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         bank_account_assets: {"2026": 20000}
       b:
         person_id: {"2026": 2}
@@ -507,6 +539,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
@@ -519,8 +552,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -539,6 +574,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         bank_account_assets: {"2026": 40000}
       b:
         person_id: {"2026": 2}
@@ -547,6 +583,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
         unemployment_compensation: {"2026": 9_600}
       d:
         person_id: {"2026": 4}
@@ -560,8 +597,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -580,6 +619,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         bank_account_assets: {"2026": 40000}
       b:
         person_id: {"2026": 2}
@@ -588,6 +628,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
         employment_income_before_lsr: {"2026": 27_600}
       d:
         person_id: {"2026": 4}
@@ -601,8 +642,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -621,6 +664,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
       b:
         person_id: {"2026": 2}
         parent_1_id: {"2026": 1}
@@ -628,11 +672,14 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
       d:
         person_id: {"2026": 4}
         parent_1_id: {"2026": 3}
         age: {"2026": 18}
         is_in_secondary_school: {"2026": true}
+        nd_tanf_is_full_time_student: {"2026": true}
+        nd_tanf_expected_to_finish_school_before_19: {"2026": true}
     marital_units:
       ma: {members: [a]}
       mb: {members: [b]}
@@ -641,8 +688,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -769,6 +818,7 @@
       a:
         person_id: {"2026": 1}
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         bank_account_assets: {"2026": 40000}
       b:
         person_id: {"2026": 2}
@@ -777,6 +827,7 @@
       c:
         person_id: {"2026": 3}
         age: {"2026": 29}
+        own_children_in_household: {"2026": 1}
         immigration_status: {"2026": UNDOCUMENTED}
       d:
         person_id: {"2026": 4}
@@ -791,8 +842,10 @@
     tax_units:
       first:
         members: [a, b]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
       second:
         members: [c, d]
+        nd_tanf_family_real_estate_share: {"2026": 0.5}
     spm_units:
       together:
         members: [a, b, c, d]
@@ -847,7 +900,7 @@
         household_other_real_estate_equity: {"2026": 2000}
   output:
     # Manual 400-19-45-05 puts the student in his mother's household.
-    # It has $20,000 + $1,000, above $15,500 for three. The sister has $41,000.
+    # His own return leaves one budget. $60,000 in savings alone exceeds $16,500.
     nd_tanf: 0
 
 - name: A student of 18 with his own return whose mother is over the limit, next to a family with too much income.
@@ -889,8 +942,7 @@
         state_code: {"2026": ND}
         household_other_real_estate_equity: {"2026": 3000}
   output:
-    # The mother's household has $41,500, above $15,500 for three.
-    # The sister's $800 a month is above the $739 standard for two.
+    # His own return leaves one budget. The mother's $40,000 exceeds $16,500.
     nd_tanf: 0
 
 - name: Parents with shared children and no links keep one resource limit.
@@ -926,10 +978,11 @@
     people:
       a:
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         person_id: {"2026": 1}
         bank_account_assets: {"2026": 21_000}
       b: {age: {"2026": 7}, person_id: {"2026": 2}, parent_1_id: {"2026": 1}}
-      c: {age: {"2026": 29}, person_id: {"2026": 3}}
+      c: {age: {"2026": 29}, person_id: {"2026": 3}, own_children_in_household: {"2026": 1}}
       d: {age: {"2026": 6}, person_id: {"2026": 4}, parent_1_id: {"2026": 3}}
     marital_units:
       ma: {members: [a]}
@@ -959,9 +1012,9 @@
   period: 2026-04
   input:
     people:
-      a: {age: {"2026": 34}, person_id: {"2026": 1}}
+      a: {age: {"2026": 34}, person_id: {"2026": 1}, own_children_in_household: {"2026": 1}}
       b: {age: {"2026": 7}, person_id: {"2026": 2}, parent_1_id: {"2026": 1}}
-      c: {age: {"2026": 29}, person_id: {"2026": 3}}
+      c: {age: {"2026": 29}, person_id: {"2026": 3}, own_children_in_household: {"2026": 1}}
       d: {age: {"2026": 6}, person_id: {"2026": 4}, parent_1_id: {"2026": 3}}
     marital_units:
       ma: {members: [a]}
@@ -983,7 +1036,7 @@
         state_code: {"2026": ND}
         household_other_real_estate_equity: {"2026": 32_000}
   output:
-    # 0 + 0 differs from 1. Equal division gives $16,000 each, above $15,000.
+    # Zero shares leave one budget. The $32,000 lot exceeds the $16,000 limit.
     nd_tanf: 0
 
 - name: Support belongs to the named recipient in each unrelated SSI household.
@@ -1016,6 +1069,7 @@
     people:
       a:
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         person_id: {"2026": 1}
         bank_account_assets: {"2026": 40000}
       b:
@@ -1024,6 +1078,7 @@
         parent_1_id: {"2026": 1}
       c:
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         person_id: {"2026": 3}
       d:
         age: {"2026": 7}
@@ -1031,6 +1086,7 @@
         parent_1_id: {"2026": 3}
       e:
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         person_id: {"2026": 5}
       f:
         age: {"2026": 7}
@@ -1044,9 +1100,9 @@
       me: {members: [e]}
       mf: {members: [f]}
     tax_units:
-      t1: {members: [a, b]}
-      t3: {members: [c, d]}
-      t5: {members: [e, f]}
+      t1: {members: [a, b], nd_tanf_family_real_estate_share: {"2026": 0.5}}
+      t3: {members: [c, d], nd_tanf_family_real_estate_share: {"2026": 0.25}}
+      t5: {members: [e, f], nd_tanf_family_real_estate_share: {"2026": 0.25}}
     spm_units:
       together: {members: [a, b, c, d, e, f]}
     households:
@@ -1055,7 +1111,7 @@
         state_code: {"2026": ND}
         household_other_real_estate_equity: {"2026": 3000}
   output:
-    # $3,000 / 3 = $1,000 each. $41,000 fails, leaving $739 + $739.
+    # The first family has $40,000 + $1,500. The other two have $750 each and get $739 each.
     nd_tanf: 1478
 
 - name: The cent over the limit excludes only the owner.
@@ -1064,6 +1120,7 @@
     people:
       a:
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         person_id: {"2026": 1}
         bank_account_assets: {"2026": 14500.01}
       b:
@@ -1072,6 +1129,7 @@
         parent_1_id: {"2026": 1}
       c:
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         person_id: {"2026": 3}
       d:
         age: {"2026": 7}
@@ -1083,8 +1141,8 @@
       mc: {members: [c]}
       md: {members: [d]}
     tax_units:
-      t1: {members: [a, b]}
-      t3: {members: [c, d]}
+      t1: {members: [a, b], nd_tanf_family_real_estate_share: {"2026": 0.5}}
+      t3: {members: [c, d], nd_tanf_family_real_estate_share: {"2026": 0.5}}
     spm_units:
       together: {members: [a, b, c, d]}
     households:
@@ -1102,6 +1160,7 @@
     people:
       a:
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         person_id: {"2026": 1}
         bank_account_assets: {"2026": 40000}
         unemployment_compensation: {"2026": 9_600}
@@ -1111,6 +1170,7 @@
         parent_1_id: {"2026": 1}
       c:
         age: {"2026": 34}
+        own_children_in_household: {"2026": 1}
         person_id: {"2026": 3}
       d:
         age: {"2026": 7}
@@ -1122,8 +1182,8 @@
       mc: {members: [c]}
       md: {members: [d]}
     tax_units:
-      t1: {members: [a, b]}
-      t3: {members: [c, d]}
+      t1: {members: [a, b], nd_tanf_family_real_estate_share: {"2026": 0.5}}
+      t3: {members: [c, d], nd_tanf_family_real_estate_share: {"2026": 0.5}}
     spm_units:
       together: {members: [a, b, c, d]}
     households:
@@ -1141,6 +1201,7 @@
     people:
       a:
         age: {"2016": 34}
+        own_children_in_household: {"2016": 1}
         person_id: {"2016": 1}
         bank_account_assets: {"2016": 20000}
       b:
@@ -1149,6 +1210,7 @@
         parent_1_id: {"2016": 1}
       c:
         age: {"2016": 34}
+        own_children_in_household: {"2016": 1}
         person_id: {"2016": 3}
       d:
         age: {"2016": 7}
@@ -1160,8 +1222,8 @@
       mc: {members: [c]}
       md: {members: [d]}
     tax_units:
-      t1: {members: [a, b]}
-      t3: {members: [c, d]}
+      t1: {members: [a, b], nd_tanf_family_real_estate_share: {"2016": 0.5}}
+      t3: {members: [c, d], nd_tanf_family_real_estate_share: {"2016": 0.5}}
     spm_units:
       together: {members: [a, b, c, d]}
     households:
@@ -1179,6 +1241,7 @@
     people:
       a:
         age: {"2015": 34}
+        own_children_in_household: {"2015": 1}
         person_id: {"2015": 1}
       b:
         age: {"2015": 7}
@@ -1186,6 +1249,7 @@
         parent_1_id: {"2015": 1}
       c:
         age: {"2015": 34}
+        own_children_in_household: {"2015": 1}
         person_id: {"2015": 3}
       d:
         age: {"2015": 7}
@@ -1197,8 +1261,8 @@
       mc: {members: [c]}
       md: {members: [d]}
     tax_units:
-      t1: {members: [a, b]}
-      t3: {members: [c, d]}
+      t1: {members: [a, b], nd_tanf_family_real_estate_share: {"2015": 0.5}}
+      t3: {members: [c, d], nd_tanf_family_real_estate_share: {"2015": 0.5}}
     spm_units:
       together: {members: [a, b, c, d]}
     households:
@@ -1282,7 +1346,7 @@
     # One combined grant is 12 x $1,175. Each separate grant is 12 x $739.
     nd_tanf: [14100, 0, 14100, 17736, 17736]
 
-- name: Each family needs eligible status and a qualifying child even when both pass the resource test.
+- name: Separate families need eligible members and both school conditions for a student of 18.
   period: 2026
   input:
     people:
@@ -1363,6 +1427,6 @@
       full_time: {members: [a4, b4, c4, d4], state_code: ND, household_other_real_estate_equity: 0}
       minor: {members: [a5, b5, c5, d5], state_code: ND, household_other_real_estate_equity: 0}
   output:
-    # Each qualifying family receives 12 x $739. In the fourth home the
-    # other parent has $20,000 and exceeds both two-person limits.
-    nd_tanf: [8868, 8868, 8868, 0, 17736, 17736]
+    # A separate pair receives 12 x $739. Part-time study or late completion
+    # keeps one budget of 12 x $1,175. In the fourth home $20,000 exceeds both four-person limits.
+    nd_tanf: [8868, 14100, 14100, 0, 17736, 17736]

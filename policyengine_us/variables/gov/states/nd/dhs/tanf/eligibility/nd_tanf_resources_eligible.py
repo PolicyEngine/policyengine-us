@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_family_resources_eligible import (
-    family_heads,
     within_limit,
 )
 
@@ -47,16 +46,21 @@ def family_assets(person, period):
     # model doesn't know who owns the real estate, or assets entered only for
     # the unit, so those still count. A stepparent's assets count too
     # (400-19-55-05-20).
-    spm_unit = person.spm_unit
     outside = (
         person("nd_tanf_receives_ssi", period)
         | person("nd_tanf_is_left_out_child", period)
         | person("nd_tanf_is_outside_household", period)
     )
+    own_assets, unassigned = yearly_assets(person, period.this_year)
+    return outside, where(outside, 0, own_assets), unassigned
+
+
+def yearly_assets(person, year):
+    """Members' accounts and cash reported only for the unit."""
+    spm_unit = person.spm_unit
     # Take each kind of a member's assets as entered, and add them up in double
     # precision. Beside $300,000 of somebody who is left out, the unit's total can
     # lose the cent that decides.
-    year = period.this_year
     bank_accounts = person("bank_account_assets", year)
     stocks = person("stock_assets", year)
     bonds = person("bond_assets", year)
@@ -77,7 +81,7 @@ def family_assets(person, period):
         # entered, or as much as the stored amounts allow, their own amounts decide.
         unit_only = entered_amount(total) - spm_unit.sum(own_assets)
         unassigned = where(lowest_total > highest_own, unit_only, 0)
-    return outside, where(outside, 0, own_assets), unassigned
+    return own_assets, unassigned
 
 
 class nd_tanf_resources_eligible(Variable):
@@ -99,7 +103,7 @@ class nd_tanf_resources_eligible(Variable):
             spm_unit("spm_unit_size", period.this_year) - spm_unit.sum(outside), 1
         )
         combined = within_limit(cash_assets, real_estate_equity, unit_size, p)
-        head = family_heads(person, period.this_year)
+        head = person("nd_tanf_is_separate_family_head", period.this_year)
         split = spm_unit.sum(head) > 1
         if not np.any(split):
             return combined
