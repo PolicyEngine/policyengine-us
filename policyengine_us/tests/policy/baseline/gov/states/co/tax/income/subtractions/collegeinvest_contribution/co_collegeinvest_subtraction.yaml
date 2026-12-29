@@ -405,10 +405,8 @@
         members: [filer, partner, child]
         state_code: CO
   output:
-    # One person files this return, so one limit of $26,200 applies. By law only
-    # the filer's $25,570 counts. The next case enters the partner as a
-    # dependent.
-    co_collegeinvest_subtraction: 26_200
+    # One person files this return, so only the filer's $25,570 counts.
+    co_collegeinvest_subtraction: 25_570
 
 - name: A partner entered as a dependent keeps the payment off the return
   period: 2026
