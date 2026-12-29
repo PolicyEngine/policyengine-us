@@ -17,13 +17,42 @@ def annual_countable_income(spm_unit, period, parameters):
     )
     # Pool annual sources before prorating. Dividing each member's
     # float32 wages first can push an exact limit into the next step.
-    earned = np.zeros(person.count, dtype=np.float64)
-    for source in p.earned_sources:
-        earned += np.round(person(source, year).astype(np.float64), 2)
-    annual = where(dependent_student, 0, earned)
-    for source in p.sources:
-        annual += np.round(person(source, year).astype(np.float64), 2)
-    return spm_unit.sum(annual)
+    annual = np.zeros(person.count, dtype=np.float64)
+    ambiguous = np.zeros(person.count, dtype=bool)
+    for source in p.earned_sources + p.sources:
+        amount = person(source, year)
+        if source in p.earned_sources:
+            amount = where(dependent_student, 0, amount)
+        # Adjacent cents can have identical float32 representations.
+        ambiguous |= np.abs(np.spacing(amount)) > 0.01
+        annual += np.round(amount.astype(np.float64), 2)
+    return np.round(spm_unit.sum(annual), 2), ~spm_unit.any(ambiguous)
+
+
+def monthly_income_and_override(spm_unit, period, parameters):
+    name = "nh_ccap_countable_income"
+    monthly = spm_unit(name, period)
+    simulation = spm_unit.simulation
+    supplied = np.full(spm_unit.count, has_input_for_period(simulation, name, period))
+    if not supplied.any():
+        return monthly, supplied
+
+    # Core fills omitted units with zero when a different unit enters income.
+    # A directly supplied array covers every unit. Axes repeat units in order.
+    situation = (
+        simulation.situation_input
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    units = situation.get("spm_units", {})
+    entries = [str(period) in unit.get(name, {}) for unit in units.values()]
+    if any(entries) and not all(entries) and spm_unit.count % len(entries) == 0:
+        supplied = np.tile(entries, spm_unit.count // len(entries))
+        annual, _ = annual_countable_income(spm_unit, period, parameters)
+        monthly = where(
+            supplied, monthly, (annual / MONTHS_IN_YEAR).astype(monthly.dtype)
+        )
+    return monthly, supplied
 
 
 class nh_ccap_countable_income(Variable):
@@ -44,5 +73,5 @@ class nh_ccap_countable_income(Variable):
         return add(spm_unit, period, p.earned_sources + p.sources)
 
     def formula_2024(spm_unit, period, parameters):
-        annual = annual_countable_income(spm_unit, period, parameters)
+        annual, _ = annual_countable_income(spm_unit, period, parameters)
         return annual / MONTHS_IN_YEAR

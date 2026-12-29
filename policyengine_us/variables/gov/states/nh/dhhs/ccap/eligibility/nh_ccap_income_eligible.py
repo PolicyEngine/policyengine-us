@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
+    annual_countable_income,
+    monthly_income_and_override,
+)
 from policyengine_core.periods import instant
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_cost_share import (
     nh_ccap_table_date,
@@ -27,7 +31,9 @@ class nh_ccap_income_eligible(Variable):
 
     def formula_2024(spm_unit, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.ccap
-        countable_income = spm_unit("nh_ccap_countable_income", period)
+        countable_income, supplied = monthly_income_and_override(
+            spm_unit, period, parameters
+        )
         # He-C 6910.06(b): gross income <= 85% SMI
         size = spm_unit("spm_unit_size", period.this_year)
         state = spm_unit.household("state_code_str", period.this_year)
@@ -38,6 +44,13 @@ class nh_ccap_income_eligible(Variable):
         annual_limit = annual_smi * p.income.income_limit_smi_rate
         monthly_limit = (annual_limit / MONTHS_IN_YEAR).astype(countable_income.dtype)
         income_test = countable_income <= monthly_limit
+        tied = (countable_income == monthly_limit) & ~supplied
+        if tied.any():
+            annual, precise = annual_countable_income(spm_unit, period, parameters)
+            # Preserve inclusive monthly equality if any source lost cents.
+            income_test = where(
+                tied & precise, annual <= np.round(annual_limit, 6), income_test
+            )
         # He-C 6910.06(a)(1): TANF recipients automatically qualify
         tanf_eligible = spm_unit("is_tanf_enrolled", period)
         return income_test | tanf_eligible

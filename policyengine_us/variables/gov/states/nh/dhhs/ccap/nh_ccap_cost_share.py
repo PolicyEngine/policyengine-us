@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
+    monthly_income_and_override,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -36,7 +39,7 @@ class nh_ccap_cost_share(Variable):
 
     def formula_2024(spm_unit, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.ccap.cost_share
-        countable_income = spm_unit("nh_ccap_countable_income", period)
+        countable_income, _ = monthly_income_and_override(spm_unit, period, parameters)
         size = spm_unit("spm_unit_size", period.this_year)
         state_group = spm_unit.household("state_group_str", period.this_year)
         guideline_date = nh_ccap_table_date(period, p.fpg_lag_months)

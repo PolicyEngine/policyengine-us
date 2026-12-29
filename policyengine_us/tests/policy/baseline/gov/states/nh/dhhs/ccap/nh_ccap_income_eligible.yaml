@@ -428,3 +428,56 @@
     # $100,000 exceeds $124,902 * 0.68 * 0.85, so no $280 * 52 benefit.
     nh_ccap_countable_income: 100_000
     nh_ccap: 0
+
+- name: Six people with split earnings one cent around the July limit.
+  period: 2026-07
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: {2026: 30}, weekly_hours_worked_before_lsr: {2026: 40}}
+      second: {age: {2026: 32}, employment_income: {2026: 80_000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child: *four_year_old
+      a: {age: {2026: 8}}
+      b: {age: {2026: 9}}
+      c: {age: {2026: 10}}
+    spm_units:
+      family: {members: [first, second, child, a, b, c]}
+    tax_units:
+      return: {members: [first, second, child, a, b, c]}
+    households:
+      home: {members: [first, second, child, a, b, c], state_code: {2026: NH}}
+    axes:
+      - - name: employment_income
+          period: 2026
+          min: 91194.75
+          max: 91194.77
+          count: 3
+  output:
+    # $91,194.76 + $80,000 = $152,580 * 1.32 * 85%. One cent more loses
+    # ($280 - $14,266.23 * 7% / 4.33) * 52 / 12 * 6 = $1,283.57 July-December.
+    nh_ccap_income_eligible: [true, true, false]
+    nh_ccap: [213.93, 213.93, 0]
+
+- name: One monthly override leaves another family's split wages intact.
+  period: 2026-07
+  input:
+    people:
+      first: &earner {age: {2026: 35}, employment_income: {2026: 91194.77}}
+      second: &other {age: {2026: 36}, employment_income: {2026: 80000}}
+      third: *earner
+      fourth: *other
+    spm_units:
+      reported:
+        members: [first, second]
+        spm_unit_size: {2026: 6}
+        nh_ccap_countable_income: {2026-07: 14266.23}
+      calculated: {members: [third, fourth], spm_unit_size: {2026: 6}}
+    households:
+      one: {members: [first, second], state_code: {2026: NH}}
+      two: {members: [third, fourth], state_code: {2026: NH}}
+    tax_units:
+      one: {members: [first, second]}
+      two: {members: [third, fourth]}
+  output:
+    # $14,266.23 * 12 = $171,194.76. Only the calculated unit is $0.01 over.
+    nh_ccap_income_eligible: [true, false]
