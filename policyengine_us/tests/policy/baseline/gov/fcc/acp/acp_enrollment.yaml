@@ -293,3 +293,101 @@
     # The approval stands, and gives $134 under the list in force.
     is_approved_for_free_or_reduced_price_school_meals: true
     acp: 0
+
+- name: Pell receipt before the February 8 freeze in unrelated California homes
+  period: 2024
+  input:
+    # Each student's child lives elsewhere. The first grant in the late
+    # home arrived in September, after the 2023–24 school year.
+    people:
+      late: &late
+        age: 35
+        employment_income: 44_000
+        pell_grant_sai: 8_000
+        pell_grant: 740
+        acp_pell_received_before_freeze: "NO"
+      omitted: &student
+        age: 35
+        employment_income: 44_000
+        pell_grant_sai: 8_000
+        pell_grant: 740
+      continuing:
+        <<: *student
+        acp_pell_received_before_freeze: "YES"
+      unknown:
+        <<: *student
+        acp_pell_received_before_freeze: NOT_STATED
+      earlier_only:
+        <<: *student
+        pell_grant: 0
+        acp_pell_received_before_freeze: "YES"
+      snap_recipient: *late
+    spm_units:
+      late: &unit
+        members: [late]
+        broadband_cost: 600
+        lifeline: 0
+      omitted: {<<: *unit, members: [omitted]}
+      continuing: {<<: *unit, members: [continuing]}
+      unknown: {<<: *unit, members: [unknown]}
+      earlier_only: {<<: *unit, members: [earlier_only]}
+      snap_recipient:
+        <<: *unit
+        members: [snap_recipient]
+        receives_snap: {2024-01: true}
+    tax_units: &groups
+      late: {members: [late]}
+      omitted: {members: [omitted]}
+      continuing: {members: [continuing]}
+      unknown: {members: [unknown]}
+      earlier_only: {members: [earlier_only]}
+      snap_recipient: {members: [snap_recipient]}
+    families: *groups
+    households:
+      late: &home
+        members: [late]
+        state_code: CA
+        is_on_tribal_land: false
+      omitted: {<<: *home, members: [omitted]}
+      continuing: {<<: *home, members: [continuing]}
+      unknown: {<<: *home, members: [unknown]}
+      earlier_only: {<<: *home, members: [earlier_only]}
+      snap_recipient: {<<: *home, members: [snap_recipient]}
+  output:
+    is_acp_eligible: [false, true, true, true, true, true]
+    # $600 / 12 = $50. Four months at $30 plus $14 in May (DA 24-342).
+    acp: [0, 134, 134, 134, 134, 134]
+
+- name: One timely Pell recipient qualifies a unit even when another answers NO
+  period: 2024
+  input:
+    people:
+      first: *late
+      second:
+        <<: *student
+        acp_pell_received_before_freeze: "YES"
+    spm_units:
+      unit: {<<: *unit, members: [first, second]}
+    tax_units:
+      unit: {members: [first, second]}
+    families:
+      family: {members: [first, second]}
+    households:
+      home: {<<: *home, members: [first, second]}
+  output:
+    acp: 134
+
+- name: The 2024 freeze does not restrict Pell eligibility in 2023
+  period: 2023
+  input:
+    age: 35
+    employment_income: 44_000
+    state_code: CA
+    is_on_tribal_land: false
+    pell_grant: 740
+    broadband_cost: 600
+    lifeline: 0
+    acp_pell_received_before_freeze: "NO"
+  output:
+    # Twelve months at $30.
+    acp: 360

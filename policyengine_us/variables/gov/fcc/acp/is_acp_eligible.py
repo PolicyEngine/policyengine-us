@@ -14,7 +14,10 @@ class is_acp_eligible(Variable):
         "when later benefits obscure that enrollment. Annual Lifeline amounts "
         "cannot date enrollment. Otherwise omit the entry to calculate "
         "eligibility. If any household supplies it, supply it for every "
-        "household in the run because blanks count as false."
+        "household in the run because blanks count as false. For Pell only, "
+        "use acp_pell_received_before_freeze for each person’s 2023–24 grant "
+        "receipt before February 8, 2024. A first September grant means NO. "
+        "Omitting the answer retains that person’s annual grant estimate."
     )
     definition_period = YEAR
     reference = [
@@ -65,12 +68,27 @@ class is_acp_eligible(Variable):
                 (month, (month in open_months) | entered_lifeline) for month in payable
             ]
             meals = "is_approved_for_free_or_reduced_price_school_meals"
+            separate = {"lifeline", meals}
+            if (
+                period.start.year == 2024
+                and len(open_months) < len(payable)
+                and "pell_grant" in programs
+            ):
+                separate.add("pell_grant")
             categorically_eligible = _received_during_acp(
                 spm_unit,
                 period,
                 receipt_months,
-                [p for p in programs if p not in ("lifeline", meals)],
+                [p for p in programs if p not in separate],
             )
+            if "pell_grant" in separate:
+                receipt = spm_unit.members("acp_pell_received_before_freeze", period)
+                answers = receipt.possible_values
+                annual = spm_unit.members("pell_grant", period) > 0
+                categorically_eligible |= spm_unit.any(
+                    (receipt == answers.YES)
+                    | ((receipt == answers.NOT_STATED) & annual)
+                )
             if meals in programs:
                 approved = spm_unit(meals, period)
                 covered = spm_unit("school_meal_categorical_eligibility_months", period)
