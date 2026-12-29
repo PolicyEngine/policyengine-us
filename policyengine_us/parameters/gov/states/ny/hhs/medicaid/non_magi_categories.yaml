@@ -1,0 +1,15 @@
+description: New York covers DACA recipients in these non-MAGI Medicaid categories with state funds.
+values:
+  2015-01-01:
+    - SENIOR_OR_DISABLED
+    - MEDICALLY_NEEDY
+
+metadata:
+  unit: list
+  period: year
+  label: New York non-MAGI Medicaid categories for DACA recipients
+  reference:
+    - title: New York Social Services Law § 366(1)(c)(2), (1)(g) and (2)(b)(1)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: "New York section 1332 waiver application (December 18, 2023) #page 24-25"
+      href: https://www.cms.gov/files/document/ny-1332-waiver_updated-application12182023.pdf#page=24
