@@ -634,3 +634,102 @@
   output:
     # Explicit is_tax_unit_dependent: false on a 16-year-old counts ($12,000 + $1,200) / 12 = $1,100.
     tx_ccs_countable_income: 1_100
+
+# 85% of the monthly state median income (SMI) for sizes 2, 5 and 15. TWC's
+# contract year runs October to September. Through September 2025, $103,213 *
+# (0.68, 1.16, 1.59) * 0.85 / 12 = $4,971.43, $8,480.67, $11,624.36, and TWC
+# prints $4,971, $8,481, $11,624. From October 2025, $108,284 gives $5,215.68,
+# $8,897.34, $12,195.49, and TWC prints $5,216, $8,897, $12,195. TWC's
+# published limits from October 2026 are $5,406, $9,223, $12,641.
+- name: Families at each contract year's printed limit qualify
+  period: 2026-10
+  input:
+    state_code: &states_smi {2025: [TX, TX, TX], 2026: [TX, TX, TX]}
+    tx_ccs_family_size: &sizes_smi {2025-09: [2, 5, 15], 2025-10: [2, 5, 15], 2026-09: [2, 5, 15], 2026-10: [2, 5, 15]}
+    tx_ccs_countable_income:
+      2025-09: [4_971, 8_481, 11_624]
+      2025-10: [5_216, 8_897, 12_195]
+      2026-09: [5_216, 8_897, 12_195]
+      2026-10: [5_406, 9_223, 12_641]
+  output:
+    tx_ccs_income_eligible:
+      2025-09: [true, true, true]
+      2025-10: [true, true, true]
+      2026-09: [true, true, true]
+      2026-10: [true, true, true]
+
+- name: Families one cent above each contract year's printed limit fail
+  period: 2026-10
+  input:
+    state_code: *states_smi
+    tx_ccs_family_size: *sizes_smi
+    tx_ccs_countable_income:
+      2025-09: [4_971.01, 8_481.01, 11_624.01]
+      2025-10: [5_216.01, 8_897.01, 12_195.01]
+      2026-09: [5_216.01, 8_897.01, 12_195.01]
+      2026-10: [5_406.01, 9_223.01, 12_641.01]
+  output:
+    tx_ccs_income_eligible:
+      2025-09: [false, false, false]
+      2025-10: [false, false, false]
+      2026-09: [false, false, false]
+      2026-10: [false, false, false]
+
+- name: Families between the old and new medians qualify from October 2025
+  period: 2025-10
+  input:
+    state_code: {2025: [TX, TX]}
+    tx_ccs_family_size: {2025-09: [2, 15], 2025-10: [2, 15]}
+    tx_ccs_countable_income: {2025-09: [5_100, 12_000], 2025-10: [5_100, 12_000]}
+  output:
+    # $4,971 < $5,100 <= $5,216 and $11,624 < $12,000 <= $12,195.
+    tx_ccs_income_eligible: {2025-09: [false, false], 2025-10: [true, true]}
+
+- name: Families of ten and three at the printed limit for contract year 2024
+  period: 2024-09
+  input:
+    state_code: {2024: [TX, TX, TX, TX]}
+    tx_ccs_family_size: [10, 10, 3, 3]
+    tx_ccs_countable_income: [9_636, 9_636.01, 5_621, 5_621.01]
+  output:
+    # Ten: $94,466 * 1.44 * 0.85 / 12 = $9,635.53. TWC prints $9,636.
+    # Three: $94,466 * 0.84 * 0.85 / 12 = $5,620.73. TWC prints $5,621.
+    # One cent more is above the limit.
+    tx_ccs_income_eligible: [true, false, true, false]
+
+- name: A family of four at the printed limit for contract year 2026
+  period: 2026-09
+  input:
+    state_code: {2026: [TX, TX]}
+    tx_ccs_family_size: [4, 4]
+    tx_ccs_countable_income: [7_670, 7_670.01]
+  output:
+    # $108,284 * 0.85 / 12 = $7,670.12. TWC prints $7,670.
+    tx_ccs_income_eligible: [true, false]
+
+- name: Two earners who together reach the printed limit qualify
+  period: 2024-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent1: {age: {2024: 35}, employment_income: {2024: 49_152.60}}
+      parent2: {age: {2024: 35}, employment_income: {2024: 18_299.40}}
+      child: {age: {2024: 4}}
+    households:
+      home: {members: [parent1, parent2, child], state_code: {2024: TX}}
+  output:
+    # ($49,152.60 + $18,299.40) / 12 = $67,452 / 12 = $5,621, the printed
+    # limit for three. In 32 bits the sum is $5,621.0005.
+    tx_ccs_countable_income: 5_621
+    tx_ccs_income_eligible: true
+
+- name: The limit for two in September 2020 is 85 percent of the median, to the cent
+  period: 2020-09
+  input:
+    state_code: {2020: [TX, TX]}
+    tx_ccs_family_size: [2, 2]
+    tx_ccs_countable_income: [3_775.06, 3_775.07]
+  output:
+    # $78,375 * 0.68 * 0.85 / 12 = $3,775.0625. We found no printed table for
+    # this contract year, so the limit isn't rounded to the dollar.
+    tx_ccs_income_eligible: [true, false]

@@ -1,29 +1,34 @@
 description: The IRS limits the amount of dependent care assistance excludable from gross income to this amount, based on filing status.
 SINGLE:
+  1987-01-01: 5_000
   2017-01-01: 5_000
   2018-01-01: 5_000
   2021-01-01: 10_500
   2022-01-01: 5_000
   2026-01-01: 7_500
 JOINT:
+  1987-01-01: 5_000
   2017-01-01: 5_000
   2018-01-01: 5_000
   2021-01-01: 10_500
   2022-01-01: 5_000
   2026-01-01: 7_500
 SEPARATE:
+  1987-01-01: 2_500
   2017-01-01: 2_500
   2018-01-01: 2_500
   2021-01-01: 5_250
   2022-01-01: 2_500
   2026-01-01: 3_750
 HEAD_OF_HOUSEHOLD:
+  1987-01-01: 5_000
   2017-01-01: 5_000
   2018-01-01: 5_000
   2021-01-01: 10_500
   2022-01-01: 5_000
   2026-01-01: 7_500
 SURVIVING_SPOUSE:
+  1987-01-01: 5_000
   2017-01-01: 5_000
   2018-01-01: 5_000
   2021-01-01: 10_500
@@ -36,6 +41,10 @@ metadata:
   period: year
   label: IRS dependent care assistance exclusion cap
   reference:
+    - title: 26 U.S. Code § 129, notes on Pub. L. No. 99-514, § 1163 # The cap applies to taxable years beginning after December 31, 1986.
+      href: https://www.law.cornell.edu/uscode/text/26/129
+    - title: 2014 Form 2441, Part III, line 21
+      href: https://www.irs.gov/pub/irs-prior/f2441--2014.pdf#page=2
     - title: 2017 Form 2441, Part III, line 21
       href: https://www.irs.gov/pub/irs-prior/f2441--2017.pdf#page=2
     - title: 26 U.S. Code § 129(a)(2)(A)

@@ -1,0 +1,11 @@
+Source: https://doe.louisiana.gov/docs/default-source/early-childhood/early-childhood-provider-updates-(march-2026).pdf#page=11
+Retrieved: 2026-12-01
+Source PDF SHA-256: 6de2b8159c95617612a5a8a8205c7e1944b0768efb9e182923c0f2b8a54a5132
+Selected text and table cells transcribed from the official PDF, page 11.
+
+2026 CCAP Sliding Fee Scale
+
+Copay     2 persons           4 persons
+$0        $0 - $3,559         $0 - $5,234
+$2.00     $3,560 - $3,837     $5,235 - $5,643
+$10.00    $4,394 - $4,727     $6,462 - $6,951
