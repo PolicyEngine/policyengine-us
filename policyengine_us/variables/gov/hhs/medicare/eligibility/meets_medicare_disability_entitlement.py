@@ -4,8 +4,12 @@ from policyengine_us.model_api import *
 class meets_medicare_disability_entitlement(Variable):
     value_type = bool
     entity = Person
-    label = "Meets the Medicare disability entitlement conditions"
+    label = "Meets the annual Medicare disability waiting period screen"
     definition_period = YEAR
+    documentation = (
+        "Annual eligibility counts a completed waiting period. Monthly coverage "
+        "starts in the following month, or the first SSDI month with ALS."
+    )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/426#b",
         "https://www.law.cornell.edu/cfr/text/42/406.12",

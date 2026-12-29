@@ -1,6 +1,6 @@
 # 42 U.S.C. 426(b): a person entitled to Social Security disability benefits for
-# 24 calendar months is entitled to Medicare Part A.
-- name: Case 1, disability benefits for 24 months meet the entitlement.
+# 24 calendar months completes the wait for Medicare Part A.
+- name: Case 1, disability benefits for 24 months complete the wait.
   period: 2026
   input:
     age: 45

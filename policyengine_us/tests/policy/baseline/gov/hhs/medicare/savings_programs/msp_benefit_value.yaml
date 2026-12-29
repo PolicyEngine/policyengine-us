@@ -142,13 +142,13 @@
   absolute_error_margin: 0.01
   input:
     age: 45
-    social_security_disability: 18_000
-    months_receiving_social_security_disability: 30
+    social_security_disability: 15_000
+    months_receiving_social_security_disability: 36
     medicare_quarters_of_coverage: 0
     medicare_enrolled: true
-    msp_category: QMB
     state_code: TX
   output:
+    msp_category: {2026-01: QMB}
     base_part_a_premium: 0
     msp_benefit_value:
       2026-01: 202.90

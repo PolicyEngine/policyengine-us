@@ -65,16 +65,16 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         )
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
+        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
+        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
+        enrolled = all_groups
+        if np.any(all_groups):
+            enrolled, _ = other_medicaid_buy_in(person, period, all_groups)
         monthly_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
         coverage = 0
         for month in period.get_subperiods(MONTH):
             receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
-            covered = receives_ssi & ssi_medicaid_state
-            coverage += where(covered, monthly_premium, 0)
-        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
-        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
-        if not np.any(all_groups):
-            return coverage
-        enrolled, _ = other_medicaid_buy_in(person, period, all_groups)
-        annual = where(enrolled, person("base_part_b_premium", period), 0)
-        return max_(coverage, annual)
+            covered = enrolled | (receives_ssi & ssi_medicaid_state)
+            before_start = person("is_before_medicare_disability_entitlement", month)
+            coverage = coverage + where(covered & ~before_start, monthly_premium, 0)
+        return coverage
