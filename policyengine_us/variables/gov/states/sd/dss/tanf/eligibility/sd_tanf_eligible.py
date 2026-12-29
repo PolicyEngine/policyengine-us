@@ -7,12 +7,13 @@ class sd_tanf_eligible(Variable):
     label = "Eligible for South Dakota TANF"
     definition_period = MONTH
     documentation = (
-        "South Dakota requires a dependent child. The model checks age and "
-        "full-time secondary enrollment, but does not test for lack of parental "
-        "support or parental unemployment. For a pupil of 18, enter "
-        "is_in_secondary_school. The model assumes full-time attendance unless "
-        "is_full_time_student is false. One entry of is_full_time_student sets "
-        "everybody without an entry to false, so enter it for each person."
+        "South Dakota requires a dependent child in the month. At age 18, "
+        "sd_tanf_secondary_attendance determines full-time secondary enrollment. "
+        "If unknown, enter is_in_secondary_school. The model assumes full-time "
+        "attendance unless is_full_time_student is false. One entry of "
+        "is_full_time_student sets everybody without an entry to false, so enter "
+        "it for each person. The model does not test for lack of parental "
+        "support or parental unemployment here."
     )
     reference = (
         "https://sdlegislature.gov/api/Statutes/28-7A-2.html",
@@ -24,15 +25,9 @@ class sd_tanf_eligible(Variable):
     defined_for = StateCode.SD
 
     def formula_1997_09_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.sd.dss.tanf.eligibility.age_limit
         year = period.this_year
-        person = spm_unit.members
-        age = person("age", year)
-        student = person("is_in_secondary_school", year) & person(
-            "is_full_time_student", year
-        )
         has_dependent_child = spm_unit.any(
-            age < where(student, p.student, p.non_student)
+            spm_unit.members("sd_tanf_dependent_child", period)
         )
         immigration_eligible = (
             add(spm_unit, year, ["is_citizen_or_legal_immigrant"]) > 0

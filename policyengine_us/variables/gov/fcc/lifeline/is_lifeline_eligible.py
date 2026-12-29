@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.hhs.medicaid.ny_non_magi_daca_medicaid_eligible import (
+    medicaid_enrollment_for_wic_and_lifeline,
+)
 
 
 class is_lifeline_eligible(Variable):
@@ -36,7 +39,7 @@ def categorically_eligible(spm_unit, period, parameters):
         # for federal Medicaid and be enrolled in the District.
         person = spm_unit.members
         in_dc = person.household("state_code_str", period) == "DC"
-        enrolled = person("medicaid_enrolled", period)
+        enrolled = medicaid_enrollment_for_wic_and_lifeline(person, period)
         federal_status = person(
             "is_federal_medicaid_immigration_status_eligible", period
         )
