@@ -1,0 +1,259 @@
+# OAR 414-175-0075(8)(a)(A) limits payable hours to 125 percent of authorized
+# hours. For a caretaker who earns less than the minimum wage, (8)(b) limits them
+# to 125 percent of the earnings divided by that wage. The wage here is $15.55 an
+# hour, Lane County's from July 2026.
+
+- name: Earnings below the minimum wage limit the payable hours.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_monthly_care_hours: [0, 108]
+    # 7,464 / 12 = 622 a month, below 20 * 4.3 * 15.55 = 1,337.30.
+    # 622 / 15.55 = 40 hours, and 40 * 1.25 = 50.
+    or_erdc_payable_hours: [0, 50]
+    or_erdc_maximum_monthly_rate: [0, 550]
+
+- name: Earnings at the minimum wage leave the ordinary limit, and a dollar less does not.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at:
+        age: {2026: 30}
+        employment_income: {2026: 16_047.60}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_at: &child
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+      parent_below:
+        age: {2026: 30}
+        employment_income: {2026: 16_035.60}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_below: *child
+      parent_unstated:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child_unstated: *child
+    tax_units:
+      at: {members: [parent_at, child_at]}
+      below: {members: [parent_below, child_below]}
+      unstated: {members: [parent_unstated, child_unstated]}
+    spm_units:
+      at: {members: [parent_at, child_at]}
+      below: {members: [parent_below, child_below]}
+      unstated: {members: [parent_unstated, child_unstated]}
+    households:
+      at: {members: [parent_at, child_at], state_code: {2026: OR}}
+      below: {members: [parent_below, child_below], state_code: {2026: OR}}
+      unstated: {members: [parent_unstated, child_unstated], state_code: {2026: OR}}
+  output:
+    # 16,047.60 / 12 = 1,337.30 = 20 * 4.3 * 15.55, so all 129 hours are payable.
+    # 1,336.30 / 15.55 * 1.25 = 107.4196 hours.
+    # Without a stated minimum wage no earnings limit applies.
+    or_erdc_payable_hours: [0, 129, 0, 107.4196, 0, 129]
+
+- name: The lower-paid of two caretakers sets the earnings limit.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 60_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: 15.55
+      spouse:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households: {home: {members: [parent, spouse, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 0, 50]
+
+- name: A student who earns nothing has no earnings limit.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        is_full_time_college_student: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_care_hours: 108
+        or_erdc_monthly_billed_hours: 129
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 129]
+
+- name: Earnings of a 17-year-old parent count toward the earnings limit.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 17}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 1}
+        is_tax_unit_head: {2026: false}
+        or_erdc_monthly_billed_hours: 129
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 50]
+
+- name: The wage of a spouse who is excused as disabled sets no earnings limit.
+  period: 2026-11
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        or_erdc_applicable_minimum_wage: 15.55
+      spouse:
+        age: {2026: 30}
+        is_disabled: {2026: true}
+        employment_income: {2026: 600}
+        weekly_hours_worked_before_lsr: {2026: 5}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+    marital_units:
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households: {home: {members: [parent, spouse, child], state_code: {2026: OR}}}
+  output:
+    # The working parent earns 3,000 a month, above 40 * 4.3 * 15.55 = 2,674.60.
+    or_erdc_payable_hours: [0, 0, 129]
+
+- name: A minimum wage entered for the year holds in each month.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 7_464}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: {2026: 15.55}
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 129
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    or_erdc_payable_hours: [0, 50]
+
+- name: Negative wages set no limit without a minimum wage and count as zero with one.
+  period: 2026-11
+  input:
+    people:
+      parent_without:
+        age: {2026: 30}
+        employment_income: {2026: -1_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+      child_without: {age: {2026: 4}, or_erdc_monthly_billed_hours: 129}
+      parent_with:
+        age: {2026: 30}
+        employment_income: {2026: -1_000}
+        weekly_hours_worked_before_lsr: {2026: 20}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_with: {age: {2026: 4}, or_erdc_monthly_billed_hours: 129}
+    spm_units:
+      without: {members: [parent_without, child_without]}
+      with: {members: [parent_with, child_with]}
+    tax_units:
+      without: {members: [parent_without, child_without]}
+      with: {members: [parent_with, child_with]}
+    households:
+      without: {members: [parent_without, child_without], state_code: {2026: OR}}
+      with: {members: [parent_with, child_with], state_code: {2026: OR}}
+  output:
+    or_erdc_payable_hours: [0, 129, 0, 0]
+
+- name: The hours that earnings buy stop at 172, and a bill above 215 hours is cut.
+  period: 2026-11
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+        employment_income: {2026: 37_320}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child:
+        age: {2026: 4}
+        or_erdc_monthly_billed_hours: 250
+        or_erdc_monthly_billed_charge: 1_250
+        or_erdc_provider_is_primary: false
+        or_erdc_provider_area: AREA_A
+        or_erdc_provider_type: CERTIFIED_CENTER
+    households: {home: {members: [parent, child], state_code: {2026: OR}}}
+  output:
+    # 37,320 / 12 = 3,110 a month, below 50 * 4.3 * 15.55 = 3,343.25.
+    # 3,110 / 15.55 = 200 hours, held to 172, and 172 * 1.25 = 215.
+    or_erdc_payable_hours: [0, 215]
+    # 1,250 * 215 / 250 = 1,075, less the copay of 10.
+    or_erdc_allowable_child_care_cost: 1_075
+    or_erdc: 1_065
+
+- name: Earnings that buy 172 and 173 hours give the same payable hours.
+  period: 2026-11
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_172:
+        age: {2026: 30}
+        employment_income: {2026: 32_095.20}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_172: {age: {2026: 4}, or_erdc_monthly_billed_hours: 240}
+      parent_173:
+        age: {2026: 30}
+        employment_income: {2026: 32_281.80}
+        weekly_hours_worked_before_lsr: {2026: 50}
+        or_erdc_applicable_minimum_wage: 15.55
+      child_173: {age: {2026: 4}, or_erdc_monthly_billed_hours: 240}
+    spm_units:
+      hours_172: {members: [parent_172, child_172]}
+      hours_173: {members: [parent_173, child_173]}
+    tax_units:
+      hours_172: {members: [parent_172, child_172]}
+      hours_173: {members: [parent_173, child_173]}
+    households:
+      hours_172: {members: [parent_172, child_172], state_code: {2026: OR}}
+      hours_173: {members: [parent_173, child_173], state_code: {2026: OR}}
+  output:
+    # 32,095.20 / 12 / 15.55 = 172 and 32,281.80 / 12 / 15.55 = 173 hours.
+    # 172 * 1.25 = 215 for both.
+    or_erdc_payable_hours: [0, 215, 0, 215]

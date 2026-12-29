@@ -1,0 +1,1 @@
+Used the hours and charge that a provider bills for each month to set Oregon Employment Related Day Care payments, with the rule's limits on payable hours and the full-time monthly rate for primary providers only.
