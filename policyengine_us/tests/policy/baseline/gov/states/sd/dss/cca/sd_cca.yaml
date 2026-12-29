@@ -2705,3 +2705,43 @@
     # 69 x 52 / 12 = 299. Itemized infant care costs 100. Both children together cost 800.
     sd_cca:
       2026-09: [299, 299, 100, 800, 100]
+
+- name: Only the second family needs its gross income calculated from wages.
+  period: 2026
+  input:
+    people:
+      adult0: {age: {2026: 42}}
+      child0: {age: {2026: 4}}
+      adult1: {age: {2026: 35}, employment_income: 24000}
+      child1: {age: {2026: 6}}
+    tax_units:
+      family0: {members: [adult0, child0]}
+      family1: {members: [adult1, child1]}
+    spm_units:
+      unit0:
+        members: [adult0, child0]
+        sd_cca_gross_income: {2026-09: 1500}
+      unit1: {members: [adult1, child1]}
+    households:
+      home0: {members: [adult0, child0], state_code: {2026: SD}}
+      home1: {members: [adult1, child1], state_code: {2026: SD}}
+  output:
+    # The first family reports $1,500 with no earnings to disregard.
+    # The second counts $24,000 / 12 x (1 - 4%) = $1,920.
+    sd_cca_countable_income:
+      2026-09: [1500, 1920]
+
+- name: A child receiving protective services has a single family bill for informal care.
+  period: 2026
+  input:
+    state_code: {2026: SD}
+    age: {2026: 4}
+    receives_or_needs_protective_services: true
+    childcare_hours_per_week: 40
+    sd_cca_provider_type: {2026-09: INFORMAL}
+    spm_unit_pre_subsidy_childcare_expenses: 3600
+  output:
+    # Full-time informal care allows $116.25 x 52 / 12 = $503.75 per month.
+    # Protective services waive the fee, so min($3,600 / 12, $503.75) - $0 = $300.
+    sd_cca:
+      2026-09: 300
