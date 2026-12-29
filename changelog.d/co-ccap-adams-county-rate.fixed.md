@@ -1,1 +1,0 @@
-From October 2025, Colorado child care assistance uses Adams County's $22.95 daily ceiling for after-school care alone with reported days at tier 1 and 2 centers, including unrated centers. In 2026, an Adams family billed $400 monthly for 16 three-hour days with a $5 monthly fee receives $4,346.40 instead of $3,881.76. Unrecognized county names use Denver rates.

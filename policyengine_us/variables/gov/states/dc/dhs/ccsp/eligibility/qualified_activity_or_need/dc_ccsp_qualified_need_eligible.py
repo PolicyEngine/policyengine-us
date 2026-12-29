@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
+    family_members,
+)
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     child_rule,
 )
@@ -49,8 +52,12 @@ class dc_ccsp_child_need(Variable):
         caregiver = person("is_tax_unit_head_or_spouse", period) | person(
             "dc_ccsp_caregiver", period
         )
+        # An adult whom section 2.5.5 leaves out of the family, such as a
+        # grandparent beside the child's own parent, isn't responsible for the
+        # child. Their income doesn't count, and their age waives nothing.
+        in_family = family_members(spm_unit, period)
         has_elder_caregiver = spm_unit.any(
-            caregiver & (is_elderly | receives_ssdi_or_ssi)
+            caregiver & in_family & (is_elderly | receives_ssdi_or_ssi)
         )
 
         return has_disabled_child | income_test_waived | has_elder_caregiver

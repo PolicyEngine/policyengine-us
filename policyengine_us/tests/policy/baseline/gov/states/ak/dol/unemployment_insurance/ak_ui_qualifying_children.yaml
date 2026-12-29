@@ -770,3 +770,169 @@
       ward: {members: [ward_claimant, ward_child, ward_spouse], state_code: AK}
   output:
     ak_ui: [9400, 0, 0, 10840, 0, 0]
+
+# 20 x $370 = $7,400.
+- name: Separated teen on another return
+  period: 2026
+  input:
+    people:
+      claimant: {age: 38, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, own_children_in_household: 1}
+      teen: {age: 17, tax_unit_role_input: HEAD, is_separated: true}
+    tax_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [teen]}
+    marital_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [teen]}
+    households:
+      unit0: {members: [claimant, teen], state_code: AK}
+  output:
+    ak_ui: [7400, 0]
+
+# 20 x ($370 + $24) = $7,880.
+- name: Teen with no marital evidence on another return
+  period: 2026
+  input:
+    people:
+      claimant: {age: 38, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, own_children_in_household: 1}
+      teen: {age: 17, tax_unit_role_input: HEAD}
+    tax_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [teen]}
+    marital_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [teen]}
+    households:
+      unit0: {members: [claimant, teen], state_code: AK}
+  output:
+    ak_ui: [7880, 0]
+
+# 20 x ($370 + $24) = $7,880.
+- name: Teen with separation set to false on another return
+  period: 2026
+  input:
+    people:
+      claimant: {age: 38, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, own_children_in_household: 1}
+      teen: {age: 17, tax_unit_role_input: HEAD, is_separated: false}
+    tax_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [teen]}
+    marital_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [teen]}
+    households:
+      unit0: {members: [claimant, teen], state_code: AK}
+  output:
+    ak_ui: [7880, 0]
+
+# 20 x ($370 + $24) = $7,880.
+- name: Separated teen and unmarried sibling on another return
+  period: 2026
+  input:
+    people:
+      claimant: {age: 45, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, own_children_in_household: 2}
+      other: {age: 45, tax_unit_role_input: HEAD}
+      teen: {age: 17, tax_unit_role_input: DEPENDENT, is_separated: true}
+      sibling: {age: 9, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [other, teen, sibling]}
+    marital_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [other]}
+      unit2: {members: [teen]}
+      unit3: {members: [sibling]}
+    households:
+      unit0: {members: [claimant, other, teen, sibling], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0, 0]
+
+# 20 x $470 = $9,400.
+- name: Separated teen under conditional HB 302 on another return
+  period: 2027
+  input:
+    people:
+      claimant: {age: 38, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 13000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 10, own_children_in_household: 1}
+      teen: {age: 17, tax_unit_role_input: HEAD, is_separated: true}
+    tax_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [teen]}
+    marital_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [teen]}
+    households:
+      unit0: {members: [claimant, teen], state_code: AK}
+  output:
+    ak_ui: [9400, 0]
+
+# 20 x ($370 + $24) = $7,880 for the parent.
+- name: Dependent grouped with claiming filer alone
+  period: 2026
+  input:
+    people:
+      claimant: {age: 35, tax_unit_role_input: HEAD, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      child: {age: 8, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit0: {members: [claimant, child]}
+    marital_units:
+      unit0: {members: [claimant, child]}
+    households:
+      unit0: {members: [claimant, child], state_code: AK}
+  output:
+    ak_ui: [7880, 0]
+
+# 20 x ($370 + $24) = $7,880 for the parent. The neighbor gets 20 x $370.
+- name: Dependent grouped with claiming filer beside another household
+  period: 2026
+  input:
+    people:
+      claimant: {age: 35, tax_unit_role_input: HEAD, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      child: {age: 8, tax_unit_role_input: DEPENDENT}
+      neighbor: {age: 35, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, ak_ui_qualifying_children: 0}
+    tax_units:
+      unit0: {members: [claimant, child]}
+      unit1: {members: [neighbor]}
+    marital_units:
+      unit0: {members: [claimant, child]}
+      unit1: {members: [neighbor]}
+    households:
+      unit0: {members: [claimant, child], state_code: AK}
+      unit1: {members: [neighbor], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 7400]
+
+# 20 x ($370 + 2 x $24) = $8,360.
+- name: Siblings sharing a marital unit and a parent in different ID slots
+  period: 2026
+  input:
+    people:
+      claimant: {age: 35, tax_unit_role_input: HEAD, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4, person_id: 1}
+      first: {age: 4, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      second: {age: 9, parent_2_id: 1, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit0: {members: [claimant, first, second]}
+    marital_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [first, second]}
+    households:
+      unit0: {members: [claimant, first, second], state_code: AK}
+  output:
+    ak_ui: [8360, 0, 0]
+
+# 20 x ($470 + $72) = $10,840 with one qualifying ward.
+- name: Unmarried ward filing alone under conditional HB 302
+  period: 2027
+  input:
+    people:
+      claimant: {age: 35, ak_ui_base_period_wages: 52000, ak_ui_high_quarter_wages: 13000, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 10, ak_ui_qualifying_children: 1}
+      ward: {age: 17, tax_unit_role_input: HEAD}
+    tax_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [ward]}
+    marital_units:
+      unit0: {members: [claimant]}
+      unit1: {members: [ward]}
+    households:
+      unit0: {members: [claimant, ward], state_code: AK}
+  output:
+    ak_ui: [10840, 0]

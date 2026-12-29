@@ -375,3 +375,237 @@
     # Receipt meets 305 ILCS 5/3-1. Aid is $879.33 - ($500 - $25) = $404.33.
     il_aabd_cash_status_eligible_person: true
     il_aabd: 404.33
+
+- name: A blind worker declines SSI with an ineligible spouse or a spouse who also declines
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first_worker:
+        age: 30
+        is_blind: true
+        employment_income: 24_000
+        takes_up_ssi_if_eligible: false
+      ineligible:
+        age: 66
+        immigration_status: UNDOCUMENTED
+      second_worker:
+        age: 30
+        is_blind: true
+        employment_income: 24_000
+        takes_up_ssi_if_eligible: false
+      declining:
+        age: 66
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      first_pair:
+        members: [first_worker, ineligible]
+      second_pair:
+        members: [second_worker, declining]
+    tax_units:
+      first_tax:
+        members: [first_worker, ineligible]
+      second_tax:
+        members: [second_worker, declining]
+    spm_units:
+      first_unit:
+        members: [first_worker, ineligible]
+      second_unit:
+        members: [second_worker, declining]
+    households:
+      first_home:
+        members: [first_worker, ineligible]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+      second_home:
+        members: [second_worker, declining]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # 20 CFR 416.1801(c), 416.202(g): ($2,000 - $20 - $65) / 2 = $957.50
+    # exceeds $943. Each worker gets $822.15 - $720.95 = $101.20.
+    il_aabd_cash_status_eligible_person: [true, false, true, false]
+    il_aabd_person: [101.20, 0, 101.20, 0]
+    il_aabd: [101.20, 101.20]
+
+- name: A cent of individual SSI bars cash
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 30
+        is_blind: true
+        employment_income: 1_970.98 * 12
+        takes_up_ssi_if_eligible: false
+      second:
+        age: 66
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      joint:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # (Wages - $85) / 2 = $942.99 against $943. $0.01 remains payable.
+    il_aabd_cash_status_eligible_person: [false, false]
+    il_aabd_person: [0, 0]
+    il_aabd: 0
+
+- name: Countable earnings equal the individual SSI rate
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 30
+        is_blind: true
+        employment_income: 1_971 * 12
+        takes_up_ssi_if_eligible: false
+      second:
+        age: 66
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      joint:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # (Wages - $85) / 2 = $943 against $943. AABD pays $822.15 - $709.68.
+    il_aabd_cash_status_eligible_person: [true, false]
+    il_aabd_person: [112.47, 0]
+    il_aabd: 112.47
+
+- name: Countable earnings exceed the individual SSI rate by a cent
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 30
+        is_blind: true
+        employment_income: 1_971.02 * 12
+        takes_up_ssi_if_eligible: false
+      second:
+        age: 66
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      joint:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # (Wages - $85) / 2 = $943.01 against $943. AABD pays $822.15 - $709.69.
+    il_aabd_cash_status_eligible_person: [true, false]
+    il_aabd_person: [112.46, 0]
+    il_aabd: 112.46
+
+- name: Two older spouses declining payable SSI still receive no cash
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        takes_up_ssi_if_eligible: false
+      second:
+        age: 72
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      joint:
+        members: [first, second]
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # With no income, both could receive SSI at the individual rate.
+    il_aabd_cash_status_eligible_person: [false, false]
+    il_aabd_person: [0, 0]
+    il_aabd: 0
+
+- name: Only the student in two unrelated couples has an earned income exclusion
+  period: 2024-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      student:
+        age: 21
+        is_blind: true
+        employment_income: 24_000
+        ssi_blind_or_disabled_working_student_exclusion_monthly: 30
+        takes_up_ssi_if_eligible: false
+      first_spouse:
+        age: 66
+        takes_up_ssi_if_eligible: false
+      worker:
+        age: 30
+        is_blind: true
+        employment_income: 24_000
+        takes_up_ssi_if_eligible: false
+      second_spouse:
+        age: 66
+        takes_up_ssi_if_eligible: false
+    marital_units:
+      first_pair:
+        members: [student, first_spouse]
+      second_pair:
+        members: [worker, second_spouse]
+    tax_units:
+      first_tax:
+        members: [student, first_spouse]
+      second_tax:
+        members: [worker, second_spouse]
+    spm_units:
+      first_unit:
+        members: [student, first_spouse]
+      second_unit:
+        members: [worker, second_spouse]
+    households:
+      first_home:
+        members: [student, first_spouse]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+      second_home:
+        members: [worker, second_spouse]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # ($2,000 - $30 - $85) / 2 leaves $0.50 SSI. The other worker
+    # has $957.50 countable and still gets $822.15 - $720.95.
+    il_aabd_cash_status_eligible_person: [false, false, true, false]
+    il_aabd_person: [0, 0, 101.20, 0]

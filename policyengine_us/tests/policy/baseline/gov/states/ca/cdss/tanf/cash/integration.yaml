@@ -92,9 +92,10 @@
     # Applicant test: 16920 <= 17436 -> true
     ca_tanf_applicant_financial_test: true
     ca_tanf_financial_eligible: true
-    # Income rounds down to a whole dollar a month (MPP 44-315.34): 637.5 -> 637
-    # Benefit: (878 - 637) * 12 = 2892
-    ca_tanf: 2_892
+    # MPP 44-315.316 and .34. ($1,500 - $225) / 2 drops to $637,
+    # then ($1,500 - $500) / 2 = $500 from June.
+    # 5 x ($878 - $637) + 7 x ($878 - $500) = $3,851.
+    ca_tanf: 3_851
 
 - name: Case 3, 2020 R2 exempt enrolled family of 3 with zero income.
   period: 2020
