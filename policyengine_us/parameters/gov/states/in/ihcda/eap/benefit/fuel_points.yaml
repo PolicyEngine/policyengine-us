@@ -1,7 +1,10 @@
 description: Indiana provides these regular heating points by primary fuel under the Energy Assistance Program.
+# PY2021 Section 8.11 gives at least two fuel points. An unknown fuel
+# qualifies only when heat is included in rent.
 UNSPECIFIED:
   2019-10-01: 0
-  2020-10-01: 0
+  2020-10-01: 2
+  2021-10-01: 0
   2022-10-01: 0
   2023-10-01: 0
   2024-10-01: 0
@@ -28,12 +31,12 @@ FUEL_OIL:
   2023-10-01: 12
   2024-10-01: 6
   2025-10-01: 6
-# Section 1.1 bars EAP funds for kerosene, and Section 8.5 does not list it as a
-# bulk fuel, so a kerosene-primary household receives the electric allowance only.
+# Section 8.5 lists kerosene as a bulk fuel in PY2021-23. Section 1.1
+# excludes it from PY2024 onward.
 KEROSENE:
   2019-10-01: 0
-  2020-10-01: 0
-  2022-10-01: 0
+  2020-10-01: 11
+  2022-10-01: 12
   2023-10-01: 0
   2024-10-01: 0
   2025-10-01: 0
@@ -58,11 +61,12 @@ COAL:
   2023-10-01: 12
   2024-10-01: 6
   2025-10-01: 6
-# Assumption: neither the manual nor the matrix lists solar heat, so it is given
-# no fuel points.
+# Solar is unlisted. Only heat in rent qualifies for the PY2021 minimum
+# under Section 8.11, as for an unspecified fuel.
 SOLAR:
   2019-10-01: 0
-  2020-10-01: 0
+  2020-10-01: 2
+  2021-10-01: 0
   2022-10-01: 0
   2023-10-01: 0
   2024-10-01: 0

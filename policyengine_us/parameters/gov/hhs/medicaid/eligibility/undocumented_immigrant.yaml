@@ -43,8 +43,9 @@ CT:
 DC:
   # The model counts locally funded DC Health Care Alliance coverage and the
   # former Immigrant Children's Program in Medicaid for undocumented residents.
-  # Medicaid categories and income limits serve as a proxy. The proxy omits
-  # Alliance-specific rules such as its exclusion for other health coverage.
+  # Medicaid categories and income limits serve as a proxy. The immigration
+  # test applies the Alliance coverage exclusion from age 19 starting in
+  # annual 2027 calculations (effective October 1, 2026).
   # All ages qualify through September 30, 2027. From October 1, 2027,
   # child_age_limit.yaml covers only residents under 21.
   2021-01-01: true

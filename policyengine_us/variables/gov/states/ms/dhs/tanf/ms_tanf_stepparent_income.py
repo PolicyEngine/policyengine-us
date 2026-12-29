@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.states.ms.dhs.tanf._need_standard import (
 from policyengine_us.variables.gov.states.ms.dhs.tanf.ms_tanf_case_is_unsettled import (
     split_couple,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class ms_tanf_stepparent_income(Variable):
@@ -44,14 +47,36 @@ class ms_tanf_stepparent_income(Variable):
         unearned = person("tanf_gross_unearned_income", period) - person(
             "ms_tanf_gross_unearned_income", period
         )
-        # Each dependent can cover only their own share of the need.
-        contribution = min_(
-            max_(earned + unearned, 0), p.need_standard.additional_person
+        first, second = co_resident_parent_indices(person, year)
+        unit = person.tax_unit.reference_entity.members_entity_id
+        own = dependent & (
+            ((first >= 0) & step[first] & (unit[first] == unit))
+            | ((second >= 0) & step[second] & (unit[second] == unit))
         )
-        dependent_income = person.tax_unit.sum(where(dependent, contribution, 0))
+        first_id = person("parent_1_id", year)
+        second_id = person("parent_2_id", year)
+        both_known = (first_id != 0) & (second_id != 0) & (first_id != second_id)
+        uncertain = person.tax_unit.any(dependent & ~own & ~both_known)
+
+        # Page 476 pools the children's income up to their combined share.
+        # Round money inputs to cents, leaving the share unrounded.
+        income = max_(earned + unearned, 0)
+        contribution = np.round(income.astype(np.float64), 2)
+        share = need.astype(np.float64) * person.tax_unit.sum(own) / size
+        children = person.tax_unit.sum(where(own, contribution, 0))
+        others = person.tax_unit.sum(where(dependent & ~own, contribution, 0))
+        # An unresolved dependent keeps the earlier trial budget for this unit.
+        previous = person.tax_unit.sum(
+            where(dependent, min_(income, p.need_standard.additional_person), 0)
+        )
         paid_out = person("child_support_expense", period, options=[DIVIDE]) + person(
             "alimony_expense", period, options=[DIVIDE]
         )
         wages = max_(earned - p.income.deductions.work_expense, 0)
-        surplus = wages + unearned - paid_out + dependent_income - need
+        net = wages + unearned - paid_out
+        surplus = where(
+            uncertain | (size == 1),
+            net + previous - need,
+            np.round(net.astype(np.float64), 2) + min_(children, share) + others - need,
+        )
         return where(step, max_(surplus, 0), 0)
