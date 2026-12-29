@@ -1,0 +1,1 @@
+Deducted child support that Vermont CCFAP caretakers pay regularly to other households, if it is entered as a verified monthly amount, as weekly, biweekly, semimonthly or monthly payments, or as a payment history (the `vt_ccfap_child_support_*` inputs), and excluded earnings of non-caretakers under age 18. Support entered only in `child_support_expense` is still not deducted.
