@@ -21,16 +21,26 @@ class tx_medicaid_family_medically_needy_income(Variable):
     )
 
     def formula(person, period, parameters):
-        year = period.this_year
-        # A-1341 step 3 applies regardless of age. The separate under-19
-        # rule in A-1359.1 determines whether the parents' incomes count.
-        in_parent_group = person("medicaid_claimed_by_parent_in_tax_unit", year) | (
-            person("medicaid_non_filer_child_age_eligible", year)
-            & person("medicaid_uses_non_filer_rules", year)
-            & person("medicaid_in_parent_household", year)
-        )
-        excluded = in_parent_group & ~person(
-            "medicaid_person_is_required_to_file", year
-        )
-        income = where(excluded, 0, person("medicaid_magi_person", period))
-        return max_(tx_medically_needy_budget(person, year, income), 0)
+        return default_income(person, period, parameters)
+
+
+def default_income(person, period, parameters):
+    year = period.this_year
+    # A-1341 step 3 applies regardless of age. The separate under-19
+    # rule in A-1359.1 determines whether the parents' incomes count.
+    in_parent_group = person("medicaid_claimed_by_parent_in_tax_unit", year) | (
+        person("medicaid_non_filer_child_age_eligible", year)
+        & person("medicaid_uses_non_filer_rules", year)
+        & person("medicaid_in_parent_household", year)
+    )
+    excluded = in_parent_group & ~person("medicaid_person_is_required_to_file", year)
+    income = where(excluded, 0, person("medicaid_magi_person", period))
+    return max_(tx_medically_needy_budget(person, period, income, parameters), 0)
+
+
+def current_income(person, period, parameters):
+    amount = person("tx_medicaid_family_medically_needy_income", period)
+    entered = person("tx_medicaid_family_medically_needy_income_entered", period)
+    if not entered.any():
+        return amount
+    return where(entered, amount, default_income(person, period, parameters))

@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.mbi_wpd._ny_mbi_wpd_budget import (
+    budget_income,
     monthly_limit,
     spouse_income,
 )
@@ -23,7 +24,9 @@ class ny_mbi_wpd_income_limit(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ny.hhs.medicaid.mbi_wpd
-        couple, _, _, _ = spouse_income(person, period)
+        couple, _, _, _ = spouse_income(
+            person, period, *budget_income(person, period, parameters)
+        )
         return monthly_limit(
             person, period, parameters, where(couple, 2, 1), p.income_limit
         )
