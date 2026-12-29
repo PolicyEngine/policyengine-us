@@ -106,6 +106,14 @@ def energy_assistance_counts(spm_unit, period):
     return answers[:, period.start.month - 1] == 1
 
 
+def total_billed(spm_unit, period, bills):
+    """The bills added up, where an account with a credit has no bill.
+
+    A credit on one account doesn't pay the bill of another.
+    """
+    return sum(max_(spm_unit(bill, period), 0) for bill in bills)
+
+
 def has_complete_utility_inputs(spm_unit, period, p):
     """Whether the entries let the rules on energy assistance, water and sewage and
     actual bills apply.
@@ -141,7 +149,7 @@ def has_full_year_of_entries(spm_unit, period):
     # Any of these bills may pay for heating or air conditioning. Neither a
     # fuel type nor a calculated false answers both questions.
     fuel = (
-        add(
+        total_billed(
             spm_unit,
             period,
             [

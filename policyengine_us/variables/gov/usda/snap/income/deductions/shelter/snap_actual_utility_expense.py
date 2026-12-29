@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
     has_complete_utility_inputs,
+    total_billed,
 )
 
 
@@ -32,11 +33,13 @@ class snap_actual_utility_expense(Variable):
         allowance_type = spm_unit("snap_utility_allowance_type", period)
         # The household qualifies for neither the standard nor the limited allowance.
         individual = allowance_type == allowance_type.possible_values.IUA
-        # Telephone has an allowance of its own.
-        other_bills = add(
+        # Telephone has an allowance of its own. Electricity is before subsidies,
+        # which can depend on SNAP.
+        bills = total_billed(
             spm_unit,
             period,
             [
+                "pre_subsidy_electricity_expense",
                 "gas_expense",
                 "bottled_gas_expense",
                 "fuel_oil_expense",
@@ -49,18 +52,14 @@ class snap_actual_utility_expense(Variable):
                 "trash_expense",
             ],
         )
-        # Electricity is before subsidies, which can depend on SNAP. The Georgia Power
-        # discount doesn't, so the household pays the bill less this discount. A credit
-        # on the electricity account doesn't pay the other bills.
-        electricity = max_(
-            spm_unit("pre_subsidy_electricity_expense", period)
-            - spm_unit("ga_power_iqd_spm_unit", period),
-            0,
-        )
+        # The household pays the electricity bill less this discount. Unlike other
+        # subsidies, the discount doesn't depend on SNAP, and it is never more than the
+        # bill.
+        discount = spm_unit("ga_power_iqd_spm_unit", period)
         complete = has_complete_utility_inputs(spm_unit, period, p)
         return (
             is_in(region, p.actual_expenses)
             * individual
             * complete
-            * (electricity + other_bills)
+            * (bills - discount)
         )
