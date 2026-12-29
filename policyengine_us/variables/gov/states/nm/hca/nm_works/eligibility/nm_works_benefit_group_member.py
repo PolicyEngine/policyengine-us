@@ -41,7 +41,9 @@ class nm_works_benefit_group_member(Variable):
     definition_period = MONTH
     reference = "https://www.srca.nm.gov/parts/title08/08.102.0400.html"
     documentation = (
-        "Enter the roster directly when links cannot establish participation. "
+        "A linked grandparent and that grandparent's spouse are outside the "
+        "case while the child's adult parent lives there. Enter the roster "
+        "directly to settle participation in other unresolved homes. "
         "A pregnancy-only "
         "group includes the applicant and the co-resident, attested father "
         "of the unborn child when he is present in the SPM unit."
@@ -63,8 +65,23 @@ class nm_works_benefit_group_member(Variable):
             person, year
         )
         first, second = co_resident_parent_indices(person, year)
-        unresolved = person.spm_unit.any(child & (first < 0) & (second < 0))
-        outside = grandparent & adult & ~parent & ~child & ~unlinked & ~unresolved
+        unit = person.spm_unit
+        units = unit.reference_entity.members_entity_id
+        linked = ((first >= 0) & (units[first] == units)) | (
+            (second >= 0) & (units[second] == units)
+        )
+        # 8.102.400.11(B) applies to the relative and their spouse together.
+        relative = adult & ~parent & ~child & ~unlinked
+        couple = person.marital_unit
+        spouse = (
+            (couple.nb_persons() == 2)
+            & (couple.min(units) == couple.max(units))
+            & couple.any(grandparent & relative)
+        )
+        outside = relative & (grandparent | spouse)
+        unresolved = unit.any(
+            (child & ~linked & ~counted_child) | (adult & ~parent & ~child & ~outside)
+        )
 
         # 8.102.400.8 NMAC excludes undocumented participants. Keep the
         # existing case if exclusion could also discard parental support.
@@ -74,10 +91,9 @@ class nm_works_benefit_group_member(Variable):
             cash = add(
                 person, year, ["bank_account_assets", "stock_assets", "bond_assets"]
             )
-            unit = person.spm_unit
             known_cash = unit("spm_unit_cash_assets", year) == unit.sum(cash)
             no_support = no_parental_support(person, period, cash)
-            outside = known_cash & (outside | (undocumented & no_support))
+            outside = ~unresolved & known_cash & (outside | (undocumented & no_support))
         pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
         return where(
             pregnancy_only,
