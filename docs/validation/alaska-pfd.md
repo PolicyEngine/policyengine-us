@@ -173,9 +173,13 @@ could be the parent whose ID was omitted.
 ### Foreign-born adoptees
 
 Enter `adopted_this_year` as true for the year of adoption. The immigration
-timing exception has no two-year limit. The model checks the dividend year
-and the preceding 18 years, regardless of current age. It applies the same
-parent rules as for a qualifying-year birth. When the exception applies,
+timing exception has no stated time limit. From 2026, the model checks each
+person's explicit true annual entries through the dividend year. A 2007
+adoption can therefore qualify in 2026. False, missing, carried and future
+values do not establish adoption. AS 43.23.005(c) concerns births and sets
+no adoption cutoff. The model continues to include adoptees who are now
+adults, although the regulation does not clarify their treatment. It uses
+the same parent rules as for a qualifying-year birth. When the exception applies,
 the prior year's status cannot disqualify the adoptee, who must still have
 an eligible status in the dividend year. [15 AAC 23.154(f), printed p. 56](https://pfd.alaska.gov/docs/permanentfunddividendlibraries/statutes-and-regulations/2023-statutes-and-regulations.pdf?sfvrsn=70043cac_1#page=62)
 

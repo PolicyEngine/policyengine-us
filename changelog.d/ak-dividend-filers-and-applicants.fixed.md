@@ -9,3 +9,8 @@ Documented and tested `takes_up_ak_permanent_fund_dividend_if_eligible: false`
 for nonapplicants. It removes $1,702 in 2024 and $1,200 in 2026 from gross
 income. Overriding only the regular dividend leaves energy relief in place.
 Filing and application examples do not change calculations for identical inputs.
+
+From 2026, a true adoption entry through the dividend year can waive only
+the prior immigration status test under 15 AAC 23.154(f). With a qualifying
+parent, the person adopted in 2007 gains $1,200 in 2026. The model still
+includes adult adoptees, whose treatment remains uncertain.

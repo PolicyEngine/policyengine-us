@@ -687,8 +687,10 @@
     households:
       home_0: {members: [parent, recent, boundary, earlier], state_code: {2025: AK, 2026: AK}}
   output:
-    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 0]
-    ak_energy_relief: [200, 200, 200, 0]
+    # 15 AAC 23.154(f) sets no cutoff. All three adoptees qualify
+    # through the parent, so 4 × ($1,000 + $200) = $4,800.
+    ak_permanent_fund_dividend: [1_000, 1_000, 1_000, 1_000]
+    ak_energy_relief: [200, 200, 200, 200]
 
 - name: False adoption does not waive the status test
   period: 2026
@@ -811,3 +813,61 @@
   output:
     ak_permanent_fund_dividend: 1_000
     ak_energy_relief: 200
+
+- name: Adoption timing in 2026 with record and missing entries
+  period: 2026
+  input:
+    people:
+      parent_record: {age: 45, person_id: 1, employment_income: 30000, immigration_status: CITIZEN}
+      child_record:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+        adopted_this_year: {2007: true}
+      parent_missing: {age: 45, person_id: 3, employment_income: 30000, immigration_status: CITIZEN}
+      child_missing:
+        age: 20
+        person_id: 4
+        parent_1_id: 3
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+    households:
+      home_record: {members: [parent_record, child_record], state_code: {2025: AK, 2026: AK}}
+      home_missing: {members: [parent_missing, child_missing], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1000, 1000, 1000, 0]
+    ak_energy_relief: [200, 200, 200, 0]
+
+- name: Adoption timing in 2026 with false record entries
+  period: 2026
+  input:
+    people:
+      parent_false_record: {age: 45, person_id: 1, employment_income: 30000, immigration_status: CITIZEN}
+      child_false_record:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+        adopted_this_year: {2007: false, 2025: false, 2026: false}
+    households:
+      home_false_record: {members: [parent_false_record, child_false_record], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1000, 0]
+    ak_energy_relief: [200, 0]
+
+- name: Adoption timing in 2026 with future entries
+  period: 2026
+  input:
+    people:
+      parent_future: {age: 45, person_id: 1, employment_income: 30000, immigration_status: CITIZEN}
+      child_future:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: {2025: PAROLED_ONE_YEAR, 2026: LEGAL_PERMANENT_RESIDENT}
+        adopted_this_year: {2027: true}
+    households:
+      home_future: {members: [parent_future, child_future], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_permanent_fund_dividend: [1000, 0]
+    ak_energy_relief: [200, 0]

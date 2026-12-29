@@ -85,8 +85,9 @@ class ak_permanent_fund_dividend_eligible(Variable):
         "linked ineligible parent rules out the child only if no other adult "
         "qualifies. With two linked parents, at least one must qualify. "
         "The same parent rules apply to the immigration timing exception for "
-        "adoptees. It has no two-year limit. The model checks the dividend "
-        "year and 18 preceding years, regardless of current age. "
+        "adoptees. Under 15 AAC 23.154(f), a true annual adoption input "
+        "through the dividend year can waive only the prior status test. "
+        "The model continues to apply this to adults regardless of age. "
         "Use takes_up_ak_permanent_fund_dividend_if_eligible for requirements "
         "such as applying, full-year residence, and allowable absences. "
         "See docs/validation/alaska-pfd.md."
@@ -145,10 +146,15 @@ class ak_permanent_fund_dividend_eligible(Variable):
         )
         ordinary = eligible_base & status_in_qualifying_year
         adopted = np.zeros(person.count, dtype=bool)
-        # 15 AAC 23.154(f) has no two-year limit. Look back through
-        # childhood, including the dividend year and 18 preceding years.
-        for offset in range(19):
-            year = period.offset(-offset)
+        # 15 AAC 23.154(f) sets no adoption cutoff. Check exact visible
+        # inputs so a calculated or carried value cannot establish adoption.
+        holder = simulation.get_holder("adopted_this_year")
+        years = {
+            year
+            for _, year in holder.get_known_branch_periods()
+            if year.unit == YEAR and year.size == 1 and year.start <= period.start
+        }
+        for year in years:
             if has_input_for_period(simulation, "adopted_this_year", year):
                 adopted |= person("adopted_this_year", year)
         # Adoption waives only the timing test, not the current status test.
