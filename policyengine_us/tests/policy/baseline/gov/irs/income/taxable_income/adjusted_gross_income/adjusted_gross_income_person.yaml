@@ -196,7 +196,7 @@
       filer: {age: 40, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 150_000}
       spouse: {age: 38, is_tax_unit_dependent: false, taxable_interest_income: 12_000}
       other: {age: 40, is_tax_unit_head: true, is_tax_unit_dependent: false, employment_income: 150_000}
-      partner: {age: 38, is_tax_unit_spouse: true, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, taxable_interest_income: 12_000}
+      partner: {age: 38, is_tax_unit_spouse: true, is_tax_unit_dependent: false, taxable_interest_income: 12_000}
     tax_units:
       first: {members: [filer, spouse]}
       second: {members: [other, partner]}
