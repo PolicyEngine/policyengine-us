@@ -10,6 +10,7 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    linked_child_count,
 )
 
 
@@ -53,17 +54,41 @@ def _with_eligible_parent(person, period, eligible, eligible_through_parent):
         (second_id != 0) & (second_id != first_id) & (second < 0)
     )
     one_parent = (first >= 0) ^ (second >= 0)
-    eligible_adult = eligible & (person("age", period) >= 18)
+    minor = person("age", period) < 18
+    eligible_adult = eligible & ~minor
     another_adult = person.household.sum(eligible_adult) > eligible_adult
     unknown = ~has_parent_ids(person, period) | unmatched | (one_parent & another_adult)
     eligible = eligible | (eligible_through_parent & unknown)
 
-    # Follow linked parents until no more children qualify. A chain of links
-    # must start with a person who is independently eligible.
+    # A minor's remaining count must cover every possible child. Include
+    # children with no links, but exclude the parent and children already
+    # linked to that parent. A repeated ID occupies just one slot.
+    remaining = person("own_children_in_household", period) - linked_child_count(
+        person, period
+    )
+    open_slot = minor & ((first_id == 0) | (second_id == 0) | (first_id == second_id))
+    possible = (
+        person.household.sum(open_slot)
+        - open_slot
+        - linked_child_count(person, period, open_slot)
+    )
+    identified = minor & (remaining > 0) & (remaining >= possible)
+    missing_parent = one_parent & open_slot & ~unmatched
+    known = np.maximum(first, second)
+
+    # A chain may start with an independently eligible applicant or one
+    # admitted because a parent's status is unknown.
     while True:
         parent_eligible = ((first >= 0) & eligible[first]) | (
             (second >= 0) & eligible[second]
         )
+        younger_parent = eligible & identified
+        another_parent = (
+            person.household.sum(younger_parent)
+            - younger_parent
+            - younger_parent[known]
+        ) > 0
+        parent_eligible |= missing_parent & another_parent
         newly_eligible = eligible_through_parent & parent_eligible & ~eligible
         if not newly_eligible.any():
             return eligible
@@ -82,8 +107,9 @@ class ak_permanent_fund_dividend_eligible(Variable):
         "qualifying year disqualifies a child. For a qualifying-year birth, "
         "count distinct nonzero parent IDs within the household. No ID or a "
         "parent living elsewhere leaves the child's result unchanged. One "
-        "linked ineligible parent rules out the child only if no other adult "
-        "qualifies. With two linked parents, at least one must qualify. "
+        "linked ineligible parent rules out the child unless another adult "
+        "qualifies or an eligible minor's remaining own-child count identifies "
+        "the child. With two linked parents, at least one must qualify. "
         "The same parent rules apply to the immigration timing exception for "
         "adoptees. Under 15 AAC 23.154(f), a true annual adoption input "
         "through the dividend year can waive only the prior status test. "

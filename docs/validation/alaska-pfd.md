@@ -166,9 +166,16 @@ For a child born in the qualifying year, no ID or an ID that matches nobody
 in the home leaves the child's own result unchanged. This includes a parent
 living elsewhere, even if that parent appears in another household in the
 same calculation. With two linked parents, one must qualify. One linked
-parent who fails the tests rules out the baby only if nobody else aged 18
-or older in the home qualifies independently. Another qualifying adult
-could be the parent whose ID was omitted.
+parent who fails the tests leaves open the possibility that another
+independently eligible adult in the home is the missing parent.
+
+A qualifying parent under 18 can also establish the link. If a 17-year-old
+reports one `own_children_in_household` and the baby is the only possible
+unlinked child, the baby qualifies. An older child already linked to that
+parent uses up the count. If two children could fill one place, the model
+cannot choose. Without a count, the same teenager could be an uncle.
+Supply the missing parent ID to resolve ambiguity or identify a parent in
+another home. A nonresident parent's eligibility remains unknown.
 
 ### Foreign-born adoptees
 

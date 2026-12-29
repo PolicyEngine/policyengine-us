@@ -14,3 +14,9 @@ From 2026, a true adoption entry through the dividend year can waive only
 the prior immigration status test under 15 AAC 23.154(f). With a qualifying
 parent, the person adopted in 2007 gains $1,200 in 2026. The model still
 includes adult adoptees, whose treatment remains uncertain.
+
+A baby with one ineligible linked parent gains $1,200 in 2026 when an
+eligible 17-year-old's remaining own-child count identifies the baby.
+Supply the other parent ID directly when counts are ambiguous or a parent
+lives elsewhere. For allowable absences during study or service, record
+Alaska residence under AS 43.23.008.
