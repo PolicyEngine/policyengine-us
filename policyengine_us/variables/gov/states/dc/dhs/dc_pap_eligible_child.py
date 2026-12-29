@@ -24,9 +24,12 @@ class dc_pap_eligible_child(Variable):
         year = period.this_year
         # The policy manual counts an ordinary high school program as full time.
         # So only an entry for the student makes the attendance part time.
-        full_time = person("is_full_time_student", year) | ~entered_for(
-            person, "is_full_time_student", year
-        )
+        entered = entered_for(person, "is_full_time_student", year)
+        if has_input_for_period(person.simulation, "is_full_time_student", year):
+            # Without an entry on any person's row, the values come from a chart
+            # or were set later, and then they cover everybody.
+            entered |= not entered.any()
+        full_time = person("is_full_time_student", year) | ~entered
         annual_status = (
             person("is_in_secondary_school", year)
             & full_time

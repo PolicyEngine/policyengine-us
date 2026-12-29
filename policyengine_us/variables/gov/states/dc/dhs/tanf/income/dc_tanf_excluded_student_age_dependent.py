@@ -1,6 +1,26 @@
 from policyengine_us.model_api import *
 
 
+def outside_unit_by_student_age(person, period, parameters):
+    """A dependent of student age who is no qualifying child, parent or applicant.
+
+    dc_tanf_is_assistance_unit_member reads this too, so it can't read a variable
+    that asks who is in the unit.
+    """
+    p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
+    age = person("age_in_month", period)
+    student_age = (age >= p.minor_child) & (age < p.student_dependent)
+    return (
+        student_age
+        & person("is_tax_unit_dependent", period)
+        & person("dc_tanf_immigration_status_eligible_person", period)
+        & ~person("dc_pap_eligible_child", period)
+        & ~person("dc_gac_eligible_child", period)
+        & ~person("is_pregnant", period)
+        & ~person("is_parent", period)
+    )
+
+
 class dc_tanf_excluded_student_age_dependent(Variable):
     value_type = bool
     entity = Person
@@ -10,16 +30,4 @@ class dc_tanf_excluded_student_age_dependent(Variable):
     defined_for = "dc_tanf_immigration_status_eligible_person"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
-        age = person("age_in_month", period)
-        student_age = (age >= p.minor_child) & (age < p.student_dependent)
-        dependent = person("is_tax_unit_dependent", period)
-        eligible_child = person("dc_pap_eligible_child", period)
-        eligible_for_tanf = person("dc_tanf_demographic_eligible_person", period)
-        eligible_for_gac = person("dc_gac_eligible_child", period)
-        parent = person("is_parent", period)
-        return (
-            student_age
-            & dependent
-            & ~(eligible_child | eligible_for_tanf | eligible_for_gac | parent)
-        )
+        return outside_unit_by_student_age(person, period, parameters)
