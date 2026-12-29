@@ -3578,3 +3578,135 @@
   output:
     # 12 x 425 or 425 + 11 x (425 - 300).
     nj_wfnj: [5_100, 1_800]
+
+- name: A confirmed stranger cannot claim a secondary pupil
+  period: 2026
+  input:
+    people:
+      a: {age: 39}
+      a1: {age: 16, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+      b: {age: 39}
+      b1: {age: 16, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+    marital_units:
+      a: {members: [a]}
+      a1: {members: [a1]}
+      b: {members: [b]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    spm_units:
+      a: {members: [a, a1]}
+      b: {members: [b, b1]}
+    households:
+      a: {members: [a, a1], state_code: NJ}
+      b: {members: [b, b1], state_code: NJ}
+  output:
+    # 2.7(a)1 excludes the confirmed stranger. The other family keeps 12 x 425.
+    nj_wfnj: [0, 5_100]
+
+- name: A confirmed stranger cannot qualify a couple
+  period: 2026
+  input:
+    people:
+      a: {age: 39}
+      a_spouse: {age: 40}
+      a1: {age: 16, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+      b: {age: 39}
+      b_spouse: {age: 40}
+      b1: {age: 16, is_in_secondary_school: true, weekly_hours_worked_before_lsr: 8, tanf_gross_earned_income: {2026-07: 600}}
+    marital_units:
+      a: {members: [a, a_spouse]}
+      a1: {members: [a1]}
+      b: {members: [b, b_spouse]}
+      b1: {members: [b1]}
+    tax_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+    spm_units:
+      a: {members: [a, a_spouse, a1]}
+      b: {members: [b, b_spouse, b1]}
+    households:
+      a: {members: [a, a_spouse, a1], state_code: NJ}
+      b: {members: [b, b_spouse, b1], state_code: NJ}
+  output:
+    # 2.7(a)1 excludes the confirmed stranger. The other family keeps 12 x 559.
+    nj_wfnj: [0, 6_708]
+
+- name: A confirmed stranger before a child with default relationships
+  period: 2026
+  input:
+    people:
+      stranger: {age: 39}
+      stranger1: {age: 8, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true}
+      default: {age: 39}
+      default1: {age: 8}
+    marital_units:
+      stranger: {members: [stranger]}
+      stranger1: {members: [stranger1]}
+      default: {members: [default]}
+      default1: {members: [default1]}
+    tax_units:
+      stranger: {members: [stranger, stranger1]}
+      default: {members: [default, default1]}
+    spm_units:
+      stranger: {members: [stranger, stranger1]}
+      default: {members: [default, default1]}
+    households:
+      stranger: {members: [stranger, stranger1], state_code: NJ}
+      default: {members: [default, default1], state_code: NJ}
+  output:
+    # Only the second family gets 12 x 425.
+    nj_wfnj: [0, 5_100]
+
+- name: A confirmed stranger after a child with default relationships
+  period: 2026
+  input:
+    people:
+      default: {age: 39}
+      default1: {age: 8}
+      stranger: {age: 39}
+      stranger1: {age: 8, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true}
+    marital_units:
+      default: {members: [default]}
+      default1: {members: [default1]}
+      stranger: {members: [stranger]}
+      stranger1: {members: [stranger1]}
+    tax_units:
+      default: {members: [default, default1]}
+      stranger: {members: [stranger, stranger1]}
+    spm_units:
+      default: {members: [default, default1]}
+      stranger: {members: [stranger, stranger1]}
+    households:
+      default: {members: [default, default1], state_code: NJ}
+      stranger: {members: [stranger, stranger1], state_code: NJ}
+  output:
+    # Only the first family gets 12 x 425.
+    nj_wfnj: [5_100, 0]
+
+- name: Support for another child cannot qualify a stranger
+  period: 2026
+  input:
+    people:
+      stranger: {age: 39, pension_income: 3_600, child_support_expense: 1_440}
+      stranger1: {age: 8, is_related_to_head_or_spouse: false, nj_wfnj_no_qualifying_caretaker: true}
+      parent: {age: 39, pension_income: 3_600, child_support_expense: 1_440, own_children_in_household: 1}
+      parent1: {age: 8}
+    marital_units:
+      stranger: {members: [stranger]}
+      stranger1: {members: [stranger1]}
+      parent: {members: [parent]}
+      parent1: {members: [parent1]}
+    tax_units:
+      stranger: {members: [stranger, stranger1]}
+      parent: {members: [parent, parent1]}
+    spm_units:
+      stranger: {members: [stranger, stranger1]}
+      parent: {members: [parent, parent1]}
+    households:
+      stranger: {members: [stranger, stranger1], state_code: NJ}
+      parent: {members: [parent, parent1], state_code: NJ}
+  output:
+    # Only the parent gets 12 x (425 - 300 + 120).
+    nj_wfnj: [0, 2_940]
