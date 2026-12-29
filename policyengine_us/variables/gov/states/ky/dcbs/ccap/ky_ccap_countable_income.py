@@ -18,6 +18,13 @@ class ky_ccap_countable_income(Variable):
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7",
     )
 
+    # Preserve the earlier model for months before June 2019.
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ky.dcbs.ccap.income.countable_income
+        gross = add(spm_unit, period, p.sources)
+        child_support = add(spm_unit, period, ["child_support_expense"])
+        return max_(0, gross - child_support)
+
     def formula_2019_05_31(spm_unit, period, parameters):
         # Section 8(2): gross income received or anticipated by the applicant
         # and responsible adult, from the counted sources (Section 8(2), (4)).

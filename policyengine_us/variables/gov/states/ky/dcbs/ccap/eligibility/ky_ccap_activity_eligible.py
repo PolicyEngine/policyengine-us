@@ -17,6 +17,32 @@ class ky_ccap_activity_eligible(Variable):
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=5",
     )
 
+    # Preserve the earlier model for months before June 2019.
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.ky.dcbs.ccap.eligibility
+        person = spm_unit.members
+        is_caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
+        hours = person("weekly_hours_worked_before_lsr", period.this_year)
+        num_caretakers = spm_unit.sum(is_caretaker)
+        caretaker_hours = hours * is_caretaker
+        total_hours = spm_unit.sum(caretaker_hours)
+
+        single_parent_eligible = total_hours >= p.single_parent_activity_hours
+        min_caretaker_hours = spm_unit.min(where(is_caretaker, hours, np.inf))
+        couple_eligible = (total_hours >= p.couple_activity_hours) & (
+            min_caretaker_hours >= p.min_secondary_worker_hours
+        )
+        work_eligible = where(
+            num_caretakers >= 2, couple_eligible, single_parent_eligible
+        )
+        is_tanf = spm_unit("is_tanf_enrolled", period)
+        is_protection_permanency = spm_unit.any(
+            person("is_in_foster_care", period)
+            | person("receives_or_needs_protective_services", period.this_year)
+        )
+        fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
+        return is_tanf | work_eligible | is_protection_permanency | fallback
+
     def formula_2019_05_31(spm_unit, period, parameters):
         # 922 KAR 2:160 Section 4(1): a single parent must work an average of at
         # least 20 hours per week; a couple must work an average of at least 40
