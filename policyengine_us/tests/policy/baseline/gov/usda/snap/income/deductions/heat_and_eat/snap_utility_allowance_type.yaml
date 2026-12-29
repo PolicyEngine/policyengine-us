@@ -1077,7 +1077,7 @@
       2026-01: [405, 358, 358]
 
 # Before the 2025 limit, Georgia gave the allowance to any household with the
-# assistance. A household certified before November 1, 2025 keeps it until its next
+# assistance. A household certified before July 4, 2025 keeps it until its next
 # recertification.
 - name: Georgia, energy assistance gives a renter without disability benefits the heating allowance in 2025
   period: 2025
@@ -1101,9 +1101,10 @@
       2025-12: 405
 
 # Georgia certified these households for 12 months at most, so a period that began
-# before November 1, 2025 ends by September 2026. From October 2026 the assistance
-# counts only with an elderly or disabled member.
-- name: Georgia, the allowance for energy assistance without an elderly or disabled member ends after September 2026
+# before July 4, 2025 ends by June 2026. From July 2026 the assistance counts only with
+# an elderly or disabled member. The model uses the law's date, not the November 1, 2025
+# date in Georgia's manual.
+- name: Georgia, the allowance for energy assistance without an elderly or disabled member ends after June 2026
   period: 2026
   input:
     age: [40, 40]
@@ -1118,8 +1119,8 @@
   output:
     has_snap_elderly_disabled_member: [false, true]
     snap_utility_allowance_type:
-      2026-09: [SUA, SUA]
-      2026-10: [LUA, SUA]
+      2026-06: [SUA, SUA]
+      2026-07: [LUA, SUA]
 
 # Georgia leaves out only the share of an actual bill paid by a member who can't get
 # SNAP (section 3635). The heating allowance from energy assistance stays whole.

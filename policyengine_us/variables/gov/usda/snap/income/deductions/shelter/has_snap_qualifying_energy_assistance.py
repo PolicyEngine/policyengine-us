@@ -26,10 +26,7 @@ class has_snap_qualifying_energy_assistance(Variable):
         "elderly or disabled member, an entry doesn't replace that condition."
         " Georgia gives the allowance at an application or recertification in the "
         "month of a payment or the 12 months after it: enter true for the months of "
-        "such a certification period. There, from August 2025 to September 2026, an "
-        "entry of true for a household without an elderly or disabled member is only "
-        "for one that was certified before November 1, 2025. "
-        "Georgia applies its rules without a full year of entries, so a missing month "
+        "such a certification period. Georgia applies its rules without a full year of entries, so a missing month "
         "counts as false there, and a member who can't get SNAP because of "
         "immigration status changes nothing (full_year_entries_required)."
     )

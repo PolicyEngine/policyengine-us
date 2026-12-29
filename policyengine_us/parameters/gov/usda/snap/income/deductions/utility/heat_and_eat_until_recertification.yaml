@@ -6,20 +6,16 @@ values:
   2010-01-01: []
   # Since this date, the law asks for an elderly or disabled member
   # (heat_and_eat_requires_elderly_disabled.yaml). The federal notice of August 29, 2025
-  # applies that to a household that was certified before at its next recertification.
-  # Georgia's manual asks for the member from November 1, 2025 (MT-85), so a household
-  # certified before that date was certified under the earlier rule.
+  # applies that to a new application at once, and to a household that was certified
+  # before at its next recertification. Georgia's manual asks for the member only from
+  # November 1, 2025 (MT-85); the model uses the law's date for Georgia too.
   2025-07-04:
     - GA
     - KY
-  # Kentucky certifies these households for 12 months at most (MS 6600). So June 2026 is
-  # the last month of a period that was certified before July 4, 2025.
-  2026-07-01:
-    - GA
-  # Georgia certified these households for 12 months (Chart 3105.1, MT-82), or 4 months
-  # with an able-bodied adult without dependents. So September 2026 is the last month of a
-  # period that was certified before November 1, 2025.
-  2026-10-01: []
+  # Georgia (Chart 3105.1, MT-82) and Kentucky (MS 6600) certify these households for 12
+  # months at most. So June 2026 is the last month of a period that was certified before
+  # July 4, 2025.
+  2026-07-01: []
 metadata:
   unit: list
   period: month

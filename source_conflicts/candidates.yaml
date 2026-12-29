@@ -42712,3 +42712,45 @@ candidates:
     prs: []
   state: unreviewed
   note: Section 32(f) has the credit determined under tables, so PolicyEngine gives at least $1 in the final phase-out below the income limit.
+- id: us-ga:snap-energy-assistance-sua-implementation-date
+  program: snap
+  years:
+    from: 2025
+    to: 2026
+    type: calendar
+  question: Does a Georgia SNAP household without an elderly or disabled member stop getting the heating and cooling
+    allowance for energy assistance alone from July 4, 2025, or from Georgia's November 1, 2025 manual date?
+  sources:
+  - kind: statute
+    citation: P.L. 119-21, section 10103(a), amending 7 U.S.C. 2014(e)(6)(C)(iv)(I)
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - kind: guidance
+    citation: USDA FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Treatment of Energy Assistance
+      Payments, August 29, 2025 (archived February 21, 2026)
+    url: https://web.archive.org/web/20260221193826/https://www.fns.usda.gov/snap/admin/energy-assistance-payments
+  - kind: manual
+    citation: Georgia SNAP Policy Manual, section 3617 (MT-84, October 2025)
+    url: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/173b090e838b39825b134ae7b83342618b824938/modules/snap/pages/3617.adoc#L181
+  - kind: manual
+    citation: Georgia SNAP Manual Transmittal 85, effective November 1, 2025 (PDF page 3)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-85.pdf#page=3
+  readings:
+    statute: 'Section 10103(a) inserts "with an elderly or disabled member" after "households" and has no later effective
+      date, so it applies from enactment on July 4, 2025. FNS: "State agencies must apply these policies to new applicants
+      at initial certification immediately", and to an ongoing household at its next recertification at the latest.'
+    other: 'Until November 1, 2025, Georgia''s manual gives the allowance to any household that "received a low-income
+      energy assistance payment (LIHEAP) in the last 12 months at the current address". MT-85 adds the elderly or disabled
+      member from that date.'
+  example: A Georgia renter of 40 without a disability, with heat in the rent, telephone and water bills, and LIHEAP in
+    the last 12 months, applies in September 2025. In October 2025 the household gets the $358 limited allowance under
+    the statute, which PE-US follows, and the $405 heating and cooling allowance under Georgia's manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/heat_and_eat_until_recertification.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/heat_and_eat_requires_elderly_disabled.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12418
+  state: ruled
+  note: PolicyEngine ruled on 2026-12-28 to follow the statute. Georgia households certified before July 4, 2025 keep
+    the allowance until their next recertification, through June 2026 at the latest under Georgia's 12-month periods.

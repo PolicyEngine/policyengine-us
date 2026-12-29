@@ -31,8 +31,9 @@ GA:
   2010-01-01: false
   # 2015-10-01 is the first fiscal year researched for Georgia's utility allowances, not a
   # sourced date. The participant guide of April 12, 2010 already gives the allowance to
-  # a household with energy assistance (LIHEAP) in the last 12 months. The manual adds the
-  # elderly or disabled member from November 1, 2025 (MT-85), and keeps the payment of
+  # a household with energy assistance (LIHEAP) in the last 12 months. The elderly or
+  # disabled member applies from July 4, 2025 (heat_and_eat_requires_elderly_disabled),
+  # and Georgia's manual adds it from November 1, 2025 (MT-85). Both keep the payment of
   # more than $20 a year.
   2015-10-01: true
 GU:
