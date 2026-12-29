@@ -1,11 +1,13 @@
 description: Louisiana pays no Family Independence Temporary Assistance Program grant when the rounded-down deficit is below this amount, though the assistance unit remains FITAP eligible.
 values:
-  2023-01-01: 10
+  1999-12-20: 10
 metadata:
   unit: currency-USD
   period: month
   label: Louisiana FITAP minimum payment
   reference:
+    - title: Louisiana Administrative Code Title 67, Part III, §1211 (Louisiana Register, December 20, 1999, page 2447)
+      href: https://www.doa.la.gov/media/gvbfvsfx/9912.pdf#page=77
     - title: Louisiana DCFS Economic Stability Manual B-640-FITAP Income Limits, B-641-1-FITAP (Determination of Eligibility and Grant Amount)
       href: https://public.powerdms.com/LADCFS/documents/398921
     - title: Louisiana Administrative Code Title 67, Part III, Section 1229

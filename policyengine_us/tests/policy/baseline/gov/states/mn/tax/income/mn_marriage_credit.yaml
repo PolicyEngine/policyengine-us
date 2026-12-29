@@ -232,3 +232,73 @@
     # At the top rate the tax difference equals twice the single bracket
     # offsets minus the joint bracket offsets. It is below the $1,894 cap.
     mn_marriage_credit: 1_893.73
+
+# Tax on the couple's income, less the single tax on the lower earner's part
+# and on the rest. Through 2018 the lower earner's part is income less half the
+# joint standard deduction and one exemption (2018 Minn. Stat. 290.0675,
+# subd. 1(d)): 10,650 in 2018 (Schedule M1MA, line 11).
+- name: Minnesota marriage credit in 2018
+  period: 2018
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a0: {age: 40, employment_income: 70_000}
+      b0: {age: 40, employment_income: 60_000}
+      a1: {age: 40, employment_income: 70_000}
+      b1: {age: 40, employment_income: 20_000}
+      a2: {age: 40, employment_income: 600_000}
+      b2: {age: 40, employment_income: 500_000}
+    tax_units:
+      t0: {members: [a0, b0], filing_status: JOINT}
+      t1: {members: [a1, b1], filing_status: JOINT}
+      t2: {members: [a2, b2], filing_status: JOINT}
+    households:
+      h0: {members: [a0, b0], state_code: MN}
+      h1: {members: [a1, b1], state_code: MN}
+      h2: {members: [a2, b2], state_code: MN}
+  output:
+    # First couple: 130,000 - 13,000 - 8,300 = 108,700 taxable, 7,019.91 of
+    # tax. 60,000 - 10,650 = 49,350 gives 3,039.05 and 59,350 gives 3,744.05.
+    # For the third the difference is 2 * 4,321.00 - 7,180.48, which line 20
+    # rounds to its maximum of 1,462.
+    mn_marriage_credit: [236.81, 0.00, 1461.53]
+
+- name: Minnesota marriage credit in 2017
+  period: 2017
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a0: {age: 40, employment_income: 70_000}
+      b0: {age: 40, employment_income: 60_000}
+      a1: {age: 40, employment_income: 600_000}
+      b1: {age: 40, employment_income: 500_000}
+    tax_units:
+      t0: {members: [a0, b0], filing_status: JOINT}
+      t1: {members: [a1, b1], filing_status: JOINT}
+    households:
+      h0: {members: [a0, b0], state_code: MN}
+      h1: {members: [a1, b1], state_code: MN}
+  output:
+    # 6,350 + 4,050 = 10,400 comes off the lower earner's income. Line 19
+    # rounds the largest difference to 1,433.
+    mn_marriage_credit: [232.39, 1432.99]
+
+- name: Minnesota marriage credit in 2019
+  period: 2019
+  absolute_error_margin: 0.02
+  input:
+    people:
+      a0: {age: 40, employment_income: 70_000}
+      b0: {age: 40, employment_income: 60_000}
+      a1: {age: 40, employment_income: 600_000}
+      b1: {age: 40, employment_income: 500_000}
+    tax_units:
+      t0: {members: [a0, b0], filing_status: JOINT}
+      t1: {members: [a1, b1], filing_status: JOINT}
+    households:
+      h0: {members: [a0, b0], state_code: MN}
+      h1: {members: [a1, b1], state_code: MN}
+  output:
+    # From 2019 only half the standard deduction, 12,200, comes off. Line 19
+    # rounds the largest difference to 1,508.
+    mn_marriage_credit: [206.92, 1507.62]

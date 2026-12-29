@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class is_medicaid_caretaker_of_dependent_child(Variable):
@@ -11,7 +14,10 @@ class is_medicaid_caretaker_of_dependent_child(Variable):
         "of whether the child is deprived of parental support. The parent "
         "and caretaker relative group (42 CFR 435.110) and the medically "
         "needy parent group (42 CFR 435.310) each apply their own "
-        "deprivation rule to this relationship."
+        "deprivation rule to this relationship. Nationwide, a dependent "
+        "named as a parent by a qualifying child at home can be a caretaker "
+        "even across tax units. The link is a proxy for primary care, "
+        "which a tax return alone cannot establish."
     )
     definition_period = YEAR
     reference = (
@@ -30,7 +36,7 @@ class is_medicaid_caretaker_of_dependent_child(Variable):
         # required to" claim the child (also Missouri DSS § 1805.030.10.25).
         # The model assigns tax-unit dependency from living arrangements
         # rather than actual filing, so non-filer caretakers are captured;
-        # kinship itself is not encoded, so an unrelated filer who claims a
+        # without parent links, an unrelated filer who claims a
         # child is indistinguishable from a caretaker relative. That matches
         # the definition in states electing the 42 CFR 435.4 paragraph (3)
         # option to include any adult who lives with the child and assumes
@@ -39,7 +45,8 @@ class is_medicaid_caretaker_of_dependent_child(Variable):
         is_dependent = person("is_tax_unit_dependent", period)
         is_dependent_child = person("is_medicaid_dependent_child", period)
         has_dependent_child_in_tax_unit = person.tax_unit.sum(is_dependent_child) > 0
-        # A person claimed as a tax dependent is not the caretaker filer,
-        # even if the spouse-inference formula ranks an adult dependent as
-        # the tax-unit spouse.
-        return is_head_or_spouse & ~is_dependent & has_dependent_child_in_tax_unit
+        filer = is_head_or_spouse & ~is_dependent & has_dependent_child_in_tax_unit
+        # A dependent needs a co-resident child's parent link, even when
+        # inferred to be the tax-unit spouse.
+        named_parent = linked_child_count(person, period, is_dependent_child) > 0
+        return filer | (is_dependent & named_parent)

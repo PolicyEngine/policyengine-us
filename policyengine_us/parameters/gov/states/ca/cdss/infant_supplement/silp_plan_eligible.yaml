@@ -1,0 +1,11 @@
+description: California allows a parenting support plan increase in supervised independent living placements.
+values:
+  0001-01-01: false
+  2015-07-01: true
+metadata:
+  unit: bool
+  period: month
+  label: California supervised independent living plan increase in effect
+  reference:
+    - title: California Department of Social Services All County Letter 15-67
+      href: https://www.cdss.ca.gov/lettersnotices/EntRes/getinfo/acl/2015/15-67.pdf#page=2

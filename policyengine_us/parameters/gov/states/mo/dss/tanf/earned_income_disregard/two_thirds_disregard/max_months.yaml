@@ -1,0 +1,16 @@
+description: Missouri limits the two-thirds disregard to this number of months for each earner under the Temporary Assistance for Needy Families program.
+
+values:
+  1999-10-01: 12
+
+metadata:
+  unit: month
+  period: month
+  label: Missouri TANF two-thirds disregard maximum months
+  reference:
+    - title: RSMo 208.040.5(1)
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=208.040
+    - title: Missouri DSS memo IM-109 (August 13, 1999)
+      href: https://dssmanuals.mo.gov/wp-content/themes/mogovwp_dssmanuals/public/memos/memos_99/im109_99.html
+    - title: Missouri DSS Manual 0210.015.30.20
+      href: https://dssmanuals.mo.gov/temporary-assistance-case-management/0210-015-30-20/

@@ -134,3 +134,24 @@
         state_code: TX
   output:
     marketplace_net_premium: 4500
+
+- name: Excess advance payments also lowered the premium the household paid.
+  period: 2025
+  input:
+    selected_marketplace_plan_premium_proxy: 6_000
+    used_aca_ptc: 4_000
+    excess_advance_ptc_repayment: 500
+  output:
+    # Advance payments were 4,000 + 500: 6,000 - 4,500. The 500 is repaid
+    # through the federal income tax.
+    marketplace_net_premium: 1_500
+
+- name: Marketplace net premium floors at zero when advance payments exceed plan cost.
+  period: 2025
+  input:
+    selected_marketplace_plan_premium_proxy: 4_200
+    used_aca_ptc: 4_000
+    excess_advance_ptc_repayment: 500
+  output:
+    # 4,200 - 4,500 is below zero.
+    marketplace_net_premium: 0
