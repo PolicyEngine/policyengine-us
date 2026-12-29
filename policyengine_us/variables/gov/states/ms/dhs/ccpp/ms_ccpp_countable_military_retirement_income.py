@@ -59,7 +59,13 @@ def family_roles(person, period):
         (second >= 0) & (unit[second] == unit) & filer[second]
     )
     no_resident = (first < 0) & (second < 0)
-    spouse = person.marital_unit.any(named) & person.tax_unit.any(child)
+    # Spouses can file separately. Only a unit of two shows a couple.
+    unit_id = person.spm_unit.reference_entity.members_entity_id
+    marital_unit = person.marital_unit
+    couple = (marital_unit.nb_persons() == 2) & (
+        marital_unit.min(unit_id) == marital_unit.max(unit_id)
+    )
+    spouse = marital_unit.any(named) & (couple | person.tax_unit.any(child))
     # Preserve the claimant proxy when responsibility is unresolved. A spare
     # count is compatible with a missing link but could concern another child.
     unlinked = possible_parent(person, year)
@@ -73,18 +79,25 @@ def family_roles(person, period):
         )
     )
     presumed = ~child & unlinked & person.tax_unit.any(child & blank1 & blank2)
+    married = filer & ~child & couple & marital_unit.any(claimant & ~grandparent)
 
     # A disabled claimant may herself qualify for care. Her reported child
     # can be on the other parent's return, but needs an open parent slot.
     spare = person("own_children_in_household", year) - linked_child_count(person, year)
     age = person("age", year)
-    candidate = open_slot & child
     applicant = person.filled_array(False)
+    others = person.filled_array(0)
     index = np.arange(person.count)
-    for row in group_member_indices(person.spm_unit):
-        possible = (row >= 0) & candidate[row] & (age - age[row] >= PARENT_AGE_GAP)
-        applicant |= possible & (first[row] != index) & (second[row] != index)
+    for row in group_member_indices(person.household):
+        possible = (row >= 0) & open_slot[row] & (age - age[row] >= PARENT_AGE_GAP)
+        possible &= (first[row] != index) & (second[row] != index)
+        in_care = child[row] & (unit_id[row] == unit_id)
+        applicant |= possible & in_care
+        others = others + (possible & ~in_care)
     parent_claimant = child & filer & applicant & (spare > 0)
+    # A filer who reports more children than the others can be is the parent
+    # of a child in care, whoever claims that child.
+    counted = filer & ~child & applicant & (spare > others)
 
     role = person("ms_ccpp_family_role", year)
     roles = role.possible_values
@@ -93,7 +106,7 @@ def family_roles(person, period):
             role != roles.NOT_STATED,
             named | (filer & spouse & ~child),
             grandparent & ~child,
-            claimant | presumed | parent_claimant,
+            claimant | presumed | married | parent_claimant | counted,
         ],
         [
             np.asarray(role, dtype=int),

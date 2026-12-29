@@ -1113,3 +1113,89 @@
   output:
     # Subtract nine months at 6%, 5.5%, 5.5% on $43,400, $47,400, $59,400, then three rounded monthly fees on the $1,000 rows.
     ms_ccpp: [1602, 1598.49, 938.49]
+
+- name: Parents on separate returns must both meet the activity test in 2026.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first_idle: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      second_idle: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      child_idle: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_working: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      second_working: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      child_working: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_siblings: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 2}}
+      second_siblings: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      older_siblings: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      younger_siblings: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_married_idle: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      second_married_idle: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      child_married_idle: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_married_working: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      second_married_working: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_married_working: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      mother: {age: {2026: 27}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      grandmother: {age: {2026: 56}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      child_grandmother: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      mother_claimed: {age: {2026: 27}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      claimant: {age: {2026: 56}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_claimed: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+    marital_units:
+      idle_1: {members: [first_idle]}
+      idle_2: {members: [second_idle]}
+      idle_3: {members: [child_idle]}
+      working_1: {members: [first_working]}
+      working_2: {members: [second_working]}
+      working_3: {members: [child_working]}
+      siblings_1: {members: [first_siblings]}
+      siblings_2: {members: [second_siblings]}
+      siblings_3: {members: [older_siblings]}
+      siblings_4: {members: [younger_siblings]}
+      married_idle_1: {members: [first_married_idle, second_married_idle]}
+      married_idle_2: {members: [child_married_idle]}
+      married_working_1: {members: [first_married_working, second_married_working]}
+      married_working_2: {members: [child_married_working]}
+      grandmother_1: {members: [mother]}
+      grandmother_2: {members: [grandmother]}
+      grandmother_3: {members: [child_grandmother]}
+      claimed_1: {members: [mother_claimed]}
+      claimed_2: {members: [claimant]}
+      claimed_3: {members: [child_claimed]}
+    tax_units:
+      idle_1: {members: [first_idle, child_idle]}
+      idle_2: {members: [second_idle]}
+      working_1: {members: [first_working, child_working]}
+      working_2: {members: [second_working]}
+      siblings_1: {members: [first_siblings, older_siblings, younger_siblings]}
+      siblings_2: {members: [second_siblings]}
+      married_idle_1: {members: [first_married_idle, child_married_idle]}
+      married_idle_2: {members: [second_married_idle]}
+      married_working_1: {members: [first_married_working, child_married_working]}
+      married_working_2: {members: [second_married_working]}
+      grandmother_1: {members: [mother, child_grandmother]}
+      grandmother_2: {members: [grandmother]}
+      claimed_1: {members: [claimant, child_claimed]}
+      claimed_2: {members: [mother_claimed]}
+    spm_units:
+      idle: {members: [first_idle, second_idle, child_idle], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      working: {members: [first_working, second_working, child_working], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      siblings: {members: [first_siblings, second_siblings, older_siblings, younger_siblings], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      married_idle: {members: [first_married_idle, second_married_idle, child_married_idle], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      married_working: {members: [first_married_working, second_married_working, child_married_working], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      grandmother: {members: [mother, grandmother, child_grandmother], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      claimed: {members: [mother_claimed, claimant, child_claimed], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+    households:
+      idle: {members: [first_idle, second_idle, child_idle], state_code: {2026: MS}}
+      working: {members: [first_working, second_working, child_working], state_code: {2026: MS}}
+      siblings: {members: [first_siblings, second_siblings, older_siblings, younger_siblings], state_code: {2026: MS}}
+      married_idle: {members: [first_married_idle, second_married_idle, child_married_idle], state_code: {2026: MS}}
+      married_working: {members: [first_married_working, second_married_working, child_married_working], state_code: {2026: MS}}
+      grandmother: {members: [mother, grandmother, child_grandmother], state_code: {2026: MS}}
+      claimed: {members: [mother_claimed, claimant, child_claimed], state_code: {2026: MS}}
+  output:
+    # Rule 5.5: every parent works 25 hours, studies or gets SSI. The waived fee leaves 12 x $400.
+    # In order: the second parent doesn't work, works, is the parent of one of two children,
+    # is married and doesn't work, is married and works. Then a grandmother whose one child is the
+    # mother, and a mother without work whose own parent claims the baby.
+    ms_ccpp: [0, 4800, 0, 0, 4800, 4800, 0]
