@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.period_branch import temporary_override_branch
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
     other_medicaid_buy_in,
 )
@@ -20,6 +21,7 @@ def covered_premium(person, period, parameters, excludes_qi=False):
     immigration_eligible = person(
         "is_federal_medicaid_immigration_status_eligible", period
     )
+    medicaid_eligible = None
     monthly_coverage = 0
     for month in period.get_subperiods(MONTH):
         asset_eligible = person("msp_asset_eligible", month)
@@ -37,10 +39,21 @@ def covered_premium(person, period, parameters, excludes_qi=False):
             & ~(excludes_qi & in_qi_band)
         )
         # 42 CFR 435.125 gives other Medicaid priority over expanded QI.
-        # Spend-down uses the provisional premium, so it can be tested first.
         if expanded_qi.any():
+            if medicaid_eligible is None:
+                # Medicaid also checks tax filing status, which can reach the
+                # final bill via itemized deductions. Use the spend-down
+                # premium for that calculation only, once per year.
+                provisional = person("medicare_part_b_premium_before_buy_in", period)
+                with temporary_override_branch(
+                    person.simulation,
+                    "medicaid_before_expanded_qi",
+                    period,
+                    {"medicare_part_b_premium": provisional},
+                ) as branch:
+                    medicaid_eligible = branch.calculate("is_medicaid_eligible", period)
             eligible_for_coverage = eligible_for_coverage & ~(
-                expanded_qi & person("is_medicaid_eligible", period)
+                expanded_qi & medicaid_eligible
             )
         monthly_coverage += where(eligible_for_coverage, monthly_standard_premium, 0)
     return monthly_coverage
