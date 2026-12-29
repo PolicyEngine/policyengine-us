@@ -1721,3 +1721,61 @@
     # unknown status keep 180 days. June SNAP covers 105 days, July 90.
     # 180, 105 and 90 times $6.22 give $1,119.60, $653.10 and $559.80.
     school_meal_net_subsidy: [1_119.60, 1_119.60, 1_119.60, 1_119.60, 653.10, 559.80]
+
+- name: Georgia business totals and component incomes in separate households, 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p0: {age: 40, employment_income: 37_082, rental_income: 33_000.01, farm_rent_income: 33_000}
+      m0_0: {age: 38}
+      m0_1: {age: 9}
+      m0_2: {age: 9}
+      m0_3: {age: 9}
+      m0_4: {age: 9}
+      m0_5: {age: 9}
+      m0_6: {age: 9}
+      p1: {age: 40, employment_income: 5_558, partnership_income: 33_000.01, s_corp_income: 33_000}
+      m1_0: {age: 38}
+      m1_1: {age: 9}
+      m1_2: {age: 9}
+      m1_3: {age: 9}
+      p2: {age: 40, employment_income: 3_652.99, self_employment_income: 33_000.01, sstb_self_employment_income: 33_000}
+      m2_0: {age: 38}
+      m2_1: {age: 9}
+      m2_2: {age: 9}
+      m2_3: {age: 9}
+      p3: {age: 40, school_meal_net_rental_income: 10_000, total_self_employment_income: 15_000, partnership_s_corp_income: 15_000}
+      m3_0: {age: 9}
+    spm_units:
+      family0:
+        members: &members0 [p0, m0_0, m0_1, m0_2, m0_3, m0_4, m0_5, m0_6]
+        snap: 0
+        tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+      family1:
+        members: &members1 [p1, m1_0, m1_1, m1_2, m1_3]
+        snap: 0
+        tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+      family2:
+        members: &members2 [p2, m2_0, m2_1, m2_2, m2_3]
+        snap: 0
+        tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+      family3:
+        members: &members3 [p3, m3_0]
+        snap: 0
+        tanf: 0
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+    households:
+      h0: {members: *members0, state_code: GA}
+      h1: {members: *members1, state_code: GA}
+      h2: {members: *members2, state_code: GA}
+      h3: {members: *members3, state_code: GA}
+  output:
+    # Add $66,000.01 to each wage. The first two exceed July limits by
+    # one cent. At the $69,653 June limit, 3 * 180 * $6.22 = $3,358.80.
+    # $10,000 + $15,000 + $15,000 qualifies from July for 90 * $6.22.
+    school_meal_countable_income: [103_082.01, 71_558.01, 69_653, 40_000]
+    school_meal_net_subsidy: [0, 0, 3_358.80, 559.80]
