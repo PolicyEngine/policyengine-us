@@ -1,6 +1,7 @@
 # IDAPA 16.03.04.178-179: SNAP skips its savings and income tests if every member gets
 # TAFI, AABD or SSI, but not beside an ineligible legal noncitizen or student or somebody
-# who fails SNAP's work rules. The mother and her children get 12 x $309 = $3,708 of TAFI.
+# who fails SNAP's work rules. A student's own money doesn't count in those tests (7 CFR
+# 273.11(d)). The mother and her children get 12 x $309 = $3,708 of TAFI.
 # The grandmother is outside that family, and $7,400 is over every savings limit.
 - name: The grandmother has a visa and can't get SNAP
   period: 2025
@@ -23,6 +24,42 @@
   output:
     id_tafi: 3_708
     snap: 0
+
+- name: The mother's brother is a student who can't get SNAP and has savings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother1: {age: {2026: 46}, person_id: {2026: 101}, parent_1_id: {2026: 109}}
+      first1: {age: {2026: 2}, person_id: {2026: 102}, parent_1_id: {2026: 101}}
+      second1: {age: {2026: 6}, person_id: {2026: 103}, parent_1_id: {2026: 101}}
+      third1: {age: {2026: 9}, person_id: {2026: 104}, parent_1_id: {2026: 101}}
+      brother1: {age: {2026: 20}, person_id: {2026: 105}, parent_1_id: {2026: 109}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 3001}}
+      mother2: {age: {2026: 46}, person_id: {2026: 201}, parent_1_id: {2026: 209}}
+      first2: {age: {2026: 2}, person_id: {2026: 202}, parent_1_id: {2026: 201}}
+      second2: {age: {2026: 6}, person_id: {2026: 203}, parent_1_id: {2026: 201}}
+      third2: {age: {2026: 9}, person_id: {2026: 204}, parent_1_id: {2026: 201}}
+      brother2: {age: {2026: 20}, person_id: {2026: 205}, parent_1_id: {2026: 209}, is_full_time_college_student: {2026: true}, bank_account_assets: {2026: 7400}}
+    tax_units:
+      family1: {members: [mother1, first1, second1, third1]}
+      student1: {members: [brother1]}
+      family2: {members: [mother2, first2, second2, third2]}
+      student2: {members: [brother2]}
+    spm_units:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    families:
+      home1: {members: [mother1, first1, second1, third1, brother1]}
+      home2: {members: [mother2, first2, second2, third2, brother2]}
+    households:
+      home1: {members: [mother1, first1, second1, third1, brother1], state_code: {2026: ID}}
+      home2: {members: [mother2, first2, second2, third2, brother2], state_code: {2026: ID}}
+  output:
+    id_tafi: [3_708, 3_708]
+    # Four eligible people with $309 of TAFI a month. January to September: $994 less 30%
+    # of $309 - $223, October to December: $1,023 less 30% of $309 - $229.
+    # 9 x $968 + 3 x $999 = $11,709.
+    snap: [11_709, 11_709]
 
 - name: The grandmother is undocumented
   period: 2025-03
