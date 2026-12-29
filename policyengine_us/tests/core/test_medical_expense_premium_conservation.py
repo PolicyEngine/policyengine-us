@@ -496,9 +496,12 @@ def _state_simulation(cases, reference_system, with_se_deduction):
         # and care, and an equal share of the dependent's care on a joint
         # return. The spouse is 40. A supplied subtotal above what the filers'
         # inputs explain leaves a balance that nobody can attribute, which
-        # counts for the head. A lower one still has to exceed 28,000.
+        # counts for the head. Under 7-2-5.9(A), the spouse's premiums
+        # leave only the balance of a lower total for the head.
         senior_paid = premiums[0] + other[0] + other[-1] / (2 if joint else 1)
         senior_paid += max(0, filer_base - filer_gross)
+        if joint:
+            senior_paid = min(senior_paid, filer_base - premiums[1])
         senior_exemption_eligible = (
             case["age"] >= 65 and senior_paid > 28_000 and filer_base > 28_000
         )

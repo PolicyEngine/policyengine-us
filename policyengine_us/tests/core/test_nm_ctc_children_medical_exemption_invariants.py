@@ -439,7 +439,23 @@ def _reference_exemption_with_payer_facts(unit, year, subtotal, reports):
         )
     balance = max(0, total - sum(own))
     best = max(
-        count([paid + balance * (i == j) for i, paid in enumerate(own)])
+        # NMSA 7-2-5.9(A): a dollar of the other spouse's recorded premiums
+        # cannot be paid by this filer as well.
+        count(
+            [
+                min(
+                    paid + balance * (i == j),
+                    total
+                    - 2
+                    * sum(
+                        adult["payments"]["premiums"]
+                        for k, adult in enumerate(unit["adults"])
+                        if k != i
+                    ),
+                )
+                for i, paid in enumerate(own)
+            ]
+        )
         for j in range(len(own))
     )
     # Each exemption needs its own expenses of at least $28,000.01.

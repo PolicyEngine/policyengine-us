@@ -35,7 +35,8 @@ class nm_medical_expense_exemption(Variable):
         "expenses. If they exceed what the filers' own inputs explain, nobody "
         "knows who paid the balance, so it counts for only one filer, if it "
         "qualifies one. If they fall short, each exemption still needs its own "
-        "expenses above the threshold. "
+        "expenses above the threshold after reserving the other filer's "
+        "recorded health insurance premiums. "
         "This assumes qualifying costs were funded from income included in AGI."
     )
 
@@ -77,8 +78,15 @@ class nm_medical_expense_exemption(Variable):
         # Nobody knows who paid a supplied total's balance: count it for one
         # filer whom it qualifies.
         balance = max_(total - explained, 0)
-        qualifies = eligible_filer & (paid > threshold)
-        qualifies_with_balance = eligible_filer & (
+        # A supplied total may be smaller than the recorded costs. Premiums
+        # tied to the other payer cannot also support this filer's exemption.
+        premiums = filer * cents(
+            person("medical_expense_health_insurance_premiums", period)
+        )
+        available = tax_unit.project(total - tax_unit.sum(premiums)) + premiums
+        can_qualify = eligible_filer & (available > threshold)
+        qualifies = can_qualify & (paid > threshold)
+        qualifies_with_balance = can_qualify & (
             paid + tax_unit.project(balance) > threshold
         )
         from_inputs = min_(
@@ -101,7 +109,7 @@ class nm_medical_expense_exemption(Variable):
         # One spouse's report leaves the rest of the expenses to the other, who
         # paid at least the health insurance premiums recorded on them.
         rest = max_(
-            cents(person("medical_expense_health_insurance_premiums", period)),
+            premiums,
             tax_unit.project(total - tax_unit.sum(reported)),
         )
         from_reports = tax_unit.sum(
