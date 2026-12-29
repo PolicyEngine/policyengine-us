@@ -611,5 +611,231 @@
         members: [parent, baby]
         state_code: NC
   output:
-    # Known annual screen, $236 < 12 x $25.
+    # January pays 50% × $472 = $236. Monthly support of $1,500
+    # exceeds $472 in each of the other eleven months.
+    nc_tanf: 236
+
+- name: January alone qualifies with $450 monthly support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $450) / 2 = $11 < $25. January pays $236, then 11 × $0.
+    nc_tanf: 236
+
+- name: Two enrolled months qualify with wages and support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 4800, child_support_received: 1800}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $400 × 72.5% = $290. ($472 - $290) / 2 = $91.
+    # ($472 - $290 - $150) / 2 = $16 < $25. Total 2 × $91 + 10 × $0.
+    nc_tanf: 182
+
+- name: One cent of annual interest puts six months below the minimum
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, interest_income: 4464.01, child_support_received: 1080}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $4,464.01 / 12 - $90) / 2 < $25.
+    # ($5,664 - $4,464.01) × 6 / 12 × 50% = $299.9975.
+    nc_tanf: 299.9975
+
+- name: January enrollment with $422.02 monthly interest
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, interest_income: 5064.24}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422.02) / 2 = $24.99. Total 12 × $0 = $0.
     nc_tanf: 0
+
+- name: January enrollment with $422 monthly interest
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, interest_income: 5064}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422) / 2 = $25. Total 12 × $25 = $300.
+    nc_tanf: 300
+
+- name: January enrollment with $421.98 monthly interest
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, interest_income: 5063.76}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $421.98) / 2 = $25.01. Total 12 × $25.01 = $300.12.
+    nc_tanf: 300.12
+
+- name: January enrollment with $422.02 monthly support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5064.24}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422.02) / 2 = $24.99. Total $236 + 11 × $0 = $236.
+    nc_tanf: 236
+
+- name: January enrollment with $422 monthly support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5064}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $422) / 2 = $25. Total $236 + 11 × $25 = $511.
+    nc_tanf: 511
+
+- name: January enrollment with $421.98 monthly support
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5063.76}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # ($472 - $421.98) / 2 = $25.01. Total $236 + 11 × $25.01 = $511.11.
+    nc_tanf: 511.11
+
+- name: January enrollment affects only the enrolled family
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 5400}
+      child1: {age: 8}
+      parent2: {age: 35, child_support_received: 5400}
+      child2: {age: 8}
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      family2:
+        members: [parent2, child2]
+        is_tanf_enrolled:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+    households:
+      home1: {members: [parent1, child1], state_code: NC}
+      home2: {members: [parent2, child2], state_code: NC}
+  output:
+    # Both have $11 < $25 outside enrollment. Only family1 gets January.
+    nc_tanf: [236, 0]
+
+- name: Exactly $25 qualifies in January with wages and interest
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 400.40, interest_income: 4773.71, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $400.40 × 72.5% + $4,773.71 = $5,064. January pays
+    # ($472 - $422) / 2 = $25. Support wipes out the other months.
+    nc_tanf: 25
