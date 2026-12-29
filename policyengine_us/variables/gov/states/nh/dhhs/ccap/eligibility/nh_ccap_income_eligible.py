@@ -47,14 +47,13 @@ class nh_ccap_income_eligible(Variable):
         annual_smi = smi(size, state, smi_date, parameters)
         annual_limit = annual_smi * p.income.income_limit_smi_rate
         monthly_limit = (annual_limit / MONTHS_IN_YEAR).astype(countable_income.dtype)
-        income_test = countable_income <= monthly_limit
-        tied = (countable_income == monthly_limit) & ~supplied
-        if tied.any():
-            annual, precise = annual_countable_income(spm_unit, period, parameters)
-            # Preserve inclusive monthly equality if any source lost cents.
-            income_test = where(
-                tied & precise, annual <= np.round(annual_limit, 6), income_test
-            )
+        annual, precise = annual_countable_income(spm_unit, period, parameters)
+        # Keep monthly equality for supplied income and indistinguishable cents.
+        income_test = where(
+            supplied | ~precise,
+            countable_income <= monthly_limit,
+            annual <= np.nextafter(np.round(annual_limit, 6), np.inf),
+        )
         fallback = ~supplied & spm_unit(
             "nh_ccap_student_earnings_unsettled", period.this_year
         )

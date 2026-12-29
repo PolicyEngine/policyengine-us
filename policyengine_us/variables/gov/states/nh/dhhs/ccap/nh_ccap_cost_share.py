@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.nh_ccap_countable_income import (
+    annual_countable_income,
     monthly_income_and_override,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
@@ -48,7 +49,10 @@ class nh_ccap_cost_share(Variable):
         guideline_date = nh_ccap_table_date(period, p.fpg_lag_months)
         annual_fpg = fpg(size, state_group, guideline_date, parameters)
 
-        annual_income = countable_income.astype(np.float64) * MONTHS_IN_YEAR
+        annual, precise = annual_countable_income(spm_unit, period, parameters)
+        monthly_basis = supplied | ~precise
+        monthly = where(monthly_basis, countable_income, annual / MONTHS_IN_YEAR)
+        annual_income = where(monthly_basis, monthly * MONTHS_IN_YEAR, annual)
         fpg_ratio = where(annual_fpg > 0, annual_income / max_(annual_fpg, 1), 0)
 
         # Income at a published threshold stays in the lower step.
@@ -56,16 +60,19 @@ class nh_ccap_cost_share(Variable):
             p.weekly_flat_amount.thresholds + p.income_share_rate.thresholds
         )
         for threshold in thresholds:
-            limit = (annual_fpg * threshold / MONTHS_IN_YEAR).astype(
-                countable_income.dtype
+            limit = np.round(annual_fpg * threshold, 6)
+            monthly_limit = (limit / MONTHS_IN_YEAR).astype(countable_income.dtype)
+            # Split wages can sum to one float64 step above exact equality.
+            below = where(
+                monthly_basis,
+                countable_income <= monthly_limit,
+                annual <= np.nextafter(limit, np.inf),
             )
-            fpg_ratio = where(
-                countable_income <= limit, min_(fpg_ratio, threshold), fpg_ratio
-            )
+            fpg_ratio = where(below, min_(fpg_ratio, threshold), fpg_ratio)
 
         income_share_rate = p.income_share_rate.calc(fpg_ratio, right=True)
         flat_amount = p.weekly_flat_amount.calc(fpg_ratio, right=True)
-        share = flat_amount + countable_income * income_share_rate / p.weeks_per_month
+        share = flat_amount + monthly * income_share_rate / p.weeks_per_month
         fallback = ~supplied & spm_unit(
             "nh_ccap_student_earnings_unsettled", period.this_year
         )
