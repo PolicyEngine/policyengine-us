@@ -27,7 +27,10 @@ def months_of_receipt(person, year):
     """
     name = "unemployment_compensation_months"
     months = person(name, year)
-    if not has_input_for_period(person.simulation, name, year):
+    # A dataset's column holds everybody's months.
+    if person.simulation.is_over_dataset or not has_input_for_period(
+        person.simulation, name, year
+    ):
         return months
     entered = reported(person, name, year)
     return where(entered, months, _calculated_months(person, year))
