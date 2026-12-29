@@ -19,8 +19,9 @@ metadata:
 # The State Plan summary prose ("33%-42% -> $90, 43%-49% -> $150") leaves an
 # undefined 42%-43% gap; the operational CC PT 06-25 fee chart resolves it, with
 # the $90 band topping out at 42% SMI and the $150 band beginning just above it.
-# The scale is at-or-above, so 0.33 belongs to the $90 band and 0.4201 to the
-# $150 band (a family at exactly 42% SMI stays in the $90 band, per the chart).
+# From October 2025 each threshold gives the inclusive upper dollar of the
+# lower band after conversion to dollars. The earlier ratio scale uses
+# 0.4201 as the inclusive start of the $150 band.
 brackets:
   - threshold:
       2024-10-01: 0
@@ -32,5 +33,6 @@ brackets:
       2024-10-01: 90
   - threshold:
       2024-10-01: 0.4201
+      2025-10-01: 0.42
     amount:
       2024-10-01: 150

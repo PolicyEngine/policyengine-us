@@ -383,3 +383,33 @@
     # 3_333/mo / 6_721.82 = 0.4959 >= 0.4201 -> $150; no eligible child in
     # protective care, so the waiver does not apply.
     nv_ccdp_copay: 150
+
+- name: The 2025 chart includes 2326 in the three-person zero-copay band.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 27_912}
+      child: {age: 2, immigration_status: CITIZEN}
+      other: {age: 15, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [adult, child, other]}
+    households:
+      home: {members: [adult, child, other], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $27,912 / 12 = $2,326, the inclusive upper end of the three-person $0 band.
+    nv_ccdp_copay: 0
+
+- name: The published upper end of the 90 dollar copay band is inclusive.
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 35, employment_income: 35_523}
+      child: {age: 2, immigration_status: CITIZEN}
+      other: {age: 15, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [adult, child, other], nv_ccdp_enrolled: true}
+    households:
+      home: {members: [adult, child, other], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $35,523 / 12 = $2,960.25 rounds to $2,960, the last dollar in the $90 band.
+    nv_ccdp_copay: 90
