@@ -308,3 +308,71 @@ def test_ended_pay_counts_where_a_joint_filer_under_18_may_lack_an_entry(
     }
     result = complete_missing_tax_unit_roles(situation, "2025")["people"]["minor"]
     assert ("is_tax_unit_dependent" in result) is filled
+
+
+def test_declared_roles_fill_only_missing_flags_in_each_year():
+    people = {
+        name: {
+            "tax_unit_role_input": {
+                year: name.upper() for year in ("2024", "2025", "2026")
+            }
+        }
+        for name in ("head", "spouse", "dependent")
+    }
+    people["head"]["is_tax_unit_head"] = {"2025": False}
+    people.update(
+        {
+            "other": {"is_tax_unit_head": {"2025": True}},
+            "partner": {"is_tax_unit_spouse": {"2024-03": True, "2025": True}},
+            "child": {"is_tax_unit_dependent": {"2025": True}},
+        }
+    )
+    units = {
+        "family": {"members": ["head", "spouse", "dependent"]},
+        "other": {"members": ["other", "partner", "child"]},
+    }
+    situation = {"people": people, "tax_units": units, "households": deepcopy(units)}
+    original = deepcopy(situation)
+    result = complete_missing_tax_unit_roles(situation)["people"]
+    assert situation == original
+    assert result["head"] == people["head"]
+    assert result["spouse"] == {
+        **people["spouse"],
+        "is_tax_unit_spouse": {"2024": True, "2025": True},
+    }
+    assert result["dependent"] == {
+        **people["dependent"],
+        "is_tax_unit_dependent": {"2025": True},
+    }
+    assert result["partner"]["is_tax_unit_spouse"]["2024-03"] is True
+
+
+@pytest.mark.parametrize("self_supported", [False, True])
+def test_unspecified_roles_leave_ended_pay_and_december_birthday_unchanged(
+    self_supported,
+):
+    people = {
+        "parent": {
+            "age": 40,
+            "employment_income": 155000,
+            "is_tax_unit_dependent": False,
+        },
+        "child": {"age": 16, "employment_income": {"2026": 12000, "2027": 0}},
+        "birthday": {
+            "monthly_age": {
+                f"2027-{month:02}": 17 if month < 12 else 18 for month in range(1, 13)
+            }
+        },
+    }
+    if self_supported:
+        people["child"]["is_tax_unit_dependent"] = False
+    situation = {"people": people, "tax_units": {"family": {"members": list(people)}}}
+    for unspecified in (False, True):
+        if unspecified:
+            for person in people.values():
+                person["tax_unit_role_input"] = "UNSPECIFIED"
+        result = complete_missing_tax_unit_roles(situation, "2027")["people"]
+        assert result["child"]["is_tax_unit_dependent"] == (
+            False if self_supported else {"2027": True}
+        )
+        assert "is_tax_unit_dependent" not in result["birthday"]
