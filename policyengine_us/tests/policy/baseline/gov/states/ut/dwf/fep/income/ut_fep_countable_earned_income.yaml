@@ -167,7 +167,13 @@
   input: &student_family
     people:
       parent: {age: 36}
-      child: {age: 17, is_tax_unit_dependent: false, is_full_time_student: true, ut_fep_child_in_required_activity: true, tanf_gross_earned_income: 600}
+      child:
+        age: 17
+        is_tax_unit_dependent: false
+        ut_fep_payment_history_complete: true
+        ut_fep_child_in_full_time_education: true
+        ut_fep_child_in_required_activity: true
+        tanf_gross_earned_income: 600
     spm_units:
       family:
         members: [parent, child]
@@ -186,7 +192,12 @@
     <<: *student_family
     people:
       parent: {age: 36}
-      child: {age: 17, is_tax_unit_dependent: false, is_full_time_student: true, tanf_gross_earned_income: 400}
+      child:
+        age: 17
+        is_tax_unit_dependent: false
+        ut_fep_payment_history_complete: true
+        ut_fep_child_in_full_time_education: true
+        tanf_gross_earned_income: 400
   output:
     # Test 2 counts $400 - $100 = $300. The grant excludes the child's earnings.
     ut_fep_gross_income: 400
@@ -222,6 +233,7 @@
         is_tax_unit_dependent: true
         is_in_secondary_school: true
         is_full_time_student: true
+        ut_fep_child_in_full_time_education: {2026-01: true, 2026-02: true}
         ut_fep_is_assistance_unit_child: {2026-02: true}
         tanf_gross_earned_income: {2026-01: 400, 2026-02: 400}
   output:
@@ -239,9 +251,11 @@
       child:
         age: 17
         is_full_time_student: false
+        ut_fep_payment_history_complete: true
         ut_fep_child_in_full_time_education: true
         tanf_gross_earned_income: 400
   output:
-    # Test 2 counts $400 - $100 = $300. Full-time training leaves $0 countable for the grant.
+    # Test 2 counts $400 - $100 = $300. Training excludes the $400
+    # from the grant calculation, so the family gets $531 - $0 = $531.
     ut_fep_countable_earned_income: 0
     ut_fep: 531

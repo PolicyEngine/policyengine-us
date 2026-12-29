@@ -8,6 +8,10 @@ class ut_fep_child_in_full_time_education(Variable):
     definition_period = MONTH
     reference = "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=125"
     defined_for = StateCode.UT
+    documentation = (
+        "Report full-time school or training for the payment month. The general "
+        "student variable can infer attendance from age alone."
+    )
 
     def formula(person, period, parameters):
-        return person("is_full_time_student", period.this_year)
+        return person.filled_array(False)

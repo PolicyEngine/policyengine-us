@@ -7,8 +7,8 @@
 #   - Net income limit: 100% of SNB (strict less than)
 #   - Payment standard: DWS monthly assistance amount for the household size
 #   - Work expense deduction: $100 per employed person
-#   - Earned income disregard: 50% before Test 2 for recent recipients
-#     or after Test 2 for applicants who pass it
+#   - Test 2 deducts 50% for recent recipients. Missing history keeps
+#     this deduction. Confirmed new applicants get it only for the grant.
 #   - Resource limit: $2,000
 
 - name: Case 1 - Single parent with one child, no income, receives maximum benefit.
@@ -81,7 +81,7 @@
     # After work expense = max(600 - 100, 0) = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250 + 0 (unearned) = 250
-    # Test 2 income = $500, below the $568 net limit
+    # Unknown history keeps $250 for Test 2, below the $568 limit.
     # Resources = $1,000 <= $2,000 -> PASS
     # Eligible = true
     # Benefit = Payment standard ($662) - Countable income ($250) = $412
@@ -133,7 +133,7 @@
     # After work expense = max(400-100,0) + max(300-100,0) = 300 + 200 = 500
     # Countable earned = 500 * 0.50 = 250
     # Countable income = 250 + 0 (unearned) = 250
-    # Test 2 income = $500, below the $757 net limit
+    # Unknown history keeps $250 for Test 2, below the $757 limit.
     # Resources = $1,500 <= $2,000 -> PASS
     # Eligible = true
     # Benefit = Payment standard ($882) - Countable income ($250) = $632
@@ -241,7 +241,7 @@
     # After work expense = max(400 - 100, 0) = 300
     # Countable earned = 300 * 0.50 = 150
     # Countable income = 150 + 0 (unearned) = 150
-    # Test 2 income = $300, below the $456 net limit
+    # Unknown history keeps $150 for Test 2, below the $456 limit.
     # Resources = $3,000 > $2,000 -> FAIL
     # Ineligible due to excess resources
     ut_fep_payment_standard: 531
@@ -344,9 +344,10 @@
     is_demographic_tanf_eligible: {2026-01: true, 2026-02: true}
     tanf_gross_earned_income: {2026-01: 600, 2026-02: 600}
     child_support_expense: {2026: 720}
+    ut_fep_payment_history_complete: {2026-01: true, 2026-02: true}
     ut_fep_child_support_paid: {2026-01: 60}
   output:
-    # January Test 2 = $600 - $100 - $60 = $440. Grant = $531 - ($250 - $60).
+    # January Test 2 = $600 - $100 - $60 = $440. $531 - ($250 - $60) = $341.
     # February Test 2 = $500 >= $456. A general support expense gives no deduction.
     ut_fep_net_income_eligible: {2026-01: true, 2026-02: false}
     ut_fep_countable_income: {2026-01: 190, 2026-02: 250}

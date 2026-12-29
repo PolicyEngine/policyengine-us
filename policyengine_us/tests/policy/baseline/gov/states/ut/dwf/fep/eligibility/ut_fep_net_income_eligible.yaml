@@ -90,6 +90,7 @@
       parent:
         age: {2026: 30}
         employment_income_before_lsr: {2026: 6_672}
+        ut_fep_payment_history_complete: true
       child:
         age: {2026: 11}
         is_tax_unit_dependent: {2026: true}
@@ -121,6 +122,7 @@
     spm_unit_size: 2
     is_demographic_tanf_eligible: true
     tanf_gross_earned_income: 556
+    ut_fep_payment_history_complete: true
     ut_fep_received_payment: {2025-08: true, 2026-01: true}
   output:
     # No Utah payment in September–December. $556 - $100 = $456.
@@ -153,8 +155,15 @@
   period: 2026-01
   input:
     people:
-      worker_a: {age: 30, tanf_gross_earned_income: 500, ut_fep_received_payment: {2025-12: true}}
-      worker_b: {age: 31, tanf_gross_earned_income: 500}
+      worker_a:
+        age: 30
+        tanf_gross_earned_income: 500
+        ut_fep_payment_history_complete: true
+        ut_fep_received_payment: {2025-12: true}
+      worker_b:
+        age: 31
+        tanf_gross_earned_income: 500
+        ut_fep_payment_history_complete: true
       child: {age: 8}
     spm_units:
       family: {members: [worker_a, worker_b, child], is_demographic_tanf_eligible: true}
@@ -186,5 +195,6 @@
     ut_fep_received_payment: {2025-09: true}
   output:
     # ($101.01 - $100) / 2 + $455.49 = $455.995 < $456.
+    # $531 - $455.995 = $75.005, issued as $75.
     ut_fep_net_income_eligible: true
     ut_fep: 75

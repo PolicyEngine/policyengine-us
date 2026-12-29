@@ -9,8 +9,10 @@ class ut_fep_received_payment(Variable):
     reference = "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126"
     documentation = (
         "Report actual Utah FEP receipt for this person in the payment month. "
-        "Omitted months default to false."
+        "False or blank means no payment reported. To confirm the absence of "
+        "payments, mark ut_fep_payment_history_complete in the test month."
     )
 
     def formula(person, period, parameters):
+        # A payment is an event. Never carry it into a later, unreported month.
         return person.filled_array(False)

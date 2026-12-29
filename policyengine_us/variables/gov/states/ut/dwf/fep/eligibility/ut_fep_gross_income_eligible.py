@@ -12,7 +12,7 @@ class ut_fep_gross_income_eligible(Variable):
     )
     defined_for = StateCode.UT
 
-    def formula(spm_unit, period, parameters):
+    def formula_2008_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ut.dwf.fep
         size = spm_unit("spm_unit_size", period)
         size_capped = min_(size, p.payment_standard.max_unit_size)
@@ -21,6 +21,6 @@ class ut_fep_gross_income_eligible(Variable):
 
         # Compare whole cents at the inclusive gross income limit.
         gross_income = spm_unit("ut_fep_gross_income", period)
-        return np.round(gross_income.astype(np.float64), 2) <= np.round(
-            gross_income_limit, 2
-        )
+        gross_cents = np.rint(gross_income.astype(np.float64) * 100)
+        limit_cents = np.rint(gross_income_limit.astype(np.float64) * 100)
+        return gross_cents <= limit_cents

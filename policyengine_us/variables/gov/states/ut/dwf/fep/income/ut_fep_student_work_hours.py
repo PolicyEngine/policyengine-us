@@ -10,9 +10,9 @@ class ut_fep_student_work_hours(Variable):
     reference = "https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=125"
     defined_for = StateCode.UT
     documentation = (
-        "Report hours worked in the given month. Defaults to the person's "
-        "average monthly hours worked for the year."
+        "Report hours worked in the payment month. For a confirmed zero, "
+        "also mark ut_fep_student_worked_zero_hours."
     )
 
     def formula(person, period, parameters):
-        return person("monthly_hours_worked", period.this_year)
+        return person.filled_array(0)

@@ -13,7 +13,7 @@ class ut_fep_net_income_eligible(Variable):
     )
     defined_for = StateCode.UT
 
-    def formula(spm_unit, period, parameters):
+    def formula_2008_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.ut.dwf.fep
         size = spm_unit("spm_unit_size", period)
         size_capped = min_(size, p.payment_standard.max_unit_size)
@@ -32,12 +32,17 @@ class ut_fep_net_income_eligible(Variable):
             person("ut_fep_received_payment", receipt_period, options=[ADD]) > 0
         )
 
+        history_complete = person("ut_fep_payment_history_complete", period)
+        # Only a complete, empty lookback establishes nonreceipt. For unknown
+        # history retain the prior model's deduction without imputing a payment.
+        confirmed_nonrecipient = history_complete & ~received_recently
+
         # Convert each input to cents before arithmetic. The disregard can leave
         # a half cent, which still counts when applying the strict net limit.
         earned = person("ut_fep_earned_income_after_work_expense", period)
         earned_cents = np.rint(100 * earned.astype(np.float64))
-        net_earned_cents = earned_cents * (
-            1 - where(received_recently, disregard.rate, 0)
+        net_earned_cents = where(
+            confirmed_nonrecipient, earned_cents, earned_cents * (1 - disregard.rate)
         )
         unearned = person("tanf_gross_unearned_income", period)
         support_paid = person("ut_fep_child_support_paid", period)
@@ -49,4 +54,5 @@ class ut_fep_net_income_eligible(Variable):
 
         size = spm_unit("spm_unit_size", period)
         size_capped = min_(size, p.payment_standard.max_unit_size)
-        return net_income_cents < 100 * p.standard_needs_budget.amount[size_capped]
+        budget = p.standard_needs_budget.amount[size_capped]
+        return net_income_cents < np.rint(budget.astype(np.float64) * 100)
