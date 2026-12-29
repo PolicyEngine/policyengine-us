@@ -85,7 +85,7 @@ class is_parent_for_medicaid_nfc(Variable):
         # parent's unemployment or incapacity, so its own rule applies there.
         has_deprived_child = where(
             state == "GA",
-            person.tax_unit("ga_medicaid_has_deprived_child", period),
+            person("ga_medicaid_has_deprived_child", period),
             is_single_parent,
         )
         qualifies = is_caretaker & (~requires_deprivation | has_deprived_child)

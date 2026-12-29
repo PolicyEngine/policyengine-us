@@ -11,7 +11,7 @@
     households:
       household: {members: [person1, person2, person3, person4], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: true
+    ga_medicaid_has_deprived_child: [true, true, false, false]
     medicaid_category: [PARENT, PARENT, OLDER_CHILD, YOUNG_CHILD]
 
 - name: Case 2, the principal earner works 23 hours a week, just under 100 a month.
@@ -44,7 +44,7 @@
     households:
       household: {members: [person1, person2, person3, person4], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: false
+    ga_medicaid_has_deprived_child: [false, false, false, false]
     is_parent_for_medicaid_nfc: [false, false, false, false]
 
 - name: Case 4, the parent with lower earnings can work over 100 hours a month.
@@ -76,7 +76,7 @@
     households:
       household: {members: [person1, person2, person3, person4], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: true
+    ga_medicaid_has_deprived_child: [true, true, false, false]
 
 - name: Case 6, a disabled parent meets the test while the other parent works 30 hours a week.
   period: 2026
@@ -151,7 +151,7 @@
       household2: {members: [person4, person5, person6], state_code: GA}
       household3: {members: [person7, person8, person9], state_code: FL}
   output:
-    ga_medicaid_has_deprived_child: [false, true, false]
+    ga_medicaid_has_deprived_child: [false, false, false, true, true, false, false, false, false]
     is_parent_for_medicaid_nfc: [false, false, false, true, true, false, true, true, false]
 
 - name: Case 10, Wyoming's earlier deprivation requirement does not use Georgia's test.
@@ -167,7 +167,7 @@
     households:
       household: {members: [person1, person2, person3, person4], state_code: WY}
   output:
-    ga_medicaid_has_deprived_child: false
+    ga_medicaid_has_deprived_child: [false, false, false, false]
     is_parent_for_medicaid_nfc: [false, false, false, false]
 
 - name: Case 11, a blind parent meets the test while the other parent works 30 hours a week.
@@ -212,7 +212,7 @@
     households:
       household: {members: [person1, person2, person3, person4], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: true
+    ga_medicaid_has_deprived_child: [true, true, false, false]
     is_parent_for_medicaid_nfc: [true, true, false, false]
 
 - name: Case 14, a spouse at home on a separate return is the principal earner and works over 100 hours a month.
@@ -233,7 +233,7 @@
     households:
       household: {members: [person1, person2, person3], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: [false, false]
+    ga_medicaid_has_deprived_child: [false, false, false]
     is_parent_for_medicaid_nfc: [false, false, false]
 
 - name: Case 15, a spouse at home on a separate return is the principal earner and works under 100 hours a month.
@@ -253,7 +253,7 @@
     households:
       household: {members: [person1, person2, person3], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: [true, false]
+    ga_medicaid_has_deprived_child: [true, false, false]
     is_parent_for_medicaid_nfc: [true, false, false]
 
 - name: Case 16, unmarried parents live together, and the one on another return is the principal earner and works over 100 hours a month.
@@ -269,7 +269,7 @@
     households:
       household: {members: [person1, person2, person3], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: [false, false]
+    ga_medicaid_has_deprived_child: [false, false, false]
     is_parent_for_medicaid_nfc: [false, false, false]
 
 - name: Case 17, unmarried parents live together, and the one on another return is disabled.
@@ -285,7 +285,7 @@
     households:
       household: {members: [person1, person2, person3], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: [true, false]
+    ga_medicaid_has_deprived_child: [true, false, false]
     is_parent_for_medicaid_nfc: [true, false, false]
 
 - name: Case 18, a working partner who is not the child's parent leaves the child with one parent at home.
@@ -301,7 +301,7 @@
     households:
       household: {members: [person1, person2, person3], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: [true, false]
+    ga_medicaid_has_deprived_child: [true, false, false]
     is_parent_for_medicaid_nfc: [true, false, false]
 
 - name: Case 19, unmarried parents live together, and the one on another return is the principal earner and works under 100 hours a month.
@@ -319,7 +319,7 @@
       household: {members: [person1, person2, person3], state_code: GA}
   output:
     # The second parent named: 20 * 52 / 12 = 86.7 hours a month.
-    ga_medicaid_has_deprived_child: [true, false]
+    ga_medicaid_has_deprived_child: [true, false, false]
     is_parent_for_medicaid_nfc: [true, false, false]
 
 - name: Case 20, either unmarried parent can be the principal earner when their earnings are equal, whichever is named first.
@@ -338,7 +338,7 @@
   output:
     # Only person1 works 100 hours or less, 86.7 against 130 a month. The older
     # child names person1 first and the younger child names person1 second.
-    ga_medicaid_has_deprived_child: [true, true]
+    ga_medicaid_has_deprived_child: [true, true, false, false]
     is_parent_for_medicaid_nfc: [true, true, false, false]
 
 - name: Case 21, unmarried parents live together, and the disabled one is named first.
@@ -354,7 +354,7 @@
     households:
       household: {members: [person1, person2, person3], state_code: GA}
   output:
-    ga_medicaid_has_deprived_child: [true, false]
+    ga_medicaid_has_deprived_child: [true, false, false]
     is_parent_for_medicaid_nfc: [true, false, false]
 
 - name: Case 22, a spouse at home on another return counts when no filing status is entered.
@@ -376,5 +376,54 @@
       household: {members: [person1, person2, person3], state_code: GA}
   output:
     # The spouse is the principal earner: 32 * 52 / 12 = 138.7 hours a month.
-    ga_medicaid_has_deprived_child: [false, false]
+    ga_medicaid_has_deprived_child: [false, false, false]
     is_parent_for_medicaid_nfc: [false, false, false]
+
+- name: Case 23, a dependent parent cannot qualify through a sibling when their child's principal earner works 130 hours a month.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 48, employment_income: 5_000, weekly_hours_worked_before_lsr: 10, tax_unit_role_input: HEAD}
+      person2: {person_id: 2, age: 22, is_full_time_student: true, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      person3: {person_id: 3, age: 24, self_employment_income: 3_200, weekly_hours_worked_before_lsr: 30, tax_unit_role_input: HEAD}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 3, tax_unit_role_input: DEPENDENT}
+      person5: {person_id: 5, age: 8, parent_1_id: 1, parent_2_id: 123, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person4, person5]}
+      tax_unit2: {members: [person3]}
+    marital_units:
+      unit1: {members: [person1]}
+      unit2: {members: [person2]}
+      unit3: {members: [person3]}
+      unit4: {members: [person4]}
+      unit5: {members: [person5]}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: GA}
+  output:
+    # The eight-year-old has an absent parent. The two-year-old's principal
+    # earner works 130 hours a month, so the student cannot qualify.
+    is_medicaid_caretaker_of_dependent_child: [true, true, false, false, false]
+    ga_medicaid_has_deprived_child: [true, false, false, false, false]
+    is_parent_for_medicaid: [true, false, false, false, false]
+
+- name: Case 24, a dependent parent qualifies through a child claimed on the other parent's return.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 48, tax_unit_role_input: HEAD}
+      person2: {person_id: 2, age: 22, is_full_time_student: true, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      person3: {person_id: 3, age: 24, employment_income: 7_540, weekly_hours_worked_before_lsr: 20, tax_unit_role_input: HEAD}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 3, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+    marital_units:
+      unit1: {members: [person1]}
+      unit2: {members: [person2]}
+      unit3: {members: [person3]}
+      unit4: {members: [person4]}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    ga_medicaid_has_deprived_child: [false, true, true, false]
+    is_parent_for_medicaid_nfc: [false, true, true, false]

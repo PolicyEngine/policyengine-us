@@ -1,15 +1,16 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
 class ga_medicaid_has_deprived_child(Variable):
     value_type = bool
-    entity = TaxUnit
-    label = "Georgia Medicaid tax unit has a child deprived of parental support"
+    entity = Person
+    label = "Georgia Medicaid caretaker has a child deprived of parental support"
     documentation = (
-        "Whether a child counts as deprived of parental support for Georgia's "
+        "Whether a caretaker has a child deprived of parental support for Georgia's "
         "parent and caretaker relative group, through a parent's absence, "
         "incapacity or unemployment. When the child's parent ids name two "
         "parents in the home, the rule looks at those two, whichever returns "
@@ -18,7 +19,8 @@ class ga_medicaid_has_deprived_child(Variable):
         "stepparent or both are other relatives, such as grandparents. The "
         "parent with the higher earnings this year stands for the principal "
         "earner, whom the rule identifies from the 24 months before the "
-        "application. A parent with no hours reported counts as working none."
+        "application. A parent with no hours reported counts as working none. "
+        "A dependent caretaker qualifies only through their own linked child."
     )
     definition_period = YEAR
     defined_for = StateCode.GA
@@ -35,8 +37,8 @@ class ga_medicaid_has_deprived_child(Variable):
         "https://www.ecfr.gov/on/2026-07-30/title-45/section-233.100#p-233.100(a)(3)(vi)(A)",
     )
 
-    def formula(tax_unit, period, parameters):
-        person = tax_unit.members
+    def formula(person, period, parameters):
+        tax_unit = person.tax_unit
         # 45 CFR 233.90(c)(1)(iv) accepts a Social Security or SSI disability
         # or blindness finding as proof of incapacity.
         is_incapacitated = any_(
@@ -63,16 +65,13 @@ class ga_medicaid_has_deprived_child(Variable):
             | (is_unemployed[second] & (earnings[second] >= earnings[first]))
         )
 
-        is_filer = person("is_tax_unit_head_or_spouse", period) & ~person(
-            "is_tax_unit_dependent", period
-        )
+        dependent = person("is_tax_unit_dependent", period)
+        is_filer = person("is_tax_unit_head_or_spouse", period) & ~dependent
         spouse = person("ssi_co_resident_spouse_index", period)
         has_spouse = is_filer & (spouse >= 0) & is_filer[spouse]
-        highest_earnings = tax_unit.project(
-            max_(
-                tax_unit.max(where(is_filer, earnings, -np.inf)),
-                tax_unit.max(where(has_spouse, earnings[spouse], -np.inf)),
-            )
+        highest_earnings = max_(
+            tax_unit.max(where(is_filer, earnings, -np.inf)),
+            tax_unit.max(where(has_spouse, earnings[spouse], -np.inf)),
         )
         meets_ground = is_incapacitated | (
             is_unemployed & (earnings == highest_earnings)
@@ -90,9 +89,15 @@ class ga_medicaid_has_deprived_child(Variable):
         )
 
         is_child = person("is_medicaid_dependent_child", period)
-        return tax_unit.any(
-            is_child & lives_with_both_parents & named_parents_meet_ground
-        ) | (
-            tax_unit.any(is_child & ~lives_with_both_parents)
-            & (is_single_parent | filers_meet_ground)
+        deprived = is_child & where(
+            lives_with_both_parents,
+            named_parents_meet_ground,
+            is_single_parent | filers_meet_ground,
+        )
+        # As in is_medicaid_caretaker_of_dependent_child, a dependent can
+        # qualify only through a child who names them, even across returns.
+        return where(
+            dependent,
+            linked_child_count(person, period, deprived) > 0,
+            tax_unit.any(deprived),
         )
