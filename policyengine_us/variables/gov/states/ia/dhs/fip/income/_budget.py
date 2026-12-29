@@ -9,6 +9,7 @@ from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
     lives_with_caretaker,
     names_parent,
     of_child_age,
+    own_parents,
     parents_and_stepparents,
     sum_of_own_children,
     younger_at_home,
@@ -439,8 +440,23 @@ def companion_budget(person, period, p, schedule, disregard, barred_child, exemp
     children_income = sum_of_own_children(person, period, barred_child * income)
     other = dependent_outside_grant(person, period, p, income, family.member)
     other = other & ~barred_child
-    others = sum_of_own_children(person, period, other)
-    others_income = sum_of_own_children(person, period, other * income)
+    # Manual 4-E p. 83. For each companion, find the unmet increment for
+    # each possible number of dependents. For a given number it is greatest
+    # for those with the least income. Keeping the largest shortfall ensures
+    # that adding a child can never pay down another child's unmet need.
+    parents = np.concatenate(own_parents(person, period))
+    dependents = np.tile(np.arange(person.count), 2)
+    linked = (parents >= 0) & companion[parents] & other[dependents]
+    owners = parents[linked]
+    amounts = income[dependents[linked]]
+    order = np.lexsort((amounts, owners))
+    owners = owners[order]
+    _, starts, groups = np.unique(owners, return_index=True, return_inverse=True)
+    first = starts[groups]
+    number = np.arange(owners.size) - first + 1
+    # Sum whole cents so an earlier family cannot affect rounding.
+    cents = np.r_[0, np.cumsum(np.rint(amounts[order] * 100).astype(np.int64))]
+    own_income = (cents[1:] - cents[first]) / 100
     earned, unearned = divert(
         net_earned,
         gross_unearned,
@@ -449,11 +465,14 @@ def companion_budget(person, period, p, schedule, disregard, barred_child, exemp
 
     def others_needs(people, schedule):
         """What the other dependents need on top of a unit of this many people."""
-        with_others, without = [
-            fip_standard(size, p.max_unit_size, schedule)
-            for size in (people + others, people)
-        ]
-        return max_(with_others - without - others_income, 0)
+        needs = np.zeros(person.count)
+        if owners.size:
+            base = people[owners]
+            increment = fip_standard(
+                base + number, p.max_unit_size, schedule
+            ) - fip_standard(base, p.max_unit_size, schedule)
+            np.maximum.at(needs, owners, increment - own_income)
+        return needs
 
     def left_after(needs, disregard):
         earned_left, unearned_left = divert(earned, unearned, needs)
