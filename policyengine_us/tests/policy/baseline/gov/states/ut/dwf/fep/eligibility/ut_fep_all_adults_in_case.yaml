@@ -1,0 +1,21 @@
+# The model's SSI amounts need two exclusion caps that start in July 2004. In a
+# year with earlier months the reported SSI decides alone. The two ages are
+# entered because Utah's age limits start in April 2004.
+- name: SSI amounts that the model doesn't have in 2004 leave the reported ones to decide
+  period: 2004
+  input:
+    gov.states.ut.dwf.fep.eligibility.child_age_limit: 18
+    gov.states.ut.dwf.fep.eligibility.student_age_limit: 19
+    people:
+      parent: {age: 30}
+      child: {age: 5}
+      second_parent: {age: 30, receives_ssi: true}
+      second_child: {age: 5}
+    spm_units:
+      unit: {members: [parent, child]}
+      second_unit: {members: [second_parent, second_child]}
+    households:
+      home: {members: [parent, child], state_code: UT}
+      second_home: {members: [second_parent, second_child], state_code: UT}
+  output:
+    ut_fep_all_adults_in_case: [true, false]
