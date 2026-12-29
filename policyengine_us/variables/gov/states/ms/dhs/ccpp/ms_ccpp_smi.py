@@ -27,10 +27,11 @@ class ms_ccpp_smi(Variable):
         original = spm_unit("hhs_smi", period)
         size = family_size(spm_unit, period)
         state = spm_unit.household("state_code_str", period.this_year)
-        adjusted = smi(size, state, period.this_year, parameters) / MONTHS_IN_YEAR
-        return where(
-            size == spm_unit("spm_unit_size", period.this_year), original, adjusted
+        unit_size = spm_unit("spm_unit_size", period.this_year)
+        adjusted = adjusted_smi(
+            spm_unit, period, parameters, size, state, period.this_year
         )
+        return where(size == unit_size, original, adjusted)
 
     def formula_2026_10_01(spm_unit, period, parameters):
         # The federal fiscal year starts on October 1.
@@ -38,4 +39,19 @@ class ms_ccpp_smi(Variable):
         fiscal_year_start = f"{start.year - (start.month < 10)}-10-01"
         size = family_size(spm_unit, period)
         state = spm_unit.household("state_code_str", period.this_year)
-        return smi(size, state, fiscal_year_start, parameters) / MONTHS_IN_YEAR
+        return adjusted_smi(
+            spm_unit, period, parameters, size, state, fiscal_year_start
+        )
+
+
+def adjusted_smi(spm_unit, period, parameters, size, state, table_period):
+    # Carry the annual reform's proportional change into the fiscal-year table.
+    unit_size = spm_unit("spm_unit_size", period.this_year)
+    unit = smi(unit_size, state, period.this_year, parameters)
+    original = spm_unit("hhs_smi", period.this_year)
+    factor = where(
+        original == unit.astype(original.dtype),
+        1,
+        original.astype(np.float64) / max_(unit, 1),
+    )
+    return smi(size, state, table_period, parameters) * factor / MONTHS_IN_YEAR

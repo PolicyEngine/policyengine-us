@@ -11,10 +11,20 @@ from policyengine_us.variables.gov.states.ms.dhs.ccpp.ms_ccpp_countable_income i
 def family_fpg(spm_unit, period, parameters, original):
     size = family_size(spm_unit, period)
     state = spm_unit.household("state_group_str", period.this_year)
-    adjusted = fpg(size, state, period.this_year, parameters) / MONTHS_IN_YEAR
-    return where(
-        size == spm_unit("spm_unit_size", period.this_year), original, adjusted
-    )
+    unit_size = spm_unit("spm_unit_size", period.this_year)
+    # A replacement monthly guideline supplies the amount directly for
+    # every size. Annual guidelines retain the table's relative sizes.
+    if has_input_for_period(spm_unit.simulation, "spm_unit_fpg", period):
+        return original
+    if reform_changed_variable(
+        spm_unit.simulation.tax_benefit_system, "spm_unit_fpg", period
+    ):
+        return original
+    unit = fpg(unit_size, state, period.this_year, parameters)
+    family = fpg(size, state, period.this_year, parameters)
+    annual = spm_unit("spm_unit_fpg", period.this_year).astype(np.float64)
+    adjusted = family * (annual / max_(unit, 1))
+    return where(size == unit_size, original, adjusted / MONTHS_IN_YEAR)
 
 
 class ms_ccpp_copay_waived(Variable):
