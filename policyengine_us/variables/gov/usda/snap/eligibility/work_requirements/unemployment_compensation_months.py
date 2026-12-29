@@ -19,6 +19,20 @@ def _calculated_months(person, year):
     return where(receives, months, 0).astype(int)
 
 
+def entered_months(person, year):
+    """Who has an entry of their own for the year's months."""
+    name = "unemployment_compensation_months"
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, year):
+        return np.zeros(person.count, dtype=bool)
+    # A dataset's column, and an array set once the simulation stood, as a
+    # reloaded snapshot does, hold everybody's months.
+    set_later = getattr(simulation.get_holder(name), "_ltss_set_inputs", None) or ()
+    if simulation.is_over_dataset or any(when == year for _, when in set_later):
+        return np.ones(person.count, dtype=bool)
+    return reported(person, name, year)
+
+
 def months_of_receipt(person, year):
     """Each person's months, whoever else in the calculation enters theirs.
 
@@ -27,12 +41,9 @@ def months_of_receipt(person, year):
     """
     name = "unemployment_compensation_months"
     months = person(name, year)
-    # A dataset's column holds everybody's months.
-    if person.simulation.is_over_dataset or not has_input_for_period(
-        person.simulation, name, year
-    ):
+    entered = entered_months(person, year)
+    if entered.all() or not entered.any():
         return months
-    entered = reported(person, name, year)
     return where(entered, months, _calculated_months(person, year))
 
 

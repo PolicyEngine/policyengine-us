@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
-    reported,
-)
 from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.unemployment_compensation_months import (
+    entered_months,
     months_of_receipt,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
@@ -36,7 +34,7 @@ def monthly_unemployment(person, period):
         & (months < MONTHS_IN_YEAR)
         & (start + months <= MONTHS_IN_YEAR + 1)
     )
-    entered = reported(person, "unemployment_compensation_months", year)
+    entered = entered_months(person, year)
     known &= entered | (person("weeks_unemployed", year) > 0)
     # A complete monthly record says when the pay came, so it isn't dated again.
     known &= ~entered_pay(person, year, "monthly_unemployment_compensation")
