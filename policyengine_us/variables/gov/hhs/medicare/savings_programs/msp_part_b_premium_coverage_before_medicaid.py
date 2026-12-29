@@ -17,7 +17,8 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
     documentation = """
     Count state QMB and SLMB payments and federal MSP coverage when
     determining the premium expense for Medicaid. A state QI expansion
-    depends on the outcome of that determination.
+    depends on the outcome of that determination. A person who declines the
+    program still owes the premium, so it counts as their expense.
     """
 
     def formula(person, period, parameters):
@@ -35,8 +36,13 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
             )
             income_eligible = qmb | slmb | federal_qi
             asset_eligible = person("msp_asset_eligible", month)
+            participates = person("msp_participation", month)
             eligible_for_coverage = (
-                enrolled & income_eligible & asset_eligible & immigration_eligible
+                enrolled
+                & income_eligible
+                & asset_eligible
+                & immigration_eligible
+                & participates
             )
             monthly_coverage += where(
                 eligible_for_coverage, monthly_standard_premium, 0
