@@ -655,9 +655,9 @@ RULED_READS = {
 # passes the names ssi_earned_income, ssi_unearned_income and
 # ssi_blind_or_disabled_working_student_exclusion_monthly to helpers that read
 # them for one or both spouses, to work out the income that lowers the payment.
-# ma_state_supplement reads a couple's SSI earned and unearned income, the
-# support they pay, their student exclusions and the deemed amounts through
-# SSI's helpers, to test whether income uses up the payment standard.
+# ma_state_supplement reads SSI's dated earned and unearned sources, pretax
+# premiums, support received and paid, shelter and student earnings. It uses
+# SSI's child allocations and parental and spousal deeming to test exhaustion.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 # ne_aabd loops over its own list of earnings and SSI's unearned income sources

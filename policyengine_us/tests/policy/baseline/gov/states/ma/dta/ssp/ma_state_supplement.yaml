@@ -626,3 +626,260 @@
     ssi: {2026-01: [994, 0], 2026-02: [745.5, 745.5]}
     # The aged individual rate of $128.82 minus $0 income. The inmate gets $0.
     ma_state_supplement: [128.82, 0]
+
+# 20 CFR 416.1124(c)(11). $20,311.02 / 18 - $20 = $994 + $114.39.
+- name: Absent-parent support one annual cent below, at and above exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      parent_below: {age: 35, person_id: 1, own_children_in_household: 1, is_tax_unit_head: true}
+      child_below: {age: 10, parent_1_id: 1, is_ssi_disabled: true, is_tax_unit_dependent: true, child_support_received: {2026: 20311.01}}
+      parent_exact: {age: 35, person_id: 11, own_children_in_household: 1, is_tax_unit_head: true}
+      child_exact: {age: 10, parent_1_id: 11, is_ssi_disabled: true, is_tax_unit_dependent: true, child_support_received: {2026: 20311.02}}
+      parent_above: {age: 35, person_id: 21, own_children_in_household: 1, is_tax_unit_head: true}
+      child_above: {age: 10, parent_1_id: 21, is_ssi_disabled: true, is_tax_unit_dependent: true, child_support_received: {2026: 20311.03}}
+    marital_units:
+      child_below: {members: [child_below]}
+      below: {members: [parent_below]}
+      child_exact: {members: [child_exact]}
+      exact: {members: [parent_exact]}
+      child_above: {members: [child_above]}
+      above: {members: [parent_above]}
+    tax_units:
+      below: {members: [parent_below, child_below]}
+      exact: {members: [parent_exact, child_exact]}
+      above: {members: [parent_above, child_above]}
+    households:
+      below: {members: [parent_below, child_below], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      exact: {members: [parent_exact, child_exact], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      above: {members: [parent_above, child_above], state_code: MA, ma_state_living_arrangement: FULL_COST}
+  output: {ma_state_supplement: [0, 1, 0, 0, 0, 0]}
+
+# 20 CFR 416.1140. $13,844.76 / 12 + $10.01 - $20 = $994 + $149.74.
+- name: Social Security with actual shelter one annual cent below, at and above exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      adult_below: {age: 45, is_blind: true, is_tax_unit_head: true, ssi_federal_living_arrangement: OWN_HOUSEHOLD, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 10.01, social_security: {2026: 13844.75}}
+      adult_exact: {age: 45, is_blind: true, is_tax_unit_head: true, ssi_federal_living_arrangement: OWN_HOUSEHOLD, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 10.01, social_security: {2026: 13844.76}}
+      adult_above: {age: 45, is_blind: true, is_tax_unit_head: true, ssi_federal_living_arrangement: OWN_HOUSEHOLD, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 10.01, social_security: {2026: 13844.77}}
+    marital_units:
+      below: {members: [adult_below]}
+      exact: {members: [adult_exact]}
+      above: {members: [adult_above]}
+    tax_units:
+      below: {members: [adult_below]}
+      exact: {members: [adult_exact]}
+      above: {members: [adult_above]}
+    households:
+      below: {members: [adult_below], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      exact: {members: [adult_exact], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      above: {members: [adult_above], state_code: MA, ma_state_living_arrangement: FULL_COST}
+  output: {ma_state_supplement: [1, 0, 0]}
+
+# 20 CFR 416.1165. ($51,957.36 / 12 - $85) / 2 - $994 - $20 = $1,108.39.
+- name: Parental wages one annual cent below, at and above exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      parent_below: {age: 35, person_id: 1, own_children_in_household: 1, is_tax_unit_head: true, employment_income: {2026: 51957.35}}
+      child_below: {age: 10, parent_1_id: 1, is_ssi_disabled: true, is_tax_unit_dependent: true}
+      parent_exact: {age: 35, person_id: 11, own_children_in_household: 1, is_tax_unit_head: true, employment_income: {2026: 51957.36}}
+      child_exact: {age: 10, parent_1_id: 11, is_ssi_disabled: true, is_tax_unit_dependent: true}
+      parent_above: {age: 35, person_id: 21, own_children_in_household: 1, is_tax_unit_head: true, employment_income: {2026: 51957.37}}
+      child_above: {age: 10, parent_1_id: 21, is_ssi_disabled: true, is_tax_unit_dependent: true}
+    marital_units:
+      child_below: {members: [child_below]}
+      below: {members: [parent_below]}
+      child_exact: {members: [child_exact]}
+      exact: {members: [parent_exact]}
+      child_above: {members: [child_above]}
+      above: {members: [parent_above]}
+    tax_units:
+      below: {members: [parent_below, child_below]}
+      exact: {members: [parent_exact, child_exact]}
+      above: {members: [parent_above, child_above]}
+    households:
+      below: {members: [parent_below, child_below], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      exact: {members: [parent_exact, child_exact], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      above: {members: [parent_above, child_above], state_code: MA, ma_state_living_arrangement: FULL_COST}
+  output: {ma_state_supplement: [0, 1, 0, 0, 0, 0]}
+
+# Exclude $90.36 / 12. ($55,919.52 / 12 - $85) / 2 = $1,491 + 2 × $398.24.
+- name: Blind couple with student wages one annual cent below, at and above exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      adult_below: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 55919.51}}
+      student_below: {age: 20, is_blind: true, is_full_time_student: true, is_tax_unit_spouse: true, employment_income: {2026: 90.36}}
+      adult_exact: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 55919.52}}
+      student_exact: {age: 20, is_blind: true, is_full_time_student: true, is_tax_unit_spouse: true, employment_income: {2026: 90.36}}
+      adult_above: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 55919.53}}
+      student_above: {age: 20, is_blind: true, is_full_time_student: true, is_tax_unit_spouse: true, employment_income: {2026: 90.36}}
+    marital_units:
+      below: {members: [adult_below, student_below]}
+      exact: {members: [adult_exact, student_exact]}
+      above: {members: [adult_above, student_above]}
+    tax_units:
+      below: {members: [adult_below, student_below]}
+      exact: {members: [adult_exact, student_exact]}
+      above: {members: [adult_above, student_above]}
+    households:
+      below: {members: [adult_below, student_below], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      exact: {members: [adult_exact, student_exact], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      above: {members: [adult_above, student_above], state_code: MA, ma_state_living_arrangement: FULL_COST}
+  output: {ma_state_supplement: [1, 1, 0, 0, 0, 0]}
+
+# 20 CFR 416.1163. $497 - $12.12 / 12 = $495.99.
+# ($47,597.16 / 12 - $495.99 - $85) / 2 = $1,491 + 2 × $100.86.
+- name: Spouse wages after a linked child allocation one annual cent below, at and above exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      adult_below: {age: 70, person_id: 1, is_tax_unit_head: true}
+      spouse_below: {age: 50, is_tax_unit_spouse: true, employment_income: {2026: 47597.15}}
+      child_below: {age: 8, parent_1_id: 1, is_tax_unit_dependent: true, ssi_receives_public_income_maintenance: false, social_security: {2026: 12.12}}
+      adult_exact: {age: 70, person_id: 11, is_tax_unit_head: true}
+      spouse_exact: {age: 50, is_tax_unit_spouse: true, employment_income: {2026: 47597.16}}
+      child_exact: {age: 8, parent_1_id: 11, is_tax_unit_dependent: true, ssi_receives_public_income_maintenance: false, social_security: {2026: 12.12}}
+      adult_above: {age: 70, person_id: 21, is_tax_unit_head: true}
+      spouse_above: {age: 50, is_tax_unit_spouse: true, employment_income: {2026: 47597.17}}
+      child_above: {age: 8, parent_1_id: 21, is_tax_unit_dependent: true, ssi_receives_public_income_maintenance: false, social_security: {2026: 12.12}}
+    marital_units:
+      child_below: {members: [child_below]}
+      below: {members: [adult_below, spouse_below]}
+      child_exact: {members: [child_exact]}
+      exact: {members: [adult_exact, spouse_exact]}
+      child_above: {members: [child_above]}
+      above: {members: [adult_above, spouse_above]}
+    tax_units:
+      below: {members: [adult_below, spouse_below, child_below]}
+      exact: {members: [adult_exact, spouse_exact, child_exact]}
+      above: {members: [adult_above, spouse_above, child_above]}
+    households:
+      below: {members: [adult_below, spouse_below, child_below], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      exact: {members: [adult_exact, spouse_exact, child_exact], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      above: {members: [adult_above, spouse_above, child_above], state_code: MA, ma_state_living_arrangement: FULL_COST}
+  output: {ma_state_supplement: [1, 0, 0, 0, 0, 0, 0, 0, 0]}
+
+# ($28400.10 + $69.66) / 12 less $85, halved, equals $994 + $149.74.
+- name: Wages plus self-employment one annual cent below, at and above exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      adult_below: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 28400.09}, self_employment_income: {2026: 69.66}}
+      adult_exact: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 28400.10}, self_employment_income: {2026: 69.66}}
+      adult_above: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 28400.11}, self_employment_income: {2026: 69.66}}
+    marital_units:
+      below: {members: [adult_below]}
+      exact: {members: [adult_exact]}
+      above: {members: [adult_above]}
+    tax_units:
+      below: {members: [adult_below]}
+      exact: {members: [adult_exact]}
+      above: {members: [adult_above]}
+    households:
+      below: {members: [adult_below], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      exact: {members: [adult_exact], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      above: {members: [adult_above], state_code: MA, ma_state_living_arrangement: FULL_COST}
+  output: {ma_state_supplement: [1, 0, 0]}
+
+# ($28539.42 - $69.66) / 12 less $85, halved, equals $994 + $149.74.
+- name: Wages less pretax premiums one annual cent below, at and above exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      adult_below: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 28539.41}, pre_tax_health_insurance_premiums: {2026: 69.66}}
+      adult_exact: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 28539.42}, pre_tax_health_insurance_premiums: {2026: 69.66}}
+      adult_above: {age: 45, is_blind: true, is_tax_unit_head: true, employment_income: {2026: 28539.43}, pre_tax_health_insurance_premiums: {2026: 69.66}}
+    marital_units:
+      below: {members: [adult_below]}
+      exact: {members: [adult_exact]}
+      above: {members: [adult_above]}
+    tax_units:
+      below: {members: [adult_below]}
+      exact: {members: [adult_exact]}
+      above: {members: [adult_above]}
+    households:
+      below: {members: [adult_below], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      exact: {members: [adult_exact], state_code: MA, ma_state_living_arrangement: FULL_COST}
+      above: {members: [adult_above], state_code: MA, ma_state_living_arrangement: FULL_COST}
+  output: {ma_state_supplement: [1, 0, 0]}
+
+# $28,400.10 + $69.66 exhausts the blind standard even when another
+# household enters a monthly SSI earnings amount. The second adult's
+# $2,372.47 leaves ($2,372.48 - $2,372.47) / 2 before the minimum.
+- name: Mixed wages with no SSI overrides in either home.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: &separate_homes
+    people:
+      mixed: &mixed_wages
+        age: 45
+        is_blind: true
+        employment_income: {2026: 28_400.10}
+        self_employment_income: {2026: 69.66}
+      other: &other_adult
+        age: 45
+        is_blind: true
+    marital_units:
+      first: {members: [mixed]}
+      second: {members: [other]}
+    tax_units:
+      first: {members: [mixed]}
+      second: {members: [other]}
+    households:
+      first: {members: [mixed], state_code: MA}
+      second: {members: [other], state_code: MA}
+  output: {ma_state_supplement: [0, 149.74]}
+
+- name: A monthly SSI earnings entry applies only to the second home.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *separate_homes
+    people:
+      mixed: *mixed_wages
+      other: &monthly_earner
+        <<: *other_adult
+        ssi_marital_earned_income: {2026-01: 2_372.47}
+  output: {ma_state_supplement: [0, 1]}
+
+- name: The mixed wages alone exhaust the benefit.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: {<<: *mixed_wages, state_code: MA}
+  output: {ma_state_supplement: 0}
+
+- name: The monthly earner alone gets the minimum.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: {<<: *monthly_earner, state_code: MA}
+  output: {ma_state_supplement: 1}
+
+- name: With all income at default the blind adult gets the full rate.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input: {<<: *other_adult, state_code: MA}
+  output: {ma_state_supplement: 149.74}
+
+# $13,844.52 / 12 + $10.03 - $20 = $1,143.74. The stored shelter
+# value rounds down in single precision.
+- name: Actual shelter rounded down in storage still exhausts SSP.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    age: 45
+    state_code: MA
+    is_blind: true
+    ssi_receives_outside_shelter_support: true
+    ssi_shelter_support_value: 10.03
+    social_security: {2026: 13_844.52}
+  output: {ma_state_supplement: 0}
