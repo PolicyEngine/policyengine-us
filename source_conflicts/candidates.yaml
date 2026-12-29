@@ -4536,6 +4536,46 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11292
   state: ruled
+- id: us-dc:tanf-income-and-assets-of-parent-on-ssi
+  program: tanf
+  years:
+    from: 2015
+    type: calendar
+  question: Do the income and assets of a parent who gets SSI count for the D.C. TANF grant of the children at home?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-205.11(b)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11#(b)
+  - kind: statute
+    citation: D.C. Code § 4-205.15(e)(1)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15#(e)(1)
+  - kind: statute
+    citation: D.C. Code § 4-205.22(b)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.22#(b)(2)
+  - kind: manual
+    citation: ESA Policy Manual, PDF pages 101, 242 and 250
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=101
+  readings:
+    statute: A person who gets SSI is ineligible for TANF and left out of the unit. The income and assets of a parent at
+      home who is left out as ineligible count as those of a deemed parent do. That is earnings less $90, plus other income,
+      less the standard of assistance for that parent and for others at home whom the parent claims and the unit leaves out.
+    other: The manual says that staff "should never deem the income and/or assets of an SSI recipient to the group", and
+      counts a parent's assets "except parents receiving SSI".
+  example: In September 2026 a parent on SSI earns $1,100 a month and has one child. The Code counts 1,100 - 90 - 504 = $506,
+    so the child gets $0. The manual gives the child $504. With another parent and no other income the Code gives
+    the family 629 - 506 = $123 a month.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/tanf/dc_tanf_is_assistance_unit_member.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13248
+    - https://github.com/PolicyEngine/policyengine-us/pull/13449
+  state: ruled
+  note: The Code controls. The model checks a working SSI parent's wages when applicants rely on that parent's
+    hours or when excluding a separate filer who claims an unrelated child. In other homes it can still leave out
+    income and assets that the Code counts. In 2026 the Code counts nothing for a parent with one child up to
+    $594 of monthly wages or $504 of other income alone.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax
   years:
