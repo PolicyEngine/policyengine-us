@@ -99,8 +99,8 @@ def _family_members(
         )
         if unresolved.any():
             parent |= _presumed_parent(person, year, age, age_limit, unresolved, named)
-    spouse = married & person.marital_unit.any(parent)
     minor = age < age_limit
+    spouse = married & person.marital_unit.any(parent | minor | pregnancy)
     return ~resolved | minor | parent | spouse | pregnancy
 
 

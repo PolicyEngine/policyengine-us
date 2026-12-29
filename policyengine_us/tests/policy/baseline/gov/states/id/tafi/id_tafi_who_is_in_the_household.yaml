@@ -766,3 +766,44 @@
     # The second family's unit-only $5,001 remains above the $5,000 limit.
     id_tafi_resources_eligible: [true, false]
     id_tafi: [309, 0]
+
+# IDAPA 16.03.08 § 101.04 includes the spouse of a mandatory member.
+- name: The husband of a minor earns $1500 monthly
+  period: 2027
+  input:
+    people:
+      mother: {age: {2027: 40}, person_id: {2027: 1}}
+      child: {age: {2027: 17}, parent_1_id: {2027: 1}}
+      husband: {age: {2027: 19}, employment_income: {2027: 18000}}
+    families:
+      home: {members: [mother, child, husband]}
+    marital_units:
+      couple: {members: [child, husband]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: [mother, child, husband]}
+    households:
+      home: {members: [mother, child, husband], state_code: {2027: ID}}
+  output:
+    id_tafi: 0
+
+- name: The husband of a minor earns $1500 monthly alongside a younger sibling
+  period: 2027
+  input:
+    people:
+      mother: {age: {2027: 40}, person_id: {2027: 1}}
+      child: {age: {2027: 17}, parent_1_id: {2027: 1}}
+      husband: {age: {2027: 19}, employment_income: {2027: 18000}}
+      younger: {age: {2027: 8}, parent_1_id: {2027: 1}}
+    families:
+      home: {members: [mother, child, husband, younger]}
+    marital_units:
+      couple: {members: [child, husband]}
+      mother: {members: [mother]}
+      younger: {members: [younger]}
+    spm_units:
+      home: {members: [mother, child, husband, younger]}
+    households:
+      home: {members: [mother, child, husband, younger], state_code: {2027: ID}}
+  output:
+    id_tafi: 0
