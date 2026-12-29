@@ -34,12 +34,13 @@ class me_tanf_unearned_income_person(Variable):
         # A gift to somebody whose income doesn't count takes no exclusion.
         gifts = counted * cash_gift_receipts(person, period)
         household_gifts = person.household.sum(gifts)
-        preceding_gifts = sum(
-            person.household.sum(
-                counted * cash_gift_receipts(person, period.offset(-months))
+        preceding_gifts = 0
+        for months in (1, 2):
+            receipt_month = period.offset(-months)
+            preceding_gifts += person.household.sum(
+                counts_income(person, receipt_month)
+                * cash_gift_receipts(person, receipt_month)
             )
-            for months in (1, 2)
-        )
         p = parameters(period).gov.states.me.dhhs.tanf.income
         remaining = max_(p.cash_gift_exclusion - preceding_gifts, 0)
         # Share the remaining household exclusion in proportion to current gifts.
