@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.mn.dcyf.ccap.mn_ccap_provider_type import (
     MNCCAPProviderType,
 )
@@ -81,10 +84,39 @@ def monthly_provider_rate(person, period, parameters, differential):
     hourly_rate = adjusted_rate(hourly_rate)
     lnl_hourly_rate = adjusted_rate(lnl_hourly_rate)
 
-    hours_per_day = person("childcare_hours_per_day", period.this_year)
-    hours_per_week = person("childcare_hours_per_week", period.this_year)
-    days_per_month = person("childcare_attending_days_per_month", period.this_year)
+    year = period.this_year
+    total_day = person("childcare_hours_per_day", year)
+    total_week = person("childcare_hours_per_week", year)
+    days_per_month = person("childcare_attending_days_per_month", year)
+    infer_days = days_per_month == 0
+    if parameters(
+        period
+    ).gov.states.mn.dcyf.ccap.certification_and_weekly_rules_in_effect:
+        hours_per_day = max_(person("mn_ccap_provider_hours_per_day", period), 0)
+        hours_per_week = max_(person("mn_ccap_provider_hours_per_week", period), 0)
+        # Core fills the rest of an input array with zeros. Only an entry
+        # for this child overrides the child's own monthly attendance.
+        name = "mn_ccap_provider_attending_days_per_month"
+        entered = reported(person, name, period)
+        days_per_month = where(entered, max_(person(name, period), 0), days_per_month)
+        infer_days &= ~entered
+    else:
+        hours_per_day = total_day
+        hours_per_week = total_week
     weeks_per_month = WEEKS_IN_YEAR / MONTHS_IN_YEAR
+
+    # Section 9.9: use total weekly days only for the whole schedule.
+    weekly_days = person("childcare_days_per_week", year)
+    same_schedule = (hours_per_week == total_week) & (hours_per_day == total_day)
+    positive_hours = (hours_per_week > 0) & (hours_per_day > 0)
+    estimated_days = where(
+        same_schedule & (weekly_days > 0),
+        weekly_days,
+        hours_per_week / where(positive_hours, hours_per_day, 1),
+    )
+    days_per_month = where(
+        infer_days & positive_hours, estimated_days * weeks_per_month, days_per_month
+    )
 
     # Minn. Stat. 142E.17 subd. 1(f): payment for one day of care cannot
     # exceed the daily rate and payment for one week cannot exceed the

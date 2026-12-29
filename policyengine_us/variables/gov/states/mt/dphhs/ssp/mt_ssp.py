@@ -33,6 +33,7 @@ class mt_ssp(Variable):
         )
         individual = where(in_medicaid_facility, 0, p.individual[category])
         couple = where(in_medicaid_facility, 0, p.couple[category])
+        in_category_b = category == category.possible_values.CATEGORY_B_ASSISTED_LIVING
         # NOTE: SI DEN01415.010 B.3 lets Montana pay a recipient it places
         # outside Montana while keeping legal custody. PolicyEngine assigns
         # state supplements by the household's state, and the host state's
@@ -53,7 +54,8 @@ class mt_ssp(Variable):
         # joint couple with one spouse outside a certified setting splits half
         # the couple rate equally. SSA treats spouses who stop living together
         # as individuals from the month after the change (20 CFR 416.1801(c);
-        # SI 00501.154), so such couples need separate marital units.
+        # SI 00501.154), so such couples need separate marital units. The same
+        # average sets the rate of a spouse whose partner is in Category B.
         # NOTE: The federal couple computation reads only aged, blind or
         # disabled status, so a spouse who declines SSI or is otherwise
         # ineligible still makes the claim joint (issue 10138).
@@ -64,7 +66,6 @@ class mt_ssp(Variable):
         # NOTE: The microdata do not record Montana's placement certification,
         # so this payment appears only in household calculations that set
         # mt_ssp_payment_category.
-        supplement = ssi_state_supplement(
-            person, period, parameters, individual, couple
-        )
-        return where(section_1619a_only, 0, supplement)
+        payment = ssi_state_supplement(person, period, parameters, individual, couple)
+        # MCA 52-1-104(3) bars payment to the Category B resident.
+        return where(section_1619a_only | in_category_b, 0, payment)

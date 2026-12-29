@@ -1,0 +1,72 @@
+# 13 CSR 40-2.310(3): resources may be as high as $1,000. DSS Manual 0210.005.10 leaves
+# out the resources of somebody on SSI, whatever cents they end in.
+
+- name: Savings of exactly $1,000 pass next to a child on SSI with $1,024.06.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: {age: 35, bank_account_assets: 999.99}
+      ssi_child_1: &ssi_child {age: 8, is_disabled: true, is_tax_unit_dependent: true, ssi: 9_000, bank_account_assets: 1_024.06}
+      child_1: &child {age: 4, is_tax_unit_dependent: true}
+      parent_2: {age: 35, bank_account_assets: 1_000}
+      ssi_child_2: *ssi_child
+      child_2: *child
+      parent_3: {age: 35, bank_account_assets: 1_000.01}
+      ssi_child_3: *ssi_child
+      child_3: *child
+      parent_4: {age: 35, bank_account_assets: 333.33, stock_assets: 333.33, bond_assets: 333.34}
+      ssi_child_4: {<<: *ssi_child, bank_account_assets: 1_000.01, stock_assets: 24.05}
+      child_4: *child
+      parent_5: {age: 35, stock_assets: 1_000}
+      ssi_child_5: &rich_ssi_child {<<: *ssi_child, bank_account_assets: 300_000.37}
+      child_5: *child
+      parent_6: {age: 35, bond_assets: 1_000.01}
+      ssi_child_6: *rich_ssi_child
+      child_6: *child
+    tax_units:
+      return_1: {members: [parent_1, ssi_child_1, child_1]}
+      return_2: {members: [parent_2, ssi_child_2, child_2]}
+      return_3: {members: [parent_3, ssi_child_3, child_3]}
+      return_4: {members: [parent_4, ssi_child_4, child_4]}
+      return_5: {members: [parent_5, ssi_child_5, child_5]}
+      return_6: {members: [parent_6, ssi_child_6, child_6]}
+    spm_units:
+      cent_below: {members: [parent_1, ssi_child_1, child_1]}
+      at_limit: {members: [parent_2, ssi_child_2, child_2]}
+      cent_above: {members: [parent_3, ssi_child_3, child_3]}
+      three_accounts: {members: [parent_4, ssi_child_4, child_4]}
+      at_limit_next_to_300_000: {members: [parent_5, ssi_child_5, child_5]}
+      cent_above_next_to_300_000: {members: [parent_6, ssi_child_6, child_6]}
+    households:
+      home_1: {members: [parent_1, ssi_child_1, child_1], state_code: MO}
+      home_2: {members: [parent_2, ssi_child_2, child_2], state_code: MO}
+      home_3: {members: [parent_3, ssi_child_3, child_3], state_code: MO}
+      home_4: {members: [parent_4, ssi_child_4, child_4], state_code: MO}
+      home_5: {members: [parent_5, ssi_child_5, child_5], state_code: MO}
+      home_6: {members: [parent_6, ssi_child_6, child_6], state_code: MO}
+  output:
+    mo_tanf_resources_eligible: {2026-01: [true, true, false, true, true, false]}
+    # The parent and the second child get $234 a month: 12 x $234 = $2,808.
+    mo_tanf: [2_808, 2_808, 0, 2_808, 2_808, 0]
+
+- name: A total entered for the unit passes at exactly $1,000 after the SSI child's account.
+  period: 2026-01
+  input:
+    people:
+      parent_1: {age: 35}
+      ssi_child_1: &listed_child {age: 8, is_disabled: true, is_tax_unit_dependent: true, ssi: 750, bank_account_assets: 1_024.06}
+      parent_2: {age: 35}
+      ssi_child_2: *listed_child
+    tax_units:
+      return_1: {members: [parent_1, ssi_child_1]}
+      return_2: {members: [parent_2, ssi_child_2]}
+    spm_units:
+      at_limit: {members: [parent_1, ssi_child_1], spm_unit_cash_assets: 2_024.06}
+      cent_above: {members: [parent_2, ssi_child_2], spm_unit_cash_assets: 2_024.07}
+    households:
+      home_1: {members: [parent_1, ssi_child_1], state_code: MO}
+      home_2: {members: [parent_2, ssi_child_2], state_code: MO}
+  output:
+    # $2,024.06 - $1,024.06 = $1,000, and one cent more is above the limit.
+    mo_tanf_resources_eligible: [true, false]

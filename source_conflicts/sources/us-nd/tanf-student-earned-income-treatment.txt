@@ -1,0 +1,8 @@
+Source: https://www.nd.gov/dhs/policymanuals/40019/400_19_55_15_30.htm
+Retrieved: 2026-12-01
+SHA256 of source HTML: 611f6716fca86cfca85f13c00a04afc9e6e6e06754c78a41dfb9f9755d41c0ec
+Extraction: text excerpt from section 400-19-55-15-30.
+
+All earned income counts when:
+[…]
+Minor parents who reside with the minor parent’s parents and are not attending elementary or high school full time.
