@@ -391,10 +391,24 @@ def test_previous_year_history_only_adds_workers_who_clear_it(year, batch):
     ).calculate(QUALIFIED, period)
 
     in_hawaii = np.array([worker["state"] == "HI" for worker, _, _, _ in batch])
+
+    def clears_wage_test(worker, prior):
+        # HRS 392-43(b)(1) excludes the payroll charged. With w even
+        # payrolls, (w - 1) / w of net wages precedes the last one.
+        if prior >= 400:
+            return True
+        w = worker["weeks"]
+        if prior <= 0 or w <= 1:
+            return False
+        net = worker["wages"] - worker["premiums"] - worker["military"]
+        if year >= 2006 or worker["deferral_kind"].startswith("traditional_"):
+            net -= worker["deferral"]
+        return prior + max(net, 0) * (w - 1) / w >= 400
+
     clears = np.array(
         [
-            wages >= 400 and weeks >= 14 and hours >= 20
-            for _, wages, weeks, hours in batch
+            clears_wage_test(worker, wages) and weeks >= 14 and hours >= 20
+            for worker, wages, weeks, hours in batch
         ]
     )
     assert (with_history[in_hawaii] == (alone | clears)[in_hawaii]).all()
@@ -704,3 +718,52 @@ def test_prior_exclusion_without_state_waits_for_wages():
     )
     sim.set_input(COVERAGE, "2002", np.array(["NOT_COVERED"] * 3))
     assert sim.calculate(CONTRIBUTION, "2003") == pytest.approx([0.10, 2.10, 21.0819])
+
+
+def test_short_year_after_historical_deferral():
+    workers = [
+        dict(
+            wages=900 * n,
+            weeks=n,
+            hours=40,
+            previous_wages=10000,
+            previous_weeks=52,
+            previous_hours=40,
+        )
+        for n in (1, 10)
+    ]
+    sim = simulate(2015, workers, state_payroll_premium_deduction_share=1)
+    desired = "traditional_401k_contributions_desired"
+    sim.set_input(desired, "2014", np.array([9700, 9700]))
+    sim.set_input(desired, "2015", np.zeros(2))
+    # $300 alone fails. $300 + 9 * $900 qualifies the full $9,000
+    # under the annual proxy. Payroll withholding would be $40.50.
+    assert sim.calculate(QUALIFIED, "2015").tolist() == [False, True]
+    assert sim.calculate(CONTRIBUTION, "2015") == pytest.approx([0, 45])
+
+
+def test_prior_cents_and_one_earlier_payroll_by_worker():
+    # Only the first $100 precedes the last payroll. $299.99 falls
+    # one cent short. Once qualified both weeks count ($200 * .005).
+    cases = [(299.99, 0), (300, 1), (300.01, 1), (399, 1), (0, 0)]
+    for batch in (*([case] for case in cases), cases, cases[::-1]):
+        workers = [
+            dict(
+                wages=200,
+                weeks=2,
+                hours=40,
+                previous_wages=pay,
+                previous_weeks=52,
+                previous_hours=40,
+            )
+            for pay, _ in batch
+        ]
+        sim = simulate(
+            2003,
+            workers,
+            state_payroll_premium_deduction_share=1,
+            hi_temporary_disability_insurance_covered_employment="UNKNOWN",
+        )
+        expected = [amount for _, amount in batch]
+        assert sim.calculate(QUALIFIED, "2003").tolist() == list(map(bool, expected))
+        assert sim.calculate(CONTRIBUTION, "2003") == pytest.approx(expected)
