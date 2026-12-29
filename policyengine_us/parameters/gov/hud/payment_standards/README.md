@@ -99,8 +99,8 @@ The [2024 schedule](https://dca.georgia.gov/document/fact-sheets/dca-2024-paymen
 gives one rate per county, or one per ZIP code in 20 metro Atlanta counties:
 
 - A county's single rate is repeated for each ZIP code in its later schedules.
-- Ten later ZIP codes use the rate that the 2024 schedule lists for the same ZIP
-  code in a neighboring county.
+- For ten county and ZIP combinations missing in 2024, the model uses the rate
+  DCA published for that ZIP in another county.
 - Five later ZIP codes are not in the 2024 schedule and have no 2024 rate: 30251
   and 30289 in Coweta County, 30213 in Fayette, 30360 in Gwinnett and 30058 in
   Rockdale.
