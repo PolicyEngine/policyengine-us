@@ -197,3 +197,70 @@ def test_filer_and_spouse_need_an_accepted_number(year, households):
         assert not eligible[lost].any()
         assert (credit[lost] == 0).all()
         assert (credit[lost] <= credit["as_drawn"]).all()
+
+
+_LIVED_APART = "eitc_spouses_lived_apart_last_six_months"
+
+
+def _separate_parents(answers, *, federal=False):
+    """One independent return and home per parent and three-year-old."""
+    people, units, homes = {}, {}, {}
+    for i, (apart, separated, agreement) in enumerate(answers):
+        head, child = f"parent{i}", f"child{i}"
+        people[head] = {
+            "age": {2025: 35},
+            "employment_income": {2025: 10_046},
+            "is_separated": {2025: separated},
+        }
+        people[child] = {"age": {2025: 3}}
+        unit = {
+            "members": [head, child],
+            "filing_status": {2025: "SEPARATE" if federal else "SINGLE"},
+            "eitc_legal_separation_and_apart_at_year_end": {2025: agreement},
+        }
+        if not federal:
+            unit["ca_separate_return"] = {2025: "PARTNER_METHOD_UNKNOWN"}
+        if apart is not None:
+            unit[_LIVED_APART] = {2025: apart}
+        units[f"return{i}"] = unit
+        homes[f"home{i}"] = {"members": [head, child], "state_code": {2025: "CA"}}
+    return Simulation(
+        situation={"people": people, "tax_units": units, "households": homes}
+    )
+
+
+def _check_parent_credits(simulation, allowed):
+    # FTB 3514: (2 × $6,998 - $10,025.50) × 0.289 = $1,147.4745.
+    earned = simulation.calculate("ca_eitc", 2025)
+    young = simulation.calculate("ca_yctc", 2025)
+    np.testing.assert_array_equal(earned, np.where(allowed, 1_147, 0))
+    np.testing.assert_array_equal(young, np.where(allowed, 1_189, 0))
+    np.testing.assert_array_equal(earned + young, np.where(allowed, 2_336, 0))
+
+
+@pytest.mark.parametrize("answers", [(None, False, True), (None, False), (None,)])
+def test_california_separate_return_replaces_every_answer(answers):
+    # The second case writes exactly the booleans Core stored originally.
+    original = _separate_parents([(value, False, False) for value in answers])
+    sibling = original.get_branch("unchanged")
+    changed = original.get_branch("changed")
+    replacement = np.zeros(len(answers), dtype=bool)
+    changed.set_input(_LIVED_APART, 2025, replacement)
+    inherited = changed.get_branch("inherited")
+    _check_parent_credits(changed, replacement)
+    _check_parent_credits(inherited, replacement)
+    _check_parent_credits(sibling, [value is not False for value in answers])
+    _check_parent_credits(original, [value is not False for value in answers])
+    original.set_input(_LIVED_APART, 2025, replacement)
+    # Core automatically invalidates dependent calculations only on branches.
+    original.drop_computed_arrays()
+    _check_parent_credits(original, replacement)
+
+
+def test_federal_separate_return_requires_a_separation_route():
+    # A neighbor's explicit false must not mask the second parent's default.
+    parents = _separate_parents(
+        [(None, False, False), (None, True, False), (False, False, True)],
+        federal=True,
+    )
+    _check_parent_credits(parents, [False, True, True])

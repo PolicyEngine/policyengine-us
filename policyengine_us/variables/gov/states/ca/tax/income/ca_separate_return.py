@@ -19,14 +19,21 @@ class ca_separate_return(Variable):
     documentation = (
         "A joint federal return stays joint. For a separate California return, "
         "enter the spouse's or registered domestic partner's method if known. "
-        "Otherwise the larger deduction applies. A separate filer gets the earned "
-        "income, young child and foster youth credits only with a child and only "
-        "after living apart from the partner. Enter "
-        "eitc_spouses_lived_apart_last_six_months or "
-        "eitc_legal_separation_and_apart_at_year_end. A parent who leaves the first "
-        "one blank keeps the credits, so enter false if the partners lived together."
+        "Otherwise the larger deduction applies. From 2021, a parent with a "
+        "qualifying child resident more than half the year who files separately "
+        "only in California keeps otherwise allowed earned income, young child "
+        "and foster youth credits if eitc_spouses_lived_apart_last_six_months "
+        "is blank. A blank alone does not qualify a federal separate filer. "
+        "Report different homes throughout the last six months (defaults to "
+        "is_separated), or use eitc_legal_separation_and_apart_at_year_end "
+        "for a qualifying written separation agreement and different homes at "
+        "year end, even if the six-month answer is false. A decree of divorce "
+        "or separate maintenance can establish unmarried status."
     )
     reference = (
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052",
+        "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052.1",
+        "https://uscode.house.gov/us/usc/t26/s32/#d-2",
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17073.5",
         "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
         "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",
