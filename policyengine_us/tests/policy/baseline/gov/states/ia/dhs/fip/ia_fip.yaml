@@ -720,3 +720,68 @@
   output:
     ia_fip_countable_income: 300
     ia_fip: 61
+
+- name: IA counts support held by a parent on SSI for a child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66, child_support_received: 13_200}
+      child: {age: 12, child_support_for_beneficiary: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    # $13,200 / 12 = $1,100 exceeds the $183 one-person payment standard.
+    tanf_child_support_income: [0, 13_200]
+    ia_fip: 0
+
+- name: IA counts the same support paid directly to the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 66}
+      child: {age: 12, child_support_received: 13_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    # $13,200 / 12 = $1,100 exceeds the $183 one-person payment standard.
+    tanf_child_support_income: [0, 13_200]
+    ia_fip: 0
+
+- name: IA counts support once when neither family member receives SSI.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 34, child_support_received: 1_200}
+      child: {age: 12, child_support_for_beneficiary: 1_200}
+    marital_units:
+      adult: {members: [parent]}
+      minor: {members: [child]}
+    families:
+      family: {members: [parent, child]}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: IA}
+  output:
+    # $361 - $100 = $261 if support may be past due.
+    ia_fip: 261

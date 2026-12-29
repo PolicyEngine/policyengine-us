@@ -1190,3 +1190,45 @@
     # 5 x ($696 - $388) + 7 x ($696 - $250) = $4,662.
     # Only the second family's June net income reaches $251.
     ca_tanf: [4_662, 4_661]
+
+- name: CA annual cash aid with support entered for the parent receiving SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67, child_support_received: 12_000}
+      child1: {age: 12, child_support_for_beneficiary: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: CA}
+  output:
+    # CalWORKs omits child support. $809 × 9 + $824 × 3 = $9,753.
+    ca_tanf: 9_753
+
+- name: CA annual cash aid with support entered for the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 67}
+      child1: {age: 12, child_support_received: 12_000}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+    tax_units:
+      unit: {members: [parent, child1]}
+    families:
+      family: {members: [parent, child1]}
+    spm_units:
+      unit: {members: [parent, child1]}
+    households:
+      home: {members: [parent, child1], state_code: CA}
+  output:
+    # CalWORKs omits child support. $809 × 9 + $824 × 3 = $9,753.
+    ca_tanf: 9_753

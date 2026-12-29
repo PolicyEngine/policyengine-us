@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_income import (
+    member_unearned_income,
+)
 
 
 class ok_tanf_income_eligible(Variable):
@@ -42,7 +45,7 @@ class ok_tanf_income_eligible(Variable):
             member
             * (
                 person("ok_tanf_gross_earned_income_person", period)
-                + person("tanf_gross_unearned_income", period)
+                + member_unearned_income(person, period, member, parameters)
             )
         )
 

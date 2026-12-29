@@ -18,6 +18,12 @@ def entered_cents(entity, name, period):
     return entity(name, period).astype(np.float64) * ANNUAL_CENTS_PER_MONTHLY_DOLLAR
 
 
+def support_cents(person, period):
+    # Recover annual cents from this month's allocation for both the
+    # eligibility test and the removal of assigned support from the grant.
+    return np.rint(entered_cents(person, "tanf_child_support_income", period))
+
+
 def gross_cents(person, period, parameters, kind):
     name = f"tanf_gross_{kind}_income"
     if has_input_for_period(person.simulation, name, period):
@@ -25,7 +31,10 @@ def gross_cents(person, period, parameters, kind):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     total = np.zeros(person.count, dtype=np.float64)
     for source in sources[kind]:
-        total += annual_cents(person, source, period)
+        if source == "child_support_received":
+            total += support_cents(person, period)
+        else:
+            total += annual_cents(person, source, period)
     return total
 
 

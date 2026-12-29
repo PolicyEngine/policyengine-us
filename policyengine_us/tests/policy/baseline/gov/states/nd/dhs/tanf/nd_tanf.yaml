@@ -1717,3 +1717,53 @@
     # $1,900 - $513 - $523 - $200 = $664, and $739 - $664 = $75. Without the $200
     # his $864 is above the standard of $739.
     nd_tanf: [75, 0]
+
+- name: ND annual cash aid with support entered for the parent receiving SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 75, child_support_received: 15_161}
+      child1: {age: 16}
+      child2: {age: 17}
+      child3: {age: 16, child_support_for_beneficiary: 15_161}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+    tax_units:
+      unit: {members: [parent, child1, child2, child3]}
+    families:
+      family: {members: [parent, child1, child2, child3]}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: ND}
+  output:
+    # $697 × 3 = $2,091. From April, $15,161 / 12 exceeds the grant.
+    nd_tanf: 2_091
+
+- name: ND annual cash aid with support entered for the child.
+  period: 2026
+  input:
+    people:
+      parent: {age: 75}
+      child1: {age: 16}
+      child2: {age: 17}
+      child3: {age: 16, child_support_received: 15_161}
+    marital_units:
+      adults: {members: [parent]}
+      child1: {members: [child1]}
+      child2: {members: [child2]}
+      child3: {members: [child3]}
+    tax_units:
+      unit: {members: [parent, child1, child2, child3]}
+    families:
+      family: {members: [parent, child1, child2, child3]}
+    spm_units:
+      unit: {members: [parent, child1, child2, child3]}
+    households:
+      home: {members: [parent, child1, child2, child3], state_code: ND}
+  output:
+    # $697 × 3 = $2,091. From April, $15,161 / 12 exceeds the grant.
+    nd_tanf: 2_091
