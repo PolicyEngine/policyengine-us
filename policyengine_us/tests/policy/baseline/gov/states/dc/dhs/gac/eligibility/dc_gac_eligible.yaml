@@ -334,7 +334,7 @@
         <<: *gac_child
         age: 18
         is_in_secondary_school: true
-        dc_gac_studies_part_time: true
+        dc_pap_full_time_secondary_student: 0
         bank_account_assets: 3_000.01
       child: *gac_child
     spm_units:
@@ -479,7 +479,7 @@
         is_full_time_student: true
         is_in_secondary_school: true
         dc_gac_is_assistance_unit_head: true
-        dc_gac_expected_to_graduate_by_19: true
+        dc_pap_expected_to_graduate_by_19: true
       child: *gac_child
   output: {dc_gac_eligible: false}
 

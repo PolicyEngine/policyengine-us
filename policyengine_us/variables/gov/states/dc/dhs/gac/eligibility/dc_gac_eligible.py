@@ -18,11 +18,7 @@ class dc_gac_eligible(Variable):
     def formula_1999_04_20(spm_unit, period, parameters):
         person = spm_unit.members
         children = person("dc_gac_eligible_child", period)
-        minor_head = (
-            children
-            & person("dc_gac_is_minor", period)
-            & person("dc_gac_is_assistance_unit_head", period)
-        )
+        minor_head = children & person("dc_gac_is_assistance_unit_head", period)
         return (
             spm_unit.any(children)
             & ~spm_unit.any(minor_head)

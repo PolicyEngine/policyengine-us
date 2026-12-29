@@ -72,5 +72,4 @@
       one: {members: [caretaker, pupil], state_code: DC}
       two: {members: [adult, graduate], state_code: DC}
   output:
-    dc_gac_is_minor: [false, true, false, false]
     dc_gac_eligible_child: [false, true, false, false]

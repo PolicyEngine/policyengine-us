@@ -99,7 +99,7 @@
     people:
       adult: *adult
       child: *related
-      other: {<<: *child, age: 18, is_in_secondary_school: true, dc_gac_studies_part_time: true, bank_account_assets: 3_650}
+      other: {<<: *child, age: 18, is_in_secondary_school: true, dc_pap_full_time_secondary_student: 0, bank_account_assets: 3_650}
     spm_units:
       unit: {members: [adult, child, other], is_tanf_enrolled: true}
   output: {dc_tanf: 7_095.12}
@@ -181,7 +181,7 @@
     <<: *home
     people:
       adult: *adult
-      child: {<<: *pupil, dc_gac_studies_part_time: true}
+      child: {<<: *pupil, dc_pap_full_time_secondary_student: 0}
   output: {dc_gac: 0}
 
 - name: A survivor without disability one cent below the standard limit
@@ -231,7 +231,7 @@
     <<: *home
     people:
       adult: *adult
-      child: {<<: *pupil, age: 17, dc_gac_studies_part_time: true}
+      child: {<<: *pupil, age: 17, dc_pap_full_time_secondary_student: 0}
   output: {dc_gac: 6_048}
 
 - name: Secondary study does not extend eligibility to 19

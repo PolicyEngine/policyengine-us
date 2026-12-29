@@ -22,6 +22,5 @@ class dc_gac_eligible_child(Variable):
         return (
             ~person("is_related_to_head_or_spouse", period)
             & ~person("dc_gac_is_caretaker", period)
-            & person("dc_gac_is_minor", period)
             & ~dc_tanf_receives_ssi(person, period)
         )
