@@ -23,9 +23,72 @@ from policyengine_us.variables.gov.states.mt.dhs.tanf.income.mt_tanf_countable_i
     case_countable_income,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
     linked_child_count,
 )
+
+
+def _resident_parents(person, year, child):
+    """Resolve a remaining own-child count only to its sole possible child."""
+    first, second = co_resident_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    adult = person("is_adult", year)
+    own = person("own_children_in_household", year)
+    if own.any():
+        remaining = adult & (own - linked_child_count(person, year) == 1)
+        age = person("age", year)
+        space1 = person("parent_1_id", year) == 0
+        space2 = person("parent_2_id", year) == 0
+        # A grown child or a child in another SPM unit can explain the count.
+        possible = np.zeros(person.count, dtype=int)
+        target = np.full(person.count, -1, dtype=int)
+        row = np.arange(person.count)
+        for member in household_member_indices(person):
+            fits = (
+                remaining
+                & (member >= 0)
+                & (age - age[member] >= PARENT_AGE_GAP)
+                & (space1 | space2)[member]
+                & (first[member] != row)
+                & (second[member] != row)
+            )
+            possible += fits
+            target[fits] = member[fits]
+        match = (possible == 1) & child[target] & (unit[target] == unit)
+        counts = np.bincount(target[match], minlength=person.count)
+        # Leave conflicting claims unresolved instead of choosing by row order.
+        match &= counts[target] <= (space1.astype(int) + space2)[target]
+        if match.any():
+            lower = np.full(person.count, person.count, dtype=int)
+            np.minimum.at(lower, target[match], row[match])
+            upper = np.full(person.count, -1, dtype=int)
+            np.maximum.at(upper, target[match], row[match])
+            first = where(space1 & (upper >= 0), lower, first)
+            second = where(space2 & (~space1 | (counts == 2)), upper, second)
+    return first, second
+
+
+def _parent_pair(person, year, child):
+    """Manual 201-1 includes both resident parents regardless of tax roles."""
+    first, second = _resident_parents(person, year, child)
+    adult = person("is_adult", year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    paired = (
+        child
+        & (first >= 0)
+        & (second >= 0)
+        & (first != second)
+        & adult[first]
+        & adult[second]
+        & (unit[first] == unit)
+        & (unit[second] == unit)
+    )
+    parents = person.filled_array(False)
+    parents[first[paired]] = True
+    parents[second[paired]] = True
+    return parents, paired
 
 
 def is_tanf_parent(person, period):
@@ -35,7 +98,15 @@ def is_tanf_parent(person, period):
     filer = person("is_tax_unit_head_or_spouse", year)
     minor_parent = person("is_child", year) & person("is_parent", year)
     child = person("mt_tanf_eligible_child", period)
-    # Manual 201-1 includes both parents. A dependent belongs here only
+    if period.start >= instant("2021-07-01"):
+        parents, paired = _parent_pair(person, year, child)
+        # A filer claiming the parents isn't a third parent for work or payment.
+        settled = person.spm_unit.any(paired) & ~person.spm_unit.any(child & ~paired)
+        claimant = person.tax_unit.any(parents & ~filer)
+        spouse = person.marital_unit.any(parents) | person.tax_unit.any(parents & filer)
+        filer = filer & ~(settled & claimant & ~spouse)
+        return (filer | minor_parent | parents) & ~child
+    # Earlier cases include a dependent only
     # when the same child names the claiming filer as the other parent.
     adult = person("is_adult", year)
     dependent = person("is_tax_unit_dependent", year)
@@ -90,7 +161,14 @@ def shown_parent(person, period):
     )
     parent = ~child & (named | own_minor)
     filer = is_tanf_parent(person, period)
-    spouse = person.tax_unit.any(filer & parent) | person.marital_unit.any(parent)
+    joint = person("is_tax_unit_head_or_spouse", year)
+    if period.start >= instant("2021-07-01"):
+        parents, _ = _parent_pair(person, year, child)
+        parent = parent | parents
+        spouse = joint & person.tax_unit.any(joint & parent)
+    else:
+        spouse = person.tax_unit.any(filer & parent)
+    spouse = spouse | person.marital_unit.any(parent)
     return parent | (filer & spouse)
 
 
@@ -594,7 +672,10 @@ def _placed_elsewhere(person, period):
     filer = is_tanf_parent(person, period)
     first, second = co_resident_parent_indices(person, year)
     linked = linked_child_count(person, year)
-    both_named = ~person.spm_unit.any(_child_with_unnamed_parent(person, period))
+    _, paired = _parent_pair(person, year, child)
+    both_named = ~person.spm_unit.any(
+        _child_with_unnamed_parent(person, period) & ~paired
+    )
     shown = shown_parent(person, period)
 
     # A parent id can stay empty, which means unknown. So an adult's own parent
@@ -603,7 +684,9 @@ def _placed_elsewhere(person, period):
     through_parent = _through_parent(person, year, shown, first, second)
     # A filer who claims a child stands in for a parent, unless the child's
     # ids name another filer in the home.
-    claims_child = filer & person.tax_unit.any(child & ~_names_filer(person, period))
+    claims_child = filer & person.tax_unit.any(
+        child & ~paired & ~_names_filer(person, period)
+    )
     # Who is married to an adult in the case isn't outside, on whatever return.
     married_in = person.marital_unit.any(~child & (shown | claims_child))
     may_be_outside = (
@@ -621,7 +704,8 @@ def _placed_elsewhere(person, period):
     # child's grandmother isn't the child's father. A joint return or the marital
     # unit shows the spouse.
     relative = may_be_outside & through_parent
-    joint_filer = filer & person.tax_unit.any(filer & relative)
+    joint = person("is_tax_unit_head_or_spouse", year)
+    joint_filer = joint & person.tax_unit.any(joint & relative)
     spouse = joint_filer | person.marital_unit.any(relative)
     relative = may_be_outside & (through_parent | spouse)
     return relative | (may_be_outside & both_named), relative

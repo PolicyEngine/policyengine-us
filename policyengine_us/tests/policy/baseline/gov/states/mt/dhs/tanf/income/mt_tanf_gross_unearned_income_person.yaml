@@ -394,8 +394,8 @@
       home_other: {members: [parent_other, coparent_other, child_other], state_code: MT}
   output:
     mt_tanf: [2_172, 6_876]
-# Keep the existing two-person result in both cases below.
-# 12 * ($575 - $152) = $5,076.
+# Manual 201-1 counts both resident parents and the child.
+# Manual 001 pays 12 * ($725 - $1,824 / 12) = $6,876.
 
 - name: A grandparent claims both named parents
   period: 2026
@@ -417,7 +417,7 @@
     households:
       home: {members: [grandparent, parent, coparent, child], state_code: MT}
   output:
-    mt_tanf: 5_076
+    mt_tanf: 6_876
 
 - name: Only one parent is named on the child
   period: 2026
@@ -541,3 +541,46 @@
       home_other: {members: [parent_other, coparent_other, child_other], state_code: MT}
   output:
     mt_tanf: [1_500, 2_172]
+
+- name: Two own-child counts identify the only possible child
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, is_tax_unit_head: true, ssi: 0}
+      parent: {age: 34, is_tax_unit_dependent: true, own_children_in_household: 1, ssi: 0}
+      coparent: {age: 32, is_tax_unit_dependent: true, own_children_in_household: 1, military_retirement_pay: 1_824, ssi: 0}
+      child: {age: 7, is_tax_unit_dependent: true, parent_1_id: 0, parent_2_id: 0, ssi: 0}
+    marital_units:
+      grandparent: {members: [grandparent]}
+      parent: {members: [parent]}
+      coparent: {members: [coparent]}
+      child: {members: [child]}
+    tax_units:
+      return: {members: [grandparent, parent, coparent, child]}
+    spm_units:
+      unit: {members: [grandparent, parent, coparent, child], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [grandparent, parent, coparent, child], state_code: MT}
+  output:
+    # Manual 201-1 includes both parents. 12 * ($725 - $152).
+    mt_tanf: 6_876
+
+- name: SSI grandparent claims both parents and their three children
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, person_id: 1, is_tax_unit_head: true, receives_ssi: true}
+      parent: {age: 34, person_id: 2, is_tax_unit_dependent: true, ssi: 0}
+      coparent: {age: 32, person_id: 3, is_tax_unit_dependent: true, military_retirement_pay: 3_432, ssi: 0}
+      first: {age: 9, person_id: 4, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 3}
+      second: {age: 7, person_id: 5, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 3}
+      third: {age: 5, person_id: 6, is_tax_unit_dependent: true, parent_1_id: 2, parent_2_id: 3}
+    tax_units:
+      return: {members: [grandparent, parent, coparent, first, second, third]}
+    spm_units:
+      unit: {members: [grandparent, parent, coparent, first, second, third], mt_tanf_meets_work_requirements: true}
+    households:
+      home: {members: [grandparent, parent, coparent, first, second, third], state_code: MT}
+  output:
+    # Five members under manual 001. 12 * $1,025 - $3,432.
+    mt_tanf: 8_868
