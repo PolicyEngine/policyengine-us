@@ -2460,3 +2460,24 @@ def test_buy_in_price_survives_expansion_reform(route):
         assert sim.calculate("medicaid_cost_if_enrolled", 2026)[0] == pytest.approx(
             price, abs=0.01
         )
+
+
+def test_buy_in_alignment_keeps_matches_when_a_branch_adds_a_person():
+    from types import SimpleNamespace
+
+    from policyengine_us.variables.gov.hhs.medicaid.costs.medicaid_slcsp_relative_cost_index import (
+        _align_baseline_values,
+    )
+
+    def population(ids):
+        return SimpleNamespace(populations={"person": SimpleNamespace(ids=ids)})
+
+    base = population([10, 20])
+    branch = population([20, 5, 10, 30])
+    eligible = np.array([False, True])
+    np.testing.assert_array_equal(
+        _align_baseline_values(base, branch, eligible, unmatched=False),
+        [True, False, False, False],
+    )
+    # The relative index still needs a complete match.
+    assert _align_baseline_values(base, branch, np.array([1.1, 0.9])) is None

@@ -61,7 +61,9 @@ def _baseline_person_value(baseline_sim, simulation, variable_name, period):
         baseline_sim.tracer = saved_tracer
 
 
-def _align_baseline_values(baseline_sim, simulation, baseline_values):
+def _align_baseline_values(
+    baseline_sim, simulation, baseline_values, *, unmatched=None
+):
     """Align baseline person values to ``simulation``, handling subsampled branches."""
     base_ids = np.asarray(baseline_sim.populations["person"].ids)
     branch_ids = np.asarray(simulation.populations["person"].ids)
@@ -74,12 +76,20 @@ def _align_baseline_values(baseline_sim, simulation, baseline_values):
     unique_ids, unique_indices = np.unique(base_ids, return_index=True)
     if len(unique_ids) != len(base_ids):
         return None
+    if len(base_ids) == 0 and unmatched is not None:
+        return np.full(len(branch_ids), unmatched, dtype=baseline_values.dtype)
     if len(branch_ids) == 0:
         return np.empty(0, dtype=baseline_values.dtype)
     pos = np.searchsorted(unique_ids, branch_ids)
     in_bounds = pos < len(unique_ids)
     matched = in_bounds & (unique_ids[np.where(in_bounds, pos, 0)] == branch_ids)
     if not np.all(matched):
+        # An unknown ID gives no evidence of buy-in eligibility. Keep the
+        # index caller’s all-or-nothing fallback unless a default is supplied.
+        if unmatched is not None:
+            aligned = np.full(len(branch_ids), unmatched, dtype=baseline_values.dtype)
+            aligned[matched] = baseline_values[unique_indices[pos[matched]]]
+            return aligned
         return None
     return baseline_values[unique_indices[pos]]
 

@@ -34,7 +34,7 @@ class medicaid_cost_group(Variable):
         "never overrides non-receipt or facility status); "
         "(3) AGED for individuals age 65 and older (non-LTSS); "
         "(4) DISABLED for individuals under age 65 with a program disability: "
-        "current-law enrollment through WORKING_DISABLED_BUY_IN, "
+        "current-law eligibility through WORKING_DISABLED_BUY_IN, "
         "meets_ssi_disability_criteria (evaluated before the SSI SGA screen), "
         "is_blind, reported SSI in any month (receives_ssi, or an amount "
         "supplied as an input for ssi), or "

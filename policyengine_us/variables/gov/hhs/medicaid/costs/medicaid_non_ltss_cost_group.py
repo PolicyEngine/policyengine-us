@@ -86,7 +86,7 @@ def _current_law_buy_in(person, period):
 
     category = _baseline_person_value(baseline, simulation, "medicaid_category", period)
     buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
-    aligned = _align_baseline_values(baseline, simulation, buy_in)
+    aligned = _align_baseline_values(baseline, simulation, buy_in, unmatched=False)
     return False if aligned is None else aligned
 
 
@@ -105,7 +105,7 @@ class medicaid_non_ltss_cost_group(Variable):
         "precedence order in medicaid_cost_group. It never returns LTSS or "
         "HCBS_LTSS. It prices coverage that doesn't pay for LTSS. Like "
         "medicaid_cost_group, it reads one current-law result: the "
-        "WORKING_DISABLED_BUY_IN category places enrollees under 65 in "
+        "WORKING_DISABLED_BUY_IN category places eligible people under 65 in "
         "DISABLED even when a reform changes their eligibility pathway."
     )
     reference = (

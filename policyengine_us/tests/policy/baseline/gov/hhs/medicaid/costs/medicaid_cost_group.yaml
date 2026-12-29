@@ -459,3 +459,38 @@
     medicaid_cost_group: [DISABLED, ADULT_OTHER]
     # CA disabled = 35,893.60 x 0.89. CA expansion adult = 7,000.
     medicaid_cost_if_enrolled: [31_945.30, 7_000]
+
+- name: Only the second California family needs buy-in eligibility above the expansion limit.
+  period: 2026
+  input:
+    people:
+      at_limit:
+        age: 19
+        is_disabled: true
+        employment_income: 22_024.80
+        medicaid_income_level: 1.38
+        ssi: 0
+      above_limit:
+        age: 19
+        is_disabled: true
+        employment_income: 22_040.76
+        medicaid_income_level: 1.381
+    families:
+      first: {members: [at_limit]}
+      second: {members: [above_limit]}
+    tax_units:
+      first: {members: [at_limit]}
+      second: {members: [above_limit]}
+    marital_units:
+      first: {members: [at_limit]}
+      second: {members: [above_limit]}
+    spm_units:
+      first: {members: [at_limit]}
+      second: {members: [above_limit]}
+    households:
+      first: {members: [at_limit], state_code: CA}
+      second: {members: [above_limit], state_code: CA}
+  output:
+    # 15,960 x 1.38 = 22,024.80. The rounded monthly limit is 1,836.
+    medicaid_category: [ADULT, WORKING_DISABLED_BUY_IN]
+    medicaid_cost_group: [ADULT_OTHER, DISABLED]
