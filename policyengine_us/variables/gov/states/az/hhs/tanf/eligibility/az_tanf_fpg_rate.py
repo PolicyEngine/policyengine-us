@@ -34,5 +34,10 @@ class az_tanf_fpg_rate(Variable):
     def formula_2015_01_01(spm_unit, period, parameters):
         # A.R.S. § 46-292(P)(2) reserves 130% for child-only requests.
         p = parameters(period).gov.states.az.hhs.tanf.income.fpg_limit
-        child_only = spm_unit("az_tanf_child_only_application", period)
+        # Unallocated support or care affects payment, not the request.
+        person = spm_unit.members
+        child_only = spm_unit.any(
+            person("az_tanf_child_only_applicant", period)
+            | person("az_tanf_kinship_foster_child", period)
+        )
         return where(child_only, p.non_parent, p.base)

@@ -112,3 +112,100 @@
     households: {home: {members: [aunt, niece], state_code: {2014: AZ}}}
   output:
     az_tanf_fpg_rate: 1.3
+
+- name: Support paid to an aunt could be for either niece, but only the older applies.
+  period: 2026-07
+  input:
+    people:
+      aunt: &payee
+        age: {2026: 45}
+        own_children_in_household: {2026: 0}
+        child_support_received: {2026: 1_200}
+      younger: {age: {2026: 7}}
+      older: {age: {2026: 10}, az_tanf_child_only_applicant: {"2026-07": true}}
+    spm_units: &support_unit
+      unit: {members: [aunt, younger, older]}
+    tax_units: *support_unit
+    households:
+      home: {members: [aunt, younger, older], state_code: {2026: AZ}}
+  output:
+    # All three count. $27,320 × 1.30 = $35,516 annually, a gain of $8,196.
+    az_tanf_child_only_application: false
+    az_tanf_fpg_rate: 1.3
+
+- name: Care could enable either the relative or the teenage applicant to work.
+  period: 2026-07
+  input:
+    people:
+      relative:
+        age: {2026: 45}
+        own_children_in_household: {2026: 0}
+        employment_income_before_lsr: {2026: 3_000}  # $250 × 12
+      younger:
+        age: {2026: 3}
+        is_tax_unit_dependent: {2026: true}
+        az_tanf_child_only_applicant: {"2026-07": true}
+      older:
+        age: {2026: 16}
+        employment_income_before_lsr: {2026: 1_080.12}  # $90.01 × 12
+        az_tanf_child_only_applicant: {"2026-07": true}
+    spm_units:
+      unit: {members: [relative, younger, older], childcare_expenses: {2026: 1_200}}
+    tax_units:
+      unit: {members: [relative, younger, older]}
+    households:
+      home: {members: [relative, younger, older], state_code: {2026: AZ}}
+  output:
+    # All three count. $27,320 × 1.30 = $35,516 annually, a gain of $8,196.
+    az_tanf_child_only_application: false
+    az_tanf_fpg_rate: 1.3
+
+- name: Only the July kinship placement affects its family's July rate.
+  period: 2026-07
+  input:
+    people:
+      aunt: *payee
+      younger: &seven {age: {2026: 7}}
+      older: {age: {2026: 10}, az_tanf_kinship_foster_child: {"2026-07": true}}
+      other_aunt: *payee
+      other_younger: *seven
+      other_older: {age: {2026: 10}, az_tanf_kinship_foster_child: {"2026-06": true}}
+    spm_units: &kinship_units
+      first: {members: [aunt, younger, older]}
+      second: {members: [other_aunt, other_younger, other_older]}
+    tax_units: *kinship_units
+    households:
+      first: {members: [aunt, younger, older], state_code: {2026: AZ}}
+      second: {members: [other_aunt, other_younger, other_older], state_code: {2026: AZ}}
+  output:
+    # Annual limits are $27,320 × 1.30 = $35,516 and $27,320 × 1 = $27,320.
+    az_tanf_child_only_application: [false, false]
+    az_tanf_fpg_rate: [1.3, 1]
+
+- name: A relative without a recorded request gets the base rate.
+  period: 2026-07
+  input: &no_request
+    people:
+      aunt: *payee
+      younger: *seven
+      older: {age: {2026: 10}}
+    spm_units: *support_unit
+    tax_units: *support_unit
+    households:
+      home: {members: [aunt, younger, older], state_code: {2026: AZ}}
+  output:
+    az_tanf_fpg_rate: 1
+
+- name: Explicitly declining both options gives the base rate.
+  period: 2026-07
+  input:
+    <<: *no_request
+    people:
+      aunt: *payee
+      younger: *seven
+      older:
+        age: {2026: 10}
+        az_tanf_child_only_applicant: {"2026-07": false}
+        az_tanf_kinship_foster_child: {"2026-07": false}
+  output:
+    az_tanf_fpg_rate: 1
