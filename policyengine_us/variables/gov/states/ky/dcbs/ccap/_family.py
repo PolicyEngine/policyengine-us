@@ -11,6 +11,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     co_resident_parent_indices,
     has_parent_ids,
     household_has_parent_ids,
+    household_member_indices,
     linked_child_count,
     possible_parent,
 )
@@ -159,8 +160,13 @@ def parents(person, period, role, child):
     own_child = tax.sum(child) > explained
     # An unmarried filer can claim the other parent. If both are about the same
     # age and report children, and the filer's count covers every minor on the
-    # return, no child is left that only the claimed adult's count describes.
+    # return and everybody at home young enough to be the claimed adult's child,
+    # no child is left that only the claimed adult's count describes.
     minors = tax.sum((age_years < 18) & ~candidate)
+    young_enough = np.zeros(person.count)
+    for member in household_member_indices(person):
+        gap = age_years - age_years[member]
+        young_enough += (member >= 0) & (gap >= PARENT_AGE_GAP)
     second_parent = (
         ~filer
         & candidate
@@ -168,7 +174,7 @@ def parents(person, period, role, child):
         & (np.abs(age_years - oldest_filer) < PARENT_AGE_GAP)
         & (tax.sum(filer) == 1)
         & (minors > 0)
-        & (tax.max(np.where(filer, counts, 0)) >= minors)
+        & (tax.max(np.where(filer, counts, 0)) >= np.maximum(minors, young_enough))
     )
     local_child = tax.any(child & available & ~candidate)
     local = candidate & local_child & (~claims_parent | own_child) & (filer | younger)
