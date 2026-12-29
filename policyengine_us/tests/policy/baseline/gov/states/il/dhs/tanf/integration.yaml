@@ -724,9 +724,8 @@
     il_tanf_initial_employment_deduction_person: [409.67, 0, 0]
 
     # Initial eligibility:
-    # Only the employment deduction applies. $800 - $409.67 = $390.33.
-    il_tanf_countable_earned_income_for_initial_eligibility: 390.33
-    il_tanf_countable_income_for_initial_eligibility: 390.33
+    il_tanf_countable_earned_income_for_initial_eligibility: 15.33 # 112.143(b)(1)(D) $800 - $375 - $409.67
+    il_tanf_countable_income_for_initial_eligibility: 15.33 # 112.143(b)(1)(D) $800 - $375 - $409.67
     il_tanf_eligible: true
 
     # Grant calculation:
@@ -791,9 +790,8 @@
     il_tanf_initial_employment_deduction_person: [297, 0]
 
     # Initial eligibility:
-    # Only the employment deduction applies. $400 - $297 = $103.
-    il_tanf_countable_earned_income_for_initial_eligibility: 103
-    il_tanf_countable_income_for_initial_eligibility: 103
+    il_tanf_countable_earned_income_for_initial_eligibility: 0 # 112.143(b)(1)(D) max($400 - $175 - $297, 0)
+    il_tanf_countable_income_for_initial_eligibility: 0 # 112.143(b)(1)(D) max($400 - $175 - $297, 0)
     il_tanf_eligible: false # Grant income of $253 exceeds $108.
 
     # PM 10-04-02 diverts half the Group III standard for the excluded

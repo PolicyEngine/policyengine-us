@@ -1,6 +1,9 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.tanf.income.deductions.il_tanf_childcare_deduction import (
+    il_tanf_use_family_care_budget,
+)
 from policyengine_us.variables.gov.states.il.dhs.tanf.assistance_unit.il_tanf_assistance_unit_fpg import (
     il_tanf_monthly_fpg,
 )
@@ -98,10 +101,13 @@ def il_tanf_grant_earnings_budget(spm_unit, period, parameters):
         # Applicants keep cents in the percentage exemption.
         disregard = where(enrolled, enrolled_disregard, disregard)
     countable_included = max_(included_gross - disregard - included_care, 0)
-    if period.start.date < date(2010, 7, 1):
-        included_earnings = adjusted_earned_income - excluded_earnings
-        applicant_income = max_(included_earnings - rate * included_earnings, 0)
-        countable_included = where(enrolled, countable_included, applicant_income)
+    included_earnings = adjusted_earned_income - excluded_earnings
+    applicant_income = max_(included_earnings - rate * included_earnings, 0)
+    countable_included = where(
+        il_tanf_use_family_care_budget(spm_unit, period),
+        applicant_income,
+        countable_included,
+    )
 
     # WAG 10-04-02 counts excluded dependents under 18 for diversion
     # without adding them to the payable assistance unit. PM 10-04-02 diverts

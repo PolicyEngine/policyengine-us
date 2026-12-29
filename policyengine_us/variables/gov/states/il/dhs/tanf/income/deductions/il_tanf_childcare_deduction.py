@@ -44,13 +44,43 @@ class il_tanf_childcare_deduction(Variable):
         family_care = no_entry * min_(max_(childcare_expenses, 0), room)
         deduction = spm_unit.sum(person_deduction) + family_care
 
-        # Preserve the earlier applicant budget before the three-quarter rate.
-        if period.start.date < date(2010, 7, 1):
-            enrolled = spm_unit("is_tanf_enrolled", period)
-            adult_care_expenses = add(spm_unit, period, ["care_expenses"])
-            total_limit = spm_unit.sum(limit * (dependent | incapacitated_adult))
-            applicant_deduction = min_(
-                childcare_expenses + adult_care_expenses, total_limit
-            )
-            return where(enrolled, deduction, applicant_deduction)
-        return deduction
+        return where(
+            il_tanf_use_family_care_budget(spm_unit, period),
+            il_tanf_intake_care(spm_unit, period, parameters),
+            deduction,
+        )
+
+
+def il_tanf_intake_care(spm_unit, period, parameters):
+    """112.143(b)(1)(D) allows verified application-month care at intake."""
+    person = spm_unit.members
+    dependent = person("is_tax_unit_dependent", period)
+    incapacitated_adult = person("is_adult", period.this_year) & person(
+        "is_incapable_of_self_care", period.this_year
+    )
+    p = parameters(period).gov.states.il.dhs.tanf.income.child_care_deduction
+    limit = p.calc(person("age_in_month", period))
+    total_limit = spm_unit.sum(limit * (dependent | incapacitated_adult))
+    expenses = spm_unit("childcare_expenses", period) + add(
+        spm_unit, period, ["care_expenses"]
+    )
+    return min_(expenses, total_limit)
+
+
+def il_tanf_use_family_care_budget(spm_unit, period):
+    """Keep care before the exemption for earlier or ambiguous applicant bills."""
+    applicant = ~spm_unit("is_tanf_enrolled", period)
+    if period.start.date < date(2010, 7, 1):
+        return applicant
+    person = spm_unit.members
+    dependent = person("is_tax_unit_dependent", period)
+    age = person("age_in_month", period)
+    identified = spm_unit.any(
+        person("il_tanf_qualifying_childcare_expenses", period) > 0
+    )
+    return (
+        applicant
+        & spm_unit.any(dependent & (age < 13))
+        & spm_unit.any(dependent & (age >= 13))
+        & ~identified
+    )
