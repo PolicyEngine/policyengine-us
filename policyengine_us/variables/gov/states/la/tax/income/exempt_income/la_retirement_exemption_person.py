@@ -16,7 +16,7 @@ class la_retirement_exemption_person(Variable):
     def formula(person, period, parameters):
         # R.S. 47:44.1(A) and the IT-540 Code 06E worksheet cap the exemption
         # on retirement income remaining after the separate Schedule E exclusions.
-        # Public pensions are already subtracted through exempt_income/sources.yaml.
+        # Only Louisiana and federal public pensions are separately exempt.
         public_pension = person("taxable_public_pension_income", period)
         private_pension = person("taxable_private_pension_income", period)
         total_pension = person("taxable_pension_income", period)
@@ -34,7 +34,10 @@ class la_retirement_exemption_person(Variable):
             ],
         )
         retirement_income = (
-            private_pension + unclassified_pension + other_retirement_income
+            private_pension
+            + person("other_state_public_pension_income", period)
+            + unclassified_pension
+            + other_retirement_income
         )
         age = person("age", period)
         p = parameters(period).gov.states.la.tax.income.exempt_income.retirement

@@ -1,0 +1,142 @@
+- name: Montana caps qualifying pay at the servicemember's taxable wages after applying the share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      h1: {age: 40, employment_income: 50_000}
+      omitted: {age: 35, military_service_income: 40_000, mt_qualifying_military_pay_share: 1}
+      h2: {age: 40, employment_income: 50_000}
+      included: {age: 35, employment_income: 40_000, military_service_income: 40_000, mt_qualifying_military_pay_share: 1}
+      h3: {age: 40, employment_income: 50_000}
+      saver: {age: 35, employment_income: 40_000, military_service_income: 40_000, mt_qualifying_military_pay_share: 1, traditional_401k_contributions: 4_000}
+      h4: {age: 40, employment_income: 50_000}
+      combat: {age: 35, employment_income: 30_000, military_service_income: 40_000, mt_qualifying_military_pay_share: 0.75}
+    marital_units:
+      m1: {members: [h1, omitted]}
+      m2: {members: [h2, included]}
+      m3: {members: [h3, saver]}
+      m4: {members: [h4, combat]}
+    tax_units:
+      t1: {members: [h1, omitted]}
+      t2: {members: [h2, included]}
+      t3: {members: [h3, saver]}
+      t4: {members: [h4, combat]}
+    households:
+      a: {members: [h1, omitted], state_code: MT}
+      b: {members: [h2, included], state_code: MT}
+      c: {members: [h3, saver], state_code: MT}
+      d: {members: [h4, combat], state_code: MT}
+  output:
+    # The saver has $40,000 - $4,000 in taxable wages. Combat pay leaves
+    # min($40,000 × 0.75, $30,000). Each couple owes ($50,000 - $31,500) × 4.7%.
+    mt_active_duty_pay_subtraction: [0, 0, 0, 40_000, 0, 36_000, 0, 30_000]
+    mt_income_tax_before_refundable_credits_unit: [869.50, 869.50, 869.50, 869.50]
+
+- name: One Montana resident's share leaves a second household and ordinary wages unchanged
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimed: {age: 35, employment_income: 50_000, military_service_income: 18_000, mt_qualifying_military_pay_share: 1}
+      blank: {age: 35, employment_income: 50_000, military_service_income: 18_000}
+      civilian: {age: 35, employment_income: 50_000}
+    tax_units:
+      t1: {members: [claimed]}
+      t2: {members: [blank]}
+      t3: {members: [civilian]}
+    households:
+      a: {members: [claimed], state_code: MT}
+      b: {members: [blank], state_code: MT}
+      c: {members: [civilian], state_code: MT}
+  output:
+    # $17,400 × 4.7% with the share, otherwise $20,500 × 4.7% + $14,900 × 5.9%.
+    mt_income_tax_before_refundable_credits_unit: [817.80, 1_842.60, 1_842.60]
+
+- name: Explicit default shares leave both spouses' wages taxable
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 50_000, mt_qualifying_military_pay_share: 0}
+      spouse: {age: 35, employment_income: 40_000, military_service_income: 40_000, mt_qualifying_military_pay_share: 0}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      unit: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    # $42,200 × 4.7% + ($90,000 - $31,500 - $42,200) × 5.9%.
+    mt_active_duty_pay_subtraction: [0, 0]
+    mt_income_tax_before_refundable_credits_unit: 2_945.10
+
+- name: The 2019 exemption leaves the preceding year's subtraction unchanged
+  period: 2018
+  input:
+    state_code: MT
+    employment_income: 25_000
+    military_service_income: 10_000
+    mt_qualifying_military_pay_share: 1
+  output:
+    mt_active_duty_pay_subtraction: 0
+
+- name: Qualifying active-duty salary comes off federal AGI starting in 2019
+  period: 2019
+  input:
+    state_code: MT
+    age: 35
+    employment_income: 25_000
+    military_service_income: 10_000
+    mt_qualifying_military_pay_share: 1
+  output:
+    mt_active_duty_pay_subtraction: 10_000
+    mt_agi_joint: 15_000
+
+- name: In 2023 only the resident reporting a qualifying share exempts the wages
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      claimed: {age: 35, employment_income: 40_000, military_service_income: 40_000, mt_qualifying_military_pay_share: 1}
+      blank: {age: 35, employment_income: 40_000, military_service_income: 40_000}
+    tax_units:
+      first: {members: [claimed]}
+      second: {members: [blank]}
+    households:
+      a: {members: [claimed], state_code: MT}
+      b: {members: [blank], state_code: MT}
+  output:
+    # Without a share, $40,000 - $5,540 - $2,960 = $31,500.
+    # Tax is $802 through $21,600 plus $9,900 × 6.75%.
+    mt_agi_joint: [0, 40_000]
+    mt_income_tax_before_refundable_credits_unit: [0, 1_470.25]
+
+- name: In 2022 joint and separate columns exempt each spouse's pay once and exclude dependent pay
+  period: 2022
+  input:
+    people:
+      head: {age: 40, employment_income: 50_000}
+      spouse: {age: 35, employment_income: 40_000, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      service_head: {age: 40, employment_income: 50_000, military_service_income: 10_000, mt_qualifying_military_pay_share: 1}
+      civilian: {age: 35, employment_income: 40_000}
+      parent: {age: 40, employment_income: 50_000}
+      partner: {age: 35, employment_income: 40_000}
+      child: {age: 18, employment_income: 3_000, military_service_income: 3_000, mt_qualifying_military_pay_share: 1}
+    marital_units:
+      m1: {members: [head, spouse]}
+      m2: {members: [service_head, civilian]}
+      m3: {members: [parent, partner]}
+      m4: {members: [child]}
+    tax_units:
+      joint: {members: [head, spouse], mt_files_separately: false}
+      columns: {members: [service_head, civilian], mt_files_separately: true}
+      parents: {members: [parent, partner, child]}
+    households:
+      a: {members: [head, spouse], state_code: MT}
+      b: {members: [service_head, civilian], state_code: MT}
+      c: {members: [parent, partner, child], state_code: MT}
+  output:
+    # Only a head or spouse reduces the couple's $90,000 by $10,000.
+    mt_active_duty_pay_subtraction: [0, 10_000, 10_000, 0, 0, 0, 3_000]
+    mt_agi_joint: [80_000, 80_000, 90_000]
+    mt_agi_indiv: [50_000, 30_000, 40_000, 40_000, 50_000, 40_000, 0]

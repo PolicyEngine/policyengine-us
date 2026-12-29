@@ -9,8 +9,8 @@ class ctc_individual_maximum(Variable):
     documentation = "The Child Tax Credit entitlement in respect of this person."
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/24#a",
-        "https://www.law.cornell.edu/uscode/text/26/24#h",
-        "https://www.law.cornell.edu/uscode/text/26/24#i",
+        "https://uscode.house.gov/us/usc/t26/s24/#a",
+        "https://uscode.house.gov/us/usc/t26/s24/#h",
+        "https://uscode.house.gov/us/usc/t26/s24/#i",
     )
     adds = ["ctc_child_individual_maximum", "ctc_adult_individual_maximum"]

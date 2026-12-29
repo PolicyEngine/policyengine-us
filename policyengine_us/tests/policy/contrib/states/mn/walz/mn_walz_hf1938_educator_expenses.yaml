@@ -1,0 +1,16 @@
+- name: Repeal leaves the federal educator expense deduction out, as the baseline does
+  # The repeal changes subdivision 2 of Minn. Stat. 290.0122, not the list of
+  # miscellaneous deductions in subdivision 9.
+  period: 2026
+  absolute_error_margin: 0.01
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    filing_status: SINGLE
+    adjusted_gross_income: 100_000
+    interest_deduction: 10_000
+    itemized_educator_expense_deduction: 650
+    state_code: MN
+  output:
+    # AGI is below the limitation threshold: the 10,000 of interest alone.
+    mn_itemized_deductions: 10_000

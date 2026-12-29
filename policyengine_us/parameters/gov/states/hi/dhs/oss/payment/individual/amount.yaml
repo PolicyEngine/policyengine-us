@@ -7,6 +7,20 @@ metadata:
   breakdown:
     - hi_oss_living_arrangement
   reference:
+    - title: SSA POMS SI 01415.035 - Federally Administered Optional Supplementary Payment Programs for January 2003
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415035#d
+    - title: SSA POMS SI 01415.036 - Federally Administered Optional Supplementary Payment Programs for January 2004
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415036#e
+    - title: SSA POMS SI 01415.037 - Federally Administered Optional Supplementary Payment Programs for January 2005
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415037#e
+    - title: SSA POMS SI 01415.038 - Federally Administered Optional Supplementary Payment Programs for January 2006
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415038#e
+    - title: SSA POMS SI 01415.039 - Federally Administered Optional Supplementary Payment Programs for January 2007
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415039#e
+    - title: SSA POMS SI 01415.040 - Federally Administered Optional Supplementary Payment Programs for January 2008
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415040#e
+    - title: SSA POMS SI 01415.041 - Federally Administered Optional Supplementary Payment Programs for January 2009
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415041#e
     - title: SSA State Assistance Programs for SSI Recipients, January 2011 - Hawaii Table 1
       href: https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/hi.pdf#page=1
     - title: SSA POMS SI 01415.055 - Federally Administered Optional Supplemental Payment Programs for January 2023
@@ -18,19 +32,30 @@ metadata:
     - title: SSA POMS SI 01415.058 - Federally Administered Optional Supplementary Payment Programs for January 2026
       href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415058#e
 COMMUNITY_CARE:
-  2011-01-01: 651.9
+  2003-01-01: 521.9
+  2007-01-01: 621.9
+  2008-01-01: 641.9
+  2009-01-01: 651.9
   2024-10-01: 784
   2025-10-01: 829
 DOMICILIARY_CARE_I:
-  2011-01-01: 651.9
+  2003-01-01: 521.9
+  2007-01-01: 621.9
+  2008-01-01: 641.9
+  2009-01-01: 651.9
   2024-10-01: 784
   2025-10-01: 829
 DOMICILIARY_CARE_II:
-  2011-01-01: 759.9
+  2003-01-01: 629.9
+  2007-01-01: 729.9
+  2008-01-01: 749.9
+  2009-01-01: 759.9
   2024-10-01: 892
   2025-10-01: 937
 MEDICAID_INSTITUTION:
-  2011-01-01: 20
+  # No supplement in the January 2003 through January 2007 charts.
+  2003-01-01: 0
+  2008-01-01: 20
   2025-01-01: 45
 NONE:
-  2011-01-01: 0
+  2003-01-01: 0

@@ -49,10 +49,10 @@ class eitc_earned_income(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/26/32#c_2",
-        "https://www.law.cornell.edu/uscode/text/26/402#e_3",
-        "https://www.law.cornell.edu/uscode/text/26/125#a",
-        "https://www.law.cornell.edu/uscode/text/26/106#d",
+        "https://uscode.house.gov/us/usc/t26/s32/#c-2",
+        "https://uscode.house.gov/us/usc/t26/s402/#e-3",
+        "https://uscode.house.gov/us/usc/t26/s125/#a",
+        "https://uscode.house.gov/us/usc/t26/s106/#d",
         "https://www.irs.gov/publications/p596",
         "https://www.irs.gov/instructions/i1040gi",
         # Strike and lockout benefits as earned income.
@@ -64,6 +64,12 @@ class eitc_earned_income(Variable):
 
     def formula(tax_unit, period, parameters):
         earned_income = earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
+        # IRC 32(c)(2)(B)(iv), effective under Pub. L. 103-465 §723(b).
+        # Keep this out of the calculation shared with the refundable CTC.
+        if period.start.year >= 1994:
+            earned_income = earned_income - tax_unit_non_dep_sum(
+                "inmate_pay", tax_unit, period
+            )
         # Medicaid waiver payments excluded under IRS Notice 2014-7 stay in
         # employment income; EIC worksheet line 2 removes them unless the
         # person elects to include all of them (IRS Q&A 9).

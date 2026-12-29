@@ -269,3 +269,96 @@
     people:
       spouse2:
         part_d_lis_income_eligible: true
+
+- name: A return with no head cannot assign a dependent to the first person on another return.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 70, is_tax_unit_head: true, part_d_lis_countable_income: 25_000}
+      other: {age: 45, is_tax_unit_head: false, is_tax_unit_spouse: false}
+      child: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [applicant]}
+      second: {members: [other, child]}
+    marital_units:
+      one: {members: [applicant]}
+      two: {members: [other]}
+      three: {members: [child]}
+    households:
+      other_home: {members: [other]}
+      applicant_home: {members: [applicant, child]}
+  output:
+    part_d_lis_family_size: [1, 1, 1]
+    people:
+      applicant:
+        part_d_lis_income_eligible: false
+
+- name: Reordering people leaves an applicant unrelated to a dependent on a return without a head.
+  period: 2026
+  input:
+    people:
+      other: {age: 45, is_tax_unit_head: false, is_tax_unit_spouse: false}
+      applicant: {age: 70, is_tax_unit_head: true, part_d_lis_countable_income: 25_000}
+      child: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [applicant]}
+      second: {members: [other, child]}
+    marital_units:
+      one: {members: [applicant]}
+      two: {members: [other]}
+      three: {members: [child]}
+    households:
+      other_home: {members: [other]}
+      applicant_home: {members: [applicant, child]}
+  output:
+    part_d_lis_family_size: [1, 1, 1]
+    people:
+      applicant:
+        part_d_lis_income_eligible: false
+
+- name: A relative living with a separate filer counts for that spouse while an unrelated dependent does not.
+  period: 2026
+  input:
+    people:
+      roommate: {age: 55, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      head: {age: 71, is_tax_unit_head: true}
+      spouse: {age: 69, is_tax_unit_spouse: true}
+      relative: {age: 15, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      filer: {age: 68, is_tax_unit_head: true}
+      partner: {age: 70, is_tax_unit_head: true}
+    tax_units:
+      joint: {members: [roommate, head, spouse], filing_status: JOINT}
+      first: {members: [relative, filer], filing_status: SEPARATE}
+      second: {members: [partner], filing_status: SEPARATE}
+    marital_units:
+      couple1: {members: [head, spouse]}
+      couple2: {members: [filer, partner]}
+      other1: {members: [roommate]}
+      other2: {members: [relative]}
+    households:
+      home1: {members: [spouse, roommate]}
+      home2: {members: [head]}
+      home3: {members: [partner, relative]}
+      home4: {members: [filer]}
+  output:
+    part_d_lis_family_size: [1, 1, 1, 1, 1, 2]
+
+- name: Exclusions reduce reported dependent counts while preserving unlisted relatives and a floor of zero.
+  period: 2026
+  input:
+    people:
+      first: {age: 70, is_tax_unit_head: true}
+      child: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      roommate: {age: 48, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      second: {age: 73, is_tax_unit_head: true}
+      lodger: {age: 62, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+      other: {age: 57, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      above: {members: [first, child, roommate], tax_unit_dependents: 3}
+      below: {members: [second, lodger, other], tax_unit_dependents: 1}
+    households:
+      home1: {members: [first, child, roommate]}
+      home2: {members: [second, lodger, other]}
+  output:
+    # First filer plus two dependents. The second filer has no qualifying relatives.
+    part_d_lis_family_size: [3, 1, 1, 1, 1, 1]

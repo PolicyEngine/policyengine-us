@@ -181,6 +181,12 @@
         age: 16
         employment_income: 10_000
         long_term_capital_gains: -3_000
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        # Nor TANF, which counts as cash public assistance
+        # (§ 15-30-2337(9)(a)(vi)).
+        tanf: 0
     tax_units:
       tax_unit:
         members: [person1, person2]

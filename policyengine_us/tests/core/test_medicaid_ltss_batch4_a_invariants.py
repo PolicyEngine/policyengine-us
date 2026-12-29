@@ -4639,12 +4639,16 @@ def test_batch4_round36_regressions():
             "households": {"h": {"members": ["p"], "state_code": {YEAR: "AZ"}}},
         },
     )
+    # March through December contribute 10 × ($48,000 / 12), even with January off.
+    assert sim1.calculate("ssi_unearned_income", YEAR)[0] == 40_000
     assert np.isclose(
         float(sim1.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]),
         40_000.0 / 12.0,
         atol=0.02,
     )
     assert not bool(sim1.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+    del sim1
+    gc.collect()
 
     # 2 (P2 #2): AZ period-only MONTH reform on ssi_unearned_income with dated baseline adds param -> $3,333.33 -> FAIL.
     class _AzPeriodOnlyDatedAddsReform(Reform):
@@ -4687,6 +4691,12 @@ def test_batch4_round36_regressions():
         atol=0.02,
     )
     assert not bool(sim2.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+
+    assert float(
+        sim2.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
+    ) == pytest.approx(40_000.0 / 12.0, abs=0.02)
+    del sim2
+    gc.collect()
 
     # 4 (P2 #4): NM continuing reformed aggregate medicaid_ltss_countable_resources=$152,000.03 - $150,000.03 = $2,000 -> PASS,
     # even when an unrelated $150,000.02 individual input is also present (Round-37 P2 #2).
@@ -4735,6 +4745,8 @@ def test_batch4_round36_regressions():
         },
     )
     assert bool(sim4.calculate("medicaid_ltss_csra_resource_eligible", PERIOD)[0])
+    del sim4
+    gc.collect()
 
     # Round-37 P2 #1: Monthly SSI reactivation with formula-based monthly reform (AZ/TN/NM),
     # adds-based monthly reform (TN/NM), and period-only public gross unearned income.
@@ -4779,10 +4791,14 @@ def test_batch4_round36_regressions():
                 "households": {"h": {"members": ["p"], "state_code": {YEAR: st}}},
             },
         )
+        # The formula contributes the same ten $4,000 payments as the adds list.
+        assert sim_mf.calculate("ssi_unearned_income", YEAR)[0] == 40_000
         assert float(
             sim_mf.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
         ) == pytest.approx(40_000.0 / 12.0, abs=0.02)
         assert not bool(sim_mf.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
+        del sim_mf
+        gc.collect()
 
     for st in ("TN", "NM"):
         sim_ma = _batch4_sim(
@@ -4806,10 +4822,8 @@ def test_batch4_round36_regressions():
             sim_ma.calculate("medicaid_ltss_individual_countable_income", PERIOD)[0]
         ) == pytest.approx(40_000.0 / 12.0, abs=0.02)
         assert not bool(sim_ma.calculate("is_medicaid_ltss_income_eligible", PERIOD)[0])
-
-    assert float(
-        sim2.calculate("medicaid_ltss_gross_unearned_income", PERIOD)[0]
-    ) == pytest.approx(40_000.0 / 12.0, abs=0.02)
+        del sim_ma
+        gc.collect()
 
     # 6 & 7 (P2 #6 & #7): Identical named-branch write preserves warmed cache & derived annual entry never deletes explicit Feb override.
     sim6 = _batch4_sim(
