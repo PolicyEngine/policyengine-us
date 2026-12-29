@@ -22,20 +22,9 @@ class ia_modified_income(Variable):
         sources = parameters(period).gov.states.ia.tax.income.modified_income.sources
         return add(tax_unit, period, sources)
 
-    def formula_2023(tax_unit, period, parameters):
-        sources = parameters(period).gov.states.ia.tax.income.modified_income.sources
-        worksheet_sources = {
-            "ia_taxable_income_consolidated": "ia_modified_income_worksheet_taxable_income",
-            "taxable_income_deductions": "ia_modified_income_deduction_add_back",
-        }
-        return add(
-            tax_unit,
-            period,
-            [worksheet_sources.get(source, source) for source in sources],
-        )
-
     def formula_2025(tax_unit, period, parameters):
-        income = ia_modified_income.formula_2023(tax_unit, period, parameters)
+        sources = parameters(period).gov.states.ia.tax.income.modified_income.sources
+        income = add(tax_unit, period, sources)
         # Lump sums count only as far as Iowa taxes them from 2025.
         lump_sum = tax_unit("form_4972_lumpsum_distributions", period)
         exempt = tax_unit("ia_exempt_lump_sum_distributions", period)
