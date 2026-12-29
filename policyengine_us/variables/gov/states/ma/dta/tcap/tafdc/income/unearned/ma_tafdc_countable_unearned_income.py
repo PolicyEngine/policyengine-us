@@ -12,7 +12,7 @@ class ma_tafdc_countable_unearned_income(Variable):
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
-        member = person("ma_tafdc_assistance_unit_member", period.this_year)
+        member = person("ma_tafdc_assistance_unit_member", period)
         total_unearned_income = spm_unit.sum(
             member * person("ma_tcap_gross_unearned_income", period)
         )

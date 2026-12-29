@@ -13,7 +13,7 @@ class ma_tafdc_payment_standard(Variable):
     def formula(spm_unit, period, parameters):
         in_public_housing = spm_unit.household("is_in_public_housing", period)
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.income_limit
-        member = spm_unit.members("ma_tafdc_assistance_unit_member", period.this_year)
+        member = spm_unit.members("ma_tafdc_assistance_unit_member", period)
         size = spm_unit("spm_unit_size", period)
         # Another unit's size input can leave this one at zero.
         unit_size = max_(

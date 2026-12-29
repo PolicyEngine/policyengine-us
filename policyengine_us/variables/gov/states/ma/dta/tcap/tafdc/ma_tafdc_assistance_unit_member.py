@@ -5,7 +5,7 @@ class ma_tafdc_assistance_unit_member(Variable):
     value_type = bool
     entity = Person
     label = "Member of the Massachusetts TAFDC assistance unit"
-    definition_period = YEAR
+    definition_period = MONTH
     defined_for = StateCode.MA
     documentation = (
         "An unrelated child stays outside the unit unless the child is a "
@@ -23,7 +23,7 @@ class ma_tafdc_assistance_unit_member(Variable):
         # Pregnancy eligibility does not extend the ordinary child age limits.
         p = parameters(period).gov.states.ma.dta.tcap.tafdc.eligibility.age_limit
         student = person("is_in_secondary_school", period.this_year)
-        child = person("age", period.this_year) < where(
+        child = person("age_in_month", period) < where(
             student, p.student_dependent, p.dependent
         )
         related = person("is_tafdc_related_to_head_or_spouse", period.this_year)

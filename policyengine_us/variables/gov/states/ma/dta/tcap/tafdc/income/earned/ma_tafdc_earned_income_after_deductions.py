@@ -17,7 +17,11 @@ class ma_tafdc_earned_income_after_deductions(Variable):
         # The 50% disregard only applies the unit has received TAFDC in the past 4 months and
         # is re-applying due to temporary ineligibility
         person = spm_unit.members
-        member = person("ma_tafdc_assistance_unit_member", period)
+        # The annual financial test counts only the months in the unit.
+        member = (
+            person("ma_tafdc_assistance_unit_member", period, options=[ADD])
+            / MONTHS_IN_YEAR
+        )
         earnings = person("ma_tcap_gross_earned_income", period)
         expenses = person("ma_tafdc_work_related_expense_deduction", period)
         gross_earned_income = spm_unit.sum(member * earnings)

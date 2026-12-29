@@ -199,3 +199,25 @@
     ma_tafdc_countable_unearned_income: 100
     ma_tafdc_earned_income_after_deductions: 0
     ma_tafdc: 653
+
+- name: A nonstudent ward turns 18 in May with $300 monthly income
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *people
+      ward:
+        <<: *ward
+        age: {2025: 17}
+        monthly_age: {2025-04: 17, 2025-05: 18}
+        is_in_secondary_school: {2025: false}
+        ma_tcap_gross_unearned_income: {2025-04: 300, 2025-05: 300}
+  output:
+    # April excludes the ward and income ($753 - $0). From age 18 the
+    # existing adult rule counts both ($901 - $300), unlike 704.305(A)(1).
+    ma_tafdc_assistance_unit_member:
+      2025-04: [true, true, false]
+      2025-05: [true, true, true]
+    ma_tafdc_payment_standard: {2025-04: 753, 2025-05: 901}
+    ma_tafdc_countable_unearned_income: {2025-04: 0, 2025-05: 300}
+    ma_tafdc: {2025-04: 753, 2025-05: 601}

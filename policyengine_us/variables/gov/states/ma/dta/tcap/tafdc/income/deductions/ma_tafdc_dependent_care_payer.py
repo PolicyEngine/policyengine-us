@@ -29,6 +29,7 @@ class ma_tafdc_dependent_care_payer(Variable):
         rank = person.get_rank(
             person.spm_unit,
             -earnings,
-            head_or_spouse & person("ma_tafdc_assistance_unit_member", period),
+            head_or_spouse
+            & (person("ma_tafdc_assistance_unit_member", period, options=[ADD]) > 0),
         )
         return rank == 0
