@@ -65,3 +65,30 @@
     state_code: NE
   output:
     ne_income_tax_before_refundable_credits: 20
+
+# Neb. Rev. Stat. 77-2715(1) tests additions alone. The booklet's worksheet
+# tests additions minus subtractions; the model follows the statute.
+- name: Additions of $5,000 or more keep the federal limit off even when subtractions bring net adjustments below $5,000
+  period: 2026
+  input:
+    income_tax_before_surtax: 0
+    ne_income_tax_before_credits: 277.80
+    ne_non_refundable_credits: 176
+    ne_additions: 6_000
+    ne_subtractions: 3_000
+    state_code: NE
+  output:
+    # Additions are $6,000, so no limit: 277.80 - 176
+    ne_income_tax_before_refundable_credits: 101.80
+
+- name: Additions below $5,000 apply the federal limit
+  period: 2026
+  input:
+    income_tax_before_surtax: 0
+    ne_income_tax_before_credits: 277.80
+    ne_non_refundable_credits: 176
+    ne_additions: 4_999
+    state_code: NE
+  output:
+    # min(101.80, federal tax before credits of 0)
+    ne_income_tax_before_refundable_credits: 0

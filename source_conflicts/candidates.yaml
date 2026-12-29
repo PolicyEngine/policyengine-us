@@ -44241,3 +44241,32 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13883
   state: unreviewed
   note: The statute's order leaves a tie, and reading it as base-then-increase counts the age or blindness amount twice, so the model follows the department's regulation and booklet, as the agency-tie rule and the canon against a double deduction without a clear statement in CONTRIBUTING.md both direct. Before this change the model compared the federal basic amount with the Nebraska base and then added Nebraska's increase, which gave the couple $4,750. Under current law the comparison lowers the deduction for two groups. One is filers another taxpayer can claim. The other is a married individual filing separately whose spouse itemizes, whose federal standard deduction actually allowed is $0 under 26 U.S.C. 63(c)(6)(A), so the Nebraska standard deduction is $0 too. Booklet page 11 makes the comparison only for filers another taxpayer can claim, so it would give that separate filer the chart amount; the model makes it for everyone, as the statute does. For the other filers the model covers, the federal amount is the larger.
+- id: us-ne:federal-tax-liability-limit-net-adjustments
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does the 77-2715(1) limit, under which Nebraska tax after nonrefundable credits can't exceed federal tax before credits, apply when additions to federal AGI are below $5,000, or when additions less subtractions are below $5,000?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. 77-2715(1)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2715
+  - kind: instructions
+    citation: 2026 Nebraska Individual Income Tax Booklet, Form 1040N line 35 and Federal Tax Liability Worksheet line 1 (PDF page 15)
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=15
+  - kind: instructions
+    citation: 2025 Nebraska Individual Income Tax Booklet, Form 1040N line 35 and Federal Tax Liability Worksheet line 1 (PDF page 17)
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=17
+  readings:
+    statute: '"any individual who has additions to adjusted gross income pursuant to section 77-2716 of less than five thousand dollars shall not have an individual income tax liability after nonrefundable credits under the Nebraska Revenue Act of 1967 that exceeds his or her individual income tax liability before credits under the Internal Revenue Code of 1986". The test is on additions alone.'
+    other: 'Line 35: "Do not complete the worksheet below if the result of line 12 minus line 13 is $5,000 or more." Worksheet line 1 is "Net adjustments to federal AGI (line 1a minus line 1b)", followed by "If the amount on line 1 is $5,000 or more Stop." The test is on additions less subtractions.'
+  example: In 2026 a single filer has $12,000 of wages, $3,000 of U.S. Treasury interest and $6,000 of interest on another state's municipal bonds. Federal AGI is $15,000 and federal tax before credits is $0. Nebraska adds the $6,000 and subtracts the $3,000, so Nebraska taxable income is $18,000 less $8,850, or $9,150, and the tax after the $176 personal exemption credit is $101.80. Additions are $6,000, so the statute doesn't limit the tax and line 35 is $101.80. Net adjustments are $3,000, so the booklet limits line 35 to the federal $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/ne_income_tax_before_refundable_credits.py
+    - policyengine_us/parameters/gov/states/ne/tax/income/credits/nonrefundable_adjust_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13883
+  state: unreviewed
+  note: Net adjustments are never more than additions, so the booklet's test is met whenever the statute's is, and also when subtractions bring additions of $5,000 or more below $5,000; the booklet applies the limit to more filers. Before PR 13883 the code followed the booklet and compared ne_additions less ne_subtractions with the limit. PR 13883 follows the statute's text, under the statute-first rule in CONTRIBUTING.md, and compares ne_additions alone. 316 Neb. Admin. Code chapter 22 does not restate the limit. Booklets before 2025 were not rechecked.
