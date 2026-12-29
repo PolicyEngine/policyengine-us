@@ -160,3 +160,18 @@
     # points + 1 natural gas point = 6 x $25 = $150, plus the $50 electric
     # payment = $200 (Sections 8.3-8.5, 8.7 and 8.11, PDF pages 64-67 and 71).
     in_eap: [200, 0]
+
+- name: Case 10, the federal floor keeps its fraction of a cent.
+  period: 2027
+  input:
+    # A guideline that is not a whole number of dollars, as in projected years.
+    gov.hhs.fpg.first_person.CONTIGUOUS_US: 16_000.31
+    state_code: [IN, IN, IN]
+    age: [40, 40, 40]
+    in_eap_household_size: [16, 16, 16]
+    in_eap_income: [111_320.33, 111_320.34, 111_320.35]
+  output:
+    # 16,000.31 + 5,680 x 15 = 101,200.31, and 110% is 111,320.341. The 60% SMI limit for
+    # 16 people is 107,903. Income of $111,320.34 is below the floor and $111,320.35 is
+    # not.
+    in_eap_eligible: [true, true, false]

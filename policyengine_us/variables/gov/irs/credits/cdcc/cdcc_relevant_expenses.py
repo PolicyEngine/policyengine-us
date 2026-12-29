@@ -28,5 +28,5 @@ class cdcc_relevant_expenses(Variable):
         # cap further to the lowest earnings between the taxpayer and spouse
         return min_(
             eligible_capped_expenses,
-            tax_unit("min_head_spouse_earned", period),
+            tax_unit("cdcc_credit_earned_income_limit", period),
         )

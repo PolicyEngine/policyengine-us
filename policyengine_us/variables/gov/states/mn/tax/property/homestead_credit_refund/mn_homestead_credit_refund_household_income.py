@@ -14,10 +14,12 @@ class mn_homestead_credit_refund_household_income(Variable):
         "gov.states.mn.tax.property.homestead_credit_refund.income_additions, "
         "alimony not in adjusted gross income, retirement add-backs and "
         "contributions, and age/disability and dependent subtractions. "
-        "Co-occupant income and other nontaxable additions or subtractions "
-        "are not separately modeled."
+        "From 2025, line 5 includes the entered Worksheet 5 co-occupant "
+        "income. No income is inferred from other returns at the address. "
+        "Other nontaxable additions or subtractions are not separately modeled."
     )
     reference = (
+        "https://www.revenue.state.mn.us/sites/default/files/2026-06/m1pr-inst-25.pdf#page=7",
         "https://www.taxformfinder.org/forms/2024/2024-minnesota-form-m1pr-instructions.pdf#page=7",
         "https://www.taxformfinder.org/forms/2025/2025-minnesota-form-m1pr-instructions.pdf#page=7",
         # Minn. Stat. 290A.03, subd. 3 (income) and subd. 5 (household income).
@@ -56,7 +58,9 @@ class mn_homestead_credit_refund_household_income(Variable):
         # amount, and tanf, an SPM unit amount, counts as the tax unit's
         # per-person share.
         listed_additions = tax_unit_non_dep_add(
-            tax_unit, period, refund_p.income_additions
+            tax_unit,
+            period,
+            without_repealed_deductions(parameters, period, refund_p.income_additions),
         )
         # Subd. 3(a)(2)(xiv): "alimony received to the extent not included
         # in the recipient's income". taxable_alimony_income is the part in
@@ -85,9 +89,10 @@ class mn_homestead_credit_refund_household_income(Variable):
         )
         # M1PR line 3 adds back "your deductions for your qualified retirement
         # plan contributions from lines 16 and 20 of federal Schedule 1", so
-        # the IRA term is the federal deduction (Schedule 1 line 20), not total
-        # traditional contributions: nondeductible contributions never left
-        # federal AGI. 2025 M1PR instructions, PDF page 7:
+        # the IRA and self-employed plan terms are the federal deductions
+        # (Schedule 1 lines 20 and 16), not total contributions: contributions
+        # that aren't deducted never left federal AGI. 2025 M1PR instructions,
+        # PDF page 7:
         # https://www.taxformfinder.org/forms/2025/2025-minnesota-form-m1pr-instructions.pdf#page=7
         retirement_additions = tax_unit_non_dep_add(
             tax_unit,
@@ -96,7 +101,7 @@ class mn_homestead_credit_refund_household_income(Variable):
                 "traditional_401k_contributions",
                 "traditional_403b_contributions",
                 "traditional_ira_deduction",
-                "self_employed_pension_contributions",
+                "self_employed_pension_contribution_ald_person",
             ],
         )
         compensation = tax_unit_non_dep_add(
@@ -138,6 +143,10 @@ class mn_homestead_credit_refund_household_income(Variable):
             + nontaxable_alimony
             + retirement_additions
         )
+        if period.start.year >= 2025:
+            additions = additions + tax_unit(
+                "mn_homestead_credit_refund_co_occupant_income", period
+            )
         subtractions = (
             age_or_disability_subtraction
             + dependent_subtraction

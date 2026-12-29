@@ -10,6 +10,7 @@
   period: 2022
   input:
     state_code: PA
+    cdcc: 1_000
     cdcc_potential: 1_000
   output:
     pa_cdcc: 300
@@ -18,17 +19,19 @@
   period: 2023
   input:
     state_code: PA
+    cdcc: 1_000
     cdcc_potential: 1_000
   output:
     pa_cdcc: 1_000
 
-- name: Pennsylvania uses the federal potential credit even when the claimed credit is limited to zero
+- name: Pennsylvania uses the federal credit before its tax limit when the limit leaves only part of it
   period: 2023
   input:
     state_code: PA
-    cdcc: 0
+    cdcc: 100
     cdcc_potential: 1_000
   output:
+    # Schedule DC copies Form 2441 line 9a ($1,000), not line 11 ($100).
     pa_cdcc: 1_000
 
 - name: Separate filer gets no credit because the federal potential credit is zero, IRC 21(e)(2)
@@ -102,6 +105,9 @@
     tax_units:
       tax_unit:
         members: [person_a, child_1]
+        # Federal tax above zero, so only the rule on filers who can be claimed
+        # takes the credit away.
+        income_tax_before_credits: 1_000
     households:
       household:
         members: [person_a, child_1]
@@ -140,6 +146,9 @@
       tax_unit:
         members: [person_a, person_b, child_1]
         filing_status: JOINT
+        # Federal tax above zero, so only the rule on filers who can be claimed
+        # takes the credit away.
+        income_tax_before_credits: 1_000
     households:
       household:
         members: [person_a, person_b, child_1]
@@ -176,6 +185,9 @@
       tax_unit:
         members: [person_b, person_a, child_1]
         filing_status: JOINT
+        # Federal tax above zero, so only the rule on filers who can be claimed
+        # takes the credit away.
+        income_tax_before_credits: 1_000
     households:
       household:
         members: [person_b, person_a, child_1]
@@ -212,6 +224,9 @@
       tax_unit:
         members: [person_a, person_b, child_1]
         filing_status: JOINT
+        # Federal tax above zero, so only the rule on filers who can be claimed
+        # takes the credit away.
+        income_tax_before_credits: 1_000
     households:
       household:
         members: [person_a, person_b, child_1]
@@ -248,6 +263,8 @@
       tax_unit:
         members: [person_a, person_b, child_1]
         filing_status: JOINT
+        # Federal tax above zero, so the federal tax limit leaves a credit.
+        income_tax_before_credits: 1_000
     households:
       household:
         members: [person_a, person_b, child_1]
@@ -277,6 +294,8 @@
     tax_units:
       tax_unit:
         members: [person_a, child_1]
+        # Federal tax above zero, so the federal tax limit leaves a credit.
+        income_tax_before_credits: 1_000
     households:
       household:
         members: [person_a, child_1]
@@ -298,3 +317,299 @@
     # At $20,000 AGI, 2022 Form 2441 line 8 gives 32%. PA matches 100%
     # of $1,000 x 32% = $320.
     pa_cdcc: 320
+
+- name: Case 14, no Pennsylvania credit when the federal tax limit is zero.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 20_200
+        is_tax_unit_head: true
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_500
+        pa_use_tax: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # Wages of $20,200 are under the $21,900 standard deduction for a head of
+    # household, so federal tax and the federal tax limit are $0.
+    income_tax_before_credits: 0
+    # Form 2441 line 9a: $3,000 (cap for one child) x 32% (AGI $19,001 to
+    # $21,000) = $960. Line 11: the smaller of $960 and $0 = $0.
+    cdcc_potential: 960
+    cdcc: 0
+    # No federal credit, so no state credit.
+    pa_cdcc: 0
+    # Eligibility income is above $18,250, where forgiveness ends with one
+    # dependent ($6,500 + $9,500 + 9 steps of $250). $20,200 x 3.07% = $620.14.
+    pa_income_tax_before_refundable_credits: 620.14
+    pa_income_tax: 620.14
+
+- name: Case 15, a $10 federal credit brings the full Pennsylvania credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 22_000
+        is_tax_unit_head: true
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_500
+        pa_use_tax: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # ($22,000 - $21,900 standard deduction) x 10% = $10 of federal tax.
+    income_tax_before_credits: 10
+    # Line 9a: $3,000 x 31% (AGI $21,001 to $23,000) = $930. Line 11: the
+    # smaller of $930 and $10 = $10.
+    cdcc_potential: 930
+    cdcc: 10
+    # Schedule DC copies line 9a.
+    pa_cdcc: 930
+    # $22,000 x 3.07% = $675.40; $675.40 - $930 = -$254.60, a refund.
+    pa_income_tax_before_refundable_credits: 675.40
+    pa_income_tax: -254.60
+
+- name: Case 16, a federal credit under the tax limit brings the same Pennsylvania credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_500
+        pa_use_tax: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # $60,000 - $21,900 = $38,100. $16,550 x 10% + $21,550 x 12% = $4,241.
+    income_tax_before_credits: 4_241
+    # $3,000 x 20% (AGI above $43,000) = $600, under the $4,241 limit.
+    cdcc_potential: 600
+    cdcc: 600
+    pa_cdcc: 600
+    # $60,000 x 3.07% = $1,842; $1,842 - $600 = $1,242.
+    pa_income_tax: 1_242
+
+- name: Case 17, first year of the credit, no Pennsylvania credit when the federal tax limit is zero.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 19_000
+        is_tax_unit_head: true
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+        pa_use_tax: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # Wages of $19,000 are under the $19,400 standard deduction for a head of
+    # household in 2022, so federal tax and the federal tax limit are $0.
+    income_tax_before_credits: 0
+    # $3,000 x 33% (AGI $17,001 to $19,000) = $990; the limit makes it $0.
+    cdcc_potential: 990
+    cdcc: 0
+    pa_cdcc: 0
+    # $19,000 x 3.07% = $583.30.
+    pa_income_tax: 583.30
+
+- name: Case 18, first year of the credit, 30% of the federal credit.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 30_000
+        is_tax_unit_head: true
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+        pa_use_tax: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # ($30,000 - $19,400) x 10% = $1,060 of federal tax.
+    income_tax_before_credits: 1_060
+    # $3,000 x 27% (AGI $29,001 to $31,000) = $810, under the $1,060 limit.
+    cdcc: 810
+    # $810 x 30% = $243.
+    pa_cdcc: 243
+    # $30,000 x 3.07% = $921; $921 - $243 = $678.
+    pa_income_tax: 678
+
+- name: Case 19, no Pennsylvania credit in 2021, the year before it began.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 30_000
+        is_tax_unit_head: true
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+        pa_use_tax: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # The 2021 federal credit is $3,000 x 50% (AGI up to $125,000) = $1,500.
+    cdcc: 1_500
+    pa_refundable_tax_credits: 0
+    # $30,000 x 3.07% = $921.
+    pa_income_tax: 921
+
+- name: Case 20, no Pennsylvania credit in 2026 when the federal tax limit is zero.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 20_000
+        is_tax_unit_head: true
+      child:
+        age: 7
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 3_000
+        pa_use_tax: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: PA
+  output:
+    # Wages of $20,000 are under the $24,150 standard deduction for a head of
+    # household in 2026, so federal tax and the federal tax limit are $0.
+    income_tax_before_credits: 0
+    # $3,000 x 47% (50% less one point for each $2,000, or part of it, of AGI
+    # above $15,000) = $1,410; the limit makes it $0.
+    cdcc_potential: 1_410
+    cdcc: 0
+    pa_cdcc: 0
+
+- name: Case 21, no Pennsylvania credit when the foreign tax credit uses all the federal tax.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child_1:
+        age: 7
+        is_tax_unit_dependent: true
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_500
+        income_tax_before_credits: 100
+        foreign_tax_credit: 100
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: PA
+  output:
+    # Line 9a: $6,000 (cap for two children) x 20% (AGI over $43,000) = $1,200.
+    cdcc_potential: 1_200
+    # Credit Limit Worksheet: $100 of tax less $100 of foreign tax credit.
+    cdcc: 0
+    pa_cdcc: 0
+
+- name: Case 22, $1 of federal credit after the foreign tax credit brings the full Pennsylvania credit.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 33
+        employment_income: 60_000
+        is_tax_unit_head: true
+      child_1:
+        age: 7
+        is_tax_unit_dependent: true
+      child_2:
+        age: 5
+        is_tax_unit_dependent: true
+    tax_units:
+      tax_unit:
+        members: [parent, child_1, child_2]
+        filing_status: HEAD_OF_HOUSEHOLD
+        tax_unit_childcare_expenses: 6_500
+        income_tax_before_credits: 100
+        foreign_tax_credit: 99
+    households:
+      household:
+        members: [parent, child_1, child_2]
+        state_code: PA
+  output:
+    # Line 9a: $6,000 (cap for two children) x 20% (AGI over $43,000) = $1,200.
+    cdcc_potential: 1_200
+    # Credit Limit Worksheet: $100 of tax less $99 of foreign tax credit.
+    cdcc: 1
+    pa_cdcc: 1_200

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.retirement._elective_deferral_scales import (
+    elective_deferral_scales,
+)
 
 
 class elective_deferral_contribution_scale(Variable):
@@ -15,17 +18,5 @@ class elective_deferral_contribution_scale(Variable):
     reference = "https://www.law.cornell.edu/uscode/text/26/402#g"
 
     def formula(person, period, parameters):
-        total_desired = add(
-            person,
-            period,
-            [
-                "traditional_401k_contributions_desired",
-                "roth_401k_contributions_desired",
-                "traditional_403b_contributions_desired",
-                "roth_403b_contributions_desired",
-            ],
-        )
-        return min_(
-            person("elective_deferral_limit", period) / max_(total_desired, 1),
-            1,
-        )
+        allowance = person("k403b_usable_long_service_catch_up_allowance", period)
+        return elective_deferral_scales(person, period, parameters, allowance)[0]

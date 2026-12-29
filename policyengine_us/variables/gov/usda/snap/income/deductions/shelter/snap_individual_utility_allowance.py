@@ -17,7 +17,12 @@ class snap_individual_utility_allowance(Variable):
     entity = SPMUnit
     label = "SNAP Individual Utility Allowance"
     unit = USD
-    documentation = "The individual utility allowance deduction for SNAP"
+    documentation = (
+        "The individual utility allowance deduction for SNAP. Where there is no "
+        "heating and cooling allowance, the model assumes that a cooling cost "
+        "means an electricity bill, and so does a heating or cooling cost "
+        "without a gas or fuel bill."
+    )
     definition_period = MONTH
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(d)(6)(iii)(A)"
@@ -41,7 +46,7 @@ class snap_individual_utility_allowance(Variable):
 
         hh_size_utilities = {"electricity", "gas_and_fuel", "water"}
 
-        sum_of_individual_allowances = 0
+        amounts = {}
         for expense in expense_types:
             util_name = expense.replace("_expense", "")
             expense_variable = EXPENSE_VARIABLE_OVERRIDES.get(expense, expense)
@@ -51,6 +56,17 @@ class snap_individual_utility_allowance(Variable):
             # dollar amount is divided by 12 and a boolean is carried as is,
             # which leaves the > 0 test unchanged either way.
             incurs_expense = spm_unit(expense_variable, period) > 0
+            if util_name == "electricity":
+                incurs_expense = incurs_expense | (
+                    ~utility.standard.active[region].astype(bool)
+                    & (
+                        spm_unit("has_cooling_expense", period)
+                        | (
+                            spm_unit("has_heating_cooling_expense", period)
+                            & ~spm_unit("has_gas_and_fuel_expense", period)
+                        )
+                    )
+                )
             flat_val = utility.single[util_name][region]
             if util_name in hh_size_utilities:
                 hh_val = utility.single.by_household_size[util_name][safe_region][
@@ -59,10 +75,17 @@ class snap_individual_utility_allowance(Variable):
                 allowance = where(is_hh_size_state, hh_val, flat_val)
             else:
                 allowance = flat_val
-            sum_of_individual_allowances += incurs_expense * allowance
+            amounts[util_name] = incurs_expense * allowance
+
+        # Hawaii pays the larger incurred amount in each pair. Its trash
+        # amount was zero in FY 2019-21 even when sewer was positive.
+        shared = is_in(region, utility.single.shared_allowances)
+        overlap = min_(amounts["electricity"], amounts["gas_and_fuel"]) + min_(
+            amounts["sewage"], amounts["trash"]
+        )
 
         return where(
             allowance_type == allowance_types.IUA,
-            sum_of_individual_allowances,
+            sum(amounts.values()) - shared * overlap,
             0,
         )
