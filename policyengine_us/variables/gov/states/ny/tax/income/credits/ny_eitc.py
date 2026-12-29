@@ -43,7 +43,7 @@ def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
         # AGI, earnings and the applicable federal rules.
         election_year = parameters(period).gov.irs.credits.eitc.election_year
         current = tax_unit("eitc_earned_income", period)
-        prior = election_earnings(tax_unit, period, election_year)
+        prior = election_earnings(tax_unit, period, election_year, parameters)
         # An entry for this year decides here. The credit below still takes 2019
         # earnings that exceed this year's plus the addition.
         kept = np.zeros(tax_unit.count, dtype=bool)
@@ -51,7 +51,8 @@ def ny_pre_arpa_federal_eitc(tax_unit, period, parameters):
             kept = current > 0
             current = own_if_left_out(current, own_earned_income(tax_unit, period))
         if has_input_for_period(simulation, "eitc_earned_income", election_year):
-            # The same filers as in election_earnings.
+            # This year's filers, as in election_earnings, which also looks at
+            # parent IDs when the filers' roles aren't entered.
             dependent = tax_unit.members("is_tax_unit_dependent", period)
             with temporary_override_branch(
                 simulation,
