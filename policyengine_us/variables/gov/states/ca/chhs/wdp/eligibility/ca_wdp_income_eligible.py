@@ -11,7 +11,9 @@ class ca_wdp_income_eligible(Variable):
     definition_period = YEAR
     documentation = (
         "Both income tests must pass together in more than six months. "
-        "With monthly pay, counting starts in the first paid month. "
+        "Counting starts with the first reported payment. If January pay "
+        "is unknown, the model estimates it from annual wages left over "
+        "after monthly payments when the balance exceeds $0.50. "
         "Under 19, passing both tests carries through the rest of the year "
         "or through the month of the 19th birthday. "
         "Whether this person passes the California 250% Working Disabled "

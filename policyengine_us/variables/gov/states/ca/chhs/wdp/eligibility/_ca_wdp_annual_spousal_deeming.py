@@ -778,6 +778,41 @@ def _possible_disability_income(person, period, parameters):
     )
 
 
+def _january_pay(person, period, stored, estimate):
+    """Recover the worker's January selector when a yearly input obscures it."""
+    sim = person.simulation
+    name = "ssi_earned_income"
+    holder = sim.get_holder(name)
+    # A direct replacement supersedes the original rows, including for zero.
+    replacements = getattr(holder, "_ltss_set_inputs", ())
+    if any(
+        (branch, date) in replacements
+        for branch in sim._get_visible_branch_names()
+        for date in (period.first_month, period)
+    ):
+        return stored
+
+    fallback = where((stored == 0) & (estimate > 0.5), estimate, stored)
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    if not people or not has_input_for_period(sim, name, period):
+        return fallback
+
+    # Only a month key identifies January. Sparse SSI inputs use negative
+    # zero for an omitted row. A reported zero rules out a wage estimate.
+    january = str(period.first_month)
+    entries = []
+    for row in people.values():
+        pay = row.get(name)
+        value = pay.get(january) if isinstance(pay, dict) else None
+        entries.append(np.nan if value is None else float(value))
+    reported = np.resize(entries, person.count)
+    entered = np.isfinite(reported) & ~((reported == 0) & np.signbit(reported))
+    return where(entered, np.round(reported, 2), fallback)
+
+
 def ca_wdp_income_tests(person, period, parameters):
     """Test each person's income month by month for the 250% and SSI/SSP limits.
 
@@ -905,12 +940,11 @@ def ca_wdp_income_tests(person, period, parameters):
     if has_schedule:
         # Monthly entries of one person store zero for everybody without any.
         is_yearly = ~has_pay & (entered_pay != 0)
-        # A yearly entry, even zero, is stored in January and replaces everybody
-        # else's January with zero. Their wages for the year still include it.
-        # Up to 50 cents are a rounded total.
-        rest = np.round(annual_pay - sum(monthly_pay), 2)
-        is_lost = has_pay & (monthly_pay[0] == 0) & (rest > 0.5)
-        monthly_pay[0] = where(is_lost, rest, monthly_pay[0])
+        # Each source has already been rounded to cents in double precision.
+        rest = np.round(annual_pay - np.sum(monthly_pay, axis=0), 2)
+        monthly_pay[0] = where(
+            has_pay, _january_pay(person, period, monthly_pay[0], rest), monthly_pay[0]
+        )
         entered_pay = where(is_yearly, entered_pay, annual_pay)
     annual_pay = entered_pay
     # 20 CFR 416.1161(a)(2) and (3) exclude need-based aid and income

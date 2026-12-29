@@ -2049,6 +2049,1002 @@
   output:
     people:
       worker:
-        # 20,000 of the wages came before November: work started in January.
-        # Only January, November and December are too high.
+        # $38,000 - 2 × $9,000 leaves $20,000 with no reported start date.
+        # The model estimates January pay of $20,000. February to October pass.
         ca_wdp_eligible: true
+
+# January pay up to $0.51 counts as $0 after exclusions. Under 19,
+# 42 CFR 435.926 then covers all twelve months despite ($7,000 - $85) / 2
+# = $3,457.50 above $3,325. Without January pay, no month passes.
+# Adults have six months at $957.50 and five at $4,457.50 after the
+# same exclusions. A paid January supplies the seventh passing month.
+
+- name: teen 0 cents in January without annual SSI entries
+  period: 2026
+  input:
+    people:
+      teen_0: &teen_0
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        employment_income: 77000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        meets_ssi_disability_criteria: true
+      teen_0_parent: &teen_0_parent
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      m_teen_0:
+        members: [teen_0]
+      m_teen_0_parent:
+        members: [teen_0_parent]
+    tax_units:
+      t_teen_0:
+        members: [teen_0, teen_0_parent]
+    households:
+      h_teen_0:
+        members: [teen_0, teen_0_parent]
+        state_code: CA
+  output:
+    people:
+      teen_0:
+        ca_wdp_eligible: false
+
+- name: teen 1 cent in January without annual SSI entries
+  period: 2026
+  input:
+    people:
+      teen_1: &teen_1
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        employment_income: 77000.01
+        ssi_earned_income:
+          2026-01: 0.01
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        meets_ssi_disability_criteria: true
+      teen_1_parent: &teen_1_parent
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      m_teen_1:
+        members: [teen_1]
+      m_teen_1_parent:
+        members: [teen_1_parent]
+    tax_units:
+      t_teen_1:
+        members: [teen_1, teen_1_parent]
+    households:
+      h_teen_1:
+        members: [teen_1, teen_1_parent]
+        state_code: CA
+  output:
+    people:
+      teen_1:
+        ca_wdp_eligible: true
+
+- name: teen 49 cents in January without annual SSI entries
+  period: 2026
+  input:
+    people:
+      teen_49: &teen_49
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        employment_income: 77000.49
+        ssi_earned_income:
+          2026-01: 0.49
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        meets_ssi_disability_criteria: true
+      teen_49_parent: &teen_49_parent
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      m_teen_49:
+        members: [teen_49]
+      m_teen_49_parent:
+        members: [teen_49_parent]
+    tax_units:
+      t_teen_49:
+        members: [teen_49, teen_49_parent]
+    households:
+      h_teen_49:
+        members: [teen_49, teen_49_parent]
+        state_code: CA
+  output:
+    people:
+      teen_49:
+        ca_wdp_eligible: true
+
+- name: teen 50 cents in January without annual SSI entries
+  period: 2026
+  input:
+    people:
+      teen_50: &teen_50
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        employment_income: 77000.5
+        ssi_earned_income:
+          2026-01: 0.5
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        meets_ssi_disability_criteria: true
+      teen_50_parent: &teen_50_parent
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      m_teen_50:
+        members: [teen_50]
+      m_teen_50_parent:
+        members: [teen_50_parent]
+    tax_units:
+      t_teen_50:
+        members: [teen_50, teen_50_parent]
+    households:
+      h_teen_50:
+        members: [teen_50, teen_50_parent]
+        state_code: CA
+  output:
+    people:
+      teen_50:
+        ca_wdp_eligible: true
+
+- name: teen 51 cents in January without annual SSI entries
+  period: 2026
+  input:
+    people:
+      teen_51: &teen_51
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        employment_income: 77000.51
+        ssi_earned_income:
+          2026-01: 0.51
+          2026-02: 7000
+          2026-03: 7000
+          2026-04: 7000
+          2026-05: 7000
+          2026-06: 7000
+          2026-07: 7000
+          2026-08: 7000
+          2026-09: 7000
+          2026-10: 7000
+          2026-11: 7000
+          2026-12: 7000
+        meets_ssi_disability_criteria: true
+      teen_51_parent: &teen_51_parent
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      m_teen_51:
+        members: [teen_51]
+      m_teen_51_parent:
+        members: [teen_51_parent]
+    tax_units:
+      t_teen_51:
+        members: [teen_51, teen_51_parent]
+    households:
+      h_teen_51:
+        members: [teen_51, teen_51_parent]
+        state_code: CA
+  output:
+    people:
+      teen_51:
+        ca_wdp_eligible: true
+
+- name: adult 0 cents in January without annual SSI entries
+  period: 2026
+  input:
+    people:
+      adult_0: &adult_0
+        age: 35
+        employment_income: 57000
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 2000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      m_adult_0:
+        members: [adult_0]
+    tax_units:
+      t_adult_0:
+        members: [adult_0]
+    households:
+      h_adult_0:
+        members: [adult_0]
+        state_code: CA
+  output:
+    people:
+      adult_0:
+        ca_wdp_eligible: false
+
+- name: adult 49 cents in January without annual SSI entries
+  period: 2026
+  input:
+    people:
+      adult_49: &adult_49
+        age: 35
+        employment_income: 57000.49
+        ssi_earned_income:
+          2026-01: 0.49
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+          2026-06: 2000
+          2026-07: 2000
+          2026-08: 9000
+          2026-09: 9000
+          2026-10: 9000
+          2026-11: 9000
+          2026-12: 9000
+        meets_ssi_disability_criteria: true
+    marital_units:
+      m_adult_49:
+        members: [adult_49]
+    tax_units:
+      t_adult_49:
+        members: [adult_49]
+    households:
+      h_adult_49:
+        members: [adult_49]
+        state_code: CA
+  output:
+    people:
+      adult_49:
+        ca_wdp_eligible: true
+
+# The annual couple still fails MC 338 A: ($60,000 - $1,020) / 24
+# = $2,457.50 above $2,098.83. Neither annual entry sets another start.
+
+- name: January checks with the annual zero household last
+  period: 2026
+  input:
+    people:
+      teen_0: *teen_0
+      teen_0_parent: *teen_0_parent
+      teen_1: *teen_1
+      teen_1_parent: *teen_1_parent
+      teen_49: *teen_49
+      teen_49_parent: *teen_49_parent
+      teen_50: *teen_50
+      teen_50_parent: *teen_50_parent
+      teen_51: *teen_51
+      teen_51_parent: *teen_51_parent
+      adult_0: *adult_0
+      adult_49: *adult_49
+      zero: &zero
+        age: 45
+        ssi_earned_income: 0
+    marital_units:
+      m_teen_0:
+        members: [teen_0]
+      m_teen_0_parent:
+        members: [teen_0_parent]
+      m_teen_1:
+        members: [teen_1]
+      m_teen_1_parent:
+        members: [teen_1_parent]
+      m_teen_49:
+        members: [teen_49]
+      m_teen_49_parent:
+        members: [teen_49_parent]
+      m_teen_50:
+        members: [teen_50]
+      m_teen_50_parent:
+        members: [teen_50_parent]
+      m_teen_51:
+        members: [teen_51]
+      m_teen_51_parent:
+        members: [teen_51_parent]
+      m_adult_0:
+        members: [adult_0]
+      m_adult_49:
+        members: [adult_49]
+      m_zero:
+        members: [zero]
+    tax_units:
+      t_teen_0:
+        members: [teen_0, teen_0_parent]
+      t_teen_1:
+        members: [teen_1, teen_1_parent]
+      t_teen_49:
+        members: [teen_49, teen_49_parent]
+      t_teen_50:
+        members: [teen_50, teen_50_parent]
+      t_teen_51:
+        members: [teen_51, teen_51_parent]
+      t_adult_0:
+        members: [adult_0]
+      t_adult_49:
+        members: [adult_49]
+      t_zero:
+        members: [zero]
+    households:
+      h_teen_0:
+        members: [teen_0, teen_0_parent]
+        state_code: CA
+      h_teen_1:
+        members: [teen_1, teen_1_parent]
+        state_code: CA
+      h_teen_49:
+        members: [teen_49, teen_49_parent]
+        state_code: CA
+      h_teen_50:
+        members: [teen_50, teen_50_parent]
+        state_code: CA
+      h_teen_51:
+        members: [teen_51, teen_51_parent]
+        state_code: CA
+      h_adult_0:
+        members: [adult_0]
+        state_code: CA
+      h_adult_49:
+        members: [adult_49]
+        state_code: CA
+      h_zero:
+        members: [zero]
+        state_code: CA
+  output:
+    people:
+      teen_0:
+        ca_wdp_eligible: false
+      teen_1:
+        ca_wdp_eligible: true
+      teen_49:
+        ca_wdp_eligible: true
+      teen_50:
+        ca_wdp_eligible: true
+      teen_51:
+        ca_wdp_eligible: true
+      adult_0:
+        ca_wdp_eligible: false
+      adult_49:
+        ca_wdp_eligible: true
+      zero:
+        ca_wdp_eligible: false
+
+- name: January checks with the annual zero household first
+  period: 2026
+  input:
+    people:
+      zero: *zero
+      teen_0: *teen_0
+      teen_0_parent: *teen_0_parent
+      teen_1: *teen_1
+      teen_1_parent: *teen_1_parent
+      teen_49: *teen_49
+      teen_49_parent: *teen_49_parent
+      teen_50: *teen_50
+      teen_50_parent: *teen_50_parent
+      teen_51: *teen_51
+      teen_51_parent: *teen_51_parent
+      adult_0: *adult_0
+      adult_49: *adult_49
+    marital_units:
+      m_zero:
+        members: [zero]
+      m_teen_0:
+        members: [teen_0]
+      m_teen_0_parent:
+        members: [teen_0_parent]
+      m_teen_1:
+        members: [teen_1]
+      m_teen_1_parent:
+        members: [teen_1_parent]
+      m_teen_49:
+        members: [teen_49]
+      m_teen_49_parent:
+        members: [teen_49_parent]
+      m_teen_50:
+        members: [teen_50]
+      m_teen_50_parent:
+        members: [teen_50_parent]
+      m_teen_51:
+        members: [teen_51]
+      m_teen_51_parent:
+        members: [teen_51_parent]
+      m_adult_0:
+        members: [adult_0]
+      m_adult_49:
+        members: [adult_49]
+    tax_units:
+      t_zero:
+        members: [zero]
+      t_teen_0:
+        members: [teen_0, teen_0_parent]
+      t_teen_1:
+        members: [teen_1, teen_1_parent]
+      t_teen_49:
+        members: [teen_49, teen_49_parent]
+      t_teen_50:
+        members: [teen_50, teen_50_parent]
+      t_teen_51:
+        members: [teen_51, teen_51_parent]
+      t_adult_0:
+        members: [adult_0]
+      t_adult_49:
+        members: [adult_49]
+    households:
+      h_zero:
+        members: [zero]
+        state_code: CA
+      h_teen_0:
+        members: [teen_0, teen_0_parent]
+        state_code: CA
+      h_teen_1:
+        members: [teen_1, teen_1_parent]
+        state_code: CA
+      h_teen_49:
+        members: [teen_49, teen_49_parent]
+        state_code: CA
+      h_teen_50:
+        members: [teen_50, teen_50_parent]
+        state_code: CA
+      h_teen_51:
+        members: [teen_51, teen_51_parent]
+        state_code: CA
+      h_adult_0:
+        members: [adult_0]
+        state_code: CA
+      h_adult_49:
+        members: [adult_49]
+        state_code: CA
+  output:
+    people:
+      zero:
+        ca_wdp_eligible: false
+      teen_0:
+        ca_wdp_eligible: false
+      teen_1:
+        ca_wdp_eligible: true
+      teen_49:
+        ca_wdp_eligible: true
+      teen_50:
+        ca_wdp_eligible: true
+      teen_51:
+        ca_wdp_eligible: true
+      adult_0:
+        ca_wdp_eligible: false
+      adult_49:
+        ca_wdp_eligible: true
+
+- name: January checks with the annual yearly household last
+  period: 2026
+  input:
+    people:
+      teen_0: *teen_0
+      teen_0_parent: *teen_0_parent
+      teen_1: *teen_1
+      teen_1_parent: *teen_1_parent
+      teen_49: *teen_49
+      teen_49_parent: *teen_49_parent
+      teen_50: *teen_50
+      teen_50_parent: *teen_50_parent
+      teen_51: *teen_51
+      teen_51_parent: *teen_51_parent
+      adult_0: *adult_0
+      adult_49: *adult_49
+      yearly: &yearly
+        age: 35
+        employment_income: 30000
+        ssi_earned_income: 30000
+        meets_ssi_disability_criteria: true
+      spouse: &spouse
+        age: 45
+        ssi_earned_income: 60000
+    marital_units:
+      m_teen_0:
+        members: [teen_0]
+      m_teen_0_parent:
+        members: [teen_0_parent]
+      m_teen_1:
+        members: [teen_1]
+      m_teen_1_parent:
+        members: [teen_1_parent]
+      m_teen_49:
+        members: [teen_49]
+      m_teen_49_parent:
+        members: [teen_49_parent]
+      m_teen_50:
+        members: [teen_50]
+      m_teen_50_parent:
+        members: [teen_50_parent]
+      m_teen_51:
+        members: [teen_51]
+      m_teen_51_parent:
+        members: [teen_51_parent]
+      m_adult_0:
+        members: [adult_0]
+      m_adult_49:
+        members: [adult_49]
+      m_yearly:
+        members: [yearly, spouse]
+    tax_units:
+      t_teen_0:
+        members: [teen_0, teen_0_parent]
+      t_teen_1:
+        members: [teen_1, teen_1_parent]
+      t_teen_49:
+        members: [teen_49, teen_49_parent]
+      t_teen_50:
+        members: [teen_50, teen_50_parent]
+      t_teen_51:
+        members: [teen_51, teen_51_parent]
+      t_adult_0:
+        members: [adult_0]
+      t_adult_49:
+        members: [adult_49]
+      t_yearly:
+        members: [yearly, spouse]
+    households:
+      h_teen_0:
+        members: [teen_0, teen_0_parent]
+        state_code: CA
+      h_teen_1:
+        members: [teen_1, teen_1_parent]
+        state_code: CA
+      h_teen_49:
+        members: [teen_49, teen_49_parent]
+        state_code: CA
+      h_teen_50:
+        members: [teen_50, teen_50_parent]
+        state_code: CA
+      h_teen_51:
+        members: [teen_51, teen_51_parent]
+        state_code: CA
+      h_adult_0:
+        members: [adult_0]
+        state_code: CA
+      h_adult_49:
+        members: [adult_49]
+        state_code: CA
+      h_yearly:
+        members: [yearly, spouse]
+        state_code: CA
+  output:
+    people:
+      teen_0:
+        ca_wdp_eligible: false
+      teen_1:
+        ca_wdp_eligible: true
+      teen_49:
+        ca_wdp_eligible: true
+      teen_50:
+        ca_wdp_eligible: true
+      teen_51:
+        ca_wdp_eligible: true
+      adult_0:
+        ca_wdp_eligible: false
+      adult_49:
+        ca_wdp_eligible: true
+      yearly:
+        ca_wdp_eligible: false
+
+- name: January checks with the annual yearly household first
+  period: 2026
+  input:
+    people:
+      yearly: *yearly
+      spouse: *spouse
+      teen_0: *teen_0
+      teen_0_parent: *teen_0_parent
+      teen_1: *teen_1
+      teen_1_parent: *teen_1_parent
+      teen_49: *teen_49
+      teen_49_parent: *teen_49_parent
+      teen_50: *teen_50
+      teen_50_parent: *teen_50_parent
+      teen_51: *teen_51
+      teen_51_parent: *teen_51_parent
+      adult_0: *adult_0
+      adult_49: *adult_49
+    marital_units:
+      m_yearly:
+        members: [yearly, spouse]
+      m_teen_0:
+        members: [teen_0]
+      m_teen_0_parent:
+        members: [teen_0_parent]
+      m_teen_1:
+        members: [teen_1]
+      m_teen_1_parent:
+        members: [teen_1_parent]
+      m_teen_49:
+        members: [teen_49]
+      m_teen_49_parent:
+        members: [teen_49_parent]
+      m_teen_50:
+        members: [teen_50]
+      m_teen_50_parent:
+        members: [teen_50_parent]
+      m_teen_51:
+        members: [teen_51]
+      m_teen_51_parent:
+        members: [teen_51_parent]
+      m_adult_0:
+        members: [adult_0]
+      m_adult_49:
+        members: [adult_49]
+    tax_units:
+      t_yearly:
+        members: [yearly, spouse]
+      t_teen_0:
+        members: [teen_0, teen_0_parent]
+      t_teen_1:
+        members: [teen_1, teen_1_parent]
+      t_teen_49:
+        members: [teen_49, teen_49_parent]
+      t_teen_50:
+        members: [teen_50, teen_50_parent]
+      t_teen_51:
+        members: [teen_51, teen_51_parent]
+      t_adult_0:
+        members: [adult_0]
+      t_adult_49:
+        members: [adult_49]
+    households:
+      h_yearly:
+        members: [yearly, spouse]
+        state_code: CA
+      h_teen_0:
+        members: [teen_0, teen_0_parent]
+        state_code: CA
+      h_teen_1:
+        members: [teen_1, teen_1_parent]
+        state_code: CA
+      h_teen_49:
+        members: [teen_49, teen_49_parent]
+        state_code: CA
+      h_teen_50:
+        members: [teen_50, teen_50_parent]
+        state_code: CA
+      h_teen_51:
+        members: [teen_51, teen_51_parent]
+        state_code: CA
+      h_adult_0:
+        members: [adult_0]
+        state_code: CA
+      h_adult_49:
+        members: [adult_49]
+        state_code: CA
+  output:
+    people:
+      yearly:
+        ca_wdp_eligible: false
+      teen_0:
+        ca_wdp_eligible: false
+      teen_1:
+        ca_wdp_eligible: true
+      teen_49:
+        ca_wdp_eligible: true
+      teen_50:
+        ca_wdp_eligible: true
+      teen_51:
+        ca_wdp_eligible: true
+      adult_0:
+        ca_wdp_eligible: false
+      adult_49:
+        ca_wdp_eligible: true
+
+# $3 left over cannot extend six months at ($1,546 - $85) / 2 = $730.50.
+# $2 cannot create seven passing months before five at $8,457.50.
+# For the teens, eleven months at $3,707.50 fail. Only an actual $4
+# January payment starts continuous coverage.
+
+- name: Explicit unpaid months and a reported four dollars in January
+  period: 2026
+  input:
+    people:
+      july:
+        age: 37
+        employment_income: 9279
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 1546
+          2026-08: 1546
+          2026-09: 1546
+          2026-10: 1546
+          2026-11: 1546
+          2026-12: 1546
+        meets_ssi_disability_criteria: true
+      august:
+        age: 40
+        employment_income: 85002
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 17000
+          2026-09: 17000
+          2026-10: 17000
+          2026-11: 17000
+          2026-12: 17000
+        meets_ssi_disability_criteria: true
+      january_0:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        employment_income: 82504
+        ssi_earned_income:
+          2026-01: 0
+          2026-02: 7500
+          2026-03: 7500
+          2026-04: 7500
+          2026-05: 7500
+          2026-06: 7500
+          2026-07: 7500
+          2026-08: 7500
+          2026-09: 7500
+          2026-10: 7500
+          2026-11: 7500
+          2026-12: 7500
+        meets_ssi_disability_criteria: true
+      january_0_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+      january_4:
+        age: 17
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 17
+          2026-08: 17
+          2026-09: 17
+          2026-10: 17
+          2026-11: 17
+          2026-12: 17
+        is_full_time_student: false
+        is_tax_unit_dependent: true
+        employment_income: 82504
+        ssi_earned_income:
+          2026-01: 4
+          2026-02: 7500
+          2026-03: 7500
+          2026-04: 7500
+          2026-05: 7500
+          2026-06: 7500
+          2026-07: 7500
+          2026-08: 7500
+          2026-09: 7500
+          2026-10: 7500
+          2026-11: 7500
+          2026-12: 7500
+        meets_ssi_disability_criteria: true
+      january_4_parent:
+        age: 45
+        is_tax_unit_head: true
+        own_children_in_household: 1
+    marital_units:
+      m_july:
+        members: [july]
+      m_august:
+        members: [august]
+      m_january_0:
+        members: [january_0]
+      m_january_0_parent:
+        members: [january_0_parent]
+      m_january_4:
+        members: [january_4]
+      m_january_4_parent:
+        members: [january_4_parent]
+    tax_units:
+      t_july:
+        members: [july]
+      t_august:
+        members: [august]
+      t_january_0:
+        members: [january_0, january_0_parent]
+      t_january_4:
+        members: [january_4, january_4_parent]
+    households:
+      h_july:
+        members: [july]
+        state_code: CA
+      h_august:
+        members: [august]
+        state_code: CA
+      h_january_0:
+        members: [january_0, january_0_parent]
+        state_code: CA
+      h_january_4:
+        members: [january_4, january_4_parent]
+        state_code: CA
+  output:
+    people:
+      july:
+        ca_wdp_eligible: false
+      august:
+        ca_wdp_eligible: false
+      january_0:
+        ca_wdp_eligible: false
+      january_4:
+        ca_wdp_eligible: true
+
+# Five months at ($3,702 - $85) / 2 = $1,808.50 pass. The $2 balance
+# does not move the start back from August.
+
+- name: Seven unpaid months before August in 2025
+  period: 2025
+  input:
+    people:
+      late:
+        age: 37
+        employment_income: 18512
+        ssi_earned_income:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 3702
+          2025-09: 3702
+          2025-10: 3702
+          2025-11: 3702
+          2025-12: 3702
+        meets_ssi_disability_criteria: true
+    marital_units:
+      m_late:
+        members: [late]
+    tax_units:
+      t_late:
+        members: [late]
+    households:
+      h_late:
+        members: [late]
+        state_code: CA
+  output:
+    people:
+      late:
+        ca_wdp_eligible: false
