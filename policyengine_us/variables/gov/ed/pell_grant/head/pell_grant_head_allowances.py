@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ed.pell_grant._tax_year import worksheet_step
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    separate_returns,
+    worksheet_step,
+)
 
 
 class pell_grant_head_allowances(Variable):
@@ -27,8 +30,15 @@ class pell_grant_head_allowances(Variable):
         if not parameters(period).gov.ed.pell_grant.uses_sai:
             return 0
         # A tax that was entered can have cents. The worksheet's line has none.
+        name = "pell_grant_head_income_tax_paid"
+        tax = separate_returns(
+            person.tax_unit.reference_entity,
+            period,
+            [name],
+            lambda unit: unit(name, period),
+        )
         income_tax = worksheet_step(
-            person, period, person.tax_unit("pell_grant_head_income_tax_paid", period)
+            person, period, person.tax_unit.transform_and_bubble_up(tax)
         )
         payroll_tax = person.tax_unit("pell_grant_head_payroll_tax_allowance", period)
         ipa = person("pell_grant_head_income_protection_allowance", period)
