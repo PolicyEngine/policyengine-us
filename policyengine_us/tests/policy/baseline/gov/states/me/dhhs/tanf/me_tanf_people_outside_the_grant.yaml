@@ -1,0 +1,935 @@
+# Rule 120A, Chapter IV B(4), C, E and G. Annual amounts use nine
+# months of the January rate and three of October unless noted.
+# Rule 118A, PDF p. 128 supplies the historical rates.
+# https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
+# https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-10/TANF%20120A%20Rule%20Pages%20%28TC%29.pdf
+
+- name: Excluded aunt with wages in 2025.
+  period: 2025
+  input:
+    people:
+      adult:
+        age: 40
+        me_tanf_excluded_from_assistance_group: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        employment_income_before_lsr: 13656
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Only the child counts, so use the one-child maximum.
+    me_tanf: {2025-01: 254, 2025-10: 260, 2025: 3066}
+
+- name: Excluded aunt with pension in 2025.
+  period: 2025
+  input:
+    people:
+      adult:
+        age: 40
+        me_tanf_excluded_from_assistance_group: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+        pension_income: 6180
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Only the child counts, so use the one-child maximum.
+    me_tanf: {2025-01: 254, 2025-10: 260, 2025: 3066}
+
+- name: Excluded aunt with wages in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        employment_income_before_lsr: 13656
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Only the child counts, so use the one-child maximum.
+    me_tanf: {2026-01: 260, 2026-10: 267, 2026: 3141}
+
+- name: Excluded aunt with pension in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        pension_income: 6180
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Only the child counts, so use the one-child maximum.
+    me_tanf: {2026-01: 260, 2026-10: 267, 2026: 3141}
+
+- name: Excluded aunt paying half the rent in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        employment_income_before_lsr: 13656
+        rent: 7200
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+        me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Count $300 rent. Add $300 to the child maximum.
+    me_tanf: {2026-01: 560, 2026-10: 567, 2026: 6741}
+
+- name: SSI parent receiving Social Security in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        social_security: 6180
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Leave out $515 and pay the child maximum.
+    me_tanf: {2026-01: 260, 2026-10: 267, 2026: 3141}
+
+- name: SSI child receiving survivors benefits in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        social_security_survivors: 3600
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Leave out $300 and pay the adult maximum.
+    me_tanf: {2026-01: 436, 2026-10: 448, 2026: 5268}
+
+- name: Excluded stepfather with a participating spouse in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+      spouse:
+        age: 40
+        me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        employment_income_before_lsr: 13656
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, spouse, child]}
+    spm_units:
+      family:
+        members: [adult, spouse, child]
+    households:
+      home: {members: [adult, spouse, child], state_code: ME}
+  output:
+    # Count (1138 - 108) / 2 = 515 against 786 and 805.
+    me_tanf: {2026-01: 271, 2026-10: 290, 2026: 3309}
+
+- name: Support reported by the SSI parent in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        child_support_received: 3600
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Subtract 300 - 50 = 250 from 296 and 303.
+    me_tanf: {2026-01: 46, 2026-10: 53, 2026: 573}
+
+- name: Support reported by the child in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child:
+        age: 8
+        child_support_received: 3600
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Subtract 300 - 50 = 250 from 296 and 303.
+    me_tanf: {2026-01: 46, 2026-10: 53, 2026: 573}
+
+- name: One of two children receives SSI in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income_before_lsr: 13296
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # Subtract 500 - 296 or 500 - 303 from 786 or 805.
+    me_tanf: {2026-01: 582, 2026-10: 608, 2026: 7062}
+
+- name: Spouse receives SSI in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income_before_lsr: 13296
+      spouse:
+        age: 36
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, spouse, child]}
+    spm_units:
+      family:
+        members: [adult, spouse, child]
+    households:
+      home: {members: [adult, spouse, child], state_code: ME}
+  output:
+    # Adult need of 500 or 512 absorbs all 500.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8289}
+
+- name: Aunt with a niece whose parents live elsewhere in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income_before_lsr: 13296
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        parent_1_id: 101
+        parent_2_id: 102
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # No allocation. Subtract 500 from 500 and 512.
+    me_tanf: {2026-01: 0, 2026-10: 12, 2026: 36}
+
+- name: Two children receive SSI in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income_before_lsr: 13296
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # Need of 565 or 579 absorbs all 500.
+    me_tanf: {2026-01: 436, 2026-10: 448, 2026: 5268}
+
+- name: Step two for the parent of an SSI child in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income_before_lsr: 13296
+        me_tanf_step_earnings_disregard: {2026-01: 831, 2026-02: 831, 2026-03: 831, 2026-04: 831, 2026-05: 831, 2026-06: 831, 2026-07: 831, 2026-08: 831, 2026-09: 831, 2026-10: 831, 2026-11: 831, 2026-12: 831}
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # 1108 - 831 = 277, below either allocation.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8289}
+
+- name: Allocation before child care in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income_before_lsr: 13296
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+        childcare_expenses: 1200
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # 500 - 296 - 100 = 104, then 500 - 303 - 100 = 97.
+    me_tanf: {2026-01: 682, 2026-10: 705, 2026: 8253}
+
+- name: Unused allocation cannot reduce support in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        child_support_received: 3600
+        employment_income_before_lsr: 6096
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # Allocation absorbs 200. Subtract 250 support from need.
+    me_tanf: {2026-01: 536, 2026-10: 555, 2026: 6489}
+
+- name: Wages one cent below the January threshold in 2026.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income_before_lsr: 8399.88
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # (700 +/- 0.01 - 108) / 2 less 296, floored at zero.
+    me_tanf_countable_income: {2026-01: 0, 2026-10: 0}
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8289}
+
+- name: Wages one cent above the January threshold in 2026.
+  period: 2026
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income_before_lsr: 8400.12
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # (700 +/- 0.01 - 108) / 2 less 296, floored at zero.
+    me_tanf_countable_income: {2026-01: 0.005, 2026-10: 0}
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8289}
+
+- name: Entire family on SSI with housing conditions met in 2020.
+  period: 2020
+  input:
+    people:
+      adult:
+        age: 35
+        receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}
+        rent: 7200
+      child:
+        age: 8
+        receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+        me_tanf_child_support_assignment_met: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}
+        me_tanf_aspire_requirement_met: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Zero members means zero basic grant and allowance.
+    me_tanf: {2020-01: 0, 2020-10: 0, 2020: 0}
+
+- name: Entire family on SSI with housing conditions met in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        rent: 7200
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+        me_tanf_child_support_assignment_met: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        me_tanf_aspire_requirement_met: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Zero members means zero basic grant and allowance.
+    me_tanf: {2026-01: 0, 2026-10: 0, 2026: 0}
+
+- name: SSI parent with prorated rent in 2020.
+  period: 2020
+  input:
+    people:
+      adult:
+        age: 35
+        receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}
+        rent: 6600
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+        me_tanf_shelter_cost_share: {2020-01: 0.5, 2020-02: 0.5, 2020-03: 0.5, 2020-04: 0.5, 2020-05: 0.5, 2020-06: 0.5, 2020-07: 0.5, 2020-08: 0.5, 2020-09: 0.5, 2020-10: 0.5, 2020-11: 0.5, 2020-12: 0.5}
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # 275 rent qualifies. Add 300 to 173 and 176.
+    me_tanf: {2020-01: 473, 2020-10: 476, 2020: 5685}
+
+- name: SSI parent without rent in 2020.
+  period: 2020
+  input:
+    people:
+      adult:
+        age: 35
+        receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # One child receives 173 then 176.
+    me_tanf: {2020-01: 173, 2020-10: 176, 2020: 2085}
+
+- name: SSI child with rent in 2020.
+  period: 2020
+  input:
+    people:
+      adult:
+        age: 35
+        rent: 4800
+      child:
+        age: 8
+        receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Adult maximum plus 300. Five months at 590, four at 589, three at 594.
+    me_tanf: {2020-01: 590, 2020-06: 589, 2020-10: 594, 2020: 7088}
+
+- name: SSI spouse with rent in 2020.
+  period: 2020
+  input:
+    people:
+      adult:
+        age: 35
+        rent: 7200
+      spouse:
+        age: 36
+        receives_ssi: {2020-01: true, 2020-02: true, 2020-03: true, 2020-04: true, 2020-05: true, 2020-06: true, 2020-07: true, 2020-08: true, 2020-09: true, 2020-10: true, 2020-11: true, 2020-12: true}
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, spouse, child]}
+    spm_units:
+      family:
+        members: [adult, spouse, child]
+    households:
+      home: {members: [adult, spouse, child], state_code: ME}
+  output:
+    # Add 300 to 456 and 463 for two members.
+    me_tanf: {2020-01: 756, 2020-10: 763, 2020: 9093}
+
+- name: Student parent aged 17 with SSI grandparent in 2026.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 60
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        rent: 9600
+      student:
+        age: 17
+        is_in_secondary_school: true
+        person_id: 42
+      infant:
+        age: 0
+        parent_1_id: 42
+    tax_units:
+      family: {members: [grandparent, student, infant]}
+    spm_units:
+      family:
+        members: [grandparent, student, infant]
+    households:
+      home: {members: [grandparent, student, infant], state_code: ME}
+  output:
+    # Two children plus 300.
+    me_tanf: {2026-01: 795, 2026-10: 809, 2026: 9582}
+
+- name: Student parent aged 18 with SSI grandparent in 2026.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 60
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        rent: 9600
+      student:
+        age: 18
+        is_in_secondary_school: true
+        person_id: 42
+      infant:
+        age: 0
+        parent_1_id: 42
+    tax_units:
+      family: {members: [grandparent, student, infant]}
+    spm_units:
+      family:
+        members: [grandparent, student, infant]
+    households:
+      home: {members: [grandparent, student, infant], state_code: ME}
+  output:
+    # Adult and infant plus 300.
+    me_tanf: {2026-01: 986, 2026-10: 1005, 2026: 11889}
+
+- name: Student parent aged 19 with SSI grandparent in 2026.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 60
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        rent: 9600
+      student:
+        age: 19
+        is_in_secondary_school: true
+        person_id: 42
+      infant:
+        age: 0
+        parent_1_id: 42
+    tax_units:
+      family: {members: [grandparent, student, infant]}
+    spm_units:
+      family:
+        members: [grandparent, student, infant]
+    households:
+      home: {members: [grandparent, student, infant], state_code: ME}
+  output:
+    # Adult and infant plus 300.
+    me_tanf: {2026-01: 986, 2026-10: 1005, 2026: 11889}
+
+- name: Student parent aged 20 with SSI grandparent in 2026.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 60
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        rent: 9600
+      student:
+        age: 20
+        is_in_secondary_school: true
+        person_id: 42
+      infant:
+        age: 0
+        parent_1_id: 42
+    tax_units:
+      family: {members: [grandparent, student, infant]}
+    spm_units:
+      family:
+        members: [grandparent, student, infant]
+    households:
+      home: {members: [grandparent, student, infant], state_code: ME}
+  output:
+    # Adult and infant plus 300.
+    me_tanf: {2026-01: 986, 2026-10: 1005, 2026: 11889}
+
+- name: Student parent aged 21 with SSI grandparent in 2026.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 60
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        rent: 9600
+      student:
+        age: 21
+        is_in_secondary_school: true
+        person_id: 42
+      infant:
+        age: 0
+        parent_1_id: 42
+    tax_units:
+      family: {members: [grandparent, student, infant]}
+    spm_units:
+      family:
+        members: [grandparent, student, infant]
+    households:
+      home: {members: [grandparent, student, infant], state_code: ME}
+  output:
+    # Adult and infant plus 300.
+    me_tanf: {2026-01: 986, 2026-10: 1005, 2026: 11889}
+
+- name: Student parent aged 22 with SSI grandparent in 2026.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 60
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        rent: 9600
+      student:
+        age: 22
+        is_in_secondary_school: true
+        person_id: 42
+      infant:
+        age: 0
+        parent_1_id: 42
+    tax_units:
+      family: {members: [grandparent, student, infant]}
+    spm_units:
+      family:
+        members: [grandparent, student, infant]
+    households:
+      home: {members: [grandparent, student, infant], state_code: ME}
+  output:
+    # Adult and infant plus 300.
+    me_tanf: {2026-01: 986, 2026-10: 1005, 2026: 11889}
+
+- name: Ordinary family with explicit defaults in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        me_tanf_excluded_from_assistance_group: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        parent_1_id: 0
+        parent_2_id: 0
+        is_parent: false
+        own_children_in_household: 0
+      child:
+        age: 8
+        receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        me_tanf_excluded_from_assistance_group: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        parent_1_id: 0
+        parent_2_id: 0
+        is_parent: false
+        own_children_in_household: 0
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Two members, no deductions from maximum.
+    me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8289}
+
+- name: Ordinary family with rent in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        rent: 7200
+      child:
+        age: 8
+    tax_units:
+      family: {members: [adult, child]}
+    spm_units:
+      family:
+        members: [adult, child]
+    households:
+      home: {members: [adult, child], state_code: ME}
+  output:
+    # Add 300 to 686 and 705.
+    me_tanf: {2026-01: 986, 2026-10: 1005, 2026: 11889}
+
+- name: Allocation from pension income in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        pension_income: 6000
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # Subtract 500 - 296 and 500 - 303 from need.
+    me_tanf_dependent_allocation: {2026-01: 296, 2026-10: 303}
+    me_tanf: {2026-01: 582, 2026-10: 608, 2026: 7062}
+
+- name: Grandparent raising a grandchild in 2026.
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 60
+        employment_income_before_lsr: 13296
+        is_grandparent_raising_grandchild: true
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      family: {members: [grandparent, child]}
+    spm_units:
+      family:
+        members: [grandparent, child]
+    households:
+      home: {members: [grandparent, child], state_code: ME}
+  output:
+    # No child allocation. Need less 500.
+    me_tanf: {2026-01: 0, 2026-10: 12, 2026: 36}
+
+- name: Child earnings cannot fund the allocation in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+        employment_income_before_lsr: 6096
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # No adult income. Count (508 - 108) / 2 against need.
+    me_tanf: {2026-01: 586, 2026-10: 605, 2026: 7089}
+
+- name: Parent and two children with support in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 35
+        employment_income_before_lsr: 13296
+        child_support_received: 3600
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # Count 204 or 197 plus 250 support.
+    me_tanf: {2026-01: 332, 2026-10: 358, 2026: 4062}
+
+- name: Aunt in the grant with a niece and another child in 2026.
+  period: 2026
+  input:
+    people:
+      adult:
+        age: 40
+        employment_income_before_lsr: 13296
+      child:
+        age: 8
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        parent_1_id: 101
+        parent_2_id: 102
+      younger:
+        age: 5
+    tax_units:
+      family: {members: [adult, child, younger]}
+    spm_units:
+      family:
+        members: [adult, child, younger]
+    households:
+      home: {members: [adult, child, younger], state_code: ME}
+  output:
+    # No allocation. Subtract 500 from the two-member need.
+    me_tanf: {2026-01: 286, 2026-10: 305, 2026: 3489}
+
+- name: One family's SSI and parent entries do not change another family's grant.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 13296, person_id: 11}
+      child: {age: 8, parent_1_id: 11, receives_ssi: {2026-01: true, 2026-10: true}}
+      younger: {age: 5}
+      other: {age: 35, employment_income_before_lsr: 13296}
+      sibling: {age: 8}
+      baby: {age: 5}
+    tax_units:
+      first: {members: [parent, child, younger]}
+      second: {members: [other, sibling, baby]}
+    spm_units:
+      first: {members: [parent, child, younger]}
+      second: {members: [other, sibling, baby]}
+    households:
+      first: {members: [parent, child, younger], state_code: ME}
+      second: {members: [other, sibling, baby], state_code: ME}
+  output:
+    # First: need minus (500 - allocation). Second: 1052 or 1078 minus 500.
+    me_tanf_dependent_allocation: {2026-01: [296, 0], 2026-10: [303, 0]}
+    me_tanf: {2026-01: [582, 552], 2026-10: [608, 578]}
+
+- name: SSI exclusion and allocation both start in October 2019.
+  period: 2019
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 13296}
+      child: {age: 8, receives_ssi: {2019-09: true, 2019-10: true}}
+      younger: {age: 5}
+    tax_units:
+      family: {members: [parent, child, younger]}
+    spm_units:
+      family: {members: [parent, child, younger]}
+    households:
+      home: {members: [parent, child, younger], state_code: ME}
+  output:
+    # September: 729 - 500. October: 556 - (500 - 209).
+    me_tanf_dependent_allocation: {2019-09: 0, 2019-10: 209}
+    me_tanf: {2019-09: 229, 2019-10: 265}
