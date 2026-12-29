@@ -8,6 +8,18 @@ metadata:
   breakdown:
     - ct_ssp_living_arrangement
   reference:
+    - title: SSA Federal SSI payment amounts
+      href: https://www.ssa.gov/oact/cola/SSI.html
+    - title: Connecticut DSS hearing decisions on AABD disregards (2017-2023)
+      href: https://portal.ct.gov/dss/office-of-legal-counsel-regulations-and-administrative-hearings/hearing-decisions
+    - title: Connecticut State Plan Amendment CT-23-0006
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-23-0006.pdf#page=5
+    - title: Connecticut Benefits Quick Guide (February 15, 2023)
+      href: https://portal.ct.gov/-/media/aginganddisability/agingservices/choices/quick-guide---accessible-version-21523.pdf#page=2
+    - title: Connecticut Benefits Quick Guide (May 6, 2024)
+      href: https://portal.ct.gov/-/media/aginganddisability/agingservices/choices/benefitsquickguide.pdf#page=2
+    - title: Connecticut CHOICES Benefits Quick Guide (April 4, 2025)
+      href: https://portal.ct.gov/ads/-/media/ads-beta/choices/choices-benefits-quick-guide.pdf?rev=3b8c59ca12224218bc4c4438649e7ac7#page=1
     - title: UPM 5030.15 - Unearned Income Disregards
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5030_15.doc
     - title: UPM 5045.10 - Applied Income Calculation Method
@@ -27,25 +39,46 @@ metadata:
     - title: DSS UP-12-07 - Disregarding unearned income, P-5030.15 item 9
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2012/12-07.pdf?rev=1a8b5ae3dffd422da2bd7d8cd06a0a72#page=13
 
+# UPM 5030.15 B.1.a-c adjusts the 2007 amounts each January. For 2015,
+# $227 + ($733 - $623) = $337 from federal SSI, not directly verified.
+# Shared adds $67.90 and boarding subtracts $92.30 from the alone amount.
 COMMUNITY_ALONE:
   2005-01-01: 183
   2011-01-01: 278
-  2022-07-01: 409
-  2025-10-01: 535
+  2015-01-01: 337
+  2017-01-01: 339  # 2017-19 DSS decisions 108551 p. 4, 131742 p. 6, 142321 p. 4
+  2020-01-01: 351  # DSS 157603 p. 5
+  2021-01-01: 362  # DSS 180175 and 180423 p. 5
+  2022-01-01: 409  # DSS 205720 p. 3
+  2023-01-01: 482  # CT-23-0006 and DSS 219208 p. 10
+  2024-01-01: 511
+  2025-01-01: 535
   2026-01-01: 562
 
 COMMUNITY_SHARED:
   2005-01-01: 250.90
   2011-01-01: 345.90
-  2022-07-01: 476.90
-  2025-10-01: 602.90
+  2015-01-01: 404.90
+  2017-01-01: 406.90
+  2020-01-01: 418.90
+  2021-01-01: 429.90
+  2022-01-01: 476.90
+  2023-01-01: 549.90
+  2024-01-01: 578.90
+  2025-01-01: 602.90
   2026-01-01: 629.90
 
 BOARDING_HOME:
   2005-01-01: 90.70
   2011-01-01: 185.70
-  2022-07-01: 316.70
-  2025-10-01: 442.70
+  2015-01-01: 244.70
+  2017-01-01: 246.70
+  2020-01-01: 258.70
+  2021-01-01: 269.70
+  2022-01-01: 316.70
+  2023-01-01: 389.70
+  2024-01-01: 418.70
+  2025-01-01: 442.70
   2026-01-01: 469.70
 
 MEDICAID_FACILITY:

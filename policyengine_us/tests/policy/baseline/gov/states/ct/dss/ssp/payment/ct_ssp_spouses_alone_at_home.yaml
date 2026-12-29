@@ -530,3 +530,82 @@
   output:
     # 12 * ($197.35 + min($620, $400) - $432).
     ct_ssp: 1984.20
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &low_rent_ssi
+    people:
+      first:
+        age: 71
+        immigration_status: CITIZEN
+        rent: 2400
+        ct_ssp_monthly_mortgage_obligation: 0
+      second:
+        age: 69
+        immigration_status: CITIZEN
+        ct_ssp_monthly_mortgage_obligation: 0
+      child:
+        age: 32
+        immigration_status: CITIZEN
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    marital_units:
+      couple: {members: [first, second]}
+      other: {members: [child]}
+    tax_units:
+      couple: {members: [first, second]}
+      other: {members: [child]}
+    spm_units:
+      home: {members: [first, second, child]}
+    households:
+      home: {members: [first, second, child], state_code: CT}
+  output:
+    ct_ssp_shelter_allowance: {2015-01: [100, 100, 0]}
+    # 24 * (171.10 + 100 - 550 + 337)
+    ct_ssp: 1394.40
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2018-01: [100, 100, 0]}
+    # 24 * (171.10 + 100 - 562.5 + 339)
+    ct_ssp: 1142.40
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2023
+  period: 2023
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2023-01: [100, 100, 0]}
+    # 24 * (181.65 + 100 - 685.5 + 482)
+    ct_ssp: 1875.60
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2024-01: [100, 100, 0]}
+    # 24 * (181.65 + 100 - 707.5 + 511)
+    ct_ssp: 2043.60
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2025-01: [100, 100, 0]}
+    # 18 * (181.65 + 100 - 725 + 535) + 6 * (198.55 + 100 - 725 + 535)
+    ct_ssp: 2301
+
+- name: SSI spouses split $200 rent with their adult child in care throughout 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *low_rent_ssi
+  output:
+    ct_ssp_shelter_allowance: {2026-01: [100, 100, 0]}
+    # 24 * (198.55 + 100 - 745.5 + 562)
+    ct_ssp: 2761.20
