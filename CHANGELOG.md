@@ -1,3 +1,10 @@
+## [2.299.2] - 2026-12-29
+
+### Fixed
+
+- The Social Security calculator checks supplied month and earnings-history years from 1900 through 2200 inclusive.
+
+
 ## [2.299.1] - 2026-12-29
 
 ### Fixed
