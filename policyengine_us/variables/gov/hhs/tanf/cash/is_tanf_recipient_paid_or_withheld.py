@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
@@ -22,7 +23,8 @@ class is_tanf_recipient_paid_or_withheld(Variable):
         'deems the individual "a recipient of aid for all other purposes" except '
         "community work experience. Hawaii HAR 17-680-7(e) says "
         '"The family shall be considered a financial assistance recipient for '
-        'all other purposes". Every other state goes by the paid amount.'
+        'all other purposes". Ohio also counts grants withheld under '
+        "OAC 5101:1-23-40(E). Every other state goes by the paid amount."
     )
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.2#p-273.2(j)(2)(iv)",
@@ -32,6 +34,7 @@ class is_tanf_recipient_paid_or_withheld(Variable):
         "https://cdss.ca.gov/ord/entres/getinfo/pdf/12EAS.pdf#page=58",
         "https://humanservices.hawaii.gov/wp-content/uploads/2018/09/680.pdf#page=6",
         "https://gc.nh.gov/rules/state_agencies/he-w600.html",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-40",
         "https://www.law.cornell.edu/cfr/text/45/233.20#a_3_viii",
     )
 
@@ -56,6 +59,19 @@ class is_tanf_recipient_paid_or_withheld(Variable):
                 recipient = recipient | (
                     hawaii & spm_unit("hi_tanf_payment_withheld", month)
                 )
+
+        ohio = state == StateCode.OH
+        if ohio.any() and not _payment_decides(
+            spm_unit, period, {"tanf", "tanf_if_takes_up"}, parameters, {"oh_owf"}
+        ):
+            participating = ohio & spm_unit("takes_up_tanf_if_eligible", period)
+            for month in period.get_subperiods(MONTH):
+                # An entered payment decides its own month. A family's entry for a
+                # month stores zero for all the others.
+                if not has_input_for_period(spm_unit.simulation, "oh_owf", month):
+                    recipient = recipient | (
+                        participating & spm_unit("oh_owf_grant_withheld", month)
+                    )
 
         new_hampshire = state == StateCode.NH
         if not new_hampshire.any() or _payment_decides(

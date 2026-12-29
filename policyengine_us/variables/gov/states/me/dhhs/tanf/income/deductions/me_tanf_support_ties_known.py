@@ -2,13 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     entered_values,
 )
-from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard import (
-    chart_child,
-)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
+    is_parent_of_child_in_spm_unit,
     linked_child_count,
 )
 
@@ -26,15 +24,17 @@ class me_tanf_support_ties_known(Variable):
         person = spm_unit.members
         member = np.zeros(person.count, dtype=bool)
         supported = np.zeros(person.count, dtype=bool)
+        dependent = np.zeros(person.count, dtype=bool)
+        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         for month in period.get_subperiods(MONTH):
+            dependent |= dependent_children(person, month, limit)
             included = person("me_tanf_is_assistance_unit_member", month)
             member |= included
             supported |= ~included & ~person(
                 "me_tanf_excluded_from_assistance_group", month
             )
-        limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
         rows, _, uncertain = support_rows(
-            spm_unit, period, limit, member, supported, check=True
+            spm_unit, period, limit, member, supported, dependent, check=True
         )
         # Each distinct set needs a separate chart. No adult may fund two.
         groups = np.unique(rows, axis=0)
@@ -42,7 +42,15 @@ class me_tanf_support_ties_known(Variable):
         return ~spm_unit.any(uncertain | (uses > 1))
 
 
-def support_rows(spm_unit, year, limit, member, supported, check=False):
+def dependent_children(person, month, limit):
+    """Maine's dependent children, without an adult pupil who has a child here."""
+    dependent = person("me_tanf_is_dependent_child", month)
+    adult = person("age_in_month", month) >= limit.non_student
+    parent = is_parent_of_child_in_spm_unit(person, month.this_year, dependent)
+    return dependent & ~(adult & parent)
+
+
+def support_rows(spm_unit, year, limit, member, supported, dependent, check=False):
     """Return sorted supporter indices for each person and flag unresolved ties."""
     person = spm_unit.members
     units = spm_unit.members_entity_id
@@ -55,16 +63,28 @@ def support_rows(spm_unit, year, limit, member, supported, check=False):
     )
     couples = person.marital_unit.reference_entity.members_entity_id
     pair = person.marital_unit.nb_persons() == 2
-    returns = person.tax_unit.reference_entity.members_entity_id
     filer = person("is_tax_unit_head_or_spouse", year)
-    married = (pair[:, None] & (couples[rows] == couples[:, None])) | (
-        filer[:, None] & filer[rows] & (returns[rows] == returns[:, None])
+    first, second = co_resident_parent_indices(person, year)
+    index = np.arange(person.count)[:, None]
+    parent_and_child = (
+        (rows == first[:, None])
+        | (rows == second[:, None])
+        | (first[rows] == index)
+        | (second[rows] == index)
+    )
+    # A marital unit holds a married couple. Tax roles can pair adults who
+    # aren't married, and a couple can file two returns.
+    married = (
+        pair[:, None]
+        & (couples[rows] == couples[:, None])
+        & filer[:, None]
+        & filer[rows]
+        & ~parent_and_child
     )
     partners = eligible & married
     spouse = partners.any(axis=1)
-    child = supported & ~spouse & chart_child(person, year, limit)
+    child = supported & ~spouse & dependent
 
-    first, second = co_resident_parent_indices(person, year)
     named = (rows == first[:, None]) | (rows == second[:, None])
     complete = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
     possible = (

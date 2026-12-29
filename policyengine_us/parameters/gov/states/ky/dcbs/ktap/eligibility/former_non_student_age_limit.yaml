@@ -1,0 +1,10 @@
+description: Kentucky formerly required a child to be under this age to qualify without attending or graduating from school under the Kentucky Transitional Assistance Program.
+values:
+  1997-07-01: 16
+metadata:
+  unit: year
+  period: month
+  label: Kentucky K-TAP former nonstudent age limit
+  reference:
+    - title: 921 KAR 2:006 Section 1(5)(a) (pre-2023 definition)
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10140/document.engrossed.pdf#page=1
