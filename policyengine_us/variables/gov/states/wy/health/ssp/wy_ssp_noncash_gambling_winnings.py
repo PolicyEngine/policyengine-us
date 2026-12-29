@@ -10,7 +10,8 @@ class wy_ssp_noncash_gambling_winnings(Variable):
     documentation = (
         "The value included in gambling_winnings for in-kind prizes with no "
         "cash option. It has no effect on the payment, because Wyoming EOM "
-        "M200 counts money received. Earlier entries keep working."
+        "M200 counts money received. The input remains so that earlier "
+        "calculations with it still run."
     )
     reference = (
         "https://ecom.wyo.gov/m200-definition-of-terms",

@@ -12,4 +12,7 @@ class wy_ssp(Variable):
         "https://ecom.wyo.gov/m1800-other-programs/m1804-state-supplemental-payments",
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=7",
     )
-    adds = ["gov.states.wy.health.ssp.amount"]
+
+    def formula_2015(person, period, parameters):
+        # The model has no rate before 2015 and pays nothing then.
+        return person.filled_array(parameters(period).gov.states.wy.health.ssp.amount)

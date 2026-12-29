@@ -72,7 +72,7 @@
     wy_ssp_eligible: [true, false]
     wy_ssp: [20, 0]
 
-- name: Excess fees on a July prize leave recurring cash intact.
+- name: Fees entered up to a July prize leave recurring cash intact.
   period: 2026-07
   input:
     state_code: {2026: WY}
@@ -82,7 +82,7 @@
     wy_ssp_monthly_gambling_winnings:
       {2026-01: 10, 2026-02: 10, 2026-03: 10, 2026-04: 10, 2026-05: 10, 2026-06: 10,
        2026-07: 130, 2026-08: 10, 2026-09: 10, 2026-10: 10, 2026-11: 10, 2026-12: 10}
-    # M200 nets the payment, so $130 of fees stops at the $120 prize.
+    # M200 nets the payment, so the caller enters $130 of fees as $120, the prize.
     wy_ssp_gambling_winnings_deductions: {2026-07: 120}
   output:
     # $130 - $120 = $10.
@@ -237,4 +237,14 @@
     wy_ssp_monthly_gambling_winnings: {2026-01: 0.01, 2026-06: 131_071.01, 2026-07: 1}
   output:
     # January has $0.01 of other income, above $0, so SSP is $0.
+    wy_ssp: 0
+
+- name: No supplement is calculated before 2015.
+  period: 2014
+  input:
+    state_code: {2014: WY}
+    age: {2014: 71}
+    gambling_winnings: {2014: 12}
+  output:
+    # The first rate in the model is for 2015.
     wy_ssp: 0

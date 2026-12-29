@@ -15,7 +15,8 @@ class wy_ssp_monthly_gambling_winnings(Variable):
         "twelfth in each month. Leave out in-kind prizes with no cash option. "
         "Enter the same prizes in gambling_winnings for taxes. The payment's "
         "income test does not count winnings entered only there, because "
-        "that annual total does not give the month of receipt."
+        "that annual total does not give the month of receipt. So enter every "
+        "month with winnings here: a month left out counts as having none."
     )
     reference = (
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=7",
