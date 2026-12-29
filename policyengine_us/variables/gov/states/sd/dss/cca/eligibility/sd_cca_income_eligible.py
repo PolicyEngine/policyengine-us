@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.states.sd.dss.cca.income.sd_cca_countable_income import (
+    excluded_minor,
+)
 
 
 def annual_cents(person, source, year):
@@ -20,9 +23,7 @@ def income_within_limit(spm_unit, period, p, annual_limit):
 
     person = spm_unit.members
     year = period.this_year
-    excluded = (person("age", year) < p.child_earned_income_exclusion_age) & ~person(
-        "is_tax_unit_head_or_spouse", year
-    )
+    excluded = excluded_minor(person, period, p)
     earned = 0
     other = -annual_cents(person, "child_support_expense", year)
     for source in p.sources:
