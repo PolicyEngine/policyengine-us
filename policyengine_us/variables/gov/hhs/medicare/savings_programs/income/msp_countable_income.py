@@ -71,9 +71,13 @@ class msp_countable_income(Variable):
     In a month that still uses the prior year's poverty guideline (Massachusetts
     in January and February), unearned income leaves out each spouse's Social
     Security increase effective the previous December (42 U.S.C. 1396d(p)(2)(D);
-    130 CMR 520.015(F)). The Connecticut tier test leaves it out in January and
-    February, before its March guideline, and the Indiana test in January
-    through March.
+    130 CMR 520.015(F)). Estimate the increase from the applicable payment
+    year's historical or projected rate. A component that starts this year
+    or first receives a later COLA has no such increase. Assume continuing
+    receipt for undated benefits. If only the total is available, apply
+    any reported later start to that whole amount. Connecticut leaves the
+    increase out in January and February, before its March guideline, and
+    Indiana leaves it out from January through March.
 
     Under 42 U.S.C. 1396a(r)(2) a state may exclude more than the $20 SSI
     general income exclusion; Illinois and Mississippi use their larger
@@ -104,14 +108,16 @@ class msp_countable_income(Variable):
         )
         income = annual_countable / MONTHS_IN_YEAR
         state = person.household("state_code", period)
-        p = parameters(period).gov.states
-        if np.any(state == StateCode.ME) and p.me.dhhs.msp.income_limit.qmb:
+        limits = parameters(
+            period
+        ).gov.hhs.medicare.savings_programs.eligibility.income.state_fpl_limit
+        if np.any(state == StateCode.ME) and limits.qmb.ME:
             income = where(
                 state == StateCode.ME,
                 me_msp_countable_income(person, period, parameters, spouse),
                 income,
             )
-        if np.any(state == StateCode.VT) and p.vt.dvha.msp.income_limit.qmb:
+        if np.any(state == StateCode.VT) and limits.qmb.VT:
             income = where(
                 state == StateCode.VT,
                 vt_msp_countable_income(person, period, parameters, spouse),

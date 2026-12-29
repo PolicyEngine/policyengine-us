@@ -9,6 +9,18 @@ values:
     - casualty_loss_deduction
     # PIT-RSA line 16, other itemized deductions permitted under federal law.
     - wagering_losses_deduction
+  2026-01-01:
+    # PIT-RSA lines 1-4, medical and dental expenses exceeding the federal AGI floor (30 Del. C. § 1109(a)).
+    - medical_expense_deduction
+    - de_capped_real_estate_tax
+    - charitable_deduction
+    - interest_deduction
+    - casualty_loss_deduction
+    # Other itemized deductions permitted under federal law. Section 1109(a)
+    # follows federal law as in effect for the taxable year, so it takes in
+    # the educator expenses of 26 U.S.C. 67(b)(13) from 2026.
+    - wagering_losses_deduction
+    - itemized_educator_expense_deduction
 metadata:
   unit: list
   period: year

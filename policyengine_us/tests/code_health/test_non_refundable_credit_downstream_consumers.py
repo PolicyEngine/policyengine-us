@@ -29,15 +29,16 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
     "ky_personal_tax_credits": {
         "variables/gov/states/ky/tax/income/credits/family_size_credit/ky_family_size_tax_credit_potential.py",
     },
-    "la_non_refundable_cdcc": {
-        "variables/gov/states/la/tax/income/credits/school_readiness/la_school_readiness_tax_credit.py",
-    },
     "md_non_refundable_eitc": {
         "variables/gov/states/md/tax/income/credits/eitc/md_eitc.py",
     },
     "ny_household_credit": {
         "reforms/states/ny/wftc/ny_working_families_tax_credit.py",
         "variables/gov/states/ny/tax/income/credits/ny_eitc.py",
+        # ny_itemizes compares the applied credit across its two branches:
+        # ny_eitc subtracts the applied credit, so the New York EITC can
+        # differ between the choices only where the applied credit does.
+        "variables/gov/states/ny/tax/income/taxable_income/deductions/itemized/ny_itemizes.py",
     },
     "oh_eitc": {
         "reforms/states/oh/eitc/oh_refundable_eitc_reform.py",
@@ -56,9 +57,6 @@ REVIEWED_APPLIED_CREDIT_EXTERNAL_REFERENCES = {
     },
     "ut_ctc": {
         "reforms/states/ut/ut_refundable_eitc.py",
-    },
-    "ut_eitc": {
-        "reforms/states/ut/child_poverty_eitc/ut_fully_refundable_eitc_reform.py",
     },
     "ut_retirement_credit": {
         "reforms/states/ut/ut_refundable_eitc.py",

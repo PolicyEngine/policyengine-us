@@ -1,21 +1,19 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    msp_annual_amount,
+)
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 def wa_msp_income_test(person, period, parameters, tier, federal_result):
-    is_wa = person.household("state_code", period) == StateCode.WA
-    if not np.any(is_wa):
-        return federal_result
     p = parameters(period.stop).gov.states.wa.hca.msp
     if not p.fpg_update_month:
         return federal_result
 
     year_lag = int(period.start.month < p.fpg_update_month)
     federal = parameters(period).gov.hhs.medicare.savings_programs.eligibility.income
-    rate = federal[tier].fpl_limit
-    if tier in ("qmb", "qi"):
-        rate = rate + p.additional_fpl_rate[tier]
+    rate = max(federal[tier].fpl_limit, federal.state_fpl_limit[tier].WA)
 
     def rounded_limit(annual_fpl):
         monthly = annual_fpl / MONTHS_IN_YEAR
@@ -40,7 +38,7 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
         # 42 U.S.C. 1396a(a)(10)(E)(iii)-(iv) and the approved plan require
         # SLMB and QI income below the percentage of the guideline.
         annual = fpg(size, "CONTIGUOUS_US", period, parameters, year_lag)
-        return income < np.round(annual * rate / MONTHS_IN_YEAR, 8)
+        return msp_annual_amount(income) < np.round(annual * rate, 2)
 
     # The first two methods use the same income. Passing either is equivalent
     # to comparing that income to the standard for the larger family size.
@@ -68,4 +66,4 @@ def wa_msp_income_test(person, period, parameters, tier, federal_result):
         eligible = eligible | (
             complete & (file_size > 0) & meets(file_income, file_size)
         )
-    return where(is_wa, eligible, federal_result)
+    return eligible

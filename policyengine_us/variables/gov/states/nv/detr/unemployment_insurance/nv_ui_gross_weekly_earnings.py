@@ -2,7 +2,8 @@ from policyengine_us.model_api import *
 
 
 class nv_ui_gross_weekly_earnings(Variable):
-    """Remuneration payable to the person for a week of less than full-time
+    documentation = """
+    Remuneration payable to the person for a week of less than full-time
     work, before taxes and other deductions. NRS 612.185(1) uses it to decide
     whether the person is unemployed that week and NRS 612.350(1) reduces the
     weekly benefit by 66 2/3 percent of it.

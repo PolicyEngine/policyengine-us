@@ -6,8 +6,8 @@
 #   > 100% FPL: 7% of income
 # Weekly fee = floor(annual_income * rate / 52)
 # Monthly fee = weekly_fee * 52 / 12
-# Fee waived (§ 9.5.1) for: minor parents (age <= 17),
-# children in DFCS custody, and income <= 10% FPL.
+# Fee waived (§ 9.5.1) for minor parents (age <= 17) and income <= 10% FPL. A child in
+# DFCS custody forms a family unit of one that owes no fee, which ga_caps pays apart.
 #
 # The 2025 FPG applies in January and February 2026. It is $26,650 for three and $21,150 for two.
 # 2026 FPG family of 3: 15,960 + 5,680 * 2 = $27,320
@@ -465,7 +465,7 @@
       2026-01: 307.67
       2026-11: 346.67
 
-- name: Case 19, child in DFCS custody waives the family fee.
+- name: Case 19, a child in DFCS custody leaves the family's unit, which still owes its fee.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -486,9 +486,12 @@
         members: [person1, person2, person3]
         state_code: GA
   output:
-    # Same income/family as Case 1 (fee would be $173.33),
-    # but child in DFCS custody triggers the § 9.5.1 waiver -> $0.
-    ga_caps_family_fee: 0
+    # The child in DFCS custody forms a family unit of one that owes no fee (CAPS/00-5,
+    # 5.4.1; Manual 9.5.1), so the family's own unit has two members.
+    # FPL ratio = 30,000 / 21,150 (2025 guideline) = 1.418 -> 7% rate
+    # weekly fee = floor(30,000 * 0.07 / 52) = floor(40.38) = $40
+    # monthly fee = 40 * 52 / 12 = $173.33
+    ga_caps_family_fee: 173.33
 
 - name: Income one dollar above 10 percent of the guideline enters the 3 percent tier.
   period: 2026

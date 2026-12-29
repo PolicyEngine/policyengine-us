@@ -16,7 +16,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 
 def ct_msp_income_test(person, period, parameters, tier, federal_result):
     p = parameters(period).gov.states.ct.dss.msp
-    rate = p.income_limit[tier]
+    limits = parameters(
+        period
+    ).gov.hhs.medicare.savings_programs.eligibility.income.state_fpl_limit
+    rate = limits[tier].CT
     if not rate:
         return federal_result
     spouse = _ssi_spouse_index(person, period.this_year)

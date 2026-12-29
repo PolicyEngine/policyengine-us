@@ -267,10 +267,11 @@
       household1: {members: [person1, person2], state_code: WA}
   output:
     # A child receives SSI only when disabled; a disabled SSI recipient gets
-    # the STANDARD state supplement, 35.50 * 12 = 426.
-    # 12,000 * 0.80 = 9,600 + 3,000 child support + 1,200 SSI + 426 = 14,226.
-    wa_ssp: [0, 426]
-    wa_liheap_countable_income: 14_226
+    # the STANDARD state supplement, reduced on July 1 under WSR 26-11-010:
+    # 35.50 * 6 + 33 * 6 = 411.
+    # 12,000 * 0.80 = 9,600 + 3,000 child support + 1,200 SSI + 411 = 14,211.
+    wa_ssp: [0, 411]
+    wa_liheap_countable_income: 14_211
 
 - name: Case 20, income from an undocumented parent remains countable.
   period: 2026

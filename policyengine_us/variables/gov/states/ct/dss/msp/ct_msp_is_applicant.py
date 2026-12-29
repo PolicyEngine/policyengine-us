@@ -10,7 +10,9 @@ class ct_msp_is_applicant(Variable):
     documentation = (
         "Whether the person participates in the applying assistance unit for "
         "the month's MSP determination. Medicare-eligible spouses are assumed "
-        "to apply together unless their separate application is reported."
+        "to apply together unless their separate application is reported. "
+        "When overriding this input, report every person in the simulation "
+        "for that month. Omitted people then default to false."
     )
     reference = (
         "https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/Policy-Transmittals/2014/UP-14-02.pdf#page=2",

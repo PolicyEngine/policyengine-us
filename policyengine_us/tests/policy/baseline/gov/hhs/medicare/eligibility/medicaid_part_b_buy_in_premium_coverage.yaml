@@ -28,14 +28,17 @@
   output:
     medicaid_part_b_buy_in_premium_coverage: 0
 
+# Connecticut counts the full $42,000 pension against its $38,499 MSP limit.
 - name: A 209(b) SSI recipient who spends down to Medicaid gets the standard premium paid.
-  # The $42,000 pension is above the Connecticut MSP limit. Medical expenses
-  # of $40,000 exceed countable income of $35,580 and satisfy the spend-down.
+  # Connecticut is a 209(b) state. Medical expenses of 52,000 plus the 2,220
+  # premium before the buy-in exceed countable income (at most
+  # 42,000 - 240 = 41,760), so the 42 CFR 435.121 spend-down makes the
+  # person categorically needy and in buy-in group 1 (42 CFR 407.42(b)(1)(i)).
   period: 2025
   input:
     age: 70
     taxable_pension_income: 42_000
-    other_medical_expenses: 40_000
+    other_medical_expenses: 52_000
     receives_ssi: true
     state_code: CT
   output:
@@ -170,4 +173,22 @@
   output:
     ssi: 11_604
     medicaid_part_b_buy_in_premium_coverage: 2_220
+    medicare_part_b_premium: 0
+
+- name: Connecticut QMB covers Part B before the 209(b) spend-down.
+  # $30,000 - $240 < 211% x $15,650. Only $12,000 is deductible,
+  # leaving $23,580 - $12,000 = $11,580 above $10,016.
+  period: 2025
+  input:
+    age: 70
+    taxable_pension_income: 30_000
+    other_medical_expenses: 12_000
+    receives_ssi: true
+    state_code: CT
+  output:
+    msp_category:
+      2025-01: QMB
+    medicaid_medically_needy_medical_expenses: 12_000
+    is_209b_ssi_recipient_for_medicaid: false
+    medicaid_part_b_buy_in_premium_coverage: 0
     medicare_part_b_premium: 0

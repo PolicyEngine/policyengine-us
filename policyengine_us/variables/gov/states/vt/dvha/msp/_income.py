@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_guidelines import (
+    msp_annual_amount,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_family_income import (
     msp_family_income,
 )
@@ -25,7 +28,10 @@ def vt_msp_countable_income(person, period, parameters, spouse):
 
 def vt_msp_income_test(person, period, parameters, tier, federal_result):
     p = parameters(period).gov.states.vt.dvha.msp
-    rate = p.income_limit[tier]
+    limits = parameters(
+        period
+    ).gov.hhs.medicare.savings_programs.eligibility.income.state_fpl_limit
+    rate = limits[tier].VT
     if not rate:
         return federal_result
     if p.includes_dependent_relatives:
@@ -42,10 +48,10 @@ def vt_msp_income_test(person, period, parameters, tier, federal_result):
         else:
             guideline = max_(forecast, guideline)
     income = person("msp_countable_income", period)
-    limit = guideline * rate / MONTHS_IN_YEAR
+    annual_limit = np.round(guideline * rate, 2)
     # QMB, and SLMB once it is subsumed into QMB, include the rounded-up
     # ceiling. HBEE 8.07(b)(3) requires QI income less than the percentage.
-    subsumed = p.income_limit.qmb == p.income_limit.slmb
+    subsumed = limits.qmb.VT == limits.slmb.VT
     if tier == "qi" or (tier == "slmb" and not subsumed):
-        return income < limit
-    return income <= np.ceil(limit)
+        return msp_annual_amount(income) < annual_limit
+    return income <= np.ceil(annual_limit / MONTHS_IN_YEAR)

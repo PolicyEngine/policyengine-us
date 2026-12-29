@@ -74,7 +74,10 @@ def me_msp_countable_income(person, period, parameters, spouse):
 
 
 def me_msp_income_test(person, period, parameters, tier, federal_result):
-    rate = parameters(period).gov.states.me.dhhs.msp.income_limit[tier]
+    limits = parameters(
+        period
+    ).gov.hhs.medicare.savings_programs.eligibility.income.state_fpl_limit
+    rate = limits[tier].ME
     if not rate:
         return federal_result
     spouse = _ssi_spouse_index(person, period.this_year)

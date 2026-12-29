@@ -222,7 +222,7 @@
     msp_category:
       2026-01: NONE
 
-- name: Case 17, Massachusetts includes the QMB ceiling of its expanded tiers but not the SLMB or QI ceiling.
+- name: Case 17, Massachusetts includes all three expanded income ceilings.
   period: 2026
   input:
     state_code: MA
@@ -234,22 +234,22 @@
       2026-03: 2_527
       2026-04: 2_527.01
       2026-05: 2_793
-      2026-06: 2_792.99
+      2026-06: 2_793.01
       2026-07: 2_992.50
-      2026-08: 2_992.49
+      2026-08: 2_992.51
   output:
     # 190%, 210%, and 225% of $1,330 per month: $2,527, $2,793 and $2,992.50.
-    # QMB includes its ceiling; SLMB and QI stop below theirs.
+    # 130 CMR 519.010 and 519.011 include each ceiling.
     msp_category:
       2026-03: QMB
       2026-04: SLMB
-      2026-05: QI
-      2026-06: SLMB
-      2026-07: NONE
-      2026-08: QI
+      2026-05: SLMB
+      2026-06: QI
+      2026-07: QI
+      2026-08: NONE
     msp_income_eligible:
-      2026-07: false
-      2026-08: true
+      2026-07: true
+      2026-08: false
 
 - name: Case 18, Massachusetts moved from federal tiers to the first expanded QMB tier in January 2020.
   period: 2020
@@ -355,7 +355,7 @@
     # 186% of the two-person guideline: 21,640 x 1.86 / 12 = $3,354.20.
     msp_category: {2026-01: QI, 2026-02: NONE}
 
-- name: Case 24, Massachusetts moves income at the exact 2025 SLMB ceiling to QI.
+- name: Case 24, Massachusetts includes the exact 2025 SLMB ceiling.
   period: 2025
   input:
     state_code: MA
@@ -364,11 +364,11 @@
     medicare_enrolled: true
     is_medicaid_eligible: false
     # 210% of the $15,650 annual guideline divided by 12 is $2,738.75.
-    msp_countable_income: {2025-03: 2_738.74, 2025-04: 2_738.75}
+    msp_countable_income: {2025-03: 2_738.75, 2025-04: 2_738.76}
   output:
     msp_category: {2025-03: SLMB, 2025-04: QI}
 
-- name: Case 25, Massachusetts excludes income at its 2021 QI ceiling under the 30-point disregard.
+- name: Case 25, Massachusetts includes income at its 2021 QI ceiling under the 30-point disregard.
   period: 2021
   input:
     state_code: MA
@@ -377,8 +377,8 @@
     medicare_enrolled: true
     is_medicaid_eligible: false
     msp_countable_income:
-      2021-03: 1_770.99
-      2021-04: 1_771
+      2021-03: 1_771
+      2021-04: 1_771.01
   output:
     # From March 2021 the $12,880 guideline applies. QI ceiling: 135% plus the
     # 30-point disregard, 12,880 x 1.65 / 12 = $1,771. SLMB stops at
@@ -401,3 +401,70 @@
       2026-07: [QMB, QMB, SLMB, QMB, QI, QI, NONE, NONE]
     msp_income_eligible:
       2026-07: [true, true, true, true, true, true, false, false]
+
+- name: Case 26, Massachusetts includes exactly 190 percent of the prior guideline in February.
+  period: 2026
+  input:
+    age: [70, 70]
+    state_code: [MA, MA]
+    pension_income: [29_975, 29_975.12]
+  output:
+    # ($29,975 - $240) / 12 = $2,477.916... = $15,650 x 1.90 / 12.
+    msp_category:
+      2026-02: [QMB, SLMB]
+
+- name: Case 27, New York raw pensions at and one monthly cent over the 2023 limits.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    age: [70, 70, 70, 70]
+    state_code: [NY, NY, NY, NY]
+    pension_income: [20_360.40, 20_360.52, 27_358.80, 27_358.92]
+    bank_account_assets: [50_000, 50_000, 50_000, 50_000]
+  output:
+    # $14,580 x 138% or 186%, plus $240. QI pays $164.90 x 12.
+    msp_category:
+      2023-03: [QMB, QI, QI, NONE]
+    msp_part_b_premium_coverage: [1_978.80, 1_978.80, 1_978.80, 0]
+
+- name: Case 28, New York includes the 2025 QMB ceiling from pension income.
+  period: 2025
+  input:
+    age: [70, 70]
+    state_code: [NY, NY]
+    pension_income: [21_837, 21_837.12]
+    bank_account_assets: [50_000, 50_000]
+  output:
+    # $15,650 x 138% = $21,597 after the $240 annual exclusion.
+    msp_category:
+      2025-03: [QMB, QI]
+
+- name: Case 29, a Massachusetts couple qualifies at 190 percent of the two-person guideline.
+  period: 2026
+  input:
+    people:
+      person1: {age: 68, pension_income: 21_000, is_tax_unit_head: true}
+      person2: {age: 67, pension_income: 20_356, is_tax_unit_spouse: true}
+    marital_units:
+      couple: {members: [person1, person2]}
+    tax_units:
+      tax_unit: {members: [person1, person2]}
+    households:
+      household: {members: [person1, person2], state_code: MA}
+  output:
+    # $41,356 less one $240 exclusion equals $21,640 x 1.90.
+    msp_category:
+      2026-03: [QMB, QMB]
+
+- name: Case 30, Rhode Island, Vermont and Washington exclude the exact QI ceiling.
+  period: 2026
+  input:
+    state_code: [RI, RI, VT, VT, WA, WA]
+    age: [70, 70, 70, 70, 70, 70]
+    is_medicaid_eligible: [false, false, false, false, false, false]
+    msp_countable_income:
+      2026-04: [2_234.39, 2_234.40, 2_686.59, 2_686.60, 1_835.39, 1_835.40]
+  output:
+    # Each pair is one cent below and at 168%, 202% or 138% of $1,330.
+    msp_category:
+      2026-04: [QI, NONE, QI, NONE, QI, NONE]

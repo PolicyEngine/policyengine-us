@@ -1,0 +1,18 @@
+description: Missouri provides this share of the full-time daily rate, by length of care, under the Child Care Subsidy program before October 2025.
+metadata:
+  propagate_metadata_to_children: true
+  period: day
+  unit: /1
+  label: Missouri Child Care Subsidy share of the full-time rate before October 2025
+  breakdown:
+    - mo_ccs_time_category
+  reference:
+    - title: 2024 Child Care Subsidy Rates, Daytime Rates 2024 (effective July 1, 2024)
+      href: https://dese.mo.gov/sites/g/files/zuston521/files/media/file/2024/11/2024%20Child%20Care%20Subsidy%20Rates%20revised.xlsx
+
+FULL_TIME:
+  2024-07-01: 1
+HALF_TIME:
+  2024-07-01: 0.75
+PART_TIME:
+  2024-07-01: 0.5

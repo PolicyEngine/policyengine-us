@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_income_limit import (
-    msp_meets_income_limit,
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
+    msp_tier_limits,
 )
 
 
@@ -16,11 +16,5 @@ class msp_income_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        # Passing any tier's test qualifies. A state group can make a higher
-        # tier's test stricter than a lower one's: Indiana adds an essential
-        # person only under a standard that person's own income stays below.
-        return (
-            msp_meets_income_limit(person, period, parameters, "qmb")
-            | msp_meets_income_limit(person, period, parameters, "slmb")
-            | msp_meets_income_limit(person, period, parameters, "qi")
-        )
+        qmb, slmb, qi = msp_tier_limits(person, period, parameters)
+        return qmb | slmb | qi

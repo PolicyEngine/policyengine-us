@@ -42,7 +42,12 @@
     households:
       home: {members: [person1, person2], state_code: IN}
   output:
-    msp_category: {2026-03: [QMB, NONE]}
+    # Only March excludes the spouse's income. The $6,000 combined
+    # monthly pension is over the two-person QI limit.
+    msp_category:
+      2026-02: [NONE, NONE]
+      2026-03: [QMB, NONE]
+      2026-04: [NONE, NONE]
 
 - name: Case 4, Indiana expands each income tier in June 2014.
   period: 2014

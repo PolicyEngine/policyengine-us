@@ -117,6 +117,6 @@
       puerto_rico: {members: [pr], state_code: {2006: PR}}
       virgin_islands: {members: [vi], state_code: {2006: VI}}
   output:
-    # The 2006 guideline for two people in the contiguous states is $13,200
-    # per year (71 FR 3848). The model uses $0 for these territories.
+    # Texas (71 FR 3848): ($9,800 + $3,400) / 12 = $1,100.
+    # Territory placeholders: ($0 + $0) / 12 = $0.
     msp_fpg: [1_100, 0, 0, 0]

@@ -39,7 +39,10 @@ def _monthly_limit(size, rate, period, parameters, p):
 
 def in_msp_income_test(person, period, parameters, tier, federal_result):
     p = parameters(period).gov.states["in"].fssa.msp
-    rate = p.income_limit[tier]
+    limits = parameters(
+        period
+    ).gov.hhs.medicare.savings_programs.eligibility.income.state_fpl_limit
+    rate = limits[tier].IN
     if not rate:
         return federal_result
     year = period.this_year

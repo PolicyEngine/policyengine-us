@@ -701,12 +701,13 @@
         state_code: WA
   output:
     # The disabled child's SSI brings the STANDARD state supplement,
-    # 35.50 * 12 = 426. Countable: 9,600 + 3,000 + 1,200 + 426 = 14,226.
-    # 14,226 / 12 / 1.36 = 871.69; 3,648.10 - 871.69 = 2,776.41.
-    # 1,460.80 / 2,776.41 = 0.52615 rounds to .53; (1.30 - .53) * 1,000 = 770.
-    wa_ssp: [0, 426]
+    # 35.50 * 6 + 33 * 6 = 411 (WSR 26-11-010, effective July 1).
+    # Countable: 9,600 + 3,000 + 1,200 + 411 = 14,211.
+    # 14,211 / 12 / 1.36 = 870.77; 3,648.10 - 870.77 = 2,777.33.
+    # 1,460.80 / 2,777.33 = 0.52597 rounds to .53; (1.30 - .53) * 1,000 = 770.
+    wa_ssp: [0, 411]
     wa_liheap_household_size: 2
-    wa_liheap_countable_income: 14226
+    wa_liheap_countable_income: 14211
     wa_liheap_income_limit: 31725
     wa_liheap_eligible: true
     wa_liheap: 770
@@ -1003,10 +1004,11 @@
     wa_liheap: 750
 
 # An aged SSI recipient at the 2026 federal rate, 994 * 12 = 11,928, also gets
-# the STANDARD state supplement, 35.50 * 12 = 426. Both count as cash income:
-# 11,928 + 426 = 12,354 (limit 23,475).
-# Monthly 12,354 / 12 = 1,029.50; denominator 3,648.10 - 1,029.50 = 2,618.60.
-# 1,460.80 / 2,618.60 = 0.55786 rounds to .56; (1.30 - .56) * 1,000 = 740.
+# the STANDARD state supplement, 35.50 * 6 + 33 * 6 = 411 (WSR 26-11-010,
+# effective July 1). Both count as cash income:
+# 11,928 + 411 = 12,339 (limit 23,475).
+# Monthly 12,339 / 12 = 1,028.25; denominator 3,648.10 - 1,028.25 = 2,619.85.
+# 1,460.80 / 2,619.85 = 0.55759 rounds to .56; (1.30 - .56) * 1,000 = 740.
 - name: Case 71, The Washington state supplement to SSI counts as cash income.
   period: 2026
   absolute_error_margin: 0.01
@@ -1018,10 +1020,10 @@
     heating_type: NATURAL_GAS
     gas_expense: 1_000
   output:
-    wa_ssp: 426
+    wa_ssp: 411
     wa_liheap_household_size: 1
     wa_liheap_income_limit: 23_475
-    wa_liheap_countable_income: 12_354
+    wa_liheap_countable_income: 12_339
     wa_liheap_eligible: true
     wa_liheap: 740
 

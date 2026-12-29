@@ -1,0 +1,17 @@
+description: New Hampshire counts these sources of earned income under the Child Care Scholarship Program unless the earner is a dependent child attending primary or secondary school or equivalent full time.
+values:
+  2024-01-01:
+    - employment_income
+    - self_employment_income
+    - sstb_self_employment_income
+    - farm_operations_income
+
+metadata:
+  unit: list
+  period: year
+  label: New Hampshire CCAP earned income sources
+  reference:
+    - title: He-C 6910.06(c)(7) and (d)
+      href: https://gc.nh.gov/rules/state_agencies/he-c6900.html
+    - title: RSA 167:80, IV(b)
+      href: https://gc.nh.gov/rsa/html/XII/167/167-80.htm

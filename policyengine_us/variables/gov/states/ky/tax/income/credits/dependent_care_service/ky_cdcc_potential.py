@@ -75,8 +75,9 @@ class ky_cdcc_potential(Variable):
             tax_unit("capped_count_cdcc_eligible", period), p.eligibility.max
         )
         expense_limit = max_(p.max * qualifying_count - exclusion, 0)
+        credit_earnings = max_(tax_unit("cdcc_credit_earned_income_limit", period), 0)
         creditable_expenses = min_(
-            expense_limit, min_(max_(expenses - exclusion, 0), earnings)
+            expense_limit, min_(max_(expenses - exclusion, 0), credit_earnings)
         )
 
         # Part II line 8: 35%, less one point for every started $2,000 over
