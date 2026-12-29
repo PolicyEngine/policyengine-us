@@ -1,0 +1,5 @@
+Source: https://fns-prod.azureedge.us/sites/default/files/resource-files/OBBB-ABAWD-ImplementationMemo-Exception-Changes.pdf#page=1
+Location: USDA Food and Nutrition Service ABAWD Exceptions Implementation Memorandum, October 3, 2025, page 1, Increase of the Upper Age Limit
+Extraction: Sentence transcribed from the official PDF with line wrapping removed.
+
+Therefore, individuals aged 18 to 64 are now subject to the time limit, unless they meet another exception.

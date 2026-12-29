@@ -56,14 +56,17 @@
   output:
     meets_snap_work_requirements: true
 
-- name: Case 5, CA pre-HR1 age 55 ABAWD-exempt flows through SPM.
-  period: 2026-01
+- name: Case 5, CA pre-HR1 age 56 ABAWD-exempt flows through SPM.
+  period: 2026-03
   input:
     people:
       person1:
-        age: 55
-        weekly_hours_worked_before_lsr: 1
-        is_disabled: false
+        age:
+          2026: 56
+        weekly_hours_worked_before_lsr:
+          2026: 1
+        is_disabled:
+          2026: false
     spm_units:
       spm_unit:
         members: [person1]
@@ -73,10 +76,11 @@
     households:
       household:
         members: [person1]
-        state_code: CA
+        state_code:
+          2026: CA
   output:
-    # CA delays HR1 to 2026-06, so in 2026-01 the pre-HR1 ABAWD band (18-54)
-    # applies and age 55 is exempt. General requirement met in baseline.
+    # CA delays HR1 to June 2026. The statewide waiver ended in January,
+    # so the FRA age exemption is what makes age 56 pass the ABAWD test.
     meets_snap_work_requirements: true
 
 - name: Case 6, non-CA post-HR1 age 55 in ABAWD band and not working fails.
@@ -100,7 +104,7 @@
         members: [person1]
         state_code: TX
   output:
-    # Post-HR1 the ABAWD band extends to 64 (exempt at 65+), so age 55 is in-band.
+    # Post-HR1 the ABAWD band extends to age 65.
     # No dependent child, under the hours threshold, no exemption, so ABAWD fails.
     meets_snap_work_requirements: false
 

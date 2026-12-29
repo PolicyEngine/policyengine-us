@@ -1,0 +1,16 @@
+# Alaska's approval under 7 U.S.C. 2015(o)(7) retains the exemption for
+# ages 56 through 64 during the good-faith-effort window.
+description: Exclusive upper age bound for the temporary Supplemental Nutrition Assistance Program Able-Bodied Adult Without Dependents age exemption retained during an approved good-faith-effort window.
+
+values:
+  2025-11-01: 65
+
+metadata:
+  unit: year
+  period: year
+  label: SNAP ABAWD good-faith exemption retained upper age bound
+  reference:
+    - title: Alaska Division of Public Assistance, SNAP Frequently Asked Questions (groups retained under the Good Faith Exemption waiver)
+      href: https://health.alaska.gov/en/services/division-of-public-assistance-dpa-services/snap-nutrition-assistance/#frequently-asked-questions
+    - title: 7 U.S.C. 2015(o)(7) - Good faith exemptions for Alaska and Hawaii
+      href: https://uscode.house.gov/us/usc/t7/s2015/
