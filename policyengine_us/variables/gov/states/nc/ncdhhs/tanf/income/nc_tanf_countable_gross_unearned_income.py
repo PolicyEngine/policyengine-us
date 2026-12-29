@@ -38,6 +38,11 @@ class nc_tanf_countable_gross_unearned_income(Variable):
         # WF-114 section I counts no income of a non-parent adult.
         excluded = excluded | person("nc_tanf_excluded_non_parent_adult", period)
         gross_unearned = add(person, period, p.income.unearned)
+        # WF-114 page 2 excludes a non-parent caretaker's own compensation.
+        caretaker = person("nc_tanf_non_parent_caretaker", period)
+        gross_unearned = gross_unearned - where(
+            caretaker, person("workers_compensation", period), 0
+        )
         countable_unearned = spm_unit.sum(where(excluded, 0, gross_unearned))
         # WF-114 section XII: child support is unearned income of the
         # dependent child. Support reported by an excluded parent or other

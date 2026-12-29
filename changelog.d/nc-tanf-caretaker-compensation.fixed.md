@@ -1,0 +1,1 @@
+North Carolina Work First now leaves out an identified non-parent caretaker's workers' compensation. A grandparent marked as raising one grandchild with $7,200 in annual workers' compensation and no other income receives $2,832 a year instead of $0 under the existing two-person budget.

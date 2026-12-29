@@ -1,0 +1,168 @@
+# WF-114 pp. 2, 5. The existing budget still includes the caretaker.
+# Annual payment = 6 times monthly need less monthly countable income.
+- name: A grandparent marker excludes compensation only in that family
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 55
+        is_grandparent_raising_grandchild: true
+        own_children_in_household: 0
+        workers_compensation: 7_200
+      grandchild:
+        age: 7
+      adult:
+        age: 55
+        workers_compensation: 7_200
+      child:
+        age: 7
+    households:
+      first: {members: [grandparent, grandchild], state_code: NC}
+      second: {members: [adult, child], state_code: NC}
+    families:
+      first: {members: [grandparent, grandchild]}
+      second: {members: [adult, child]}
+    tax_units:
+      first: {members: [grandparent, grandchild]}
+      second: {members: [adult, child]}
+    spm_units:
+      first: {members: [grandparent, grandchild]}
+      second: {members: [adult, child]}
+    marital_units:
+      one: {members: [grandparent]}
+      two: {members: [grandchild]}
+      three: {members: [adult]}
+      four: {members: [child]}
+  output:
+    nc_tanf_non_parent_caretaker: [true, false, false, false]
+    nc_tanf_countable_gross_unearned_income: [0, 7_200]
+    nc_tanf: [2_832, 0]
+
+- name: A marked grandparent's pension still counts
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 55
+        is_grandparent_raising_grandchild: true
+        workers_compensation: 7_200
+        pension_income: 1_320
+      child:
+        age: 7
+    households:
+      home: {members: [grandparent, child], state_code: NC}
+  output:
+    nc_tanf_countable_gross_unearned_income: 1_320
+    nc_tanf: 6 * (472 - 110)
+
+- name: The child's only recorded parent lives elsewhere
+  period: 2026
+  input:
+    people:
+      adult: {age: 55, person_id: 1, workers_compensation: 7_200}
+      child: {age: 7, person_id: 2, parent_1_id: 9}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf: 6 * 472
+
+- name: Count the linked mother's compensation but exclude the grandmother's
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, workers_compensation: 1_200}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      grandmother: {age: 66, person_id: 3, workers_compensation: 7_200, ssi: 0}
+    marital_units:
+      one: {members: [mother]}
+      two: {members: [child]}
+      three: {members: [grandmother]}
+    households:
+      home: {members: [mother, child, grandmother], state_code: NC}
+  output:
+    nc_tanf_non_parent_caretaker: [false, false, true]
+    nc_tanf_countable_gross_unearned_income: 1_200
+    nc_tanf: 6 * (544 - 100)
+
+- name: An adult with no parent information keeps countable compensation
+  period: 2026
+  input:
+    people:
+      adult: {age: 34, workers_compensation: 2_400}
+      child: {age: 7}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf: 6 * (472 - 200)
+
+- name: Support received by a grandparent counts for the child
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 55
+        is_grandparent_raising_grandchild: true
+        child_support_received: 1_200
+      child: {age: 7}
+    households:
+      home: {members: [grandparent, child], state_code: NC}
+  output:
+    nc_tanf: 6 * (472 - 100)
+
+- name: Grandparent wages still exceed the two-person need standard
+  period: 2026
+  input:
+    people:
+      grandparent:
+        age: 55
+        is_grandparent_raising_grandchild: true
+        employment_income: 30_000
+      child: {age: 7}
+    households:
+      home: {members: [grandparent, child], state_code: NC}
+  output:
+    nc_tanf: 0
+
+- name: A child without links prevents inferring a caretaker from a sibling's links
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, is_parent: false, workers_compensation: 1_200}
+      first: {age: 7, parent_2_id: 9}
+      second: {age: 17}
+    households:
+      home: {members: [adult, first, second], state_code: NC}
+  output:
+    nc_tanf_non_parent_caretaker: [false, false, false]
+    nc_tanf_countable_gross_unearned_income: 1_200
+
+- name: A linked parent and spouse take precedence over the grandparent marker
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      spouse: {age: 50, person_id: 2, is_grandparent_raising_grandchild: true}
+      child: {age: 7, person_id: 3, parent_2_id: 1}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      minor: {members: [child]}
+    households:
+      home: {members: [parent, spouse, child], state_code: NC}
+  output:
+    nc_tanf_non_parent_caretaker: [false, false, false]
+
+- name: The grandparent marker covers the caretaker's spouse
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 55, is_grandparent_raising_grandchild: true}
+      spouse: {age: 56, workers_compensation: 7_200}
+      child: {age: 7}
+    marital_units:
+      couple: {members: [grandparent, spouse]}
+      minor: {members: [child]}
+    households:
+      home: {members: [grandparent, spouse, child], state_code: NC}
+  output:
+    nc_tanf_non_parent_caretaker: [true, true, false]
+    nc_tanf_countable_gross_unearned_income: 0
