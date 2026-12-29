@@ -1,1 +1,0 @@
-Nebraska families can keep the refundable child tax credit when the Child Care Subsidy covers the full bill. The subsidy now combines annual income before applying monthly limits and includes a minor parent’s spouse and the parents’ other children. A verified pregnancy in the minor parent’s family no longer raises the limit when only the other family has a covered bill.

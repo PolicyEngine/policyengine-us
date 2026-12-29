@@ -26,7 +26,7 @@ class ok_tanf_income_eligible(Variable):
         # Per OAC 340:10-3-27: Gross income limit = 185% of State Standard of Need
         person = spm_unit.members
         member = person("ok_tanf_is_assistance_unit_member", period)
-        unit_size = spm_unit("spm_unit_size", period) - spm_unit.sum(~member)
+        unit_size = spm_unit("ok_tanf_assistance_unit_size", period)
         need_standard = p.need_standard.calc(unit_size)
         # Schedule IX-B brackets backfill before July 2023, so a dated switch
         # starts the children-only standards.
