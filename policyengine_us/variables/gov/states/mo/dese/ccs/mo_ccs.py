@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dese.ccs.copay.mo_ccs_copay import (
+    MAX_CHART_SIZE,
+    raw_fee_tier,
+)
 
 
 class mo_ccs(Variable):
@@ -72,7 +76,18 @@ class mo_ccs(Variable):
         adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
         monthly_fpg = spm_unit("spm_unit_fpg", period)
         fpl_ratio = where(monthly_fpg > 0, adjusted_income / monthly_fpg, 0)
-        funding_rate = p.transitional.funding_rate.calc(fpl_ratio)
+        rates = p.transitional.funding_rate
+        funding_rate = rates.calc(fpl_ratio)
+        if period.start >= (2025, 10, 1):
+            size = spm_unit("spm_unit_size", year)
+            tier, _ = raw_fee_tier(spm_unit, period, parameters, size)
+            # Tiers 0–7 are traditional and 8–10 are transitional levels 1–3.
+            level = max_(tier - 7, 0)
+            funding_rate = where(
+                (size >= 1) & (size <= MAX_CHART_SIZE),
+                np.asarray(rates.amounts)[level],
+                funding_rate,
+            )
         return protective_reimbursement + funding_rate * max_(
             ordinary_reimbursement - copay, 0
         )
