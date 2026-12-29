@@ -70,7 +70,10 @@
         members: [head, spouse]
         state_code: MO
   output:
-    mo_business_income_deduction: 18_587.04
+    # Line 17 uses Schedule C profit before the $7,064.775 federal
+    # half-SE-tax adjustment. The spouse's $20,000 loss floors at zero.
+    # 20% x ($100,000 + $0) = $20,000.
+    mo_business_income_deduction: 20_000
 
 - name: A dependent's business income is on the dependent's own return
   period: 2025
@@ -108,3 +111,45 @@
     # Federal QBI = 300 - 100. Missouri's deduction = 300 x 20% = 60.
     qualified_business_income: 200
     mo_business_income_deduction: 60
+
+- name: Missouri uses sole proprietor profit before the federal half-SE-tax deduction
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 5_000
+  output:
+    # Half SE tax = 5,000 x 92.35% x 15.3% / 2 = 353.24.
+    qualified_business_income: 4_646.76
+    # Line 17 = 20% x 5,000, before the federal adjustment.
+    mo_business_income_deduction: 1_000
+
+- name: Missouri selects schedule amounts or QBI separately for unrelated filers
+  period: 2025
+  input:
+    people:
+      proprietor:
+        age: 40
+        self_employment_income: -2_000
+        sstb_self_employment_income: 5_000
+        qualified_business_income: 0
+      other:
+        age: 40
+        qualified_business_income: 9_900
+        qbi_tip_income_exclusion: 100
+    tax_units:
+      first:
+        members: [proprietor]
+      second:
+        members: [other]
+    households:
+      first:
+        members: [proprietor]
+        state_code: MO
+      second:
+        members: [other]
+        state_code: MO
+  output:
+    # 20% x (5,000 - 2,000) and 20% x (9,900 + 100).
+    mo_business_income_deduction: [600, 2_000]

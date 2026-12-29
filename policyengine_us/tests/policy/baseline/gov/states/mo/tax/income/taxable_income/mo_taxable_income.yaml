@@ -89,3 +89,38 @@
     # They add their columns on Line 6 to get 15,000. Without deductions,
     # spouse 2 reports all 15,000 as taxable income on Line 26.
     mo_taxable_income: [0, 15_000]
+
+- name: Missouri deducts business profit once after AGI on the 2025 return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MO
+    filing_status: SINGLE
+    self_employment_income: 100_000
+    taxable_interest_income: 40_000
+  output:
+    # 140,000 - (100,000 x 92.35% x 15.3% / 2) exceeds 125,000.
+    mo_adjusted_gross_income: 132_935.225
+    mo_federal_income_tax_deduction: 0
+    standard_deduction: 15_750
+    mo_business_income_deduction: 20_000
+    # 132,935.225 - 15,750 - 20,000.
+    mo_taxable_income: 97_185.225
+    # 1,313 x (2% + 2.5% + 3% + 3.5% + 4% + 4.5%)
+    # + 4.7% x (97,185.225 - 9,191) = 4,391.76.
+    mo_income_tax_before_credits: 4_391.76
+
+- name: Missouri taxable income before the business deduction parameter starts
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    mo_adjusted_gross_income: 40_000
+    self_employment_income: 10_000
+    standard_deduction: 12_550
+    tax_unit_itemizes: false
+    mo_federal_income_tax_deduction: 0
+  output:
+    # 40,000 - 12,550.
+    mo_taxable_income: 27_450
