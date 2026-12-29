@@ -109,10 +109,8 @@ class ssi_resources_deemed_from_ineligible_parent(Variable):
         "https://secure.ssa.gov/poms.nsf/lnx/0501330340",
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Eligibility thresholds can distinguish shares that float32 merges.
-        self.dtype = np.dtype(np.float64)
+    # Eligibility thresholds can distinguish shares that float32 merges.
+    dtype = np.float64
 
     def formula(person, period, parameters):
         p = parameters(period).gov.ssa.ssi.eligibility.resources.limit
