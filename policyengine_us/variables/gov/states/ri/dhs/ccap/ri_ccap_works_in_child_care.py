@@ -1,0 +1,18 @@
+from policyengine_us.model_api import *
+
+
+class ri_ccap_works_in_child_care(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = MONTH
+    label = "Works in licensed child care for Rhode Island CCAP"
+    defined_for = StateCode.RI
+    documentation = (
+        "Enter true for a parent working at least 20 hours per week at a "
+        "licensed child care center or home. Enter that parent's weekly hours "
+        "as well. The higher entry limit and fee waiver apply from August "
+        "2023 through July 2030."
+    )
+    reference = (
+        "https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-20.htm"
+    )

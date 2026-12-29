@@ -701,9 +701,9 @@
   output:
     # $33,000 × 300% ÷ 12 = $8,250 a month, or $99,000 a year, for an enrolled family.
     # One earner a cent a month below, at and above the limit, then two earners at and above it.
-    # Last, five cents a year over: less than half a cent a month counts as none.
+    # Last, $99,000.05 > $33,000 × 3 = $99,000.
     ri_ccap_income_eligible:
-      2026-12: [true, true, false, true, false, true]
+      2026-12: [true, true, false, true, false, false]
 
 - name: Case 24, a limit with a fraction of a cent is not rounded.
   period: 2027-01
@@ -743,6 +743,135 @@
       household4: {members: [person7, person8], state_code: {2027: RI}}
   output:
     # Projected guidelines carry cents, and no source says how to round the limit.
-    # Entry: $24,000.11 × 285% ÷ 12 = $5,700.0261. $5,700.03 is over by less than half a cent.
+    # Entry: $5,700.03 × 12 = $68,400.36 > $24,000.11 × 2.85 = $68,400.3135.
     # Continuation: $24,000.13 × 325% ÷ 12 = $6,500.0352. $6,500.05 is over by more than a cent.
-    ri_ccap_income_eligible: [true, false, true, false]
+    ri_ccap_income_eligible: [false, false, true, false]
+
+- name: Case 25, entry around 261 percent for workers and a monthly override in another family.
+  period: 2025
+  input:
+    people:
+      a: {age: 30, employment_income: 55_201.49, weekly_hours_worked_before_lsr: 40}
+      b: {age: 4}
+      c: {age: 30, employment_income: 55_201.50, weekly_hours_worked_before_lsr: 40}
+      d: {age: 4}
+      e: {age: 30, employment_income: 55_201.51, weekly_hours_worked_before_lsr: 40}
+      f: {age: 4}
+      g: {age: 30, employment_income: 60_000, weekly_hours_worked_before_lsr: 40}
+      h: {age: 4}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c, d]}
+      t3: {members: [e, f]}
+      t4: {members: [g, h]}
+    spm_units:
+      u1: {members: [a, b]}
+      u2: {members: [c, d]}
+      u3: {members: [e, f]}
+      u4:
+        members: [g, h]
+        spm_unit_fpg: 20_000
+        ri_ccap_countable_income: {2025-01: 4_350, 2025-02: 4_350.01}
+    households:
+      h1: {members: [a, b], state_code: RI}
+      h2: {members: [c, d], state_code: RI}
+      h3: {members: [e, f], state_code: RI}
+      h4: {members: [g, h], state_code: RI}
+  output:
+    # 21,150 x 261% = 55,201.50. Only u4 uses 20,000 x 261% / 12 = 4,350.
+    ri_ccap_income_eligible:
+      2025-01: [true, true, false, true]
+      2025-02: [true, true, false, false]
+
+- name: Case 26, study below 20 hours requires income strictly below the entry limit.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 86_129.99}
+      b: {age: 32, weekly_hours_worked_before_lsr: 19, is_full_time_student: true}
+      c: {age: 4}
+      d: {age: 8}
+      e: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 86_130.01}
+      f: {age: 32, weekly_hours_worked_before_lsr: 19, is_full_time_student: true}
+      g: {age: 4}
+      h: {age: 8}
+    tax_units:
+      t1: {members: [a, b, c, d]}
+      t2: {members: [e, f, g, h]}
+    spm_units:
+      u1: {members: [a, b, c, d]}
+      u2: {members: [e, f, g, h]}
+    households:
+      h1: {members: [a, b, c, d], state_code: RI}
+      h2: {members: [e, f, g, h], state_code: RI}
+  output:
+    # 33,000 x 261% = 86,130.
+    ri_ccap_income_eligible:
+      2026-01: [true, false]
+
+- name: Case 27, licensed worker entry and continuation use different limits.
+  period: 2027
+  input:
+    people:
+      a: {age: 30, employment_income: 72_000.01, weekly_hours_worked_before_lsr: 20, ri_ccap_works_in_child_care: true}
+      b: {age: 4}
+      c: {age: 30, employment_income: 72_000.01, weekly_hours_worked_before_lsr: 20, ri_ccap_works_in_child_care: true}
+      d: {age: 4}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c, d]}
+    spm_units:
+      u1: {members: [a, b], spm_unit_fpg: 24_000}
+      u2: {members: [c, d], spm_unit_fpg: 24_000, ri_ccap_enrolled: true}
+    households:
+      h1: {members: [a, b], state_code: RI}
+      h2: {members: [c, d], state_code: RI}
+  output:
+    # 24,000 x 300% = 72,000 at entry and x 325% = 78,000 on continuation.
+    ri_ccap_income_eligible:
+      2027-01: [false, true]
+
+- name: Case 28, licensed job ends in July 2030 and requires the flagged parent's hours.
+  period: 2030
+  input:
+    people:
+      a: {age: 35, weekly_hours_worked_before_lsr: 20, employment_income: 72_000, ri_ccap_works_in_child_care: true}
+      b: {age: 4}
+      c: {age: 35, weekly_hours_worked_before_lsr: 19, employment_income: 72_000, ri_ccap_works_in_child_care: true}
+      d: {age: 33, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c, d]}
+    spm_units:
+      u1: {members: [a, b], spm_unit_fpg: 24_000}
+      u2: {members: [c, d], spm_unit_fpg: 24_000}
+    households:
+      h1: {members: [a, b], state_code: RI}
+      h2: {members: [c, d], state_code: RI}
+  output:
+    # Only the first parent meets the hours test. Ordinary entry ends at 68,400.
+    ri_ccap_income_eligible:
+      2030-07: [true, false]
+      2030-08: [false, false]
+
+- name: Case 29, dependent SSI varies by month while specified service earnings are excluded.
+  period: 2025
+  input:
+    people:
+      a: {age: 35, employment_income: 54_001.50}
+      b:
+        age: 16
+        is_tax_unit_dependent: true
+        sstb_self_employment_income: 5_400
+        ssi: {2025-01: 100, 2025-02: 100.01}
+    tax_units:
+      t: {members: [a, b]}
+    spm_units:
+      u: {members: [a, b]}
+    households:
+      h: {members: [a, b], state_code: RI}
+  output:
+    # 54,001.50 + 12 x 100 = 55,201.50. February adds 12 cents.
+    ri_ccap_income_eligible:
+      2025-01: true
+      2025-02: false
