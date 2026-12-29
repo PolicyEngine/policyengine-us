@@ -96,7 +96,9 @@
     medicaid_tax_dependent_exception_living_with_both_parents: [false, true, false, false]
 
 - name: Two other parents remain after excluding the spouse's parent.
-  # Both spouses retain the fallback with all five members, $91,291 + $20,000.
+  # 42 CFR 435.603(f)(3)(iii) counts the individual's own parents. The filer who
+  # claims the spouse is an in-law, so $36,000 or $28,000 stays out:
+  # $15,727 + $11,564 + $28,000 + $20,000 and $11,564 + $15,727 + $36,000 + $20,000.
   period: 2025
   input:
     <<: *home
@@ -117,7 +119,7 @@
     households:
       home: {<<: *five, state_name: OH, household_vehicles_value: 0}
   output:
-    medicaid_household_income: [43_727, 111_291, 47_564, 111_291, 20_000]
+    medicaid_household_income: [43_727, 75_291, 47_564, 83_291, 20_000]
 
 - name: Spouses living in different homes stay in their own tax households.
   # $28,000 + $15,727 and $36,000 + $11,564, two people apiece.
