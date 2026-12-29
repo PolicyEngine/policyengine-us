@@ -1416,3 +1416,43 @@
         state_code: NH
   output:
     nh_fanf: [15192, 8184]
+
+- name: An adult sibling pays support before and after the February 2016 rule change
+  period: 2016
+  input:
+    people:
+      parent:
+        age: {2016: 45}
+        person_id: 1
+        employment_income_before_lsr: 9600
+      child:
+        age: {2016: 9}
+        person_id: 2
+        parent_1_id: 1
+      sibling:
+        age: {2016: 25}
+        person_id: 3
+        parent_1_id: 1
+        nh_fanf_gross_unearned_income: {2016-02: 0, 2016-03: 200}
+        child_support_expense: 1200
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family: {members: [parent, child]}
+      relative: {members: [sibling]}
+    spm_units:
+      unit: {members: [parent, child, sibling]}
+    households:
+      home:
+        members: [parent, child, sibling]
+        state_code: {2016: NH}
+  output:
+    # February counts $9,600 / 12 x 50% - $1,200 / 12 = $300. March adds $200 and still deducts support.
+    # The model applies the backdated 60% rate to all three members, $20,160 x 60% / 12 = $1,008.
+    nh_fanf_countable_income:
+      2016-02: 300
+      2016-03: 500
+    nh_fanf_payment_standard:
+      2016-03: 1008
