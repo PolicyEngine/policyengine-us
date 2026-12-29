@@ -34,7 +34,7 @@ def counts_income(person, period):
     if not np.any(excluded & ~member):
         return member
 
-    # Deem only between a head and spouse on the same return in this home.
+    # Deem only between two spouses who live in this home.
     return member | (
         excluded
         & ~person("receives_ssi", period)

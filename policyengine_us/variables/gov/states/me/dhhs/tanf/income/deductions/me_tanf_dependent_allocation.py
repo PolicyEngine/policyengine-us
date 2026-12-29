@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard impo
     chart_amount,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
+    returns_with_shared_needs,
     support_groups,
 )
 
@@ -47,7 +48,7 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
 
     # Split returns across homes before matching adults to dependents.
     units = spm_unit.members_entity_id
-    returns = person.tax_unit.reference_entity.members_entity_id
+    returns = returns_with_shared_needs(person, period, units, member, supported)
     _, first, group = np.unique(
         np.stack((units, returns), axis=1),
         axis=0,

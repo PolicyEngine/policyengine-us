@@ -10,17 +10,18 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 
 def spouse_in_unit(person, period, member):
-    """Identify a head or spouse whose partner participates in this home."""
+    """Identify a filer whose spouse participates in this home."""
     year = period.this_year
-    head = person("is_tax_unit_head", year)
-    spouse = person("is_tax_unit_spouse", year)
+    # A marital unit holds a married couple. Tax roles can pair adults who
+    # aren't married, and a couple can file two returns.
+    couple = person.marital_unit.nb_persons() == 2
     filer = person("is_tax_unit_head_or_spouse", year)
     adult = person("age_in_month", period) >= 18
     first, second = co_resident_parent_indices(person, year)
     index = np.arange(person.count)
     units = person.spm_unit.reference_entity.members_entity_id
     paired = np.zeros(person.count, dtype=bool)
-    for other in group_member_indices(person.tax_unit):
+    for other in group_member_indices(person.marital_unit):
         parent = (first == other) | (second == other)
         child = (first[other] == index) | (second[other] == index)
         paired |= (
@@ -29,11 +30,33 @@ def spouse_in_unit(person, period, member):
             & member[other]
             & adult[other]
             & filer[other]
-            & ((head & spouse[other]) | (spouse & head[other]))
+            & (other != index)
+            & couple
             & ~parent
             & ~child
         )
     return adult & filer & paired
+
+
+def returns_with_shared_needs(person, period, units, member, supported):
+    """Join the returns of two participating parents of a supported child."""
+    returns = person.tax_unit.reference_entity.members_entity_id.copy()
+    first, second = co_resident_parent_indices(person, period.this_year)
+    shared = (
+        supported
+        & person("me_tanf_is_dependent_child", period)
+        & (first >= 0)
+        & (second >= 0)
+        & member[first]
+        & member[second]
+        & (units[first] == units)
+        & (units[second] == units)
+        & (returns[first] != returns[second])
+    )
+    for child in np.flatnonzero(shared):
+        kept, joined = returns[first[child]], returns[second[child]]
+        returns[(units == units[child]) & (returns == joined)] = kept
+    return returns
 
 
 def support_groups(person, period, group, member, supported, adult):
@@ -47,8 +70,8 @@ def support_groups(person, period, group, member, supported, adult):
     payer = adult & member
     units = person.spm_unit.reference_entity.members_entity_id
     # Named parents take precedence over whoever claims the child. The
-    # parent must participate and live in this SPM unit. Use the first
-    # participating parent's return if the two parents file separately.
+    # parent must participate and live in this SPM unit. Two participating
+    # parents share one group even if they file separately.
     named = has_parent_ids(person, year)
     first, second = co_resident_parent_indices(person, year)
     linked = np.zeros(person.count, dtype=bool)
