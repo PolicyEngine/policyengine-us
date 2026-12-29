@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
+    monthly_qualification,
+)
 
 
 class ne_adc_eligible(Variable):
@@ -44,8 +47,8 @@ class ne_adc_eligible(Variable):
         qualifying_pregnancy = members("is_pregnant", period.this_year) & (
             pregnancy_month >= p.states.ne.dhhs.adc.eligibility.first_pregnancy_month
         )
-        immigration_eligible = members(
-            "ne_adc_immigration_status_eligible", period.this_year
+        immigration_eligible = monthly_qualification(
+            members, period, parameters, grant=True
         )
         has_qualifying_member = spm_unit.any(
             immigration_eligible & (dependent_child | qualifying_pregnancy)

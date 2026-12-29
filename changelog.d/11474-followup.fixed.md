@@ -1,0 +1,1 @@
+Fixed Nebraska ADC for Compact resident children starting in April 2024, the first month beginning after the March 9 federal change. A citizen parent and one such child with no income or assets now receive $4,172.85 instead of $0 for 2024. Whether Nebraska pays for part of March remains unconfirmed.
