@@ -458,3 +458,14 @@
     # https://www.medicaid.gov/medicaid/spa/downloads/ME-25-0016.pdf
     # The couple remains $15 / 2 = $7.50 each; the third adult gets $49.
     me_ssp: [7.5, 7.5, 49]
+
+- name: Maine pays the independent rate on top of the 2017 federal benefit.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 70
+  output:
+    # MaineCare Eligibility Manual, part 11, section 11-5.
+    ssi: 735
+    me_ssp: 10
