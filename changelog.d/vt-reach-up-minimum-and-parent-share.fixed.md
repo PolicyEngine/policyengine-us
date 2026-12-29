@@ -1,0 +1,3 @@
+Vermont Reach Up now preserves cents when applying the $10 monthly minimum from June 2019 (Bulletin 19-04) and drops fractional dollars from February 2020 (Bulletin 20-02, Rule 2242). This restores $120 a year for an exact $10 grant and $12 for an $11 grant previously paid as $10.
+
+A month entered in `vt_reach_up_parent_share_status` now overrides only that month. A parent share exempts the family from withholding, while whole-dollar rounding still applies. In the March examples, annual grants change from $18 to $99 and from $90 to $9. Annual support of $1,211 still yields $99 instead of $109 when actual payments are $100 in March and $101 in each other month. The status cannot supply the missing monthly amounts.
