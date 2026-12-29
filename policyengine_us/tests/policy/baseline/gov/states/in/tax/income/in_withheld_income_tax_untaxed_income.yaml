@@ -314,3 +314,27 @@
     # The wages still bear 2.95% of $59,000. The neighbor enters no retired
     # pay to deduct: 2.95% of $9,000.
     in_withheld_income_tax: [1_740.50, 265.50]
+
+- name: Indiana estimates withholding at age 62 in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 62
+    employment_income: 50_000
+    military_retirement_pay: 20_000
+  output:
+    # 3.3% of ($70,000 - $1,000 - $5,000).
+    in_withheld_income_tax: 2_112
+
+- name: Indiana estimates withholding at age 59 in 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 59
+    employment_income: 50_000
+    military_retirement_pay: 20_000
+  output:
+    # 3.3% of ($70,000 - $1,000).
+    in_withheld_income_tax: 2_277

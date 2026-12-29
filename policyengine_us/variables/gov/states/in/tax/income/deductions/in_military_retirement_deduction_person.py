@@ -36,6 +36,17 @@ class in_military_retirement_deduction_person(Variable):
             survivor_pay = person("armed_forces_retirement_pay_survivors", period)
         surviving_spouse = person("is_surviving_spouse", period)
         military_retirement = retirement_pay + survivor_pay * surviving_spouse
+        # Schedule 2, line 7 gives service pay first use of each filer's cap.
+        if p.shared_cap_min_age:
+            cap = (
+                parameters(period)
+                .gov.states["in"]
+                .tax.income.deductions.military_service.max
+            )
+            service = person("military_service_income", period)
+            remaining = max_(0, cap - max_(0, service))
+            eligible = head_or_spouse & (person("age", period) >= p.shared_cap_min_age)
+            return min_(military_retirement, remaining) * eligible
         excess = max_(0, military_retirement - p.base)
         person_deduction = min_(military_retirement, p.base) + p.excess_rate * excess
         return person_deduction * head_or_spouse
