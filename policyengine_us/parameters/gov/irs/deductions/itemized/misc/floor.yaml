@@ -4,7 +4,9 @@ metadata:
   period: year
   label: Miscellaneous expense deduction floor
   reference:
+    - title: Historical 26 U.S.C. § 67 and effective-date note
+      href: https://www.govinfo.gov/content/pkg/USCODE-2009-title26/pdf/USCODE-2009-title26-subtitleA-chap1-subchapB-partI-sec67.pdf
     - title: 26 U.S. Code § 67 - 2-percent floor on miscellaneous itemized deductions (a)
       href: https://www.law.cornell.edu/uscode/text/26/67
 values:
-  2013-01-01: 0.02
+  1987-01-01: 0.02

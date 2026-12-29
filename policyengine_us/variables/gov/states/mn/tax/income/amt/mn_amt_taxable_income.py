@@ -49,7 +49,7 @@ class mn_amt_taxable_income(Variable):
             # M1SA line 19, Minnesota's own amount.
             "mn_casualty_loss_deduction",
             # M1MT line 10 takes investment interest from M1SA line 13.
-            "investment_interest_expense",
+            "investment_interest_expense_deduction",
             # Line 13 (impairment-related work expenses) has no input here.
         ]
         # Minnesota's minimum tax never deducts investment fees and similar

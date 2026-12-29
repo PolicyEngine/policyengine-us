@@ -402,6 +402,7 @@
     medical_expense_deduction: 20_000
     interest_deduction: 10_000
     investment_interest_expense: 10_000
+    investment_interest_expense_deduction: 10_000
     casualty_loss_deduction: 10_000
     misc_deduction: 0
     real_estate_taxes: 0

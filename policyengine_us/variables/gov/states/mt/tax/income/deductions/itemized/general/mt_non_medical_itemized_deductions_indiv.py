@@ -31,8 +31,9 @@ class mt_non_medical_itemized_deductions_indiv(Variable):
             person.tax_unit("charitable_deduction", period) * p.spouse_allocation_rate
         )
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # The interest deduction is the sum of mortagage and investment interest expenses
-        investment_interest = person("investment_interest_expense", period)
+        investment_interest = person(
+            "mt_investment_interest_expense_deduction_indiv", period
+        )
         # Montana allows the mortgage interest federal law allows, so interest
         # on acquisition debt above the IRC 163(h)(3) caps is not deductible
         # (MCA 15-30-2131(1)(a); Form 2 instructions, itemized line 9).
