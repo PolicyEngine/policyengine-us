@@ -15,6 +15,30 @@ from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_st
 )
 
 
+class me_ui_child_meets_incapacity_conditions(Variable):
+    documentation = """
+    Enter true for this child only when the child is incapable of earning a
+    living and meets the support conditions of 39-A M.R.S. § 102(8)(C) as
+    incorporated by 26 M.R.S. § 1191(6) for the claim year. School attendance
+    is unnecessary. Disability alone does not establish these conditions.
+    False means no additional evidence for this year.
+    """
+    value_type = bool
+    entity = Person
+    label = "Child meets Maine UI incapacity and support conditions"
+    definition_period = YEAR
+    default_value = False
+    defined_for = StateCode.ME
+    reference = (
+        "https://www.legislature.maine.gov/statutes/26/title26sec1191.html",
+        "https://www.legislature.maine.gov/statutes/39-A/title39-Asec102.html",
+    )
+
+    def calculate_output(simulation, variable_name, period):
+        # Core skips carry-forward for inputs with an output hook.
+        return simulation.calculate(variable_name, period)
+
+
 class me_ui_dependent_allowance(Variable):
     documentation = """
     26 M.R.S. § 1191(6) pays the allowance for an "unemancipated child of the
@@ -186,7 +210,10 @@ def child_allowance(person, period, parameters, january_count=True):
         person, period, count_open_links=True, include_larger_units=True
     )
     _, keeps_january = claim_rate(person, period, parameters)
-    counts = dependent & age_eligible
+    # Keep the January exception for age and study only. Incapacity cannot
+    # establish a relationship when the child names other parents.
+    incapacity = person("me_ui_child_meets_incapacity_conditions", period)
+    counts = dependent & (age_eligible | (incapacity & ~names_others))
     count = where(
         keeps_january & january_count,
         tax_unit.sum(counts),
