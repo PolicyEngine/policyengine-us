@@ -123,6 +123,10 @@ def _simulate(year, raw, extra_outputs=()):
                 "is_tax_unit_head": {period: role == "head"},
                 "is_tax_unit_spouse": {period: role == "spouse"},
                 "is_tax_unit_dependent": {period: role == "dependent"},
+                # In these draws the entire line 23 pool is investment fees.
+                "investment_fees": {
+                    period: float(raw["other_limited_miscellaneous_deductions"][i, j])
+                },
                 **{name: {period: float(raw[name][i, j])} for name in person_inputs},
             }
             if role == "dependent":
@@ -560,4 +564,31 @@ def test_effective_election_agrees_across_deduction_and_tax_worksheets(year):
         residual_gain + residual_dividends,
         scale,
         "statutory net gain",
+    )
+
+
+def test_sparse_line_27_distinguishes_omitted_and_explicit_zero():
+    # Simulation retains the original per-return keys. The YAML builder
+    # presents both an omitted entry and an explicit zero as array zeros.
+    year = "2017"
+    situation = {"people": {}, "tax_units": {}, "households": {}}
+    for name, supplied in (("override", 500), ("computed", None), ("zero", 0)):
+        situation["people"][name] = {
+            "is_tax_unit_head": {year: True},
+            "other_limited_miscellaneous_deductions": {year: 3_000},
+            "investment_fees": {year: 3_000},
+            "taxable_interest_income": {year: 10_000},
+            "investment_interest_expense": {year: 10_000},
+        }
+        unit = {"members": [name], "adjusted_gross_income": {year: 100_000}}
+        if supplied is not None:
+            unit["misc_deduction"] = {year: supplied}
+        situation["tax_units"][name] = unit
+        situation["households"][name] = {"members": [name]}
+    sim = Simulation(situation=situation)
+    # Only the middle return computes 3,000 - 2% x 100,000 = 1,000.
+    # Line 8 = 10,000 less each return's own allowed fees.
+    np.testing.assert_array_equal(
+        sim.calculate("investment_interest_expense_deduction", year),
+        [9_500, 9_000, 10_000],
     )

@@ -208,6 +208,7 @@
     taxable_interest_income: 12_000
     investment_interest_expense: 20_000
     other_limited_miscellaneous_deductions: 3_000
+    investment_fees: 3_000
     tax_preparation_fees: 500
     unreimbursed_business_employee_expenses: 500
   output:
@@ -225,6 +226,7 @@
     taxable_interest_income: 12_000
     investment_interest_expense: 20_000
     other_limited_miscellaneous_deductions: 3_000
+    investment_fees: 3_000
     tax_preparation_fees: 3_000
   output:
     misc_deduction: 4_000 # Schedule A line 27 = 3,000 + 3,000 - 2% * 100,000
@@ -238,6 +240,7 @@
     taxable_interest_income: 12_000
     investment_interest_expense: 20_000
     other_limited_miscellaneous_deductions: 500
+    investment_fees: 500
   output:
     form_4952_investment_expenses: 0 # line 5 = min(500, max(0, 500 - 2% * 100,000))
     investment_interest_expense_deduction: 12_000 # line 8 = min(3 20,000, 6 (12,000 - 0))
@@ -249,6 +252,7 @@
     taxable_interest_income: 12_000
     investment_interest_expense: 20_000
     other_limited_miscellaneous_deductions: 3_000
+    investment_fees: 3_000
     tax_preparation_fees: 3_000
   output:
     total_misc_deductions: 6_000 # shared Schedule A expense total = investment 3,000 + tax preparation 3,000
@@ -374,12 +378,14 @@
       head:
         is_tax_unit_head: true
         other_limited_miscellaneous_deductions: 3_000
+        investment_fees: 3_000
         taxable_interest_income: 12_000
         investment_interest_expense: 20_000
       child:
         age: 12
         is_tax_unit_dependent: true
         other_limited_miscellaneous_deductions: 3_000
+        investment_fees: 3_000
     tax_units:
       unit:
         members: [head, child]
@@ -418,6 +424,7 @@
     taxable_interest_income: 5_000
     investment_interest_expense: 5_000
     other_limited_miscellaneous_deductions: 3_000
+    investment_fees: 3_000
   output:
     # Line 5 = min(3,000, 3,000 - 2% x 100,000) = 1,000.
     form_4952_investment_expenses: 1_000
@@ -430,6 +437,7 @@
     taxable_interest_income: 2_000
     investment_interest_expense: 2_000
     other_limited_miscellaneous_deductions: 200
+    investment_fees: 200
     investment_expenses: 800
   output:
     # Line 5 includes $800 of allowed depreciation and $0 of the $200 fees.
@@ -444,6 +452,7 @@
     taxable_interest_income: 5_000
     investment_interest_expense: 5_000
     other_limited_miscellaneous_deductions: 1_000
+    investment_fees: 1_000
     misc_deduction: 2_000
   output:
     # Line 5 = min(1,000 from line 23, 2,000 from line 27).
@@ -458,6 +467,7 @@
       head:
         is_tax_unit_head: true
         other_limited_miscellaneous_deductions: 1_000
+        investment_fees: 1_000
       child:
         age: 12
         is_tax_unit_dependent: true
@@ -501,8 +511,50 @@
     adjusted_gross_income: 100_000
     taxable_interest_income: 500
     other_limited_miscellaneous_deductions: -100
+    investment_fees: -100
     tax_preparation_fees: 3_000
   output:
     # Line 5 cannot deduct negative fees. Line 6 = 500 - 0.
     form_4952_investment_expenses: 0
     form_4952_net_investment_income: 500
+
+- name: Depreciation still limits investment interest after the fee suspension
+  period: 2025
+  input:
+    taxable_interest_income: 10_000
+    investment_interest_expense: 10_000
+    investment_expenses: 800
+  output:
+    # Line 6 = 10,000 - 800 depreciation. Line 7 = 10,000 - 9,200.
+    form_4952_investment_expenses: 800
+    investment_interest_expense_deduction: 9_200
+    form_4952_investment_interest_carryforward: 800
+
+- name: Only investment fees within line 23 reduce investment income
+  period: 2017
+  input:
+    adjusted_gross_income: 100_000
+    taxable_interest_income: 10_000
+    investment_interest_expense: 15_000
+    other_limited_miscellaneous_deductions: 4_000
+    investment_fees: 500
+  output:
+    # Line 27 = 4,000 - 2% x 100,000. Line 5 = min(500, 2,000).
+    misc_deduction: 2_000
+    form_4952_investment_expenses: 500
+    investment_interest_expense_deduction: 9_500
+
+- name: The 2018 fee suspension leaves the investment interest carryforward intact
+  period: 2018
+  input:
+    adjusted_gross_income: 100_000
+    taxable_interest_income: 10_000
+    investment_interest_expense: 15_000
+    other_limited_miscellaneous_deductions: 4_000
+    investment_fees: 500
+  output:
+    # No miscellaneous deduction. Line 8 = min(15,000, 10,000 - 0).
+    # The unused 15,000 - 10,000 carries forward.
+    form_4952_investment_expenses: 0
+    investment_interest_expense_deduction: 10_000
+    form_4952_investment_interest_carryforward: 5_000

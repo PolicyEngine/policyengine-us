@@ -66,13 +66,18 @@ class mt_investment_interest_expense_deduction_indiv(Variable):
             own_agi = max_(0, person("adjusted_gross_income_person", period))
             allowed_misc = max_(0, misc_expenses - p.floor * own_agi)
             expenses = max_(
-                0, min_(person("other_limited_miscellaneous_deductions", period), allowed_misc)
+                0,
+                min_(
+                    person("investment_fees", period),
+                    min_(
+                        person("other_limited_miscellaneous_deductions", period),
+                        allowed_misc,
+                    ),
+                ),
             )
         else:
             expenses = 0
-        other_expenses = max_(
-            0, person("investment_expenses", period)
-        )
+        other_expenses = max_(0, person("investment_expenses", period))
         net_investment_income = max_(0, investment_income - expenses - other_expenses)
         return filer * min_(interest, net_investment_income)
 

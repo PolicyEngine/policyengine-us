@@ -58,6 +58,7 @@
         non_sch_d_capital_gains: -300
         investment_income_elected_form_4952: 50
         other_limited_miscellaneous_deductions: 1_000
+        investment_fees: 1_000
       spouse:
         is_tax_unit_spouse: true
         investment_interest_expense: 200
@@ -164,12 +165,14 @@
         age: 40
         adjusted_gross_income_person: 100_000
         other_limited_miscellaneous_deductions: 5_000
+        investment_fees: 5_000
         taxable_interest_income: 8_000
         investment_interest_expense: 10_000
       spouse:
         age: 40
         adjusted_gross_income_person: 200_000
         other_limited_miscellaneous_deductions: 3_000
+        investment_fees: 3_000
         taxable_interest_income: 8_000
         investment_interest_expense: 10_000
     tax_units:

@@ -213,6 +213,7 @@
     taxable_interest_income: 5_000
     investment_interest_expense: 5_000
     other_limited_miscellaneous_deductions: 3_000
+    investment_fees: 3_000
   output:
     ar_agi_joint: 100_000
     # AR3 line 25 = 3,000 fees - 2% x 100,000 AGI.

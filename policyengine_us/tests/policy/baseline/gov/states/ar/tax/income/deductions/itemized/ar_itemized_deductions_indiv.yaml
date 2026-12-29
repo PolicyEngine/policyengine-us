@@ -495,6 +495,7 @@
         taxable_interest_income: 5_000
         investment_interest_expense: 5_000
         other_limited_miscellaneous_deductions: 3_000
+        investment_fees: 3_000
       spouse:
         ar_agi_indiv: 40_000
     tax_units:
