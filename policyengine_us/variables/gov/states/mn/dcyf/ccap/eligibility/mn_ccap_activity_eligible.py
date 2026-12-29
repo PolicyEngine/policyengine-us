@@ -31,7 +31,19 @@ def _count_explained_by_adults(person, year, first, second, full, own_children):
 
 
 def _counts_force_shared_minor(
-    person, year, named, partner, own_children, age, units, one, two, full
+    person,
+    year,
+    named,
+    partner,
+    own_children,
+    age,
+    units,
+    one,
+    two,
+    full,
+    known_id,
+    first,
+    second,
 ):
     # Compare each partner only with a named parent in the same home and
     # benefit unit. Household counts may include children outside that unit.
@@ -64,13 +76,17 @@ def _counts_force_shared_minor(
         for member in group_member_indices(person.household):
             other = (member >= 0) & (member != index) & (member != parent)
             a, b = one[member], two[member]
-            possible = (
-                other
-                & ((a == 0) | (a == ids) | (a == ids[parent]))
-                & ((b == 0) | (b == ids) | (b == ids[parent]))
-            )
+            # Repeating a parent ID leaves the other slot open.
+            blank_a = a == 0
+            blank_b = (b == 0) | (b == a)
+            parent_a = blank_a | (a == ids[parent])
+            parent_b = blank_b | (b == ids[parent])
+            # Only an unresolved ID can stand for an unidentified partner.
+            partner_a = blank_a | where(known_id, a == ids, first[member] < 0)
+            partner_b = blank_b | where(known_id, b == ids, second[member] < 0)
+            possible = other & ((parent_a & partner_b) | (parent_b & partner_a))
             minor = (age[member] < 18) & (units[member] == units)
-            minors += possible & minor & ~full[member]
+            minors += possible & minor & (~full[member] | ~known_id)
             # An adult child or a child in another unit can explain overlap.
             alternatives += possible & ~minor
         result |= (
@@ -87,8 +103,10 @@ class mn_ccap_activity_eligible(Variable):
     defined_for = StateCode.MN
     documentation = (
         "Enter both parent IDs on the child, including a parent filing "
-        "separately. Two distinct IDs exclude a partner with a different known ID "
-        "unless the couple shares another child under 18 at home. With a "
+        "separately. Two distinct IDs exclude a partner unless one of them "
+        "is the partner's or the couple shares another child under 18 at home. "
+        "If the partner's own ID is left out, the counts in "
+        "own_children_in_household decide. With a "
         "blank slot the partner remains a possible parent. For two separate "
         "filers and one child with one parent ID, counts of one each in "
         "own_children_in_household identify both parents only if the unnamed "
@@ -153,8 +171,7 @@ class mn_ccap_activity_eligible(Variable):
                 person("person_id", year) != 0
             )
             partner = partner & (
-                ~known_id
-                | person.spm_unit.any(child & ~full)
+                person.spm_unit.any(child & ~full)
                 | is_parent_of_child_in_spm_unit(person, year, shared)
                 | _counts_force_shared_minor(
                     person,
@@ -167,6 +184,9 @@ class mn_ccap_activity_eligible(Variable):
                     one,
                     two,
                     full,
+                    known_id,
+                    first,
+                    second,
                 )
             )
             explained = _count_explained_by_adults(
