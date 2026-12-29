@@ -18,16 +18,45 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def _filers(person, year, parameters, candidate, head, spouse):
+def _entries(person, name, year):
+    """1 for an entered yes, 0 for an entered no and -1 without an entry.
+
+    An entry for one person stores false for everybody without one. The
+    situation shows who has an entry. Without rows, the values were set for
+    everybody.
+    """
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, year):
+        return np.full(person.count, -1)
+    value = person(name, year).astype(int)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    entered = []
+    for row in ((situation or {}).get("people") or {}).values():
+        entry = row.get(name)
+        if isinstance(entry, dict):
+            entry = entry.get(str(year), entry.get(year.start.year))
+        entered.append(entry is not None)
+    if not any(entered) or person.count % len(entered):
+        return value
+    own = np.tile(entered, person.count // len(entered))
+    return where(own | (value == 1), value, -1)
+
+
+def _filers(person, year, parameters, candidate):
     """The adults who file each return, whatever other homes enter.
 
     Once anybody in the calculation enters is_tax_unit_head or
-    is_tax_unit_spouse, everybody without an entry reads as false. A return
-    without a head, or without a spouse while somebody has a spouse entry,
-    gets the missing filer by the same rules as those two variables: the
-    head's partner, or else the next-oldest adult who can't be the head's
-    qualifying child by age or disability.
+    is_tax_unit_spouse, everybody without an entry reads as false. So this
+    uses only the entries of the return's own members. A missing filer
+    follows the rules of those two variables: the oldest adult, from a
+    couple if there is one, and the head's partner, or else the next-oldest
+    adult who can't be the head's qualifying child by age or disability.
+    Somebody whose own entry says no isn't chosen.
     """
+    head = _entries(person, "is_tax_unit_head", year)
+    spouse = _entries(person, "is_tax_unit_spouse", year)
     tax_unit = person.tax_unit
     unit = tax_unit.reference_entity.members_entity_id
     marriage = person.marital_unit
@@ -36,11 +65,9 @@ def _filers(person, year, parameters, candidate, head, spouse):
     separated = person("is_separated", year)
     age = person("age", year)
 
-    spouse_entered = has_input_for_period(person.simulation, "is_tax_unit_spouse", year)
-    has_head = tax_unit.any(head)
-    # Without a head, the spouse formula only names the oldest adult.
-    known_spouse = spouse & (has_head | spouse_entered)
-    settled = has_head & (tax_unit.any(known_spouse) | (not spouse_entered))
+    known_head = head == 1
+    known_spouse = (spouse == 1) & ~known_head
+    has_head = tax_unit.any(known_head)
 
     together = candidate & ~separated
     joint = (
@@ -49,8 +76,11 @@ def _filers(person, year, parameters, candidate, head, spouse):
         & (marriage.min(unit) == marriage.max(unit))
     )
     pool = where(tax_unit.any(joint), joint, candidate) & ~known_spouse
+    # If all of them say no, the oldest still files.
+    open_pool = pool & (head != 0)
+    pool = where(tax_unit.any(open_pool), open_pool, pool)
     oldest = person.get_rank(tax_unit, -age, pool) == 0
-    first = where(has_head, head, pool & oldest)
+    first = where(has_head, known_head, pool & oldest)
 
     p = parameters(year).gov.irs.dependent.ineligible_age
     age_limit = where(person("is_full_time_student", year), p.student, p.non_student)
@@ -63,9 +93,10 @@ def _filers(person, year, parameters, candidate, head, spouse):
     partner = others & pair & (marital_unit == first_marital_unit)
     others = where(tax_unit.any(partner), partner, others & ~may_be_claimed)
     second = others & (person.get_rank(tax_unit, -age, others) == 0)
-    second &= ~tax_unit.any((first | second) & separated)
+    # Choose first, so that a no doesn't make another adult the spouse.
+    second &= (spouse != 0) & ~tax_unit.any((first | second) & separated)
     second = where(tax_unit.any(known_spouse), known_spouse, second)
-    filer = where(settled, head | spouse, first | second)
+    filer = first | second
     # Roles entered for every member of the return name its filers.
     role = person("tax_unit_role_input", year)
     roles = role.possible_values
@@ -90,12 +121,12 @@ def _is_caretaker(person, period, parameters, children, adult):
         "is_couple_inferred_from_ages", year
     )
 
-    # Roles in another home can leave this return without a filer. Only
-    # entered dependents are informative then: the default marks everyone.
+    # Only entered dependents are informative: the default marks everyone
+    # but the filers.
     candidate = adult.copy()
     if has_input_for_period(person.simulation, "is_tax_unit_dependent", year):
         candidate &= ~person("is_tax_unit_dependent", year)
-    filer = _filers(person, year, parameters, candidate, head, spouse)
+    filer = _filers(person, year, parameters, candidate)
 
     # Inferred tax roles alone do not establish a marriage.
     entered_roles = person.tax_unit("tax_unit_roles_supplied", year) | (
