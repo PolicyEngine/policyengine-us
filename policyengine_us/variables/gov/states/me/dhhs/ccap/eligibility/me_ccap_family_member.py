@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    co_resident_parent_indices,
+    household_member_indices,
 )
 
 
@@ -12,19 +12,35 @@ class me_ccap_family_member(Variable):
     defined_for = StateCode.ME
     reference = (
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCSP%20Rules%2011.26.19.pdf#page=15",
-        "https://www.law.cornell.edu/regulations/maine/10-148-C-M-R-ch-6-SS-2",
+        "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf",
     )
 
     def formula(person, period, parameters):
         child = person("me_ccap_eligible_child", period)
-        independent = person("is_in_foster_care", period)
-        if parameters(period).gov.states.me.dhhs.ccap.income.use_parent_ids:
+        foster = person("is_in_foster_care", period)
+        first = person("parent_1_id", period.this_year)
+        second = person("parent_2_id", period.this_year)
+        linked = (first != 0) | (second != 0)
+        independent = foster & ~linked
+        # Without input, person_id is a row number that changes with batch
+        # order. Partial inputs leave zeroes in the other households.
+        if "person_id" in person.simulation.input_variables:
+            ids = person("person_id", period.this_year)
+            rows = np.arange(person.count)
+            invalid = ids == 0
+            absent = linked.copy()
+            for member in household_member_indices(person):
+                present = member >= 0
+                other = ids[member]
+                invalid |= present & (member != rows) & (other == ids)
+                absent &= ~(present & ((first == other) | (second == other)))
+            reliable = ~person.household.any(invalid)
             # The older chart also covers adults acting in loco parentis.
-            first, second = co_resident_parent_indices(person, period)
-            known = (person("parent_1_id", period.this_year) != 0) & (
-                person("parent_2_id", period.this_year) != 0
-            )
-            independent = independent | (known & (first < 0) & (second < 0))
+            older_chart = parameters(
+                period
+            ).gov.states.me.dhhs.ccap.income.use_parent_ids
+            both = (first != 0) & (second != 0) & (first != second)
+            independent |= reliable & absent & (foster | (older_chart & both))
 
         children_only = person.spm_unit.any(child) & ~person.spm_unit.any(
             child & ~independent

@@ -472,3 +472,97 @@
       child: {<<: *absent, child_support_received: 68067.36}
   output:
     me_ccap_income_eligible: {2024-07: false}
+
+- name: A foster child alone in the benefit unit retains coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child: {<<: *child, is_in_foster_care: true, is_tax_unit_head: false, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      family: {members: [child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      family: {members: [child]}
+    households:
+      home: {<<: *home, members: [child]}
+  output:
+    # No income or fee. The $15,000 bill is below the market cap.
+    me_ccap: 15_000
+
+- name: A resident parent prevents automatic foster exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *child, is_in_foster_care: true, parent_1_id: 1}
+  output:
+    # $15,000 - 52 x floor($60,000 x .06 / 52) = $11,412.
+    me_ccap: 11_412
+
+- name: An inactive grandmother filing separately is not the foster carer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *partners
+    people:
+      adult: *adult
+      child: {<<: *child, is_in_foster_care: true}
+      partner: {age: 70, person_id: 3, weekly_hours_worked: 0}
+  output:
+    # The working foster parent qualifies. $15,000 less a zero child fee.
+    me_ccap: 15_000
+
+- name: A foster child and the carer's own child retain the combined fee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      adult: *adult
+      child: {<<: *absent, is_in_foster_care: true}
+      sibling: {<<: *child, person_id: 3, age: 8, parent_1_id: 1}
+  output:
+    # One unit as on main. $15,000 - 52 x floor($60,000 x .05 / 52).
+    me_ccap: 12_036
+
+- name: Omitted person IDs cannot establish absent parents
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      child: &unidentified_child
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        parent_1_id: 1
+        parent_2_id: 9
+      adult: &unidentified_adult {age: 35, employment_income: 60_000, weekly_hours_worked: 40}
+  output:
+    # $60,000 exceeds the two-person limit, even after October.
+    me_ccap: 0
+
+- name: Entering IDs in another home cannot establish absent parents here
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child: *unidentified_child
+      adult: *unidentified_adult
+      guardian: *adult
+      ward: *absent
+    spm_units:
+      first: {members: *pair, spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      second: {members: &second_pair [guardian, ward], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      first: {members: *pair}
+      second: {members: *second_pair}
+    households:
+      first: *home
+      second: {<<: *home, members: *second_pair}
+  output:
+    # First still exceeds the limit. Second gets $263.08 x 52 with no fee.
+    me_ccap: [0, 13_680.16]

@@ -10,7 +10,7 @@ class me_ccap_outside_family(Variable):
     default_value = False
     reference = (
         "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCSP%20Rules%2011.26.19.pdf#page=15",
-        "https://www.law.cornell.edu/regulations/maine/10-148-C-M-R-ch-6-SS-2",
+        "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf",
     )
     documentation = (
         "No means unspecified. Enter yes for an SPM unit member outside the "
@@ -20,7 +20,11 @@ class me_ccap_outside_family(Variable):
         "spouse or a registered domestic partner. With a legal guardian, "
         "foster parent or relative or close friend raising the child under "
         "a Child Protective Services plan, mark the carer and everyone "
-        "else except the child. Only that child's income counts. Omit an "
+        "else except the child. Under the earlier chart this also covers "
+        "an adult acting in loco parentis when neither parent lives with "
+        "the child. Through June 2024 the model infers this from two "
+        "known absent parents. July is a proxy for the chart change. "
+        "Only the child's income counts. Omit an "
         "outside child's bill from spm_unit_pre_subsidy_childcare_expenses. "
         "Use separate SPM units for children in care from different families."
     )
