@@ -46,7 +46,15 @@ def ri_msp_resource_test(person, period, parameters, deem_spouse):
             )
             # POMS SI 01330.200 B divides excess only among eligible
             # children. Reallocate if the share disqualifies a sibling.
-            active = applicant & (resources <= limits.individual)
+            active = (
+                applicant
+                & person("is_medicare_eligible", period.this_year)
+                & person(
+                    "is_federal_medicaid_immigration_status_eligible", period.this_year
+                )
+                & person("msp_income_eligible", period)
+                & (resources <= limits.individual)
+            )
             for _ in range(int(np.max(person.household.nb_persons(), initial=0))):
                 count = np.bincount(pool, weights=active)[pool]
                 share = excess / max_(count, 1)

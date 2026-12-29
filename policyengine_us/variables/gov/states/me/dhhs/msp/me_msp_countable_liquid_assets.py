@@ -47,8 +47,12 @@ class me_msp_countable_liquid_assets(Variable):
         if has_input_for_period(
             person.simulation, "ssi_countable_resources", period.this_year
         ):
+            marker = "me_msp_liquid_asset_component_reported"
+            supplied = person(marker, period.this_year) | person(
+                marker, period.start.period(YEAR)
+            )
             savings = where(
-                savings > 0,
+                supplied | (savings > 0),
                 savings,
                 max_(person("ssi_countable_resources", period.this_year), 0),
             )

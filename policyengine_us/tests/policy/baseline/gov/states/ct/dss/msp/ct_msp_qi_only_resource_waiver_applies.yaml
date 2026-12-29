@@ -9,21 +9,20 @@
     is_federal_medicaid_immigration_status_eligible: true
     is_medicaid_eligible: false
     ssi_countable_resources: 100_000
-    msp_fpg: {2008-01: 900}
-    msp_countable_income: {2008-01: 800}
-    # Set the other months outside the test to isolate January's payment.
-    msp_income_eligible:
-      2008-02: false
-      2008-03: false
-      2008-04: false
-      2008-05: false
-      2008-06: false
-      2008-07: false
-      2008-08: false
-      2008-09: false
-      2008-10: false
-      2008-11: false
-      2008-12: false
+    msp_fpg: 10_800
+    msp_countable_income:
+      2008-01: 800
+      2008-02: 2_000
+      2008-03: 2_000
+      2008-04: 2_000
+      2008-05: 2_000
+      2008-06: 2_000
+      2008-07: 2_000
+      2008-08: 2_000
+      2008-09: 2_000
+      2008-10: 2_000
+      2008-11: 2_000
+      2008-12: 2_000
     base_part_b_premium: 1_156.80
   output:
     msp_asset_eligible: {2008-01: false}
@@ -32,18 +31,35 @@
     msp_part_b_premium_coverage: 96.40
   absolute_error_margin: 0.01
 
-- name: Connecticut retains QI Medicaid and income conditions during the historical resource waiver.
+- name: Connecticut excludes a Medicaid beneficiary from the historical QI-only premium payment.
   period: 2008
   input:
     state_code: CT
+    age: 68
+    is_medicare_eligible: true
     is_premium_free_part_a: true
+    medicare_enrolled: true
     is_federal_medicaid_immigration_status_eligible: true
     is_medicaid_eligible: true
     ssi_countable_resources: 100_000
-    msp_fpg: {2008-01: 900}
-    msp_countable_income: {2008-01: 800}
+    msp_fpg: 10_800
+    msp_countable_income:
+      2008-01: 800
+      2008-02: 2_000
+      2008-03: 2_000
+      2008-04: 2_000
+      2008-05: 2_000
+      2008-06: 2_000
+      2008-07: 2_000
+      2008-08: 2_000
+      2008-09: 2_000
+      2008-10: 2_000
+      2008-11: 2_000
+      2008-12: 2_000
+    base_part_b_premium: 1_156.80
   output:
     is_qi_eligible: {2008-01: false}
+    msp_part_b_premium_coverage: 0
 
 - name: Connecticut starts the QI-only resource waiver in April 2001.
   period: 2001

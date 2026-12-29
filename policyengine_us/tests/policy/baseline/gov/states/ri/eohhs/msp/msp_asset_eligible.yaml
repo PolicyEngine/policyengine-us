@@ -141,8 +141,8 @@
           2026-08: true
         msp_qmb_slmb_asset_eligible: true
 
-- name: Rhode Island QMB and SLMB stop counting a nonapplicant spouse's resources from June 2017
-  period: 2017
+- name: Rhode Island QMB and SLMB exclude a nonapplicant spouse's resources under the November 2016 rule
+  period: 2016
   input:
     people:
       applicant:
@@ -164,26 +164,20 @@
   output:
     people:
       applicant:
-        # May: 1,000 + 40,000 = 41,000 exceeds the 11,090 couple limit.
-        # The tier rule starts May 19, 2017, so June is its first month:
-        # only the applicant's 1,000 counts against the couple limit.
-        msp_qmb_slmb_asset_eligible:
-          2017-05: false
-          2017-06: true
+        # The first full month of the rule counts only the applicant's resources.
+        msp_qmb_slmb_asset_eligible: {2016-12: true}
+        msp_asset_eligible: {2016-12: false}
 
-- name: Rhode Island deducts qualifying resource spending from April 2018
-  period: 2018
+- name: Rhode Island deducts qualifying resource spending under the November 2016 rule
+  period: 2016
   input:
     state_code: RI
     age: 68
     bank_account_assets: 9_000
-    ri_msp_resource_reduction_expenses: {2018-03: 2_000, 2018-04: 2_000}
+    ri_msp_resource_reduction_expenses: {2016-12: 2_000}
   output:
-    # March: 9,000 exceeds the 7,560 individual limit. The deduction starts
-    # March 2, 2018, so April is its first month: 9,000 - 2,000 = 7,000.
-    msp_asset_eligible:
-      2018-03: false
-      2018-04: true
+    # $9,000 less $2,000 falls below the $7,280 individual limit.
+    msp_asset_eligible: {2016-12: true}
 
 - name: Rhode Island gives a spouse receiving Medicaid LTSS an individual resource budget
   period: 2026
@@ -228,3 +222,31 @@
   output:
     # The second child already exceeds $9,950. The first counts all $16,000.
     msp_asset_eligible: [false, false, false]
+
+- name: Rhode Island reallocates the parental excess when a sibling exceeds the income limit.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        person_id: 101
+        bank_account_assets: 18_000
+      child:
+        age: 15
+        parent_1_id: 101
+        is_medicare_eligible: true
+        msp_countable_income: {2026-05: 1_900, 2026-06: 1_900}
+      sibling:
+        age: 14
+        parent_1_id: 101
+        is_medicare_eligible: true
+        msp_countable_income: {2026-05: 1_900, 2026-06: 3_000}
+    households:
+      household: {members: [parent, child, sibling], state_code: RI}
+  output:
+    people:
+      sibling:
+        msp_income_eligible: {2026-05: true, 2026-06: false}
+      child:
+        # The eligible child counts $8,000 in May and all $16,000 in June.
+        msp_asset_eligible: {2026-05: true, 2026-06: false}

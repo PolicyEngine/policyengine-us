@@ -37,3 +37,27 @@
     # March: 61,000 - 6,000 - 8,000 = 47,000. April: 61,000 - 8,000 = 53,000.
     me_msp_countable_liquid_assets: {2023-03: 47_000, 2023-04: 53_000}
     msp_asset_eligible: {2023-03: true, 2023-04: false}
+
+- name: Maine honors a reported zero without losing the aggregate fallback for another applicant.
+  period: 2023
+  input:
+    people:
+      depositor:
+        age: 68
+        bank_account_assets: {2023: 100_000, 2023-11: 0}
+        ssi_countable_resources: 100_000
+      aggregate_only:
+        age: 70
+        ssi_countable_resources: 100_000
+    households:
+      first: {members: [depositor], state_code: ME}
+      second: {members: [aggregate_only], state_code: ME}
+  output:
+    me_msp_countable_liquid_assets:
+      2023-10: [92_000, 92_000]
+      2023-11: [0, 92_000]
+      2023-12: [92_000, 92_000]
+    msp_asset_eligible:
+      2023-10: [false, false]
+      2023-11: [true, false]
+      2023-12: [false, false]

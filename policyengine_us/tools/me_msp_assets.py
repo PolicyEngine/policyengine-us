@@ -41,11 +41,24 @@ def _in_maine(household, year, default_period):
 def complete_me_msp_asset_observations(situation, default_period, parameters):
     people = situation.get("people", {})
     households = situation.get("households", {})
-    if (
-        not isinstance(people, dict)
-        or len(people) < 2
-        or not isinstance(households, dict)
-    ):
+    if not isinstance(people, dict) or not isinstance(households, dict):
+        return
+
+    # A zero component is an observation, even if the person also supplies
+    # aggregate SSI resources. Preserve presence before Core fills sparse rows.
+    for person in people.values():
+        if not isinstance(person, dict) or "ssi_countable_resources" not in person:
+            continue
+        supplied = {
+            date: True
+            for name in ASSET_INPUTS
+            for date, value in _values(person.get(name), default_period).items()
+            if value is not None
+        }
+        if supplied:
+            person["me_msp_liquid_asset_component_reported"] = supplied
+
+    if len(people) < 2:
         return
 
     # An observation from any person creates a population-wide array. Core
