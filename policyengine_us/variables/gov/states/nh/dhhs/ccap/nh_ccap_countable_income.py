@@ -39,6 +39,10 @@ class nh_ccap_countable_income(Variable):
         "https://gc.nh.gov/rsa/html/XII/167/167-80.htm",
     )
 
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.nh.dhhs.ccap.income.countable_income
+        return add(spm_unit, period, p.earned_sources + p.sources)
+
     def formula_2024(spm_unit, period, parameters):
         annual = annual_countable_income(spm_unit, period, parameters)
         return annual / MONTHS_IN_YEAR

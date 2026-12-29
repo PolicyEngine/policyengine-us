@@ -401,3 +401,30 @@
     nh_ccap_income_eligible:
       2024-02: [true, false, false, false, false, false, false, false]
       2024-12: [true, false, false, false, false, false, false, false]
+
+- name: Before 2024 a high-income parent still faces the income test.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 30
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 100_000
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        nh_ccap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 18_720
+    spm_units:
+      family: {members: [parent, child]}
+    tax_units:
+      return: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NH}
+  output:
+    # $100,000 exceeds $124,902 * 0.68 * 0.85, so no $280 * 52 benefit.
+    nh_ccap_countable_income: 100_000
+    nh_ccap: 0

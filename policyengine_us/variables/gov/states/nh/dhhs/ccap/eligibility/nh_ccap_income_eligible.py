@@ -15,6 +15,17 @@ class nh_ccap_income_eligible(Variable):
     reference = "https://gc.nh.gov/rules/state_agencies/he-c6900.html"
 
     def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.states.nh.dhhs.ccap.income
+        countable_income = spm_unit("nh_ccap_countable_income", period)
+        # He-C 6910.06(b): gross income <= 85% SMI
+        smi = spm_unit("hhs_smi", period)
+        income_limit = smi * p.income_limit_smi_rate
+        income_test = countable_income <= income_limit
+        # He-C 6910.06(a)(1): TANF recipients automatically qualify
+        tanf_eligible = spm_unit("is_tanf_enrolled", period)
+        return income_test | tanf_eligible
+
+    def formula_2024(spm_unit, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.ccap
         countable_income = spm_unit("nh_ccap_countable_income", period)
         # He-C 6910.06(b): gross income <= 85% SMI
