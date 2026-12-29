@@ -49,9 +49,12 @@ class mt_tanf_eligible_child(Variable):
         full_time_secondary = person("is_in_secondary_school", year) & person(
             "is_full_time_student", year
         )
-        # Monthly school attendance does not describe equivalent training.
+        # Monthly school attendance does not describe equivalent training, but
+        # someone who attends high school part time is not in that training.
         in_k12 = person("is_in_k12_school", year)
-        full_time_training = full_time_secondary & ~in_k12
+        full_time_training = (
+            full_time_secondary & ~in_k12 & (attendance != status.ATTENDING)
+        )
         full_time_school = where(
             attendance == status.USE_ANNUAL,
             full_time_secondary & in_k12,

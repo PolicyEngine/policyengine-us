@@ -814,7 +814,7 @@
     sd_tanf: 672
     sd_tanf_uses_earlier_rules: {2026: true}
 
-- name: Secondary attendance intensity is unknown
+- name: Secondary attendance counts as full time when its intensity isn't entered
   period: 2026-07
   input:
     people:
@@ -829,7 +829,7 @@
       home: {members: [adult, second, third], state_code: {2026: SD}}
   output:
     sd_tanf: 672
-    sd_tanf_uses_earlier_rules: {2026: true}
+    sd_tanf_uses_earlier_rules: {2026: false}
 
 - name: Nonstudent aged 18 is the child of the parent and not a spouse
   period: 2026-07
