@@ -1,0 +1,135 @@
+- name: Hotel tips count when the hotel entry is false
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 55338, tip_income: 12165, self_employment_tip_income: 0, tipped_employer_is_sstb: true}
+      spouse: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 12000, self_employment_tip_income: 0, sstb_self_employment_income: 900, tipped_employer_is_sstb: false}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # Section 224(d)(2)(B) excludes the clinic alone. 0 + 12,000 = 12,000.
+    tip_income_deduction: 12000
+
+- name: Hotel tips count when the hotel entry is blank
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 55338, tip_income: 12165, self_employment_tip_income: 0, tipped_employer_is_sstb: true}
+      spouse: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 12000, self_employment_tip_income: 0, sstb_self_employment_income: 900}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # Section 224(d)(2)(B) excludes the clinic alone. 0 + 12,000 = 12,000.
+    tip_income_deduction: 12000
+
+- name: Code 106 job beside consulting
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 106, employment_income: 90000, tip_income: 23000, self_employment_tip_income: 0, tipped_employer_is_sstb: true}
+      spouse: {age: 40, treasury_tipped_occupation_code: 106, employment_income: 66000, tip_income: 23000, self_employment_tip_income: 0, sstb_self_employment_income: 1000}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # Exclude the first job only. 0 + 23,000 is below the joint cap.
+    tip_income_deduction: 23000
+
+- name: One excluded employer and a separate business
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 106, employment_income: 98000, tip_income: 13000, self_employment_income: 12000, self_employment_tip_income: 1000, tipped_employer_is_sstb: true}
+      spouse: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 82000, tip_income: 15000, sstb_self_employment_income: 1000, self_employment_tip_income: 0, tipped_employer_is_sstb: false}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # Section 224(c) allows the 1,000 business tips. Add 15,000 from the allowed job.
+    tip_income_deduction: 16000
+
+- name: Both employers excluded
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 106, employment_income: 98000, tip_income: 13000, self_employment_income: 12000, self_employment_tip_income: 1000, tipped_employer_is_sstb: true}
+      spouse: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 82000, tip_income: 15000, sstb_self_employment_income: 1000, self_employment_tip_income: 0, tipped_employer_is_sstb: true}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # Both jobs drop out, leaving 1,000 below the business profit.
+    tip_income_deduction: 1000
+
+- name: Neither employer identified
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 106, employment_income: 98000, tip_income: 13000, self_employment_income: 12000, self_employment_tip_income: 1000}
+      spouse: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 82000, tip_income: 15000, sstb_self_employment_income: 1000, self_employment_tip_income: 0}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # Unknown code 103 employer beside consulting gives 0. Keep 12,000 + 1,000.
+    tip_income_deduction: 13000
+
+- name: Roommates file separate returns
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      server: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 12000, self_employment_tip_income: 0, sstb_self_employment_income: 900}
+      roommate: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 55338, tip_income: 12165, self_employment_tip_income: 0, tipped_employer_is_sstb: true}
+    tax_units:
+      unit0: {members: [server], filing_status: SINGLE}
+      unit1: {members: [roommate], filing_status: SINGLE}
+    households:
+      home0: {members: [server, roommate], state_code: TX}
+  output:
+    # The server has no employer evidence on this return. The clinic is excluded.
+    tip_income_deduction: [0, 0]
+
+- name: A dependent cannot identify the parent’s employer
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 12000, self_employment_tip_income: 0, sstb_self_employment_income: 900}
+      child: {age: 19, is_tax_unit_dependent: true, tipped_employer_is_sstb: true}
+    tax_units:
+      unit0: {members: [parent, child], filing_status: SINGLE}
+    households:
+      home0: {members: [parent, child], state_code: TX}
+  output:
+    # Section 224(e) counts filers alone. Unconfirmed code 103 tips beside consulting give 0.
+    tip_income_deduction: 0
+
+- name: Explicit occupation entries control both jobs
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      head: {age: 40, treasury_tipped_occupation_code: 102, employment_income: 55338, tip_income: 12165, self_employment_tip_income: 0, tipped_employer_is_sstb: true, tip_income_deduction_occupation_requirement_met: false}
+      spouse: {age: 40, treasury_tipped_occupation_code: 103, employment_income: 40000, tip_income: 12000, self_employment_tip_income: 0, sstb_self_employment_income: 900, tip_income_deduction_occupation_requirement_met: true}
+    tax_units:
+      unit0: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home0: {members: [head, spouse], state_code: TX}
+  output:
+    # Notice 2025-69 relief for the spouse only gives 0 + 12,000.
+    tip_income_deduction: 12000
