@@ -43,7 +43,8 @@ class dc_gac_resources_eligible(Variable):
 
 
 # A child on SSI is outside the unit, so SSI in another month can't raise the
-# limit. A veteran's surviving child needs a disability as well (7 CFR 271.2).
+# limit. A veteran's surviving child needs a permanent disability as well
+# (7 CFR 271.2), and is_disabled stands in for it.
 NOT_BY_ITSELF = {"receives_ssi", "ssi", "is_surviving_child_of_disabled_veteran"}
 
 

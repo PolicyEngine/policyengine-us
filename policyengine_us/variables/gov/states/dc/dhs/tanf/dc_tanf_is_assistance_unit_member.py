@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
     dc_cash_assets,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP as REPORTED_PARENT_AGE_GAP,
     group_member_indices,
     has_parent_ids,
     linked_child_count,
@@ -35,18 +36,31 @@ def dc_tanf_unrelated_dependent(person, period):
         return claimed
     # (a)(1) keeps both parents of a related child in the unit, also when one
     # parent claims the other. A child count above the number of claimed,
-    # unrelated people of a child's age shows such a parent too.
+    # unrelated people of a child's age shows such a parent too, unless the
+    # child already names two parents. If nobody in the home reports a count,
+    # an adult who may be the unnamed parent stays in the unit.
     age = person("age", year)
     child = ~claimed & (age < CHILD_AGE_LIMIT)
+    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     own_related = np.zeros(person.count, dtype=bool)
+    # A reported child can be up to 12 years younger, as in the parent links.
+    reported_related = np.zeros(person.count, dtype=bool)
     unrelated_children = np.zeros(person.count)
     for member in group_member_indices(person.spm_unit):
-        younger = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
-        own_related |= younger & child[member]
-        unrelated_children += younger & claimed[member]
+        gap = age - age[member]
+        younger = (member >= 0) & (gap >= PARENT_AGE_GAP)
+        parent_age = (member >= 0) & (gap >= REPORTED_PARENT_AGE_GAP)
+        own_related |= younger & child[member] & open_slot[member]
+        reported_related |= parent_age & child[member] & open_slot[member]
+        unrelated_children += younger & claimed[member] & open_slot[member]
+    # A child whose two parents are other people explains no count.
+    unrelated_children += linked_child_count(person, year, claimed & ~open_slot)
     count = person("own_children_in_household", year)
-    parent = (linked_child_count(person, year, child) > 0) | (
-        own_related & (count > unrelated_children)
+    unreported = ~person.spm_unit.any(count > 0) & (unrelated_children == 0)
+    parent = (
+        (linked_child_count(person, year, child) > 0)
+        | (reported_related & (count > unrelated_children))
+        | (own_related & unreported)
     )
     return claimed & ~parent
 
