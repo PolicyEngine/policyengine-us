@@ -101,13 +101,15 @@ def weekly_earnings(person, period, parameters=None):
     if not np.any(missing):
         return earnings
     prior = person(name, period.last_year)
-    index = parameters(
-        period
-    ).calibration.gov.cbo.income_by_source.adjusted_gross_income
-    previous = parameters(
-        period.last_year
-    ).calibration.gov.cbo.income_by_source.adjusted_gross_income
-    return np.where(missing, prior * (index / previous), earnings)
+
+    # Dollar inputs grow with income per person after add_per_capita_uprating.
+    def income_index(year):
+        return parameters(
+            year
+        ).calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita
+
+    factor = income_index(period) / income_index(period.last_year)
+    return np.where(missing, prior * factor, earnings)
 
 
 def valid_paid_weeks(person, period, amount):
