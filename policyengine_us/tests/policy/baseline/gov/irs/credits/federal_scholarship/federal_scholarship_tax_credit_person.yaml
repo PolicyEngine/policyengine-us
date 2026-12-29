@@ -233,6 +233,7 @@
 - name: Case 18, disabling the provision preserves ordinary charitable deductions.
   period: 2027
   input:
+    positive_agi: 100_000
     gov.irs.credits.federal_scholarship.in_effect: false
     charitable_cash_donations: 1_000
     federal_scholarship_qualified_contributions: 1_000

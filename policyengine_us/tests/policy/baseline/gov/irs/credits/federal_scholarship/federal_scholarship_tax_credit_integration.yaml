@@ -128,3 +128,60 @@
     charitable_deduction_for_non_itemizers: 0
     federal_scholarship_tax_credit_carryforward_remaining_0: 1_000
     federal_scholarship_tax_credit_carryforward_remaining: 1_000
+
+- name: Separate returns keep the two donor caps, carried credit and ordinary cash independent
+  period: 2027
+  input:
+    people:
+      first:
+        age: 40
+        employment_income: 50_000
+        charitable_cash_donations: 2_000
+        federal_scholarship_qualified_contributions: 2_000
+      second:
+        age: 38
+        employment_income: 50_000
+        charitable_cash_donations: 2_000
+        federal_scholarship_qualified_contributions: 2_000
+      single:
+        age: 35
+        employment_income: 100_000
+        charitable_cash_donations: 2_000
+        federal_scholarship_qualified_contributions: 2_000
+      other:
+        age: 45
+        employment_income: 100_000
+        charitable_cash_donations: 2_000
+    tax_units:
+      joint:
+        members: [first, second]
+        filing_status: JOINT
+        federal_scholarship_tax_credit_credit_limit: 500
+      donor:
+        members: [single]
+        federal_scholarship_tax_credit_credit_limit: 5_000
+      control:
+        members: [other]
+        federal_scholarship_tax_credit_credit_limit: 5_000
+    households:
+      home1:
+        members: [first, second]
+        state_code: TX
+      home2:
+        members: [single]
+        state_code: TX
+      home3:
+        members: [other]
+        state_code: TX
+  output:
+    # Each qualifying donor gets min(2,000, 1,700). The joint return
+    # carries 2 x 1,700 - 500 = 2,900 and retains 2 x 300 of cash.
+    # The single donor retains 300. The unrelated filer keeps all 2,000.
+    federal_scholarship_tax_credit_potential: [3_400, 1_700, 0]
+    federal_scholarship_tax_credit: [500, 1_700, 0]
+    federal_scholarship_tax_credit_carryforward_remaining_0: [2_900, 0, 0]
+    charitable_deduction_before_floor: [600, 300, 2_000]
+    # Subtract 0.5% x 100,000 = 500 if itemizing. Otherwise cap
+    # ordinary cash at 1,000 for a single filer without applying the floor.
+    charitable_deduction: [100, 0, 1_500]
+    charitable_deduction_for_non_itemizers: [600, 300, 1_000]

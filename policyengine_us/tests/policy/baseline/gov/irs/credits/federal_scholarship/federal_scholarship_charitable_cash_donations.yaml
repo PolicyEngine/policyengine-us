@@ -33,6 +33,7 @@
 - name: Case 3, the amount above the annual credit cap remains deductible.
   period: 2027
   input:
+    positive_agi: 100_000
     charitable_cash_donations: 2_000
     federal_scholarship_qualified_contributions: 2_000
     federal_scholarship_tax_credit_credit_limit: 10_000
@@ -46,6 +47,7 @@
 - name: Case 4, generic gifts retain their deduction and receive no scholarship credit.
   period: 2027
   input:
+    positive_agi: 100_000
     charitable_cash_donations: 500
     federal_scholarship_tax_credit_credit_limit: 10_000
     filing_status: SINGLE
@@ -57,6 +59,7 @@
 - name: Case 5, a mixed gross gift is counted once and only the credited slice is excluded.
   period: 2027
   input:
+    positive_agi: 100_000
     charitable_cash_donations: 1_500
     federal_scholarship_qualified_contributions: 1_000
     federal_scholarship_tax_credit_credit_limit: 10_000
@@ -70,6 +73,7 @@
 - name: Case 6, detailed gross cash inputs follow the same subset contract.
   period: 2027
   input:
+    positive_agi: 100_000
     charitable_cash_donations_50_pct_orgs: 1_500
     charitable_cash_donations_non_50_pct_orgs: 500
     federal_scholarship_qualified_contributions: 1_000
@@ -84,6 +88,7 @@
 - name: Case 7, using a prior credit does not exclude a second current gift.
   period: 2028
   input:
+    positive_agi: 100_000
     charitable_cash_donations: 1_000
     federal_scholarship_tax_credit_carryforward_1: 500
     federal_scholarship_tax_credit_credit_limit: 10_000
@@ -97,6 +102,7 @@
 - name: Case 8, the pre-enactment qualified input does not remove an ordinary deduction.
   period: 2026
   input:
+    positive_agi: 100_000
     charitable_cash_donations: 1_000
     federal_scholarship_qualified_contributions: 1_000
     federal_scholarship_state_tax_credit: 400
@@ -124,6 +130,7 @@
 - name: Case 10, a state credit at exactly fifteen percent meets the deduction exception.
   period: 2027
   input:
+    positive_agi: 100_000
     charitable_cash_donations: 2_000
     federal_scholarship_qualified_contributions: 2_000
     federal_scholarship_state_tax_credit: 300
@@ -137,6 +144,7 @@
 - name: Case 11, a state credit below fifteen percent meets the deduction exception.
   period: 2027
   input:
+    positive_agi: 100_000
     charitable_cash_donations: 2_000
     federal_scholarship_qualified_contributions: 2_000
     federal_scholarship_state_tax_credit: 299
@@ -163,6 +171,7 @@
 - name: Case 13, payment-specific state reduction overrides a misleading aggregate ratio.
   period: 2027
   input:
+    positive_agi: 100_000
     charitable_cash_donations: 2_000
     federal_scholarship_qualified_contributions: 2_000
     federal_scholarship_state_tax_credit: 300
