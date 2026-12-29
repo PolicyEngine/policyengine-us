@@ -75,7 +75,7 @@ New York applies the agency's full dependent-care limits to part-time employment
 
 #### Medically needy students
 
-From 2026, states listed in `student_states.yaml` include qualifying 18-year-olds in the medically needy child group. Report full-time secondary school or equivalent vocational or technical training with `is_full_time_student` and `is_in_secondary_school`. Full-time K–12 enrollment also qualifies. The model assumes timely completion unless `medicaid_medically_needy_student_expected_to_finish_before_19` is false. A qualifying student’s family budget includes the resources of responsible parents.
+From 2026, states listed in `student_states.yaml` include qualifying 18-year-olds in the medically needy child group. Report full-time secondary school or equivalent vocational or technical training with `is_full_time_student` and `is_in_secondary_school`. Full-time K–12 enrollment also qualifies. Enter `medicaid_medically_needy_student_program_end_date` and `medicaid_medically_needy_student_nineteenth_birthday` for an exact comparison. Completion must be strictly before the birthday. Coverage through this route stops after the final program month. When either date is missing, the model assumes timely completion unless `medicaid_medically_needy_student_expected_to_finish_before_19` is false. A qualifying student’s family budget includes the resources of responsible parents.
 
 [Kentucky](https://apps.legislature.ky.gov/law/kar/titles/907/020/001/) excludes students serving in the armed forces. Set `ky_medicaid_medically_needy_student_is_independent` for students who support themselves or who became emancipated by marriage and have not returned to a parent’s or another relative’s home. Kentucky’s retroactive budget rules still apply.
 

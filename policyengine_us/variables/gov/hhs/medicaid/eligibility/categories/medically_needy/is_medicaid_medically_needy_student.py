@@ -31,11 +31,18 @@ class is_medicaid_medically_needy_student(Variable):
         secondary = person("is_in_secondary_school", year) | person(
             "is_in_k12_school", year
         )
+        end = person("medicaid_medically_needy_student_program_end_date", year)
+        # Count the final partial month. Regular breaks within a continuing
+        # program are distinct from the end of the program.
+        still_enrolled = (end == np.datetime64("1970-01-01")) | (
+            end >= np.datetime64(period.start.date)
+        )
         student = (
             covered
             & (age >= p.age_limit[state])
             & (age < p.student_age_limit)
             & secondary
+            & still_enrolled
             & person("is_full_time_student", year)
             & person(
                 "medicaid_medically_needy_student_expected_to_finish_before_19", year

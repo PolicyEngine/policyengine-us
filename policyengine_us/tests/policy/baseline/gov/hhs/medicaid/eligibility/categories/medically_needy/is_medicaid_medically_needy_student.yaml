@@ -217,3 +217,48 @@
   output:
     is_medicaid_medically_needy_student: {2026-05: [false, false, false, false]}
     is_in_medicaid_medically_needy_category: [true, false, false, false]
+
+- name: The program must end before the nineteenth birthday and the student category stops after completion.
+  period: 2026
+  input:
+    people:
+      earlier:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_program_end_date: 2026-05-14
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-15
+      same_day:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_program_end_date: 2026-05-15
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-15
+      later:
+        age: 18
+        is_in_k12_school: true
+        medicaid_medically_needy_student_program_end_date: 2026-05-16
+        medicaid_medically_needy_student_nineteenth_birthday: 2026-05-15
+      unknown:
+        age: 18
+        is_in_k12_school: true
+    households:
+      a: {members: [earlier], state_code: WV}
+      b: {members: [same_day], state_code: KY}
+      c: {members: [later], state_code: UT}
+      d: {members: [unknown], state_code: WV}
+  output:
+    medicaid_medically_needy_student_expected_to_finish_before_19: [true, false, false, true]
+    is_medicaid_medically_needy_student:
+      2026-05: [true, false, false, true]
+      2026-06: [false, false, false, true]
+
+- name: Utah counts only the months through completion when a student meets the financial test all year.
+  period: 2026
+  input:
+    state_code: UT
+    age: 18
+    is_in_k12_school: true
+    medicaid_medically_needy_student_program_end_date: 2026-05-01
+    medicaid_medically_needy_student_nineteenth_birthday: 2026-09-01
+    medicaid_family_medically_needy_income: 0
+  output:
+    medicaid_family_medically_needy_coverage_months: 5
