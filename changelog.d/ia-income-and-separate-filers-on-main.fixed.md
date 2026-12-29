@@ -1,0 +1,1 @@
+Iowa now accounts for federal deductions, losses and lump sums when calculating modified income and uses both spouses’ income for low-income relief and alternate tax on separate returns. In 2025, a 66-year-old separate filer earning $33,000 who reports $2,000 of spouse income owes $61.63 in Iowa income tax after credits, up from $0.

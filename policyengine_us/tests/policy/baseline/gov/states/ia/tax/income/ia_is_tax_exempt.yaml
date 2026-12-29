@@ -518,3 +518,45 @@
     # ($23,000 - $17,350) × 3.8% - $60 = $154.70.
     ia_is_tax_exempt: false
     ia_income_tax_before_refundable_credits: 154.70
+
+- name: An unrelated older adult in the household does not confer the senior limit
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 10_000}
+      roommate: {age: 66, employment_income: 23_000}
+    tax_units:
+      first: {members: [filer], filing_status: SEPARATE, ia_nonfiling_spouse_modified_income: 0}
+      second: {members: [roommate], filing_status: SEPARATE, ia_nonfiling_spouse_modified_income: 0}
+    marital_units:
+      first: {members: [filer]}
+      second: {members: [roommate]}
+    households:
+      home: {members: [filer, roommate], state_code: IA}
+  output:
+    # $10,000 exceeds $9,000. Only the roommate qualifies under $24,000.
+    ia_is_tax_exempt: [false, true]
+
+- name: Separate returns cross the two individual limits by a cent with no spouse earnings
+  period: 2025
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+      c: {age: 40}
+      d: {age: 65}
+      e: {age: 65}
+      f: {age: 65}
+    tax_units:
+      one: {members: [a], filing_status: SEPARATE, ia_modified_income: 8_999.99, ia_nonfiling_spouse_modified_income: 0}
+      two: {members: [b], filing_status: SEPARATE, ia_modified_income: 9_000, ia_nonfiling_spouse_modified_income: 0}
+      three: {members: [c], filing_status: SEPARATE, ia_modified_income: 9_000.01, ia_nonfiling_spouse_modified_income: 0}
+      four: {members: [d], filing_status: SEPARATE, ia_modified_income: 23_999.99, ia_nonfiling_spouse_modified_income: 0}
+      five: {members: [e], filing_status: SEPARATE, ia_modified_income: 24_000, ia_nonfiling_spouse_modified_income: 0}
+      six: {members: [f], filing_status: SEPARATE, ia_modified_income: 24_000.01, ia_nonfiling_spouse_modified_income: 0}
+    households:
+      home: {members: [a, b, c, d, e, f], state_code: IA}
+  output:
+    # Both combined limits hold. One cent over the individual limit
+    # ends the exemption and caps tax at that cent of excess income.
+    ia_is_tax_exempt: [true, true, false, true, true, false]
