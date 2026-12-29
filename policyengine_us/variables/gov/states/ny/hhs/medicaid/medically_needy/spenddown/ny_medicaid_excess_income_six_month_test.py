@@ -42,9 +42,10 @@ class ny_medicaid_excess_income_six_month_test(Variable):
             if elected.any():
                 # A claims credit carried across failed outpatient tests
                 # can reduce the six-month liability only once.
-                _, _, due, available = monthly_account(person, month, parameters)
+                account = monthly_account(person, month, parameters)
+                due = account.before_claims_credit
                 if offset == 0:
-                    reconciled = available
+                    reconciled = account.claims_balance
                 else:
                     reconciled = reconciled + max_(
                         person(

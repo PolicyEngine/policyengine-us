@@ -5,10 +5,20 @@ New York Medicaid Reference Guide, Income, PDF pages 200-202 and
 An unpaid amount requires continuing liability and coverage (PDF page 6).
 """
 
+from typing import NamedTuple
+
 from policyengine_us.model_api import *
 
 
-def inside_election(person, period, max_months):
+class MonthlyAccount(NamedTuple):
+    due: np.ndarray
+    satisfied: np.ndarray
+    before_claims_credit: np.ndarray
+    claims_balance: np.ndarray
+    applied_credit: np.ndarray
+
+
+def inside_election(person, period, max_months, *, include_automatic=True):
     """Exclude overlaps with declared periods and automatic full awards."""
     continuing = np.zeros(person.count, dtype=bool)
     # Check starts in chronological order so a bill in an earlier award
@@ -17,10 +27,12 @@ def inside_election(person, period, max_months):
     for offset in reversed(range(1, max_months)):
         start = period.offset(-offset, "month")
         term = person("ny_medicaid_excess_income_budget_months", start)
-        automatic = (term == 0) & person(
-            "ny_medicaid_excess_income_six_month_test", start
-        )
-        continuing = continuing | (term > offset) | automatic
+        continuing = continuing | (term > offset)
+        if include_automatic:
+            automatic = (term == 0) & person(
+                "ny_medicaid_excess_income_six_month_test", start
+            )
+            continuing = continuing | automatic
     return continuing
 
 
@@ -85,10 +97,13 @@ def monthly_account(person, period, parameters):
         # Only necessary expenses Medicaid cannot pay reduce a required
         # deposit. Ordinary bills can satisfy the separate expense test.
         satisfied = (bills >= due) | (advance >= due)
-        if month == period:
-            return due, satisfied, due + available, reconciled
         continuous = satisfied & person("ny_medicaid_excess_income_category", month)
-        used = where(continuous, available, 0)
+        # A credit is district money. Only draw the shortfall, preserving
+        # money for later if the bills or cash already suffice.
+        before_credit = due + available
+        opening_balance = reconciled
+        shortfall = max_(before_credit - max_(bills, advance), 0)
+        used = where(continuous, min_(available, shortfall), 0)
         reconciled = reconciled - used
         pooled = where(election > 0, election == p.full_coverage_months, pooled)
         if pooled.any():
@@ -103,7 +118,15 @@ def monthly_account(person, period, parameters):
             gap = max_(pooled_due - max_(pooled_bills, pooled_deposits), 0)
             reconciled = reconciled - where(closing & (gap <= reconciled), gap, 0)
             pooled = pooled & ~closing
+        if month == period:
+            return MonthlyAccount(
+                due,
+                satisfied,
+                before_credit,
+                opening_balance,
+                opening_balance - reconciled,
+            )
         paid = [where(continuous, balance, 0) for balance in paid]
         unpaid = where(continuous & liable, unpaid, 0)
-        advance = max_(advance - due, 0)
+        advance = max_(advance - (before_credit - used), 0)
         term = max_(term - 1, 0)
