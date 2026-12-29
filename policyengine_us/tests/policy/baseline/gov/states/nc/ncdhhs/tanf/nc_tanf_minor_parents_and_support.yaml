@@ -839,3 +839,71 @@
     # $400.40 × 72.5% + $4,773.71 = $5,064. January pays
     # ($472 - $422) / 2 = $25. Support wipes out the other months.
     nc_tanf: 25
+
+- name: January enrollment with $450 monthly support in 2016
+  period: 2016
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2016-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # The earlier annual test rejects $236 below $300.
+    nc_tanf: 0
+
+- name: January enrollment with $450 monthly support in 2017
+  period: 2017
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2017-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $472 / 2 = $236 in January. ($472 - $450) / 2 = $11 falls below $25.
+    nc_tanf: 236
+
+- name: January enrollment with $450 monthly support in 2021
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2021-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $472 / 2 = $236 in January. ($472 - $450) / 2 = $11 falls below $25.
+    nc_tanf: 236
+
+- name: January enrollment with $450 monthly support in 2022
+  period: 2022
+  input:
+    people:
+      parent: {age: 35, child_support_received: 5400}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        is_tanf_enrolled:
+          2022-01: true
+    households:
+      home: {members: [parent, child], state_code: NC}
+  output:
+    # $472 / 2 = $236 in January. ($472 - $450) / 2 = $11 falls below $25.
+    nc_tanf: 236

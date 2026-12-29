@@ -24,7 +24,7 @@ class nc_tanf_income_eligible(Variable):
         # need standard) is $25 or more.
         payment = reduced_need_standard * p.benefit.payment_percentage
         minimum = p.eligibility.average_reduced_need_standard_threshold
-        if period.start < (2022, 1, 1):
+        if period.start < (2017, 1, 1):
             return (household_size > 0) & (payment >= minimum * MONTHS_IN_YEAR)
 
         # WF-114 p. 5: test the enrolled month's payment when support

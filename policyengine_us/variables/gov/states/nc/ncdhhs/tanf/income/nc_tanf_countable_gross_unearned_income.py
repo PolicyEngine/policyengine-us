@@ -81,9 +81,9 @@ def support_budget(spm_unit, period, p):
     remaining = max_(need - earned - countable_unearned, 0)
     rate = p.benefit.payment_percentage
     minimum = p.eligibility.average_reduced_need_standard_threshold
-    # First full year after .0408's October 2021 readoption, covered by
-    # the 2022-25 State Plan, Financial Rule 8, and .0601(a).
-    if period.start >= (2022, 1, 1):
+    # Financial Rules 6 and 8 of the October 2016 and 2019 plans.
+    # Start with the first full calendar year of the earlier plan.
+    if period.start >= (2017, 1, 1):
         # Compare before rounding the grant. Rule 6 disregards a share of
         # net earnings, including losses, after the person exclusions.
         wages = _income_cents(person, period, p.income.earned)
