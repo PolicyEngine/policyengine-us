@@ -801,3 +801,51 @@
     actc_earned_income: 70_000
     # 20% x min(5,000, 3,000 cap, 20,000 lower earner) = 600.
     cdcc: 600
+
+# Pub. 596 (2021), p. 20. Work release changes earned income only.
+- name: All or half of joint wages earned on work release
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: {age: 30}
+      b: {age: 30, employment_income: 20_000, inmate_pay: 20_000}
+      c: {age: 30, employment_income: 20_000, inmate_pay: 10_000}
+      d: {age: 30}
+    tax_units:
+      all_excluded: {members: [a, b]}
+      half_excluded: {members: [c, d]}
+    households:
+      first: {members: [a, b], state_code: KS}
+      second: {members: [c, d], state_code: KS}
+  output:
+    # 20,000 - 20,000 or 10,000. AGI still includes all wages.
+    eitc_earned_income: [0, 10_000]
+    adjusted_gross_income: [20_000, 20_000]
+    # Rev. Proc. 2021-23 §4.01. Zero earnings give zero credit.
+    # min(10,000 x .153, 1,502) - (20,000 - 17,560) x .153.
+    eitc: [0, 1_128.68]
+
+- name: Inmate pay before the start of Pub. L. 103-465 section 723
+  period: 1993
+  input:
+    is_tax_unit_dependent: false
+    irs_employment_income: 500
+    self_employment_tax_ald_person: 0
+    taxable_dependent_care_benefits: 0
+    inmate_pay: 200
+  output:
+    # All 500 count before 1994.
+    eitc_earned_income: 500
+
+- name: Inmate pay at the start of Pub. L. 103-465 section 723
+  period: 1994
+  input:
+    is_tax_unit_dependent: false
+    irs_employment_income: 500
+    self_employment_tax_ald_person: 0
+    taxable_dependent_care_benefits: 0
+    inmate_pay: 200
+  output:
+    # 500 - 200 = 300.
+    eitc_earned_income: 300

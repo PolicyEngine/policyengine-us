@@ -1,0 +1,31 @@
+description: Virginia sets this standard part-day maximum reimbursement rate for family day homes under the Child Care Subsidy Program.
+
+metadata:
+  propagate_metadata_to_children: true
+  period: day
+  unit: currency-USD
+  label: Virginia CCSP family day home part-day maximum reimbursement rate
+  breakdown:
+    - va_ccsp_ready_region
+  reference:
+    - title: "VDOE Child Care Subsidy Program Guidance Manual, Appendix F #page 152-158"
+      href: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=152
+
+BLUE_RIDGE:
+  2023-07-01: 38
+CAPITAL_AREA:
+  2023-07-01: 43
+CENTRAL:
+  2023-07-01: 37
+CHESAPEAKE_BAY:
+  2023-07-01: 36
+NORTH_CENTRAL:
+  2023-07-01: 37
+SOUTHEASTERN:
+  2023-07-01: 38
+SOUTHSIDE:
+  2023-07-01: 34
+SOUTHWEST:
+  2023-07-01: 33
+WEST:
+  2023-07-01: 36

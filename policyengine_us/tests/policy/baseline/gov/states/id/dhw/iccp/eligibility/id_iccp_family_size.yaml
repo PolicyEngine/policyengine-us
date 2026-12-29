@@ -1,0 +1,1887 @@
+# IDAPA 16.06.12.070, .104 and .200. Annual awards cover 0, 3 or 12 months.
+# Bonneville family care pays 2 x 677 + 2 x 600 - 4 x 75 = 2,254 per month.
+# Ada center care pays 1,000 - 75 (or 50 for three at 30,000).
+# Ages four and nine together receive 1,000 + 784 - 75 - 35 = 1,674.
+# October 2025 raises the two-person annual limit from 56,253.85 to 60,830.45.
+- name: Bonneville undocumented parent at 118930
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 59005}
+      other: {age: 35, employment_income: 59925, immigration_status: UNDOCUMENTED}
+      child0:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child1:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child2:
+        age: 12
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child3:
+        age: 9
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+    households:
+      home:
+        members: [parent, other, child0, child1, child2, child3]
+        state_code: ID
+        county_str: BONNEVILLE_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1, child2, child3]
+        spm_unit_pre_subsidy_childcare_expenses: 67200
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 5}
+    id_iccp: 0
+
+- name: Bonneville citizen parents at 118930
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 59005}
+      other: {age: 35, employment_income: 59925}
+      child0:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child1:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child2:
+        age: 12
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child3:
+        age: 9
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+    households:
+      home:
+        members: [parent, other, child0, child1, child2, child3]
+        state_code: ID
+        county_str: BONNEVILLE_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1, child2, child3]
+        spm_unit_pre_subsidy_childcare_expenses: 67200
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 6}
+    id_iccp: 6762
+
+- name: Bonneville undocumented parent at 118000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 59000}
+      other: {age: 35, employment_income: 59000, immigration_status: UNDOCUMENTED}
+      child0:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child1:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child2:
+        age: 12
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child3:
+        age: 9
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+    households:
+      home:
+        members: [parent, other, child0, child1, child2, child3]
+        state_code: ID
+        county_str: BONNEVILLE_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1, child2, child3]
+        spm_unit_pre_subsidy_childcare_expenses: 67200
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 5}
+    id_iccp: 0
+
+- name: Bonneville citizen parents at 118000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 59000}
+      other: {age: 35, employment_income: 59000}
+      child0:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child1:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child2:
+        age: 12
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child3:
+        age: 9
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+    households:
+      home:
+        members: [parent, other, child0, child1, child2, child3]
+        state_code: ID
+        county_str: BONNEVILLE_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1, child2, child3]
+        spm_unit_pre_subsidy_childcare_expenses: 67200
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 6}
+    id_iccp: 27048
+
+- name: Already adjusted family size
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 59005}
+      other: {age: 35, employment_income: 59925, immigration_status: UNDOCUMENTED}
+      child0:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child1:
+        age: 0
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child2:
+        age: 12
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+      child3:
+        age: 9
+        childcare_hours_per_week: 40
+        id_iccp_provider_type: {2026-01: FAMILY, 2026-02: FAMILY, 2026-03: FAMILY, 2026-04: FAMILY, 2026-05: FAMILY,
+          2026-06: FAMILY, 2026-07: FAMILY, 2026-08: FAMILY, 2026-09: FAMILY, 2026-10: FAMILY, 2026-11: FAMILY,
+          2026-12: FAMILY}
+    households:
+      home:
+        members: [parent, other, child0, child1, child2, child3]
+        state_code: ID
+        county_str: BONNEVILLE_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1, child2, child3]
+        spm_unit_pre_subsidy_childcare_expenses: 67200
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        spm_unit_size: 5
+  output:
+    id_iccp_family_size: {2026-10: 5}
+    id_iccp: 0
+
+- name: Two person copay with both wages
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 15000}
+      other: {age: 35, employment_income: 15000, immigration_status: UNDOCUMENTED}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11100
+
+- name: Three person copay
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 15000}
+      other: {age: 35, employment_income: 15000}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 11400
+
+- name: Explicit defaults preserve three person copay
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+        employment_income: 15000
+        immigration_status: CITIZEN
+        id_iccp_outside_family: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false,
+          2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false,
+          2026-12: false}
+      other:
+        age: 35
+        employment_income: 15000
+        immigration_status: CITIZEN
+        id_iccp_outside_family: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false,
+          2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false,
+          2026-12: false}
+      child0:
+        age: 3
+        childcare_hours_per_week: 40
+        immigration_status: CITIZEN
+        id_iccp_outside_family: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false,
+          2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false,
+          2026-12: false}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 11400
+
+- name: Exclude unrelated partner at parent wages of 70000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 70000}
+      other:
+        age: 35
+        employment_income: 6500
+        id_iccp_outside_family: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 0
+
+- name: Exclude unrelated partner at parent wages of 40000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 40000}
+      other:
+        age: 35
+        employment_income: 36500
+        id_iccp_outside_family: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11100
+
+- name: Unmarried parents on separate returns
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 40000}
+      other: {age: 35, employment_income: 36500}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 2775
+
+- name: Separate undocumented filer with unknown relationship
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 40000}
+      other: {age: 35, employment_income: 36500, immigration_status: UNDOCUMENTED}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 2775
+
+- name: Both parents identified on separate returns
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 40000, person_id: 1}
+      other: {age: 35, employment_income: 36500, immigration_status: UNDOCUMENTED, person_id: 2}
+      child0: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 2}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 0
+
+- name: Undocumented partner outside family
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 40000}
+      other:
+        age: 35
+        employment_income: 36500
+        immigration_status: UNDOCUMENTED
+        id_iccp_outside_family: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11100
+
+- name: Adult sibling with shared parent earning 85000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 85000, person_id: 1}
+      other: {age: 20, employment_income: 6000, parent_1_id: 1}
+      child0: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      child1: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      home:
+        members: [parent, other, child0, child1]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0, child1]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 0
+
+- name: Adult sibling marked outside with parent earning 85000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 85000}
+      other:
+        age: 20
+        employment_income: 6000
+        id_iccp_outside_family: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child0: {age: 4, childcare_hours_per_week: 40}
+      child1: {age: 9, childcare_hours_per_week: 20}
+    households:
+      home:
+        members: [parent, other, child0, child1]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0, child1]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 0
+
+- name: Adult sibling with shared parent earning 71000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 71000, person_id: 1}
+      other: {age: 20, employment_income: 20000, parent_1_id: 1}
+      child0: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      child1: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      home:
+        members: [parent, other, child0, child1]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0, child1]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 20088
+
+- name: Adult sibling with shared parent earning 70000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 70000, person_id: 1}
+      other: {age: 20, employment_income: 0, parent_1_id: 1}
+      child0: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      child1: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      home:
+        members: [parent, other, child0, child1]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0, child1]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 20088
+
+- name: Adult sibling marked outside with parent earning 70000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 70000}
+      other:
+        age: 20
+        employment_income: 0
+        id_iccp_outside_family: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      child0: {age: 4, childcare_hours_per_week: 40}
+      child1: {age: 9, childcare_hours_per_week: 20}
+    households:
+      home:
+        members: [parent, other, child0, child1]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0, child1]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 20088
+
+- name: Adult filer without links
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 85000}
+      other: {age: 20, employment_income: 6000}
+      child0: {age: 4, childcare_hours_per_week: 40}
+      child1: {age: 9, childcare_hours_per_week: 20}
+    households:
+      home:
+        members: [parent, other, child0, child1]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0, child1]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 5022
+
+- name: Adult dependent with links
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 85000, person_id: 1}
+      other: {age: 20, employment_income: 6000, is_tax_unit_dependent: true, parent_1_id: 1}
+      child0: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      child1: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      home:
+        members: [parent, other, child0, child1]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 5022
+
+- name: Adult daughter is also the baby’s parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 45000, person_id: 1}
+      other: {age: 20, employment_income: 18000, parent_1_id: 1, person_id: 2}
+      child0: {age: 10, childcare_hours_per_week: 40, parent_1_id: 1}
+      child1: {age: 0, childcare_hours_per_week: 40, parent_1_id: 2}
+    households:
+      home:
+        members: [parent, other, child0, child1]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0, child1]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other, child1]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 22200
+
+- name: Enrolled pair at 60000 in 2025
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 60000}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+  output:
+    id_iccp_family_size: {2025-10: 2}
+    id_iccp: 2775
+
+- name: Enrolled pair at 62000 in 2025
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 62000}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+  output:
+    id_iccp_family_size: {2025-10: 2}
+    id_iccp: 0
+
+- name: Enrolled pair at 60000 in 2026
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 60000}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true,
+          2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11100
+
+- name: October 2025 partner outside entry False
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 65000}
+      other: {age: 35, employment_income: 6000}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 3}
+    id_iccp: 2775
+
+- name: October 2025 partner outside entry True
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 65000}
+      other:
+        age: 35
+        employment_income: 6000
+        id_iccp_outside_family: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, other, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, other, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true,
+          2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child0]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 2}
+    id_iccp: 0
+
+- name: Ordinary applicant with a single pooled bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 24000}
+      child0: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home:
+        members: [parent, child0]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      unit:
+        members: [parent, child0]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11400
+
+- name: An entered size does not change an unrelated family
+  period: 2026-01
+  input:
+    people:
+      a: {age: 35, employment_income: 30000}
+      b: {age: 3}
+      c: {age: 39, employment_income: 60000}
+      d: {age: 3, childcare_hours_per_week: 40}
+    tax_units:
+      one:
+        members: [a, b]
+      two:
+        members: [c, d]
+    households:
+      first:
+        members: [a, b]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      second:
+        members: [c, d]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      x:
+        members: [a, b]
+        spm_unit_size: 1
+      y:
+        members: [c, d]
+        id_iccp_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+  output:
+    id_iccp_family_size: [1, 2]
+    id_iccp: [0, 925]
+
+- name: Outside members contribute no income, deduction or eligible child
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 35, employment_income: 30000, child_support_expense: 1200}
+      relative: {age: 30, employment_income: 12000, interest_income: 600, child_support_expense: 2400,
+        id_iccp_outside_family: true}
+      child: {age: 4}
+      visitor: {age: 3, id_iccp_outside_family: true}
+    spm_units:
+      unit:
+        members: [parent, relative, child, visitor]
+    households:
+      home:
+        members: [parent, relative, child, visitor]
+        state_code: ID
+  output:
+    id_iccp_family_size: 2
+    id_iccp_countable_income: 2400
+    id_iccp_eligible_child: [false, false, true, false]
+
+- name: An undocumented child reduces the applicant guideline
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 37, employment_income: 30000}
+      child: {age: 3}
+      sibling: {age: 5, immigration_status: UNDOCUMENTED}
+    households:
+      home: {members: [parent, child, sibling], state_code: ID}
+    spm_units:
+      unit: {members: [parent, child, sibling], id_iccp_enrolled: false}
+  output:
+    id_iccp_family_size: 2
+    # 30,000 / 12 = 2,500 exceeds the two-person limit, 1.3 x 21,150 / 12 = 2,291.25,
+    # but falls below the three-person limit, 1.3 x 26,650 / 12 = 2,887.08.
+    id_iccp_income_eligible: false
+
+- name: TAFI exemption and activity use different rules for an undocumented parent
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 37, employment_income: 24000}
+      spouse: {age: 35, immigration_status: UNDOCUMENTED}
+      child: {age: 3, childcare_hours_per_week: 40}
+    households:
+      home: {members: [parent, spouse, child], state_code: ID}
+    spm_units:
+      unit: {members: [parent, spouse, child], is_tanf_enrolled: true}
+  output:
+    id_iccp_family_size: 2
+    id_iccp_activity_eligible: false
+    # 24,000 exceeds the two-person guideline. The full-time row at 2,000 applies.
+    id_iccp_copay_per_child: [0, 0, 50]
+
+- name: Excluding the only head does not turn inactivity into eligibility
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 37, id_iccp_outside_family: true}
+      child: {age: 3, immigration_status: UNDOCUMENTED}
+    households:
+      home: {members: [adult, child], state_code: ID}
+    spm_units:
+      unit: {members: [adult, child]}
+  output:
+    id_iccp_family_size: 1
+    id_iccp_activity_eligible: false
+
+# Different resident parents count. $114,000 exceeds $57,750 for four applicants.
+- name: Grandchild aged 17 under court supervision
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, employment_income: 16000, person_id: 1}
+      parent: {age: 37, employment_income: 98000, person_id: 2, parent_1_id: 1}
+      teen: {age: 16, parent_1_id: 1}
+      child: {age: 17, childcare_hours_per_week: 40, parent_1_id: 2, is_under_court_supervision: true}
+    households:
+      main:
+        members: [grandparent, parent, teen, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [grandparent, parent, teen, child]
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    tax_units:
+      main:
+        members: [grandparent, teen]
+      separate:
+        members: [parent, child]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 0
+
+# Different resident parents count. $114,000 exceeds $57,750 for four applicants.
+- name: Grandchild aged 18 under court supervision
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, employment_income: 16000, person_id: 1}
+      parent: {age: 37, employment_income: 98000, person_id: 2, parent_1_id: 1}
+      teen: {age: 16, parent_1_id: 1}
+      child: {age: 18, childcare_hours_per_week: 40, parent_1_id: 2, is_under_court_supervision: true}
+    households:
+      main:
+        members: [grandparent, parent, teen, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [grandparent, parent, teen, child]
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    tax_units:
+      main:
+        members: [grandparent, teen]
+      separate:
+        members: [parent, child]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 0
+
+# Different resident parents count. $114,000 exceeds $57,750 for four applicants.
+- name: Grandchild aged 18 with a disability
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, employment_income: 16000, person_id: 1}
+      parent: {age: 37, employment_income: 98000, person_id: 2, parent_1_id: 1}
+      teen: {age: 16, parent_1_id: 1}
+      child: {age: 18, childcare_hours_per_week: 40, parent_1_id: 2, is_disabled: true}
+    households:
+      main:
+        members: [grandparent, parent, teen, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [grandparent, parent, teen, child]
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    tax_units:
+      main:
+        members: [grandparent, teen]
+      separate:
+        members: [parent, child]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 0
+
+# At 19 neither grandchild nor 16-year-old qualifies for care.
+- name: Grandchild aged 19 under court supervision
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, employment_income: 16000, person_id: 1}
+      parent: {age: 37, employment_income: 98000, person_id: 2, parent_1_id: 1}
+      teen: {age: 16, parent_1_id: 1}
+      child: {age: 19, childcare_hours_per_week: 40, parent_1_id: 2, is_under_court_supervision: true}
+    households:
+      main:
+        members: [grandparent, parent, teen, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [grandparent, parent, teen, child]
+        spm_unit_pre_subsidy_childcare_expenses: 10800
+    tax_units:
+      main:
+        members: [grandparent, teen]
+      separate:
+        members: [parent, child]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 0
+
+# $78,000 + $5,000 fits $89,456.55 for four. 12 x ($1,000 + $784 - $75 - $35).
+- name: Claimed student filing separately with parent earning 78000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 78000, person_id: 1}
+      student: {age: 20, employment_income: 5000, parent_1_id: 1, is_full_time_student: true, claimed_as_dependent_on_another_return: true}
+      young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      older: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, student, young, older]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, student, young, older]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, young, older]
+      separate:
+        members: [student]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 20088
+
+# $84,456.54 + $5,000 fits $89,456.55 for four. 12 x ($1,000 + $784 - $75 - $35).
+- name: Claimed student filing separately with parent earning 84456.54
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 84456.54, person_id: 1}
+      student: {age: 20, employment_income: 5000, parent_1_id: 1, is_full_time_student: true, claimed_as_dependent_on_another_return: true}
+      young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      older: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, student, young, older]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, student, young, older]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, young, older]
+      separate:
+        members: [student]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 20088
+
+# $84,456.55 + $5,000 fits $89,456.55 for four. 12 x ($1,000 + $784 - $75 - $35).
+- name: Claimed student filing separately with parent earning 84456.55
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 84456.55, person_id: 1}
+      student: {age: 20, employment_income: 5000, parent_1_id: 1, is_full_time_student: true, claimed_as_dependent_on_another_return: true}
+      young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      older: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, student, young, older]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, student, young, older]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, young, older]
+      separate:
+        members: [student]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 20088
+
+# $84,456.56 + $5,000 exceeds $89,456.55 but fits $92,711.20 from October. 3 x ($1,000 + $784 - $75 - $35).
+- name: Claimed student filing separately with parent earning 84456.56
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 84456.56, person_id: 1}
+      student: {age: 20, employment_income: 5000, parent_1_id: 1, is_full_time_student: true, claimed_as_dependent_on_another_return: true}
+      young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      older: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, student, young, older]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, student, young, older]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, young, older]
+      separate:
+        members: [student]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 5022
+
+# $78,000 exceeds even the October limit of $77,877.41 for three.
+- name: Independent student filing separately with parent earning 78000
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 78000, person_id: 1}
+      student: {age: 20, employment_income: 5000, parent_1_id: 1, is_full_time_student: true}
+      young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      older: {age: 9, childcare_hours_per_week: 20, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, student, young, older]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, student, young, older]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, young, older]
+      separate:
+        members: [student]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 0
+
+# $65,000 exceeds $60,830.45 even from October.
+- name: Absent second parent with resident parent earning 65000
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 65000, person_id: 1}
+      other: {age: 38, employment_income: 6000}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 2}
+    id_iccp: 0
+
+# $60,830.44 exceeds $56,253.85 but fits $60,830.45 from October. 3 x $925.
+- name: Absent second parent with resident parent earning 60830.44
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 60830.44, person_id: 1}
+      other: {age: 38, employment_income: 6000}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 2}
+    id_iccp: 2775
+
+# $60,830.45 exceeds $56,253.85 but fits $60,830.45 from October. 3 x $925.
+- name: Absent second parent with resident parent earning 60830.45
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 60830.45, person_id: 1}
+      other: {age: 38, employment_income: 6000}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 2}
+    id_iccp: 2775
+
+# $60,830.46 exceeds $60,830.45 even from October.
+- name: Absent second parent with resident parent earning 60830.46
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 60830.46, person_id: 1}
+      other: {age: 38, employment_income: 6000}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 2}
+    id_iccp: 0
+
+# $40,000 fits the two-person limit all year. 12 x ($1,000 - $75).
+- name: Partner with both parents identified
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 40000, person_id: 1}
+      other: {age: 38, employment_income: 36500}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11100
+
+# Only October to December qualify for three at $71,000. 3 x $925.
+- name: Unknown second parent
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 65000, person_id: 1}
+      other: {age: 38, employment_income: 6000}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 3}
+    id_iccp: 2775
+
+# Only October to December qualify for three at $71,000. 3 x $925.
+- name: Unmarried resident father
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 65000, person_id: 1}
+      other: {age: 38, employment_income: 6000, person_id: 99}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 3}
+    id_iccp: 2775
+
+# Only October to December qualify for three at $71,000. 3 x $925.
+- name: Stepfather filing separately
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 65000, person_id: 1}
+      other: {age: 38, employment_income: 6000}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+    marital_units:
+      main:
+        members: [parent, other]
+      separate:
+        members: [child]
+  output:
+    id_iccp_family_size: {2025-10: 3}
+    id_iccp: 2775
+
+# Only October to December qualify for three at $71,000. 3 x $925.
+- name: More own children than identified children
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 65000, person_id: 1}
+      other: {age: 38, employment_income: 6000, own_children_in_household: 1}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2025-10: 3}
+    id_iccp: 2775
+
+# $76,500 fits $77,877.41 only from October. 3 x $925.
+- name: Aunt and partner raising niece with absent parents
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 40000, person_id: 1}
+      other: {age: 38, employment_income: 36500}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 88, parent_2_id: 99}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 2775
+
+# $76,500 fits $89,456.55 for four. 12 x $925.
+- name: Partner named by his own child
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 40000, person_id: 1}
+      other: {age: 38, employment_income: 36500, person_id: 2}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+      older: {age: 8, parent_1_id: 2, parent_2_id: 88}
+    households:
+      main:
+        members: [parent, other, child, older]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child, older]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other, older]
+  output:
+    id_iccp_family_size: {2026-10: 4}
+    id_iccp: 11100
+
+# $50,000 fits the two-person limit all year. 12 x ($1,000 - $75).
+- name: Undocumented grandmother with parent earning 50000
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 50000, person_id: 1, parent_1_id: 2}
+      other: {age: 62, employment_income: 20000, person_id: 2, immigration_status: UNDOCUMENTED}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11100
+
+# $65,000 exceeds $63,043.62 even from October.
+- name: Undocumented grandmother with parent earning 65000
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 65000, person_id: 1, parent_1_id: 2}
+      other: {age: 62, employment_income: 5000, person_id: 2, immigration_status: UNDOCUMENTED}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 0
+
+# $65,000 exceeds $63,043.62 even from October.
+- name: Citizen grandmother with parent earning 65000
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 65000, person_id: 1, parent_1_id: 2}
+      other: {age: 62, employment_income: 5000, person_id: 2}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 0
+
+# $40,000 fits the two-person limit all year. 12 x ($1,000 - $75).
+- name: Retired grandmother with parent earning 40000
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 40000, person_id: 1, parent_1_id: 2}
+      other: {age: 62, social_security_retirement: 18000, person_id: 2}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11100
+
+# $50,000 fits the two-person limit all year. 12 x ($1,000 - $75).
+- name: Joint grandparents with parent earning 50000
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 50000, person_id: 1, parent_1_id: 2}
+      other: {age: 62, employment_income: 20000, person_id: 2}
+      child: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1}
+      grandfather: {age: 64, employment_income: 30000}
+    households:
+      main:
+        members: [parent, other, child, grandfather]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child, grandfather]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [parent, child]
+      separate:
+        members: [other, grandfather]
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11100
+
+# $70,000 fits $75,143.50 for three. 12 x $925.
+- name: Grandmother claims both generations
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 50000, person_id: 1, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+      other: {age: 62, employment_income: 20000, person_id: 2, tax_unit_role_input: HEAD}
+      child: {age: 3, childcare_hours_per_week: 40, tax_unit_role_input: DEPENDENT, parent_1_id: 1}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      main:
+        members: [other, parent, child]
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 11100
+
+# First has $65,000 above $60,830.45 for two. Second has $71,000 for three, 3 x $925.
+- name: Only first family supplies parent IDs
+  period: 2025
+  input:
+    people:
+      aparent: {age: 35, employment_income: 65000, person_id: 1}
+      aother: {age: 38, employment_income: 6000}
+      achild: {age: 3, childcare_hours_per_week: 40, parent_1_id: 1, parent_2_id: 99}
+      bparent: {age: 35, employment_income: 65000}
+      bother: {age: 38, employment_income: 6000}
+      bchild: {age: 3, childcare_hours_per_week: 40}
+    households:
+      amain:
+        members: [aparent, aother, achild]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      bmain:
+        members: [bparent, bother, bchild]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      amain:
+        members: [aparent, aother, achild]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+      bmain:
+        members: [bparent, bother, bchild]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      amain:
+        members: [aparent, achild]
+      aseparate:
+        members: [aother]
+      bmain:
+        members: [bparent, bchild]
+      bseparate:
+        members: [bother]
+  output:
+    id_iccp_family_size: {2025-10: [2, 3]}
+    id_iccp: [0, 2775]
+
+# First has $65,000 above $60,830.45 for two. Second has $71,000 for three, 3 x $925.
+- name: Only first family supplies outside family entry
+  period: 2025
+  input:
+    people:
+      aparent: {age: 35, employment_income: 65000}
+      aother: {age: 38, employment_income: 6000,
+        id_iccp_outside_family: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}}
+      achild: {age: 3, childcare_hours_per_week: 40}
+      bparent: {age: 35, employment_income: 65000}
+      bother: {age: 38, employment_income: 6000}
+      bchild: {age: 3, childcare_hours_per_week: 40}
+    households:
+      amain:
+        members: [aparent, aother, achild]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      bmain:
+        members: [bparent, bother, bchild]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      amain:
+        members: [aparent, aother, achild]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+      bmain:
+        members: [bparent, bother, bchild]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+        id_iccp_enrolled: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true,
+          2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true,
+          2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+    tax_units:
+      amain:
+        members: [aparent, achild]
+      aseparate:
+        members: [aother]
+      bmain:
+        members: [bparent, bchild]
+      bseparate:
+        members: [bother]
+  output:
+    id_iccp_family_size: {2025-10: [2, 3]}
+    id_iccp: [0, 2775]
+
+# $24,000 fits $37,870. 12 x ($1,000 - $50).
+- name: Ordinary applicant single parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 24000}
+      child: {age: 3, childcare_hours_per_week: 40}
+    households:
+      main:
+        members: [parent, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+  output:
+    id_iccp_family_size: {2026-10: 2}
+    id_iccp: 11400
+
+# $30,000 fits $47,810. 12 x ($1,000 - $50).
+- name: Ordinary applicant couple
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 15000}
+      other: {age: 38, employment_income: 15000}
+      child: {age: 3, childcare_hours_per_week: 40}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 11400
+
+# $30,000 fits $47,810. 12 x ($1,000 - $50).
+- name: Ordinary applicant couple with explicit defaults
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 15000,
+        person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0,
+        claimed_as_dependent_on_another_return: false, immigration_status: CITIZEN,
+        id_iccp_outside_family: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      other: {age: 38, employment_income: 15000,
+        person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0,
+        claimed_as_dependent_on_another_return: false, immigration_status: CITIZEN,
+        id_iccp_outside_family: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      child: {age: 3, childcare_hours_per_week: 40,
+        person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0,
+        claimed_as_dependent_on_another_return: false, immigration_status: CITIZEN,
+        id_iccp_outside_family: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+          2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+          2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+    households:
+      main:
+        members: [parent, other, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      main:
+        members: [parent, other, child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+  output:
+    id_iccp_family_size: {2026-10: 3}
+    id_iccp: 11400

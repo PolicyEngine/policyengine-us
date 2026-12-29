@@ -122,6 +122,7 @@ GROSS_INCOME_IN_RESOURCES = {
     # deduction, and neither net income total subtracts them.
     "gambling_winnings": "gambling_winnings",
     "ak_permanent_fund_dividend": "ak_permanent_fund_dividend",
+    "taxable_ak_energy_relief": "ak_energy_relief",
     "taxable_alimony_income": "alimony_income",
     "military_retirement_income": "military_retirement_income",
 }
@@ -158,11 +159,13 @@ CASH_PAYMENTS = [
     ("ca_la_infant_supplement", "household", "CA", 2026),
     ("co_denver_property_tax_relief", "spm_unit", "CO", 2026),
     ("ma_eaedc", "spm_unit", "MA", 2026),
+    ("ny_safety_net_assistance", "spm_unit", "NY", 2026),
     ("nj_property_tax_relief", "tax_unit", "NJ", 2026),
     ("ny_drive_clean_rebate", "household", "NY", 2026),
     # Property tax and rent refunds paid outside the income tax.
     ("co_ptc_rebate", "tax_unit", "CO", 2026),
     ("mn_homestead_credit_refund", "tax_unit", "MN", 2026),
+    ("mn_special_refund", "tax_unit", "MN", 2025),
     ("mt_property_tax_rebate", "tax_unit", "MT", 2024),
     ("nd_renters_refund", "tax_unit", "ND", 2026),
     ("pa_property_tax_or_rent_rebate", "tax_unit", "PA", 2026),
@@ -215,6 +218,8 @@ PROPERTY_TAX_CREDITS_IN_INCOME_TAX = {
 # instead of paying cash. Neither net income total subtracts property tax, so
 # neither counts them.
 PROPERTY_TAX_BILL_REDUCTIONS = {
+    "ar_homestead_property_tax_credit": "Ark. Code 26-26-1118(a)(1)(A): reduces "
+    "real property taxes assessed on the homestead",
     "dc_senior_disabled_property_tax_relief": "D.C. Code 47-863(b)(1): a "
     "deduction in computing real property tax liability",
     "in_blind_disabled_property_tax_credit": "IC 6-1.1-51.3-0.5: applied to "

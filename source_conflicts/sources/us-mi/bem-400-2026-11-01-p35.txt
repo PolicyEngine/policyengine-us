@@ -1,0 +1,8 @@
+Source: https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/400.pdf#page=35
+Retrieved: 2026-12-01
+Source PDF SHA-256: e28be703cd2b2081355b1c5ce672ce543ce07ffd18b7f1040d8d9378bcd94128
+Extraction: pdftotext -layout. Bridges Eligibility Manual 400, November 1, 2026, page 35.
+
+FIP, SDA, RCA
+
+Use the fair market value.

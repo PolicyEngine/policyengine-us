@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs_family_size import (
+    ccs_monthly_smi,
+)
 
 
 class tx_ccs_copay(Variable):
@@ -8,7 +11,7 @@ class tx_ccs_copay(Variable):
     label = "Texas Child Care Services (CCS) copayment"
     definition_period = MONTH
     reference = (
-        "https://www.law.cornell.edu/regulations/texas/40-Tex-Admin-Code-SS-809-19",
+        "https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=19",
         "https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy2025-psoc-chart-twc.pdf",
     )
     defined_for = "tx_ccs_eligible"
@@ -17,8 +20,8 @@ class tx_ccs_copay(Variable):
         p_copay = parameters(period).gov.states.tx.twc.ccs.copay
         p = p_copay.rate
 
-        income = spm_unit("tx_ccs_countable_income", period)
-        smi = spm_unit("hhs_smi", period)
+        income = max_(spm_unit("tx_ccs_countable_income", period), 0)
+        smi = ccs_monthly_smi(spm_unit, period, parameters)
         smi_ratio = where(smi > 0, income / smi, 0)
 
         eligible_children = spm_unit.sum(
@@ -56,4 +59,6 @@ class tx_ccs_copay(Variable):
         # Before TX3C, each Workforce Board set its own scale.
         region = spm_unit.household("tx_ccs_workforce_board_region", period)
         board_copay = spm_unit("tx_ccs_board_copay", period)
-        return where(p_copay.board.applies[region], board_copay, statewide_copay)
+        share = where(p_copay.board.applies[region], board_copay, statewide_copay)
+        # TWC waived the share of cost for every family in the spring of 2020.
+        return where(p_copay.waived, 0, share)

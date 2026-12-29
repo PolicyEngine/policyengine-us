@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class mn_ccap_activity_eligible(Variable):
@@ -7,19 +11,51 @@ class mn_ccap_activity_eligible(Variable):
     label = "Eligible for Minnesota CCAP based on authorized activity"
     definition_period = MONTH
     defined_for = StateCode.MN
+    documentation = (
+        "If another adult filing separately is the child's second parent, "
+        "enter the child's parent ids, the adult's own_children_in_household "
+        "or is_unmarried_partner_of_household_head."
+    )
     reference = (
+        # Minnesota family definition, subdivision 14.
+        "https://www.revisor.mn.gov/statutes/cite/142E.01",
         # Minn. Stat. 142E.12, subd. 1(b) — minimum weekly hours for an
         # employed caretaker (20).
         "https://www.revisor.mn.gov/statutes/cite/142E.12",
-        # Minn. Rules 3400.0040; CCAP Policy Manual 4.6.1 — activity
-        # requirements based on family composition.
-        "https://www.revisor.mn.gov/rules/3400.0040/",
+        # Minn. Rules 3400.0040, subp. 8(E) — continuing eligibility.
+        "https://www.revisor.mn.gov/rules/3400.0040/#rule.3400.0040.8.E",
+        "https://www.revisor.mn.gov/rules/3400.0175/#rule.3400.0175.2",
     )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.mn.dcyf.ccap.activity
         person = spm_unit.members
-        is_caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
+        year = period.this_year
+        filer = person("is_tax_unit_head_or_spouse", year)
+        child = person("mn_ccap_eligible_child", period)
+        # Section 5.3: a separate return may belong to a parent or spouse.
+        parent = is_parent_of_child_in_spm_unit(person, year, child)
+        caretaker = (filer & person.tax_unit.any(child)) | parent
+        caretaker |= person.marital_unit.any(caretaker)
+        caretaker |= person("is_unmarried_partner_of_household_head", year)
+        caretaker |= person("is_grandparent_raising_grandchild", year)
+
+        # Retain all filers unless every eligible child has a parent in
+        # this unit, a two-filer return or a head reporting own children.
+        first, second = co_resident_parent_indices(person, year)
+        units = spm_unit.members_entity_id
+        linked = ((first >= 0) & (units[first] == units)) | (
+            (second >= 0) & (units[second] == units)
+        )
+        head = person("is_tax_unit_head", year)
+        own_children = person("own_children_in_household", year)
+        known = (
+            linked
+            | (person.tax_unit.sum(filer) >= 2)
+            | person.tax_unit.any(head & (own_children > 0))
+        )
+        settled = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~known)
+        is_caretaker = where(settled, caretaker, filer)
         # Use the pre-labor-supply-response hours to avoid a circular
         # dependency in reform and microsimulation runs.
         hours_worked = person("weekly_hours_worked_before_lsr", period.this_year)
@@ -56,9 +92,31 @@ class mn_ccap_activity_eligible(Variable):
         # household flagged as homeless is treated as meeting the requirement for
         # the full period.
         is_homeless = spm_unit.household("is_homeless", period.this_year)
-        return (
-            on_mfip_or_dwp
-            | fallback
-            | is_homeless
-            | (no_inactive_caretaker & has_active_caretaker)
+        active = (
+            on_mfip_or_dwp | fallback | (no_inactive_caretaker & has_active_caretaker)
         )
+        if not parameters(
+            period
+        ).gov.states.mn.dcyf.ccap.certification_and_weekly_rules_in_effect:
+            return is_homeless | active
+        enrolled = spm_unit("mn_ccap_enrolled", period)
+        at_redetermination = spm_unit("mn_ccap_at_redetermination", period)
+        activity_end = spm_unit("mn_ccap_activity_end_date", period)
+        # Include the last month with any covered day. An end on the first
+        # day of a month leaves that month and the next two covered.
+        day_before_end = activity_end - np.timedelta64(1, "D")
+        first_uncovered_month = (
+            day_before_end.astype("datetime64[M]") + p.extended_eligibility_months + 1
+        )
+        month = np.datetime64(period.start.date, "M")
+        ended = activity_end.astype("datetime64[M]") <= month
+        search_ended = spm_unit("mn_ccap_job_search_ended", period)
+        continuing = (
+            enrolled
+            & ~search_ended
+            & ~at_redetermination
+            & (month < first_uncovered_month)
+        )
+        # A reported end of ALL activity supersedes annual work and study
+        # information and the presumption of participation in an MFIP plan.
+        return is_homeless | continuing | (~ended & active)

@@ -8,7 +8,7 @@
     state_code: ME
     me_tanf_income_eligible: true
     me_tanf_resources_eligible: true
-    is_demographic_tanf_eligible: true
+    age: 8
   output:
     me_tanf_eligible: true
 
@@ -18,7 +18,7 @@
     state_code: ME
     me_tanf_income_eligible: false
     me_tanf_resources_eligible: true
-    is_demographic_tanf_eligible: true
+    age: 8
   output:
     me_tanf_eligible: false
 
@@ -28,7 +28,7 @@
     state_code: ME
     me_tanf_income_eligible: true
     me_tanf_resources_eligible: false
-    is_demographic_tanf_eligible: true
+    age: 8
   output:
     me_tanf_eligible: false
 
@@ -38,7 +38,7 @@
     state_code: ME
     me_tanf_income_eligible: true
     me_tanf_resources_eligible: true
-    is_demographic_tanf_eligible: false
+    age: 22
   output:
     me_tanf_eligible: false
 
@@ -48,7 +48,7 @@
     state_code: ME
     me_tanf_income_eligible: false
     me_tanf_resources_eligible: false
-    is_demographic_tanf_eligible: false
+    age: 22
   output:
     me_tanf_eligible: false
 
@@ -67,7 +67,6 @@
         members: [person1, person2]
         me_tanf_income_eligible: true
         me_tanf_resources_eligible: true
-        is_demographic_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
@@ -92,7 +91,6 @@
         members: [person1, person2]
         me_tanf_income_eligible: true
         me_tanf_resources_eligible: true
-        is_demographic_tanf_eligible: true
     households:
       household:
         members: [person1, person2]
@@ -100,3 +98,74 @@
   output:
     # At least one citizen (child), so immigration eligible
     me_tanf_eligible: true
+
+- name: Pregnancy-only Maine TANF eligibility begins 90 days before the due date.
+  period: 2026-01
+  input:
+    people:
+      due_in_91_days:
+        age: 22
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: 7
+        me_tanf_expected_delivery_date: "2026-04-02"
+      due_in_90_days:
+        age: 22
+        immigration_status: CITIZEN
+        is_pregnant: true
+        current_pregnancy_month: 7
+        me_tanf_expected_delivery_date: "2026-04-01"
+      due_date_unspecified:
+        age: 22
+        immigration_status: CITIZEN
+        is_pregnant: true
+    spm_units:
+      early:
+        members: [due_in_91_days]
+      near_due_date:
+        members: [due_in_90_days]
+      unspecified:
+        members: [due_date_unspecified]
+    households:
+      early:
+        members: [due_in_91_days]
+        state_code: ME
+      near_due_date:
+        members: [due_in_90_days]
+        state_code: ME
+      unspecified:
+        members: [due_date_unspecified]
+        state_code: ME
+  output:
+    spm_units:
+      early:
+        # April 2 is 91 days after January 1. The unit has no child and receives $0.
+        me_tanf_eligible: false
+        me_tanf: 0
+      near_due_date:
+        # April 1 is exactly 90 days after January 1.
+        me_tanf_eligible: true
+      unspecified:
+        # No medically substantiated due date was supplied. The unit receives $0.
+        me_tanf_eligible: false
+        me_tanf: 0
+
+- name: The pregnant applicant must meet the immigration test.
+  period: 2026-01
+  input:
+    people:
+      applicant:
+        age: 30
+        is_pregnant: true
+        me_tanf_expected_delivery_date: "2026-04-01"
+        immigration_status: UNDOCUMENTED
+      other_adult: {age: 30, immigration_status: CITIZEN}
+    spm_units:
+      family: {members: [applicant, other_adult]}
+    households:
+      family: {members: [applicant, other_adult], state_code: ME}
+  output:
+    # The due date is 90 days away. Zero pregnant members pass the immigration test.
+    me_tanf_demographic_eligible: true
+    me_tanf_eligible: false
+    me_tanf: 0

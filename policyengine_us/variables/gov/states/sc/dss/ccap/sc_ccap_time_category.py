@@ -17,7 +17,9 @@ class sc_ccap_time_category(Variable):
     reference = "https://www.scchildcare.org/media/vwybydmg/child-care-scholarship-maximum-payments-allowed-ffy2023-pdf.pdf#page=1"
 
     def formula(person, period, parameters):
-        hours = person("childcare_hours_per_week", period.this_year)
+        hours = person("sc_ccap_weekly_care_hours", period)
+        protected_hours = person("sc_ccap_protected_care_hours", period)
+        hours = where(protected_hours > 0, max_(hours, protected_hours), hours)
         p = parameters(period).gov.states.sc.dss.ccap.time_category
         # Unknown hours retain full-time pricing, subject to Head Start below.
         standard_category = where(

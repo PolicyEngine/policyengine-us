@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
+    is_second_parent_of,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -29,8 +32,12 @@ class ga_tanf_is_child(Variable):
         # when claimed by a grandparent. A minor can still be a child in
         # their parent's case under Section 1205.
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        minor = person("monthly_age", period) < p.non_student
-        is_parent = person("is_parent", period.this_year)
+        minor = person("age_in_month", period) < p.non_student
+        # A partner on the return whom no entry names as a parent is one if a
+        # child lives with both parents and nobody else can be the second.
+        is_parent = person("is_parent", period.this_year) | is_second_parent_of(
+            person, period.this_year, minor
+        )
         return (parent_in_unit & minor) | (
             (parent_in_unit | tax_dependent) & ~is_parent
         )

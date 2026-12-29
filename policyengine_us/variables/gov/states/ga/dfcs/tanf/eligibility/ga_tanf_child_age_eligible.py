@@ -15,7 +15,7 @@ class ga_tanf_child_age_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # Section 1347 includes college. Assume satisfactory attendance
         # and that the family elects to include an eligible student.
         full_time = person("is_full_time_student", period.this_year)
