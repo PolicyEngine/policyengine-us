@@ -1257,6 +1257,30 @@ reason = "A return may use 2019's earned income for the credit of 2020 and 2021.
 until = "Core gives a formula a call of its own for this, or this row says why the read must stay."
 
 [[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/states/ma/dta/tcap/tafdc/income/deemed/ma_tafdc_teen_parent_own_unit.py"
+function = "ma_tafdc_teen_parent_own_unit.formula"
+finding = "own_unit.calculate('ma_tafdc_if_claimed', month)"
+reason = "106 CMR 704.320(B) lets a teen parent who lives with her parents have her own assistance unit or join theirs, and without a sibling the household takes the one that pays more. The formula works out TAFDC under each choice in a temporary copy in which this variable is fixed, and the call belongs to that copy."
+until = "The program has an entity of its own for an assistance unit, or core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/states/ma/dta/tcap/tafdc/income/deemed/ma_tafdc_teen_parent_own_unit.py"
+function = "ma_tafdc_teen_parent_own_unit.formula"
+finding = "parents_unit.calculate('ma_tafdc_if_claimed', month)"
+reason = "106 CMR 704.320(B) lets a teen parent who lives with her parents have her own assistance unit or join theirs, and without a sibling the household takes the one that pays more. The formula works out TAFDC under each choice in a temporary copy in which this variable is fixed, and the call belongs to that copy."
+until = "The program has an entity of its own for an assistance unit, or core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.population-calls"
+path = "policyengine_us/variables/gov/states/ma/dta/tcap/tafdc/income/deemed/ma_tafdc_teen_parent_own_unit.py"
+function = "ma_tafdc_teen_parent_own_unit.formula"
+finding = "parents_unit.calculate('ma_tafdc_eligible', period)"
+reason = "With a sibling, 106 CMR 704.320(B) puts the teen parent in her parents' assistance unit in each month that unit is eligible. Whether it is eligible is worked out in the temporary copy in which she is in that unit, and the call belongs to that copy."
+until = "The program has an entity of its own for an assistance unit, or core gives a formula a call of its own for this, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.parameters-argument"
 path = "policyengine_us/variables/gov/ed/pell_grant/_tax_year.py"
 function = "uses_earlier_year"

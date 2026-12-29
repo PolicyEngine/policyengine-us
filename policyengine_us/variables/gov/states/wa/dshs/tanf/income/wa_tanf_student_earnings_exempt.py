@@ -174,7 +174,7 @@ class wa_tanf_student_earnings_exempt(Variable):
         "count next to somebody on SSI if the family gets child support, unless the "
         "support is entered for a child and wa_tanf_is_new_applicant is true. And "
         "they stay exempt next to an undocumented person excluded for status. "
-        "They count next to someone still included, such as a DACA recipient, when "
+        "They count next to someone still included without a TANF or SFA status when "
         "the adults' income is below the difference between the payment standards "
         "with and without that person. Last, they count in a family in which a "
         "business loss lowers somebody's earnings."
