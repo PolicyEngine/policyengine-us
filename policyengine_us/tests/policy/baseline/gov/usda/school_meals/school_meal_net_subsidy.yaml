@@ -1779,3 +1779,43 @@
     # $10,000 + $15,000 + $15,000 qualifies from July for 90 * $6.22.
     school_meal_countable_income: [103_082.01, 71_558.01, 69_653, 40_000]
     school_meal_net_subsidy: [0, 0, 3_358.80, 559.80]
+
+- name: A Georgia family's supplied ratio leaves its neighbors on their own limits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult1: {age: 36}
+      child1: {age: 9}
+      adult2: {age: 36}
+      child2: {age: 9}
+      adult3: {age: 36}
+      child3: {age: 9}
+    spm_units:
+      first:
+        members: [adult1, child1]
+        school_meal_countable_income: 39_500
+        school_meal_fpg_ratio: 1.8
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+        snap: 0
+        tanf: 0
+      second:
+        members: [adult2, child2]
+        school_meal_countable_income: 39_500
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+        snap: 0
+        tanf: 0
+      third:
+        members: [adult3, child3]
+        school_meal_countable_income: 42_000
+        is_approved_for_free_or_reduced_price_school_meals: {2025: false}
+        snap: 0
+        tanf: 0
+    households:
+      h1: {members: [adult1, child1], state_code: GA}
+      h2: {members: [adult2, child2], state_code: GA}
+      h3: {members: [adult3, child3], state_code: GA}
+  output:
+    # 180% qualifies all year. $39,128 < $39,500 <= $40,034 qualifies
+    # from July. $42,000 exceeds both limits. Multiply 180, 90, 0 by $6.22.
+    school_meal_net_subsidy: [1_119.60, 559.80, 0]

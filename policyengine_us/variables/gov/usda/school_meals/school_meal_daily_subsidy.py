@@ -1,6 +1,6 @@
 from policyengine_core.enums import EnumArray
-from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
-    own_entries,
+from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
+    meal_input_mask,
 )
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.school_meals.is_school_meal_categorically_eligible import (
@@ -184,14 +184,10 @@ def _without_prior_approval(spm_unit, period):
     """
     name = "is_approved_for_free_or_reduced_price_school_meals"
     prior = period.last_year
-    if not has_input_for_period(spm_unit.simulation, name, prior):
-        return np.zeros(spm_unit.count, dtype=bool)
-    denied = ~spm_unit(name, prior)
-    entries = own_entries(spm_unit, name, [prior])
-    if entries is None:
-        return denied
-    # Core pads omitted booleans with False when a neighbor answers.
-    return denied & np.array([entry is not None for (entry,) in entries])
+    entered = meal_input_mask(spm_unit, name, prior)
+    if not entered.any():
+        return entered
+    return entered & ~spm_unit(name, prior)
 
 
 def school_meal_last_year_limits_share(spm_unit, period, parameters):
@@ -214,6 +210,8 @@ def school_meal_last_year_limits_share(spm_unit, period, parameters):
     if not changes_in_july.any():
         return None
     changes_in_july &= _without_prior_approval(spm_unit, period)
+    for name in SCHOOL_MEAL_GUIDELINES:
+        changes_in_july &= ~meal_input_mask(spm_unit, name, period)
     if (
         not changes_in_july.any()
         or school_meal_values_reform_changed(system, period)
@@ -223,7 +221,7 @@ def school_meal_last_year_limits_share(spm_unit, period, parameters):
         )
         or any(
             has_input_for_period(simulation, variable, period)
-            for variable in (*SUPPLIED_SCHOOL_MEAL_VALUES, *SCHOOL_MEAL_GUIDELINES)
+            for variable in SUPPLIED_SCHOOL_MEAL_VALUES
         )
     ):
         return None
@@ -296,8 +294,7 @@ class school_meal_daily_subsidy(Variable):
         "at the previous limits only with an explicit false prior-year "
         "is_approved_for_free_or_reduced_price_school_meals input. Prior "
         "approval or an unknown answer retains the annual tiers, as does a "
-        "supplied "
-        "poverty guideline or the ratio. "
+        "supplied poverty guideline or ratio. "
         "Units without schoolchildren retain their "
         "common per-child rate and receive no annual school-meal value."
     )

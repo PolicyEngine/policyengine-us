@@ -4,6 +4,36 @@ from policyengine_us.variables.gov.aca.eligibility.aca_fpg import (
     STATE_GROUPS_WITHOUT_GUIDELINE,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
+    own_entries,
+)
+
+
+def meal_input_mask(spm_unit, name, period):
+    """Distinguish an entered zero or False from Core's padding."""
+    if not has_input_for_period(spm_unit.simulation, name, period):
+        return np.zeros(spm_unit.count, dtype=bool)
+    entries = own_entries(spm_unit, name, [period])
+    if entries is None:
+        return np.ones(spm_unit.count, dtype=bool)
+    return np.array([entry is not None for (entry,) in entries])
+
+
+def current_guideline_and_ratio(spm_unit, period, parameters):
+    """Reconstruct missing rows when another unit overrides a guideline."""
+    ratio = spm_unit("school_meal_fpg_ratio", period)
+    guideline = spm_unit("school_meal_fpg", period)
+    supplied = meal_input_mask(spm_unit, "school_meal_fpg", period)
+    supplied_ratio = meal_input_mask(spm_unit, "school_meal_fpg_ratio", period)
+    missing = ~supplied & supplied.any()
+    if missing.any():
+        calculated = school_meal_fpg.formula(spm_unit, period, parameters)
+        guideline = where(missing, calculated.astype(guideline.dtype), guideline)
+    recalculate = ~supplied_ratio & (missing | supplied_ratio.any())
+    if recalculate.any():
+        income = spm_unit("school_meal_countable_income", period)
+        ratio = np.divide(income, guideline, out=ratio.copy(), where=recalculate)
+    return guideline, ratio
 
 
 def last_year_guideline_and_ratio(spm_unit, period, parameters):
@@ -52,5 +82,9 @@ class school_meal_fpg(Variable):
         state_group = spm_unit.household("state_group_str", period)
         in_territory = np.isin(state_group, STATE_GROUPS_WITHOUT_GUIDELINE)
         size = spm_unit("spm_unit_size", period)
+        supplied = meal_input_mask(spm_unit, "spm_unit_fpg", period)
+        if supplied.any() and not supplied.all():
+            calculated = fpg(size, state_group, period, parameters)
+            guideline = where(supplied, guideline, calculated)
         contiguous_guideline = fpg(size, CONTIGUOUS_STATE_GROUP, period, parameters)
         return where(in_territory, contiguous_guideline, guideline)

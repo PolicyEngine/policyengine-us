@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.usda.school_meals.school_meal_fpg import (
+    current_guideline_and_ratio,
     last_year_guideline_and_ratio,
 )
 
@@ -63,8 +64,7 @@ def compute_school_meal_tier(
     if last_year_limits:
         fpg, fpg_ratio = last_year_guideline_and_ratio(spm_unit, period, parameters)
     else:
-        fpg_ratio = spm_unit("school_meal_fpg_ratio", period)
-        fpg = spm_unit("school_meal_fpg", period)
+        fpg, fpg_ratio = current_guideline_and_ratio(spm_unit, period, parameters)
     p = parameters(period).gov.usda.school_meals
     p_income_limit = p.income.limit
     state = spm_unit.household("state_code_str", period)
