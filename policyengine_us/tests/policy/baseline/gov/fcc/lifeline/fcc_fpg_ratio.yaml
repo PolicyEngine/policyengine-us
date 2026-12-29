@@ -259,6 +259,6 @@
     # 20,000 + 26,000 + 1,500 = 47,500. 47,500 / 15,730.
     # Known gap: the rule of 2014 names Social Security payments as income, so
     # all 4,000 count, or 50,000 (47 CFR 54.400(f), 2014 edition). The model
-    # counts only the taxable part in every year.
+    # counts only the taxable part in every year except 2015.
     fcc_gross_income_person: [20_000, 27_500]
     fcc_fpg_ratio: 3.019708
