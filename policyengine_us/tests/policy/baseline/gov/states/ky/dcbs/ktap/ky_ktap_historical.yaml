@@ -1213,6 +1213,8 @@
         age: 40
       child:
         age: 16
+        ky_ktap_has_left_school:
+          2023-01: true
         ky_ktap_has_high_school_diploma:
           2023-02: true
     spm_units:

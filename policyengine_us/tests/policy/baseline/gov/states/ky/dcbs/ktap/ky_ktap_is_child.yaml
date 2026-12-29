@@ -27,7 +27,7 @@
   input:
     people:
       parent: {age: 40}
-      child: {age: 16, is_in_secondary_school: false}
+      child: {age: 16, ky_ktap_has_left_school: {2023-03: true}}
     spm_units: {family: {members: [parent, child]}}
     households: {home: {members: [parent, child], state_code: KY}}
   output:
