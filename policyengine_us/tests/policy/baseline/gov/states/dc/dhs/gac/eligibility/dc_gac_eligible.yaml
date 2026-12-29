@@ -92,9 +92,8 @@
     dc_gac_eligible: false
     dc_gac: 0
 
-- name: An eligible child with a disability raises the GAC resource limit
-  # $2,000 + $1,000 + $1,000 = $4,000 in child resources, below $4,500.
-  # $504 - $0 = $504. The caretaker's $1,000 is excluded.
+- name: A child on SSI is excluded even with assets below the higher limit
+  # DC Code § 4-205.15(e)(1) leaves zero eligible children, so 0 × $504 = $0.
   period: 2026-01
   input:
     people:
@@ -121,8 +120,8 @@
         members: [caretaker, child]
         state_code: DC
   output:
-    dc_gac_eligible: true
-    dc_gac: 504
+    dc_gac_eligible: false
+    dc_gac: 0
 
 - name: GAC pools eligible children's resources and excludes an ineligible child's disability
   # $2,000 + $2,000 = $4,000 in eligible child resources, above $3,000.
@@ -255,9 +254,8 @@
     dc_gac_eligible: true
     dc_gac: 629
 
-- name: A SNAP-disabled child at the higher limit across fiscal years
-  # $4,750 exceeds $4,500 in September and equals $4,750 in October.
-  # The October grant is $504 - $0 = $504 and counts as SNAP unearned income.
+- name: A child on SSI remains excluded across fiscal years
+  # Neither limit changes SSI exclusion. 0 × $504 = $0 for GAC and SNAP income.
   period: 2026-10
   input: &fy2027
     people:
@@ -266,16 +264,16 @@
         age: {2026: 10}
         is_tax_unit_dependent: {2026: true}
         is_related_to_head_or_spouse: {2026: false}
-        receives_ssi: true
+        receives_ssi: {2026-09: true, 2026-10: true}
         bank_account_assets: {2026: 4_750}
     spm_units:
       unit: {members: [caretaker, child]}
     households:
       household: {members: [caretaker, child], state_code: {2026: DC}}
   output:
-    dc_gac_eligible: {2026-09: false, 2026-10: true}
-    dc_gac: {2026-09: 0, 2026-10: 504}
-    snap_unearned_income: {2026-09: 0, 2026-10: 504}
+    dc_gac_eligible: {2026-09: false, 2026-10: false}
+    dc_gac: {2026-09: 0, 2026-10: 0}
+    snap_unearned_income: {2026-09: 0, 2026-10: 0}
 
 - name: A cent above the October 2026 higher limit
   # $4,750.01 exceeds $4,750, so the grant is $0.
@@ -348,15 +346,15 @@
     dc_gac_eligible: true
     dc_gac: 504
 
-- name: SNAP disability raises the resource limit even without generic disability
-  # $4,000 <= $4,500 and $504 - $0 = $504.
+- name: SSI excludes a child even without a disability entry
+  # No eligible child remains. 0 × $504 = $0.
   period: 2026-01
   input: &snap_disability
     <<: *fy2027
     people:
       caretaker: {age: 40, is_household_head: true}
       child: {<<: *gac_child, is_disabled: false, receives_ssi: true, bank_account_assets: 4_000}
-  output: {dc_gac_eligible: true, dc_gac: 504}
+  output: {dc_gac_eligible: false, dc_gac: 0}
 
 - name: Generic disability alone leaves the standard limit in place
   # $4,000 exceeds $3,000, so the grant is $0.
@@ -426,17 +424,19 @@
     bank_account_assets: {1999: 2_000.01}
   output: {dc_gac_eligible: false}
 
-- name: Disability starts qualifying for the higher resource limit in October 2002
-  # $2,500 exceeds $2,000 in September and falls below $3,000 in October.
+- name: SSI still excludes the only child when the higher limit begins in October 2002
+  # Zero eligible children in each month means no grant at either limit.
   period: 2002-10
   input:
     state_code: {2002: DC}
-    dc_gac_eligible_child: {2002-09: true, 2002-10: true}
+    dc_pap_eligible_child: {2002-09: true, 2002-10: true}
+    is_related_to_head_or_spouse: {2002: false}
+    age: {2002: 10}
     dc_gac_income_eligible: {2002-09: true, 2002-10: true}
     receives_ssi: {2002-09: true, 2002-10: true}
     bank_account_assets: {2002: 2_500}
   output:
-    dc_gac_eligible: {2002-09: false, 2002-10: true}
+    dc_gac_eligible: {2002-09: false, 2002-10: false}
 
 - name: The October 2013 amendment removes the historical graduation requirement
   # $0 <= $2,000. The 18-year-old head expects to finish after turning 19.

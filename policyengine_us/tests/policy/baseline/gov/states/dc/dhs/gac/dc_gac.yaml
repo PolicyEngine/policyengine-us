@@ -86,7 +86,7 @@
     dc_gac: 157.5
 
 - name: Disabled children at and above the October 2026 GAC resource limit
-  # Reported SSI establishes SNAP disability under 7 CFR 271.2 for the higher limit.
+  # SSDI of $100 × 12 = $1,200 a year qualifies under 7 CFR 271.2.
   period: 2026-10
   input:
     people:
@@ -96,7 +96,7 @@
       child_at_limit:
         age:
           2026: 10
-        receives_ssi: true
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
@@ -109,7 +109,7 @@
       child_over_limit:
         age:
           2026: 10
-        receives_ssi: true
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
@@ -138,7 +138,7 @@
     dc_gac: [504, 0]
 
 - name: Disabled child with $4,501 in savings across the October 2026 increase
-  # Reported SSI establishes SNAP disability under 7 CFR 271.2 for the higher limit.
+  # SSDI of $100 × 12 = $1,200 a year qualifies under 7 CFR 271.2.
   period: 2026-10
   input:
     people:
@@ -148,7 +148,7 @@
       child:
         age:
           2026: 10
-        receives_ssi: true
+        social_security_disability: {2026: 1_200}
         is_disabled:
           2026: true
         is_related_to_head_or_spouse:
