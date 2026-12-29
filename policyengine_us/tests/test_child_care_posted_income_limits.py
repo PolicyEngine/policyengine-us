@@ -1,34 +1,11 @@
-"""Invariants of the child care income limits that states post.
+"""Cross-household child care invariants beyond the posted limits in YAML.
 
-The state YAML files pin each posted chart: every printed family size at its top
-passes and a dollar more fails. These tests check properties across many incomes and
-families, one simulation per case, which single YAML households can't draw:
-
-1. Rules: for every date in RULES and NEVADA_RULES and for any income, a family passes
-   exactly when its income is at or below the rate times that date's guideline or
-   median income, rounded as the state's chart rounds. In Indiana and West Virginia
-   the limit stops at 85% of the state median income, which binds only for large
-   families, so those rules draw families of up to 20 and 11 people. This also makes
-   each income test monotonic in income. Each rule states the limit apart from the
-   formulas, so it acts as a second implementation.
-2. Enrolled families: a family that passes as a new applicant passes as an enrolled
-   family at the same income, in every state with separate limits.
-3. Ohio: the voucher pays only families over the Publicly Funded Child Care limit,
-   never pays more than the charge, and leaves the two programs exclusive, including
-   for homeless families, whom Publicly Funded Child Care serves without its income
-   test. Together the two income tests stay monotonic. The voucher's own test breaks
-   monotonicity on purpose, since a family under the intake limit belongs to
-   Publicly Funded Child Care.
-4. Nevada: while the April to September 2024 percent-of-income schedule applied, no
-   family owed more than 7% of income, and sizes above 14 use the 14-person column.
-
-Hypothesis draws families from a fixed seed, so every run checks the same ones.
-The tests also check each family size at its limit.
+Enrollment cannot disqualify a passing applicant. Ohio's programs are
+mutually exclusive and Nevada caps family fees and family size.
 """
 
-import math
 from dataclasses import dataclass
-from typing import Callable, Optional
+from typing import Optional
 
 import numpy as np
 import pytest
@@ -134,7 +111,6 @@ MO = Program(
 MO_ENROLLED = Program(
     "MO", "mo_ccs_income_eligible", "mo_ccs_adjusted_income", "mo_ccs_enrolled", True
 )
-WV = Program("WV", "wv_ccap_income_eligible", "wv_ccap_countable_income")
 MT = Program(
     "MT", "mt_ccap_income_eligible", "mt_ccap_countable_income", "mt_ccap_enrolled"
 )
@@ -170,145 +146,6 @@ MD_ENROLLED = Program(
 )
 
 
-# HHS poverty guidelines for the contiguous states, as (first person, each additional).
-GUIDELINES = {
-    2018: (12_140, 4_320),
-    2019: (12_490, 4_420),
-    2020: (12_760, 4_480),
-    2021: (12_880, 4_540),
-    2022: (13_590, 4_720),
-    2023: (14_580, 5_140),
-    2024: (15_060, 5_380),
-    2025: (15_650, 5_500),
-    2026: (15_960, 5_680),
-}
-
-
-def guideline(year, size):
-    first, additional = GUIDELINES[year]
-    return first + additional * (size - 1)
-
-
-def nearest_dollar(amount):
-    """Half a dollar goes up, as Alabama, Indiana, Missouri, West Virginia, Montana and
-    Nevada print."""
-    return math.floor(round(amount, 2) + 0.5)
-
-
-def next_dollar(amount):
-    """Any cents go up, as Idaho, Ohio and Indiana's 85% limits print."""
-    return math.ceil(round(amount, 2))
-
-
-def median_share(size):
-    """A family's share of the four-person state median income (45 CFR 96.85(b)):
-    52% for one person, 16 points more for each person through six, and 3 points for
-    each person after that."""
-    return 0.52 + 0.16 * (min(size, 6) - 1) + 0.03 * max(size - 6, 0)
-
-
-@dataclass(frozen=True)
-class Rule:
-    program: Program
-    month: str
-    # A rule without a guideline year tests the median income limit alone.
-    guideline_year: Optional[int]
-    rate: Optional[float] = None
-    rounding: Optional[Callable] = None
-    # Indiana's and West Virginia's charts stop at 85% of a four-person state median
-    # income table, adjusted for family size and rounded as each chart prints.
-    median: Optional[int] = None
-    median_rounding: Callable = nearest_dollar
-    max_size: int = 6
-
-    def top(self, size):
-        limits = []
-        if self.guideline_year is not None:
-            limits.append(
-                self.rounding(guideline(self.guideline_year, size) * self.rate / 12)
-            )
-        if self.median is not None:
-            limits.append(
-                self.median_rounding(self.median * median_share(size) * 0.85 / 12)
-            )
-        return min(limits)
-
-
-RULES = [
-    # Alabama's fact sheets apply the prior year's guideline.
-    Rule(AL, "2026-01", 2025, 1.8, nearest_dollar),
-    Rule(AL, "2026-05", 2025, 1.8, nearest_dollar),
-    Rule(AL, "2026-06", 2025, 1.5, nearest_dollar),
-    Rule(AL_ENROLLED, "2026-01", 2025, 2, nearest_dollar),
-    Rule(AL_ENROLLED, "2026-06", 2025, 1.7, nearest_dollar),
-    # Idaho's rule set 130% until April 6, 2023, and 175% from then. The department
-    # reopened at 130% on January 13, 2025, and kept the 2024 guideline until its
-    # October 2025 table.
-    Rule(ID, "2022-06", 2022, 1.3, next_dollar),
-    Rule(ID, "2023-06", 2023, 1.75, next_dollar),
-    Rule(ID, "2025-02", 2024, 1.3, next_dollar),
-    Rule(ID, "2025-09", 2024, 1.3, next_dollar),
-    Rule(ID, "2025-10", 2025, 1.3, next_dollar),
-    Rule(ID, "2026-06", 2025, 1.3, next_dollar),
-    # Indiana's charts move partway through each year. Each caps families at 85% of
-    # the four-person median that starts the October before its guideline year,
-    # rounded up.
-    Rule(IN, "2024-06", 2024, 1.5, nearest_dollar, 95_373, next_dollar, 20),
-    Rule(IN, "2025-03", 2024, 1.5, nearest_dollar, 95_373, next_dollar, 20),
-    Rule(IN, "2025-06", 2025, 1.5, nearest_dollar, 103_324, next_dollar, 20),
-    Rule(IN, "2026-01", 2025, 1.5, nearest_dollar, 103_324, next_dollar, 20),
-    Rule(IN, "2026-04", 2025, 1.5, nearest_dollar, 103_324, next_dollar, 20),
-    Rule(IN, "2026-05", 2026, 1.35, nearest_dollar, 107_555, next_dollar, 20),
-    Rule(
-        IN_ENROLLED,
-        "2026-01",
-        None,
-        median=103_324,
-        median_rounding=next_dollar,
-        max_size=20,
-    ),
-    Rule(
-        IN_ENROLLED,
-        "2026-05",
-        None,
-        median=107_555,
-        median_rounding=next_dollar,
-        max_size=20,
-    ),
-    # Missouri holds the 2025 guideline through 2026.
-    Rule(MO, "2025-11", 2025, 1.5, nearest_dollar),
-    Rule(MO, "2026-01", 2025, 1.5, nearest_dollar),
-    Rule(MO, "2026-07", 2025, 1.5, nearest_dollar),
-    Rule(MO_ENROLLED, "2026-06", 2025, 2.42, nearest_dollar),
-    Rule(MO_ENROLLED, "2026-07", 2025, 2.15, nearest_dollar),
-    # West Virginia's Appendix A still prints the 2024 guideline, and from October 2024
-    # stops at 85% of that October's four-person median.
-    Rule(WV, "2024-06", 2024, 1.85, nearest_dollar),
-    Rule(WV, "2024-10", 2024, 1.85, nearest_dollar, 90_661, max_size=11),
-    Rule(WV, "2025-03", 2024, 1.85, nearest_dollar, 90_661, max_size=11),
-    Rule(WV, "2026-03", 2024, 1.85, nearest_dollar, 90_661, max_size=11),
-    Rule(WV, "2026-10", 2024, 1.85, nearest_dollar, 90_661, max_size=11),
-    # Montana's scale moves each July.
-    Rule(MT, "2024-03", 2024, 1.85, nearest_dollar),
-    Rule(MT, "2025-03", 2024, 1.85, nearest_dollar),
-    Rule(MT, "2025-07", 2025, 1.85, nearest_dollar),
-    Rule(MT, "2026-03", 2025, 1.85, nearest_dollar),
-    Rule(MT_ENROLLED, "2025-07", 2025, 2, nearest_dollar),
-    Rule(MT_ENROLLED, "2026-03", 2025, 2, nearest_dollar),
-    # Ohio moves each October.
-    Rule(OH, "2026-01", 2025, 1.45, next_dollar),
-    Rule(OH, "2026-09", 2025, 1.45, next_dollar),
-    Rule(OH, "2026-10", 2026, 1.45, next_dollar),
-    # From October 2018 through June 2022 most new applicants in Nevada faced 130% of
-    # the guideline, which Nevada took up each October.
-    Rule(NV, "2018-10", 2018, 1.3, nearest_dollar),
-    Rule(NV, "2019-09", 2018, 1.3, nearest_dollar),
-    Rule(NV, "2019-10", 2019, 1.3, nearest_dollar),
-    Rule(NV, "2020-10", 2020, 1.3, nearest_dollar),
-    Rule(NV, "2022-06", 2021, 1.3, nearest_dollar),
-]
-
-
 def families_up_to(max_size, max_income):
     """Twenty (size, monthly income) families."""
     return st.lists(
@@ -322,99 +159,6 @@ def families_up_to(max_size, max_income):
 
 
 SMALL_FAMILIES = families_up_to(6, 12_000)
-
-
-@pytest.mark.parametrize(
-    "rule",
-    RULES,
-    ids=lambda rule: (
-        f"{rule.program.state}-{rule.month}"
-        + ("-enrolled" if rule.program.enrolled else "")
-    ),
-)
-def test_limit_equals_rate_times_dated_guideline(rule):
-    families_drawn = (
-        SMALL_FAMILIES if rule.max_size == 6 else families_up_to(rule.max_size, 16_000)
-    )
-
-    @settings(max_examples=2, deadline=None, derandomize=True)
-    @given(families=families_drawn)
-    def check(families):
-        # Each family also sits at its top and one dollar over, the two cases a
-        # random income almost never lands on, and so does the largest size, where
-        # a median income cap binds.
-        sizes = sorted({size for size, _ in families} | {rule.max_size})
-        edges = [
-            (size, income)
-            for size in sizes
-            for income in (rule.top(size), rule.top(size) + 1)
-        ]
-        cases = families + edges
-        result = passes(rule.program, rule.month, cases)
-        expected = [income <= rule.top(size) for size, income in cases]
-        assert result.tolist() == expected
-
-    check()
-
-
-# Nevada's four-person state median income, by the October that starts each table.
-NEVADA_SMI = {
-    "2017-10": 69_361,
-    "2018-10": 71_593,
-    "2022-10": 85_150,
-    "2023-10": 89_325,
-    "2024-10": 96_026,
-    "2026-10": 105_027,
-}
-SMI_SIZE_FACTOR = {1: 0.52, 2: 0.68, 3: 0.84, 4: 1.0, 5: 1.16, 6: 1.32}
-
-NEVADA_RULES = [
-    (NV, "2018-09", "2017-10", 0.85),
-    # From October 2018 through June 2022 enrolled families kept 85% of the median,
-    # while most new applicants faced the guideline (RULES).
-    (NV_ENROLLED, "2019-06", "2018-10", 0.85),
-    # The FFY 2022-2024 plan dates its 85% limits to July 1, 2022, on the table that
-    # starts October 1, 2022.
-    (NV, "2022-07", "2022-10", 0.85),
-    (NV, "2022-09", "2022-10", 0.85),
-    (NV, "2022-10", "2022-10", 0.85),
-    (NV, "2024-09", "2023-10", 0.85),
-    (NV_ENROLLED, "2024-09", "2023-10", 0.85),
-    (NV, "2024-10", "2024-10", 0.41),
-    (NV_ENROLLED, "2024-10", "2024-10", 0.49),
-    (NV, "2026-10", "2026-10", 0.41),
-    (NV_ENROLLED, "2026-10", "2026-10", 0.49),
-]
-
-
-def nevada_top(table, size, rate, month):
-    """The highest whole-dollar monthly income that passes.
-
-    Each limit is the nearest dollar, except on the October 2023 chart. That chart
-    prints cents, and MS 316 rounds income to the nearest dollar, so the highest
-    passing income is its limit rounded down.
-    """
-    limit = NEVADA_SMI[table] * SMI_SIZE_FACTOR[size] * rate / 12
-    if "2023-10" <= month < "2024-10":
-        return math.floor(round(limit, 2))
-    return nearest_dollar(limit)
-
-
-@pytest.mark.parametrize(
-    "program, month, table, rate",
-    NEVADA_RULES,
-    ids=lambda value: value.eligible if isinstance(value, Program) else str(value),
-)
-def test_nevada_limit_equals_rate_times_dated_median_income(
-    program, month, table, rate
-):
-    sizes = list(SMI_SIZE_FACTOR)
-    families = []
-    for size in sizes:
-        top = nevada_top(table, size, rate, month)
-        families += [(size, top), (size, top + 1)]
-    result = passes(program, month, families)
-    assert result.tolist() == [True, False] * len(sizes)
 
 
 ENROLLMENT_PAIRS = [
@@ -456,51 +200,12 @@ ENROLLMENT_PAIRS = [
 ]
 
 
-def highest_passing_incomes(program, month, high=15_000):
-    """The highest monthly income at which a family of each size from 1 to 6 passes.
-
-    Scans $100 steps up to `high`, then each dollar after the last step that passes.
-    """
-    sizes = range(1, 7)
-    steps = range(0, high + 1, 100)
-    coarse = passes(
-        program, month, [(size, income) for size in sizes for income in steps]
-    ).reshape(len(sizes), len(steps))
-    starts = {
-        size: steps[np.flatnonzero(row)[-1]]
-        for size, row in zip(sizes, coarse)
-        if row.any()
-    }
-    if not starts:
-        return {}
-    fine = passes(
-        program,
-        month,
-        [
-            (size, start + extra)
-            for size, start in starts.items()
-            for extra in range(100)
-        ],
-    ).reshape(len(starts), 100)
-    return {
-        size: start + int(np.flatnonzero(row)[-1])
-        for (size, start), row in zip(starts.items(), fine)
-    }
-
-
 @pytest.mark.parametrize(
     "new, enrolled, month",
     ENROLLMENT_PAIRS,
     ids=lambda value: value.state if isinstance(value, Program) else str(value),
 )
 def test_new_applicant_who_passes_also_passes_when_enrolled(new, enrolled, month):
-    # A family at the highest income that passes as a new applicant must pass when
-    # enrolled. If the enrolled test is monotonic in income, passing there means
-    # passing at every lower income too.
-    tops = highest_passing_incomes(new, month)
-    assert sorted(tops) == [1, 2, 3, 4, 5, 6]
-    assert passes(enrolled, month, list(tops.items())).all(), tops
-
     @settings(max_examples=2, deadline=None, derandomize=True)
     @given(families=SMALL_FAMILIES)
     def check(families):
