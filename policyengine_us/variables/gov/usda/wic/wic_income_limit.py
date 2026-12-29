@@ -8,10 +8,17 @@ def wic_economic_unit_size(spm_unit, period, infant_age_limit=None):
     foster_child = person("ga_wic_foster_child", period)
     pregnancies = person("current_pregnancies", period.this_year)
     if infant_age_limit is not None:
+        # A positive month supplies timing for this person's annual count.
+        # A calendar of zeros alone leaves the annual fallback in place.
+        has_months = np.zeros(person.count, dtype=bool)
+        for month in period.this_year.get_subperiods(MONTH):
+            has_months |= person("current_pregnancy_month", month) > 0
+        active = wic_pregnancy_month(person, period)
+        pregnancies = where(has_months & ~active, 0, pregnancies)
         # An infant already in the annual unit stands for the expected child.
         infant = person("age", period.this_year) < infant_age_limit
         counted = spm_unit.any(infant & ~person("is_in_foster_care", period))
-        expected = (pregnancies == 0) & wic_pregnancy_month(person, period)
+        expected = (pregnancies == 0) & active
         pregnancies = pregnancies + (expected & ~spm_unit.project(counted))
     return max_(
         1,

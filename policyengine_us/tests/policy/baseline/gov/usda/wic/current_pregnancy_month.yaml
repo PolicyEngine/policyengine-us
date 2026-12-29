@@ -855,3 +855,33 @@
       mother:
         wic_category: {2026-02: POSTPARTUM, 2026-07: POSTPARTUM, 2026-08: NONE}
         wic: {2026-08: 0}
+
+- name: Only the woman with positive months loses the annual count
+  # At 35,000 only January P pays 48 + 28.12 x 325.252 / 247.867.
+  # Zeros alone leave the other woman's two-person limit intact.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 32, is_female: true, employment_income: 35000, medicaid_enrolled: false, current_pregnancies: 1, current_pregnancy_month: {2026-01: 1, 2026-02: 0}}
+      second: {age: 32, is_female: true, employment_income: 35000, medicaid_enrolled: false, current_pregnancies: 1, current_pregnancy_month: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+    tax_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    families:
+      one: {members: [first]}
+      two: {members: [second]}
+    spm_units:
+      one: {members: [first], snap: 0, tanf: 0}
+      two: {members: [second], snap: 0, tanf: 0}
+    households:
+      one: {members: [first], state_code: OR}
+      two: {members: [second], state_code: OR}
+  output:
+    wic_income_limit:
+      2026-01: [39_128, 39_128]
+      2026-02: [28_953, 39_128]
+      2026-07: [29_526, 40_034]
+    people:
+      first:
+        wic: 84.90
