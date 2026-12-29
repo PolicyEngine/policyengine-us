@@ -2139,7 +2139,6 @@ until = "The function checks a part's result after it is calculated (https://git
 [[include.exception]]
 rule = "core.usage.swapped-functions"
 path = "policyengine_us/variables/gov/irs/credits/cdcc/min_head_spouse_earned.py"
-function = "<module>"
 finding = "SimulationBuilder.finalize_variables_init"
 reason = "When only some tax units entered the earnings of the head, of the spouse, or the lower of the two for a year, it records which ones did, and the amounts. It doesn't store such an entry of the lower of the two as an input, so that its formula still calculates the other tax units."
 until = "Core records for which people or groups a value was supplied, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
