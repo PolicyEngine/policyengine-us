@@ -18,7 +18,7 @@ def family_receives_tanf(spm_unit, period):
 class ks_tanf_withheld_snap_eligible(Variable):
     value_type = bool
     entity = SPMUnit
-    label = "Kansas SNAP household covered by withheld TANF or SSI"
+    label = "Kansas SNAP members covered by withheld TANF or SSI"
     definition_period = MONTH
     defined_for = StateCode.KS
     reference = (
@@ -32,6 +32,8 @@ class ks_tanf_withheld_snap_eligible(Variable):
             person("ks_tanf_is_monthly_assistance_unit_member", period)
             | (person("ssi", period) > 0)
             | person("receives_ssi", period)
+            # KEESM 2143.4 excludes these people from non-financial tests.
+            | person("is_snap_excluded_member", period)
         )
         return spm_unit("ks_tanf_payment_withheld", period) & spm_unit.all(covered)
 

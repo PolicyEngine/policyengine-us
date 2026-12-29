@@ -50,7 +50,12 @@ class meets_snap_non_parent_student_exception(Variable):
         # family whose grant is withheld under $10 is "a recipient of aid for
         # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)).
         tanf = person("tanf_person", year)
-        receipt = ["receives_tanf", "ca_calworks_receives_aid_with_take_up"]
+        # K.A.R. 30-4-140(a)(2) also continues Kansas recipient status.
+        receipt = [
+            "receives_tanf",
+            "ca_calworks_receives_aid_with_take_up",
+            "ks_tanf_payment_withheld",
+        ]
         receives_tanf = (tanf > 0) | (add(person.spm_unit, year, receipt) > 0)
 
         return (

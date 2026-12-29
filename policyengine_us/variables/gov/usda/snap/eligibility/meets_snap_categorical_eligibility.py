@@ -201,12 +201,16 @@ class meets_snap_categorical_eligibility(Variable):
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
         # KEESM 2510(1): a paid or reported Kansas grant covers only its
-        # monthly assistance unit. Everyone else must receive SSI.
+        # monthly assistance unit. KEESM 2143.4 leaves excluded SNAP
+        # members out of this non-financial test.
         kansas = spm_unit.household("state_code", period.this_year) == StateCode.KS
         if kansas.any():
             member = person("ks_tanf_is_monthly_assistance_unit_member", period)
             without_cash = without_cash | (
-                kansas & spm_unit.any(~member & ~receives_ssi)
+                kansas
+                & spm_unit.any(
+                    ~member & ~receives_ssi & ~person("is_snap_excluded_member", period)
+                )
             )
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters

@@ -179,3 +179,28 @@
     # The $9 grant escapes the minimum only before August 18.
     ks_tanf: 0
     ks_tanf_payment_withheld: true
+
+- name: A withheld $9 grant keeps the student exception for SNAP
+  period: 2026-06
+  input:
+    people:
+      parent:
+        age: {2026: 32}
+        immigration_status_str: {2026: CITIZEN}
+        is_tax_unit_head: {2026: true}
+        is_full_time_college_student: {2026: true}
+      child1:
+        age: {2026: 13}
+        immigration_status_str: {2026: CITIZEN}
+        is_tax_unit_dependent: {2026: true}
+        social_security_survivors: {2026: 3600}
+    tax_units:
+      family: {members: [parent, child1]}
+    spm_units:
+      family: {members: [parent, child1]}
+    households:
+      family: {members: [parent, child1], state_code: {2026: KS}, county: {2026: ALLEN_COUNTY_KS}}
+  output:
+    ks_tanf_payment_withheld: true
+    # Two people qualify, so SNAP pays $546 - $28.
+    snap: 518
