@@ -24,7 +24,10 @@ class va_eap_countable_income(Variable):
         "prior month's income. If va_eap_last_fall_known is true, last year's income "
         "and twelve times last October's SSI count, and each member's monthly total "
         "is rounded to whole dollars. Otherwise the benefit year's income stands in, "
-        "without that rounding. The weekly and biweekly conversions, roomer and "
+        "with the same C.5.a rounding from the first fall after the May 2025 "
+        "income source rules. This governs both the 22VAC40-680-20 income test "
+        "and -30 points, without changing the annual cooling proxy. "
+        "The weekly and biweekly conversions, roomer and "
         "boarder profit rules and the other exemptions without an input are not "
         "modeled."
     )
@@ -38,7 +41,14 @@ class va_eap_countable_income(Variable):
 
     def formula(spm_unit, period, parameters):
         disabled = spm_unit.members("va_eap_disabled", period)
-        income = va_eap_income_after_deductions(spm_unit, period, parameters, disabled)
+        # The income source parameters cite C.5.a from May 2025.
+        income = va_eap_income_after_deductions(
+            spm_unit,
+            period,
+            parameters,
+            disabled,
+            round_monthly=period.last_year.start.year >= 2025,
+        )
         last_fall_known = spm_unit("va_eap_last_fall_known", period)
         if not last_fall_known.any():
             return income
@@ -59,7 +69,13 @@ def _cents(amount):
 
 
 def va_eap_income_after_deductions(
-    spm_unit, period, parameters, disabled, income_month=None, as_stored=False
+    spm_unit,
+    period,
+    parameters,
+    disabled,
+    income_month=None,
+    as_stored=False,
+    round_monthly=False,
 ):
     # With income_month, that month's SSI and a twelfth of its year's other income
     # count, in whole dollars, times twelve. as_stored skips the rounding to cents.
@@ -94,7 +110,7 @@ def va_eap_income_after_deductions(
         # their months.
         unearned = unearned + received(source)
     member_income = adult_earned + unearned
-    if income_month is not None:
+    if income_month is not None or round_monthly:
         # Manual C.5.a: "Each household member's total monthly income is
         # rounded to the nearest dollar amount", and fifty cents round up.
         monthly_income = cents(member_income) / MONTHS_IN_YEAR
