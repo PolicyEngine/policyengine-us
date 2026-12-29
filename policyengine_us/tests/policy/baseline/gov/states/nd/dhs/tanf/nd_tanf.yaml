@@ -1745,3 +1745,55 @@
   output:
     # 6 * $410 + 3 * $311 + 3 * $246 + 9 * $150.
     nd_tanf: 5_481
+
+- name: A yearly default leaves April as the only month without CCAP
+  period: 2026-04
+  input:
+    <<: *nd_no_answer
+    spm_units:
+      family:
+        <<: *nd_bill_of_120
+        nd_tanf_ccap_pays_for_care: {2026: NOT_STATED, 2026-04: PAYS_NOTHING}
+  output:
+    # $739 - $365 + $120 in April only. CCAP covers 11 * $120.
+    nd_tanf: {2026-04: 494, 2026-05: 374}
+    nd_child_care_subsidies: {2026: 1_320}
+
+- name: Yearly CCAP answers and defaults are separate for each family
+  period: 2026-04
+  input: &nd_mixed_year
+    people: *nd_three_families
+    tax_units: *nd_three_returns
+    households: *nd_three_homes
+    spm_units:
+      april: &nd_april_only
+        <<: *nd_bill_of_120
+        members: [parent1, child1]
+        nd_tanf_ccap_pays_for_care: {2026-04: PAYS_NOTHING, 2026: NOT_STATED}
+      never: &nd_never
+        <<: *nd_bill_of_120
+        members: [parent2, child2]
+        nd_tanf_ccap_pays_for_care: {2026: PAYS_NOTHING}
+      modeled: &nd_modeled
+        <<: *nd_bill_of_120
+        members: [parent3, child3]
+        nd_tanf_ccap_pays_for_care: {2026: NOT_STATED}
+  output:
+    nd_child_care_subsidies: {2026: [1_320, 0, 1_440]}
+    nd_tanf:
+      2026-04: [494, 494, 374]
+      2026-05: [374, 494, 374]
+
+- name: Reversing the families leaves each CCAP answer with its family
+  period: 2026-04
+  input:
+    <<: *nd_mixed_year
+    spm_units:
+      modeled: *nd_modeled
+      never: *nd_never
+      april: *nd_april_only
+  output:
+    nd_child_care_subsidies: {2026: [1_440, 0, 1_320]}
+    nd_tanf:
+      2026-04: [374, 494, 494]
+      2026-05: [374, 494, 374]
