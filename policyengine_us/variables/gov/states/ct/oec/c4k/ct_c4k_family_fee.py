@@ -3,7 +3,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_countable_income import (
-    ct_c4k_countable_income,
+    countable_income as countable_income_of,
 )
 from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_smi import (
     income_cents,
@@ -76,9 +76,7 @@ class ct_c4k_family_fee(Variable):
                 direct_zero = entered_zero(spm_unit, assessment)
                 recover = (income == 0) & ~direct_zero
                 if np.any(recover):
-                    calculated = ct_c4k_countable_income.formula(
-                        spm_unit, assessment, parameters
-                    )
+                    calculated = countable_income_of(spm_unit, assessment, parameters)
                     income = where(recover, calculated, income)
             assessed_fee = assessed_family_fee(
                 spm_unit, assessment, standard, scale, countable_income=income
