@@ -8,7 +8,7 @@ class la_liheap_cooling_eligible(Variable):
     label = "Louisiana LIHEAP regular cooling eligibility"
     defined_for = StateCode.LA
     reference = (
-        # PDF pages 33, 41, 43, 46-47
+        # PDF pages 33, 41-43, 46-47
         "https://www.lhc.la.gov/hubfs/Document%20Libraries/Energy%20Assistance/Louisiana%20LIHEAP%20Service%20Delivery%20Guide%20-%20FINAL%20-%20Effective%20April%201%2c%202026.pdf#page=33",
         # PDF pages 11-12
         "https://liheapch.acf.gov/docs/2026/state-plans/LA_Plan_2026.pdf#page=11",
@@ -19,19 +19,45 @@ class la_liheap_cooling_eligible(Variable):
         income_eligible = spm_unit("la_liheap_income_eligible", period)
         # Vulnerability: responsibility for heating and cooling costs, or energy
         # costs included in the rent (Section 3.6 E; plan section 3.3).
-        # Requiring has_cooling_expense from a household that pays its own
-        # bills is a PolicyEngine convention of the cooling programs; no
-        # Louisiana text asks for a cost separate from the energy bill.
+        # An electric bill shows that responsibility without a separate cooling
+        # cost (Section 3.6 E.1, page 41).
         utilities_in_rent = ~spm_unit.household("tenant_pays_utilities", period) & (
             add(spm_unit, period, ["rent"]) > 0
         )
-        responsible = spm_unit("has_cooling_expense", period) | utilities_in_rent
         # As for heating, a subsidized household needs a positive total energy
         # cost: a cooling utility allowance greater than the bill makes it
         # ineligible (Section 4.1 C.1), and an allowance equal to the bill
         # leaves no excess energy charge (Section 3.6 E.1).
         subsidized = spm_unit("receives_housing_assistance", period) | (
             spm_unit.household("is_in_public_housing", period)
+        )
+        # hud_utility_allowance has no Louisiana schedule and is zero unless
+        # supplied. Without one, a subsidized household's bill may be covered by
+        # an allowance that the model does not know, so it does not count alone.
+        # Section 4.1 C.1 (page 46) compares the allowance with the bill of the
+        # same utility, so other fuel bills do not help to pass. It exempts
+        # applicants aged 60 or older. The model does not know who applies, so
+        # when a counted member is 60 or older and another adult is younger,
+        # the bill does not count alone (issue 13431). An older member whose
+        # immigration status is not eligible cannot give the exemption, so the
+        # allowance is compared with the bill there.
+        p = parameters(period).gov.states.la.lhc.liheap
+        person = spm_unit.members
+        age = person("age", period)
+        older = spm_unit.any(
+            person("is_citizen_or_legal_immigrant", period) & (age >= p.elderly_age)
+        )
+        younger_adult = spm_unit.any(person("is_adult", period) & (age < p.elderly_age))
+        bill = spm_unit("pre_subsidy_electricity_expense", period)
+        allowance = spm_unit.household("hud_utility_allowance", period)
+        passes_allowance_test = where(older, ~younger_adult, allowance < bill)
+        pays_electric_bill = (bill > 0) & (
+            ~subsidized | ((allowance > 0) & passes_allowance_test)
+        )
+        responsible = (
+            spm_unit("has_cooling_expense", period)
+            | pays_electric_bill
+            | utilities_in_rent
         )
         energy_cost_eligible = ~subsidized | (
             spm_unit("la_liheap_energy_cost", period) > 0

@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
+    _ssi_monthly_joint_claim,
 )
 
 
@@ -31,7 +32,7 @@ class ma_maximum_state_supplement(Variable):
     defined_for = "is_ssi_eligible"
 
     def formula(person, period, parameters):
-        joint_claim = person("ssi_claim_is_joint", period.this_year)
+        joint_claim = _ssi_monthly_joint_claim(person, period)
         claim_size = where(joint_claim, "2", "1")
         rate = _ma_state_supplement_rate(person, period, parameters, claim_size)
 

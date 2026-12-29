@@ -16,6 +16,31 @@ def filers(person, period):
     return person("is_tax_unit_head", period) | person("is_tax_unit_spouse", period)
 
 
+def filers_share_marital_unit(person, period):
+    """Whether a marital unit holds two filers, who are then spouses.
+
+    Their children can stand in the same unit: some callers put the whole family
+    into one.
+    """
+    return person.marital_unit.sum(filers(person, period)) == 2
+
+
+def can_claim_shared_children(person, period):
+    """A spouse can be a stepparent. Otherwise one possible child suffices."""
+    dependent = person("is_tax_unit_dependent", period)
+    first = person("parent_1_id", period)
+    second = person("parent_2_id", period)
+    unknown_parent = (first == 0) | (second == 0) | (first == second)
+    named = np.zeros(person.count, dtype=bool)
+    for parent in tax_unit_parent_indices(person, period):
+        named[parent[dependent & (parent >= 0)]] = True
+    return (
+        filers_share_marital_unit(person, period)
+        | person.tax_unit.any(dependent & unknown_parent)
+        | named
+    )
+
+
 def both_start_days_entered(person, period):
     """Whether no filer in the tax unit left the benefit year start day blank."""
     blank = person("unemployment_insurance_benefit_year_start_day", period) == 0

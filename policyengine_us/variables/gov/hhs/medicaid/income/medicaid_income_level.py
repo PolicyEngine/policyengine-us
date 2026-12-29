@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income import (
+    annual_income_in_cents,
+    calculated_medicaid_household_income,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
@@ -18,6 +22,42 @@ class medicaid_income_level(Variable):
         size = person("medicaid_household_size", period)
         state_group = person.household("state_group_str", period)
         return income / fpg(size, state_group, period, parameters)
+
+
+def _round_up_to_dollar(amount):
+    """Round an amount up to a whole dollar, keeping any fraction of a cent.
+
+    An amount within a hundredth of a cent of a whole dollar is that dollar, so
+    floating-point noise cannot add or drop one.
+    """
+    amount = np.asarray(amount, dtype=np.float64)
+    nearest = np.rint(amount)
+    is_whole = np.isclose(amount, nearest, rtol=0, atol=0.0001)
+    return where(is_whole, nearest, np.ceil(amount))
+
+
+def _entered(person, name, period):
+    """Identify supplied rows, excluding the zeros Core fills in for others."""
+    sim = person.simulation
+    if not has_input_for_period(sim, name, period):
+        return None
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    if not people:
+        # A whole-array input has no omitted rows.
+        return person.filled_array(True)
+    entered = []
+    for row in people.values():
+        value = row.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(period), value.get(period.start.year))
+        entered.append(value is not None)
+    # A later set_input can supply a full array outside the original situation.
+    return (
+        np.resize(entered, person.count) if any(entered) else person.filled_array(True)
+    )
 
 
 def medicaid_income_eligible(
@@ -52,6 +92,14 @@ def medicaid_income_eligible(
     https://dssmanuals.mo.gov/wp-content/uploads/2019/03/MAGIappendix-a.pdf#page=1
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1810-000-00/1810-020-00/1810-020-10/
     https://dssmanuals.mo.gov/family-mo-healthnet-magi/1805-000-00/1805-030-00/1805-030-20/1805-030-20-20/1805-030-20-20-05/
+
+    Ohio instead publishes the limit and the five-point disregard as two
+    whole-dollar amounts, each rounded up. Where
+    ``gov.hhs.medicaid.income.rounds_disregard_separately`` is true, this
+    function rounds the two parts up separately and adds them. For example,
+    Ohio's 156% limit for a household of 2 in 2026 is $2,814 plus $91, or
+    $2,905, while one round-up of 161% gives $2,904:
+    https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_09012026.pdf#page=1
 
     From 2022, California rounds the monthly guideline up before applying
     the percentage, then rounds the result up. Other states' percentage
@@ -119,14 +167,67 @@ def medicaid_income_eligible(
                     person("is_pregnant_for_medicaid_nfc", period), magi_disregard, 0
                 )
             monthly_limit = where(uses_florida_schedule, florida_limit, monthly_limit)
-    # Stabilize the calculated limit at cent precision before ceiling it, so
+    # income_limit includes the MAGI disregard. Hold the disregard apart where the
+    # state rounds it separately, so each part gets its own ceiling.
+    p = parameters(period).gov.hhs.medicaid
+    rounds_separately = p.income.rounds_disregard_separately[
+        person.household("state_code_str", period)
+    ]
+    separate_disregard = where(
+        rounds_separately,
+        annual_fpg * p.eligibility.categories.parent.fpl_disregard / MONTHS_IN_YEAR,
+        0,
+    )
+    separately_rounded_limit = _round_up_to_dollar(
+        monthly_limit - separate_disregard
+    ) + _round_up_to_dollar(separate_disregard)
+    # Stabilize the single amount at cent precision before ceiling it, so
     # floating-point noise cannot turn an exact whole dollar into an extra dollar.
-    monthly_limit = np.ceil(np.round(monthly_limit, 2))
-    effective_limit = monthly_limit * MONTHS_IN_YEAR / annual_fpg
-    # Use the same inclusive comparison for every state. Matching the stored
-    # ratio's precision admits the exact limit without an isclose tolerance
-    # that could also admit distinguishable income above the limit.
-    return income <= np.asarray(effective_limit, dtype=income.dtype)
+    monthly_limit = where(
+        rounds_separately,
+        separately_rounded_limit,
+        np.ceil(np.round(monthly_limit, 2)),
+    )
+    annual_limit = monthly_limit * MONTHS_IN_YEAR
+    ratio_limit = (annual_limit / annual_fpg).astype(income.dtype)
+    entered = _entered(person, f"{program}_income_level", period)
+    if chip:
+        # CHIP inherits Medicaid's level only for an equal guideline size.
+        medicaid_entry = _entered(person, "medicaid_income_level", period)
+        if medicaid_entry is not None:
+            same_size = household_size == person("medicaid_household_size", period)
+            use_medicaid = same_size & medicaid_entry
+            if entered is not None:
+                use_medicaid &= ~entered
+                income = where(
+                    use_medicaid, person("medicaid_income_level", period), income
+                )
+                entered = entered | use_medicaid
+            else:
+                entered = use_medicaid
+    if entered is not None and entered.all():
+        return income <= ratio_limit
+
+    stored = person("medicaid_household_income", period)
+    dollars = (
+        annual_income_in_cents(stored, period) / 100 if period.unit == MONTH else stored
+    )
+    supplied = _entered(person, "medicaid_household_income", period)
+    # Next to a whole-dollar ceiling, storage can hide which side a sum is on.
+    # Reuse the uncast sum there, to the whole cent, because the members'
+    # stored amounts can each be off by a fraction of a cent.
+    near_limit = np.abs(dollars - annual_limit) <= 0.02
+    needs_sum = near_limit if supplied is None else ~supplied
+    if needs_sum.any():
+        calculated = calculated_medicaid_household_income(person, period)
+        dollars = where(needs_sum, np.round(calculated, 2), dollars)
+
+    # The last eligible cent and the next can share a stored ratio. Compare
+    # dollars unless a level was supplied or differs at its own precision.
+    different = income != (stored / annual_fpg).astype(income.dtype)
+    # A missing row in a partly entered level array is a placeholder zero.
+    use_level = different if entered is None else entered | (different & (income != 0))
+    return where(use_level, income <= ratio_limit, dollars <= annual_limit)
 
 
 def medicaid_child_income_limit(person, period, category, income_limit):

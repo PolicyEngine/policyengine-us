@@ -258,14 +258,12 @@
       home_2: {members: [home_2_mother, home_2_husband, home_2_daughter, home_2_child], state_code: MS}
   output:
     # The husband works 24 * 52 / 12 = 104 hours a month.
-    # Home 1: the child's father lives elsewhere, so the child is deprived. By law, the husband
-    # isn't in the case, and the grant is $236 for the mother and the child (page 263 of the
-    # PDF). Without the grown daughter, min($260, floor(0.60 * ($581 - $121)))
-    # = $260, nearer to $236 than $0 with her $1,250 - $90 of earnings.
-    # Home 2: the ids name him as a parent, and both parents can work. So the grown
-    # daughter stays in the case, and her $1,250 - $90 is above the $702 need for four.
+    # Home 1: the father lives elsewhere (pages 263 and 474-476).
+    # Even with the daughter's contribution capped at $121, $211 - $90
+    # + $121 is below $460. min($236, floor(0.60 * $460)) = $236.
+    # Home 2: both parents can work and the father works full time.
     ms_tanf_is_deprived_of_parental_support: [true, true, true, true, true, true, true, false]
-    ms_tanf: [260, 0]
+    ms_tanf: [236, 0]
 
 - name: The main earner of two unmarried parents must work less than 100 hours a month.
   period: 2026-01

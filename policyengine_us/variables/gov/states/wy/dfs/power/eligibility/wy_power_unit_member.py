@@ -1,4 +1,30 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def _receives_ssi(person, period):
+    return person("ssi", period) > 0
+
+
+def _dependent_child(person, period, parameters, age=None):
+    # W.S. 42-2-104(b), as in wy_power_parent_of_ssi_child.
+    p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    student = person("is_in_secondary_school", period.this_year)
+    if age is None:
+        age = person("age", period.this_year)
+    return age < where(student, p.student, p.non_student)
+
+
+def _linked_parents(person, first, second, children):
+    """Parents named by selected children in their own SPM unit."""
+    unit = person.spm_unit.reference_entity.members_entity_id
+    parents = np.zeros(person.count, dtype=bool)
+    for slot in (first, second):
+        same_unit = (slot >= 0) & (unit[slot] == unit)
+        parents[slot[children & same_unit]] = True
+    return parents
 
 
 class wy_power_unit_member(Variable):
@@ -9,6 +35,67 @@ class wy_power_unit_member(Variable):
     defined_for = StateCode.WY
     reference = "https://dfs.wyo.gov/about/policy-manuals/snap-and-power-policy-manual/"
 
+    documentation = (
+        "Section 507 excludes SSI recipients and grown children who are no "
+        "longer dependent and live with another adult caretaker. Use "
+        "parent_1_id or parent_2_id to identify a grown child at least 13 "
+        "years older than the youngest dependent child. A positive "
+        "own_children_in_household keeps a young second parent in the unit. "
+        "Enter this count for each person because supplying it for one "
+        "sets missing entries to zero (false). Under §§506–507, an adult "
+        "parent and dependent child form their own unit even during secondary "
+        "school when both generations are linked and no other claim appears."
+    )
+
     def formula(person, period, parameters):
-        # Section 507 excludes SSI recipients and their income.
-        return person("ssi", period) <= 0
+        year = period.this_year
+        age = person("age", year)
+        adult = age >= 18
+        child = _dependent_child(person, period, parameters)
+        youngest = person.spm_unit.min(where(child, age, np.inf))
+        first, second = co_resident_parent_indices(person, year)
+        unit = person.spm_unit.reference_entity.members_entity_id
+        with_parent = ((first >= 0) & (unit[first] == unit)) | (
+            (second >= 0) & (unit[second] == unit)
+        )
+        # Sections 506 and 507 keep both parents, even on separate returns.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        grown_child = (
+            adult
+            & ~child
+            & ~person("is_parent", year)
+            & (person("ssi_co_resident_spouse_index", year) < 0)
+            & ~(filer & person.tax_unit.any(child))
+            & person.spm_unit.any(child)
+            & (with_parent | (age - youngest < 13))
+        )
+        # Keep a sole adult sibling. A caretaker on SSI still counts here.
+        other_adult = person.spm_unit.any(adult & ~grown_child)
+        member = ~_receives_ssi(person, period) & ~(grown_child & other_adult)
+        # Table II coverage starts in July 2014.
+        if period.start < (2014, 7, 1):
+            return member
+        # §§506–507: only separate a single, fully linked family of three.
+        # A student can still be a dependent at 18 but is an adult parent.
+        age_now = person("age_in_month", period)
+        dependent = _dependent_child(person, period, parameters, age_now)
+        parent = _linked_parents(person, first, second, dependent)
+        adult_parent = parent & with_parent & (age_now >= 18)
+        grandparent = _linked_parents(person, first, second, adult_parent)
+        competing_claim = grandparent & (
+            dependent
+            | person("is_pregnant", year)
+            | (person("own_children_in_household", year) > 1)
+            | _linked_parents(person, first, second, dependent & ~adult_parent)
+        )
+        separate = (
+            (person.spm_unit.nb_persons() == 3)
+            & (person.spm_unit.sum(adult_parent) == 1)
+            & (person.spm_unit.sum(dependent & ~adult_parent) == 1)
+            & ~person.spm_unit.any(
+                competing_claim
+                | ~member
+                | (person("ssi_co_resident_spouse_index", year) >= 0)
+            )
+        )
+        return member & ~(grandparent & separate)

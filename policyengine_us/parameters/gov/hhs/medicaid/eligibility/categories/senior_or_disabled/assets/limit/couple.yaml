@@ -136,12 +136,19 @@ NJ:
 NM:
   2015-01-01: 3_000
 NY:
-  2015-01-01: 3_000
-  2024-01-01: 42_312
-  # New York DOH GIS 25 MA/03 and 26 MA/05 set the SSI-related resource
-  # standards for two-person households effective January 1 of each year.
-  2025-01-01: 43_781
-  2026-01-01: 44_796
+  metadata:
+    uprating:
+      parameter: gov.hhs.fpg_uprating
+      rounding:
+        type: nearest
+        interval: 1
+  values:
+    2015-01-01: 3_000
+    2024-01-01: 42_312
+    # New York DOH GIS 25 MA/03 and 26 MA/05 set the SSI-related resource
+    # standards for two-person households effective January 1 of each year.
+    2025-01-01: 43_781
+    2026-01-01: 44_796
 NC:
   2015-01-01: 3_000
 ND:
