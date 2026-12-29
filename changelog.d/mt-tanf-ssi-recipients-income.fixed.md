@@ -1,1 +1,3 @@
 Montana TANF now excludes SSI recipients’ and foster children’s own earnings and unearned income while counting support collected for eligible children. A parent on SSI with a $3,600 annual pension now contributes $0 instead of $3,600 to annual countable income. Military retirement and survivor payments count for other members.
+
+When a child names both resident adult parents and one claims the other, Montana TANF includes both. With $152 in monthly retired pay, their 2026 annual grant is $6,876. Support entered on a parent receiving SSI counts in full when a child can receive it. With one child on SSI and one without, $300 a month in support leaves $1,500 a year. Enter support on the child it belongs to if the child receives SSI or paid foster care.

@@ -225,10 +225,22 @@ def case_unearned_income(person, period, sources, couple=None):
             axis=0,
             return_inverse=True,
         )
+        # Support entered on an SSI parent counts in full for the children
+        # in the grant. A grandparent may claim the only child, leaving no
+        # link to the collector. In that case use the children in this unit.
+        on_ssi = _on_ssi(person, period)
+        included = eligible & ~excluded
+        children = np.bincount(family, weights=included)
+        support = collector * on_ssi * received
+        receipts = np.bincount(family, weights=support)
+        income = income + included * (receipts / max_(children, 1))[family]
+        unlinked = person.spm_unit.sum(where(children[family] == 0, support, 0))
+        income = income + included * unlinked / max_(person.spm_unit.sum(included), 1)
+
         children = np.bincount(family, weights=eligible)
-        receipts = np.bincount(family, weights=collector * received)
+        receipts = np.bincount(family, weights=collector * ~on_ssi * received)
         income = income + eligible * (receipts / max_(children, 1))[family]
-    # Do not redistribute an excluded child's share to the other children.
+    # Receipts entered directly on an excluded child stay excluded.
     return where(excluded, 0, income)
 
 
