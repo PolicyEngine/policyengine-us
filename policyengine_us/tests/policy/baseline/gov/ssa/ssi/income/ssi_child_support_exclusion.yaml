@@ -113,12 +113,14 @@
         age: 25
         is_household_head: true
     tax_units:
-      younger:
-        members: [student1, younger_head]
-      unspecified:
-        members: [student2, younger_housemate]
-      older:
-        members: [student3, older_head]
+      # Unrelated housemates file separately. A shared return can
+      # identify a spouse even with separate marital units.
+      first: {members: [student1]}
+      second: {members: [younger_head]}
+      third: {members: [student2]}
+      fourth: {members: [younger_housemate]}
+      fifth: {members: [student3]}
+      sixth: {members: [older_head]}
     marital_units:
       unit1:
         members: [student1]

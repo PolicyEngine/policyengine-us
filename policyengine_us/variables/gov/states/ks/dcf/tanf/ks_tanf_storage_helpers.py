@@ -19,6 +19,9 @@ def entered_cents(entity, name, period):
 
 
 def support_cents(person, period):
+    # Keep the annual cent calculation when no allocation is requested.
+    if not np.any(person("child_support_for_beneficiary", period.this_year) > 0):
+        return annual_cents(person, "child_support_received", period)
     # Recover annual cents from this month's allocation for both the
     # eligibility test and the removal of assigned support from the grant.
     return np.rint(entered_cents(person, "tanf_child_support_income", period))
