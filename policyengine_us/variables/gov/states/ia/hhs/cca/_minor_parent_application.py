@@ -232,33 +232,6 @@ def parents_meet_need(spm_unit, period, is_parent, min_hours):
     )
 
 
-def hours_are_open(spm_unit, period, parameters, children):
-    """Whether the sources disagree on the hours of work for a minor's children.
-
-    A parent works 32 hours a week. The regulation asks for 28 "if the family
-    includes a special needs child" (IAC 441-170.2(2)"d"(2)). Iowa Code
-    237A.13(1)"c" asks for 28 only "if the child is a special needs child". This
-    is true if a child in basic care would get aid under the regulation only.
-    """
-    year = period.this_year
-    p = parameters(period).gov.states.ia.hhs.cca.activity_requirements
-    person = spm_unit.members
-    is_disabled = person("is_disabled", year)
-    is_parent = child_count(person, year, children) > 0
-    in_family = is_parent | is_child_of(person, year, is_parent)
-    has_special_needs = spm_unit.any(
-        in_family & person("ia_cca_eligible_child", period) & is_disabled
-    )
-    in_basic_care = children & ~is_parent & ~is_disabled
-    return (
-        has_special_needs
-        & spm_unit.any(in_basic_care)
-        & parents_meet_need(spm_unit, period, is_parent, p.weekly_hours_special_needs)
-        & ~parents_meet_need(spm_unit, period, is_parent, p.weekly_hours)
-        & ~spm_unit("ia_cca_income_exception", period)
-    )
-
-
 def minor_parent_family(person, period, parameters):
     """Return the parents and all members of a minor parent's own family.
 

@@ -6,7 +6,6 @@ from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application i
     child_count,
     has_in_home_provider,
     has_unlinked_child,
-    hours_are_open,
     is_child_of,
     is_in_care,
     is_in_paid_care,
@@ -36,8 +35,7 @@ class ia_cca_minor_parent_is_known(Variable):
     with a linked child may be that parent too, unless own_children_in_household
     shows whose the other children are. It is also false if someone reports a
     child whom no id links, and that person may be the other parent of a minor's
-    child in care or that child may belong to the minor's family. And it is false
-    if the sources disagree on the hours of work that the minor needs. If the
+    child in care or that child may belong to the minor's family. If the
     adults apply too, it is false unless the entries also show one family on
     their application. Last, it is false if the only bill for in-home care is
     entered for a minor's child and may cover the others.
@@ -118,6 +116,5 @@ class ia_cca_minor_parent_is_known(Variable):
             & ~spm_unit.any(is_open)
             & ~is_adults_family_open
             & ~is_bill_open
-            & ~hours_are_open(spm_unit, period, parameters, minors_child_in_care)
             & ((minors_children == 0) | shares_all_children)
         )

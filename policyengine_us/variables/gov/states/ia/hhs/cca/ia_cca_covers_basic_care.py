@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.ia.hhs.cca._minor_parent_application i
     is_in_adults_care,
     is_within_income_limit,
 )
+from policyengine_us.variables.gov.states.ia.hhs.cca.eligibility.ia_cca_activity_eligible import (
+    adults_meet_need,
+)
 
 
 class ia_cca_covers_basic_care(Variable):
@@ -12,7 +15,7 @@ class ia_cca_covers_basic_care(Variable):
     documentation = """
     The income limit is higher for special needs care than for basic care. A
     family between the two limits gets aid only for the child with special
-    needs. This is false for such a family.
+    needs. From 2027 basic care also requires its own activity threshold.
     """
     definition_period = MONTH
     defined_for = StateCode.IA
@@ -31,9 +34,12 @@ class ia_cca_covers_basic_care(Variable):
         is_between_limits = has_special_needs_care & ~is_within_income_limit(
             spm_unit, period, parameters, False
         )
-        # Families eligible without regard to income have no limit.
-        return (
-            ~is_between_limits
-            | ~spm_unit("ia_cca_uses_family_rules", period)
-            | spm_unit("ia_cca_income_exception", period)
-        )
+        covered = ~is_between_limits | ~spm_unit("ia_cca_uses_family_rules", period)
+        if period.start.year >= 2027:
+            activity = parameters(period).gov.states.ia.hhs.cca.activity_requirements
+            # Basic-only applications already face the full hours test in
+            # eligibility. Filter charges here when special care can still pay.
+            covered &= ~has_special_needs_care | adults_meet_need(
+                spm_unit, period, parameters, activity.weekly_hours
+            )
+        return covered | spm_unit("ia_cca_income_exception", period)

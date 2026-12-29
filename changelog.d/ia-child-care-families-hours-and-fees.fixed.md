@@ -1,0 +1,1 @@
+Correct Iowa child care assistance for identified teen parents from January 2023, July income limits and the three-person basic Exit fee band in July 2022. From January 2027, apply work hours by care type. Enter both parents on each child and count only covered in-home half days. Counting two extra half days can overstate annual aid by $3,770.

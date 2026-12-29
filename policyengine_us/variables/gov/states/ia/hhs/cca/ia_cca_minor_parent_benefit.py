@@ -57,21 +57,22 @@ class ia_cca_minor_parent_benefit(Variable):
         size = max_(spm_unit.sum(in_family), 1).astype(int)
         fee_column = min_(size, 13)
 
-        # Each parent of the child in care needs full-time school or enough
-        # hours of work: fewer if the family includes a special needs child
-        # (IAC 441-170.2(2)"d"(2)). Where the Code asks for more, the household
-        # doesn't get here (hours_are_open).
+        # Iowa Code 237A.13(1)(c) ties the hours to the care provided
+        # from 2027. Previously a child at home could lower the threshold.
         activity = p.activity_requirements
-        includes_special_needs = spm_unit.any(
-            in_family & person("ia_cca_eligible_child", period) & is_disabled
+        basic_activity = parents_meet_need(
+            spm_unit, period, is_parent, activity.weekly_hours
         )
-        min_hours = where(
-            includes_special_needs,
-            activity.weekly_hours_special_needs,
-            activity.weekly_hours,
-        )
-        activity_eligible = parents_meet_need(
-            spm_unit, period, is_parent, spm_unit.project(min_hours)
+        reduced_hours = special_needs
+        if period.start.year < 2027:
+            reduced_hours = spm_unit.any(
+                in_family & person("ia_cca_eligible_child", period) & is_disabled
+            )
+        activity_eligible = basic_activity | (
+            reduced_hours
+            & parents_meet_need(
+                spm_unit, period, is_parent, activity.weekly_hours_special_needs
+            )
         )
 
         # 170.2(1)(d)(13) and (35) exclude wages through 14, or 18 for
@@ -106,6 +107,8 @@ class ia_cca_minor_parent_benefit(Variable):
         # aid. Families eligible without regard to income have no limit.
         income_exception = spm_unit("ia_cca_income_exception", period)
         covers_basic_care = basic_care_eligible | ~special_needs | income_exception
+        if period.start.year >= 2027:
+            covers_basic_care &= basic_activity | income_exception
         in_care = in_care & (is_disabled | spm_unit.project(covers_basic_care))
 
         # The fee per unit applies once, to the child with the most units. The
