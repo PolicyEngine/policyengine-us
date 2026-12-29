@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 class mn_ccap_activity_eligible(Variable):
@@ -7,7 +11,14 @@ class mn_ccap_activity_eligible(Variable):
     label = "Eligible for Minnesota CCAP based on authorized activity"
     definition_period = MONTH
     defined_for = StateCode.MN
+    documentation = (
+        "If another adult filing separately is the child's second parent, "
+        "enter the child's parent ids, the adult's own_children_in_household "
+        "or is_unmarried_partner_of_household_head."
+    )
     reference = (
+        # Minnesota family definition, subdivision 14.
+        "https://www.revisor.mn.gov/statutes/cite/142E.01",
         # Minn. Stat. 142E.12, subd. 1(b) — minimum weekly hours for an
         # employed caretaker (20).
         "https://www.revisor.mn.gov/statutes/cite/142E.12",
@@ -19,7 +30,32 @@ class mn_ccap_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.mn.dcyf.ccap.activity
         person = spm_unit.members
-        is_caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
+        year = period.this_year
+        filer = person("is_tax_unit_head_or_spouse", year)
+        child = person("mn_ccap_eligible_child", period)
+        # Section 5.3: a separate return may belong to a parent or spouse.
+        parent = is_parent_of_child_in_spm_unit(person, year, child)
+        caretaker = (filer & person.tax_unit.any(child)) | parent
+        caretaker |= person.marital_unit.any(caretaker)
+        caretaker |= person("is_unmarried_partner_of_household_head", year)
+        caretaker |= person("is_grandparent_raising_grandchild", year)
+
+        # Retain all filers unless every eligible child has a parent in
+        # this unit, a two-filer return or a head reporting own children.
+        first, second = co_resident_parent_indices(person, year)
+        units = spm_unit.members_entity_id
+        linked = ((first >= 0) & (units[first] == units)) | (
+            (second >= 0) & (units[second] == units)
+        )
+        head = person("is_tax_unit_head", year)
+        own_children = person("own_children_in_household", year)
+        known = (
+            linked
+            | (person.tax_unit.sum(filer) >= 2)
+            | person.tax_unit.any(head & (own_children > 0))
+        )
+        settled = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~known)
+        is_caretaker = where(settled, caretaker, filer)
         # Use the pre-labor-supply-response hours to avoid a circular
         # dependency in reform and microsimulation runs.
         hours_worked = person("weekly_hours_worked_before_lsr", period.this_year)
