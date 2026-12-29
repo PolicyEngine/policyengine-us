@@ -81,3 +81,56 @@
   output:
     # First: all $30 is exempt. Second: ($552 - $400) x 55% = $83.60.
     ky_ktap: [293, 83.60]
+
+- name: Rental losses with gross, net and missing TANF totals
+  period: 2026
+  input:
+    people:
+      gross_parent: {age: 35, unemployment_compensation: 4800, rental_income: -1200, tanf_gross_unearned_income: 4800}
+      gross_child: {age: 5}
+      net_parent: {age: 35, unemployment_compensation: 4800, rental_income: -1200, tanf_gross_unearned_income: 3600}
+      net_child: {age: 5}
+      sources_parent: {age: 35, unemployment_compensation: 4800, rental_income: -1200}
+      sources_child: {age: 5}
+    spm_units:
+      gross: {members: [gross_parent, gross_child]}
+      net: {members: [net_parent, net_child]}
+      sources: {members: [sources_parent, sources_child]}
+    households:
+      gross: {members: [gross_parent, gross_child], state_code: {2026: KY}}
+      net: {members: [net_parent, net_child], state_code: {2026: KY}}
+      sources: {members: [sources_parent, sources_child], state_code: {2026: KY}}
+  output:
+    # Annual totals of $4,800 and $3,600 report $400 gross and $300 net.
+    # 12 x ($552 - $400) x 55% = $1,003.20 in all three homes.
+    ky_ktap_gross_unearned_income: [4800, 4800, 4800]
+    ky_ktap: [1003.2, 1003.2, 1003.2]
+
+- name: Business losses with gross, net and missing TANF totals
+  period: 2026
+  input:
+    people:
+      gross_parent: {age: 35, employment_income_before_lsr: 4800, self_employment_income_before_lsr: -1200, tanf_gross_earned_income: 4800}
+      gross_child: {age: 5}
+      limit_parent: {age: 35, employment_income_before_lsr: 12000, sstb_self_employment_income_before_lsr: -1200, tanf_gross_earned_income: 12000}
+      limit_child: {age: 5}
+      net_parent: {age: 35, employment_income_before_lsr: 4800, self_employment_income_before_lsr: -1200, tanf_gross_earned_income: 3600}
+      net_child: {age: 5}
+      sources_parent: {age: 35, employment_income_before_lsr: 4800, self_employment_income_before_lsr: -1200}
+      sources_child: {age: 5}
+    spm_units:
+      gross: {members: [gross_parent, gross_child]}
+      limit: {members: [limit_parent, limit_child]}
+      net: {members: [net_parent, net_child]}
+      sources: {members: [sources_parent, sources_child]}
+    households:
+      gross: {members: [gross_parent, gross_child], state_code: {2026: KY}}
+      limit: {members: [limit_parent, limit_child], state_code: {2026: KY}}
+      net: {members: [net_parent, net_child], state_code: {2026: KY}}
+      sources: {members: [sources_parent, sources_child], state_code: {2026: KY}}
+  output:
+    # $400 less $175 leaves $225. Six months each at $112.50 and $225
+    # give 6 x 55% x (439.50 + 327). $1,000 passes $1,021 and pays
+    # 6 x 55% x (552 - 412.50) before the disregard ends.
+    ky_ktap_gross_earned_income: [4800, 0, 12000, 0, 4800, 0, 4800, 0]
+    ky_ktap: [2529.45, 460.35, 2529.45, 2529.45]
