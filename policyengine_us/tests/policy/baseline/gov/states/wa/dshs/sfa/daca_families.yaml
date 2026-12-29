@@ -273,14 +273,19 @@
   input:
     people:
       parent: {age: {2026: 44}, immigration_status: {2026: DACA}}
-      student: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, employment_income_before_lsr: {2026: 9_264}}
+      student: {age: {2026: 19}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}, is_in_secondary_school: {2026: true}, is_full_time_student: {2026: true}, employment_income_before_lsr: {2026: 9_264}}
       child: {age: {2026: 9}, immigration_status: {2026: CITIZEN}, is_tax_unit_dependent: {2026: true}}
+    marital_units:
+      parent_alone: {members: [parent]}
+      student_alone: {members: [student]}
+      child_alone: {members: [child]}
     spm_units:
       unit: {members: [parent, student, child]}
     households:
       home: {members: [parent, student, child], state_code: {2026: WA}}
   output:
-    # WAC 388-450-0070(2)(a) leaves the $772 a month of the student out.
+    # WAC 388-404-0005(3)(b) asks for full-time school at 19. WAC 388-450-0070(2)(a) then
+    # leaves the $772 a month of the student out.
     wa_sfa: 0
     wa_tanf: 706
 
