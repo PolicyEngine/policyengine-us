@@ -1,5 +1,0 @@
-Count Alaska energy relief once when a reform lists both the payment and its taxable component. With $26,539 of wages in 2026, federal gross income and ACA MAGI fall from $27,939 to $27,739. Medicaid MAGI stays $27,539. The 2022 program remains excluded under current law even if paid in 2023. A supplied taxable payment still counts after the recipient moves.
-
-Set `ak_energy_relief_received_in_medicaid_assessment_month` for each payee in the same assessment month. The model cannot infer the month and defaults to no receipt. In 2024 the $298.17 payment raises the annual rate from $25,803.83 to $29,381.87 for that month only. The regular PFD still counts monthly.
-
-Exclude both Alaska payments from premium tax credit income for an adult explicitly entered as a nondependent outside a joint return with both filers identified. In 2026 this removes $1,200, reducing $43,600 to $42,400. A blank answer may have been filled automatically and cannot establish exclusion. Put an independent adult in a separate tax unit. This correction leaves other income and supplied Medicaid bases intact.

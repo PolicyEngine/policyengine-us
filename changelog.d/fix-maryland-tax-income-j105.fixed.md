@@ -1,1 +1,0 @@
-Maryland's 529 subtraction could count a dependent's own savings or let one contributor use another's limit. It now caps each reported contributor's gifts to each beneficiary separately, including gifts from qualifying surviving spouses. In 2026, a couple who put $4,000 and $1,000 into the same child's plan can subtract $3,500 for the year instead of $5,000.
