@@ -247,7 +247,7 @@
     # 26 x $646 = $16,796.
     nj_ui: 16796
 
-- name: A 2015 continuation uses the 2014 weekly maximum.
+- name: A 2015 continuation keeps the first modeled schedule.
   period: 2015
   input:
     state_code: NJ
@@ -256,9 +256,8 @@
     weeks_unemployed: 26
     unemployment_insurance_benefit_year_start_day: -1
   output:
-    # 60% x ($52,000 / 26) = $1,200 exceeds the January 2014 USDOL
-    # New Jersey maximum. By claim start year, 26 x $636 = $16,536.
-    nj_ui: 16536
+    # No 2014 schedule. 26 x $646 = $16,796.
+    nj_ui: 16796
 
 - name: A continuing claim and a new claim in 2015 have different caps.
   period: 2015
@@ -269,6 +268,7 @@
         nj_ui_base_period_wages: 52000
         weeks_unemployed: 26
         unemployment_insurance_benefit_year_start_day: -60
+        nj_ui_determination_year: 2014
         unemployment_insurance_benefits_already_paid: 0
       new:
         nj_ui_base_weeks: 26

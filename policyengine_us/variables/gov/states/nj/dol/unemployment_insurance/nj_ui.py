@@ -183,11 +183,13 @@ class nj_ui(Variable):
       entered. Set the history inputs to false and zero only if no New Jersey
       benefit year came before.
 
-    The weekly maximum follows the claim start year back to 2014. Section
-    43:21-3(c)(3) refers to determinations. Without that date a late December
-    claim determined in January still uses December's maximum. The base-week
-    and alternative earnings tests follow the start year back to 2015.
-    For earlier starts each amount keeps the simulated year's schedule.
+    The weekly maximum follows nj_ui_determination_year (§ 43:21-3(c)(3)).
+    Enter it each year. For a continuing claim it can be last year or this
+    year. For a new claim it can be this year or next year. Otherwise the
+    maximum follows the start year, except that a continuation in 2015 uses
+    2015's maximum. Before 2014 the maximum is an unverified fallback.
+    The base-week and alternative earnings tests follow the start year back
+    to 2015. For earlier starts they use the modeled year's schedule.
 
     P.L.2026, c.47, approved and effective July 22, 2026, changed the
     § 43:21-19(m)(2) exclusion of county board of elections pay mid-year; no

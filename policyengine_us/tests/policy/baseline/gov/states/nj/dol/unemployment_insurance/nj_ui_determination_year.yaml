@@ -1,0 +1,631 @@
+# Full rates are capped at $636 in 2014 and $646 in 2015. With earnings,
+# subtract the excess over $127 or $129 and round down to whole dollars.
+# A $600 rate with one dependent increases to $642 before the cap.
+- name: 2015 start day -4, 26 weeks at $0 earnings, no determination year.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+  output:
+    nj_ui: 16796
+
+- name: 2015 start day -4, 26 weeks at $0 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+  output:
+    nj_ui: 16796
+
+- name: 2015 start day -4, 26 weeks at $0 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2014
+  output:
+    nj_ui: 16536
+
+- name: 2015 start day -4, 26 weeks at $0 earnings, determination year 0.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 0
+  output:
+    nj_ui: 16796
+
+- name: 2015 start day -4, 26 weeks at $0 earnings, determination year 2013.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2013
+  output:
+    nj_ui: 16796
+
+- name: 2015 start day -4, 26 weeks at $0 earnings, determination year 2016.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2016
+  output:
+    nj_ui: 16796
+
+- name: 2015 start day -4, 26 weeks at $400 earnings, no determination year.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_gross_weekly_earnings: 400
+  output:
+    nj_ui: 9750
+
+- name: 2015 start day -4, 26 weeks at $400 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+    nj_ui_gross_weekly_earnings: 400
+  output:
+    nj_ui: 9750
+
+- name: 2015 start day -4, 26 weeks at $400 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2014
+    nj_ui_gross_weekly_earnings: 400
+  output:
+    nj_ui: 9438
+
+- name: 2015 start day -4, 26 weeks at $762.99 earnings, no determination year.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_gross_weekly_earnings: 762.99
+  output:
+    nj_ui: 312
+
+- name: 2015 start day -4, 26 weeks at $762.99 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+    nj_ui_gross_weekly_earnings: 762.99
+  output:
+    nj_ui: 312
+
+- name: 2015 start day -4, 26 weeks at $762.99 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2014
+    nj_ui_gross_weekly_earnings: 762.99
+  output:
+    nj_ui: 0
+
+- name: 2015 start day -4, 26 weeks at $763 earnings, no determination year.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_gross_weekly_earnings: 763
+  output:
+    nj_ui: 312
+
+- name: 2015 start day -4, 26 weeks at $763 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+    nj_ui_gross_weekly_earnings: 763
+  output:
+    nj_ui: 312
+
+- name: 2015 start day -4, 26 weeks at $763 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2014
+    nj_ui_gross_weekly_earnings: 763
+  output:
+    nj_ui: 0
+
+- name: 2015 start day -4, 26 weeks at $763.01 earnings, no determination year.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_gross_weekly_earnings: 763.01
+  output:
+    nj_ui: 286
+
+- name: 2015 start day -4, 26 weeks at $763.01 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+    nj_ui_gross_weekly_earnings: 763.01
+  output:
+    nj_ui: 286
+
+- name: 2015 start day -4, 26 weeks at $763.01 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2014
+    nj_ui_gross_weekly_earnings: 763.01
+  output:
+    nj_ui: 0
+
+- name: 2015 start day -4, 26 weeks at $774.99 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+    nj_ui_gross_weekly_earnings: 774.99
+  output:
+    nj_ui: 0
+
+- name: 2015 start day -4, 26 weeks at $775 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+    nj_ui_gross_weekly_earnings: 775
+  output:
+    nj_ui: 0
+
+- name: 2015 start day -4, 26 weeks at $775.01 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+    nj_ui_gross_weekly_earnings: 775.01
+  output:
+    nj_ui: 0
+
+- name: 2015 start day -4, one dependent on a $600 rate, no determination year.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 26000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_dependent_count: 1
+  output:
+    nj_ui: 16692
+
+- name: 2015 start day -4, one dependent on a $600 rate, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 26000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2015
+    nj_ui_dependent_count: 1
+  output:
+    nj_ui: 16692
+
+- name: 2015 start day -4, one dependent on a $600 rate, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 26000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: 2014
+    nj_ui_dependent_count: 1
+  output:
+    nj_ui: 16536
+
+- name: 2015 start day -11, 25 weeks at $0 earnings, no determination year.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 25
+    unemployment_insurance_benefit_year_start_day: -11
+    unemployment_insurance_benefits_already_paid: 646
+  output:
+    nj_ui: 16150
+
+- name: 2015 start day -11, 25 weeks at $0 earnings, determination year 2015.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 25
+    unemployment_insurance_benefit_year_start_day: -11
+    nj_ui_determination_year: 2015
+    unemployment_insurance_benefits_already_paid: 646
+  output:
+    nj_ui: 16150
+
+- name: 2015 start day -11, 25 weeks at $0 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 25
+    unemployment_insurance_benefit_year_start_day: -11
+    nj_ui_determination_year: 2014
+    unemployment_insurance_benefits_already_paid: 636
+  output:
+    nj_ui: 15900
+
+- name: 2014 start day 5, 26 weeks at $0 earnings, no determination year.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: 5
+  output:
+    nj_ui: 16536
+
+- name: 2014 start day 5, 12 weeks at $400 earnings, no determination year.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 12
+    unemployment_insurance_benefit_year_start_day: 5
+    nj_ui_gross_weekly_earnings: 400
+  output:
+    nj_ui: 4356
+
+- name: 2014 start day 355, 1 weeks at $0 earnings, no determination year.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 1
+    unemployment_insurance_benefit_year_start_day: 355
+  output:
+    nj_ui: 636
+
+- name: 2014 start day 355, 1 weeks at $0 earnings, determination year 2015.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 1
+    unemployment_insurance_benefit_year_start_day: 355
+    nj_ui_determination_year: 2015
+  output:
+    nj_ui: 646
+
+- name: 2014 start day 355, 1 weeks at $0 earnings, determination year 2014.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 1
+    unemployment_insurance_benefit_year_start_day: 355
+    nj_ui_determination_year: 2014
+  output:
+    nj_ui: 636
+
+- name: 2014 start day 355, 1 weeks at $0 earnings, determination year 2013.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 1
+    unemployment_insurance_benefit_year_start_day: 355
+    nj_ui_determination_year: 2013
+  output:
+    nj_ui: 636
+
+- name: 2014 start day 355, 1 weeks at $0 earnings, determination year 2016.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 1
+    unemployment_insurance_benefit_year_start_day: 355
+    nj_ui_determination_year: 2016
+  output:
+    nj_ui: 636
+
+- name: 2014 start day -3, 26 weeks at $0 earnings, no determination year.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -3
+  output:
+    nj_ui: 22750
+
+- name: 2014 start day -3, 26 weeks at $0 earnings, determination year 2013.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -3
+    nj_ui_determination_year: 2013
+  output:
+    nj_ui: 22750
+
+- name: 2014 start day -3, 26 weeks at $0 earnings, determination year 2014.
+  period: 2014
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -3
+    nj_ui_determination_year: 2014
+  output:
+    nj_ui: 16536
+
+- name: 2025 start day -17, 20 weeks at $0 earnings, no determination year.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -17
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 17080
+
+- name: 2025 start day -17, 20 weeks at $0 earnings, determination year 2024.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -17
+    nj_ui_determination_year: 2024
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 17080
+
+- name: 2025 start day -17, 20 weeks at $0 earnings, determination year 2025.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -17
+    nj_ui_determination_year: 2025
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 17500
+
+- name: 2025 start day -17, 20 weeks at $0 earnings, determination year 2023.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -17
+    nj_ui_determination_year: 2023
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 17080
+
+- name: 2025 start day -17, 20 weeks at $0 earnings, determination year 2026.
+  period: 2025
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 52000
+    weeks_unemployed: 20
+    unemployment_insurance_benefit_year_start_day: -17
+    nj_ui_determination_year: 2026
+    unemployment_insurance_benefits_already_paid: 0
+  output:
+    nj_ui: 17080
+
+- name: 2015 start day -1, 26 weeks at $0 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -1
+    nj_ui_determination_year: 2014
+  output:
+    nj_ui: 16536
+
+- name: 2015 start day -1, 26 weeks at $0 earnings, determination year 2016.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -1
+    nj_ui_determination_year: 2016
+  output:
+    nj_ui: 16796
+
+- name: 2015 start day 0, 26 weeks at $0 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: 0
+    nj_ui_determination_year: 2014
+  output:
+    nj_ui: 16796
+
+- name: 2015 start day 0, 26 weeks at $0 earnings, determination year 2016.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: 0
+    nj_ui_determination_year: 2016
+  output:
+    nj_ui: 17082
+
+- name: 2015 start day 1, 26 weeks at $0 earnings, determination year 2014.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: 1
+    nj_ui_determination_year: 2014
+  output:
+    nj_ui: 16796
+
+- name: 2015 start day 1, 26 weeks at $0 earnings, determination year 2016.
+  period: 2015
+  input:
+    state_code: NJ
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: 1
+    nj_ui_determination_year: 2016
+  output:
+    nj_ui: 17082
+
+- name: A determination year applies only to the claimant who entered it.
+  period: 2015
+  input:
+    people:
+      december:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 39000
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: -4
+        nj_ui_determination_year: 2014
+      unspecified:
+        nj_ui_base_weeks: 26
+        nj_ui_base_period_wages: 39000
+        weeks_unemployed: 26
+        unemployment_insurance_benefit_year_start_day: -4
+    households:
+      first:
+        members: [december]
+        state_code: NJ
+      second:
+        members: [unspecified]
+        state_code: NJ
+  output:
+    nj_ui: [16536, 16796]
+
+- name: A determination year entered last year does not carry forward.
+  period: 2015
+  input:
+    state_code: {2014: NJ, 2015: NJ}
+    nj_ui_base_weeks: 26
+    nj_ui_base_period_wages: 39000
+    weeks_unemployed: 26
+    unemployment_insurance_benefit_year_start_day: -4
+    nj_ui_determination_year: {2014: 2014}
+  output:
+    nj_ui_determination_year: 0
+    nj_ui: 16796
