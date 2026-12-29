@@ -1,0 +1,18 @@
+description: These states use the aged, blind or disabled Medicaid individual income disregard for each medically needy applicant in place of the SSI general exclusion.
+values:
+  2015-01-01: [CT, IL, MN]
+metadata:
+  unit: list
+  period: year
+  label: States applying individual Medicaid disregards to medically needy income
+  reference:
+    - title: Connecticut Uniform Policy Manual 5030.15 A and C, unearned income disregards for MAABD
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5030_15.doc
+    - title: Connecticut DSS Program Standards Chart, January 2026, AABD and MAABD
+      href: https://portal.ct.gov/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-010126.pdf#page=1
+    - title: Illinois DHS PM 15-04-03-a, AABD Income Disregard (Community Cases)
+      href: https://www.dhs.state.il.us/page.aspx?item=16387
+    - title: 89 Ill. Adm. Code 120.335(a)(1), exempt unearned income
+      href: https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.335
+    - title: Minnesota Statutes 256B.056, subdivisions 1b and 5c, income methodology and spenddown
+      href: https://www.revisor.mn.gov/statutes/cite/256B.056#stat.256B.056.1b

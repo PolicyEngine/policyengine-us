@@ -1,0 +1,27 @@
+- name: Illinois permits one exemption on a nonapplicant spouse's income while Connecticut and Minnesota count it in full.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      il_applicant: {age: 70}
+      il_spouse: {age: 50, taxable_pension_income: 3_000}
+      ct_applicant: {age: 70}
+      ct_spouse: {age: 50, taxable_pension_income: 3_000}
+      mn_applicant: {age: 70}
+      mn_spouse: {age: 50, taxable_pension_income: 3_000}
+    tax_units:
+      illinois: {members: [il_applicant, il_spouse]}
+      connecticut: {members: [ct_applicant, ct_spouse]}
+      minnesota: {members: [mn_applicant, mn_spouse]}
+    marital_units:
+      illinois: {members: [il_applicant, il_spouse]}
+      connecticut: {members: [ct_applicant, ct_spouse]}
+      minnesota: {members: [mn_applicant, mn_spouse]}
+    households:
+      illinois: {members: [il_applicant, il_spouse], state_code: IL}
+      connecticut: {members: [ct_applicant, ct_spouse], state_code: CT}
+      minnesota: {members: [mn_applicant, mn_spouse], state_code: MN}
+  output:
+    # Below SSI's deeming threshold. Only IL PM 15-04-03-a permits a
+    # nonapplicant's income to use the applicant's unused exemption.
+    medicaid_medically_needy_income_from_spouse: [2_700, 0, 3_000, 0, 3_000, 0]

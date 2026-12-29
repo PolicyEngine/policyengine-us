@@ -196,8 +196,8 @@
         state_code: CT
   output:
     # Connecticut is a 209(b) state with its own methods.
-    # ($3,000 - $20 - $65) / 2 - $994 - $20 = $443.50. $443.50 x 12 = $5,322
-    medicaid_medically_needy_ssi_countable_income_monthly: [0, 5_322]
+    # UPM 5045.10 D: (($3,000 - $20 - $65) / 2 - $994) x 12 = $5,562.
+    medicaid_medically_needy_ssi_countable_income_monthly: [0, 5_562]
 
 - name: Four 209(b) states keep their division of a parent's income between two children
   period: 2026
@@ -340,14 +340,18 @@
   output:
     # ($4,001 - $85) / 2 - $994 = $964 is deemed. The four states count the first
     # child's $930 in full, so $994 + $20 - $930 = $84 brings that child to $994:
-    # $994 x 12 = $11,928. The second child gets $964 - $84 = $880, and
+    # the SSI allocation still splits the parent’s $964 as $84 and $880.
+    # CT UPM 5030.15: ($930 - $562 + $84) x 12 = $5,424.
+    # IL PM 15-04-03-a: child support earns no exemption, so ($930 + $84)
+    # x 12 = $12,168. Neither state reduces the $880 x 12 = $10,560 deemed.
+    # New Hampshire and North Dakota retain $994 x 12 = $11,928, and
     # ($880 - $20) x 12 = $10,320. No text of these states that we found says how
     # to divide the parent's income when one child gets support.
     # Pennsylvania follows SSI (20 CFR 416.1124(c)(11) and 416.1165(e)(3)): the
     # first child counts $620 and takes $394, which is $11,928 again. The second
     # gets $964 - $394 = $570, and ($570 - $20) x 12 = $6,600.
     medicaid_medically_needy_ssi_countable_income_monthly:
-      [0, 11_928, 10_320, 0, 11_928, 10_320, 0, 11_928, 10_320, 0, 11_928, 10_320, 0, 11_928, 6_600]
+      [0, 5_424, 10_560, 0, 12_168, 10_560, 0, 11_928, 10_320, 0, 11_928, 10_320, 0, 11_928, 6_600]
 
 - name: Minnesota leaves out one-third of a child's support payments
   period: 2026
@@ -381,3 +385,4 @@
     # ($4,000 - $65) / 2 - $994 = $973.50 is deemed.
     # $973.50 + $450 x 2/3 = $1,273.50. $1,273.50 x 12 = $15,282
     medicaid_optional_senior_or_disabled_countable_income: [0, 15_282]
+    medicaid_medically_needy_ssi_countable_income_monthly: [0, 15_282]
