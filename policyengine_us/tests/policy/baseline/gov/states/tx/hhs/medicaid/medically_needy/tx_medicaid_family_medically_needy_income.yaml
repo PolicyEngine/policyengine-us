@@ -160,3 +160,104 @@
     medicaid_household_size: [1, 2]
     tx_medicaid_family_medically_needy_income:
       2026-04: [7_000, 1_000]
+
+- name: Pregnant applicant with separately filing co-resident spouse in a linked household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      woman:
+        age: 38
+        is_pregnant: true
+        person_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 72_000
+        medicaid_family_medically_needy_expenses: {2026-03: 6_000}
+        medicaid_cost_if_enrolled: 12_000
+      husband:
+        age: 40
+        person_id: 102
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 36_000
+      child:
+        age: 10
+        person_id: 103
+        tax_unit_role_input: DEPENDENT
+        parent_1_id: 101
+        parent_2_id: 102
+    families:
+      family: {members: [woman, husband, child]}
+    tax_units:
+      a: {members: [woman, child], filing_status: SEPARATE, tax_unit_is_filer: true}
+      b: {members: [husband], filing_status: SEPARATE, tax_unit_is_filer: true}
+    marital_units:
+      pair: {members: [woman, husband]}
+      child: {members: [child]}
+    households:
+      home: {members: [woman, husband, child], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_income: {2026-03: [9_000, 9_000, 9_000]}
+    medicaid_medically_needy_coverage_months: [0, 0, 0]
+    medicaid: [0, 0, 0]
+
+- name: Pregnant applicant filing jointly with a spouse living apart.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      woman:
+        age: 38
+        is_pregnant: true
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 72_000
+        medicaid_family_medically_needy_expenses: {2026-03: 6_000}
+        medicaid_cost_if_enrolled: 12_000
+      husband:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        employment_income_before_lsr: 36_000
+    tax_units:
+      couple: {members: [woman, husband], filing_status: JOINT, tax_unit_is_filer: true}
+    marital_units:
+      pair: {members: [woman, husband], marital_unit_lived_apart: true}
+    households:
+      one: {members: [woman], state_code: TX}
+      two: {members: [husband], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_income: {2026-03: [6_000, 3_000]}
+    medicaid_medically_needy_coverage_months: [10, 0]
+    medicaid: [10_000, 0]
+
+- name: Pregnant dependent turns 19 before April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        age: 42
+        person_id: 101
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 84_000
+      student:
+        age: 18
+        monthly_age: {2026-04: 19}
+        person_id: 102
+        parent_1_id: 101
+        tax_unit_role_input: DEPENDENT
+        is_pregnant: true
+        is_full_time_student: true
+        employment_income_before_lsr: 24_000
+        medicaid_family_medically_needy_expenses: {2026-04: 2_000}
+        medicaid_cost_if_enrolled: 12_000
+    tax_units:
+      unit: {members: [mother, student], tax_unit_is_filer: true}
+    marital_units:
+      a: {members: [mother]}
+      b: {members: [student]}
+    households:
+      home: {members: [mother, student], state_code: TX}
+  output:
+    tx_medicaid_family_medically_needy_income: {2026-04: [7_000, 2_000]}
+    tx_medicaid_family_medically_needy_eligible: {2026-04: [false, true]}
+    medicaid_medically_needy_coverage_months: [0, 9]
+    medicaid: [0, 9_000]
