@@ -511,3 +511,22 @@
     wa_pte_combined_disposable_income: 62_000
     wa_pte_tier: 2
     wa_senior_disabled_property_tax_exemption: 2_220
+
+- name: Dependent claimants take one standard deduction or two with a dependent partner
+  period: 2027
+  input:
+    people:
+      child1: {age: 63, employment_income: 70_000}
+      owner1: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, tax_exempt_interest_income: 30_000}
+      child2: {age: 63, employment_income: 70_000}
+      owner2: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, tax_exempt_interest_income: 30_000}
+      spouse2: {age: 82, is_tax_unit_dependent: true, wa_pte_is_spouse_or_domestic_partner: true, social_security_retirement: 10_000}
+    tax_units:
+      family1: {members: [child1, owner1]}
+      family2: {members: [child2, owner2, spouse2]}
+    households:
+      home1: {members: [child1, owner1], state_code: WA}
+      home2: {members: [child2, owner2, spouse2], state_code: WA}
+  output:
+    # RCW 84.36.383(14): 30,000 - 7,500 and 30,000 + 10,000 - 15,000.
+    wa_pte_combined_disposable_income: [22_500, 25_000]

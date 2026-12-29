@@ -5,9 +5,13 @@ class la_fitap_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Louisiana FITAP eligible"
+    documentation = (
+        "Without current_pregnancy_month, pregnancy alone cannot qualify the family."
+    )
     definition_period = MONTH
     reference = (
         "https://www.legis.la.gov/legis/Law.aspx?d=100599",
+        "https://public.powerdms.com/LADCFS/documents/400544",
         # Printed pages 17 and 19–20.
         "https://www.doa.la.gov/media/oq1j3hys/67.docx",
     )
@@ -24,16 +28,16 @@ class la_fitap_eligible(Variable):
         is_student = person("is_in_secondary_school", period)
         age_limit = p.hhs.tanf.cash.eligibility.age_limit
         # LAC 67:III.1221(A) covers children under 18 and 18-year-old students.
-        # Eligibility when the only child receives SSI is outside this calculation.
-        child_eligible = age < where(
-            is_student, age_limit.student, age_limit.non_student
+        included = ~person("la_fitap_ssi_recipient_excluded", period)
+        child_eligible = included & (
+            age < where(is_student, age_limit.student, age_limit.non_student)
         )
 
         minimum_month = p.states.la.dcfs.fitap.eligibility.minimum_pregnancy_month
         pregnancy_eligible = (
             person("is_pregnant", period)
             & (person("current_pregnancy_month", period) >= minimum_month)
-            & ~person("la_fitap_ssi_recipient_excluded", period)
+            & included
         )
         demographic_eligible = spm_unit.any(child_eligible | pregnancy_eligible)
         return _is_fitap_eligible(spm_unit, period, demographic_eligible)

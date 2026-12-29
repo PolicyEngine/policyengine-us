@@ -322,3 +322,447 @@
     ak_atap_net_income_eligible: true
     ak_atap_eligible: true
     ak_atap: 763.34
+
+- name: Continuing recipient with wages and unemployment compensation
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 30
+        employment_income_before_lsr: 9_600
+        unemployment_compensation: 2_400
+      child:
+        age: 8
+    spm_units:
+      spm_unit:
+        members: [adult, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [adult, child]
+        state_code: AK
+  output:
+    # Gross income is $9,600 / 12 + $2,400 / 12 = $1,000.
+    # With no prior months supplied, ($800 - $150) * (1 - 0.33) = $435.50.
+    # Countable income is $435.50 + $200 in unemployment benefits = $635.50.
+    ak_atap_gross_income: 1_000
+    ak_atap_countable_earned_income: 435.5
+    ak_atap_countable_unearned_income: 200
+    ak_atap_countable_income: 635.5
+
+# For size two, multiply ($1,908 - countable earnings) by $821 / $1,908.
+# At 33%, wages of $800, $1,998 and $2,400 count as $435.50, $1,238.16
+# and $1,507.50. At $800, the $90 deduction leaves $710, the 25% tier
+# leaves $487.50 and the flat $150 deduction leaves $650.
+
+- name: Monthly grants with current enrollment and stored defaults
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: &adult_age {2025: 30, 2026: 30}
+        employment_income_before_lsr: {2026: 9_600}
+        ak_atap_earnings_month_status: {2026: UNREPORTED}
+      child: &school_child {age: {2025: 8, 2026: 8}}
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+        receives_tanf: {2026: false}
+    households: &ak_home
+      home: {members: [adult, child], state_code: {2025: AK, 2026: AK}}
+  output: &grant_633_61
+    ak_atap:
+      2026-01: 633.61
+      2026-02: 633.61
+      2026-03: 633.61
+      2026-04: 633.61
+      2026-05: 633.61
+      2026-06: 633.61
+      2026-07: 633.61
+      2026-08: 633.61
+      2026-09: 633.61
+      2026-10: 633.61
+      2026-11: 633.61
+      2026-12: 633.61
+
+- name: Monthly grants with enrollment at $1,998 monthly and stored defaults
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 23_976}
+        ak_atap_earnings_month_status: {2026: UNREPORTED}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+        receives_tanf: {2026: false}
+    households: *ak_home
+  output: &grant_288_23
+    ak_atap:
+      2026-01: 288.23
+      2026-02: 288.23
+      2026-03: 288.23
+      2026-04: 288.23
+      2026-05: 288.23
+      2026-06: 288.23
+      2026-07: 288.23
+      2026-08: 288.23
+      2026-09: 288.23
+      2026-10: 288.23
+      2026-11: 288.23
+      2026-12: 288.23
+
+- name: Monthly grants with enrollment at $2,400 monthly and stored defaults
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 28_800}
+        ak_atap_earnings_month_status: {2026: UNREPORTED}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+        receives_tanf: {2026: false}
+    households: *ak_home
+  output: &grant_172_33
+    ak_atap:
+      2026-01: 172.33
+      2026-02: 172.33
+      2026-03: 172.33
+      2026-04: 172.33
+      2026-05: 172.33
+      2026-06: 172.33
+      2026-07: 172.33
+      2026-08: 172.33
+      2026-09: 172.33
+      2026-10: 172.33
+      2026-11: 172.33
+      2026-12: 172.33
+
+- name: Monthly grants with no enrollment entry and stored defaults
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+        ak_atap_earnings_month_status: {2026: UNREPORTED}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {2026: false}
+    households: *ak_home
+  output: &grant_515_49
+    ak_atap:
+      2026-01: 515.49
+      2026-02: 515.49
+      2026-03: 515.49
+      2026-04: 515.49
+      2026-05: 515.49
+      2026-06: 515.49
+      2026-07: 515.49
+      2026-08: 515.49
+      2026-09: 515.49
+      2026-10: 515.49
+      2026-11: 515.49
+      2026-12: 515.49
+
+- name: Monthly grants with reported receipt and stored defaults
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+        ak_atap_earnings_month_status: {2026: UNREPORTED}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+        receives_tanf: {2026: true}
+    households: *ak_home
+  output: *grant_633_61
+
+- name: Monthly grants with twelve prior earnings months and stored defaults
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+        ak_atap_earnings_month_status: {2026: UNREPORTED}
+        ak_atap_prior_earnings_months: {2026: 12}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+        receives_tanf: {2026: false}
+    households: *ak_home
+  output: &grant_611_23
+    ak_atap:
+      2026-01: 611.23
+      2026-02: 611.23
+      2026-03: 611.23
+      2026-04: 611.23
+      2026-05: 611.23
+      2026-06: 611.23
+      2026-07: 611.23
+      2026-08: 611.23
+      2026-09: 611.23
+      2026-10: 611.23
+      2026-11: 611.23
+      2026-12: 611.23
+
+- name: Monthly grants with sixty prior earnings months and stored defaults
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+        ak_atap_earnings_month_status: {2026: UNREPORTED}
+        ak_atap_prior_earnings_months: {2026: 60}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+        receives_tanf: {2026: false}
+    households: *ak_home
+  output: &grant_541_31
+    ak_atap:
+      2026-01: 541.31
+      2026-02: 541.31
+      2026-03: 541.31
+      2026-04: 541.31
+      2026-05: 541.31
+      2026-06: 541.31
+      2026-07: 541.31
+      2026-08: 541.31
+      2026-09: 541.31
+      2026-10: 541.31
+      2026-11: 541.31
+      2026-12: 541.31
+
+- name: Monthly grants with current enrollment and blank inputs omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+    households: *ak_home
+  output: *grant_633_61
+
+- name: Monthly grants with enrollment at $1,998 monthly and blank inputs omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 23_976}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+    households: *ak_home
+  output: *grant_288_23
+
+- name: Monthly grants with enrollment at $2,400 monthly and blank inputs omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 28_800}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+    households: *ak_home
+  output: *grant_172_33
+
+- name: Monthly grants with no enrollment entry and blank inputs omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+    households: *ak_home
+  output: *grant_515_49
+
+- name: Monthly grants with reported receipt and blank inputs omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+        receives_tanf: {2026: true}
+    households: *ak_home
+  output: *grant_633_61
+
+- name: Monthly grants with twelve prior earnings months and blank inputs omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+        ak_atap_prior_earnings_months: {2026: 12}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+    households: *ak_home
+  output: *grant_611_23
+
+- name: Monthly grants with sixty prior earnings months and blank inputs omitted
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *adult_age
+        employment_income_before_lsr: {2026: 9_600}
+        ak_atap_prior_earnings_months: {2026: 60}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        is_tanf_enrolled: {2026: true}
+    households: *ak_home
+  output: *grant_541_31
+
+- name: Another family's monthly receipt entries preserve the enrolled family's March grant
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: &worker {age: *adult_age, employment_income_before_lsr: {2026: 9_600}}
+      child: *school_child
+      other: *worker
+      dependent: *school_child
+    spm_units:
+      unit: {members: [adult, child], is_tanf_enrolled: {2026: true}}
+      second:
+        members: [other, dependent]
+        receives_tanf: {2026-01: true, 2026-02: true, 2026-03: true}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [other, dependent]}
+    households:
+      <<: *ak_home
+      second: {members: [other, dependent], state_code: {2025: AK, 2026: AK}}
+  output:
+    ak_atap: [633.61, 633.61]
+
+- name: First receipt in March after two unpaid months gives the work incentive
+  period: 2026-03
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: *worker
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {2026-01: false, 2026-02: false, 2026-03: true}
+    households: *ak_home
+  output:
+    ak_atap: 633.61
+
+- name: A gap in monthly payments without an earnings count keeps the applicant deduction
+  period: 2026-02
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: *worker
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: &payment_gap {2026-01: true, 2026-02: false, 2026-03: true}
+    households: *ak_home
+  output:
+    # ($1,908 - ($800 - $90)) x $821 / $1,908 = $515.49.
+    ak_atap: 515.49
+
+- name: A count of sixty months changes only the reporting family's grant during a gap
+  period: 2026-02
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: *worker
+      child: *school_child
+      other: {<<: *worker, ak_atap_prior_earnings_months: {2026-02: 60}}
+      dependent: *school_child
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: *payment_gap}
+      second: {members: [other, dependent], receives_tanf: *payment_gap}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [other, dependent]}
+    households:
+      <<: *ak_home
+      second: {members: [other, dependent], state_code: {2025: AK, 2026: AK}}
+  output:
+    # After 60 months, ($1,908 - ($800 - $150)) x $821 / $1,908 = $541.31.
+    ak_atap: [515.49, 541.31]
+
+- name: A gap lasting through December keeps the applicant deduction without a count
+  period: 2026-12
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: *worker
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {2026-10: true, 2026-11: false, 2026-12: false}
+    households: *ak_home
+  output:
+    # ($1,908 - ($800 - $90)) x $821 / $1,908 = $515.49.
+    ak_atap: 515.49
