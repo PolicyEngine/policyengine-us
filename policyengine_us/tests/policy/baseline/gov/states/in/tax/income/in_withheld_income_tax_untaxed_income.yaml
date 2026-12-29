@@ -445,3 +445,73 @@
     # 3.05% of $99,000 less each person's qualifying amount.
     in_military_retirement_deduction_person: [40_000, 0, 0, 10_000]
     in_withheld_income_tax: [1_799.50, 3_019.50, 3_019.50, 2_714.50]
+
+- name: Indiana protects wages after a deductible IRA payment without exempt retired pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    traditional_ira_contributions: 4_000
+  output:
+    # 2.95% of ($60,000 - $1,000).
+    in_withheld_income_tax: 1_740.50
+
+- name: Indiana protects wages after a deductible IRA payment with exempt retired pay
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    traditional_ira_contributions: 4_000
+    military_retirement_pay: 4_000
+  output:
+    # 2.95% of ($60,000 - $1,000).
+    in_withheld_income_tax: 1_740.50
+
+- name: Indiana retains entered withholding of $0 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 0
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 0
+
+- name: Indiana retains entered withholding of $855.50 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 855.50
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 855.50
+
+- name: Indiana retains entered withholding of $1,300.95 on wages and civil pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    employment_income: 30_000
+    taxable_public_pension_income: 20_000
+    taxable_federal_pension_income: 20_000
+    social_security: 6_000
+    in_withheld_income_tax: 1_300.95
+  output:
+    # Actual total replaces the $1,150.50 estimate, including any voluntary withholding.
+    in_withheld_income_tax: 1_300.95
