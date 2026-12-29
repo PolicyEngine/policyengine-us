@@ -160,3 +160,24 @@
         state_code: VA
   output:
     dc_ossp: 0
+
+- name: Case 9, January 2017 adult foster care payments at either side of the 50-resident boundary.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 70, dc_ossp_in_adult_foster_care: true, dc_ossp_facility_size: 50}
+      person2: {age: 70, dc_ossp_in_adult_foster_care: true, dc_ossp_facility_size: 51}
+      person3: {age: 69, dc_ossp_in_adult_foster_care: true, dc_ossp_facility_size: 51}
+    marital_units:
+      single: {members: [person1]}
+      couple: {members: [person2, person3]}
+    tax_units:
+      single: {members: [person1]}
+      couple: {members: [person2, person3]}
+    households:
+      small: {members: [person1], state_code: DC}
+      large: {members: [person2, person3], state_code: DC}
+  output:
+    # POMS SI 01415.049 D.2, OS A individual and OS B couple ($1,856 / 2).
+    dc_ossp: [640, 928, 928]
