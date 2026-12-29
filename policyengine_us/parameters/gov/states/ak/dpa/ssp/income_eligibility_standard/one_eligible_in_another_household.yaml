@@ -1,6 +1,7 @@
 description: Alaska sets this indexed regulatory monthly income standard under 7 AAC 40.310 for a couple with one eligible spouse living in another household.
 values:
   # Apply the January Social Security COLA to the prior year's need standard.
+  2017-01-01: 1_296
   2018-01-01: 1_322
   2019-01-01: 1_359
   2020-01-01: 1_381
@@ -19,7 +20,7 @@ metadata:
   reference:
     - title: 7 AAC 40.310(a) and (c) – Income eligibility standards
       href: https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=824
-    - title: Alaska DPA Adult Public Assistance Need and Maximum Payment Standards, 2017–2020, p. 1
-      href: https://www.akleg.gov/basis/get_documents.asp?session=31&docid=60171
+    - title: Alaska DPA Adult Public Assistance Need and Maximum Payment Standards, 2017–2020
+      href: https://www.akleg.gov/basis/get_documents.asp?session=31&docid=60171#page=1
     - title: SSA Cost-of-Living Adjustments
       href: https://www.ssa.gov/oact/cola/colaseries.html

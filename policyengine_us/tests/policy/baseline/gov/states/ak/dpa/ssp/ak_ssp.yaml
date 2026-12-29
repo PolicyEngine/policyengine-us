@@ -271,7 +271,7 @@
     ak_ssp_eligible: true
     ak_ssp: 1
 
-- name: Separate historical standards begin in the model in January 2018
+- name: Alaska pays the minimum between the payment and need standards through 2019.
   period: 2018
   input:
     state_code: {2017: AK, 2018: AK, 2019: AK, 2020: AK}
@@ -279,7 +279,9 @@
     pension_income: {2017: 13_980, 2018: 13_980, 2019: 13_980, 2020: 13_980}
   output:
     ak_ssp:
-      2017-12: 0
+      # $1,145 countable exceeds $1,097 but falls below $1,366.
+      2017-01: 1
+      2017-12: 1
       2018-01: 1
       2019-12: 1
       2020-01: 0
