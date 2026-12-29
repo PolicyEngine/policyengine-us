@@ -1,1 +1,1 @@
-Restore South Carolina's 2017 residential care income limit and allowances.
+Restore South Carolina's residential care limits and allowances from 2017.

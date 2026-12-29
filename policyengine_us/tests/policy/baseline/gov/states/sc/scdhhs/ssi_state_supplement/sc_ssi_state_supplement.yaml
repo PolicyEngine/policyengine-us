@@ -322,3 +322,114 @@
     # MPPM 103.10, $1,420 less $980 countable pension, PNA $67 + $20.
     sc_ssi_state_supplement: 440
     sc_ssi_state_supplement_pna: 87
+
+- name: Case 26, South Carolina raises the net income limit with federal SSI in 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+  output:
+    # MPPM 103.10 sets the limit at $1,435 and the SSI-only allowance at $69.
+    ssi: 750
+    sc_ssi_state_supplement: 685
+    sc_ssi_state_supplement_pna: 69
+
+- name: Case 27, South Carolina raises the net income limit with federal SSI in 2019.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+  output:
+    # MPPM 103.10 sets the limit at $1,456 and the SSI-only allowance at $71.
+    ssi: 771
+    sc_ssi_state_supplement: 685
+    sc_ssi_state_supplement_pna: 71
+
+- name: Case 28, South Carolina keeps the 2019 net income limit in 2020.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+  output:
+    # The 2020 MPPM still lists $1,456. Federal SSI increases to $783.
+    ssi: 783
+    sc_ssi_state_supplement: 673
+    sc_ssi_state_supplement_pna: 71
+
+- name: Case 29, South Carolina monthly supplement before the one-time COLA payment.
+  period: 2021-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+  output:
+    # The published monthly limit remains $1,456 as federal SSI rises to $794.
+    ssi: 794
+    sc_ssi_state_supplement: 662
+
+- name: Case 30, South Carolina publishes a higher net income limit in March 2022.
+  period: 2022-02
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2022: SC
+    age:
+      2022: 70
+    is_in_residential_care_facility:
+      2022-02: true
+      2022-03: true
+  output:
+    # The February 28 eligibility page lists $1,456. The March 1 table lists $1,526.
+    ssi:
+      2022-02: 841
+      2022-03: 841
+    sc_ssi_state_supplement:
+      2022-02: 615
+      2022-03: 685
+
+- name: Case 31, South Carolina allowances for pension income rise in 2019.
+  period: 2018-12
+  absolute_error_margin: 0.01
+  input:
+    state_code:
+      2018: SC
+      2019: SC
+    age:
+      2018: 70
+      2019: 71
+    is_in_residential_care_facility:
+      2018-12: true
+      2019-01: true
+    pension_income:
+      2018: 12_000
+      2019: 12_000
+  output:
+    # A $1,000 monthly pension leaves $980 countable after the $20 disregard.
+    sc_ssi_state_supplement:
+      2018-12: 455
+      2019-01: 476
+    sc_ssi_state_supplement_pna:
+      2018-12: 89
+      2019-01: 91
+
+- name: Case 32, a fully disregarded pension still counts as other income for the allowance.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    age: 70
+    state_code: SC
+    is_in_residential_care_facility: true
+    pension_income: 120
+  output:
+    # January 2018 MPPM 103.10 says any income from other sources.
+    # A $10 monthly pension is less than the $20 disregard.
+    sc_ssi_state_supplement_countable_income: 0
+    sc_ssi_state_supplement_pna: 89
+    sc_ssi_state_supplement: 685
