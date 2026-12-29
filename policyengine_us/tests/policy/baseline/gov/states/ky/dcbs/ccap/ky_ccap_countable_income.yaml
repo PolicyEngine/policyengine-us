@@ -1684,3 +1684,19 @@
     ky_ccap_income_eligible: {2023-07: [true, false]}
     ky_ccap_activity_eligible: {2023-07: [true, true]}
     ky_ccap_eligible: {2023-07: [true, false]}
+
+- name: Case 41, Social Security counts for the applicant but not the dependent child.
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, person_id: 1, social_security: 12_000}
+      child: {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN, social_security: 6_000}
+    tax_units:
+      t: {members: [parent, child]}
+    spm_units:
+      u: {members: [parent, child]}
+    households:
+      h: {members: [parent, child], state_code: KY}
+  output:
+    # Section 8(2) counts only the applicant's $12,000 / 12 = $1,000.
+    ky_ccap_countable_income: {2025-01: 1_000}
