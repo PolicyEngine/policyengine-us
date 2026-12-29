@@ -1,4 +1,27 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+
+
+def applicable_minimum_wage(person, period):
+    """Each caretaker's own latest entry of the year, up to this month.
+
+    A wage entered for January holds until the next entry. Once another family
+    enters a month, Core gives everybody without an entry for it a wage of 0.
+    """
+    wage = person("or_erdc_applicable_minimum_wage", period)
+    known = np.zeros(person.count, dtype=bool)
+    latest = np.zeros_like(wage)
+    january = period.this_year.first_month
+    for number in range(period.start.month):
+        month = january.offset(number)
+        entered = reported(person, "or_erdc_applicable_minimum_wage", month)
+        if entered.any():
+            value = person("or_erdc_applicable_minimum_wage", month)
+            latest = where(entered, value, latest)
+            known |= entered
+    return where(known, latest, wage)
 
 
 def get_or_erdc_hours_bought(person, period, p):
@@ -8,7 +31,7 @@ def get_or_erdc_hours_bought(person, period, p):
     two such caretakers the lower hours apply, as the lowest work hours do in
     or_erdc_caretaker_weekly_need_hours.
     """
-    minimum_wage = person("or_erdc_applicable_minimum_wage", period)
+    minimum_wage = applicable_minimum_wage(person, period)
     if not (minimum_wage > 0).any():
         return np.inf
     # Compare annual cents, preserving a one-cent difference after Core's

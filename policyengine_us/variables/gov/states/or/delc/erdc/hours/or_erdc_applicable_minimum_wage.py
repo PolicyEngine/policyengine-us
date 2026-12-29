@@ -13,7 +13,8 @@ class or_erdc_applicable_minimum_wage(Variable):
         "The Oregon minimum wage that applies at the caretaker's place of work. "
         "Oregon sets three regional wages, and the model doesn't know where a "
         "caretaker works. Zero, the default, applies no earnings limit to "
-        "payable child care hours."
+        "payable child care hours. An entry for one month holds until the next "
+        "one in the same year."
     )
     defined_for = StateCode.OR
     reference = (
