@@ -203,10 +203,17 @@ class meets_snap_categorical_eligibility(Variable):
         receives_tanf_cash = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
+        # A withheld Nebraska grant covers the ADC unit. The rule needs every
+        # member of the household to receive ADC or SSI.
+        ne_withheld = spm_unit("ne_adc_has_unissued_grant", period)
+        if ne_withheld.any():
+            ne_withheld = ne_withheld & spm_unit.all(
+                person("ne_adc_unit_member", period)
+                | receives_ssi
+                | person("is_snap_excluded_member", period)
+            )
         receives_qualifying_benefit = (
-            all_members_receive_ssi
-            | (receives_tanf_cash & ~without_cash)
-            | spm_unit("ne_adc_has_unissued_grant", period)
+            all_members_receive_ssi | (receives_tanf_cash & ~without_cash) | ne_withheld
         )
         for program in spm_level_programs:
             receives = add(spm_unit, period, [program]) > 0

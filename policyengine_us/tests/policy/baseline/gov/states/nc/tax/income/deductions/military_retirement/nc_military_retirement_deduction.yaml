@@ -471,3 +471,105 @@
   output:
     nc_military_retirement_deduction: 0
     nc_income_tax: 1_158.125
+
+- name: Each early retiree's own service or medical retirement determines the deduction.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      early:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 17
+        is_permanently_disabled_veteran: false
+      below:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 19
+        is_permanently_disabled_veteran: false
+      threshold:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 20
+        is_permanently_disabled_veteran: false
+      above:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 21
+        is_permanently_disabled_veteran: false
+      unknown:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        is_permanently_disabled_veteran: false
+      zero:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 0
+        military_retirement_pay_survivors: 0
+        nc_military_retirement_survivor_eligible: false
+        is_permanently_disabled_veteran: false
+      medical:
+        age: 45
+        employment_income: 85_000
+        military_retirement_pay: 70_000
+        years_in_military: 17
+        is_permanently_disabled_veteran: true
+    tax_units:
+      early:
+        members: [early]
+      below:
+        members: [below]
+      threshold:
+        members: [threshold]
+      above:
+        members: [above]
+      unknown:
+        members: [unknown]
+      zero:
+        members: [zero]
+      medical:
+        members: [medical]
+    households:
+      early:
+        members: [early]
+        state_code: NC
+      below:
+        members: [below]
+        state_code: NC
+      threshold:
+        members: [threshold]
+        state_code: NC
+      above:
+        members: [above]
+        state_code: NC
+      unknown:
+        members: [unknown]
+        state_code: NC
+      zero:
+        members: [zero]
+        state_code: NC
+      medical:
+        members: [medical]
+        state_code: NC
+  output:
+    # (155,000 - 12,750) x 4.75% = 6,756.875. Deducting 70,000 saves 3,325.
+    nc_military_retirement_deduction: [0, 0, 70_000, 70_000, 70_000, 70_000, 70_000]
+    nc_income_tax_before_credits: [6_756.875, 6_756.875, 3_431.875, 3_431.875, 3_431.875, 3_431.875, 3_431.875]
+
+- name: A retiree who omits service years gets the same presumption alone.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: NC
+    age: 45
+    employment_income: 85_000
+    military_retirement_pay: 70_000
+  output:
+    nc_military_retirement_deduction: 70_000
+    nc_income_tax_before_credits: 3_431.875
