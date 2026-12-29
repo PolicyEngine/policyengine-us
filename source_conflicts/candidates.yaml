@@ -32795,8 +32795,8 @@ candidates:
     citation: 89 FR 102342, age-based exception discussion and amendment to 7 CFR 273.24(c)(1), effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
   readings:
-    statute: FRA exempts people over 51, over 53 and over 55 by fiscal year. Reading age in completed years, the upper age exemption starts at ages 52, 54 and 56, respectively.
-    other: USDA describes the FRA phases as 51, 53 and 55 or older, treating the numbered birthday as sufficient.
+    statute: FRA exempts people over 51, over 53 and over 55 by fiscal year. In completed years, the exemption starts at 52, 54 and 56. The same reading of “over 65” in H.R. 1 section 10102(a) starts the exemption at 66.
+    other: USDA describes the FRA phases as 51, 53 and 55 or older. USDA and the states apply the H.R. 1 exemption starting at 65.
   example: In June 2025, an otherwise nonexempt person aged 55 is subject to the time limit under the statutory reading and exempt under USDA's reading. Both readings exempt the person at age 56.
   pe_us:
     follows: statute
@@ -32805,8 +32805,8 @@ candidates:
     - policyengine_us/variables/gov/usda/snap/eligibility/work_requirements/is_snap_abawd_exempt.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
-  state: ruled
-  note: PolicyEngine applies the completed-age thresholds from September 2023 (52), October 2023 (54) and October 2024 (56). The final threshold continues to apply where the pre-HR1 branch applies, including California through May 2026.
+  state: open
+  note: Pending review before merge, the model uses completed ages from September 2023 (52), October 2023 (54) and October 2024 (56), including California through May 2026. See us:snap-abawd-hr1-upper-age-wording for the H.R. 1 sources.
 - id: us:snap-abawd-hr1-upper-age-wording
   program: snap
   years:
