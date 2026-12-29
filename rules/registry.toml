@@ -1329,6 +1329,30 @@ reason = "Maine's allowance for a child rose during a year, for weeks from that 
 until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
 
 [[include.exception]]
+rule = "core.formulas.parameters-argument"
+path = "policyengine_us/tools/marital_units.py"
+function = "_fallback_pair_in_year"
+finding = "system.parameters(f'{year}-01-01')"
+reason = "Before a calculation starts, this function pairs a likely couple from the ages, under the age limits of the year. Indiana's TANF formula asks it again for each household alone, because another household's inputs can change the pair. It has no parameters argument before a calculation."
+until = "Core keeps an input of one household from changing another household's marital units, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/tools/marital_units.py"
+function = "_fallback_pair_in_year"
+finding = "system.get_variable('age')"
+reason = "It reads only the default age, which Core fills in for a person without an entry. Indiana's TANF formula asks this function again for each household alone."
+until = "Core keeps an input of one household from changing another household's marital units, or this row says why the read must stay."
+
+[[include.exception]]
+rule = "core.formulas.variable-definitions"
+path = "policyengine_us/tools/marital_units.py"
+function = "_fallback_pair_in_year.value"
+finding = "system.get_variable(variable)"
+reason = "It reads only a variable's default and whether Core carries an entry forward, as Core does when it fills in the inputs. Indiana's TANF formula asks this function again for each household alone."
+until = "Core keeps an input of one household from changing another household's marital units, or this row says why the read must stay."
+
+[[include.exception]]
 rule = "core.formulas.dated-parameters"
 path = "policyengine_us/variables/gov/states/me/dol/unemployment_insurance/me_ui_dependent_allowance.py"
 function = "allowance_change_date"
