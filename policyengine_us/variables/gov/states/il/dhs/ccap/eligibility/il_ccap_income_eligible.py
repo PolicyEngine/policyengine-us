@@ -49,6 +49,13 @@ class il_ccap_income_eligible(Variable):
             smi = yearly_amount(
                 spm_unit, period, parameters, "il_ccap_smi", il_ccap_annual_smi
             )
+            # An entered month that equals the schedule's month in cents stands
+            # for the schedule's exact yearly amount.
+            scheduled = il_ccap_annual_smi(spm_unit, period, parameters)
+            same_month = np.round(smi / MONTHS_IN_YEAR, 2) == np.round(
+                scheduled / MONTHS_IN_YEAR, 2
+            )
+            smi = where(same_month, scheduled, smi)
             continuing_income_limit = where(
                 p.smi_rate > 0,
                 p.smi_rate * smi,

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_military_retirement_pay import (
     working_parents,
 )
@@ -31,6 +34,15 @@ class il_ccap_parent_meets_working_requirements(Variable):
         person = spm_unit.members
         parents = working_parents(person, period)
         is_working = parent_is_working(person, period)
-        is_full_time_student = person("is_full_time_student", period)
+        year = period.this_year
+        # Another person's entry leaves this false for a pupil without one.
+        blank = ~reported(person, "is_full_time_student", year)
+        is_full_time_student = person("is_full_time_student", year) | (
+            blank
+            & (
+                person("is_in_k12_school", year)
+                | person("is_full_time_college_student", year)
+            )
+        )
         ineligible_parent = parents & ~(is_working | is_full_time_student)
         return spm_unit.sum(ineligible_parent) == 0

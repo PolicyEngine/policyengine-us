@@ -4,8 +4,10 @@ from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_is_parent import (
     parent_rows,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
+    has_parent_ids,
     is_parent_of_any,
     linked_child_count,
     possible_parent,
@@ -86,6 +88,18 @@ def _resolve_family(person, period, own_child_limit=None):
     if year.start.year < 2026:
         return responsible | parent
 
+    # own_children_in_household also counts grown children, such as a filer who
+    # claims a grandparent. A claimed person's count shows a parent of a child in
+    # care only if the others in the home can't explain it.
+    age = person("age", year)
+    others = np.zeros(person.count)
+    for member in group_member_indices(person.household):
+        gap = where(member >= 0, age - age[member], 0)
+        others += (gap >= PARENT_AGE_GAP) & ~eligible_child[member]
+    parent &= (
+        head_or_spouse | named | (person("own_children_in_household", year) > others)
+    )
+
     role = person("il_ccap_family_role", year)
     roles = role.possible_values
     # IDHS 01.01.02, example 9 excludes unsupported grandparents.
@@ -120,10 +134,42 @@ def _resolve_family(person, period, own_child_limit=None):
     # IDHS 01.01.02 includes both the applicant's children and
     # their other resident parents, even on separate returns.
     family_parent = named | spouse
-    own_child = (person("age", year) < own_child_limit) & (
-        ((first >= 0) & family_parent[first]) | ((second >= 0) & family_parent[second])
+    # A parent's own child count also shows a child without parent IDs, if it
+    # covers everybody in the home who has none and is young enough.
+    unnamed = person("own_children_in_household", year) - linked_child_count(
+        person, year
+    )
+    counting = family_parent & (unnamed > 0)
+    parent_age = person.household.max(where(counting, age, -1))
+    possible = (
+        ~family_parent
+        & ~has_parent_ids(person, year)
+        & (parent_age - age >= PARENT_AGE_GAP)
+    )
+    counted = possible & (
+        person.household.sum(possible)
+        <= person.household.max(where(counting, unnamed, 0))
+    )
+    own_child = (age < own_child_limit) & (
+        ((first >= 0) & family_parent[first])
+        | ((second >= 0) & family_parent[second])
+        | counted
     )
     sibling_parent = linked_child_count(person, year, own_child) > 0
+    # IDHS 01.01.02, example 4 leaves out the applicant's brothers and sisters,
+    # whom an independent grandparent supports.
+    outside_parent = grandparent & ~named & ~spouse
+    applicant_sibling = (
+        person("is_tax_unit_dependent", year)
+        & ~eligible_child
+        & ~own_child
+        & person.tax_unit.any(head_or_spouse & outside_parent)
+        & (
+            ((first >= 0) & outside_parent[first])
+            | ((second >= 0) & outside_parent[second])
+            | ~person.tax_unit.any(named | spouse)
+        )
+    )
     # Keep the original filer activity test for an unresolved claimant.
     return select(
         [
@@ -131,7 +177,7 @@ def _resolve_family(person, period, own_child_limit=None):
             role == roles.MEMBER,
             role == roles.RESPONSIBLE,
             spouse | named,
-            grandparent,
+            grandparent | applicant_sibling,
             separate & own_child,
             separate & ~sibling_parent,
             responsible | parent,
