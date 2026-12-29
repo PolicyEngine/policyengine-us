@@ -603,6 +603,12 @@ NO_RAILROAD_INCOME = {
         "RCW 84.36.383(7)(g) also counts untaxed railroad benefits. "
         "The model has no separate amount for them yet."
     ),
+    _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
+    "wa_pte_combined_disposable_income.py": (
+        "RCW 84.36.383(7)(g) also counts railroad benefits. This total adds "
+        "one spouse's untaxed Social Security beside the same gap in AGI. "
+        "PolicyEngine/policyengine-us#10696 splits railroad benefits."
+    ),
     # Reads the disability benefit only to infer retirement due to disability.
     _STATE_CODE + "wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_reported_tier.py": SIGNAL,
@@ -935,6 +941,10 @@ NOT_A_GAP = {
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # WA's exemption adds a person's losses back, and reads the list only to see
+    # whether a reform repealed the deduction.
+    "loss_ald_person": "A person's loss deduction: WA exemption income",
+    "gov.irs.ald.deductions": "Deduction list: WA exemption income",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
