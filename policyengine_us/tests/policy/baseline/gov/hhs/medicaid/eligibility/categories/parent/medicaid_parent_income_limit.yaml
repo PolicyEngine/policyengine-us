@@ -4314,3 +4314,73 @@
     - true
     - true
     - true
+
+# Georgia Appendix A2 and §2669 step 4: $551 x 12 + 5% of $26,650
+# = $6,612 + $1,332.50 = $7,944.50, fifty cents above $662 x 12.
+- name: Georgia mothers qualify through the last cent of the five-point disregard
+  period: 2025
+  input:
+    people:
+      mother1: {age: 32, employment_income: 7_944.01}
+      child1: {age: 8}
+      child2: {age: 10}
+      mother2: {age: 32, employment_income: 7_944.49}
+      child3: {age: 8}
+      child4: {age: 10}
+      mother3: {age: 32, employment_income: 7_944.50}
+      child5: {age: 8}
+      child6: {age: 10}
+      mother4: {age: 32, employment_income: 7_944.51}
+      child7: {age: 8}
+      child8: {age: 10}
+    tax_units:
+      first: {members: [mother1, child1, child2]}
+      second: {members: [mother2, child3, child4]}
+      third: {members: [mother3, child5, child6]}
+      fourth: {members: [mother4, child7, child8]}
+    families:
+      first: {members: [mother1, child1, child2]}
+      second: {members: [mother2, child3, child4]}
+      third: {members: [mother3, child5, child6]}
+      fourth: {members: [mother4, child7, child8]}
+    households:
+      first: {members: [mother1, child1, child2], state_code: GA}
+      second: {members: [mother2, child3, child4], state_code: GA}
+      third: {members: [mother3, child5, child6], state_code: GA}
+      fourth: {members: [mother4, child7, child8], state_code: GA}
+  output:
+    medicaid_category: [
+      PARENT, OLDER_CHILD, OLDER_CHILD,
+      PARENT, OLDER_CHILD, OLDER_CHILD,
+      PARENT, OLDER_CHILD, OLDER_CHILD,
+      NONE, OLDER_CHILD, OLDER_CHILD
+    ]
+
+- name: Georgia applies the same annual ceiling to supplied household incomes
+  period: 2025
+  input:
+    age: [32, 32, 32, 32]
+    state_code: [GA, GA, GA, GA]
+    medicaid_household_size: [3, 3, 3, 3]
+    medicaid_household_income: [7_944.01, 7_944.49, 7_944.50, 7_944.51]
+  output:
+    is_parent_for_medicaid_fc: [true, true, true, false]
+
+- name: A supplied Georgia income level applies only to the family that entered it
+  period: 2025
+  input:
+    people:
+      # $7,944.50 / $26,650 is inclusive even with higher wages.
+      first: {age: 32, medicaid_household_size: 3, medicaid_income_level: 0.298105065666, employment_income: 8_000}
+      second: {age: 32, medicaid_household_size: 3, employment_income: 7_944.51}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    families:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first], state_code: GA}
+      b: {members: [second], state_code: GA}
+  output:
+    is_parent_for_medicaid_fc: [true, false]
