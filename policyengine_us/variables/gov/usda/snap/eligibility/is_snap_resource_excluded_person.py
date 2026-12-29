@@ -10,7 +10,7 @@ class is_snap_resource_excluded_person(Variable):
     entity = Person
     label = "SNAP excludes this person's resources"
     documentation = (
-        "Whether the person receives SSI or public assistance (TANF cash), "
+        "Whether the person receives SSI or public assistance (including withheld TANF), "
         "so 7 CFR 273.8(e)(17) excludes their resources."
     )
     definition_period = MONTH
@@ -30,6 +30,8 @@ class is_snap_resource_excluded_person(Variable):
         unit_receives_tanf = spm_unit("receives_tanf", period) | tanf_cash_this_month(
             spm_unit, period, parameters
         )
+        # 7 CFR 273.2(j) counts grants withheld below the minimum.
+        unit_receives_tanf |= spm_unit("tanf_grant_withheld", period)
         unit_is_known = tea_unit_is_known(spm_unit, period)
         if not unit_is_known.any():
             return receives_ssi | unit_receives_tanf

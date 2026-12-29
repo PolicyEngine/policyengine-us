@@ -16,6 +16,7 @@ class other_medical_expenses(Variable):
         "doctor and dentist visits, diagnostic tests, prescription medicine, "
         "glasses and contacts, and medical supplies. The CPS ASEC reports "
         "these expenses for the person cared for, including payments by "
-        "other household members on that person's behalf. This input "
-        "does not identify who paid."
+        "other household members on that person's behalf. Report the portion "
+        "paid by tax-unit dependents separately in "
+        "tax_unit_dependent_paid_other_medical_expenses for tax calculations."
     )
