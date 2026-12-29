@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_countable_cash_assets import (
+    _countable_cash,
+    _entered_units,
+)
 
 
 class ne_adc_resources_eligible(Variable):
@@ -19,10 +23,15 @@ class ne_adc_resources_eligible(Variable):
         p = parameters(period).gov.states.ne.dhhs.adc
         cash_assets = spm_unit("ne_adc_countable_cash_assets", period)
         real_estate_equity = spm_unit("ne_adc_countable_real_estate_equity", period)
-        # Compare the combined balance in cents to avoid float32 drift at the cap.
-        countable_resources = np.round(
-            np.asarray(cash_assets + max_(real_estate_equity, 0), dtype=np.float64), 2
-        )
-        return countable_resources <= p.resources.limit.calc(
-            spm_unit("ne_adc_grant_unit_size", period)
-        )
+        name = "ne_adc_countable_cash_assets"
+        if has_input_for_period(spm_unit.simulation, name, period):
+            entered = _entered_units(spm_unit, name, period) | (cash_assets > 0)
+            if not entered.all():
+                cash_assets = where(
+                    entered, cash_assets, _countable_cash(spm_unit, period)
+                )
+        # Recover cents separately so float32 addition cannot move the boundary.
+        cash = np.rint(cash_assets.astype(np.float64) * 100)
+        equity = np.rint(max_(real_estate_equity, 0).astype(np.float64) * 100)
+        limit = p.resources.limit.calc(spm_unit("ne_adc_grant_unit_size", period))
+        return cash + equity <= limit * 100

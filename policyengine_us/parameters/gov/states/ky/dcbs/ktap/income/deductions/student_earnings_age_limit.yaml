@@ -1,0 +1,12 @@
+description: Kentucky excludes school attendees' earnings before this age under the Kentucky Transitional Assistance Program.
+values:
+  1997-07-01: 20
+metadata:
+  unit: year
+  period: month
+  label: Kentucky K-TAP student earnings exclusion age limit
+  reference:
+    - title: 921 KAR 2:016 Section 5(2)(w)
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=8
+    - title: 921 KAR 2:016 Section 5(2)(w) (pre-2023 version)
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10142/document.engrossed.pdf#page=8

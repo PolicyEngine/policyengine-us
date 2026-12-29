@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 
 
 class me_itemized_deductions_pre_phaseout(Variable):
@@ -27,8 +30,8 @@ class me_itemized_deductions_pre_phaseout(Variable):
         medical_expenses = tax_unit("medical_expense_deduction", period)
 
         # Get real and personal property taxes, Code section 164(a)(1) and (2).
-        property_taxes = add(
-            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        property_taxes = filer_real_estate_taxes(tax_unit, period) + tax_unit(
+            "personal_property_tax_deduction", period
         )
 
         p_limitation = parameters(period).gov.irs.deductions.itemized.limitation

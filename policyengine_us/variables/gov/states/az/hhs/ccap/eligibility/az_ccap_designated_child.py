@@ -9,6 +9,7 @@ class az_ccap_designated_child(Variable):
     defined_for = StateCode.AZ
     reference = "https://apps.azsos.gov/public_services/Title_06/6-05.pdf#page=37"
     documentation = (
-        "Use the family's current six-child designation. For a replacement, "
+        "Mark exactly six children in each family. With any other number marked, "
+        "the six youngest eligible children count (R6-5-4918(D)(3)). For a replacement, "
         "remove the child the family identified as leaving authorized care."
     )

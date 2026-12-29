@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_earned_income import (
     members_countable_earnings,
 )
+from policyengine_us.variables.gov.states.md.tca.income.md_tca_countable_unearned_income import (
+    monthly_unearned,
+)
 
 
 class md_tca_countable_income(Variable):
@@ -51,14 +54,9 @@ def net_countable_income(spm_unit, period, parameters, earnings, wage_rate):
     own_earnings = members_countable_earnings(
         spm_unit, period, parameters, earnings, wage_rate
     )
-    # Child support received is the children's income, so all of it counts, even
-    # if it's entered on an undocumented parent. An undocumented child's own
-    # support stays with that child's income.
-    child = person("is_child", period.this_year) & ~person(
-        "is_tax_unit_head_or_spouse", period.this_year
-    )
-    received_for_children = person("child_support_received", period) * ~child
-    own_unearned = person("tanf_gross_unearned_income", period) - received_for_children
+    # A child's own receipts stay in the share, even for a young parent
+    # who is neither tax unit head nor spouse.
+    own_unearned, _, _ = monthly_unearned(person, period, parameters)
     own_income = prorated * in_cents(own_earnings + own_unearned)
     after_support = max_(own_income - in_cents(support_paid), 0)
     size = spm_unit("md_tca_assistance_unit_size", period)

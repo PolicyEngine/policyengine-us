@@ -1,11 +1,62 @@
 from policyengine_us.model_api import *
 
 
+def _reported_totals(tax_unit, period):
+    simulation = tax_unit.simulation
+    name = "investment_in_529_plan"
+    if not has_input_for_period(simulation, name, period):
+        return np.zeros(tax_unit.count, dtype=bool)
+    # Core fills omitted rows with zero. Preserve an explicit zero override.
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("tax_units")
+    # An array set after the situation was built supplies every row.
+    later = getattr(simulation.get_holder(name), "_ltss_set_inputs", None) or ()
+    if not rows or any(set_period == period for _, set_period in later):
+        return np.ones(tax_unit.count, dtype=bool)
+    entered = []
+    for row in rows.values():
+        value = row.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(period), value.get(period.start.year))
+        entered.append(value is not None)
+    if not any(entered):
+        return np.ones(tax_unit.count, dtype=bool)
+    # A person on no listed return gets a return of their own after the listed.
+    listed = [row.get("members", []) for row in rows.values()]
+    listed = {
+        name
+        for members in listed
+        for name in ([members] if isinstance(members, str) else members)
+    }
+    people = situation.get("people") or {}
+    entered += [False] * sum(name not in listed for name in people)
+    # Omitted rows hold zero, so any other amount was supplied.
+    supplied = tax_unit(name, period) != 0
+    if tax_unit.count % len(entered):
+        return supplied
+    return np.tile(entered, tax_unit.count // len(entered)) | supplied
+
+
 class co_collegeinvest_subtraction(Variable):
     value_type = float
     entity = TaxUnit
     label = "Colorado collegeinvest subtraction"
     unit = USD
+    documentation = (
+        "The tax unit reports a total contribution and a beneficiary count, "
+        "which defaults to one. The model applies a combined limit. Enter "
+        "co_collegeinvest_contributions_over_limit when payments for any "
+        "beneficiary exceed the individual limit. Leaving excess blank "
+        "assumes zero and may overstate the subtraction for uneven payments. "
+        "The joint limit applies to the couple together. A beneficiary funded "
+        "by both spouses counts once, so enter that beneficiary in "
+        "count_529_contribution_beneficiaries for one spouse only. A "
+        "dependent's count and payments are left out. An entered tax unit "
+        "total replaces individual payments for that return only and must "
+        "exclude dependent payments."
+    )
     definition_period = YEAR
     reference = (
         "https://tax.colorado.gov/sites/tax/files/documents/DR0104AD_2022.pdf#page=1",
@@ -16,9 +67,38 @@ class co_collegeinvest_subtraction(Variable):
     defined_for = StateCode.CO
 
     def formula(tax_unit, period, parameters):
-        investment_amount = tax_unit("investment_in_529_plan", period)
+        members = tax_unit.members
+        payments = members("investment_in_529_plan_indv", period).astype(float)
+        payments = max_(payments.round(2), 0)
+        counts = members("count_529_contribution_beneficiaries", period)
+        filers = ~members("is_tax_unit_dependent", period)
+        filing_status = tax_unit("filing_status", period)
+        joint = filing_status == filing_status.possible_values.JOINT
+        # One person files a return that isn't joint. Without entered roles, the
+        # model can take an unmarried partner for a spouse. So only the head's
+        # payments and beneficiaries count, or the other adult's if the head has
+        # no payments.
+        head = members("is_tax_unit_head", period)
+        head_pays = tax_unit.any(head & (payments > 0))
+        others_pay = tax_unit.any(filers & (payments > 0)) & ~head_pays
+        payer = where(tax_unit.project(others_pay), filers & (payments > 0), head)
+        counted = filers & (tax_unit.project(joint) | payer)
+        reported = _reported_totals(tax_unit, period)
+        investment_amount = max_(tax_unit("investment_in_529_plan", period), 0)
+        if not np.all(reported):
+            individual = tax_unit.sum(payments * counted)
+            investment_amount = where(reported, investment_amount, individual)
         p = parameters(
             period
         ).gov.states.co.tax.income.subtractions.collegeinvest_contribution
-        cap = p.max_amount[tax_unit("filing_status", period)]
-        return min_(investment_amount, cap)
+        # A total for the return doesn't say who paid, so the larger count stands.
+        beneficiaries = where(
+            joint,
+            tax_unit.sum(counts * filers),
+            tax_unit.max(counts * where(tax_unit.project(reported), filers, counted)),
+        )
+        cap = p.max_amount[filing_status] * max_(beneficiaries, 1)
+        excess = tax_unit("co_collegeinvest_contributions_over_limit", period)
+        # Before the cap took effect, no payment could exceed it.
+        excess = where(np.isfinite(cap), max_(excess, 0), 0)
+        return min_(max_(investment_amount - excess, 0), cap)

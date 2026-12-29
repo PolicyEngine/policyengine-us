@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._ssi import receives_ssi
 
 
 class hi_tanf_dependent_care_deduction(Variable):
@@ -25,7 +26,10 @@ class hi_tanf_dependent_care_deduction(Variable):
         person = spm_unit.members
         is_adult = ~person("is_child", period.this_year)
         is_disabled_adult = is_adult & person("is_disabled", period.this_year)
-        adult_care_expenses = person("care_expenses", period) * is_disabled_adult
+        # An SSI recipient's care doesn't count: that adult isn't assisted here.
+        eligible_care = is_disabled_adult & ~receives_ssi(person, period)
+        annual = person("care_expenses", period.this_year).astype(np.float64)
+        adult_care_expenses = np.floor(np.rint(annual * 100) / 1_200) * eligible_care
 
         # Determine rate based on MAX of adult hours
         # If either parent works full-time, use full-time rate

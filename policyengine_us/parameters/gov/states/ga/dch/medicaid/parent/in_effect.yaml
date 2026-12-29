@@ -1,0 +1,10 @@
+description: PolicyEngine uses Georgia's verified family-size income standards for parent and caretaker Medicaid from this schedule onward.
+values:
+  0001-01-01: false
+  2024-03-01: true
+metadata:
+  unit: bool
+  label: Georgia Medicaid parent income schedule in effect
+  reference:
+    - title: Georgia Medicaid Policy Manual, Appendix A2, Family Medicaid Financial Limits 2024
+      href: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2024-family-limits/

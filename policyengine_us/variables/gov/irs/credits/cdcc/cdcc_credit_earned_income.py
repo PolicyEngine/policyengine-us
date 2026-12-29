@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.min_head_spouse_earned import (
+    earnings_entry,
+)
 from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_earned_income import (
     care_earnings,
 )
@@ -24,7 +27,20 @@ class cdcc_credit_earned_income(Variable):
         known = (
             person.tax_unit("dependent_care_assistance_qualified_expenses", period) > 0
         ) | (person("taxable_dependent_care_benefits_reported", period) >= 0)
-        return care_earnings(person, period, where(known, taxable, 0))
+        compensation = where(known, taxable, 0)
+        earnings = care_earnings(person, period, compensation)
+        tax_unit = person.tax_unit
+        for role in ("head", "spouse"):
+            entry = earnings_entry(person.simulation.tax_unit, f"{role}_earned", period)
+            if entry is not None:
+                entered, amount = entry
+                applies = person(f"is_tax_unit_{role}", period) & tax_unit.project(
+                    entered
+                )
+                earnings = where(
+                    applies, max_(0, tax_unit.project(amount) + compensation), earnings
+                )
+        return earnings
 
 
 def credit_earnings_by_role(tax_unit, period):

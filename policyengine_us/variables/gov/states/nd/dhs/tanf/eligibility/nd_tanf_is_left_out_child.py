@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_outside_household import (
+    early_budget,
+    early_demographics,
+)
 
 
 class nd_tanf_is_left_out_child(Variable):
@@ -28,10 +32,13 @@ class nd_tanf_is_left_out_child(Variable):
 
     def formula(person, period, parameters):
         if period.start.year < FIRST_MODELED_YEAR:
-            # The ages of the deprivation test have no value before then.
-            return person.filled_array(False)
-        qualifies = person("is_person_demographic_tanf_eligible", period)
+            budgets = early_budget(person, period, parameters)
+            if not np.any(budgets):
+                return budgets
+            qualifies = early_demographics(person, period, parameters)
+        else:
+            qualifies = person("is_person_demographic_tanf_eligible", period)
+            budgets = person.spm_unit("nd_tanf_budgets_stepfamily", period)
         is_child = qualifies & ~person("nd_tanf_is_caretaker", period)
         meets = person("nd_tanf_meets_deprivation_requirement", period)
-        budgets = person.spm_unit("nd_tanf_budgets_stepfamily", period)
         return is_child & ~meets & person.spm_unit.any(qualifies & meets) & budgets

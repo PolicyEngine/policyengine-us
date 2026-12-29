@@ -2,6 +2,25 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.input.employer_payroll import payroll_value
 
 
+class ny_paid_family_leave_employment_excluded(Variable):
+    value_type = bool
+    entity = Person
+    label = "Employment excluded from New York Paid Family Leave"
+    documentation = (
+        "Set true only if none of this worker's employment is covered by "
+        "New York Paid Family Leave for the year. For state employees, "
+        "check contractual coverage. Public employment alone does not "
+        "establish exclusion. A blank entry assumes coverage."
+    )
+    definition_period = YEAR
+    default_value = False
+    defined_for = StateCode.NY
+    reference = (
+        "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-employees-ppt-2022-02-03.pdf#page=19",
+        "https://www.osc.ny.gov/state-agencies/payroll-bulletins/state-agencies/1619-new-york-state-paid-family-leave-program-ny-paid-family-leave",
+    )
+
+
 class ny_paid_family_leave_taxable_wages(Variable):
     value_type = float
     entity = Person
@@ -15,7 +34,8 @@ class ny_paid_family_leave_taxable_wages(Variable):
     defined_for = StateCode.NY
 
     def formula(person, period, parameters):
-        return max_(0, person("employment_income", period))
+        excluded = person("ny_paid_family_leave_employment_excluded", period)
+        return where(excluded, 0, max_(0, person("employment_income", period)))
 
 
 class ny_paid_family_leave_weekly_capped_wages(Variable):
@@ -45,9 +65,11 @@ class ny_paid_family_leave_weekly_capped_wages(Variable):
         estimate = where(
             osc_annual_cap, wages, min_(wages, paid_weeks * p.weekly_wage_cap)
         )
-        return payroll_value(
+        capped_wages = payroll_value(
             person, period, "ny_paid_family_leave_weekly_capped_wages", estimate
         )
+        excluded = person("ny_paid_family_leave_employment_excluded", period)
+        return where(excluded, 0, capped_wages)
 
 
 class ny_paid_family_leave_2018_osc_annual_cap_applies(Variable):
