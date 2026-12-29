@@ -25,9 +25,13 @@ def hbwd_input_cents(population, name, month, calculated, *, project=False):
     # Core divides year entries by twelve. Recover their annual cents
     # without rounding the monthly share to a whole cent first.
     annual = entered_values(population, name, month.this_year)
-    if annual is not None:
+    if annual is None:
+        # Flat inputs have no row metadata. A monthly cent amount round-trips
+        # through Core's float32 storage, but a fractional share may not.
+        yearly = (cents / MONTH_TO_YEAR_CENTS).astype(np.float32) != stored
+    else:
         yearly = np.array([value is not None for value in annual])
-        cents = np.where(yearly, np.rint(stored * MONTH_TO_YEAR_CENTS), cents)
+    cents = np.where(yearly, np.rint(stored * MONTH_TO_YEAR_CENTS), cents)
     if project:
         supplied = population.project(supplied)
         cents = population.project(cents)
