@@ -2,7 +2,11 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
     current_medicaid_household_income,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_family_medically_needy_budget_size import (
+    medicaid_family_medically_needy_budget_size,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
+    budget_value,
     schedules,
     listed,
     family_total,
@@ -22,7 +26,9 @@ class medicaid_family_medically_needy_income(Variable):
         "For complex AFDC units and state-specific income exclusions supply "
         "verified countable income. The default estimates employment and other "
         "income with the SSI source lists, applying the family rules separately "
-        "from SSI eligibility."
+        "from SSI eligibility. For Pennsylvania applicants aged 18 to 20, "
+        "report actual parental contributions through existing support income "
+        "or supply the verified countable amount."
     )
     reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
 
@@ -45,7 +51,9 @@ class medicaid_family_medically_needy_income(Variable):
         )
         other = max_(person("ssi_gross_unearned_income", period), 0)
         support = max_(person("child_support_received", period), 0)
-        size = person("medicaid_family_medically_needy_budget_size", period)
+        size = budget_value(
+            person, period, parameters, medicaid_family_medically_needy_budget_size
+        )
         age = person("age_in_month", period)
         pregnant = person("is_pregnant", year)
         work = np.zeros(person.count)
