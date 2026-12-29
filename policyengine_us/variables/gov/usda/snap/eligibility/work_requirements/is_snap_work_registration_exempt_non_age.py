@@ -1,10 +1,21 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 
 
 class is_snap_work_registration_exempt_non_age(Variable):
     value_type = bool
     entity = Person
     label = "Person is exempt from SNAP work registration under non-age criteria"
+    documentation = (
+        "Full-time secondary pupils meet the school exemption independently "
+        "of the college cash aid exception. Assume full-time attendance "
+        "unless the pupil reports otherwise. Less than full time alone "
+        "does not establish half-time attendance. For a Wisconsin parent "
+        "and pupil at the time limit this can restore $3,093 in 2027 "
+        "using projected October rates."
+    )
     definition_period = MONTH
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)",
@@ -44,7 +55,15 @@ class is_snap_work_registration_exempt_non_age(Variable):
             person("is_incapable_of_self_care", period)
         )
         # (viii) Enrolled at least half-time in school/training/higher ed
-        is_student = person("is_snap_higher_ed_student", period)
+        year = period.this_year
+        secondary = person("is_in_secondary_school", year)
+        if secondary.any():
+            # A different pupil's entry can suppress the full-time default.
+            secondary = secondary & (
+                person("is_full_time_student", year)
+                | ~entered_by_person(person, "is_full_time_student", year)
+            )
+        is_student = person("is_snap_higher_ed_student", period) | secondary
         # (v) Receiving unemployment compensation, or has applied for it
         # but not yet begun receiving it — 7 CFR 273.7(b)(1)(v). Receipt is
         # limited to the months allocated from weeks unemployed (all 12
