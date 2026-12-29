@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 
 
 class ks_eitc_ssn_requirement_met(Variable):
@@ -24,10 +25,13 @@ class ks_eitc_ssn_requirement_met(Variable):
         # Security Number (SSN) for the entire year in which tax credits are
         # claimed. A valid SSN is also required for each individual being
         # claimed as a dependent, and spouse if married filing joint." The
-        # instructions name no SSN type, so any SSN counts.
+        # instructions name no SSN type, so any SSN counts. Someone entered with
+        # has_tin false has none, whatever their card type.
         person = tax_unit.members
         ssn_card_type = person("ssn_card_type", period)
-        has_ssn = ssn_card_type != ssn_card_type.possible_values.NONE
+        has_ssn = has_taxpayer_number(person, period) & (
+            ssn_card_type != ssn_card_type.possible_values.NONE
+        )
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         is_dependent = person("is_tax_unit_dependent", period)
         must_have_ssn = is_head_or_spouse | is_dependent

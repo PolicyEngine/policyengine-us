@@ -1,4 +1,4 @@
-description: Whether households without heating/cooling expenses and at least two other utilities are given the Limited Utility Allowance.
+description: Whether the Limited Utility Allowance is given to households without heating/cooling expenses that have at least two other utilities, or one other than telephone where one_bill is true.
 AK_C:
   2010-01-01: false
   2021-10-01: false

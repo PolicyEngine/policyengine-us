@@ -1,0 +1,392 @@
+# B-620-8 counts only the included children's share. Keep the prior
+# calculation when support or the remaining deduction months are unknown.
+- name: Support may belong to a grown child
+  period: 2026
+  input:
+    people:
+      parent0: {age: 40, ssi: 3600, person_id: 11}
+      adult0: {age: 20, person_id: 12, ssi: 3600, child_support_received: 1500, parent_1_id: 11}
+      youngest0: {age: 4, person_id: 13}
+    spm_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    households:
+      family0: {members: [parent0, adult0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2026-01": 244
+      "2026": 2928
+
+- name: A grown child has a child of their own
+  period: 2026
+  input:
+    people:
+      parent0: {age: 40, ssi: 3600, person_id: 11}
+      adult0: {age: 20, person_id: 12, ssi: 3600, child_support_received: 1500, parent_1_id: 11, own_children_in_household: 1}
+      youngest0: {age: 4, person_id: 13}
+    spm_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    households:
+      family0: {members: [parent0, adult0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 119
+      "2026": 1428
+
+- name: Support reported by the linked parent
+  period: 2026
+  input:
+    people:
+      parent0: {age: 40, ssi: 3600, person_id: 11, child_support_received: 1500}
+      adult0: {age: 20, person_id: 12, ssi: 3600, parent_1_id: 11}
+      youngest0: {age: 4, person_id: 13}
+    spm_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    households:
+      family0: {members: [parent0, adult0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 119
+      "2026": 1428
+
+- name: Parent reports support for siblings with different SSI status
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security: 2400, child_support_received: 2928}
+      child0: {age: 8, ssi: 3600}
+      youngest0: {age: 5}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2026-01": 44
+      "2026": 528
+
+- name: Included child reports all support
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security: 2400}
+      child0: {age: 8, ssi: 3600}
+      youngest0: {age: 5, child_support_received: 2928}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 0
+      "2026": 0
+
+- name: Child on SSI reports all support
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security: 2400}
+      child0: {age: 8, ssi: 3600, child_support_received: 2928}
+      youngest0: {age: 5}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 244
+      "2026": 2928
+
+- name: Each sibling reports half the support
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security: 2400}
+      child0: {age: 8, ssi: 3600, child_support_received: 1464}
+      youngest0: {age: 5, child_support_received: 1464}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 122
+      "2026": 1464
+
+- name: Annual wages of $8400 with a child on SSI
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, employment_income_before_lsr: 8400}
+      child0: {age: 8, ssi: 3600, social_security: 2400}
+      youngest0: {age: 5}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2026-01": 176
+      "2026": 2112
+
+- name: Annual wages of $1440 with a child on SSI
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, employment_income_before_lsr: 1440}
+      child0: {age: 8, ssi: 3600, social_security: 2400}
+      youngest0: {age: 5}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 376
+      "2026": 4512
+
+- name: Annual wages of $1440.12 with a child on SSI
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, employment_income_before_lsr: 1440.12}
+      child0: {age: 8, ssi: 3600, social_security: 2400}
+      youngest0: {age: 5}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2026-01": 176
+      "2026": 2112
+
+- name: Annual wages of $1439.88 with a child on SSI
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, employment_income_before_lsr: 1439.88}
+      child0: {age: 8, ssi: 3600, social_security: 2400}
+      youngest0: {age: 5}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 376
+      "2026": 4512
+
+- name: Second parent link identifies the grown child
+  period: 2026
+  input:
+    people:
+      parent0: {age: 40, ssi: 3600, person_id: 11}
+      adult0: {age: 20, person_id: 12, ssi: 3600, child_support_received: 1500, parent_2_id: 11}
+      youngest0: {age: 4, person_id: 13}
+    spm_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    households:
+      family0: {members: [parent0, adult0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2026-01": 244
+      "2026": 2928
+
+- name: Dependent tax role identifies the grown child
+  period: 2026
+  input:
+    people:
+      parent0: {age: 40, ssi: 3600, person_id: 11}
+      adult0: {age: 20, person_id: 12, ssi: 3600, child_support_received: 1500, is_tax_unit_dependent: true}
+      youngest0: {age: 4, person_id: 13}
+    spm_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, adult0, youngest0]}
+    households:
+      family0: {members: [parent0, adult0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2026-01": 244
+      "2026": 2928
+
+- name: Ambiguous support affects only its own family
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, ssi: 3600, social_security: 2400, child_support_received: 2928}
+      child0: {age: 8, ssi: 3600}
+      youngest0: {age: 5}
+      parent1: {age: 35, ssi: 3600, social_security: 2400}
+      child1: {age: 8}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+      family1: {members: [parent1, child1]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+      family1: {members: [parent1, child1]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+      family1: {members: [parent1, child1], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: [false, true]
+    la_fitap:
+      "2026-01": [44, 244]
+      "2026": [528, 2928]
+
+- name: Explicit defaults leave the same ambiguous support
+  period: 2026
+  input:
+    people:
+      parent0: {child_support_received: 2928, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, age: 35, ssi: 3600, social_security: 2400}
+      child0: {child_support_received: 0, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, age: 8, ssi: 3600}
+      youngest0: {child_support_received: 0, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, age: 5}
+    spm_units:
+      family0: {members: [parent0, child0, youngest0]}
+    tax_units:
+      family0: {members: [parent0, child0, youngest0]}
+    households:
+      family0: {members: [parent0, child0, youngest0], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: false
+    la_fitap:
+      "2026-01": 44
+      "2026": 528
+
+- name: The second adult's support counts when neither a parent link nor a tax role identifies a grown child
+  # Identical entries can mean support for the younger child ($376 - $244)
+  # or for the adult on SSI (legally $376). Only the first is modeled.
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      adult: {age: 19, ssi: 3600, child_support_received: 2928}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, adult, child]}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    households:
+      family: {members: [parent, adult, child], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 132
+      "2026": 1584
+
+- name: A child's Social Security must be reported with the child
+  # The same $150 reported with the parent is treated as the parent's own.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 35, ssi: 3600, social_security: 1800}
+      child_a: {age: 8}
+      parent_b: {age: 35, ssi: 3600}
+      child_b: {age: 8, social_security: 1800}
+    spm_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+    households:
+      a: {members: [parent_a, child_a], state_code: LA}
+      b: {members: [parent_b, child_b], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: [true, true]
+    la_fitap:
+      "2026-01": [244, 94]
+      "2026": [2928, 1128]
+
+- name: A small child's parent link establishes whose support counts
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, person_id: 11, ssi: 3600}
+      adult: {age: 20, person_id: 12, parent_1_id: 11, ssi: 3600, child_support_received: 1500}
+      child: {age: 4, person_id: 13, parent_2_id: 12}
+    spm_units:
+      family: {members: [parent, adult, child]}
+    tax_units:
+      family: {members: [parent, adult, child]}
+    households:
+      family: {members: [parent, adult, child], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: true
+    la_fitap:
+      "2026-01": 119
+      "2026": 1428
+
+- name: Secondary school extends child status through age 18
+  period: 2026
+  input:
+    people:
+      parent_minor: {age: 40, ssi: 3600, child_support_received: 1500}
+      minor: {age: 17, ssi: 3600, is_in_secondary_school: false}
+      child_minor: {age: 5}
+      parent_student: {age: 40, ssi: 3600, child_support_received: 1500}
+      student: {age: 18, ssi: 3600, is_in_secondary_school: true}
+      child_student: {age: 5}
+      parent_leaver: {age: 40, ssi: 3600, child_support_received: 1500}
+      leaver: {age: 18, ssi: 3600, is_in_secondary_school: false}
+      child_leaver: {age: 5}
+      parent_adult: {age: 40, ssi: 3600, child_support_received: 1500}
+      adult: {age: 19, ssi: 3600, is_in_secondary_school: true}
+      child_adult: {age: 5}
+    spm_units:
+      minor_family: {members: [parent_minor, minor, child_minor]}
+      student_family: {members: [parent_student, student, child_student]}
+      leaver_family: {members: [parent_leaver, leaver, child_leaver]}
+      adult_family: {members: [parent_adult, adult, child_adult]}
+    tax_units:
+      minor_family: {members: [parent_minor, minor, child_minor]}
+      student_family: {members: [parent_student, student, child_student]}
+      leaver_family: {members: [parent_leaver, leaver, child_leaver]}
+      adult_family: {members: [parent_adult, adult, child_adult]}
+    households:
+      minor_family: {members: [parent_minor, minor, child_minor], state_code: LA}
+      student_family: {members: [parent_student, student, child_student], state_code: LA}
+      leaver_family: {members: [parent_leaver, leaver, child_leaver], state_code: LA}
+      adult_family: {members: [parent_adult, adult, child_adult], state_code: LA}
+  output:
+    la_fitap_ssi_income_rule_applies: [false, false, true, true]
+    la_fitap:
+      "2026-01": [244, 244, 119, 119]
+      "2026": [2928, 2928, 1428, 1428]

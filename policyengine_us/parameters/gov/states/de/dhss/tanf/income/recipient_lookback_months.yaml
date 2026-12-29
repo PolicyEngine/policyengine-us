@@ -1,0 +1,16 @@
+description: Delaware applies the recipient net income test to families that received assistance in any of this number of prior months under the Temporary Assistance for Needy Families program.
+
+values:
+  2011-10-01: 4
+
+metadata:
+  unit: month
+  period: month
+  label: Delaware TANF prior receipt lookback
+  reference:
+    - title: Delaware TANF State Plan, October 2026 to September 2029
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/10/TANF-State-Plan-2026-2029.pdf#page=9
+    - title: Delaware TANF State Plan, October 2023 to September 2026
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/2026/06/Delaware-TANF-State-Plan-2023-2026.pdf#page=6
+    - title: Delaware TANF State Plan, effective October 1, 2011
+      href: https://dhss.delaware.gov/wp-content/uploads/sites/2/dss/pdf/tanf_ffy2012_stateplan.pdf#page=5
