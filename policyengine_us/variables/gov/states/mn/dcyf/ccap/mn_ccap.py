@@ -68,11 +68,13 @@ class mn_ccap(Variable):
                 outside_care &= reported(person, name, month) & (
                     person(name, month) == 0
                 )
-            # A zero bill counts. Keep the usual share if nobody remains.
+            # If everyone is outside care, all eligible children still
+            # need explicit bills to settle the month. A zero bill counts.
             needs_bill = eligible & ~outside_care
-            fully_billed = spm_unit.any(needs_bill) & ~spm_unit.any(
-                needs_bill & (bills < 0)
-            )
+            missing_bill = bills < 0
+            fully_billed = (
+                spm_unit.any(eligible) & ~spm_unit.any(eligible & missing_bill)
+            ) | (spm_unit.any(needs_bill) & ~spm_unit.any(needs_bill & missing_bill))
             share = where(fully_billed, 0, max_(monthly_budget - charges, 0))
             total_unused += share
             if month == period:

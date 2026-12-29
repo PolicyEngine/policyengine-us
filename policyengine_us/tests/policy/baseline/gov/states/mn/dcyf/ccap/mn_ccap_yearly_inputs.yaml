@@ -933,3 +933,76 @@
     # reserve $550 in January, leaving 11 x $550 payable.
     mn_child_care_subsidies: [6600, 6050, 6050]
     mn_ccap: {2026-01: [0, 0, 0], 2026-02: [600, 550, 550]}
+
+- name: When everyone is outside care, January is settled only with all bills entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aloneWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      aloneBaby:
+        age: 0
+        is_tax_unit_dependent: true
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        childcare_hours_per_week: 40
+        mn_ccap_provider_attending_days_per_month: {2026-01: 0, 2026-02: 20, 2026-03: 20, 2026-04: 20, 2026-05: 20, 2026-06: 20, 2026-07: 20, 2026-08: 20, 2026-09: 20, 2026-10: 20, 2026-11: 20, 2026-12: 20}
+        mn_ccap_provider_hours_per_week: {2026-01: 0, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+        mn_ccap_provider_hours_per_day: {2026-01: 0, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 8, 2026-12: 8}
+        mn_ccap_childcare_charge: {2026-01: 0}
+      bothWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      bothBaby:
+        age: 0
+        is_tax_unit_dependent: true
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        childcare_hours_per_week: 40
+        mn_ccap_provider_attending_days_per_month: {2026-01: 0, 2026-02: 20, 2026-03: 20, 2026-04: 20, 2026-05: 20, 2026-06: 20, 2026-07: 20, 2026-08: 20, 2026-09: 20, 2026-10: 20, 2026-11: 20, 2026-12: 20}
+        mn_ccap_provider_hours_per_week: {2026-01: 0, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+        mn_ccap_provider_hours_per_day: {2026-01: 0, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 8, 2026-12: 8}
+        mn_ccap_childcare_charge: {2026-01: 0}
+      bothSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0, mn_ccap_childcare_charge: {2026-01: 0}}
+      missingWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      missingBaby:
+        age: 0
+        is_tax_unit_dependent: true
+        mn_ccap_provider_type: FAMILY_CHILD_CARE
+        childcare_hours_per_week: 40
+        mn_ccap_provider_attending_days_per_month: {2026-01: 0, 2026-02: 20, 2026-03: 20, 2026-04: 20, 2026-05: 20, 2026-06: 20, 2026-07: 20, 2026-08: 20, 2026-09: 20, 2026-10: 20, 2026-11: 20, 2026-12: 20}
+        mn_ccap_provider_hours_per_week: {2026-01: 0, 2026-02: 40, 2026-03: 40, 2026-04: 40, 2026-05: 40, 2026-06: 40, 2026-07: 40, 2026-08: 40, 2026-09: 40, 2026-10: 40, 2026-11: 40, 2026-12: 40}
+        mn_ccap_provider_hours_per_day: {2026-01: 0, 2026-02: 8, 2026-03: 8, 2026-04: 8, 2026-05: 8, 2026-06: 8, 2026-07: 8, 2026-08: 8, 2026-09: 8, 2026-10: 8, 2026-11: 8, 2026-12: 8}
+    tax_units:
+      alone: {members: [aloneWorker, aloneBaby]}
+      both: {members: [bothWorker, bothBaby, bothSibling]}
+      missing: {members: [missingWorker, missingBaby]}
+    marital_units:
+      aloneWorker: {members: [aloneWorker]}
+      aloneBaby: {members: [aloneBaby]}
+      bothWorker: {members: [bothWorker]}
+      bothBaby: {members: [bothBaby]}
+      bothSibling: {members: [bothSibling]}
+      missingWorker: {members: [missingWorker]}
+      missingBaby: {members: [missingBaby]}
+    spm_units:
+      alone: {members: [aloneWorker, aloneBaby], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      both: {members: [bothWorker, bothBaby, bothSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      missing: {members: [missingWorker, missingBaby], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+    households:
+      alone: {members: [aloneWorker, aloneBaby], state_code: MN, county: BECKER_COUNTY_MN}
+      both: {members: [bothWorker, bothBaby, bothSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      missing: {members: [missingWorker, missingBaby], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # A settled January leaves $6,600 / 11 = $600 per month. Without
+    # a bill, January reserves $550 and only 11 x $550 is payable.
+    mn_ccap:
+      2026-01: [0, 0, 0]
+      2026-02: [600, 600, 550]
+      2026-03: [600, 600, 550]
+      2026-04: [600, 600, 550]
+      2026-05: [600, 600, 550]
+      2026-06: [600, 600, 550]
+      2026-07: [600, 600, 550]
+      2026-08: [600, 600, 550]
+      2026-09: [600, 600, 550]
+      2026-10: [600, 600, 550]
+      2026-11: [600, 600, 550]
+      2026-12: [600, 600, 550]
+    mn_child_care_subsidies: [6600, 6600, 6050]
