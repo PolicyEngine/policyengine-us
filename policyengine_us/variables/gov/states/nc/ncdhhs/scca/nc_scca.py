@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 from policyengine_us.variables.gov.states.nc.ncdhhs.scca._payment import (
     nc_scca_payment_after_fee,
 )
@@ -33,11 +36,21 @@ class nc_scca(Variable):
         # for a child.
         charge = person("pre_subsidy_childcare_expenses", year)
         reported = reports_childcare_charge(person, year) & (person("age", year) < 18)
+        family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        # A minor parent can report the family total as payer. Keep any
+        # charge for their own covered care, or for a different amount.
+        units = spm_unit.members_entity_id
+        payer = np.zeros(person.count, dtype=bool)
+        for parent in co_resident_parent_indices(person, year):
+            linked = covered & (parent >= 0) & (units[parent] == units)
+            payer[parent[linked]] = True
+        cents = np.rint(charge.astype(np.float64) * 100)
+        total = spm_unit.project(np.rint(family_bill.astype(np.float64) * 100))
+        reported &= ~(payer & ~covered & (total > 0) & (cents == total))
         has_own_bill = reported & spm_unit.project(
             spm_unit.any(reported & (charge > 0))
         )
         own_bill = where(has_own_bill, charge, 0)
-        family_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         rest = max_(family_bill - spm_unit.sum(own_bill), 0)
         weight = market_rate * (covered & ~has_own_bill)
         rest_per_weight = rest / max_(spm_unit.sum(weight), 1)
