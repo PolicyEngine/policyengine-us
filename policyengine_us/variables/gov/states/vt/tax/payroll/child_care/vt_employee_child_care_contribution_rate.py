@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
 
-MONTHS_IN_QUARTER = 3
-
 
 class vt_employee_child_care_contribution_rate(Variable):
     value_type = float
@@ -9,11 +7,9 @@ class vt_employee_child_care_contribution_rate(Variable):
     label = "Vermont employee child care contribution rate"
     documentation = (
         "Annual effective rate of the Vermont Child Care Contribution that an "
-        "employer may withhold from wages. Collection began July 1, 2024, so "
-        "the annual rate averages the rates in effect at the start of each "
-        "calendar quarter, assuming wages accrue evenly over the year. Every "
-        "rate change so far began a quarter, so this equals the average over "
-        "all twelve months."
+        "employer may withhold from wages. Collection began July 1, 2024. The annual rate "
+        "averages all twelve monthly rates, including zero for inactive "
+        "months, assuming wages accrue evenly over the year."
     )
     definition_period = YEAR
     unit = "/1"
@@ -24,8 +20,8 @@ class vt_employee_child_care_contribution_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        quarter_starts = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
+        months = period.get_subperiods(MONTH)
         return sum(
-            parameters(quarter_start).gov.states.vt.tax.payroll.child_care.employee_rate
-            for quarter_start in quarter_starts
-        ) / len(quarter_starts)
+            parameters(month).gov.states.vt.tax.payroll.child_care.employee_rate
+            for month in months
+        ) / len(months)

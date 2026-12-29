@@ -17,8 +17,8 @@ class meets_snap_non_parent_student_exception(Variable):
     def formula(person, period, parameters):
         # Exception 1: Under 18 or age 50 or older, in the month: the same age
         # that decides the other SNAP age rules, the monthly age if one was
-        # entered and the yearly age otherwise. The other exceptions are read
-        # for the year, as before.
+        # entered and the yearly age otherwise. Withheld TANF also uses the month.
+        # Other inputs use the year, as before.
         year = period.this_year
         age = person("age_in_month", period)
         p = parameters(period).gov.usda.snap.student
@@ -52,6 +52,8 @@ class meets_snap_non_parent_student_exception(Variable):
         tanf = person("tanf_person", year)
         receipt = ["receives_tanf", "ca_calworks_receives_aid_with_take_up"]
         receives_tanf = (tanf > 0) | (add(person.spm_unit, year, receipt) > 0)
+        # 7 CFR 273.2(j) counts grants withheld below the minimum.
+        receives_tanf |= person.spm_unit("tanf_grant_withheld", period)
         # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
         # parent or caretaker, unless only a child applied, but no grown child.
         filer = person("is_tax_unit_head_or_spouse", year)

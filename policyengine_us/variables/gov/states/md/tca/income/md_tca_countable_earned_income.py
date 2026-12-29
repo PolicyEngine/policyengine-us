@@ -33,8 +33,29 @@ class md_tca_countable_earned_income(Variable):
 
 
 def countable_earnings(spm_unit, period, parameters, wage_rate):
-    person = spm_unit.members
     p = parameters(period).gov.states.md.tca.income
+    wages, business = wages_and_business(spm_unit.members, period, p)
+    after_disregard = spm_unit.sum(wages) * (1 - wage_rate) + spm_unit.sum(business) * (
+        1 - p.deductions.earned.self_employment
+    )
+    return max_(after_disregard - spm_unit("md_tca_childcare_deduction", period), 0)
+
+
+def members_countable_earnings(spm_unit, period, parameters, earnings, wage_rate):
+    """Split the unit's countable earnings among its earners."""
+    p = parameters(period).gov.states.md.tca.income
+    wages, business = wages_and_business(spm_unit.members, period, p)
+    after_disregard = wages * (1 - spm_unit.project(wage_rate)) + business * (
+        1 - p.deductions.earned.self_employment
+    )
+    # No input says whose work the care payments allow, so they come off in
+    # proportion to earnings after the disregards.
+    total = spm_unit.sum(after_disregard)
+    left = np.divide(earnings, total, out=np.zeros_like(total), where=total > 0)
+    return after_disregard * spm_unit.project(left)
+
+
+def wages_and_business(person, period, p):
     gross = person("md_tca_gross_earned_income", period)
     # Net profit proxies for gross receipts. Limit the business portion to
     # included earnings and assign any rounding remainder to wages.
@@ -44,8 +65,4 @@ def countable_earnings(spm_unit, period, parameters, wage_rate):
         ["self_employment_income", "sstb_self_employment_income"],
     )
     business = min_(max_(budget_earnings(profit, p), 0), max_(gross, 0))
-    wages = spm_unit.sum(gross - business)
-    after_disregard = wages * (1 - wage_rate) + spm_unit.sum(business) * (
-        1 - p.deductions.earned.self_employment
-    )
-    return max_(after_disregard - spm_unit("md_tca_childcare_deduction", period), 0)
+    return gross - business, business
