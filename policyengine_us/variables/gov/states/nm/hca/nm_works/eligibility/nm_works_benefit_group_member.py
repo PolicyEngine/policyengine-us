@@ -22,6 +22,14 @@ def parents_in_unit(person, year, children):
     return parents
 
 
+def pregnancy_roster(person, period):
+    pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
+    pregnancy_member = person("nm_works_qualifying_pregnancy", period) | person(
+        "nm_works_is_unborn_child_father", period
+    )
+    return ~pregnancy_only | pregnancy_member
+
+
 class nm_works_benefit_group_member(Variable):
     value_type = bool
     entity = Person
@@ -36,11 +44,7 @@ class nm_works_benefit_group_member(Variable):
     )
 
     def formula(person, period):
-        pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
-        pregnancy_member = person("nm_works_qualifying_pregnancy", period) | person(
-            "nm_works_is_unborn_child_father", period
-        )
-        return ~pregnancy_only | pregnancy_member
+        return pregnancy_roster(person, period)
 
     def formula_2024_07_01(person, period):
         year = period.this_year
@@ -76,6 +80,6 @@ class nm_works_benefit_group_member(Variable):
         pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
         return where(
             pregnancy_only,
-            nm_works_benefit_group_member.formula(person, period),
+            pregnancy_roster(person, period),
             ~outside,
         )

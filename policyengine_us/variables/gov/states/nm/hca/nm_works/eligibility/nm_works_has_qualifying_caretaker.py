@@ -19,6 +19,23 @@ def only_child_at_home(person, period):
     return pair & ~adult_parent & person.spm_unit.any(adult_parent)
 
 
+def linked_or_proxy_caretaker(person, period):
+    year = period.this_year
+    first_parent, second_parent = co_resident_parent_indices(person, year)
+    has_parent = (first_parent >= 0) | (second_parent >= 0)
+
+    # Require a co-resident filer in the child's SPM unit.
+    minor = person("age_in_month", period) < 18
+    adult_filer = person("is_tax_unit_head_or_spouse", year) & ~minor
+    related_dependent = person("is_tax_unit_dependent", year) & person(
+        "is_related_to_head_or_spouse", year
+    )
+    # A teenager with a job can file a return and still live with a parent.
+    minor_filer = minor & person("is_tax_unit_head", year)
+    proxy = (related_dependent | minor_filer) & person.spm_unit.any(adult_filer)
+    return has_parent | proxy
+
+
 class nm_works_has_qualifying_caretaker(Variable):
     value_type = bool
     entity = Person
@@ -36,23 +53,10 @@ class nm_works_has_qualifying_caretaker(Variable):
     )
 
     def formula(person, period):
-        year = period.this_year
-        first_parent, second_parent = co_resident_parent_indices(person, year)
-        has_parent = (first_parent >= 0) | (second_parent >= 0)
-
-        # Require a co-resident filer in the child's SPM unit.
-        minor = person("age_in_month", period) < 18
-        adult_filer = person("is_tax_unit_head_or_spouse", year) & ~minor
-        related_dependent = person("is_tax_unit_dependent", year) & person(
-            "is_related_to_head_or_spouse", year
-        )
-        # A teenager with a job can file a return and still live with a parent.
-        minor_filer = minor & person("is_tax_unit_head", year)
-        proxy = (related_dependent | minor_filer) & person.spm_unit.any(adult_filer)
-        return has_parent | proxy
+        return linked_or_proxy_caretaker(person, period)
 
     def formula_2024_07_01(person, period):
-        caretaker = nm_works_has_qualifying_caretaker.formula(person, period)
+        caretaker = linked_or_proxy_caretaker(person, period)
         # 8.102.400.12(A)(2) NMAC. Enter a documented exemption directly.
         minor = person("age_in_month", period) < 18
         married = person.family("is_married", period.this_year) | (
