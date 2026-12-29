@@ -15,6 +15,12 @@ class lacks_required_health_coverage(Variable):
         "other coverage inputs. Leave out months covered by an exemption: "
         "affordability, a gap under three months, hardship, religious conscience, "
         "a health care sharing ministry, an Indian tribe, incarceration, or not "
-        "being lawfully present. The model applies the exemption for household "
+        "being lawfully present. Omit months exempt for low income in a state "
+        "that did not expand Medicaid. Only the claiming parent reports a "
+        "child's months. The model applies the exemption for household "
         "income or gross income below the filing threshold itself."
     )
+
+    def formula(person, period, parameters):
+        # An entry applies only to the months it covers.
+        return False

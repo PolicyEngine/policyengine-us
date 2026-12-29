@@ -4,8 +4,80 @@ from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
 )
 
 
+def cents(value):
+    return np.rint(value.astype(np.float64) * 100)
+
+
+def input_rows(population):
+    # SimulationBuilder retains the original entity entries separately.
+    sim = population.simulation
+    situation = sim.situation_input or getattr(sim, "_ltss_builder_input", {})
+    return situation.get(population.entity.plural, {})
+
+
+def entered_2014(population, period, name, fallback):
+    """Use supplied totals, including zero, only for the rows that supplied them."""
+    sim = population.simulation
+    if period not in population.get_holder(name).get_input_periods(sim.branch_name):
+        return fallback
+    values = population(name, period)
+    rows = input_rows(population)
+    if not rows:
+        return values
+
+    def supplied(row):
+        value = row.get(name)
+        if isinstance(value, dict):
+            return any(
+                str(key) == str(period) and v is not None for key, v in value.items()
+            )
+        return value is not None
+
+    mask = np.array([supplied(rows.get(key, {})) for key in population.ids])
+    return where(mask, values, fallback)
+
+
+def gross_income_2014(person, period, parameters):
+    # The general gross income calculation calls retirement limits not
+    # available in 2014 through both unemployment and Social Security.
+    gross = np.zeros(person.count, dtype=np.float64)
+    for source in parameters(period).gov.irs.gross_income.sources:
+        if source == "taxable_social_security":
+            value = entered_2014(person, period, source, person.filled_array(0.0))
+        elif source == "taxable_unemployment_compensation":
+            value = entered_2014(
+                person,
+                period,
+                source,
+                person("total_unemployment_compensation", period),
+            )
+        elif source == "irs_employment_income":
+            wages = cents(
+                entered_2014(
+                    person,
+                    period,
+                    "employment_income",
+                    person("employment_income_before_lsr", period),
+                )
+            )
+            wages -= cents(person("pre_tax_contributions", period))
+            value = entered_2014(person, period, source, wages / 100)
+        else:
+            value = person(source, period)
+        gross += max_(0, cents(value))
+    gross -= cents(person("excluded_medicaid_waiver_payments", period))
+    return cents(entered_2014(person, period, "irs_gross_income", gross / 100))
+
+
+def claimed_dependent_elsewhere(person, period):
+    return person("is_tax_unit_dependent", period) & person(
+        "claimed_as_dependent_on_another_return", period
+    )
+
+
 class individual_shared_responsibility_household_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = TaxUnit
     definition_period = YEAR
     unit = USD
@@ -15,10 +87,54 @@ class individual_shared_responsibility_household_income(Variable):
         "https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleD-chap48-sec5000A.htm",
     )
 
+    def formula_2014_01_01(tax_unit, period, parameters):
+        # Use reported adjustments or AGI before the general tax model starts.
+        person = tax_unit.members
+        dependent = person("is_tax_unit_dependent", period)
+        gross = gross_income_2014(person, period, parameters)
+        deductions = entered_2014(
+            tax_unit, period, "above_the_line_deductions", tax_unit.filled_array(0.0)
+        )
+        net = tax_unit.sum(~dependent * gross) - cents(deductions)
+        agi = entered_2014(tax_unit, period, "adjusted_gross_income", net / 100)
+        interest = cents(person("tax_exempt_interest_income", period))
+        total = cents(agi) + tax_unit.sum(~dependent * interest)
+        total += cents(tax_unit("section_911_excluded_income", period))
+        if dependent.any():
+            # Ordinary wage-only dependent. Supply filing requirement and MAGI
+            # directly for other dependent filing requirements in 2014.
+            p = parameters(period).gov.aca.individual_shared_responsibility
+            required = entered_2014(
+                person,
+                period,
+                "medicaid_person_is_required_to_file",
+                gross > p.basic_deduction.SINGLE * 100,
+            )
+            counted = (
+                dependent & required & ~claimed_dependent_elsewhere(person, period)
+            )
+            untaxed = entered_2014(
+                person,
+                period,
+                "dependent_tax_exempt_social_security",
+                person.filled_array(0.0),
+            )
+            magi = entered_2014(
+                person,
+                period,
+                "medicaid_magi_person",
+                (gross + interest + cents(untaxed)) / 100,
+            )
+            total += tax_unit.sum(counted * (cents(magi) - cents(untaxed)))
+        return max_(0, total) / 100
+
     def formula_2015_01_01(tax_unit, period, parameters):
         additions = [
             name
             for name in parameters(period).gov.hhs.medicaid.income.modification
             if name != "tax_exempt_social_security"
         ]
-        return magi_household_income(tax_unit, period, parameters, additions=additions)
+        family = ~claimed_dependent_elsewhere(tax_unit.members, period)
+        return magi_household_income(
+            tax_unit, period, parameters, family=family, additions=additions
+        )

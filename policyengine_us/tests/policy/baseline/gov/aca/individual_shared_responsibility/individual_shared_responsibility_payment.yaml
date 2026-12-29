@@ -852,15 +852,15 @@
   output:
     individual_shared_responsibility_payment: 4800
 
-- name: Before the first modeled year
-  # Historical parameters start in 2014, but US calculations start in 2015.
+- name: The first year of the federal payment
+  # 1% x ($50,000 - $10,150) = $398.50, between $95 and 12 x $204.
   period: 2014
   input:
     age: 40
     employment_income_before_lsr: 50000
     lacks_required_health_coverage: true
   output:
-    individual_shared_responsibility_payment: 0
+    individual_shared_responsibility_payment: 398.5
 
 - name: The payment reduces household net income dollar for dollar
   # With no other household flows, 80000 - 3 * 695 = 77915.
@@ -1108,3 +1108,344 @@
         members: [worker]
   output:
     individual_shared_responsibility_payment: [0, 950]
+
+- name: First year percentage amount above the flat charge
+  period: 2014
+  input:
+    age: 40
+    employment_income_before_lsr: 30000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_filing_threshold: 10150
+    individual_shared_responsibility_household_income: 30000
+    individual_shared_responsibility_payment: 198.5
+
+- name: One cent below the filing threshold
+  period: 2014
+  input:
+    age: 40
+    employment_income_before_lsr: 10149.99
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Equality does not qualify for the below-threshold exemption
+  period: 2014
+  input:
+    age: 40
+    employment_income_before_lsr: 10150
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 95
+
+- name: One cent above the filing threshold
+  period: 2014
+  input:
+    age: 40
+    employment_income_before_lsr: 10150.01
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 95
+
+- name: Twelve months at the $204 bronze cap
+  period: 2014
+  input:
+    age: 40
+    employment_income_before_lsr: 300000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 2448
+
+- name: Separate filer uses only the $3950 exemption
+  period: 2014
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    filing_status: SEPARATE
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 460.5
+
+- name: No gaps reported in the first year
+  period: 2014
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: A reported zero AGI on one return leaves the other return's wages intact
+  period: 2014
+  input:
+    people:
+      worker: {age: 40, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      other: {age: 45, employment_income_before_lsr: 50000, lacks_required_health_coverage: true}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [other], adjusted_gross_income: 0}
+    households:
+      first: {members: [worker]}
+      second: {members: [other]}
+  output:
+    individual_shared_responsibility_household_income: [30000, 0]
+    individual_shared_responsibility_payment: [198.5, 0]
+
+- name: Joint filers at the two-age-addition threshold with cents split across sources
+  # $12,400 + 2 x ($3,950 + $1,200) = $22,700.
+  period: 2014
+  input:
+    people:
+      head: {age: 68, employment_income_before_lsr: 16555.34, taxable_interest_income: 0.33, lacks_required_health_coverage: true}
+      spouse: {age: 65, employment_income_before_lsr: 6144.33, lacks_required_health_coverage: true}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse]}
+  output:
+    individual_shared_responsibility_filing_threshold: 22700
+    individual_shared_responsibility_household_income: 22700
+    individual_shared_responsibility_payment: 190
+
+- name: Only the child claimed elsewhere has a gap
+  period: 2018
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: false
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        claimed_as_dependent_on_another_return: true
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, child]
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Only the parent owes despite both gaps
+  period: 2018
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        claimed_as_dependent_on_another_return: true
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, child]
+  output:
+    individual_shared_responsibility_payment: 800
+
+- name: The claiming return pays the adult and child flat amounts
+  period: 2018
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 40000
+        lacks_required_health_coverage: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        claimed_as_dependent_on_another_return: false
+        lacks_required_health_coverage: true
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, child]
+  output:
+    individual_shared_responsibility_payment: 1042.5
+
+- name: Percentage exceeds the flat amount for a parent and two children
+  period: 2018
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 80000
+        lacks_required_health_coverage: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        claimed_as_dependent_on_another_return: false
+        lacks_required_health_coverage: true
+      sibling: {age: 8, is_tax_unit_dependent: true, lacks_required_health_coverage: true}
+    tax_units:
+      family:
+        members: [parent, child, sibling]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, child, sibling]
+  output:
+    individual_shared_responsibility_payment: 1550
+
+- name: Required filer claimed elsewhere contributes neither wages nor months
+  period: 2018
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: true
+      child:
+        age: 8
+        is_tax_unit_dependent: true
+        claimed_as_dependent_on_another_return: true
+        lacks_required_health_coverage: true
+        employment_income_before_lsr: 18000
+        medicaid_person_is_required_to_file: true
+    tax_units:
+      family:
+        members: [parent, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, child]
+  output:
+    individual_shared_responsibility_household_income: 50000
+    individual_shared_responsibility_payment: 800
+
+- name: January ends a longer gap and the single monthly bronze cap binds
+  period: 2018
+  input:
+    age: 40
+    employment_income_before_lsr: 200000
+    lacks_required_health_coverage: {2018-01: true}
+  output:
+    individual_shared_responsibility_payment: 283
+
+- name: Last year's full gap does not carry forward
+  period: 2018
+  input:
+    age: 40
+    employment_income_before_lsr: 50000
+    lacks_required_health_coverage: {2017: true}
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: A second household's summer gap leaves January and prior-year entries unchanged
+  period: 2018
+  input:
+    people:
+      january:
+        age: 40
+        employment_income_before_lsr: 200000
+        lacks_required_health_coverage: {2018-01: true}
+      prior:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: {2017: true}
+      summer:
+        age: 40
+        employment_income_before_lsr: 200000
+        lacks_required_health_coverage: {2018-06: true, 2018-07: true, 2018-08: true}
+    tax_units:
+      first: {members: [january]}
+      second: {members: [prior]}
+      third: {members: [summer]}
+    households:
+      first: {members: [january]}
+      second: {members: [prior]}
+      third: {members: [summer]}
+  output:
+    individual_shared_responsibility_payment: [283, 0, 849]
+
+- name: An annual entry on another return cannot extend January
+  period: 2018
+  input:
+    people:
+      january:
+        age: 40
+        employment_income_before_lsr: 200000
+        lacks_required_health_coverage: {2018-01: true}
+      annual:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: true
+    tax_units:
+      first: {members: [january]}
+      second: {members: [annual]}
+    households:
+      first: {members: [january]}
+      second: {members: [annual]}
+  output:
+    individual_shared_responsibility_payment: [283, 950]
+
+- name: Explicit false months give the same January and prior-year results
+  period: 2018
+  input:
+    people:
+      january:
+        age: 40
+        employment_income_before_lsr: 200000
+        lacks_required_health_coverage:
+          2018-01: true
+          2018-02: false
+          2018-03: false
+          2018-04: false
+          2018-05: false
+          2018-06: false
+          2018-07: false
+          2018-08: false
+          2018-09: false
+          2018-10: false
+          2018-11: false
+          2018-12: false
+      prior:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: {2017: true, 2018: false}
+    tax_units:
+      first: {members: [january]}
+      second: {members: [prior]}
+    households:
+      first: {members: [january]}
+      second: {members: [prior]}
+  output:
+    individual_shared_responsibility_payment: [283, 0]
+
+- name: Texas worker omits all months exempt under the non-expansion hardship rule
+  period: 2018
+  input:
+    age: 40
+    state_code: TX
+    employment_income_before_lsr: 15000
+  output:
+    individual_shared_responsibility_payment: 0
+
+- name: Reported gross income and wages on different returns use separate thresholds
+  period: 2014
+  input:
+    people:
+      worker: {age: 40, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      older: {age: 65, irs_gross_income: 11699.99, tax_exempt_interest_income: 5000, lacks_required_health_coverage: true}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [older]}
+    households:
+      first: {members: [worker]}
+      second: {members: [older]}
+  output:
+    individual_shared_responsibility_filing_threshold: [10150, 11700]
+    individual_shared_responsibility_household_income: [30000, 16699.99]
+    individual_shared_responsibility_payment: [198.5, 0]
