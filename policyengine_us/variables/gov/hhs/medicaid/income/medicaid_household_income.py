@@ -68,7 +68,74 @@ class medicaid_household_income(Variable):
         return calculated_medicaid_household_income(person, period)
 
 
-def calculated_medicaid_household_income(person, period):
+def _source_income_in_cents(person, period, parameters, magi, entered):
+    """Recover wages and interest only for households with known components."""
+    rules = parameters(period).gov
+    gross = rules.irs.gross_income
+    sources = gross.sources
+    if (
+        "irs_employment_income" not in sources
+        or "taxable_interest_income" not in sources
+    ):
+        return magi
+    # An entered intermediate replaces the calculation leading up to it.
+    known = person.filled_array(True)
+    for name in (
+        "medicaid_magi_person",
+        "medicaid_adjusted_gross_income_person",
+        "medicaid_irs_gross_income",
+        "irs_employment_income",
+    ):
+        supplied = entered(person, name, period)
+        if supplied is not None:
+            known &= ~supplied
+    if not known.any():
+        return magi
+
+    def cents(name):
+        amount = person(name, period)
+        # A neighbouring cent can have the very same stored representation.
+        nearest = np.rint(amount.astype(np.float64) * 100)
+        for offset in (-1, 1):
+            neighbour = ((nearest + offset) / 100).astype(amount.dtype)
+            known[:] &= neighbour != amount
+        return annual_income_in_cents(amount, period)
+
+    # Use the permitted contributions (after caps), before their sum is stored.
+    deductions = np.zeros(person.count, dtype=np.float64)
+    for name in gross.pre_tax_contributions:
+        deductions += cents(name)
+    supplied = entered(person, "pre_tax_contributions", period)
+    if supplied is not None:
+        deductions = where(supplied, cents("pre_tax_contributions"), deductions)
+    wages = max_(0, cents("employment_income") - deductions)
+    wages += cents("md_famli_employer_pickup")
+    rebuilt = max_(0, wages) + max_(0, cents("taxable_interest_income"))
+
+    # A match at MAGI storage precision alone cannot rule out a small
+    # deduction, addition or another gross income source.
+    for source in sources:
+        if source not in ("irs_employment_income", "taxable_interest_income"):
+            known &= add(person, period, [source]) == 0
+    known &= person("excluded_medicaid_waiver_payments", period) == 0
+    known &= person("above_the_line_deductions_person", period) == 0
+    if rules.contrib.ubi_center.basic_income.taxable:
+        known &= person("basic_income_person", period) == 0
+    for name in rules.hhs.medicaid.income.modification:
+        if name == "tax_exempt_interest_income":
+            known &= person(name, period) == 0
+        elif name in ("section_911_excluded_income", "tax_exempt_social_security"):
+            known &= person.tax_unit(name, period) == 0
+        else:
+            return magi
+    known &= person("social_security", period) == 0
+    known &= person("medicaid_irs_gross_income", period) == person(
+        "medicaid_magi_person", period
+    )
+    return where(person.household.any(~known), magi, rebuilt)
+
+
+def calculated_medicaid_household_income(person, period, parameters=None, entered=None):
     """Household dollars before the variable's single-precision storage."""
     non_filer_rules = person("medicaid_uses_non_filer_rules", period)
     # Sum in double-precision cents so offsetting members' cents cancel
@@ -76,15 +143,22 @@ def calculated_medicaid_household_income(person, period):
     member_income = annual_income_in_cents(
         person("medicaid_household_income_member", period), period
     )
+    magi = annual_income_in_cents(person("medicaid_magi_person", period), period)
+    if parameters is not None:
+        # Only the eligibility comparison requests the source calculation.
+        # Keep exclusions and explicitly supplied member amounts intact.
+        rebuilt = _source_income_in_cents(person, period, parameters, magi, entered)
+        included = (member_income != 0) & (member_income == magi)
+        supplied = entered(person, "medicaid_household_income_member", period)
+        if supplied is not None:
+            included &= ~supplied
+        member_income = where(included, rebuilt, member_income)
+        magi = rebuilt
     required_to_file = person("medicaid_person_is_required_to_file", period)
     non_filing_dependent = person("medicaid_is_tax_dependent", period) & (
         ~required_to_file
     )
-    tax_member_income = where(
-        non_filing_dependent,
-        0,
-        annual_income_in_cents(person("medicaid_magi_person", period), period),
-    )
+    tax_member_income = where(non_filing_dependent, 0, magi)
     head_or_spouse = person("is_tax_unit_head_or_spouse", period)
     head_spouse_count = person.tax_unit("head_spouse_count", period)
     head_spouse_income = person.tax_unit.sum(head_or_spouse * member_income)

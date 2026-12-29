@@ -344,3 +344,94 @@
       second_home: {members: [second], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
   output:
     ca_cchip_eligible: [true, false]
+
+# ceil($38,680 / 12) = $3,224. 12 × ceil($3,224 × 3.22) = $124,584.
+# $1,391.12 + $123,165.90 + $26.98 = $124,584.
+- name: Santa Clara CHIP for 3 children one cent below, at and one cent above the limit
+  period: 2026
+  input:
+    people:
+      low1: {age: 41, employment_income: 1391.11}
+      low2: {age: 40, employment_income: 123165.90, taxable_interest_income: 26.98}
+      lowChild1: {age: 6, has_esi: false}
+      lowChild2: {age: 7, has_esi: false}
+      lowChild3: {age: 8, has_esi: false}
+      at1: {age: 41, employment_income: 1391.12}
+      at2: {age: 40, employment_income: 123165.90, taxable_interest_income: 26.98}
+      atChild1: {age: 6, has_esi: false}
+      atChild2: {age: 7, has_esi: false}
+      atChild3: {age: 8, has_esi: false}
+      high1: {age: 41, employment_income: 1391.13}
+      high2: {age: 40, employment_income: 123165.90, taxable_interest_income: 26.98}
+      highChild1: {age: 6, has_esi: false}
+      highChild2: {age: 7, has_esi: false}
+      highChild3: {age: 8, has_esi: false}
+    tax_units:
+      low: {members: [low1, low2, lowChild1, lowChild2, lowChild3]}
+      at: {members: [at1, at2, atChild1, atChild2, atChild3]}
+      high: {members: [high1, high2, highChild1, highChild2, highChild3]}
+    marital_units:
+      low: {members: [low1, low2]}
+      lowChild1: {members: [lowChild1]}
+      lowChild2: {members: [lowChild2]}
+      lowChild3: {members: [lowChild3]}
+      at: {members: [at1, at2]}
+      atChild1: {members: [atChild1]}
+      atChild2: {members: [atChild2]}
+      atChild3: {members: [atChild3]}
+      high: {members: [high1, high2]}
+      highChild1: {members: [highChild1]}
+      highChild2: {members: [highChild2]}
+      highChild3: {members: [highChild3]}
+    families:
+      low: {members: [low1, low2, lowChild1, lowChild2, lowChild3]}
+      at: {members: [at1, at2, atChild1, atChild2, atChild3]}
+      high: {members: [high1, high2, highChild1, highChild2, highChild3]}
+    households:
+      low: {members: [low1, low2, lowChild1, lowChild2, lowChild3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      at: {members: [at1, at2, atChild1, atChild2, atChild3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      high: {members: [high1, high2, highChild1, highChild2, highChild3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    people:
+      lowChild1: {ca_cchip_eligible: true}
+      lowChild2: {ca_cchip_eligible: true}
+      lowChild3: {ca_cchip_eligible: true}
+      atChild1: {ca_cchip_eligible: true}
+      atChild2: {ca_cchip_eligible: true}
+      atChild3: {ca_cchip_eligible: true}
+      highChild1: {ca_cchip_eligible: false}
+      highChild2: {ca_cchip_eligible: false}
+      highChild3: {ca_cchip_eligible: false}
+
+# The first family has $124,584.01. Only the unrelated child reports 3.0 FPL.
+- name: Santa Clara CHIP for 3 children a cent over the limit alongside a child with an entered level
+  period: 2026
+  input:
+    people:
+      high1: {age: 41, employment_income: 1391.13}
+      high2: {age: 40, employment_income: 123165.90, taxable_interest_income: 26.98}
+      highChild1: {age: 6, has_esi: false, medicaid_household_size: 5, is_medicaid_eligible: false}
+      highChild2: {age: 7, has_esi: false, medicaid_household_size: 5, is_medicaid_eligible: false}
+      highChild3: {age: 8, has_esi: false, medicaid_household_size: 5, is_medicaid_eligible: false}
+      otherChild1: {age: 6, has_esi: false, medicaid_household_size: 5, is_medicaid_eligible: false, chip_income_level: 3.0}
+    tax_units:
+      high: {members: [high1, high2, highChild1, highChild2, highChild3]}
+      other: {members: [otherChild1]}
+    marital_units:
+      high: {members: [high1, high2]}
+      highChild1: {members: [highChild1]}
+      highChild2: {members: [highChild2]}
+      highChild3: {members: [highChild3]}
+      otherChild1: {members: [otherChild1]}
+    families:
+      high: {members: [high1, high2, highChild1, highChild2, highChild3]}
+      other: {members: [otherChild1]}
+    households:
+      high: {members: [high1, high2, highChild1, highChild2, highChild3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      other: {members: [otherChild1], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    people:
+      highChild1: {ca_cchip_eligible: false}
+      highChild2: {ca_cchip_eligible: false}
+      highChild3: {ca_cchip_eligible: false}
+      otherChild1: {ca_cchip_eligible: true}
