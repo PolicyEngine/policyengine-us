@@ -62,6 +62,12 @@ def _cents(value):
     return np.rint(np.asarray(value, dtype=np.float64) * 100)
 
 
+def _pays_the_minimum(pay, required):
+    # Wages come in whole cents. So pay less than half a cent under hours times
+    # the minimum wage is enough, and binary arithmetic can't fail exact pay.
+    return np.rint((required - pay) * 1_000) < 5
+
+
 def _annual_work_hours(
     person,
     year,
@@ -95,7 +101,7 @@ def _annual_work_hours(
     has_split = (reported_business_hours >= 0) & (reported_business_hours <= hours)
     annual_only = (current_employee_hours < 0) & np.logical_not(has_business_records)
     combined = ~has_split & (annual_only | (has_employee_work & has_business_work))
-    combined_meets_floor = combined_pay >= hours * weeks * minimum_wage
+    combined_meets_floor = _pays_the_minimum(combined_pay, hours * weeks * minimum_wage)
     business_hours = where(
         has_split,
         reported_business_hours,
@@ -110,13 +116,17 @@ def _annual_work_hours(
             where(
                 combined,
                 combined_meets_floor,
-                wage_cents / 100 >= employee_hours * weeks * minimum_wage,
+                _pays_the_minimum(
+                    wage_cents / 100, employee_hours * weeks * minimum_wage
+                ),
             ),
             employee_hours,
             0,
         ),
         where(
-            profit_cents / 100 >= business_hours * weeks * minimum_wage,
+            _pays_the_minimum(
+                profit_cents / 100, business_hours * weeks * minimum_wage
+            ),
             business_hours,
             0,
         ),
@@ -172,7 +182,8 @@ def _qualifying_work_hours(person, period, parameters):
     employee_qualifying_hours = where(
         ~combined & (employee_hours >= 0),
         where(
-            (employee_hours > 0) & (employee_pay >= employee_hours * minimum_wage),
+            (employee_hours > 0)
+            & _pays_the_minimum(employee_pay, employee_hours * minimum_wage),
             where(
                 usual_employee_hours > 0, usual_employee_hours, employee_hours / weeks
             ),
@@ -184,7 +195,8 @@ def _qualifying_work_hours(person, period, parameters):
     business_qualifying_hours = where(
         ~combined & has_business_records,
         where(
-            (business_hours > 0) & (business_cents / 100 >= required_pay),
+            (business_hours > 0)
+            & _pays_the_minimum(business_cents / 100, required_pay),
             where(
                 usual_business_hours > 0,
                 usual_business_hours,
