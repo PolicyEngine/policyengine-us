@@ -15,7 +15,8 @@ class ut_fep_child_support_paid(Variable):
     documentation = (
         "Report legally owed child support actually paid in the month for "
         "someone outside the financial assistance unit. Exclude tax intercepts. "
-        "A positive amount replaces this month's share of child_support_expense."
+        "An amount entered for a month, zero included, counts for that month. "
+        "Months without an entry share the rest of child_support_expense."
     )
 
     def formula(person, period, parameters):
