@@ -1,5 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.period_branch import _input_keys
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -17,13 +16,13 @@ class mo_snc_countable_income(Variable):
         "from modeled cash sources. It deducts railroad overpayment recoveries in "
         "the month the Railroad Retirement Board withholds them. Missouri DSS "
         "0610.005.00, 0610.010.00 and 0610.025.00 compare gross countable "
-        "income with the monthly charge. We assume equal unemployment payments "
-        "within each person's paid months. A complete calendar showing receipt "
-        "controls because weeks looking for work can exceed weeks paid. With "
-        "a start month, we keep reported payments and fill unknown months up "
-        "to the estimated duration, wrapping from December to January. Missing "
-        "weeks imply twelve months. Without a start or for survey data, we "
-        "spread benefits evenly unless a complete calendar shows receipt. "
+        "income with the monthly charge. We divide unemployment pay equally "
+        "among each resident's paid months when the calendar is complete "
+        "and shows at least one payment. Otherwise we estimate consecutive "
+        "months from the start, wrapping into January, or use twelve equal "
+        "shares without a start or for survey data. Outside survey data, an "
+        "incomplete calendar excludes unemployment pay in care only if "
+        "every month in care is explicitly unpaid. "
         "The model omits other "
         "Missouri-specific exclusions, overhead expenses and supported employment "
         "disregards."
@@ -62,13 +61,12 @@ def annual_snc_income_cents(person, period):
     holder = simulation.get_holder(name)
     supplied = set(holder.get_input_periods(simulation.branch_name))
     # A vector supplied on a visible branch replaces the original rows.
-    overrides = set()
-    if supplied:
-        overrides = {
-            when
-            for variable, branch, when in _input_keys(simulation)
-            if variable == name and branch != "default"
-        }
+    visible = simulation._get_visible_branch_names()
+    overrides = {
+        when
+        for branch, when in getattr(holder, "_ltss_set_inputs", None) or ()
+        if branch in visible
+    }
     months = year.get_subperiods(MONTH)
     known = np.zeros((MONTHS_IN_YEAR, person.count), dtype=bool)
     paid = np.zeros_like(known)
@@ -84,25 +82,32 @@ def annual_snc_income_cents(person, period):
             paid[index] = known[index] & flag
 
     complete = known.all(axis=0)
-    count = paid.sum(axis=0)
+    count = where(complete, paid.sum(axis=0), 0)
     current = period.start.month - 1
-    received = paid[current].copy()
+    received = paid[current]
     if not simulation.is_over_dataset:
         start = person("unemployment_compensation_start_month", year)
         duration = person("unemployment_compensation_months", year)
-        estimate = (start >= 1) & (start <= MONTHS_IN_YEAR) & (duration > 0)
-        # A wholly negative calendar cannot allocate positive annual pay.
-        # Preserve the start-based fallback in that case.
-        unknown = ~known | (complete & (count == 0))
-        # Reserve all paid months first, even when they exceed the estimate.
-        people = np.arange(person.count)
-        for offset in range(MONTHS_IN_YEAR):
-            index = (start - 1 + offset) % MONTHS_IN_YEAR
-            fill = estimate & (count < duration) & unknown[index, people]
-            received |= fill & (index == current)
-            count += fill
-        complete = complete | estimate
-    count = where(complete, count, 0)
+        estimate = (count == 0) & (start >= 1) & (start <= MONTHS_IN_YEAR)
+        position = (period.start.month - start) % MONTHS_IN_YEAR
+        received = where(estimate, position < duration, received)
+        count = where(estimate, duration, count)
+
+        # An unanswered or paid month in care preserves the entire estimate.
+        # Twelve negative answers contradict positive annual benefits.
+        unpaid = known & ~paid
+        all_unpaid = ~complete & unpaid[current]
+        if all_unpaid.any():
+            for index, month in enumerate(months):
+                arrangement = person("mo_ssp_living_arrangement", month)
+                categories = arrangement.possible_values
+                in_care = (arrangement != categories.SAB) & (
+                    arrangement != categories.NONE
+                )
+                all_unpaid &= ~in_care | unpaid[index]
+                if index == current:
+                    all_unpaid &= in_care
+            benefits = where(all_unpaid, 0, benefits)
     scheduled = where(received, benefits * 12 / max_(count, 1), 0)
     return income + where(count > 0, scheduled, benefits)
 
