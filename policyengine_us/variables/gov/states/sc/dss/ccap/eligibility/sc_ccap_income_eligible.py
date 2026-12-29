@@ -19,6 +19,41 @@ def protective_category(spm_unit, period):
     return protective, exempt, tested
 
 
+def family_annual_cents(spm_unit, period, parameters):
+    name = "sc_ccap_countable_income"
+    simulation = spm_unit.simulation
+    supplied = simulation._get_recorded_input_array(name, period)
+    if supplied is not None:
+        cents = np.rint(supplied.astype(np.float64) * 100) * MONTHS_IN_YEAR
+        # Core fills omitted units with zero. Distinguish them from explicit
+        # zeros in situations, including YAML tests and repeated axes.
+        situation = (
+            simulation.situation_input
+            or getattr(simulation, "_ltss_builder_input", None)
+            or {}
+        )
+        units = situation.get("spm_units", {})
+        default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+            simulation, "default_input_period", None
+        )
+
+        def entered(value):
+            dated = value if isinstance(value, dict) else {default: value}
+            return any(
+                amount is not None and (key is None or to_period(key).contains(period))
+                for key, amount in dated.items()
+            )
+
+        entries = [entered(unit.get(name)) for unit in units.values()]
+        if not any(entries) or all(entries) or spm_unit.count % len(entries):
+            return cents
+        mask = np.tile(entries, spm_unit.count // len(entries))
+
+    amounts = person_annual_cents(spm_unit.members, period, parameters)
+    calculated = max_(spm_unit.sum(amounts), 0)
+    return calculated if supplied is None else where(mask, cents, calculated)
+
+
 class sc_ccap_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -34,18 +69,22 @@ class sc_ccap_income_eligible(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.sc.dss.ccap.income
-        countable_income = spm_unit("sc_ccap_countable_income", period)
         state = spm_unit.household("state_code_str", period)
-        # Entries for the family and for protective services count from 2025.
         if period.start.year < 2025:
             size = spm_unit("spm_unit_size", period)
-            exempt = False
-        else:
-            size = spm_unit("sc_ccap_family_size", period)
-            _, exempt, _ = protective_category(spm_unit, period)
-        # The state median income changes each October, so read the month's.
-        monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
-        return exempt | (countable_income <= monthly_smi * p.smi_rate)
+            monthly_smi = smi(size, state, period, parameters) / MONTHS_IN_YEAR
+            return (
+                spm_unit("sc_ccap_countable_income", period) <= monthly_smi * p.smi_rate
+            )
+
+        size = spm_unit("sc_ccap_family_size", period)
+        _, exempt, _ = protective_category(spm_unit, period)
+        # DSS publishes whole monthly dollars through September 2026.
+        limit = np.floor(
+            smi(size, state, period, parameters) * p.smi_rate / MONTHS_IN_YEAR + 0.5
+        )
+        cents = family_annual_cents(spm_unit, period, parameters)
+        return exempt | (cents <= limit * 100 * MONTHS_IN_YEAR)
 
     def formula_2026_10_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.sc.dss.ccap.income
