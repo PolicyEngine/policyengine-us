@@ -32591,8 +32591,9 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9661
   state: unreviewed
   note: 'PE-US follows the regulation: conditional entrants are on the five-year clock from April 2003, the list''s
-    comment records the FNS memo''s conflicting label, and battered aliens have no immigration status value (waiting_period/subject_immigration_statuses.yaml,
-    meets_snap_qualified_alien_waiting_period.py). Verify battered-alien scope and the competing page anchors; the
+    comment records the FNS memo''s conflicting label, and qualified battered noncitizens also face the five-year wait
+    (waiting_period/subject_immigration_statuses.yaml, meets_snap_qualified_alien_waiting_period.py).
+    Certified trafficking survivors are exempt. Verify the competing page anchors; the
     supplied period is 2003-04-01 through 2025-07-03, and conditional entry ended in 1980.'
 - id: us:snap-cofa-resident-eligibility
   program: snap
