@@ -1,0 +1,45 @@
+# Schedule M1M: line 30 (2016) for military retirement pay, lines 39 and 40
+# (2017) for 529 plans and Social Security. Earlier schedules lack these lines.
+- name: Minnesota subtractions in 2015
+  period: 2015
+  input:
+    state_code: [MN, MN, MN]
+    mn_military_pension_subtraction: [20_000, 0, 0]
+    mn_529_contribution_subtraction: [0, 1_500, 0]
+    mn_social_security_subtraction: [0, 0, 3_500]
+  output:
+    # None of the three.
+    mn_subtractions: [0, 0, 0]
+
+- name: Minnesota subtractions in 2016
+  period: 2016
+  input:
+    state_code: [MN, MN, MN]
+    mn_military_pension_subtraction: [20_000, 0, 0]
+    mn_529_contribution_subtraction: [0, 1_500, 0]
+    mn_social_security_subtraction: [0, 0, 3_500]
+  output:
+    # Military retirement pay alone.
+    mn_subtractions: [20_000, 0, 0]
+
+- name: Minnesota subtractions in 2017
+  period: 2017
+  input:
+    state_code: [MN, MN, MN]
+    mn_military_pension_subtraction: [20_000, 0, 0]
+    mn_529_contribution_subtraction: [0, 1_500, 0]
+    mn_social_security_subtraction: [0, 0, 3_500]
+  output:
+    # All three.
+    mn_subtractions: [20_000, 1_500, 3_500]
+
+- name: Minnesota subtractions in 2021
+  period: 2021
+  input:
+    state_code: [MN, MN, MN]
+    mn_military_pension_subtraction: [20_000, 0, 0]
+    mn_529_contribution_subtraction: [0, 1_500, 0]
+    mn_social_security_subtraction: [0, 0, 3_500]
+  output:
+    # All three.
+    mn_subtractions: [20_000, 1_500, 3_500]
