@@ -1,0 +1,47 @@
+- name: Case 1, joint filers keep each 2027 rate through its income ceiling.
+  # IRS Notice 2026-66, p. 5. On $2,100, 50% gives $1,050, 20% gives $420,
+  # and 10% gives $210. The rate drops to zero above $83,000.
+  period: 2027
+  input:
+    filing_status: [JOINT, JOINT, JOINT, JOINT, JOINT, JOINT]
+    adjusted_gross_income: [50_000, 50_001, 54_000, 54_001, 83_000, 83_001]
+    savers_credit_eligible_person: [true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_100, 2_100, 2_100, 2_100, 2_100, 2_100]
+  output:
+    savers_credit_person: [1_050, 420, 420, 210, 210, 0]
+
+- name: Case 2, heads of household use 75 percent of each 2027 joint ceiling.
+  # IRS Notice 2026-66, pp. 5-6. $37,500 / 0.75 = $50,000, so 50% x $2,100 = $1,050.
+  # $37,501 / 0.75 exceeds $50,000, so 20% x $2,100 = $420.
+  period: 2027
+  input:
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    adjusted_gross_income: [37_500, 37_501, 40_500, 40_501, 62_250, 62_251]
+    savers_credit_eligible_person: [true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_100, 2_100, 2_100, 2_100, 2_100, 2_100]
+  output:
+    savers_credit_person: [1_050, 420, 420, 210, 210, 0]
+
+- name: Case 3, other filers use half of each 2027 joint ceiling.
+  # IRS Notice 2026-66, p. 6. $27,000 / 0.5 = $54,000, so 20% x $2,100 = $420.
+  # $27,001 / 0.5 = $54,002, so 10% x $2,100 = $210.
+  period: 2027
+  input:
+    filing_status: [SINGLE, SINGLE, SEPARATE, SEPARATE, SURVIVING_SPOUSE, SURVIVING_SPOUSE]
+    adjusted_gross_income: [25_000, 25_001, 27_000, 27_001, 41_500, 41_501]
+    savers_credit_eligible_person: [true, true, true, true, true, true]
+    savers_credit_qualified_contributions: [2_100, 2_100, 2_100, 2_100, 2_100, 2_100]
+  output:
+    savers_credit_person: [1_050, 420, 420, 210, 210, 0]
+
+- name: Case 4, joint filers receive the 20 percent rate at $50,000 in 2026.
+  # IRS Notice 2025-67, p. 3. Through $48,500, 50% x $2,000 = $1,000.
+  # Above $48,500 through $52,500, 20% x $2,000 = $400.
+  period: 2026
+  input:
+    filing_status: [JOINT, JOINT, JOINT]
+    adjusted_gross_income: [48_500, 48_501, 50_000]
+    savers_credit_eligible_person: [true, true, true]
+    savers_credit_qualified_contributions: [2_000, 2_000, 2_000]
+  output:
+    savers_credit_person: [1_000, 400, 400]

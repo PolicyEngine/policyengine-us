@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class medicaid_household_income_member(Variable):
@@ -8,15 +9,25 @@ class medicaid_household_income_member(Variable):
     unit = USD
     documentation = (
         "The person's MAGI-based income (medicaid_magi_person) as counted in "
-        "another member's non-filer household, or zero for a child excluded "
-        "under 42 CFR 435.603(d)(2)(i). It can be negative; "
+        "another member's household, or zero if 42 CFR 435.603(d)(2)(i) "
+        "excludes it: for a child, or for a dependent of any age on a "
+        "parent's return, who need not file. It can be negative; "
         "medicaid_household_income floors the household's total."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.603#d"
+    reference = "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(d)"
 
     def formula(person, period, parameters):
-        excluded = person("medicaid_non_filer_child_age_eligible", period) & ~person(
+        in_parents_household = person("medicaid_non_filer_child_age_eligible", period)
+        # A dependent on a parent's filed return is in that parent's household.
+        # Who files can't be worked out before the first modeled year.
+        if period.start.year >= FIRST_MODELED_YEAR:
+            in_parents_household = in_parents_household | (
+                person("medicaid_claimed_by_parent_in_tax_unit", period)
+                & person.tax_unit("medicaid_expects_to_file", period)
+                & ~person("medicaid_has_known_claiming_tax_unit", period)
+            )
+        excluded = in_parents_household & ~person(
             "medicaid_person_is_required_to_file", period
         )
 

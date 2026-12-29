@@ -17,3 +17,16 @@
     state_code: WI
   output:
     wi_retirement_income_subtraction_agi_eligible: false
+
+- name: 2026 Schedule I adjustment counts toward the $15,000 limit (Form 1 line 3)
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    filing_status: SINGLE
+    adjusted_gross_income: 14_000
+    wi_schedule_i_adjustment: 2_000
+    state_code: WI
+  output:
+    # 14,000 + 2,000 = 16,000 is not less than 15,000.
+    wi_federal_agi: 16_000
+    wi_retirement_income_subtraction_agi_eligible: false

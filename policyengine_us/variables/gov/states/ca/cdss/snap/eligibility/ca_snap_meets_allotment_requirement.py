@@ -17,7 +17,7 @@ class ca_snap_meets_allotment_requirement(Variable):
     reference = (
         "https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl/2014/14-56.pdf#page=6",
         "https://www.cdss.ca.gov/lettersnotices/entres/getinfo/acl/2014/14-63.pdf#page=2",
-        "https://www.law.cornell.edu/cfr/text/7/273.10#e_2_iii",
+        "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(e)(2)(iii)",
     )
 
     def formula_2015_10_01(spm_unit, period, parameters):

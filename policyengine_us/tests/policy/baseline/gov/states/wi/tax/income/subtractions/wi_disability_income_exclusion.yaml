@@ -199,3 +199,28 @@
   output:
     filing_status: HEAD_OF_HOUSEHOLD
     wi_disability_income_exclusion: 5_000
+
+- name: 2026 line 5a is federal income from Form 1 line 3, with the Schedule I adjustment
+  absolute_error_margin: 0.01
+  period: 2026
+  input:
+    people:
+      head:
+        age: 45
+        retired_on_total_disability: true
+        disability_benefits: 5_000
+        total_disability_payments: 5_000
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 14_000
+        wi_schedule_i_adjustment: 2_000
+    households:
+      household:
+        members: [head]
+        state_code: WI
+  output:
+    # Line 5a: 14,000 + 2,000 = 16,000; line 5c: 16,000 - 15,000 = 1,000.
+    wi_federal_agi: 16_000
+    # 5,000 - 1,000 = 4,000
+    wi_disability_income_exclusion: 4_000

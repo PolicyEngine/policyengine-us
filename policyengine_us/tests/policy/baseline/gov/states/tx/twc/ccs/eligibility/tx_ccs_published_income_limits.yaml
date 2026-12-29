@@ -1,0 +1,174 @@
+# Texas Workforce Commission (TWC), Income Eligibility Limits, Board Contract
+# Year 2027, monthly column, in force October 2026 through September 2027:
+# https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy27-income-eligibility-and-maximum-psoc.pdf#page=1
+# tx_ccs_income_eligible.yaml covers both sides of the limit for sizes 2, 5, 15 and 16.
+
+- name: Families of six, seven and eight qualify at the published October 2026 limits
+  period: 2026
+  input:
+    state_code: TX
+    tx_ccs_family_size: {2026-10: 6, 2026-11: 7, 2026-12: 8}
+    tx_ccs_countable_income: {2026-10: 10_494, 2026-11: 10_733, 2026-12: 10_971}
+  output:
+    # The size factor rises by 0.16 a person to 1.32 at six, then by 0.03.
+    # Seven: $112,239 x 1.35 x 0.85 / 12 = $10,732.85. TWC publishes $10,733.
+    tx_ccs_income_eligible: {2026-10: true, 2026-11: true, 2026-12: true}
+
+- name: Families of six, seven and eight fail one cent above the published October 2026 limits
+  period: 2026
+  input:
+    state_code: TX
+    tx_ccs_family_size: {2026-10: 6, 2026-11: 7, 2026-12: 8}
+    tx_ccs_countable_income: {2026-10: 10_494.01, 2026-11: 10_733.01, 2026-12: 10_971.01}
+  output:
+    # The unrounded limits for six and eight are $10,494.35 and $10,971.36.
+    # The published $10,494 and $10,971 are lower, so one cent more fails.
+    tx_ccs_income_eligible: {2026-10: false, 2026-11: false, 2026-12: false}
+
+- name: Families of one, three, four and nine to fourteen qualify at the published 2027 limits
+  period: 2027
+  input:
+    state_code: TX
+    tx_ccs_family_size:
+      {2027-01: 1, 2027-02: 3, 2027-03: 4, 2027-04: 9, 2027-05: 10, 2027-06: 11, 2027-07: 12, 2027-08: 13, 2027-09: 14}
+    tx_ccs_countable_income:
+      {2027-01: 4_134, 2027-02: 6_678, 2027-03: 7_950, 2027-04: 11_210, 2027-05: 11_448, 2027-06: 11_687, 2027-07: 11_925, 2027-08: 12_164, 2027-09: 12_402}
+  output:
+    # Nine: $112,239 x 1.41 x 0.85 / 12 = $11,209.87. TWC publishes $11,210.
+    tx_ccs_income_eligible:
+      {2027-01: true, 2027-02: true, 2027-03: true, 2027-04: true, 2027-05: true, 2027-06: true, 2027-07: true, 2027-08: true, 2027-09: true}
+
+- name: Families of one, three, four and nine to fourteen fail one cent above the published 2027 limits
+  period: 2027
+  input:
+    state_code: TX
+    tx_ccs_family_size:
+      {2027-01: 1, 2027-02: 3, 2027-03: 4, 2027-04: 9, 2027-05: 10, 2027-06: 11, 2027-07: 12, 2027-08: 13, 2027-09: 14}
+    tx_ccs_countable_income:
+      {2027-01: 4_134.01, 2027-02: 6_678.01, 2027-03: 7_950.01, 2027-04: 11_210.01, 2027-05: 11_448.01, 2027-06: 11_687.01, 2027-07: 11_925.01, 2027-08: 12_164.01, 2027-09: 12_402.01}
+  output:
+    # Fourteen: $112,239 x 1.56 x 0.85 / 12 = $12,402.41. The published $12,402 binds.
+    tx_ccs_income_eligible:
+      {2027-01: false, 2027-02: false, 2027-03: false, 2027-04: false, 2027-05: false, 2027-06: false, 2027-07: false, 2027-08: false, 2027-09: false}
+
+- name: A family of sixteen people qualifies from October 2026, one size past the published table
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: 40, employment_income: 154_553, weekly_hours_worked_before_lsr: 40}
+      child: {age: 4, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 20}
+      older_1: &older {age: 14, is_citizen_or_legal_immigrant: true}
+      older_2: *older
+      older_3: *older
+      older_4: *older
+      older_5: *older
+      older_6: *older
+      older_7: *older
+      older_8: *older
+      older_9: *older
+      older_10: *older
+      older_11: *older
+      older_12: *older
+      older_13: *older
+      older_14: *older
+    spm_units:
+      family:
+        members: &sixteen
+          [parent, child, older_1, older_2, older_3, older_4, older_5, older_6, older_7, older_8, older_9, older_10, older_11, older_12, older_13, older_14]
+    households:
+      home: {members: *sixteen, state_code: TX, county: DALLAS_COUNTY_TX}
+  output:
+    tx_ccs_family_size: {2026-09: 16, 2026-10: 16}
+    # $154,553 / 12 = $12,879.4167.
+    tx_ccs_countable_income: {2026-10: 12_879.4167}
+    # September: $108,284 x 1.62 x 0.85 / 12 = $12,425.59.
+    # October: $112,239 x 1.62 x 0.85 / 12 = $12,879.4253.
+    tx_ccs_income_eligible: {2026-09: false, 2026-10: true}
+    tx_ccs_eligible: {2026-09: false, 2026-10: true}
+
+- name: Families of seventeen and twenty keep adding three percent a person past the table
+  period: 2026
+  input:
+    state_code: TX
+    tx_ccs_family_size: {2026-10: 17, 2026-11: 17, 2026-12: 20}
+    tx_ccs_countable_income: {2026-10: 13_117.93, 2026-11: 13_117.94, 2026-12: 13_833.45}
+  output:
+    # Seventeen: $112,239 x (1.32 + 11 x 0.03) x 0.85 / 12 = $13,117.933.
+    # Twenty: $112,239 x (1.32 + 14 x 0.03) x 0.85 / 12 = $13,833.457.
+    tx_ccs_income_eligible: {2026-10: true, 2026-11: false, 2026-12: true}
+
+- name: A family of fifteen moves from the published limit to the SMI formula in October 2027
+  period: 2027
+  input:
+    state_code: TX
+    tx_ccs_family_size: {2027-08: 15, 2027-09: 15, 2027-10: 15, 2027-11: 15}
+    tx_ccs_countable_income: {2027-08: 12_641, 2027-09: 12_641.01, 2027-10: 12_640.90, 2027-11: 30_000}
+  output:
+    # The table ends in September 2027. After that the limit is at least
+    # $112,239 x 1.59 x 0.85 / 12 = $12,640.917 before any projected increase.
+    tx_ccs_income_eligible: {2027-08: true, 2027-09: false, 2027-10: true, 2027-11: false}
+
+# TWC's monthly limits for families of two to fifteen, one row for each contract
+# year from October 2020 to September 2026. Each is 85% of the state median
+# income to the nearest dollar, for example $108,284 * 0.68 * 0.85 / 12 =
+# $5,215.68 and a printed $5,216. In order of year:
+# https://web.archive.org/web/20201020200458/https://www.twc.texas.gov/files/policy_letters/attachments/22-20-att-1-twc.pdf#page=1
+# https://web.archive.org/web/20240908162921/https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/17-21-att-1-twc.pdf#page=1
+# https://web.archive.org/web/20240222103310/https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/20-22-att1-twc.pdf#page=1
+# https://web.archive.org/web/20240908021203/https://www.twc.texas.gov/sites/default/files/wf/policy-letter/wd/wd-24-23-att1-twc.pdf#page=2
+# https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy25-income-limits-twc.pdf#page=1
+# https://www.twc.texas.gov/sites/default/files/ccel/docs/bcy-26-income-eligibility-and-maximum-psoc-twc.pdf#page=1
+- name: Families of two to fifteen qualify at the limits printed for October 2020 to 2025
+  period: 2025-10
+  input:
+    state_code: &tx_years
+      2020: &tx [TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX, TX]
+      2021: *tx
+      2022: *tx
+      2023: *tx
+      2024: *tx
+      2025: *tx
+    tx_ccs_family_size: &sizes_by_year
+      2020-10: &sizes [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+      2021-10: *sizes
+      2022-10: *sizes
+      2023-10: *sizes
+      2024-10: *sizes
+      2025-10: *sizes
+    tx_ccs_countable_income:
+      2020-10: [3_954, 4_884, 5_814, 6_744, 7_675, 7_849, 8_024, 8_198, 8_372, 8_547, 8_721, 8_896, 9_070, 9_244]
+      2021-10: [4_113, 5_081, 6_049, 7_016, 7_984, 8_166, 8_347, 8_528, 8_710, 8_891, 9_073, 9_254, 9_436, 9_617]
+      2022-10: [4_276, 5_283, 6_289, 7_295, 8_301, 8_490, 8_679, 8_867, 9_056, 9_245, 9_433, 9_622, 9_811, 9_999]
+      2023-10: [4_550, 5_621, 6_691, 7_762, 8_833, 9_033, 9_234, 9_435, 9_636, 9_836, 10_037, 10_238, 10_438, 10_639]
+      2024-10: [4_971, 6_141, 7_311, 8_481, 9_650, 9_870, 10_089, 10_308, 10_528, 10_747, 10_966, 11_186, 11_405, 11_624]
+      2025-10: [5_216, 6_443, 7_670, 8_897, 10_125, 10_355, 10_585, 10_815, 11_045, 11_275, 11_505, 11_735, 11_965, 12_195]
+  output:
+    tx_ccs_income_eligible:
+      2020-10: &all_qualify [true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+      2021-10: *all_qualify
+      2022-10: *all_qualify
+      2023-10: *all_qualify
+      2024-10: *all_qualify
+      2025-10: *all_qualify
+
+- name: Families of two to fifteen fail one cent above the limits printed for October 2020 to 2025
+  period: 2025-10
+  input:
+    state_code: *tx_years
+    tx_ccs_family_size: *sizes_by_year
+    tx_ccs_countable_income:
+      2020-10: [3_954.01, 4_884.01, 5_814.01, 6_744.01, 7_675.01, 7_849.01, 8_024.01, 8_198.01, 8_372.01, 8_547.01, 8_721.01, 8_896.01, 9_070.01, 9_244.01]
+      2021-10: [4_113.01, 5_081.01, 6_049.01, 7_016.01, 7_984.01, 8_166.01, 8_347.01, 8_528.01, 8_710.01, 8_891.01, 9_073.01, 9_254.01, 9_436.01, 9_617.01]
+      2022-10: [4_276.01, 5_283.01, 6_289.01, 7_295.01, 8_301.01, 8_490.01, 8_679.01, 8_867.01, 9_056.01, 9_245.01, 9_433.01, 9_622.01, 9_811.01, 9_999.01]
+      2023-10: [4_550.01, 5_621.01, 6_691.01, 7_762.01, 8_833.01, 9_033.01, 9_234.01, 9_435.01, 9_636.01, 9_836.01, 10_037.01, 10_238.01, 10_438.01, 10_639.01]
+      2024-10: [4_971.01, 6_141.01, 7_311.01, 8_481.01, 9_650.01, 9_870.01, 10_089.01, 10_308.01, 10_528.01, 10_747.01, 10_966.01, 11_186.01, 11_405.01, 11_624.01]
+      2025-10: [5_216.01, 6_443.01, 7_670.01, 8_897.01, 10_125.01, 10_355.01, 10_585.01, 10_815.01, 11_045.01, 11_275.01, 11_505.01, 11_735.01, 11_965.01, 12_195.01]
+  output:
+    tx_ccs_income_eligible:
+      2020-10: &all_fail [false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+      2021-10: *all_fail
+      2022-10: *all_fail
+      2023-10: *all_fail
+      2024-10: *all_fail
+      2025-10: *all_fail

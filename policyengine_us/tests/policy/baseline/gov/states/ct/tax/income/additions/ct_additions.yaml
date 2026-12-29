@@ -1,0 +1,20 @@
+- name: Form 4972 lump-sum distribution added back in 2026
+  period: 2026
+  input:
+    state_code: CT
+    employment_income: 50_000
+    form_4972_lumpsum_distributions: 10_000
+  output:
+    # Schedule 1, Line 33: 10,000
+    ct_additions: 10_000
+    # 50,000 federal AGI + 10,000 = 60,000
+    ct_agi: 60_000
+
+- name: No additions without inputs in 2026
+  period: 2026
+  input:
+    state_code: CT
+    employment_income: 50_000
+  output:
+    ct_additions: 0
+    ct_agi: 50_000

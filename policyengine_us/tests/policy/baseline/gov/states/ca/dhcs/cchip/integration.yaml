@@ -41,9 +41,9 @@
     ca_cchip_eligible: [false, false, true]
     chip_category: [NONE, NONE, CHILD_CCHIP]
     is_chip_eligible: [false, false, true]
-    # 678,088,532 / 51,684 = 13,119.89
-    per_capita_chip: [0, 0, 13_119.89]
-    chip: [0, 0, 13_119.89]
+    # 921,760,751 / 136,606 = 6,747.59
+    per_capita_chip: [0, 0, 6_747.59]
+    chip: [0, 0, 6_747.59]
     is_aca_ptc_eligible: [true, true, false]
 
 - name: Case 2, San Mateo County child at 300 percent FPL gets CCHIP.
@@ -80,7 +80,7 @@
   output:
     ca_cchip_eligible: [false, false, true]
     chip_category: [NONE, NONE, CHILD_CCHIP]
-    chip: [0, 0, 13_119.89]
+    chip: [0, 0, 6_747.59]
 
 - name: Case 3, San Francisco County child at 300 percent FPL gets CCHIP.
   period: 2025
@@ -116,7 +116,7 @@
   output:
     ca_cchip_eligible: [false, false, true]
     chip_category: [NONE, NONE, CHILD_CCHIP]
-    chip: [0, 0, 13_119.89]
+    chip: [0, 0, 6_747.59]
 
 - name: Case 4, Los Angeles County child at 300 percent FPL gets no CHIP and keeps ACA PTC eligibility.
   period: 2025
@@ -278,7 +278,7 @@
     is_medicaid_eligible: [false, false, true]
     ca_cchip_eligible: [false, false, false]
     chip_category: [NONE, PREGNANT_FCEP, NONE]
-    chip: [0, 13_119.89, 0]
+    chip: [0, 6_747.59, 0]
     is_aca_ptc_eligible: [true, false, false]
 
 - name: Case 8, Santa Clara County child with employer coverage gets no CCHIP.
@@ -318,8 +318,11 @@
     chip_category: [NONE, NONE, NONE]
     chip: [0, 0, 0]
 
-- name: Case 9, available employer coverage excludes an uninsured child from CCHIP.
+# 42 CFR 457.310(b)(2)(ii) excludes only a child who is covered, so an
+# employer offer the child has not taken does not exclude the child.
+- name: Case 9, an uninsured child offered affordable employer coverage gets CCHIP.
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
       person1:
@@ -353,11 +356,14 @@
   output:
     is_medicaid_eligible: [false, false, false]
     has_chip_disqualifying_health_coverage: [false, false, false]
-    ca_cchip_eligible: [false, false, false]
-    chip_category: [NONE, NONE, NONE]
-    is_chip_eligible: [false, false, false]
-    chip_enrolled: [false, false, false]
-    chip: [0, 0, 0]
+    ca_cchip_eligible: [false, false, true]
+    chip_category: [NONE, NONE, CHILD_CCHIP]
+    is_chip_eligible: [false, false, true]
+    chip_enrolled: [false, false, true]
+    # The Case 1 household: 921,760,751 / 136,606 = 6,747.59
+    chip: [0, 0, 6_747.59]
+    # The supplied offer and CCHIP each bar the child from the premium tax
+    # credit.
     is_aca_ptc_eligible: [true, true, false]
 
 # The child stays PTC eligible because the 2025 parameters are read at
@@ -811,11 +817,11 @@
   output:
     # The child "does not qualify for ... the Access program" condition means
     # the MCAP-eligible teen takes the FCEP category, not CCHIP; both map to
-    # the same California per-capita value, 678,088,532 / 51,684 = 13,119.89.
+    # the same California per-capita value, 921,760,751 / 136,606 = 6,747.59.
     is_chip_fcep_eligible_person: [false, false, true]
     ca_cchip_eligible: [false, false, false]
     chip_category: [NONE, NONE, PREGNANT_FCEP]
-    chip: [0, 0, 13_119.89]
+    chip: [0, 0, 6_747.59]
     is_aca_ptc_eligible: [true, true, false]
 
 - name: Case 21, pregnant parent with employer insurance is excluded from MCAP while the child receives Medi-Cal.
@@ -981,13 +987,14 @@
     ca_cchip_eligible: [false, false, true]
     chip_category: [NONE, PREGNANT_FCEP, CHILD_CCHIP]
     chip_enrolled: [false, true, true]
-    per_capita_chip: [0, 13_119.89, 4_128]
-    per_capita_chip_gross: [0, 13_119.89, 4_128]
-    chip: [0, 13_119.89, 4_128]
-    chip_gross: [0, 13_119.89, 4_128]
+    # MCAP = 921,760,751 / 136,606 x 5,158 / 4,788, split 65% federal and 35% state.
+    per_capita_chip: [0, 7_269.02, 4_128]
+    per_capita_chip_gross: [0, 7_269.02, 4_128]
+    chip: [0, 7_269.02, 4_128]
+    chip_gross: [0, 7_269.02, 4_128]
     # CA enhanced FMAP is 65%; 4,128 x 65% = 2,683.20.
-    chip_federal_cost: [0, 8_527.93, 2_683.20]
-    chip_state_cost: [0, 4_591.96, 1_444.80]
+    chip_federal_cost: [0, 4_724.86, 2_683.20]
+    chip_state_cost: [0, 2_544.16, 1_444.80]
 
 - name: Case 26, the CCHIP child estimate changes in 2027 while the MCAP value stays pooled.
   period: 2027
@@ -1028,12 +1035,13 @@
     ca_cchip_eligible: [false, false, true]
     chip_category: [NONE, PREGNANT_FCEP, CHILD_CCHIP]
     chip_enrolled: [false, true, true]
-    per_capita_chip: [0, 13_119.89, 4_637]
-    per_capita_chip_gross: [0, 13_119.89, 4_637]
-    chip: [0, 13_119.89, 4_637]
-    chip_gross: [0, 13_119.89, 4_637]
-    chip_federal_cost: [0, 8_527.93, 3_014.05]
-    chip_state_cost: [0, 4_591.96, 1_622.95]
+    # MCAP = 921,760,751 / 136,606 x 5,361 / 4,788, split 65% federal and 35% state.
+    per_capita_chip: [0, 7_555.10, 4_637]
+    per_capita_chip_gross: [0, 7_555.10, 4_637]
+    chip: [0, 7_555.10, 4_637]
+    chip_gross: [0, 7_555.10, 4_637]
+    chip_federal_cost: [0, 4_910.81, 3_014.05]
+    chip_state_cost: [0, 2_644.28, 1_622.95]
 
 - name: Case 27, an eligible CCHIP child declining coverage has gross value but no enrolled spending.
   period: 2026

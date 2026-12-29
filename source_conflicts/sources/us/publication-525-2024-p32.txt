@@ -1,0 +1,6 @@
+Source: https://www.irs.gov/pub/irs-prior/p525--2024.pdf#page=32
+Retrieved: 2026-11-30 UTC
+SHA-256 (source PDF): 978ff5d0517a679a7f9d2e8bda4aa02747d7ed974c20cb8e397357898a434338
+Alaska Permanent Fund dividend, PDF p. 32. Excerpt extracted with pdftotext (Poppler).
+
+the entire $1,702 Alaska Permanent Fund dividend payment for 2024 is taxable for federal income tax purposes.
