@@ -1912,3 +1912,81 @@
   output:
     # 2,450 fails July's 2,498.24 but meets January's 2,397.68 for 17 x 114.
     me_ui: [0, 1938]
+
+- name: A separately filing spouse can share the marital unit with a stepchild
+  period: 2026
+  input:
+    people:
+      claimant1:
+        person_id: 11
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 26
+      spouse1:
+        person_id: 12
+        age: 46
+        is_tax_unit_head: true
+      child1:
+        person_id: 13
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 12
+        parent_2_id: 19
+      claimant2:
+        person_id: 21
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 26
+      spouse2:
+        person_id: 22
+        age: 46
+        is_tax_unit_head: true
+      child2:
+        person_id: 23
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 22
+        parent_2_id: 29
+      claimant3:
+        person_id: 31
+        age: 48
+        is_tax_unit_head: true
+        me_ui_high_quarter_wages: 8800
+        me_ui_second_high_quarter_wages: 8800
+        me_ui_base_period_wages: 32000
+        weeks_unemployed: 26
+      spouse3:
+        person_id: 32
+        age: 46
+        is_tax_unit_head: true
+      child3:
+        person_id: 33
+        age: 4
+        is_tax_unit_dependent: true
+        parent_1_id: 38
+        parent_2_id: 39
+    tax_units:
+      return1: {members: [claimant1, child1]}
+      separate1: {members: [spouse1]}
+      return2: {members: [claimant2, child2]}
+      separate2: {members: [spouse2]}
+      return3: {members: [claimant3, child3]}
+      separate3: {members: [spouse3]}
+    marital_units:
+      couple1: {members: [claimant1, spouse1, child1]}
+      couple2: {members: [claimant2, spouse2]}
+      child2: {members: [child2]}
+      couple3: {members: [claimant3, spouse3, child3]}
+    households:
+      home1: {members: [claimant1, spouse1, child1], state_code: ME}
+      home2: {members: [claimant2, spouse2, child2], state_code: ME}
+      home3: {members: [claimant3, spouse3, child3], state_code: ME}
+  output:
+    # 25 x (400 + 25) inside or outside the marital unit. Other parents give 25 x 400.
+    me_ui: [10625, 0, 0, 10625, 0, 0, 10000, 0, 0]

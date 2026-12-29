@@ -23,7 +23,8 @@ class me_ui_dependent_allowance(Variable):
     dependent doesn't count when the parent ids show that neither the head nor
     the spouse is a parent, such as a grandchild, a brother or sister, a niece
     or a nephew. A dependent without that information counts. On a separate
-    return the spouse is the other member of the claimant's marital unit. If
+    return the spouse is the other filer in the claimant's marital unit,
+    even if children share it. A two-person unit also identifies the spouse. If
     the only parent id names another dependent, such as the claimant's partner,
     the other parent is unknown. The child then counts, unless that dependent's
     own ids make them a child, brother or sister of a filer. The law also
@@ -181,7 +182,9 @@ def child_allowance(person, period, parameters, january_count=True):
     student = person("is_full_time_student", period)
     p = parameters(period).gov.states.me.dol.unemployment_insurance.dependents
     age_eligible = (age < p.child_age_limit) | (student & (age < p.student_age_limit))
-    _, names_others = parent_id_links(person, period, count_open_links=True)
+    _, names_others = parent_id_links(
+        person, period, count_open_links=True, include_larger_units=True
+    )
     _, keeps_january = claim_rate(person, period, parameters)
     counts = dependent & age_eligible
     count = where(
