@@ -9,6 +9,7 @@ from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
@@ -20,7 +21,7 @@ class ca_la_infant_supplement(Variable):
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11465.",
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACLs/2021/21-123.pdf#page=2",
         "https://www.cdss.ca.gov/Portals/9/Additional-Resources/Letters-and-Notices/ACINs/2020/I-10_20.pdf#page=3",
-        "https://cdss.ca.gov/lettersnotices/EntRes/getinfo/acl/2016/16-50.pdf",
+        "https://cdss.ca.gov/lettersnotices/EntRes/getinfo/acl/2016/16-50.pdf#page=3",
     )
     label = "California infant supplement"
     defined_for = StateCode.CA
@@ -60,7 +61,11 @@ class ca_la_infant_supplement(Variable):
         # to receive the increase for their own approved plan.
         placement = effective_placement(person, period, parameters)
         silp = placement == placement.possible_values.SUPERVISED_INDEPENDENT_LIVING
-        plan_limit = where(silp, born_count, paid_count)
+        paid = eligible & (paid_count > 0)
+        reported = person("own_children_in_household", period.this_year)
+        incomplete = reported > linked_child_count(person, period.this_year)
+        uncertain = person.household.any(paid & (is_in_group_home | incomplete))
+        plan_limit = where(silp & ~uncertain, born_count, paid_count)
         covered_count = min_(max_(covered, 0), plan_limit)
         plan_rate = person("ca_infant_supplement_plan_rate", period)
         return household.sum(

@@ -13,6 +13,9 @@ class ca_infant_supplement_plan_children(Variable):
         "Kin-GAP plans. In supervised independent living, count children "
         "only after county approval of the parenting support plan and "
         "verification of the responsible adult. In shared custody, report "
-        "that approved plan even when the other parent receives the base."
+        "that approved plan even when the other parent receives the base. "
+        "The model limits plans to bases paid to this parent if a parent "
+        "receiving a base in the household has a residential placement or "
+        "reports more children than the parent IDs identify."
     )
     reference = "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11465."
