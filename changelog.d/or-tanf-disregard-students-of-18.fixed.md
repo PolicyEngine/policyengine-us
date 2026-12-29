@@ -1,0 +1,1 @@
+Oregon TANF now disregards up to $50 per month in current support for a qualifying full-time secondary student age 18. With two caretakers, $100 in monthly support and no other income, twelve monthly grants at the 2026 standard total $5,472 instead of $4,872. The calculation caps support by beneficiary and excludes negative support from calculated income.
