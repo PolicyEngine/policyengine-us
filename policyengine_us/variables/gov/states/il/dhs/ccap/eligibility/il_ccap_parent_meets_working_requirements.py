@@ -22,15 +22,24 @@ def parent_is_working(person, period):
     )
 
 
+def is_pupil(person, year):
+    """In school without college: by entry, or at 5 to 17 without one."""
+    # Another person's entry leaves is_in_k12_school false for a pupil without
+    # one, so the ages of its formula apply here too.
+    age = person("age", year)
+    in_k12 = where(
+        reported(person, "is_in_k12_school", year),
+        person("is_in_k12_school", year),
+        (age >= 5) & (age <= 17),
+    )
+    return in_k12 | person("is_in_secondary_school", year)
+
+
 def attends_school_full_time(person, year):
     # Another person's entry leaves this false for a student without one.
     blank = ~reported(person, "is_full_time_student", year)
     return person("is_full_time_student", year) | (
-        blank
-        & (
-            person("is_in_k12_school", year)
-            | person("is_full_time_college_student", year)
-        )
+        blank & (is_pupil(person, year) | person("is_full_time_college_student", year))
     )
 
 

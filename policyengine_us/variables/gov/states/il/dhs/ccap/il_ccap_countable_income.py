@@ -2,6 +2,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_parent_meets_working_requirements import (
     attends_school_full_time,
+    is_pupil,
     parent_is_working,
 )
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
@@ -149,9 +150,7 @@ def _student_claimers(person, period, parameters, role):
     # as working families. Only the school or training route adds income.
     year = period.this_year
     limit = parameters(period).gov.states.il.dhs.ccap.age_limit.teen_parent
-    teen_pupil = (person("age", year) <= limit) & (
-        person("is_in_k12_school", year) | person("is_in_secondary_school", year)
-    )
+    teen_pupil = (person("age", year) <= limit) & is_pupil(person, year)
     student = (
         (role == role.possible_values.RESPONSIBLE)
         & attends_school_full_time(person, year)
