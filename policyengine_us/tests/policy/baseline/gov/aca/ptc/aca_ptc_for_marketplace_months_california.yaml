@@ -1,0 +1,60 @@
+- name: Six covered months of a plan cheaper than the benchmark in California and Texas
+  # $500 a month for the benchmark plan, nothing expected of the family and
+  # $300 a month for its own plan from July.
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &six_months
+        age: 40
+        is_medicaid_eligible: false
+        medicaid_transitional_coverage_months: 6
+        is_aca_ptc_eligible: true
+        is_aca_marketplace_enrollee: true
+      b: *six_months
+    tax_units:
+      a:
+        <<: &plan_from_july
+          tax_unit_is_filer: true
+          aca_magi: 20_000
+          aca_required_contribution_percentage: 0
+          slcsp:
+            2027-01: 500
+            2027-02: 500
+            2027-03: 500
+            2027-04: 500
+            2027-05: 500
+            2027-06: 500
+            2027-07: 500
+            2027-08: 500
+            2027-09: 500
+            2027-10: 500
+            2027-11: 500
+            2027-12: 500
+          monthly_selected_marketplace_plan_premium_proxy:
+            2027-01: 0
+            2027-02: 0
+            2027-03: 0
+            2027-04: 0
+            2027-05: 0
+            2027-06: 0
+            2027-07: 300
+            2027-08: 300
+            2027-09: 300
+            2027-10: 300
+            2027-11: 300
+            2027-12: 300
+        members: [a]
+      b:
+        <<: *plan_from_july
+        members: [b]
+    households:
+      a: {members: [a], state_code: CA}
+      b: {members: [b], state_code: TX}
+  output:
+    # California awards 6 x min(500, 300) and leaves nothing unused. Texas
+    # awards 6 x 500, of which 6 x 300 pays for the plan.
+    aca_ptc: [1_800, 6_000]
+    assigned_aca_ptc: [1_800, 3_000]
+    used_aca_ptc: [1_800, 1_800]
+    unused_aca_ptc: [0, 1_200]
