@@ -1930,3 +1930,96 @@
       couple: {members: [head, spouse], state_code: NY}
   output:
     ny_pension_exclusion: [20_000, 20_000, 8_000]
+
+- name: A one-time payment reduces line 29 in the receipt year
+  period: 2024
+  input:
+    state_code: NY
+    age: {2024: 66, 2025: 67}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_exclusion_one_time_nonqualifying_income: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 10_000
+
+- name: A one-time payment expires without a zero the next year
+  period: 2025
+  input:
+    state_code: NY
+    age: {2024: 66, 2025: 67}
+    taxable_pension_income: {2024: 20_000, 2025: 20_000}
+    ny_pension_exclusion_one_time_nonqualifying_income: {2024: 10_000}
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Only the filer with a one-time payment this year reduces line 29
+  period: 2025
+  input:
+    people:
+      prior:
+        age: {2024: 66, 2025: 67}
+        taxable_pension_income: {2024: 20_000, 2025: 20_000}
+        ny_pension_exclusion_one_time_nonqualifying_income: {2024: 10_000}
+      current:
+        age: 67
+        taxable_pension_income: 20_000
+        ny_pension_exclusion_one_time_nonqualifying_income: 6_000
+    tax_units:
+      first: {members: [prior]}
+      second: {members: [current]}
+    households:
+      first: {members: [prior], state_code: NY}
+      second: {members: [current], state_code: NY}
+  output:
+    ny_pension_exclusion: [20_000, 14_000]
+
+- name: Website zeros and omitted adjustments both preserve the full exclusion
+  period: 2025
+  input:
+    people:
+      zeros:
+        age: 67
+        taxable_pension_income: 20_000
+        ny_pension_exclusion_one_time_nonqualifying_income: 0
+        ny_pension_exclusion_nonqualifying_income: 0
+        ny_pension_income_before_exclusion_age: 0
+      omitted:
+        age: 67
+        taxable_pension_income: 20_000
+    tax_units:
+      first: {members: [zeros]}
+      second: {members: [omitted]}
+    households:
+      first: {members: [zeros], state_code: NY}
+      second: {members: [omitted], state_code: NY}
+  output:
+    ny_pension_exclusion: [20_000, 20_000]
+
+- name: A one-time employer 401(k) lump sum does not qualify
+  period: 2025
+  input:
+    state_code: NY
+    age: 62
+    taxable_401k_distributions: 30_000
+    ny_pension_exclusion_one_time_nonqualifying_income: 30_000
+  output:
+    ny_pension_exclusion: 0
+
+- name: A qualifying IRA lump sum remains eligible up to the cap
+  period: 2025
+  input:
+    state_code: NY
+    age: 62
+    taxable_ira_distributions: 30_000
+  output:
+    ny_pension_exclusion: 20_000
+
+- name: Distinct continuing and one-time payments reduce income before the cap
+  period: 2025
+  input:
+    state_code: NY
+    age: 67
+    taxable_pension_income: 24_000
+    ny_pension_exclusion_nonqualifying_income: 4_000
+    ny_pension_exclusion_one_time_nonqualifying_income: 2_000
+  output:
+    ny_pension_exclusion: 18_000

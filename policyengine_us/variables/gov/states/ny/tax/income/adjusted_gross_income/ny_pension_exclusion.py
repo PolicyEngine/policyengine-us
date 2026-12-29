@@ -51,6 +51,8 @@ class ny_pension_exclusion(Variable):
             pension_income = pension_income + max_(total_pension - public_pension, 0)
         nonqualifying = max_(
             person("ny_pension_exclusion_nonqualifying_income", period), 0
+        ) + max_(
+            person("ny_pension_exclusion_one_time_nonqualifying_income", period), 0
         )
         pension_income = pension_income - min_(nonqualifying, max_(pension_income, 0))
         # A person reaches 59½ only once. Use only payments entered for
