@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.medically_needy._family_budget import (
+    family_budget,
     income_limit,
 )
 
@@ -20,4 +21,8 @@ class ny_medicaid_excess_income_income_limit(Variable):
 
     def formula(person, period, parameters):
         size = person("ny_medicaid_excess_income_size", period)
+        entered = person("ny_medicaid_excess_income_size_entered", period)
+        if entered.any():
+            default, _ = family_budget(person, period, parameters)
+            size = where(entered, size, default)
         return income_limit(person, period, parameters, size)

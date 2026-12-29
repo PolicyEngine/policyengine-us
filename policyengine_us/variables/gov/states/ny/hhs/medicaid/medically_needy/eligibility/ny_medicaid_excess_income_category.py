@@ -21,7 +21,7 @@ class ny_medicaid_excess_income_category(Variable):
         year = period.this_year
         mn = parameters(period).gov.hhs.medicaid.eligibility.categories.medically_needy
         p = parameters(period).gov.states.ny.hhs.medicaid.medically_needy
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         child = age < mn.categories.child.age_limit.NY
         psychiatric = (age < p.psychiatric_age_limit) & person(
             "ny_medicaid_excess_income_psychiatric_continuation", period
