@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.local.ca.ala.ga._case import spouse_in_case
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    parent_roles,
+)
 
 
 def supported_by_calworks(person, period, parameters):
@@ -26,7 +29,17 @@ def supported_by_calworks(person, period, parameters):
     child = person("age_in_month", period) < where(
         in_school, limits.student, limits.non_student
     )
-    caretaker = person("ca_tanf_parent_or_spouse", year) & person.spm_unit.any(child)
+    # When another adult lives here, the oldest filer is only a guess.
+    # Parent IDs can establish the caretaker even with a housemate.
+    _, _, _, possible_parent = parent_roles(person, year, parameters)
+    ambiguous = person.spm_unit.any(possible_parent) & person.spm_unit(
+        "ca_tanf_has_other_adult", year
+    )
+    caretaker = (
+        person("ca_tanf_parent_or_spouse", year)
+        & person.spm_unit.any(child)
+        & ~ambiguous
+    )
     return (
         paid
         & person("ca_tanf_is_assistance_unit_member", year)
