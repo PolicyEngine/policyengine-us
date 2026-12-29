@@ -44,8 +44,8 @@ class de_tanf_unit_is_unsettled(Variable):
         "is open, a month of low earnings doesn't start the four months of the "
         "earnings disregard again, everybody in the family can count as a member, "
         "and a grant below $10 for the whole family doesn't count for Head "
-        "Start. No entry of a relationship shows that a partner or an aunt is "
-        "outside the unit. For them, enter de_tanf_is_assistance_unit_member for "
+        "Start. Except beside a parent on SSI, no entry of a relationship shows "
+        "that a partner or an aunt is outside the unit. For them, enter de_tanf_is_assistance_unit_member for "
         "everybody in the family, and enter 0 or false here."
     )
     definition_period = MONTH

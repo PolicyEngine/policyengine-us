@@ -1,0 +1,54 @@
+# DSSM 4005.1 counts child support above the first $50 a month. DSSM 3028.1 leaves a
+# parent on SSI out of the unit, but the support is still the child's.
+- name: Child support that a parent on SSI receives counts for the child
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 34, receives_ssi: true, child_support_received: 4_800}
+      child_a: {age: 8}
+      parent_b: {age: 34, receives_ssi: true, child_support_received: 2_400}
+      child_b: {age: 8}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+  output:
+    # First family: $400 - $50 = $350, not below $201 or, from October, $241.
+    # Second family: $200 - $50 = $150, below both. Half of ($997.50 - $150) is above
+    # $201, so 9 * $201 + 3 * $241 = $2,532.
+    de_tanf: [0, 2_532]
+
+- name: The same support entered for the child
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 34, receives_ssi: true}
+      child_a: {age: 8, child_support_received: 4_800}
+      parent_b: {age: 34, receives_ssi: true}
+      child_b: {age: 8, child_support_received: 2_400}
+    spm_units:
+      unit_a: {members: [parent_a, child_a]}
+      unit_b: {members: [parent_b, child_b]}
+    households:
+      home_a: {members: [parent_a, child_a], state_code: DE}
+      home_b: {members: [parent_b, child_b], state_code: DE}
+  output:
+    de_tanf: [0, 2_532]
+
+- name: A care payment in full with cents, beside a child on SSI
+  period: 2026
+  input:
+    people:
+      parent: {age: 34}
+      younger: {age: 5, pre_subsidy_childcare_expenses: 3_123.96}
+      older: {age: 8, receives_ssi: true, pre_subsidy_childcare_expenses: 899.16}
+    spm_units:
+      unit: {members: [parent, younger, older], childcare_expenses: 4_023.12}
+    households:
+      home: {members: [parent, younger, older], state_code: DE}
+  output:
+    # The payment covers both charges, so the child on SSI stays out: two people,
+    # 9 * $270 + 3 * $324 = $3,402.
+    de_tanf: 3_402

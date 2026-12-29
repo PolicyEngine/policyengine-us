@@ -218,7 +218,9 @@ def calculated_member(person, period, parameters):
             ~left_out & (charges > 0)
         )
         paid = unit("childcare_expenses", year)
-        everybody_counts |= shared & (paid > 0) & (paid < unit.sum(charges))
+        everybody_counts |= (
+            shared & (paid > 0) & (np.round(unit.sum(charges) - paid, 2) > 0)
+        )
     return ~left_out | everybody_counts
 
 
@@ -246,6 +248,24 @@ def is_unit_member(person, period, parameters):
         parameters,
         calculated_member,
     )
+
+
+def counted_child_support(person, period, is_member):
+    """Each person's child support that counts for the unit.
+
+    DSSM 4005.1 counts support above the first $50. The support is for a child, so
+    it also counts when an adult on SSI receives it for a child in the unit. DSSM
+    4006(4) leaves out only the SSI recipient's own income. Enter the support for
+    the child to show whose it is.
+    """
+    support = person("child_support_received", period)
+    # Before the first modeled grant, everybody counts as a member.
+    if period.start < (2011, 10, 1):
+        return support * is_member
+    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    is_child = person("de_tanf_is_dependent_child", period)
+    has_child = person.spm_unit.any(is_child & is_member)
+    return support * (is_member | (receives_ssi & ~is_child & has_child))
 
 
 class de_tanf_is_assistance_unit_member(Variable):
