@@ -19,7 +19,9 @@ class nm_estimated_medical_expenses_paid(Variable):
         "the person who paid them. Other medical expenses and long-term care "
         "premiums sit on the person cared for or insured, so this assumes that "
         "each filer paid their own, and that a couple paid equal shares of a "
-        "dependent's. Long-term care premiums count up to the federal limit "
+        "dependent's remaining costs. Dependent payments first offset their "
+        "own other expenses, then the filers' in proportion. "
+        "Long-term care premiums count up to the federal limit "
         "for the insured person's age (eligible_long_term_care_premiums). "
         "Over the filers, the amounts add up to the computed "
         "itemized_medical_expenses plus "
@@ -38,9 +40,23 @@ class nm_estimated_medical_expenses_paid(Variable):
         deducted = cents(
             person("self_employed_health_insurance_ald_long_term_care_part", period)
         )
-        care_of_dependents = person.tax_unit.sum(
-            person("is_tax_unit_dependent", period)
-            * (long_term_care - deducted + other)
+        dependent = person("is_tax_unit_dependent", period)
+        dependent_paid = cents(
+            person.tax_unit("tax_unit_dependent_paid_other_medical_expenses", period)
         )
+        dependent_other = person.tax_unit.sum(dependent * other)
+        care_of_dependents = person.tax_unit.sum(
+            dependent * (long_term_care - deducted)
+        ) + max_(dependent_other - dependent_paid, 0)
+
+        # Allocate the remaining bills in whole cents. Give the spouse the
+        # residual so rounding cannot create or lose a cent.
+        filer_other = person.tax_unit.sum(filer * other)
+        remaining = max_(filer_other - max_(dependent_paid - dependent_other, 0), 0)
+        head = person("is_tax_unit_head", period)
+        head_share = np.round(
+            remaining * person.tax_unit.sum(head * other) / max_(filer_other, 1)
+        )
+        other = where(head, head_share, remaining - head_share)
         share = care_of_dependents / max_(person.tax_unit.sum(filer), 1)
         return filer * (premiums + long_term_care + other + share) / 100

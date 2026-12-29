@@ -1,6 +1,19 @@
 from policyengine_us.model_api import *
 
 
+class tax_unit_dependent_paid_other_medical_expenses(Variable):
+    value_type = float
+    entity = TaxUnit
+    label = "Other medical expenses paid by tax unit dependents"
+    unit = USD
+    definition_period = YEAR
+    reference = "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partVII-sec213.htm"
+    documentation = (
+        "Part of the tax unit's other_medical_expenses paid by dependents. "
+        "Record the full expense on the patient and this amount once per return."
+    )
+
+
 class itemized_medical_expenses(Variable):
     value_type = float
     entity = TaxUnit
@@ -32,9 +45,9 @@ class itemized_medical_expenses(Variable):
         "filers' deducted premiums up to their premium pool. Long-term care "
         "premiums are recorded on the insured person and included net of "
         "deducted premiums. Other medical expenses are recorded on the "
-        "person cared for. That input does not identify who paid, so the "
-        "calculation includes every member's reported costs and cannot "
-        "exclude nonpremium expenses a dependent paid. A supplied value "
+        "person cared for. The calculation subtracts "
+        "tax_unit_dependent_paid_other_medical_expenses from those costs, "
+        "down to zero. A supplied value "
         "bypasses this formula and is used as given. By default it is taken as "
         "medical costs paid before any self-employed exclusion "
         "(itemized_medical_expenses_applied_exclusion is 0). If it is a Schedule "
@@ -82,7 +95,10 @@ class itemized_medical_expenses(Variable):
         long_term_care_premiums = tax_unit(
             "itemized_medical_expenses_long_term_care_premiums", period
         )
-        # The beneficiary input cannot distinguish filers' payments
-        # for dependents from dependents' own out-of-pocket costs.
-        other_expenses = add(tax_unit, period, ["other_medical_expenses"])
+        # IRC 213(a) includes only bills the filers paid.
+        other_expenses = max_(
+            add(tax_unit, period, ["other_medical_expenses"])
+            - tax_unit("tax_unit_dependent_paid_other_medical_expenses", period),
+            0,
+        )
         return premiums - excluded_premiums + long_term_care_premiums + other_expenses
