@@ -66,3 +66,90 @@
   output:
     net_investment_income: 1_687_000
     mn_niit: 6_870
+
+- name: Minnesota net investment income excludes interest on U.S. obligations
+  # 2026 Schedule NIIT line 3 removes net interest from U.S. bonds (31 U.S.C.
+  # 3124(a)). NII 1,200,000; Minnesota NII 1,200,000 - 150,000 = 1,050,000;
+  # 1% x (1,050,000 - 1,000,000) = 500.
+  # https://www.revenue.state.mn.us/sites/default/files/2026-12/niit-26.pdf#page=1
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_tax_unit_head: true
+        taxable_interest_income: 1_200_000
+        us_govt_interest_person: 150_000
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: MN
+  output:
+    net_investment_income: 1_200_000
+    mn_niit: 500
+
+- name: A dependent's U.S. bond interest does not reduce Minnesota net investment income
+  # The dependent's income is not in the parents' NII, so neither is the
+  # interest. NII 1,200,000 - 0 = 1,200,000; 1% x 200,000 = 2,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 60
+        is_tax_unit_head: true
+        taxable_interest_income: 1_200_000
+      person2:
+        age: 15
+        is_tax_unit_dependent: true
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: MN
+  output:
+    net_investment_income: 1_200_000
+    mn_niit: 2_000
+
+- name: A capital loss limit of $0 takes the capital loss out of the Minnesota tax base
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 50
+        taxable_interest_income: 1_500_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: MN
+  output:
+    # 1% of (1,500,000 - 1,000,000).
+    mn_niit: 5_000
+
+- name: Minnesota counts a capital gain entered as a total in net investment income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 50
+    capital_gains: 1_500_000
+  output:
+    # Minn. Stat. 290.033(b): 1% of the amount "in excess of $1,000,000".
+    # 1% x (1,500,000 - 1,000,000) = 5,000.
+    mn_niit: 5_000

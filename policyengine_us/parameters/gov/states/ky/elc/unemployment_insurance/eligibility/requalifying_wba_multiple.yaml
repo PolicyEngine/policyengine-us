@@ -1,0 +1,12 @@
+description: Kentucky requires a claimant with an earlier benefit year to earn at least this multiple of that year's weekly benefit rate in covered work since that year began before receiving benefits in a later one under the Unemployment Insurance program.
+values:
+  # KRS 341.355 has set this multiple since June 8, 2011. January 1, 2026 starts
+  # the model's coverage.
+  2026-01-01: 5
+metadata:
+  unit: /1
+  period: year
+  label: Kentucky UI requalifying wage multiple of the prior weekly benefit rate
+  reference:
+    - title: "KRS 341.355 #page 1"
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=39674#page=1

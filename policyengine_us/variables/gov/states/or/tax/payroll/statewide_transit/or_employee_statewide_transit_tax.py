@@ -10,10 +10,7 @@ class or_employee_statewide_transit_tax(Variable):
     unit = USD
     defined_for = StateCode.OR
 
-    def formula(person, period, parameters):
-        rate = (
-            parameters(period)
-            .gov.states["or"]
-            .tax.payroll.statewide_transit.employee_rate
-        )
-        return rate * person("or_statewide_transit_taxable_wages", period)
+    def formula_2018(person, period, parameters):
+        rate = person("or_employee_statewide_transit_tax_rate", period)
+        wages = person("or_statewide_transit_annualized_wages", period)
+        return rate * wages

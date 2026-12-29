@@ -18,6 +18,6 @@ class is_snap_workfare_participant(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/7/2015#o_2_C",
-        "https://www.law.cornell.edu/cfr/text/7/273.24#a_1_iv",
+        "https://uscode.house.gov/us/usc/t7/s2015/#o-2-C",
+        "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(a)(1)(iv)",
     )

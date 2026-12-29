@@ -1,7 +1,10 @@
-- name: Case 1, eligible, get $1800.
+- name: Case 1, eligible with zero income and taxes above the maximum, get $1800.
   period: 2023
   input:
     co_denver_property_tax_relief_homeowner_eligible: true 
+    co_denver_property_tax_relief_income: 0
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 2_000
   output:
     co_denver_homeowner_property_tax_relief: 1_800
 
@@ -11,4 +14,116 @@
     co_denver_property_tax_relief_homeowner_eligible: false
   output:
     co_denver_homeowner_property_tax_relief: 0
-    
+
+# Cases 3-10: income limit 50,000; base 372; maximum 1,800.
+# Rebate = 372 + (1,800 - 372) x (50,000 - income) / 50,000, with the share
+# kept between 0 and 1, rounded to the whole dollar through 2024, then capped
+# at property taxes paid.
+
+- name: Case 3, income at the limit, get the $372 base.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 50_000
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 2_000
+  output:
+    # Share below the limit = 0, so 372 + 1,428 x 0 = 372.
+    co_denver_homeowner_property_tax_relief: 372
+
+- name: Case 4, income half the limit, get the midpoint.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 25_000
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 2_000
+  output:
+    # 372 + 1,428 x 25,000 / 50,000 = 372 + 714 = 1,086.
+    co_denver_homeowner_property_tax_relief: 1_086
+
+- name: Case 5, income a quarter of the limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 12_500
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 2_000
+  output:
+    # 372 + 1,428 x 37,500 / 50,000 = 372 + 1,071 = 1,443.
+    co_denver_homeowner_property_tax_relief: 1_443
+
+- name: Case 6, income one dollar under the limit.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 49_999
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 2_000
+  output:
+    # 372 + 1,428 x 1 / 50,000 = 372.03, rounded to 372 through 2024.
+    co_denver_homeowner_property_tax_relief: 372
+
+- name: Case 7, zero income, property taxes cap the maximum.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 0
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 1_000
+  output:
+    # min(1,800, 1,000 taxes paid) = 1,000.
+    co_denver_homeowner_property_tax_relief: 1_000
+
+- name: Case 8, property taxes just above the scaled amount do not bind.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 25_000
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 1_100
+  output:
+    # min(1,086, 1,100) = 1,086.
+    co_denver_homeowner_property_tax_relief: 1_086
+
+- name: Case 9, property taxes below the base amount.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 25_000
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 200
+  output:
+    # The base is lowered to the 200 paid, and the rebate cannot exceed it.
+    co_denver_homeowner_property_tax_relief: 200
+
+- name: Case 10, negative income does not raise the rebate above the maximum.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: -20_000
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 2_000
+  output:
+    # Share 70,000 / 50,000 = 1.4, kept at 1, so 1,800.
+    co_denver_homeowner_property_tax_relief: 1_800
+
+- name: Case 11, income one dollar under the limit in 2025, no rounding.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    co_denver_property_tax_relief_homeowner_eligible: true
+    co_denver_property_tax_relief_income: 49_999
+    co_denver_property_tax_relief_homeowner_income_limit: 50_000
+    real_estate_taxes: 2_000
+  output:
+    # 372 + 1,428 x 1 / 50,000 = 372.02856; the rounding rule ends after 2024.
+    co_denver_homeowner_property_tax_relief: 372.02856

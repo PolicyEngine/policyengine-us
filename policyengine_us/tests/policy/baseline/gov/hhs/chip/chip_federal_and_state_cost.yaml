@@ -74,11 +74,64 @@
     chip_category: [NONE, NONE, CHILD, CHILD]
     chip_enrolled: [false, false, true, true]
     is_federal_chip_immigration_status_eligible: [false, false, false, true]
-    # Per-child cost: $1,026,204,735 / 568,047 enrollees = $1,806.55.
-    chip: [0, 0, 1_806.55, 1_806.55]
+    # Per-child cost: $2,131,416,225 / 617,903 enrollees = $3,449.43.
+    chip: [0, 0, 3_449.43, 3_449.43]
     # Citizen child: FMAP 50% + 30% of 50% = 65%. Undocumented child: 0.
     chip_federal_share: [0, 0, 0, 0.65]
-    # $1,806.55 x 0.65 = $1,174.26.
-    chip_federal_cost: [0, 0, 0, 1_174.26]
-    # $1,806.55 x (1 - 0) = $1,806.55. $1,806.55 x (1 - 0.65) = $632.29.
-    chip_state_cost: [0, 0, 1_806.55, 632.29]
+    # $3,449.43 x 0.65 = $2,242.13.
+    chip_federal_cost: [0, 0, 0, 2_242.13]
+    # $3,449.43 x (1 - 0) = $3,449.43. $3,449.43 x (1 - 0.65) = $1,207.30.
+    chip_state_cost: [0, 0, 3_449.43, 1_207.30]
+
+# Colorado covers a child under 19 whatever the child's immigration status
+# from 2025. In the CHIP income band that coverage "must be funded by state
+# funds only" (C.R.S. 25.5-2-105(4), added by House Bill 22-1289). The child
+# enters CHIP through regardless_of_immigration_status.child_age_limit and
+# gets no federal match, and the citizen sibling keeps Colorado's 65% enhanced
+# match. The family is the same as in the New York case above.
+- name: Case 5, Colorado undocumented child on CHIP has no federal share and the citizen sibling keeps 65% in 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        employment_income: 32_150
+      person2:
+        age: 33
+        immigration_status: UNDOCUMENTED
+        employment_income: 32_150
+      person3:
+        age: 12
+        immigration_status: UNDOCUMENTED
+        takes_up_chip_if_eligible: true
+      person4:
+        age: 7
+        takes_up_chip_if_eligible: true
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+      marital_unit2:
+        members: [person3]
+      marital_unit3:
+        members: [person4]
+    tax_units:
+      tax_unit:
+        members: [person1, person2, person3, person4]
+    households:
+      household:
+        members: [person1, person2, person3, person4]
+        state_code: CO
+  output:
+    # $64,300 / $32,150 = 2.00: both children are above the Medicaid limit of
+    # 147% and below the CHIP limit of 265%.
+    chip_category: [NONE, NONE, CHILD, CHILD]
+    # Per-child cost: $314,955,387 / 92,400 enrollees = $3,408.61.
+    chip: [0, 0, 3_408.61, 3_408.61]
+    # Citizen child: FMAP 50% + 30% of 50% = 65%. Undocumented child: 0.
+    chip_federal_share: [0, 0, 0, 0.65]
+    # $3,408.61 x 0.65 = $2,215.60.
+    chip_federal_cost: [0, 0, 0, 2_215.60]
+    # $3,408.61 x (1 - 0) = $3,408.61. $3,408.61 x (1 - 0.65) = $1,193.01.
+    chip_state_cost: [0, 0, 3_408.61, 1_193.01]

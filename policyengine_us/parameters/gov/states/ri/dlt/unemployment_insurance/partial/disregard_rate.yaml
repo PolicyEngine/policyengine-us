@@ -1,0 +1,10 @@
+description: Rhode Island disregards this share of the weekly benefit rate from weekly earnings under the Unemployment Insurance program.
+values:
+  2021-05-23: 0.5
+  2029-07-01: 0.2
+metadata:
+  unit: /1
+  label: Rhode Island UI weekly earnings disregard rate
+  reference:
+    - title: R.I. Gen. Laws § 28-42-3(26)
+      href: https://webserver.rilegislature.gov/Statutes/TITLE28/28-42/28-42-3.htm

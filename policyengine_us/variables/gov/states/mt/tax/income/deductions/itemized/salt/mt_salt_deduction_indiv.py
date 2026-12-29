@@ -58,7 +58,7 @@ class mt_salt_deduction_indiv(Variable):
         married = filing_status == filing_status.possible_values.JOINT
         real_estate_tax = person("real_estate_taxes", period)
         # Tax-unit sales taxes lack an owner. Allocate half to each spouse.
-        sales_tax = add(person.tax_unit, period, ["state_sales_tax", "local_sales_tax"])
+        sales_tax = person.tax_unit("state_and_local_sales_tax", period)
         sales_tax_share = where(married, p_mt.spouse_allocation_rate, 1)
         # Each spouse claims the city income taxes on their own earnings.
         # Split residual tax-unit local income taxes equally as a convention

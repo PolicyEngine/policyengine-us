@@ -5,6 +5,7 @@ values:
   2024-01-01: 54
   2025-01-01: 55
   2026-01-01: 57
+  2027-01-01: 59
 
 metadata:
   unit: currency-USD
@@ -21,3 +22,5 @@ metadata:
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=7
     - title: SSA POMS GN 00506.200 C.2 - Fee Amounts (annual non-DAA maximum)
       href: https://secure.ssa.gov/poms.nsf/lnx/0200506200
+    - title: 91 FR 67380 (October 26, 2026) - SSA Cost-of-Living Increase and Other Determinations for 2027
+      href: https://www.govinfo.gov/content/pkg/FR-2026-10-26/html/2026-21796.htm
