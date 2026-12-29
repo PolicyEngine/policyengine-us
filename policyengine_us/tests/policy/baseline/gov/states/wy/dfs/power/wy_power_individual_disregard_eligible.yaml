@@ -502,3 +502,104 @@
   output:
     # §1101(B): $600 disregard plus $512 single-person allowance.
     wy_power_countable_income: [0, 0, 0.01]
+
+- name: Parents filing separately with and without a shared marital unit
+  period: 2026
+  input:
+    people:
+      first: {age: 32, person_id: 1, employment_income_before_lsr: 14400}
+      second: {age: 30, person_id: 2}
+      child: {age: 1, parent_1_id: 1, parent_2_id: 2}
+      spouse: {age: 32, person_id: 3, employment_income_before_lsr: 14400}
+      other: {age: 30, person_id: 4}
+      baby: {age: 1, parent_1_id: 3, parent_2_id: 4}
+    tax_units:
+      first: {members: [first, child]}
+      second: {members: [second]}
+      spouse: {members: [spouse, baby]}
+      other: {members: [other]}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      child: {members: [child]}
+      couple: {members: [spouse, other]}
+      baby: {members: [baby]}
+    spm_units:
+      separate: {members: [first, second, child]}
+      married: {members: [spouse, other, baby]}
+    households:
+      separate: {members: [first, second, child], state_code: WY}
+      married: {members: [spouse, other, baby], state_code: WY}
+  output:
+    # W.S. 42-2-103(e)(iv): only spouses pool both $600 allowances.
+    wy_power: [3_846, 11_046]
+
+- name: A nonparent partner lives in the home but outside the assistance unit
+  period: 2026
+  input:
+    people:
+      parent: {age: 32, person_id: 1}
+      child: {age: 1, parent_1_id: 1}
+      partner: {age: 30, employment_income_before_lsr: 12000}
+    tax_units:
+      family: {members: [parent, child]}
+      partner: {members: [partner]}
+    spm_units:
+      family: {members: [parent, child]}
+      partner: {members: [partner]}
+    households:
+      home: {members: [parent, child, partner], state_code: WY}
+  output:
+    wy_power: [10_374, 0]
+
+- name: Default full-time attendance for a working teenager
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8640}
+      child: {age: 16, employment_income_before_lsr: 6720}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 8934  # 10,374 - 12 * 120
+
+- name: Part-time attendance for a working teenager
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8640}
+      child: {age: 16, is_full_time_student: false, employment_income_before_lsr: 6720}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 2214  # 10,374 - 12 * 680
+
+- name: Default adult care for a working teenager
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8928}
+      child: {age: 16, employment_income_before_lsr: 3600}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 8646  # 10,374 - 12 * 144
+
+- name: No adult provides care for a working teenager
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 8928}
+      child: {age: 16, wy_power_student_earnings_exempt: false, employment_income_before_lsr: 3600}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: WY}
+  output:
+    wy_power: 5046  # 10,374 - 12 * 444
