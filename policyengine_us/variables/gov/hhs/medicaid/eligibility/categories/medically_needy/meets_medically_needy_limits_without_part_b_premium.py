@@ -15,19 +15,24 @@ class meets_medically_needy_limits_without_part_b_premium(Variable):
         return meets_limits_without_premium(person, period, parameters)
 
 
-def meets_limits_without_premium(person, period, parameters, couple_only=False):
-    expenses = person("medicaid_medically_needy_medical_expenses", period)
-    # Medicaid cannot reimburse an expense used for spenddown. Leave
-    # IRMAA in expenses because the buy-in pays only the standard amount.
+def premium_in_expenses(person, period):
+    """The standard Part B premium that the State would pay for the person."""
     standard = max_(
         person("base_part_b_premium", period)
         - person("msp_part_b_premium_coverage_before_medicaid", period),
         0,
     )
     premiums = person("medicaid_eligibility_health_insurance_premiums", period)
-    remove = where(
+    return where(
         person("medicare_part_b_enrolled", period), min_(standard, premiums), 0
     )
+
+
+def meets_limits_without_premium(person, period, parameters, couple_only=False):
+    expenses = person("medicaid_medically_needy_medical_expenses", period)
+    # Medicaid cannot reimburse an expense used for spenddown. Leave
+    # IRMAA in expenses because the buy-in pays only the standard amount.
+    remove = premium_in_expenses(person, period)
     return meets_limits(
         person,
         period,
