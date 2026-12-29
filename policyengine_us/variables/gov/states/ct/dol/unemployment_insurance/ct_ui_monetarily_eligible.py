@@ -2,11 +2,18 @@ from policyengine_us.model_api import *
 
 
 class ct_ui_monetarily_eligible(Variable):
-    """Connecticut UI monetary eligibility under Conn. Gen. Stat.
+    documentation = """
+    Connecticut UI monetary eligibility under Conn. Gen. Stat.
     § 31-235(a)(3): base-period wages of at least forty times the total
     unemployment benefit rate, after that rate's minimum and maximum. With the
     2026 minimum rate of $44, no claimant qualifies with less than $1,760;
     with the 2027 minimum of $45, less than $1,800.
+
+    A claimant paid in an earlier benefit year must also meet the
+    § 31-236(a)(8) test of wages paid since that year began
+    (ct_ui_meets_requalifying_test). The statute sets that test apart from
+    monetary eligibility. The model joins the two here, because a claimant who
+    fails either one is paid nothing.
 
     The formula also checks that the wage inputs could describe a real base
     period. This is an input-consistency check, not a statutory eligibility
@@ -34,6 +41,7 @@ class ct_ui_monetarily_eligible(Variable):
     defined_for = StateCode.CT
     reference = (
         "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-235",
+        "https://www.cga.ct.gov/current/pub/chap_567.htm#sec_31-236",
         "https://portal.ct.gov/dolui/benefits-booklet/benefits-booklet---a-guide-to-collecting-benefits-in-connecticut",
     )
 
@@ -60,4 +68,8 @@ class ct_ui_monetarily_eligible(Variable):
             & (high + second <= base)
             & (base <= high + 3 * second)
         )
-        return wages_are_consistent & (base_period_wages >= required_wages)
+        return (
+            wages_are_consistent
+            & (base_period_wages >= required_wages)
+            & person("ct_ui_meets_requalifying_test", period)
+        )

@@ -1,0 +1,134 @@
+# 42 CFR 435.124(b) and 435.125(b). The lower end of QI is
+# 1.20 x 15,960 + 240 = 19,392 including the annual SSI exclusion.
+
+- name: Pennsylvania pension of $19391.95 with $16000 of medical expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 19391.95
+    other_medical_expenses: 16000
+  output:
+    msp_category: {2026-01: SLMB}
+    medicare_part_b_premium: 0
+
+- name: Pennsylvania pension of $19391.99 with $16000 of medical expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 19391.99
+    other_medical_expenses: 16000
+  output:
+    msp_category: {2026-01: SLMB}
+    medicare_part_b_premium: 0
+
+- name: Pennsylvania pension of $19392.01 with $16000 of medical expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 19392.01
+    other_medical_expenses: 16000
+  output:
+    msp_category: {2026-01: NONE}
+    medicare_part_b_premium: 2434.8
+
+- name: Pennsylvania pension of $19392 with no medical expenses
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: PA
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 19392
+    other_medical_expenses: 0
+  output:
+    msp_category: {2026-01: QI}
+    medicare_part_b_premium: 0
+
+# For two, 2,164 x 12 + 240 = 26,208. Other Medicaid excludes QI.
+
+- name: PA couple in 2026 with pensions of $13103.99 and $13104 and bank balance of $0
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 13103.99
+        other_medical_expenses: 11000
+        bank_account_assets: 0
+      second:
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 13104
+        other_medical_expenses: 11000
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: PA
+  output:
+    medicare_part_b_premium: [0, 0]
+
+- name: PA couple in 2026 with pensions of $13104 and $13104 and bank balance of $0
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 13104
+        other_medical_expenses: 11000
+        bank_account_assets: 0
+      second:
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 13104
+        other_medical_expenses: 11000
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: PA
+  output:
+    medicare_part_b_premium: [2434.8, 2434.8]
+
+- name: PA couple in 2026 with pensions of $13104.01 and $13104 and bank balance of $0
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first:
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 13104.01
+        other_medical_expenses: 11000
+        bank_account_assets: 0
+      second:
+        age: 69
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 13104
+        other_medical_expenses: 11000
+    marital_units:
+      couple:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: PA
+  output:
+    medicare_part_b_premium: [2434.8, 2434.8]

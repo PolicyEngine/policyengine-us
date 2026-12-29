@@ -1,0 +1,34 @@
+description: These regions count water and sewage bills as one utility toward the two that qualify a household for the limited utility allowance under the Supplemental Nutrition Assistance Program.
+values:
+  2010-01-01: []
+  # Georgia lists "water/sewage" as one item for the limited allowance and for the
+  # actual cost of a single utility. The list starts with the model's limited allowance
+  # for Georgia (limited/active.yaml), the first fiscal year researched. The
+  # participant guide of April 12, 2010 already lists the item this way.
+  2015-10-01:
+    - GA
+  # "Water or sewage" is one of the five items of which Kentucky's regulation asks
+  # for two. Its text of June 24, 2021 already has these words, and the list starts
+  # with the model's limited allowance for Kentucky (active.yaml). The state's manual
+  # (MS 5498) lists water and sewage as two items, but KRS 13A.130 voids agency
+  # policy that expands a regulation. The model keeps the previous count of two
+  # for the year if any month of has_snap_qualifying_energy_assistance is missing,
+  # and in a home with a member who can't get SNAP because of immigration status.
+  2021-10-01:
+    - GA
+    - KY
+metadata:
+  unit: list
+  period: year
+  label: SNAP regions counting water and sewage as one utility
+  reference:
+    - title: Georgia SNAP Policy Manual, section 3617, Limited Standard Utility Allowance and Actual Utilities (MT-87, June 2026)
+      href: https://pamms.dhs.ga.gov/dfcs/snap/3617/
+    - title: Georgia DFCS Food Stamp Phase I Participant Guide, Utility Expense Chart (April 12, 2010)
+      href: https://dfcs.georgia.gov/document/document/participant-guide-food-stamp-phase-i-case-manager-online-policy-training/download#page=74
+    - title: 921 KAR 3:020, Section 6(7)(b), effective October 25, 2023
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/14272/document.engrossed.pdf#page=6
+    - title: 921 KAR 3:020, Section 6(7)(b), as amended through June 24, 2021
+      href: https://apps.legislature.ky.gov/law/kar/downloads/docs/10161/document.engrossed.pdf#page=6
+    - title: KRS 13A.130, effective July 15, 2016
+      href: https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=45155

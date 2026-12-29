@@ -14,7 +14,7 @@ class wa_wccc_eligible_child(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.age_threshold
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         # WAC 110-15-0005(3)(b)(ii)(A)-(B) and RCW 43.216.802(2)(a)(ii): a
         # child with a verified special need (WAC 110-15-0220(1); is_disabled
         # proxy) or under court supervision shares the higher age limit.
