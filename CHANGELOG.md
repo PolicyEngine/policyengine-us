@@ -1,3 +1,10 @@
+## [2.299.0] - 2026-12-29
+
+### Added
+
+- Add Georgia DCA voucher payment standards and utility allowances in its 149-county jurisdiction, and limit the voucher subsidy month by month when the payment standard changes during the year.
+
+
 ## [2.298.1] - 2026-12-29
 
 ### Fixed
