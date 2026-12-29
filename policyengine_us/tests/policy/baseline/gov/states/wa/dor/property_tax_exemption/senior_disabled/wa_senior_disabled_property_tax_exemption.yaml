@@ -874,3 +874,55 @@
   output:
     # Without a valuation only the estimated 30% levy share can be priced.
     wa_senior_disabled_property_tax_exemption: 2_400
+
+- name: Dependent owner qualifies independently of the filer and counts only a reported partner
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {tax_unit_role_input: HEAD, age: 45}
+      d1: {tax_unit_role_input: DEPENDENT, age: 84, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f2: {tax_unit_role_input: HEAD, age: 63, employment_income: 70_000, wa_pte_is_spouse_or_domestic_partner: true}
+      d2: {tax_unit_role_input: DEPENDENT, age: 84, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f3: {tax_unit_role_input: HEAD, age: 63, employment_income: 70_000}
+      d3: {tax_unit_role_input: DEPENDENT, age: 84, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f4: {tax_unit_role_input: HEAD, age: 63, employment_income: 70_000, wa_pte_is_spouse_or_domestic_partner: false}
+      d4: {tax_unit_role_input: DEPENDENT, age: 84, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f5: {tax_unit_role_input: HEAD, age: 63, employment_income: 70_000, wa_pte_is_spouse_or_domestic_partner: true, prescription_expense: 16_000}
+      d5: {tax_unit_role_input: DEPENDENT, age: 84, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+    tax_units:
+      claim1: {members: [f1, d1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2, d2], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim3: {members: [f3, d3], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim4: {members: [f4, d4], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim5: {members: [f5, d5], wa_pte_levies_exempt_for_all_tiers: 2_400}
+    households:
+      home1: {members: [f1, d1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, d2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [f3, d3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [f4, d4], state_code: WA, county: KING_COUNTY_WA}
+      home5: {members: [f5, d5], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 30,000 alone gets 2,400 + 60% of 5,600. Partner costs bring 100,000 down to the 84,000 limit.
+    wa_pte_combined_disposable_income: [30000, 100000, 30000, 30000, 84000]
+    wa_senior_disabled_property_tax_exemption: [5760, 0, 5760, 5760, 2400]
+
+- name: Two standard deductions for a filing partner and no age qualification through an older filer
+  period: 2027
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {tax_unit_role_input: HEAD, age: 63, employment_income: 70_000, wa_pte_is_spouse_or_domestic_partner: true}
+      d1: {tax_unit_role_input: DEPENDENT, age: 84, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f2: {tax_unit_role_input: HEAD, age: 63, employment_income: 118_500}
+      d2: {tax_unit_role_input: DEPENDENT, age: 45, wa_pte_claimant: true, tax_exempt_interest_income: 19_000, real_estate_taxes: 8_100, assessed_property_value: 600_000}
+    tax_units:
+      claim1: {members: [f1, d1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2, d2], wa_pte_levies_exempt_for_all_tiers: 2_100}
+    households:
+      home1: {members: [f1, d1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, d2], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 100,000 less 15,000 gets 2,400 + 5,600 x 200,000 / 700,000. The younger owner fails the age test.
+    wa_pte_combined_disposable_income: [85000, 11500]
+    wa_senior_disabled_property_tax_exemption: [4000, 0]

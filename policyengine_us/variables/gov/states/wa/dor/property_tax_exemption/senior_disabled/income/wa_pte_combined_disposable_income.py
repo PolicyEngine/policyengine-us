@@ -27,9 +27,17 @@ class wa_pte_combined_disposable_income(Variable):
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
         claimant = dependent & person("wa_pte_claimant", period)
-        partner = dependent & person("wa_pte_is_spouse_or_domestic_partner", period)
+        reported_partner = person("wa_pte_is_spouse_or_domestic_partner", period)
+        partner = dependent & reported_partner
         include = claimant | partner
-        use_filers = ~tax_unit.any(claimant)
+        filing_partner = ~dependent & reported_partner & person.tax_unit.any(claimant)
+        # Use the return only when it contains no unrelated filer.
+        use_filers = ~tax_unit.any(claimant) | (
+            tax_unit.any(filing_partner) & ~tax_unit.any(~dependent & ~filing_partner)
+        )
+        separate_share = filing_partner & person.tax_unit.any(
+            ~dependent & ~filing_partner
+        )
         filer_income = tax_unit_non_dep_add(tax_unit, period, p.sources)
         filer_costs = tax_unit_non_dep_add(tax_unit, period, p.deductions.sources)
 
@@ -50,15 +58,25 @@ class wa_pte_combined_disposable_income(Variable):
                 *personal_sources,
             ],
         )
+        partner_income = (
+            person("adjusted_gross_income_person", period)
+            + person("loss_ald_person", period)
+            + person("social_security", period)
+            - person("taxable_social_security", period)
+            + add(person, period, personal_sources)
+        )
         income = (
             use_filers * filer_income
             + tax_unit.sum(include * dependent_income)
+            + tax_unit.sum(separate_share * partner_income)
             + tax_unit("wa_pte_cotenant_disposable_income", period)
         )
         costs = add(person, period, p.deductions.sources)
-        itemized = use_filers * filer_costs + tax_unit.sum(include * costs)
+        itemized = use_filers * filer_costs + tax_unit.sum(
+            (include | separate_share) * costs
+        )
         # RCW 84.36.383(14): one additional deduction for a spouse or partner.
         joint = use_filers & tax_unit("tax_unit_is_joint", period)
-        couple = joint | tax_unit.any(partner & ~claimant)
+        couple = joint | tax_unit.any((partner & ~claimant) | filing_partner)
         standard = p.deductions.standard_amount * (1 + couple)
         return income - max_(itemized, standard)

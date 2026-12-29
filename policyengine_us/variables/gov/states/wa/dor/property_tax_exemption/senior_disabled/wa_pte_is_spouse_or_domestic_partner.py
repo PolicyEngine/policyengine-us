@@ -8,11 +8,15 @@ class wa_pte_is_spouse_or_domestic_partner(Variable):
         "Spouse or domestic partner of the Washington property tax exemption claimant"
     )
     documentation = (
-        "Enter true for a tax dependent who is the claimant's spouse or "
-        "domestic partner and lives in the residence with the claimant. "
-        "False means no entry. Report other occupying co-owners through "
+        "Enter true for the claimant's spouse or registered domestic partner "
+        "living in the residence, including a filer who claims the owner as "
+        "a dependent. False or blank reports no relationship. Enter only "
+        "other occupying co-owners' disposable income through "
         "wa_pte_cotenant_disposable_income instead."
     )
     definition_period = YEAR
     defined_for = StateCode.WA
-    reference = "https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.383"
+    reference = (
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.383",
+        "https://app.leg.wa.gov/WAC/default.aspx?cite=458-16A-100",  # (14)
+    )
