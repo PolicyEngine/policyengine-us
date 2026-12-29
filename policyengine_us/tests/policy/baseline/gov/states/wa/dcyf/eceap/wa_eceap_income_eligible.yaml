@@ -2051,3 +2051,41 @@
       2024-06: [false, false, false]
       2024-07: [false, true, false]
       2024-08: [false, true, false]
+
+- name: A named mother's railroad annuity counts as $10,000.
+  period: 2023
+  input:
+    people:
+      mother: {age: 40, person_id: 1, railroad_benefits: 10_000}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+      other_mother: {age: 40, person_id: 1, railroad_benefits: 10_000}
+      other_child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1}
+    spm_units:
+      # Test-only guidelines put the 130% ceilings at $9,999.99 and $10,000.00.
+      below: {members: [mother, child], tanf: 0, spm_unit_fpg: 7_692.30}
+      at: {members: [other_mother, other_child], tanf: 0, spm_unit_fpg: 7_692.31}
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [other_mother, other_child]}
+    households:
+      first: {members: [mother, child], state_code: WA}
+      second: {members: [other_mother, other_child], state_code: WA}
+  output:
+    # PAO-45 counts the named mother's annuity. Shared income stays zero.
+    wa_eceap_income_eligible: {2023-01: [true, false, true, true]}
+
+- name: The applicant's own $10,000 railroad annuity counts as zero.
+  period: 2023
+  input:
+    people:
+      mother: {age: 40, person_id: 1}
+      child: {age: 4, person_id: 2, wa_eceap_parent_or_guardian_1_id: 1, railroad_benefits: 10_000}
+    spm_units:
+      # A zero test ceiling distinguishes exclusion from any positive income.
+      unit: {members: [mother, child], tanf: 0, spm_unit_fpg: 0}
+    tax_units:
+      family: {members: [mother, child]}
+    households:
+      home: {members: [mother, child], state_code: WA}
+  output:
+    wa_eceap_income_eligible: {2023-01: [true, true]}

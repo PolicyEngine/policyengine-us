@@ -126,6 +126,9 @@ def named_parent_income(
 
     benefit = person("social_security", income_year)
     own += where(person("is_child", income_year), min_(benefit, 0), benefit)
+    # PAO-45 counts a parent's railroad annuity like Social Security.
+    railroad = person("railroad_benefits", income_year)
+    own += where(person("is_child", income_year), min_(railroad, 0), railroad)
     own -= max_(person("wa_eceap_child_support_paid", income_year), 0)
     # A parent's negative net amount can offset the other parent's income.
     income = where(first >= 0, own[first], 0) + where(second >= 0, own[second], 0)
