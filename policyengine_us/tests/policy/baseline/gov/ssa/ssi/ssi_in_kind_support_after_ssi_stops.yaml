@@ -1725,3 +1725,391 @@
   output:
     ssi:
       2027: [4222, 4222]
+
+- name: Shelter and wages together stop SSI from March through June with an explicit lookback
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 1600, 2026-04: 1600,
+           2026-05: 1600, 2026-06: 1600, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false,
+           2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        ssi_shelter_support_value:
+          {2026-01: 0, 2026-02: 0, 2026-03: 300, 2026-04: 300,
+           2026-05: 300, 2026-06: 300, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units:
+      tax_unit0:
+        members: [single]
+    marital_units:
+      marital_unit0:
+        members: [single]
+    spm_units:
+      spm_unit0:
+        members: [single]
+    households:
+      household0:
+        members: [single]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # ($1,600 - $65) / 2 + $280 exceeds $994. Eight payments of $994.
+    ssi:
+      2026-03: 0
+      2026-06: 0
+      2026-07: 994
+      2026-08: 994
+      2026: 7952
+
+- name: An explicit lookback does not carry March shelter past a March wage stop
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      single:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 4000, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: false,
+           2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+           2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        ssi_shelter_support_value:
+          {2026-01: 0, 2026-02: 0, 2026-03: 300, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+    tax_units:
+      tax_unit0:
+        members: [single]
+    marital_units:
+      marital_unit0:
+        members: [single]
+    spm_units:
+      spm_unit0:
+        members: [single]
+    households:
+      household0:
+        members: [single]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # ($4,000 - $85) / 2 exceeds $994. Eleven payments of $994.
+    ssi:
+      2026-03: 0
+      2026-04: 994
+      2026-05: 994
+      2026: 10934
+
+- name: One spouse receives presumed shelter only while joint earnings stop SSI
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 4000, 2026-04: 4000,
+           2026-05: 4000, 2026-06: 4000, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: false, 2026-02: false, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false,
+           2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+      second:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 4000, 2026-04: 4000,
+           2026-05: 4000, 2026-06: 4000, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+           2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+           2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+    tax_units:
+      tax_unit0:
+        members: [first, second]
+    marital_units:
+      marital_unit0:
+        members: [first, second]
+    spm_units:
+      spm_unit0:
+        members: [first, second]
+    households:
+      household0:
+        members: [first, second]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # $1,957.50 exceeds $1,491. Each spouse gets half of 8 x $1,491.
+    ssi:
+      2026-03: [0, 0]
+      2026-06: [0, 0]
+      2026-07: [745.5, 745.5]
+      2026-08: [745.5, 745.5]
+      2026: [5964, 5964]
+
+- name: August wages restart SSI in September without prior shelter entries
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      august:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 4000,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+           2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ssi_shelter_support_value:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+           2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+    tax_units:
+      tax_unit0:
+        members: [august]
+    marital_units:
+      marital_unit0:
+        members: [august]
+    spm_units:
+      spm_unit0:
+        members: [august]
+    households:
+      household0:
+        members: [august]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # 7 x $994 + 4 x ($994 - $280).
+    ssi:
+      2026-08: 0
+      2026-09: 714
+      2026-10: 714
+      2026: 9814
+
+- name: Prior November and December wages alone restart SSI in January
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      december:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2025-11: 4000, 2025-12: 4000, 2026-01: 0, 2026-02: 0,
+           2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0,
+           2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ssi_shelter_support_value:
+          {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300,
+           2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300,
+           2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+    tax_units:
+      tax_unit0:
+        members: [december]
+    marital_units:
+      marital_unit0:
+        members: [december]
+    spm_units:
+      spm_unit0:
+        members: [december]
+    households:
+      household0:
+        members: [december]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # $1,957.50 exceeds $967. All twelve payments count $280.
+    ssi:
+      2026-01: 714
+      2026-02: 714
+      2026: 8568
+
+- name: Missing history alone leaves the explicit lookback in place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unknown:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ssi_shelter_support_value:
+          {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300,
+           2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300,
+           2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+    tax_units:
+      tax_unit0:
+        members: [unknown]
+    marital_units:
+      marital_unit0:
+        members: [unknown]
+    spm_units:
+      spm_unit0:
+        members: [unknown]
+    households:
+      household0:
+        members: [unknown]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # 2 x $994 + 10 x $714.
+    ssi:
+      2026-01: 994
+      2026-02: 994
+      2026-03: 714
+      2026: 9128
+
+- name: Only the claims with income stops restart in a shared calculation
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      august:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 4000,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false,
+           2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ssi_shelter_support_value:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+           2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+      december:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2025-11: 4000, 2025-12: 4000, 2026-01: 0, 2026-02: 0,
+           2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0,
+           2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ssi_shelter_support_value:
+          {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300,
+           2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300,
+           2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+      unknown:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+           2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+           2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ssi_shelter_support_value:
+          {2026-01: 300, 2026-02: 300, 2026-03: 300, 2026-04: 300,
+           2026-05: 300, 2026-06: 300, 2026-07: 300, 2026-08: 300,
+           2026-09: 300, 2026-10: 300, 2026-11: 300, 2026-12: 300}
+    tax_units:
+      tax_unit0:
+        members: [august]
+      tax_unit1:
+        members: [december]
+      tax_unit2:
+        members: [unknown]
+    marital_units:
+      marital_unit0:
+        members: [august]
+      marital_unit1:
+        members: [december]
+      marital_unit2:
+        members: [unknown]
+    spm_units:
+      spm_unit0:
+        members: [august]
+      spm_unit1:
+        members: [december]
+      spm_unit2:
+        members: [unknown]
+    households:
+      household0:
+        members: [august]
+        state_code: {2025: AL, 2026: AL}
+      household1:
+        members: [december]
+        state_code: {2025: AL, 2026: AL}
+      household2:
+        members: [unknown]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # The same three claims keep their separate payment schedules.
+    ssi:
+      2026-01: [994, 714, 994]
+      2026-02: [994, 714, 994]
+      2026-09: [714, 714, 714]
+      2026-10: [714, 714, 714]
+      2026: [9814, 8568, 9128]
+
+- name: Continuing shelter shown in both prior months counts all year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      unknown:
+        age: {2025: 70, 2026: 71}
+        ssi_in_kind_support_month: SECOND_MONTH_BEFORE
+        ssi_marital_earned_income:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0,
+           2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0,
+           2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        ssi_receives_outside_shelter_support:
+          {2025-11: true, 2025-12: true, 2026-01: true, 2026-02: true,
+           2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+           2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true,
+           2026-11: true, 2026-12: true}
+        ssi_shelter_support_value:
+          {2025-11: 300, 2025-12: 300, 2026-01: 300, 2026-02: 300,
+           2026-03: 300, 2026-04: 300, 2026-05: 300, 2026-06: 300,
+           2026-07: 300, 2026-08: 300, 2026-09: 300, 2026-10: 300,
+           2026-11: 300, 2026-12: 300}
+    tax_units:
+      tax_unit0:
+        members: [unknown]
+    marital_units:
+      marital_unit0:
+        members: [unknown]
+    spm_units:
+      spm_unit0:
+        members: [unknown]
+    households:
+      household0:
+        members: [unknown]
+        state_code: {2025: AL, 2026: AL}
+  output:
+    # 12 x ($994 - $280).
+    ssi:
+      2026-01: 714
+      2026-02: 714
+      2026: 8568
