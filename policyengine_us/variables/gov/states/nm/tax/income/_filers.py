@@ -318,6 +318,40 @@ def filers_marked_as_dependents(tax_unit, period, parameters):
     return named & tax_unit.project(usable), settled
 
 
+def claimed_couple(tax_unit, marked):
+    """A couple on this return with a marked filer outside their marriage."""
+    pair = tax_unit.members.marital_unit
+    unit = tax_unit.members_entity_id
+    return (
+        tax_unit.project(tax_unit.any(marked))
+        & (pair.nb_persons() == 2)
+        & (pair.min(unit) == pair.max(unit))
+        & ~pair.any(marked)
+    )
+
+
+def missed_dependents(tax_unit, period, parameters, marked, settled):
+    """Members of a claimed couple counted as filers on a survivor's return."""
+    person = tax_unit.members
+    status = tax_unit("filing_status", period)
+    survivor = (
+        settled & (status == status.possible_values.JOINT) & (tax_unit.sum(marked) == 1)
+    )
+    missed = claimed_couple(tax_unit, marked) & ~person("is_tax_unit_dependent", period)
+    if not (survivor & tax_unit.any(missed)).any():
+        return np.zeros_like(marked)
+    # Gains alone could equally belong to a child of the couple whose
+    # wages are missing. Complete roles already settle the federal count.
+    individual, _ = joint_income_candidates(person, period, parameters)
+    target = np.rint(tax_unit("adjusted_gross_income", period).astype(np.float64) * 100)
+    accounted_for = tax_unit.any(
+        marked
+        & (person("employment_income", period) > 0)
+        & (individual == tax_unit.project(target))
+    )
+    return missed & tax_unit.project(survivor & accounted_for)
+
+
 def minor_spouses_with_joint_amounts(tax_unit, period, parameters):
     """Filers under 18 whose separate return is worked out with their spouse's.
 
