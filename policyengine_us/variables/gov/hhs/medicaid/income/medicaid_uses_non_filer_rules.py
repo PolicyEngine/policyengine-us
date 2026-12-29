@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    medicaid_claimed_by_absent_parent,
+)
 
 
 class medicaid_uses_non_filer_rules(Variable):
@@ -30,6 +33,11 @@ class medicaid_uses_non_filer_rules(Variable):
                 period,
             )
         )
+
+        if period.start.year >= 2014:
+            dependent_exception = (
+                dependent_exception | medicaid_claimed_by_absent_parent(person, period)
+            )
 
         return (
             (~is_tax_filer & ~is_tax_dependent)
