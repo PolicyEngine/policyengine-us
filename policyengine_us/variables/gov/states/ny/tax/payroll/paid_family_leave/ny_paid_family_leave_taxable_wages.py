@@ -10,15 +10,23 @@ class ny_paid_family_leave_employment_excluded(Variable):
         "Set true only if none of this worker's employment is covered by "
         "New York Paid Family Leave for the year. For state employees, "
         "check contractual coverage. Public employment alone does not "
-        "establish exclusion. A blank entry assumes coverage."
+        "establish exclusion. A blank year assumes coverage. Repeat true "
+        "each excluded year, including for a valid waiver covering all jobs. "
+        "For mixed jobs, enter actual covered wages because this exclusion "
+        "cannot split wages between jobs."
     )
     definition_period = YEAR
     default_value = False
     defined_for = StateCode.NY
     reference = (
-        "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-employees-ppt-2022-02-03.pdf#page=19",
+        "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-employees-ppt-2022-02-03.pdf#page=23",
+        "https://www.wcb.ny.gov/content/main/forms/PFLDocs/pfl-employees-ppt-2022-02-03.pdf#page=26",
         "https://www.osc.ny.gov/state-agencies/payroll-bulletins/state-agencies/1619-new-york-state-paid-family-leave-program-ny-paid-family-leave",
     )
+
+    def formula(person, period, parameters):
+        # Do not carry an earlier exclusion into a year with no entry.
+        return False
 
 
 class ny_paid_family_leave_taxable_wages(Variable):
