@@ -353,3 +353,47 @@
     slcsp_age_0: 4_800
   output:
     co_omnisalud: 8_018.88
+
+- name: The published 2027 limit excludes income of $23,940 or more
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_939.99}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_940}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_940.01}
+      band: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 24_000}
+    tax_units:
+      first: {members: [below]}
+      second: {members: [equal]}
+      third: {members: [above]}
+      fourth: {members: [band]}
+    households:
+      home_1: {members: [below], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [equal], state_code: CO, slcsp_age_0: 4_800}
+      home_3: {members: [above], state_code: CO, slcsp_age_0: 4_800}
+      home_4: {members: [band], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [7_838.88, 0, 0, 0]
+
+- name: A visa parent keeps the entered premium below the two-person limit
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      below: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 32_459.99}
+      child_1: {age: 6, immigration_status: CITIZEN}
+      equal: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 32_460}
+      child_2: {age: 6, immigration_status: CITIZEN}
+      above: {age: 40, immigration_status: NONIMMIGRANT, employment_income: 32_460.01}
+      child_3: {age: 6, immigration_status: CITIZEN}
+    tax_units:
+      first: {members: [below, child_1], slcsp: 8_000}
+      second: {members: [equal, child_2], slcsp: 8_000}
+      third: {members: [above, child_3], slcsp: 8_000}
+    households:
+      home_1: {members: [below, child_1], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [equal, child_2], state_code: CO, slcsp_age_0: 4_800}
+      home_3: {members: [above, child_3], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    co_omnisalud: [7_820, 0, 0]

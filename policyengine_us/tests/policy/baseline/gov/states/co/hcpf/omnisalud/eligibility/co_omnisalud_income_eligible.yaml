@@ -48,3 +48,14 @@
     state_code: TX
   output:
     co_omnisalud_income_eligible: false
+
+- name: Directly supplied Medicaid income levels still determine eligibility in 2027
+  period: 2027
+  input:
+    people:
+      lower: {medicaid_income_level: 1.0}
+      higher: {medicaid_income_level: 1.5}
+    households:
+      home: {members: [lower, higher], state_code: CO}
+  output:
+    co_omnisalud_income_eligible: [true, false]
