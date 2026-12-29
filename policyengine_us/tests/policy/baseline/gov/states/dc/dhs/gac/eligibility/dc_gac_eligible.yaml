@@ -420,7 +420,7 @@
   # $2,000.01 exceeds the $2,000 limit in May 1999.
   period: 1999-05
   input:
-    state_code: DC
+    state_code: {1999: DC}
     dc_gac_eligible_child: true
     dc_gac_income_eligible: true
     bank_account_assets: {1999: 2_000.01}
@@ -430,7 +430,7 @@
   # $2,500 exceeds $2,000 in September and falls below $3,000 in October.
   period: 2002-10
   input:
-    state_code: DC
+    state_code: {2002: DC}
     dc_gac_eligible_child: {2002-09: true, 2002-10: true}
     dc_gac_income_eligible: {2002-09: true, 2002-10: true}
     receives_ssi: {2002-09: true, 2002-10: true}
