@@ -374,6 +374,7 @@
     age: 35
     employment_income: 18_000
     is_incarcerated: {2025-02: true, 2025-03: false}
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit_potential: 0
 
@@ -398,6 +399,7 @@
     age: 35
     employment_income: 16_000
     filing_status: SEPARATE
+    takes_up_snap_if_eligible: false
   output:
     # The spouse's income is assumed equal: $16,000 x 2 = $32,000, over the
     # $20,000 limit. Tax before credits is ($16,000 - $12,000) x 5.19% = $207.60.
