@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.basic_health_program.basic_health_program_eligible_months import (
+    expanded_months,
+)
 from policyengine_us.variables.gov.hhs.basic_health_program._income import (
     exceeds_own_floor,
     income_exceeds,
@@ -54,7 +57,8 @@ class is_basic_health_program_eligible(Variable):
             "is_medicaid_immigration_status_eligible", period
         )
 
-        expanded_limit_state = np.isin(state, p.expanded_income_limit_states)
+        # The annual flag includes anyone eligible for at least one month.
+        expanded_limit_state = expanded_months(state, period, parameters) > 0
         income_limit = where(
             expanded_limit_state,
             p.expanded_income_limit,

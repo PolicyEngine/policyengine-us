@@ -1448,9 +1448,15 @@
     is_basic_health_program_eligible: [true, true, false, false]
 
 - name: New York covers the worker and student under the April 2024 expansion
-  # 53,213 + 2,000 - 672 = 54,541, between 2 and 2.5 times $25,820.
-  # The pregnant spouse remains on Medicaid.
+  # 53,213 + 2,000 - 672 = 54,541, above 25,820 x 2 = 51,640 and
+  # below 25,820 x 2.5 = 64,550. Two people qualify April-December
+  # (2 x 9 = 18 months). The pregnant spouse remains on Medicaid.
+  # NY area 1, adult and dependent under 26: 593 x 1.70 = 1,008.10.
+  # 54,541 / 24,860 gives 219 whole percent and a 2.76% contribution.
+  # Annual quote: 12,097.20 - 54,541 x 0.0276 = 10,591.87.
+  # Jan-Mar under 26 CFR 1.36B-3(d): 3 x (1,008.10 - 1,505.3316 / 12).
   period: 2024
+  absolute_error_margin: 0.01
   input:
     people:
       worker: {age: 43, is_tax_unit_head: true, employment_income: 53213, takes_up_medicaid_if_eligible: true, takes_up_chip_if_eligible: true}
@@ -1470,7 +1476,10 @@
   output:
     is_basic_health_program_eligible: [true, false, true]
     is_medicaid_eligible: [false, true, false]
-    aca_ptc: [0]
+    basic_health_program_eligible_months: [9, 0, 9]
+    basic_health_program: [0]
+    aca_ptc: [10_591.87]
+    aca_ptc_for_marketplace_months: [2_647.97]
 
 - name: New York uses the standard ceiling in 2023
   # 53,213 + 2,000 - 672 = 54,541 > 2 x 24,860 = 49,720.
@@ -1493,6 +1502,7 @@
       group: {members: [worker, spouse, student], state_code: NY}
   output:
     is_basic_health_program_eligible: [false, false, false]
+    basic_health_program_eligible_months: [0, 0, 0]
 
 - name: New York excludes income one dollar above the expanded 2024 ceiling
   # 63,223 + 2,000 - 672 = 64,551 > 2.5 x 25,820 = 64,550.
@@ -1742,3 +1752,154 @@
   output:
     is_basic_health_program_eligible: [false, false, false, true, false, true]
     basic_health_program: [0, 0, 0, 0]
+
+- name: New York families one cent either side of the two 2024 Essential Plan ceilings
+  # Wages plus 1,328 give 51,640 and 64,550, each plus or minus a cent.
+  # The lower ceiling applies all year, the higher only from April.
+  period: 2024
+  input:
+    people:
+      below_worker: {age: 43, is_tax_unit_head: true, employment_income: 50311.99}
+      below_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      below_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      at_worker: {age: 43, is_tax_unit_head: true, employment_income: 50312}
+      at_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      at_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      above_worker: {age: 43, is_tax_unit_head: true, employment_income: 50312.01}
+      above_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      above_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      near_worker: {age: 43, is_tax_unit_head: true, employment_income: 63221.99}
+      near_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      near_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      limit_worker: {age: 43, is_tax_unit_head: true, employment_income: 63222}
+      limit_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      limit_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      over_worker: {age: 43, is_tax_unit_head: true, employment_income: 63222.01}
+      over_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      over_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+    tax_units:
+      below: {members: [below_worker, below_spouse, below_student], tax_unit_id: 1}
+      at: {members: [at_worker, at_spouse, at_student], tax_unit_id: 2}
+      above: {members: [above_worker, above_spouse, above_student], tax_unit_id: 3}
+      near: {members: [near_worker, near_spouse, near_student], tax_unit_id: 4}
+      limit: {members: [limit_worker, limit_spouse, limit_student], tax_unit_id: 5}
+      over: {members: [over_worker, over_spouse, over_student], tax_unit_id: 6}
+    marital_units:
+      below_couple: {members: [below_worker, below_spouse]}
+      below_single: {members: [below_student]}
+      at_couple: {members: [at_worker, at_spouse]}
+      at_single: {members: [at_student]}
+      above_couple: {members: [above_worker, above_spouse]}
+      above_single: {members: [above_student]}
+      near_couple: {members: [near_worker, near_spouse]}
+      near_single: {members: [near_student]}
+      limit_couple: {members: [limit_worker, limit_spouse]}
+      limit_single: {members: [limit_student]}
+      over_couple: {members: [over_worker, over_spouse]}
+      over_single: {members: [over_student]}
+    spm_units:
+      below: {members: [below_worker, below_spouse, below_student]}
+      at: {members: [at_worker, at_spouse, at_student]}
+      above: {members: [above_worker, above_spouse, above_student]}
+      near: {members: [near_worker, near_spouse, near_student]}
+      limit: {members: [limit_worker, limit_spouse, limit_student]}
+      over: {members: [over_worker, over_spouse, over_student]}
+    families:
+      below: {members: [below_worker, below_spouse, below_student]}
+      at: {members: [at_worker, at_spouse, at_student]}
+      above: {members: [above_worker, above_spouse, above_student]}
+      near: {members: [near_worker, near_spouse, near_student]}
+      limit: {members: [limit_worker, limit_spouse, limit_student]}
+      over: {members: [over_worker, over_spouse, over_student]}
+    households:
+      below: {members: [below_worker, below_spouse, below_student], state_code: NY}
+      at: {members: [at_worker, at_spouse, at_student], state_code: NY}
+      above: {members: [above_worker, above_spouse, above_student], state_code: NY}
+      near: {members: [near_worker, near_spouse, near_student], state_code: NY}
+      limit: {members: [limit_worker, limit_spouse, limit_student], state_code: NY}
+      over: {members: [over_worker, over_spouse, over_student], state_code: NY}
+  output:
+    is_medicaid_eligible: [false, true, false, false, true, false, false, true, false, false, true, false, false, true, false, false, true, false]
+    basic_health_program_eligible_months: [12, 0, 12, 12, 0, 12, 9, 0, 9, 9, 0, 9, 9, 0, 9, 0, 0, 0]
+
+- name: New York covers the worker and student all year in 2025
+  # 53,300 < 54,541 <= 66,625 for the entire year.
+  period: 2025
+  input:
+    people:
+      full_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      full_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      full_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+    tax_units:
+      full: {members: [full_worker, full_spouse, full_student], tax_unit_id: 1}
+    marital_units:
+      full_couple: {members: [full_worker, full_spouse]}
+      full_single: {members: [full_student]}
+    spm_units:
+      full: {members: [full_worker, full_spouse, full_student]}
+    families:
+      full: {members: [full_worker, full_spouse, full_student]}
+    households:
+      full: {members: [full_worker, full_spouse, full_student], state_code: NY}
+  output:
+    basic_health_program_eligible_months: [12, 0, 12]
+    is_medicaid_eligible: [false, true, false]
+    aca_ptc: [0]
+
+- name: New York Marketplace months depend on each enrollee's own Exchange determination
+  # At 54,541 the first three months cost 3 x 1,008.10. Only the mixed
+  # return's student stays, adding 9 x 593. Credit there is 8,361.30
+  # less 1,505.3316. Half-price silver caps use at 3 x 504.05.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      silver_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      silver_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      silver_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      declined_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      declined_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      declined_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+      mixed_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      mixed_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      mixed_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672, aca_advance_ptc_paid_on_eligible_estimate: true}
+      capped_worker: {age: 43, is_tax_unit_head: true, employment_income: 53213}
+      capped_spouse: {age: 39, is_tax_unit_spouse: true, is_pregnant: true, current_pregnancies: 1}
+      capped_student: {age: 21, is_tax_unit_dependent: true, is_full_time_student: true, taxable_interest_income: 2000, short_term_capital_gains: -672}
+    tax_units:
+      silver: {members: [silver_worker, silver_spouse, silver_student], tax_unit_id: 1, takes_up_aca_if_eligible: true, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 1}
+      declined: {members: [declined_worker, declined_spouse, declined_student], tax_unit_id: 2, takes_up_aca_if_eligible: false, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 1}
+      mixed: {members: [mixed_worker, mixed_spouse, mixed_student], tax_unit_id: 3, takes_up_aca_if_eligible: true, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 1}
+      capped: {members: [capped_worker, capped_spouse, capped_student], tax_unit_id: 4, takes_up_aca_if_eligible: true, selected_marketplace_plan_category: SILVER, selected_marketplace_plan_benchmark_ratio: 0.5}
+    marital_units:
+      silver_couple: {members: [silver_worker, silver_spouse]}
+      silver_single: {members: [silver_student]}
+      declined_couple: {members: [declined_worker, declined_spouse]}
+      declined_single: {members: [declined_student]}
+      mixed_couple: {members: [mixed_worker, mixed_spouse]}
+      mixed_single: {members: [mixed_student]}
+      capped_couple: {members: [capped_worker, capped_spouse]}
+      capped_single: {members: [capped_student]}
+    spm_units:
+      silver: {members: [silver_worker, silver_spouse, silver_student]}
+      declined: {members: [declined_worker, declined_spouse, declined_student]}
+      mixed: {members: [mixed_worker, mixed_spouse, mixed_student]}
+      capped: {members: [capped_worker, capped_spouse, capped_student]}
+    families:
+      silver: {members: [silver_worker, silver_spouse, silver_student]}
+      declined: {members: [declined_worker, declined_spouse, declined_student]}
+      mixed: {members: [mixed_worker, mixed_spouse, mixed_student]}
+      capped: {members: [capped_worker, capped_spouse, capped_student]}
+    households:
+      silver: {members: [silver_worker, silver_spouse, silver_student], state_code: NY}
+      declined: {members: [declined_worker, declined_spouse, declined_student], state_code: NY}
+      mixed: {members: [mixed_worker, mixed_spouse, mixed_student], state_code: NY}
+      capped: {members: [capped_worker, capped_spouse, capped_student], state_code: NY}
+  output:
+    aca_ptc: [10_591.87, 10_591.87, 10_591.87, 10_591.87]
+    aca_ptc_for_marketplace_months: [2_647.97, 2_647.97, 6_855.97, 2_647.97]
+    monthly_selected_marketplace_plan_premium_proxy:
+      2024-03: [1_008.10, 0, 1_008.10, 504.05]
+      2024-04: [0, 0, 593, 0]
+    selected_marketplace_plan_premium_proxy: [3_024.30, 0, 8_361.30, 1_512.15]
+    used_aca_ptc: [2_647.97, 0, 6_855.97, 1_512.15]

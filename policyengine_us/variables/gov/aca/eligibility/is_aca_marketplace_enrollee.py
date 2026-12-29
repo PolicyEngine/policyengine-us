@@ -1,4 +1,49 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+
+
+def partial_basic_health_exclusion(person, year, parameters):
+    """People barred only during the expanded-limit months of the launch year."""
+    none = np.zeros(person.count, dtype=bool)
+    if (
+        year.start.year < FIRST_MODELED_YEAR
+        or "is_basic_health_program_eligible"
+        not in parameters(year).gov.aca.ineligible_coverage
+    ):
+        return none
+    start = parameters(year).gov.hhs.basic_health_program.eligibility
+    end = parameters(
+        year.get_subperiods(MONTH)[-1]
+    ).gov.hhs.basic_health_program.eligibility
+    if start.expanded_income_limit_states == end.expanded_income_limit_states:
+        return none
+    months = person("basic_health_program_eligible_months", year)
+    return (
+        (months > 0)
+        & (months < MONTHS_IN_YEAR)
+        & ~person("aca_advance_ptc_paid_on_eligible_estimate", year)
+    )
+
+
+def marketplace_members_after_expansion(tax_unit, month, parameters):
+    """Return affected units and remaining enrollees, or None outside the transition."""
+    year = month.this_year
+    person = tax_unit.members
+    leaving = partial_basic_health_exclusion(person, year, parameters)
+    if not leaving.any():
+        return None
+    expanded = parameters(
+        month
+    ).gov.hhs.basic_health_program.eligibility.expanded_income_limit_states
+    leaving = leaving & np.isin(person.household("state_code_str", year), expanded)
+    enrolled = person("is_aca_marketplace_enrollee", year)
+    # Family Medicaid fractions give no dates to align with the expansion.
+    affected = tax_unit.any(enrolled & leaving) & ~tax_unit.any(
+        enrolled & person("medicaid_part_year_family_coverage", year)
+    )
+    if not affected.any():
+        return None
+    return affected, enrolled & ~leaving
 
 
 def in_medicaid_coverage_gap(person, period, parameters):
@@ -89,7 +134,10 @@ class is_aca_marketplace_enrollee(Variable):
         is_status_eligible = taxpayer_has_tin & immigration_eligible
 
         p = parameters(period).gov.aca
-        has_barring_coverage = add(person, period, p.ineligible_coverage) > 0
+        # The annual quote includes a person with any Marketplace months.
+        bars = add(person, period, p.ineligible_coverage)
+        partial = partial_basic_health_exclusion(person, period, parameters)
+        has_barring_coverage = bars > partial.astype(int)
         # 26 CFR 1.36B-2(c)(2)(v): "An individual is treated as not eligible
         # for Medicaid, CHIP, or a similar program such as a Basic Health
         # Program, for a period of coverage under a qualified health plan if,
