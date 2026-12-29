@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 class exemptions_count(Variable):
@@ -26,7 +29,8 @@ class exemptions_count(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        tax_unit_size = tax_unit("tax_unit_size", period)
+        excluded = unclaimable_unrelated_person(tax_unit.members, period, parameters)
+        tax_unit_size = tax_unit("tax_unit_size", period) - tax_unit.sum(excluded)
         # IRC 151(d)(2): no exemption for a filer whom another taxpayer can
         # claim as a dependent.
         claimable_filer = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
