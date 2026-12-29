@@ -42993,7 +42993,8 @@ candidates:
     - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_parent_income_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12404
-  state: open
+  state: ruled
+  note: 'PE-US follows the manual''s note, so a household of one is outside the parent and caretaker group at any income. Ruled by the project lead, 2026-12-28.'
 - id: us-ca:la-general-relief-two-earners
   program: general-relief
   years:
