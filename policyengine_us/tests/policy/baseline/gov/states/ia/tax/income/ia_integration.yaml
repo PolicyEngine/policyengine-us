@@ -706,3 +706,35 @@
   output:
     ia_files_separately: [false, true]
     ia_income_tax: [50, 0]  # Joint $130 - $80 and separate $120 - $120.
+
+- name: Backdated Iowa parameters preserve the pre-2021 calculation
+  period: 2020
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a:
+        age: 40
+        is_tax_unit_head: true
+        ia_base_tax_indiv: 100
+        ia_amt_indiv: 0
+      b:
+        age: 65
+        is_blind: true
+        is_tax_unit_spouse: true
+        ia_base_tax_indiv: 55
+        ia_amt_indiv: 0
+    tax_units:
+      couple:
+        members: [a, b]
+        ia_income_tax_joint: 250
+        ia_is_tax_exempt: false
+        ia_reduced_tax: 1000
+        ia_refundable_credits: 0
+    households:
+      home:
+        members: [a, b]
+        state_code: IA
+  output:
+    ia_files_separately: true
+    ia_exemption_credit: 120
+    ia_income_tax: 35  # Original pooled calculation, $155 - $120.

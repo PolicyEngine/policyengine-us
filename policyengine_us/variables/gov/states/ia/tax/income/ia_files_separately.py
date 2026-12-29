@@ -19,7 +19,9 @@ def separate_exemption_credit(tax_unit, period, exemption):
     # assigned column or supplied totals don't match the two adults.
     status = tax_unit("filing_status", period)
     eligible = (
-        (status == status.possible_values.JOINT)
+        # Availability is backdated before the first documented IA 1040.
+        (period.start.year >= 2021)
+        & (status == status.possible_values.JOINT)
         & (tax_unit.sum(adult) == 2)
         & (tax_unit.sum(adult * credit) == tax_unit("ia_exemption_credit", period))
         & (adult_tax.astype(tax.dtype) == tax_unit("ia_income_tax_indiv", period))
