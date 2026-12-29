@@ -1,3 +1,38 @@
+## [2.299.4] - 2026-12-29
+
+### Fixed
+
+- Base Georgia's low income credit on both spouses' income when they file separately, and deny it to filers who were incarcerated or whose household gets SNAP during the year, whether they report the SNAP or the model estimates it. In the Georgia, Minnesota, New York and New York City credits for separate filers, use the other spouse's own income when the two share a marital unit and each heads a separate return.
+
+
+## [2.299.3] - 2026-12-29
+
+### Fixed
+
+- Let Georgia SNAP households deduct the actual cost of a single utility, counting water and sewage as one and the electricity bill after the Georgia Power discount, and restore Georgia's limited and telephone allowances from October 2015. In every state, a credit on one utility account no longer hides or lowers the bills on other accounts in SNAP.
+
+
+## [2.299.2] - 2026-12-29
+
+### Fixed
+
+- The Social Security calculator checks supplied month and earnings-history years from 1900 through 2200 inclusive.
+
+
+## [2.299.1] - 2026-12-29
+
+### Fixed
+
+- Give Georgia SNAP households with energy assistance the heating and cooling allowance, with the elderly or disabled member that federal law asks for from July 4, 2025, and restore Georgia's heating and cooling amounts from October 2015.
+
+
+## [2.299.0] - 2026-12-29
+
+### Added
+
+- Add Georgia DCA voucher payment standards and utility allowances in its 149-county jurisdiction, and limit the voucher subsidy month by month when the payment standard changes during the year.
+
+
 ## [2.298.1] - 2026-12-29
 
 ### Fixed
