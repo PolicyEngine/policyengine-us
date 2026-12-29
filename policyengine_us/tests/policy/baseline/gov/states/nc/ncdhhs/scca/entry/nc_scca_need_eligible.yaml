@@ -1746,7 +1746,7 @@
       2025-06: 950
       2025-07: 0
 
-- name: A linked minor payer can repeat the family bill and minors can establish need alone
+- name: A minor parent keeps their own care bill and can establish need alone
   period: 2026
   input:
     people:
@@ -1779,7 +1779,8 @@
       home4: {members: [parent4, infant4], state_code: NC, county_str: WAKE_COUNTY_NC}
       home5: {members: [parent5, infant5], state_code: NC, county_str: WAKE_COUNTY_NC}
   output:
-    nc_scca: [11004, 11004, 10800, 12000, 0]
+    # The first parent’s $12,000 charge leaves $0 of the family bill for the infant.
+    nc_scca: [0, 11004, 10800, 12000, 0]
 
 - name: A teenager receiving care keeps the school-age ceiling on their own bill
   period: 2026-01
@@ -1830,3 +1831,108 @@
       home3: {members: [other3, claimant3, child3, sibling3], state_code: NC, county_str: WAKE_COUNTY_NC}
   output:
     nc_scca: [950, 0, 950]
+
+- name: Child counts, links and spouses identify parents and teen charges stay with the teen
+  period: 2026
+  input:
+    people:
+      p0: {age: 39, employment_income: 14880, person_id: 1}
+      c0: {age: 4}
+      q0: {age: 29, person_id: 2, own_children_in_household: 1}
+      p1: {age: 39, employment_income: 14880, person_id: 4}
+      c1: {age: 4}
+      q1: {age: 29, person_id: 5}
+      p2: {age: 39, employment_income: 14880, person_id: 7}
+      c2: {age: 4, parent_1_id: 7, parent_2_id: 8}
+      q2: {age: 29, person_id: 8}
+      p3: {age: 35, employment_income: 18000, person_id: 10}
+      c3: {age: 3, parent_1_id: 10}
+      q3: {age: 34, person_id: 11}
+      p4: {age: 17, employment_income: 12000, person_id: 13}
+      c4: {age: 1, parent_1_id: 13}
+      q4: {age: 55, person_id: 14}
+      p5: {age: 17, employment_income: 12000, person_id: 16, pre_subsidy_childcare_expenses: 9600}
+      c5: {age: 1, parent_1_id: 16}
+      p6: {age: 17, employment_income: 12000, person_id: 19, pre_subsidy_childcare_expenses: 9600}
+      c6: {age: 1, parent_1_id: 19, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      t0_0: {members: [p0, c0]}
+      t0_1: {members: [q0]}
+      t1_0: {members: [p1, c1]}
+      t1_1: {members: [q1]}
+      t2_0: {members: [p2, c2]}
+      t2_1: {members: [q2]}
+      t3_0: {members: [p3, c3]}
+      t3_1: {members: [q3]}
+      t4_0: {members: [q4, p4, c4]}
+      t5_0: {members: [p5, c5]}
+      t6_0: {members: [p6, c6]}
+    marital_units:
+      m0_0: {members: [p0]}
+      m0_1: {members: [c0]}
+      m0_2: {members: [q0]}
+      m1_0: {members: [p1]}
+      m1_1: {members: [c1]}
+      m1_2: {members: [q1]}
+      m2_0: {members: [p2]}
+      m2_1: {members: [c2]}
+      m2_2: {members: [q2]}
+      m3_0: {members: [p3, q3]}
+      m3_1: {members: [c3]}
+      m4_0: {members: [p4]}
+      m4_1: {members: [c4]}
+      m4_2: {members: [q4]}
+      m5_0: {members: [p5]}
+      m5_1: {members: [c5]}
+      m6_0: {members: [p6]}
+      m6_1: {members: [c6]}
+    spm_units:
+      s0: {members: [p0, c0, q0], spm_unit_pre_subsidy_childcare_expenses: 11208}
+      s1: {members: [p1, c1, q1], spm_unit_pre_subsidy_childcare_expenses: 11208}
+      s2: {members: [p2, c2, q2], spm_unit_pre_subsidy_childcare_expenses: 11208}
+      s3: {members: [p3, c3, q3], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      s4: {members: [q4, p4, c4], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      s5: {members: [p5, c5], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      s6: {members: [p6, c6], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      h0: {members: [p0, c0, q0], state_code: NC, county_str: WAKE_COUNTY_NC}
+      h1: {members: [p1, c1, q1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      h2: {members: [p2, c2, q2], state_code: NC, county_str: WAKE_COUNTY_NC}
+      h3: {members: [p3, c3, q3], state_code: NC, county_str: WAKE_COUNTY_NC}
+      h4: {members: [q4, p4, c4], state_code: NC, county_str: WAKE_COUNTY_NC}
+      h5: {members: [p5, c5], state_code: NC, county_str: WAKE_COUNTY_NC}
+      h6: {members: [p6, c6], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Without the second parent’s count, $11,208 less 12 × $124 remains. The grandmother owes no care duty.
+    nc_scca: [0, 9720, 0, 0, 8400, 0, 0]
+
+- name: A second parent identified by count or marriage needs a reason from July 2025
+  period: 2025
+  input:
+    people:
+      p0: {age: 39, employment_income: 14880, person_id: 1}
+      c0: {age: 4}
+      q0: {age: 29, person_id: 2, own_children_in_household: 1}
+      p1: {age: 35, employment_income: 18000, person_id: 4}
+      c1: {age: 3, parent_1_id: 4}
+      q1: {age: 34, person_id: 5}
+    tax_units:
+      t0_0: {members: [p0, c0]}
+      t0_1: {members: [q0]}
+      t1_0: {members: [p1, c1]}
+      t1_1: {members: [q1]}
+    marital_units:
+      m0_0: {members: [p0]}
+      m0_1: {members: [c0]}
+      m0_2: {members: [q0]}
+      m1_0: {members: [p1, q1]}
+      m1_1: {members: [c1]}
+    spm_units:
+      s0: {members: [p0, c0, q0], spm_unit_pre_subsidy_childcare_expenses: 11208}
+      s1: {members: [p1, c1, q1], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      h0: {members: [p0, c0, q0], state_code: NC, county_str: WAKE_COUNTY_NC}
+      h1: {members: [p1, c1, q1], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Six months at $934 less $124 or $800 less $150, then no aid.
+    nc_scca: [4860, 3900]
