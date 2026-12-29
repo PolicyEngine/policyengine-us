@@ -1112,3 +1112,80 @@
   output:
     # Prior asylum waives the wait for all twelve months.
     ne_adc: [5556, 0]
+
+- name: A grown child's savings depend on parentage.
+  period: 2026
+  input:
+    people:
+      a1: {age: 60, immigration_status: UNDOCUMENTED, person_id: 10}
+      b1: {age: 30, immigration_status: UNDOCUMENTED, person_id: 20, parent_1_id: 10, bank_account_assets: 5000}
+      c1: {age: 8, parent_1_id: 20}
+      a2: {age: 60, immigration_status: UNDOCUMENTED, person_id: 11}
+      b2: {age: 30, immigration_status: UNDOCUMENTED, person_id: 21, parent_1_id: 11, bank_account_assets: 5000, own_children_in_household: 1}
+      c2: {age: 8}
+      a3: {age: 60, immigration_status: UNDOCUMENTED, person_id: 12}
+      b3: {age: 30, immigration_status: UNDOCUMENTED, person_id: 22, parent_1_id: 12, bank_account_assets: 5000}
+      c3: {age: 8, parent_1_id: 12}
+      a4: {age: 60, immigration_status: UNDOCUMENTED, person_id: 13}
+      b4: {age: 30, immigration_status: UNDOCUMENTED, person_id: 23, parent_1_id: 13, bank_account_assets: 5000}
+      c4: {age: 8}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+    spm_units:
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3]}
+      u4: {members: [a4, b4, c4]}
+    households:
+      h1: {members: [a1, b1, c1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+      h3: {members: [a3, b3, c3], state_code: NE}
+      h4: {members: [a4, b4, c4], state_code: NE}
+  output:
+    # 5,000 exceeds 4,000 for a parent by ID or count. A sibling or unresolved link leaves 12 × floor(727 × 55%).
+    ne_adc: [0, 0, 4788, 4788]
+    ne_adc_countable_cash_assets: [5000, 5000, 0, 0]
+
+- name: A grown child's savings depend on parentage beside a direct parent decision.
+  period: 2026
+  input:
+    people:
+      a1: {age: 60, immigration_status: UNDOCUMENTED, person_id: 10}
+      b1: {age: 30, immigration_status: UNDOCUMENTED, person_id: 20, parent_1_id: 10, bank_account_assets: 5000}
+      c1: {age: 8, parent_1_id: 20}
+      a2: {age: 60, immigration_status: UNDOCUMENTED, person_id: 11}
+      b2: {age: 30, immigration_status: UNDOCUMENTED, person_id: 21, parent_1_id: 11, bank_account_assets: 5000, own_children_in_household: 1}
+      c2: {age: 8}
+      a3: {age: 60, immigration_status: UNDOCUMENTED, person_id: 12}
+      b3: {age: 30, immigration_status: UNDOCUMENTED, person_id: 22, parent_1_id: 12, bank_account_assets: 5000}
+      c3: {age: 8, parent_1_id: 12}
+      a4: {age: 60, immigration_status: UNDOCUMENTED, person_id: 13}
+      b4: {age: 30, immigration_status: UNDOCUMENTED, person_id: 23, parent_1_id: 13, bank_account_assets: 5000}
+      c4: {age: 8}
+      a5: {age: 35, is_parent: true}
+      b5: {age: 8}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+      t5: {members: [a5, b5]}
+    spm_units:
+      u1: {members: [a1, b1, c1]}
+      u2: {members: [a2, b2, c2]}
+      u3: {members: [a3, b3, c3]}
+      u4: {members: [a4, b4, c4]}
+      u5: {members: [a5, b5]}
+    households:
+      h1: {members: [a1, b1, c1], state_code: NE}
+      h2: {members: [a2, b2, c2], state_code: NE}
+      h3: {members: [a3, b3, c3], state_code: NE}
+      h4: {members: [a4, b4, c4], state_code: NE}
+      h5: {members: [a5, b5], state_code: NE}
+  output:
+    # 5,000 exceeds 4,000 for a parent by ID or count. A sibling or unresolved link leaves 12 × floor(727 × 55%).
+    ne_adc: [0, 0, 4788, 4788, 5916]
+    ne_adc_countable_cash_assets: [5000, 5000, 0, 0, 0]
