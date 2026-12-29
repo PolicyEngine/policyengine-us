@@ -20,11 +20,8 @@ Invariants:
    nothing changes no result in a later year.
 """
 
-from pathlib import Path
-
 import numpy as np
 import pytest
-import yaml
 from policyengine_core.parameters.operations.get_parameter import get_parameter
 
 from policyengine_core.simulations import SimulationBuilder
@@ -61,10 +58,51 @@ def _renter(carryovers: dict, year=BASE_YEAR) -> dict:
     }
 
 
-def test_split_inputs_preserve_other_people_projected_carryovers():
-    case = yaml.safe_load(
-        Path(__file__).with_name("capital_loss_carryover_projection.yaml").read_text()
-    )[0]
+PROJECTION_CASES = [
+    {
+        "name": "One spouse's split input preserves the other's projected legacy carryovers",
+        "period": 2025,
+        "absolute_error_margin": 0.01,
+        "input": {
+            "people": {
+                "head": {
+                    "age": 45,
+                    "is_tax_unit_head": True,
+                    "collectibles_gain_or_loss": 5_000,
+                    "long_term_capital_gains": 2_000,
+                    "short_term_capital_gains": 1_000,
+                    "long_term_capital_loss_carryover": {2024: 3_000},
+                    "short_term_capital_loss_carryover": {2024: 300},
+                },
+                "spouse": {
+                    "age": 45,
+                    "is_tax_unit_spouse": True,
+                    "own_long_term_capital_loss_carryover": 500,
+                    "own_short_term_capital_loss_carryover": 50,
+                },
+            },
+            "tax_units": {
+                "tax_unit": {"members": ["head", "spouse"], "filing_status": "JOINT"}
+            },
+            "households": {
+                "household": {"members": ["head", "spouse"], "state_code": "AZ"}
+            },
+        },
+        "output": {
+            # 2024 amounts grow by 1.25836053. The spouse's 2025 amounts are entered.
+            "long_term_capital_loss_carryover": [3_775.08, 500],
+            "short_term_capital_loss_carryover": [377.51, 50],
+            # Worksheet line 7: 5000 - (3775.08 + 500).
+            "capital_gains_28_percent_rate_gain": 724.92,
+            # Arizona line D: 2000 + 1000 + 3775.08 + 377.51; 500 + 50.
+            "az_property_tax_credit_capital_gains": [7_152.59, 550],
+        },
+    }
+]
+
+
+@pytest.mark.parametrize("case", PROJECTION_CASES, ids=lambda case: case["name"])
+def test_split_inputs_preserve_other_people_projected_carryovers(case):
     year = case["period"]
     simulation = Simulation(situation=case["input"], default_input_period=year)
     for name, expected in case["output"].items():
