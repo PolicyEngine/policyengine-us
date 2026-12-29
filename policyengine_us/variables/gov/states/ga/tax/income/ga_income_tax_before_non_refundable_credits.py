@@ -8,6 +8,8 @@ class ga_income_tax_before_non_refundable_credits(Variable):
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.GA
+    # 2026 IT-511, Line 16
+    reference = "https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=18"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ga.tax.income.main

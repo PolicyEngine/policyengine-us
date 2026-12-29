@@ -4,6 +4,11 @@ description: Georgia subtracts these sources from adjusted gross income.
 # (O.C.G.A. section 48-7-27(a)(17)) to Georgia AGI subtractions for tax
 # years 2026 through 2028. Both provisions self-repeal December 31, 2028,
 # so a 2029-01-01 entry removes both variables from the list.
+# Georgia HB 1159 (2026), Section 3 subtracts Farmer Bridge Assistance and
+# Specialty Crop Farmers payments from tax year 2025. Georgia HB 511 (2025)
+# subtracts catastrophe savings account contributions and interest from tax
+# year 2026 (O.C.G.A. section 48-7-28.5(d)(1)-(2)). The out-of-state 529
+# subtraction (SB 556 (2026)) is part of ga_investment_in_529_plan_deduction.
 values:
   2021-01-01:
     - us_govt_interest
@@ -18,6 +23,14 @@ values:
     - taxable_social_security
     - ga_investment_in_529_plan_deduction
     - ga_other_subtractions
+  2025-01-01:
+    - us_govt_interest
+    - ga_retirement_exclusion
+    - ga_military_retirement_exclusion
+    - taxable_social_security
+    - ga_investment_in_529_plan_deduction
+    - ga_farmer_bridge_and_specialty_crop_payments
+    - ga_other_subtractions
   2026-01-01:
     - us_govt_interest
     - ga_retirement_exclusion
@@ -26,6 +39,9 @@ values:
     - ga_investment_in_529_plan_deduction
     - ga_qualified_overtime_exclusion
     - ga_cash_tip_exclusion
+    - ga_farmer_bridge_and_specialty_crop_payments
+    - ga_catastrophe_savings_account_contributions
+    - ga_catastrophe_savings_account_interest
     - ga_other_subtractions
   2029-01-01:
     - us_govt_interest
@@ -33,6 +49,9 @@ values:
     - ga_military_retirement_exclusion
     - taxable_social_security
     - ga_investment_in_529_plan_deduction
+    - ga_farmer_bridge_and_specialty_crop_payments
+    - ga_catastrophe_savings_account_contributions
+    - ga_catastrophe_savings_account_interest
     - ga_other_subtractions
 
 metadata:
@@ -52,3 +71,9 @@ metadata:
       href: https://www.legis.ga.gov/api/legislation/document/20252026/249080#page=6
     - title: Georgia HB463 (2025-2026), Section 2-4 adding O.C.G.A. § 48-7-27(a)(17) - cash tips exclusion
       href: https://www.legis.ga.gov/api/legislation/document/20252026/249080#page=7
+    - title: Georgia HB 1159 (2026), Section 3 adding O.C.G.A. § 48-7-27(a)(11.5)-(11.6) - Farmer Bridge Assistance and Specialty Crop Farmers payments
+      href: https://gov.georgia.gov/document/2026-signed-legislation/hb-1159/download#page=4
+    - title: "Georgia HB 511 (2025), Sections 1-2 adding O.C.G.A. § 48-7-28.5(d)(1)-(2) - catastrophe savings account #page 3-4"
+      href: https://gov.georgia.gov/document/2025-signed-legislation/hb-511/download#page=3
+    - title: "2026 IT-511 Individual Income Tax Booklet, Subtractions #page 9,22-26"
+      href: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=9

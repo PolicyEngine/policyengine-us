@@ -10,7 +10,10 @@ class ga_itemizer_credit(Variable):
     label = "Georgia itemizer tax credit"
     unit = USD
     definition_period = YEAR
-    reference = "https://law.justia.com/codes/georgia/2022/title-48/chapter-7/article-2/section-48-7-29-23/"
+    # O.C.G.A. § 48-7-27.1, SB 56 (2023) Section 2-5
+    reference = (
+        "https://www.legis.ga.gov/api/legislation/document/20232024/220219#page=10"
+    )
     defined_for = StateCode.GA
 
     def formula(tax_unit, period, parameters):

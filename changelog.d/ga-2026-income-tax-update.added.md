@@ -1,0 +1,1 @@
+Georgia now subtracts contributions to qualifying out-of-state 529 plans (2026 to 2030), catastrophe savings account contributions and interest (from 2026, with taxable withdrawals added back) and Farmer Bridge Assistance and Specialty Crop Farmers payments (from 2025). Georgia's references now cite the 2026 IT-511 booklet and official copies of the enacted bills.

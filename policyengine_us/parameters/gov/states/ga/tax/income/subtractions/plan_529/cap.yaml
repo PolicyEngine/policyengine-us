@@ -19,6 +19,13 @@ metadata:
       href: https://dor.georgia.gov/document/document/2023-it-511-individual-income-tax-booklet/download#page=16
     - title: 2022 IT-511 Individual Income Tax Booklet, Georgia subtractions, item 16
       href: https://dor.georgia.gov/document/document/2022-it-511-individual-income-tax-booklet/download#page=16
+    - title: O.C.G.A. § 48-7-27(a)(11.5)(C)-(D), combined limit with (11.1), as added by Georgia SB 556 (2026), Section 5-2
+      href: https://www.legis.ga.gov/api/legislation/document/20252026/249223#page=17
+    - title: "2026 IT-511 Individual Income Tax Booklet, Path2College 529 Plan and Schedule 1, Line 10 #page 23,49"
+      href: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=23
+
+# From 2026 through 2030, O.C.G.A. § 48-7-27(a)(11.5)(C)-(D) also cap the
+# Path2College and out-of-state 529 subtractions together at these amounts.
 
 SINGLE:
   2007-01-01: 2_000

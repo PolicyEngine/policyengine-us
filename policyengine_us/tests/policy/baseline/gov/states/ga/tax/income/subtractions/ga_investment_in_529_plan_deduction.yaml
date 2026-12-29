@@ -224,3 +224,193 @@
   output:
     # Reg. 560-7-4-.04(3)(a), 2007-2015: min(3,000, 2,000 x 1) = 2,000
     ga_investment_in_529_plan_deduction: 2_000
+
+- name: Case 17, single filer with out-of-state contributions only in 2026.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    ga_out_of_state_529_plan_contributions: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # Out-of-state: min(3,000, 2,000 x 1) = 2,000
+    # Total: min(0 + 2,000, 4,000 x 1) = 2,000
+    ga_investment_in_529_plan_deduction: 2_000
+
+- name: Case 18, joint filers with out-of-state contributions only in 2026.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: JOINT
+    ga_out_of_state_529_plan_contributions: 5_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # Out-of-state: min(5,000, 4,000 x 1) = 4,000
+    # Total: min(0 + 4,000, 8,000 x 1) = 4,000
+    ga_investment_in_529_plan_deduction: 4_000
+
+- name: Case 19, single filer's Path2College and out-of-state contributions hit the combined cap.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 3_000
+    ga_out_of_state_529_plan_contributions: 1_500
+    count_529_contribution_beneficiaries: 1
+  output:
+    # Path2College: min(3,000, 4,000) = 3,000
+    # Out-of-state: min(1,500, 2,000) = 1,500
+    # Total: min(3,000 + 1,500, 4,000) = 4,000
+    ga_investment_in_529_plan_deduction: 4_000
+
+- name: Case 20, joint filers' Path2College and out-of-state contributions hit the combined cap.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: JOINT
+    investment_in_529_plan_indv: 6_000
+    ga_out_of_state_529_plan_contributions: 4_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # Path2College: min(6,000, 8,000) = 6,000
+    # Out-of-state: min(4,000, 4,000) = 4,000
+    # Total: min(6,000 + 4,000, 8,000) = 8,000
+    ga_investment_in_529_plan_deduction: 8_000
+
+- name: Case 21, out-of-state contributions give no deduction in 2025.
+  period: 2025
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    ga_out_of_state_529_plan_contributions: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # The out-of-state cap is 0 before 2026: min(0 + min(3,000, 0), 4,000) = 0
+    ga_investment_in_529_plan_deduction: 0
+
+- name: Case 22, out-of-state contributions give no deduction in 2031.
+  period: 2031
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    ga_out_of_state_529_plan_contributions: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # The out-of-state cap is 0 from 2031: min(0 + min(3,000, 0), 4,000) = 0
+    ga_investment_in_529_plan_deduction: 0
+
+- name: Case 23, two beneficiaries double both caps.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 1_000
+    ga_out_of_state_529_plan_contributions: 5_000
+    count_529_contribution_beneficiaries: 2
+  output:
+    # Path2College: min(1,000, 4,000 x 2 = 8,000) = 1,000
+    # Out-of-state: min(5,000, 2,000 x 2 = 4,000) = 4,000
+    # Total: min(1,000 + 4,000, 8,000) = 5,000
+    ga_investment_in_529_plan_deduction: 5_000
+
+- name: Case 24, out-of-state contributions equal to the cap in 2030, the last year.
+  period: 2030
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    ga_out_of_state_529_plan_contributions: 2_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(0 + min(2,000, 2,000), 4,000) = 2,000
+    ga_investment_in_529_plan_deduction: 2_000
+
+- name: Case 25, head of household takes the single-return out-of-state cap.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: HEAD_OF_HOUSEHOLD
+    ga_out_of_state_529_plan_contributions: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(0 + min(3,000, 2,000), 4,000) = 2,000
+    ga_investment_in_529_plan_deduction: 2_000
+
+- name: Case 26, married filing separately takes the single-return out-of-state cap.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: SEPARATE
+    ga_out_of_state_529_plan_contributions: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(0 + min(3,000, 2,000), 4,000) = 2,000
+    ga_investment_in_529_plan_deduction: 2_000
+
+- name: Case 27, qualifying surviving spouse takes the single-return out-of-state cap.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: SURVIVING_SPOUSE
+    ga_out_of_state_529_plan_contributions: 3_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(0 + min(3,000, 2,000), 4,000) = 2,000
+    ga_investment_in_529_plan_deduction: 2_000
+
+- name: Case 28, Path2College contributions at the cap leave no room for out-of-state ones.
+  period: 2026
+  input:
+    state_code: GA
+    filing_status: SINGLE
+    investment_in_529_plan_indv: 4_000
+    ga_out_of_state_529_plan_contributions: 2_000
+    count_529_contribution_beneficiaries: 1
+  output:
+    # min(min(4,000, 4,000) + min(2,000, 2,000), 4,000) = 4,000
+    ga_investment_in_529_plan_deduction: 4_000
+
+- name: Case 29, a dependent's out-of-state contributions are left out.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        ga_out_of_state_529_plan_contributions: 1_000
+        count_529_contribution_beneficiaries: 1
+      person2:
+        age: 16
+        is_tax_unit_dependent: true
+        ga_out_of_state_529_plan_contributions: 3_000
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [person1, person2]
+        state_code: GA
+  output:
+    # Head only: min(0 + min(1,000, 2,000), 4,000) = 1,000
+    ga_investment_in_529_plan_deduction: 1_000
+
+- name: Case 30, the out-of-state deduction reduces Georgia adjusted gross income.
+  period: 2026
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 50_000
+        ga_out_of_state_529_plan_contributions: 3_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      tax_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # min(0 + min(3,000, 2,000), 4,000) = 2,000; Georgia AGI = 50,000 - 2,000 = 48,000
+    ga_investment_in_529_plan_deduction: 2_000
+    ga_subtractions: 2_000
+    ga_agi: 48_000

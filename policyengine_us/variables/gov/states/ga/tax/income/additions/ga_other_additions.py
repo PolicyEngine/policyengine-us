@@ -12,6 +12,8 @@ class ga_other_additions(Variable):
         "Georgia other additions to federal adjusted gross income reported on "
         "Form 500, Schedule 1, Line 5 (Other), entered as a positive amount."
         " Enter interest from other states' municipal bonds in "
-        "ga_non_georgia_municipal_bond_interest instead."
+        "ga_non_georgia_municipal_bond_interest and taxable catastrophe "
+        "savings account amounts in "
+        "ga_catastrophe_savings_account_taxable_distributions instead."
     )
     reference = "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=20"

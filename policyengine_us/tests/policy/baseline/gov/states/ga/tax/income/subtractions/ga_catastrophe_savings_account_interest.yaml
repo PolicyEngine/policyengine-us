@@ -1,0 +1,22 @@
+- name: Case 1, catastrophe savings account interest is subtracted in 2026.
+  period: 2026
+  input:
+    state_code: GA
+    employment_income: 50_000
+    taxable_interest_income: 300
+    ga_catastrophe_savings_account_interest: 300
+  output:
+    # Federal AGI = 50,300; Georgia AGI = 50,300 - 300 = 50,000
+    ga_subtractions: 300
+    ga_agi: 50_000
+
+- name: Case 2, catastrophe savings account interest is not subtracted in 2025.
+  period: 2025
+  input:
+    state_code: GA
+    employment_income: 50_000
+    taxable_interest_income: 300
+    ga_catastrophe_savings_account_interest: 300
+  output:
+    ga_subtractions: 0
+    ga_agi: 50_300

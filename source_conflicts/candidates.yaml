@@ -5809,7 +5809,7 @@ candidates:
   program: income-tax
   years:
     from: 2025
-    to: 2025
+    to: 2026
     type: tax
   question: Does Georgia's 2010 amendment exclude a claimable but unclaimed filer from the low-income credit?
   sources:
@@ -5819,6 +5819,9 @@ candidates:
   - kind: instructions
     citation: 2025 IT-511, line 17 eligibility, page 17
     url: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=17
+  - kind: instructions
+    citation: 2026 IT-511, line 17 eligibility, page 18
+    url: https://dor.georgia.gov/document/document/2026-it-511-individual-income-tax-booklet/download#page=18
   - kind: guidance
     citation: Georgia Department of Revenue, Low Income Tax Credit
     url: https://dor.georgia.gov/low-income-tax-credit
@@ -5836,8 +5839,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10050
   state: ruled
   note: Read the 2010 amendment to reach claimable filers whom nobody claims; a claimed filer nearly always already
-    could be claimed. DOR's 2025 IT-511 supports this reading. PE-US excludes the claimable filer and gives $0;
-    the literal disjunction gives $26.
+    could be claimed. DOR's 2025 and 2026 IT-511 booklets support this reading. PE-US excludes the claimable filer
+    and gives $0; the literal disjunction gives $26.
 - id: us-ga:child-credit-dependent-filer-child
   program: income-tax
   years:
