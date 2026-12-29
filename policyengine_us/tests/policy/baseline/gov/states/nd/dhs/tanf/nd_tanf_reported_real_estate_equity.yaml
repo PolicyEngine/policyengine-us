@@ -24,7 +24,7 @@
     # $12,000 + $0 <= $15,000. The grant is $739 - $0 income.
     nd_tanf: 739
 
-- name: Newly available land counts after a zero report expires.
+- name: A prior zero report still applies when household equity increases.
   period: 2026-04
   input:
     people:
@@ -45,12 +45,12 @@
   output:
     nd_tanf_countable_real_estate_equity:
       2025-12: 0
-      2026-01: 4000
-      2026-04: 4000
-    # $12,000 + $4000 > $15,000. No grant.
-    nd_tanf: 0
+      2026-01: 0
+      2026-04: 0
+    # The carried report gives $12,000 + $0 <= $15,000, leaving the full $739 grant.
+    nd_tanf: 739
 
-- name: A current report in a third home changes neither expired report.
+- name: A current report in another home prevents both prior reports from carrying forward.
   period: 2026-04
   input:
     people:
@@ -104,7 +104,7 @@
     nd_tanf_countable_real_estate_equity: [0, 4_000, 0]
     nd_tanf: [739, 0, 739]
 
-- name: A zero report in 2026 expires before April 2027.
+- name: A zero report from 2026 still applies in April 2027.
   period: 2027-04
   input:
     people:
@@ -123,5 +123,5 @@
         state_code: {"2026": ND, "2027": ND}
         household_other_real_estate_equity: {"2027": 6_000}
   output:
-    # $10,000 + $6,000 exceeds $15,000 without a new zero report.
-    nd_tanf: 0
+    # The carried report gives $10,000 + $0 <= $15,000, leaving the full $739 grant.
+    nd_tanf: 739
