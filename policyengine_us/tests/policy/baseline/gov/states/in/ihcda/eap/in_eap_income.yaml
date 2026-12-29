@@ -172,8 +172,8 @@
   # $1,000 - $20 a month is under 135% of the poverty guideline, so a Medicare
   # Savings Program covers the premium and the full $12,000 is counted.
   # Household 2: age 70, $2,000 of Social Security and a $24,000 private pension;
-  # the premium is paid and exceeds the benefit, which is floored at zero:
-  # $0 + $24,000.
+  # $26,000 - $240 is within 170% x $15,960 = $27,132, so SLMB pays
+  # Part B and the full $2,000 + $24,000 = $26,000 counts.
   # Household 3: age 40 with $12,000 of Social Security disability and no
   # Medicare enrollment: no premium, $12,000.
   period: 2026
@@ -186,8 +186,8 @@
     taxable_private_pension_income: [0, 24_000, 0]
     ssi: [0, 0, 0]
   output:
-    medicare_part_b_premium: [0, 2_434.8, 0]
-    in_eap_income: [12_000, 24_000, 12_000]
+    medicare_part_b_premium: [0, 0, 0]
+    in_eap_income: [12_000, 26_000, 12_000]
 
 - name: Case 10, reported unemployment compensation counts as income.
   # The source list reads total_unemployment_compensation. Indiana has no
@@ -234,3 +234,18 @@
     ssi: [0, 0, 0]
   output:
     in_eap_income: [7_000, 0, 35_000]
+
+- name: Above the Indiana QI limit, the premium deduction stops at the Social Security check.
+  # $32,000 - $240 > 185% x $15,960 = $29,526. Section 6.1 counts
+  # max($2,000 - $2,434.80, 0) + $30,000 = $30,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    social_security_retirement: 2_000
+    taxable_private_pension_income: 30_000
+    ssi: 0
+  output:
+    medicare_part_b_premium: 2_434.8
+    in_eap_income: 30_000

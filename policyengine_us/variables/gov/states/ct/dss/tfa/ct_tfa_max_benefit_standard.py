@@ -13,17 +13,18 @@ class ct_tfa_max_benefit_standard(Variable):
     )
     defined_for = StateCode.CT
     documentation = """
-    Returns the Region A regional payment standard, matching the CBPP and
-    Welfare Rules Database convention for cross-state comparison. Region A
-    covers Connecticut's highest-cost towns (including Stamford and Greenwich)
-    and is the figure CBPP and Urban WRD publish as the Connecticut benchmark.
-
-    For actual household-specific calculations, use ct_tfa_payment_standard,
-    which routes to the household's region.
+    Uses the statewide standard from July 2022, including the October 2023
+    DSS schedule for the household sizes it lists. Uses Region A for the
+    earlier regional schedule.
     """
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.dss.tfa.payment
         size = spm_unit("spm_unit_size", period.this_year)
+        if not p.regional_in_effect:
+            published_amount = p.published_statewide_benchmark.calc(size)
+            payment_standard = spm_unit("ct_tfa_payment_standard", period)
+            return where(published_amount > 0, published_amount, payment_standard)
+
         capped_size = min_(size, p.max_unit_size)
         return p.regional.region_a.amount[capped_size]

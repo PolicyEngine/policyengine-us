@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
+    household_energy_relief,
     magi_household_income,
+    signed_magi_household_income,
 )
 
 
@@ -19,7 +21,12 @@ class aca_magi(Variable):
         "1.36B-1(e)(1)): the taxpayer's modified AGI, both spouses' on a "
         "joint return, plus the modified AGI of other tax family members "
         "required to file. Use medicaid_magi unless a dependent falls outside "
-        "the tax family. Exclude that dependent before flooring the total at zero."
+        "the tax family. Exclude that dependent before flooring the total at "
+        "zero. Then add the Alaska energy relief that medicaid_magi leaves "
+        "out, for the filers and for each dependent in the tax family who "
+        "must file. A supplied medicaid_magi should leave that relief out too. "
+        "It doesn't carry over where a dependent falls outside the tax family, "
+        "so supply aca_magi itself there."
     )
 
     def formula(tax_unit, period, parameters):
@@ -27,11 +34,21 @@ class aca_magi(Variable):
         dependent = ~person("is_aca_filer", period)
         family = person("is_aca_tax_family_member", period)
         needs_exclusion = tax_unit.any(dependent & ~family)
-        medicaid_magi = tax_unit("medicaid_magi", period)
-        if not needs_exclusion.any():
-            return medicaid_magi
-        return where(
-            needs_exclusion,
-            magi_household_income(tax_unit, period, parameters, family),
-            medicaid_magi,
+        income = tax_unit("medicaid_magi", period)
+        if needs_exclusion.any():
+            income = where(
+                needs_exclusion,
+                magi_household_income(tax_unit, period, parameters, family),
+                income,
+            )
+
+        # The year's modified AGI includes Alaska's one-time energy relief.
+        relief = household_energy_relief(tax_unit, period, parameters, family)
+        if not relief.any():
+            return income
+        # At the zero floor, a loss may first absorb some or all of the relief.
+        signed_income = signed_magi_household_income(
+            tax_unit, period, parameters, family
         )
+        above_zero = min_(relief, max_(0, signed_income + relief))
+        return income + where(income > 0, relief, above_zero)

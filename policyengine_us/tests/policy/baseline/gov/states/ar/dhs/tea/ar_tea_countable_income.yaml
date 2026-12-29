@@ -955,7 +955,8 @@
     ar_tea_countable_income: 600
     ar_tea: 0
 
-# The parent reports one own child, and an id shows that it is the child of 8. $600 is above $513.
+# The $7,200 / 12 = $600 may be for the dependent on SSI. None counts,
+# leaving the child of 8 the one-person grant of $81.
 - name: Support entered on a parent on SSI whose one own child has an id
   period: 2024-01
   input:
@@ -974,8 +975,8 @@
     households:
       home: {members: [parent, child, other], state_code: AR}
   output:
-    ar_tea_countable_income: 600
-    ar_tea: 0
+    ar_tea_countable_income: 0
+    ar_tea: 81
 
 # If the $300 is for the son, the husband and the child get $162. If it is for the child of 8, they get nothing. The entry fits
 # both, so it doesn't count.
