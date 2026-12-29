@@ -1230,3 +1230,136 @@
   output:
     ia_cca_income_eligible:
       2023-07: [true, true, false]
+
+- name: Only distinct half days for covered children count for in-home care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a_parent: {age: 35, employment_income: 67000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      a_child0: {age: 3, parent_1_id: 1, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 2}
+      a_child1: {age: 4, parent_1_id: 1, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 3}
+      a_child2: {age: 5, parent_1_id: 1, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 4}
+      a_child3: {age: 6, parent_1_id: 1, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 5200,
+        ia_cca_provider_type: IN_HOME, person_id: 5}
+      b_parent: {age: 35, employment_income: 67000, weekly_hours_worked_before_lsr: 40, person_id: 21}
+      b_child0: {age: 3, parent_1_id: 21, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 22}
+      b_child1: {age: 4, parent_1_id: 21, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 23}
+      b_child2: {age: 5, parent_1_id: 21, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 24}
+      b_child3: {age: 6, parent_1_id: 21, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 5200,
+        ia_cca_provider_type: IN_HOME, person_id: 25}
+      c_parent: {age: 35, employment_income: 67000, weekly_hours_worked_before_lsr: 40, person_id: 41}
+      c_child0: {age: 3, parent_1_id: 41, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 42}
+      c_child1: {age: 4, parent_1_id: 41, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 43}
+      c_child2: {age: 5, parent_1_id: 41, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 44}
+      c_child3: {age: 6, parent_1_id: 41, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 5200,
+        ia_cca_provider_type: IN_HOME, person_id: 45}
+      d_parent: {age: 35, employment_income: 67000, weekly_hours_worked_before_lsr: 40, person_id: 61}
+      d_child0: {age: 3, parent_1_id: 61, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 62}
+      d_child1: {age: 4, parent_1_id: 61, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 63}
+      d_child2: {age: 5, parent_1_id: 61, is_disabled: true, childcare_hours_per_week: 8, childcare_days_per_week: 1,
+        pre_subsidy_childcare_expenses: 5200, ia_cca_provider_type: IN_HOME, person_id: 64}
+      d_child3: {age: 6, parent_1_id: 61, childcare_hours_per_week: 8, childcare_days_per_week: 1, pre_subsidy_childcare_expenses: 5200,
+        ia_cca_provider_type: IN_HOME, person_id: 65}
+    marital_units:
+      a_parent:
+        members: [a_parent]
+      a_child0:
+        members: [a_child0]
+      a_child1:
+        members: [a_child1]
+      a_child2:
+        members: [a_child2]
+      a_child3:
+        members: [a_child3]
+      b_parent:
+        members: [b_parent]
+      b_child0:
+        members: [b_child0]
+      b_child1:
+        members: [b_child1]
+      b_child2:
+        members: [b_child2]
+      b_child3:
+        members: [b_child3]
+      c_parent:
+        members: [c_parent]
+      c_child0:
+        members: [c_child0]
+      c_child1:
+        members: [c_child1]
+      c_child2:
+        members: [c_child2]
+      c_child3:
+        members: [c_child3]
+      d_parent:
+        members: [d_parent]
+      d_child0:
+        members: [d_child0]
+      d_child1:
+        members: [d_child1]
+      d_child2:
+        members: [d_child2]
+      d_child3:
+        members: [d_child3]
+    families:
+      a_family:
+        members: [a_parent, a_child0, a_child1, a_child2, a_child3]
+      b_family:
+        members: [b_parent, b_child0, b_child1, b_child2, b_child3]
+      c_family:
+        members: [c_parent, c_child0, c_child1, c_child2, c_child3]
+      d_family:
+        members: [d_parent, d_child0, d_child1, d_child2, d_child3]
+    tax_units:
+      a_tax0:
+        members: [a_parent, a_child0, a_child1, a_child2, a_child3]
+      b_tax0:
+        members: [b_parent, b_child0, b_child1, b_child2, b_child3]
+      c_tax0:
+        members: [c_parent, c_child0, c_child1, c_child2, c_child3]
+      d_tax0:
+        members: [d_parent, d_child0, d_child1, d_child2, d_child3]
+    spm_units:
+      a_unit:
+        members: [a_parent, a_child0, a_child1, a_child2, a_child3]
+        spm_unit_assets: 0
+        ia_cca_in_home_half_days_per_week: 2
+      b_unit:
+        members: [b_parent, b_child0, b_child1, b_child2, b_child3]
+        spm_unit_assets: 0
+        ia_cca_in_home_half_days_per_week: 4
+      c_unit:
+        members: [c_parent, c_child0, c_child1, c_child2, c_child3]
+        spm_unit_assets: 0
+      d_unit:
+        members: [d_parent, d_child0, d_child1, d_child2, d_child3]
+        spm_unit_assets: 0
+        ia_cca_in_home_half_days_per_week: -1
+    households:
+      a_home:
+        members: [a_parent, a_child0, a_child1, a_child2, a_child3]
+        state_code: IA
+      b_home:
+        members: [b_parent, b_child0, b_child1, b_child2, b_child3]
+        state_code: IA
+      c_home:
+        members: [c_parent, c_child0, c_child1, c_child2, c_child3]
+        state_code: IA
+      d_home:
+        members: [d_parent, d_child0, d_child1, d_child2, d_child3]
+        state_code: IA
+  # 36.25 x 104 - 52 x (5.95 + 5.70) = 3,164.20. Four covered half days add 3,770.
+  output:
+    ia_cca: [3164.2, 6934.2, 3164.2, 3164.2]
