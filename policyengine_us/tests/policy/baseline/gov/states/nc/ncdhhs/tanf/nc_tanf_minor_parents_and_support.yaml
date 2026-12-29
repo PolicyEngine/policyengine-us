@@ -907,3 +907,43 @@
   output:
     # $472 / 2 = $236 in January. ($472 - $450) / 2 = $11 falls below $25.
     nc_tanf: 236
+
+- name: Entered net earnings replace wages separately for each family
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, child_support_received: 1080}
+      child1: {age: 8}
+      parent2: {age: 35, child_support_received: 3240}
+      child2: {age: 8}
+      parent3: {age: 35, child_support_received: 5400, employment_income: 8000}
+      child3: {age: 8}
+    spm_units:
+      family1:
+        members: [parent1, child1]
+        nc_tanf_countable_earned_income: 4464
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+      family2:
+        members: [parent2, child2]
+        nc_tanf_countable_earned_income: 2064
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+      family3:
+        members: [parent3, child3]
+        nc_tanf_countable_earned_income: 0
+        is_tanf_enrolled:
+          2026-01: true
+    households:
+      home1: {members: [parent1, child1], state_code: NC}
+      home2: {members: [parent2, child2], state_code: NC}
+      home3: {members: [parent3, child3], state_code: NC}
+  output:
+    # 6 × $50, 2 × $150 and 1 × $236. Other months pay $5, $15 and $11 before the minimum.
+    nc_tanf: [300, 300, 236]

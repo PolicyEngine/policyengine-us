@@ -86,15 +86,21 @@ def support_budget(spm_unit, period, p):
     if period.start >= (2017, 1, 1):
         # Compare before rounding the grant. Rule 6 disregards a share of
         # net earnings, including losses, after the person exclusions.
+        counted = ~(is_child | excluded)
+        net_share = 1 - p.income.earned_income_exclusion_rate
+        gross = add(person, period, p.income.earned)
+        normal = spm_unit.sum(where(counted, gross, 0)) * net_share
+        # Compare each unit at the stored precision. A different total,
+        # including zero, is already net of the earnings exclusion.
         wages = _income_cents(person, period, p.income.earned)
-        earned_cents = spm_unit.sum(where(is_child | excluded, 0, wages))
+        earned_cents = where(
+            earned != normal.astype(earned.dtype),
+            _cents(earned),
+            spm_unit.sum(where(counted, wages, 0)) * net_share,
+        )
         other = _income_cents(person, period, p.income.unearned)
         other_cents = spm_unit.sum(where(excluded, 0, other))
-        balance = (
-            need.astype(np.float64) * 100
-            - other_cents
-            - earned_cents * (1 - p.income.earned_income_exclusion_rate)
-        )
+        balance = need.astype(np.float64) * 100 - other_cents - earned_cents
         before_support = max_(balance, 0) * rate / (100 * MONTHS_IN_YEAR)
         after_support = (
             (max_(balance, 0) - spm_unit.sum(_cents(support)))
