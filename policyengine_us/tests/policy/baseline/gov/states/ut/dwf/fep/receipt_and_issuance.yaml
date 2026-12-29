@@ -281,3 +281,141 @@
     # $531 - ($456.04 / 2 - $0.05) = $303.03.
     ut_fep_net_income_eligible: [false, true]
     ut_fep: [0, 303.03]
+
+- name: One resident parent ID and an unmatched child count in separate marital units
+  period: 2026
+  input:
+    people:
+      both_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      both_adult: {age: 31, person_id: 2, own_children_in_household: 1}
+      both_child: {age: 3, person_id: 3, parent_1_id: 1}
+      unrelated_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      unrelated_adult: {age: 31, person_id: 2, own_children_in_household: 0}
+      unrelated_child: {age: 3, person_id: 3, parent_1_id: 1}
+      second_slot_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      second_slot_adult: {age: 31, person_id: 2, own_children_in_household: 1}
+      second_slot_child: {age: 3, person_id: 3, parent_2_id: 1}
+      gap_11_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      gap_11_adult: {age: 44, person_id: 2, own_children_in_household: 1}
+      gap_11_child: {age: 3, person_id: 3, parent_1_id: 1}
+      gap_12_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      gap_12_adult: {age: 45, person_id: 2, own_children_in_household: 1}
+      gap_12_child: {age: 3, person_id: 3, parent_1_id: 1}
+      gap_13_worker: {age: 33, person_id: 1, own_children_in_household: 1, employment_income: 8040, child_support_expense: 1440}
+      gap_13_adult: {age: 46, person_id: 2, own_children_in_household: 1}
+      gap_13_child: {age: 3, person_id: 3, parent_1_id: 1}
+    marital_units:
+      both_worker: {members: [both_worker]}
+      both_adult: {members: [both_adult]}
+      both_child: {members: [both_child]}
+      unrelated_worker: {members: [unrelated_worker]}
+      unrelated_adult: {members: [unrelated_adult]}
+      unrelated_child: {members: [unrelated_child]}
+      second_slot_worker: {members: [second_slot_worker]}
+      second_slot_adult: {members: [second_slot_adult]}
+      second_slot_child: {members: [second_slot_child]}
+      gap_11_worker: {members: [gap_11_worker]}
+      gap_11_adult: {members: [gap_11_adult]}
+      gap_11_child: {members: [gap_11_child]}
+      gap_12_worker: {members: [gap_12_worker]}
+      gap_12_adult: {members: [gap_12_adult]}
+      gap_12_child: {members: [gap_12_child]}
+      gap_13_worker: {members: [gap_13_worker]}
+      gap_13_adult: {members: [gap_13_adult]}
+      gap_13_child: {members: [gap_13_child]}
+    spm_units:
+      both: {members: [both_worker, both_adult, both_child]}
+      unrelated: {members: [unrelated_worker, unrelated_adult, unrelated_child]}
+      second_slot: {members: [second_slot_worker, second_slot_adult, second_slot_child]}
+      gap_11: {members: [gap_11_worker, gap_11_adult, gap_11_child]}
+      gap_12: {members: [gap_12_worker, gap_12_adult, gap_12_child]}
+      gap_13: {members: [gap_13_worker, gap_13_adult, gap_13_child]}
+    tax_units:
+      both: {members: [both_worker, both_adult, both_child]}
+      unrelated: {members: [unrelated_worker, unrelated_adult, unrelated_child]}
+      second_slot: {members: [second_slot_worker, second_slot_adult, second_slot_child]}
+      gap_11: {members: [gap_11_worker, gap_11_adult, gap_11_child]}
+      gap_12: {members: [gap_12_worker, gap_12_adult, gap_12_child]}
+      gap_13: {members: [gap_13_worker, gap_13_adult, gap_13_child]}
+    households:
+      both: {members: [both_worker, both_adult, both_child], state_code: UT}
+      unrelated: {members: [unrelated_worker, unrelated_adult, unrelated_child], state_code: UT}
+      second_slot: {members: [second_slot_worker, second_slot_adult, second_slot_child], state_code: UT}
+      gap_11: {members: [gap_11_worker, gap_11_adult, gap_11_child], state_code: UT}
+      gap_12: {members: [gap_12_worker, gap_12_adult, gap_12_child], state_code: UT}
+      gap_13: {members: [gap_13_worker, gap_13_adult, gap_13_child], state_code: UT}
+  output:
+    # $670 - $100 - $120 = $450 < $568. Without support $570 fails.
+    # A gap of 12 years or more requires a direct link to the older adult.
+    # 12 x ($662 - $570 / 2 + $120) = $5,964.
+    ut_fep_all_adults_in_case: [true, false, true, true, false, false]
+    ut_fep: [5964, 0, 5964, 5964, 0, 0]
+
+- name: Only December SSI blocks the annual support share for that month
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 8400
+        child_support_expense: 2400
+        receives_ssi:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: true
+      child: {age: 5}
+      other:
+        age: 40
+        employment_income: 8400
+        child_support_expense: 2400
+        receives_ssi:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      other_child: {age: 5}
+    spm_units:
+      family: {members: [parent, child]}
+      control: {members: [other, other_child]}
+    tax_units:
+      family: {members: [parent, child]}
+      control: {members: [other, other_child]}
+    households:
+      family: {members: [parent, child], state_code: UT}
+      control: {members: [other, other_child], state_code: UT}
+  output:
+    # $700 - $100 - $200 = $400 < $456. November's payment lets December
+    # disregard half the $600. 11 x $431 + $231 = $4,972 vs 12 x $431.
+    ut_fep_child_support_deduction: {2026-11: [200, 200], 2026-12: [0, 200]}
+    ut_fep: {2026-11: [431, 431], 2026-12: [231, 431], 2026: [4972, 5172]}
+
+- name: Calculated SSI requires payment or entitlement with take-up in the month
+  period: 2026-01
+  input:
+    state_code: {2026: UT}
+    age: {2026: 40}
+    child_support_expense: {2026: 2400}
+    receives_ssi: {2026-01: false, 2026-02: false, 2026-03: false}
+    ssi: {2026-01: 0, 2026-02: 1, 2026-03: 0}
+    ssi_if_takes_up: {2026-01: 0, 2026-02: 0, 2026-03: 1}
+    takes_up_ssi_if_eligible: {2026: true}
+  output:
+    # Only January can use its $2,400 / 12 annual share.
+    ut_fep_child_support_deduction: {2026-01: 200, 2026-02: 0, 2026-03: 0}
