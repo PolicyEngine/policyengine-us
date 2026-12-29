@@ -192,3 +192,248 @@
     # Senior cap band 2024 (age >= 65) = 2000 binds: credit = min(4000, 2000) = 2000.
     me_property_tax_fairness_credit: 2_000
   absolute_error_margin: 0.01
+
+- name: Case 10, an ordinary veteran gets the natural 2025 credit without the additional match.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 10_000
+        real_estate_taxes: 1_200
+        rent: 0
+        is_veteran: true
+        veterans_benefits: 1_000
+        is_va_100_percent_permanent_service_connected_disabled_veteran: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: ME
+  output:
+    # 2025 Schedule PTFC lines 6/9: property taxes 1200; rent 0.
+    # Line 10: 4% * income 10000 = 400. Lines 11/13: 1200 - 400 = 800,
+    # below the non-senior limit 1000. Line 14a: no exact qualification,
+    # so no match. Line 16: min(800, actual property taxes 1200) = 800.
+    me_sales_and_property_tax_fairness_credit_income: 10_000
+    me_property_tax_fairness_credit_veterans_cap: 0
+    me_property_tax_fairness_credit: 800
+  absolute_error_margin: 0.01
+
+- name: Case 11, exact qualification with zero VA cash reaches the actual-expense ceiling.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 10_000
+        real_estate_taxes: 1_200
+        rent: 0
+        veterans_benefits: 0
+        is_va_100_percent_permanent_service_connected_disabled_veteran: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: ME
+  output:
+    # Lines 11/13: min(1200 - 4% * 10000, 1000) = 800 ordinary credit.
+    # Lines 14a/15: exact qualification adds 800, giving 1600.
+    # Line 16 and 36 MRSA 5219-KK(2-E): min(1600, actual taxes 1200) = 1200.
+    # Neither positive VA cash nor a separate generic-veteran flag is needed.
+    me_sales_and_property_tax_fairness_credit_income: 10_000
+    me_property_tax_fairness_credit_veterans_cap: 800
+    me_property_tax_fairness_credit: 1_200
+  absolute_error_margin: 0.01
+
+- name: Case 12, coarse disability flags do not infer the exact fact in a natural 2025 claim.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 10_000
+        real_estate_taxes: 1_200
+        rent: 0
+        is_veteran: true
+        veterans_benefits: 1_000
+        is_fully_disabled_service_connected_veteran: true
+        is_permanently_disabled_veteran: true
+        # The exact input is omitted: its explicit false default applies.
+    tax_units:
+      tax_unit:
+        members: [person1]
+        filing_status: SINGLE
+    households:
+      household:
+        members: [person1]
+        state_code: ME
+  output:
+    # Same form arithmetic as Case 10: ordinary credit 800, no exact match.
+    # The broad flags' conjunction does not prove Maine's actual VA rating.
+    me_sales_and_property_tax_fairness_credit_income: 10_000
+    me_property_tax_fairness_credit_veterans_cap: 0
+    me_property_tax_fairness_credit: 800
+  absolute_error_margin: 0.01
+
+- name: Case 13, a spouse's qualification does not transfer to a non-joint filer.
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 10_000
+        real_estate_taxes: 1_200
+        tax_unit_role_input: HEAD
+      spouse:
+        age: 40
+        tax_unit_role_input: SPOUSE
+        is_va_100_percent_permanent_service_connected_disabled_veteran: true
+      child:
+        age: 8
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [filer, spouse, child]
+        state_code: ME
+  output:
+    # Under 36 MRSA §5219-KK(2-D) and (2-E), 1200 - 4% * 10000 = 800.
+    # A qualifying spouse adds 0 on a non-joint return, so min(800, 1200) = 800.
+    me_property_tax_fairness_credit: 800
+    me_property_tax_fairness_credit_veterans_cap: 0
+  absolute_error_margin: 0.01
+
+# Separate filers are ineligible. The $1,200 - 4% × $10,000 = $800
+# excess yields $0 ordinary credit and $0 match.
+- name: A qualifying separate filer at age 65 has no ordinary credit or veteran match
+  period: 2025
+  input:
+    state_code: ME
+    filing_status: SEPARATE
+    age: 65
+    me_sales_and_property_tax_fairness_credit_income: 10_000
+    real_estate_taxes: 1_200
+    veterans_benefits: 0
+    is_va_100_percent_permanent_service_connected_disabled_veteran: true
+  output:
+    me_property_tax_fairness_credit_veterans_cap: 0
+    me_property_tax_fairness_credit_base_cap: 0
+    me_property_tax_fairness_credit_cap: 0
+    me_property_tax_fairness_credit: 0
+
+# $1,200 - 4% × $10,000 = $800 ordinary credit. A second $800
+# gives $1,600 before the $1,200 expense ceiling.
+- name: A qualifying surviving spouse receives one match in their own right
+  period: 2025
+  input:
+    state_code: ME
+    filing_status: SURVIVING_SPOUSE
+    age: 40
+    employment_income: 10_000
+    real_estate_taxes: 1_200
+    is_va_100_percent_permanent_service_connected_disabled_veteran: true
+  output:
+    me_property_tax_fairness_credit_veterans_cap: 800
+    me_property_tax_fairness_credit: 1_200
+
+# $1,200 - 4% × $10,000 = $800 ordinary credit. A second $800
+# gives $1,600 before the $1,200 expense ceiling.
+- name: A qualifying head of household receives one match in their own right
+  period: 2025
+  input:
+    state_code: ME
+    filing_status: HEAD_OF_HOUSEHOLD
+    age: 40
+    employment_income: 10_000
+    real_estate_taxes: 1_200
+    is_va_100_percent_permanent_service_connected_disabled_veteran: true
+  output:
+    me_property_tax_fairness_credit_veterans_cap: 800
+    me_property_tax_fairness_credit: 1_200
+
+# $1,200 - 4% × $30,000 = $0, so there is nothing to match.
+- name: A qualifying filer at the four-percent expense threshold receives zero
+  period: 2025
+  input:
+    state_code: ME
+    filing_status: SINGLE
+    age: 40
+    employment_income: 30_000
+    real_estate_taxes: 1_200
+    is_va_100_percent_permanent_service_connected_disabled_veteran: true
+  output:
+    me_property_tax_fairness_credit_veterans_cap: 0
+    me_property_tax_fairness_credit: 0
+
+# 15% × $2,000 = $300 in qualifying rent, below 4% × $10,000 = $400.
+- name: A qualifying renter below the four-percent threshold receives zero
+  period: 2025
+  input:
+    state_code: ME
+    filing_status: SINGLE
+    age: 40
+    employment_income: 10_000
+    rent: 2_000
+    utilities_included_in_rent: false
+    is_va_100_percent_permanent_service_connected_disabled_veteran: true
+  output:
+    me_property_tax_fairness_credit_veterans_cap: 0
+    me_property_tax_fairness_credit: 0
+
+# 15% × $8,000 = $1,200 in qualifying rent. The $800 excess over
+# 4% × $10,000 = $400 doubles to $1,600, capped at $1,200.
+- name: A qualifying renter uses rent constituting property tax as the combined ceiling
+  period: 2025
+  input:
+    state_code: ME
+    filing_status: SINGLE
+    age: 40
+    employment_income: 10_000
+    rent: 8_000
+    utilities_included_in_rent: false
+    is_va_100_percent_permanent_service_connected_disabled_veteran: true
+  output:
+    me_property_tax_fairness_credit_veterans_cap: 800
+    me_property_tax_fairness_credit: 1_200
+
+# $2,500 - 4% × $10,000 = $2,100. The filer is 40, so the $1,000
+# ordinary cap applies, and an equal match brings the credit to $2,000.
+- name: A non-joint spouse's age does not raise a qualifying head's match
+  period: 2025
+  input:
+    people:
+      filer:
+        age: 40
+        tax_unit_role_input: HEAD
+        real_estate_taxes: 2_500
+        is_va_100_percent_permanent_service_connected_disabled_veteran: true
+      spouse:
+        age: 65
+        tax_unit_role_input: SPOUSE
+      child:
+        age: 8
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [filer, spouse, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+        me_sales_and_property_tax_fairness_credit_income: 10_000
+    households:
+      household:
+        members: [filer, spouse, child]
+        state_code: ME
+  output:
+    me_property_tax_fairness_credit_veterans_cap: 1_000
+    me_property_tax_fairness_credit_base_cap: 1_000
+    me_property_tax_fairness_credit_cap: 2_000
+    me_property_tax_fairness_credit: 2_000

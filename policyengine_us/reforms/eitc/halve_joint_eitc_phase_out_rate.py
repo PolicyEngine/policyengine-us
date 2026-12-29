@@ -30,15 +30,11 @@ def create_halve_joint_eitc_phase_out_rate() -> Reform:
 def create_halve_joint_eitc_phase_out_rate_reform(
     parameters, period, bypass: bool = False
 ):
-    if bypass:
+    if bypass or reform_is_active(
+        parameters, period, "gov.contrib.joint_eitc.in_effect"
+    ):
         return create_halve_joint_eitc_phase_out_rate()
-
-    p = parameters(period).gov.contrib.joint_eitc
-
-    if p.in_effect:
-        return create_halve_joint_eitc_phase_out_rate()
-    else:
-        return None
+    return None
 
 
 halve_joint_eitc_phase_out_rate = create_halve_joint_eitc_phase_out_rate_reform(

@@ -13,15 +13,14 @@ class vt_retirement_income_exemption(Variable):
         "https://tax.vermont.gov/individuals/seniors-and-retirees",  # Instruction for exemption from different retirement system
     )
     unit = USD
-    documentation = "Vermont retirement benefits exempt from Vermont taxation."
+    documentation = (
+        "Vermont retirement benefits exempt from Vermont taxation. Beginning in "
+        "2025, the military retirement and survivor benefit exclusion may be "
+        "combined with one eligible nonmilitary retirement exclusion."
+    )
     defined_for = "vt_retirement_income_exemption_eligible"
 
     def formula(tax_unit, period, parameters):
-        # Filer can choose from one of Social Security,
-        # Civil Service Retirement System (CSRS), Military Retirement Income
-        # or other eligible retirement systems
-        # to determine eligibility and calculate retirement income exemption.
-
         # Get social security amount
         tax_unit_taxable_social_security = tax_unit(
             "tax_unit_taxable_social_security", period
@@ -34,8 +33,28 @@ class vt_retirement_income_exemption(Variable):
         vt_csrs_retirement_pay_exclusion = tax_unit(
             "vt_csrs_retirement_pay_exclusion", period
         )
-        # Assume that filers will always choose the largest reitrement income
-        # exclusion from various retirement system
+        filing_status = tax_unit("filing_status", period)
+        agi = tax_unit("adjusted_gross_income", period)
+        p = parameters(period).gov.states.vt.tax.income.agi.retirement_income_exemption
+
+        if p.military_retirement.income_based_structure.in_effect:
+            # Act 71, Secs. 3 and 6 (32 V.S.A. § 5830e(e)): beginning in 2025,
+            # filers can claim the military exclusion alongside one nonmilitary
+            # exclusion. Compare Social Security and CSRS after their phaseouts.
+            ss_share = _exemption_share(
+                agi, filing_status, p.social_security.reduction, p.divisor
+            )
+            csrs_share = _exemption_share(
+                agi, filing_status, p.csrs.reduction, p.divisor
+            )
+            nonmilitary_exemption = max_(
+                tax_unit_taxable_social_security * ss_share,
+                vt_csrs_retirement_pay_exclusion * csrs_share,
+            )
+            military_exemption = max_(0, vt_military_retirement_pay_exclusion)
+            return military_exemption + nonmilitary_exemption
+
+        # Through 2024, filers elect a single retirement exclusion.
         larger_retirement_income = max_(
             tax_unit_taxable_social_security,
             vt_military_retirement_pay_exclusion,
@@ -43,12 +62,7 @@ class vt_retirement_income_exemption(Variable):
         chosen_retirement_income = max_(
             larger_retirement_income, vt_csrs_retirement_pay_exclusion
         )
-        filing_status = tax_unit("filing_status", period)
-        agi = tax_unit("adjusted_gross_income", period)
-        # Get which retirement system the filer use
         use_ss = tax_unit_taxable_social_security == chosen_retirement_income
-        # Get which parameter file to use
-        p = parameters(period).gov.states.vt.tax.income.agi.retirement_income_exemption
         reduction_start = where(
             use_ss,
             p.social_security.reduction.start[filing_status],
@@ -71,18 +85,14 @@ class vt_retirement_income_exemption(Variable):
         partial_exemption_ratio = round_(partial_exemption_ratio, 2)
         # The exemption ratio should be below one
         partial_exemption_ratio = min_(partial_exemption_ratio, 1)
-        # Calculate parital exemption amount
+        # Calculate the partial exemption amount.
         partial_exemption = chosen_retirement_income * partial_exemption_ratio
-        csrs_or_ss_exemption = where(
-            partial_qualified, partial_exemption, chosen_retirement_income
-        )
-        # The 2025 income-based military exclusion (32 V.S.A. 5830e(d)) has its own
-        # $125k-$175k phase-out inside vt_military_retirement_income_based_exemption,
-        # so when it is the chosen exclusion it bypasses the CSRS reduction band
-        # rather than being phased a second time.
-        use_military = ~use_ss & (
-            vt_military_retirement_pay_exclusion == chosen_retirement_income
-        )
-        military_income_based = p.military_retirement.income_based_structure.in_effect
-        bypass_csrs_band = use_military & military_income_based
-        return where(bypass_csrs_band, chosen_retirement_income, csrs_or_ss_exemption)
+        return where(partial_qualified, partial_exemption, chosen_retirement_income)
+
+
+def _exemption_share(agi, filing_status, reduction, divisor):
+    start = reduction.start[filing_status]
+    end = reduction.end[filing_status]
+    full_exemption = (agi <= start) & (agi < end)
+    partial_share = clip(round_((end - agi) / divisor, 2), 0, 1)
+    return where(full_exemption, 1, partial_share)

@@ -24,7 +24,7 @@ class ca_riv_general_relief_meets_work_requirements(Variable):
             > 0
         )
         # Check if person is a qualifying secondary school student
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         is_full_time_student = person("is_full_time_student", period)
         in_secondary_school = person("is_in_secondary_school", period)
         is_qualifying_secondary_student = is_full_time_student & in_secondary_school

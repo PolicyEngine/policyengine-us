@@ -69,6 +69,16 @@ verified = "2026-10-01"
 replacement = "https://tax.vermont.gov/sites/tax/files/documents/2024%20Renter%20Credit%20Website%20Calculator.xlsx"
 
 [[dead]]
+prefix = "https://tax.vermont.gov/sites/tax/files/documents/2017%20IN-155%20Worksheet.xlsx"
+verified = "2026-12-09"
+replacement = "https://web.archive.org/web/20201019064237/https://tax.vermont.gov/sites/tax/files/documents/2017%20IN-155%20Worksheet.xlsx"
+
+[[dead]]
+prefix = "https://tax.vermont.gov/sites/tax/files/documents/IN-155-2017.pdf"
+verified = "2026-12-09"
+replacement = "https://web.archive.org/web/20250629013817/https://tax.vermont.gov/sites/tax/files/documents/IN-155-2017.pdf"
+
+[[dead]]
 prefix = "https://tax.vermont.gov/sites/tax/files/documents/Income%20Booklet-2023.pdf"
 verified = "2026-10-01"
 replacement = "https://tax.vermont.gov/sites/tax/files/documents/Income-Booklet-2023.pdf"
@@ -112,3 +122,15 @@ replacement = "https://www.sf.gov/news--san-francisco-launches-free-tax-preparat
 prefix = "https://www.sfhsa.org/sites/default/files/media/document/2026-06/manual_caap_eligibility_6_9_2026_v2.pdf"
 verified = "2026-10-01"
 replacement = "https://www.sfhsa.org/sites/default/files/media/document/2026-07/manual_caap_eligibility_7_6_2026.pdf"
+
+# LA County DPSS retired its old ePolicy host; the domain no longer resolves
+# (NXDOMAIN on 2026-12-03). CalWORKs policy now lives on my.dpss.lacounty.gov.
+[[dead]]
+prefix = "http://epolicy.dpss.lacounty.gov/"
+verified = "2026-12-03"
+replacement = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/income/income-definitions.html"
+
+[[dead]]
+prefix = "https://epolicy.dpss.lacounty.gov/"
+verified = "2026-12-03"
+replacement = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/calworks/income/income-definitions.html"

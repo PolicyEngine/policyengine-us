@@ -1,4 +1,4 @@
-# Elected Montana income tax before refundable credits (Form 2 line 20) at the
+# Elected Montana income tax before refundable credits (2021 Form 2 line 20) at the
 # tax-unit level. While married-filing-separately-on-same-return (status 2a) is
 # allowed it is the smaller of the separate (indiv) and joint computations;
 # after that option is repealed (2024) it is always the joint computation.
@@ -36,3 +36,77 @@
     # Status 2a is repealed, so the joint computation is used regardless of the
     # (lower) separate value: 3_500.
     mt_income_tax_before_refundable_credits_unit: 3_500
+
+- name: Montana honors a supplied separate election in the last year of status 2a
+  period: 2023
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        mt_refundable_credits: 10
+        mt_income_tax_before_refundable_credits_indiv: 600
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        mt_refundable_credits: 0
+        mt_income_tax_before_refundable_credits_indiv: 500
+    tax_units:
+      couple:
+        members: [head, spouse]
+        mt_files_separately: true
+        mt_income_tax_before_refundable_credits_joint: 1000
+    households:
+      home: {members: [head, spouse], state_code: MT}
+  output:
+    # The supplied election controls even though 600 + 500 > 1,000.
+    # The two columns total 1,100 before the 10 credit.
+    mt_income_tax_before_refundable_credits_unit: 1100
+    mt_income_tax: 1090
+    state_income_tax: 1090
+    household_state_income_tax: 1090
+
+- name: Montana ignores separate elections after status 2a ends for both households
+  period: 2024
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        mt_refundable_credits: 10
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        mt_refundable_credits: 0
+      other_head:
+        age: 45
+        is_tax_unit_head: true
+        mt_refundable_credits: 20
+        mt_income_tax_before_refundable_credits_indiv: 400
+      other_spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        mt_refundable_credits: 0
+        mt_income_tax_before_refundable_credits_indiv: 300
+    tax_units:
+      first:
+        members: [head, spouse]
+        mt_files_separately: true
+        mt_income_tax_before_refundable_credits_joint: 1000
+      second:
+        members: [other_head, other_spouse]
+        mt_files_separately: false
+        mt_income_tax_before_refundable_credits_joint: 800
+    households:
+      first_home: {members: [head, spouse], state_code: MT}
+      second_home: {members: [other_head, other_spouse], state_code: MT}
+  output:
+    # SB 399 and 2024 Form 2 instructions p. 13 require federal status.
+    # Only the ordinary column applies: 1,000 - 10 = 990 and 800 - 20 = 780.
+    mt_income_tax_before_refundable_credits_unit: [1000, 800]
+    mt_income_tax: [990, 780]
+    state_income_tax: [990, 780]
+    household_state_income_tax: [990, 780]
+    # The rebate base shares ordinary liability equally, even when read
+    # outside the rebate year: 1,000 / 2 = 500 and 800 / 2 = 400.
+    mt_income_tax_before_2021_rebate: [500, 500, 400, 400]

@@ -1,0 +1,17 @@
+description: Ohio subtracts the general income disregard from Supplemental Security Income under the Residential State Supplement program, if this is true.
+values:
+  2016-01-01: false
+  2016-08-01: true
+  2018-06-01: false
+
+metadata:
+  unit: bool
+  period: month
+  label: Ohio RSS general disregard covers SSI
+  reference:
+    - title: Ohio Administrative Code 5160:1-5-01, January 2016 edition
+      href: https://web.archive.org/web/20160609075846/http://codes.ohio.gov:80/oac/5160:1-5-01
+    - title: Ohio Administrative Code 5160:1-5-01(E)(6), August 2016 edition
+      href: https://web.archive.org/web/20160904235325/http://codes.ohio.gov:80/oac/5160:1-5-01v1
+    - title: Ohio Administrative Code 5160:1-5-01, June 2018 edition
+      href: https://web.archive.org/web/20180922102707/http://codes.ohio.gov:80/oac/5160:1-5-01

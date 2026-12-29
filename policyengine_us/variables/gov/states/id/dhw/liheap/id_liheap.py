@@ -12,6 +12,9 @@ class id_liheap(Variable):
         # PDF pages 1-2
         "https://liheapch.acf.gov/docs/2026/benefits-matricies/ID_BenefitMatrix_Heating_2026.pdf#page=1",
         "https://liheapch.acf.gov/docs/2026/state-plans/ID_Plan_2026.pdf#page=9",
+        # Section 2.3 and IDAPA 16.03.08.200.07: heat paid through rent.
+        "https://liheapch.acf.gov/docs/2027/state-plans/ID_Plan_2027.pdf#page=9",
+        "https://adminrules.idaho.gov/rules/current/16/160308.pdf#page=5",
     )
 
     def formula(spm_unit, period, parameters):
@@ -87,4 +90,8 @@ class id_liheap(Variable):
         target_bonus = spm_unit.any(vulnerable & qualified) * p.target_bonus.amount
         # The chart's $122 minimum and $1,285 maximum are its own lowest and
         # highest amounts, so no separate limits apply.
-        return where(heat_in_rent, p.rent, chart_amount) + target_bonus
+        # FY2025 paid every heat-in-rent household the chart's rent column.
+        # From FY2026 the chart has no rent column; renters paying heat as a
+        # designated portion of rent receive the fuel and area amount.
+        rent_column = heat_in_rent & (p.rent > 0)
+        return where(rent_column, p.rent, chart_amount) + target_bonus

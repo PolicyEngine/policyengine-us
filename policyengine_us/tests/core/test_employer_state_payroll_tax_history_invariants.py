@@ -5,10 +5,13 @@ agencies published, from the sources cited in each parameter file, so these
 tests compare the model with those publications and not with its own
 parameters. Where new employers take their industry's rate, the tables hold the
 state's new-employer rule applied to the statewide averages that its agencies
-or the U.S. Department of Labor published. Oklahoma's 2026 wage base applies
-the 41.25% share that Senate Bill 911 set to the average annual wage that the
-Oklahoma Employment Security Commission published, which gives $24,200; the
-Commission lists $25,000, the share that applied before the act.
+or the U.S. Department of Labor published. Minnesota publishes the rates it
+assigns by industry, so its table holds the lowest of them, the most common
+outside construction, with the base tax rate and additional assessment.
+Oklahoma's 2026 wage base applies the 41.25% share that Senate Bill 911 set to
+the average annual wage that the Oklahoma Employment Security Commission
+published, which gives $24,200; the Commission lists $25,000, the share that
+applied before the act.
 
 Three tests run without a simulation:
 
@@ -16,8 +19,10 @@ Three tests run without a simulation:
    default rate and taxable wage base equal the published value for that
    month, and so do New Jersey's employer TDI and workforce fund rates, Rhode
    Island's Job Development Fund rate and 2019 adjustment, and Alaska's
-   employee contribution rate. Alaska and Minnesota have published pre-2018
-   wage bases. Other wage bases use their January 2018 values in 2015–2017.
+   employee contribution rate. Alaska, Hawaii, Minnesota, New Jersey and
+   Rhode Island have published pre-2018 wage bases. Alaska, Hawaii, Minnesota
+   and Rhode Island also have pre-2018 employer rates. Histories without published
+   pre-2018 entries use their January 2018 values in 2015–2017.
 2. Dates: rates applied by calendar quarter begin at quarter starts. The
    Georgia rate at initial coverage is selected by month and starts on a
    month boundary.
@@ -325,15 +330,15 @@ PUBLISHED_SUTA = {
         2026: (0.027, 9_000),
     },
     "MN": {
-        2018: (0.0116, 32_000),
-        2019: (0.0111, 34_000),
-        2020: (0.0107, 35_000),
-        2021: (0.0109, 35_000),
-        2022: (0.01, 38_000),
-        2023: (0.01, 40_000),
-        2024: (0.01, 42_000),
-        2025: (0.0105, 43_000),
-        2026: (0.0153, 44_000),
+        2018: (0.011, 32_000),
+        2019: (0.011, 34_000),
+        2020: (0.011, 35_000),
+        2021: (0.011, 35_000),
+        2022: (0.011, 38_000),
+        2023: (0.011, 40_000),
+        2024: (0.011, 42_000),
+        2025: (0.0147, 43_000),
+        2026: (0.01596, 44_000),
     },
     "MO": {
         2018: (0.02511, 12_500),
@@ -657,10 +662,30 @@ PUBLISHED_SUTA = {
 }
 # END PUBLISHED_SUTA
 
-# Alaska actuarial study table 1.3 and DEED history of tax rate factors.
+# Alaska actuarial study Table 1.3, Hawaii DLIR trust fund evaluation
+# Appendix B, Minnesota DEED history of tax rate factors, New Jersey's rate
+# information and the U.S. Department of Labor's January 2015–2017 reports
+# for Rhode Island (page 4 in each edition).
 PRE_2018_WAGE_BASE = {
     "AK": {2015: 38_700, 2016: 39_700, 2017: 39_800},
+    "HI": {2015: 40_900, 2016: 42_200, 2017: 44_000},
     "MN": {2015: 30_000, 2016: 31_000, 2017: 32_000},
+    "NJ": {2015: 32_000, 2016: 32_600, 2017: 33_500},
+    "RI": {2015: 21_200, 2016: 22_000, 2017: 22_400},
+}
+# Alaska actuarial study Table 1.3 gives the 2015–2017 average employer rates.
+# Hawaii's new employers use the .0000 reserve ratio rate on schedule D in
+# 2015 and schedule C in 2016 and 2017 (HRS 383-66(a)(2) and 383-68(d)).
+# Rhode Island Division of Taxation, Q1 2016 (p. 5) and Q1 2017 (p. 7),
+# publishes the new-employer rates separately from the Job Development Fund.
+# Minnesota assigned one general new-employer rate through 2017, from the U.S.
+# Department of Labor's Significant Provisions (July 2015 and July 2017) and
+# its 2016 tax measures report, which gives one decimal place.
+PRE_2018_RATE = {
+    "AK": {2015: 0.0153, 2016: 0.0128, 2017: 0.0101},
+    "HI": {2015: 0.03, 2016: 0.024, 2017: 0.024},
+    "MN": {2015: 0.0186, 2016: 0.014, 2017: 0.0164},
+    "RI": {2015: 0.0274, 2016: 0.0227, 2017: 0.0183},
 }
 
 # New Jersey Department of Labor and Workforce Development, rate information:
@@ -697,7 +722,7 @@ def _published(code, year):
 
 
 def _quarterly_rates(code, year):
-    rate, _ = _published(code, year)
+    rate = PRE_2018_RATE.get(code, {}).get(year, _published(code, year)[0])
     return rate if isinstance(rate, tuple) else (rate,) * 4
 
 
@@ -717,10 +742,9 @@ def _rate_in_month(code, year, month):
     # Georgia SB 160 applies to employers first covered from May 2023.
     if code == "GA" and year == 2023 and month >= 5:
         return 0.0264
-    if year < FIRST_PUBLISHED_YEAR:
-        # Backdating copies the first stored value to earlier years.
-        return _quarterly_rates(code, FIRST_PUBLISHED_YEAR)[0]
-    return _quarterly_rates(code, year)[(month - 1) // 3]
+    # Use the January 2018 rate where the earlier history has no dated rate.
+    quarter = (month - 1) // 3 if year >= FIRST_PUBLISHED_YEAR else 0
+    return _quarterly_rates(code, year)[quarter]
 
 
 def _wage_base(code, year):
@@ -804,15 +828,32 @@ MINIMUM_NEW_EMPLOYER_RATE = {
 NM_MAXIMUM_NEW_EMPLOYER_RATE = Decimal("5.4")
 # Statewide averages in percent, 2018 to 2026, as each parameter file cites
 # them: the U.S. Department of Labor's average employer contribution rates on
-# taxable wages for Louisiana, Minnesota and New Mexico (its estimates for
-# 2026), and the Montana Department of Labor and Industry's average for the
-# rate schedule in effect.
+# taxable wages for Louisiana and New Mexico (its estimates for 2026), and the
+# Montana Department of Labor and Industry's average for the rate schedule in
+# effect.
 STATEWIDE_AVERAGE_RATE = {
     "LA": ("1.54", "1.44", "1.31", "1.28", "1.33", "1.29", "1.30", "1.23", "1.25"),
-    "MN": ("1.16", "1.11", "1.07", "1.09", "0.97", "0.91", "0.90", "0.92", "1.53"),
     "MT": ("1.32", "1.12", "1.12", "1.12", "1.12", "1.12", "1.12", "1.12", "0.95"),
     "NM": ("0.90", "0.81", "0.73", "0.76", "0.73", "0.85", "0.87", "0.93", "0.99"),
 }
+# Minnesota's lowest published industry rate, which is also the most common
+# outside construction, and its base tax rate and additional assessment
+# (percent), 2018 to 2026, from the Department of Employment and Economic
+# Development's new-employer rates, February 2025 slides and histories of tax
+# rate factors and assessments. The 4% special assessment on 2021 taxes is left
+# out, as in the model.
+MN_LOWEST_INDUSTRY_RATE = Decimal("1.00")
+MN_BASE_RATE_AND_ADDITIONAL_ASSESSMENT = (
+    ("0.10", "0"),
+    ("0.10", "0"),
+    ("0.10", "0"),
+    ("0.10", "0"),
+    ("0.10", "0"),
+    ("0.10", "0"),
+    ("0.10", "0"),
+    ("0.40", "5"),
+    ("0.40", "14"),
+)
 # Utah's reserve factor and social contribution rate (percent), from the
 # Department of Workforce Services. Utah Code 35A-4-303(5)(b) sets a new
 # employer's basic rate at the greater of its industry's benefit cost rate and
@@ -879,10 +920,16 @@ INDUSTRY_RATE_CODES = ("LA", "MN", "MT", "NM", "UT", "WA", "WY")
 
 
 def _new_employer_rate(code, year):
-    # The state's new-employer rule applied to the statewide average, in
-    # percent.
+    # The state's new-employer rule applied to the statewide average, or for
+    # Minnesota to its lowest published industry rate, in percent.
     i = year - FIRST_PUBLISHED_YEAR
     minimum = MINIMUM_NEW_EMPLOYER_RATE[code]
+    if code == "MN":
+        # The industry rate plus the base tax rate, times one plus the
+        # additional assessment (Minn. Stat. 268.051, subds. 2 and 5).
+        base, assessment = map(Decimal, MN_BASE_RATE_AND_ADDITIONAL_ASSESSMENT[i])
+        rate = (MN_LOWEST_INDUSTRY_RATE + base) * (1 + assessment / 100)
+        return max(minimum, rate)
     if code == "UT":
         # The 1% basic rate times the reserve factor, to 0.01 point, plus the
         # social rate, to 0.1 point, disregarding any remaining fraction (Utah
@@ -908,9 +955,6 @@ def _new_employer_rate(code, year):
         assert 0 <= factors <= WY_MAXIMUM_ADJUSTMENT_FACTORS, year
         return minimum + factors
     rate = max(minimum, Decimal(STATEWIDE_AVERAGE_RATE[code][i]))
-    if code == "MN" and year == 2025:
-        # DEED assesses 5% of the 2025 UI contribution.
-        rate *= Decimal("1.05")
     return min(rate, NM_MAXIMUM_NEW_EMPLOYER_RATE) if code == "NM" else rate
 
 

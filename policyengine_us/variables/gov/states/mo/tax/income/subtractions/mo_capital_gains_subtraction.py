@@ -33,9 +33,12 @@ class mo_capital_gains_subtraction(Variable):
         # source also respects capital_gains supplied directly to AGI.
         person = tax_unit.members
         not_dependent = ~person("is_tax_unit_dependent", period)
-        own_gains = person("capital_gains", period) + max_(
-            0, person("non_sch_d_capital_gains", period)
-        )
+        own_gains = person("capital_gains", period)
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform repealed the loss deduction, so federal AGI includes
+            # each filer's gains with no loss taken off (irs_gross_income).
+            own_gains = max_(0, own_gains)
+        own_gains = own_gains + max_(0, person("non_sch_d_capital_gains", period))
         # A federal net capital loss stays negative after the loss limit,
         # so that limit cannot affect Missouri's positive-gain subtraction.
         federally_reported_capital_gains = max_(

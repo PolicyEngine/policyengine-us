@@ -21,7 +21,7 @@ class section_199a_net_capital_gain(Variable):
     reference = [
         dict(
             title="26 U.S. Code § 199A(a)(2)(B)",
-            href="https://www.law.cornell.edu/uscode/text/26/199A#a_2_B",
+            href="https://uscode.house.gov/us/usc/t26/s199A/#a-2-B",
         ),
         dict(
             title="26 CFR § 1.199A-1(b)(3)",
@@ -29,7 +29,7 @@ class section_199a_net_capital_gain(Variable):
         ),
         dict(
             title="26 U.S. Code § 1222(11)",
-            href="https://www.law.cornell.edu/uscode/text/26/1222#11",
+            href="https://uscode.house.gov/us/usc/t26/s1222/#11",
         ),
         dict(
             title="2025 Instructions for Form 8995, line 12",

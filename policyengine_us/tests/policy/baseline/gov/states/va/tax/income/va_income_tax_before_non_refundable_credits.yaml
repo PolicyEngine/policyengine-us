@@ -1,6 +1,7 @@
 - name: VA income tax rates - taxable income not exceeding $3000
   period: 2022
   input:
+    state_code: VA
     va_taxable_income: 2_000
     va_must_file: true
   output:
@@ -10,6 +11,7 @@
 - name: VA income tax rates - taxable income from $3,001 to $5,000
   period: 2022
   input:
+    state_code: VA
     va_taxable_income: 4_000
     va_must_file: true
   output:
@@ -19,6 +21,7 @@
 - name: VA income tax rates - taxable income from $5,001 to $17,000
   period: 2022
   input:
+    state_code: VA
     va_taxable_income: 10_000
     va_must_file: true
   output:
@@ -28,6 +31,7 @@
 - name: VA income tax rates - taxable income for income over $17,000
   period: 2022
   input:
+    state_code: VA
     va_taxable_income: 20_000
     va_must_file: true
   output:
@@ -38,6 +42,7 @@
 - name: VA income tax rates - taxable income of 30,000
   period: 2022
   input:
+    state_code: VA
     va_taxable_income: 30_000
     va_must_file: true
   output:
@@ -46,6 +51,7 @@
 - name: VA does not need to file
   period: 2022
   input:
+    state_code: VA
     va_taxable_income: 30_000
     va_must_file: false
   output:

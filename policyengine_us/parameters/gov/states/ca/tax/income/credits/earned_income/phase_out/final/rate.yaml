@@ -1,0 +1,59 @@
+description: California phases out the final part of the CalEITC at this percentage, based on the number of children.
+metadata:
+  type: single_amount
+  threshold_unit: child
+  amount_unit: /1
+  label: CalEITC final phase-out rate
+  reference:
+    - title: California Revenue and Taxation Code 17052(o)(1), (o)(3)(B) and (o)(4)(B)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052
+    - title: California Form 3514 instructions (2019), Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2019/2019-3514-instructions.html
+    - title: California Form 3514 instructions (2020), Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2020/2020-3514-instructions.html
+    - title: California Form 3514 instructions (2021), Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2021/2021-3514-instructions.html
+    - title: California Form 3514 instructions (2022), Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2022/2022-3514-instructions.html
+    - title: 2025 California Earned Income Tax Credit Booklet, Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html
+    - title: 2026 California Earned Income Tax Credit Booklet, Earned Income Tax Credit Table
+      href: https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html
+# R&TC 17052(o)(1) prints the 2019 percentages. Under (o)(3)(B) the Franchise Tax
+# Board recalculated them for 2020 through 2022, the year in which the minimum
+# wage reached $15, so that the credit is zero at $30,000 of earned income. Under
+# (o)(4)(B) the 2022 percentages apply to every later year: they are not indexed.
+# The instructions print the resulting table, not the percentages. These are the
+# final phase-out's starting credit / 0.85 / ($30,000 - its earned income amount),
+# rounded to two decimals. They give each year's table except for three bands
+# on the 2020 web page that do not fit their neighbors. For one child and
+# $13,014 of earnings the page prints $454 and the rates give $424.28.
+brackets:
+  - threshold:
+      2019-01-01: 0
+    amount:
+      2019-01-01: 0.0092
+      2020-01-01: 0.0093
+      2021-01-01: 0.0098
+      2022-01-01: 0.0108
+  - threshold:
+      2019-01-01: 1
+    amount:
+      2019-01-01: 0.0288
+      2020-01-01: 0.0294
+      2021-01-01: 0.0314
+      2022-01-01: 0.0354
+  - threshold:
+      2019-01-01: 2
+    amount:
+      2019-01-01: 0.0375
+      2020-01-01: 0.0385
+      2021-01-01: 0.0419
+      2022-01-01: 0.0494
+  - threshold:
+      2019-01-01: 3
+    amount:
+      2019-01-01: 0.0378
+      2020-01-01: 0.0389
+      2021-01-01: 0.0424
+      2022-01-01: 0.0501
