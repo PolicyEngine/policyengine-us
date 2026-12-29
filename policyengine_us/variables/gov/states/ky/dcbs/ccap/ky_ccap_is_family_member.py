@@ -26,18 +26,20 @@ class ky_ccap_is_family_member(Variable):
         # Retain the ordinary child roster when no caregiver is known,
         # including protective-services cases without an adult on the return.
         family = linked | person.tax_unit.any(carer) | ~person.spm_unit.any(carer)
-        # A caregiver's 18-year-old dependent still counts for size,
-        # without adding a caregiver's income or work requirement.
         # MS 3570 includes children at home until their 19th birthday.
+        # Use tax dependency only to infer the relationship without IDs.
         filer = person("is_tax_unit_head_or_spouse", period.this_year)
         on_caretaker_return = person.tax_unit.any(carer & filer)
         older_dependent = (
             (age >= 18)
             & (age < 19)
-            & person("is_tax_unit_dependent", period.this_year)
             & (
                 linked
-                | (~has_parent_ids(person, period.this_year) & on_caretaker_return)
+                | (
+                    person("is_tax_unit_dependent", period.this_year)
+                    & ~has_parent_ids(person, period.this_year)
+                    & on_caretaker_return
+                )
             )
         )
         dependent = ((age < 18) | child | older_dependent) & family
