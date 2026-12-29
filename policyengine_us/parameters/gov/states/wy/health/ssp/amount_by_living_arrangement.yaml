@@ -1,0 +1,32 @@
+description: Wyoming provides these monthly amounts per recipient by living arrangement and couple status under the State Supplemental Payment program before July 2021.
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Wyoming SSP amount by living arrangement before July 2021
+  breakdown:
+    - [OWN_HOUSEHOLD, ANOTHER_PERSONS_HOUSEHOLD]
+    - [INDIVIDUAL, COUPLE_MEMBER]
+  reference:
+    - title: "2016 Wyoming Budget Act SF0001, Section 049, footnote 2(a) #page 19-20"
+      href: https://wyoleg.gov/2016/Chapter/SF0001.PDF#page=19
+    - title: "2018 Wyoming Budget Act HB0001, Section 048, footnote 2(a) #page 18-19"
+      href: https://wyoleg.gov/2018/Enroll/HB0001.pdf#page=18
+    - title: 2020 Wyoming Budget Act SF0001, Section 048, footnote 2(a)
+      href: https://wyoleg.gov/2020/Enroll/SF0001.pdf#page=23
+    - title: 2021 Wyoming Supplemental Budget Act HB0001, Section 048, footnote 2
+      href: https://wyoleg.gov/2021/Enroll/HB0001.pdf#page=27
+    - title: Wyoming Eligibility Online Manual M1804, State Supplemental Payments
+      href: https://ecom.wyo.gov/m1800-other-programs/m1804-state-supplemental-payments
+
+OWN_HOUSEHOLD:
+  INDIVIDUAL:
+    2016-07-01: 25
+  COUPLE_MEMBER:
+    2016-07-01: 27.8
+
+ANOTHER_PERSONS_HOUSEHOLD:
+  INDIVIDUAL:
+    2016-07-01: 28.72
+  COUPLE_MEMBER:
+    2016-07-01: 30.57

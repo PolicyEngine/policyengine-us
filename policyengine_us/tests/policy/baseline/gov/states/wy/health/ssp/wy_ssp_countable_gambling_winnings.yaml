@@ -136,14 +136,14 @@
     wy_ssp_eligible: true
     wy_ssp: 20
 
-- name: Sole SSI pays the same across the manual's July 2021 date.
+- name: A sole SSI recipient moves to the flat Wyoming rate in July 2021.
   period: 2021-07
   input:
     state_code: {2021: WY}
     age: {2021: 65}
   output:
-    # $0 of other income in both months. The model backdates M1804's $20.
-    wy_ssp: {2021-06: 20, 2021-07: 20}
+    # 2020 SF0001, Section 048, footnote 2(a)(i), then EOM M1804.
+    wy_ssp: {2021-06: 25, 2021-07: 20}
 
 - name: Cash counts on both sides of the September 2018 chapter date.
   period: 2018-09
