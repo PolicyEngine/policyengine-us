@@ -416,9 +416,22 @@
     people:
       p0:
         age: 35
-        employment_income_before_lsr:
-          2025: 30000
-          2026: 30000
+        tanf_gross_earned_income:
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
       p1:
         age: 5
       p2:
@@ -768,16 +781,41 @@
     people:
       pa0:
         age: 35
-        employment_income_before_lsr:
-          2025: 30000
-          2026: 30000
+        tanf_gross_earned_income:
+          2025-10: 2500
+          2025-11: 2500
+          2025-12: 2500
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
       pa1:
         age: 5
       pa2:
         age: 5
       pb0:
         age: 35
-        employment_income_before_lsr: 30000
+        tanf_gross_earned_income:
+          2026-01: 2500
+          2026-02: 2500
+          2026-03: 2500
+          2026-04: 2500
+          2026-05: 2500
+          2026-06: 2500
+          2026-07: 2500
+          2026-08: 2500
+          2026-09: 2500
+          2026-10: 2500
+          2026-11: 2500
+          2026-12: 2500
       pb1:
         age: 5
       pb2:
@@ -1096,6 +1134,6 @@
           2026: CT
   output:
     # April is the seventh month and the last one with pay: 2 x $893 + 9 x $915.
-    # The second family passed the $5,108 limit in November 2025. The others
+    # The second family passed the $5,109 limit in November 2025. The others
     # used up six months in December, and the last one has no pay this year.
     ct_tfa: [10021, 0, 0, 10936]

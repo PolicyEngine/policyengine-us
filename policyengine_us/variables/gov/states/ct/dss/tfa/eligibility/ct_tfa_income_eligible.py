@@ -23,13 +23,20 @@ class ct_tfa_income_eligible(Variable):
         # A closed claim can only be tracked within the calendar year. A first
         # observed enrolled month need not have an observed application. The
         # consecutive months in CGS § 17b-112(d)(2) can start last year, if
-        # its months are entered.
+        # its months are entered. If the aid began in the look-back, a yearly
+        # amount can be pay from before it, so only pay by month counts.
         streak = np.zeros(spm_unit.count, dtype=int)
         terminated = np.zeros(spm_unit.count, dtype=bool)
         months = parameters(
             period
         ).gov.states.ct.dss.tfa.income.recipient.disregard_months
         start = 1 - period.start.month - int(months) if months else 0
+        began = np.zeros(spm_unit.count, dtype=bool)
+        before = began
+        if start:
+            earlier = period.offset(start - 1)
+            state = spm_unit.household("state_code", earlier.this_year)
+            before = spm_unit("is_tanf_enrolled", earlier) & (state == StateCode.CT)
         for offset in range(start, 1):
             month = period.offset(offset)
             p = parameters(month).gov.states.ct.dss.tfa
@@ -37,6 +44,8 @@ class ct_tfa_income_eligible(Variable):
             # The family can have lived in another state last year.
             state = spm_unit.household("state_code", month.this_year)
             enrolled = spm_unit("is_tanf_enrolled", month) & (state == StateCode.CT)
+            began = enrolled & (began | ~before)
+            before = enrolled
             if offset and not np.any(enrolled | terminated):
                 streak.fill(0)
                 continue
@@ -73,6 +82,12 @@ class ct_tfa_income_eligible(Variable):
                 used_up = recipient.disregard_months + 1
                 over_limit = enrolled & (gross > limit)
                 streak = where(over_limit, max_(streak, used_up), streak)
+                if month.start.year < period.start.year and np.any(began):
+                    by_month = entered(
+                        spm_unit.members, "tanf_gross_earned_income", month
+                    )
+                    known = by_month is not False and spm_unit.any(by_month)
+                    streak = where(began & ~np.asarray(known), 0, streak)
                 if month.start.year == period.start.year:
                     terminated = (terminated & ~qualifies) | (streak >= used_up)
                 continuing &= ~terminated
