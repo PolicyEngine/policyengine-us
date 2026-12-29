@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_acti
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     PARENT_AGE_GAP,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -52,6 +55,11 @@ class dc_ccsp_child_income_test_waived(Variable):
         # A teen filer may be an unnamed second parent. Keep the waiver
         # only if a child in care has an open parent slot and fits the age gap.
         uncertain = filer & ~caregiver & is_teen_parent
+        if uncertain.any():
+            # Only an explicit no rules out a filer. Core also fills blanks with false.
+            entries = entered_values(person, "dc_ccsp_caregiver", period)
+            if entries is not None:
+                uncertain &= np.array([value is None for value in entries])
         possible = np.zeros(person.count, dtype=bool)
         if uncertain.any():
             year = period.this_year
