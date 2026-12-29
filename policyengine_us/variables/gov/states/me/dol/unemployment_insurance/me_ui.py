@@ -209,9 +209,10 @@ class me_ui(Variable):
     The maximum weekly benefit amount and the requalification test use that
     date. The children's allowance uses it for the weeks in which only one
     filer is paid and for the terms in 2021 (see me_ui_dependent_allowance).
-    Zero or a blank keeps January 1. Enter only the remaining weeks in
-    weeks_unemployed, including any modeled waiting week. Enter zero if the
-    claim is exhausted.
+    Zero or a blank keeps January 1. For a continuing claim, me_ui_paid_weeks
+    deducts the modeled waiting week even if it was served last year. Enter
+    eleven weeks in weeks_unemployed for ten paid weeks remaining. This does
+    not require serving another waiting week. Enter zero if exhausted.
     A claim whose filing day keeps the result of January 1 is paid at January 1's
     maximum. The other filer's claim is paid at the maximum of its own day. A
     continuing partial claim that is paid at January 1's maximum keeps a January 1

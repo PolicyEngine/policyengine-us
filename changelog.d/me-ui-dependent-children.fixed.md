@@ -1,0 +1,3 @@
+Maine unemployment insurance now counts a stepchild who shares a marital unit with two separately filing spouses and a dependent adult child who meets the incapacity and support conditions without attending school. At $25 per paid week, the examples gain $625 over 25 weeks and $475 over 19 weeks, respectively.
+
+For a continuing claim with ten paid weeks left, enter eleven weeks even if the waiting week was served last year. Entering ten costs $425 in the example. The claim can start on the Sunday of the filing week or, for some mailed claims, the preceding Sunday, so the start alone cannot show which side of June 1 the filing fell on.
