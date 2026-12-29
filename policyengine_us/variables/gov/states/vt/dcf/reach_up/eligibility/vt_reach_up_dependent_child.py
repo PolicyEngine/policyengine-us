@@ -1,9 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.eligibility.vt_reach_up_lives_with_caretaker import (
-    vt_reach_up_lives_with_caretaker,
+    caretaker_relationship,
 )
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.eligibility.vt_reach_up_full_time_secondary_student import (
-    vt_reach_up_full_time_secondary_student,
+    secondary_attendance,
 )
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
     resolved,
@@ -46,12 +46,12 @@ def _qualifies(person, period, child_limit, student_limit):
         person,
         period,
         "vt_reach_up_full_time_secondary_student",
-        vt_reach_up_full_time_secondary_student.formula,
+        secondary_attendance,
     )
     qualifies = ((age < student_limit) & (on_time | delayed)) | (birthday & delayed)
     return resolved(
         person,
         period,
         "vt_reach_up_lives_with_caretaker",
-        vt_reach_up_lives_with_caretaker.formula,
+        caretaker_relationship,
     ) & (minor | (student & qualifies))

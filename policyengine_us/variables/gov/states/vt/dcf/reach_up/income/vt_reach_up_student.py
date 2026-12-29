@@ -1,9 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as to_period
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.variables.household.demographic.person.is_in_k12_school import (
-    is_in_k12_school,
-)
 
 
 def entered(entity, name, period):
@@ -54,7 +51,7 @@ def resolved(person, period, name, fallback):
     mask = entered(person, name, period)
     if np.all(mask):
         return value
-    return where(mask, value, fallback(person, period, None))
+    return where(mask, value, fallback(person, period))
 
 
 class vt_reach_up_student(Variable):
@@ -71,20 +68,30 @@ class vt_reach_up_student(Variable):
     reference = "https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=78"
 
     def formula(person, period, parameters):
-        year = period.this_year
-        # An explicit part-time pupil qualifies. An age-based K-12 guess
-        # cannot override a reported end to full-time attendance.
-        k12 = resolved(person, year, "is_in_k12_school", is_in_k12_school.formula)
-        full_time = where(
-            entered(person, "is_full_time_student", year),
-            person("is_full_time_student", year),
-            k12 | person("is_full_time_college_student", year),
-        )
-        return (
-            full_time
-            | (entered(person, "is_in_k12_school", year) & k12)
-            | person("is_in_secondary_school", year)
-            | person("four_year_college_student", year)
-            | person("is_part_time_college_student", year)
-            | person("technical_institution_student", year)
-        )
+        return annual_enrollment(person, period)
+
+
+def _assumed_k12(person, year):
+    # Match is_in_k12_school's age imputation for missing rows in a mixed array.
+    age = person("age", year)
+    return (age >= 5) & (age <= 17)
+
+
+def annual_enrollment(person, period):
+    year = period.this_year
+    # An explicit part-time pupil qualifies. An age-based K-12 guess
+    # cannot override a reported end to full-time attendance.
+    k12 = resolved(person, year, "is_in_k12_school", _assumed_k12)
+    full_time = where(
+        entered(person, "is_full_time_student", year),
+        person("is_full_time_student", year),
+        k12 | person("is_full_time_college_student", year),
+    )
+    return (
+        full_time
+        | (entered(person, "is_in_k12_school", year) & k12)
+        | person("is_in_secondary_school", year)
+        | person("four_year_college_student", year)
+        | person("is_part_time_college_student", year)
+        | person("technical_institution_student", year)
+    )

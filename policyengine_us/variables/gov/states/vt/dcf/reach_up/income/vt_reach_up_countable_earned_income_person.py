@@ -1,10 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.eligibility.vt_reach_up_full_time_secondary_student import (
-    vt_reach_up_full_time_secondary_student,
+    secondary_attendance,
 )
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_student import (
     resolved,
-    vt_reach_up_student,
+    annual_enrollment,
 )
 
 
@@ -30,12 +30,12 @@ class vt_reach_up_countable_earned_income_person(Variable):
         gross_earned = person("tanf_gross_earned_income", period)
         # Entered full-time attendance makes a student, whatever the student input says.
         student = resolved(
-            person, period, "vt_reach_up_student", vt_reach_up_student.formula
+            person, period, "vt_reach_up_student", annual_enrollment
         ) | resolved(
             person,
             period,
             "vt_reach_up_full_time_secondary_student",
-            vt_reach_up_full_time_secondary_student.formula,
+            secondary_attendance,
         )
         dependent_child = person("vt_reach_up_dependent_child", period)
         gross_earned = where(dependent_child & student, 0, gross_earned)
