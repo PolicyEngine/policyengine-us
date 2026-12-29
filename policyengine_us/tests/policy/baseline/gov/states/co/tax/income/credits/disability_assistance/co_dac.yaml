@@ -289,3 +289,91 @@
   output:
     co_ptc_rebate: 600
     co_dac: 0
+
+# C.R.S. §§ 39-31-101 and 39-31-104.5(6). At $9,000 the property grant
+# is min($600, cap after phase-out) plus $0 heat. The cap exceeds $600.
+# The first DAC band pays $1,200.
+- name: Only a qualified election displaces the rebate in each household
+  period: 2025
+  input:
+    state_code: [CO, CO, CO, CO, CO, CO, CO]
+    age: [66, 66, 66, 66, 66, 50, 66]
+    filing_status: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    taxable_pension_income: [9_000, 9_000, 9_000, 9_000, 9_000, 9_000, 9_000]
+    real_estate_taxes: [600, 600, 600, 600, 600, 600, 600]
+    co_dac_disability_qualified: [false, true, false, true, true, true, false]
+    co_dac_resident_qualified: [false, false, true, true, true, true, false]
+    co_dac_elected: [true, true, true, true, false, false, false]
+  output:
+    co_ptc_rebate: [600, 600, 600, 0, 600, 0, 600]
+    co_dac: [0, 0, 0, 1_200, 0, 1_200, 0]
+
+- name: Omitted qualifications default to false and preserve the rebate
+  period: 2025
+  input:
+    state_code: CO
+    age: 66
+    taxable_pension_income: 9_000
+    real_estate_taxes: 600
+    co_dac_elected: true
+  output:
+    co_dac_disability_qualified: false
+    co_dac_resident_qualified: false
+    co_ptc_rebate: 600
+    co_dac: 0
+
+- name: Spouses cannot combine separate qualifications to elect the credit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 66
+        taxable_pension_income: 9_000
+        real_estate_taxes: 600
+        co_dac_disability_qualified: true
+      spouse:
+        age: 66
+        co_dac_resident_qualified: true
+      other:
+        age: 66
+        taxable_pension_income: 9_000
+        real_estate_taxes: 600
+        co_dac_disability_qualified: true
+        co_dac_resident_qualified: true
+    tax_units:
+      joint:
+        members: [head, spouse]
+        filing_status: JOINT
+        # The pension is their only income, with no SSI or Old Age Pension.
+        co_ptc_rebate_income: 9_000
+        co_dac_elected: true
+      single:
+        members: [other]
+        filing_status: SINGLE
+        co_dac_elected: true
+    households:
+      couple:
+        members: [head, spouse]
+        state_code: CO
+      unrelated:
+        members: [other]
+        state_code: CO
+  output:
+    co_dac_eligible_before_rebate: [false, true]
+    co_ptc_rebate: [600, 0]
+    co_dac: [0, 1_200]
+
+- name: Even a qualified senior cannot elect the credit in 2024
+  period: 2024
+  input:
+    state_code: CO
+    age: 66
+    taxable_pension_income: 9_000
+    real_estate_taxes: 600
+    co_dac_disability_qualified: true
+    co_dac_resident_qualified: true
+    co_dac_elected: true
+  output:
+    # The reduced cap still exceeds $600. Heat is $0 and the credit has yet to begin.
+    co_ptc_rebate: 600
+    co_dac: 0
