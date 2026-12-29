@@ -66,8 +66,13 @@ def gross_without_losses(person, period, name, sources, businesses):
     # Compare annual cents after restoring the monthly entry's own cents.
     entered = reported(person, name, period)
     if entered.any():
-        total = stored_cents(person(name, period)) * MONTHS_IN_YEAR
+        monthly = person(name, period)
+        total = stored_cents(monthly) * MONTHS_IN_YEAR
+        # Annual entries can split into fractional monthly cents. Compare
+        # that split at the precision in which Core stored the monthly share.
+        split = (gross / (100 * MONTHS_IN_YEAR)).astype(monthly.dtype)
+        matches = (total == gross) | (monthly == split)
         # A matching gross already omits losses. Net or ambiguous entries
         # retain the add-back. Enter sources alone to avoid ambiguity.
-        gross = where(entered & (total != gross), total - losses, gross)
+        gross = where(entered & ~matches, total - losses, gross)
     return gross / (100 * MONTHS_IN_YEAR)
