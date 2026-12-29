@@ -607,11 +607,11 @@
     ma_ccfa_activity_eligible:
       2026-12: [true, true, true, false, false, true]
     ma_ccfa_total_copay:
-      # Both continuing families retain the two-person chart after October:
-      # ($4,000 - $1,803) * 8.05% = $176.8585, including the February arrival.
-      # Fresh jobless cases use ($4,000 - $2,277) * 6.25% but fail activity.
-      2026-12: [176.8585, 490, 595, 107.6875, 107.6875, 176.8585]
-    ma_ccfa: [11048.72, 10735.58, 10630.58, 10125.58, 919.92, 11048.72]
+      # Only the first family keeps October's $176.8585 because $490 is higher.
+      # The February arrival lowers the last fee to ($4,000 - $2,277) × 6.25%.
+      2026-12: [176.8585, 490, 595, 107.6875, 107.6875, 107.6875]
+    # Last family gets $13,200 less $180.0785 + 8 × $119.193 + 3 × $107.6875.
+    ma_ccfa: [11048.72, 10735.58, 10630.58, 10125.58, 919.92, 11743.32]
 
 - name: An intervening decrease lowers the fee ceiling until renewal
   period: 2026

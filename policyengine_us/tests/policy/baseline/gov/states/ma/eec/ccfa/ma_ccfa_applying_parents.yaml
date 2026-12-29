@@ -316,3 +316,137 @@
   output:
     # Reversing the two households leaves each award unchanged.
     ma_ccfa: [8204.2, 9600]
+
+- name: A July arrival changes the size immediately at both income limits
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      idle_worker: {person_id: 1, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      idle_other: {person_id: 2, age: 37, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0, own_children_in_household: {2025: 0, 2026-07: 1}}
+      idle_child: {person_id: 3, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      working_worker: {person_id: 4, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      working_other: {person_id: 5, age: 37, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      working_child: {person_id: 6, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      higher_worker: {person_id: 7, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      higher_other: {person_id: 8, age: 37, employment_income_before_lsr: 60000, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      higher_child: {person_id: 9, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sep_below_worker: {person_id: 10, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      sep_below_other: {person_id: 11, age: 37, employment_income_before_lsr: 70487.88, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      sep_below_child: {person_id: 12, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sep_limit_worker: {person_id: 13, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      sep_limit_other: {person_id: 14, age: 37, employment_income_before_lsr: 70488, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      sep_limit_child: {person_id: 15, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      sep_above_worker: {person_id: 16, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      sep_above_other: {person_id: 17, age: 37, employment_income_before_lsr: 70488.12, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      sep_above_child: {person_id: 18, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      oct_below_worker: {person_id: 19, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      oct_below_other: {person_id: 20, age: 37, employment_income_before_lsr: 74627.88, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      oct_below_child: {person_id: 21, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      oct_limit_worker: {person_id: 22, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      oct_limit_other: {person_id: 23, age: 37, employment_income_before_lsr: 74628, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      oct_limit_child: {person_id: 24, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      oct_above_worker: {person_id: 25, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      oct_above_other: {person_id: 26, age: 37, employment_income_before_lsr: 74628.12, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      oct_above_child: {person_id: 27, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      undated_worker: {person_id: 28, age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      undated_other: {person_id: 29, age: 37, employment_income_before_lsr: 60000, weekly_hours_worked_before_lsr: 30, own_children_in_household: {2025: 0, 2026-07: 1}}
+      undated_child: {person_id: 30, age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+    marital_units:
+      idle_worker: {members: [idle_worker]}
+      idle_other: {members: [idle_other]}
+      idle_child: {members: [idle_child]}
+      working_worker: {members: [working_worker]}
+      working_other: {members: [working_other]}
+      working_child: {members: [working_child]}
+      higher_worker: {members: [higher_worker]}
+      higher_other: {members: [higher_other]}
+      higher_child: {members: [higher_child]}
+      sep_below_worker: {members: [sep_below_worker]}
+      sep_below_other: {members: [sep_below_other]}
+      sep_below_child: {members: [sep_below_child]}
+      sep_limit_worker: {members: [sep_limit_worker]}
+      sep_limit_other: {members: [sep_limit_other]}
+      sep_limit_child: {members: [sep_limit_child]}
+      sep_above_worker: {members: [sep_above_worker]}
+      sep_above_other: {members: [sep_above_other]}
+      sep_above_child: {members: [sep_above_child]}
+      oct_below_worker: {members: [oct_below_worker]}
+      oct_below_other: {members: [oct_below_other]}
+      oct_below_child: {members: [oct_below_child]}
+      oct_limit_worker: {members: [oct_limit_worker]}
+      oct_limit_other: {members: [oct_limit_other]}
+      oct_limit_child: {members: [oct_limit_child]}
+      oct_above_worker: {members: [oct_above_worker]}
+      oct_above_other: {members: [oct_above_other]}
+      oct_above_child: {members: [oct_above_child]}
+      undated_worker: {members: [undated_worker]}
+      undated_other: {members: [undated_other]}
+      undated_child: {members: [undated_child]}
+    tax_units:
+      idle: {members: [idle_worker, idle_child]}
+      idle_other: {members: [idle_other]}
+      working: {members: [working_worker, working_child]}
+      working_other: {members: [working_other]}
+      higher: {members: [higher_worker, higher_child]}
+      higher_other: {members: [higher_other]}
+      sep_below: {members: [sep_below_worker, sep_below_child]}
+      sep_below_other: {members: [sep_below_other]}
+      sep_limit: {members: [sep_limit_worker, sep_limit_child]}
+      sep_limit_other: {members: [sep_limit_other]}
+      sep_above: {members: [sep_above_worker, sep_above_child]}
+      sep_above_other: {members: [sep_above_other]}
+      oct_below: {members: [oct_below_worker, oct_below_child]}
+      oct_below_other: {members: [oct_below_other]}
+      oct_limit: {members: [oct_limit_worker, oct_limit_child]}
+      oct_limit_other: {members: [oct_limit_other]}
+      oct_above: {members: [oct_above_worker, oct_above_child]}
+      oct_above_other: {members: [oct_above_other]}
+      undated: {members: [undated_worker, undated_child]}
+      undated_other: {members: [undated_other]}
+    spm_units:
+      idle: {members: [idle_worker, idle_other, idle_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: &enrolled {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true},
+        ma_ccfa_authorization_date: &confirmed {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01', 2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01', 2026-09: '2026-01-01', 2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}}
+      working: {members: [working_worker, working_other, working_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled,
+        ma_ccfa_authorization_date: *confirmed}
+      higher: {members: [higher_worker, higher_other, higher_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled,
+        ma_ccfa_authorization_date: *confirmed}
+      sep_below: {members: [sep_below_worker, sep_below_other, sep_below_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled,
+        ma_ccfa_authorization_date: *confirmed}
+      sep_limit: {members: [sep_limit_worker, sep_limit_other, sep_limit_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled,
+        ma_ccfa_authorization_date: *confirmed}
+      sep_above: {members: [sep_above_worker, sep_above_other, sep_above_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled,
+        ma_ccfa_authorization_date: *confirmed}
+      oct_below: {members: [oct_below_worker, oct_below_other, oct_below_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled,
+        ma_ccfa_authorization_date: *confirmed}
+      oct_limit: {members: [oct_limit_worker, oct_limit_other, oct_limit_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled,
+        ma_ccfa_authorization_date: *confirmed}
+      oct_above: {members: [oct_above_worker, oct_above_other, oct_above_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled,
+        ma_ccfa_authorization_date: *confirmed}
+      undated: {members: [undated_worker, undated_other, undated_child], spm_unit_pre_subsidy_childcare_expenses: 9600,
+        ma_ccfa_enrolled: *enrolled}
+    households:
+      idle: {members: [idle_worker, idle_other, idle_child], state_code: MA}
+      working: {members: [working_worker, working_other, working_child], state_code: MA}
+      higher: {members: [higher_worker, higher_other, higher_child], state_code: MA}
+      sep_below: {members: [sep_below_worker, sep_below_other, sep_below_child], state_code: MA}
+      sep_limit: {members: [sep_limit_worker, sep_limit_other, sep_limit_child], state_code: MA}
+      sep_above: {members: [sep_above_worker, sep_above_other, sep_above_child], state_code: MA}
+      oct_below: {members: [oct_below_worker, oct_below_other, oct_below_child], state_code: MA}
+      oct_limit: {members: [oct_limit_worker, oct_limit_other, oct_limit_child], state_code: MA}
+      oct_above: {members: [oct_above_worker, oct_above_other, oct_above_child], state_code: MA}
+      undated: {members: [undated_worker, undated_other, undated_child], state_code: MA}
+  output:
+    # At $4,000 monthly, 6 × $619.9215 + 3 × $680.807 + 3 × $692.3125.
+    # Otherwise $619.9215 per eligible confirmed month. Test one cent
+    # either side of $9,874 through September and $10,219 from October.
+    ma_ccfa: [7838.89, 7439.06, 7439.06, 7439.06, 7439.06, 5579.29, 5579.29, 5579.29, 3719.53, 4739.53]
