@@ -1,3 +1,10 @@
+## [2.298.1] - 2026-12-29
+
+### Fixed
+
+- Pay Kansas TANF in whole dollars and withhold grants below the $10 minimum, except in a documented first month before August 18, 2017. Count withheld grants for WIC, Head Start, SNAP's exception for students and SNAP categorical eligibility when every included SNAP member receives TANF or SSI. Use Kansas's published shared-living standards for five or more people and when an SSI recipient lives with the family, and leave SSI recipients out of the assistance unit only in the months they receive SSI. Leave a parent, spouse or child without a qualifying immigration status out of the grant, count all of that person's income without deductions, and retain annual cents through the income tests and payment calculation. Without an entered parent ID, the head or spouse on a child's tax return counts as a parent, so a grandmother there with $4,800 of wages brings the family's yearly grant from $3,144 to $0, and an uncle alone with the child from $2,220 to $0.
+
+
 ## [2.298.0] - 2026-12-29
 
 ### Added
