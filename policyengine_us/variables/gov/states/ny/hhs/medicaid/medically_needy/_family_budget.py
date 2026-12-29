@@ -58,7 +58,7 @@ def family_budget(person, period, parameters):
         | (person("social_security_disability", period) > 0)
     )
     count_parents = child & ~pregnant & ~((age >= 18) & certified)
-    step = medicaid_step_parent_index(person, year)
+    step = medicaid_step_parent_index(person, year, spouse=spouse)
     supported = person("ny_medicaid_excess_income_stepparent_provides_support", period)
     linked = has_parent_ids(person, year)
     parent = unlinked_parent(person, year)
