@@ -10,7 +10,7 @@ def cents(amount):
     return np.rint(amount.astype(np.float64) * 100)
 
 
-def entered(entity, name, period):
+def entered(entity, name, period, *, named_month=False):
     """Keep sparse inputs local when Core fills the rest of an array with zeros."""
     sim = entity.simulation
     if not has_input_for_period(sim, name, period):
@@ -23,11 +23,13 @@ def entered(entity, name, period):
             value = row.get(name)
             if isinstance(value, dict):
                 return str(period) in value
-            return value is not None
+            return not named_month and value is not None
 
         explicit = np.array([supplied(row) for row in rows.values()])
         if explicit.size == values.size:
-            return explicit | (values != 0)
+            return explicit if named_month else explicit | (values != 0)
+    if named_month:
+        return False
     # Array-only inputs do not distinguish omitted rows from explicit zero.
     return (values != 0) | (values.size == 1)
 
@@ -45,6 +47,19 @@ def gross(person, period, sources, name):
 def earnings(person, period, parameters):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources.earned
     return gross(person, period, sources, "tanf_gross_earned_income")
+
+
+def documented_earnings(unit, period, parameters, earned):
+    """Every counted earner must have a record for this particular month."""
+    person = unit.members
+    dated = entered(person, "tanf_gross_earned_income", period, named_month=True)
+    if dated is False:
+        return np.zeros(unit.count, dtype=bool)
+    worker = earned != 0
+    for source in parameters(period).gov.hhs.tanf.cash.income.sources.earned:
+        worker |= person(source, period.this_year) != 0
+    counted = worker & person("ct_tfa_member", period)
+    return unit.any(counted & dated) & ~unit.any(counted & ~dated)
 
 
 def applicant_earnings(person, period, parameters):

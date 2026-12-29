@@ -1,0 +1,3 @@
+Connecticut TFA now counts documented pay when aid began in the last six months of the preceding year. For a September 2025 start, treating $30,000 as undated raises the example family's 2026 grant by $3,660, from $1,786 to $5,446. Enter each earner's `tanf_gross_earned_income` by month (including zeros) because even steady pay entered only as a yearly total leaves the dates uncertain and the grant an estimate.
+
+A documented closure now carries into January until the family meets the application test. For a family earning $2,500 each month from June through December 2025 and $2,000 each month in 2026, this reduces 2026 aid by $10,936 to $0.
