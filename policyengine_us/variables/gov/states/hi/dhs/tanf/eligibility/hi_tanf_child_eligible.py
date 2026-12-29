@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    full_time_student,
+    has_entry,
+)
 
 
 class hi_tanf_child_eligible(Variable):
@@ -23,10 +27,13 @@ class hi_tanf_child_eligible(Variable):
         year = period.this_year
         age = person("age_in_month", period)
         secondary = person("is_in_secondary_school", year)
+        full_time = full_time_student(person, period)
+        assumed_full_time = secondary & ~has_entry(
+            person, "is_full_time_student", period
+        )
         full_time_secondary = (
-            secondary & ~person("hi_tanf_part_time_secondary_student", year)
-        ) | (
-            person("is_full_time_student", year)
+            (assumed_full_time | full_time)
+            & ~person("hi_tanf_part_time_secondary_student", year)
             & (secondary | ~person("is_full_time_college_student", year))
         )
         eligible_age = (age < 18) | ((age < 19) & full_time_secondary)

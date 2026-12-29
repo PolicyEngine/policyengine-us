@@ -64,3 +64,45 @@ def test_parent_answer_only_applies_to_own_home():
     assert grants(siblings) == [0]
     assert grants(unspecified) == [9_408]
     assert grants(siblings, unspecified) == [0, 9_408]
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_partial_size_and_work_entries(reverse):
+    # Core fills missing array entries with zero. Neither the size nor the
+    # work answer entered for one household describes the other households.
+    homes = [
+        ({}, {}, 7_524),
+        ({}, {"spm_unit_size": 2}, 7_524),
+        ({"hi_tanf_work_eligible_person": False}, {}, 9_408),
+        ({"hi_tanf_work_exempt": True}, {}, 9_408),
+    ]
+    if reverse:
+        homes.reverse()
+    situation = {"people": {}, "spm_units": {}, "households": {}}
+    for i, (parent, unit, _) in enumerate(homes):
+        adult, child = f"adult{i}", f"child{i}"
+        situation["people"][adult] = {"age": 35, **parent}
+        situation["people"][child] = {"age": 8}
+        members = [adult, child]
+        situation["spm_units"][adult] = {"members": members, **unit}
+        situation["households"][adult] = {"members": members, "state_code": "HI"}
+    simulation = Simulation(situation=situation)
+    assert simulation.calculate("hi_tanf", 2026).tolist() == [
+        amount for _, _, amount in homes
+    ]
+
+
+def test_missing_full_time_answer_beside_explicit_answers():
+    def home(**school):
+        return [{"age": 35}, {"age": 18, **school}]
+
+    assert grants(
+        home(is_in_k12_school=True),
+        home(is_in_secondary_school=True, is_full_time_student=False),
+        home(is_full_time_college_student=True, is_full_time_student=True),
+        home(is_in_k12_school=True, hi_tanf_part_time_secondary_student=True),
+    ) == [7_524, 0, 0, 0]
+
+
+def test_two_person_grant_without_other_entries():
+    assert grants([{"age": 35}, {"age": 8}]) == [7_524]
