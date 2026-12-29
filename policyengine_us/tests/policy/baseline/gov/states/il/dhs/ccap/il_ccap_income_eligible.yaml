@@ -727,7 +727,7 @@
     # 45 CFR 96.85(b) gives 1.32 + 5 * 0.03 = 1.47 for eleven.
     # $122,136 * 1.47 * 0.85 = $152,608.932 a year, so $152,608.93 is the
     # last cent. It shares its stored 32-bit number with $152,608.94, and the
-    # formula reads the lower of two such cents.
+    # entered wage distinguishes them. A stored array alone uses the lower cent.
     il_ccap_income_eligible: [true, false]
 
 - name: July 2026 enrolled family of seven at and a cent above the limit with one wage above $131,072.
@@ -746,7 +746,7 @@
       above_home: {members: [above_parent1, above_parent2], state_code: {2026: IL}}
   output:
     # 12 * $12,253 = $147,036. The wages add up to $147,036 and $147,036.01.
-    # $131,104.90 shares its stored 32-bit number with $131,104.91.
+    # $131,104.90 shares storage with $131,104.91. The original entry settles it.
     il_ccap_income_eligible: [true, false]
 
 - name: July 2025 applicant family of four at and a cent above the limit with a tax-exempt pension.

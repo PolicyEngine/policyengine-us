@@ -1,19 +1,11 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_smi import (
     il_ccap_annual_smi,
 )
 from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income import (
     il_ccap_annual_countable_income,
+    yearly_amount,
 )
-
-
-def _yearly(spm_unit, period, parameters, variable, annual_amount):
-    """Use twelve times an entered month in cents, or the 64-bit annual amount."""
-    if has_input_for_period(spm_unit.simulation, variable, period):
-        month = spm_unit(variable, period).astype(np.float64)
-        return np.round(month, 2) * MONTHS_IN_YEAR
-    return annual_amount(spm_unit, period, parameters)
 
 
 class il_ccap_income_eligible(Variable):
@@ -37,7 +29,7 @@ class il_ccap_income_eligible(Variable):
         p = parameters(period).gov.states.il.dhs.ccap.income.income_limit
         # Compare yearly amounts in 64-bit. A stored month can be off by a
         # fraction of a cent, which moves a family at its limit above it.
-        countable_income = _yearly(
+        countable_income = yearly_amount(
             spm_unit,
             period,
             parameters,
@@ -54,7 +46,7 @@ class il_ccap_income_eligible(Variable):
             fpg = np.round(
                 spm_unit("il_ccap_fpg", period).astype(np.float64) * MONTHS_IN_YEAR, 2
             )
-            smi = _yearly(
+            smi = yearly_amount(
                 spm_unit, period, parameters, "il_ccap_smi", il_ccap_annual_smi
             )
             continuing_income_limit = where(

@@ -957,6 +957,175 @@
     # $3,968 a month gives six payments of $400 - $278.
     il_ccap: [0, 732]
 
+- name: Seven enrolled at the July limit.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 145535.98}
+      partner0: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1500.02}
+      baby0: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+    tax_units:
+      parent0: {members: [parent0, partner0, baby0]}
+    spm_units:
+      unit0: {members: [parent0, partner0, baby0], spm_unit_size: 7, il_ccap_enrolled: true}
+    households:
+      home0: {members: [parent0, partner0, baby0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # $145,535.98 + $1,500.02 = 12 * $12,253 below $147,040.65.
+    # Six months * (20 * $67 - $788).
+    il_ccap: 3312
+
+- name: Seven enrolled a cent above the July limit.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 145535.99}
+      partner0: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1500.02}
+      baby0: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+    tax_units:
+      parent0: {members: [parent0, partner0, baby0]}
+    spm_units:
+      unit0: {members: [parent0, partner0, baby0], spm_unit_size: 7, il_ccap_enrolled: true}
+    households:
+      home0: {members: [parent0, partner0, baby0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 0
+
+- name: Distinct wage entries sharing one stored number.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 145535.98}
+      partner0: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1500.02}
+      baby0: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      parent1: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 145535.99}
+      partner1: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1500.02}
+      baby1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+    tax_units:
+      parent0: {members: [parent0, partner0, baby0]}
+      parent1: {members: [parent1, partner1, baby1]}
+    spm_units:
+      unit0: {members: [parent0, partner0, baby0], spm_unit_size: 7, il_ccap_enrolled: true}
+      unit1: {members: [parent1, partner1, baby1], spm_unit_size: 7, il_ccap_enrolled: true}
+    households:
+      home0: {members: [parent0, partner0, baby0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, partner1, baby1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: [3312, 0]
+
+- name: Distinct wage entries in reverse order.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 145535.99}
+      partner0: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1500.02}
+      baby0: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      parent1: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 145535.98}
+      partner1: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1500.02}
+      baby1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+    tax_units:
+      parent0: {members: [parent0, partner0, baby0]}
+      parent1: {members: [parent1, partner1, baby1]}
+    spm_units:
+      unit0: {members: [parent0, partner0, baby0], spm_unit_size: 7, il_ccap_enrolled: true}
+      unit1: {members: [parent1, partner1, baby1], spm_unit_size: 7, il_ccap_enrolled: true}
+    households:
+      home0: {members: [parent0, partner0, baby0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, partner1, baby1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: [0, 3312]
+
+- name: Without whole-cent entries both stored wages retain the lower cent.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 145535.984375}
+      partner0: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1500.02}
+      baby0: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      parent1: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 145535.984375}
+      partner1: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1500.02}
+      baby1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+    tax_units:
+      parent0: {members: [parent0, partner0, baby0]}
+      parent1: {members: [parent1, partner1, baby1]}
+    spm_units:
+      unit0: {members: [parent0, partner0, baby0], spm_unit_size: 7, il_ccap_enrolled: true}
+      unit1: {members: [parent1, partner1, baby1], spm_unit_size: 7, il_ccap_enrolled: true}
+    households:
+      home0: {members: [parent0, partner0, baby0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, partner1, baby1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: [3312, 3312]
+
+- name: July direct monthly income applies only to the reporting family.
+  period: 2026-07
+  input:
+    people:
+      parent0: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 145535.98}}
+      partner0: {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 1500.02}}
+      baby0: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, childcare_provider_type_group: {2026: DCC_SACC}, childcare_hours_per_day: {2026: 8}, childcare_attending_days_per_month: {2026: 20}, pre_subsidy_childcare_expenses: {2026: 21600}}
+      parent1: {age: {2026: 35}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 145535.98}}
+      partner1: {age: {2026: 36}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 1500.02}}
+      baby1: {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, childcare_provider_type_group: {2026: DCC_SACC}, childcare_hours_per_day: {2026: 8}, childcare_attending_days_per_month: {2026: 20}, pre_subsidy_childcare_expenses: {2026: 21600}}
+    tax_units:
+      parent0: {members: [parent0, partner0, baby0]}
+      parent1: {members: [parent1, partner1, baby1]}
+    spm_units:
+      unit0: {members: [parent0, partner0, baby0], spm_unit_size: {2026: 7}, il_ccap_enrolled: true}
+      unit1: {members: [parent1, partner1, baby1], spm_unit_size: {2026: 7}, il_ccap_enrolled: true, il_ccap_countable_income: 12253.01}
+    households:
+      home0: {members: [parent0, partner0, baby0], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+      home1: {members: [parent1, partner1, baby1], state_code: {2026: IL}, county_str: {2026: COOK_COUNTY_IL}}
+  output:
+    # $1,340 - $788 for the family at the limit.
+    il_ccap: [552, 0]
+
+- name: Ten enrolled at $156,840 and one cent higher.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 141934.95}
+      partner0: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 14905.05}
+      baby0: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      parent1: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 141934.96}
+      partner1: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 14905.05}
+      baby1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+    tax_units:
+      parent0: {members: [parent0, partner0, baby0]}
+      parent1: {members: [parent1, partner1, baby1]}
+    spm_units:
+      unit0: {members: [parent0, partner0, baby0], spm_unit_size: 10, il_ccap_enrolled: true}
+      unit1: {members: [parent1, partner1, baby1], spm_unit_size: 10, il_ccap_enrolled: true}
+    households:
+      home0: {members: [parent0, partner0, baby0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, partner1, baby1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # 12 * $13,070 gives six months * ($1,340 - $900).
+    il_ccap: [2640, 0]
+
+- name: Eight enrolled at $11,145 monthly and one annual cent lower.
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 132236.66}
+      partner0: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1503.34}
+      baby0: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+      parent1: {age: 35, is_tax_unit_head_or_spouse: true, employment_income: 132236.65}
+      partner1: {age: 36, is_tax_unit_head_or_spouse: true, employment_income: 1503.34}
+      baby1: {age: 1, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 21600}
+    tax_units:
+      parent0: {members: [parent0, partner0, baby0]}
+      parent1: {members: [parent1, partner1, baby1]}
+    spm_units:
+      unit0: {members: [parent0, partner0, baby0], spm_unit_size: 8, il_ccap_enrolled: true}
+      unit1: {members: [parent1, partner1, baby1], spm_unit_size: 8, il_ccap_enrolled: true}
+    households:
+      home0: {members: [parent0, partner0, baby0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, partner1, baby1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Six months at $758 then six at $780 or $748 against $1,340.
+    il_ccap: [6852, 7044]
+
 - name: Default answers beside a partner explicitly outside the family.
   period: 2026
   input:
