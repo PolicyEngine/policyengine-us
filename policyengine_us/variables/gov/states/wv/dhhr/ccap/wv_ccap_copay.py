@@ -20,39 +20,24 @@ class wv_ccap_copay(Variable):
         # in care. Manual §6.4.3.4: capped at three youngest children.
         p = parameters(period).gov.states.wv.dhhr.ccap.copayment
         countable_income = spm_unit("wv_ccap_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
-        fpl_ratio = where(fpg > 0, countable_income / fpg, 0)
+        fpg = spm_unit("wv_ccap_fpg", period)
         family_size = spm_unit("spm_unit_size", period.this_year)
         # Look up daily fee per child from Appendix A by family size column.
         # Families with twelve or more people use the eleven-person column.
         rate = p.rate
-        daily_fee_per_child = select(
-            [
-                family_size == 1,
-                family_size == 2,
-                family_size == 3,
-                family_size == 4,
-                family_size == 5,
-                family_size == 6,
-                family_size == 7,
-                family_size == 8,
-                family_size == 9,
-                family_size == 10,
-            ],
-            [
-                rate.size_1.calc(fpl_ratio),
-                rate.size_2.calc(fpl_ratio),
-                rate.size_3.calc(fpl_ratio),
-                rate.size_4.calc(fpl_ratio),
-                rate.size_5.calc(fpl_ratio),
-                rate.size_6.calc(fpl_ratio),
-                rate.size_7.calc(fpl_ratio),
-                rate.size_8.calc(fpl_ratio),
-                rate.size_9.calc(fpl_ratio),
-                rate.size_10.calc(fpl_ratio),
-            ],
-            default=rate.size_11.calc(fpl_ratio),
-        )
+        # Appendix A includes each row's printed whole-dollar top. The
+        # thresholds encode the next row with a 0.0001 offset.
+        daily_fee_per_child = np.zeros_like(countable_income)
+        column = min_(family_size, 11)
+        for size in range(1, 12):
+            scale = getattr(rate, f"size_{size}")
+            for threshold, amount in zip(scale.thresholds[1:], scale.amounts[1:]):
+                row_top = np.floor(np.round(fpg * round(threshold, 2), 2) + 0.5)
+                daily_fee_per_child = where(
+                    (column == size) & (countable_income > row_top),
+                    amount,
+                    daily_fee_per_child,
+                )
         person = spm_unit.members
         is_eligible_child = person("wv_ccap_eligible_child", period)
         monthly_care_days = person(

@@ -24,10 +24,10 @@ class tax_unit_income_ami_ratio(Variable):
         income = tax_unit("adjusted_gross_income", period)
         ami = tax_unit.household("ami", period)
         # Once one tax unit enters its size, Core reads zero for the others
-        # (policyengine-core#810), and there is no factor for nobody.
+        # (policyengine-core#810), and HUD's table starts at one person.
         entered_size = tax_unit("tax_unit_size", period)
         size = where(entered_size > 0, entered_size, tax_unit.nb_persons())
-        size_capped_at_4 = min_(size, 4)
+        size_capped_at_4 = clip(size, 1, 4)
         size_exceeding_4 = max_(size - 4, 0)
         size_factor = (
             p.family_size.MODERATE[size_capped_at_4]

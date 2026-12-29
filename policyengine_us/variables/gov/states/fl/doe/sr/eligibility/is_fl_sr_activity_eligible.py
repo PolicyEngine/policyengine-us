@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+)
 
 
 class is_fl_sr_activity_eligible(Variable):
@@ -27,6 +31,41 @@ class is_fl_sr_activity_eligible(Variable):
         p = parameters(period).gov.states.fl.doe.sr.eligibility
         person = spm_unit.members
         is_parent = person("is_tax_unit_head_or_spouse", period.this_year)
+        # Add dependent co-parents of eligible children. Drop a filer who
+        # is a named filer's parent or child only when every eligible child
+        # names a filer and no unlinked children could belong to that adult.
+        year = period.this_year
+        parents = co_resident_parent_indices(person, year)
+        if np.any((parents[0] >= 0) | (parents[1] >= 0)):
+            child = person("is_fl_sr_child_eligible", period)
+            unit = spm_unit.members_entity_id
+            named = np.zeros(person.count, dtype=bool)
+            names_filer = np.zeros(person.count, dtype=bool)
+            for row in parents:
+                linked = child & (row >= 0) & (unit[row] == unit)
+                named[row[linked]] = True
+                names_filer |= linked & is_parent[row]
+
+            named_filer = named & is_parent
+            relative = np.zeros(person.count, dtype=bool)
+            co_parent = np.zeros(person.count, dtype=bool)
+            for row in parents:
+                local = (row >= 0) & (unit[row] == unit)
+                relative |= local & named_filer[row]
+                relative[row[local & named_filer]] = True
+                co_parent[row[local & names_filer]] = True
+
+            complete = ~spm_unit.any(child & ~names_filer)
+            accounted_for = person(
+                "own_children_in_household", year
+            ) <= linked_child_count(person, year)
+            exclude = spm_unit.project(complete) & ~named & relative & accounted_for
+            include = co_parent & person("is_tax_unit_dependent", year)
+            # Study counts, but there is no input for study hours.
+            student = spm_unit.any(named & person("is_full_time_student", year))
+            is_parent = where(
+                spm_unit.project(student), is_parent, (is_parent & ~exclude) | include
+            )
         # Pre-labor-supply-response hours, so the test does not move with the
         # policy's own incentive effects (SNAP work-requirement convention).
         hours = person("weekly_hours_worked_before_lsr", period.this_year)

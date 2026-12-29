@@ -23,6 +23,10 @@ class ImmigrationStatus(Enum):
     QUALIFIED_BATTERED_NONCITIZEN = (
         "Battered noncitizen or family member qualified for this benefit"
     )
+    NONIMMIGRANT = (
+        "Valid nonimmigrant status outside the qualified noncitizen categories"
+    )
+    ASYLUM_APPLICANT = "Pending asylum application"
 
 
 class immigration_status(Variable):
@@ -32,6 +36,20 @@ class immigration_status(Variable):
     default_value = ImmigrationStatus.CITIZEN
     definition_period = YEAR
     label = "U.S. immigration status as an enumeration type"
+    documentation = (
+        "Use NONIMMIGRANT for a person maintaining valid nonimmigrant status, "
+        "such as a student or temporary worker. Use the dedicated T status "
+        "category for a person with qualifying T status. Use ASYLUM_APPLICANT "
+        "for a pending applicant whose eligibility depends on that application, "
+        "and supply any asylum-based employment authorization and pending days "
+        "as of the start of the year. Use ASYLEE once asylum is granted. "
+        "For Medicaid and CHIP, the model assumes a NONIMMIGRANT child or "
+        "pregnant person meets state residency requirements. State programs "
+        "that cover undocumented residents also cover an ASYLUM_APPLICANT "
+        "without lawful presence. California also applies its age and pregnancy "
+        "rules to already enrolled visa holders and asylum applicants with "
+        "work permits, who can keep Medi-Cal during the 2026 enrollment freeze."
+    )
 
     def formula(person, period, parameters):
         status_str = person("immigration_status_str", period).decode_to_str()

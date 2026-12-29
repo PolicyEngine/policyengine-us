@@ -691,3 +691,192 @@
   output:
     ar_tea: [204, 162]
     snap: [764, 535]
+
+# The applicant would bring $641.26 x 80% = $513.01, over $513.
+# Without TEA, gross wages of $3,341.26 exceed both $2,888 and $2,960.
+# Child care reduces net income only. The two-person grant is 12 x $162.
+- name: Unknown parents leave the modeled two-person grant intact
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3, employment_income_before_lsr: 7695.12}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman], childcare_expenses: 14400}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: {2026-01: false}
+    ar_tea: 1944
+    snap: 0
+
+- name: A named grandmother puts the family over the TEA income limit
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 3, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3, employment_income_before_lsr: 7695.12}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman], childcare_expenses: 14400}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: {2026-01: false}
+    ar_tea: 0
+    snap: 0
+
+- name: Two absent parents leave the aunt outside TEA
+  period: 2026
+  input:
+    people:
+      mother: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 91, parent_2_id: 92, person_id: 1}
+      baby: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman: {age: 56, person_id: 3, employment_income_before_lsr: 7695.12}
+    tax_units:
+      g0: {members: [mother, baby]}
+      g1: {members: [woman]}
+    marital_units:
+      g0: {members: [mother]}
+      g1: {members: [baby]}
+      g2: {members: [woman]}
+    spm_units:
+      g0: {members: [mother, baby, woman], childcare_expenses: 14400}
+    households:
+      h: {members: [mother, baby, woman], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: {2026-01: false}
+    ar_tea: 1944
+    snap: 0
+
+# After the work deduction the three applicants add $512.99, $513 and $513.01.
+- name: Only the third possible parent exceeds the TEA income limit
+  period: 2026-01
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby_0: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 56, person_id: 3, employment_income_before_lsr: 7694.88}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 101}
+      baby_1: {age: 0, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 56, person_id: 103, employment_income_before_lsr: 7695}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 201}
+      baby_2: {age: 0, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 56, person_id: 203, employment_income_before_lsr: 7695.12}
+    tax_units:
+      g0_0: {members: [mother_0, baby_0]}
+      g1_0: {members: [woman_0]}
+      g0_1: {members: [mother_1, baby_1]}
+      g1_1: {members: [woman_1]}
+      g0_2: {members: [mother_2, baby_2]}
+      g1_2: {members: [woman_2]}
+    marital_units:
+      g0_0: {members: [mother_0]}
+      g1_0: {members: [baby_0]}
+      g2_0: {members: [woman_0]}
+      g0_1: {members: [mother_1]}
+      g1_1: {members: [baby_1]}
+      g2_1: {members: [woman_1]}
+      g0_2: {members: [mother_2]}
+      g1_2: {members: [baby_2]}
+      g2_2: {members: [woman_2]}
+    spm_units:
+      g0_0: {members: [mother_0, baby_0, woman_0], childcare_expenses: 14400}
+      g0_1: {members: [mother_1, baby_1, woman_1], childcare_expenses: 14400}
+      g0_2: {members: [mother_2, baby_2, woman_2], childcare_expenses: 14400}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: [true, true, false]
+
+# $766 - ceil(30% x ($2,700 x 80% + $162 - $198)) = $128.
+# Above $3,000 the grant would end and $2,700 exceeds $2,694.
+- name: Only the third possible parent exceeds the TEA resource limit
+  period: 2024-01
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby_0: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 56, person_id: 3, bank_account_assets: 2999.99}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 101}
+      baby_1: {age: 0, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 56, person_id: 103, bank_account_assets: 3000}
+      mother_2: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 201}
+      baby_2: {age: 0, parent_1_id: 201, parent_2_id: 293, person_id: 202}
+      woman_2: {age: 56, person_id: 203, bank_account_assets: 3000.01}
+    tax_units:
+      g0_0: {members: [mother_0, baby_0]}
+      g1_0: {members: [woman_0]}
+      g0_1: {members: [mother_1, baby_1]}
+      g1_1: {members: [woman_1]}
+      g0_2: {members: [mother_2, baby_2]}
+      g1_2: {members: [woman_2]}
+    marital_units:
+      g0_0: {members: [mother_0]}
+      g1_0: {members: [baby_0]}
+      g2_0: {members: [woman_0]}
+      g0_1: {members: [mother_1]}
+      g1_1: {members: [baby_1]}
+      g2_1: {members: [woman_1]}
+      g0_2: {members: [mother_2]}
+      g1_2: {members: [baby_2]}
+      g2_2: {members: [woman_2]}
+    spm_units:
+      g0_0: {members: [mother_0, baby_0, woman_0]}
+      g0_1: {members: [mother_1, baby_1, woman_1]}
+      g0_2: {members: [mother_2, baby_2, woman_2]}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR}
+      h_2: {members: [mother_2, baby_2, woman_2], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: [true, true, false]
+    snap: [128, 128, 0]
+
+- name: Only the second family identifies the older woman as an aunt
+  period: 2026-01
+  input:
+    people:
+      mother_0: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, person_id: 1}
+      baby_0: {age: 0, parent_1_id: 1, parent_2_id: 93, person_id: 2}
+      woman_0: {age: 56, person_id: 3, employment_income_before_lsr: 7695}
+      mother_1: {age: 17, own_children_in_household: 1, employment_income_before_lsr: 32400, is_in_k12_school: false, parent_1_id: 191, parent_2_id: 192, person_id: 101}
+      baby_1: {age: 0, parent_1_id: 101, parent_2_id: 193, person_id: 102}
+      woman_1: {age: 56, person_id: 103, employment_income_before_lsr: 7695}
+    tax_units:
+      g0_0: {members: [mother_0, baby_0]}
+      g1_0: {members: [woman_0]}
+      g0_1: {members: [mother_1, baby_1]}
+      g1_1: {members: [woman_1]}
+    marital_units:
+      g0_0: {members: [mother_0]}
+      g1_0: {members: [baby_0]}
+      g2_0: {members: [woman_0]}
+      g0_1: {members: [mother_1]}
+      g1_1: {members: [baby_1]}
+      g2_1: {members: [woman_1]}
+    spm_units:
+      g0_0: {members: [mother_0, baby_0, woman_0], childcare_expenses: 14400}
+      g0_1: {members: [mother_1, baby_1, woman_1], childcare_expenses: 14400}
+    households:
+      h_0: {members: [mother_0, baby_0, woman_0], state_code: AR}
+      h_1: {members: [mother_1, baby_1, woman_1], state_code: AR}
+  output:
+    meets_snap_categorical_eligibility: [true, false]
