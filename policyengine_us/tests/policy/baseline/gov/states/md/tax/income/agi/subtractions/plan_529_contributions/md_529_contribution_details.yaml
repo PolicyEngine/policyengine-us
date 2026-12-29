@@ -430,3 +430,190 @@
   output:
     # The return contains the parent's $3,000 alone. min($3,000, $2,500) = $2,500.
     md_529_deduction: 2_500
+
+- name: A couple's count on one spouse holds for both
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 2
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 5_000
+      first:
+        age: 12
+      second:
+        age: 9
+      other_head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 2
+      other_spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 5_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      family:
+        members: [head, spouse, first, second]
+        filing_status: JOINT
+      other_couple:
+        members: [other_head, other_spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse, first, second]
+        state_code: MD
+      other_home:
+        members: [other_head, other_spouse]
+        state_code: MD
+  output:
+    # Each spouse: min($5,000, 2 x $2,500) = $5,000, together $10,000.
+    # The other couple entered both counts: $5,000 + min($5,000, $2,500) = $7,500.
+    md_529_deduction: [10_000, 7_500]
+
+- name: A couple's count of three on the second spouse holds for both
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 7_500
+      spouse:
+        is_tax_unit_spouse: true
+        investment_in_529_plan_indv: 7_500.01
+        count_529_contribution_beneficiaries: 3
+    tax_units:
+      couple:
+        members: [head, spouse]
+        filing_status: JOINT
+    households:
+      home:
+        members: [head, spouse]
+        state_code: MD
+  output:
+    # min($7,500, 3 x $2,500) + min($7,500.01, 3 x $2,500) = $15,000.
+    md_529_deduction: 15_000
+
+- name: Counts entered on the children alone set the parent's limit
+  period: 2026
+  input:
+    people:
+      parent:
+        is_tax_unit_head: true
+        investment_in_529_plan_indv: 5_000
+      first:
+        age: 12
+        count_529_contribution_beneficiaries: 1
+      second:
+        age: 9
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      family:
+        members: [parent, first, second]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [parent, first, second]
+        state_code: MD
+  output:
+    # min($5,000, 2 x $2,500) = $5,000.
+    md_529_deduction: 5_000
+
+- name: Counts entered on the children alone set the limit of a joint total
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+      spouse:
+        is_tax_unit_spouse: true
+      first:
+        age: 12
+        count_529_contribution_beneficiaries: 1
+      second:
+        age: 9
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      family:
+        members: [head, spouse, first, second]
+        filing_status: JOINT
+        investment_in_529_plan: 10_000
+    households:
+      home:
+        members: [head, spouse, first, second]
+        state_code: MD
+  output:
+    # Joint estimate for two beneficiaries: min($10,000, 2 x $5,000) = $10,000.
+    md_529_deduction: 10_000
+
+- name: Gifts listed for one of two children leave the joint estimate for both
+  period: 2026
+  input:
+    people:
+      head:
+        is_tax_unit_head: true
+        count_529_contribution_beneficiaries: 2
+      spouse:
+        is_tax_unit_spouse: true
+      first:
+        age: 12
+        md_529_contribution_from_head: 2_500
+        md_529_contribution_from_spouse: 2_500
+      second:
+        age: 9
+    tax_units:
+      family:
+        members: [head, spouse, first, second]
+        filing_status: JOINT
+        investment_in_529_plan: 10_000
+    households:
+      home:
+        members: [head, spouse, first, second]
+        state_code: MD
+  output:
+    # The $5,000 left can be $2,500 from each spouse for the second child.
+    # Joint estimate for two beneficiaries: min($10,000, 2 x $5,000) = $10,000.
+    md_529_deduction: 10_000
+
+- name: A filer with an older parent at home keeps the subtraction without roles
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 40
+        investment_in_529_plan_indv: 2_500
+        count_529_contribution_beneficiaries: 1
+      older_parent:
+        age: 70
+    tax_units:
+      family:
+        members: [filer, older_parent]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [filer, older_parent]
+        state_code: MD
+  output:
+    # The parent of 70 gave nothing. min($2,500, $2,500) = $2,500.
+    md_529_deduction: 2_500
+
+- name: A person of 17 alone on a return is the contributor
+  period: 2026
+  input:
+    people:
+      person:
+        age: 17
+        investment_in_529_plan_indv: 1_000
+        count_529_contribution_beneficiaries: 1
+    tax_units:
+      return:
+        members: [person]
+    households:
+      home:
+        members: [person]
+        state_code: MD
+  output:
+    # min($1,000, $2,500) = $1,000.
+    md_529_deduction: 1_000

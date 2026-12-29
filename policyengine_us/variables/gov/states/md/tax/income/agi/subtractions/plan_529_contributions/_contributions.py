@@ -6,10 +6,17 @@ def cents(amount):
     return np.rint(np.asarray(amount, dtype=np.float64) * 100).astype(np.int64)
 
 
-def contributor(tax_unit, role, amounts, counts, gifts, limit, sole_filer_total=0):
-    """Return one filer's total, capped gifts and number of beneficiaries."""
+def contributor(
+    tax_unit, role, amounts, counts, shared, gifts, limit, sole_filer_total=0
+):
+    """Return one filer's total, capped gifts and number of beneficiaries.
+
+    A filer without a count of their own takes `shared`, the count that
+    another member of the return entered.
+    """
     reported = tax_unit.sum(np.where(role, amounts, 0)).astype(np.int64)
-    count = tax_unit.sum(np.where(role, counts, 0)).astype(np.int64)
+    own_count = tax_unit.sum(np.where(role, counts, 0)).astype(np.int64)
+    count = np.where(own_count > 0, own_count, shared)
 
     # A gift is recorded on its beneficiary. It can also appear in the
     # contributor's total, so never add the two representations together.
@@ -31,7 +38,8 @@ def contributor(tax_unit, role, amounts, counts, gifts, limit, sole_filer_total=
         capped + np.minimum(remainder, unlisted * limit),
         np.minimum(total, np.maximum(count, 1) * limit),
     )
-    return total, deduction, np.where(use_gifts, np.maximum(count, recipients), count)
+    listed = np.where(use_gifts, np.maximum(own_count, recipients), own_count)
+    return total, deduction, listed
 
 
 def matches_breakdown(tax_unit, total, eligible, amounts, filers, others, inclusive):
