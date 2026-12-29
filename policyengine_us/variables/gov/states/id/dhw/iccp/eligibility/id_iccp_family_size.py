@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
     linked_child_count,
@@ -14,7 +15,7 @@ def iccp_family_member(person, period, parameters):
     first, second = co_resident_parent_indices(person, period)
     # Match the first effective month of child_earnings_age_threshold.
     current = period.start >= (2025, 7, 1)
-    if not np.any((first >= 0) | (second >= 0)) and (not current or included.all()):
+    if not np.any((first >= 0) | (second >= 0)):
         return included
 
     p = parameters(period).gov.states.id.dhw.iccp.income
@@ -42,10 +43,6 @@ def iccp_family_member(person, period, parameters):
     grandparent = np.zeros(person.count, dtype=bool)
     for parent, local in links:
         grandparent[parent[local & common_parent]] = True
-    relative = grandparent.copy()
-    if current:
-        for parent, local in links:
-            relative |= local & grandparent[parent]
     one = person("parent_1_id", year)
     two = person("parent_2_id", year)
     complete = (one != 0) & (two != 0) & (one != two)
@@ -59,7 +56,7 @@ def iccp_family_member(person, period, parameters):
         person, year
     )
     outside = (
-        adult & all_linked & (all_complete | relative) & ~protected & ~extra_children
+        adult & all_linked & (all_complete | grandparent) & ~protected & ~extra_children
     )
 
     # A spouse can be identified even when only one grandparent is named.
@@ -68,8 +65,19 @@ def iccp_family_member(person, period, parameters):
         filer & person.tax_unit.any(outside & filer)
     )
     excluded = adult & (sibling | outside | spouse)
+    original = included & ~excluded
     if not current:
-        return included & ~excluded
+        return original
+
+    # Also exclude a parent's siblings identified by a shared grandparent.
+    relative = np.zeros(person.count, dtype=bool)
+    for parent, local in links:
+        relative |= local & grandparent[parent]
+    outside |= adult & all_linked & relative & ~protected & ~extra_children
+    spouse = person.marital_unit.any(outside) | (
+        filer & person.tax_unit.any(outside & filer)
+    )
+    excluded = adult & (sibling | outside | spouse)
 
     # A tax return can span households or SPM units.
     tax_unit = person.tax_unit.reference_entity.members_entity_id
@@ -97,18 +105,37 @@ def iccp_family_member(person, period, parameters):
         )
         shared = candidate & on_local_return(blank)
         for parent, local in links:
-            excluded |= adult & ~protected & local & shared[parent]
+            excluded |= (
+                adult
+                & ~protected
+                & local
+                & shared[parent]
+                & (age < 18 + PARENT_AGE_GAP)
+                & ~extra_children
+            )
 
     # Sections 104-106: a separate filing flag cannot identify a claimant.
-    # Keep children and anyone independently linked to the applicant.
+    # The dependent's own parent IDs must name an outside adult and
+    # must not name anyone staying in the family.
     excluded_filer = filer & (excluded | ~included)
     family_parent = named | person.marital_unit.any(named)
     grown = on_return & ~child & ~family_parent
     if grown.any() and excluded_filer.any():
+        staying = included & ~excluded
+        outside_parent = np.zeros(person.count, dtype=bool)
         for parent, local in links:
-            grown &= ~(local & family_parent[parent])
-        excluded |= grown & on_local_return(excluded_filer)
-    return included & ~excluded
+            outside_parent |= local & ~child[parent] & ~staying[parent]
+            grown &= ~(local & staying[parent])
+        excluded |= grown & outside_parent & on_local_return(excluded_filer)
+
+    # Apply the new exclusions together or keep the original family for
+    # this SPM unit if any remaining adult's relationship is unresolved.
+    proposed = included & ~excluded
+    settled = child | family_parent | on_local_return(family_parent)
+    for parent, local in links:
+        settled |= local & family_parent[parent]
+    unresolved = person.spm_unit.any(proposed & ~settled)
+    return where(unresolved, original, proposed)
 
 
 def iccp_guideline(unit, size, state_group, period, parameters):
