@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.tax.income.credits.mt_elderly_homeowner_or_renter.mt_elderly_homeowner_or_renter_credit_gross_household_income import (
+    household_income,
+)
 
 
 class mt_elderly_homeowner_or_renter_credit_pre_one_claimant(Variable):
@@ -29,11 +32,7 @@ class mt_elderly_homeowner_or_renter_credit_pre_one_claimant(Variable):
         # outside the claimant's return (2024 Schedule 2EC line 17), so the
         # multiplier phase-out applies to the household's total income rather
         # than each person's share.
-        gross_household_income = add(
-            person.household,
-            period,
-            ["mt_elderly_homeowner_or_renter_credit_gross_household_income"],
-        )
+        gross_household_income = household_income(person, period)
         # Get net_household_income and allocate it to the head
         head = person("is_tax_unit_head", period)
         net_household_income = add(
