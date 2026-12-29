@@ -1,0 +1,1 @@
+From 2022 onward, North Carolina Work First pays enrolled months that meet the inclusive $25 monthly minimum. One enrolled month with $5,400 annual support now pays $236 instead of $0, and two with $4,800 wages and $1,800 support pay $182 instead of $0. Annual support is still spread evenly across months and the model cannot identify who received it for which child.
