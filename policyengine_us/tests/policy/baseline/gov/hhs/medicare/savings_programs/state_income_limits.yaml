@@ -378,6 +378,36 @@
     medicaid_part_b_buy_in_premium_coverage: [0, 0]
     medicare_part_b_premium: [2434.80, 0]
 
+- name: Washington keeps expanded QI because its agreement pays Part B for every Medicaid group
+  # $22,080 - $240 = $21,840 lies between 135% ($21,546) and 138% ($22,024.80).
+  # Medicaid needs $21,840 - $11,928 = $9,912 in expenses.
+  # one: $9,500 + $2,434.80 reaches it only with the premium.
+  # two: $12,000 reaches it alone, and only the first household enters enrollment.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        social_security_retirement: 22_080
+        bank_account_assets: 1_000
+        other_medical_expenses: 9_500
+        medicaid_enrolled: true
+      b:
+        age: 70
+        social_security_retirement: 22_080
+        bank_account_assets: 1_000
+        other_medical_expenses: 12_000
+    households:
+      one:
+        members: [a]
+        state_code: WA
+      two:
+        members: [b]
+        state_code: WA
+  output:
+    medicare_part_b_premium: [0, 0]
+
 - name: Medicaid enrollment entered for one Massachusetts household leaves another household's QI intact
   period: 2026
   absolute_error_margin: 0.01
@@ -405,10 +435,10 @@
     msp_part_b_premium_coverage: [0, 2434.80]
     medicare_part_b_premium: [2434.80, 0]
 
-- name: Connecticut uses federal limits in January 2018 and restores expanded QMB in February
-  # $21,760 and $23,760 exceed $16,389 but are below $25,615.40.
-  # $12,380 - $240 equals the inclusive federal QMB limit of $12,140.
-  # 11 x $134 = $1,474, leaving $134 of $1,608 due for the first two.
+- name: Connecticut keeps its expanded QMB limit in January 2018
+  # The state never put the lower limits of January 2018 into practice.
+  # $21,760 and $23,760 are below 2.11 x $12,140 = $25,615.40.
+  # 12 x $134 = $1,608.
   period: 2018
   absolute_error_margin: 0.01
   input:
@@ -418,7 +448,7 @@
     bank_account_assets: [1000, 1000, 1000]
   output:
     msp_category:
-      2018-01: [NONE, NONE, QMB]
+      2018-01: [QMB, QMB, QMB]
       2018-02: [QMB, QMB, QMB]
       2018-03: [QMB, QMB, QMB]
       2018-04: [QMB, QMB, QMB]
@@ -430,8 +460,8 @@
       2018-10: [QMB, QMB, QMB]
       2018-11: [QMB, QMB, QMB]
       2018-12: [QMB, QMB, QMB]
-    msp_part_b_premium_coverage: [1474, 1474, 1608]
-    medicare_part_b_premium: [134, 134, 0]
+    msp_part_b_premium_coverage: [1608, 1608, 1608]
+    medicare_part_b_premium: [0, 0, 0]
 
 - name: Connecticut singles cross from QMB to SLMB at exactly 211 percent
   # $33,915.60 - $240 = 2.11 x $15,960 = $33,675.60.
