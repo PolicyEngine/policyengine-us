@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import (
+    credit_exclusion,
+)
 
 
 class ar_federal_cdcc(Variable):
@@ -43,9 +46,7 @@ class ar_federal_cdcc(Variable):
         # AR2441 lines 20-30: excluded care benefits, at most $5,000, come off
         # both the expenses and the dollar limit.
         caps = irs.gross_income.dependent_care_assistance_programs.reduction_amount
-        excluded = min_(
-            tax_unit("dependent_care_assistance_exclusion", period), caps["JOINT"]
-        )
+        excluded = min_(credit_exclusion(tax_unit, period, parameters), caps["JOINT"])
         capped_expenses = max_(min_(expenses, p.max * count_eligible) - excluded, 0)
         # AR2441 lines 4-6: cap at the lower of head and spouse earnings.
         relevant_expenses = min_(
