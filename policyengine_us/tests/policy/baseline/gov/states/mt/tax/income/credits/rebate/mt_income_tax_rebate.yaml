@@ -792,7 +792,7 @@
   output:
     mt_income_tax_rebate: [1_249.99, 1_250, 1_250]
 
-- name: Only a supplied 2021 marriage or joint status preserves both rebates across singleton units
+- name: Only a supplied 2021 marriage preserves both rebates when status is omitted across singleton units
   period: 2021
   absolute_error_margin: 0.01
   input:
@@ -805,8 +805,6 @@
       unknown_adult: {age: 32}
       unmarried_earner: {age: 35, employment_income: 90_000}
       unmarried_adult: {age: 32}
-      joint_earner: {age: 35, employment_income: 90_000}
-      joint_adult: {age: 32}
       later_earner: {age: 35, employment_income: 90_000}
       later_adult: {age: 32}
     marital_units:
@@ -818,8 +816,6 @@
       unknown_second: {members: [unknown_adult]}
       unmarried_first: {members: [unmarried_earner]}
       unmarried_second: {members: [unmarried_adult]}
-      joint_first: {members: [joint_earner]}
-      joint_second: {members: [joint_adult]}
       later_first: {members: [later_earner]}
       later_second: {members: [later_adult]}
     families:
@@ -827,35 +823,31 @@
       family: {members: [family_earner, family_adult], is_married: true}
       unknown: {members: [unknown_earner, unknown_adult]}
       unmarried: {members: [unmarried_earner, unmarried_adult], is_married: false}
-      joint: {members: [joint_earner, joint_adult]}
       later: {members: [later_earner, later_adult]}
     spm_units:
       spm: {members: [spm_earner, spm_adult], spm_unit_is_married: true}
       family: {members: [family_earner, family_adult]}
       unknown: {members: [unknown_earner, unknown_adult]}
       unmarried: {members: [unmarried_earner, unmarried_adult], spm_unit_is_married: false}
-      joint: {members: [joint_earner, joint_adult]}
       later: {members: [later_earner, later_adult], spm_unit_is_married: {2022: true}}
     tax_units:
       spm: {members: [spm_earner, spm_adult]}
       family: {members: [family_earner, family_adult]}
       unknown: {members: [unknown_earner, unknown_adult]}
       unmarried: {members: [unmarried_earner, unmarried_adult]}
-      joint: {members: [joint_earner, joint_adult], filing_status: JOINT}
       later: {members: [later_earner, later_adult]}
     households:
       spm: {members: [spm_earner, spm_adult], state_code: MT}
       family: {members: [family_earner, family_adult], state_code: MT}
       unknown: {members: [unknown_earner, unknown_adult], state_code: MT}
       unmarried: {members: [unmarried_earner, unmarried_adult], state_code: MT}
-      joint: {members: [joint_earner, joint_adult], state_code: MT}
       later: {members: [later_earner, later_adult], state_code: MT}
   output:
     # 90,000 - 9,660 - 2 x 2,580 = 75,180. Form 2 line 20 = 6.9% x 75,180 - 599.20.
-    mt_income_tax_before_refundable_credits_unit: [4_588.22, 4_588.22, 4_588.22, 4_588.22, 4_588.22, 4_588.22]
+    mt_income_tax_before_refundable_credits_unit: [4_588.22, 4_588.22, 4_588.22, 4_588.22, 4_588.22]
     # Half of line 20 exceeds 1,250. Two caps leave 2,088.22 and one leaves 3,338.22.
-    mt_income_tax_rebate: [1_250, 1_250, 1_250, 1_250, 1_250, 0, 1_250, 0, 1_250, 1_250, 1_250, 0]
-    mt_income_tax: [2_088.22, 2_088.22, 3_338.22, 3_338.22, 2_088.22, 3_338.22]
+    mt_income_tax_rebate: [1_250, 1_250, 1_250, 1_250, 1_250, 0, 1_250, 0, 1_250, 0]
+    mt_income_tax: [2_088.22, 2_088.22, 3_338.22, 3_338.22, 3_338.22]
 
 # Form 2 line 20 = (84,000 - 24,000 - 9,660 - 3 x 2,580) x 6.9% - 599.20
 # = 2,340.20. One rebate leaves 1,090.20 regardless of other returns.
@@ -954,3 +946,28 @@
     mt_income_tax_before_refundable_credits_unit: [0, 0, 2_340.20, 4_588.22]
     mt_income_tax_rebate: [0, 1_250, 0, 0, 1_250, 1_250]
     mt_income_tax: [0, 0, 1_090.20, 2_088.22]
+
+- name: Supplied joint status preserves both rebates for the $90,000 return
+  # Keep this status input separate so Core infers status for the other returns.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    people:
+      joint_earner: {age: 35, employment_income: 90_000}
+      joint_adult: {age: 32}
+    marital_units:
+      joint_first: {members: [joint_earner]}
+      joint_second: {members: [joint_adult]}
+    families:
+      joint: {members: [joint_earner, joint_adult]}
+    spm_units:
+      joint: {members: [joint_earner, joint_adult]}
+    tax_units:
+      joint: {members: [joint_earner, joint_adult], filing_status: JOINT}
+    households:
+      joint: {members: [joint_earner, joint_adult], state_code: MT}
+  output:
+    # Same line 20 as the married couple above, less two $1,250 rebates.
+    mt_income_tax_before_refundable_credits_unit: 4_588.22
+    mt_income_tax_rebate: [1_250, 1_250]
+    mt_income_tax: 2_088.22
