@@ -402,3 +402,58 @@
   output:
     # $1,370 minus income gives $0.01, $0 and -$0.01.
     tn_ff_income_eligible: [true, false, false]
+
+- name: November 2008 uses the first gross schedule with directly supplied TANF income.
+  period: 2008-11
+  input:
+    people:
+      adult:
+        tanf_gross_unearned_income: 0
+        age: {"2008": 30}
+      child:
+        age: {"2008": 5}
+    spm_units:
+      family:
+        members: [adult, child]
+        tn_ff_countable_income: 500
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2008": TN}
+    axes:
+      - - name: tanf_gross_earned_income
+          count: 2
+          min: 1_658
+          max: 1_659
+          index: 0
+  output:
+    # $896 - $500 = $396 in both scenarios. $1,658 is at the
+    # published gross limit and $1,659 exceeds it by $1.
+    tn_ff_income_eligible: [true, false]
+
+- name: July 2010 uses the same gross schedule with assistance group income.
+  period: 2010-07
+  input:
+    people:
+      adult:
+        age: {"2010": 30}
+      child:
+        age: {"2010": 5}
+    spm_units:
+      family:
+        members: [adult, child]
+        tn_ff_countable_income: 500
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2010": TN}
+    axes:
+      - - name: tanf_gross_earned_income
+          count: 2
+          min: 1_658
+          max: 1_659
+          index: 0
+  output:
+    # $896 - $500 = $396 in both scenarios. $1,658 is at the
+    # published gross limit and $1,659 exceeds it by $1.
+    tn_ff_income_eligible: [true, false]
