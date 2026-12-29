@@ -1,1 +1,0 @@
-Corrected Minnesota homeowner refunds for qualifying co-occupants and shared buildings. Counting $30,000 of entered co-occupant income with $50,000 in wages and $4,000 paid reduces the 2024 refund by $528. Rounding 65% of a $5,230 statement to cents before selecting the table band raises the 2025 refund by $19 at $50,000 of income.

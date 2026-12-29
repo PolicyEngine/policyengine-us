@@ -101,6 +101,8 @@ class head_start_qualifying_months(Variable):
                 (person.household("state_code", period) == StateCode.CA)
                 & person.spm_unit("is_tanf_recipient_paid_or_withheld", period)
             )
+            # So does Arizona's aid that is too small to be paid.
+            | person.spm_unit("az_tanf_withheld_aid", period)
             | person("is_head_start_income_eligible", period)
             | person.household("is_homeless", period)
             | person("was_in_foster_care", period)
