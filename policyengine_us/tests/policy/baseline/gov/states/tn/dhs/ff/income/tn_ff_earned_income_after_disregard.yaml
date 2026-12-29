@@ -126,5 +126,38 @@
         members: [person1, person2]
         state_code: TN
   output:
-    # ($1,000 + $500) - $250 = $1,250
-    tn_ff_earned_income_after_disregard: 1_250
+    # .16(1)(c)5 applies per earner: ($1,000 - $250) + ($500 - $250) = $1,000.
+    tn_ff_earned_income_after_disregard: 1_000
+
+- name: A second earner cannot transfer unused disregard.
+  period: 2024-01
+  input:
+    people:
+      first: {age: 30, tanf_gross_earned_income: 1000}
+      second: {age: 28, tanf_gross_earned_income: 100}
+    spm_units:
+      unit: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: TN}
+  output:
+    # .16(1)(c)5 gives $750 + $0.
+    tn_ff_earned_income_after_disregard: 750
+
+- name: Monthly TANF entries and annual sources stay local to each earner.
+  period: 2024-01
+  input:
+    people:
+      monthly: {age: 30, tanf_gross_earned_income: 1000.01}
+      annual: {age: 30, employment_income_before_lsr: 9000.06, self_employment_income_before_lsr: 3000.06}
+      zero: {age: 30, tanf_gross_earned_income: 0, employment_income_before_lsr: 12000}
+    spm_units:
+      a: {members: [monthly]}
+      b: {members: [annual]}
+      c: {members: [zero]}
+    households:
+      a: {members: [monthly], state_code: TN}
+      b: {members: [annual], state_code: TN}
+      c: {members: [zero], state_code: TN}
+  output:
+    # $12,000.12 / 12 = $1,000.01. An explicit monthly zero takes precedence.
+    tn_ff_earned_income_after_disregard: [750.01, 750.01, 0]
