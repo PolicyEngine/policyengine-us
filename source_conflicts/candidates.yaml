@@ -16230,7 +16230,7 @@ candidates:
 - id: us-mt:best-beginnings-graduated-income-limit
   program: child-care-assistance
   years:
-    from: 2025
+    from: 2024
     type: calendar
   question: Does a Best Beginnings family at annual redetermination keep graduated eligibility only with income
     below 185% of poverty, as ARM 37.80.202(2) says, or up to 200%, as the department's sliding fee scale effective
@@ -16245,12 +16245,15 @@ candidates:
   - kind: guidance
     citation: DPHHS, Best Beginnings Child Care Sliding Fee Scale, effective July 1, 2025
     url: https://dphhs.mt.gov/assets/ecfsd/childcare/policymanual/SlidingFeeScale07012023.pdf#page=1
+  - kind: plan
+    citation: Montana CCDF State Plan FFY 2025–2027, page 38
+    url: https://dphhs.mt.gov/assets/ecfsd/childcare/documentsandresources/MontanaCCDFStatePlan.pdf#page=38
   readings:
     statute: MCA 52-2-715(2) has the department set a maximum qualifying income level no higher than the federal
       child care and development block grant allows, and sets no graduated level. ARM 37.80.202(2) gives graduated
       eligibility at redetermination to a non-TANF household with income above 150% and below 185% of the poverty
       guideline.
-    other: The department's scale runs Graduated Eligibility from 185% to 200% of the poverty guideline for families
+    other: The October 2024 state plan sets a $4,303 exit limit for three. The department's scale runs Graduated Eligibility from 185% to 200% of the poverty guideline for families
       already on the program.
   example: A family of three at redetermination in March 2026 with $4,300 a month keeps graduated eligibility under
     the scale (limit $4,442) but has income above the rule's 185% (limit $4,109).
@@ -16262,8 +16265,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10670
   state: ruled
-  note: On 2026-11-06, PolicyEngine took the department's 200% from July 1, 2025, the date of the earliest scale
-    it found that prints it. Once the statute moved initial eligibility to 185%, the rule's graduated band, 150%
+  note: The model applies the state plan's 200% from October 1, 2024. Once the statute moved initial eligibility to 185%, the rule's graduated band, 150%
     to 185%, covers no one above the initial limit; the statute leaves the maximum qualifying income level to the
     department within the federal limit, and its scale sets it. If PolicyEngine decides that a state rule binds
     like a Treasury regulation, enrolled families could return to 185%.
