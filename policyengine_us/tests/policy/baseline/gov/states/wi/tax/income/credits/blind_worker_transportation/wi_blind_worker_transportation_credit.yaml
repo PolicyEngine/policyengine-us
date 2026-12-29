@@ -224,19 +224,26 @@
         state_code: "WI"
   output:
     filing_status: "SINGLE"
-    wi_agi: 224000
+    # The modeled Medicare Part B premium with its income-related adjustment,
+    # 480.90 x 12 = 5,770.80, is subtracted on Schedule SB line 6:
+    # 224,000 - 5,770.80 = 218,229.20.
+    wi_medical_care_insurance_subtraction: 5770.8
+    wi_agi: 218229.2
     wi_standard_deduction: 0
     wi_exemption: 950
-    wi_taxable_income: 223050
-    wi_income_tax_before_credits: 11235.21
+    wi_taxable_income: 217279.2
+    # 217,279.20 x 0.053 - 586.44 = 10,929.36.
+    wi_income_tax_before_credits: 10929.36
     wi_retirement_income_exclusion_amount: 24000
-    wi_retirement_income_exclusion_tax: 9963.21
+    # (217,279.20 - 24,000) x 0.053 - 586.44 = 9,657.36.
+    wi_retirement_income_exclusion_tax: 9657.36
     wi_blind_worker_transportation_credit_person: 1500
     wi_blind_worker_transportation_credit_potential: 1500
     wi_blind_worker_transportation_credit: 1500
     wi_non_refundable_credits: 1500
     state_non_refundable_credits: 1500
-    wi_income_tax: 9735.21
+    # Standard path 10,929.36 - 1,500 = 9,429.36 is below 9,657.36.
+    wi_income_tax: 9429.36
   absolute_error_margin: 0.01
 
 - name: "Case 9, standard path credit remains inspectable when retirement path is selected."
@@ -259,18 +266,21 @@
         state_code: "WI"
   output:
     filing_status: "SINGLE"
-    wi_agi: 224000
+    # Part B premium 480.90 x 12 = 5,770.80 subtracted on Schedule SB line 6.
+    wi_medical_care_insurance_subtraction: 5770.8
+    wi_agi: 218229.2
     wi_standard_deduction: 0
     wi_exemption: 950
-    wi_taxable_income: 223050
-    wi_income_tax_before_credits: 11235.21
+    wi_taxable_income: 217279.2
+    wi_income_tax_before_credits: 10929.36
     wi_retirement_income_exclusion_amount: 24000
-    wi_retirement_income_exclusion_tax: 9963.21
+    wi_retirement_income_exclusion_tax: 9657.36
     wi_blind_worker_transportation_credit_person: 500
     wi_blind_worker_transportation_credit_potential: 500
     wi_blind_worker_transportation_credit: 500
     wi_non_refundable_credits: 500
-    wi_income_tax: 9963.21
+    # Standard path 10,929.36 - 500 = 10,429.36 is above 9,657.36.
+    wi_income_tax: 9657.36
   absolute_error_margin: 0.01
 
 - name: "Case 10, natural larger transport credit prevents retirement exclusion election."
@@ -316,8 +326,10 @@
     wi_retirement_income_exclusion_elected: true
 
 # The exemption is $700 + $250 = $950. The $1,000 commute yields $500.
-# Standard tax is (224000 - 950) * 0.053 - 586.44 - 500 = $10,735.21.
-# Retirement tax is (224000 - 24000 - 950) * 0.053 - 586.44 = $9,963.21.
+# The modeled Medicare Part B premium with its income-related adjustment,
+# 480.90 x 12 = $5,770.80, is subtracted on Schedule SB line 6.
+# Standard tax is (224000 - 5770.80 - 950) * 0.053 - 586.44 - 500 = $10,429.36.
+# Retirement tax is (224000 - 5770.80 - 24000 - 950) * 0.053 - 586.44 = $9,657.36.
 # The lower-tax retirement return forfeits the $500, so the public total is $0.
 - name: Retirement election forfeits transportation in the state credit total
   period: 2025
@@ -332,8 +344,8 @@
   output:
     wi_retirement_income_exclusion_elected: true
     wi_blind_worker_transportation_credit: 500
-    wi_income_tax: 9963.21
-    state_income_tax: 9963.21
+    wi_income_tax: 9657.36
+    state_income_tax: 9657.36
     state_non_refundable_credits: 0
   absolute_error_margin: 0.01
 

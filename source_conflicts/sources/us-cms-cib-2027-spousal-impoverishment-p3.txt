@@ -1,0 +1,94 @@
+Source: https://www.medicaid.gov/federal-policy-guidance/downloads/cib11242026.pdf#page=3
+Extraction: Extracted verbatim from downloaded CMS CMCS Informational Bulletin "2027 SSI, Spousal Impoverishment, and Medicare Savings Program Resource Standards" (Nov. 24, 2026), page 3, via pdftotext -f 3 -l 3 cib11242026.pdf -.
+
+=== CMS CMCS Informational Bulletin (Nov. 24, 2026), Page 3 (verbatim) ===
+2027
+SSI and Spousal Impoverishment Standards
+Supplemental Security Income (SSI)
+SSI Federal
+Benefit Rate (FBR)
+Individual
+Couple
+
+Effective 1-1-27
+
+SSI
+Resource
+Standard
+
+1,029.00
+1,544.00
+
+2,000.00
+3,000.00
+
+Income Cap Limit
+(300%)
+3,087.00
+N/A
+
+Substantial Gainful Activity (SGA) Limit:
+
+1,770.00 (Blind SGA: 2,950.00)
+
+CPI Increase for 2027:
+CPI Increase, Since September 1988:
+
+3.7%
+181.2%
+
+Spousal Impoverishment
+2,705.00
+3,381.25
+3,111.25
+
+Maximum Monthly Maintenance Needs Allowance:
+
+4,218.00
+
+Community Spouse Monthly Housing Allowance:
+
+811.50
+1,014.38
+933.38
+
+Community Spouse Resources:
+Minimum Resource Standard:
+Maximum Resource Standard
+Home Equity Limits:
+Minimum:
+Maximum:
+
+Unearned Income
+Break Even Point
+
+2,143.00
+3,173.00
+
+1,049.00
+1,564.00
+
+Effective 1-1-27 Unless Otherwise Noted
+
+Minimum Monthly Maintenance Needs Allowance
+(MMMNA):
+(Effective
+7-1-26)
+
+(Effective 7-1-26)
+
+Earned Income
+Break Even Point
+
+33,744.00
+168,720.00
+780,000.00
+1,172,000.00
+
+All States (Except Alaska and Hawaii)
+Alaska
+Hawaii
+
+All States (Except Alaska and Hawaii)
+Alaska
+Hawaii

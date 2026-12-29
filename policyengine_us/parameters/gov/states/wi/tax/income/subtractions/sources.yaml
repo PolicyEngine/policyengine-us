@@ -1,4 +1,4 @@
-description: Wisconsin subtracts these variables from US adjusted gross income when computing its gross income.
+description: Wisconsin subtracts these variables from US adjusted gross income when computing its gross income, before the medical care insurance subtraction.
 values:
   2021-01-01:
     - wi_unemployment_compensation_subtraction
@@ -7,6 +7,7 @@ values:
     - wi_childcare_expense_subtraction
     - wi_retirement_income_subtraction
     - military_retirement_income
+    - wi_military_pay_subtraction # Schedule SB line 18
     - us_govt_interest
     - wi_529_plan_deduction
     - salt_refund_income
@@ -18,6 +19,7 @@ values:
     - wi_capital_gain_loss_subtraction
     - wi_retirement_income_subtraction
     - military_retirement_income
+    - wi_military_pay_subtraction # Schedule SB line 18
     - us_govt_interest
     - wi_529_plan_deduction
     - salt_refund_income
@@ -42,3 +44,5 @@ metadata:
     href: https://www.revenue.wi.gov/TaxForms2024/2024-Schedule2440Wf.pdf#page=1
   - title: 2025 Wisconsin Form 1 Schedule SB instructions
     href: https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-inst.pdf
+  - title: 2026 Wisconsin Schedule SB instructions, line 18
+    href: https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf#page=8

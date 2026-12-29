@@ -1,10 +1,14 @@
 # Unit tests for nj_staynj variable.
 # Formula: Stay NJ = max(min(property_taxes * 50%, max_benefit) - ANCHOR
 #                        - capped Senior Freeze, 0)
-# 2026: original P.L.2023 c.75 rules - flat $6,500 cap, $500,000 income limit.
-# 2027+: FY2027 Appropriations Act (A-5327) - income-tiered cap
-#        (<=$100K -> $6,500; $100K-$150K -> $5,000; $150K-$200K -> $4,000),
-#        $200,000 income limit.
+# The period is the tax year of the income and property taxes.
+# Tax year 2024 (paid in 2026): flat $6,500 cap, $500,000 income limit, and
+#        three of four quarterly installments paid (FY2027 Appropriations Act
+#        funds only the third quarter of calendar year 2026).
+# Tax year 2025 (paid in 2027): FY2027 Appropriations Act (P.L.2026, c.27) -
+#        income-tiered annualized cap (<=$100K -> $6,500; $100K-$150K ->
+#        $5,000; $150K-$200K -> $4,000), $200,000 income limit.
+# Tax year 2026+: P.L.2024, c.88 - flat $6,500 cap, $500,000 income limit.
 # ANCHOR and capped Senior Freeze are set directly as inputs to isolate the
 # Stay NJ formula (their own derivations are tested separately).
 
@@ -113,10 +117,10 @@
   output:
     nj_staynj: 0
 
-# --- 2027: income-tiered cap, $200,000 income limit ---
+# --- Tax year 2025: income-tiered cap, $200,000 income limit ---
 
-- name: 2027 lowest income tier, capped at $6,500.
-  period: 2027
+- name: Tax year 2025 lowest income tier, capped at $6,500.
+  period: 2025
   input:
     people:
       person1:
@@ -140,8 +144,8 @@
   output:
     nj_staynj: 6_500
 
-- name: 2027 middle income tier capped at $5,000.
-  period: 2027
+- name: Tax year 2025 middle income tier capped at $5,000.
+  period: 2025
   input:
     people:
       person1:
@@ -165,8 +169,8 @@
   output:
     nj_staynj: 5_000
 
-- name: 2027 top income tier capped at $4,000.
-  period: 2027
+- name: Tax year 2025 top income tier capped at $4,000.
+  period: 2025
   input:
     people:
       person1:
@@ -190,8 +194,8 @@
   output:
     nj_staynj: 4_000
 
-- name: 2027 income exactly $100,000 stays in the $6,500 tier (upper-inclusive band).
-  period: 2027
+- name: Tax year 2025 income exactly $100,000 stays in the $6,500 tier (upper-inclusive band).
+  period: 2025
   input:
     people:
       person1:
@@ -216,8 +220,8 @@
     # "not in excess of $100,000" -> $6,500 cap; min($10,000, $6,500) = $6,500
     nj_staynj: 6_500
 
-- name: 2027 income just above $100,000 falls in the $5,000 tier.
-  period: 2027
+- name: Tax year 2025 income just above $100,000 falls in the $5,000 tier.
+  period: 2025
   input:
     people:
       person1:
@@ -241,8 +245,8 @@
   output:
     nj_staynj: 5_000
 
-- name: 2027 income exactly $150,000 stays in the $5,000 tier (upper-inclusive band).
-  period: 2027
+- name: Tax year 2025 income exactly $150,000 stays in the $5,000 tier (upper-inclusive band).
+  period: 2025
   input:
     people:
       person1:
@@ -267,8 +271,8 @@
     # "not in excess of $150,000" -> $5,000 cap
     nj_staynj: 5_000
 
-- name: 2027 income exactly $200,000 is eligible at the $4,000 tier (not in excess of $200,000).
-  period: 2027
+- name: Tax year 2025 income exactly $200,000 is eligible at the $4,000 tier (not in excess of $200,000).
+  period: 2025
   input:
     people:
       person1:
@@ -293,8 +297,8 @@
     # income exactly $200,000 remains eligible; $150K-$200K tier -> $4,000 cap
     nj_staynj: 4_000
 
-- name: 2027 income over $200,000 is ineligible.
-  period: 2027
+- name: Tax year 2025 income over $200,000 is ineligible.
+  period: 2025
   input:
     people:
       person1:
@@ -318,8 +322,8 @@
   output:
     nj_staynj: 0
 
-- name: 2027 ANCHOR and Senior Freeze reduce the Stay NJ top-up.
-  period: 2027
+- name: Tax year 2025 ANCHOR and Senior Freeze reduce the Stay NJ top-up.
+  period: 2025
   input:
     people:
       person1:
@@ -344,8 +348,8 @@
     # min($10,000, $6,500) - $1,500 - $1,000 = $4,000
     nj_staynj: 4_000
 
-- name: 2027 offsets exceeding the target zero out the benefit.
-  period: 2027
+- name: Tax year 2025 offsets exceeding the target zero out the benefit.
+  period: 2025
   input:
     people:
       person1:
@@ -420,3 +424,166 @@
         state_fips: 34
   output:
     nj_staynj: 0
+
+# --- Tax year 2025: one-cent boundary at the $200,000 limit ---
+
+- name: Tax year 2025 income of $200,000.01 is ineligible (in excess of $200,000).
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 200_000.01
+        real_estate_taxes: 20_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_anchor: 0
+        nj_capped_senior_freeze: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # income over $200,000 for tax year 2025 -> ineligible
+    nj_staynj: 0
+
+# --- Tax year 2024: flat $6,500 cap, three of four quarters paid ---
+
+- name: Tax year 2024 benefit is capped at $6,500 and three quarters are paid.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 300_000
+        real_estate_taxes: 20_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_anchor: 0
+        nj_capped_senior_freeze: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # min($20,000 * 50%, $6,500) = $6,500; $6,500 * 0.75 = $4,875
+    nj_staynj: 4_875
+
+- name: Tax year 2024 ANCHOR and Senior Freeze offsets apply before the paid share.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 80_000
+        real_estate_taxes: 10_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_anchor: 1_750
+        nj_capped_senior_freeze: 1_000
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # (min($5,000, $6,500) - $1,750 - $1,000) * 0.75 = $2,250 * 0.75 = $1,687.50
+    nj_staynj: 1_687.5
+
+# --- Tax year 2027: P.L.2024, c.88 flat $6,500 cap, $500,000 limit ---
+
+- name: Tax year 2027 income of $250,000 gets the flat $6,500 cap.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 250_000
+        real_estate_taxes: 20_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_anchor: 0
+        nj_capped_senior_freeze: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # $500,000 limit and flat cap; min($10,000, $6,500) = $6,500; c.88 indexing not modeled
+    nj_staynj: 6_500
+
+- name: Tax year 2027 income of $160,000 is not tiered.
+  period: 2027
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 160_000
+        real_estate_taxes: 20_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_anchor: 0
+        nj_capped_senior_freeze: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # the tax year 2025 tiers do not carry forward
+    nj_staynj: 6_500
+
+- name: Tax year 2025 zero income falls in the $6,500 tier.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 70
+        real_estate_taxes: 20_000
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        nj_anchor: 0
+        nj_capped_senior_freeze: 0
+    spm_units:
+      spm_unit:
+        members: [person1]
+        spm_unit_tenure_type: OWNER_WITH_MORTGAGE
+    households:
+      household:
+        members: [person1]
+        state_fips: 34
+  output:
+    # The first band starts at -inf, so income of exactly $0 gets the
+    # $6,500 cap: min($10,000, $6,500) = $6,500.
+    nj_staynj: 6_500
+

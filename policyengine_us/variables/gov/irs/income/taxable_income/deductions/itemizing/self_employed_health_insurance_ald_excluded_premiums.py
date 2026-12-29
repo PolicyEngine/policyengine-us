@@ -8,7 +8,7 @@ class self_employed_health_insurance_ald_excluded_premiums(Variable):
     unit = USD
     definition_period = YEAR
     reference = [
-        "https://www.law.cornell.edu/uscode/text/26/162#l_3",
+        "https://uscode.house.gov/us/usc/t26/s162/#l-3",
         "https://pub.njleg.gov/bills/9899/PL99/222_.HTM",
     ]
     documentation = (

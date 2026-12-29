@@ -1,0 +1,19 @@
+description: Missouri limits the number of weeks that can start within a benefit year to this amount under the Unemployment Insurance program.
+
+values:
+  # Candidate: us-mo:ui-benefit-year-claim-weeks
+  2014-08-28: 53
+
+metadata:
+  unit: week
+  period: year
+  label: Missouri UI maximum claim weeks in a benefit year
+  reference:
+    - title: RSMo § 288.030.1(3) (benefit year)
+      href: https://revisor.mo.gov/main/OneSection.aspx?section=288.030
+    - title: 8 CSR 10-3.010(8)–(9) (benefit weeks)
+      href: https://www.sos.mo.gov/cmsimages/adrules/csr/current/8csr/8c10-3.pdf#page=3
+    - title: Missouri Division of Employment Security, Unemployment Terminology (benefit year)
+      href: https://labor.mo.gov/des/unemployed-workers/terminology
+    - title: Missouri Division of Employment Security, Information for Workers (March 2026)
+      href: https://labor.mo.gov/sites/labor/files/media/pdf/2026/03/M-INF-170-11-AI_0.pdf#page=2

@@ -13,4 +13,5 @@ class ak_ccap_benefit_per_child(Variable):
     def formula(person, period):
         authorized = person("ak_ccap_authorized_rate_per_child", period)
         sn_supplement = person("ak_ccap_special_needs_supplement", period)
-        return authorized + sn_supplement
+        member = person("ak_ccap_family_member", period)
+        return (authorized + sn_supplement) * member

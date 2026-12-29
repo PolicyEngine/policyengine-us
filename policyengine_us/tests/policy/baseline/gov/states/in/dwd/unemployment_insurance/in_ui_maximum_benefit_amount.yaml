@@ -1,0 +1,31 @@
+# IC 22-4-12-4.
+
+# DWD Unemployment Insurance Claimant Handbook, p. 18, shows only a $213
+# WBA and a $5,538 MBA, with no wage figure. Base-period wages of $23,600
+# were chosen to reproduce that WBA: floor($23,600 / 52 × 47%) =
+# floor($213.31) = $213. The MBA is min(26 × $213, 28% × $23,600) =
+# min($5,538, $6,608) = $5,538.
+- name: 26 x WBA maximum
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_base_period_wages: 23_600
+  output:
+    in_ui_maximum_benefit_amount: 5_538
+
+# Override the WBA to exercise the statutory wage-share limb in isolation.
+# The 28% limb cannot bind under the current WBA formula: 26 × 47% / 52 =
+# 23.5% of base-period wages, below 28%. A real claimant with $10,001 of
+# wages would get floor($10,001 / 52 × 47%) = $90, not $213, so this
+# pairing cannot occur.
+# min(26 × $213, 28% × $10,001) = min($5,538, $2,800.28), rounded down to $2,800.
+- name: Maximum benefit rounds down when the base-period wage share is lower
+  period: 2026
+  input:
+    state_code: IN
+    in_ui_monetarily_eligible: true
+    in_ui_weekly_benefit_amount: 213
+    in_ui_base_period_wages: 10_001
+  output:
+    in_ui_maximum_benefit_amount: 2_800

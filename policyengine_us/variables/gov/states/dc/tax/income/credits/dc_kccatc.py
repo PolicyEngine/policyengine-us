@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    covered_children_charges,
+)
 
 
 class dc_kccatc(Variable):
@@ -46,7 +49,12 @@ class dc_kccatc(Variable):
         ratio = np.zeros_like(cdcc_eligible_count)
         mask = cdcc_eligible_count > 0
         ratio[mask] = kccatc_eligible_count[mask] / cdcc_eligible_count[mask]
-        kccatc_care_expenses = total_care_expenses * ratio
+        charges, settled = covered_children_charges(
+            tax_unit, period, kccatc_age_eligible, p.kccatc.max_age + 1
+        )
+        kccatc_care_expenses = where(
+            settled, tax_unit.sum(charges), total_care_expenses * ratio
+        )
         kccatc = min_(kccatc_care_expenses, max_kccatc)
         # return calculated kccatc amount if income eligible
         return income_eligible * kccatc

@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import within_limit
 
 
 class ia_fip_gross_income_eligible(Variable):
@@ -15,5 +16,8 @@ class ia_fip_gross_income_eligible(Variable):
         p = parameters(period).gov.states.ia.dhs.fip.income
         gross_income = spm_unit("ia_fip_gross_income", period)
         standard_of_need = spm_unit("ia_fip_standard_of_need", period)
-        gross_income_limit = standard_of_need * p.gross_income_limit_percent
-        return gross_income <= gross_income_limit
+        gross_income_limit = (
+            standard_of_need.astype(np.float64) * p.gross_income_limit_percent
+        )
+        # Compare the amounts themselves. Income may equal the limit.
+        return within_limit(gross_income, gross_income_limit)
