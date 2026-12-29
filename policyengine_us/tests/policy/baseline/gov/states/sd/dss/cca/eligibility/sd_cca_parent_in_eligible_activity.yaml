@@ -409,11 +409,72 @@
 - name: September self-employment floor and mixed income
   period: 2026-09
   input:
-    state_code: {2026: [SD, SD, SD, SD, SD, SD, SD, SD]}
-    age: {2026: [35, 35, 35, 35, 35, 35, 35, 35]}
-    weekly_hours_worked: {2026: [18.372093, 18.372093, 18.372093, 18.372094, 18.3, 18.372093, 18.372093, 18.7]}
-    self_employment_income: {2026: [6959.88, 6960, 6960.12, 12000, 12000, 12000, 3000, 6960]}
-    employment_income: {2026: [0, 0, 0, 0, 0, 12000, 12000, 0]}
+    people:
+      worker0:
+        age: {2026: 35}
+        weekly_hours_worked: {2026: 18.372093}
+        self_employment_income: {2026: 6959.88}
+        employment_income: {2026: 0}
+      worker1:
+        age: {2026: 35}
+        weekly_hours_worked: {2026: 18.372093}
+        self_employment_income: {2026: 6960}
+        employment_income: {2026: 0}
+      worker2:
+        age: {2026: 35}
+        weekly_hours_worked: {2026: 18.372093}
+        self_employment_income: {2026: 6960.12}
+        employment_income: {2026: 0}
+      worker3:
+        age: {2026: 35}
+        weekly_hours_worked: {2026: 18.372094}
+        self_employment_income: {2026: 12000}
+        employment_income: {2026: 0}
+      worker4:
+        age: {2026: 35}
+        weekly_hours_worked: {2026: 18.3}
+        self_employment_income: {2026: 12000}
+        employment_income: {2026: 0}
+      worker5:
+        age: {2026: 35}
+        weekly_hours_worked: {2026: 18.372093}
+        self_employment_income: {2026: 12000}
+        employment_income: {2026: 12000}
+      worker6:
+        age: {2026: 35}
+        weekly_hours_worked: {2026: 18.372093}
+        self_employment_income: {2026: 3000}
+        employment_income: {2026: 12000}
+      worker7:
+        age: {2026: 35}
+        weekly_hours_worked: {2026: 18.7}
+        self_employment_income: {2026: 6960}
+        employment_income: {2026: 0}
+    households:
+      home0:
+        members: [worker0]
+        state_code: {2026: SD}
+      home1:
+        members: [worker1]
+        state_code: {2026: SD}
+      home2:
+        members: [worker2]
+        state_code: {2026: SD}
+      home3:
+        members: [worker3]
+        state_code: {2026: SD}
+      home4:
+        members: [worker4]
+        state_code: {2026: SD}
+      home5:
+        members: [worker5]
+        state_code: {2026: SD}
+      home6:
+        members: [worker6]
+        state_code: {2026: SD}
+      home7:
+        members: [worker7]
+        state_code: {2026: SD}
   output:
     sd_cca_parent_in_eligible_activity: [false, true, true, true, false, true, false, true]
 
