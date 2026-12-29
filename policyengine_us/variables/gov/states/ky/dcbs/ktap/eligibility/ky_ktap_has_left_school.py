@@ -16,7 +16,7 @@ def left_school(person, period):
     holder = person.simulation.get_holder("ky_ktap_has_left_school")
     months = {
         month
-        for _, month in holder.get_known_branch_periods()
+        for month in holder.get_input_periods(person.simulation.branch_name)
         if month.start <= period.start
     }
     for month in sorted(months, key=lambda month: month.start):
