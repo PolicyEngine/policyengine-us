@@ -336,7 +336,7 @@
         <<: *gac_child
         age: 18
         is_in_secondary_school: true
-        is_full_time_student: false
+        dc_gac_studies_part_time: true
         bank_account_assets: 3_000.01
       child: *gac_child
     spm_units:

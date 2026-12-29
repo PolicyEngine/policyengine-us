@@ -27,7 +27,6 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
-    is_full_time_student: true
     is_related_to_head_or_spouse: false
     immigration_status: CITIZEN
     state_code: DC
@@ -40,7 +39,6 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
-    is_full_time_student: true
     is_related_to_head_or_spouse: true
     immigration_status: CITIZEN
     state_code: DC
@@ -53,7 +51,6 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
-    is_full_time_student: true
     is_related_to_head_or_spouse: false
     immigration_status: UNDOCUMENTED
     state_code: DC

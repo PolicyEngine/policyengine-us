@@ -23,10 +23,9 @@ class dc_gac_is_minor(Variable):
 def is_minor(person, period, parameters, meets_graduation_requirement):
     p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
     age = person("age_in_month", period)
-    year = period.this_year
-    full_time_secondary_student = person("is_full_time_student", year) & person(
-        "is_in_secondary_school", year
-    )
+    full_time_secondary_student = person(
+        "is_in_secondary_school", period.this_year
+    ) & ~person("dc_gac_studies_part_time", period)
     return (age < p.minor_child) | (
         (age < p.student_dependent)
         & full_time_secondary_student
