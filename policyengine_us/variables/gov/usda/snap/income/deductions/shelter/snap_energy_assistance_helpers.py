@@ -33,7 +33,7 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
 
     Returns None if the situation holds no entry for these periods, as with a data
     file or an array that covers every household.
-    With overrides, also flag households with overlapping entries of different lengths.
+    With overrides, flag households with overlapping entries or a chart answer.
     """
     overrides = []
     simulation = spm_unit.simulation
@@ -44,7 +44,7 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
         simulation, "default_input_period", None
     )
 
-    def read(record):
+    def read(record, changes=None):
         value = (record or {}).get(name)
         if not isinstance(value, dict):
             value = {default: value}
@@ -53,11 +53,14 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
             for key, entry in value.items()
             if key is not None and entry is not None
         }
+        if changes:
+            given.update(changes)
         # An entry for the month goes before one for the year.
         shortest_first = sorted(given, key=lambda when: when.size_in_months)
         if with_overrides:
             overrides.append(
-                any(
+                bool(changes)
+                or any(
                     len({when.size_in_months for when in given if when.contains(p)}) > 1
                     for p in periods
                 )
@@ -68,13 +71,37 @@ def own_entries(spm_unit, name, periods, *, with_overrides=False):
         ]
 
     situation = situation or {}
-    rows = [read(record) for record in (situation.get("spm_units") or {}).values()]
+    records = list((situation.get("spm_units") or {}).values())
+    axes = [group for group in situation.get("axes") or () if group]
+    counts = [group[0]["count"] for group in axes]
+    points = prod(counts)
+    size = spm_unit.count // points
+    if with_overrides and any(axis["name"] == name for group in axes for axis in group):
+        # Match Core's grid order. Parallel axes share a coordinate. Read the
+        # yearly point directly because Core can carry January into February.
+        changes = [{} for _ in range(spm_unit.count)]
+        grids = np.meshgrid(*(np.arange(count) for count in counts))
+        for group, grid, count in zip(axes, grids, counts):
+            for axis in group:
+                if axis["name"] != name:
+                    continue
+                when = to_period(axis.get("period") or default)
+                if not any(when.contains(p) for p in periods):
+                    continue
+                values = np.linspace(axis["min"], axis["max"], count).astype(int)
+                index = axis.get("index", 0)
+                for change, value in zip(changes[index::size], values[grid.ravel()]):
+                    change[when] = value
+        records.extend([None] * (size - len(records)))
+        rows = [read(records[i % size], change) for i, change in enumerate(changes)]
+        return rows, np.array(overrides)
+
+    rows = [read(record) for record in records]
     if all(entry is None for row in rows for entry in row):
         return None
     # A chart repeats all households at each point, in the same order. People whom
     # the situation puts in no SPM unit follow in units of their own.
-    points = prod(group[0]["count"] for group in situation.get("axes") or () if group)
-    unlisted = spm_unit.count // points - len(rows)
+    unlisted = size - len(rows)
     entries = (rows + [[None] * len(periods)] * unlisted) * points
     if with_overrides:
         return entries, np.array((overrides + [False] * unlisted) * points)

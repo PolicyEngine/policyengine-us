@@ -253,3 +253,40 @@ def test_family_without_utility_entries_keeps_previous_calculation():
         },
     }
     assert Simulation(situation=situation).calculate("snap", 2026).tolist() == [2_688]
+
+
+def assistance_axis(period, index=0):
+    return {
+        "name": ENTRY,
+        "period": period,
+        "index": index,
+        "min": 0,
+        "max": 1,
+        "count": 2,
+    }
+
+
+@pytest.mark.parametrize(
+    "period, year_answer, expected",
+    [
+        # January stays at 141. The other months pay 8 x 48 + 3 x 60
+        # or 8 x 141 + 3 x 156. With January at 48 both totals fall by 93.
+        (YEAR, False, [705, 1_737]),
+        (YEAR, True, [612, 1_644]),
+        # Only January changes, from 48 to 141.
+        (MONTHS[0], False, [612, 705]),
+    ],
+)
+def test_chart_changes_only_the_selected_period(period, year_answer, expected):
+    units = {"first": utility_entries({YEAR: year_answer, MONTHS[0]: not year_answer})}
+    assert snap(units, rent=7_806, axes=[[assistance_axis(period)]]) == expected
+
+
+def test_assistance_chart_preserves_incomplete_neighbor():
+    units = {
+        "partial": utility_entries({MONTHS[0]: True}),
+        "second": utility_entries({YEAR: False, MONTHS[0]: True}),
+    }
+    # January alone leaves the basic allowance, 9 x 124 + 3 x 139.
+    axes = [[assistance_axis(YEAR, index=1)]]
+    assert snap(units, rent=7_806, axes=axes) == [1_533, 705, 1_533, 1_737]
