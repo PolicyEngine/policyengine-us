@@ -21,7 +21,8 @@ class va_tanf_unit_member(Variable):
     documentation = (
         "Exclude SSI recipients along with their income. From November 2010, "
         "also exclude children who fail the immigration test, along with their "
-        "income, and adults without eligible status, whose income is deemed. "
+        "income, and adults without eligible status. Their income is deemed from "
+        "2015, when the model's grant standards begin. "
         "Child support on an adult record belongs to the child. The model still "
         "includes stepparents, grandparents and other adults living with a parent, "
         "and adult permanent residents in their first five years."

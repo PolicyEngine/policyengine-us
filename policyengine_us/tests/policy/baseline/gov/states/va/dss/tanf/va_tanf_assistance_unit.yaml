@@ -447,7 +447,7 @@
     va_tanf_unit_size: 1
     va_tanf: 366
 
-- name: Virginia deems no income before the grant standards begin in 2015
+- name: The model deems no income before its grant standards begin in 2015
   period: 2012-01
   input:
     people:
