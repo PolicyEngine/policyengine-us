@@ -494,3 +494,34 @@
     # 15,960 x 1.38 = 22,024.80. The rounded monthly limit is 1,836.
     medicaid_category: [ADULT, WORKING_DISABLED_BUY_IN]
     medicaid_cost_group: [ADULT_OTHER, DISABLED]
+
+- name: A California worker moving from buy-in to section 1619(b) keeps disability pricing.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 40
+    employment_income: 36_000
+    is_disabled: true
+    ssi: 0
+    medicaid_ltss_has_section_1619b_ssi_status: {2026-07: true}
+  output:
+    medicaid_category: SSI_RECIPIENT
+    medicaid_cost_group: DISABLED
+    # Same California disability price as for a working disabled buy-in enrollee.
+    # $42,127.50 x 0.89 x (16,486 / 15,474) x (13,082 / 12,442).
+    medicaid_cost_if_enrolled: 42_000.30
+
+- name: Protected SSI status alone establishes disability below 65 with age and facility use taking precedence.
+  period: 2026
+  input:
+    age: [40, 65, 40]
+    employment_income: [36_000, 36_000, 36_000]
+    ssi: [0, 0, 0]
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: [true, true, true]
+    is_in_medicaid_facility:
+      2026-11: [false, false, true]
+  output:
+    medicaid_non_ltss_cost_group: [DISABLED, AGED, DISABLED]
+    medicaid_cost_group: [DISABLED, AGED, LTSS]

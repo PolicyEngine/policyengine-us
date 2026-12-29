@@ -43,9 +43,10 @@ def _supplied_bool_input(person, variable_name, period):
 
 
 def _reports_ssi(person, month):
-    """Whether the person's data report SSI for the month, as receipt or as an
-    amount supplied for ssi. A calculated amount never counts."""
-    reports = person("receives_ssi", month)
+    """Reported cash or protected noncash SSI for Medicaid, excluding computed SSI."""
+    reports = person("receives_ssi", month) | person(
+        "medicaid_ltss_has_section_1619b_ssi_status", month
+    )
     supplied = _supplied_input(person, "ssi", month)
     if supplied is not None:
         reports = reports | (np.asarray(supplied) > 0)
@@ -109,6 +110,7 @@ class medicaid_non_ltss_cost_group(Variable):
         "DISABLED even when a reform changes their eligibility pathway."
     )
     reference = (
+        "https://uscode.house.gov/us/usc/t42/s1382h/#b",
         # PDF pages 69-71 (page 70 defines the disabled category)
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69",
     )
