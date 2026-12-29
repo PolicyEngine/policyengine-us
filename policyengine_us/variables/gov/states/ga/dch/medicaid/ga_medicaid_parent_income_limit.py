@@ -12,6 +12,8 @@ class ga_medicaid_parent_income_limit(Variable):
     reference = (
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2162/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2669/",
+        # The note under the table leaves out one-person budget groups.
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/",
         "https://www.law.cornell.edu/uscode/text/42/1396a#e_14_I",
     )
 
@@ -42,4 +44,7 @@ class ga_medicaid_parent_income_limit(Variable):
             # Candidate: us-ga:medicaid-parent-current-poverty-guideline
             disregard = where(higher_group, 0, categories.parent.fpl_disregard)
             ratio = monthly_limit * MONTHS_IN_YEAR / annual_fpg + disregard
+        # Appendix A2: "A Budget Group of One does not exist for Parent/Caretaker
+        # with Child(ren) Medicaid".
+        # Candidate: us-ga:medicaid-parent-one-person-budget-group
         return where(size >= p.amount.thresholds[0], ratio, -np.inf)

@@ -42967,6 +42967,33 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12404
   state: ruled
   note: 'PE-US follows the manual, the table Georgia caseworkers apply and the more recent text: additional_person is $150 and published_additional_person is $173. Ruled by the project lead, 2026-12-28. The manual''s own step from size 11 to size 12 is $50, the state plan''s increment.'
+- id: us-ga:medicaid-parent-one-person-budget-group
+  program: medicaid
+  years:
+    from: 2024
+    type: calendar
+  question: Does Georgia's Medicaid parent and caretaker group have an income standard for a household of one, as the approved state plan page S25 lists, or no one-person group, as the Georgia Medicaid Policy Manual notes?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.110(c), income standard
+    url: https://www.law.cornell.edu/cfr/text/42/435.110#c
+  - kind: plan
+    citation: Georgia approved state plan page S25-3, Parents and Other Caretaker Relatives (GA-13-0020-MM1), approved 02/07/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=19
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual Appendix A2, note under the 2026 income limits table
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+  readings:
+    statute: No statute is supplied; 42 CFR 435.110(c) says "The agency must establish in its State plan the income standard as follows". Georgia's S25-3 lists $310 a month for household size 1.
+    other: Appendix A2 also prints $310 for family size 1, and notes under the table that "A Budget Group of One does not exist for Parent/Caretaker with Child(ren) Medicaid or Pregnant Woman Medicaid."
+  example: An aunt with no income raises her niece and files no tax return, so her Medicaid household has one person. She is under the state plan's $310 standard. Under the manual's note she has no parent and caretaker group.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_parent_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12404
+  state: open
 - id: us-ca:la-general-relief-two-earners
   program: general-relief
   years:

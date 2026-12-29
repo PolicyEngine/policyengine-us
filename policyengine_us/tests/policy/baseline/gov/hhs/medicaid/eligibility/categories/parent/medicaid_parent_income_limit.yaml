@@ -94,7 +94,8 @@
     medicaid_parent_income_limit: 0.39
   absolute_error_margin: 0.0001
 
-# One-person parent/caretaker budget groups are excluded by Appendix A2.
+# Appendix A2, under the table: "A Budget Group of One does not exist for
+# Parent/Caretaker with Child(ren) Medicaid or Pregnant Woman Medicaid."
 - name: Case 7, Georgia does not admit one-person budget groups at zero income.
   period: 2024
   input:
