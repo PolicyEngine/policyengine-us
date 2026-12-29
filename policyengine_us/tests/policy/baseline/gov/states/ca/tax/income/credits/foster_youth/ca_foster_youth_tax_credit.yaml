@@ -1,4 +1,4 @@
-# The foster youth tax credit requires CalEITC eligibility (RTC 17052.2;
+# The foster youth tax credit requires a CalEITC above zero (RTC 17052.2;
 # FTB 3514 instructions), so a childless filer who can be claimed as a
 # dependent, or a joint return on which either spouse can be, gets none.
 # $1,189 per former foster youth aged 18-25 in 2025; earnings are below the
@@ -147,3 +147,43 @@
   output:
     # 2 x $1,189.
     ca_foster_youth_tax_credit: 2_378
+
+- name: Former foster youth filing separately in California fails the marital test
+  period: 2025
+  input:
+    state_code: CA
+    age: 20
+    employment_income: 1_000
+    was_in_foster_care: true
+    filing_status: SINGLE
+    ca_separate_return: PARTNER_METHOD_UNKNOWN
+  output:
+    ca_eitc_eligible: false
+    ca_foster_youth_tax_credit: 0
+
+# With a child, the marital test turns on whether the partners lived apart. Only
+# the second parent answers, with no.
+- name: Former foster youth with a child and a separate California return loses the credit only after entering no
+  period: 2025
+  input:
+    people:
+      a: {age: 22, employment_income: 1_000, was_in_foster_care: true}
+      b: {age: 22, employment_income: 1_000, was_in_foster_care: true}
+      ca: {age: 1}
+      cb: {age: 1}
+    tax_units:
+      blank:
+        members: [a, ca]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+      together:
+        members: [b, cb]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_METHOD_UNKNOWN
+        eitc_spouses_lived_apart_last_six_months: false
+    households:
+      first: {members: [a, ca], state_code: CA}
+      second: {members: [b, cb], state_code: CA}
+  output:
+    ca_eitc_eligible: [true, false]
+    ca_foster_youth_tax_credit: [1_189, 0]

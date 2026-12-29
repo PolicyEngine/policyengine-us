@@ -13,7 +13,8 @@ class ny_safety_net_assistance_for_benefits(Variable):
     # Direct inputs bypass defined_for, so apply the state gate to the total.
     defined_for = StateCode.NY
     documentation = (
-        "Exclude months when everyone receives SSI or a state supplement. "
+        "Count a replacement payment once, even with directly entered SSI. "
+        "Otherwise exclude months when everyone receives SSI or a supplement. "
         "When Family Assistance continues and the payment cannot be assigned "
         "to a caretaker, count it only if another adult reports it."
     )
@@ -39,5 +40,7 @@ class ny_safety_net_assistance_for_benefits(Variable):
                 & ~other_recipient
             )
             receives_ssi = (person("ssi", month) > 0) | (person("ny_ssp", month) > 0)
-            total = total + where(ambiguous | ~spm_unit.any(~receives_ssi), 0, payment)
+            replaced = person("ny_safety_net_assistance_replaces_ssi", month)
+            include = ~ambiguous & spm_unit.any(replaced | ~receives_ssi)
+            total = total + where(include, payment, 0)
         return total
