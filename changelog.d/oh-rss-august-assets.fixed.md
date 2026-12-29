@@ -1,0 +1,1 @@
+Correct Ohio Residential State Supplement estimates for August through December 2016. A qualifying applicant with no income who declines SSI now receives $6,500 instead of $0 at either the $2,000 individual savings limit or the $3,000 combined limit with a co-resident spouse when only the applicant is certified.
