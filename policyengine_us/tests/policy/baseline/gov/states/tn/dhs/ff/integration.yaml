@@ -255,7 +255,7 @@
   input:
     people:
       parent: {age: 35}
-      student: {age: 16, is_in_secondary_school: true, tanf_gross_earned_income: 2_535}
+      student: {age: 16, is_in_secondary_school: true, employment_income: {"2026": 30_420}}
       adult: {age: 30, employment_income: {"2026": 5000.10}, pension_income: {"2026": 14319.90}}
       child: {age: 5}
     spm_units:
@@ -276,17 +276,17 @@
   input:
     people:
       relative:
-        age: 65
-        takes_up_ssi_if_eligible: false
+        age: {2021: 65}
+        takes_up_ssi_if_eligible: {2021: false}
         tanf_gross_earned_income: 2_000
         tn_ff_is_assistance_unit_member: false
       child:
-        age: 5
-        takes_up_ssi_if_eligible: false
+        age: {2021: 5}
+        takes_up_ssi_if_eligible: {2021: false}
     spm_units:
       family: {members: [relative, child]}
     households:
-      home: {members: [relative, child], state_code: TN}
+      home: {members: [relative, child], state_code: {2021: TN}}
   output:
     # The relative's $2,000 is excluded. $0 gross passes the $1,806 limit.
     # The one-child grant is min($976 - $0, $244 + $100) = $344.
