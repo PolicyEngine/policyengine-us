@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
+    nv_ccdp_child_in_month,
+)
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility._nv_ccdp_income import (
     nv_ccdp_income_limit,
     nv_ccdp_monthly_income,
@@ -14,7 +17,7 @@ class nv_ccdp_protective_care_income_eligible(Variable):
     entity = Person
     label = "Nevada CCDP income eligibility for a child in protective care"
     definition_period = MONTH
-    defined_for = "nv_ccdp_eligible_child"
+    defined_for = StateCode.NV
     reference = (
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/Child_Care_Manual_July_2024.pdf#page=43",
         "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/CC_PT_06-25_ANNUAL_INCOME_CHANGES_10.02.2025.pdf#page=1",
@@ -36,4 +39,8 @@ class nv_ccdp_protective_care_income_eligible(Variable):
             monthly_smi,
             project=True,
         )
-        return (group > 0) & (monthly_income <= limit)
+        return (
+            nv_ccdp_child_in_month(person, period, parameters)
+            & (group > 0)
+            & (monthly_income <= limit)
+        )

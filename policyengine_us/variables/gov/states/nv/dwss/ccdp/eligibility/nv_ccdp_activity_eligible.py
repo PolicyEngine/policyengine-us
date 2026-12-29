@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
+    nv_ccdp_child_in_month,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
 )
@@ -29,35 +32,31 @@ class nv_ccdp_activity_eligible(Variable):
 
     def formula_2024_07_01(spm_unit, period, parameters):
         person = spm_unit.members
-        child = person("nv_ccdp_eligible_child", period)
-        return _unit_activity(spm_unit, period) | spm_unit.any(
-            child & nv_ccdp_child_activity(spm_unit, period)
+        child = nv_ccdp_child_in_month(person, period, parameters)
+        return (~spm_unit.any(child) & _unit_activity(spm_unit, period)) | spm_unit.any(
+            child & nv_ccdp_child_activity(spm_unit, period, parameters)
         )
 
 
-def nv_ccdp_child_activity(spm_unit, period):
+def nv_ccdp_child_activity(spm_unit, period, parameters):
     person = spm_unit.members
     group = person("nv_ccdp_protective_care_group", period)
     placed = group > 0
-    child = person("nv_ccdp_eligible_child", period)
+    child = nv_ccdp_child_in_month(person, period, parameters)
     ordinary = _ordinary_activity(spm_unit, period, child & ~placed)
     if not np.any(placed):
         return spm_unit.project(ordinary)
 
     # MS 216.4: verify the foster or CPS caretakers' purpose of care.
-    # Use the placement children's tax-unit adults as their caretaker proxy.
+    # A shared return alone cannot establish a caretaker. Use the licensed
+    # parents in this home or an explicit determination of approved activity.
     active, covered = _activity_status(person, period, _minor_parents(person, period))
-    caretaker = person("is_tax_unit_head_or_spouse", period.this_year) & ~placed
-    active_caretaker = person.tax_unit.any(caretaker & active)
-    uncovered_caretaker = person.tax_unit.any(caretaker & ~covered)
-    active_group = np.bincount(group, weights=placed & active_caretaker)[group] > 0
-    uncovered_group = (
-        np.bincount(group, weights=placed & uncovered_caretaker)[group] > 0
-    )
-    approved_waiver = person("nv_ccdp_protective_care_activity_waiver", period)
-    placement = (active_group & ~uncovered_group) | approved_waiver
-    return spm_unit.project(_unit_activity(spm_unit, period)) | where(
-        placed, placement, spm_unit.project(ordinary)
+    caretaker = person("is_licensed_foster_parent", period) & ~placed
+    verified = spm_unit.any(caretaker & active) & ~spm_unit.any(caretaker & ~covered)
+    verified |= spm_unit("meets_ccdf_activity_test", period.this_year)
+    waiver = person("nv_ccdp_protective_care_activity_waiver", period)
+    return where(
+        placed, spm_unit.project(verified) | waiver, spm_unit.project(ordinary)
     )
 
 

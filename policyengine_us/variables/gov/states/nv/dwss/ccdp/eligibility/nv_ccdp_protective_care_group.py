@@ -16,7 +16,8 @@ class nv_ccdp_protective_care_group(Variable):
         year = period.this_year
         foster = person("is_in_foster_care", period)
         protective = person("receives_or_needs_protective_services", year)
-        dependent = person("age", year) <= 18
+        p = parameters(period).gov.states.nv.dwss.ccdp.eligibility
+        dependent = person("age_in_month", period) < p.special_needs_child_age_limit
         flagged = dependent & (foster | protective)
         if not np.any(flagged):
             return np.zeros(person.count, dtype=int)
@@ -51,3 +52,18 @@ class nv_ccdp_protective_care_group(Variable):
         has_placement = np.zeros(person.count, dtype=bool)
         has_placement[group[placed]] = True
         return where(has_placement[group], group + 1, 0)
+
+
+def nv_ccdp_child_in_month(person, period, parameters):
+    # MS 210, 211 and 214: apply the age limit in the month of care.
+    p = parameters(period).gov.states.nv.dwss.ccdp.eligibility
+    year = period.this_year
+    extended = (
+        person("has_developmental_delay", year)
+        | person("is_disabled", year)
+        | (person("is_under_court_supervision", year) & p.court_supervision_extension)
+    )
+    limit = where(extended, p.special_needs_child_age_limit, p.child_age_limit)
+    return (person("age_in_month", period) < limit) & person(
+        "is_ccdf_immigration_eligible_child", year
+    )

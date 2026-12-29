@@ -233,6 +233,7 @@
     spm_units:
       spm_unit:
         members: [caretaker, child]
+        meets_ccdf_activity_test: true
         nv_ccdp_enrolled:
           2026-01: false
           2026-02: true
@@ -252,7 +253,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, employment_income: 600}
+      adult: {age: 35, employment_income: 600, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 26_400}
     spm_units:
       unit: {members: [adult, foster], spm_unit_pre_subsidy_childcare_expenses: 7_200}
@@ -268,7 +269,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, person_id: 1, employment_income: 72_000}
+      adult: {age: 35, person_id: 1, employment_income: 72_000, is_licensed_foster_parent: true}
       first: {age: 2, immigration_status: CITIZEN, person_id: 2, parent_1_id: 90, is_in_foster_care: true, social_security: 18_000}
       second: {age: 4, immigration_status: CITIZEN, person_id: 3, parent_1_id: 90, is_in_foster_care: true, social_security: 18_000}
     spm_units:
@@ -306,7 +307,7 @@
   period: 2026
   input:
     people:
-      adult: {age: 35, employment_income: 72_000}
+      adult: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: {2026-02: true}, social_security: 25_656}
     spm_units:
       unit: {members: [adult, foster], nv_ccdp_enrolled: {2026-02: true}}
@@ -323,7 +324,7 @@
       adult: {age: 35, employment_income: 72_000}
       protected: {age: 2, immigration_status: CITIZEN, receives_or_needs_protective_services: true, social_security: 22_395}
     spm_units:
-      unit: {members: [adult, protected]}
+      unit: {members: [adult, protected], meets_ccdf_activity_test: true}
     households:
       home: {members: [adult, protected], state_code: NV, county: CLARK_COUNTY_NV}
   output:
@@ -337,7 +338,7 @@
   period: 2024
   input:
     people:
-      adult: {age: 35, employment_income: 90_000}
+      adult: {age: 35, employment_income: 90_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true}
     spm_units:
       unit: {members: [adult, foster], spm_unit_pre_subsidy_childcare_expenses: 7_200}
@@ -355,7 +356,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, employment_income: 72_000}
+      adult: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, self_employment_income: -1_200}
     spm_units:
       unit: {members: [adult, foster]}
@@ -370,7 +371,7 @@
   period: 2024
   input:
     people:
-      adult: {age: 35, employment_income: 90_000}
+      adult: {age: 35, employment_income: 90_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 26_400}
     spm_units:
       unit: {members: [adult, foster]}
@@ -388,7 +389,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, person_id: 1, employment_income: 72_000}
+      adult: {age: 35, person_id: 1, employment_income: 72_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, person_id: 2, parent_1_id: 90, is_in_foster_care: true, social_security: 12_000}
       sibling: {age: 15, immigration_status: CITIZEN, person_id: 3, parent_2_id: 90, social_security: 16_800}
     spm_units:
@@ -405,7 +406,7 @@
   period: 2026
   input:
     people:
-      adult: {age: 35, employment_income: 72_000}
+      adult: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 30_000}
     spm_units:
       unit:
@@ -420,3 +421,19 @@
     nv_ccdp_eligible:
       2026-10: true
       2026-11: false
+
+- name: The July 2024 placement rules leave June unchanged.
+  period: 2024
+  input:
+    people:
+      adult: {age: 35, employment_income: 90_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 26_400}
+    spm_units:
+      unit: {members: [adult, foster], meets_ccdf_activity_test: true, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      home: {members: [adult, foster], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # June counts $9,700 together. July through September count only $2,200
+    # against $3,290.14. October intake caps income at $1,706.06.
+    # The exempt child's bill is $7,200 / 12 = $600.
+    nv_ccdp: {2024-06: 0, 2024-07: 600, 2024-09: 600, 2024-10: 0}

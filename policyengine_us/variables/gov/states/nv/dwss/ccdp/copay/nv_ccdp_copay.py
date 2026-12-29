@@ -1,5 +1,8 @@
 from policyengine_core.periods import instant
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
+    nv_ccdp_child_in_month,
+)
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility._nv_ccdp_income import (
     nv_ccdp_monthly_income,
     nv_ccdp_ordinary_annual_income,
@@ -43,13 +46,14 @@ class nv_ccdp_copay(Variable):
         # model the disability or Head Start waivers at the moment.
         is_tanf_enrolled = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
-        is_eligible_child = person("nv_ccdp_eligible_child", period)
         if period.start >= instant("2024-07-01"):
+            is_eligible_child = nv_ccdp_child_in_month(person, period, parameters)
             placed = person("nv_ccdp_protective_care_group", period) > 0
             placement_only = spm_unit.any(is_eligible_child & placed) & ~spm_unit.any(
                 is_eligible_child & ~placed
             )
         else:
+            is_eligible_child = person("nv_ccdp_eligible_child", period)
             protective = person("is_in_foster_care", period) | person(
                 "receives_or_needs_protective_services", period.this_year
             )

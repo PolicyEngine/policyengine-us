@@ -441,6 +441,7 @@
       caretaker:
         age: 35
         employment_income: 72_000
+        is_licensed_foster_parent: true
       foster_child:
         age: 2
         immigration_status: CITIZEN
@@ -448,6 +449,7 @@
       other_caretaker:
         age: 35
         employment_income: 72_000
+        is_licensed_foster_parent: true
       foster_child_with_income:
         age: 2
         immigration_status: CITIZEN
@@ -487,6 +489,7 @@
       caretaker:
         age: 35
         employment_income: 72_000
+        is_licensed_foster_parent: true
       foster_child:
         age: 2
         immigration_status: CITIZEN
@@ -515,7 +518,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, person_id: 1, employment_income: 72_000}
+      adult: {age: 35, person_id: 1, employment_income: 72_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, person_id: 2, parent_1_id: 90, is_in_foster_care: true, social_security: 18_000}
       other: {age: 4, immigration_status: CITIZEN, person_id: 3, parent_1_id: 91, is_in_foster_care: true, social_security: 18_000}
     spm_units:
@@ -530,7 +533,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, employment_income: 28_800}
+      adult: {age: 35, employment_income: 28_800, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, childcare_hours_per_week: 40}
       own: {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 40}
     spm_units:
@@ -546,7 +549,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, employment_income: 24_000}
+      adult: {age: 35, employment_income: 24_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, childcare_hours_per_week: 40}
       own: {age: 4, immigration_status: CITIZEN, childcare_hours_per_week: 40}
     spm_units:
@@ -626,7 +629,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, employment_income: 24_000}
+      adult: {age: 35, employment_income: 24_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, pre_subsidy_childcare_expenses: 7_200}
       own: {age: 4, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 600}
     spm_units:
@@ -642,7 +645,7 @@
   period: 2026-01
   input:
     people:
-      adult: {age: 35, employment_income: 24_000}
+      adult: {age: 35, employment_income: 24_000, is_licensed_foster_parent: true}
       foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, social_security: 26_400}
       own: {age: 4, immigration_status: CITIZEN}
     spm_units:
@@ -653,3 +656,92 @@
     # The ordinary pair's $2,000 is under $2,339. The foster child's $2,200
     # is above $1,789. The ordinary payment is $600 minus the $90 copay.
     nv_ccdp: 510
+
+- name: A pooled toddler bill stays intact beside an unrelated itemized home.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, employment_income: 18_000}
+      toddler: {age: 2, immigration_status: CITIZEN, childcare_hours_per_week: 40}
+      sibling: {age: 15}
+      adult: {age: 35, employment_income: 18_000}
+      first: {age: 2, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 9_600, childcare_hours_per_week: 40}
+      second: {age: 4, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 9_600}
+    spm_units:
+      pooled: {members: [parent, toddler, sibling], meets_ccdf_activity_test: true, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      itemized: {members: [adult, first, second], spm_unit_pre_subsidy_childcare_expenses: 19_200}
+    households:
+      home: {members: [parent, toddler, sibling], state_code: NV, county: CLARK_COUNTY_NV}
+      other: {members: [adult, first, second], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $7,200 / 12 for one attendee and 2 x $9,600 / 12 for the second home.
+    # Both earn $1,500 a month, inside the zero copay band.
+    nv_ccdp: [600, 1600]
+
+- name: A working tax filer alone cannot establish placement activity.
+  period: 2026-01
+  input:
+    people:
+      filer: {age: 35, employment_income: 72_000}
+      foster: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true}
+    tax_units:
+      return: {members: [filer, foster]}
+    spm_units:
+      unit: {members: [filer, foster], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      home: {members: [filer, foster], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $7,200 / 12 = $600, but no verified caretaker activity or waiver.
+    nv_ccdp: 0
+
+- name: The month of care determines the thirteenth and nineteenth birthday cutoffs.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000}
+      child: {age: 13, monthly_age: {2026-01: 12, 2026-02: 13}, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+      older: {age: 18, monthly_age: {2026-01: 18, 2026-02: 19}, immigration_status: CITIZEN, is_disabled: true, is_in_foster_care: true, pre_subsidy_childcare_expenses: 7_200}
+    spm_units:
+      unit: {members: [parent, child, older], meets_ccdf_activity_test: true}
+    households:
+      home: {members: [parent, child, older], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # January pays 2 x $7,200 / 12. In February neither age is below its limit.
+    nv_ccdp: {2026-01: 1200, 2026-02: 0}
+    nv_ccdp_protective_care_group: {2026-01: [0, 0, 3], 2026-02: [0, 0, 0]}
+
+- name: One-person placement limits include the last dollar at intake, renewal and during certification.
+  period: 2026-01
+  input:
+    people:
+      carer0: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
+      child0: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, child_support_received: 21468}
+      carer1: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
+      child1: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, child_support_received: 21480}
+      carer2: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
+      child2: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, child_support_received: 25656}
+      carer3: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
+      child3: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, child_support_received: 25668}
+      carer4: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
+      child4: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, child_support_received: 44496}
+      carer5: {age: 35, employment_income: 72_000, is_licensed_foster_parent: true}
+      child5: {age: 2, immigration_status: CITIZEN, is_in_foster_care: true, child_support_received: 44508}
+    spm_units:
+      unit0: {members: [carer0, child0], spm_unit_pre_subsidy_childcare_expenses: 7_200, nv_ccdp_enrolled: false, nv_ccdp_in_certification_period: false}
+      unit1: {members: [carer1, child1], spm_unit_pre_subsidy_childcare_expenses: 7_200, nv_ccdp_enrolled: false, nv_ccdp_in_certification_period: false}
+      unit2: {members: [carer2, child2], spm_unit_pre_subsidy_childcare_expenses: 7_200, nv_ccdp_enrolled: true, nv_ccdp_in_certification_period: false}
+      unit3: {members: [carer3, child3], spm_unit_pre_subsidy_childcare_expenses: 7_200, nv_ccdp_enrolled: true, nv_ccdp_in_certification_period: false}
+      unit4: {members: [carer4, child4], spm_unit_pre_subsidy_childcare_expenses: 7_200, nv_ccdp_enrolled: true, nv_ccdp_in_certification_period: true}
+      unit5: {members: [carer5, child5], spm_unit_pre_subsidy_childcare_expenses: 7_200, nv_ccdp_enrolled: true, nv_ccdp_in_certification_period: true}
+    households:
+      home0: {members: [carer0, child0], state_code: NV, county: CLARK_COUNTY_NV}
+      home1: {members: [carer1, child1], state_code: NV, county: CLARK_COUNTY_NV}
+      home2: {members: [carer2, child2], state_code: NV, county: CLARK_COUNTY_NV}
+      home3: {members: [carer3, child3], state_code: NV, county: CLARK_COUNTY_NV}
+      home4: {members: [carer4, child4], state_code: NV, county: CLARK_COUNTY_NV}
+      home5: {members: [carer5, child5], state_code: NV, county: CLARK_COUNTY_NV}
+  output:
+    # $100,681 x 0.52 / 12 = $4,362.84. At 41%, 49% and 85%,
+    # rounded ceilings are $1,789, $2,138 and $3,708. Each pair
+    # earns the ceiling and $1 more. Eligible placements get $7,200 / 12.
+    nv_ccdp: [600, 0, 600, 0, 600, 0]
