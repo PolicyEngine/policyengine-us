@@ -1,1 +1,0 @@
-From April 2024, Minnesota Supplemental Aid requires SSI arrangement A for the disaster displacement exception. A displaced child living with a parent in arrangement C no longer gets $972 a year, or $1,656 with a representative payee, in the 2026 examples. The displaced adult in A keeps $972 a year, and the homelessness rule is unchanged.
