@@ -93,7 +93,7 @@ def california_income(spm_unit, period, parameters):
 def lifeline_ratio(spm_unit, period):
     ratio = spm_unit("fcc_fpg_ratio", period)
     supplied = entered(spm_unit, "fcc_fpg_ratio", period)
-    if supplied.any() and not supplied.all():
+    if period.start.year >= 2025 and supplied.any() and not supplied.all():
         income = np.round(add(spm_unit, period, ["fcc_gross_income_person"]), 2)
         calculated = income / spm_unit("spm_unit_fpg", period)
         ratio = where(supplied, ratio, calculated.astype(np.float32))
