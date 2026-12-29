@@ -7,6 +7,9 @@ class is_medicare_eligible(Variable):
     label = "Person is eligible for Medicare"
     definition_period = YEAR
     documentation = (
+        "This annual test counts the entire year of the 65th birthday, although "
+        "age-based Part A entitlement starts in the month the person attains "
+        "65 if otherwise qualified (42 CFR 406.10(b)(1)).\n"
         "CMS, Original Medicare (Part A and B) Eligibility and Enrollment\n"
         "https://www.cms.gov/medicare/enrollment-renewal/health-plans/original-part-a-b\n"
         "Above link includes the following text:\n"

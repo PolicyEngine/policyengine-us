@@ -73,3 +73,32 @@
   output:
     # With no income, uncapped SSI is 994, so the applicant must apply for SSI.
     ia_ssa_nonfinancial_eligible: false
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: IA
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    ia_ssa_nonfinancial_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true
+
+- name: Age attainment in July for SMME with a supplied birth month.
+  period: 2026
+  input:
+    state_code: IA
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    ia_ssa_category: SMME
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    ia_ssa_nonfinancial_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

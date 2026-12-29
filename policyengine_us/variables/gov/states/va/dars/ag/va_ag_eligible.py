@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 from policyengine_us.variables.gov.states._spouses import state_couple_total
 
 
@@ -43,6 +46,7 @@ class va_ag_eligible(Variable):
         return (
             person("va_ag_certified", period)
             & person("is_ssi_aged_blind_disabled", period.this_year)
+            & ssi_age_reached(person, period, parameters)
             & (citizen | immigrant)
             & resource_eligible
             & ~person("is_incarcerated", period)

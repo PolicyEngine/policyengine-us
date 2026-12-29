@@ -1,0 +1,1 @@
+Use the supplied birth month and optional day to time individual age-based SSI claims and selected state benefits. For a person turning 65 on February 15, 2026 with no other income, annual SSI falls from $11,928 to $9,940 because payments begin in March.

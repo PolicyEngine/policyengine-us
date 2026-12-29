@@ -314,3 +314,17 @@
   output:
     # Aged + receives federal SSI + low resources + facility category != NONE.
     mn_msa_eligible_person: true
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: MN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    mn_msa_eligible_person:
+      2026-06: false
+      2026-07: true
+      2026-08: true

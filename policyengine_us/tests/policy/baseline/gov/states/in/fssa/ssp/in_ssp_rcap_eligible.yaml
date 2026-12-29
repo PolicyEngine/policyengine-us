@@ -562,3 +562,19 @@
     # In June $4,000 exceeds $2,000 and $18,648 / 12 - $52 exceeds $1,501.06.
     in_ssp_rcap: {2014-05: [1501.06, 0], 2014-06: [0, 0]}
     in_ssp_rcap_eligible: {2014-05: [true, true], 2014-06: [false, false]}
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: IN
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    in_resides_in_licensed_residential_facility: true
+    medicaid_enrolled_for_ssi_state_supplement: true
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    in_ssp_rcap_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

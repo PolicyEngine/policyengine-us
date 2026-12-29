@@ -721,3 +721,22 @@
   output:
     # $1,500 + $1,500.01 exceeds $3,000 by $0.01, so neither spouse is paid.
     oh_rss: [0, 0]
+
+- name: Age attainment in July with a supplied birth month.
+  period: 2026
+  input:
+    state_code: OH
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+    oh_rss_certified: true
+    oh_rss_medicaid_eligible:
+      2026-06: true
+      2026-07: true
+      2026-08: true
+  output:
+    # Attains 65 on July 14, one month before the first SSI payment.
+    oh_rss_eligible:
+      2026-06: false
+      2026-07: true
+      2026-08: true

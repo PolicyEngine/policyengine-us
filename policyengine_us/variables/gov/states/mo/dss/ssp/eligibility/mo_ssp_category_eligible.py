@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
+    ssi_age_reached,
+)
 from policyengine_us.variables.gov.states.mo.dss.ssp.mo_ssp_living_arrangement import (
     MOSSPLivingArrangement,
 )
@@ -27,5 +30,9 @@ class mo_ssp_category_eligible(Variable):
         is_blind = person("is_blind", period.this_year)
         is_aged_blind_disabled = person("is_ssi_aged_blind_disabled", period.this_year)
         sab_pathway = (living_arrangement == categories.SAB) & is_blind
-        snc_pathway = in_snc_facility & is_aged_blind_disabled
+        snc_pathway = (
+            in_snc_facility
+            & is_aged_blind_disabled
+            & ssi_age_reached(person, period, parameters)
+        )
         return snc_pathway | sab_pathway

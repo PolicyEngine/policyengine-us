@@ -107,3 +107,486 @@
     ssi_countable_income: 0
     # 994 x 12 = 11,928. Counting the interest would give 9,768.
     ssi: 11_928
+
+- name: December 15 birthday leaves no payable months in 2026.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    takes_up_ssi_if_eligible: true
+  output:
+    # Attains 65 on December 14. First payment is due in January 2027.
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: true
+    ssi:
+      2026: 0
+      2026-12: 0
+
+- name: Birth month timing for March 15.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    # Eligible March 14, paid April through December at 9 x 994.
+    ssi:
+      2026: 8946
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 994
+    is_ssi_eligible:
+      2026-02: false
+      2026-03: true
+    uncapped_ssi:
+      2026-03: 994
+
+- name: Birth month timing for an unknown month.
+  period: 2026
+  input:
+    age: 65
+  output:
+    # 12 payable months x 994. The annual age test applies.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for February 1.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 1
+  output:
+    # 11 payable months x 994. A first-day birthday moves attainment back a month.
+    ssi:
+      2026: 10934
+      2026-01: 0
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for February 2.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 2
+  output:
+    # 10 payable months x 994. A first-day birthday moves attainment back a month.
+    ssi:
+      2026: 9940
+      2026-01: 0
+      2026-02: 0
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: true
+
+- name: Birth month timing for February without a day.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 2
+  output:
+    # 10 payable months x 994. A missing day leaves attainment in February.
+    ssi:
+      2026: 9940
+      2026-01: 0
+      2026-02: 0
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: true
+
+- name: Birth month timing for January 1.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 1
+  output:
+    # 12 payable months x 994. Attained 65 on December 31 of the previous year.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for January 2.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 1
+    social_security_birth_day: 2
+  output:
+    # 11 payable months x 994. A first-day birthday moves attainment back a month.
+    ssi:
+      2026: 10934
+      2026-01: 0
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for age 64.
+  period: 2026
+  input:
+    age: 64
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    # 0 payable months x 994.
+    ssi:
+      2026: 0
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+    is_ssi_eligible:
+      2026-01: false
+      2026-02: false
+
+- name: Birth month timing for age 66.
+  period: 2026
+  input:
+    age: 66
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+  output:
+    # 12 payable months x 994.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for blindness.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    is_blind: true
+  output:
+    # 12 payable months x 994.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for SSI disability.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    is_ssi_disabled: true
+  output:
+    # 12 payable months x 994.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for an entered annual status.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 12
+    is_ssi_aged_blind_disabled: true
+  output:
+    # 12 payable months x 994.
+    ssi:
+      2026: 11928
+      2026-01: 994
+      2026-02: 994
+      2026-03: 994
+    is_ssi_eligible:
+      2026-01: true
+      2026-02: true
+
+- name: Birth month timing for yearly Social Security of 12_167.88.
+  # Three float32 steps near $994 cover the annual-to-monthly conversion.
+  absolute_error_margin: 0.00018310546875
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    social_security_retirement: 12_167.88
+  output:
+    # April pays max(0, 994 - (1,013.99 - 20)) = 0.01.
+    ssi:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0.01
+
+- name: Birth month timing for yearly Social Security of 12_168.
+  # Three float32 steps near $994 cover the annual-to-monthly conversion.
+  absolute_error_margin: 0.00018310546875
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    social_security_retirement: 12_168
+  output:
+    # April pays max(0, 994 - (1,014 - 20)) = 0.
+    ssi:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+
+- name: Birth month timing for yearly Social Security of 12_168.12.
+  # Three float32 steps near $994 cover the annual-to-monthly conversion.
+  absolute_error_margin: 0.00018310546875
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    social_security_retirement: 12_168.12
+  output:
+    # April pays max(0, 994 - (1,014.01 - 20)) = 0.
+    ssi:
+      2026-01: 0
+      2026-02: 0
+      2026-03: 0
+      2026-04: 0
+
+- name: Birth month timing for a nonparticipant.
+  period: 2026
+  input:
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    takes_up_ssi_if_eligible: false
+  output:
+    # Nine months x 994 available, none received.
+    ssi_if_takes_up: 8946
+    ssi: 0
+
+- name: Birth month timing for attainment in 1995-07.
+  period: 1995
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Before September 1996 pay the individual rate immediately, afterwards wait one month.
+    is_ssi_eligible:
+      1995-07: true
+    ssi:
+      1995-07: 458
+
+- name: Birth month timing for attainment in 1996-08.
+  period: 1996
+  input:
+    age: 65
+    social_security_birth_month: 8
+    social_security_birth_day: 15
+  output:
+    # Before September 1996 pay the individual rate immediately, afterwards wait one month.
+    is_ssi_eligible:
+      1996-08: true
+    ssi:
+      1996-08: 470
+
+- name: Birth month timing for attainment in 1996-09.
+  period: 1996
+  input:
+    age: 65
+    social_security_birth_month: 9
+    social_security_birth_day: 15
+  output:
+    # Before September 1996 pay the individual rate immediately, afterwards wait one month.
+    is_ssi_eligible:
+      1996-09: true
+    ssi:
+      1996-09: 0
+
+- name: Birth month timing for attainment in 1997-07.
+  period: 1997
+  input:
+    age: 65
+    social_security_birth_month: 7
+    social_security_birth_day: 15
+  output:
+    # Before September 1996 pay the individual rate immediately, afterwards wait one month.
+    is_ssi_eligible:
+      1997-07: true
+    ssi:
+      1997-07: 0
+      1997-08: 484
+
+- name: Birth month timing differs across two separate households.
+  period: 2026
+  input:
+    people:
+      march:
+        age: 65
+        social_security_birth_month: 3
+        social_security_birth_day: 15
+      unknown:
+        age: 65
+    households:
+      first:
+        members: [march]
+      second:
+        members: [unknown]
+    marital_units:
+      first:
+        members: [march]
+      second:
+        members: [unknown]
+  output:
+    # 9 x 994 and 12 x 994.
+    ssi: [8_946, 11_928]
+
+- name: Birth month timing with a spouse aged 70.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      spouse:
+        age: 70
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+  output:
+    # Each gets 1,491 / 2 per month for all 12 months.
+    ssi:
+      2026: [8_946, 8_946]
+      2026-06: [745.50, 745.50]
+      2026-07: [745.50, 745.50]
+      2026-08: [745.50, 745.50]
+
+- name: Birth month timing with a spouse aged 50.
+  period: 2026
+  input:
+    people:
+      claimant:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      spouse:
+        age: 50
+    marital_units:
+      couple:
+        members: [claimant, spouse]
+    households:
+      home:
+        members: [claimant, spouse]
+  output:
+    # Only the claimant receives SSI, 5 x 994 from August.
+    ssi:
+      2026: [4_970, 0]
+      2026-06: [0, 0]
+      2026-07: [0, 0]
+      2026-08: [994, 0]
+
+- name: SSI and the federally administered CA supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    ca_state_supplement_person:
+      2026-03: 0
+      2026-04: 239.94
+
+- name: SSI and the federally administered NJ supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    nj_ssp:
+      2026-03: 0
+      2026-04: 31.25
+
+- name: SSI and the federally administered IA supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+    ia_ssa_category: FAMILY_LIFE_HOME
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    ia_ssa_federal:
+      2026-03: 0
+      2026-04: 142
+
+- name: SSI and the federally administered VT supplement start together in April.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    age: 65
+    social_security_birth_month: 3
+    social_security_birth_day: 15
+  output:
+    ssi:
+      2026-03: 0
+      2026-04: 994
+    vt_aabd_federal:
+      2026-03: 0
+      2026-04: 55.68
