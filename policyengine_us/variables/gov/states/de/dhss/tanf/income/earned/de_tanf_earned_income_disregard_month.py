@@ -199,8 +199,10 @@ def effective_month(person, period, parameters):
                 # An entry cannot renew exhausted deductions before 12 months off.
                 recorded = _record(person, month)
                 use_record = (recorded > 0) & ~exhausted
+                # Low earnings in that month start the first four months again.
+                used = advance_entered_month(person, month, recorded, parameters) - 1
                 months_used = where(
-                    use_record, min_(recorded, disregard.flat_months), months_used
+                    use_record, min_(used, disregard.flat_months), months_used
                 )
                 no_receipt_months = where(use_record, 0, no_receipt_months)
             month = month.offset(1, MONTH)
