@@ -414,3 +414,84 @@
       two: {members: [parent, grandmother, infant], state_code: {2026: MI}}
   output:
     mi_ccap_authorized_hours: [90, 20]
+
+# BEM 703 and 710. Work hours alone cannot measure school or treatment.
+# With 30 high school class hours a week, 2 x 30 + 10 = 70 hours,
+# the 80-hour tier. BEM 706 pays the same 90-hour block as the fallback.
+# 90 x $9.60 x 26 / 12 = $1,872 per month, or 12 x $1,872 = $22,464.
+- name: A full-time student without work keeps the unit maximum.
+  period: 2026-10
+  input: &student_home
+    <<: *separate_returns
+    people: &student_people
+      parent: &student
+        person_id: {2026: 1}
+        age: {2026: 24}
+        parent_1_id: {2026: 2}
+        is_full_time_student: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      adult: &grandmother
+        <<: *long_hours
+        age: {2026: 50}
+        employment_income: {2026: 31_200}
+        is_full_time_student: {2026: false}
+      infant: &linked_infant
+        <<: *center_child
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 91}
+        is_full_time_student: {2026: false}
+  output: &maximum_hours
+    mi_ccap_authorized_hours: 90
+
+- name: Five hours of work do not measure a student's school hours.
+  period: 2026-10
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: &working_student
+        <<: *student
+        weekly_hours_worked_before_lsr: {2026: 5}
+        employment_income: {2026: 3_900}
+  output: *maximum_hours
+
+- name: Five hours of work without school give a 20-hour authorization.
+  period: 2026-10
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: {<<: *working_student, is_full_time_student: {2026: false}}
+  output: &short_authorization
+    # 2 x 5 + 10 = 20. The 30-hour block pays 30 x $9.60 x 26 / 12 = $624.
+    mi_ccap_authorized_hours: 20
+
+- name: An approved activity with zero work hours keeps the maximum.
+  period: 2026-10
+  input: &approved_home
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: &no_work {<<: *student, is_full_time_student: {2026: false}}
+    spm_units:
+      unit: {members: [parent, adult, infant], meets_ccdf_activity_test: {2026: true}}
+  output: *maximum_hours
+
+- name: Positive work hours count even with the activity test entered.
+  period: 2026-10
+  input:
+    <<: *approved_home
+    people:
+      <<: *student_people
+      parent: {<<: *no_work, weekly_hours_worked_before_lsr: {2026: 0.01}}
+  # ceil(2 x 0.01 + 10) = 11, the 20-hour tier and the 30-hour block.
+  output: *short_authorization
+
+- name: Protective services without work keep the maximum.
+  period: 2026-10
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      parent: {<<: *no_work, receives_or_needs_protective_services: {2026: true}}
+  output: *maximum_hours
