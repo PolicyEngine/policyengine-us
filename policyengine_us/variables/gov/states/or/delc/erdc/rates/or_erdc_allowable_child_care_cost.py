@@ -29,9 +29,18 @@ class or_erdc_allowable_child_care_cost(Variable):
         )
         average_charge = person("pre_subsidy_childcare_expenses", period)
         charge = where(monthly_charge >= 0, monthly_charge, average_charge)
-        # OAR 414-175-0050(2)(a) allows the lesser of the whole charge and the
-        # rate limit. The payable hours only set that limit, because a flat
-        # monthly fee can cover more hours than the authorized ones.
+        # OAR 414-175-0050(2)(a) allows the lesser of the charge and the rate
+        # limit. A flat monthly fee can cover more hours than the authorized ones,
+        # so the whole fee counts. Of an hourly bill, 414-175-0075(8) pays only the
+        # payable hours.
+        billed_hours = person("or_erdc_charged_hours", period)
+        payable_hours = person("or_erdc_payable_hours", period)
+        payable_share = np.ones(person.count)
+        np.divide(
+            payable_hours, billed_hours, out=payable_share, where=billed_hours > 0
+        )
+        by_hour = person("or_erdc_provider_bills_by_hour", period)
+        charge = where(by_hour, charge * min_(payable_share, 1), charge)
         maximum_rate = person("or_erdc_maximum_monthly_rate", period)
         cost = min_(charge, maximum_rate)
         return spm_unit.sum(where(eligible_child, cost, 0))
