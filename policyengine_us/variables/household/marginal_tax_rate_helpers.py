@@ -3,6 +3,9 @@ from dataclasses import dataclass
 
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as make_period
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
+)
 from policyengine_us.tools.period_branch import drop_inherited_values, released
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES,
@@ -69,11 +72,38 @@ class Perturbation:
             rest and recalculates them.
         responses: Behavioral responses to hold at their simulated values.
         raised_values: The raised value of each raised input variable.
+        monthly_wages: Month-specific inputs for workers whose pay rises.
     """
 
     input_variables: set[str]
     responses: dict[str, np.ndarray]
     raised_values: dict[str, np.ndarray]
+    monthly_wages: dict[Period, np.ndarray]
+
+
+def raised_monthly_wages(person, year, increment):
+    """Allocate the wage part of the increase only to accepted paid months."""
+    variable = "monthly_employment_income"
+    selected = entered_pay(person, year, variable) & (increment > 0)
+    if not np.any(selected):
+        return {}
+    selected &= person.spm_unit("snap_counts_pay_by_month", year)
+    months = year.get_subperiods(MONTH)
+    wages = np.array([person(variable, month) for month in months], dtype=np.float64)
+    cents = np.rint(wages * 100)
+    total = cents.sum(axis=0)
+    selected &= total > 0
+    if not np.any(selected):
+        return {}
+    # Round cumulative shares, then difference them. The final share is
+    # the full raise and an unpaid month never absorbs a residual cent.
+    share = cents[:, selected].cumsum(axis=0) / total[selected]
+    increase = np.rint(np.asarray(increment, dtype=np.float64) * 100)
+    cumulative = np.rint(share * np.broadcast_to(increase, total.shape)[selected])
+    wages[:, selected] = (
+        cents[:, selected] + np.diff(cumulative, axis=0, prepend=0)
+    ) / 100
+    return dict(zip(months, wages))
 
 
 def prepare_perturbation(simulation, period, increments) -> Perturbation:
@@ -111,7 +141,15 @@ def prepare_perturbation(simulation, period, increments) -> Perturbation:
         responses["uses_entered_capital_gains"] = simulation.person(
             "uses_entered_capital_gains", period
         )
-    return Perturbation(input_variables, responses, raised_values)
+    monthly_wages = {}
+    if (
+        "monthly_employment_income" in input_variables
+        and "employment_income" in increments
+    ):
+        monthly_wages = raised_monthly_wages(
+            simulation.person, make_period(period), increments["employment_income"]
+        )
+    return Perturbation(input_variables, responses, raised_values, monthly_wages)
 
 
 def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
@@ -134,6 +172,8 @@ def apply_perturbation(branch, period, perturbation: Perturbation) -> None:
         # the period, which monthly programs such as TANF read.
         branch.delete_arrays(variable, period)
         branch.set_input(variable, period, value)
+    for month, wages in perturbation.monthly_wages.items():
+        branch.set_input("monthly_employment_income", month, wages)
 
 
 @contextmanager
