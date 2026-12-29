@@ -104,3 +104,22 @@
       2026-05: [166, 167, 167]
     nc_scca:
       2026-05: [834, 833, 833]
+
+- name: Wake County drops the fractional fee dollar in May 2026
+  period: 2026
+  input:
+    people:
+      p0: {age: 34, employment_income: 20000}
+      c0: {age: 3}
+    tax_units:
+      t0_0: {members: [p0, c0]}
+    spm_units:
+      s0: {members: [p0, c0], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      h0: {members: [p0, c0], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Four months at $633 and eight at $634.
+    nc_scca: [7604]
+    nc_scca_parent_fee:
+      2026-04: [167]
+      2026-05: [166]

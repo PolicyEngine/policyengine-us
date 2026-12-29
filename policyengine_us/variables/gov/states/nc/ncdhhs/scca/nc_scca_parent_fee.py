@@ -14,6 +14,9 @@ def _monthly_fee_income(spm_unit, period, sources):
     for source in sources:
         amount = person(source, period.this_year).astype(np.float64)
         cents += np.rint(amount * 100)
+    active = person("nc_scca_works_in_partnership", period)
+    partnership = person("partnership_income", period.this_year).astype(np.float64)
+    cents += active * np.rint(partnership * 100)
     return spm_unit.sum(cents) / (100 * MONTHS_IN_YEAR)
 
 
@@ -24,7 +27,7 @@ class nc_scca_parent_fee(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.NC
-    reference = "https://policies.ncdhhs.gov/wp-content/uploads/Chapter-8-CN26-03-Parent-Fees-2-BLACK.pdf#page=2"
+    reference = "https://policies.ncdhhs.gov/wp-content/uploads/Chapter-8-CN26-03-Parent-Fees-2-BLACK.pdf#page=7"
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nc.ncdhhs.scca
@@ -34,7 +37,7 @@ class nc_scca_parent_fee(Variable):
         covered = person("nc_scca_child_care_covered", period)
         continuing_income = person("nc_scca_cps_fee_income", period)
         verified_income = spm_unit.max(where(cps & ~fee_waived, continuing_income, -1))
-        # Chapter 8, p. 2, revised April 27, 2026.
+        # Chapter 8, PDF p. 7, revised April 27, 2026.
         if period.start >= (2026, 5, 1):
             income = _monthly_fee_income(spm_unit, period, p.income.sources)
             verified_income = np.rint(verified_income.astype(np.float64) * 100) / 100

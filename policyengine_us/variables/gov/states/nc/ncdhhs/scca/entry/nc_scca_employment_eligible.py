@@ -24,14 +24,12 @@ class nc_scca_employment_eligible(Variable):
         for source in sources:
             if source == "employment_income":
                 continue
-            business = person(source, year) != 0
-            # A loss can show work, but a passive distribution cannot.
             if source == "rental_income":
-                business &= person("is_self_employed", year)
+                business = (person(source, year) > 0) & person("is_self_employed", year)
             elif source == "partnership_income":
-                business &= person("is_self_employed", year) | (
-                    person("partnership_self_employment_net_earnings", year) != 0
-                )
+                business = person("nc_scca_works_in_partnership", period)
+            else:
+                business = person(source, year) != 0
             has_paid_work |= business
         gross_receipts = person("nc_scca_self_employment_gross_receipts", period)
         startup = person("nc_scca_in_self_employment_startup", period)
