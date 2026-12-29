@@ -73,14 +73,12 @@ def il_tanf_grant_earnings_budget(spm_unit, period, parameters):
         max_(gross_excluded_earnings, 0) / where(gross > 0, gross, 1), 1
     )
     excluded_earnings = excluded_share * adjusted_earned_income
-    included_earnings = adjusted_earned_income - excluded_earnings
     rate = p.income.disregard.rate
-    countable_included = max_(included_earnings - rate * included_earnings, 0)
-
-    # Active cases deduct work costs before their share of care costs.
+    # PM 08-01-02-c and -d exempt gross wages before deducting care.
     included_gross = max_(gross - max_(gross_excluded_earnings, 0), 0)
     included_care = childcare_deduction * (1 - excluded_share)
     disregard = rate * included_gross
+    enrolled = spm_unit("is_tanf_enrolled", period)
     if period.start.date >= date(2010, 7, 1):
         # PM 08-01-02-c gives each worker a deduction. WAG 10-02-04
         # drops the cents from each deduction.
@@ -92,14 +90,18 @@ def il_tanf_grant_earnings_budget(spm_unit, period, parameters):
         # Preserve the unit deduction for a gross override or a business loss.
         members_gross = spm_unit.sum(adult * earnings).astype(gross.dtype)
         unit_disregard = np.floor(disregard)
-        disregard = where(
+        enrolled_disregard = where(
             gross == members_gross,
             min_(worker_disregards, unit_disregard),
             unit_disregard,
         )
-    active_included = max_(included_gross - disregard - included_care, 0)
-    enrolled = spm_unit("is_tanf_enrolled", period)
-    countable_included = where(enrolled, active_included, countable_included)
+        # Applicants keep cents in the percentage exemption.
+        disregard = where(enrolled, enrolled_disregard, disregard)
+    countable_included = max_(included_gross - disregard - included_care, 0)
+    if period.start.date < date(2010, 7, 1):
+        included_earnings = adjusted_earned_income - excluded_earnings
+        applicant_income = max_(included_earnings - rate * included_earnings, 0)
+        countable_included = where(enrolled, countable_included, applicant_income)
 
     # WAG 10-04-02 counts excluded dependents under 18 for diversion
     # without adding them to the payable assistance unit. PM 10-04-02 diverts

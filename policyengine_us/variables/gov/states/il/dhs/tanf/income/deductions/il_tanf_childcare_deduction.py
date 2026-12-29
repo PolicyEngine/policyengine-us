@@ -1,3 +1,5 @@
+from datetime import date
+
 from policyengine_us.model_api import *
 
 
@@ -26,17 +28,10 @@ class il_tanf_childcare_deduction(Variable):
         )
         age = person("age_in_month", period)
         childcare_expenses = spm_unit("childcare_expenses", period)
-        adult_care_expenses = add(spm_unit, period, ["care_expenses"])
-        care_recipient = dependent | incapacitated_adult
         limit = p.calc(age)
-        total_care_deduction = spm_unit.sum(limit * care_recipient)
-        applicant_deduction = min_(
-            childcare_expenses + adult_care_expenses, total_care_deduction
-        )
 
-        # PM 08-01-02-d. The state usually pays the provider directly.
-        # Active cases deduct care for incapacitated adults, older dependents
-        # and people with a qualifying expense entered separately.
+        # PM 08-01-02-d. At intake and on the regular roll, the state
+        # usually pays providers directly for children under 13.
         older_dependent = dependent & (age >= 13)
         own_care = max_(person("care_expenses", period, options=[DIVIDE]), 0) * (
             incapacitated_adult | older_dependent
@@ -47,7 +42,15 @@ class il_tanf_childcare_deduction(Variable):
         room = spm_unit.sum(older_dependent * (limit - person_deduction))
         no_entry = spm_unit.sum(qualifying) == 0
         family_care = no_entry * min_(max_(childcare_expenses, 0), room)
-        enrolled_deduction = spm_unit.sum(person_deduction) + family_care
+        deduction = spm_unit.sum(person_deduction) + family_care
 
-        enrolled = spm_unit("is_tanf_enrolled", period)
-        return where(enrolled, enrolled_deduction, applicant_deduction)
+        # Preserve the earlier applicant budget before the three-quarter rate.
+        if period.start.date < date(2010, 7, 1):
+            enrolled = spm_unit("is_tanf_enrolled", period)
+            adult_care_expenses = add(spm_unit, period, ["care_expenses"])
+            total_limit = spm_unit.sum(limit * (dependent | incapacitated_adult))
+            applicant_deduction = min_(
+                childcare_expenses + adult_care_expenses, total_limit
+            )
+            return where(enrolled, deduction, applicant_deduction)
+        return deduction

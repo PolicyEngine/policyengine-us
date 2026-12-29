@@ -5,10 +5,8 @@
     il_tanf_childcare_deduction: 100 
     state_code: IL
   output:
-    il_tanf_countable_earned_income_for_grant_calculation: 2_500
-    # 10_100 - 100 = 10_000
-    # earned_income_deduction = 0.75* 10_000 = 7_500
-    # 10_000 - 7_500 = 2_500
+    # Exempt 75% of gross wages before care. $10,100 / 4 - $100 = $2,425.
+    il_tanf_countable_earned_income_for_grant_calculation: 2_425
 
 - name: Case 2, household size of 2 with $5000 earned income. 
   period: 2023
@@ -17,10 +15,8 @@
     il_tanf_childcare_deduction: 100  
     state_code: IL
   output:
-    il_tanf_countable_earned_income_for_grant_calculation: 1_250
-    # 5_100 - 100 = 5_000
-    # earned_income_deduction = 0.75* 5_000 = 3_750
-    # 5_000 - 3_750 = 1_250
+    # Exempt 75% of gross wages before care. $5,100 / 4 - $100 = $1,175.
+    il_tanf_countable_earned_income_for_grant_calculation: 1_175
 
 - name: Case 3, integration test.
   period: 2023-01
@@ -51,8 +47,8 @@
         members: [person1, person2, person3]
         state_code: IL
   output:
-    il_tanf_childcare_deduction: 375
-    il_tanf_countable_earned_income_for_grant_calculation: 106.25 # (800 - 375)*0.25
+    il_tanf_childcare_deduction: 0 # Ordinary care at ages 3 and 1 is paid directly.
+    il_tanf_countable_earned_income_for_grant_calculation: 200 # $800 - 75% of $800
 
 # Pre-2010 EID rate test: 2/3 disregard instead of 3/4
 # Source: WAG 25-06-03-a (Work Pays, Nov 1993)

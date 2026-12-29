@@ -16,7 +16,7 @@
     monthly_age: 1
     childcare_expenses: 250 * 12
   output:
-    il_tanf_childcare_deduction: 200 * 12
+    il_tanf_childcare_deduction: 0 # Direct payment for ordinary care at age 1.
 
 - name: Case 3, some childcare expense, child age at 2.
   period: 2023-01
@@ -26,7 +26,7 @@
     monthly_age: 2
     childcare_expenses: 250 * 12
   output:
-    il_tanf_childcare_deduction: 175
+    il_tanf_childcare_deduction: 0 # Direct payment also applies at age 2.
 
 - name: Case 4, some childcare expense, but not a dependent.
   period: 2023-01
