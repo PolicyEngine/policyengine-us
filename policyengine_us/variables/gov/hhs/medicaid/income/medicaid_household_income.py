@@ -9,6 +9,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income._non_filer_household impo
     medicaid_non_filer_member_sum,
     medicaid_tax_dependent_spouse_sum,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_member import (
+    assessment_month_income,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     household_has_parent_ids,
 )
@@ -42,7 +45,9 @@ class medicaid_household_income(Variable):
         "claims) are added signed and excluded from the relatives' "
         "groups. In a child-age applicant's household, a parent who is also "
         "child-age is counted only as a parent. Unmarried co-resident parents "
-        "are each counted only when positive."
+        "are each counted only when positive. Each counted recipient adds "
+        "twelve times the taxable Alaska lump sum only when "
+        "ak_energy_relief_received_in_medicaid_assessment_month is true."
     )
     definition_period = YEAR
     reference = (
@@ -61,7 +66,7 @@ class medicaid_household_income(Variable):
         tax_member_income = where(
             non_filing_dependent,
             0,
-            person("medicaid_magi_person", period),
+            assessment_month_income(person, period, parameters),
         )
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         head_spouse_count = person.tax_unit("head_spouse_count", period)

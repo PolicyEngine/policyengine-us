@@ -1,5 +1,19 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_irs_gross_income import (
+    one_time_energy_relief,
+)
+
+
+def assessment_month_income(person, period, parameters):
+    """Annualize the lump sum only for its payee in the month of receipt."""
+    income = person("medicaid_magi_person", period)
+    received = person("ak_energy_relief_received_in_medicaid_assessment_month", period)
+    if not received.any():
+        return income
+    relief = one_time_energy_relief(person, period, parameters)
+    # Restore cents in 64 bits before converting to an annual rate.
+    return income + received * np.round(relief.astype(np.float64), 2) * 12
 
 
 class medicaid_household_income_member(Variable):
@@ -8,7 +22,8 @@ class medicaid_household_income_member(Variable):
     label = "Countable person income for Medicaid MAGI household income"
     unit = USD
     documentation = (
-        "The person's MAGI-based income (medicaid_magi_person) as counted in "
+        "The person's MAGI-based income including annualized Alaska energy "
+        "relief in the indicated receipt month (42 CFR 435.603(e)(1)), as counted in "
         "another member's household, or zero if 42 CFR 435.603(d)(2)(i) "
         "excludes it: for a child, or for a dependent of any age on a "
         "parent's return, who need not file. It can be negative; "
@@ -31,4 +46,4 @@ class medicaid_household_income_member(Variable):
             "medicaid_person_is_required_to_file", period
         )
 
-        return where(excluded, 0, person("medicaid_magi_person", period))
+        return where(excluded, 0, assessment_month_income(person, period, parameters))
