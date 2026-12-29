@@ -17,10 +17,6 @@ SOURCE_PARTS = {
         "non_qualified_dividend_income",
     ),
     "pension_income": ("taxable_pension_income", "tax_exempt_pension_income"),
-    "military_retirement_income": (
-        "military_retirement_pay",
-        "military_retirement_pay_survivors",
-    ),
     "social_security": (
         "social_security_dependents",
         "social_security_disability",
