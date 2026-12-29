@@ -785,3 +785,37 @@
         state_code: NV
   output:
     nv_ccdp_activity_eligible: false
+
+- name: A grandparent whose own child is the linked parent is not held to the activity test
+  period: 2025-01
+  absolute_error_margin: 0.1
+  input:
+    people:
+      person1:
+        age: 30
+        person_id: 1
+        employment_income: 30_000
+        own_children_in_household: 1
+      person2:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+      person3:
+        age: 65
+        person_id: 3
+        own_children_in_household: 1
+    tax_units:
+      tax_unit:
+        members: [person1]
+      grandparent_tax_unit:
+        members: [person3, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: NV
+  output:
+    # The grandparent's own child is person1. MS 216.1 doesn't list her.
+    nv_ccdp_activity_eligible: true

@@ -1,5 +1,9 @@
 description: Indiana provides this regular electric supplement in the lowest income band under the Energy Assistance Program.
 values:
+  2019-10-01: 100
+  2020-10-01: 125
+  2022-10-01: 150
+  2023-10-01: 150
   2024-10-01: 100
   2025-10-01: 125
 metadata:
@@ -7,8 +11,18 @@ metadata:
   period: year
   label: Indiana EAP lower income electric payment
   reference:
+    - title: Indiana PY2021 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf
+    - title: Indiana PY2022 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=63
+    - title: Indiana PY2023 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf
+    - title: Indiana PY2024 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf
     - title: Indiana PY2026 EAP Intake and Operations Manual, Section 8.7, page 72
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=72
+    - title: Indiana PY2027 EAP Intake and Operations Manual, Section 8.7
+      href: https://www.in.gov/ihcda/files/Indiana%20LIHEAP%20Intake%20and%20Operations%20Program%20Manual%20PY2027%20Final2.pdf#page=67
     - title: Indiana PY2025-26 EAP Benefit Matrix, page 1
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/IN_BenefitMatrix_Heat-Crisis_2026.pdf#page=1
     - title: Indiana PY2024-25 EAP Benefit Matrix, page 1

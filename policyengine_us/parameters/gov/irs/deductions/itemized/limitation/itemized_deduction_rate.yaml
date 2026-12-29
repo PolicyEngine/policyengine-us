@@ -9,6 +9,6 @@ metadata:
   label: The US itemized deductions limitation rate
   reference:
     - title: 26 U.S. Code § 68 - Overall limitation on itemized deductions (a)(2)
-      href: https://www.law.cornell.edu/uscode/text/26/68#a_2
+      href: https://uscode.house.gov/us/usc/t26/s68/#a-2
       # 80 percent of the amount of the itemized deductions otherwise allowable for such taxable year
   # This section of the legal code was repealed between 2018 and 2026.  

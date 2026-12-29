@@ -7,25 +7,38 @@ description: Wyoming uses these seasonal primary fuel cost standards under the L
 # home's bill as its grid electricity bill.
 # OTHER takes the wood standard as the closest published worksheet. DFS pays
 # unregulated and other fuel types (plan section 2.3; DFS LIEAP page) but
-# publishes standards only for the six worksheets.
+# publishes standards only for the six worksheets. Neither matrix names
+# kerosene, solar or other fuels.
+# The FY2027 Electricity worksheet heads Table 1 "Total Fuel Cost $1782.00",
+# but its 2026-2027 row and every Table 1 amount use $1,782.90.
+# The FY2027 Propane worksheet reprices 2025-2026 at 900 gallons ($2,340). The
+# FY2026 award table used 500 gallons ($1,300), which stays here for FY2026.
 UNSPECIFIED:
   2025-10-01: 0
 ELECTRICITY:
   2025-10-01: 1_712.997
+  2026-10-01: 1_782.90
 NATURAL_GAS:
   2025-10-01: 1_550.85
+  2026-10-01: 1_264
 FUEL_OIL:
   2025-10-01: 2_640
+  2026-10-01: 3_128
 KEROSENE:
   2025-10-01: 2_640
+  2026-10-01: 3_128
 PROPANE:
   2025-10-01: 1_300
+  2026-10-01: 2_043
 WOOD:
   2025-10-01: 1_225
+  2026-10-01: 1_225
 COAL:
   2025-10-01: 525
+  2026-10-01: 700
 SOLAR:
   2025-10-01: 1_712.997
+  2026-10-01: 1_782.90
 OTHER:
   2025-10-01: 1_225
 NONE:
@@ -38,6 +51,18 @@ metadata:
   breakdown:
     - heating_type
   reference:
+    - title: FY2027 Benefit Matrix, Coal worksheet, 2026-2027 row and Table 1
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=1
+    - title: FY2027 Benefit Matrix, Diesel Heating Oil worksheet, 2026-2027 row and Table 1
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=5
+    - title: FY2027 Benefit Matrix, Electricity worksheet, 2026-2027 row and Table 1
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=7
+    - title: FY2027 Benefit Matrix, Natural Gas worksheet, 2026-2027 row and Table 1
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=15
+    - title: FY2027 Benefit Matrix, Propane worksheet, 2026-2027 row and Table 1
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=91
+    - title: FY2027 Benefit Matrix, Wood worksheet, 2026-2027 row and Table 1
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WY_BenefitMatrix_2027.pdf#page=148
     - title: FY2026 Benefit Matrix, Coal H10, Heating Oil H10, Electric H10, Natural Gas H10, Propane F9, Wood H9
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WY_BenefitMatrix_2026.xlsx
     - title: 049-1 Wyo. Code R. § 1-3(hh)

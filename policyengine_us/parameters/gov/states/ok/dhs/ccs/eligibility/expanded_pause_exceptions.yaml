@@ -1,0 +1,14 @@
+description: Oklahoma exempts children with disabilities without a special needs rate approval and children receiving emergency TANF assistance from the school-age Child Care Subsidy pause if this is true.
+values:
+  2025-11-01: false
+  2026-01-12: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Oklahoma Child Care Subsidy expanded school-age pause exceptions
+  reference:
+    - title: OKDHS shutdown FAQ, Child Care Subsidy
+      href: https://oklahoma.gov/okdhs/shutdown.html
+    - title: OKDHS January 2026 child care subsidy updates
+      href: https://oklahoma.gov/okdhs/newsroom/2026/january/comm01072026.html
