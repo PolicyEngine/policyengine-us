@@ -111,7 +111,8 @@ def total_billed(spm_unit, period, bills):
 
     A credit on one account doesn't pay the bill of another.
     """
-    return sum(max_(spm_unit(bill, period), 0) for bill in bills)
+    billed = [max_(spm_unit(bill, period), 0) for bill in bills]
+    return sum(billed)
 
 
 def has_complete_utility_inputs(spm_unit, period, p):
