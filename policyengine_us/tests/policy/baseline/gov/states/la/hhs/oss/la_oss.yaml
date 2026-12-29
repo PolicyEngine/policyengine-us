@@ -223,3 +223,15 @@
         state_code: LA
   output:
     la_oss: 15
+
+- name: Case 14, Louisiana institutional supplement before the July 2025 increase.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    la_oss_eligible: true
+    ssi: 30
+    ssi_countable_income_monthly: 0
+  output:
+    # LDH Z-700, $38 allowance less $30 federal SSI.
+    la_oss: 8
