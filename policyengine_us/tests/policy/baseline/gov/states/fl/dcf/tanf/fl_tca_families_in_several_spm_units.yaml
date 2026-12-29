@@ -972,6 +972,45 @@
     # The first family reports $2,001. The second has no savings.
     fl_tca: [0, 0, 2892]
 
+- name: Uncertain support on the parent does not turn an SSI child's income into family income
+  period: "2026"
+  input:
+    people:
+      parent_a: {age: 38, person_id: 1, pre_subsidy_rent: 9600, child_support_received: 1200}
+      child_a: {age: 8, person_id: 2, parent_1_id: 1}
+      recipient_a: {age: 5, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, survivor_benefits: 1200}
+      parent_b: {age: 38, person_id: 1, pre_subsidy_rent: 9600, child_support_received: 1200}
+      child_b: {age: 8, person_id: 2, parent_1_id: 1}
+      recipient_b: {age: 5, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, survivor_benefits: 2160}
+      parent_c: {age: 38, person_id: 1, pre_subsidy_rent: 9600, child_support_received: 1200}
+      child_c: {age: 8, person_id: 2, parent_1_id: 1}
+      recipient_c: {age: 5, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, child_support_received: 3600}
+      parent_d: {age: 38, person_id: 1, pre_subsidy_rent: 9600}
+      child_d: {age: 8, person_id: 2, parent_1_id: 1, child_support_received: 1200}
+      recipient_d: {age: 5, person_id: 3, parent_1_id: 1, receives_ssi: *all_months, survivor_benefits: 1200}
+    tax_units:
+      a: {members: [parent_a, child_a, recipient_a]}
+      b: {members: [parent_b, child_b, recipient_b]}
+      c: {members: [parent_c, child_c, recipient_c]}
+      d: {members: [parent_d, child_d, recipient_d]}
+    spm_units:
+      a1: {members: [parent_a, child_a]}
+      a2: {members: [recipient_a]}
+      b1: {members: [parent_b, child_b]}
+      b2: {members: [recipient_b]}
+      c1: {members: [parent_c, child_c]}
+      c2: {members: [recipient_c]}
+      d1: {members: [parent_d, child_d]}
+      d2: {members: [recipient_d]}
+    households:
+      a: {members: [parent_a, child_a, recipient_a], state_code: FL}
+      b: {members: [parent_b, child_b, recipient_b], state_code: FL}
+      c: {members: [parent_c, child_c, recipient_c], state_code: FL}
+      d: {members: [parent_d, child_d, recipient_d], state_code: FL}
+  output:
+    # DCF 1820.0700 and 1820.0903. Count only $100, so pay 12 × ($241 - $100).
+    fl_tca: [1692, 0, 1692, 0, 1692, 0, 1692, 0]
+
 - name: Complete IDs keep the teenager out of the other family when units join
   period: "2026"
   input:
