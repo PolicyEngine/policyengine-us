@@ -1,1 +1,0 @@
-Count an allowed spouse's job tips beside consulting income when only the other spouse reports an excluded employer ($12,000 instead of $0 in 2026). Workers with mixed employers can report sstb_employer_tip_income without reducing total tips ($1,000 deductible from $25,000 with $24,000 excluded in 2025, or $5,000 from $8,000 with $3,000 excluded in 2026).
