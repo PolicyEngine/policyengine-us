@@ -1,3 +1,16 @@
+## [2.295.8] - 2026-12-29
+
+### Fixed
+
+- Washington ECEAP and Birth to Three use named parents when family membership is settled, with separate care rules from July 2021 for preschool and July 2024 for toddlers. A preschooler in foster care without a grant beside $150,000 of caregiver income gains $11,309 a year in 2023, up from $0.
+  An omitted guardian can add up to $15,638 for preschool or $23,645 for a toddler, while counting another family’s TANF can cut a 2024 preschool place from $13,473.50 to $2,606.33 unless the applicant’s income is verified separately.
+  The named family’s income includes a parent’s railroad annuity and excludes positive railroad benefits issued to the child.
+- Connecticut Temporary Family Assistance now counts months entered for last year toward the six consecutive months in which an enrolled family can earn more than the poverty guideline. A family of three earning $2,500 a month and enrolled since October 2025 gets $2,701 for 2026 instead of $5,446. If aid began after June of last year, those months count only when pay is entered by month, because a yearly amount can include pay from before the aid.
+  If aid ends during the year, a family entered as enrolled now gets it again once its income is low enough for a new application. With $2,500 a month through July 2026 and no pay afterward, the annual amount rises from $5,446 to $10,021.
+- Arizona cash assistance now pays the full child-only standard without shelter costs, counts support from likely payees by their monthly reports, spreads the rest of the year's support over their other months, and withholds grants below $10 without ending eligibility, which SNAP, WIC, Head Start, school meals and Arizona energy aid still count. In 2026 a niece without rent receives $2,448 instead of $1,536 a year. With rent, $1,800 of annual support on a separately filing unmarried uncle raises her modeled grant from $648 to $2,448 because the model treats it as his own. If he receives it for her, enter it on the niece to retain $648. When another child lives there, enter that child's support on that child.
+- D.C. public assistance now requires full-time secondary school or equivalent training at age 18 and, before October 2013, expected graduation by 19. TANF excludes the income of nonparent dependents who fail this age test and do not otherwise qualify. For a part-time student living with an unrelated caretaker and no income, the January 2026 GAC grant falls from $504 to $0 per month ($6,048 to $0 at an annual rate).
+
+
 ## [2.295.7] - 2026-12-29
 
 ### Fixed

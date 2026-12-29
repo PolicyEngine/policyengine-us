@@ -1,3 +1,0 @@
-Washington ECEAP and Birth to Three use named parents when family membership is settled, with separate care rules from July 2021 for preschool and July 2024 for toddlers. A preschooler in foster care without a grant beside $150,000 of caregiver income gains $11,309 a year in 2023, up from $0.
-An omitted guardian can add up to $15,638 for preschool or $23,645 for a toddler, while counting another family’s TANF can cut a 2024 preschool place from $13,473.50 to $2,606.33 unless the applicant’s income is verified separately.
-The named family’s income includes a parent’s railroad annuity and excludes positive railroad benefits issued to the child.
