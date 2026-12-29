@@ -780,3 +780,51 @@
     medicaid_magi: 24_812
     medicaid_household_income: 24_812
     is_medicaid_eligible: true
+
+- name: Alaska relief listed after its taxable part counts once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, taxable_ak_energy_relief, ak_energy_relief]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    ak_energy_relief: 200
+    taxable_ak_energy_relief: 0
+    irs_gross_income: 27_739
+    aca_magi: 27_739
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+
+- name: Alaska relief listed before its taxable part counts once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend, ak_energy_relief, taxable_ak_energy_relief]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    ak_energy_relief: 200
+    taxable_ak_energy_relief: 0
+    irs_gross_income: 27_739
+    aca_magi: 27_739
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539
+
+- name: Alaska relief omitted from gross income under both names
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.gross_income.sources: [irs_employment_income, ak_permanent_fund_dividend]
+    age: 40
+    employment_income: 26_539
+    state_code: AK
+  output:
+    ak_energy_relief: 200
+    taxable_ak_energy_relief: 200
+    irs_gross_income: 27_539
+    aca_magi: 27_539
+    medicaid_magi: 27_539
+    medicaid_household_income: 27_539

@@ -1,0 +1,1 @@
+Count Alaska energy relief once when a reform lists both the payment and its taxable component. With $26,539 of wages in 2026, federal gross income and ACA MAGI fall from $27,939 to $27,739. Medicaid MAGI stays $27,539. The 2022 program remains excluded under current law even if paid in 2023. A supplied taxable payment still counts after the recipient moves.

@@ -214,8 +214,12 @@ release](https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-do
 ## Energy relief in federal gross income
 
 `taxable_ak_energy_relief` holds the part of `ak_energy_relief` in federal gross
-income, and `gov.irs.gross_income.ak_energy_relief_excluded` sets that part by
-year.
+income under [IRC § 61](https://uscode.house.gov/us/usc/t26/s61/), subject to
+`gov.irs.gross_income.ak_energy_relief_excluded` by year. When a reform lists
+`ak_energy_relief` directly, the taxable component returns zero in either
+order. In 2026, counting both names would add a second \$200 to \$26,539 of
+wages, \$1,000 of regular PFD and \$200 of relief. Gross income and ACA MAGI
+are \$27,739, and Medicaid MAGI is \$27,539.
 
 The model leaves the 2022 program's payment out. This follows [IRS IR-2023-23,
 including its Alaska
