@@ -57,9 +57,10 @@ def deemed_parent_wages(person, period, parameters):
     must_work = home.any(
         member & adult & ~person("dc_tanf_work_requirement_exempt", period)
     )
-    # The Code controls over the manual's instruction never to deem SSI
-    # recipients' income (source_conflicts/candidates.yaml). Counts or ids
-    # can show a parent even when raising a child alone. With unclear entries,
+    # D.C. Code § 4-205.11(b) controls over the ESA Policy Manual (p. 101),
+    # which directs staff never to deem SSI recipients' income. Before
+    # enrollment, when other adults work too few hours, counts or ids can
+    # establish parenthood even for a lone parent. With unclear entries,
     # count wages only if the grant depends on the adult's hours or an
     # unrelated child's separate filer is left out.
     count_wages = (
