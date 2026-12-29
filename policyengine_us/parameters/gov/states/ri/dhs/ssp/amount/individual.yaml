@@ -7,6 +7,14 @@ metadata:
   breakdown:
     - ri_ssp_living_arrangement
   reference:
+    - title: Rhode Island DHS, SSI and State Supplemental Payments, Attachment 1 (March 2015)
+      href: https://risos-apa-production-public.s3.amazonaws.com/DHS/8080.pdf#page=17
+    - title: 218-RICR-20-00-5, Section 5.6 (2017 and 2018)
+      href: https://rules.sos.ri.gov/Regulations/part/218-20-00-5?reg_id=9095
+    - title: 218-RICR-20-00-5, Section 5.6 (January 2019)
+      href: https://rules.sos.ri.gov/Regulations/part/218-20-00-5?reg_id=10697
+    - title: 218-RICR-20-00-5, Section 5.6 (July 2023 Category E increase)
+      href: https://rules.sos.ri.gov/Regulations/part/218-20-00-5?reg_id=12996
     - title: R.I. Gen. Laws § 40-6-27(a)(1)(i), (ii), (v), (a)(3)
       href: https://webserver.rilegislature.gov/Statutes/TITLE40/40-6/40-6-27.htm
     - title: 218-RICR-20-00-5, Section 5.6.A
@@ -15,16 +23,17 @@ metadata:
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#l2
 
 INDEPENDENT:
-  2026-01-01: 39.92
+  2017-01-01: 39.92
 
 HOUSEHOLD_OF_ANOTHER:
-  2026-01-01: 51.92
+  2017-01-01: 51.92
 
 RESIDENTIAL_CARE:
-  2026-01-01: 332
+  2017-01-01: 332
 
 MEDICAID_INSTITUTION:
-  2026-01-01: 45
+  2017-01-01: 20
+  2023-07-01: 45
 
 NONE:
-  2026-01-01: 0
+  2017-01-01: 0
