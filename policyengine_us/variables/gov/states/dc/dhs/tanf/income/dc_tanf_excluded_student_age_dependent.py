@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 def outside_unit_by_student_age(person, period, parameters):
@@ -10,6 +13,14 @@ def outside_unit_by_student_age(person, period, parameters):
     p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
     age = person("age_in_month", period)
     student_age = (age >= p.minor_child) & (age < p.student_dependent)
+    # An is_parent entry in another home stores false for everybody without one.
+    # Parent ids and a count of own children still show who is a parent.
+    year = period.this_year
+    parent = (
+        person("is_parent", year)
+        | (person("own_children_in_household", year) > 0)
+        | (linked_child_count(person, year) > 0)
+    )
     return (
         student_age
         & person("is_tax_unit_dependent", period)
@@ -17,7 +28,7 @@ def outside_unit_by_student_age(person, period, parameters):
         & ~person("dc_pap_eligible_child", period)
         & ~person("dc_gac_eligible_child", period)
         & ~person("is_pregnant", period)
-        & ~person("is_parent", period)
+        & ~parent
     )
 
 
