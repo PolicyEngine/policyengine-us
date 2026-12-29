@@ -91,7 +91,21 @@ def energy_assistance_counts(spm_unit, period):
     return answers[:, period.start.month - 1] == 1
 
 
-def has_complete_utility_inputs(spm_unit, period):
+def has_complete_utility_inputs(spm_unit, period, p):
+    """Whether the entries let the rules on energy assistance, water and sewage and
+    actual bills apply.
+
+    p holds the parameters in gov.usda.snap.income.deductions.utility. Only the regions
+    in full_year_entries_required ask for complete entries.
+    """
+    region = spm_unit.household("snap_utility_region_str", period)
+    required = is_in(region, p.full_year_entries_required)
+    if not required.any():
+        return ~required
+    return ~required | has_full_year_of_entries(spm_unit, period)
+
+
+def has_full_year_of_entries(spm_unit, period):
     """Use the Kentucky rules only for households with a full calendar year."""
     year = period.this_year
     answers = energy_assistance_answers(spm_unit, year)

@@ -49,5 +49,5 @@ class snap_actual_utility_expense(Variable):
                 "trash_expense",
             ],
         )
-        complete = has_complete_utility_inputs(spm_unit, period)
+        complete = has_complete_utility_inputs(spm_unit, period, p)
         return is_in(region, p.actual_expenses) * individual * complete * bills

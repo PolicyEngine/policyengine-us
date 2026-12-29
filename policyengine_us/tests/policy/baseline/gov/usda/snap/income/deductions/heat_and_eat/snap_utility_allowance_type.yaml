@@ -1049,3 +1049,104 @@
       2026-10: 279
       # 3 x 295 + 6 x 262 + 3 x 279.
       2026: 3_294
+
+# Georgia SNAP Manual section 3617: the heating and cooling allowance goes to a household
+# that "includes an elderly or disabled member AND received a low-income energy
+# assistance payment (LIHEAP) in the month of application or the previous 12 months".
+# Each renter below has heat in the rent and pays for a telephone and water, which give
+# the limited allowance without the assistance. The allowances are $405 and $358 from
+# October 2025.
+- name: Georgia, energy assistance gives a renter with disability benefits the heating allowance
+  period: 2026
+  input:
+    age: [40, 40, 40]
+    social_security_disability: [14_400, 14_400, 14_400]
+    state_code: [GA, GA, GA]
+    heating_type: [NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true, true]
+    phone_expense: [600, 600, 600]
+    water_expense: [480, 480, 480]
+    # Georgia needs no full year of entries: a missing month (-1) counts as false.
+    has_snap_qualifying_energy_assistance: {2026: [true, false, -1]}
+  output:
+    has_snap_elderly_disabled_member: [true, true, true]
+    snap_utility_allowance_type:
+      2026-01: [SUA, LUA, LUA]
+      2026-12: [SUA, LUA, LUA]
+    snap_utility_allowance:
+      2026-01: [405, 358, 358]
+
+# Before the 2025 limit, Georgia gave the allowance to any household with the
+# assistance. A household certified before November 1, 2025 keeps it until its next
+# recertification.
+- name: Georgia, energy assistance gives a renter without disability benefits the heating allowance in 2025
+  period: 2025
+  input:
+    age: 40
+    weekly_hours_worked_before_lsr: 30
+    state_code: GA
+    heating_type: NATURAL_GAS
+    heat_expense_included_in_rent: true
+    phone_expense: 600
+    water_expense: 480
+    has_snap_qualifying_energy_assistance: {2025: true}
+  output:
+    has_snap_elderly_disabled_member: false
+    snap_utility_allowance_type:
+      2025-06: SUA
+      2025-08: SUA
+      2025-12: SUA
+    snap_utility_allowance:
+      2025-06: 394
+      2025-12: 405
+
+# Georgia certified these households for 12 months at most, so a period that began
+# before November 1, 2025 ends by September 2026. From October 2026 the assistance
+# counts only with an elderly or disabled member.
+- name: Georgia, the allowance for energy assistance without an elderly or disabled member ends after September 2026
+  period: 2026
+  input:
+    age: [40, 40]
+    weekly_hours_worked_before_lsr: [30, 30]
+    social_security_disability: [0, 14_400]
+    state_code: [GA, GA]
+    heating_type: [NATURAL_GAS, NATURAL_GAS]
+    heat_expense_included_in_rent: [true, true]
+    phone_expense: [600, 600]
+    water_expense: [480, 480]
+    has_snap_qualifying_energy_assistance: {2026: [true, true]}
+  output:
+    has_snap_elderly_disabled_member: [false, true]
+    snap_utility_allowance_type:
+      2026-09: [SUA, SUA]
+      2026-10: [LUA, SUA]
+
+# Georgia leaves out only the share of an actual bill paid by a member who can't get
+# SNAP (section 3635). The heating allowance from energy assistance stays whole.
+- name: Georgia, a home with a member who can't get SNAP because of immigration status keeps the allowance for energy assistance
+  period: 2026
+  input:
+    people:
+      head: {age: 40, social_security_disability: 14_400}
+      spouse: {age: 38, immigration_status: UNDOCUMENTED, weekly_hours_worked_before_lsr: 0}
+    tax_units:
+      tax_unit: {members: [head, spouse]}
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        phone_expense: 600
+        water_expense: 480
+        has_snap_qualifying_energy_assistance: {2026: true}
+    households:
+      household:
+        members: [head, spouse]
+        state_code: GA
+  output:
+    is_snap_immigration_status_eligible:
+      2026-01: [true, false]
+    snap_utility_allowance_type:
+      2026-01: SUA
+    snap_utility_allowance:
+      2026-01: 405
