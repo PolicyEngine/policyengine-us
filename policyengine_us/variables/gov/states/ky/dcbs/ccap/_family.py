@@ -154,8 +154,8 @@ def caregivers(person, period):
     fallback = unknown & (filer | only_adult)
     # Another child's unrelated tax return keeps its own fallback. A
     # separate co-parent adds to the applicant instead of displacing them.
-    unlinked_child = child & (person("parent_1_id", year) == 0) & (
-        person("parent_2_id", year) == 0
+    unlinked_child = (
+        child & (person("parent_1_id", year) == 0) & (person("parent_2_id", year) == 0)
     )
     other_return = person.tax_unit.any(unlinked_child) & ~person.tax_unit.any(known)
     use_filers = (family_count(person, period, known) == 0) | other_return
