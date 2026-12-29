@@ -1,0 +1,14 @@
+description: SSA excludes nonrecurring in-kind support received in the first eligible month after a stop from later SSI payments.
+values:
+  1975-01-01: false
+  2005-04-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: SSI nonrecurring in-kind support exclusion
+  reference:
+    - title: 42 U.S.C. § 1382(c)(9) - Nonrecurring income
+      href: https://uscode.house.gov/us/usc/t42/s1382/#c
+    - title: POMS SI 02005.005 A.4 - Nonrecurring income
+      href: https://secure.ssa.gov/poms.nsf/lnx/0502005005

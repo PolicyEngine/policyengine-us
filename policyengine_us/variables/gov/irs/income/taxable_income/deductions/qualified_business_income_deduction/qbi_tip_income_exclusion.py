@@ -21,11 +21,13 @@ class qbi_tip_income_exclusion(Variable):
     def formula(person, period, parameters):
         if not parameters(period).gov.irs.deductions.tip_income.in_effect:
             return 0
-        tips = tips_outside_excluded_employer(person, period)
+        tips, business_tips = tips_outside_excluded_employer(person, period)
         if not np.any(tips > 0):
             return 0
 
-        limited, business = self_employment_tip_amounts(person, period, tips)
+        limited, business = self_employment_tip_amounts(
+            person, period, tips, business_tips
+        )
         eligible = person("tip_income_deduction_eligible_person", period)
         total = (
             max_(0, min_(limited, qualified_tips(person, period, parameters)))
