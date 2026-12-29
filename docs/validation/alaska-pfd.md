@@ -20,6 +20,73 @@ status; supply explicit roles or dependent status when constructing a household.
 The regular dividend appears on [2022 Schedule 1, line
 8g](https://www.irs.gov/pub/irs-prior/f1040s1--2022.pdf#page=1).
 
+## Who files the return
+
+For an annual 2026 calculation, enter `tax_unit_role_input` for **every**
+member and specify joint filing for spouses. Ages 18 and 17 could also
+describe siblings. With no wages, the couple reports 2 × \$1,200 = \$2,400.
+
+```yaml
+people:
+  head: {age: 18, tax_unit_role_input: HEAD, employment_income: 0}
+  spouse: {age: 17, tax_unit_role_input: SPOUSE, employment_income: 0}
+tax_units:
+  joint: {members: [head, spouse], filing_status: JOINT}
+households:
+  home: {members: [head, spouse], state_code: AK}
+```
+
+The same issue arises at 17 and 16. With \$38,000 in wages, the spouses
+report \$40,400 of joint AGI and neither has dependent income.
+
+```yaml
+people:
+  head: {age: 17, tax_unit_role_input: HEAD, employment_income: 19000}
+  spouse: {age: 16, tax_unit_role_input: SPOUSE, employment_income: 19000}
+tax_units:
+  joint: {members: [head, spouse], filing_status: JOINT}
+households:
+  home: {members: [head, spouse], state_code: AK}
+```
+
+For a supported unmarried partner who qualifies as a dependent, enter
+`HEAD` and `DEPENDENT` and omit joint filing. Without complete roles the
+usual defaults apply. Age alone cannot establish marriage.
+
+### An adult child's separate return
+
+A nondisabled 25-year-old is past the qualifying child age in IRC 152(c)(3).
+In 2026, \$4,200 of wages plus \$1,000 and \$200 gives \$5,400, above the
+\$5,300 qualifying relative limit in IRC 152(d)(1)(B) and
+[Rev. Proc. 2025-32](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf).
+With support and relationship established, \$4,099.99 of pay passes that
+income test. At \$4,100 or more it fails. This limit does not apply to a
+qualifying child.
+
+```yaml
+people:
+  parent: {age: 50, employment_income: 73000, tax_unit_role_input: HEAD}
+  spouse: {age: 50, tax_unit_role_input: SPOUSE}
+  adult:
+    age: 25
+    employment_income: 4200
+    is_permanently_and_totally_disabled: false
+    tax_unit_role_input: HEAD
+tax_units:
+  parents: {members: [parent, spouse], filing_status: JOINT}
+  own: {members: [adult], filing_status: SINGLE}
+households:
+  home: {members: [parent, spouse, adult], state_code: AK}
+```
+
+The parents report \$75,400. The adult's \$16,100 single standard deduction
+leaves no taxable income. Entering the adult as a dependent instead would
+limit the deduction under IRC 63(c)(5) to \$4,200 + \$450 = \$4,650,
+leaving \$750 taxable at 10% and \$75 of tax. It would also raise the parents'
+premium tax credit income from \$75,400 to \$80,800. Setting only
+`is_tax_unit_dependent: false` in their unit puts the adult's income on
+their return. Supply the separate unit to keep the income on its own return.
+
 ## Who receives the dividend
 
 `ak_permanent_fund_dividend_eligible` applies the status test in [AS
@@ -103,9 +170,19 @@ For a child born in the qualifying year, no ID or an ID that matches nobody
 in the home leaves the child's own result unchanged. This includes a parent
 living elsewhere, even if that parent appears in another household in the
 same calculation. With two linked parents, one must qualify. One linked
-parent who fails the tests rules out the baby only if nobody else aged 18
-or older in the home qualifies independently. Another qualifying adult
-could be the parent whose ID was omitted.
+parent who fails the tests leaves open the possibility that another
+independently eligible adult in the home is the missing parent.
+
+For a qualifying-year birth, an eligible parent under 18 can also establish
+the link. Subtract children already linked to that parent from
+`own_children_in_household`. The remaining count must cover every other
+child under 18 in the home, excluding the parent and those linked children.
+Even a child with two parent IDs counts because one ID can name a
+stepparent. If two children could fill one place, the model cannot choose.
+Without a count, the teenager could be an uncle. The count cannot establish
+who adopted a child.
+Supply the missing parent ID to resolve ambiguity or identify a parent in
+another home. A nonresident parent's eligibility remains unknown.
 
 ### Foreign-born adoptees
 
@@ -156,6 +233,19 @@ place. To exclude both transfers from a controlled comparison, set
 `takes_up_ak_permanent_fund_dividend_if_eligible` to false or set both payments
 to zero, for **every person**. Overriding only tax-unit AGI leaves the underlying
 person income and benefit amounts unchanged.
+
+For a known nonapplicant, use this person input in a 2026 calculation:
+
+```yaml
+age: 40
+employment_income: 47000
+takes_up_ak_permanent_fund_dividend_if_eligible: false
+```
+
+Both payments are zero and gross income is \$47,000. A blank answer could
+also describe an applicant, so it defaults to true. With the same wages
+that gives \$48,200 in 2026 or \$48,702 in 2024. A zero regular dividend
+alone still leaves \$200 or \$298.17 of relief, respectively.
 
 This complete situation retains Alaska residence while excluding both payments:
 
