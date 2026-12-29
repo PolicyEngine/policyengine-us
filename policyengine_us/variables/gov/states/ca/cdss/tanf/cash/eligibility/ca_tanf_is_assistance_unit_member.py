@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.railroad_benefits import without_railroad_lump_sums
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    outside_family,
+    parent_roles,
+)
 
 
 class ca_tanf_is_assistance_unit_member(Variable):
@@ -31,4 +35,6 @@ class ca_tanf_is_assistance_unit_member(Variable):
             add(person, period, ["receives_ssi"]) > 0
         )
         receives_ssp = without_awards("ca_state_supplement_person", period) > 0
-        return ~(receives_ssi | receives_ssp)
+        child, parent, _, _ = parent_roles(person, period, parameters)
+        outside = outside_family(person, period, child, parent)
+        return ~(receives_ssi | receives_ssp | outside)
