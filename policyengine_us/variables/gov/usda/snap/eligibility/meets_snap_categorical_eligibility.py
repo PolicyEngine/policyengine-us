@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     keeps_tea_grant,
+    marital_partner,
     under_age_limit,
 )
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
@@ -25,10 +26,9 @@ MOST_IN_DOUBT = 6
 def passes_if_parent(spm_unit, period, parameters, outside):
     """Whether an Arkansas household can get SNAP if an unshown parent lives in it.
 
-    That parent belongs to the TEA unit. So either the family keeps its grant, and SNAP
-    leaves out the savings of the parent too, or the parent's income or savings end the
-    grant, and the ordinary SNAP tests decide without it. The TEA disregard for a
-    child's wages does not apply to SNAP's ordinary gross income test.
+    The ordinary test counts the child's wages without the grant. Only if the
+    grant survives and nobody is sure to stay outside TEA can SNAP leave out
+    the child's wages. Otherwise a continuing grant also counts as income.
     """
     p = parameters(period).gov
     snap = p.usda.snap
@@ -50,8 +50,8 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     )
     child_wages = spm_unit.sum(where(disregarded, wages * counted, 0))
     aged_or_disabled = spm_unit("has_snap_elderly_disabled_member", period)
-    income = np.round(spm_unit("snap_gross_test_income", period).astype(float), 2)
-    income -= np.round(
+    gross = np.round(spm_unit("snap_gross_test_income", period).astype(float), 2)
+    income = gross - np.round(
         tanf_income_this_month(spm_unit, period, parameters).astype(float), 2
     )
     income_limit = snap_monthly_income_standard(
@@ -65,11 +65,17 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     savings = np.zeros(person.count, dtype=float)
     for source in snap.asset_test.sources:
         savings += np.round(person(source, period.this_year).astype(float), 2)
-    savings = where(receives_ssi, 0, max_(savings, 0))
+    # 7 CFR 273.11(c)-(d): excluded members' savings count, but an
+    # ineligible student is not a household member.
+    student = person("is_snap_ineligible_student", period)
+    savings = where(receives_ssi | student, 0, max_(savings, 0))
     total = spm_unit.sum(savings)
-    counts = person("ar_tea_income_and_resources_count", period)
-    of_unit = spm_unit.sum(where(counts, savings, 0))
+    of_unit = spm_unit.sum(where(outside, 0, savings))
     candidate = outside & person("ar_tea_may_be_unshown_parent", period)
+    partner = marital_partner(person, period)
+    spouse = (partner >= 0) & candidate[partner]
+    stays_outside = spm_unit.any(outside & ~candidate & ~spouse)
+    no_grant = ~person("ar_tea_unit_member", period)
 
     # One position selects at most one possible parent in each SPM unit.
     keeps_grant = np.zeros(spm_unit.count, dtype=bool)
@@ -77,17 +83,21 @@ def passes_if_parent(spm_unit, period, parameters, outside):
         joins = candidate & (spm_unit.members_position == position)
         joined = spm_unit.sum(where(joins, savings, 0))
         has_grant = keeps_tea_grant(
-            spm_unit, period, parameters, of_unit + joined, joins
+            spm_unit, period, parameters, of_unit + joined, joins, possible_parent=True
         )
         left_out = spm_unit.sum(where(outside & ~joins, savings, 0))
+        nonrecipients = spm_unit.sum(where(no_grant & ~joins, savings, 0))
+        left_out = where(stays_outside, nonrecipients, left_out)
         keeps_grant |= (
             spm_unit.any(joins) & has_grant & (np.round(left_out, 2) <= savings_limit)
         )
 
-    # Only a surviving grant can justify leaving out the child's wages.
     ordinary = within_income & (np.round(total, 2) <= savings_limit)
+    # Leave out the child's wages only if the grant survives and nobody
+    # is certain to stay outside TEA (7 CFR 273.2(j)(2)(i)).
+    grant_income = where(stays_outside, gross, income - child_wages)
     with_grant = aged_or_disabled | ~exceeds_snap_gross_limit(
-        spm_unit, period, parameters, income - child_wages, income_limit
+        spm_unit, period, parameters, grant_income, income_limit
     )
     return ordinary | (keeps_grant & with_grant)
 
