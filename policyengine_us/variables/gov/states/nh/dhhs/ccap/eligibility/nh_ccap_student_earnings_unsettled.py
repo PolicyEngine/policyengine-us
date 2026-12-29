@@ -11,12 +11,13 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 def _entered_or(person, name, year, default):
     """A yearly entry, or ``default`` for people without one of their own.
 
-    An entry for one person stores false for everybody without one.
+    An entry for one person stores false for everybody without one, also in a
+    variable that is worked out from the entered one.
     """
-    value = person(name, year)
     simulation = person.simulation
     if not has_input_for_period(simulation, name, year):
-        return value
+        return default
+    value = person(name, year)
     situation = getattr(simulation, "situation_input", None) or getattr(
         simulation, "_ltss_builder_input", None
     )
