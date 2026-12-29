@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.csr._income import (
-    entries_make_up_income,
-    household_income,
+    settled_income_cents,
 )
 
 
@@ -10,7 +9,7 @@ def _whole_cents(amount):
 
 
 def _percent(tax_unit, period, parameters):
-    magi = max_(0, tax_unit("aca_magi", period))
+    magi = max_(0, tax_unit("aca_magi", period)).astype(np.float64)
     guideline = tax_unit("aca_fpg", period)
     # HHS defines no guideline for Puerto Rico, Guam or the Virgin
     # Islands, whose placeholder is 0, and no Exchange operates there
@@ -29,19 +28,10 @@ def _percent(tax_unit, period, parameters):
     percent = where(
         magi < 131_072,
         100 * _whole_cents(magi) / guideline_cents,
-        100 * magi.astype(np.float64) / safe_guideline,
+        100 * magi / safe_guideline,
     )
-    if not has_input_for_period(
-        tax_unit.simulation, "aca_magi", period
-    ) and entries_make_up_income(tax_unit, period, parameters):
-        # Addition can lose a cent even below $131,072. Separate entries
-        # can also establish a larger total exactly. Use their sum only
-        # on returns where both bounds give the same nonnegative cent.
-        low, high = [
-            _whole_cents(max_(0, household_income(tax_unit, period, parameters, side)))
-            for side in (-1, 1)
-        ]
-        percent = where(low == high, 100 * low / guideline_cents, percent)
+    cents, settled = settled_income_cents(tax_unit, period, parameters, magi)
+    percent = where(settled, 100 * cents / guideline_cents, percent)
     return percent, has_guideline
 
 

@@ -167,3 +167,42 @@
   output:
     aca_fpg: 0
     aca_ptc_income_eligible: false
+
+- name: Texas couple with three children a cent below, at and above the 2027 ceiling
+  # Worksheet 2 compares dollars before truncation. Four times
+  # ($15,960 + 4 x $5,680) is $154,720. Stored MAGI loses the last cent.
+  period: 2027
+  absolute_error_margin: 0.000001
+  input:
+    people:
+      a1: &head {age: 40, employment_income: 100_000.05}
+      a2: {age: 38, employment_income: 54_719.94}
+      a3: &oldest {age: 12}
+      a4: &middle {age: 10}
+      a5: &youngest {age: 8}
+      b1: *head
+      b2: {age: 38, employment_income: 54_719.95}
+      b3: *oldest
+      b4: *middle
+      b5: *youngest
+      c1: *head
+      c2: {age: 38, employment_income: 54_719.96}
+      c3: *oldest
+      c4: *middle
+      c5: *youngest
+    marital_units:
+      below: {members: [a1, a2]}
+      at: {members: [b1, b2]}
+      above: {members: [c1, c2]}
+    tax_units:
+      below: {members: &below [a1, a2, a3, a4, a5], tax_unit_is_filer: true}
+      at: {members: &at [b1, b2, b3, b4, b5], tax_unit_is_filer: true}
+      above: {members: &above [c1, c2, c3, c4, c5], tax_unit_is_filer: true}
+    households:
+      below: {members: *below, state_code: TX}
+      at: {members: *at, state_code: TX}
+      above: {members: *above, state_code: TX}
+  output:
+    aca_fpg: [38_680, 38_680, 38_680]
+    aca_magi_fraction: [3.99, 4.00, 4.00]
+    aca_ptc_income_eligible: [true, true, false]
