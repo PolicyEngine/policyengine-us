@@ -1,10 +1,47 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.ccsp.income.va_ccsp_countable_income import (
+    annual_caretaker_income,
+    monthly_income,
+    stored_cents,
+)
 from policyengine_us.variables.gov.states.va.dss.ccsp.eligibility._va_ccsp_named_parents import (
     named_parents,
 )
 from policyengine_us.variables.gov.states.va.dss.ccsp.income.va_ccsp_smi import (
     annual_smi_for_month,
 )
+
+
+def _entered(spm_unit, name, period):
+    """Core fills omitted rows with zero when another unit supplies an input."""
+    simulation = spm_unit.simulation
+    if not has_input_for_period(simulation, name, period):
+        return np.zeros(spm_unit.count, dtype=bool)
+    if period.start < (2023, 8, 1):
+        return np.ones(spm_unit.count, dtype=bool)
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("spm_units", {})
+    holder = simulation.get_holder(name)
+    if not rows or any(
+        month == period for _, month in getattr(holder, "_ltss_set_inputs", ())
+    ):
+        return np.ones(spm_unit.count, dtype=bool)
+
+    def supplied(entry):
+        if not isinstance(entry, dict):
+            return entry is not None
+        return any(
+            value is not None and to_period(key).contains(period)
+            for key, value in entry.items()
+        )
+
+    entries = [supplied(row.get(name)) for row in rows.values()]
+    if not any(entries):
+        # A direct input array covers every unit.
+        return np.ones(spm_unit.count, dtype=bool)
+    return np.resize(entries, spm_unit.count)
 
 
 class va_ccsp_income_eligible(Variable):
@@ -27,12 +64,19 @@ class va_ccsp_income_eligible(Variable):
         p_loc = gov.states.va.dss.ccsp.localities
         countable_income = spm_unit("va_ccsp_countable_income", period)
         fpg = spm_unit("va_ccsp_fpg", period)
-        if has_input_for_period(spm_unit.simulation, "va_ccsp_smi", period):
-            annual_smi = (
-                spm_unit("va_ccsp_smi", period).astype(np.float64) * MONTHS_IN_YEAR
+        income_entered = _entered(spm_unit, "va_ccsp_countable_income", period)
+        if income_entered.any() and not income_entered.all():
+            computed = monthly_income(spm_unit, period, parameters)
+            countable_income = where(
+                income_entered, countable_income, computed.astype(np.float32)
             )
-        else:
-            annual_smi = annual_smi_for_month(spm_unit, period, parameters)
+        smi_entered = _entered(spm_unit, "va_ccsp_smi", period)
+        annual_smi = annual_smi_for_month(spm_unit, period, parameters)
+        if smi_entered.any():
+            monthly_smi = spm_unit("va_ccsp_smi", period)
+            annual_smi = where(
+                smi_entered, monthly_smi.astype(np.float64) * MONTHS_IN_YEAR, annual_smi
+            )
 
         def monthly_smi_limit(rate):
             # Apply the rate before rounding SMI to a monthly float32. Match
@@ -90,6 +134,35 @@ class va_ccsp_income_eligible(Variable):
         )
 
         income_test_passed = countable_income <= income_limit
+
+        # Guidance Manual pp. 56–57 and 8VAC20-790-40(F)(3).
+        initial_caretaker = caretaker_family & ~enrolled & ~has_young_child
+        if period.start >= (2023, 8, 1) and initial_caretaker.any():
+            annual_income, ambiguous = annual_caretaker_income(
+                spm_unit, period, parameters
+            )
+            if income_entered.any():
+                cents, uncertain = stored_cents(countable_income)
+                annual_income = where(
+                    income_entered, cents * MONTHS_IN_YEAR / 100, annual_income
+                )
+                ambiguous = where(income_entered, uncertain, ambiguous)
+            caretaker_smi = annual_smi
+            if smi_entered.any():
+                cents, uncertain = stored_cents(monthly_smi)
+                caretaker_smi = where(
+                    smi_entered, cents * MONTHS_IN_YEAR / 100, annual_smi
+                )
+                ambiguous |= smi_entered & uncertain
+            annual_fpg = spm_unit("va_ccsp_fpg", period.this_year).astype(np.float64)
+            limit = min_(
+                annual_fpg * p.other_caretaker_fpg_rate, caretaker_smi * p.exit_smi_rate
+            )
+            income_test_passed = where(
+                initial_caretaker & ~ambiguous,
+                annual_income <= limit,
+                income_test_passed,
+            )
 
         # Categorical eligibility waives the locality limit.
         income_waived = spm_unit("va_ccsp_income_test_waived", period)
