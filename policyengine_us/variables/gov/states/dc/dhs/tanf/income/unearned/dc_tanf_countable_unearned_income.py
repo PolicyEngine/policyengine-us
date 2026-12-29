@@ -20,6 +20,8 @@ class dc_tanf_countable_unearned_income(Variable):
         p = parameters(period).gov.states.dc.dhs.tanf.income
         person = spm_unit.members
         member = person("dc_tanf_is_assistance_unit_member", period)
+        excluded = person("dc_tanf_excluded_student_age_dependent", period)
+        member = member & ~excluded
         gac_child = person("dc_gac_eligible_child", period)
         unearned_income = person("dc_tanf_gross_unearned_income", period)
         child_support = add(person, period, ["child_support_received"])
@@ -30,7 +32,8 @@ class dc_tanf_countable_unearned_income(Variable):
         child = person("dc_pap_eligible_child", period) & ~gac_child
         count_support = ~spm_unit.any(child) | spm_unit.any(child & member)
         parent = (
-            ~gac_child
+            ~excluded
+            & ~gac_child
             & ~child
             & (
                 person("is_tax_unit_head_or_spouse", period)
