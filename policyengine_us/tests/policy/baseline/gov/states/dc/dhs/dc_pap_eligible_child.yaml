@@ -148,3 +148,29 @@
   output:
     # September: 18 < 18 is false. October: 18 < 19 is true.
     dc_pap_eligible_child: {2013-09: false, 2013-10: true}
+
+- name: The ordinary and student limits apply in the birthday month
+  period: 2026
+  input:
+    people:
+      part_time:
+        age: 18
+        monthly_age: {2026-01: 17, 2026-02: 18}
+        is_tax_unit_dependent: true
+        dc_pap_full_time_secondary_student: false
+      full_time:
+        age: 19
+        monthly_age: {2026-01: 18, 2026-02: 19}
+        is_tax_unit_dependent: true
+        dc_pap_full_time_secondary_student: true
+      annual_only:
+        age: 19
+        is_tax_unit_dependent: true
+        dc_pap_full_time_secondary_student: true
+    households:
+      home: {members: [part_time, full_time, annual_only], state_code: DC}
+  output:
+    # 17 < 18 and 18 < 19 in January. Neither birthday passes in February.
+    dc_pap_eligible_child:
+      2026-01: [true, true, false]
+      2026-02: [false, false, false]

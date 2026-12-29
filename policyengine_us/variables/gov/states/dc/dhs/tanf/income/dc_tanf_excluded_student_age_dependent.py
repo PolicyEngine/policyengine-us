@@ -11,7 +11,7 @@ class dc_tanf_excluded_student_age_dependent(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.tanf.age_threshold
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         student_age = (age >= p.minor_child) & (age < p.student_dependent)
         dependent = person("is_tax_unit_dependent", period)
         eligible_child = person("dc_pap_eligible_child", period)
