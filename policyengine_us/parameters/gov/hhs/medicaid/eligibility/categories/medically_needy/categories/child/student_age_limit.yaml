@@ -1,0 +1,10 @@
+description: States with a separate medically needy student class cover full-time secondary students expected to finish before this age.
+values:
+  2026-01-01: 19
+metadata:
+  unit: year
+  period: year
+  label: Medicaid medically needy student age limit
+  reference:
+    - title: 907 KAR 20:001 Section 1(19)(a) - Child
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/001/

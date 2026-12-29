@@ -7717,16 +7717,19 @@ candidates:
       children under the age of 19. Individuals age 18 must be attending school'.
     other: The state plan covers children who '1. Are under age 18.'
   pe_us:
-    follows: not-modelled
+    follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/student_states.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/student_age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_medicaid_medically_needy_student.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
   note: 'Ruled 2026-12-09: 18 as the universal cutoff, with the qualifying student class at age 18 a separate class. A blanket
-    cutoff of 19 would include 18-year-olds who fail the student rule. PE-US uses 18 for every child, which all three sources
-    support, and does not cover the 18-year-old student class the regulation and manual add.'
+    cutoff of 19 would include 18-year-olds who fail the student rule. PE-US retains the universal cutoff and applies
+    the separate student class from 2026, the first verified year of the family budget.'
 - id: us-la:medicaid-medically-needy-child-age
   program: medicaid
   years:

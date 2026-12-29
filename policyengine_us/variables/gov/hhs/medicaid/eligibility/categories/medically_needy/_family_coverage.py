@@ -134,7 +134,8 @@ def family_coverage(person, period, parameters):
         ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories
         pregnant = groups.pregnant[state].astype(bool) & pregnancy
         child = groups.child.child[state].astype(bool) & (
-            person("monthly_age", month) < groups.child.age_limit[state]
+            (person("monthly_age", month) < groups.child.age_limit[state])
+            | person("is_medicaid_medically_needy_student", month)
         )
         category = child | parent | pregnant
         qualifies = np.zeros(person.count, dtype=bool)

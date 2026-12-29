@@ -1,0 +1,15 @@
+description: These states extend the medically needy child group to qualifying full-time secondary students above the general child age limit.
+# The family spenddown budgets and these additional student classes were
+# verified for 2026. Keep earlier years at the general age limit.
+values:
+  2015-01-01: []
+  2026-01-01: [KY]
+metadata:
+  unit: list
+  period: year
+  label: Medicaid medically needy states with a separate student class
+  reference:
+    - title: 907 KAR 20:001 Section 1(19)(a) - Child
+      href: https://apps.legislature.ky.gov/law/kar/titles/907/020/001/
+    - title: Kentucky DCBS Operation Manual Volume IVB, MS 1070 - Age
+      href: https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVB.pdf#page=13

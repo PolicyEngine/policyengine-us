@@ -73,6 +73,14 @@ New York applies the agency's full dependent-care limits to part-time employment
 
 [Florida](https://www.myflfamilies.com/documents/Family-Related%20Medicaid%20Program%20Fact%20Sheet%20%28October%202025%29.pdf#page=5) covers qualifying pregnant applicants, children and caretakers. Its monthly budget uses the applicant's Medicaid household MAGI and the family income standard without another five-point disregard. [Texas](https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1350-calculating-household-income) screens ordinary Medicaid and CHIP first, covers children and pregnant applicants, and applies its own family budget, disregard and child resource test. Current income defaults to annual amounts spread evenly across months. Supply `medicaid_household_income_monthly` for Florida or `tx_medicaid_family_medically_needy_income` for Texas when current amounts differ.
 
+#### Medically needy students
+
+From 2026, states listed in `student_states.yaml` include qualifying 18-year-olds in the medically needy child group. Report full-time secondary school or equivalent vocational or technical training with `is_full_time_student` and `is_in_secondary_school`. Full-time K–12 enrollment also qualifies. The model assumes timely completion unless `medicaid_medically_needy_student_expected_to_finish_before_19` is false. A qualifying student’s family budget includes the resources of responsible parents.
+
+[Kentucky](https://apps.legislature.ky.gov/law/kar/titles/907/020/001/) excludes students serving in the armed forces. Set `ky_medicaid_medically_needy_student_is_independent` for students who support themselves or who became emancipated by marriage and have not returned to a parent’s or another relative’s home. Kentucky’s retroactive budget rules still apply.
+
+#### Medical bills and months of coverage
+
 Enter `medicaid_family_medically_needy_expenses` separately for each applicant and budget month. Include only usable bills after third-party payments and previous use. A shared bill may count toward more than one applicant's budget if the state permits. Unspecified months get zero. For example, a two-person Florida family with $6,000 monthly countable income must meet a $5,613 share in that month. The model does not infer verified bills or service dates from annual medical spending.
 
 A qualifying month counts once, including partial coverage. The model carries coverage established in pregnancy to year end. Use `medicaid_family_medically_needy_pregnancy_continuation` for verified months protected across years. Outside the New York ledger there is no automatic cross-year spillover. Annual category priority cannot represent all switches among pathways.

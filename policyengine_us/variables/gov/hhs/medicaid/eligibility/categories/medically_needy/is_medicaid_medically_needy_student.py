@@ -1,0 +1,45 @@
+from policyengine_us.model_api import *
+
+
+class is_medicaid_medically_needy_student(Variable):
+    value_type = bool
+    entity = Person
+    definition_period = MONTH
+    label = "Qualifies for medically needy Medicaid as an older student"
+    documentation = (
+        "The state extends its medically needy child category beyond the "
+        "general age limit for full-time students in secondary school or "
+        "equivalent vocational or technical training."
+    )
+    reference = (
+        "https://www.ecfr.gov/current/title-42/section-435.308",
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/001/",
+    )
+
+    def formula(person, period, parameters):
+        year = period.this_year
+        state = person.household("state_code_str", year)
+        p = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.categories.medically_needy.categories.child
+        covered = np.isin(state, p.student_states)
+        if not covered.any():
+            return covered
+        age = person("monthly_age", period)
+        secondary = person("is_in_secondary_school", year) | person(
+            "is_in_k12_school", year
+        )
+        student = (
+            covered
+            & (age >= p.age_limit[state])
+            & (age < p.student_age_limit)
+            & secondary
+            & person("is_full_time_student", year)
+            & person(
+                "medicaid_medically_needy_student_expected_to_finish_before_19", year
+            )
+        )
+        # 907 KAR 20:001 Section 1(19)(a)3-5.
+        independent = person("ky_medicaid_medically_needy_student_is_independent", year)
+        excluded = (state == "KY") & (independent | person("is_military", year))
+        return student & ~excluded

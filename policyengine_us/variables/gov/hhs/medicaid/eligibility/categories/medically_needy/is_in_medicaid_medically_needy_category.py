@@ -27,9 +27,10 @@ class is_in_medicaid_medically_needy_category(Variable):
         age = person("age", period)
         # 42 CFR 435.301(b)(1)(ii) requires coverage of children under 18;
         # 42 CFR 435.308 lets a state cover every child up to 19, 20 or 21.
-        # Classes a state covers to a higher age (foster care, subsidized
-        # adoption, institutions, 18-year-old students) are not modeled.
-        is_child = age < mn.child.age_limit[state]
+        # Some states separately cover students above the general limit.
+        is_child = (age < mn.child.age_limit[state]) | person(
+            "is_medicaid_medically_needy_student", period.first_month
+        )
         # The disabled flag follows KFF's "people with disabilities", which
         # includes blind people; federal rules list blind (42 CFR 435.322)
         # and disabled (42 CFR 435.324) as parallel medically needy groups.
