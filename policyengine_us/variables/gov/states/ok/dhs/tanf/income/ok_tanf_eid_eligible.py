@@ -6,7 +6,11 @@ class ok_tanf_eid_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Oklahoma TANF earned income disregard"
     definition_period = MONTH
-    reference = "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-31.1"
+    reference = (
+        "https://www.law.cornell.edu/regulations/oklahoma/OAC-340-10-3-31.1",
+        # The income of somebody on SSI doesn't count: 2022 packet, item 15
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=35",
+    )
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):

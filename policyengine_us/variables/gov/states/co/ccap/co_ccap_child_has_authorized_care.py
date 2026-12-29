@@ -11,10 +11,13 @@ class co_ccap_child_has_authorized_care(Variable):
         "continuation unless the unit reports an application or redetermination "
         "for that month. Stop reporting the authorization when the county "
         "terminates it during the eligibility period under section 3.114(A). "
-        "Without an active authorization the model defaults to a new application. "
-        "For each month the case is closed, report no active authorizations and "
-        "set co_ccap_is_in_entry_process and co_ccap_is_in_re_determination_process "
-        "to false."
+        "After an earlier month of authorized care, report no active authorizations "
+        "and set co_ccap_is_in_entry_process and co_ccap_is_in_re_determination_process "
+        "to false for each closed month. Without earlier authorized care, these "
+        "entries can also mean an open case between reviews. Set co_ccap_eligible "
+        "to false from the month the county closes the case. In a calculation "
+        "with several families, enter co_ccap_eligible for every family that "
+        "month because an omitted decision defaults to false."
     )
     reference = (
         # 8 CCR 1403-1 3.114(A), (B)(1) and 3.132(A), PDF pages 60-61, 125

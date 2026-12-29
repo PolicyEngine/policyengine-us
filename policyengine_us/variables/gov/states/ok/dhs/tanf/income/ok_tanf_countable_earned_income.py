@@ -7,7 +7,11 @@ class ok_tanf_countable_earned_income(Variable):
     label = "Oklahoma TANF countable earned income"
     unit = USD
     definition_period = MONTH
-    reference = "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8"
+    reference = (
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/adult-and-family-services/OklahomaTANFPlan.pdf#page=8",
+        # The income of somebody on SSI doesn't count: 2022 packet, item 15
+        "https://oklahoma.gov/content/dam/ok/en/okdhs/documents/okdhs-pdf-library/policy/proposed-policy/2022-perms/22-10%20Circulation.pdf#page=35",
+    )
     defined_for = StateCode.OK
 
     def formula(spm_unit, period, parameters):
