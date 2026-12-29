@@ -6,20 +6,17 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def named_parent_income(person, income_year, year, parameters, unrelated, adjusted):
+def named_parent_income(person, income_year, year, parameters, unrelated):
     """Resolve PAO-44 links at application, then total PAO-45 lookback income."""
     parent_1 = person("wa_eceap_parent_or_guardian_1_id", year)
     parent_2 = person("wa_eceap_parent_or_guardian_2_id", year)
     requested = (parent_1 != 0) | (parent_2 != 0)
-    # A smaller family should not retain a host's income. Use known
-    # co-resident parents for adjusted applications without ECEAP links.
-    # Resolve ordinary links for siblings too, even if they have no application.
-    fallback = ~requested & person("is_child", year)
-    parent_1 = where(fallback, person("parent_1_id", year), parent_1)
-    parent_2 = where(fallback, person("parent_2_id", year), parent_2)
-    applicants = requested | (fallback & adjusted)
-    if not applicants.any():
-        return applicants, 0, 0
+    if not requested.any():
+        return requested, 0, 0
+
+    # Ordinary links identify siblings but never start a separate assessment.
+    parent_1 = where(requested, parent_1, person("parent_1_id", year))
+    parent_2 = where(requested, parent_2, person("parent_2_id", year))
 
     person_id = person("person_id", year)
     first = np.full(person.count, -1, dtype=int)
@@ -37,7 +34,7 @@ def named_parent_income(person, income_year, year, parameters, unrelated, adjust
         second_matches += names_second
     first = where(first_matches == 1, first, -1)
     second = where((second_matches == 1) & (second != first), second, -1)
-    named = applicants & ((first >= 0) | (second >= 0))
+    named = requested & ((first >= 0) | (second >= 0))
     if not named.any():
         return named, 0, 0
 

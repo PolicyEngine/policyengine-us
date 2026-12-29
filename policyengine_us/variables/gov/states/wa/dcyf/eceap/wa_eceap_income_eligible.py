@@ -137,7 +137,6 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg):
         year,
         parameters,
         unrelated,
-        (unrelated_children > 0) | (entered > 0),
     )
     size = where(named & ~family_of_one & (entered <= 0), linked_size, size)
     income = where(named & ~has_exact_income, amount, income)

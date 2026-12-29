@@ -399,7 +399,7 @@
     people:
       grandmother: {age: 60, person_id: 2, social_security: 16_000}
       mother: {age: 30, person_id: 1, parent_1_id: 2, employment_income: 20_000}
-      applicant: {age: 4, person_id: 3, parent_1_id: 1}
+      applicant: {age: 4, person_id: 3, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
       foster: {age: 8, person_id: 4, is_in_foster_care: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}}
     spm_units:
       unit: {members: [grandmother, mother, applicant, foster], tanf: 0}
@@ -419,7 +419,7 @@
     people:
       grandmother: {age: 60, person_id: 2, social_security: 16_000}
       mother: {age: 30, person_id: 1, parent_1_id: 2, employment_income: 25_000}
-      applicant: {age: 4, person_id: 3, parent_1_id: 1}
+      applicant: {age: 4, person_id: 3, parent_1_id: 1, wa_eceap_parent_or_guardian_1_id: 1}
       foster: {age: 8, person_id: 4, is_in_foster_care: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}}
     spm_units:
       unit: {members: [grandmother, mother, applicant, foster], tanf: 0, receives_snap: {2024-11: true, 2024-12: true}}
