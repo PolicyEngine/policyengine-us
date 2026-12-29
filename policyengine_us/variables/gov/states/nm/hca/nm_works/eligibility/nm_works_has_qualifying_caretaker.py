@@ -14,7 +14,8 @@ class nm_works_has_qualifying_caretaker(Variable):
     documentation = (
         "Whether the child lives with a qualifying parent, guardian or relative. "
         "Unless an ID names a parent at home, a related tax dependent living with "
-        "an adult tax-unit head or spouse in the same SPM unit is a proxy. "
+        "an adult tax-unit head or spouse in the same SPM unit is a proxy. So is a "
+        "minor living there who heads their own return. "
         "Set this directly for other qualifying caretakers or to correct the proxy."
     )
 
@@ -24,12 +25,12 @@ class nm_works_has_qualifying_caretaker(Variable):
         has_parent = (first_parent >= 0) | (second_parent >= 0)
 
         # Require a co-resident filer in the child's SPM unit.
-        adult_filer = person("is_tax_unit_head_or_spouse", year) & (
-            person("age_in_month", period) >= 18
+        minor = person("age_in_month", period) < 18
+        adult_filer = person("is_tax_unit_head_or_spouse", year) & ~minor
+        related_dependent = person("is_tax_unit_dependent", year) & person(
+            "is_related_to_head_or_spouse", year
         )
-        proxy = (
-            person("is_tax_unit_dependent", year)
-            & person("is_related_to_head_or_spouse", year)
-            & person.spm_unit.any(adult_filer)
-        )
+        # A teenager with a job can file a return and still live with a parent.
+        minor_filer = minor & person("is_tax_unit_head", year)
+        proxy = (related_dependent | minor_filer) & person.spm_unit.any(adult_filer)
         return has_parent | proxy
