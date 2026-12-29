@@ -106,3 +106,51 @@
     is_medicaid_medically_needy_student:
       2026-01: false
     is_in_medicaid_medically_needy_category: false
+
+- name: Utah covers a full-time high school student at 18 in each month the spenddown is met.
+  period: 2026
+  input:
+    state_code: UT
+    age: 18
+    is_in_k12_school: true
+    medicaid_family_medically_needy_budget_start_month: 11
+    medicaid_family_medically_needy_income: {2026-11: 400, 2026-12: 400}
+    medicaid_family_medically_needy_expenses: {2026-11: 17, 2026-12: 18}
+  output:
+    # Utah's one-person standard is $382. Only December meets the $18 spenddown.
+    is_medicaid_medically_needy_student: {2026-11: true, 2026-12: true}
+    is_in_medicaid_medically_needy_category: true
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: Utah requires full-time secondary training and expected completion before 19.
+  period: 2026
+  input:
+    people:
+      vocational:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+      part_time:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: false
+      late_completion:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        medicaid_medically_needy_student_expected_to_finish_before_19: false
+      college:
+        age: 18
+        is_full_time_college_student: true
+        is_full_time_student: true
+      too_old:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      home:
+        members: [vocational, part_time, late_completion, college, too_old]
+        state_code: UT
+  output:
+    is_medicaid_medically_needy_student:
+      2026-05: [true, false, false, false, false]

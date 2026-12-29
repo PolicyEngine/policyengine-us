@@ -12,4 +12,7 @@ class medicaid_medically_needy_student_expected_to_finish_before_19(Variable):
         "proxy used for the dependent child of a Medicaid caretaker."
     )
     default_value = True
-    reference = "https://apps.legislature.ky.gov/law/kar/titles/907/020/001/"
+    reference = (
+        "https://apps.legislature.ky.gov/law/kar/titles/907/020/001/",
+        "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-1_Age_of_a_Dependent_Child_for_Family_Medicaid_.htm",
+    )

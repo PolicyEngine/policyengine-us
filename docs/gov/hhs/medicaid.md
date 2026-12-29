@@ -79,6 +79,8 @@ From 2026, states listed in `student_states.yaml` include qualifying 18-year-old
 
 [Kentucky](https://apps.legislature.ky.gov/law/kar/titles/907/020/001/) excludes students serving in the armed forces. Set `ky_medicaid_medically_needy_student_is_independent` for students who support themselves or who became emancipated by marriage and have not returned to a parent’s or another relative’s home. Kentucky’s retroactive budget rules still apply.
 
+[Utah](https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-1_Age_of_a_Dependent_Child_for_Family_Medicaid_.htm) uses the educational program’s definition of full-time attendance. The [family budget](https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/404-5_Whose_Income_to_Count_for_Family_Related_Medically_Needy_Medicaid.htm) includes countable parental income for a qualifying student living with their parents. Utah tests spenddown monthly.
+
 #### Medical bills and months of coverage
 
 Enter `medicaid_family_medically_needy_expenses` separately for each applicant and budget month. Include only usable bills after third-party payments and previous use. A shared bill may count toward more than one applicant's budget if the state permits. Unspecified months get zero. For example, a two-person Florida family with $6,000 monthly countable income must meet a $5,613 share in that month. The model does not infer verified bills or service dates from annual medical spending.

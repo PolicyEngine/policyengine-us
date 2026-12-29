@@ -14,6 +14,7 @@ class is_medicaid_medically_needy_student(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.308",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/001/",
+        "https://medicaid-documents.dhhs.utah.gov/stateplan/spa/2.2-A.pdf#page=37",
     )
 
     def formula(person, period, parameters):
