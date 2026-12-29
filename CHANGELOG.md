@@ -1,3 +1,10 @@
+## [2.299.4] - 2026-12-29
+
+### Fixed
+
+- Base Georgia's low income credit on both spouses' income when they file separately, and deny it to filers who were incarcerated or whose household gets SNAP during the year, whether they report the SNAP or the model estimates it. In the Georgia, Minnesota, New York and New York City credits for separate filers, use the other spouse's own income when the two share a marital unit and each heads a separate return.
+
+
 ## [2.299.3] - 2026-12-29
 
 ### Fixed
