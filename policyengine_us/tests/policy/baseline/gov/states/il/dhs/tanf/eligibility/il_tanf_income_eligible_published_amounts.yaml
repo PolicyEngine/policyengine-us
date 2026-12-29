@@ -109,7 +109,7 @@
     il_tanf_income_eligible: true
     il_tanf: 405
 
-- name: Child-only applicant fails the first regular roll grant test
+- name: Child-only applicant qualifies after diverting the caretaker's share of $465
   period: 2026-10
   input:
     people:
@@ -121,6 +121,76 @@
         il_tanf_payment_eligible_parent: {2026-10: false}
       child1:
         age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+    households:
+      hh:
+        members: [parent, child1]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [parent, child1]
+    spm_units:
+      spm:
+        members: [parent, child1]
+  output:
+    # PM 10-02-02-c: $465 passes step 1 at the $466 adult-and-child level.
+    # PM 10-04-02 diverts income to support "the person with the income,
+    # if the person is ineligible to be in the unit". WAG 10-04-02 gives
+    # $631 / 2 = $315.50. $465 - $315.50 = $149.50.
+    # Floor($350 - $149.50) = $200 (PM 10-01-02).
+    il_tanf_countable_income_for_initial_eligibility: 465
+    il_tanf_countable_income_for_grant_calculation: 149.50
+    il_tanf_eligible: true
+    il_tanf: 200
+
+- name: Child-only applicant diverts the caretaker's share of $349
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        interest_income: {2026: 4188}
+        il_tanf_payment_eligible_parent: {2026-10: false}
+      child1:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+    households:
+      hh:
+        members: [parent, child1]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [parent, child1]
+    spm_units:
+      spm:
+        members: [parent, child1]
+  output:
+    # PM 10-04-02 diverts income to support "the person with the income,
+    # if the person is ineligible to be in the unit". WAG 10-04-02 gives
+    # $631 / 2 = $315.50. $349 - $315.50 = $33.50.
+    # Floor($350 - $33.50) = $316 (PM 10-01-02).
+    il_tanf_payment_level_for_grant_calculation: 350
+    il_tanf_eligible: true
+    il_tanf: 316
+
+- name: Child-only applicant fails the first regular roll grant test
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        il_tanf_payment_eligible_parent: {2026-10: false}
+      child1:
+        age: {2026: 6}
+        interest_income: {2026: 5580}
         is_tax_unit_dependent: {2026: true}
         is_tax_unit_head_or_spouse: {2026: false}
         immigration_status: {2026: CITIZEN}
@@ -150,10 +220,10 @@
         age: {2026: 35}
         is_tax_unit_head_or_spouse: {2026: true}
         immigration_status: {2026: CITIZEN}
-        interest_income: {2026: 4188}
         il_tanf_payment_eligible_parent: {2026-10: false}
       child1:
         age: {2026: 6}
+        interest_income: {2026: 4188}
         is_tax_unit_dependent: {2026: true}
         is_tax_unit_head_or_spouse: {2026: false}
         immigration_status: {2026: CITIZEN}
@@ -172,3 +242,34 @@
     il_tanf_payment_level_for_grant_calculation: 350
     il_tanf_eligible: true
     il_tanf: 1
+
+- name: Payable parent's interest counts in full
+  period: 2026-10
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        is_tax_unit_head_or_spouse: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        interest_income: {2026: 4188}
+        il_tanf_payment_eligible_parent: {2026-10: true}
+      child1:
+        age: {2026: 6}
+        is_tax_unit_dependent: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: false}
+        immigration_status: {2026: CITIZEN}
+    households:
+      hh:
+        members: [parent, child1]
+        state_code: {2026: IL}
+    tax_units:
+      tax:
+        members: [parent, child1]
+    spm_units:
+      spm:
+        members: [parent, child1]
+  output:
+    # MR 26.25. The two-person level leaves $631 - $349 = $282.
+    il_tanf_payment_level_for_grant_calculation: 631
+    il_tanf_eligible: true
+    il_tanf: 282

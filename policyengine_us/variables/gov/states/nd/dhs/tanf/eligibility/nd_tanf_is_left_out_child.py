@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class nd_tanf_is_left_out_child(Variable):
@@ -26,6 +27,9 @@ class nd_tanf_is_left_out_child(Variable):
     )
 
     def formula(person, period, parameters):
+        if period.start.year < FIRST_MODELED_YEAR:
+            # The ages of the deprivation test have no value before then.
+            return person.filled_array(False)
         qualifies = person("is_person_demographic_tanf_eligible", period)
         is_child = qualifies & ~person("nd_tanf_is_caretaker", period)
         meets = person("nd_tanf_meets_deprivation_requirement", period)

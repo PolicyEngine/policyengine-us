@@ -1,5 +1,5 @@
 # Tests for CT TFA payment standard
-# Statewide: payment_standard = 0.73 * need_standard = 0.73 * 0.55 * tanf_fpg
+# The statewide payment standard is 73% of the need standard.
 # Regional (pre-2022-07-01): flat-dollar amounts by region and family size
 # No statutory cap on family size for the FPG-based formula (CGS 17b-104)
 
@@ -45,37 +45,37 @@
     # 0.73 * 0.55 * (60,840 / 12) = 0.4015 * 5,070 = 2,035.61
     ct_tfa_payment_standard: 2_035.61
 
-# --- 2025 payment standard (2026-01 uses 2025 FPG via Oct convention) ---
+# --- January 2026 retains the March 2025 standards ---
 
 - name: Case 5, 2025 FPG-based payment for size 1.
   period: 2026-01
-  absolute_error_margin: 0.3
   input:
     spm_unit_size: 1
     state_code: CT
   output:
-    # 0.73 * 0.55 * (15,650 / 12) = 0.4015 * 1,304.17 = 523.62
-    ct_tfa_payment_standard: 523.62
+    # Round up at each step after dividing $15,650 by 12.
+    # 1,305 × 0.55 → 718; 718 × 0.73 → 525.
+    ct_tfa_payment_standard: 525
 
 - name: Case 6, 2025 FPG-based payment for size 3.
   period: 2026-01
-  absolute_error_margin: 0.3
   input:
     spm_unit_size: 3
     state_code: CT
   output:
-    # 0.73 * 0.55 * (26,650 / 12) = 0.4015 * 2,220.83 = 891.66
-    ct_tfa_payment_standard: 891.66
+    # Round up at each step after dividing $26,650 by 12.
+    # 2,221 × 0.55 → 1,222; 1,222 × 0.73 → 893.
+    ct_tfa_payment_standard: 893
 
 - name: Case 7, 2025 FPG-based payment for size 8.
   period: 2026-01
-  absolute_error_margin: 0.3
   input:
     spm_unit_size: 8
     state_code: CT
   output:
-    # 0.73 * 0.55 * (54,150 / 12) = 0.4015 * 4,512.50 = 1,811.77
-    ct_tfa_payment_standard: 1_811.77
+    # Round up at each step after dividing $54,150 by 12.
+    # 4,513 × 0.55 → 2,483; 2,483 × 0.73 → 1,813.
+    ct_tfa_payment_standard: 1_813
 
 # --- Regional period (pre-July 2022) ---
 
@@ -232,3 +232,15 @@
   output:
     # Before 2014-07-01: Region C, size 3 = $536
     ct_tfa_payment_standard: 536
+
+- name: March 2026 payment standard for a family of two
+  period: 2026-03
+  input:
+    spm_unit_size:
+      2026: 2
+    state_code:
+      2026: CT
+  output:
+    # Round $21,640 / 12 up to $1,804, then 55% up to $993.
+    # Round 73% of $993 ($724.89) up to $725.
+    ct_tfa_payment_standard: 725

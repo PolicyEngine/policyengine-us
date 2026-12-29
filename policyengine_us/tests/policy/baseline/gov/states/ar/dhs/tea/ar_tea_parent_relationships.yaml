@@ -979,8 +979,8 @@
     ar_tea_unit_member: [false, true, true, false]
     ar_tea: 162
 
-# The same family without her ids. A stepparent of 41 who reports the mother as an own child has the same
-# entries and isn't in the unit. So he gets no part of the grant: $162 for two. By the rule it is $204.
+# The 11-year gap leaves his reported child available to match the child of 7.
+# With both parents and no income, the grant for three is $204.
 - name: A father of 41 without wages lives with a mother of 30 who has no ids
   period: 2026-01
   input:
@@ -1000,11 +1000,10 @@
     households:
       home: {members: [mother, child, father], state_code: AR}
   output:
-    ar_tea_unit_member: [true, true, false]
-    ar_tea: 162
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 204
 
-# Without her ids a stepgrandmother of 45 who reports the mother as her own child has the same entries, and
-# her wages don't count. So his don't count either: $162 for two. By the rule it is $0.
+# The 11-year gap puts both parents in the unit. $2,000 x 80% = $1,600 exceeds $513.
 - name: A father of 45 lives with a mother of 34 who has no ids
   period: 2024-01
   input:
@@ -1024,8 +1023,8 @@
     households:
       home: {members: [father, mother, child], state_code: AR}
   output:
-    ar_tea_unit_member: [false, true, true]
-    ar_tea: 162
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 0
 
 # The child's second id settles it too: $0.
 - name: A father of 45 is the second id of the child of a mother of 34 who has no ids

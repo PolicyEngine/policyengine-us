@@ -1,6 +1,9 @@
 description: Maine adds this amount to the TANF standard of need for each child-only assistance unit member beyond eight.
 
 values:
+  2019-10-01: 193
+  2020-06-01: 190
+  2020-10-01: 192
   2021-10-01: 195
   2022-10-01: 204
   2023-10-01: 219
@@ -13,6 +16,8 @@ metadata:
   period: month
   label: Maine TANF child-only standard of need per additional member
   reference:
+    - title: 10-144 C.M.R. Chapter 331, TANF Rule 118A
+      href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
     - title: 10-144 C.M.R. Chapter 331, TANF Rule 125A
       href: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-10/TANF%20125A%20Rule%20Pages%20%28Clean%29.pdf#page=2
     - title: 10-144 C.M.R. Chapter 331, TANF Rule 127A
