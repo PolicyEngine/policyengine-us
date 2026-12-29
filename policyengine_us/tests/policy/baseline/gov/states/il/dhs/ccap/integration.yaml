@@ -1152,3 +1152,91 @@
       home1: {members: [parent1, partner1, baby1, child1], state_code: IL, county_str: COOK_COUNTY_IL}
   output:
     il_ccap: [5496, 0]
+
+- name: Claimed grandfather at $55,000
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 55000, parent_1_id: 2, parent_2_id: 99}
+      grandparent0: {age: 70, person_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, social_security_retirement: 6000}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, grandparent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, grandparent0, child0]}
+    households:
+      home0: {members: [parent0, grandparent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 8220
+
+- name: Claimed grandfather at $55,000 beside an unrelated applicant
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 55000, parent_1_id: 2, parent_2_id: 99}
+      grandparent0: {age: 70, person_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, social_security_retirement: 6000}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+      parent1: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 40000}
+      child1: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 10800, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, grandparent0, child0]}
+      return1_1: {members: [parent1, child1]}
+    spm_units:
+      unit0: {members: [parent0, grandparent0, child0]}
+      unit1: {members: [parent1, child1]}
+    households:
+      home0: {members: [parent0, grandparent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, child1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: [8220, 8106]
+
+- name: Claimed grandfather at $40,000
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 40000, parent_1_id: 2, parent_2_id: 99}
+      grandparent0: {age: 70, person_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, social_security_retirement: 6000}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, grandparent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, grandparent0, child0]}
+    households:
+      home0: {members: [parent0, grandparent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 9846
+
+- name: Couple claiming a grandmother and two children
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 48000, parent_1_id: 2, parent_2_id: 99}
+      partner0: {age: 32, person_id: 3, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30000}
+      grandparent0: {age: 70, person_id: 2, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, social_security_retirement: 6000}
+      sibling0: {age: 6, person_id: 5, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, parent_1_id: 1, parent_2_id: 3}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 3}
+    tax_units:
+      return0_1: {members: [parent0, partner0, grandparent0, sibling0, child0]}
+    spm_units:
+      unit0: {members: [parent0, partner0, grandparent0, sibling0, child0]}
+    households:
+      home0: {members: [parent0, partner0, grandparent0, sibling0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 6660
+
+- name: Grandmother filing separately
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 40000, parent_1_id: 2, parent_2_id: 99}
+      grandparent0: {age: 70, person_id: 2, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, social_security_retirement: 6000}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+      return0_2: {members: [grandparent0]}
+    spm_units:
+      unit0: {members: [parent0, grandparent0, child0]}
+    households:
+      home0: {members: [parent0, grandparent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 9306

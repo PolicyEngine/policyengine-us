@@ -87,7 +87,11 @@ def _resolve_family(person, period):
 
     role = person("il_ccap_family_role", year)
     roles = role.possible_values
-    grandparent = linked_child_count(person, year, named) > 0
+    # IDHS 01.01.02, example 9 excludes unsupported grandparents.
+    supported = person("is_tax_unit_dependent", year) & person.tax_unit.any(
+        head_or_spouse & (named | spouse)
+    )
+    grandparent = (linked_child_count(person, year, named) > 0) & ~supported
     # Both distinct slots must be filled on every child. An explicit
     # nonresident ID fills a slot, but a missing or duplicate ID does not.
     one = person("parent_1_id", year)
