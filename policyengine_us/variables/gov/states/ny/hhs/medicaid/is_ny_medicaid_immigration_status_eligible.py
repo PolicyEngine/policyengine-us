@@ -24,7 +24,9 @@ class is_ny_medicaid_immigration_status_eligible(Variable):
     3 and 4 recipients to Medicaid on July 1, 2026. This annual test reads
     the schedule on January 1, so only 2025 and 2026 exclude ages 19 to 64.
     In those years, ny_non_magi_daca_medicaid_eligible covers adults in
-    blind or disabled groups who cannot enroll in the plan.
+    blind or disabled groups above the plan limit by both Medicaid and
+    tax-family income, or eligible for Medicare or enrolled in employer
+    coverage.
     From 2027 all DACA recipients pass this test. Medicaid income limits
     and other eligibility requirements still apply.
     """

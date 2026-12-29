@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.basic_health_program._income import (
+    income_exceeds,
+)
 
 
 class ny_non_magi_daca_medicaid_eligible(Variable):
@@ -13,12 +16,13 @@ class ny_non_magi_daca_medicaid_eligible(Variable):
         "https://www.cms.gov/files/document/ny-1332-waiver_updated-application12182023.pdf#page=24",
     )
     documentation = """
-    New York Social Services Law § 366(1)(g) directs only MAGI-eligible
-    DACA recipients to the Essential Plan. Blind or disabled adults may
-    qualify for state-funded Medicaid under § 366(1)(c)(2). For these
-    adults, checking the Essential Plan first follows New York’s waiver
-    application (pages 24–25), which proposes moving all income-eligible
-    DACA applicants who meet the plan’s other criteria.
+    New York’s December 18, 2023 waiver application (pp. 24–25) quotes
+    § 366(1)(g) for DACA recipients "who are MAGI eligible pursuant to
+    paragraph (b)" and proposes moving "all existing and new DACA
+    income-eligible applicants into the Essential Plan assuming they meet
+    the other criteria". For blind or disabled adults under § 366(1)(c)(2),
+    giving the plan priority within its income limit follows the state’s
+    proposal. The statute directs only the MAGI group to the plan.
     """
 
     def formula(person, period, parameters):
@@ -39,10 +43,13 @@ class ny_non_magi_daca_medicaid_eligible(Variable):
             bhp.expanded_income_limit,
             bhp.income_limit,
         )
-        plan_can_take = (
-            person("is_basic_health_program_immigration_status_eligible", period)
-            & (person("medicaid_income_level", period) <= limit)
-            & ~person("is_medicare_eligible", period)
-            & ~person("is_aca_eshi_eligible", period)
+        # The tax family under 42 CFR 600.5 can differ from Medicaid's
+        # household, for example when spouses file separate returns.
+        (above_plan_limit,) = income_exceeds(person, period, parameters, limit)
+        above_both = (
+            person("medicaid_income_level", period) > limit
+        ) & above_plan_limit
+        other_coverage = person("is_medicare_eligible", period) | person(
+            "has_esi", period
         )
-        return left_out & non_magi & ~plan_can_take
+        return left_out & non_magi & (above_both | other_coverage)

@@ -1,4 +1,11 @@
 description: New York covers DACA recipients in these non-MAGI Medicaid categories with state funds.
+# New York’s December 18, 2023 waiver application (pp. 24–25) quotes
+# § 366(1)(g) for DACA recipients "who are MAGI eligible pursuant to
+# paragraph (b)" and proposes moving "all existing and new DACA
+# income-eligible applicants into the Essential Plan assuming they meet
+# the other criteria". For blind or disabled adults under § 366(1)(c)(2),
+# giving the plan priority within its income limit follows the state’s
+# proposal. The statute directs only the MAGI group to the plan.
 values:
   2015-01-01:
     - SENIOR_OR_DISABLED
