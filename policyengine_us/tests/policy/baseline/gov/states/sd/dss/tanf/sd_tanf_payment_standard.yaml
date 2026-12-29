@@ -383,3 +383,65 @@
     # The August 4 rule supplies $389 for one child. The grant is $389 - $0.
     spm_units:
       child_unit: {sd_tanf_payment_standard: 389, sd_tanf: 389}
+
+- name: Shared parent rate in 2015 excludes the grandchild on SSI.
+  period: 2015
+  input: &sd_shared_two
+    people:
+      parent: &sd_marked_parent {age: 50, person_id: 41, is_grandparent_raising_grandchild: true}
+      child: &sd_linked_child {age: 8, person_id: 42, parent_1_id: 41, parent_2_id: 91}
+      grandchild: {age: 5, person_id: 43, parent_1_id: 92, parent_2_id: 93, receives_ssi: true}
+    households:
+      home: {members: [parent, child, grandchild], state_code: SD}
+  output:
+    # 12 x $369 under ARSD 67:10:05:03.
+    sd_tanf: 4_428
+
+- name: Shared parent rate in 2016 excludes the grandchild on SSI.
+  period: 2016
+  input: *sd_shared_two
+  output:
+    # 9 x $369 + 3 x $379 under ARSD 67:10:05:03.
+    sd_tanf: 4_458
+
+- name: Shared parent rate in 2022 excludes the grandchild on SSI.
+  period: 2022
+  input: *sd_shared_two
+  output:
+    sd_tanf_payment_standard: {2022-07: 388, 2022-08: 411}
+
+- name: Independent parent rate changes the month after the 2022 amendment.
+  period: 2022
+  input: &sd_independent_two
+    people:
+      parent: *sd_marked_parent
+      child: *sd_linked_child
+    households:
+      home: {members: [parent, child], state_code: SD}
+  output:
+    sd_tanf_payment_standard: {2022-07: 563, 2022-08: 597}
+
+- name: Shared parent rate in 2023 excludes the grandchild on SSI.
+  period: 2023
+  input: *sd_shared_two
+  output:
+    sd_tanf_payment_standard: {2023-07: 411, 2023-08: 432}
+
+- name: Independent parent rate changes the month after the 2023 amendment.
+  period: 2023
+  input: *sd_independent_two
+  output:
+    sd_tanf_payment_standard: {2023-07: 597, 2023-08: 627}
+
+- name: Shared parent rate in 2025 excludes the grandchild on SSI.
+  period: 2025
+  input: *sd_shared_two
+  output:
+    # 8 x $432 + 4 x $389 under ARSD 67:10:05:03.
+    sd_tanf: 5_012
+
+- name: Independent parent rate changes the month after the 2025 amendment.
+  period: 2025
+  input: *sd_independent_two
+  output:
+    sd_tanf_payment_standard: {2025-08: 627, 2025-09: 564}
