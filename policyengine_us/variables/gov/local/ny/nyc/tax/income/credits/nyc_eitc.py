@@ -32,7 +32,7 @@ class nyc_eitc(Variable):
         # line 19a; IT-215 instructions) when it differs from federal AGI.
         p_ny = parameters(period).gov.states.ny.tax.income.credits
         if p_ny.eitc.decoupled:
-            federal_eitc = ny_pre_arpa_federal_eitc(tax_unit, period)
+            federal_eitc = ny_pre_arpa_federal_eitc(tax_unit, period, parameters)
         else:
             branch = get_ny_recomputed_branch(tax_unit, period)
             if branch is None:
