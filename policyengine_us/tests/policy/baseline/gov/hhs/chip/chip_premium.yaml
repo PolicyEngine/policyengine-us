@@ -171,3 +171,26 @@
   output:
     chip_premium: 2_500
   absolute_error_margin: 0.01
+
+# Missouri Appendix E, family of two in tier 3. Six months at $198
+# and six at $203 total $2,406, below 5% of $58,000 ($2,900).
+- name: Missouri uses annual income for CHIP premiums without a monthly report
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, employment_income: 58_000}
+      child: {age: 10}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      household: {members: [parent, child], state_code: MO}
+    families:
+      family: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+  output:
+    is_chip_eligible_child: [false, true]
+    chip_premium: 2_406

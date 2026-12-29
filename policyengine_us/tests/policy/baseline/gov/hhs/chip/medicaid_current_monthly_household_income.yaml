@@ -1,0 +1,80 @@
+# 42 CFR 457.315(a) applies 435.603(h)-(i). Annual wages of $30,000
+# average $2,500 per month and exceed the $21,640 poverty guideline.
+# Medicaid ends at ceil(21,640 * 1.46 / 12) = $2,633 and CHIP ends
+# at ceil(21,640 * 3.17 / 12) = $5,717. Only children report income.
+- name: Alabama children move from Medicaid through CHIP as monthly income rises
+  period: 2026
+  input:
+    people:
+      p1: {age: 35, employment_income: 30000}
+      p1c1: {age: 10}
+      p2: {age: 35, employment_income: 30000}
+      p2c1: {age: 10, medicaid_current_monthly_household_income: 2632.99}
+      p3: {age: 35, employment_income: 30000}
+      p3c1: {age: 10, medicaid_current_monthly_household_income: 2633}
+      p4: {age: 35, employment_income: 30000}
+      p4c1: {age: 10, medicaid_current_monthly_household_income: 2633.01}
+      p5: {age: 35, employment_income: 30000}
+      p5c1: {age: 10, medicaid_current_monthly_household_income: 5000}
+      p6: {age: 35, employment_income: 30000}
+      p6c1: {age: 10, medicaid_current_monthly_household_income: 5716.99}
+      p7: {age: 35, employment_income: 30000}
+      p7c1: {age: 10, medicaid_current_monthly_household_income: 5717}
+      p8: {age: 35, employment_income: 30000}
+      p8c1: {age: 10, medicaid_current_monthly_household_income: 5717.01}
+    households:
+      h1: {members: [p1, p1c1], state_code: AL}
+      h2: {members: [p2, p2c1], state_code: AL}
+      h3: {members: [p3, p3c1], state_code: AL}
+      h4: {members: [p4, p4c1], state_code: AL}
+      h5: {members: [p5, p5c1], state_code: AL}
+      h6: {members: [p6, p6c1], state_code: AL}
+      h7: {members: [p7, p7c1], state_code: AL}
+      h8: {members: [p8, p8c1], state_code: AL}
+    tax_units:
+      h1: {members: [p1, p1c1]}
+      h2: {members: [p2, p2c1]}
+      h3: {members: [p3, p3c1]}
+      h4: {members: [p4, p4c1]}
+      h5: {members: [p5, p5c1]}
+      h6: {members: [p6, p6c1]}
+      h7: {members: [p7, p7c1]}
+      h8: {members: [p8, p8c1]}
+    families:
+      h1: {members: [p1, p1c1]}
+      h2: {members: [p2, p2c1]}
+      h3: {members: [p3, p3c1]}
+      h4: {members: [p4, p4c1]}
+      h5: {members: [p5, p5c1]}
+      h6: {members: [p6, p6c1]}
+      h7: {members: [p7, p7c1]}
+      h8: {members: [p8, p8c1]}
+    spm_units:
+      h1: {members: [p1, p1c1]}
+      h2: {members: [p2, p2c1]}
+      h3: {members: [p3, p3c1]}
+      h4: {members: [p4, p4c1]}
+      h5: {members: [p5, p5c1]}
+      h6: {members: [p6, p6c1]}
+      h7: {members: [p7, p7c1]}
+      h8: {members: [p8, p8c1]}
+    marital_units:
+      p1: {members: [p1]}
+      p1c1: {members: [p1c1]}
+      p2: {members: [p2]}
+      p2c1: {members: [p2c1]}
+      p3: {members: [p3]}
+      p3c1: {members: [p3c1]}
+      p4: {members: [p4]}
+      p4c1: {members: [p4c1]}
+      p5: {members: [p5]}
+      p5c1: {members: [p5c1]}
+      p6: {members: [p6]}
+      p6c1: {members: [p6c1]}
+      p7: {members: [p7]}
+      p7c1: {members: [p7c1]}
+      p8: {members: [p8]}
+      p8c1: {members: [p8c1]}
+  output:
+    is_medicaid_eligible: [false, true, false, true, false, true, false, false, false, false, false, false, false, false, false, false]
+    is_chip_eligible_child: [false, false, false, false, false, false, false, true, false, true, false, true, false, true, false, false]
