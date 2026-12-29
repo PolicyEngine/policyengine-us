@@ -23,7 +23,7 @@ class mn_mfip_dependent_care_deduction(Variable):
         disabled_adult = person("is_adult", period.this_year) & person(
             "is_disabled", period.this_year
         )
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         childcare_expenses = spm_unit("childcare_expenses", period)
         adult_care_expenses = add(spm_unit, period, ["care_expenses"])
         care_recipient = dependent | disabled_adult

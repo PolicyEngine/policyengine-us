@@ -81,7 +81,8 @@ def create_aca_ptc_minimum_premium() -> Reform:
             # 1.36B-3(d)(1) and (f)), which leave out an enrollee who can be
             # claimed on another return.
             plan_cost = tax_unit("aca_ptc_slcsp", period)
-            income = tax_unit("aca_magi", period)
+            # Form 8962 line 3: "If the total is less than zero, enter -0-".
+            income = max_(0, tax_unit("aca_magi", period))
             applicable_figure = tax_unit("aca_required_contribution_percentage", period)
             credit = max_(0, plan_cost - income * applicable_figure)
             enrolled_premium = max_(
@@ -106,15 +107,19 @@ def create_aca_ptc_minimum_premium() -> Reform:
         documentation = (
             "The premium tax credit applied to the selected plan, up to the "
             "coverage family's share of its premium "
-            "(aca_ptc_coverage_family_premium) less the minimum premium."
+            "(aca_ptc_coverage_family_premium) less the minimum premium. "
+            "Both credit and minimum apply to Marketplace months only."
         )
 
         def formula(tax_unit, period, parameters):
+            share = tax_unit(
+                "marketplace_share_of_year_outside_family_medicaid", period
+            )
             plan_premium = tax_unit("aca_ptc_coverage_family_premium", period)
             minimum = tax_unit("aca_ptc_minimum_premium", period)
             return min_(
-                tax_unit("aca_ptc", period),
-                max_(0, plan_premium - minimum),
+                tax_unit("aca_ptc_for_marketplace_months", period),
+                max_(0, plan_premium - minimum * share),
             )
 
     class reform(Reform):

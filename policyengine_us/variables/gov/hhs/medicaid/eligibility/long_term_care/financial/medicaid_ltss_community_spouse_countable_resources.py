@@ -29,7 +29,7 @@ class medicaid_ltss_community_spouse_countable_resources(Variable):
         "Court orders, fair-hearing adjustments, and legal ownership "
         "determinations are not modeled."
     )
-    reference = "https://www.law.cornell.edu/uscode/text/42/1396r-5"
+    reference = "https://uscode.house.gov/us/usc/t42/s1396r-5/"
 
     def formula_2026_01_01(person, period, parameters):
         state = person.household("state_code", period)

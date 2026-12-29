@@ -112,3 +112,29 @@
   output:
     eitc_child_count: 0
     ca_eitc_child_count: 1
+
+- name: A child with a green card counts before the 2020 ITIN extension
+  # Before 2020 CalEITC used the federal number test, IRC 32(m), which a number
+  # issued to a permanent resident meets.
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 35
+        is_eitc_qualifying_child: false
+        ssn_card_type: CITIZEN
+      child:
+        age: 8
+        is_eitc_qualifying_child: true
+        ssn_card_type: OTHER_NON_CITIZEN
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+    tax_units:
+      unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CA
+  output:
+    eitc_child_count: 1
+    ca_eitc_child_count: 1

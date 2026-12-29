@@ -1,0 +1,553 @@
+- name: Texas family enrolls from July through December
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 6 x 1,100, with no required contribution.
+    assigned_aca_ptc: 6600
+    used_aca_ptc: 6600
+    unused_aca_ptc: 0
+
+- name: Texas family pays 700 per month from July
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 700
+          2025-08: 700
+          2025-09: 700
+          2025-10: 700
+          2025-11: 700
+          2025-12: 700
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 700
+          2025-08: 700
+          2025-09: 700
+          2025-10: 700
+          2025-11: 700
+          2025-12: 700
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 6 x 700.
+    assigned_aca_ptc: 4200
+    used_aca_ptc: 4200
+    unused_aca_ptc: 0
+
+- name: Texas family enrolls in the cheaper first half
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 6 x 300, leaving no unused credit.
+    assigned_aca_ptc: 1800
+    used_aca_ptc: 1800
+    unused_aca_ptc: 0
+
+- name: Monthly benchmark alone cannot identify plan months
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 8,400 x 6/12.
+    assigned_aca_ptc: 4200
+    used_aca_ptc: 4200
+    unused_aca_ptc: 0
+
+- name: Six months pay half the annual contribution
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 51640, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # At 200% FPL, 6 x (1,100 - 51,640 x 0.02 / 12).
+    assigned_aca_ptc: 6083.6
+    used_aca_ptc: 6083.6
+    unused_aca_ptc: 0
+
+- name: Five paid months do not match six remaining months
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 8,400 x 6/12.
+    assigned_aca_ptc: 4200
+    used_aca_ptc: 4200
+    unused_aca_ptc: 0
+
+- name: Seven paid months do not match six remaining months
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 8,400 x 6/12.
+    assigned_aca_ptc: 4200
+    used_aca_ptc: 4200
+    unused_aca_ptc: 0
+
+- name: Full year of Marketplace premiums without family Medicaid
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 6 x 300 + 6 x 1,100.
+    assigned_aca_ptc: 8400
+    used_aca_ptc: 8400
+    unused_aca_ptc: 0
+
+- name: All zero monthly premiums leave the prorated credit unused
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # The premium cap is zero, so all 8,400 x 6/12 remains unused.
+    assigned_aca_ptc: 4200
+    used_aca_ptc: 0
+    unused_aca_ptc: 4200
+
+- name: One family reports plan months and the unrelated family reports neither input
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+      other: {age: 39, employment_income: 33000}
+      child1: {age: 4}
+      child2: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+      unrelated:
+        members: [other, child1, child2]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+      second: {members: [other, child1, child2], state_code: TX}
+  output:
+    # Stored zero premiums cap use but leave the second assignment at 8,400.
+    assigned_aca_ptc: [6600, 8400]
+    used_aca_ptc: [6600, 0]
+    unused_aca_ptc: [0, 8400]
+
+- name: Default plan with neither premiums nor Medicaid months supplied
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # The full modeled annual benchmark applies.
+    assigned_aca_ptc: 6117.09
+    used_aca_ptc: 6117.09
+    unused_aca_ptc: 0
+
+- name: Annual selected premium alone gives no dates
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        selected_marketplace_plan_premium_proxy: 6600
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 8,400 x 6/12.
+    assigned_aca_ptc: 4200
+    used_aca_ptc: 4200
+    unused_aca_ptc: 0
+
+- name: An explicit annual credit retains the even share
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 6}
+      younger: {age: 4}
+      older: {age: 10}
+    tax_units:
+      family:
+        members: [parent, younger, older]
+        slcsp:
+          2025-01: 300
+          2025-02: 300
+          2025-03: 300
+          2025-04: 300
+          2025-05: 300
+          2025-06: 300
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        monthly_selected_marketplace_plan_premium_proxy:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 1100
+          2025-08: 1100
+          2025-09: 1100
+          2025-10: 1100
+          2025-11: 1100
+          2025-12: 1100
+        aca_ptc: 8000
+    households:
+      home: {members: [parent, younger, older], state_code: TX}
+  output:
+    # 8,000 x 6/12.
+    assigned_aca_ptc: 4000
+    used_aca_ptc: 4000
+    unused_aca_ptc: 0

@@ -1,0 +1,46 @@
+# 2018 Schedule M1SA, lines 19-24, and from 2019 Minn. Stat. 290.0122, subd. 7
+# (M1SA lines 20-23): expenses above 2% of adjusted gross income.
+- name: Minnesota deducts job expenses and tax preparation fees above 2% of income in 2018
+  period: 2018
+  input:
+    state_code: [MN, MN, MN]
+    adjusted_gross_income: [60_000, 60_000, 60_000]
+    unreimbursed_business_employee_expenses: [4_000, 1_000, 0]
+    tax_preparation_fees: [300, 0, 300]
+    other_limited_miscellaneous_deductions: [200, 0, 0]
+  output:
+    # 4,500 - 1,200. The others stay below 1,200.
+    mn_misc_deduction: [3_300, 0, 0]
+
+- name: From 2019 Minnesota deducts job expenses alone
+  period: 2019
+  input:
+    state_code: [MN, MN]
+    adjusted_gross_income: [60_000, 60_000]
+    unreimbursed_business_employee_expenses: [4_000, 0]
+    tax_preparation_fees: [300, 3_000]
+    other_limited_miscellaneous_deductions: [200, 0]
+  output:
+    # 4,000 - 1,200
+    mn_misc_deduction: [2_800, 0]
+
+- name: Minnesota deducts job expenses above 2% of income in 2026
+  period: 2026
+  input:
+    state_code: MN
+    adjusted_gross_income: 100_000
+    unreimbursed_business_employee_expenses: 5_000
+  output:
+    mn_misc_deduction: 3_000
+
+- name: Through 2017 Minnesota takes the federal miscellaneous deduction once
+  period: 2017
+  input:
+    state_code: MN
+    employment_income: 60_000
+    unreimbursed_business_employee_expenses: 4_000
+    deductible_mortgage_interest: 9_000
+  output:
+    # 4,000 - 1,200, and 9,000 more.
+    mn_misc_deduction: 2_800
+    mn_itemized_deductions: 11_800

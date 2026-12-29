@@ -13,7 +13,7 @@ class dependent_taxable_income(Variable):
     )
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
-    reference = "https://www.law.cornell.edu/uscode/text/26/63#b"
+    reference = "https://uscode.house.gov/us/usc/t26/s63/#b"
 
     def formula(person, period, parameters):
         agi = person("dependent_adjusted_gross_income", period)

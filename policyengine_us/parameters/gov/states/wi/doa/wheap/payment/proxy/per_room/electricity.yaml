@@ -4,14 +4,19 @@ description: Wisconsin adds this heat proxy amount per room for electricity heat
 # published.
 SINGLE_FAMILY:
   2025-10-01: 108
+  2026-10-01: 146
 TWO_TO_FOUR_UNITS:
   2025-10-01: 106
+  2026-10-01: 125
 APARTMENT:
   2025-10-01: 111
+  2026-10-01: 142
 MOBILE_HOME:
   2025-10-01: 120
+  2026-10-01: 148
 MOTEL_OR_CAMPER:
   2025-10-01: 111
+  2026-10-01: 148
 metadata:
   unit: currency-USD
   period: year
@@ -21,3 +26,5 @@ metadata:
   reference:
     - title: Wisconsin HE+ Benefit Calculator FFY2026, HT_Proxy!E7, E12, E17, E22, E27
       href: https://liheapch.acf.gov/docs/2026/benefits-matricies/WI_BenefitMatrix_2026.xlsx
+    - title: Wisconsin HE+ Benefit Calculator FFY2027, HT_Proxy!E7, E12, E17, E22, E27
+      href: https://liheapch.acf.gov/docs/2027/benefits-matrices/WI_BenefitMatrix_2027.xlsx

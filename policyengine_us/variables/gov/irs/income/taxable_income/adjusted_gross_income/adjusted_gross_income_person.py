@@ -16,7 +16,7 @@ class adjusted_gross_income_person(Variable):
         "deductions are on their own return, so their amount here is zero."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/62"
+    reference = "https://uscode.house.gov/us/usc/t26/s62/"
 
     def formula(person, period, parameters):
         gross_income = person("irs_gross_income", period)

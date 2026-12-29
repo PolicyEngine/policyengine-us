@@ -40,6 +40,7 @@ class al_liheap_income_limit(Variable):
         "https://acf.gov/sites/default/files/documents/ocs/COMM_LIHEAP_IM2025-02_SMIStateTable_Att4.pdf#page=1",
         "https://adeca.alabama.gov/wp-content/uploads/FY-2026-LIHEAP-Manual-1.pdf#page=57",
         "https://liheapch.acf.gov/docs/2026/state-plans/AL_Plan_2026.pdf#page=9",
+        "https://adeca.alabama.gov/wp-content/uploads/FY27-LIHEAP-Summarized-Eligibility.pdf#page=1",
     )
 
     def formula(spm_unit, period, parameters):

@@ -8,7 +8,7 @@ class tax_unit_income_ami_ratio(Variable):
     unit = "/1"
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/42/18795a#c_4",
+        "https://uscode.house.gov/us/usc/t42/s18795a/#c-4",
         # PDF pages 11, 73
         "https://www.energy.gov/sites/default/files/2024-12/program-requirements-and-application-instructions_121624.pdf.pdf#page=11",
         "https://www.huduser.gov/portal/datasets/il/il25/IncomeLimitsMethodology-FY25.pdf#page=6",
@@ -24,7 +24,8 @@ class tax_unit_income_ami_ratio(Variable):
         income = tax_unit("adjusted_gross_income", period)
         ami = tax_unit.household("ami", period)
         size = tax_unit("tax_unit_size", period)
-        size_capped_at_4 = min_(size, 4)
+        # HUD's table starts at one person. An entered size of zero uses that row.
+        size_capped_at_4 = clip(size, 1, 4)
         size_exceeding_4 = max_(size - 4, 0)
         size_factor = (
             p.family_size.MODERATE[size_capped_at_4]

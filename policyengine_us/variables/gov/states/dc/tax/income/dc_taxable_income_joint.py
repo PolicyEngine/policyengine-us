@@ -15,4 +15,4 @@ class dc_taxable_income_joint(Variable):
     # The couple's DC AGI less their DC deduction. The separate filing
     # capital loss limit (dc_separate_capital_loss_adjustment) does not apply.
     adds = ["dc_agi"]
-    subtracts = ["dc_deduction_indiv"]
+    subtracts = ["dc_deduction_joint"]

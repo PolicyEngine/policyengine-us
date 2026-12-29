@@ -45,10 +45,16 @@ class ny_household_gross_income(Variable):
         is_dependent = person("is_tax_unit_dependent", period)
         # Line 9: federal AGI "for all members of your household". Each tax
         # unit's recomputed federal AGI (IT-201 line 19a) counts once, on its
-        # head. A tax unit dependent's AGI is on their own return.
-        line_9 = is_head * person.tax_unit(
-            "ny_recomputed_federal_agi", period
-        ) + person("dependent_adjusted_gross_income", period)
+        # head. A tax unit dependent's AGI is on their own return, recomputed
+        # the same way: the 2020 charitable deduction is added back.
+        line_9 = is_head * person.tax_unit("ny_recomputed_federal_agi", period) + add(
+            person,
+            period,
+            [
+                "dependent_adjusted_gross_income",
+                "dependent_charitable_contributions_ald",
+            ],
+        )
         # Line 11: "Social Security payments not included on line 9,
         # including all payments received under the Social Security Act and
         # veterans disability pensions" (606(e)(1)(C): "veterans' disability
@@ -74,6 +80,11 @@ class ny_household_gross_income(Variable):
         # tanf_person is each member's equal share. The New York State
         # Supplement Program payment is state cash relief paid on top of SSI.
         line_14 = add(person, period, ["tanf_person", "general_assistance", "ny_ssp"])
+        line_14 = (
+            line_14
+            + person.spm_unit("ny_safety_net_assistance_for_benefits", period)
+            / person.spm_unit.nb_persons()
+        )
         # Line 15: other income, including nontaxable New York interest,
         # workers' compensation, support money, income earned abroad exempted
         # by IRC 911 and the gross amount of loss-of-time insurance, each also

@@ -1,0 +1,10 @@
+description: Oregon lists monthly Medicaid expansion CHIP income limits through this household size before applying a per-person increment.
+values:
+  2024-01-01: 20
+metadata:
+  unit: person
+  period: year
+  label: Oregon Medicaid expansion CHIP maximum listed household size
+  reference:
+    - title: OAR 410-200-0315, 2024 income standards
+      href: https://www.oregon.gov/oha/HSD/OHP/Policies/200-1360-030124.pdf#page=3

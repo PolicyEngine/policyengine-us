@@ -640,9 +640,9 @@
         state_code: CA
   output:
     # Program Design (c)(2), (d)(7)(B). 22,000 / 15,650 = 140% FPL;
-    # federal 3.5724%: aca_ptc = 6,000 - 785.92 = 5,214.08; CA 0%:
-    # 6,000 - 5,214.08 = 785.92.
-    ca_premium_subsidy: 785.92
+    # federal 3.5724%, rounded to 3.57% (26 CFR 1.36B-3(g)(1)):
+    # aca_ptc = 6,000 - 785.40 = 5,214.60; CA 0%: 6,000 - 5,214.60 = 785.40.
+    ca_premium_subsidy: 785.40
 
 - name: 2026 CA joint return with one claimable spouse (the claimable spouse is the spouse)
   period: 2026
@@ -681,7 +681,7 @@
         members: [person_b, person_a]
         state_code: CA
   output:
-    ca_premium_subsidy: 785.92
+    ca_premium_subsidy: 785.40
 
 - name: 2026 CA joint return with neither spouse claimable
   period: 2026
@@ -817,16 +817,16 @@
   output:
     # 25,000 / 15,650 = 1.5974 (159.7%): eligible, band above 150%.
     # Over 21,150 it would be 1.1820, the 0% band.
-    # Federal at 1.59: 4.19% + 0.18 * 2.41 points = 4.6238%;
-    # aca_ptc = 6,000 - 1,155.95 = 4,844.05.
+    # Federal at 1.59: 4.19% + 0.18 * 2.41 points = 4.6238%, rounded to
+    # 4.62%; aca_ptc = 6,000 - 1,155.00 = 4,845.00.
     # CA at 1.59: 3.19% + 0.6 * 0.72 points = 3.622%;
-    # 6,000 - 4,844.05 - 0.03622 * 25,000 = 1,155.95 - 905.50 = 250.45.
+    # 6,000 - 4,845.00 - 0.03622 * 25,000 = 1,155.00 - 905.50 = 249.50.
     aca_fpg: 15_650
     aca_magi_fraction: 1.59
     ca_premium_subsidy_eligible: true
     ca_premium_subsidy_applicable_percentage: 0.03622
-    aca_ptc: 4_844.05
-    ca_premium_subsidy: 250.45
+    aca_ptc: 4_845
+    ca_premium_subsidy: 249.50
 
 - name: 2026 CA one-claimable-spouse couple at $25,000 is in the paying band (the claimable spouse is the spouse)
   period: 2026
@@ -870,8 +870,8 @@
     aca_magi_fraction: 1.59
     ca_premium_subsidy_eligible: true
     ca_premium_subsidy_applicable_percentage: 0.03622
-    aca_ptc: 4_844.05
-    ca_premium_subsidy: 250.45
+    aca_ptc: 4_845
+    ca_premium_subsidy: 249.50
 
 - name: 2026 CA one-claimable-spouse couple at $27,000 is above 165% of the one-person line
   period: 2026
@@ -912,12 +912,12 @@
   output:
     # 27,000 / 15,650 = 1.7252 (172.5%), above 1.65: not eligible.
     # Over 21,150 it would be 1.2766, eligible at 0%.
-    # Federal at 1.72: 4.19% + 0.44 * 2.41 points = 5.2504%;
-    # aca_ptc = 6,000 - 1,417.61 = 4,582.39.
+    # Federal at 1.72: 4.19% + 0.44 * 2.41 points = 5.2504%, rounded to
+    # 5.25%; aca_ptc = 6,000 - 1,417.50 = 4,582.50.
     aca_fpg: 15_650
     aca_magi_fraction: 1.72
     ca_premium_subsidy_eligible: false
-    aca_ptc: 4_582.39
+    aca_ptc: 4_582.50
     ca_premium_subsidy: 0
 
 - name: 2027 CA one-claimable-spouse couple at $35,000 is above 200% of the one-person line
@@ -966,12 +966,12 @@
     # 35,000 / 15,960 (2026 one-person guideline) = 2.1930 (219.3%),
     # above 2.00: not eligible. Over the two-person 21,640 it would be
     # 1.6174, eligible.
-    # Federal 2027 at 2.19: 6.78% + 0.38 * 1.88 points = 7.4944%;
-    # aca_ptc = 6,000 - 2,623.04 = 3,376.96.
+    # Federal 2027 at 2.19: 6.78% + 0.38 * 1.88 points = 7.4944%, rounded
+    # to 7.49%; aca_ptc = 6,000 - 2,621.50 = 3,378.50.
     aca_fpg: 15_960
     aca_magi_fraction: 2.19
     ca_premium_subsidy_eligible: false
-    aca_ptc: 3_376.96
+    aca_ptc: 3_378.50
     ca_premium_subsidy: 0
 
 # ---- PY2027 amounts across the band (Final 2027 Program Design) ----
@@ -1062,9 +1062,9 @@
     ca_premium_subsidy: 411.768
 
 - name: Case 23, PY2027 145% FPL pays the whole federal contribution.
-  # 23_142 / 15_960 = 1.45; federal 3.23% + (0.12 / 0.17) * 1.07% = 3.985294%;
-  # 23_142 * 0.03985294 = 922.2768. aca_ptc = 8_256 - 922.2768 = 7_333.7232.
-  # CA pct 0. amount = 922.2768.
+  # 23_142 / 15_960 = 1.45; federal 3.23% + (0.12 / 0.17) * 1.07% = 3.985294%,
+  # rounded to 3.99%; 23_142 * 0.0399 = 923.3658. aca_ptc = 8_256 - 923.3658 =
+  # 7_332.6342. CA pct 0. amount = 923.3658.
   period: 2027
   absolute_error_margin: 0.01
   input:
@@ -1085,8 +1085,8 @@
         members: [person1]
         state_code: CA
   output:
-    aca_ptc: 7_333.7232
-    ca_premium_subsidy: 922.2768
+    aca_ptc: 7_332.6342
+    ca_premium_subsidy: 923.3658
 
 - name: Case 24, PY2027 exactly 150% FPL stays in the 0% band.
   # 23_940 / 15_960 = 1.50 exactly, in "100% up to 150%" (CA pct 0). federal

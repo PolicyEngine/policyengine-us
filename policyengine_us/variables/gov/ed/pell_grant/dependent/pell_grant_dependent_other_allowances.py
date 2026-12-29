@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import worksheet_step
 
 
 class pell_grant_dependent_other_allowances(Variable):
@@ -16,7 +17,7 @@ class pell_grant_dependent_other_allowances(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/uscode/text/20/1087oo#g",
+        "https://uscode.house.gov/us/usc/t20/s1087oo/#g",
         "https://fsapartners.ed.gov/sites/default/files/2026-06/2728StudentAidIndexSAIandPellGrantEligibilityGuide.pdf#page=13",
     )
 
@@ -25,12 +26,9 @@ class pell_grant_dependent_other_allowances(Variable):
             return 0
         # Both lines come from a dependent student's own return.
         is_dependent = person("is_tax_unit_dependent", period)
-        allowances = add(
-            person,
-            period,
-            [
-                "pell_grant_dependent_income_tax_paid",
-                "pell_grant_dependent_payroll_tax_allowance",
-            ],
+        # The entered tax can have cents. The worksheet's line has none.
+        income_tax = worksheet_step(
+            person, period, person("pell_grant_dependent_income_tax_paid", period)
         )
-        return where(is_dependent, allowances, 0)
+        payroll_tax = person("pell_grant_dependent_payroll_tax_allowance", period)
+        return where(is_dependent, income_tax + payroll_tax, 0)
