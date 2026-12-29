@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.usda.csfp.commodity_supplemental_food_program_eligible import (
-    commodity_supplemental_food_program_eligible,
-)
 
 
 def _entered_eligibility(person, period):
@@ -47,9 +44,31 @@ class commodity_supplemental_food_program(Variable):
         entered = _entered_eligibility(person, period)
         eligible = person("commodity_supplemental_food_program_eligible", period)
         if np.any(entered) and not np.all(entered):
-            calculated = commodity_supplemental_food_program_eligible.formula(
-                person, period, parameters
+            # In mixed batches Core supplies False for missing entries.
+            # Reconstruct the annual gate for those rows from its inputs.
+            state = person.household("state_code", period)
+            income = person.spm_unit("csfp_countable_income", period)
+            fpg = person.spm_unit("spm_unit_fpg", period)
+            december = period.first_month.offset(11)
+            income_ok = (
+                where(
+                    state == StateCode.TX,
+                    person("tx_dta_csfp_income_eligible", period),
+                    income / fpg <= p.fpg_limit,
+                )
+                | person("tx_dta_csfp_categorically_eligible", december)
+                | person("ks_dcf_csfp_categorically_eligible", december)
             )
+            county_ok = select(
+                [state == StateCode.KS, state == StateCode.MA, state == StateCode.IL],
+                [
+                    person.household("ks_dcf_csfp_county_eligible", period),
+                    person.household("ma_dese_csfp_county_eligible", period),
+                    person.household("il_dhs_csfp_county_eligible", period),
+                ],
+                default=True,
+            )
+            calculated = (person("age", period) >= p.min_age) & income_ok & county_ok
             eligible = where(entered, eligible, calculated)
         # The annual eligibility gate still checks December participation.
         # Only Texans above the direct income limit need certification
