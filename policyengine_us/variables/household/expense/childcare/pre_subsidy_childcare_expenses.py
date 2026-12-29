@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     linked_child_count,
 )
@@ -7,6 +11,8 @@ from policyengine_us.variables.gov.states.tx.twc.ccs.tx_ccs import (
     get_tx_ccs_gross_expenses,
 )
 from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    itemizes_childcare_charges,
+    reports_childcare_charge,
     restore_vt_pooled_bill,
 )
 
@@ -69,8 +75,8 @@ def get_minors_childcare_charge(person, period):
 def get_childcare_bill(spm_unit, period, minors_only=False):
     """Annual cost before subsidies.
 
-    Texas adds its CCS provider charges. Vermont keeps a unit's pooled bill when
-    someone else's entered charge would drop it.
+    Texas adds its CCS provider charges. Vermont, North Carolina and Wyoming
+    can retain a family bill when individual entries suppress the usual split.
     """
     person = spm_unit.members
     if minors_only:
@@ -86,6 +92,43 @@ def get_childcare_bill(spm_unit, period, minors_only=False):
     if in_vermont.any():
         restored = restore_vt_pooled_bill(spm_unit, period, bill, minors_only)
         bill = where(in_vermont, restored, bill)
+
+    in_nc = state == StateCode.NC
+    # First full calendar year after Wyoming's May 7, 2025 daily rule.
+    in_wy = (state == StateCode.WY) & (period.start.year >= 2026)
+    missing = (in_nc | in_wy) & (bill == 0)
+    if not missing.any() or holds_dataset_inputs(spm_unit.simulation):
+        return bill
+
+    total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+    missing = missing & (total > 0)
+    if not missing.any():
+        return bill
+
+    minor = person("is_child", period)
+    entered = reported(person, "shares_childcare_bill", period)
+    assigned = entered & person("shares_childcare_bill", period)
+    has_charge = reports_childcare_charge(person, period)
+    if in_nc.any():
+        # With a minor, the ordinary split goes to children unless this
+        # family supplied sharing instructions. Keep even an explicit zero.
+        shares = where(person.spm_unit.any(entered), assigned, minor)
+        eligible = shares & minor if minors_only else shares
+        fraction = spm_unit.sum(eligible) / max_(spm_unit.sum(shares), 1)
+        restore = missing & in_nc & spm_unit.any(minor) & ~spm_unit.any(has_charge)
+        bill = where(restore, total * fraction, bill)
+    if in_wy.any():
+        # Match wy_ccap_daily_benefit: yes assigns the bill, no excludes
+        # that person, and a reported free place takes no share.
+        attends = minor & (person("childcare_attending_days_per_month", period) > 0)
+        shares = where(person.spm_unit.any(assigned), assigned, attends & ~entered)
+        restore = (
+            missing
+            & in_wy
+            & ~itemizes_childcare_charges(spm_unit, period)
+            & spm_unit.any(shares & attends & ~has_charge)
+        )
+        bill = where(restore, total, bill)
     return bill
 
 
