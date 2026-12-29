@@ -9,8 +9,9 @@ class federal_adoption_credit(Variable):
         "The adoption credit claimed on the federal return (Form 8839), with "
         "the refundable and nonrefundable parts together. Include a credit "
         "carried forward from an earlier year only in the year it is claimed. "
-        "PolicyEngine does not compute the federal adoption credit; this input "
-        "carries the claimed amount to state credits based on it."
+        "PolicyEngine does not compute the federal adoption credit. This input "
+        "does not lower federal income tax; it only carries the claimed amount "
+        "to state credits based on it."
     )
     unit = USD
     definition_period = YEAR
