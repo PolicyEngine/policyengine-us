@@ -183,9 +183,11 @@ class nj_ui(Variable):
       entered. Set the history inputs to false and zero only if no New Jersey
       benefit year came before.
 
-    The maximum weekly rate, base-week amount and alternative earnings
-    threshold follow the calendar year the benefit year began. For starts
-    before 2015 the model keeps the simulated year's schedule.
+    The weekly maximum follows the claim start year back to 2014. Section
+    43:21-3(c)(3) refers to determinations. Without that date a late December
+    claim determined in January still uses December's maximum. The base-week
+    and alternative earnings tests follow the start year back to 2015.
+    For earlier starts each amount keeps the simulated year's schedule.
 
     P.L.2026, c.47, approved and effective July 22, 2026, changed the
     § 43:21-19(m)(2) exclusion of county board of elections pay mid-year; no
