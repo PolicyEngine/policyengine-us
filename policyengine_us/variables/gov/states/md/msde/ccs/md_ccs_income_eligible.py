@@ -50,6 +50,13 @@ class md_ccs_income_eligible(Variable):
             continuation_smi * p.smi_rate.continuation,
             initial_smi * p.smi_rate.initial,
         )
+        # MSDE includes income at the printed dollar limit on each scale.
+        posted_limit = where(
+            spm_unit("md_ccs_enrolled", period),
+            p.posted_limit.continuation.calc(size),
+            p.posted_limit.initial.calc(size),
+        )
+        annual_limit = where(posted_limit > 0, posted_limit, annual_limit)
         annual_income = annual_assessment(spm_unit, period, parameters)
         # Compare annual ten-thousandths of a dollar. Both percentage factors
         # retain their full precision without binary noise at equality.

@@ -1219,7 +1219,7 @@
     people:
       total: {age: 30, employment_income: 40_000, interest_income: 36_116.99}
       part: {age: 30, employment_income: 40_000, taxable_interest_income: 36_116.99}
-      above: {age: 30, employment_income: 40_000, taxable_interest_income: 36_117}
+      above: {age: 30, employment_income: 40_000, taxable_interest_income: 36_118}
     spm_units:
       total: {members: [total], spm_unit_size: 2}
       part: {members: [part], spm_unit_size: 2}
@@ -1229,7 +1229,7 @@
       second: {members: [part], state_code: MD}
       third: {members: [above], state_code: MD}
   output:
-    # $40,000 + $36,116.99 = $149,249 × 0.68 × 0.75 = $76,116.99.
+    # $40,000 + $36,118 exceeds the printed $76,117 limit by $1.
     md_ccs_income_eligible: [true, true, false]
 
 - name: A parent can report interest through the taxable component at the limit.
@@ -1251,7 +1251,7 @@
   input:
     people:
       at: {age: 30, employment_income_before_lsr: 36_116.99, taxable_interest_income: 40_000}
-      above: {age: 30, employment_income_before_lsr: 36_117, taxable_interest_income: 40_000}
+      above: {age: 30, employment_income_before_lsr: 36_118, taxable_interest_income: 40_000}
     spm_units:
       at: {members: [at], spm_unit_size: 2}
       above: {members: [above], spm_unit_size: 2}
@@ -1259,7 +1259,7 @@
       first: {members: [at], state_code: MD}
       second: {members: [above], state_code: MD}
   output:
-    # $36,116.99 + $40,000 equals the limit. $36,117 + $40,000 exceeds it.
+    # $36,116.99 + $40,000 falls below $76,117. $36,118 + $40,000 exceeds it.
     md_ccs_income_eligible: [true, false]
 
 - name: A supplied median only changes the limit for the reporting family.
@@ -1317,3 +1317,30 @@
   output:
     # $0 qualifies but $100,000 exceeds the two-person limit of $76,116.99.
     md_ccs_income_eligible: [true, false]
+
+- name: A family of two qualifies at each printed annual limit but not a cent above.
+  period: 2026-01
+  input:
+    people:
+      p0: {age: 30, employment_income: 76116.99}
+      p1: {age: 30, employment_income: 76117}
+      p2: {age: 30, employment_income: 76117.01}
+      p3: {age: 30, employment_income: 86265.99}
+      p4: {age: 30, employment_income: 86266}
+      p5: {age: 30, employment_income: 86266.01}
+    spm_units:
+      u0: {members: [p0], spm_unit_size: 2, md_ccs_enrolled: false}
+      u1: {members: [p1], spm_unit_size: 2, md_ccs_enrolled: false}
+      u2: {members: [p2], spm_unit_size: 2, md_ccs_enrolled: false}
+      u3: {members: [p3], spm_unit_size: 2, md_ccs_enrolled: true}
+      u4: {members: [p4], spm_unit_size: 2, md_ccs_enrolled: true}
+      u5: {members: [p5], spm_unit_size: 2, md_ccs_enrolled: true}
+    households:
+      h0: {members: [p0], state_code: MD}
+      h1: {members: [p1], state_code: MD}
+      h2: {members: [p2], state_code: MD}
+      h3: {members: [p3], state_code: MD}
+      h4: {members: [p4], state_code: MD}
+      h5: {members: [p5], state_code: MD}
+  output:
+    md_ccs_income_eligible: [true, true, false, true, true, false]
