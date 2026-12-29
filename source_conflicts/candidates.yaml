@@ -27091,6 +27091,30 @@ candidates:
   state: unreviewed
   note: PE-US treats the worksheet as filling silence about actual itemization; verify that interpretation against
     the statutory phrase.
+- id: us-vt:reach-up-income-standard-rounding
+  program: tanf
+  years:
+    from: 2024
+    type: calendar
+  question: Does Vermont round the payment standard before comparing Reach Up income?
+  sources:
+  - kind: regulation
+    citation: Vermont Reach Up Eligibility Rules, Rule 2240(b)(4)-(5), pages 55-56
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=55
+  - kind: guidance
+    citation: Vermont TANF State Plan 2024-2027, page 23
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/Benefits/VT-TANF-State-Plan-2024-2027.pdf#page=23
+  readings:
+    statute: Rule 2240 compares countable income with the full payment standard.
+    other: The State Plan summary rounds the standard down before the income comparison.
+  example: Income of $620.25 is below $620.496 but exceeds a rounded $620 standard. The rule preserves eligibility with zero payment.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/reach_up/eligibility/vt_reach_up_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11615
+  state: unreviewed
 - id: us-vt:reach-up-dependent-care-order
   program: tanf
   years:
@@ -27370,6 +27394,31 @@ candidates:
   note: 'Ruled in October 2026 to follow the statute; verify the calculator editions and zero-exemption example.
     vt_renter_credit.py indexes the fair market rent by exemptions_count, and fair_market_rent.yaml carries the
     zero-bedroom (efficiency) rows for 2021-2025.'
+- id: us-vt:reach-up-earner-grant-difference
+  program: tanf
+  years:
+    from: 2019
+    type: calendar
+  question: Does the statutory difference for participating earners allow Vermont to floor the grant and withhold small payments?
+  sources:
+  - kind: statute
+    citation: 33 V.S.A. section 1103(c)(1)
+    url: https://legislature.vermont.gov/statutes/fullchapter/33/011
+  - kind: regulation
+    citation: Vermont Reach Up Eligibility Rules, Rule 2242, pages 56-57
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/ESD/Rules/2200-Reach-Up.pdf#page=56
+  readings:
+    statute: A literal difference for a participating earner would retain fractional dollars and small awards.
+    other: Rule 2242 floors the difference and withholds ordinary grants below $10 while preserving eligibility.
+  example: With a $620 standard and $611 countable income including earnings, the difference is $9 and the ordinary payment under the rule is $0.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/reach_up/vt_reach_up.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11615
+  state: ruled
+  note: The statute sets the grant as a difference and says nothing on fractions of a dollar or on very small grants. Rule 2242 fills that gap, so the model rounds down and withholds ordinary grants below $10.
 - id: us-vt:snap-child-support-deduction
   program: snap
   years:
