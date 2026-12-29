@@ -544,13 +544,13 @@
   input:
     people:
       person1:
-        ut_dws_ssp_eligible: true
+        age: 70
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
       person2:
-        ut_dws_ssp_eligible: true
+        age: 71
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
       person3:
-        ut_dws_ssp_eligible: true
+        age: 75
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
     marital_units:
       couple:
@@ -562,6 +562,7 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
+    ut_dws_ssp_eligible: [true, true, true]
     # DWS Manual 205-10, $4.60 split equally plus $3.13 for the single recipient.
     ut_dws_ssp: [2.30, 2.30, 3.13]
 
@@ -571,13 +572,13 @@
   input:
     people:
       person1:
-        ut_dws_ssp_eligible: true
+        age: 70
         ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
       person2:
-        ut_dws_ssp_eligible: true
+        age: 71
         ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
       person3:
-        ut_dws_ssp_eligible: true
+        age: 75
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
     marital_units:
       couple:
@@ -589,6 +590,7 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
+    ut_dws_ssp_eligible: [true, true, true]
     # DWS Manual 205-10, $9.73 split equally plus $3.13 for the single recipient.
     ut_dws_ssp: [4.865, 4.865, 3.13]
 
@@ -598,13 +600,13 @@
   input:
     people:
       person1:
-        ut_dws_ssp_eligible: true
+        age: 70
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
       person2:
-        ut_dws_ssp_eligible: true
+        age: 71
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
       person3:
-        ut_dws_ssp_eligible: true
+        age: 75
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
     marital_units:
       couple:
@@ -616,6 +618,7 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
+    ut_dws_ssp_eligible: [true, true, true]
     # DWS Manual 205-10, $4.60 split equally plus $3.13 for the single recipient.
     ut_dws_ssp: [2.30, 2.30, 3.13]
 
@@ -625,13 +628,13 @@
   input:
     people:
       person1:
-        ut_dws_ssp_eligible: true
+        age: 70
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
       person2:
-        ut_dws_ssp_eligible: true
+        age: 71
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
       person3:
-        ut_dws_ssp_eligible: true
+        age: 75
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
     marital_units:
       couple:
@@ -643,6 +646,7 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
+    ut_dws_ssp_eligible: [true, true, true]
     # DWS Manual 205-10, $4.87 split equally plus $3.31 for the single recipient.
     ut_dws_ssp: [2.435, 2.435, 3.31]
 
@@ -652,13 +656,13 @@
   input:
     people:
       person1:
-        ut_dws_ssp_eligible: true
+        age: 70
         ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
       person2:
-        ut_dws_ssp_eligible: true
+        age: 71
         ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
       person3:
-        ut_dws_ssp_eligible: true
+        age: 75
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
     marital_units:
       couple:
@@ -670,6 +674,7 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
+    ut_dws_ssp_eligible: [true, true, true]
     # DWS Manual 205-10, $10.30 split equally plus $3.31 for the single recipient.
     ut_dws_ssp: [5.15, 5.15, 3.31]
 
@@ -679,13 +684,13 @@
   input:
     people:
       person1:
-        ut_dws_ssp_eligible: true
+        age: 70
         ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
       person2:
-        ut_dws_ssp_eligible: true
+        age: 71
         ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
       person3:
-        ut_dws_ssp_eligible: true
+        age: 75
         ssi_federal_living_arrangement: OWN_HOUSEHOLD
     marital_units:
       couple:
@@ -697,5 +702,6 @@
         members: [person1, person2, person3]
         state_code: UT
   output:
+    ut_dws_ssp_eligible: [true, true, true]
     # DWS Manual 205-10, $11.56 split equally plus $3.72 for the single recipient.
     ut_dws_ssp: [5.78, 5.78, 3.72]
