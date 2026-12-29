@@ -9,4 +9,4 @@ class dc_gac_cost_of_producing_income(Variable):
     reference = "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a#(f)"
     unit = USD
     documentation = "Monthly costs allowed by rule that have not already been deducted in calculating business income."
-    defined_for = "dc_gac_eligible_child"
+    defined_for = StateCode.DC

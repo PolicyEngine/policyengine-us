@@ -11,4 +11,4 @@ class dc_gac_workers_compensation_lump_sum(Variable):
     reference = "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05#(4)"
     unit = USD
     documentation = "Enter the nonrecurring portion of workers_compensation. Include any retained settlement in cash assets as applicable."
-    defined_for = "dc_gac_eligible_child"
+    defined_for = StateCode.DC
