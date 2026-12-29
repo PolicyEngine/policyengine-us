@@ -705,3 +705,48 @@
   output:
     # Divide each annual charge by 12, then cap each at 1,240.
     nd_ccap_base_subsidy: [1_239.99, 1_240, 1_240]
+
+- name: The Diversion exemption starts in October 2011
+  period: 2011-10
+  input:
+    state_code: {2011: ND}
+    nd_ccap_ordinary_income_eligible: {2011-09: false, 2011-10: false}
+    nd_ccap_tanf_diversion_enrolled: {2011-09: true, 2011-10: true}
+    nd_ccap_tanf_copay_exception: {2011-09: false, 2011-10: false}
+  output:
+    nd_ccap_income_eligible: {2011-09: false, 2011-10: true}
+
+- name: The SSI preschooler's estimated share remains outside the infant's waiver
+  period: 2026-10
+  absolute_error_margin: 0.01
+  input:
+    <<: *diversion_siblings
+    people:
+      <<: *siblings_in_care
+      sibling: {<<: *ssi_infant_in_care, age: {2026: 4}}
+    spm_units:
+      family:
+        <<: *diversion_family
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 11_040}
+  output:
+    # Only the infant's share is payable, 920 x 1,240 / (1,240 + 940).
+    nd_ccap: 523.30
+
+- name: Annual ages separate supervised SSI attendees at the under-19 limit
+  period: 2026-10
+  input:
+    people:
+      first: &youth
+        age: {2026: 18}
+        is_under_court_supervision: {2026: true}
+        ssi: {2026-10: 100}
+        childcare_hours_per_week: {2026: 40}
+      second: {<<: *youth, age: {2026: 19}}
+    spm_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first], state_code: {2026: ND}}
+      b: {members: [second], state_code: {2026: ND}}
+  output:
+    nd_ccap_tanf_copay_exception: [true, false]

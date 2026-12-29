@@ -88,3 +88,59 @@
   output:
     # min(1,500, 1,240) with a waived co-payment throughout.
     nd_ccap: {2026-08: 1_240, 2026-09: 1_240, 2026-10: 1_240}
+
+- name: A gap or a recorded renewal ends retention even when other families continue
+  period: 2026-11
+  input:
+    people:
+      first: {age: {2026: 32}}
+      second: {age: {2026: 32}}
+      third: {age: {2026: 32}}
+    spm_units:
+      a:
+        members: [first]
+        is_nd_ccap_enrolled: {2026-09: true, 2026-10: false, 2026-11: true}
+        nd_ccap_tanf_diversion_enrolled: {2026-09: true, 2026-10: false, 2026-11: false}
+      b:
+        members: [second]
+        is_nd_ccap_enrolled: {2026-10: true, 2026-11: true}
+        nd_ccap_tanf_diversion_enrolled: {2026-10: true, 2026-11: false}
+        nd_ccap_new_eligibility_period: {2026-11: true}
+      c:
+        members: [third]
+        is_nd_ccap_enrolled: {2026-10: true, 2026-11: true}
+        nd_ccap_tanf_diversion_enrolled: {2026-10: true, 2026-11: false}
+    households:
+      a: {members: [first], state_code: {2026: ND}}
+      b: {members: [second], state_code: {2026: ND}}
+      c: {members: [third], state_code: {2026: ND}}
+  output:
+    nd_ccap_categorical_copay_waiver: [false, false, true]
+
+- name: The eighteenth month includes the last Diversion month but the nineteenth does not
+  period: 2026-11
+  input:
+    state_code: {2025: ND, 2026: ND}
+    nd_ccap_tanf_diversion_enrolled: {2025-06: true, 2025-07: false}
+    is_nd_ccap_enrolled:
+      2025-06: true
+      2025-07: true
+      2025-08: true
+      2025-09: true
+      2025-10: true
+      2025-11: true
+      2025-12: true
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    nd_ccap_categorical_copay_waiver: {2026-11: true, 2026-12: false}

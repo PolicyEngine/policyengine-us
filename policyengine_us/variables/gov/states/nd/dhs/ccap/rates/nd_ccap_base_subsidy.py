@@ -28,17 +28,17 @@ class nd_ccap_base_subsidy(Variable):
         annual_charge = person("pre_subsidy_childcare_expenses", year)
         # Core stores omitted charges as -0.0. A reported zero is free care.
         omitted = (annual_charge == 0) & np.signbit(annual_charge)
-        itemized = spm_unit.any(has_input & ~omitted)
-        charge = annual_charge / MONTHS_IN_YEAR
-        if (~itemized).any():
-            # Estimate each attendee's share in proportion to the state rates,
-            # including children whose share cannot be paid.
-            bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
-            weight = rate * person("nd_ccap_child_in_care", period)
-            total = spm_unit.sum(weight)
-            pooled = weight * spm_unit.project(bill / where(total > 0, total, 1))
-            charge = where(spm_unit.project(itemized), charge, pooled)
+        in_care = person("nd_ccap_child_in_care", period)
+        reported = has_input & ~omitted & in_care
+        known = where(reported, max_(annual_charge, 0) / MONTHS_IN_YEAR, 0)
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        balance = max_(bill - spm_unit.sum(known), 0)
+        # Allocate before applying exclusions. Even an excluded attendee
+        # accounts for part of the bill, and a reported zero is final.
+        weight = rate * (in_care & ~reported)
+        total = spm_unit.sum(weight)
+        charge = known + weight * spm_unit.project(balance / where(total > 0, total, 1))
         payable = person("nd_ccap_child_in_payable_care", period)
-        capped_expenses = spm_unit.sum(min_(max_(charge, 0), rate) * payable)
+        capped_expenses = spm_unit.sum(min_(charge, rate) * payable)
         copay = spm_unit("nd_ccap_copay", period)
         return max_(capped_expenses - copay, 0)
