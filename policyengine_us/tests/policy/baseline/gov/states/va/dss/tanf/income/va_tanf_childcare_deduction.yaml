@@ -1689,7 +1689,9 @@
     households:
       family: {members: [family_parent, family_infant, family_older], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
   output:
-    va_tanf_childcare_deduction: {2004-06: 0, 2004-07: 0}
+    # Manual §305.3 B.5 from July 2004. No earlier full-time brackets.
+    # July allows min($250, $200) + min($250, $175) = $375.
+    va_tanf_childcare_deduction: {2004-06: 0, 2004-07: 375}
 
 - name: Dependent mother working full time out of school beside a part-time grandmother
   period: 2026
