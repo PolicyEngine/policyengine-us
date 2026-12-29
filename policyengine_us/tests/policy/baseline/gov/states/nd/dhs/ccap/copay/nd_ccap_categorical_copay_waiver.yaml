@@ -48,3 +48,43 @@
           2021: ND
   output:
     nd_ccap_categorical_copay_waiver: true
+
+- name: Diversion closure before and after the October 2020 waiver change
+  period: 2020-11
+  input:
+    state_code: {2020: ND}
+    is_nd_ccap_enrolled:
+      2020-06: true
+      2020-07: true
+      2020-10: true
+      2020-11: true
+    nd_ccap_tanf_diversion_enrolled:
+      2020-06: true
+      2020-07: false
+      2020-10: true
+      2020-11: false
+  output:
+    nd_ccap_categorical_copay_waiver:
+      2020-07: false
+      2020-11: true
+
+- name: The waiver survives an August closure through September and October
+  period: 2026-09
+  input:
+    people:
+      parent: {age: {2026: 32}, employment_income: {2026: 72_000}}
+      infant:
+        age: {2026: 1}
+        nd_ccap_provider_type: CENTER
+        childcare_hours_per_week: {2026: 40}
+    spm_units:
+      family:
+        members: [parent, infant]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 18_000}
+        is_nd_ccap_enrolled: {2026-08: true, 2026-09: true, 2026-10: true}
+        nd_ccap_tanf_diversion_enrolled: {2026-08: true, 2026-09: false, 2026-10: false}
+    households:
+      home: {members: [parent, infant], state_code: {2026: ND}}
+  output:
+    # min(1,500, 1,240) with a waived co-payment throughout.
+    nd_ccap: {2026-08: 1_240, 2026-09: 1_240, 2026-10: 1_240}

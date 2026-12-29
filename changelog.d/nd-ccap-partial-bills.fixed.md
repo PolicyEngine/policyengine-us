@@ -1,0 +1,1 @@
+Exempted waived North Dakota CCAP Diversion care from the income test from October 2011 and continued waivers after closure from October 2020 through the eligibility period. Applied the October 2026 exceptions to siblings and capped each child’s charges separately, estimating pooled charges in proportion to state rates.
