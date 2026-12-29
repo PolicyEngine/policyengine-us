@@ -188,3 +188,52 @@
       home: {members: [mother, partner, child, grandmother], state_code: {2026: NH}}
   output:
     nh_ccap_countable_income: 2_000
+
+- name: A 19-year-old student spouse without evidence of a resident relative.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &young_couple
+    people:
+      adult: &worker
+        age: 30
+        tax_unit_role_input: HEAD
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      student: &young_spouse
+        age: 19
+        tax_unit_role_input: SPOUSE
+        employment_income: 18_000
+        is_in_k12_school: true
+        is_full_time_student: true
+        weekly_hours_worked_before_lsr: 40
+      child: &preschooler
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        nh_ccap_provider_type: LICENSED_CENTER
+        pre_subsidy_childcare_expenses: 18_720
+    spm_units:
+      family: {members: [adult, student, child]}
+    tax_units:
+      return: {members: [adult, student, child]}
+    households:
+      home: {members: [adult, student, child], state_code: NH}
+  output:
+    # $24,000 + $18,000 = $42,000. ($280 - $3,500 * 7% / 4.33) * 52.
+    nh_ccap_countable_income: 42_000
+    nh_ccap: 11_617.74
+
+- name: A 17-year-old student mother with an older partner and no parent IDs.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *young_couple
+    people:
+      adult: {<<: *worker, tax_unit_role_input: SPOUSE}
+      student: {<<: *young_spouse, age: 17, tax_unit_role_input: HEAD, weekly_hours_worked_before_lsr: 20}
+      child: {<<: *preschooler, age: 1, childcare_hours_per_week: 20, pre_subsidy_childcare_expenses: 6_240}
+  output:
+    # $24,000 + $18,000 = $42,000. ($6,240 / 52 - $3,500 * 7% / 4.33) * 52.
+    nh_ccap_countable_income: 42_000
+    nh_ccap: 3_297.74

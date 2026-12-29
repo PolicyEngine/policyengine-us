@@ -18,7 +18,8 @@ class nh_ccap_lives_with_specified_relative(Variable):
     documentation = (
         "RSA 167:78 VI and XXIII. Supply residence directly for other specified "
         "relatives or unrelated adults. Without parent IDs, an older adult in "
-        "the same SPM unit stands in for a resident relative only for nonparents. "
+        "the same tax unit stands in for a relative only for an explicitly "
+        "identified dependent who is not a parent. "
         "For a teenage parent living with their own parent, supply that "
         "parent’s ID or enter residence directly."
     )
@@ -26,9 +27,11 @@ class nh_ccap_lives_with_specified_relative(Variable):
     def formula(person, period, parameters):
         first, second = co_resident_parent_indices(person, period)
         age = person("age", period)
-        oldest_adult = person.spm_unit.max(where(person("is_adult", period), age, 0))
+        role = person("tax_unit_role_input", period)
+        dependent = role == role.possible_values.DEPENDENT
+        oldest_adult = person.tax_unit.max(where(person("is_adult", period), age, 0))
         return where(
             has_parent_ids(person, period),
             (first >= 0) | (second >= 0),
-            (oldest_adult > age) & ~person("is_parent", period),
+            dependent & (oldest_adult > age) & ~person("is_parent", period),
         )
