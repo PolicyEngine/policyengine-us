@@ -1082,3 +1082,202 @@
     # Only the second return names a spouse with DACA. It gets 12 x $450.
     wa_tanf: [0,0]
     wa_sfa: [0,5400]
+
+- name: Pregnancy requires the applicant’s own status
+  period: 2026
+  input:
+    people:
+      ineligible_applicant: {age: 28, is_pregnant: true, immigration_status: UNDOCUMENTED}
+      ineligible_partner: {age: 32, immigration_status: CITIZEN}
+      eligible_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      eligible_partner: {age: 32, immigration_status: CITIZEN}
+      both_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      both_partner: {age: 32, immigration_status: DACA}
+    marital_units:
+      ineligible_applicant: {members: [ineligible_applicant]}
+      ineligible_partner: {members: [ineligible_partner]}
+      eligible_applicant: {members: [eligible_applicant]}
+      eligible_partner: {members: [eligible_partner]}
+      both_applicant: {members: [both_applicant]}
+      both_partner: {members: [both_partner]}
+    tax_units:
+      ineligible_applicant: {members: [ineligible_applicant, ineligible_partner]}
+      eligible_applicant: {members: [eligible_applicant, eligible_partner]}
+      both_applicant: {members: [both_applicant, both_partner]}
+    spm_units:
+      ineligible_applicant: {members: [ineligible_applicant, ineligible_partner]}
+      eligible_applicant: {members: [eligible_applicant, eligible_partner]}
+      both_applicant: {members: [both_applicant, both_partner]}
+    households:
+      ineligible_applicant: {members: [ineligible_applicant, ineligible_partner], state_code: WA}
+      eligible_applicant: {members: [eligible_applicant, eligible_partner], state_code: WA}
+      both_applicant: {members: [both_applicant, both_partner], state_code: WA}
+  output:
+    # No TANF status for any applicant. DACA pays 12 x $450 for one.
+    wa_tanf: [0,0,0]
+    wa_sfa: [0,5400,5400]
+
+- name: Pregnant applicant earns $1400 a month
+  period: 2026
+  input:
+    people:
+      single_applicant: {age: 28, is_pregnant: true, immigration_status: DACA, employment_income_before_lsr: 16800}
+      single_partner: {age: 32, immigration_status: DACA}
+      unmarried_applicant: {age: 28, is_pregnant: true, immigration_status: DACA, employment_income_before_lsr: 16800}
+      unmarried_partner: {age: 32, immigration_status: UNDOCUMENTED}
+      married_applicant: {age: 28, is_pregnant: true, immigration_status: DACA, employment_income_before_lsr: 16800}
+      married_partner: {age: 32, immigration_status: DACA}
+    marital_units:
+      single_applicant: {members: [single_applicant]}
+      single_partner: {members: [single_partner]}
+      unmarried_applicant: {members: [unmarried_applicant]}
+      unmarried_partner: {members: [unmarried_partner]}
+      married_applicant: {members: [married_applicant, married_partner]}
+    tax_units:
+      single_applicant: {members: [single_applicant, single_partner]}
+      unmarried_applicant: {members: [unmarried_applicant, unmarried_partner]}
+      married_applicant: {members: [married_applicant, married_partner]}
+    spm_units:
+      single_applicant: {members: [single_applicant, single_partner]}
+      unmarried_applicant: {members: [unmarried_applicant, unmarried_partner]}
+      married_applicant: {members: [married_applicant, married_partner]}
+    households:
+      single_applicant: {members: [single_applicant, single_partner], state_code: WA}
+      unmarried_applicant: {members: [unmarried_applicant, unmarried_partner], state_code: WA}
+      married_applicant: {members: [married_applicant, married_partner], state_code: WA}
+  output:
+    # ($1,400 - $500) / 2 = $450. Only spouses get 12 x ($450 - $450 + $120).
+    wa_tanf: [0,0,0]
+    wa_sfa: [0,0,1440]
+
+- name: Only the husband contributes income to the pregnancy grant
+  period: 2026
+  input:
+    people:
+      partner_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      partner_partner: {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 12000}
+      husband_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      husband_partner: {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 12000}
+    marital_units:
+      partner_applicant: {members: [partner_applicant]}
+      partner_partner: {members: [partner_partner]}
+      husband_applicant: {members: [husband_applicant, husband_partner]}
+    tax_units:
+      partner_applicant: {members: [partner_applicant, partner_partner]}
+      husband_applicant: {members: [husband_applicant, husband_partner]}
+    spm_units:
+      partner_applicant: {members: [partner_applicant, partner_partner]}
+      husband_applicant: {members: [husband_applicant, husband_partner]}
+    households:
+      partner_applicant: {members: [partner_applicant, partner_partner], state_code: WA}
+      husband_applicant: {members: [husband_applicant, husband_partner], state_code: WA}
+  output:
+    # 12 x $450 alone or 12 x ($450 - (($1,000 - $500) / 2 - $120)) married.
+    wa_tanf: [0,0]
+    wa_sfa: [5400,3840]
+
+- name: Pregnant applicant earns $1294 a month in 2025
+  period: 2025
+  input:
+    people:
+      applicant: {age: 28, is_pregnant: true, immigration_status: DACA, employment_income_before_lsr: 15528}
+      partner: {age: 32, immigration_status: DACA}
+    marital_units:
+      applicant: {members: [applicant]}
+      partner: {members: [partner]}
+    tax_units:
+      applicant: {members: [applicant, partner]}
+    spm_units:
+      applicant: {members: [applicant, partner]}
+    households:
+      applicant: {members: [applicant, partner], state_code: WA}
+  output:
+    # 12 x ($450 - ($1,294 - $500) / 2) = $636.
+    wa_tanf: 0
+    wa_sfa: 636
+
+- name: Unmarried partner earnings around the two-person gross limit
+  period: 2026
+  input:
+    people:
+      below_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      below_partner: {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 19679.88}
+      at_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      at_partner: {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 19680}
+      above_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      above_partner: {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 19680.12}
+    marital_units:
+      below_applicant: {members: [below_applicant]}
+      below_partner: {members: [below_partner]}
+      at_applicant: {members: [at_applicant]}
+      at_partner: {members: [at_partner]}
+      above_applicant: {members: [above_applicant]}
+      above_partner: {members: [above_partner]}
+    tax_units:
+      below_applicant: {members: [below_applicant, below_partner]}
+      at_applicant: {members: [at_applicant, at_partner]}
+      above_applicant: {members: [above_applicant, above_partner]}
+    spm_units:
+      below_applicant: {members: [below_applicant, below_partner]}
+      at_applicant: {members: [at_applicant, at_partner]}
+      above_applicant: {members: [above_applicant, above_partner]}
+    households:
+      below_applicant: {members: [below_applicant, below_partner], state_code: WA}
+      at_applicant: {members: [at_applicant, at_partner], state_code: WA}
+      above_applicant: {members: [above_applicant, above_partner], state_code: WA}
+  output:
+    # None of these wages count. Each applicant gets 12 x $450.
+    wa_tanf: [0,0,0]
+    wa_sfa: [5400,5400,5400]
+
+- name: Spouse earnings around the three-person gross limit
+  period: 2026
+  input:
+    people:
+      below_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      below_partner: {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 22943.88}
+      at_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      at_partner: {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 22944}
+      above_applicant: {age: 28, is_pregnant: true, immigration_status: DACA}
+      above_partner: {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 22944.12}
+    marital_units:
+      below_applicant: {members: [below_applicant, below_partner]}
+      at_applicant: {members: [at_applicant, at_partner]}
+      above_applicant: {members: [above_applicant, above_partner]}
+    tax_units:
+      below_applicant: {members: [below_applicant, below_partner]}
+      at_applicant: {members: [at_applicant, at_partner]}
+      above_applicant: {members: [above_applicant, above_partner]}
+    spm_units:
+      below_applicant: {members: [below_applicant, below_partner]}
+      at_applicant: {members: [at_applicant, at_partner]}
+      above_applicant: {members: [above_applicant, above_partner]}
+    households:
+      below_applicant: {members: [below_applicant, below_partner], state_code: WA}
+      at_applicant: {members: [at_applicant, at_partner], state_code: WA}
+      above_applicant: {members: [above_applicant, above_partner], state_code: WA}
+  output:
+    # Even ($1,911.99 - $500) / 2 - $120 = $585.995 exceeds $450.
+    wa_tanf: [0,0,0]
+    wa_sfa: [0,0,0]
+
+- name: Pregnant applicant and spouse count the unborn child for the gross test
+  period: 2026-01
+  input:
+    people:
+      first: {age: {2026: 28}, is_pregnant: {2026: true}}
+      first_spouse: {age: {2026: 32}, employment_income_before_lsr: {2026: 22_943.88}}
+      second: {age: {2026: 28}, is_pregnant: {2026: true}}
+      second_spouse: {age: {2026: 32}, employment_income_before_lsr: {2026: 22_944}}
+    marital_units:
+      below: {members: [first, first_spouse]}
+      at: {members: [second, second_spouse]}
+    spm_units:
+      below: {members: [first, first_spouse], wa_tanf_countable_income: 0}
+      at: {members: [second, second_spouse], wa_tanf_countable_income: 0}
+    households:
+      below: {members: [first, first_spouse], state_code: {2026: WA}}
+      at: {members: [second, second_spouse], state_code: {2026: WA}}
+  output:
+    # Hold net income at zero. $22,943.88 / 12 < $1,912 but $22,944 / 12 equals the limit.
+    wa_tanf_income_eligible: [true, false]

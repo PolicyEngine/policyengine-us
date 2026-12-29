@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import reform_changed_variable
 from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistance_unit_size import (
+    get_wa_pregnancy_partner,
     get_wa_ssi_applies,
 )
 from policyengine_us.variables.gov.states.wa.dshs.tanf.eligibility.wa_tanf_income_eligible import (
@@ -238,7 +239,8 @@ class wa_sfa_eligible(Variable):
         alone = person.spm_unit.nb_persons() == 1
         basis = child | person("is_pregnant", period) | caretaker | alone
         has_sfa_eligible_immigrant = spm_unit.any(sfa & in_unit & basis)
-        has_tanf_eligible_immigrant = spm_unit.any(tanf & in_unit)
+        partner = get_wa_pregnancy_partner(person, period, parameters)
+        has_tanf_eligible_immigrant = spm_unit.any(tanf & in_unit & ~partner)
         immigration_pathway = has_sfa_eligible_immigrant & ~has_tanf_eligible_immigrant
 
         # Pathway B: 19-20 year old student, per WAC 388-400-0010(2)(c) and

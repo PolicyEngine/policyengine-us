@@ -9,6 +9,7 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.benefit.wa_tanf_assistanc
     get_wa_on_ssi,
     get_wa_parent_on_ssi_is_open,
     get_wa_payment_standard,
+    get_wa_pregnancy_income_members,
     get_wa_ssi_income_deduction,
     get_wa_ssi_income_left_out,
 )
@@ -560,8 +561,11 @@ def _wa_cash_income_eligible(
     # An entered total can be a loss, which doesn't offset another person's
     # earnings (WAC 388-450-0085(4)).
     member_earnings = max_(_person_gross_earned_f64(person, period, parameters), 0)
-    earnings_exempt = student_earnings_exempt | get_wa_ssi_income_left_out(
-        person, period, parameters
+    unmarried, spouse = get_wa_pregnancy_income_members(person, period, parameters)
+    earnings_exempt = (
+        student_earnings_exempt
+        | unmarried
+        | get_wa_ssi_income_left_out(person, period, parameters)
     )
     support_off = _support_off_gross_earnings(spm_unit, period, parameters)
     gross_earned = np.round(
@@ -576,6 +580,9 @@ def _wa_cash_income_eligible(
     # can't get TANF, like a parent on SSI or a part-time student of 18 (WAC
     # 388-450-0165(1)(a)).
     size = spm_unit("spm_unit_size", period.this_year)
+    # The unborn child replaces an unmarried partner. A resident spouse
+    # and the unborn child both count (WAC 388-450-0165(1)).
+    size = size + spm_unit.any(spouse)
     size_capped = min_(size, p.maximum_family_size)
     gross_earned_eligible = gross_earned < p.income.limit[size_capped].astype(
         np.float64
