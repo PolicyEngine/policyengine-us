@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 class ia_cca_smi(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
     label = "Iowa CCA 85% median family income income cap"
     unit = USD
@@ -28,10 +29,12 @@ def annual_smi_cap(spm_unit, period, parameters, size):
     month = period.start.month
     # The federal SMI table is published on a fiscal-year basis
     # beginning each October 1.
-    if month >= 10:
-        instant_str = f"{year}-10-01"
-    else:
-        instant_str = f"{year - 1}-10-01"
+    # From 2023 Iowa holds the table in force on July 1 until next July.
+    if year >= 2023:
+        year -= 1 if month >= 7 else 2
+    elif month < 10:
+        year -= 1
+    instant_str = f"{year}-10-01"
     state = spm_unit.household("state_code_str", period.this_year)
     annual_smi = smi(size, state, instant_str, parameters)
     return annual_smi * p.smi_rate

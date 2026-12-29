@@ -1808,10 +1808,10 @@
     # The baby counts only on the teen's application (Employees' Manual 13-G,
     # pages 55 and 56, example 7). So the adult's family has three people, and
     # 160% x 27_320 = 43_712, below 48_000. The sibling gets nothing.
-    # The cap for three people is 85% x 0.84 x 122_269 / 12 = 7_275.01.
+    # The cap for three people is 85% x 0.84 x 117_810 / 12 = 7_009.695.
     # The teen's 7_200 / 12 = 600 has no fee: 4_800 / 12 = 400
     ia_cca_family_size: 3
-    ia_cca_smi: 7_275.01
+    ia_cca_smi: 7_009.695
     ia_cca_income_eligible: false
     ia_cca_minor_parent_benefit: 400
     ia_cca: 400
@@ -4856,7 +4856,7 @@
           sibling6, sibling7, sibling8, sibling9]
         state_code: IA
   output:
-    # 160,000 exceeds 0.85 x 122,269 x 1.53 even though below 2 x 84,120.
+    # 0.85 x 117,810 x 1.53 = 153,211.905 < 160,000 < 2 x 84,120.
     ia_cca: 0
 
 - name: Thirteen enrolled people cross the median limit before the poverty limit.
@@ -4927,7 +4927,7 @@
           sibling6, sibling7, sibling8, sibling9]
         state_code: IA
   output:
-    # 159,010.83 < 160,000 < 2.25 x 84,120. Exit pays 600 x (1 - 0.33).
+    # 153,211.905 < 160,000 < 2.25 x 84,120. Exit pays 600 x (1 - 0.33).
     ia_cca: 402
 
 - name: Both applications use in-home care so the shared entry is ambiguous.

@@ -1,8 +1,8 @@
 # ia_cca_smi: SPMUnit, USD, MONTH.
 # 85% of Iowa median family income, reused from the federal hhs_smi() helper and
 # returned as a monthly figure. The SMI table is on a fiscal year starting Oct 1,
-# so a January 2025 period uses the 2024-10-01 (FY2025) value: IA 4-person SMI =
-# 113_549. Household size adjustment: first 0.52, persons 2-6 +0.16 each.
+# so a January 2025 period uses the 2023-10-01 (FY2024) value: IA 4-person SMI =
+# 104_510. Household size adjustment: first 0.52, persons 2-6 +0.16 each.
 
 - name: 85 percent MFI monthly cap for a family of three.
   period: 2025-01
@@ -24,6 +24,60 @@
         state_code: IA
   output:
     # size adjustment (size 3) = 0.52 + 0.16 * 2 = 0.84
-    # annual SMI = 113_549 * 0.84 = 95_381.16
-    # 85% monthly = 95_381.16 * 0.85 / 12 = 6_756.17
-    ia_cca_smi: 6_756.17
+    # July 2024 cap = 104_510 * 0.84 * 0.85 / 12 = 6_218.345
+    ia_cca_smi: 6_218.345
+
+- name: An enrolled family of ten exceeds the July median cap in January 2027.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 148000, weekly_hours_worked_before_lsr: 40, person_id: 1}
+      child1: {age: 1, parent_1_id: 1, childcare_hours_per_week: 40, childcare_days_per_week: 5, pre_subsidy_childcare_expenses: 7200,
+        ia_cca_provider_type: LICENSED_CENTER, person_id: 2}
+      child2: {age: 2, parent_1_id: 1, person_id: 3}
+      child3: {age: 3, parent_1_id: 1, person_id: 4}
+      child4: {age: 4, parent_1_id: 1, person_id: 5}
+      child5: {age: 5, parent_1_id: 1, person_id: 6}
+      child6: {age: 6, parent_1_id: 1, person_id: 7}
+      child7: {age: 7, parent_1_id: 1, person_id: 8}
+      child8: {age: 8, parent_1_id: 1, person_id: 9}
+      child9: {age: 9, parent_1_id: 1, person_id: 10}
+    marital_units:
+      parent:
+        members: [parent]
+      child1:
+        members: [child1]
+      child2:
+        members: [child2]
+      child3:
+        members: [child3]
+      child4:
+        members: [child4]
+      child5:
+        members: [child5]
+      child6:
+        members: [child6]
+      child7:
+        members: [child7]
+      child8:
+        members: [child8]
+      child9:
+        members: [child9]
+    families:
+      family:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+    tax_units:
+      tax0:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+    spm_units:
+      unit:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        spm_unit_assets: 0
+        ia_cca_enrolled: true
+    households:
+      home:
+        members: [parent, child1, child2, child3, child4, child5, child6, child7, child8, child9]
+        state_code: IA
+  # 117,810 x 1.44 x .85 = 144,199.44. Exit pays 600 x .67.
+  output: {ia_cca: 402}
