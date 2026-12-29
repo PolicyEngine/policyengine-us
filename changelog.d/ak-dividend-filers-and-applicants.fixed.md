@@ -10,13 +10,12 @@ for nonapplicants. It removes $1,702 in 2024 and $1,200 in 2026 from gross
 income. Overriding only the regular dividend leaves energy relief in place.
 Filing and application examples do not change calculations for identical inputs.
 
-From 2026, a true adoption entry through the dividend year can waive only
-the prior immigration status test under 15 AAC 23.154(f). With a qualifying
-parent, the person adopted in 2007 gains $1,200 in 2026. The model still
-includes adult adoptees, whose treatment remains uncertain.
-
-A baby with one ineligible linked parent gains $1,200 in 2026 when an
-eligible 17-year-old's remaining own-child count identifies the baby.
-Supply the other parent ID directly when counts are ambiguous or a parent
+In 2026, a baby born in the qualifying year with one named, ineligible
+parent gains $1,200 when an eligible parent under 18 reports enough
+remaining children to cover every other unlinked child under 18 in the
+home, even those with two parent IDs. Two such babies gain $2,400.
+If the count is ambiguous, the baby can miss $1,200 until the second
+parent ID is entered. A nonapplicant can receive $1,200 in the model
+until take-up is set to false. Supply the other parent ID when a parent
 lives elsewhere. For allowable absences during study or service, record
 Alaska residence under AS 43.23.008.

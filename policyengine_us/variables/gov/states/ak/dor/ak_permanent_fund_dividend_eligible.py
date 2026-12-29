@@ -7,7 +7,6 @@ from policyengine_us.tools.alaska_pfd_inputs import (
     supplied_alaska_pfd_inputs,
 )
 from policyengine_us.tools.general import has_input_for_period
-from policyengine_us.tools.period_branch import _input_keys
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
@@ -42,7 +41,9 @@ def _eligible_status(person, period, eligible_statuses, fallback):
     return eligible
 
 
-def _with_eligible_parent(person, period, eligible, eligible_through_parent):
+def _with_eligible_parent(
+    person, period, eligible, eligible_through_parent, qualifying_birth
+):
     if not eligible_through_parent.any():
         return eligible
 
@@ -61,17 +62,14 @@ def _with_eligible_parent(person, period, eligible, eligible_through_parent):
     unknown = ~has_parent_ids(person, period) | unmatched | (one_parent & another_adult)
     eligible = eligible | (eligible_through_parent & unknown)
 
-    # A minor's remaining count must cover every possible child. Include
-    # children with no links, but exclude the parent and children already
-    # linked to that parent. A repeated ID occupies just one slot.
+    # Even two IDs may name a parent and stepparent. Count every other
+    # minor except children already linked to this parent.
     remaining = person("own_children_in_household", period) - linked_child_count(
         person, period
     )
     open_slot = minor & ((first_id == 0) | (second_id == 0) | (first_id == second_id))
     possible = (
-        person.household.sum(open_slot)
-        - open_slot
-        - linked_child_count(person, period, open_slot)
+        person.household.sum(minor) - minor - linked_child_count(person, period, minor)
     )
     identified = minor & (remaining > 0) & (remaining >= possible)
     missing_parent = one_parent & open_slot & ~unmatched
@@ -89,7 +87,8 @@ def _with_eligible_parent(person, period, eligible, eligible_through_parent):
             - younger_parent
             - younger_parent[known]
         ) > 0
-        parent_eligible |= missing_parent & another_parent
+        # The count establishes parenthood, not who adopted the child.
+        parent_eligible |= qualifying_birth & missing_parent & another_parent
         newly_eligible = eligible_through_parent & parent_eligible & ~eligible
         if not newly_eligible.any():
             return eligible
@@ -109,12 +108,12 @@ class ak_permanent_fund_dividend_eligible(Variable):
         "count distinct nonzero parent IDs within the household. No ID or a "
         "parent living elsewhere leaves the child's result unchanged. One "
         "linked ineligible parent rules out the child unless another adult "
-        "qualifies or an eligible minor's remaining own-child count identifies "
-        "the child. With two linked parents, at least one must qualify. "
+        "qualifies or, for a qualifying-year birth only, an eligible minor's "
+        "remaining own-child count identifies the child. With two linked "
+        "parents, at least one must qualify. "
         "The same parent rules apply to the immigration timing exception for "
-        "adoptees. Under 15 AAC 23.154(f), a true annual adoption input "
-        "through the dividend year can waive only the prior status test. "
-        "The model continues to apply this to adults regardless of age. "
+        "adoptees. It has no two-year limit. The model checks the dividend "
+        "year and 18 preceding years, regardless of current age. "
         "Use takes_up_ak_permanent_fund_dividend_if_eligible for requirements "
         "such as applying, full-year residence, and allowable absences. "
         "See docs/validation/alaska-pfd.md."
@@ -173,17 +172,10 @@ class ak_permanent_fund_dividend_eligible(Variable):
         )
         ordinary = eligible_base & status_in_qualifying_year
         adopted = np.zeros(person.count, dtype=bool)
-        # 15 AAC 23.154(f) sets no adoption cutoff. Check exact visible
-        # inputs so a calculated or carried value cannot establish adoption.
-        years = {
-            year
-            for name, _, year in _input_keys(simulation)
-            if name == "adopted_this_year"
-            and year.unit == YEAR
-            and year.size == 1
-            and year.start <= period.start
-        }
-        for year in years:
+        # 15 AAC 23.154(f) has no two-year limit. Look back through
+        # childhood, including the dividend year and 18 preceding years.
+        for offset in range(19):
+            year = period.offset(-offset)
             if has_input_for_period(simulation, "adopted_this_year", year):
                 adopted |= person("adopted_this_year", year)
         # Adoption waives only the timing test, not the current status test.
@@ -192,4 +184,5 @@ class ak_permanent_fund_dividend_eligible(Variable):
             period,
             ordinary & ~needs_eligible_parent,
             (ordinary & needs_eligible_parent) | (eligible_base & adopted),
+            ordinary & needs_eligible_parent,
         )
