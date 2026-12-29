@@ -4,8 +4,11 @@ from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_prote
     nv_ccdp_child_in_month,
 )
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility._nv_ccdp_income import (
-    nv_ccdp_monthly_income,
-    nv_ccdp_ordinary_annual_income,
+    nv_ccdp_chart_limit,
+    nv_ccdp_ordinary_monthly_income,
+)
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.nv_ccdp_smi import (
+    nv_ccdp_ordinary_size,
 )
 
 
@@ -16,22 +19,55 @@ class nv_ccdp_copay(Variable):
     label = "Nevada CCDP monthly family co-payment"
     definition_period = MONTH
     defined_for = StateCode.NV
-    reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/CC_PT_06-25_ANNUAL_INCOME_CHANGES_10.02.2025.pdf#page=1"
+    reference = (
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/CC_PT_06-25_ANNUAL_INCOME_CHANGES_10.02.2025.pdf#page=1",
+        "https://dwss.nv.gov/uploadedFiles/dwssnvgov/content/Care/CC%20PT%2007-23%20Annual%20Income%20Ceiling%20Increase%20(Public%20Distribution).pdf#page=2",
+        "https://nevadachildcare.netlify.app/static/200a0b5ae99f788e8c99d6f7824dc92b/Child-Care-Updates-Parents-.pdf#page=1",
+        "https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/care/Child_Care_Manual_July_2024.pdf#page=75",
+    )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.nv.dwss.ccdp.copay
-        annual_income = nv_ccdp_ordinary_annual_income(spm_unit, period, parameters)
-        monthly_smi = spm_unit("nv_ccdp_smi", period)
-        if period.start >= instant("2025-10-01"):
-            # The chart includes the rounded upper dollar of each lower band.
-            income = nv_ccdp_monthly_income(annual_income)
-            copay = np.full_like(income, p.amount.amounts[0])
-            for threshold, amount in zip(p.amount.thresholds[1:], p.amount.amounts[1:]):
-                upper_dollar = np.floor(monthly_smi * threshold + 0.5)
-                copay = where(income > upper_dollar, amount, copay)
+        # Nevada's copayment has followed three dated rules:
+        # - July 1, 2022 through March 31, 2024: Nevada covered every family's
+        #   copayment, first by reimbursing copayments paid since July 1, 2022.
+        # - April 1 through September 30, 2024: a percent of gross income, 0% to 7%,
+        #   from the chart effective October 1, 2023, by household size and income.
+        #   Households above fourteen people use the fourteen-person column.
+        # - From October 1, 2024: a flat monthly amount by income as a share of SMI
+        #   (State Plan Section 2.4.v): up to 33% SMI -> $0; up to 42% SMI -> $90;
+        #   above 42% -> $150, with each band top rounded to the nearest dollar as the
+        #   charts print it. The flat schedule also stands in for dates before July
+        #   2022.
+        ccdp = parameters(period).gov.states.nv.dwss.ccdp
+        p = ccdp.copay
+        if p.reimbursed:
+            return spm_unit.empty_array()
+        # MS 316 rounds monthly income to the nearest dollar before reading the
+        # chart. Countable income floors at zero, so negative self-employment
+        # income can't produce a negative copayment.
+        monthly_income = nv_ccdp_ordinary_monthly_income(spm_unit, period, parameters)
+        if p.percent_of_income.in_effect:
+            # From July 2024 choose the column using only ordinary members.
+            size = nv_ccdp_ordinary_size(spm_unit, period)
+            scales = p.percent_of_income
+            sizes = range(1, 14)
+            share = select(
+                [size == n for n in sizes],
+                [scales[f"size_{n}"].calc(monthly_income) for n in sizes],
+                default=scales.size_14.calc(monthly_income),
+            )
+            copay = share * monthly_income
         else:
-            income = max_(annual_income, 0) / MONTHS_IN_YEAR
-            copay = p.amount.calc(income / max_(monthly_smi, 1))
+            # Each threshold of the flat schedule gives, as a share of SMI, the top
+            # of the band below it. The charts from October 2024 print each top as
+            # the nearest dollar, and income above a top pays the next band. The
+            # same rounding applies where this schedule stands in before July 2022.
+            monthly_smi = spm_unit("nv_ccdp_smi", period)
+            scale = p.amount
+            copay = np.full_like(monthly_income, scale.amounts[0])
+            for threshold, amount in zip(scale.thresholds[1:], scale.amounts[1:]):
+                band_top = nv_ccdp_chart_limit(monthly_smi, threshold, ccdp)
+                copay = where(monthly_income > band_top, amount, copay)
         # Manual MS 180/181 (Co-Payments) waives the copay for exactly three
         # categories: TANF/NEON referrals, CPS/foster placements, and homeless
         # households (plus a discretionary case-by-case waiver by the CCDP
@@ -58,14 +94,17 @@ class nv_ccdp_copay(Variable):
                 & (person("parent_2_id", year) == 0)
             )
             exempt = placed | protected_without_ids
-            placement_only = spm_unit.any(is_eligible_child & exempt) & ~spm_unit.any(
-                is_eligible_child & ~exempt
-            )
+            # nv_ccdp subtracts this copay only from ordinary reimbursements.
+            # A placement cannot waive an ordinary child's share in a mixed home.
+            has_exempt_child = spm_unit.any(is_eligible_child & exempt)
+            has_paying_child = spm_unit.any(is_eligible_child & ~exempt)
+            protective_waiver = has_exempt_child & ~has_paying_child
         else:
+            # Before July 2024 the protective-care waiver covered the family.
             is_eligible_child = person("nv_ccdp_eligible_child", period)
             protective = person("is_in_foster_care", period) | person(
                 "receives_or_needs_protective_services", period.this_year
             )
-            placement_only = spm_unit.any(is_eligible_child & protective)
+            protective_waiver = spm_unit.any(is_eligible_child & protective)
         is_homeless = spm_unit.household("is_homeless", period.this_year)
-        return where(is_tanf_enrolled | placement_only | is_homeless, 0, copay)
+        return where(is_tanf_enrolled | protective_waiver | is_homeless, 0, copay)

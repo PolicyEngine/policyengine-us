@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
+    current_family_rules,
+)
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     child_rule,
 )
@@ -25,4 +28,25 @@ class dc_ccsp(Variable):
             "spm_unit_pre_subsidy_childcare_expenses", period
         )
         capped_expense = min_(pre_subsidy_childcare_expense, maximum_payment)
+        year = period.this_year
+        charge_name = "pre_subsidy_childcare_expenses"
+        # A calculated equal split supplies no evidence about individual bills.
+        if current_family_rules(period) and has_input_for_period(
+            person.simulation, charge_name, year
+        ):
+            attending = person("childcare_attending_days_per_month", year) > 0
+            partial = spm_unit.any(attending & payable) & spm_unit.any(
+                attending & ~payable
+            )
+            charges = np.rint(person(charge_name, year).astype(np.float64) * 100)
+            bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+            total = np.rint(bill.astype(np.float64) * 100)
+            # Inputs span the population. Reconcile every family separately.
+            complete = spm_unit.all(
+                where(attending, person("is_child", year) & (charges > 0), charges == 0)
+            ) & (spm_unit.sum(charges) == total)
+            covered = spm_unit.sum(where(payable, charges, 0)) / 100 / 12
+            capped_expense = where(
+                partial & complete, min_(capped_expense, covered), capped_expense
+            )
         return max_(capped_expense - copay, 0)
