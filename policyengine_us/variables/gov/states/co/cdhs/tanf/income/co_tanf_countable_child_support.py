@@ -11,14 +11,21 @@ class co_tanf_countable_child_support(Variable):
     label = "Colorado TANF child support countable toward eligibility"
     documentation = (
         "At application, annualizes reported current support from the first "
-        "month of the budget or uses annual receipts as a proxy. For renewals, "
-        "supply current support for each preceding month. Set "
-        "co_tanf_redetermination_month to use a later month of the budget."
+        "month of the budget or uses annual receipts as a proxy. Before April "
+        "2017, report direct receipts monthly (zero for county payments only, "
+        "-1 for unknown route). An annual override supplies the fallback "
+        "deduction for months without direct reports. From April 2017, "
+        "renewals count six positive monthly totals strictly over $3,000 "
+        "combined. This annualized amount describes the final decision."
     )
     unit = USD
     definition_period = YEAR
     defined_for = StateCode.CO
-    reference = "https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=50"
+    reference = (
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=6901&fileName=9%20CCR%202503-6#page=53",
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=7731#page=54",
+        "https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12030&fileName=9%20CCR%202503-6#page=50",
+    )
 
     def formula(spm_unit, period, parameters):
         return support_decisions(spm_unit, period, parameters)[1]
@@ -38,7 +45,11 @@ def support_decisions(spm_unit, period, parameters):
     current = monthly_report(spm_unit, first)
     application = where(current >= 0, current * MONTHS_IN_YEAR, application)
     recipient = 0
-    if support.redetermination_months > 0 and np.any(enrolled):
+    historical = not support.redetermination_months
+    if historical:
+        # 3.605.3.E.1–2 (November 2016): only direct receipts count.
+        recipient = _direct_support(spm_unit, first)
+    elif np.any(enrolled):
         recipient = _renewal_support(spm_unit, first, support)
     opening = where(enrolled, recipient, application)
     final = opening
@@ -46,8 +57,9 @@ def support_decisions(spm_unit, period, parameters):
     equality = p.need_standard.allow_equality_without_earnings
     earlier, before, earlier_equality = opening, MONTHS_IN_YEAR, equality
     variable = "co_tanf_redetermination_month"
-    if has_input_for_period(spm_unit.simulation, variable, period):
+    if np.any(enrolled) or has_input_for_period(spm_unit.simulation, variable, period):
         named = spm_unit(variable, period)
+        named = where(enrolled & (named == 0), first.start.month, named)
         for offset, month in enumerate(period.get_subperiods(MONTH)):
             rules = parameters(month).gov.states.co.cdhs.tanf
             support = rules.income.child_support
@@ -66,7 +78,6 @@ def support_decisions(spm_unit, period, parameters):
                 continue
             renews = selected & (enrolled | spm_unit("is_tanf_enrolled", month))
             if np.any(renews):
-                final = where(renews, _renewal_support(spm_unit, month, support), final)
                 elapsed = where(renews, offset, elapsed)
                 equality = where(
                     renews,
@@ -77,23 +88,29 @@ def support_decisions(spm_unit, period, parameters):
                 # is certified for six months. Keep the opening decision when
                 # the first renewal falls in the first month of the budget.
                 enrolled_before = renews & enrolled
-                if offset != months:
+                if offset > months and not historical:
                     opening = where(enrolled_before, 0, opening)
+                # Only an actual six-month review can carry a denial forward.
+                prior = opening if offset == months and not historical else 0
                 if offset > months:
                     rules = parameters(previous).gov.states.co.cdhs.tanf
-                    support = rules.income.child_support
-                    if support.redetermination_months > 0:
-                        earlier = where(
-                            enrolled_before,
-                            _renewal_support(spm_unit, previous, support),
-                            earlier,
-                        )
-                        before = where(enrolled_before, offset - months, before)
-                        earlier_equality = where(
-                            enrolled_before,
-                            rules.need_standard.allow_equality_without_earnings,
-                            earlier_equality,
-                        )
+                    previous_rules = rules.income.child_support
+                    if previous_rules.redetermination_months:
+                        prior = _renewal_support(spm_unit, previous, previous_rules)
+                        decision = prior
+                    else:
+                        decision = _direct_support(spm_unit, previous)
+                    earlier = where(enrolled_before, decision, earlier)
+                    before = where(enrolled_before, offset - months, before)
+                    earlier_equality = where(
+                        enrolled_before,
+                        rules.need_standard.allow_equality_without_earnings,
+                        earlier_equality,
+                    )
+                renewed = _renewal_support(
+                    spm_unit, month, support, where(enrolled_before, prior, 0)
+                )
+                final = where(renews, renewed, final)
     return (
         opening,
         final,
@@ -109,7 +126,12 @@ def monthly_report(spm_unit, month, variable="co_tanf_current_child_support_rece
     return np.full(spm_unit.count, -1.0)
 
 
-def _renewal_support(spm_unit, budget_month, p):
+def _direct_support(spm_unit, month):
+    direct = monthly_report(spm_unit, month, "co_tanf_direct_child_support_received")
+    return max_(direct, 0) * MONTHS_IN_YEAR
+
+
+def _renewal_support(spm_unit, budget_month, p, prior=0):
     history = [
         monthly_report(spm_unit, budget_month.offset(-offset, MONTH))
         for offset in range(1, p.redetermination_months + 1)
@@ -120,4 +142,11 @@ def _renewal_support(spm_unit, budget_month, p):
     qualifies = consistent & (
         total > p.redetermination_threshold * p.redetermination_months
     )
-    return where(qualifies, total * (MONTHS_IN_YEAR / p.redetermination_months), 0)
+    # Silence does not establish reapplication or an end to support.
+    # A reported zero, unlike -1, supplies new evidence for this unit.
+    silent = np.all(np.asarray(history) < 0, axis=0)
+    return where(
+        silent,
+        prior,
+        where(qualifies, total * (MONTHS_IN_YEAR / p.redetermination_months), 0),
+    )
