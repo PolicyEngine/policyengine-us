@@ -107,8 +107,9 @@ PENSION_EXCEPTIONS = {
         {"2013-11-01"},
         "10-144 CMR Chapter 331, III.B (effective November 30, 2025) includes "
         "pensions and annuities but excludes income of children outside the "
-        "assistance unit. me_tanf_countable_unearned_income.py sums the whole "
-        "SPM unit.",
+        "assistance unit. Maine TANF omits SSI recipients and explicit "
+        "exclusions from October 2019, subject to spouse deeming. Other "
+        "nonmembers cannot always be identified.",
     ),
     # These programs count military retired pay, but their formulas sum the
     # whole SPM unit, so the total would also count income the rule excludes.
