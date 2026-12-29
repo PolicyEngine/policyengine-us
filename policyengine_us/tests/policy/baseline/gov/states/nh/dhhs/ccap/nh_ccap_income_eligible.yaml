@@ -481,3 +481,30 @@
   output:
     # $14,266.23 * 12 = $171,194.76. Only the calculated unit is $0.01 over.
     nh_ccap_income_eligible: [true, false]
+
+- name: One enrolled preschooler and an unused slot at $128,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        <<: *working_parent
+        employment_income: {2026: 128_000}
+      spouse:
+        age: 35
+        weekly_hours_worked_before_lsr: 40
+      child: *four_year_old
+      sibling:
+        age: 8
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+    spm_units:
+      family: {members: [parent, spouse, child, sibling]}
+    tax_units:
+      return: {members: [parent, spouse, child, sibling]}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: NH}
+  output:
+    # $146,582 * 85% < $128,000 < $152,580 * 85%. Only July-December pay.
+    # The unused slot takes no share. ($280 - $128,000 / 12 * 7% / 4.33) * 26.
+    nh_ccap: 2_796.55

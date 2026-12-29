@@ -1,1 +1,2 @@
 Fix New Hampshire Child Care Scholarship income eligibility and family cost shares. Exclude eligible dependent students’ earnings, update the inclusive state median income limit and poverty guidelines each July, and apply the cost-share steps only above their thresholds.
+For a parent and child earning $21,600 with $6,240 in covered care, the 2026 scholarship falls from $6,240 to $6,110 because the family owes $5 a week through June.
