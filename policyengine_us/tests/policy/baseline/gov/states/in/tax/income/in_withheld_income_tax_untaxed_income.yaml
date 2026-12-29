@@ -338,3 +338,110 @@
   output:
     # 3.3% of ($70,000 - $1,000).
     in_withheld_income_tax: 2_277
+
+- name: Indiana exempts armed forces retirement pay for a single household
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    military_retirement_pay: 40_000
+  output:
+    # 3.05% of ($100,000 - $40,000 - $1,000).
+    in_withheld_income_tax: 1_799.50
+
+- name: Indiana respects individual retirement pay entries across households
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ordinary:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+      zero:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        armed_forces_retirement_pay: 0
+      excluded:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        military_retirement_pay_is_armed_forces: false
+      partial:
+        age: 66
+        employment_income: 60_000
+        military_retirement_pay: 40_000
+        armed_forces_retirement_pay: 10_000
+    tax_units:
+      ordinary_return: {members: [ordinary]}
+      zero_return: {members: [zero]}
+      excluded_return: {members: [excluded]}
+      partial_return: {members: [partial]}
+    households:
+      ordinary_home: {members: [ordinary], state_code: IN}
+      zero_home: {members: [zero], state_code: IN}
+      excluded_home: {members: [excluded], state_code: IN}
+      partial_home: {members: [partial], state_code: IN}
+  output:
+    # 3.05% of $99,000 less each person's qualifying amount.
+    in_military_retirement_deduction_person: [40_000, 0, 0, 10_000]
+    in_withheld_income_tax: [1_799.50, 3_019.50, 3_019.50, 2_714.50]
+
+- name: Indiana exempts armed forces survivor pay for a single household
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 66
+    employment_income: 60_000
+    is_surviving_spouse: true
+    military_retirement_pay_survivors: 40_000
+  output:
+    # 3.05% of ($100,000 - $40,000 - $1,000).
+    in_withheld_income_tax: 1_799.50
+
+- name: Indiana respects individual survivor pay entries across households
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ordinary:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+      zero:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        armed_forces_retirement_pay_survivors: 0
+      excluded:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        military_retirement_pay_survivors_is_armed_forces: false
+      partial:
+        age: 66
+        employment_income: 60_000
+        is_surviving_spouse: true
+        military_retirement_pay_survivors: 40_000
+        armed_forces_retirement_pay_survivors: 10_000
+    tax_units:
+      ordinary_return: {members: [ordinary]}
+      zero_return: {members: [zero]}
+      excluded_return: {members: [excluded]}
+      partial_return: {members: [partial]}
+    households:
+      ordinary_home: {members: [ordinary], state_code: IN}
+      zero_home: {members: [zero], state_code: IN}
+      excluded_home: {members: [excluded], state_code: IN}
+      partial_home: {members: [partial], state_code: IN}
+  output:
+    # 3.05% of $99,000 less each person's qualifying amount.
+    in_military_retirement_deduction_person: [40_000, 0, 0, 10_000]
+    in_withheld_income_tax: [1_799.50, 3_019.50, 3_019.50, 2_714.50]

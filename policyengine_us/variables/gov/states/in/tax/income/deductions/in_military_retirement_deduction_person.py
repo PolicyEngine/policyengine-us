@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class in_military_retirement_deduction_person(Variable):
@@ -27,13 +30,24 @@ class in_military_retirement_deduction_person(Variable):
         # own return.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # IC 6-3-2-4(a)(2) covers the service member and surviving spouse.
-        if p.uniformed_services_eligible:
-            retirement_pay = person("military_retirement_pay", period)
-            survivor_pay = person("military_retirement_pay_survivors", period)
-        else:
-            # Before 2025 the deduction covers the armed forces only.
-            retirement_pay = person("armed_forces_retirement_pay", period)
-            survivor_pay = person("armed_forces_retirement_pay_survivors", period)
+        retirement_pay = person("military_retirement_pay", period)
+        survivor_pay = person("military_retirement_pay_survivors", period)
+        if not p.uniformed_services_eligible:
+            # A direct entry fills omitted rows with zero. Use only the
+            # recipient's entry, including an explicitly reported zero.
+            retirement_pay = where(
+                reported(person, "armed_forces_retirement_pay", period),
+                person("armed_forces_retirement_pay", period),
+                retirement_pay
+                * person("military_retirement_pay_is_armed_forces", period),
+            )
+            survivor_pay = where(
+                reported(person, "armed_forces_retirement_pay_survivors", period),
+                person("armed_forces_retirement_pay_survivors", period),
+                survivor_pay
+                * person("military_retirement_pay_survivors_is_armed_forces", period),
+            )
+
         surviving_spouse = person("is_surviving_spouse", period)
         military_retirement = retirement_pay + survivor_pay * surviving_spouse
         # Schedule 2, line 7 gives service pay first use of each filer's cap.
