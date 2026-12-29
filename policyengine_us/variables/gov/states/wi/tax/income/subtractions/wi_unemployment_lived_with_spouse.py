@@ -39,9 +39,32 @@ class wi_unemployment_lived_with_spouse(Variable):
         unmarried_by_decree = tax_unit.any(
             filer & person("is_separated_under_decree", period)
         )
-        # True by default for a separated filer, so false means they reported
-        # sharing a home during the last six months.
-        lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
+        name = "eitc_spouses_lived_apart_last_six_months"
+        lived_apart = tax_unit(name, period)
+        simulation = tax_unit.simulation
+        if separated.any() and has_input_for_period(simulation, name, period):
+            # Core fills blanks with false when another return answers.
+            # Only a reported no establishes that the spouses shared a home.
+            situation = getattr(simulation, "situation_input", None) or getattr(
+                simulation, "_ltss_builder_input", None
+            )
+            records = (situation or {}).get("tax_units")
+            if records and tax_unit.count % len(records) == 0:
+                default = (
+                    getattr(simulation, "_ltss_builder_default_period", None)
+                    or simulation.default_input_period
+                )
+                original = [
+                    _answer_for_year(record.get(name), period, default)
+                    for record in records.values()
+                ]
+                repeats = tax_unit.count // len(records)
+                # A direct array with no recorded answers supplies every row.
+                supplied = np.array([value is not None for value in original])
+                if supplied.any() and np.array_equal(
+                    lived_apart, np.tile(np.asarray(original, dtype=bool), repeats)
+                ):
+                    lived_apart = lived_apart | ~np.tile(supplied, repeats)
         shared_home_before_separating = separated & ~lived_apart
         # Spouses can share a household and marital unit across tax units.
         has_resident_spouse = _ssi_spouse_index(person, period) >= 0
