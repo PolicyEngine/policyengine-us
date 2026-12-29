@@ -1,0 +1,187 @@
+- name: Joint itemizers exclude their child's own tax and cash gift
+  period: 2024
+  input:
+    people:
+      base_head: {age: 40, employment_income: 80_000, real_estate_taxes: 2_000, charitable_cash_donations: 10_000}
+      base_spouse: {age: 39, employment_income: 70_000, real_estate_taxes: 3_000, charitable_cash_donations: 20_000}
+      base_child: {age: 9}
+      tax_head: {age: 40, employment_income: 80_000, real_estate_taxes: 2_000, charitable_cash_donations: 10_000}
+      tax_spouse: {age: 39, employment_income: 70_000, real_estate_taxes: 3_000, charitable_cash_donations: 20_000}
+      tax_child: {age: 9, real_estate_taxes: 3_000}
+      gift_head: {age: 40, employment_income: 80_000, real_estate_taxes: 2_000, charitable_cash_donations: 10_000}
+      gift_spouse: {age: 39, employment_income: 70_000, real_estate_taxes: 3_000, charitable_cash_donations: 20_000}
+      gift_child: {age: 9, charitable_cash_donations: 3_000}
+    marital_units:
+      base_couple: {members: [base_head, base_spouse]}
+      base_child: {members: [base_child]}
+      tax_couple: {members: [tax_head, tax_spouse]}
+      tax_child: {members: [tax_child]}
+      gift_couple: {members: [gift_head, gift_spouse]}
+      gift_child: {members: [gift_child]}
+    tax_units:
+      base: {members: [base_head, base_spouse, base_child], state_and_local_sales_or_income_tax: 0}
+      tax: {members: [tax_head, tax_spouse, tax_child], state_and_local_sales_or_income_tax: 0}
+      gift: {members: [gift_head, gift_spouse, gift_child], state_and_local_sales_or_income_tax: 0}
+    families:
+      base: {members: [base_head, base_spouse, base_child]}
+      tax: {members: [tax_head, tax_spouse, tax_child]}
+      gift: {members: [gift_head, gift_spouse, gift_child]}
+    spm_units:
+      base: {members: [base_head, base_spouse, base_child]}
+      tax: {members: [tax_head, tax_spouse, tax_child]}
+      gift: {members: [gift_head, gift_spouse, gift_child]}
+    households:
+      base: {members: [base_head, base_spouse, base_child], state_name: TX}
+      tax: {members: [tax_head, tax_spouse, tax_child], state_name: TX}
+      gift: {members: [gift_head, gift_spouse, gift_child], state_name: TX}
+  output:
+    # 26 CFR 1.164-1(a) and 2024 Schedule A lines 5b and 11.
+    # The spouses paid 2,000 + 3,000 in taxes and gave 10,000 + 20,000.
+    salt: [5_000, 5_000, 5_000]
+    capped_property_taxes: [5_000, 5_000, 5_000]
+    charitable_deduction_before_floor: [30_000, 30_000, 30_000]
+    charitable_deduction: [30_000, 30_000, 30_000]
+    tax_unit_itemizes: [true, true, true]
+    # 2024 Form 1040 tax computation worksheet B and Schedule 8812.
+    # (150,000 - 35,000) * 22% - 9,894 - 2,000 child credit = 13,406.
+    income_tax: [13_406, 13_406, 13_406]
+
+- name: Only the filer's own cash gifts use the 60 percent ceiling
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, charitable_cash_donations: 5_999.99}
+      child: {age: 9, charitable_cash_donations: 3_000}
+      b: {age: 40, charitable_cash_donations: 6_000}
+      c: {age: 40, charitable_cash_donations: 6_000.01}
+    tax_units:
+      below: {members: [a, child], positive_agi: 10_000}
+      at: {members: [b], positive_agi: 10_000}
+      above: {members: [c], positive_agi: 10_000}
+    households:
+      first: {members: [a, child]}
+      second: {members: [b]}
+      third: {members: [c]}
+  output:
+    # IRC 170(b)(1)(G). min(filer's gift, 60% * 10,000 = 6,000).
+    charitable_deduction_before_floor: [5_999.99, 6_000, 6_000]
+    charitable_deduction: [5_999.99, 6_000, 6_000]
+
+- name: MA uses only the spouses’ gifts before the federal floor
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, charitable_cash_donations: 3_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent]}
+    households:
+      home: {members: [head, spouse, dependent], state_name: MA}
+  output:
+    # IRC 170(b)(1)(I) reduces the federal deduction by 0.5% of $150,000.
+    charitable_deduction_before_floor: 30_000
+    charitable_deduction: 29_250
+    ma_charitable_deduction: 30_000
+    ma_income_tax: 4_870
+
+- name: AR uses only the spouses’ gifts before the federal floor
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, charitable_cash_donations: 3_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent]}
+    households:
+      home: {members: [head, spouse, dependent], state_name: AR}
+  output:
+    # IRC 170(b)(1)(I) reduces the federal deduction by 0.5% of $150,000.
+    charitable_deduction_before_floor: 30_000
+    charitable_deduction: 29_250
+    ar_charitable_deduction_joint: 30_000
+
+- name: WI uses only the spouses’ gifts before the federal floor
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, charitable_cash_donations: 3_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent]}
+    households:
+      home: {members: [head, spouse, dependent], state_name: WI}
+  output:
+    # IRC 170(b)(1)(I) reduces the federal deduction by 0.5% of $150,000.
+    charitable_deduction_before_floor: 30_000
+    charitable_deduction: 29_250
+    wi_itemized_deduction_credit_charitable_deduction: 30_000
+
+- name: Entered separate status keeps both nondependents on the same modeled return
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000, real_estate_taxes: 2_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000, real_estate_taxes: 3_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+    tax_units:
+      unit: {members: [head, spouse], filing_status: SEPARATE, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [head, spouse], state_name: TX}
+  output:
+    adjusted_gross_income: 150_000
+    salt: 5_000
+    charitable_deduction_before_floor: 30_000
+    charitable_deduction: 30_000
+
+- name: Delaware allocates the sole filer gift to the spouse who gave it
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 30_000}
+      dependent: {age: 75, charitable_cash_donations: 30_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent]}
+    households:
+      home: {members: [head, spouse, dependent], state_name: DE}
+  output:
+    # PIT-RES line 13 allocates identifiable gifts before income proration.
+    charitable_deduction: 30_000
+    de_itemized_deductions_indv: [0, 30_000, 0]
+    de_income_tax: 5_767
+
+- name: Delaware allocates both filers’ gifts to their donors
+  period: 2024
+  input:
+    people:
+      head: {age: 40, employment_income: 80_000, charitable_cash_donations: 10_000}
+      spouse: {age: 39, employment_income: 70_000, charitable_cash_donations: 20_000}
+      dependent: {age: 75, charitable_cash_donations: 6_000}
+    marital_units:
+      couple: {members: [head, spouse]}
+      dependent: {members: [dependent]}
+    tax_units:
+      unit: {members: [head, spouse, dependent]}
+    households:
+      home: {members: [head, spouse, dependent], state_name: DE}
+  output:
+    # PIT-RES line 13 allocates identifiable gifts before income proration.
+    charitable_deduction: 30_000
+    de_itemized_deductions_indv: [10_000, 20_000, 0]

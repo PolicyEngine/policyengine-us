@@ -204,6 +204,136 @@
     dc_gac_resources_eligible: [true, false]
     dc_gac: [504, 0]
 
+- name: GAC grant for an 18-year-old part-time secondary student
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # Age 18 fails the ordinary age limit of under 18. With no eligible child, the grant is $0.
+    dc_gac_eligible_child: [false, false]
+    dc_gac: 0
+
+- name: GAC grant for an 18-year-old full-time secondary student
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+      child:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # Age 18 is under 19. The one-child standard of $504 minus $0 countable income is $504.
+    dc_gac_eligible_child: [false, true]
+    dc_gac: 504
+
+- name: A monthly part-time entry leaves another home's annual full-time enrollment intact
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 40}
+      student_a:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+        dc_pap_full_time_secondary_student: false
+      adult_b: {age: 40}
+      student_b:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units: &units
+      a: {members: [adult_a, student_a]}
+      b: {members: [adult_b, student_b]}
+    tax_units: *units
+    households:
+      a: {members: [adult_a, student_a], state_code: DC}
+      b: {members: [adult_b, student_b], state_code: DC}
+  output:
+    # At 18 only the second student qualifies. $504 - $0 = $504.
+    dc_gac: [0, 504]
+
+- name: A caretaker's monthly age cannot restore GAC to a 19-year-old student
+  period: 2026-01
+  input:
+    people:
+      caretaker: {age: 40, monthly_age: 40}
+      student:
+        age: 19
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: true
+    spm_units: {unit: {members: [caretaker, student]}}
+    tax_units: {unit: {members: [caretaker, student]}}
+    households: {home: {members: [caretaker, student], state_code: DC}}
+  output:
+    # 19 < 19 is false, so the $504 one-child grant is reduced to $0.
+    dc_gac: 0
+
+- name: A part-time entry in one home leaves a student without an entry in another home full time
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 40}
+      student_a:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+      adult_b: {age: 40}
+      student_b:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+    spm_units: &pairs
+      a: {members: [adult_a, student_a]}
+      b: {members: [adult_b, student_b]}
+    tax_units: *pairs
+    households:
+      a: {members: [adult_a, student_a], state_code: DC}
+      b: {members: [adult_b, student_b], state_code: DC}
+  output:
+    # At 18 only the second student qualifies. $504 - $0 = $504.
+    dc_gac: [0, 504]
+
 - name: Part-time pupils with missing and reported job status in separate homes
   period: 2024-01
   absolute_error_margin: 0.001

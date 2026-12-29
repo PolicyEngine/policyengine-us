@@ -1,8 +1,7 @@
 description: Minnesota has a child/dependent care credit which begins to be phased out when federal AGI exceeds this threshold.
 values:
-  # SOFTWARE COMPATIBILITY ONLY: preserve the old pre-2017 fallback.
-  # Do not treat $53,630 as a sourced legal threshold for 2015 or 2016.
-  2015-01-01: 53_630
+  2015-01-01: 25_750
+  2016-01-01: 25_860
   2017-01-01: 50_000
   2018-01-01: 50_990
   2019-01-01: 52_230
@@ -25,6 +24,12 @@ metadata:
       interval: 10
   label: Minnesota CDCC phaseout threshold
   reference:
+  - title: 2015 Minnesota Statutes 290.067, subdivision 2
+    href: https://www.revisor.mn.gov/statutes/2015/cite/290.067#stat.290.067.2
+  - title: 2015 Schedule M1CD, Table for Line 7
+    href: https://web.archive.org/web/20170329044320/http://www.revenue.state.mn.us/Forms_and_Instructions/m1cd_15.pdf#page=2
+  - title: 2016 Schedule M1CD, Table for Line 7
+    href: https://web.archive.org/web/20171026003829/http://www.revenue.state.mn.us/Forms_and_Instructions/m1cd_16.pdf#page=2
   - title: Minnesota Statutes 290.067, subdivision 1(a)
     href: https://www.revisor.mn.gov/statutes/cite/290.067#stat.290.067.1
   - title: 2025 Minnesota Statutes 290.067, subdivision 1(h)

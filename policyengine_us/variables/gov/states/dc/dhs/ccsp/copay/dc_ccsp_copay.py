@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
+    adjusted_standards,
+)
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     child_rule,
 )
@@ -53,6 +56,12 @@ class dc_ccsp_copay(Variable):
         countable_income = spm_unit("dc_ccsp_countable_income", period)
         fpg = spm_unit("spm_unit_fpg", period)
         income_eligible = countable_income < fpg * p.exempted_rate
+        standards = adjusted_standards(spm_unit, period, parameters)
+        if standards is not None:
+            changed, annual, guideline, _ = standards
+            income_eligible = where(
+                changed, annual < guideline * p.exempted_rate, income_eligible
+            )
         job_search_exempt = _job_search_waiver(spm_unit, period, parameters)
         exempted_eligible = income_eligible | job_search_exempt
 
