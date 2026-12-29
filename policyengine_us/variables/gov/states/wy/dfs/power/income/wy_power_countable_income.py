@@ -43,7 +43,7 @@ class wy_power_countable_income(Variable):
         # §1101(B): the grandparent has a separate disregard and the
         # shelter-qualified allowance for one, even though code M applies.
         p = parameters(period).gov.states.wy.dfs.power
-        allowance = p.payment_standard.shelter_qualified[1]
+        allowance = p.payment_standard.shelter_qualified["1"]
         # Recover annual cents before prorating each person's wages. Do
         # not round a fractional monthly share or the resulting benefit.
         annual = person("employment_income_before_lsr", period.this_year)
