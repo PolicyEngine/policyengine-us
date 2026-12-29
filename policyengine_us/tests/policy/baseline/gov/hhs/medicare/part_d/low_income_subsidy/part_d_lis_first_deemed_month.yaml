@@ -46,3 +46,27 @@
     part_d_lis_automatic_enrollment: false
     part_d_lis_deemed_in_second_half: true
     part_d_lis: {2026: 627, 2027: 1_384}
+
+- name: A December MSP payment preserves July eligibility unless a first determination is supplied.
+  period: 2026
+  input:
+    state_code: [NY, NY]
+    age: [70, 70]
+    medicare_enrolled: [true, true]
+    medicare_part_d_enrolled: [true, true]
+    medicaid_enrolled: [false, false]
+    ssi: [0, 0]
+    bank_account_assets: [50_000, 50_000]
+    msp_eligible:
+      2026: [false, false]
+      2026-07: [true, true]
+      2026-08: [false, false]
+    msp:
+      2026-12: [202.90, 202.90]
+    takes_up_part_d_lis_if_eligible: [true, true]
+    part_d_lis_reported_first_deemed_month: [0, 9]
+  output:
+    part_d_lis_first_deemed_month: [7, 9]
+    part_d_lis_automatic_enrollment: [true, true]
+    # Assets preclude an earlier application. Six and four months at $104.50.
+    part_d_lis: [627, 418]
