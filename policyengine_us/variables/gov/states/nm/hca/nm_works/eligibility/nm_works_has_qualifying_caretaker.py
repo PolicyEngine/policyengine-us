@@ -4,6 +4,15 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def no_parental_support(person, period, cash):
+    return (
+        (person("nm_works_earned_income_person", period) == 0)
+        & (person("tanf_gross_unearned_income", period) == 0)
+        & (cash == 0)
+        & (person.spm_unit("nm_works_available_real_estate_equity", period) == 0)
+    )
+
+
 def only_child_at_home(person, period):
     """An adult's count identifies the other resident only in a shared pair."""
     home = person.household.reference_entity.members_entity_id
@@ -16,7 +25,18 @@ def only_child_at_home(person, period):
     adult_parent = (person("age_in_month", period) >= 18) & (
         person("own_children_in_household", period.this_year) == 1
     )
-    return pair & ~adult_parent & person.spm_unit.any(adult_parent)
+    status = person("immigration_status", period.this_year)
+    undocumented = status == status.possible_values.UNDOCUMENTED
+    # A count alone cannot settle attribution under 8.102.520.13.
+    if np.any(pair & adult_parent & undocumented):
+        cash = add(
+            person,
+            period.this_year,
+            ["bank_account_assets", "stock_assets", "bond_assets"],
+        )
+        supported = undocumented & ~no_parental_support(person, period, cash)
+        pair &= ~unit.any(adult_parent & supported)
+    return pair & ~adult_parent & unit.any(adult_parent)
 
 
 def linked_or_proxy_caretaker(person, period):

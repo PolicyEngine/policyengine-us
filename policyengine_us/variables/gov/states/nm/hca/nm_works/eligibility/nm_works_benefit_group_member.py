@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
+    no_parental_support,
+    only_child_at_home,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -51,6 +55,8 @@ class nm_works_benefit_group_member(Variable):
         child = person("nm_works_dependent_child_eligible", period)
         adult = person("age_in_month", period) >= 18
         parent = parents_in_unit(person, year, child)
+        counted_child = child & only_child_at_home(person, period)
+        parent |= ~counted_child & person.spm_unit.any(counted_child)
         grandparent = parents_in_unit(person, year, parent & adult)
         # A second generation link does not displace another child's parent.
         unlinked = person("own_children_in_household", year) > linked_child_count(
@@ -70,12 +76,7 @@ class nm_works_benefit_group_member(Variable):
             )
             unit = person.spm_unit
             known_cash = unit("spm_unit_cash_assets", year) == unit.sum(cash)
-            no_support = (
-                (person("nm_works_earned_income_person", period) == 0)
-                & (person("tanf_gross_unearned_income", period) == 0)
-                & (cash == 0)
-                & (unit("nm_works_available_real_estate_equity", period) == 0)
-            )
+            no_support = no_parental_support(person, period, cash)
             outside = known_cash & (outside | (undocumented & no_support))
         pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)
         return where(
