@@ -355,3 +355,228 @@
       2026-11: [0, 0, 0]
     # Rule 127A, PDF page 4, adult included, size 3: min($943, $1,078) = $943
     me_tanf: {2026-11: 943}
+
+- name: A young parent on a separate return earns 7200 at age 17.
+  period: 2026
+  input:
+    people:
+      parents_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, person_id: 1, own_children_in_household: 1}
+      parents_older: {age: 18, person_id: 2, own_children_in_household: 1}
+      parents_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      parents0: {members: [parents_young, parents_baby]}
+      parents1: {members: [parents_older]}
+    spm_units:
+      parents: {members: [parents_young, parents_older, parents_baby]}
+    households:
+      parents: {members: [parents_young, parents_older, parents_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). (600 - 108)/2 = 246. 9 * 806 + 3 * 832 = 9750.
+    # (825 - 108)/2 = 358.50. Drop cents monthly for 9 * 693 + 3 * 719 = 8394.
+    me_tanf: {2026: 9750}
+
+- name: A young parent on a separate return earns 9900 at age 17.
+  period: 2026
+  input:
+    people:
+      parents_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9900, person_id: 1, own_children_in_household: 1}
+      parents_older: {age: 18, person_id: 2, own_children_in_household: 1}
+      parents_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      parents0: {members: [parents_young, parents_baby]}
+      parents1: {members: [parents_older]}
+    spm_units:
+      parents: {members: [parents_young, parents_older, parents_baby]}
+    households:
+      parents: {members: [parents_young, parents_older, parents_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). (600 - 108)/2 = 246. 9 * 806 + 3 * 832 = 9750.
+    # (825 - 108)/2 = 358.50. Drop cents monthly for 9 * 693 + 3 * 719 = 8394.
+    me_tanf: {2026: 8394}
+
+- name: A young parent on a separate return earns 7200 at age 18.
+  period: 2026
+  input:
+    people:
+      parents_young: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, person_id: 1, own_children_in_household: 1}
+      parents_older: {age: 24, person_id: 2, own_children_in_household: 1}
+      parents_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      parents0: {members: [parents_young, parents_baby]}
+      parents1: {members: [parents_older]}
+    spm_units:
+      parents: {members: [parents_young, parents_older, parents_baby]}
+    households:
+      parents: {members: [parents_young, parents_older, parents_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). (600 - 108)/2 = 246. 9 * 806 + 3 * 832 = 9750.
+    # (825 - 108)/2 = 358.50. Drop cents monthly for 9 * 693 + 3 * 719 = 8394.
+    me_tanf: {2026: 9750}
+
+- name: A young parent on a separate return earns 9900 at age 18.
+  period: 2026
+  input:
+    people:
+      parents_young: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 9900, person_id: 1, own_children_in_household: 1}
+      parents_older: {age: 24, person_id: 2, own_children_in_household: 1}
+      parents_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      parents0: {members: [parents_young, parents_baby]}
+      parents1: {members: [parents_older]}
+    spm_units:
+      parents: {members: [parents_young, parents_older, parents_baby]}
+    households:
+      parents: {members: [parents_young, parents_older, parents_baby], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). (600 - 108)/2 = 246. 9 * 806 + 3 * 832 = 9750.
+    # (825 - 108)/2 = 358.50. Drop cents monthly for 9 * 693 + 3 * 719 = 8394.
+    me_tanf: {2026: 8394}
+
+- name: Links and own child counts each identify both parents beside another family.
+  period: 2026
+  input:
+    people:
+      links_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, person_id: 1}
+      links_older: {age: 18, person_id: 2}
+      links_baby: {age: 0, parent_1_id: 1, parent_2_id: 2}
+      counts_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, person_id: 1, own_children_in_household: 1}
+      counts_older: {age: 18, person_id: 2, own_children_in_household: 1}
+      counts_baby: {age: 0}
+      other_adult: {age: 40, is_parent: true}
+      other_child: {age: 5}
+    tax_units:
+      links0: {members: [links_young, links_baby]}
+      links1: {members: [links_older]}
+      counts0: {members: [counts_young, counts_baby]}
+      counts1: {members: [counts_older]}
+      other0: {members: [other_adult, other_child]}
+    spm_units:
+      links: {members: [links_young, links_older, links_baby]}
+      counts: {members: [counts_young, counts_older, counts_baby]}
+      other: {members: [other_adult, other_child]}
+    households:
+      links: {members: [links_young, links_older, links_baby], state_code: ME}
+      counts: {members: [counts_young, counts_older, counts_baby], state_code: ME}
+      other: {members: [other_adult, other_child], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). (600 - 108)/2 = 246. 9 * 806 + 3 * 832 = 9750.
+    # Two people with no income get 9 * 686 + 3 * 705 = 8289.
+    me_tanf_earned_income_after_disregard_person: {2026-01: [246, 0, 0, 246, 0, 0, 0, 0]}
+    me_tanf: {2026: [9750, 9750, 8289]}
+
+- name: Married minor parents file for their baby beside an older relative.
+  period: 2026
+  input:
+    people:
+      included_head: {age: 18, tax_unit_role_input: HEAD}
+      included_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, tax_unit_role_input: SPOUSE}
+      included_baby: {age: 0, tax_unit_role_input: DEPENDENT}
+      included_relative: {age: 40, tax_unit_role_input: HEAD}
+      excluded_head: {age: 18, tax_unit_role_input: HEAD}
+      excluded_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, tax_unit_role_input: SPOUSE}
+      excluded_baby: {age: 0, tax_unit_role_input: DEPENDENT}
+      excluded_relative: {age: 40, tax_unit_role_input: HEAD, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+    tax_units:
+      included0: {members: [included_head, included_young, included_baby]}
+      included1: {members: [included_relative]}
+      excluded0: {members: [excluded_head, excluded_young, excluded_baby]}
+      excluded1: {members: [excluded_relative]}
+    marital_units:
+      included0: {members: [included_head, included_young]}
+      included1: {members: [included_baby]}
+      included2: {members: [included_relative]}
+      excluded0: {members: [excluded_head, excluded_young]}
+      excluded1: {members: [excluded_baby]}
+      excluded2: {members: [excluded_relative]}
+    spm_units:
+      included: {members: [included_head, included_young, included_baby, included_relative]}
+      excluded: {members: [excluded_head, excluded_young, excluded_baby, excluded_relative]}
+    households:
+      included: {members: [included_head, included_young, included_baby, included_relative], state_code: ME}
+      excluded: {members: [excluded_head, excluded_young, excluded_baby, excluded_relative], state_code: ME}
+  output:
+    # Rule 118A II E(3)(b). Subtract 246 from 1324 then 1356 or 1052 then 1078.
+    # 9 * 1078 + 3 * 1110 = 13032 or 9 * 806 + 3 * 832 = 9750.
+    me_tanf: {2026: [13032, 9750]}
+
+- name: A reported minor caretaker and a pupil at her mother's home have different wage rules.
+  period: 2026
+  input:
+    people:
+      alone_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, me_tanf_minor_maintains_home: true, person_id: 1}
+      alone_baby: {age: 0, parent_1_id: 1}
+      included_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, me_tanf_minor_maintains_home: true, person_id: 1}
+      included_baby: {age: 0, parent_1_id: 1}
+      included_other: {age: 21, person_id: 3}
+      excluded_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, me_tanf_minor_maintains_home: true, person_id: 1}
+      excluded_baby: {age: 0, parent_1_id: 1}
+      excluded_other: {age: 21, person_id: 3, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, employment_income_before_lsr: 12000, workers_compensation: 18000, me_tanf_cash_gifts: {2026-01: 500}}
+      mother_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, parent_1_id: 3, person_id: 1}
+      mother_baby: {age: 0, parent_1_id: 1}
+      mother_other: {age: 39, person_id: 3}
+      lower_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 6936, me_tanf_minor_maintains_home: true, person_id: 1}
+      lower_baby: {age: 0, parent_1_id: 1}
+      lower_other: {age: 21, person_id: 3}
+      lower_excluded_young: {age: 17, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 6936, me_tanf_minor_maintains_home: true, person_id: 1}
+      lower_excluded_baby: {age: 0, parent_1_id: 1}
+      lower_excluded_other: {age: 21, person_id: 3, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, employment_income_before_lsr: 12000, workers_compensation: 18000, me_tanf_cash_gifts: {2026-01: 500}}
+    tax_units:
+      alone0: {members: [alone_young, alone_baby]}
+      included0: {members: [included_young, included_baby]}
+      included1: {members: [included_other]}
+      excluded0: {members: [excluded_young, excluded_baby]}
+      excluded1: {members: [excluded_other]}
+      mother0: {members: [mother_young, mother_baby]}
+      mother1: {members: [mother_other]}
+      lower0: {members: [lower_young, lower_baby]}
+      lower1: {members: [lower_other]}
+      lower_excluded0: {members: [lower_excluded_young, lower_excluded_baby]}
+      lower_excluded1: {members: [lower_excluded_other]}
+    spm_units:
+      alone: {members: [alone_young, alone_baby]}
+      included: {members: [included_young, included_baby, included_other]}
+      excluded: {members: [excluded_young, excluded_baby, excluded_other]}
+      mother: {members: [mother_young, mother_baby, mother_other]}
+      lower: {members: [lower_young, lower_baby, lower_other]}
+      lower_excluded: {members: [lower_excluded_young, lower_excluded_baby, lower_excluded_other]}
+    households:
+      alone: {members: [alone_young, alone_baby], state_code: ME}
+      included: {members: [included_young, included_baby, included_other], state_code: ME}
+      excluded: {members: [excluded_young, excluded_baby, excluded_other], state_code: ME}
+      mother: {members: [mother_young, mother_baby, mother_other], state_code: ME}
+      lower: {members: [lower_young, lower_baby, lower_other], state_code: ME}
+      lower_excluded: {members: [lower_excluded_young, lower_excluded_baby, lower_excluded_other], state_code: ME}
+  output:
+    # Subtract 246 from 786 or 1052. (578 - 108)/2 = 235 gives 817 or 551.
+    # The dependent pupil's wages are excluded, leaving the 917 maximum.
+    me_tanf:
+      2026-01: [540, 806, 540, 917, 817, 551]
+      # 9 * 540 + 3 * 559, 9 * 806 + 3 * 832 or 9 * 917 + 3 * 943.
+      2026: [6537, 9750, 6537, 11082, 9882, 6669]
+
+- name: A parent link or a three-person marital unit prevents a false spouse pairing.
+  period: 2026
+  input:
+    people:
+      linked_mother: {age: 39, person_id: 3}
+      linked_student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200, parent_1_id: 3}
+      linked_child: {age: 6}
+      three_mother: {age: 39, person_id: 3}
+      three_student: {age: 18, is_in_secondary_school: true, is_full_time_student: true, employment_income_before_lsr: 7200}
+      three_child: {age: 6}
+    tax_units:
+      linked0: {members: [linked_mother, linked_student, linked_child]}
+      three0: {members: [three_mother, three_student, three_child]}
+    marital_units:
+      linked0: {members: [linked_mother, linked_student]}
+      linked1: {members: [linked_child]}
+      three0: {members: [three_mother, three_student, three_child]}
+    spm_units:
+      linked: {members: [linked_mother, linked_student, linked_child]}
+      three: {members: [three_mother, three_student, three_child]}
+    households:
+      linked: {members: [linked_mother, linked_student, linked_child], state_code: ME}
+      three: {members: [three_mother, three_student, three_child], state_code: ME}
+  output:
+    # Dependent student wages are excluded. 9 * 917 + 3 * 943 = 11082.
+    me_tanf: {2026: [11082, 11082]}
