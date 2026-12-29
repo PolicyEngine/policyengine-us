@@ -25,6 +25,7 @@
     id_tafi: 3_708
     snap: 0
 
+# The brother isn't in the TAFI family, so the grant doesn't make him an eligible student.
 - name: The mother's brother is a student who can't get SNAP and has savings
   period: 2026
   absolute_error_margin: 0.01

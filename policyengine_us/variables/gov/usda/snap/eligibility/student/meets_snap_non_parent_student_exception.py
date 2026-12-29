@@ -3,6 +3,9 @@ from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
+    outside_idaho_tafi_family,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     linked_child_count,
@@ -190,6 +193,8 @@ class meets_snap_non_parent_student_exception(Variable):
                     parameters,
                 ):
                     paid = paid & (~in_mo | (person.spm_unit("mo_tanf", period) > 0))
+            # A calculated Idaho grant pays the TAFI family only.
+            excluded = excluded | outside_idaho_tafi_family(person, period, parameters)
             receives_tanf = (paid | withheld) & ~excluded
             if entered:
                 receives_tanf = paid | receives_tanf
