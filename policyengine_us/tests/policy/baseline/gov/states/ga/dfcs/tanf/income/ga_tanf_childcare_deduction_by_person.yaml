@@ -1224,3 +1224,128 @@
   output:
     # 11 years apart, the bill is the filer's own: 175. 12 years apart, it is the baby's: 200.
     ga_tanf_childcare_deduction: [175, 200]
+
+- name: Free care, website zeros and omitted bills on separate returns
+  period: 2026-01
+  input:
+    people:
+      grandma1: *earner
+      teen1: &pays375 {<<: *pays300, pre_subsidy_childcare_expenses: 4_500}
+      baby1: &free_baby {<<: *infant, pre_subsidy_childcare_expenses: 0}
+      child1: &free_child {<<: *free_baby, age: 5}
+      grandma2: {<<: *earner, pre_subsidy_childcare_expenses: 0}
+      teen2: *pays375
+      baby2: *free_baby
+      child2: *free_child
+      grandma3: *earner
+      teen3: *pays375
+      baby3: *infant
+      child3: {<<: *infant, age: 5}
+      grandma4: *earner
+      teen4: *pays375
+      baby4: *infant
+      child4: *free_child
+    tax_units:
+      g1: {members: [grandma1]}
+      t1: {members: [teen1, baby1, child1]}
+      g2: {members: [grandma2]}
+      t2: {members: [teen2, baby2, child2]}
+      g3: {members: [grandma3]}
+      t3: {members: [teen3, baby3, child3]}
+      g4: {members: [grandma4]}
+      t4: {members: [teen4, baby4, child4]}
+    spm_units:
+      s1: &enrolled {members: &free [grandma1, teen1, baby1, child1], child_care_subsidies: 0, is_tanf_enrolled: true}
+      s2: {<<: *enrolled, members: &website [grandma2, teen2, baby2, child2]}
+      s3: {<<: *enrolled, members: &omitted [grandma3, teen3, baby3, child3]}
+      s4: {<<: *enrolled, members: &partial [grandma4, teen4, baby4, child4]}
+    households:
+      h1: {members: *free, state_code: GA}
+      h2: {members: *website, state_code: GA}
+      h3: {members: *omitted, state_code: GA}
+      h4: {members: *partial, state_code: GA}
+  output:
+    # Both zeros leave only the filer's $175. Omitted bills allow $200 + $175.
+    # If only the five-year-old has free care, only the baby's $200 remains.
+    # min(330, 500 - (750 - 250 - deduction)).
+    ga_tanf_childcare_deduction: [175, 175, 375, 200]
+    ga_tanf: [175, 175, 330, 200]
+
+- name: A shared mother rules out parenthood even when the baby's bill is omitted
+  period: 2026-01
+  input:
+    people:
+      mother: {<<: *earner, person_id: 1}
+      older: {<<: *pays200, age: 13, parent_1_id: 1, person_id: 2}
+      newborn: {<<: *infant, age: 0, parent_2_id: 1, person_id: 3}
+    tax_units:
+      mother: {members: [mother]}
+      children: {members: [older, newborn]}
+    spm_units:
+      family: {<<: *enrolled, members: &siblings13 [mother, older, newborn]}
+    households:
+      home: {members: *siblings13, state_code: GA}
+  output:
+    # The older sibling's own care gives 424 - (750 - 250 - 175) = 99.
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 99
+
+- name: A filer can be a newborn's parent starting at 13
+  period: 2026-01
+  input:
+    people:
+      g12: *earner
+      f12: {<<: *pays200, age: 12}
+      b12: &newborn {<<: *infant, age: 0}
+      g13: *earner
+      f13: {<<: *pays200, age: 13}
+      b13: *newborn
+      g14: *earner
+      f14: {<<: *pays200, age: 14}
+      b14: *newborn
+      g16: *earner
+      f16: {<<: *pays200, age: 16}
+      b16: *infant
+    tax_units:
+      g12: {members: [g12]}
+      t12: {members: [f12, b12]}
+      g13: {members: [g13]}
+      t13: {members: [f13, b13]}
+      g14: {members: [g14]}
+      t14: {members: [f14, b14]}
+      g16: {members: [g16]}
+      t16: {members: [f16, b16]}
+    spm_units:
+      s12: {<<: *enrolled, members: &a12 [g12, f12, b12]}
+      s13: {<<: *enrolled, members: &a13 [g13, f13, b13]}
+      s14: {<<: *enrolled, members: &a14 [g14, f14, b14]}
+      s16: {<<: *enrolled, members: &a16 [g16, f16, b16]}
+    households:
+      h12: {members: *a12, state_code: GA}
+      h13: {members: *a13, state_code: GA}
+      h14: {members: *a14, state_code: GA}
+      h16: {members: *a16, state_code: GA}
+  output:
+    # 424 - (750 - 250 - 175) = 99 at 12. With the baby's $200 limit, 124.
+    # The same entries overstate the grant by $25 if the teen needs care herself.
+    ga_tanf_childcare_deduction: [175, 200, 200, 200]
+    ga_tanf: [99, 124, 124, 124]
+
+- name: A newborn with free care and a shared mother leaves the older sibling's bill alone
+  period: 2026-01
+  input:
+    people:
+      mother: {<<: *earner, person_id: 1}
+      older: {<<: *pays200, age: 13, parent_2_id: 1, person_id: 2}
+      newborn: {<<: *free_baby, age: 0, parent_1_id: 1, person_id: 3}
+    tax_units:
+      mother: {members: [mother]}
+      children: {members: [older, newborn]}
+    spm_units:
+      family: {<<: *enrolled, members: *siblings13}
+    households:
+      home: {members: *siblings13, state_code: GA}
+  output:
+    # 424 - (750 - 250 - 175) = 99, or $1,188 annually.
+    ga_tanf_childcare_deduction: 175
+    ga_tanf: 99

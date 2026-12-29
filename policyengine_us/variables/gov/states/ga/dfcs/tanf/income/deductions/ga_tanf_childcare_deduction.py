@@ -41,10 +41,26 @@ class ga_tanf_childcare_deduction(Variable):
         # close in age can file together and still have separate bills.
         # A need for care entered on the filer, or a bill on one of her
         # children, shows that each bill stands on the person cared for.
-        filer = person("is_tax_unit_head", year) & ~adult
         years = person("age", year)
+        # Infer parenthood only for teenagers. This is a modeling assumption.
+        filer = person("is_tax_unit_head", year) & ~adult & (years >= 13)
         filer_age = person.tax_unit.max(where(filer, years, -1))
-        filers_child = dependent & ~adult & (filer_age - years >= PARENT_AGE_GAP)
+        first = person("parent_1_id", year)
+        second = person("parent_2_id", year)
+        filer_first = person.tax_unit.sum(first * filer)
+        filer_second = person.tax_unit.sum(second * filer)
+        sibling = (
+            (first != 0) & ((first == filer_first) | (first == filer_second))
+        ) | ((second != 0) & ((second == filer_first) | (second == filer_second)))
+        reported_charge = reports_childcare_charge(person, year)
+        free_care = reported_charge & (charges == 0)
+        filers_child = (
+            dependent
+            & ~adult
+            & (filer_age - years >= PARENT_AGE_GAP)
+            & ~sibling
+            & ~free_care
+        )
         filing_with_child = (
             filer
             & ~person("is_incapable_of_self_care", year)
@@ -53,7 +69,7 @@ class ga_tanf_childcare_deduction(Variable):
         )
         claimed_child = (
             person("claimed_as_dependent_on_another_return", year)
-            & reports_childcare_charge(person, year)
+            & reported_charge
             & (charges > 0)
             & ~person("is_parent", year)
             & ~filing_with_child
