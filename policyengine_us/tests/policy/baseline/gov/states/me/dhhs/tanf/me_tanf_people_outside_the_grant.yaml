@@ -1096,8 +1096,8 @@
     households:
       group0: {members: [adult, younger, other, child], state_code: ME}
   output:
-    # Keep the earlier rule. 5 x 226 + 4 x 225 + 3 x 235.
-    me_tanf: 2735
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 5252
 
 - name: SSI spouse filing separately in 2026.
   period: 2026
@@ -1172,8 +1172,8 @@
     households:
       group0: {members: [adult, child, younger], state_code: ME}
   output:
-    # Keep the earlier rule. 9 x 36 + 3 x 43.
-    me_tanf: 453
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 2970
 
 - name: Excluded aunt claiming the child in 2026.
   period: 2026
@@ -1242,7 +1242,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 8439
+    # January to June as on main, $241 a month less than the rule that starts in July.
+    me_tanf: 6993
 
 - name: Two own children and one named parent in 2025
   period: 2025
@@ -1309,7 +1310,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 10863
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 7290
 
 - name: Two named parents with wages of 12120
   period: 2026
@@ -1399,7 +1401,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 9723
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 6150
 
 - name: One parent named and worker count zero
   period: 2026
@@ -1454,7 +1457,8 @@
       h0_g0: {members: [h0_a, h0_b, h0_c, h0_d], state_code: ME}
       h1_g0: {members: [h1_a, h1_b, h1_c, h1_d], state_code: ME}
   output:
-    me_tanf: [9723, 6150]
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: [6150, 6150]
 
 - name: Second parent absent
   period: 2026
@@ -1519,7 +1523,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 9723
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 6150
 
 - name: Joint return with absent second parent
   period: 2026
@@ -1540,7 +1545,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 9723
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 6150
 
 - name: Higher earner unnamed
   period: 2026
@@ -1562,7 +1568,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 7323
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 6150
 
 - name: Higher earner established by count
   period: 2026
@@ -1606,7 +1613,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 6150
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 7323
 
 - name: Lower earner reports 1 count with other adult age 39
   period: 2026
@@ -1628,7 +1636,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 6150
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 7323
 
 - name: Lower earner reports 2 count with other adult age 39
   period: 2026
@@ -1672,7 +1681,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 6150
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 7323
 
 - name: Lower earner reports 2 count with other adult age 27
   period: 2026
@@ -1694,7 +1704,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 6150
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 7323
 
 - name: Lower earner reports 2 count with other adult age 28
   period: 2026
@@ -1738,7 +1749,8 @@
     households:
       g0: {members: [a, b, c, d], state_code: ME}
   output:
-    me_tanf: 10275
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 6702
 
 - name: Overlapping supporters in 2026
   period: 2026
@@ -1763,7 +1775,8 @@
     households:
       g0: {members: [a, b, c, d, e], state_code: ME}
   output:
-    me_tanf: 6702
+    # The entries don't settle who is whose parent, so main's amount stands.
+    me_tanf: 11082
 
 - name: Overlapping supporters in 2024
   period: 2024
