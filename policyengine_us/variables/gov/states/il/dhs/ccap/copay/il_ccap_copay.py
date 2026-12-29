@@ -25,12 +25,15 @@ class il_ccap_copay(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.il.dhs.ccap
         income = (
-            yearly_amount(
-                spm_unit,
-                period,
-                parameters,
-                "il_ccap_countable_income",
-                il_ccap_annual_countable_income,
+            np.round(
+                yearly_amount(
+                    spm_unit,
+                    period,
+                    parameters,
+                    "il_ccap_countable_income",
+                    il_ccap_annual_countable_income,
+                ),
+                2,
             )
             / MONTHS_IN_YEAR
         )

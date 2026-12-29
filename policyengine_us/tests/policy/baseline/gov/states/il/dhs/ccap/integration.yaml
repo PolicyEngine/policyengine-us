@@ -1486,3 +1486,248 @@
       home0: {members: [claimer0, parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
   output:
     il_ccap: 0
+
+- name: Fee at $2469 monthly with pension and interest
+  period: 2025
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 27627.98, taxable_private_pension_income: 1000.01, taxable_interest_income: 1000.01}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 5262
+
+- name: Fee at $2469 monthly with pension and interest
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 27627.98, taxable_private_pension_income: 1000.01, taxable_interest_income: 1000.01}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 10698
+
+- name: Fee at $2645 monthly with pension and interest
+  period: 2025
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 29739.98, taxable_private_pension_income: 1000.01, taxable_interest_income: 1000.01}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 5046
+
+- name: Fee at $2645 monthly with pension and interest
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 29739.98, taxable_private_pension_income: 1000.01, taxable_interest_income: 1000.01}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 10290
+
+- name: Fee at $2706 monthly with pension and interest
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 30471.98, taxable_private_pension_income: 1000.01, taxable_interest_income: 1000.01}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 10074
+
+- name: Fee at $2821 monthly with pension and interest
+  period: 2025
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 31851.96, taxable_private_pension_income: 1000.02, taxable_interest_income: 1000.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 4818
+
+- name: Fee at $2821 monthly with pension and interest
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 31851.96, taxable_private_pension_income: 1000.02, taxable_interest_income: 1000.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 9846
+
+- name: Fee at $2886 monthly with pension and interest
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32631.96, taxable_private_pension_income: 1000.02, taxable_interest_income: 1000.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 9606
+
+- name: Fee at $2886 monthly with pension and interest beside an unrelated applicant
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32631.96, taxable_private_pension_income: 1000.02, taxable_interest_income: 1000.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+      parent1: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 40000}
+      child1: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 10800, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+      return1_1: {members: [parent1, child1]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+      unit1: {members: [parent1, child1]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+      home1: {members: [parent1, child1], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: [9606, 8106]
+
+- name: Fee at $2469 monthly with support paid
+  period: 2025
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32768.02, child_support_expense: 3140.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 5262
+
+- name: Fee at $2469 monthly with support paid
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32768.02, child_support_expense: 3140.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 10698
+
+- name: Fee at $2645 monthly with support paid
+  period: 2025
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32768.02, child_support_expense: 1028.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 5046
+
+- name: Fee at $2645 monthly with support paid
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32768.02, child_support_expense: 1028.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 10290
+
+- name: Fee at $2706 monthly with support paid
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32768.02, child_support_expense: 296.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 10074
+
+- name: Fee with $32631.95 of wages plus pension and interest
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32631.95, taxable_private_pension_income: 1000.02, taxable_interest_income: 1000.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 9846
+
+- name: Fee with $32631.97 of wages plus pension and interest
+  period: 2026
+  input:
+    people:
+      parent0: {age: 35, person_id: 1, is_tax_unit_head_or_spouse: true, is_tax_unit_dependent: false, employment_income: 32631.97, taxable_private_pension_income: 1000.02, taxable_interest_income: 1000.02}
+      child0: {age: 1, person_id: 8, is_tax_unit_head_or_spouse: false, is_tax_unit_dependent: true, childcare_provider_type_group: DCC_SACC, childcare_hours_per_day: 8, childcare_attending_days_per_month: 20, pre_subsidy_childcare_expenses: 12000, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      return0_1: {members: [parent0, child0]}
+    spm_units:
+      unit0: {members: [parent0, child0]}
+    households:
+      home0: {members: [parent0, child0], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    il_ccap: 9606
