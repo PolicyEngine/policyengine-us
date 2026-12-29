@@ -86,3 +86,155 @@
   output:
     # 5,000 + 20,000 + 5,000 - 8,000
     ga_retirement_exclusion: 22_000
+
+- name: Georgia moves only the identified owner's S corporation income to Schedule 1 line 13
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      identified:
+        age: 66
+        employment_income: 50_000
+        s_corp_income: 30_000
+        passive_partnership_s_corp_income: 30_000
+        ga_s_corp_income_without_material_participation: 30_000
+      unstated:
+        age: 66
+        employment_income: 50_000
+        s_corp_income: 30_000
+        passive_partnership_s_corp_income: 30_000
+    tax_units:
+      first:
+        members: [identified]
+      second:
+        members: [unstated]
+    households:
+      home_1:
+        members: [identified]
+        state_code: GA
+      home_2:
+        members: [unstated]
+        state_code: GA
+  output:
+    ga_retirement_exclusion: [35_000, 5_000]
+    # Subtract each exclusion and the $12,000 deduction from $80,000.
+    ga_taxable_income: [33_000, 63_000]
+    # 5.19% of taxable income before credits.
+    ga_income_tax_before_non_refundable_credits: [1_712.70, 3_269.70]
+
+- name: Georgia counts S corporation income on line 13 only once without wages
+  period: 2025
+  input:
+    state_code: GA
+    age: 66
+    s_corp_income: 30_000
+    ga_s_corp_income_without_material_participation: 30_000
+  output:
+    ga_retirement_exclusion_countable_earned_income: 0
+    ga_retirement_exclusion_person: 30_000
+
+- name: Passive partnership income does not identify active S corporation income for line 13
+  period: 2025
+  input:
+    state_code: GA
+    age: 66
+    employment_income: 50_000
+    partnership_income: 30_000
+    s_corp_income: 30_000
+    passive_partnership_s_corp_income: 30_000
+  output:
+    ga_retirement_exclusion_person: 5_000
+
+- name: Explicitly unstated Georgia participation matches omission
+  period: 2025
+  input:
+    state_code: GA
+    age: 66
+    employment_income: 50_000
+    s_corp_income: 30_000
+    passive_partnership_s_corp_income: 30_000
+    ga_s_corp_income_without_material_participation: -1
+  output:
+    ga_retirement_exclusion: 5_000
+
+- name: Participation by either spouse keeps S corporation income on line 2
+  period: 2025
+  input:
+    state_code: GA
+    age: 66
+    employment_income: 50_000
+    s_corp_income: 30_000
+    passive_partnership_s_corp_income: 30_000
+    ga_s_corp_income_without_material_participation: 0
+  output:
+    ga_retirement_exclusion_person: 5_000
+
+- name: Georgia applies the 2023 earned cap before adding line 13
+  period: 2023
+  input:
+    state_code: GA
+    age: 66
+    employment_income: 50_000
+    s_corp_income: 30_000
+    passive_partnership_s_corp_income: 30_000
+    ga_s_corp_income_without_material_participation: 30_000
+  output:
+    ga_retirement_exclusion: 34_000
+
+- name: Each spouse must support their own line 13 amount
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 66
+        s_corp_income: 30_000
+        ga_s_corp_income_without_material_participation: 12_000
+      spouse:
+        age: 66
+        s_corp_income: 10_000
+        partnership_income: 20_000
+        ga_s_corp_income_without_material_participation: 12_000
+    tax_units:
+      couple:
+        members: [owner, spouse]
+    households:
+      home:
+        members: [owner, spouse]
+        state_code: GA
+  output:
+    ga_retirement_exclusion_person: [17_000, 5_000]
+
+- name: A partnership loss reduces earned income separately from Georgia line 13
+  period: 2025
+  input:
+    state_code: GA
+    age: 66
+    partnership_income: -10_000
+    s_corp_income: 30_000
+    rental_income: -2_000
+    ga_s_corp_income_without_material_participation: 30_000
+  output:
+    # Earned loss floors at zero, other sources net to $30,000 - $2,000.
+    ga_retirement_exclusion_person: 28_000
+
+- name: Georgia ignores an entry excluded from combined business income
+  period: 2025
+  input:
+    state_code: GA
+    age: 66
+    employment_income: 50_000
+    s_corp_income: 30_000
+    partnership_s_corp_income: 0
+    ga_s_corp_income_without_material_participation: 30_000
+  output:
+    ga_retirement_exclusion_person: 5_000
+
+- name: Georgia leaves the 2026 earned classification unchanged
+  period: 2026
+  input:
+    state_code: GA
+    age: 66
+    s_corp_income: 30_000
+    ga_s_corp_income_without_material_participation: 30_000
+  output:
+    ga_retirement_exclusion_person: 5_000

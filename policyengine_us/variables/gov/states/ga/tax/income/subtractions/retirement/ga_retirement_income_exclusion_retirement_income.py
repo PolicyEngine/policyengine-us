@@ -29,7 +29,9 @@ class ga_retirement_income_exclusion_retirement_income(Variable):
         military_exclusion = person("ga_military_retirement_exclusion_person", period)
         remaining_military_pay = max_(0, military_pay - military_exclusion)
         other_retirement_income = (
-            add(person, period, p.sources) + remaining_military_pay
+            add(person, period, p.sources)
+            + remaining_military_pay
+            + person("ga_retirement_exclusion_line_13_s_corp_income", period)
         )
         countable_other_retirement_income = max_(0, other_retirement_income)
         return countable_earned_income + countable_other_retirement_income
