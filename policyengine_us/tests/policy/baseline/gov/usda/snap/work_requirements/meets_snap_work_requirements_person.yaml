@@ -298,3 +298,31 @@
     people:
       parent_1: {meets_snap_work_requirements_person: {2026-01: true}}
       parent_2: {meets_snap_work_requirements_person: {2026-01: true}}
+
+- name: Only an Arkansas grandmother who joins TEA gets the TANF work exemption
+  period: 2026
+  input:
+    people:
+      outside: {age: 58, person_id: 1}
+      child1: {age: 15, person_id: 2, parent_1_id: 8, parent_2_id: 9}
+      inside: {age: 58, person_id: 11}
+      child2: {age: 15, person_id: 12, parent_1_id: 18, parent_2_id: 19}
+    tax_units:
+      family1: {members: [outside, child1]}
+      family2: {members: [inside, child2]}
+    marital_units:
+      g1: {members: [outside]}
+      c1: {members: [child1]}
+      g2: {members: [inside]}
+      c2: {members: [child2]}
+    spm_units:
+      family1: {members: [outside, child1], ar_tea_caretaker_relative_joins: false}
+      family2: {members: [inside, child2], ar_tea_caretaker_relative_joins: true}
+    households:
+      home1: {members: [outside, child1], state_code: AR}
+      home2: {members: [inside, child2], state_code: AR}
+  output:
+    ar_tea_unit_member:
+      2026-01: [false, true, true, true]
+    # 20 CAR 502-524(c). Only the child qualifies in the first family.
+    snap: [3600, 6600]

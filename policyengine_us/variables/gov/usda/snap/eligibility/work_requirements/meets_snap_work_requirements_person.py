@@ -34,8 +34,11 @@ def follows_tanf_work_rule(person, period, parameters):
         child & person("is_tax_unit_dependent", year)
     )
     parent = claims_child | is_parent_of_child_in_spm_unit(person, year, child)
+    # 20 CAR 502-524(c) exempts a caretaker who opts out of the TEA unit.
+    in_ar = person.household("state_code_str", period) == "AR"
     return (
         person.spm_unit("is_tanf_recipient_paid_or_withheld", year)
+        & (~in_ar | person("ar_tea_unit_member", period))
         & person.marital_unit.any(parent)
         & ~person("is_tanf_work_requirement_noncompliant", period)
     )
@@ -48,6 +51,9 @@ class meets_snap_work_requirements_person(Variable):
     definition_period = MONTH
     reference = (
         "https://www.fns.usda.gov/snap/work-requirements",
+        "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(b)(1)(iii)",
+        # 20 CAR 502-524(c).
+        "https://webftp.blr.arkansas.gov/Home/FTPDocument?path=CAR%2FParts%2F20CARpt502.pdf",
         "https://www.ecfr.gov/current/title-7/section-273.7#p-273.7(f)(1)",
         "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(b)",
         "https://www.ecfr.gov/current/title-7/section-273.24#p-273.24(c)(4)",
