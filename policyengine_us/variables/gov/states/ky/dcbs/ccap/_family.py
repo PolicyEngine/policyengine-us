@@ -171,12 +171,15 @@ def parents(person, period, role, child):
     evidence = person.household.any(positive) | household_has_parent_ids(person, year)
     answered = reported(person, "own_children_in_household", year) & evidence
     blank = ~answered & ~reported(person, "is_parent", year)
+    # A child may name only the other parent. Keep the claiming filer
+    # possible even when two caregivers are known on other returns.
+    claimant = tax.any(open_child) & ~tax.any(identified)
+    separate = ~tax.any(child) & (family_count(person, period, identified) < 2)
     possible = (
         (role == 0)
         & filer
-        & ~tax.any(child)
+        & (claimant | separate)
         & ~claims_parent
-        & (family_count(person, period, identified) < 2)
         & blank
         # A blank filer cannot rely on a spouse who declined this month.
         & ~tax.any(filer & (role == 2))
