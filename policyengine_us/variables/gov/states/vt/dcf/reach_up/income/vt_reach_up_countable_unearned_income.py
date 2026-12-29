@@ -8,10 +8,17 @@ def _cents(values):
     return where((cents / 100).astype(values.dtype) == values, cents, scaled)
 
 
+def _whole_cents(values):
+    # A sum of float32 components can differ from the stored image of a cent.
+    return np.rint(values.astype(np.float64) * 100)
+
+
 def _annual_unearned_cents(spm_unit, period, parameters):
     # Keep twelfths of a cent until the monthly grant has been calculated.
     person = spm_unit.members
-    support = spm_unit.sum(_cents(person("child_support_received", period.this_year)))
+    support = spm_unit.sum(
+        _whole_cents(person("child_support_received", period.this_year))
+    )
     if has_input_for_period(spm_unit.simulation, "tanf_gross_unearned_income", period):
         gross = (
             spm_unit.sum(_cents(person("tanf_gross_unearned_income", period)))
@@ -24,7 +31,7 @@ def _annual_unearned_cents(spm_unit, period, parameters):
             if source == "child_support_received":
                 gross += support
             else:
-                gross += spm_unit.sum(_cents(person(source, period.this_year)))
+                gross += spm_unit.sum(_whole_cents(person(source, period.this_year)))
     # 33 V.S.A. § 1103(a)(4) limits the disregard to support received.
     p = parameters(period).gov.states.vt.dcf.reach_up.income.deductions
     return max_(gross - min_(support, p.child_support * 100 * MONTHS_IN_YEAR), 0)

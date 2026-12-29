@@ -2,7 +2,74 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_countable_unearned_income import (
     _annual_unearned_cents,
     _cents,
+    _whole_cents,
 )
+from policyengine_us.variables.household.demographic.geographic.county.county_enum import (
+    County,
+)
+
+
+def _annual_needs_cents(spm_unit, period, p):
+    allowances = (
+        "vt_reach_up_basic_needs_allowance",
+        "vt_reach_up_housing_allowance",
+        "vt_reach_up_special_housing_allowance",
+    )
+    if any(
+        has_input_for_period(spm_unit.simulation, name, period) for name in allowances
+    ):
+        return (
+            _cents(spm_unit("vt_reach_up_basic_needs_allowance", period))
+            + _cents(spm_unit("vt_reach_up_housing_allowance", period))
+            + _cents(spm_unit("vt_reach_up_special_housing_allowance", period))
+        ) * MONTHS_IN_YEAR
+
+    year = period.this_year
+    person = spm_unit.members
+    costs = spm_unit.sum(_whole_cents(person("pre_subsidy_rent", year)))
+    costs += spm_unit.sum(_whole_cents(person("real_estate_taxes", year)))
+    for source in (
+        "homeowners_association_fees",
+        "mortgage_payments",
+        "homeowners_insurance",
+    ):
+        costs += _whole_cents(spm_unit(source, year))
+
+    county = spm_unit.household("county", year)
+    limit = where(
+        county == County.CHITTENDEN_COUNTY_VT,
+        p.housing.chittenden,
+        p.housing.non_chittenden,
+    )
+    housing = limit * 100 * MONTHS_IN_YEAR
+    special = min_(max_(costs - housing, 0), p.special_housing * 100 * MONTHS_IN_YEAR)
+    basic = _whole_cents(spm_unit("vt_reach_up_basic_needs_allowance", period))
+    return basic * MONTHS_IN_YEAR + min_(costs, housing) + special
+
+
+def _annual_earned_cents(spm_unit, period, parameters):
+    simulation = spm_unit.simulation
+    if has_input_for_period(simulation, "vt_reach_up_countable_earned_income", period):
+        return (
+            _cents(spm_unit("vt_reach_up_countable_earned_income", period))
+            * MONTHS_IN_YEAR
+        )
+
+    person = spm_unit.members
+    earnings = _whole_cents(
+        person("vt_reach_up_countable_earned_income_person", period)
+    )
+    if has_input_for_period(simulation, "vt_reach_up_dependent_care_deduction", period):
+        care = (
+            _cents(spm_unit("vt_reach_up_dependent_care_deduction", period))
+            * MONTHS_IN_YEAR
+        )
+    else:
+        p = parameters(period).gov.states.vt.dcf.reach_up.income.deductions
+        participants = spm_unit.sum(person("is_tax_unit_head_or_spouse", period))
+        expenses = spm_unit.sum(_whole_cents(person("care_expenses", period.this_year)))
+        care = min_(expenses, participants * p.dependent_care * 100 * MONTHS_IN_YEAR)
+    return max_(spm_unit.sum(earnings) * MONTHS_IN_YEAR - care, 0)
 
 
 def _grant(spm_unit, period, parameters):
@@ -10,22 +77,22 @@ def _grant(spm_unit, period, parameters):
     # and a year's income divided across twelve months stay exact.
     simulation = spm_unit.simulation
     if has_input_for_period(simulation, "vt_reach_up_payment_standard", period):
-        standard = _cents(spm_unit("vt_reach_up_payment_standard", period)) * 1_000
+        standard = (
+            _cents(spm_unit("vt_reach_up_payment_standard", period))
+            * 1_000
+            * MONTHS_IN_YEAR
+        )
     else:
         p = parameters(period).gov.states.vt.dcf.reach_up.allowance
-        needs = (
-            _cents(spm_unit("vt_reach_up_basic_needs_allowance", period))
-            + _cents(spm_unit("vt_reach_up_housing_allowance", period))
-            + _cents(spm_unit("vt_reach_up_special_housing_allowance", period))
-        )
-        standard = needs * (p.ratable_reduction * 1_000)
+        needs = _annual_needs_cents(spm_unit, period, p)
+        standard = needs * np.rint(p.ratable_reduction * 1_000)
 
     if has_input_for_period(simulation, "vt_reach_up_countable_income", period):
         income = (
             _cents(spm_unit("vt_reach_up_countable_income", period)) * MONTHS_IN_YEAR
         )
     else:
-        earned = _cents(spm_unit("vt_reach_up_countable_earned_income", period))
+        earned = _annual_earned_cents(spm_unit, period, parameters)
         if has_input_for_period(
             simulation, "vt_reach_up_countable_unearned_income", period
         ):
@@ -35,9 +102,10 @@ def _grant(spm_unit, period, parameters):
             )
         else:
             unearned = _annual_unearned_cents(spm_unit, period, parameters)
-        income = earned * MONTHS_IN_YEAR + unearned
-    grant = standard * MONTHS_IN_YEAR - max_(income, 0) * 1_000
-    return max_(grant, 0) / (100 * 1_000 * MONTHS_IN_YEAR)
+        income = earned + unearned
+    grant = standard - max_(income, 0) * 1_000
+    # Remove noise from monthly inputs below the spacing of exact grants.
+    return np.round(max_(grant, 0) / (100 * 1_000 * MONTHS_IN_YEAR), 8)
 
 
 class vt_reach_up_before_minimum(Variable):
