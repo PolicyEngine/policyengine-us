@@ -1,6 +1,9 @@
 description: Missouri limits individual resources to this amount under the Supplemental Nursing Care program.
 values:
   2011-01-01: 999.99
+  # Missouri's FY 2018 DSS budget reports $2,000 for nursing care.
+  # RSMo § 208.010.2(7) allows resources "not to exceed" this amount.
+  2017-07-01: 2_000
   2018-07-01: 3_000
   2019-07-01: 4_000
   2020-07-01: 5_000

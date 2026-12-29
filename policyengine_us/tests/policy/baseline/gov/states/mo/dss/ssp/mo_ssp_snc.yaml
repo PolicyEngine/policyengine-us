@@ -117,7 +117,7 @@
     mo_ssp_living_arrangement: RCF_LEVEL_I
     mo_snc_facility_base_charge: 1200
   output:
-    # At the inclusive limit, min($200, $156) + $50 = $206.
+    # $999.99 is below $2,000, so min($1,200 - $1,000, $156) + $50 = $206.
     mo_ssp: 206
 
 - name: Individual one cent above $999.99 in 2018-06
@@ -130,8 +130,9 @@
     mo_ssp_living_arrangement: RCF_LEVEL_I
     mo_snc_facility_base_charge: 1200
   output:
-    # Resources exceed $999.99 by $0.01, so no grant.
-    mo_ssp: 0
+    # $1,000 is within the $2,000 limit. Social Security is $12,000 / 12.
+    # min($1,200 - $1,000, $156) + $50 = $206.
+    mo_ssp: 206
 
 - name: Individual at $3000 in 2018-07
   period: 2018-07
@@ -685,4 +686,151 @@
       two: {members: [spouse], state_code: MO}
   output:
     # $7,000 exceeds both individual limits.
+    mo_ssp: [0, 0]
+
+- name: Individual with $1500 in 2017-06
+  period: 2017-06
+  input:
+    state_code: {2017: MO}
+    age: {2017: 71}
+    social_security: {2017: 12000}
+    ssi_countable_resources: {2017: 1500}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    mo_ssp: 0
+
+- name: Individual with $1500 in 2017-07
+  period: 2017-07
+  input:
+    state_code: {2017: MO}
+    age: {2017: 71}
+    social_security: {2017: 12000}
+    ssi_countable_resources: {2017: 1500}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    mo_ssp: 206
+
+- name: Individual with $1500 in 2018-06
+  period: 2018-06
+  input:
+    state_code: {2018: MO}
+    age: {2018: 71}
+    social_security: {2018: 12000}
+    ssi_countable_resources: {2018: 1500}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    mo_ssp: 206
+
+- name: Individual with $1500 in 2018-07
+  period: 2018-07
+  input:
+    state_code: {2018: MO}
+    age: {2018: 71}
+    social_security: {2018: 12000}
+    ssi_countable_resources: {2018: 1500}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    mo_ssp: 206
+
+- name: Individual with $1999.99 in 2017-07
+  period: 2017-07
+  input:
+    state_code: {2017: MO}
+    age: {2017: 71}
+    social_security: {2017: 12000}
+    ssi_countable_resources: {2017: 1999.99}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    mo_ssp: 206
+
+- name: Individual with $2000 in 2017-07
+  period: 2017-07
+  input:
+    state_code: {2017: MO}
+    age: {2017: 71}
+    social_security: {2017: 12000}
+    ssi_countable_resources: {2017: 2000}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    mo_ssp: 206
+
+- name: Individual with $2000.01 in 2017-07
+  period: 2017-07
+  input:
+    state_code: {2017: MO}
+    age: {2017: 71}
+    social_security: {2017: 12000}
+    ssi_countable_resources: {2017: 2000.01}
+    mo_ssp_living_arrangement: RCF_LEVEL_I
+    mo_snc_facility_base_charge: 1200
+  output:
+    mo_ssp: 0
+
+- name: Couple with $3999.99 in combined resources in 2017-07
+  period: 2017-07
+  input:
+    people:
+      resident:
+        age: {2017: 71}
+        social_security: {2017: 12000}
+        ssi_countable_resources: {2017: 1500}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1200
+      spouse:
+        age: {2017: 70}
+        social_security: {2017: 12000}
+        ssi_countable_resources: {2017: 2499.99}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: {2017: MO}}
+  output:
+    mo_ssp: [206, 0]
+
+- name: Couple with $4000 in combined resources in 2017-07
+  period: 2017-07
+  input:
+    people:
+      resident:
+        age: {2017: 71}
+        social_security: {2017: 12000}
+        ssi_countable_resources: {2017: 1500}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1200
+      spouse:
+        age: {2017: 70}
+        social_security: {2017: 12000}
+        ssi_countable_resources: {2017: 2500}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: {2017: MO}}
+  output:
+    mo_ssp: [206, 0]
+
+- name: Couple with $4000.01 in combined resources in 2017-07
+  period: 2017-07
+  input:
+    people:
+      resident:
+        age: {2017: 71}
+        social_security: {2017: 12000}
+        ssi_countable_resources: {2017: 1500}
+        mo_ssp_living_arrangement: RCF_LEVEL_I
+        mo_snc_facility_base_charge: 1200
+      spouse:
+        age: {2017: 70}
+        social_security: {2017: 12000}
+        ssi_countable_resources: {2017: 2500.01}
+    marital_units:
+      couple: {members: [resident, spouse]}
+    households:
+      home: {members: [resident, spouse], state_code: {2017: MO}}
+  output:
     mo_ssp: [0, 0]

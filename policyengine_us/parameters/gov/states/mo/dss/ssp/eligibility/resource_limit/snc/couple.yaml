@@ -1,6 +1,9 @@
 description: Missouri limits couple resources to this amount under the Supplemental Nursing Care program.
 values:
   2011-01-01: 2_000
+  # The FY 2018 DSS nursing care budget reports the $2,000 individual
+  # limit. RSMo § 208.010.2(7) sets the corresponding couple limit.
+  2017-07-01: 4_000
   2018-07-01: 6_000
   2019-07-01: 8_000
   2020-07-01: 10_000
