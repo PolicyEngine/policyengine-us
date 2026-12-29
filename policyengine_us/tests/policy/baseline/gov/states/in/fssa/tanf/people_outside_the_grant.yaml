@@ -526,3 +526,122 @@
   output:
     # At 17, $513 - ($600 - $90 - $248) = $251. At 18 and 19 no wages count.
     in_tanf: [251, 513, 513]
+
+- name: A stepparent deducts support and alimony once
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h3_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h3_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 416}
+      h3_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h3_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h4_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h4_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 638}
+      h4_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h4_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h8_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h8_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 600}, alimony_expense: {2026: 600}, tanf_gross_earned_income: 638}
+      h8_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h8_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      h3_couple: {members: [h3_mother, h3_adult]}
+      h3_child: {members: [h3_child]}
+      h3_sibling: {members: [h3_sibling]}
+      h4_couple: {members: [h4_mother, h4_adult]}
+      h4_child: {members: [h4_child]}
+      h4_sibling: {members: [h4_sibling]}
+      h8_couple: {members: [h8_mother, h8_adult]}
+      h8_child: {members: [h8_child]}
+      h8_sibling: {members: [h8_sibling]}
+    tax_units:
+      h3_return: {members: [h3_mother, h3_adult, h3_child, h3_sibling]}
+      h4_return: {members: [h4_mother, h4_adult, h4_child, h4_sibling]}
+      h8_return: {members: [h8_mother, h8_adult, h8_child, h8_sibling]}
+    spm_units:
+      h3_family: {members: [h3_mother, h3_adult, h3_child, h3_sibling]}
+      h4_family: {members: [h4_mother, h4_adult, h4_child, h4_sibling]}
+      h8_family: {members: [h8_mother, h8_adult, h8_child, h8_sibling]}
+    households:
+      h3_home: {members: [h3_mother, h3_adult, h3_child, h3_sibling], state_code: {2026: IN}}
+      h4_home: {members: [h4_mother, h4_adult, h4_child, h4_sibling], state_code: {2026: IN}}
+      h8_home: {members: [h8_mother, h8_adult, h8_child, h8_sibling], state_code: {2026: IN}}
+  output:
+    # $638 - $90 - $248 - $100 = $200. At $416 no income remains.
+    in_tanf: [513, 313, 313]
+
+- name: Stepparent wages one cent below and above the allowance
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h5_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h5_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 437.99}
+      h5_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h5_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h6_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h6_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 438}
+      h6_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h6_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+      h7_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h7_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, child_support_expense: {2026: 1200}, tanf_gross_earned_income: 438.01}
+      h7_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h7_sibling: {age: {2026: 7}, person_id: {2026: 4}, parent_1_id: {2026: 1}}
+    marital_units:
+      h5_couple: {members: [h5_mother, h5_adult]}
+      h5_child: {members: [h5_child]}
+      h5_sibling: {members: [h5_sibling]}
+      h6_couple: {members: [h6_mother, h6_adult]}
+      h6_child: {members: [h6_child]}
+      h6_sibling: {members: [h6_sibling]}
+      h7_couple: {members: [h7_mother, h7_adult]}
+      h7_child: {members: [h7_child]}
+      h7_sibling: {members: [h7_sibling]}
+    tax_units:
+      h5_return: {members: [h5_mother, h5_adult, h5_child, h5_sibling]}
+      h6_return: {members: [h6_mother, h6_adult, h6_child, h6_sibling]}
+      h7_return: {members: [h7_mother, h7_adult, h7_child, h7_sibling]}
+    spm_units:
+      h5_family: {members: [h5_mother, h5_adult, h5_child, h5_sibling]}
+      h6_family: {members: [h6_mother, h6_adult, h6_child, h6_sibling]}
+      h7_family: {members: [h7_mother, h7_adult, h7_child, h7_sibling]}
+    households:
+      h5_home: {members: [h5_mother, h5_adult, h5_child, h5_sibling], state_code: {2026: IN}}
+      h6_home: {members: [h6_mother, h6_adult, h6_child, h6_sibling], state_code: {2026: IN}}
+      h7_home: {members: [h7_mother, h7_adult, h7_child, h7_sibling], state_code: {2026: IN}}
+  output:
+    # $90 + $248 + $100 = $438. Only the last cent counts.
+    in_tanf: [513, 513, 512.99]
+
+- name: A stepparent can include a separate child but not a common one
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      h9_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h9_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h9_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h9_sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+      h10_mother: {age: {2026: 30}, person_id: {2026: 1}}
+      h10_adult: {age: {2026: 32}, person_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 600}
+      h10_child: {age: {2026: 4}, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+      h10_sibling: {age: {2026: 8}, person_id: {2026: 4}, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}, immigration_status: {2026: UNDOCUMENTED}}
+    marital_units:
+      h9_couple: {members: [h9_mother, h9_adult]}
+      h9_child: {members: [h9_child]}
+      h9_sibling: {members: [h9_sibling]}
+      h10_couple: {members: [h10_mother, h10_adult]}
+      h10_child: {members: [h10_child]}
+      h10_sibling: {members: [h10_sibling]}
+    tax_units:
+      h9_return: {members: [h9_mother, h9_adult, h9_child, h9_sibling]}
+      h10_return: {members: [h10_mother, h10_adult, h10_child, h10_sibling]}
+    spm_units:
+      h9_family: {members: [h9_mother, h9_adult, h9_child, h9_sibling]}
+      h10_family: {members: [h10_mother, h10_adult, h10_child, h10_sibling]}
+    households:
+      h9_home: {members: [h9_mother, h9_adult, h9_child, h9_sibling], state_code: {2026: IN}}
+      h10_home: {members: [h10_mother, h10_adult, h10_child, h10_sibling], state_code: {2026: IN}}
+  output:
+    # $409 - ($600 - $90 - $409 or $248) gives $308 or $147.
+    in_tanf: [308, 147]

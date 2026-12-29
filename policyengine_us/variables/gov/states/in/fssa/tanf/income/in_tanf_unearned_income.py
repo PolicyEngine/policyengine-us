@@ -66,7 +66,9 @@ class in_tanf_unearned_income(Variable):
             & ~person.spm_unit.any(parent)
         )
         # FSSA 3450.45.05: a stepparent, the spouse of a participating parent.
-        stepparent = outside & ~minor & person.marital_unit.any(parent & participating)
+        stepparent = (
+            outside & ~minor & ~parent & person.marital_unit.any(parent & participating)
+        )
         children = linked_child_count(person, year, child)
         unlinked = child & without_ids
         remaining = max_(person("own_children_in_household", year) - linked, 0)
@@ -76,11 +78,27 @@ class in_tanf_unearned_income(Variable):
         # Count only a nonparticipating spouse with no income, never oneself.
         dependent = outside & (earned <= 0) & (unearned <= 0)
         spouse = person.marital_unit.sum(dependent) > dependent
-        size = 1 + children + spouse
+        # Section 3450.45.05 excludes common children and has no spouse
+        # allowance. Section 3450.45.10.05 covers natural parents instead.
+        marriage = person.marital_unit.reference_entity.members_entity_id
+        common = (
+            child & (first >= 0) & (second >= 0) & (marriage[first] == marriage[second])
+        )
+        separate = children - linked_child_count(person, year, common)
+        size = where(stepparent, 1 + separate, 1 + children + spouse)
         grant = p.amount_of_assistance
         allowance = grant.amount[min_(size, grant.max_table_size)]
         extra = max_(size - grant.max_table_size, 0)
         allowance = allowance + extra * grant.additional_member_amount
-        deemed = max_(after_expense + unearned - allowance, 0)
+        paid = person("child_support_expense", year).astype(np.float64) + person(
+            "alimony_expense", year
+        ).astype(np.float64)
+        deemed = max_(
+            after_expense
+            + unearned
+            - allowance
+            - where(stepparent, paid / MONTHS_IN_YEAR, 0),
+            0,
+        )
         counts = (outside & parent) | presumed | stepparent
         return own + spm_unit.sum(where(counts, deemed, 0))
