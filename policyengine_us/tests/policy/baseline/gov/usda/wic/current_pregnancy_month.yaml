@@ -837,9 +837,12 @@
     households:
       household: {members: [mother, child], state_code: OR}
   output:
+    wic_category:
+      2026-02: [PREGNANT, INFANT]
+      2026-08: [POSTPARTUM, INFANT]
+      2026-09: [NONE, INFANT]
     people:
       mother:
-        wic_category: {2026-02: PREGNANT, 2026-08: POSTPARTUM, 2026-09: NONE}
         wic: {2026-08: 76.75, 2026-09: 0}
 
 - name: A repeated nine leaves July as the last postpartum month
@@ -859,9 +862,12 @@
     households:
       household: {members: [mother, child], state_code: OR}
   output:
+    wic_category:
+      2026-02: [POSTPARTUM, INFANT]
+      2026-07: [POSTPARTUM, INFANT]
+      2026-08: [NONE, INFANT]
     people:
       mother:
-        wic_category: {2026-02: POSTPARTUM, 2026-07: POSTPARTUM, 2026-08: NONE}
         wic: {2026-08: 0}
 
 - name: Only the woman with positive months loses the annual count
