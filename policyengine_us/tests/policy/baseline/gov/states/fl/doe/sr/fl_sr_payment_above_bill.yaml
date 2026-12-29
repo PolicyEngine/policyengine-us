@@ -206,8 +206,8 @@
 # leaves $5,148 above it unless the same type shares a unit bill. At $43,200
 # the one copay is $1,728, leaving $900 + $2,028.48 - $1,728 = $1,200.48.
 # At $24,000 the copay is waived. The SPM reads only the regular unit total
-# plus separate after-school costs. A sibling charge alone caps household
-# credit at $300 even though the SPM deducts $6,048 from the $6,600 total.
+# plus separate after-school costs. $6,600 - $300 leaves $6,300 available.
+# Credit $28 x 18 x 12 = $6,048, leaving $6,600 - $6,048 = $552.
 
 - name: Only the older sibling reports a charge.
   period: 2026
@@ -228,8 +228,8 @@
   output:
     fl_sr: 6048
     fl_sr_payment_above_bill: 0
-    household_child_care_subsidies: 300
-    childcare_expenses: 0
+    household_child_care_subsidies: 6048
+    childcare_expenses: 552
     spm_unit_capped_work_childcare_expenses: 552
 
 - name: An after-school bill stands alone.
@@ -785,7 +785,8 @@
   output:
     fl_sr: [6048, 6048, 6048, 6048, 6048, 6048, 6048, 6048, 6048, 6048, 8076.48, 8076.48, 8076.48, 8076.48, 8173.44, 8173.44, 6348.48, 8076.48]
     fl_sr_payment_above_bill: [0, 6048, 6048, 2268, 0, 0, 0, 2748, 6048, 6048, 5148, 6048, 5148, 6048, 5148, 0, 5148, 6048]
-    household_child_care_subsidies: [300, 0, 0, 3780, 6048, 6048, 6048, 3300, 0, 0, 2928.48, 2028.48, 2928.48, 2028.48, 3025.44, 8173.44, 1200.48, 2028.48]
+    # The first family has $6,600 - $300 available for $28 x 18 x 12 of care.
+    household_child_care_subsidies: [6048, 0, 0, 3780, 6048, 6048, 6048, 3300, 0, 0, 2928.48, 2028.48, 2928.48, 2028.48, 3025.44, 8173.44, 1200.48, 2028.48]
 
 - name: Direct subsidies with no modeled payments cover separate bills in two families.
   period: 2026

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    annual_charge_cents,
+)
 from policyengine_us.variables.gov.states.fl.doe.sr.fl_sr import (
     fl_sr_scheduled_reimbursement,
 )
@@ -46,12 +49,16 @@ class fl_sr_payment_above_bill(Variable):
         attending_charge = where(attending, charge, 0)
         scheduled = fl_sr_scheduled_reimbursement(spm_unit, period)
         covered = spm_unit.sum(min_(attending_charge, scheduled))
-        unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
+        unit_bill = annual_charge_cents(
+            spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        )
         if np.any(unit_bill > 0):
             reported = reports_childcare_charge(person, year)
             missing = spm_unit.any(attending & ~reported)
-            other = spm_unit.sum(where(reported & ~attending, charge, 0))
+            annual = annual_charge_cents(person("pre_subsidy_childcare_expenses", year))
+            other = spm_unit.sum(where(reported & ~attending, annual, 0))
             available = where(unit_bill >= other, unit_bill - other, unit_bill)
+            available = available / (100 * MONTHS_IN_YEAR)
             # A unit total with complete charges identifies provider types,
             # but cannot distinguish providers within one type.
             provider = person("fl_sr_provider_type", period)
