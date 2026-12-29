@@ -19,10 +19,7 @@ def taxable_ss_magi_amount(tax_unit, period, parameters):
     income_sources_without_ss.append("tax_exempt_interest_income")
     gross_income = 0
     person = tax_unit.members
-    on_return = ~person("is_tax_unit_dependent", period) & (
-        person("is_related_to_head_or_spouse", period)
-        | person("is_tax_unit_head_or_spouse", period)
-    )
+    on_return = on_federal_return(person, period)
     for source in income_sources_without_ss:
         # Add positive values only - losses are deducted later.
         gross_income += on_return * max_(0, add(person, period, [source]))
