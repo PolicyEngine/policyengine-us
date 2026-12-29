@@ -8,15 +8,40 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
+def _entered_or(person, name, year, default):
+    """A yearly entry, or ``default`` for people without one of their own.
+
+    An entry for one person stores false for everybody without one.
+    """
+    value = person(name, year)
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, year):
+        return value
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    entered = []
+    for row in ((situation or {}).get("people") or {}).values():
+        entry = row.get(name)
+        if isinstance(entry, dict):
+            entry = entry.get(str(year), entry.get(year.start.year))
+        entered.append(entry is not None)
+    # Without an entry on any row, the values were set for everybody.
+    if not any(entered) or person.count % len(entered):
+        return value
+    return where(np.tile(entered, person.count // len(entered)), value, default)
+
+
 def student_earnings_status(person, year, p):
     """Return pupils with an exclusion and pupils with unresolved residence."""
     age = person("age", year)
     under_limit = age < p.dependent_student_age_limit
-    pupil = (
-        under_limit
-        & (person("is_in_k12_school", year) | person("is_in_secondary_school", year))
-        & person("is_full_time_student", year)
-    )
+    # The defaults are those of the two variables without any entry.
+    school_age = (age >= 5) & (age <= 17)
+    in_k12 = _entered_or(person, "is_in_k12_school", year, school_age)
+    in_college = person("is_full_time_college_student", year)
+    full_time = _entered_or(person, "is_full_time_student", year, in_k12 | in_college)
+    pupil = under_limit & (in_k12 | person("is_in_secondary_school", year)) & full_time
     status = person("nh_ccap_specified_relative_status", year)
     unknown = status == status.possible_values.UNKNOWN
     relative = status == status.possible_values.LIVES_WITH_RELATIVE

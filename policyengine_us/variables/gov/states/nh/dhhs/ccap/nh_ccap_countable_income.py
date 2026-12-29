@@ -55,7 +55,19 @@ def monthly_income_and_override(spm_unit, period, parameters):
         or {}
     )
     units = situation.get("spm_units", {})
-    entries = [str(period) in unit.get(name, {}) for unit in units.values()]
+    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+        simulation, "default_input_period", None
+    )
+
+    def entered(value):
+        # An entry without a period is for the default one.
+        dated = value if isinstance(value, dict) else {default: value}
+        return any(
+            amount is not None and (key is None or to_period(key).contains(period))
+            for key, amount in dated.items()
+        )
+
+    entries = [entered(unit.get(name)) for unit in units.values()]
     if any(entries) and not all(entries) and spm_unit.count % len(entries) == 0:
         supplied = np.tile(entries, spm_unit.count // len(entries))
         computed = calculated_income(spm_unit, period, parameters)
