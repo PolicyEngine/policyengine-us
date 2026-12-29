@@ -13,20 +13,33 @@ def reaches_regular_limit(traditional, roth, regular_limit):
     return cents >= np.rint(regular_limit * 100)
 
 
+def _room_per_dollar(room, amount):
+    """The share of an amount that the room covers, also below one dollar."""
+    asked = amount > 0
+    return where(asked, room / where(asked, amount, 1), 1)
+
+
 def elective_deferral_scales(
     person, period, parameters, allowance, *, use_actual=False
 ):
     """Calculate the shared, pretax and Roth scales."""
     t401 = max_(person("traditional_401k_contributions_desired", period), 0)
     t403 = max_(person("traditional_403b_contributions_desired", period), 0)
-    r401 = max_(person("roth_401k_contributions_desired", period), 0)
-    r403 = max_(person("roth_403b_contributions_desired", period), 0)
+    r401 = np.zeros_like(t401)
+    r403 = np.zeros_like(t403)
+    if period.start.year >= 2006:
+        # P.L. 107-16 §617(f) starts designated Roth deferrals in 2006.
+        r401 = max_(person("roth_401k_contributions_desired", period), 0)
+        r403 = max_(person("roth_403b_contributions_desired", period), 0)
     limit = person("elective_deferral_limit", period)
+    # Deferrals to the person's own self-employed plan use the same yearly limit.
+    reported = max_(person("self_employed_pension_elective_deferrals", period), 0)
+    limit = max_(limit - reported, 0)
     shared = supplied_amount(person, "elective_deferral_contribution_scale", period)
     if shared is None:
         # Only 403(b) deferrals can use the long-service increase.
-        combined = (limit + allowance) / max_((t401 + r401) + (t403 + r403), 1)
-        shared = min_(min_(combined, limit / max_(t401 + r401, 1)), 1)
+        combined = _room_per_dollar(limit + allowance, (t401 + r401) + (t403 + r403))
+        shared = min_(min_(combined, _room_per_dollar(limit, t401 + r401)), 1)
 
     # Both coverage flags are false before the Roth requirement starts.
     covered_401 = person("k401_roth_catch_up_required", period)
@@ -34,13 +47,13 @@ def elective_deferral_scales(
     capped_401 = where(covered_401, t401, 0)
     capped_403 = where(covered_403, t403, 0)
     p = parameters(period).gov.irs.gross_income.retirement_contributions
-    regular = getattr(p.limit, "401k")
+    regular = max_(getattr(p.limit, "401k") - reported, 0)
     pretax_limit = regular + where(covered_403, allowance, 0)
     pretax = min_(
         shared,
         min_(
-            pretax_limit / max_(capped_401 + capped_403, 1),
-            regular / max_(capped_401, 1),
+            _room_per_dollar(pretax_limit, capped_401 + capped_403),
+            _room_per_dollar(regular, capped_401),
         ),
     )
 

@@ -364,11 +364,13 @@
     state_code: IL
     county: COOK_COUNTY_IL
   output:
-    # 61,629 - 6,771 - 600 - 300 + 817 = 54,775 = 350% of 15,650.
-    il_hbwd_income_eligible: {"2025-06": false}
-    il_hbwd_eligible: {"2025-06": false}
-    medicaid: 0
-    il_hbwd_premium: {"2025-06": 0}
+    # 61,629.01 - 6,771 - 600 - 300 + 817 = 54,775.01.
+    # Whole monthly dollars = 4,564 <= 54,775 / 12, so coverage
+    # matches equality. 53,958.01 / 12 earns a $106 premium, 817 / 12 adds $0.
+    il_hbwd_income_eligible: {"2025-06": true}
+    il_hbwd_eligible: {"2025-06": true}
+    medicaid: 22956.58
+    il_hbwd_premium: {"2025-06": 106}
 
 - name: Blind worker at the HBWD limit one cent below
   period: 2025
@@ -383,7 +385,7 @@
     state_code: IL
     county: COOK_COUNTY_IL
   output:
-    # 61,629 - 6,771 - 600 - 300 + 817 = 54,775 = 350% of 15,650.
+    # 61,628.99 - 6,771 - 600 - 300 + 817 = 54,774.99, or $4,564 whole monthly.
     il_hbwd_income_eligible: {"2025-06": true}
     il_hbwd_eligible: {"2025-06": true}
     medicaid: 22956.58
@@ -436,11 +438,148 @@
       unit1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
       unit2: {members: [p2], state_code: IL, county: COOK_COUNTY_IL}
   output:
-    # 61,629 - 6,771 - 600 - 300 + 817 = 54,775 = 350% of 15,650.
-    il_hbwd_income_eligible: {"2025-06": [true, false, true]}
-    il_hbwd_eligible: {"2025-06": [true, false, true]}
-    medicaid: [22956.58, 0, 22956.58]
-    il_hbwd_premium: {"2025-06": [106, 0, 106]}
+    # 61,629.01 - 6,771 - 600 - 300 + 817 = 54,775.01 for p1.
+    # All three budgets drop to $4,564 <= $54,775 / 12, with identical
+    # coverage and $106 for $4,251–4,500 earned plus $0 for the dividends.
+    il_hbwd_income_eligible: {"2025-06": [true, true, true]}
+    il_hbwd_eligible: {"2025-06": [true, true, true]}
+    medicaid: [22956.58, 22956.58, 22956.58]
+    il_hbwd_premium: {"2025-06": [106, 106, 106]}
+
+- name: Whole monthly dollars at the annual guideline and the first excluded dollar
+  period: 2025
+  input:
+    people:
+      p0: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55674.99}
+      p1: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55675}
+      p2: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55675.01}
+      p3: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55679.99}
+      p4: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55680}
+      p5: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55680.01}
+    tax_units:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+    families:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+    spm_units:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+      u5: {members: [p5]}
+    households:
+      u0: {members: [p0], state_code: IL, county: COOK_COUNTY_IL}
+      u1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
+      u2: {members: [p2], state_code: IL, county: COOK_COUNTY_IL}
+      u3: {members: [p3], state_code: IL, county: COOK_COUNTY_IL}
+      u4: {members: [p4], state_code: IL, county: COOK_COUNTY_IL}
+      u5: {members: [p5], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # Subtract $600 + $300. The first four budgets drop to $4,564,
+    # the last two to $4,565. Covered workers pay $113 x 12.
+    il_hbwd_income_eligible: {"2025-06": [true, true, true, true, false, false]}
+    il_hbwd_eligible: {"2025-06": [true, true, true, true, false, false]}
+    il_hbwd_premium: [1356, 1356, 1356, 1356, 0, 0]
+
+- name: A dependent child's wages, a spouse's wages and a child's dividends in separate homes
+  period: 2025
+  input:
+    people:
+      p0: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 46500}
+      p1: {age: 15, is_tax_unit_dependent: true, employment_income: 30000}
+      p2: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 46500}
+      p3: {age: 40, is_tax_unit_spouse: true, employment_income: 30000}
+      p4: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 46500}
+      p5: {age: 15, is_tax_unit_dependent: true, dividend_income: 30000}
+    tax_units:
+      u0: {members: [p0, p1]}
+      u1: {members: [p2, p3]}
+      u2: {members: [p4, p5]}
+    families:
+      u0: {members: [p0, p1]}
+      u1: {members: [p2, p3]}
+      u2: {members: [p4, p5]}
+    spm_units:
+      u0: {members: [p0, p1], spm_unit_fpg: 21150}
+      u1: {members: [p2, p3], spm_unit_fpg: 21150}
+      u2: {members: [p4, p5], spm_unit_fpg: 21150}
+    households:
+      u0: {members: [p0, p1], state_code: IL, county: COOK_COUNTY_IL}
+      u1: {members: [p2, p3], state_code: IL, county: COOK_COUNTY_IL}
+      u2: {members: [p4, p5], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # ($46,500 - $900) / 12 = $3,800. Only the child's wages are
+    # omitted. $6,300 exceeds $21,150 x 3.5 / 12 = $6,168.75.
+    il_hbwd_countable_income: {"2025-06": [3800, 6300, 6300]}
+    il_hbwd_eligible: {"2025-06": [true, false, false, false, false, false]}
+    il_hbwd_premium: [1128, 0, 0, 0, 0, 0]
+
+- name: Monthly unit entries at the first excluded dollar with a zero and a blank
+  period: 2025
+  input:
+    people:
+      p0: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55680}
+      p1: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55680}
+      p2: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55680}
+      p3: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55680}
+      p4: {age: 40, is_blind: true, immigration_status: CITIZEN, ssi: 0, il_aabd_expense_exemption_person: 0, employment_income: 55680}
+    tax_units:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+    families:
+      u0: {members: [p0]}
+      u1: {members: [p1]}
+      u2: {members: [p2]}
+      u3: {members: [p3]}
+      u4: {members: [p4]}
+    spm_units:
+      u0: {members: [p0], il_hbwd_countable_income: {"2025-06": 4564.99}}
+      u1: {members: [p1], il_hbwd_countable_income: {"2025-06": 4565}}
+      u2: {members: [p2], il_hbwd_countable_income: {"2025-06": 4565.01}}
+      u3: {members: [p3], il_hbwd_countable_income: {"2025-06": 0}}
+      u4: {members: [p4]}
+    households:
+      u0: {members: [p0], state_code: IL, county: COOK_COUNTY_IL}
+      u1: {members: [p1], state_code: IL, county: COOK_COUNTY_IL}
+      u2: {members: [p2], state_code: IL, county: COOK_COUNTY_IL}
+      u3: {members: [p3], state_code: IL, county: COOK_COUNTY_IL}
+      u4: {members: [p4], state_code: IL, county: COOK_COUNTY_IL}
+  output:
+    # Unanswered rows and months retain ($55,680 - $900) / 12 = $4,565.
+    il_hbwd_income_eligible:
+      "2025-06": [true, false, false, true, false]
+      "2025-07": [false, false, false, false, false]
+
+- name: A dependent worker counts their own wages when applying
+  period: 2025
+  input:
+    people:
+      parent: {age: 40, is_blind: true, employment_income: 46500, il_aabd_expense_exemption_person: 0}
+      worker: {age: 17, is_disabled: true, is_tax_unit_dependent: true, employment_income: 30900, il_aabd_expense_exemption_person: 0}
+    tax_units:
+      unit: {members: [parent, worker]}
+    families:
+      family: {members: [parent, worker]}
+    spm_units:
+      unit: {members: [parent, worker], spm_unit_fpg: 21150}
+    households:
+      home: {members: [parent, worker], state_code: IL}
+  output:
+    # The parent counts $3,800. The worker also counts ($30,900 - $900) / 12.
+    il_hbwd_income_eligible: {"2025-06": [true, false]}
 
 # Income of 24,492 is 156% of the 2025 guideline of 15,650, above the adult group's
 # limit. (40 - 20) / 2 uses 10 of the 25, and the other 15 comes off dividends for the

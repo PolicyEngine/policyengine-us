@@ -23,6 +23,10 @@ class nm_works_earned_income_deduction_person(Variable):
         spm_unit = person.spm_unit
         adult_count = add(spm_unit, period, ["is_tax_unit_head_or_spouse"])
 
+        pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
+        member_count = spm_unit.sum(person("nm_works_benefit_group_member", period))
+        adult_count = where(pregnancy_only, member_count, adult_count)
+
         # Flat deduction depends on single vs two-parent
         single_parent_flat = p.single_parent.amount
         two_parent_flat = p.two_parent.amount
