@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.local.ca.ala.ga._case import spouse_in_case
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
     parent_roles,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 
 
 def supported_by_calworks(person, period, parameters):
@@ -16,19 +19,39 @@ def supported_by_calworks(person, period, parameters):
     paid = person.spm_unit("takes_up_tanf_if_eligible", year) & (
         person.spm_unit("tanf", year) > 0
     )
-    # A supplied annual amount replaces the computed monthly schedule.
-    if not any(
+    grant = "ca_tanf_payable_grant"
+    annual_entry = any(
         has_input_for_period(person.simulation, name, year)
         for name in ("tanf", "tanf_if_takes_up", "ca_tanf")
-    ):
-        paid = paid & (person.spm_unit("ca_tanf_payable_grant", period) > 0)
-
-    # The assistance unit can also count an unrelated adult or older child.
-    limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    in_school = person("is_in_secondary_school", year)
-    child = person("age_in_month", period) < where(
-        in_school, limits.student, limits.non_student
     )
+    # A positive entered schedule identifies the paid months for this unit.
+    # Never fill its gaps with computed grants, even without an annual entry.
+    entered_total = np.zeros(person.count)
+    entered_payment = np.zeros(person.count, dtype=bool)
+    for month in year.get_subperiods(MONTH):
+        if has_input_for_period(person.simulation, grant, month):
+            amount = person.spm_unit(grant, month)
+            entered_total += amount
+            if month == period:
+                entered_payment = amount > 0
+    fallback = annual_entry or (person.spm_unit(grant, period) > 0)
+    paid = paid & where(entered_total > 0, entered_payment, fallback)
+
+    # 45 CFR 260.30. Secondary attendance implies full time unless
+    # this pupil answered false. Core fills other pupils' blanks with false.
+    limits = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
+    age = person("age_in_month", period)
+    in_school = person("is_in_secondary_school", year)
+    full_time = person("is_full_time_student", year)
+    if has_input_for_period(person.simulation, "is_full_time_student", year):
+        full_time = full_time | ~entered_by_person(person, "is_full_time_student", year)
+    adult = age >= limits.non_student
+    spouse = spouse_in_case(person, period)
+    adult_spouse = (spouse >= 0) & adult[spouse]
+    # The pupil is already one of the adults. A spouse cannot be the
+    # only other adult, but the pupil may still care for a younger child.
+    other_adult = person.spm_unit.sum(adult) > (1 + adult_spouse)
+    child = ~adult | ((age < limits.student) & in_school & full_time & other_adult)
     # When another adult lives here, the oldest filer is only a guess.
     # Parent IDs can establish the caretaker even with a housemate.
     _, _, _, possible_parent = parent_roles(person, year, parameters)

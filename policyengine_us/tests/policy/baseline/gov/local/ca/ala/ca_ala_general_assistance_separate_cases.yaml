@@ -935,3 +935,332 @@
     # 9-1-1.1. Eleven paid months leave January's $336.
     tanf: 10_230
     ca_ala_general_assistance: 336
+
+- name: Case 22, entered CalWORKs months take precedence only for the family reporting them
+  period: 2025
+  input:
+    people:
+      january_parent:
+        age: 45
+        person_id: 1
+      january_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      quarter_parent:
+        age: 45
+        person_id: 3
+      quarter_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      annual_parent:
+        age: 45
+        person_id: 5
+      annual_pupil:
+        age: 18
+        person_id: 6
+        parent_1_id: 5
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      zero_parent:
+        age: 45
+        person_id: 7
+      zero_pupil:
+        age: 18
+        person_id: 8
+        parent_1_id: 7
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      january:
+        members: [january_parent, january_pupil]
+        county_fips: "06001"
+        state_code: CA
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+        county_fips: "06001"
+        state_code: CA
+      annual:
+        members: [annual_parent, annual_pupil]
+        county_fips: "06001"
+        state_code: CA
+      zero:
+        members: [zero_parent, zero_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      january:
+        members: [january_parent, january_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+        ca_tanf_payable_grant:
+          2025-01: 930
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 2790
+        ca_tanf_payable_grant:
+          2025-01: 930
+          2025-02: 930
+          2025-03: 930
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+      annual:
+        members: [annual_parent, annual_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      zero:
+        members: [zero_parent, zero_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 0
+    tax_units:
+      january:
+        members: [january_parent, january_pupil]
+      quarter:
+        members: [quarter_parent, quarter_pupil]
+      annual:
+        members: [annual_parent, annual_pupil]
+      zero:
+        members: [zero_parent, zero_pupil]
+    marital_units:
+      january_parent:
+        members: [january_parent]
+      january_pupil:
+        members: [january_pupil]
+      quarter_parent:
+        members: [quarter_parent]
+      quarter_pupil:
+        members: [quarter_pupil]
+      annual_parent:
+        members: [annual_parent]
+      annual_pupil:
+        members: [annual_pupil]
+      zero_parent:
+        members: [zero_parent]
+      zero_pupil:
+        members: [zero_pupil]
+  output:
+    # 9-1-1.1. Two $336 cases for 11, 9, 0 (annual fallback) or 12 months.
+    ca_ala_general_assistance:
+      2025-01: [0, 0, 0, 672]
+      2025: [7_392, 6_048, 0, 8_064]
+
+- name: Case 23, an annual CalWORKs total alone cannot identify the paid months
+  period: 2025
+  input:
+    people:
+      annual_parent:
+        age: 45
+        person_id: 1
+      annual_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      annual:
+        members: [annual_parent, annual_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      annual:
+        members: [annual_parent, annual_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      annual:
+        members: [annual_parent, annual_pupil]
+    marital_units:
+      annual_parent:
+        members: [annual_parent]
+      annual_pupil:
+        members: [annual_pupil]
+  output:
+    ca_ala_general_assistance: 0
+
+- name: Case 24, the age extension requires full-time study and an adult besides a spouse
+  period: 2025
+  input:
+    people:
+      full_parent:
+        age: 45
+        person_id: 1
+      full_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+      part_parent:
+        age: 45
+        person_id: 3
+      part_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+      solo_pupil:
+        age: 18
+        person_id: 5
+        is_in_secondary_school: true
+        is_full_time_student: true
+      married_spouse:
+        age: 20
+        person_id: 6
+        is_full_time_student: false
+      married_pupil:
+        age: 18
+        person_id: 7
+        is_in_secondary_school: true
+        is_full_time_student: true
+    households:
+      full:
+        members: [full_parent, full_pupil]
+        county_fips: "06001"
+        state_code: CA
+      part:
+        members: [part_parent, part_pupil]
+        county_fips: "06001"
+        state_code: CA
+      solo:
+        members: [solo_pupil]
+        county_fips: "06001"
+        state_code: CA
+      married:
+        members: [married_spouse, married_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      full:
+        members: [full_parent, full_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      part:
+        members: [part_parent, part_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      solo:
+        members: [solo_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      married:
+        members: [married_spouse, married_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      full:
+        members: [full_parent, full_pupil]
+      part:
+        members: [part_parent, part_pupil]
+      solo:
+        members: [solo_pupil]
+      married:
+        members: [married_spouse, married_pupil]
+    marital_units:
+      full_parent:
+        members: [full_parent]
+      full_pupil:
+        members: [full_pupil]
+      part_parent:
+        members: [part_parent]
+      part_pupil:
+        members: [part_pupil]
+      solo:
+        members: [solo_pupil]
+      married:
+        members: [married_spouse, married_pupil]
+  output:
+    # 45 CFR 260.30 and GA 9-5-0.111. Twelve months at $0, 2 x $336,
+    # $336 or the joint $548 rate.
+    ca_ala_general_assistance: [0, 8_064, 4_032, 6_576]
+
+- name: Case 25, a missing full-time answer beside an explicit part-time pupil
+  period: 2025
+  input:
+    people:
+      inferred_parent:
+        age: 45
+        person_id: 1
+      inferred_pupil:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+      part_parent:
+        age: 45
+        person_id: 3
+      part_pupil:
+        age: 18
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: false
+    households:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+        county_fips: "06001"
+        state_code: CA
+      part:
+        members: [part_parent, part_pupil]
+        county_fips: "06001"
+        state_code: CA
+    spm_units:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+      part:
+        members: [part_parent, part_pupil]
+        takes_up_tanf_if_eligible: true
+        ca_tanf: 930
+    tax_units:
+      inferred:
+        members: [inferred_parent, inferred_pupil]
+      part:
+        members: [part_parent, part_pupil]
+    marital_units:
+      inferred_parent:
+        members: [inferred_parent]
+      inferred_pupil:
+        members: [inferred_pupil]
+      part_parent:
+        members: [part_parent]
+      part_pupil:
+        members: [part_pupil]
+  output:
+    # Only the second pair keeps both $336 cases for twelve months.
+    ca_ala_general_assistance: [0, 8_064]
