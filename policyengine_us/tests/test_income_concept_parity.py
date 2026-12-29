@@ -437,6 +437,10 @@ FORMULA_READS = {
     "free_school_meals": SCHOOL_MEAL_SHARE,
     "hi_oss": f"{OFFSET} and {RECEIPT}",
     "ia_ssa_federal": INCOME_TEST,
+    "id_tafi": (
+        "checks only whether the household entered id_tafi_grant_standard "
+        "itself and adds no income"
+    ),
     "id_aabd": (
         f"{OFFSET}, after its own business income rules, which it applies on a "
         "branch that keeps the Social Security inputs"
@@ -645,6 +649,7 @@ READS_BY_COMPUTED_NAME = {
     "id_aabd",
     "in_ssp_sapn",
     "ma_state_supplement",
+    "id_tafi",
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
     "me_tanf",
