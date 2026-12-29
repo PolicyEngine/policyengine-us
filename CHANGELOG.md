@@ -1,3 +1,41 @@
+## [2.295.8] - 2026-12-29
+
+### Fixed
+
+- Washington ECEAP and Birth to Three use named parents when family membership is settled, with separate care rules from July 2021 for preschool and July 2024 for toddlers. A preschooler in foster care without a grant beside $150,000 of caregiver income gains $11,309 a year in 2023, up from $0.
+  An omitted guardian can add up to $15,638 for preschool or $23,645 for a toddler, while counting another family’s TANF can cut a 2024 preschool place from $13,473.50 to $2,606.33 unless the applicant’s income is verified separately.
+  The named family’s income includes a parent’s railroad annuity and excludes positive railroad benefits issued to the child.
+- Connecticut Temporary Family Assistance now counts months entered for last year toward the six consecutive months in which an enrolled family can earn more than the poverty guideline. A family of three earning $2,500 a month and enrolled since October 2025 gets $2,701 for 2026 instead of $5,446. If aid began after June of last year, those months count only when pay is entered by month, because a yearly amount can include pay from before the aid.
+  If aid ends during the year, a family entered as enrolled now gets it again once its income is low enough for a new application. With $2,500 a month through July 2026 and no pay afterward, the annual amount rises from $5,446 to $10,021.
+- Arizona cash assistance now pays the full child-only standard without shelter costs, counts support from likely payees by their monthly reports, spreads the rest of the year's support over their other months, and withholds grants below $10 without ending eligibility, which SNAP, WIC, Head Start, school meals and Arizona energy aid still count. In 2026 a niece without rent receives $2,448 instead of $1,536 a year. With rent, $1,800 of annual support on a separately filing unmarried uncle raises her modeled grant from $648 to $2,448 because the model treats it as his own. If he receives it for her, enter it on the niece to retain $648. When another child lives there, enter that child's support on that child.
+- D.C. public assistance now requires full-time secondary school or equivalent training at age 18 and, before October 2013, expected graduation by 19. TANF excludes the income of nonparent dependents who fail this age test and do not otherwise qualify. For a part-time student living with an unrelated caretaker and no income, the January 2026 GAC grant falls from $504 to $0 per month ($6,048 to $0 at an annual rate).
+
+
+## [2.295.7] - 2026-12-29
+
+### Fixed
+
+- Apply a combined Colorado CollegeInvest limit based on the filers’ beneficiary count, raising the 2026 subtraction for a single filer paying $20,000 each for two beneficiaries from $26,200 to $40,000. Enter co_collegeinvest_contributions_over_limit when any beneficiary receives more than the annual limit. Each return uses its own total or the filers’ individual payments, excluding dependent payments and counting negative amounts as zero.
+- Corrected Kentucky K-TAP monthly eligibility, income exclusions and payment group size. In 2026 a parent with two children, $14,028 in wages and $10,000 in bank savings receives $442.20 for the year, up from $0. Before April 2023 a child of 16 or 17 counts unless `ky_ktap_has_left_school` says that the child left school without a diploma.
+- Montana TANF now excludes SSI recipients’ and foster children’s own earnings and unearned income while counting support collected for eligible children. A parent on SSI with a $3,600 annual pension now contributes $0 instead of $3,600 to annual countable income. Military retirement and survivor payments count for other members.
+
+  When a child names both resident adult parents and one claims the other, Montana TANF includes both. With $152 in monthly retired pay, their 2026 annual grant is $6,876. Support entered on a parent receiving SSI counts in full when a child can receive it. With one child on SSI and one without, $300 a month in support leaves $1,500 a year. Enter support on the child it belongs to if the child receives SSI or paid foster care.
+- North Dakota TANF applies separate grants and resource limits when parent IDs or own-child counts establish separate families in one home and the other entries settle each budget, raising 2026 aid for two parents with one child each from $14,100 to $17,736 a year. Land and cash count separately only when entries identify their owners. An old land report stops counting when household equity falls to $0 for a single return covering the whole home.
+- New Hampshire’s Child Care Scholarship excludes a full-time pupil’s wages under age 20 when a parent ID, a parent’s own-child count or the new residence entry shows the pupil lives with a specified relative.
+  For a parent earning $93,000 and a pupil earning $12,000, the 2026 award rises from $7,204.34 to $8,044.99.
+  Families with unresolved pupil earnings keep their previous result.
+  From 2024, the income limit and poverty guidelines change each July, and weekly fees change only above 100% and 138% of the guideline.
+  For a parent and child earning $21,600 with $6,240 in covered care, the 2026 scholarship falls from $6,240 to $6,110 because the family owes $5 a week through June.
+- Apply New Jersey’s $636 weekly unemployment maximum to claims starting in 2014. This reduces 26 full payments by up to $6,214 in 2014 and $260 for claims continuing into 2015. Limit estimated prior payments to weeks completed before January 1, counting from the Sunday of the week the claim began.
+- Used the hours and charge that a provider bills for each month to set Oregon Employment Related Day Care payments, with the rule's limits on payable hours and the full-time monthly rate for primary providers only. For an Area A preschooler billed 43 hours each month in 2026 with 215 hours authorized, $1,500 in monthly charges and a $10 copay, annual payments fall from $17,880 to $5,556.
+- Extended the self-employed retirement deduction to farm and partnership plans, applied separate limits where specified, and corrected its attribution for health insurance and qualified business income.
+
+  For 2026, sharing a $3,000 plan deduction between a $20,000 farm and a $20,000 service business changes ordinary QBI, which includes $20,000 of rent, from $38,587.05 to $37,087.05, and service QBI from $15,587.05 to $17,087.05. Sharing a $10,000 plan deduction across $40,000 of farm and $60,000 of service profits changes QBI from $40,000 and $50,000 to $36,000 and $54,000. Naming Schedule C alone keeps $40,000 and $50,000.
+- Leave a child's earnings out of Utah's Family Employment Program income tests or grant when the child's required activity or schooling qualifies, compare income with both limits in cents, and accept child support paid in a single month.
+- Fixed Nebraska ADC for Compact resident children starting in April 2024, the first month beginning after the March 9 federal change. A citizen parent and one such child with no income or assets now receive $4,167 instead of $0 for 2024. Whether Nebraska pays for part of March remains unconfirmed.
+- Correct Maine TANF income and child-only grants for families with SSI recipients, part-time pupils or rental losses. In 2026 a parent with a $200 monthly rental loss and a child receiving $300 a month in survivors benefits gets $5,889 a year instead of $8,289. The loss no longer reduces the child's income.
+
+
 ## [2.295.6] - 2026-12-29
 
 ### Fixed
