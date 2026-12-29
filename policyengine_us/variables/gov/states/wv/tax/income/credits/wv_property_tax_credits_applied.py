@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 
-# Credits are amounts in cents, so half a cent absorbs only binary rounding.
+# HEPTC can include fractions of a cent. The half-cent tolerance admits
+# $9.995 through $10 at the $10 refund threshold without rounding the credit.
+# In 2025, $410 - 4% of $10,000.10 gives $9.996 here and $10 using whole
+# dollars on IT-140 (2025 booklet, PDF page 18).
 CENT_TOLERANCE = 0.005
 
 
@@ -33,7 +36,8 @@ class wv_property_tax_credits_applied(Variable):
     reference = (
         "https://code.wvlegislature.gov/11-21-21/",
         "https://code.wvlegislature.gov/11-21-23/",
-        "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=27",
+        # PDF pages 18, 27
+        "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=18",
     )
     defined_for = StateCode.WV
 
