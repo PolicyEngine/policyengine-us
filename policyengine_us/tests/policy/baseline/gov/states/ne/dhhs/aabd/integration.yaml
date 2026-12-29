@@ -1165,7 +1165,7 @@
 
 # In assisted living subtract $994 for SSI, or subtract countable income
 # from $1,447. Retirement excludes $20, wages exclude $85 then count half.
-# An approved second member raises independent need to $887 + $349.
+# An approved second member raises independent need to $1,187 + $349.
 
 - name: Payable SSI not claimed
   period: 2026-01
@@ -1233,7 +1233,7 @@
     households:
       p3a: {members: [p3a, p3b], state_code: {2026: NE}}
   output:
-    ne_aabd: [242, 0]
+    ne_aabd: [542, 0]
 
 - name: Spouse with no income and available total unspecified
   period: 2026-01
@@ -1830,4 +1830,4 @@
       p28a: {members: [p28a], state_code: {2026: NE}}
       p29a: {members: [p29a], state_code: {2026: NE}}
   output:
-    ne_aabd: [0, 1447, 0, 0, 242, 0, 167, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 0, 0, 1447, 453, 453, 417, 367, 317, 267, 217, 167, 0, 453, 439.5, 389.5, 339.5, 289.5, 239.5, 189.5, 0, 453]
+    ne_aabd: [0, 1447, 0, 0, 542, 0, 167, 0, 0, 0, 0, 0, 0, 0, 117, 0, 0, 0, 0, 0, 1447, 453, 453, 417, 367, 317, 267, 217, 167, 0, 453, 439.5, 389.5, 339.5, 289.5, 239.5, 189.5, 0, 453]

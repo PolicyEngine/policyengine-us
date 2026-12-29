@@ -1,10 +1,13 @@
 description: Nebraska adds this amount per person beyond the independent living table for Aid to the Aged, Blind, or Disabled.
 values:
   2021-01-01: 222
+  2026-01-01: 327
 metadata:
   unit: currency-USD
   period: month
   label: Nebraska AABD additional person standard of need
   reference:
+    - title: Nebraska DHHS 477-000-044, ABD Standard of Need by unit size, 2026
+      href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS 469-000-211 AABD or SDP Standard of Need
       href: https://dhhs.ne.gov/Documents/469-000-211.pdf#page=1

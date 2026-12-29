@@ -1,7 +1,8 @@
 description: Nebraska provides this amount as the monthly standard of need for individuals in alternate living arrangements under the Aid to the Aged, Blind, or Disabled program.
 
-# DHHS 477-000-044 lists the January 2025 and 2026 rates on PDF page 1.
-# Title 469 cash guidance confirms the 2026 rates on PDF pages 3-4.
+# The August 2023 release gives the figures before and after LB 227.
+# The November release lists the January 2024 rates. Its comparison
+# column uses pre-LB 227 rates, so use August for the September change.
 LONG_TERM_CARE:
   2015-01-01: 50
   2017-01-01: 60
@@ -12,34 +13,44 @@ BOARD_AND_ROOM:
   2015-01-01: 737
   2017-01-01: 739
   2021-01-01: 798
+  2023-01-01: 918
   2023-09-01: 929
+  2024-01-01: 958
   2025-01-01: 982
   2026-01-01: 1_009
 ADULT_FAMILY_HOME:
   2015-01-01: 865
   2017-01-01: 867
   2021-01-01: 926
+  2023-01-01: 1_046
   2023-09-01: 1_057
+  2024-01-01: 1_086
   2025-01-01: 1_110
   2026-01-01: 1_137
 ASSISTED_LIVING_FACILITY:
   2015-01-01: 1_175
   2017-01-01: 1_177
   2021-01-01: 1_236
+  2023-01-01: 1_356
   2023-09-01: 1_367
+  2024-01-01: 1_396
   2025-01-01: 1_420
   2026-01-01: 1_447
 ASSISTED_LIVING_WAIVER:
   2015-01-01: 733
   2017-01-01: 735
   2021-01-01: 794
+  2023-01-01: 914
+  2024-01-01: 943
   2025-01-01: 967
   2026-01-01: 994
 GROUP_HOME_CHILDREN:
   2015-01-01: 801
   2017-01-01: 803
   2021-01-01: 862
+  2023-01-01: 982
   2023-09-01: 993
+  2024-01-01: 1_022
   2025-01-01: 1_046
   2026-01-01: 1_073
 INDEPENDENT:
@@ -55,6 +66,8 @@ metadata:
   breakdown:
     - ne_aabd_living_arrangement
   reference:
+    - title: Nebraska DHHS N-FOCUS November 2023 Interim Release, AABD Standard of Need Increases
+      href: https://dhhs.ne.gov/Documents/IR_23_Nov.pdf#page=4
     - title: Neb. Rev. Stat. 68-1006.01
       href: https://nebraskalegislature.gov/laws/statutes.php?statute=68-1006.01
     - title: Nebraska DHHS N-FOCUS August 2023 Major Release, AABD Standard of Need Increase

@@ -25,8 +25,8 @@
     ssi: [0, 0]
     ne_aabd_couple_rate_applies: [true, true]
     ne_aabd_eligible: [true, true]
-    # ($887 - ($7,200 / 12 - $20)) / 2 = $153.50 each.
-    ne_aabd: [153.5, 153.5]
+    # ($1,187 - ($7,200 / 12 - $20)) / 2 = $303.50 each.
+    ne_aabd: [303.5, 303.5]
 
 - name: A missing filing or sponsor entry blocks both joint shares
   period: 2026-01
@@ -46,4 +46,4 @@
     households:
       home: {members: [citizen, resident], state_code: {2026: NE}}
   output:
-    ne_aabd: {2026-01: [0, 0], 2026-02: [0, 0], 2026-03: [443.5, 443.5], 2026-04: [0, 0]}
+    ne_aabd: {2026-01: [0, 0], 2026-02: [0, 0], 2026-03: [593.5, 593.5], 2026-04: [0, 0]}

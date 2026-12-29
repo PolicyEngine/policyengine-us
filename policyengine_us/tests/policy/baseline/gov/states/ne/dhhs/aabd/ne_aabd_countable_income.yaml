@@ -91,7 +91,7 @@
   input:
     people:
       a: {age: 65, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 12001.33}}
-      b: {age: 66, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 10306.67}}
+      b: {age: 66, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 17506.67}}
     marital_units:
       pair: {members: [a, b]}
     tax_units:
@@ -101,7 +101,7 @@
     households:
       home: {members: [a, b], state_code: NE}
   output:
-    # 12 x (2 x $887 + $65 + $20) = $22,308.
+    # 12 x (2 x $1,187 + $65 + $20) = $29,508.
     ne_aabd_eligible: [false, false]
     ne_aabd: [0, 0]
 
@@ -111,7 +111,7 @@
   input:
     people:
       a: {age: 65, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 12001.33}}
-      b: {age: 66, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 10306.66}}
+      b: {age: 66, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 17506.66}}
     marital_units:
       pair: {members: [a, b]}
     tax_units:
@@ -121,7 +121,7 @@
     households:
       home: {members: [a, b], state_code: NE}
   output:
-    # 12 x (2 x $887 + $65 + $20) = $22,308.
+    # 12 x (2 x $1,187 + $65 + $20) = $29,508.
     ne_aabd_eligible: [true, true]
     ne_aabd: [0.0002083333, 0.0002083333]
 
@@ -131,7 +131,7 @@
   input:
     people:
       a: {age: 65, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 12001.33}}
-      b: {age: 66, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 10306.68}}
+      b: {age: 66, ssi: 0, ne_aabd_ssi_application_pending: true, employment_income: {2026: 17506.68}}
     marital_units:
       pair: {members: [a, b]}
     tax_units:
@@ -141,7 +141,7 @@
     households:
       home: {members: [a, b], state_code: NE}
   output:
-    # 12 x (2 x $887 + $65 + $20) = $22,308.
+    # 12 x (2 x $1,187 + $65 + $20) = $29,508.
     ne_aabd_eligible: [false, false]
     ne_aabd: [0, 0]
 
