@@ -40,3 +40,20 @@
   output:
     # The DCA rate of $970 a month would give 11_640 - 3_600 = 8_040.
     hud_max_subsidy: 10_800 - 3_600
+
+- name: Case 4, a Georgia family before the first DCA schedule uses HUD's published rent.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+    hud_ttp: 3_600
+  output:
+    ga_dca_payment_standard:
+      2024-01: 0
+      2024-12: 0
+    # HUD's fair market rent is $885 a month.
+    pha_payment_standard: 885 * 12
+    hud_max_subsidy: 885 * 12 - 3_600
