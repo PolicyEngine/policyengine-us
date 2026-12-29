@@ -1542,43 +1542,38 @@
 
 - name: Residential flags beside family placement with first parent custody in 2020-02
   period: 2020-02
-  input:
+  input: &residential_custody_2020
     people:
-      first: *group_flags
-      second: *entered_family
-      child1: *first_custody
+      first:
+        <<: *group_flags
+        person_id: {2020: 11}
+        age: {2020: 19}
+      second:
+        <<: *entered_family
+        person_id: {2020: 12}
+        age: {2020: 19}
+      child1:
+        <<: *first_custody
+        person_id: {2020: 13}
+        age: {2020: 1}
+        parent_1_id: {2020: 11}
+        parent_2_id: {2020: 12}
     households:
       home:
         members: [first, second, child1]
-        state_code: CA
+        state_code: {2020: CA}
   output:
     ca_la_infant_supplement: 900
 
 - name: Residential flags beside family placement with first parent custody in 2020-03
   period: 2020-03
-  input:
-    people:
-      first: *group_flags
-      second: *entered_family
-      child1: *first_custody
-    households:
-      home:
-        members: [first, second, child1]
-        state_code: CA
+  input: *residential_custody_2020
   output:
     ca_la_infant_supplement: 1_379
 
 - name: Residential flags beside family placement with first parent custody in 2020-04
   period: 2020-04
-  input:
-    people:
-      first: *group_flags
-      second: *entered_family
-      child1: *first_custody
-    households:
-      home:
-        members: [first, second, child1]
-        state_code: CA
+  input: *residential_custody_2020
   output:
     ca_la_infant_supplement: 1_379
 
