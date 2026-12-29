@@ -474,3 +474,155 @@
   output:
     ma_ccfa_family_size_in_month: {2026-01: 2}
     ma_ccfa: 9918.23
+
+- name: An arriving parent during continued enrollment versus a new or unconfirmed decision
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      protected_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      protected_child: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      protected_other:
+        age: 36
+        employment_income_before_lsr: 36000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: {2025: 0, 2026-12: 1}
+      renewal_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      renewal_child: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      renewal_other:
+        age: 36
+        employment_income_before_lsr: 36000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: {2025: 0, 2026-12: 1}
+      gap_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      gap_child: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      gap_other:
+        age: 36
+        employment_income_before_lsr: 54000
+        weekly_hours_worked_before_lsr: 30
+        own_children_in_household: {2025: 0, 2026-12: 1}
+      jobless_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      jobless_child: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      jobless_other:
+        age: 36
+        employment_income_before_lsr: 0
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: {2025: 0, 2026-12: 1}
+      early_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      early_child: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      early_other:
+        age: 36
+        employment_income_before_lsr: 0
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: {2025: 0, 2026-02: 1}
+      continued_worker: {age: 35, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30, own_children_in_household: 1}
+      continued_child: {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+      continued_other:
+        age: 36
+        employment_income_before_lsr: 0
+        weekly_hours_worked_before_lsr: 0
+        own_children_in_household: {2025: 0, 2026-02: 1}
+    tax_units:
+      protected:
+        members: [protected_worker, protected_child]
+      protected_other:
+        members: [protected_other]
+      renewal:
+        members: [renewal_worker, renewal_child]
+      renewal_other:
+        members: [renewal_other]
+      gap:
+        members: [gap_worker, gap_child]
+      gap_other:
+        members: [gap_other]
+      jobless:
+        members: [jobless_worker, jobless_child]
+      jobless_other:
+        members: [jobless_other]
+      early:
+        members: [early_worker, early_child]
+      early_other:
+        members: [early_other]
+      continued:
+        members: [continued_worker, continued_child]
+      continued_other:
+        members: [continued_other]
+    spm_units:
+      protected:
+        members: [protected_worker, protected_child, protected_other]
+        spm_unit_pre_subsidy_childcare_expenses: 13200
+        ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ma_ccfa_authorization_date: {2026-10: '2026-10-01', 2026-11: '2026-10-01', 2026-12: '2026-10-01'}
+      renewal:
+        members: [renewal_worker, renewal_child, renewal_other]
+        spm_unit_pre_subsidy_childcare_expenses: 13200
+        ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ma_ccfa_authorization_date: {2026-10: '2026-10-01', 2026-11: '2026-10-01', 2026-12: '2026-12-01'}
+      gap:
+        members: [gap_worker, gap_child, gap_other]
+        spm_unit_pre_subsidy_childcare_expenses: 13200
+        ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ma_ccfa_authorization_date: {2026-10: '2026-10-01', 2026-12: '2026-10-01'}
+      jobless:
+        members: [jobless_worker, jobless_child, jobless_other]
+        spm_unit_pre_subsidy_childcare_expenses: 13200
+        ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      early:
+        members: [early_worker, early_child, early_other]
+        spm_unit_pre_subsidy_childcare_expenses: 13200
+        ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      continued:
+        members: [continued_worker, continued_child, continued_other]
+        spm_unit_pre_subsidy_childcare_expenses: 13200
+        ma_ccfa_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+        ma_ccfa_authorization_date: {2026-01: '2026-01-01', 2026-02: '2026-01-01', 2026-03: '2026-01-01', 2026-04: '2026-01-01',
+          2026-05: '2026-01-01', 2026-06: '2026-01-01', 2026-07: '2026-01-01', 2026-08: '2026-01-01', 2026-09: '2026-01-01',
+          2026-10: '2026-01-01', 2026-11: '2026-01-01', 2026-12: '2026-01-01'}
+    households:
+      protected:
+        members: [protected_worker, protected_child, protected_other]
+        state_code: MA
+      renewal:
+        members: [renewal_worker, renewal_child, renewal_other]
+        state_code: MA
+      gap:
+        members: [gap_worker, gap_child, gap_other]
+        state_code: MA
+      jobless:
+        members: [jobless_worker, jobless_child, jobless_other]
+        state_code: MA
+      early:
+        members: [early_worker, early_child, early_other]
+        state_code: MA
+      continued:
+        members: [continued_worker, continued_child, continued_other]
+        state_code: MA
+  output:
+    ma_ccfa_activity_eligible:
+      2026-12: [true, true, true, false, false, true]
+    ma_ccfa_total_copay:
+      # Both continuing families retain the two-person chart after October:
+      # ($4,000 - $1,803) * 8.05% = $176.8585, including the February arrival.
+      # Fresh jobless cases use ($4,000 - $2,277) * 6.25% but fail activity.
+      2026-12: [176.8585, 490, 595, 107.6875, 107.6875, 176.8585]
+    ma_ccfa: [11048.72, 10735.58, 10630.58, 10125.58, 919.92, 11048.72]
+
+- name: An intervening decrease lowers the fee ceiling until renewal
+  period: 2026
+  input:
+    state_code: MA
+    ma_ccfa_enrolled: {2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    ma_ccfa_authorization_date:
+      2026-09: "2026-09-01"
+      2026-10: "2026-09-01"
+      2026-11: "2026-09-01"
+      2026-12: "2026-12-01"
+    ma_ccfa_copay_person: {2026-09: 200, 2026-10: 150, 2026-11: 250, 2026-12: 250}
+  output:
+    ma_ccfa_total_copay: {2026-09: 200, 2026-10: 150, 2026-11: 150, 2026-12: 250}

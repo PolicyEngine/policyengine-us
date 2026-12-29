@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_authorization_date import (
+    confirmed_months,
+)
 from policyengine_us.variables.gov.states.ma.eec.ccfa.ma_ccfa_countable_income_person import (
     applying_parents,
 )
@@ -40,4 +43,11 @@ class ma_ccfa_activity_eligible(Variable):
         # The input is family-level, so setting it asserts that every parent
         # is covered; it cannot express the one-parent parental leave rule.
         other_activity = spm_unit("meets_ccdf_activity_test", period.this_year)
-        return all_parents_eligible | homeless | other_activity
+        eligible = all_parents_eligible | homeless | other_activity
+        # Only a service need approved at this family's decision carries over.
+        elapsed = confirmed_months(spm_unit, period)
+        for offset in np.unique(elapsed[elapsed > 0]):
+            start = period.offset(-int(offset), MONTH)
+            approved = spm_unit("ma_ccfa_activity_eligible", start)
+            eligible |= (elapsed == offset) & approved
+        return eligible
