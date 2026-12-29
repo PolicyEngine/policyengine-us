@@ -351,6 +351,67 @@ gross income (AGI). Tax-unit membership alone does not determine dependent
 status; supply explicit roles or dependent status when constructing a household.
 The regular dividend appears on <a class="reference external" href="https://www.irs.gov/pub/irs-prior/f1040s1--2022.pdf#page=1">2022 Schedule 1, line
 8g</a>.</p>
+<section id="who-files-the-return">
+<h2>Who files the return<a class="headerlink" href="#who-files-the-return" title="Link to this heading">¶</a></h2>
+<p>For an annual 2026 calculation, enter <code class="docutils literal notranslate"><span class="pre">tax_unit_role_input</span></code> for <strong>every</strong>
+member and specify joint filing for spouses. Ages 18 and 17 could also
+describe siblings. With no wages, the couple reports 2 × $1,200 = $2,400.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">people</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">head</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="nv">18</span><span class="p p-Indicator">,</span><span class="nt"> tax_unit_role_input</span><span class="p">:</span><span class="w"> </span><span class="nv">HEAD</span><span class="p p-Indicator">,</span><span class="nt"> employment_income</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="nt">spouse</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="nv">17</span><span class="p p-Indicator">,</span><span class="nt"> tax_unit_role_input</span><span class="p">:</span><span class="w"> </span><span class="nv">SPOUSE</span><span class="p p-Indicator">,</span><span class="nt"> employment_income</span><span class="p">:</span><span class="w"> </span><span class="nv">0</span><span class="p p-Indicator">}</span>
+<span class="nt">tax_units</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">joint</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">members</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">head</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">spouse</span><span class="p p-Indicator">],</span><span class="nt"> filing_status</span><span class="p">:</span><span class="w"> </span><span class="nv">JOINT</span><span class="p p-Indicator">}</span>
+<span class="nt">households</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">home</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">members</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">head</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">spouse</span><span class="p p-Indicator">],</span><span class="nt"> state_code</span><span class="p">:</span><span class="w"> </span><span class="nv">AK</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<p>The same issue arises at 17 and 16. With $38,000 in wages, the spouses
+report $40,400 of joint AGI and neither has dependent income.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">people</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">head</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="nv">17</span><span class="p p-Indicator">,</span><span class="nt"> tax_unit_role_input</span><span class="p">:</span><span class="w"> </span><span class="nv">HEAD</span><span class="p p-Indicator">,</span><span class="nt"> employment_income</span><span class="p">:</span><span class="w"> </span><span class="nv">19000</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="nt">spouse</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="nv">16</span><span class="p p-Indicator">,</span><span class="nt"> tax_unit_role_input</span><span class="p">:</span><span class="w"> </span><span class="nv">SPOUSE</span><span class="p p-Indicator">,</span><span class="nt"> employment_income</span><span class="p">:</span><span class="w"> </span><span class="nv">19000</span><span class="p p-Indicator">}</span>
+<span class="nt">tax_units</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">joint</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">members</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">head</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">spouse</span><span class="p p-Indicator">],</span><span class="nt"> filing_status</span><span class="p">:</span><span class="w"> </span><span class="nv">JOINT</span><span class="p p-Indicator">}</span>
+<span class="nt">households</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">home</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">members</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">head</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">spouse</span><span class="p p-Indicator">],</span><span class="nt"> state_code</span><span class="p">:</span><span class="w"> </span><span class="nv">AK</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<p>For a supported unmarried partner who qualifies as a dependent, enter
+<code class="docutils literal notranslate"><span class="pre">HEAD</span></code> and <code class="docutils literal notranslate"><span class="pre">DEPENDENT</span></code> and omit joint filing. Without complete roles the
+usual defaults apply. Age alone cannot establish marriage.</p>
+<section id="an-adult-child-s-separate-return">
+<h3>An adult child’s separate return<a class="headerlink" href="#an-adult-child-s-separate-return" title="Link to this heading">¶</a></h3>
+<p>A nondisabled 25-year-old is past the qualifying child age in IRC 152(c)(3).
+In 2026, $4,200 of wages plus $1,000 and $200 gives $5,400, above the
+$5,300 qualifying relative limit in IRC 152(d)(1)(B) and
+<a class="reference external" href="https://www.irs.gov/pub/irs-drop/rp-25-32.pdf">Rev. Proc. 2025-32</a>.
+With support and relationship established, $4,099.99 of pay passes that
+income test. At $4,100 or more it fails. This limit does not apply to a
+qualifying child.</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">people</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">parent</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="nv">50</span><span class="p p-Indicator">,</span><span class="nt"> employment_income</span><span class="p">:</span><span class="w"> </span><span class="nv">73000</span><span class="p p-Indicator">,</span><span class="nt"> tax_unit_role_input</span><span class="p">:</span><span class="w"> </span><span class="nv">HEAD</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="nt">spouse</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="nv">50</span><span class="p p-Indicator">,</span><span class="nt"> tax_unit_role_input</span><span class="p">:</span><span class="w"> </span><span class="nv">SPOUSE</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="nt">adult</span><span class="p">:</span>
+<span class="w">    </span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">25</span>
+<span class="w">    </span><span class="nt">employment_income</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">4200</span>
+<span class="w">    </span><span class="nt">is_permanently_and_totally_disabled</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<span class="w">    </span><span class="nt">tax_unit_role_input</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">HEAD</span>
+<span class="nt">tax_units</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">parents</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">members</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">parent</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">spouse</span><span class="p p-Indicator">],</span><span class="nt"> filing_status</span><span class="p">:</span><span class="w"> </span><span class="nv">JOINT</span><span class="p p-Indicator">}</span>
+<span class="w">  </span><span class="nt">own</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">members</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">adult</span><span class="p p-Indicator">],</span><span class="nt"> filing_status</span><span class="p">:</span><span class="w"> </span><span class="nv">SINGLE</span><span class="p p-Indicator">}</span>
+<span class="nt">households</span><span class="p">:</span>
+<span class="w">  </span><span class="nt">home</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">{</span><span class="nt">members</span><span class="p">:</span><span class="w"> </span><span class="p p-Indicator">[</span><span class="nv">parent</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">spouse</span><span class="p p-Indicator">,</span><span class="w"> </span><span class="nv">adult</span><span class="p p-Indicator">],</span><span class="nt"> state_code</span><span class="p">:</span><span class="w"> </span><span class="nv">AK</span><span class="p p-Indicator">}</span>
+</pre></div>
+</div>
+<p>The parents report $75,400. The adult’s $16,100 single standard deduction
+leaves no taxable income. Entering the adult as a dependent instead would
+limit the deduction under IRC 63(c)(5) to $4,200 + $450 = $4,650,
+leaving $750 taxable at 10% and $75 of tax. It would also raise the parents’
+premium tax credit income from $75,400 to $80,800. Setting only
+<code class="docutils literal notranslate"><span class="pre">is_tax_unit_dependent:</span> <span class="pre">false</span></code> in their unit puts the adult’s income on
+their return. Supply the separate unit to keep the income on its own return.</p>
+</section>
+</section>
 <section id="who-receives-the-dividend">
 <h2>Who receives the dividend<a class="headerlink" href="#who-receives-the-dividend" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">ak_permanent_fund_dividend_eligible</span></code> applies the status test in <a class="reference external" href="https://www.akleg.gov/basis/statutes.asp#43.23.005">AS
@@ -429,9 +490,18 @@ For a child born in the qualifying year, no ID or an ID that matches nobody
 in the home leaves the child’s own result unchanged. This includes a parent
 living elsewhere, even if that parent appears in another household in the
 same calculation. With two linked parents, one must qualify. One linked
-parent who fails the tests rules out the baby only if nobody else aged 18
-or older in the home qualifies independently. Another qualifying adult
-could be the parent whose ID was omitted.</p>
+parent who fails the tests leaves open the possibility that another
+independently eligible adult in the home is the missing parent.</p>
+<p>For a qualifying-year birth, an eligible parent under 18 can also establish
+the link. Subtract children already linked to that parent from
+<code class="docutils literal notranslate"><span class="pre">own_children_in_household</span></code>. The remaining count must cover every other
+child under 18 in the home, excluding the parent and those linked children.
+Even a child with two parent IDs counts because one ID can name a
+stepparent. If two children could fill one place, the model cannot choose.
+Without a count, the teenager could be an uncle. The count cannot establish
+who adopted a child.
+Supply the missing parent ID to resolve ambiguity or identify a parent in
+another home. A nonresident parent’s eligibility remains unknown.</p>
 </section>
 <section id="foreign-born-adoptees">
 <h3>Foreign-born adoptees<a class="headerlink" href="#foreign-born-adoptees" title="Link to this heading">¶</a></h3>
@@ -483,6 +553,16 @@ place. To exclude both transfers from a controlled comparison, set
 <code class="docutils literal notranslate"><span class="pre">takes_up_ak_permanent_fund_dividend_if_eligible</span></code> to false or set both payments
 to zero, for <strong>every person</strong>. Overriding only tax-unit AGI leaves the underlying
 person income and benefit amounts unchanged.</p>
+<p>For a known nonapplicant, use this person input in a 2026 calculation:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">age</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">40</span>
+<span class="nt">employment_income</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">47000</span>
+<span class="nt">takes_up_ak_permanent_fund_dividend_if_eligible</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+</pre></div>
+</div>
+<p>Both payments are zero and gross income is $47,000. A blank answer could
+also describe an applicant, so it defaults to true. With the same wages
+that gives $48,200 in 2026 or $48,702 in 2024. A zero regular dividend
+alone still leaves $200 or $298.17 of relief, respectively.</p>
 <p>This complete situation retains Alaska residence while excluding both payments:</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">people</span><span class="p">:</span>
 <span class="w">  </span><span class="nt">person</span><span class="p">:</span>
@@ -775,6 +855,10 @@ supplied <code class="docutils literal notranslate"><span class="pre">medicaid_m
           <div class="toc-tree">
             <ul>
 <li><a class="reference internal" href="#">Alaska Permanent Fund Dividend in model comparisons</a><ul>
+<li><a class="reference internal" href="#who-files-the-return">Who files the return</a><ul>
+<li><a class="reference internal" href="#an-adult-child-s-separate-return">An adult child’s separate return</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#who-receives-the-dividend">Who receives the dividend</a><ul>
 <li><a class="reference internal" href="#children-under-one">Children under one</a></li>
 <li><a class="reference internal" href="#foreign-born-adoptees">Foreign-born adoptees</a></li>
