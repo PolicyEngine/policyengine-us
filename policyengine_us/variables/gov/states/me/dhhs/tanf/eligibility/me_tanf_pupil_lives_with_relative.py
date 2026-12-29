@@ -32,19 +32,20 @@ class me_tanf_pupil_lives_with_relative(Variable):
 
     def formula(person, period, parameters):
         has_relative = np.zeros(person.count, dtype=bool)
-        for _, relative, _ in pupil_links(person, period):
+        for _, relative, _, _ in pupil_links(person, period):
             has_relative |= relative
         return has_relative
 
 
 def pupil_links(person, period):
-    """Yield each co-member's relationship and the earlier eligibility proxy."""
+    """Yield the member, relative link, earlier eligibility proxy and spouse link."""
     age = person("age", period)
     eligible_status = person("is_citizen_or_legal_immigrant", period)
     filer = person("is_tax_unit_head_or_spouse", period)
     related = person("is_related_to_head_or_spouse", period)
     elder = person("is_parent_or_grandparent_of_filer_or_spouse", period)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
+    couple = person.marital_unit.reference_entity.members_entity_id
     parent_1, parent_2 = co_resident_parent_indices(person, period)
     without_ids = ~has_parent_ids(person, period)
     first = person("parent_1_id", period)
@@ -72,12 +73,12 @@ def pupil_links(person, period):
     covers_all = (remaining > 0) & (remaining >= possible_children)
     unnamed_children = max_(remaining, 1)
     known_parent = possible_parent(person, period) & (young_enough <= unnamed_children)
-    # NOTE: Somebody else that much older may be the parent of a pregnant pupil,
-    # or a partner. The entries can't tell, so the pupil counts as a child.
+    # Pregnancy alone cannot establish a link to an ineligible adult.
     is_pregnant = person("is_pregnant", period)
     for member in group_member_indices(person.spm_unit):
         other = (member >= 0) & (member != rows) & (home[member] == home)
         same_return = tax_unit[member] == tax_unit
+        spouse = (couple == couple[member]) | (same_return & filer & filer[member])
         claims_pupil = same_return & filer[member] & ~filer
         claimed_elder = same_return & filer & elder[member]
         named = (member == parent_1) | (member == parent_2)
@@ -98,11 +99,18 @@ def pupil_links(person, period):
         counted = open_slot & related & old_enough & covers_all[member]
         # Preserve the no-ID parent flag and pregnancy proxies. A positive
         # count, however, must also cover children with one open slot.
-        inferred = presumed & (is_pregnant | (children[member] == 0))
+        inferred = (
+            presumed
+            & ~spouse
+            & (
+                (known_parent[member] & (children[member] == 0))
+                | (is_pregnant & eligible_status[member])
+            )
+        )
         relative = other & (
             named
             | sibling
             | counted
             | where(claims_pupil, related, claimed_elder | inferred)
         )
-        yield member, relative, previous
+        yield member, relative, previous, spouse

@@ -50,37 +50,33 @@ class me_tanf_has_eligible_child(Variable):
             person("is_citizen_or_legal_immigrant", year),
         )
         # Before the first child-only chart, keep the earlier payment proxy.
-        if not chart or np.any(
-            pupil & (below_federal_limit | (person.spm_unit.nb_persons() > 2))
-        ):
-            earlier = np.zeros(person.count, dtype=bool)
-            unresolved = np.zeros(person.count, dtype=bool)
-            possible = np.zeros(person.count, dtype=bool)
-            home = person.household.reference_entity.members_entity_id
-            tax = person.tax_unit.reference_entity.members_entity_id
-            couple = person.marital_unit.reference_entity.members_entity_id
-            filer = person("is_tax_unit_head_or_spouse", year)
-            related = person("is_related_to_head_or_spouse", year)
-            member = person("me_tanf_is_assistance_unit_member", period)
-            for row, relative, previous in pupil_links(person, year):
-                earlier |= previous
-                other = (
-                    (row >= 0) & (row != np.arange(person.count)) & (home == home[row])
-                )
-                same_return = tax == tax[row]
-                spouse = (couple == couple[row]) | (same_return & filer & filer[row])
-                unrelated = same_return & (~related | ~related[row])
-                possible |= other & ~spouse & (relative | ~unrelated)
-                # A separate adult may be a roommate. Do not start a grant
-                # that pays them until their exclusion or relationship is known.
-                unresolved |= (
-                    other
-                    & ~relative
-                    & member[row]
-                    & ~child[row]
-                    & (~same_return | unrelated)
-                )
-            residence = where(unresolved | (not chart), earlier, residence)
-            # Below 19, retain the school route for unresolved relationships.
-            residence = where(below_federal_limit, possible, residence)
+        earlier = np.zeros(person.count, dtype=bool)
+        unresolved = np.zeros(person.count, dtype=bool)
+        possible = np.zeros(person.count, dtype=bool)
+        home = person.household.reference_entity.members_entity_id
+        tax = person.tax_unit.reference_entity.members_entity_id
+        related = person("is_related_to_head_or_spouse", year)
+        member = person("me_tanf_is_assistance_unit_member", period)
+        for row, relative, previous, spouse in pupil_links(person, year):
+            earlier |= previous
+            other = (row >= 0) & (row != np.arange(person.count)) & (home == home[row])
+            same_return = tax == tax[row]
+            unrelated = same_return & (~related | ~related[row])
+            possible |= other & ~spouse & (relative | ~unrelated)
+            # A separate adult may be a roommate. Do not start a grant
+            # that pays them until their exclusion or relationship is known.
+            unresolved |= (
+                other
+                & ~spouse
+                & ~relative
+                & member[row]
+                & ~child[row]
+                & (~same_return | unrelated)
+            )
+        # When pregnancy substitutes for full-time attendance, retain the
+        # earlier test because a missing attendance entry also reads false.
+        full_time = person("is_full_time_student", year)
+        residence = where(unresolved | ~full_time | (not chart), earlier, residence)
+        # Below 19, retain the school route for unresolved relationships.
+        residence = where(below_federal_limit, possible, residence)
         return spm_unit.any(eligible_child | (pupil & residence & status))
