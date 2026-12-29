@@ -9,7 +9,8 @@ values:
   2020-07-01: 626 # $1,409 - $783
   2021-07-01: 768 # $1,562 - $794
   # Item 344 A.3 authorizes adjustments subject to available funds.
-  # The 2023 rate assumes the federal increase passed through in full.
+  # The 2023 rate assumes full pass-through. The introduced HB1400
+  # confirms the $1,682 figure, but the enacted item retains discretion.
   # Derived, not stated in law: 2,130 - 994 = 1,136 (2,103 - 967 and
   # 2,079 - 943 also give 1,136). Tying the rate to the FBR passes through
   # federal increases (Item 332 A.3; 20 CFR 416.2096); a reform that lowered
@@ -33,6 +34,8 @@ metadata:
       href: https://budget.lis.virginia.gov/item/2020/1/HB30/Chapter/1/353/
     - title: Virginia 2021 Appropriation Act, HB1800, Item 353 A.1
       href: https://budget.lis.virginia.gov/item/2021/2/HB1800/Chapter/1/353/
+    - title: Virginia 2023 introduced budget, HB1400, Item 344 A.1, January 2023 rate
+      href: https://budget.lis.virginia.gov/item/2023/1/HB1400/Introduced/1/344/
     - title: Virginia 2023 Appropriation Act, HB6001, Item 344 A.1-3
       href: https://budget.lis.virginia.gov/item/2023/2/HB6001/Chapter/1/344/
     - title: Virginia 2024 Appropriation Act, HB6002, Item 344 A.4-5
