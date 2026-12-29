@@ -984,7 +984,7 @@
     nv_ccdp: [4800, 7200]
 
 - name: An open certificate does not qualify children already at or above either January age limit.
-  period: 2026-07
+  period: 2026
   input:
     people:
       parent: {age: 40, employment_income: 15_600}
@@ -1000,5 +1000,5 @@
       home: {members: [parent, child12, child13, child14, child18, child19, child20], state_code: NV, county: CLARK_COUNTY_NV}
   output:
     # Only ages 12 and 18 with a disability meet their respective limits.
-    nv_ccdp_qualified_child: [false, true, false, false, true, false, false]
-    nv_ccdp: 800
+    nv_ccdp_qualified_child: {2026-07: [false, true, false, false, true, false, false]}
+    nv_ccdp: {2026-07: 800}
