@@ -30,6 +30,7 @@ class parent_2_id(Variable):
         "across the whole simulation. An id that matches two members of one "
         "household or tax unit breaks this contract and resolves to neither. "
         "If both parents live in the home, name both. Alaska child care "
-        "assistance can also infer a second parent when their reported "
-        "child count exceeds the number of children naming them."
+        "assistance also uses own-child counts and parent roles to "
+        "identify shared minors, including children outside care, and "
+        "can retain a possible second parent when a count is missing."
     )

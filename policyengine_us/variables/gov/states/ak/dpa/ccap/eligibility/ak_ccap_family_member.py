@@ -67,7 +67,7 @@ def ccap_family(person, period, parameters):
 
     # A zero ID is unknown. An unmatched nonzero ID names an absent parent.
     incomplete = (
-        child
+        (child | ~adult)
         & settled
         & (
             ((first >= 0) & adult[first] & (person("parent_2_id", year) == 0))
@@ -75,6 +75,9 @@ def ccap_family(person, period, parameters):
         )
     )
     own = person("own_children_in_household", year)
+    linked = linked_child_count(person, year)
+    role_only = adult & (own == 0) & (linked == 0) & person("is_parent", year)
+    own = where(role_only, 1, own)
     if np.any(incomplete) and np.any(own > 0):
         age = person("age", year)
         younger = np.zeros(person.count, dtype=int)
@@ -83,18 +86,19 @@ def ccap_family(person, period, parameters):
         for member in group_member_indices(person.household):
             gap = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
             younger += gap
-        # Even a child outside care or below the age gap can account
-        # for a reported child. Only an unexplained count supports a link.
-        inferred = (
-            adult
-            & (own >= 1)
-            & (own >= younger)
-            & (own > linked_child_count(person, year))
-        )
+        candidate = adult & (own >= 1) & (own >= younger)
+        inferred = candidate & (own > linked)
+        # A minor naming this adult may also belong to the parent in care.
+        # A missing count on that parent cannot rule out a shared child.
+        open_minor = np.zeros(person.count, dtype=bool)
+        open_minor[known[incomplete & ~adult]] = True
+        accounted = (own > 0) & (own == linked)
         for member in group_member_indices(person.household):
+            possible = candidate & open_minor & ~accounted[known[member]]
             match = (
-                inferred
+                (inferred | possible)
                 & (member >= 0)
+                & child[member]
                 & incomplete[member]
                 & (unit == unit[member])
                 & (age - age[member] >= PARENT_AGE_GAP)
@@ -103,6 +107,25 @@ def ccap_family(person, period, parameters):
             named |= match
             co_parent |= match
             co_parent[known[member[match]]] = True
+
+        # Use one snapshot so a newly added parent cannot bring in another.
+        in_care = named.copy()
+        for member in group_member_indices(person.household):
+            other = known[member]
+            shared = (
+                inferred
+                & (member >= 0)
+                & incomplete[member]
+                & ~adult[member]
+                & (unit == unit[member])
+                & (age - age[member] >= PARENT_AGE_GAP)
+                & (rows != other)
+                & (in_care | in_care[other])
+            )
+            named |= shared
+            named[other[shared]] = True
+            co_parent |= shared
+            co_parent[other[shared]] = True
 
     spouse = _ssi_spouse_index(person, year)
     joint = person("is_tax_unit_head_or_spouse", year) & person.tax_unit(
@@ -202,9 +225,12 @@ class ak_ccap_family_member(Variable):
     documentation = (
         "Alaska counts parents, their spouses and their children under 18. "
         "Parents who share a minor child count together. Name both parents "
-        "if both live in the home. A blank ID is unknown, though an own-child "
-        "count above the number of children naming that adult can identify "
-        "a second parent. If any eligible child lacks an "
+        "if both live in the home. A count covering everyone at least 15 "
+        "years younger can identify a shared minor outside care if it exceeds "
+        "the number naming that parent. A parent role alone supplies one child. "
+        "If a minor's other ID is blank and the parent of the child in care "
+        "omits their count, a possible co-parent can still count. "
+        "If any eligible child lacks an "
         "ID linking them to an adult in the SPM unit, everyone in it counts. "
         "A child who turns 18 during certification can stay until renewal "
         "when their age at certification is known."
