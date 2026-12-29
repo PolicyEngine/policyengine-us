@@ -1,3 +1,0 @@
-South Dakota TANF now keeps a child's parent link when that parent also raises a grandchild. Enter the resident parent's person_id in either parent_1_id or parent_2_id and keep is_grandparent_raising_grandchild true. For a child whose parents both live elsewhere, enter two distinct absent parent IDs. Without relationship entries, a parent and an aunt with identical facts still receive the same result ($1,536 in the 2024 roommate example, compared with $5,184 for the identified aunt's child).
-
-In 2024, counting the parent's $13,200 wages when the grandchild receives SSI reduces the annual grant by $5,184 to $0. With no wages or SSI, the family's single reported unit receives $8,412 instead of $6,084. Whether separate cases are required remains unresolved.

@@ -1,1 +1,0 @@
-Ohio HEAP now uses each person's latest permanent and total disability answer and falls back to general disability only for unanswered questions. In 2026, a qualifying Franklin County adult heating with propane receives $499 a year instead of $285 when another household answers the question.

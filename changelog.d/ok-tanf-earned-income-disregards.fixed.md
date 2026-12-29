@@ -1,1 +1,0 @@
-Correct Oklahoma TANF earnings calculations. Apply the ordinary 50% disregard to earnings above $2,064 a month too. Give recipients caring for a child under six the $240 work expense from 20 hours a week. Apply the separate three-month disregard for qualifying recipients who start work.

@@ -1,3 +1,0 @@
-Corrected Delaware TANF under DSSM 4004.2, 4004.4, 4007 and 4008 and State Plan Exhibits 1 and 2. In 2026, correcting prior enrollment restores $464, suspending March removes $116 and denying deductions on $2,200 monthly pay removes $1,572 in care-related grants. Another family's cycle entry no longer adds $116 or $149. Ten months off aid leave an exhausted family at $0, while twelve permit a fresh cycle paying $348.
-
-Enter each earner's cycle month once (January for an annual entry) and supply monthly wages for uneven pay. Without receipt history the entry advances through December. Where input records cannot distinguish a missing enrollment from false, reported receipt still counts.

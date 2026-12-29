@@ -1,1 +1,0 @@
-From 2025, a West Virginia Senior Citizens Tax Credit or homestead excess property tax credit too small to refund still reduces state income tax, and a leftover under $10 is no longer refunded. Both credits now use family size and exclude filers who owe federal alternative minimum tax or claim the disabled veteran property tax credit.
