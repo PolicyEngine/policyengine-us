@@ -715,7 +715,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -1089,7 +1089,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -1671,7 +1671,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -2060,7 +2060,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -2456,7 +2456,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3042,7 +3042,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3428,7 +3428,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -3618,7 +3618,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -4202,7 +4202,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -4393,7 +4393,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5172,7 +5172,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5362,7 +5362,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 120.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
@@ -5547,7 +5547,7 @@
         ca_income_tax_before_credits: 0.0
         ca_income_tax_before_refundable_credits: 0.0
         ca_renter_credit: 0.0
-        ca_yctc: 1_229.16
+        ca_yctc: 1_229  # FTB 3514 Step 8. Earnings below $28,357 give a $0 reduction.
         cdcc: 0.0
         ctc: 4400.0
         eitc: 0.0
