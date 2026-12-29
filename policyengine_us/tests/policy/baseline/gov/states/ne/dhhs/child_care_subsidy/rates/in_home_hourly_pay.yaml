@@ -1302,6 +1302,13 @@
   period: 2025
   input:
     <<: *siblings
+    # Date both authorizations monthly. An annual stock input would
+    # propagate January's axis values through the rest of the year.
+    people:
+      a:
+        <<: *fifteen
+        ne_child_care_subsidy_authorized_weekly_hours: {"2025-01": 15, "2025-02": 15}
+      b: *forty
     axes:
       - - name: ne_child_care_subsidy_authorized_weekly_hours
           index: 1
