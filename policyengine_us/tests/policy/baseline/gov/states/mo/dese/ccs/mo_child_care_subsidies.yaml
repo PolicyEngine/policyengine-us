@@ -418,3 +418,87 @@
     mo_ccs:
       2025-10: 210.4
       2025-11: 0
+
+- name: Howard earnings at the chart boundary before and after May 2026.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a1: &parent_mo {<<: *worker, employment_income: 39972}
+      b1: *infant
+      c1: &teen_mo {age: 16, is_tax_unit_dependent: true, employment_income: 528, is_in_k12_school: true}
+      a2: *parent_mo
+      b2: *infant
+      c2: {age: 17, is_tax_unit_dependent: true, employment_income: 528, is_in_secondary_school: true, is_full_time_student: false}
+      a3: *parent_mo
+      b3: *infant
+      c3: {<<: *teen_mo, age: 18}
+      a4: *parent_mo
+      b4: *infant
+      c4: {<<: *teen_mo, age: 19}
+      a5: *parent_mo
+      b5: *infant
+      c5: {<<: *teen_mo, is_in_k12_school: false}
+      a6: *parent_mo
+      b6: *infant
+      c6: {<<: *teen_mo, employment_income: 0, interest_income: 528}
+      a7: {<<: *worker, employment_income: 39971.99}
+      b7: *infant
+      c7: *teen_mo
+      a8: {<<: *worker, employment_income: 39972.01}
+      b8: *infant
+      c8: *teen_mo
+      a9: *parent_mo
+      b9: *infant
+      c9: {age: 16, is_tax_unit_dependent: true, employment_income: 528}
+      a10: *parent_mo
+      b10: *infant
+      c10: {age: 16, is_tax_unit_dependent: true, is_full_time_student: true, self_employment_income: 264, farm_operations_income: 264}
+    tax_units:
+      t1: {members: [a1, b1, c1]}
+      t2: {members: [a2, b2, c2]}
+      t3: {members: [a3, b3, c3]}
+      t4: {members: [a4, b4, c4]}
+      t5: {members: [a5, b5, c5]}
+      t6: {members: [a6, b6, c6]}
+      t7: {members: [a7, b7, c7]}
+      t8: {members: [a8, b8, c8]}
+      t9: {members: [a9, b9, c9]}
+      t10: {members: [a10, b10, c10]}
+    spm_units:
+      s1: {members: [a1, b1, c1], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s2: {members: [a2, b2, c2], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s3: {members: [a3, b3, c3], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s4: {members: [a4, b4, c4], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s5: {members: [a5, b5, c5], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s6: {members: [a6, b6, c6], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s7: {members: [a7, b7, c7], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s8: {members: [a8, b8, c8], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s9: {members: [a9, b9, c9], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+      s10: {members: [a10, b10, c10], mo_ccs_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 30000}
+    households:
+      h1: {members: [a1, b1, c1], state_code: MO, county: HOWARD_COUNTY_MO}
+      h2: {members: [a2, b2, c2], state_code: MO, county: HOWARD_COUNTY_MO}
+      h3: {members: [a3, b3, c3], state_code: MO, county: HOWARD_COUNTY_MO}
+      h4: {members: [a4, b4, c4], state_code: MO, county: HOWARD_COUNTY_MO}
+      h5: {members: [a5, b5, c5], state_code: MO, county: HOWARD_COUNTY_MO}
+      h6: {members: [a6, b6, c6], state_code: MO, county: HOWARD_COUNTY_MO}
+      h7: {members: [a7, b7, c7], state_code: MO, county: HOWARD_COUNTY_MO}
+      h8: {members: [a8, b8, c8], state_code: MO, county: HOWARD_COUNTY_MO}
+      h9: {members: [a9, b9, c9], state_code: MO, county: HOWARD_COUNTY_MO}
+      h10: {members: [a10, b10, c10], state_code: MO, county: HOWARD_COUNTY_MO}
+  output:
+    # $39,972 / 12 = $3,331. Counting $528 more gives $3,375.
+    mo_ccs_countable_income:
+      2026-06: [3331, 3331, 3375, 3375, 3375, 3375, 3330.99917, 3331.00083, 3375, 3331]
+    mo_ccs_adjusted_income:
+      2026-06: [3331, 3331, 3375, 3375, 3375, 3375, 3330.99917, 3331.00083, 3375, 3331]
+    mo_ccs_funding_rate:
+      2026-06: [1, 1, 0.8, 0.8, 0.8, 0.8, 1, 0.8, 0.8, 1]
+    # 20 * ($90 - $5) or 80% * 20 * ($90 - $7.50).
+    mo_ccs:
+      2026-04: [1320, 1320, 1320, 1320, 1320, 1320, 1320, 1320, 1320, 1320]
+      2026-05: &may_mo [1700, 1700, 1320, 1320, 1320, 1320, 1700, 1320, 1320, 1700]
+      2026-06: *may_mo
+    # Four months at $1,320 plus eight at $1,700, or twelve at $1,320.
+    mo_child_care_subsidies: [18880, 18880, 15840, 15840, 15840, 15840, 18880, 15840, 15840, 18880]

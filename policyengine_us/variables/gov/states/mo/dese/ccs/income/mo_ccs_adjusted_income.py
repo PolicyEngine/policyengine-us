@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dese.ccs.income.mo_ccs_countable_income import (
+    gross_cents,
+)
 
 
 class mo_ccs_adjusted_income(Variable):
@@ -63,15 +66,12 @@ def entered_monthly_total(spm_unit, name, period, fallback):
 def chart_income(spm_unit, period, parameters):
     """Annual adjusted cents and monthly gross income for the fee floor."""
     person = spm_unit.members
-    sources = parameters(period).gov.states.mo.dese.ccs.income.countable_income.sources
 
     def yearly_cents(name):
         amount = person(name, period.this_year).astype(np.float64)
         return spm_unit.sum(np.rint(amount * 100))
 
-    gross = np.zeros(spm_unit.count, dtype=np.float64)
-    for source in sources:
-        gross += yearly_cents(source)
+    gross = gross_cents(spm_unit, period, parameters)
     gross = entered_monthly_total(spm_unit, "mo_ccs_countable_income", period, gross)
     net = (
         gross
