@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.tax.income.ca_alimony_agreement_modified_after_2025 import (
+    ca_alimony_adjustment,
+)
 
 
 class ca_additions(Variable):
@@ -8,7 +11,9 @@ class ca_additions(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://www.ftb.ca.gov/file/personal/income-types/alimony.html",
         "https://www.ftb.ca.gov/forms/2021/2021-540.pdf",
+        "https://www.ftb.ca.gov/forms/2024/2024-540-ca-instructions.html",
         # 2020 Schedule CA (540) instructions, Part I, Section C, line 22,
         # column B: the federal Form 1040 line 10b charitable deduction.
         "https://www.ftb.ca.gov/forms/2020/2020-540-booklet.pdf#page=48",
@@ -18,7 +23,7 @@ class ca_additions(Variable):
     def formula(tax_unit, period, parameters):
         # Personal interest belongs on the member's own return. The existing
         # tax-unit additions already describe this return and remain intact.
-        return tax_unit_non_dep_add(
+        additions = tax_unit_non_dep_add(
             tax_unit,
             period,
             [
@@ -29,4 +34,7 @@ class ca_additions(Variable):
                 "ca_out_of_state_municipal_bond_interest",
                 "ca_dependent_care_assistance_addition",
             ],
+        )
+        return additions + ca_alimony_adjustment(
+            tax_unit, period, parameters, "alimony_income"
         )
