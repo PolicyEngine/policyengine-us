@@ -1,1 +1,0 @@
-Kentucky child care aid no longer covers a teenager on the basis of inability to care for themselves when the family also reports that no health professional has confirmed it, reducing annual aid from $4,800 to $0 for one child. Illinois family planning now counts all untaxed Social Security for a filer who enters the taxed part.

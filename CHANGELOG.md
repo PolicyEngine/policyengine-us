@@ -1,3 +1,13 @@
+## [2.293.2] - 2026-12-29
+
+### Fixed
+
+- Count the employer disability, survivor, and paid family and medical leave benefits, help from relatives or friends, guaranteed income payments, gambling winnings and miscellaneous income of adults in Florida School Readiness eligibility and fees from October 2025. If a relative or guardian cares for a placed child, Florida counts only the child's income. The model has no entry for that and counts the caregiver's income, so these amounts can now cost such a family its whole subsidy, in one example $13,248 a year for an infant.
+- Connecticut State Supplement now splits shelter costs equally when spouses are the only people at home. For a couple paying $550 monthly rent with a child in care for eight months, the 2026 payment rises from $2,761.20 to $4,361.20. A $7,440 annual mortgage now goes to the spouse at home during eight months of care, raising the owner's 2026 payment from $602.80 to $1,322.80.
+- Texas child care subsidies now charge Dallas County families the local Board's own fees from October 2019 through September 2023, instead of the statewide scale. They also leave out the fee for every Texas family in April and May 2020, when the state waived it. For 2020, a Dallas parent with $28,163 of earnings and one child in care gets $3,950 instead of $4,475, and a family of seven with $89,935 and two children in care gets $5,530 instead of $3,305.
+- Kentucky child care aid no longer covers a teenager on the basis of inability to care for themselves when the family also reports that no health professional has confirmed it, reducing annual aid from $4,800 to $0 for one child. Illinois family planning now counts all untaxed Social Security for a filer who enters the taxed part.
+
+
 ## [2.293.1] - 2026-12-29
 
 ### Fixed
