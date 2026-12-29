@@ -92,7 +92,7 @@ class meets_snap_non_parent_student_exception(Variable):
         # Exception 4: Employed at least 20 hours per week or work-study
         meets_work_hours_exception = person("meets_snap_work_exception", year)
 
-        # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs
+        # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs or ADC
         # family whose grant is withheld under $10 is "a recipient of aid for
         # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)), and 7 CFR 273.2(j)
         # counts grants withheld below the minimum. An entered zero rules out
@@ -103,6 +103,11 @@ class meets_snap_non_parent_student_exception(Variable):
             person.spm_unit("ca_calworks_receives_aid_with_take_up", year)
             & (person.spm_unit("tanf", year) == 0)
         ) | person.spm_unit("tanf_grant_withheld", period)
+        # Nebraska withholds ADC grants under $10. They cover only the ADC unit.
+        withheld = withheld | (
+            person.spm_unit("ne_adc_has_unissued_grant", period)
+            & person("ne_adc_unit_member", period)
+        )
         receives_tanf = paid
         if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
