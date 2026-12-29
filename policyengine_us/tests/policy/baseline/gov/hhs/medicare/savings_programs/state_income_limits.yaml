@@ -1,0 +1,311 @@
+- name: MA single beneficiary with $30000 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MA
+    age: 70
+    social_security_retirement: 30000
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-02: QMB
+    medicare_part_b_premium: 0
+
+- name: CT single beneficiary with $36000 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 70
+    social_security_retirement: 36000
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-02: SLMB
+    medicare_part_b_premium: 0
+
+- name: DC single beneficiary with $48120 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: DC
+    age: 70
+    social_security_retirement: 48120
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-02: QMB
+    medicare_part_b_premium: 0
+
+- name: IN single beneficiary with $27000 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    social_security_retirement: 27000
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-02: SLMB
+    medicare_part_b_premium: 0
+
+- name: ME single beneficiary with $36000 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: ME
+    age: 70
+    social_security_retirement: 36000
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-02: QI
+    medicare_part_b_premium: 0
+
+- name: RI single beneficiary with $24000 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: RI
+    age: 70
+    social_security_retirement: 24000
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-01: NONE
+      2026-02: QI
+    medicare_part_b_premium: 202.90
+
+- name: VT single beneficiary with $30000 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    age: 70
+    social_security_retirement: 30000
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-02: QI
+    medicare_part_b_premium: 0
+
+- name: WA single beneficiary with $17500 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 70
+    social_security_retirement: 17500
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-02: QMB
+    medicare_part_b_premium: 0
+
+- name: NY single beneficiary with $22200 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 70
+    social_security_retirement: 22200
+    bank_account_assets: 50000
+  output:
+    msp_category:
+      2026-02: QMB
+    medicare_part_b_premium: 0
+
+- name: TX single beneficiary with $24000 of Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    age: 70
+    social_security_retirement: 24000
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2026-02: NONE
+    medicare_part_b_premium: 2_434.80
+
+- name: Unrelated households in all nine jurisdictions and Texas retain their separate results
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MA, CT, DC, IN, ME, RI, VT, WA, NY, TX]
+    age: [70, 70, 70, 70, 70, 70, 70, 70, 70, 70]
+    social_security_retirement: [30000, 36000, 48120, 27000, 36000, 24000, 30000, 17500, 22200, 24000]
+    bank_account_assets: [1000, 1000, 1000, 1000, 1000, 1000, 1000, 1000, 50000, 1000]
+  output:
+    msp_category:
+      2026-02: [QMB, SLMB, QMB, SLMB, QI, QI, QI, QMB, QMB, NONE]
+    medicare_part_b_premium: [0, 0, 0, 0, 0, 202.90, 0, 0, 0, 2434.80]
+
+- name: Monthly cents at inclusive MA and WA QI limits, exclusive CT QI and inclusive DC QMB
+  # Subtract $240 annually. DC has no separate SLMB or QI band.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MA, MA, CT, CT, DC, WA, WA]
+    age: [70, 70, 70, 70, 70, 70, 70]
+    social_security_retirement: [36150, 36150.12, 39501.48, 39501.60, 48120.12, 22264.80, 22264.92]
+    bank_account_assets: [1000, 1000, 1000, 1000, 1000, 1000, 1000]
+  output:
+    msp_category:
+      2026-01: [QI, NONE, QI, NONE, NONE, QI, NONE]
+    medicare_part_b_premium: [0, 2434.80, 0, 2434.80, 2434.80, 0, 2434.80]
+
+- name: DC spouses share one exclusion and the two-person guideline
+  # $64,000 - $240 <= 3 x $21,640.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 70
+        social_security_retirement: 32_000
+        bank_account_assets: 1_000
+      b:
+        age: 70
+        social_security_retirement: 32_000
+        bank_account_assets: 1_000
+    marital_units:
+      couple:
+        members: [a, b]
+    households:
+      home:
+        members: [a, b]
+        state_code: DC
+  output:
+    msp_category:
+      2026-01: [QMB, QMB]
+    medicare_part_b_premium: [0, 0]
+
+- name: Indiana retains the individual resource limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 70
+    social_security_retirement: 27_000
+    bank_account_assets: 12_000
+  output:
+    msp_category:
+      2026-01: NONE
+    medicare_part_b_premium: 2_434.80
+
+- name: New York above QMB keeps the premium expense and Medicaid
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 70
+    social_security_retirement: 24_000
+    bank_account_assets: 1_000
+  output:
+    is_medicaid_eligible: true
+    msp_category:
+      2026-01: NONE
+    medicare_part_b_premium: 2_434.80
+
+- name: Massachusetts includes exactly 190 percent despite monthly float rounding
+  # $29,975 - $240 = $29,735 = 1.90 x $15,650.
+  period: 2025
+  input:
+    state_code: MA
+    age: 70
+    taxable_pension_income: 29_975
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2025-01: QMB
+
+- name: Vermont before the 2026 expansion
+  period: 2025
+  input:
+    state_code: VT
+    age: 70
+    social_security_retirement: 30_000
+    bank_account_assets: 1_000
+  output:
+    msp_category:
+      2025-12: NONE
+    medicare_part_b_premium: 2_220
+
+- name: Washington expands QMB in April and Maine in July
+  period: 2024
+  input:
+    state_code: [WA, ME]
+    age: [70, 70]
+    social_security_retirement: [16_000, 24_000]
+    bank_account_assets: [1_000, 1_000]
+  output:
+    msp_category:
+      2024-03: [SLMB, NONE]
+      2024-04: [QMB, NONE]
+      2024-06: [QMB, NONE]
+      2024-07: [QMB, QMB]
+
+- name: Indiana income screen changes in June 2014
+  # Test the screen alone because immigration parameters start later.
+  period: 2014
+  input:
+    state_code: IN
+    msp_countable_income:
+      2014-05: 1_355
+      2014-06: 1_355
+    msp_fpg:
+      2014-05: 972.50
+      2014-06: 972.50
+  output:
+    msp_income_eligible:
+      2014-05: false
+      2014-06: true
+
+- name: Massachusetts QI waits for spend-down and QMB removes the premium expense
+  # QI needs $34,800 - $240 - $6,264 = $28,296. $26,500 + $2,434.80 suffices.
+  # QMB needs $30,000 - $240 - $6,264 = $23,496 in other expenses alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MA, MA, MA, MA]
+    age: [70, 70, 70, 70]
+    social_security_retirement: [34800, 30000, 30000, 30000]
+    bank_account_assets: [1000, 1000, 1000, 1000]
+    other_medical_expenses: [26500, 22000, 23496, 23495.99]
+  output:
+    medicare_part_b_premium_before_buy_in: [2434.80, 0, 0, 0]
+    is_medicaid_eligible: [true, false, true, false]
+    msp_category:
+      2026-01: [NONE, QMB, QMB, QMB]
+    medicare_part_b_premium: [0, 0, 0, 0]
+
+- name: Indiana QMB lowers SNAP by removing the Part B expense
+  # Before, $2,000 - $209 - ($202.90 - $35) = $1,623.10 before shelter.
+  # $1,623.10 - ($2,000 - $811.55) rounds to $435. $298 - ceil(30% x $435) = $167.
+  # After, $1,791 - ($2,000 - $895.50) rounds to $687. $298 - ceil(30% x $687) = $91.
+  period: 2026
+  input:
+    state_code: IN
+    age: 70
+    social_security_retirement: 24_000
+    bank_account_assets: 1_000
+    rent: 24_000
+  output:
+    snap_excess_medical_expense_deduction:
+      2026-02: 0
+    snap:
+      2026-02: 91
+
+- name: SLMB includes its ceiling in Massachusetts, Indiana and Washington but excludes it in Connecticut and Texas
+  # Annual guideline $15,960 times 210%, 170%, 120%, 231% and 120%, plus $240.
+  period: 2026
+  input:
+    state_code: [MA, IN, WA, CT, TX]
+    age: [70, 70, 70, 70, 70]
+    social_security_retirement: [33756, 27372, 19392, 37107.60, 19392]
+    bank_account_assets: [1000, 1000, 1000, 1000, 1000]
+  output:
+    is_slmb_eligible:
+      2026-01: [true, true, true, false, false]

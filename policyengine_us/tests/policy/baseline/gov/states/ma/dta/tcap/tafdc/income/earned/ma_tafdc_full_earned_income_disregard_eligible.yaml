@@ -114,3 +114,25 @@
     spm_unit_fpg: 20_000
   output:
     ma_tafdc_full_earned_income_disregard_eligible: true
+
+# 106 CMR 704.281(A): total household countable income that "does not exceed"
+# 200% of the Federal Poverty Limit qualifies, so the boundary is inclusive.
+# The limit here is 1,200 * 200% = 2,400 a year.
+
+- name: Case 13, income exactly at 200% of the poverty level is eligible.
+  period: 2023
+  input:
+    ma_tafdc_applicable_income_for_financial_eligibility: 2_400
+    spm_unit_fpg: 1_200
+    state_code: MA
+  output:
+    ma_tafdc_full_earned_income_disregard_eligible: true
+
+- name: Case 14, income just above 200% of the poverty level is not eligible.
+  period: 2023
+  input:
+    ma_tafdc_applicable_income_for_financial_eligibility: 2_412
+    spm_unit_fpg: 1_200
+    state_code: MA
+  output:
+    ma_tafdc_full_earned_income_disregard_eligible: false

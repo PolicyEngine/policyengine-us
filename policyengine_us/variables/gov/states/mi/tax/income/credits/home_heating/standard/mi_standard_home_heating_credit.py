@@ -10,7 +10,7 @@ class mi_standard_home_heating_credit(Variable):
     reference = (
         "https://web.archive.org/web/20230926141111/https://www.michigan.gov/taxes/iit/accordion/credits/table-a-2022-home-heating-credit-mi-1040cr-7-standard-allowance",
         "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-527a",
-        "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR-7-Book.pdf#page=10",
+        "https://web.archive.org/web/20260218211009/https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040CR-7-Book.pdf?rev=e4ba4fedc63942e48442037517312d4a&hash=AF396E577B1932DF55BFD7F22D7EF06A#page=10",
     )
     defined_for = "mi_standard_home_heating_credit_eligible"
 

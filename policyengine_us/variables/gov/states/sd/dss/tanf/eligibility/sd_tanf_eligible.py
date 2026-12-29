@@ -6,21 +6,41 @@ class sd_tanf_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for South Dakota TANF"
     definition_period = MONTH
-    reference = "https://sdlegislature.gov/Rules/Administrative/67:10:01:05"
+    documentation = (
+        "South Dakota requires a dependent child. The model checks age and "
+        "full-time secondary enrollment, but does not test for lack of parental "
+        "support or parental unemployment. For a pupil of 18, enter "
+        "is_in_secondary_school. The model assumes full-time attendance unless "
+        "is_full_time_student is false. One entry of is_full_time_student sets "
+        "everybody without an entry to false, so enter it for each person."
+    )
+    reference = (
+        "https://sdlegislature.gov/api/Statutes/28-7A-2.html",
+        "https://sdlegislature.gov/api/Rules/67%3A10%3A01%3A01.html",
+        "https://sdlegislature.gov/api/Rules/67%3A10%3A01%3A05.html",
+        # PDF pages 4-5
+        "https://dss.sd.gov/docs/economicassistance/tanf/TANFStatePlan.pdf#page=4",
+    )
     defined_for = StateCode.SD
 
-    def formula(spm_unit, period, parameters):
-        # Use federal demographic eligibility (minor child or pregnant)
-        demographic_eligible = spm_unit("is_demographic_tanf_eligible", period)
-        # Per ARSD 67:10:01:05: Must be US citizen or qualified alien
+    def formula_1997_09_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.sd.dss.tanf.eligibility.age_limit
+        year = period.this_year
+        person = spm_unit.members
+        age = person("age", year)
+        student = person("is_in_secondary_school", year) & person(
+            "is_full_time_student", year
+        )
+        has_dependent_child = spm_unit.any(
+            age < where(student, p.student, p.non_student)
+        )
         immigration_eligible = (
-            add(spm_unit, period.this_year, ["is_citizen_or_legal_immigrant"]) > 0
+            add(spm_unit, year, ["is_citizen_or_legal_immigrant"]) > 0
         )
         income_eligible = spm_unit("sd_tanf_income_eligible", period)
         resources_eligible = spm_unit("sd_tanf_resources_eligible", period)
-
         return (
-            demographic_eligible
+            has_dependent_child
             & immigration_eligible
             & income_eligible
             & resources_eligible
