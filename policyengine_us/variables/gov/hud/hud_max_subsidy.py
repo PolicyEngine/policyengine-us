@@ -1,12 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 def payment_standards_by_month(spm_unit, period):
     """The family's payment standard in each month of the year, as a yearly amount."""
     standard = spm_unit.household("pha_payment_standard", period)
+    # An entered standard holds all year, even one equal to a DCA schedule's total.
+    if has_input_for_period(spm_unit.simulation, "pha_payment_standard", period):
+        return [standard] * MONTHS_IN_YEAR
     dca_standard = spm_unit.household("ga_dca_payment_standard", period)
     # Georgia DCA's rates can differ by month and by family. Every other
-    # standard, including one entered as an input, holds all year.
+    # standard holds all year.
     uses_dca_schedule = (dca_standard > 0) & (standard == dca_standard)
     return [
         where(
