@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import family_total
 
 
 class ky_ccap(Variable):
@@ -28,6 +29,8 @@ class ky_ccap(Variable):
         )
         per_child_reimbursement = daily_benefit * monthly_care_days
         member = person("ky_ccap_is_family_member", period)
-        total_reimbursement = spm_unit.sum(where(member, per_child_reimbursement, 0))
+        total_reimbursement = family_total(
+            spm_unit, period, where(member, per_child_reimbursement, 0)
+        )
         copay = spm_unit("ky_ccap_copay", period)
         return max_(total_reimbursement - copay, 0)

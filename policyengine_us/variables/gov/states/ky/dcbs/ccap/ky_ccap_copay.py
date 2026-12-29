@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ccap._family import (
+    family_care_days,
+    family_total,
+)
 
 
 class ky_ccap_copay(Variable):
@@ -36,7 +40,7 @@ class ky_ccap_copay(Variable):
         )
         member = person("ky_ccap_is_family_member", period)
         in_care = member & is_eligible_child & (monthly_care_days > 0)
-        num_in_care = spm_unit.sum(in_care)
+        num_in_care = family_total(spm_unit, period, in_care)
         one_child = num_in_care <= 1
 
         # Section 11(3)(a): family size 2 has only a one-child column.
@@ -67,8 +71,8 @@ class ky_ccap_copay(Variable):
         # all children the same days; where children differ, the maximum care-day
         # count across children approximates the family's days with any child in
         # care without double-charging shared days.
-        family_care_days = spm_unit.max(monthly_care_days * in_care)
-        return daily_family_fee * family_care_days
+        days = family_care_days(spm_unit, period, monthly_care_days * in_care)
+        return daily_family_fee * days
 
     def formula_2024_11_18(spm_unit, period, parameters):
         # 922 KAR 2:160 (eff. 11-18-2024) Section 11(3)(a): the CCAP Daily
@@ -117,5 +121,5 @@ class ky_ccap_copay(Variable):
         # The fee is a per-family per-day charge, assessed once per day of care
         # for the family; the maximum care-day count across children
         # approximates the family's days with any child in care.
-        family_care_days = spm_unit.max(monthly_care_days * in_care)
-        return where(is_protection_permanency, 0, daily_family_fee * family_care_days)
+        days = family_care_days(spm_unit, period, monthly_care_days * in_care)
+        return where(is_protection_permanency, 0, daily_family_fee * days)

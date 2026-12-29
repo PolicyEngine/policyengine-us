@@ -71,9 +71,8 @@ def spouse_of(person, year, selected):
 def family_index(person, period):
     """Use the child's SPM unit for a linked caregiver in a split home.
 
-    Only redirect a member of a childless unit when one unit in the home
-    has children and the link to that family is clear. Never move a parent
-    from one child-bearing unit to another on a guess.
+    When children live in different units, combine them only if they all
+    name the same parent in a single child-bearing unit.
     """
     year = period.this_year
     own = person.spm_unit.reference_entity.members_entity_id
@@ -81,14 +80,19 @@ def family_index(person, period):
     home = person.household
     target = home.max(np.where(child, own, -1))
     unique = target == home.min(np.where(child, own, np.inf))
-    linked = linked_child_count(person, year, child) > 0
+    links = linked_child_count(person, year, child)
+    linked = links > 0
     role = care_role(person, period)
     local = person.spm_unit.any(child)
     applicant = (role == 1) | (linked & (role != 2))
     filer = person("is_tax_unit_head_or_spouse", year)
     partner = spouse_of(person, year, applicant | (local & filer & (role != 2)))
     joins = applicant | (partner & (role != 2))
-    return np.where(unique & ~local & joins, target, own).astype(int)
+    index = np.where(unique & ~local & joins, target, own)
+    shared = local & applicant & (links == home.sum(child))
+    anchor = home.max(np.where(shared, own, -1))
+    clear = anchor == home.min(np.where(shared, own, np.inf))
+    return np.where(~unique & clear & (child | joins), anchor, index).astype(int)
 
 
 def family_rows(person, period):
@@ -103,6 +107,14 @@ def family_total(spm_unit, period, values):
     """Reduce person values once, including a parent in a separate SPM unit."""
     index = family_rows(spm_unit.members, period)
     return np.bincount(index, weights=values, minlength=spm_unit.count)
+
+
+def family_care_days(spm_unit, period, days):
+    """Charge for overlapping days only once across all siblings."""
+    index = family_rows(spm_unit.members, period)
+    maximum = np.zeros(spm_unit.count)
+    np.maximum.at(maximum, index, days)
+    return maximum
 
 
 def family_count(person, period, flag):

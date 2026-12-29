@@ -737,3 +737,41 @@
       h: {members: [parent, older, child], state_code: KY}
   output:
     ky_ccap_family_size: {2025-01: 3, 2025-02: 3, 2025-03: 2}
+
+- name: Case 22, siblings naming one parent in separate SPM units share one fee.
+  period: 2023
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 48_000, weekly_hours_worked_before_lsr: 30}
+      preschooler:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+        pre_subsidy_childcare_expenses: 24_000
+      pupil:
+        age: 7
+        person_id: 3
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        ky_ccap_provider_type: LICENSED_TYPE_I
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 10
+        pre_subsidy_childcare_expenses: 24_000
+    tax_units:
+      t: {members: [parent, preschooler, pupil]}
+    spm_units:
+      u1: {members: [parent, preschooler]}
+      u2: {members: [pupil]}
+    households:
+      h: {members: [parent, preschooler, pupil], state_code: KY, county_str: JEFFERSON_COUNTY_KY}
+  output:
+    # At $4,000 per month, three people pass the $4,623 limit. The
+    # two-child fee applies once on each of 20 days. Pay the family
+    # ($41 × 20 + $37 × 10 - $14 × 20) × 12 = $10,920.
+    ky_ccap_family_size: {2023-01: [3, 0]}
+    ky_ccap_copay: {2023-01: [280, 0]}
+    ky_ccap: [10_920, 0]
