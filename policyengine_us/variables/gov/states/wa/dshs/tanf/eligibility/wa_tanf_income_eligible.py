@@ -443,8 +443,8 @@ def get_wa_student_makes_up_for_status(spm_unit, period, parameters):
     Somebody without a status for TANF or SFA isn't in the unit, and the
     difference between the payment standards with and without that person comes
     off the adults' income (WAC 388-450-0106(3)). This now happens for people
-    entered as undocumented. For others, such as people with DACA, the model
-    still counts them and the grant can be too high while adults' income is below
+    entered as undocumented. Others without a status for TANF or SFA still count
+    in the model, and the grant can be too high while adults' income is below
     the difference. The wages of a student of 19 or 20 don't count by the rules.
     Where they count, they make up for this and can bring out the right grant. So
     they go on counting as long as somebody without a status counts in the unit.

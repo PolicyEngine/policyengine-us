@@ -1,0 +1,12 @@
+description: Nebraska increases the Aid to the Aged, Blind, or Disabled resource limit by this amount for each essential person beyond the first two members of the unit.
+values:
+  2014-07-08: 25
+metadata:
+  unit: currency-USD
+  period: month
+  label: Nebraska AABD resource increment per additional essential person
+  reference:
+    - title: Nebraska Title 469, available resource maximum
+      href: https://dhhs.ne.gov/Documents/Title-469-Complete.pdf#page=73
+    - title: "469 NAC Chapter 2, § 009.09(C) #page 26-27"
+      href: https://rules.nebraska.gov/api/fileStorage/GetAsByteArray/chapter-pdfs/469%20NAC%202%20%2806-06-2022%29.pdf#page=26

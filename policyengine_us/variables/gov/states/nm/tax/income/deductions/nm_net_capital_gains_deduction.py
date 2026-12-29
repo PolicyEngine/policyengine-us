@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nm.tax.income._filers import (
+    claimed_couple,
     filers_marked_as_dependents,
     minor_spouses_with_joint_amounts,
 )
@@ -62,16 +63,9 @@ class nm_net_capital_gains_deduction(Variable):
         # Beside a marked filer who isn't their spouse, a married adult with a role
         # is that filer's dependent, and so are their gains.
         tax_unit_id = tax_unit.members_entity_id
-        claimed_couple = (
-            tax_unit.project(tax_unit.any(marked))
-            & (person.marital_unit.nb_persons() == 2)
-            & (
-                person.marital_unit.min(tax_unit_id)
-                == person.marital_unit.max(tax_unit_id)
-            )
-            & ~person.marital_unit.any(marked)
+        filer = marked | ~(
+            person("is_tax_unit_dependent", period) | claimed_couple(tax_unit, marked)
         )
-        filer = marked | ~(person("is_tax_unit_dependent", period) | claimed_couple)
         # Capital gain distributions reported without Schedule D are
         # long-term capital gains under IRC 852(b)(3)(B). Form 1099-DIV box 2a
         # is never negative, so a negative entry counts as zero, as it does in
