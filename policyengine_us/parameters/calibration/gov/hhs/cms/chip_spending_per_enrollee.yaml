@@ -1,0 +1,33 @@
+description: The Centers for Medicare and Medicaid Services reports and projects this amount of CHIP spending per enrollee.
+metadata:
+  unit: currency-USD
+  period: year
+  label: CMS CHIP spending per enrollee
+  reference:
+    - title: CMS National Health Expenditure Projections 2025-2034, Table 17, Spending per Enrollee ($), CHIP
+      href: https://www.cms.gov/files/zip/nhe-projections-tables.zip
+values:
+  # Historical.
+  2013-01-01: 2_259
+  2014-01-01: 2_235
+  2015-01-01: 2_453
+  2016-01-01: 2_578
+  2017-01-01: 2_651
+  2018-01-01: 2_643
+  2019-01-01: 2_779
+  2020-01-01: 2_958
+  2021-01-01: 3_117
+  2022-01-01: 3_302
+  2023-01-01: 3_388
+  2024-01-01: 4_236
+  # Projections.
+  2025-01-01: 4_788
+  2026-01-01: 5_158
+  2027-01-01: 5_361
+  2028-01-01: 5_567
+  2029-01-01: 5_784
+  2030-01-01: 6_005
+  2031-01-01: 6_228
+  2032-01-01: 6_469
+  2033-01-01: 6_720
+  2034-01-01: 6_972

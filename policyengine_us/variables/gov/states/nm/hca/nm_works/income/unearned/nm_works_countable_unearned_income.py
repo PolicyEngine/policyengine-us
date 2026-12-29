@@ -11,6 +11,10 @@ class nm_works_countable_unearned_income(Variable):
     defined_for = StateCode.NM
 
     def formula(spm_unit, period, parameters):
-        gross_unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        person = spm_unit.members
+        member = person("nm_works_benefit_group_member", period)
+        gross_unearned = spm_unit.sum(
+            where(member, person("tanf_gross_unearned_income", period), 0)
+        )
         child_support_deduction = spm_unit("nm_works_child_support_deduction", period)
         return max_(gross_unearned - child_support_deduction, 0)
