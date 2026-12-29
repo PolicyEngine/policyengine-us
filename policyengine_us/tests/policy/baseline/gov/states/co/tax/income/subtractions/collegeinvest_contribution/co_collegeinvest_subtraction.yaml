@@ -375,3 +375,71 @@
   output:
     # $30,000 - $26,200 = $3,800 excess. $26,200 + $15,000 = $41,200.
     co_collegeinvest_subtraction: 41_200
+
+- name: An unmarried partner on the return doesn't add a second limit
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 38
+        employment_income: 208_493
+        investment_in_529_plan_indv: 25_570
+      partner:
+        age: 34
+        investment_in_529_plan_indv: 23_393
+      child:
+        age: 7
+    marital_units:
+      first:
+        members: [filer]
+      second:
+        members: [partner]
+      third:
+        members: [child]
+    tax_units:
+      unit:
+        members: [filer, partner, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [filer, partner, child]
+        state_code: CO
+  output:
+    # One person files this return, so one limit of $26,200 applies. By law only
+    # the filer's $25,570 counts. The next case enters the partner as a
+    # dependent.
+    co_collegeinvest_subtraction: 26_200
+
+- name: A partner entered as a dependent keeps the payment off the return
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 38
+        employment_income: 208_493
+        investment_in_529_plan_indv: 25_570
+        tax_unit_role_input: HEAD
+      partner:
+        age: 34
+        investment_in_529_plan_indv: 23_393
+        tax_unit_role_input: DEPENDENT
+      child:
+        age: 7
+        tax_unit_role_input: DEPENDENT
+    marital_units:
+      first:
+        members: [filer]
+      second:
+        members: [partner]
+      third:
+        members: [child]
+    tax_units:
+      unit:
+        members: [filer, partner, child]
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      home:
+        members: [filer, partner, child]
+        state_code: CO
+  output:
+    co_collegeinvest_subtraction: 25_570

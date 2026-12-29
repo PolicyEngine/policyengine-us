@@ -19,6 +19,8 @@ def _reported_totals(tax_unit, period):
         if isinstance(value, dict):
             value = value.get(str(period), value.get(period.start.year))
         entered.append(value is not None)
+    if not any(entered):
+        return True  # Totals set after the situation was built supply every row.
     return np.tile(entered, tax_unit.count // len(rows))
 
 
@@ -61,10 +63,20 @@ class co_collegeinvest_subtraction(Variable):
         p = parameters(
             period
         ).gov.states.co.tax.income.subtractions.collegeinvest_contribution
-        beneficiaries = tax_unit_non_dep_add(
-            tax_unit, period, ["count_529_contribution_beneficiaries"]
+        filing_status = tax_unit("filing_status", period)
+        # One person files a return that isn't joint. Without entered roles, the
+        # model can take an unmarried partner for a spouse. That partner's
+        # beneficiaries don't add a limit.
+        members = tax_unit.members
+        counts = members("count_529_contribution_beneficiaries", period) * ~members(
+            "is_tax_unit_dependent", period
         )
-        cap = p.max_amount[tax_unit("filing_status", period)] * max_(beneficiaries, 1)
+        beneficiaries = where(
+            filing_status == filing_status.possible_values.JOINT,
+            tax_unit.sum(counts),
+            tax_unit.max(counts),
+        )
+        cap = p.max_amount[filing_status] * max_(beneficiaries, 1)
         excess = tax_unit("co_collegeinvest_contributions_over_limit", period)
         # Before the cap took effect, no payment could exceed it.
         excess = where(np.isfinite(cap), max_(excess, 0), 0)
