@@ -25,7 +25,7 @@ class ar_itemized_deductions_indiv(Variable):
         # Arkansas does not tie itemization choice to federal choice.
         p = parameters(period).gov.states.ar.tax.income.deductions.itemized.sources
         unit_deds = add(person.tax_unit, period, p.individual)
-        unit_deds += ar_investment_interest_adjustment(
+        unit_deds = unit_deds + ar_investment_interest_adjustment(
             person.tax_unit, period, "ar_misc_deduction_indiv"
         )
         # Arkansas freezes IRC 163 as of January 1, 2017, when the premium

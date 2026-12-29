@@ -24,7 +24,7 @@ class ar_itemized_deductions_joint(Variable):
             period
         ).gov.states.ar.tax.income.deductions.itemized.sources.joint
         unit_deds = add(person.tax_unit, period, deductions)
-        unit_deds += ar_investment_interest_adjustment(
+        unit_deds = unit_deds + ar_investment_interest_adjustment(
             person.tax_unit, period, "ar_misc_deduction_joint"
         )
         # Arkansas freezes IRC 163 as of January 1, 2017, when the premium
