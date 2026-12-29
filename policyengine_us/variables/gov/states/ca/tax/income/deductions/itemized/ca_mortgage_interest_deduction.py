@@ -25,6 +25,10 @@ class ca_mortgage_interest_deduction(Variable):
     defined_for = StateCode.CA
 
     def formula(tax_unit, period, parameters):
+        # Both California limits start in 2018. Before then, the federal
+        # deduction had the same limits.
+        if period.start.year < 2018:
+            return add(tax_unit, period, ["deductible_mortgage_interest"])
         p = parameters(period).gov.states.ca.tax.income.deductions.itemized.interest
         p_federal = parameters(period).gov.irs.deductions.itemized.interest.mortgage
         filing_status = tax_unit("filing_status", period)
@@ -66,7 +70,15 @@ class ca_mortgage_interest_deduction(Variable):
         )
         deductible_share = np.round(deductible_share, 3)
         # Line 10 uses total interest paid, before the federal debt limit.
-        gross_interest = tax_unit("home_mortgage_interest_tax_unit", period)
+        gross_interest = add(
+            tax_unit,
+            period,
+            [
+                "home_mortgage_interest_tax_unit",
+                "home_mortgage_points",
+                "second_residence_mortgage_points",
+            ],
+        )
         # A directly supplied federal deduction has already been limited, so
         # keep it when no gross interest is reported.
         federal_deduction = add(tax_unit, period, ["deductible_mortgage_interest"])
