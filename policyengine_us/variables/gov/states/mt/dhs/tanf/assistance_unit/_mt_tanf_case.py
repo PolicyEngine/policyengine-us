@@ -269,14 +269,26 @@ def _deemed_income(person, period, tanf, gross_income):
 
 def case_unearned_income(person, period, sources, couple=None):
     """ARM 37.78.208(1) and manual 501-1 count support once for the children."""
-    income = add(person, period, sources.unearned)
-    # A supplied military total suppresses the calculated total for everyone
-    # (Core #810). Count the listed parts first and fill only missing amounts.
+    # Manual 501-1 counts retired pay and survivor benefits once. Restore
+    # annual cents before combining the parts or dividing by twelve.
+    year = period.this_year
+    parts = [
+        name for name in sources.unearned if name.startswith("military_retirement_")
+    ]
+    income = add(
+        person, period, [name for name in sources.unearned if name not in parts]
+    )
+
+    def annual_cents(name):
+        return np.rint(person(name, year).astype(np.float64) * 100)
+
+    military = np.zeros(person.count, dtype=np.float64)
+    for part in parts:
+        military += annual_cents(part)
     total = "military_retirement_income"
-    if has_input_for_period(person.simulation, total, period.this_year):
-        parts = [s for s in sources.unearned if s.startswith("military_retirement_")]
-        military = add(person, period, parts)
-        income = income + where(military == 0, person(total, period), 0)
+    if has_input_for_period(person.simulation, total, year):
+        military += max_(annual_cents(total) - military, 0)
+    income = income + military / (100 * MONTHS_IN_YEAR)
     excluded = income_excluded(person, period)
     received = person("child_support_received", period)
     # The age limits of an eligible child start in July 2009.
