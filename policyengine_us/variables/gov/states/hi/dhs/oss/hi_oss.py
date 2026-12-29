@@ -1,3 +1,5 @@
+from contextlib import ExitStack
+
 from policyengine_us.model_api import *
 from policyengine_us.tools.period_branch import temporary_override_branch
 from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
@@ -43,17 +45,20 @@ class hi_oss(Variable):
             return payment
         # Compare the same living arrangement in the award and budget months.
         off = np.zeros(person.count, dtype=bool)
-        with temporary_override_branch(
-            person.simulation,
-            f"hi_oss_before_limit_{period}",
-            period,
-            {COMBINED_COVERAGE: off},
-        ) as branch:
-            if period.start.month <= 2:
-                for offset in (-1, -2):
-                    branch.set_input(
-                        COMBINED_COVERAGE, period.offset(offset, "month"), off
+        months = [period]
+        if period.start.month <= 2:
+            months.extend([period.last_month, period.offset(-2, "month")])
+        with ExitStack() as stack:
+            branch = person.simulation
+            for month in months:
+                branch = stack.enter_context(
+                    temporary_override_branch(
+                        branch,
+                        f"hi_oss_before_limit_{month}",
+                        month,
+                        {COMBINED_COVERAGE: off},
                     )
+                )
             return where(
                 combined, _hi_payment(branch.person, period, parameters), payment
             )
