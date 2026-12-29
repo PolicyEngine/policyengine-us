@@ -973,3 +973,57 @@
       benefits: {members: [benefits_a, benefits_g, benefits_b, benefits_c], state_code: WI}
   output:
     wi_works: [0, 0, 0, 7836, 0, 0]
+
+- name: Manual 7.4.1.5 distinguishes complete job months from partial reports
+  period: 2026
+  input:
+    people:
+      # 25 x 12 <= 6 x 52. Six months at $218 below 30 hours or $0 at
+      # 30 and above, then six at $653. Partial gives 30 x 25 / 26.
+      # 27 weeks cannot fit, so 40 x 27 / 52 gives 12 x $218.
+      low_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 29, weeks_worked: 25,
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      low_c: {age: 5}
+      at_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 30, weeks_worked: 25,
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      at_c: {age: 5}
+      over_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 31, weeks_worked: 25,
+        wi_works_in_unsubsidized_employment: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      over_c: {age: 5}
+      partial_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 30, weeks_worked: 25,
+        wi_works_in_unsubsidized_employment: {2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      partial_c: {age: 5}
+      excess_a: {age: 34, employment_income: 10400, weekly_hours_worked_before_lsr: 40, weeks_worked: 27,
+        wi_works_in_unsubsidized_employment: {2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      excess_c: {age: 5}
+    marital_units:
+      low_a: {members: [low_a]}
+      low_c: {members: [low_c]}
+      at_a: {members: [at_a]}
+      at_c: {members: [at_c]}
+      over_a: {members: [over_a]}
+      over_c: {members: [over_c]}
+      partial_a: {members: [partial_a]}
+      partial_c: {members: [partial_c]}
+      excess_a: {members: [excess_a]}
+      excess_c: {members: [excess_c]}
+    tax_units:
+      low_ac: {members: [low_a, low_c]}
+      at_ac: {members: [at_a, at_c]}
+      over_ac: {members: [over_a, over_c]}
+      partial_ac: {members: [partial_a, partial_c]}
+      excess_ac: {members: [excess_a, excess_c]}
+    spm_units:
+      low_ac: {members: [low_a, low_c]}
+      at_ac: {members: [at_a, at_c]}
+      over_ac: {members: [over_a, over_c]}
+      partial_ac: {members: [partial_a, partial_c]}
+      excess_ac: {members: [excess_a, excess_c]}
+    households:
+      low: {members: [low_a, low_c], state_code: WI}
+      at: {members: [at_a, at_c], state_code: WI}
+      over: {members: [over_a, over_c], state_code: WI}
+      partial: {members: [partial_a, partial_c], state_code: WI}
+      excess: {members: [excess_a, excess_c], state_code: WI}
+  output:
+    wi_works: [5226, 3918, 3918, 5226, 2616]
