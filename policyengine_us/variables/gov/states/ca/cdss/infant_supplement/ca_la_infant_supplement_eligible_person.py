@@ -20,7 +20,10 @@ class ca_la_infant_supplement_eligible_person(Variable):
     label = "Eligible for the California infant supplement"
     documentation = (
         "Co-resident parent IDs identify children even without an annual "
-        "count. Report any additional children in the annual total. Supply "
+        "count. Enter both parent IDs on the same child to identify overlap. "
+        "Equal counts alone cannot establish shared children. The primary "
+        "custodian ID selects the base rate and cannot establish a second "
+        "plan. Report any additional children in the annual total. Supply "
         "social_security_birth_month for births in the simulation year. "
         "The model uses birth_year, calculated from age when omitted."
     )

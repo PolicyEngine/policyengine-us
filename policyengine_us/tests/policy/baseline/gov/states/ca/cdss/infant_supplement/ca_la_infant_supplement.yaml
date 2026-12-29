@@ -783,7 +783,7 @@
       2015-06: [411, 411, 411]  # $411 + $0 before ACL 15-67 takes effect.
       2015-07: [411, 611, 611]  # $411 + $200 only from age 18.
 
-- name: A shared child receives only the custodian's plan increase
+- name: Shared custody pays both the whole family and independent living plans
   period: 2026-07
   input:
     people:
@@ -808,7 +808,7 @@
         members: [first, second, child]
         state_code: {2026: CA}
   output:
-    ca_la_infant_supplement: 1132  # One paid child * ($932 + $200).
+    ca_la_infant_supplement: 1332  # ACL 16-50 Q4. $932 + $200 + $200 = $1,332.
 
 - name: Direct dependent status without a placement keeps the family rate
   period: 2025
@@ -1081,3 +1081,147 @@
         state_code: CA
   output:
     ca_la_infant_supplement: 10_800  # 12 × $900.
+
+- name: Shared custody with only the whole family custodian's plan
+  period: 2026-07
+  input:
+    people:
+      first:
+        person_id: {2026: 11}
+        age: {2026: 19}
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+      second:
+        person_id: {2026: 12}
+        age: {2026: 17}
+        ca_foster_care_placement_type: WHOLE_FAMILY_FOSTER_HOME
+        ca_infant_supplement_plan_children: 1
+      child:
+        person_id: {2026: 13}
+        age: {2026: 0}
+        parent_1_id: {2026: 11}
+        parent_2_id: {2026: 12}
+        ca_infant_supplement_primary_custody_parent_id: 12
+    households:
+      family:
+        members: [first, second, child]
+        state_code: {2026: CA}
+  output:
+    ca_la_infant_supplement: 1132  # $932 + $200 = $1,132.
+
+- name: Shared custody pays both approved independent living plans with either custodian
+  period: 2025
+  input:
+    people:
+      first: &silp_first
+        person_id: 11
+        age: 19
+        ca_foster_care_placement_type: SUPERVISED_INDEPENDENT_LIVING
+        ca_infant_supplement_plan_children: 1
+      second: &silp_second
+        <<: *silp_first
+        person_id: 12
+      baby: &shared_baby
+        person_id: 13
+        age: 1
+        parent_1_id: 11
+        parent_2_id: 12
+        ca_infant_supplement_primary_custody_parent_id: 11
+      third:
+        <<: *silp_first
+        person_id: 21
+        ca_infant_supplement_plan_children: 2
+      fourth:
+        <<: *silp_second
+        person_id: 22
+      other_baby:
+        person_id: 23
+        age: 1
+        parent_1_id: 21
+        parent_2_id: 22
+        ca_infant_supplement_primary_custody_parent_id: 22
+      unrelated_one:
+        <<: *silp_first
+        person_id: 31
+      unrelated_two:
+        <<: *silp_second
+        person_id: 32
+      separate_one: {person_id: 33, age: 1, parent_1_id: 31}
+      separate_two: {person_id: 34, age: 1, parent_1_id: 32}
+    households:
+      first_custodian:
+        members: [first, second, baby]
+        state_code: CA
+      second_custodian:
+        members: [third, fourth, other_baby]
+        state_code: CA
+      separate:
+        members: [unrelated_one, unrelated_two, separate_one, separate_two]
+        state_code: CA
+  output:
+    # ACL 16-50 Q4. 12 × ($900 + 2 × $200) even with an excess plan.
+    # Separate babies receive 12 × 2 × ($900 + $200).
+    ca_la_infant_supplement: [15_600, 15_600, 26_400]
+
+- name: Shared custody alone creates no independent living plan
+  period: 2025
+  input:
+    people:
+      first:
+        <<: *silp_first
+        ca_infant_supplement_plan_children: 0
+      second:
+        <<: *silp_second
+        ca_infant_supplement_plan_children: 0
+      baby: *shared_baby
+    households:
+      family:
+        members: [first, second, baby]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: 10_800  # 12 × $900.
+
+- name: Two reported children overlap only when both parents are linked to each
+  period: 2025
+  input:
+    people:
+      first: &two_first
+        <<: *silp_first
+        own_children_in_household: 2
+      second: &two_second
+        <<: *silp_second
+        age: 20
+        own_children_in_household: 2
+      older: *shared_baby
+      younger:
+        <<: *shared_baby
+        person_id: 14
+      third:
+        <<: *two_first
+        person_id: 21
+      fourth:
+        <<: *two_second
+        person_id: 22
+      one_link: {person_id: 23, age: 1, parent_1_id: 21}
+      another_link: {person_id: 24, age: 1, parent_1_id: 22}
+      fifth:
+        <<: *two_first
+        person_id: 31
+      sixth:
+        <<: *two_second
+        person_id: 32
+      no_link: {person_id: 33, age: 1}
+      also_unlinked: {person_id: 34, age: 1}
+    households:
+      shared:
+        members: [first, second, older, younger]
+        state_code: CA
+      partial:
+        members: [third, fourth, one_link, another_link]
+        state_code: CA
+      unknown:
+        members: [fifth, sixth, no_link, also_unlinked]
+        state_code: CA
+  output:
+    # 12 × (2 × $900 + 2 × $200) with both IDs on each child.
+    # Without both IDs, 12 × (4 × $900 + 2 × $200) in each home.
+    ca_la_infant_supplement: [26_400, 48_000, 48_000]
