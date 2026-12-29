@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.qualified_business_income_deduction.qualified_business_income import (
+    passive_schedule_c_tips,
+)
 
 
 class qualified_business_income_deduction(Variable):
@@ -54,7 +57,9 @@ class qualified_business_income_deduction(Variable):
             ordinary_tips = person("qbi_tip_income_exclusion", period) * (
                 person("sstb_self_employment_income", period) <= 0
             )
-            qbi = qbi + min_(ordinary_tips, max_(0, -qbi))
+            # Passive tips already cancel when subtracting passive QBI.
+            active_tips = ordinary_tips * ~passive_schedule_c_tips(person, period)
+            qbi = qbi + min_(active_tips, max_(0, -qbi))
             legacy_sstb = person("business_is_sstb", period)
             non_sstb = where(legacy_sstb, 0, qbi)
             sstb = person("sstb_qualified_business_income", period) + where(
