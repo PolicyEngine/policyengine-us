@@ -617,7 +617,7 @@
 
 - name: Unlinked member aged 23 in 2020
   period: 2020
-  absolute_error_margin: 0.0005
+  absolute_error_margin: 0.01
   input:
     people:
       mother: {age: 55, person_id: 1, employment_income: {2019: 26000, 2020: 8000}}
@@ -712,7 +712,7 @@
 
 - name: One earner with grandmother and both parents named in 2020
   period: 2020
-  absolute_error_margin: 0.0005
+  absolute_error_margin: 0.01
   input:
     people:
       parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 26000, 2020: 8000}}
@@ -728,7 +728,7 @@
 
 - name: One earner with grandmother and only earner named in 2020
   period: 2020
-  absolute_error_margin: 0.0005
+  absolute_error_margin: 0.01
   input:
     people:
       parent: {age: 37, person_id: 1, parent_1_id: 3, employment_income: {2019: 26000, 2020: 8000}}

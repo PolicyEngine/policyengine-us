@@ -14,13 +14,9 @@ from policyengine_us.variables.household.demographic.person.is_qualifying_relati
 )
 
 
-def election_earnings(tax_unit, period, election_year, parameters):
-    return election_earnings_and_single_start(
-        tax_unit, period, election_year, parameters
-    )[0]
-
-
-def election_earnings_and_single_start(tax_unit, period, election_year, parameters):
+def election_earnings(
+    tax_unit, period, election_year, parameters, *, with_single_start=False
+):
     # Start with return-year roles. An inferred spouse may be a relative.
     single_start = np.zeros(tax_unit.count, dtype=bool)
     person = tax_unit.members
@@ -89,14 +85,16 @@ def election_earnings_and_single_start(tax_unit, period, election_year, paramete
                         linked |= (other_id != 0) & (other_id == projected)
             single_start &= ~tax_unit.any(~linked & ~person("is_child", period))
     if (dependent == tax_unit.members("is_tax_unit_dependent", election_year)).all():
-        return tax_unit("eitc_earned_income", election_year), single_start
-    with temporary_override_branch(
-        tax_unit.simulation,
-        "eitc_election",
-        election_year,
-        {"is_tax_unit_dependent": dependent},
-    ) as branch:
-        return branch.calculate("eitc_earned_income", election_year), single_start
+        earnings = tax_unit("eitc_earned_income", election_year)
+    else:
+        with temporary_override_branch(
+            tax_unit.simulation,
+            "eitc_election",
+            election_year,
+            {"is_tax_unit_dependent": dependent},
+        ) as branch:
+            earnings = branch.calculate("eitc_earned_income", election_year)
+    return (earnings, single_start) if with_single_start else earnings
 
 
 class eitc(Variable):
@@ -120,8 +118,8 @@ class eitc(Variable):
             # TCDTRA section 211 and ARPA section 9626 substitute only
             # earnings. Keep return-year AGI, rates, and eligibility.
             current = tax_unit("eitc_earned_income", period)
-            prior, single_start = election_earnings_and_single_start(
-                tax_unit, period, election_year, parameters
+            prior, single_start = election_earnings(
+                tax_unit, period, election_year, parameters, with_single_start=True
             )
             reduction = phase_out(tax_unit, period, prior)
             if single_start.any():
