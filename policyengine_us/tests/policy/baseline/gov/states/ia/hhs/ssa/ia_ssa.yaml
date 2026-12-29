@@ -4322,3 +4322,37 @@
     ia_ssa_eligible: [true, true]
     ia_ssa_care_countable_income: [994, 994]
     ia_ssa: [1_192.57, 1_192.57]
+
+- name: Case 122, January 2017 blind recipient with a dependent.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 70
+    is_blind: true
+    ia_ssa_category: DEPENDENT_PERSON
+  output:
+    # 441 IAC 52.1(2)(c), $1,136 standard less $735 federal SSI.
+    ia_ssa: 401
+
+- name: Case 123, January 2018 residential care maximum and personal allowance.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 70
+    ia_ssa_category: RESIDENTIAL_CARE
+  output:
+    # 441 IAC 52.1(3), $30.60 x 31 days less ($750 SSI - $99 allowance).
+    ia_ssa: 297.6
+
+- name: Case 124, January 2022 dependent-person rate.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: IA
+    age: 70
+    ia_ssa_category: DEPENDENT_PERSON
+  output:
+    # POMS SI 01415.054 F.2.a, OS C total $1,277 less $841 federal SSI.
+    ia_ssa: 436

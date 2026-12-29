@@ -1,6 +1,6 @@
 description: Iowa provides this amount as the maximum monthly family-life home supplement under the State Supplementary Assistance program.
 values:
-  2026-01-01: 162
+  2017-01-01: 162
 
 metadata:
   unit: currency-USD
@@ -11,6 +11,10 @@ metadata:
   # this supplement less the $20 general exclusion. The couple amount is twice
   # the standard less the SSI couple rate and $20 (POMS code D Aged/Aged $801).
   reference:
+    - title: 441 IAC 52.1(1) (01-04-2017 edition)
+      href: https://www.legis.iowa.gov/docs/iac/chapter/01-04-2017.441.52.pdf#page=1
+    - title: POMS SI 01415.049 F.2, Iowa code D payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#f2
     - title: Iowa HHS Employees' Manual 6-B (revised May 22, 2026), Making the Family-Life Home Payment
       href: https://hhs.iowa.gov/media/3987/download?inline=#page=35
     - title: 441 IAC 52.1 and 52.1(1)
