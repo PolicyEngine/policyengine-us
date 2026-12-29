@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
     attends_school,
+    income_excluded,
     outside_case,
 )
 
@@ -12,8 +13,11 @@ class mt_tanf_gross_earned_income_person(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501.12.23.pdf#page=2",
         "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.415",
         "https://rules.mt.gov/gateway/ruleno.asp?RN=37.78.103",
+        # PDF pages 2, 5
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF502.12.23.pdf#page=2",
     )
     defined_for = StateCode.MT
@@ -23,7 +27,7 @@ class mt_tanf_gross_earned_income_person(Variable):
         # The filing unit's income counts, not that of an adult outside it.
         earned = add(person, period, sources.earned)
         outside, _ = outside_case(person, period, parameters)
-        return where(outside, 0, earned)
+        return where(outside | income_excluded(person, period), 0, earned)
 
     # Model coverage starts in calendar 2023, the year of the TANF 502-1
     # manual used here. The manual does not establish the adoption date.
