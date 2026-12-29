@@ -1,0 +1,45 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+
+
+class ma_tafdc_teen_parent_deemed_income(Variable):
+    value_type = float
+    unit = USD
+    entity = SPMUnit
+    label = "Massachusetts Temporary Assistance for Families with Dependent Children (TAFDC) income deemed from a teen parent's parents"
+    definition_period = MONTH
+    reference = (
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-236",
+        "https://www.law.cornell.edu/regulations/massachusetts/106-CMR-704-320",
+        "https://www.masslegalservices.org/content/68-how-grandparent-income-counted-towards-baby-parent-under-18",
+    )
+    defined_for = StateCode.MA
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(
+            period
+        ).gov.states.ma.dta.tcap.tafdc.eligibility.income_limit.teen_parent
+        person = spm_unit.members
+        deeming_parent = person("ma_tafdc_teen_parent_deeming_parent", period.this_year)
+        gross_income = person("ma_tcap_gross_earned_income", period) + person(
+            "ma_tcap_gross_unearned_income", period
+        )
+        parents_income = spm_unit.sum(gross_income * deeming_parent)
+        # Per 106 CMR 704.236(A)(1)(a), the poverty level is for "a family
+        # composed of the parents and those individuals living in the same
+        # household who are, or could be, claimed as dependents of the
+        # parents", excluding the teen parent and the teen parent's children.
+        # A stepparent is neither a parent nor a dependent, so is not counted.
+        # This follows the regulation's text. Mass Legal Services Q68 instead
+        # describes the family as "the grandparent, grandparent's spouse and
+        # other dependents who are not receiving assistance", which would count
+        # a stepparent.
+        excluded = person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        dependent = person("is_tax_unit_dependent", period.this_year)
+        family_size = spm_unit.sum(excluded & (deeming_parent | dependent))
+        state_group = spm_unit.household("state_group_str", period.this_year)
+        monthly_fpg = fpg(family_size, state_group, period, parameters) / MONTHS_IN_YEAR
+        # Per 106 CMR 704.320(B), the income is deemed only in the months the
+        # teen parent has their own assistance unit.
+        own_unit = spm_unit("ma_tafdc_teen_parent_own_unit", period)
+        return own_unit * max_(parents_income - monthly_fpg * p.fpg_limit, 0)

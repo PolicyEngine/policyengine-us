@@ -18,10 +18,8 @@ class nh_fanf_countable_earned_income(Variable):
     )
     defined_for = StateCode.NH
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve fractions through the strict income test and grant floor.
-        self.dtype = np.float64
+    # Preserve fractions through the strict income test and grant floor.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         # Countable earned income for the benefit amount. Per He-W 654.13(d)
