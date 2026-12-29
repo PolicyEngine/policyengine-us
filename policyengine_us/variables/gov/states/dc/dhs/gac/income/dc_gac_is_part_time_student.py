@@ -12,6 +12,8 @@ class dc_gac_is_part_time_student(Variable):
         "child's wages are disregarded as for a full-time pupil."
     )
     defined_for = "dc_gac_eligible_child"
+    # An answer counts in its own month only, also beside a yearly one.
+    calculate_output = calculate_output_add
 
     def formula(person, period, parameters):
         # A report for one month does not establish enrollment in later months.

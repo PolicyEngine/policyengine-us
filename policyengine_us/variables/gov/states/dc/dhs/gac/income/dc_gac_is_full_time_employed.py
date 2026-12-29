@@ -19,6 +19,8 @@ class dc_gac_is_full_time_employed(Variable):
         "weekly hours requirement. With no hours, keep the student disregard."
     )
     defined_for = "dc_gac_eligible_child"
+    # An answer counts in its own month only, also beside a yearly one.
+    calculate_output = calculate_output_add
 
     def formula(person, period, parameters):
         # A job status reported for one month does not apply to later months.
