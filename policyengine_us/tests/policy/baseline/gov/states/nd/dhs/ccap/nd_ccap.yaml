@@ -88,3 +88,81 @@
     # the bonuses are NOT capped at expenses: QRIS step 3 (2026) 1,240 * 0.05 =
     # 62; infant bonus 200. nd_ccap = 0 + 62 + 200 = 262.
     nd_ccap: 262
+
+# Unrated centers (the defaults), no copay or bonuses.
+- name: Age 12 at December 2025 review with continuation confirmed throughout 2026.
+  period: 2026
+  input: &review
+    people:
+      parent: &worker {age: 36, employment_income: 18_000}
+      younger: &young
+        age: 4
+        immigration_status: CITIZEN
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 1_200
+      older:
+        <<: &teen
+          age: 13
+          immigration_status: CITIZEN
+          childcare_hours_per_week: 40
+          pre_subsidy_childcare_expenses: 9_600
+        nd_ccap_age_extension:
+          2026-01: CONTINUING_AT_13
+          2026-02: CONTINUING_AT_13
+          2026-03: CONTINUING_AT_13
+          2026-04: CONTINUING_AT_13
+          2026-05: CONTINUING_AT_13
+          2026-06: CONTINUING_AT_13
+          2026-07: CONTINUING_AT_13
+          2026-08: CONTINUING_AT_13
+          2026-09: CONTINUING_AT_13
+          2026-10: CONTINUING_AT_13
+          2026-11: CONTINUING_AT_13
+          2026-12: CONTINUING_AT_13
+    spm_units:
+      family: {members: &members [parent, younger, older], spm_unit_pre_subsidy_childcare_expenses: 10_800}
+    households:
+      home: {members: *members, state_code: ND}
+  output:
+    # 12 * (min(100, 940) + min(800, 800)).
+    nd_ccap: 10_800
+
+- name: Already 13 at review with no confirmation leaves only the younger child's bill.
+  period: 2026
+  input:
+    <<: *review
+    people: {parent: *worker, younger: *young, older: *teen}
+  output:
+    # 12 * 100.
+    nd_ccap: 1_200
+
+- name: The confirmed birthday month does not carry into February.
+  period: 2026
+  input:
+    <<: *review
+    people:
+      parent: *worker
+      younger: *young
+      older: {<<: *teen, age: 14, nd_ccap_age_extension: {2026-01: BIRTHDAY_MONTH_14}}
+  output:
+    nd_ccap: {2026-01: 900, 2026-02: 100}
+
+- name: Incapacity alone qualifies a 15-year-old without disability or court supervision.
+  period: 2026
+  input:
+    <<: *review
+    people:
+      parent: *worker
+      younger: {<<: *young, pre_subsidy_childcare_expenses: 9_600}
+      older:
+        <<: *teen
+        age: 15
+        is_incapable_of_self_care: true
+        is_disabled: false
+        is_under_court_supervision: false
+        pre_subsidy_childcare_expenses: 4_800
+    spm_units:
+      family: {members: *members, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+  output:
+    # 12 * (min(800, 940) + min(400, 800)).
+    nd_ccap: 14_400
