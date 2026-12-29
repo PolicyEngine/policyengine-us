@@ -44662,7 +44662,7 @@ candidates:
       column, where other rows of that column say "Excluded". This contrast suggests the income may count, but the
       chart does not establish whether the exclusion has already been applied.
   example: >-
-    A Washington resident aged 70 living alone earns $6 per month on a savings account with $1,800. WAC
+    An unmarried Washington resident aged 70 earns $6 per month on a savings account with $1,800. WAC
     182-512-0860(26) excludes the $6. If the chart describes income after exemptions, it would add $6 to the
     count.
   pe_us:
@@ -44675,7 +44675,8 @@ candidates:
   state: open
   note: >-
     Open, with no ruling. PolicyEngine leaves interest and dividends out for Washington, as the regulation does. The
-    same manual's page for WAC 182-512-0860 reproduces the exclusion, so the manual disagrees with itself. The
+    same manual's page for WAC 182-512-0860 reproduces the exclusion. The chart may describe gross
+    income before that exclusion. The
     regulation still counts the interest part of sales contract payments under WAC 182-512-0700(4)(c), and the inputs
     do not identify those payments. Supplement 8a of the plan was searched and has no general interest or dividend
     item.
