@@ -66,7 +66,6 @@ class or_erdc_payable_hours(Variable):
         # wage, (8)(b) limits them to 125 percent of the hours that the
         # anticipated earnings buy at that wage.
         hours_bought = get_or_erdc_hours_bought(person, period, p)
-        # Source conflict us-or:erdc-payable-billed-hours
         # Travel is already included in authorized hours under 414-175-0023.
         # Apply (8) to that authorization, then enforce the ordinary maximum.
         limit = min_(authorized_hours, hours_bought) * p.hours.payable_limit_rate

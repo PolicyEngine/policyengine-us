@@ -552,8 +552,8 @@
       family: {members: [toddler], or_erdc_eligible: true, or_erdc_copay: 5}
       comparisons: {members: [below, top, full, secondary, hourly, standard]}
     households:
-      first: {members: [toddler], state_code: OR}
-      second: {members: [below, top, full, secondary, hourly, standard], state_code: OR}
+      first: {members: [toddler], state_code: {2026: OR}}
+      second: {members: [below, top, full, secondary, hourly, standard], state_code: {2026: OR}}
   output:
     # 63 through 135 hours: 831 * 0.75 = 623.25 rounded to 623.
     # 62 * 4.99 = 309.38, 63 * 4.99 = 314.37 and 63 * 6.50 = 409.50.

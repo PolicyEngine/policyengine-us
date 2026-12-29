@@ -327,7 +327,7 @@
       first: {members: [other, sibling]}
       second: {members: [parent, child]}
     spm_units: {unit: {members: [other, parent, child, sibling]}}
-    households: {home: {members: [other, parent, child, sibling], state_code: OR}}
+    households: {home: {members: [other, parent, child, sibling], state_code: {2026: OR}}}
   output:
     # The other filer's 7,464 / 12 / 15.55 * 1.25 = 50 hours
     # and the other child's charge are both outside this application.
@@ -346,7 +346,7 @@
         or_erdc_provider_is_primary: false
     spm_units:
       family: {members: [child], or_erdc_eligible: true, or_erdc_copay: 10}
-    households: {home: {members: [child], state_code: OR}}
+    households: {home: {members: [child], state_code: {2026: OR}}}
   output:
     # min(230, 215 * 1.25, 215) = 215. 1,150 / 230 * 215 - 10 = 1,065.
     or_erdc_payable_hours: 215
