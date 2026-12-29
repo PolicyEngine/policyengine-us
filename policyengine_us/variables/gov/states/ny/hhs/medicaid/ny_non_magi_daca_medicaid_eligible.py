@@ -4,6 +4,15 @@ from policyengine_us.variables.gov.hhs.basic_health_program._income import (
 )
 
 
+def medicaid_enrollment_for_wic_and_lifeline(person, period):
+    """Preserve reported enrollment while NY state-only participation is unresolved."""
+    year = period.this_year
+    enrolled = person("medicaid_enrolled", year)
+    if has_input_for_period(person.simulation, "medicaid_enrolled", year):
+        return enrolled
+    return enrolled & ~person("ny_non_magi_daca_medicaid_eligible", year)
+
+
 class ny_non_magi_daca_medicaid_eligible(Variable):
     value_type = bool
     entity = Person

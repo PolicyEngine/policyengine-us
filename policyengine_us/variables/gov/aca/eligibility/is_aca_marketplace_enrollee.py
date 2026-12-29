@@ -135,16 +135,12 @@ class is_aca_marketplace_enrollee(Variable):
             exchange_determined, has_undetermined_coverage, has_barring_coverage
         )
 
-        # State-funded NY spenddown alone does not establish minimum
-        # essential coverage. Neither eligibility nor the enrollment inferred
-        # from it should remove the credit. Keep independent coverage reports
-        # and apply the Exchange determination to the same sources as above.
+        # 26 CFR 1.5000A-2(b)(2)(v) excepts "Coverage for medically needy
+        # individuals". Whether NY's other state-funded DACA group bars
+        # the credit is unresolved. Preserve the credit for both groups
+        # while still counting independently reported coverage.
         ny_non_magi = person("ny_non_magi_daca_medicaid_eligible", period)
         if ny_non_magi.any():
-            category = person("medicaid_category", period)
-            spenddown = ny_non_magi & (
-                category == category.possible_values.MEDICALLY_NEEDY
-            )
             inferred = ["is_medicaid_eligible"]
             if not has_input_for_period(person.simulation, "medicaid_enrolled", period):
                 inferred.append("medicaid_enrolled")
@@ -155,7 +151,7 @@ class is_aca_marketplace_enrollee(Variable):
                 if source not in p.exchange_determination_coverage
             ]
             is_coverage_eligible = where(
-                spenddown,
+                ny_non_magi,
                 ~where(
                     exchange_determined,
                     add(person, period, other_undetermined) > 0,

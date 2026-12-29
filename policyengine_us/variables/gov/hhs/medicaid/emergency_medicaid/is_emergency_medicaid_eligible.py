@@ -44,5 +44,4 @@ class is_emergency_medicaid_eligible(Variable):
             & has_emergency_condition
             & meets_medicaid_requirements
             & (~immigration_status_eligible | work_denial)
-            & ~person("ny_non_magi_daca_medicaid_eligible", period)
         )

@@ -1,6 +1,8 @@
 # ($5,000 - $85) / 2 x 12 = $29,490 before $60,000 in expenses.
 # Wages exceed 2.5 x $15,650 = $39,125. DACA has no federal match.
-- name: Full state coverage replaces emergency coverage and preserves the premium credit.
+# $29,490 - $60,000 falls below $21,600. The emergency condition
+# and failed immigration test still qualify under 42 CFR 435.139.
+- name: State coverage preserves emergency eligibility and the premium credit.
   period: 2025
   input:
     state_code: NY
@@ -15,7 +17,7 @@
     ny_non_magi_daca_medicaid_eligible: true
     is_basic_health_program_eligible: false
     medicaid_category: MEDICALLY_NEEDY
-    is_emergency_medicaid_eligible: false
+    is_emergency_medicaid_eligible: true
     medicaid_federal_share: 0
     # 398% of the ACA guideline gives 8.45%. State-funded spenddown
     # alone does not bar the credit: $7,932 - 8.45% x $60,000 = $2,862.
@@ -811,3 +813,195 @@
     is_basic_health_program_eligible: [true, true]
     medicaid_cost: [0, 0]
     household_net_income: 49_875.29
+
+# $7,932 - 4.88% x $41,000 = $5,931.20.
+- name: Inferred state enrollment alone leaves Lifeline and the credit unchanged.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 41_000
+    broadband_cost: 480
+  output:
+    medicaid_cost: 40_699.77
+    aca_ptc: 5_931.20
+    household_net_income: 39_402.92
+    lifeline: 0
+
+# $9.25 per month for 12 months.
+- name: Reported Medicaid enrollment still counts toward Lifeline.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 41_000
+    broadband_cost: 480
+    medicaid_enrolled: true
+  output:
+    lifeline: 111
+
+# ($24,000 - $1,020) / 2 = $11,490 below $12,833. Plan income is $41,000.
+- name: Interest puts income over both ceilings while preserving the credit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 24_000
+    taxable_interest_income: 17_000
+  output:
+    medicaid_category: SENIOR_OR_DISABLED
+    medicaid_cost: 40_699.77
+    aca_ptc: 5_931.20
+    household_net_income: 40_769.38
+
+# ($54,000 - $1,020) / 2 - $8,000 = $18,490 below $21,600.
+- name: Full coverage after spenddown leaves emergency eligibility intact.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 54_000
+    other_medical_expenses: 8_000
+    has_emergency_medical_condition: true
+  output:
+    medicaid_cost: 40_699.77
+    is_emergency_medicaid_eligible: true
+
+# Countable earnings are $15,490 and employer coverage is in force.
+- name: An enrolled worker receives secondary Medicaid coverage.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 32_000
+    has_esi: true
+  output:
+    medicaid_cost: 8_953.95
+
+# $1,200 / $32,000 = 3.75%. No enrollment and income is within the limit.
+- name: Declining an affordable offer does not confer Medicaid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 32_000
+    has_esi: false
+    offered_esi: true
+    esi_provides_minimum_value: true
+    esi_self_only_required_contribution: 1_200
+  output:
+    is_aca_eshi_eligible: true
+    is_medicaid_eligible: false
+    medicaid_cost: 0
+
+# 36 months exceeds the 24-month wait. $15,000 - $240 = $14,760.
+- name: Disability benefits lasting three years establish Medicare coverage.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    meets_ssi_disability_criteria: true
+    social_security_disability: 15_000
+    months_receiving_social_security_disability: 36
+  output:
+    is_medicare_eligible: true
+    medicaid_cost: 8_441.97
+
+# Countable earnings are $15,490 and employer coverage is in force.
+- name: An enrolled worker receives secondary Medicaid coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 32_000
+    has_esi: true
+  output:
+    medicaid_cost: 9_414.53
+
+# $1,200 / $32,000 = 3.75%. No enrollment and income is within the limit.
+- name: Declining an affordable offer does not confer Medicaid.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    is_blind: true
+    employment_income: 32_000
+    has_esi: false
+    offered_esi: true
+    esi_provides_minimum_value: true
+    esi_self_only_required_contribution: 1_200
+  output:
+    is_aca_eshi_eligible: true
+    is_medicaid_eligible: false
+    medicaid_cost: 0
+
+# 36 months exceeds the 24-month wait. $15,000 - $240 = $14,760.
+- name: Disability benefits lasting three years establish Medicare coverage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NY
+    age: 35
+    immigration_status: DACA
+    meets_ssi_disability_criteria: true
+    social_security_disability: 15_000
+    months_receiving_social_security_disability: 36
+  output:
+    is_medicare_eligible: true
+    medicaid_cost: 8_876.21
+
+# $56,000 exceeds $52,875. ($56,000 - $1,020) / 2 - $14,000
+# leaves $13,490. Inferred state enrollment alone does not establish WIC.
+- name: A breastfeeding mother gains only Medicaid.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother:
+        person_id: 1
+        age: 35
+        is_female: true
+        is_breastfeeding: true
+        immigration_status: DACA
+        is_blind: true
+        employment_income: 56_000
+        other_medical_expenses: 14_000
+      infant:
+        person_id: 2
+        parent_1_id: 1
+        age: 0
+    marital_units:
+      mother: {members: [mother]}
+      infant: {members: [infant]}
+    tax_units:
+      family: {members: [mother, infant]}
+    households:
+      home: {members: [mother, infant], state_code: NY}
+  output:
+    medicaid_cost: [40_699.77, 0]
+    wic: [0, 0]

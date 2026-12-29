@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ny.hhs.medicaid.ny_non_magi_daca_medicaid_eligible import (
+    medicaid_enrollment_for_wic_and_lifeline,
+)
 
 
 class is_lifeline_eligible(Variable):
@@ -21,9 +24,13 @@ class is_lifeline_eligible(Variable):
         # 47 CFR 54.409(a)(2) asks which benefits the household receives. The sign-up
         # month is not an input, so any month counts. A subscriber must report losing
         # the benefit (54.410(d)(3)(ii)), but the discount here runs all year.
-        non_tribal_lifeline_programs = any_month(
-            spm_unit, period, p.categorical_eligibility
-        )
+        programs = p.categorical_eligibility
+        other_programs = [name for name in programs if name != "medicaid_enrolled"]
+        non_tribal_lifeline_programs = any_month(spm_unit, period, other_programs)
+        if "medicaid_enrolled" in programs:
+            non_tribal_lifeline_programs = non_tribal_lifeline_programs | spm_unit.any(
+                medicaid_enrollment_for_wic_and_lifeline(spm_unit.members, period)
+            )
         tribal_lifeline_programs = any_month(
             spm_unit, period, p.tribal_categorical_eligibility
         )
