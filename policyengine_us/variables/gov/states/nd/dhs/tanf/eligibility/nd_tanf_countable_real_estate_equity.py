@@ -53,7 +53,9 @@ def annual_equity(spm_unit, year):
     equity = spm_unit.filled_array(-1.0)
     newer_land = spm_unit.filled_array(False)
     sale = spm_unit.filled_array(False)
-    land = spm_unit.filled_array(0.0)
+    # Keep the household amount for calculated values and simulation
+    # axes, which need not appear in a household's input dictionary.
+    land = max_(spm_unit.household(land_name, year), 0)
     had_land = spm_unit.filled_array(False)
     # Apply changes in time order. A unit report wins over household
     # evidence in the same year, including a current exemption.
@@ -65,7 +67,7 @@ def annual_equity(spm_unit, year):
             land = where(changed, max_(spm_unit.household(land_name, when), 0), land)
             newer_land |= changed
             sale = where(changed, had_land & (land == 0), sale)
-            had_land |= land > 0
+            had_land |= changed & (land > 0)
         entry = reported(spm_unit, unit_name, when)
         if np.any(entry):
             amount = spm_unit(unit_name, when)
