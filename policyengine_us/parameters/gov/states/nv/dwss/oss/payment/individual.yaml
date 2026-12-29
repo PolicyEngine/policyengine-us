@@ -9,6 +9,8 @@ metadata:
     - nv_oss_living_arrangement
     - ssi_category
   reference:
+    - title: POMS SI 01415.049 I.2.a, Nevada individual payment levels (January 2017)
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415049#i2a
     - title: POMS SI 01415.058 I.2.a - Nevada payment levels for January 2026
       href: https://secure.ssa.gov/poms.nsf/lnx/0501415058#i2a
     - title: NRS 422A.070, State Supplementary Assistance defined
@@ -16,40 +18,40 @@ metadata:
 
 INDEPENDENT_LIVING:
   AGED:
-    2026-01-01: 36.4
+    2017-01-01: 36.4
   BLIND:
-    2026-01-01: 109.3
+    2017-01-01: 109.3
   DISABLED:
-    2026-01-01: 0
+    2017-01-01: 0
   NONE:
-    2026-01-01: 0
+    2017-01-01: 0
 
 HOUSEHOLD_OF_ANOTHER:
   AGED:
-    2026-01-01: 24.27
+    2017-01-01: 24.27
   BLIND:
-    2026-01-01: 213.96
+    2017-01-01: 213.96
   DISABLED:
-    2026-01-01: 0
+    2017-01-01: 0
   NONE:
-    2026-01-01: 0
+    2017-01-01: 0
 
 DOMICILIARY_CARE:
   AGED:
-    2026-01-01: 391
+    2017-01-01: 391
   BLIND:
-    2026-01-01: 391
+    2017-01-01: 391
   DISABLED:
-    2026-01-01: 0
+    2017-01-01: 0
   NONE:
-    2026-01-01: 0
+    2017-01-01: 0
 
 NONE:
   AGED:
-    2026-01-01: 0
+    2017-01-01: 0
   BLIND:
-    2026-01-01: 0
+    2017-01-01: 0
   DISABLED:
-    2026-01-01: 0
+    2017-01-01: 0
   NONE:
-    2026-01-01: 0
+    2017-01-01: 0
