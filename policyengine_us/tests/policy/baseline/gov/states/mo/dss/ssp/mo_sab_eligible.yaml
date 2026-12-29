@@ -93,3 +93,63 @@
       f: {members: [third, third_spouse], state_code: {2018: MO}}
   output:
     mo_sab_eligible: [true, true, false, true, false, true, false, false, false]
+
+- name: Missouri applies the $794 blind assistance need standard in 2017.
+  period: 2017
+  input:
+    state_code: MO
+    age: 40
+    is_blind: true
+    mo_ssp_living_arrangement: SAB
+    mo_sab_countable_income: {2017-01: 793, 2017-02: 794}
+  output:
+    # DSS 0410.010.15 and 0410.020.00 require income below the standard.
+    mo_sab_eligible: {2017-01: true, 2017-02: false}
+
+- name: Missouri applies the $810 blind assistance need standard in 2018.
+  period: 2018
+  input:
+    state_code: MO
+    age: 40
+    is_blind: true
+    mo_ssp_living_arrangement: SAB
+    mo_sab_countable_income: {2018-01: 809, 2018-02: 810}
+  output:
+    # DSS 0410.010.15 and 0410.020.00 require income below the standard.
+    mo_sab_eligible: {2018-01: true, 2018-02: false}
+
+- name: Missouri applies the $833 blind assistance need standard in 2019.
+  period: 2019
+  input:
+    state_code: MO
+    age: 40
+    is_blind: true
+    mo_ssp_living_arrangement: SAB
+    mo_sab_countable_income: {2019-01: 832, 2019-02: 833}
+  output:
+    # DSS 0410.010.15 and 0410.020.00 require income below the standard.
+    mo_sab_eligible: {2019-01: true, 2019-02: false}
+
+- name: Missouri applies the $846 blind assistance need standard in 2020.
+  period: 2020
+  input:
+    state_code: MO
+    age: 40
+    is_blind: true
+    mo_ssp_living_arrangement: SAB
+    mo_sab_countable_income: {2020-01: 845, 2020-02: 846}
+  output:
+    # DSS 0410.010.15 and 0410.020.00 require income below the standard.
+    mo_sab_eligible: {2020-01: true, 2020-02: false}
+
+- name: Missouri applies the $857 blind assistance need standard in 2021.
+  period: 2021
+  input:
+    state_code: MO
+    age: 40
+    is_blind: true
+    mo_ssp_living_arrangement: SAB
+    mo_sab_countable_income: {2021-01: 856, 2021-02: 857}
+  output:
+    # DSS 0410.010.15 and 0410.020.00 require income below the standard.
+    mo_sab_eligible: {2021-01: true, 2021-02: false}
