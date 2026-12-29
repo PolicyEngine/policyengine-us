@@ -23,8 +23,12 @@ def covered_premium(person, period, parameters, excludes_qi=False):
     monthly_coverage = 0
     for month in period.get_subperiods(MONTH):
         asset_eligible = person("msp_asset_eligible", month)
-        qmb, slmb, _ = msp_tier_limits(person, month, parameters)
+        qmb, slmb, qi = msp_tier_limits(person, month, parameters)
+        _, _, federal_qi = msp_tier_limits(
+            person, month, parameters, before_medicaid=True
+        )
         in_qi_band = ~qmb & ~slmb
+        expanded_qi = in_qi_band & qi & ~federal_qi
         eligible_for_coverage = (
             enrolled
             & person("msp_income_eligible", month)
@@ -32,6 +36,12 @@ def covered_premium(person, period, parameters, excludes_qi=False):
             & immigration_eligible
             & ~(excludes_qi & in_qi_band)
         )
+        # 42 CFR 435.125 gives other Medicaid priority over expanded QI.
+        # Spend-down uses the provisional premium, so it can be tested first.
+        if expanded_qi.any():
+            eligible_for_coverage = eligible_for_coverage & ~(
+                expanded_qi & person("is_medicaid_eligible", period)
+            )
         monthly_coverage += where(eligible_for_coverage, monthly_standard_premium, 0)
     return monthly_coverage
 
@@ -44,14 +54,17 @@ class msp_part_b_premium_coverage(Variable):
     definition_period = YEAR
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_E_iv",
+        "https://www.ecfr.gov/current/title-42/section-435.125",
         "https://www.medicare.gov/basics/costs/help/medicare-savings-programs",
         "https://www.law.cornell.edu/uscode/text/42/1396b#v",
         "https://www.law.cornell.edu/uscode/text/8/1613#a",
     )
     documentation = """
     Annual standard Part B premium amount paid on the enrollee's behalf through a
-    Medicare Savings Program. Other aged or disabled Medicaid excludes QI,
-    but leaves QMB and SLMB intact, each at the state's own income limit.
+    Medicare Savings Program. Other Medicaid eligibility blocks a state's
+    expanded QI payment after spend-down. QMB and SLMB remain payable.
+    The final bill credits the larger of MSP coverage and Medicaid buy-in.
+    Within the federal QI band the existing aged or disabled Medicaid test applies.
     Retain QI-band premium coverage for Illinois pending clarification of
     SMIB coverage.
 

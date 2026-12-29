@@ -10,15 +10,14 @@ class medicare_part_b_premium_before_buy_in(Variable):
     defined_for = "medicare_part_b_enrolled"
     reference = (
         "https://www.ecfr.gov/current/title-42/section-407.42",
+        "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
         "https://uscode.house.gov/us/usc/t42/s1395v/#d",
     )
     documentation = (
-        "Annual Medicare Part B premium a Part B enrollee owes, net of "
-        "provisional Medicare Savings Program coverage before checking other "
-        "Medicaid eligibility. Buy-in coverage starts only once Medicaid "
-        "finds the person eligible, so Medicaid eligibility tests count this "
-        "premium. Reading it instead of medicare_part_b_premium keeps those "
-        "tests from depending on the buy-in they determine."
+        "Annual Part B expense for Medicaid spend-down under 42 CFR 435.831(d). "
+        "Provisional coverage deducts QMB, SLMB and federal QI payments. "
+        "The expense remains independent of the final bill, which accounts "
+        "for expanded QI and state buy-in after Medicaid eligibility is known."
     )
 
     def formula(person, period, parameters):
