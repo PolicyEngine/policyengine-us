@@ -86,3 +86,19 @@
     # UPM 5030.15 C.1, dated October 1, 2000, counts a long-term care resident's
     # "total gross monthly unearned income" in full.
     ct_ssp_unearned_income_disregard: 0
+
+- name: Connecticut adds the federal SSI increases through 2017 to each nonmedical disregard.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      alone: {age: 70}
+      shared: {age: 70, ct_ssp_lives_with_others: true}
+      boarder: {age: 70, ct_ssp_resides_in_boarding_home: true}
+    households:
+      a: {members: [alone], state_code: CT}
+      b: {members: [shared], state_code: CT}
+      c: {members: [boarder], state_code: CT}
+  output:
+    # Add $735 - $674 to $278, $345.90 and $185.70.
+    ct_ssp_unearned_income_disregard: [339, 406.90, 246.70]

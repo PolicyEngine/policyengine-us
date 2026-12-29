@@ -8,6 +8,12 @@ metadata:
   breakdown:
     - ct_ssp_living_arrangement
   reference:
+    - title: Connecticut DSS UP-17-01, Unearned Income Disregards effective January 1, 2017
+      href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2017/17-01.pdf?rev=675856c403d14bfb800b938d955d5e1e#page=1
+    - title: Connecticut General Statutes 17b-106(a), prior text in June Special Session Public Act 17-2, section 569
+      href: https://www.cga.ct.gov/2017/ACT/pa/2017PA-00002-R00SB-01502SS1-PA.htm
+    - title: SSA federal SSI benefit rates, 2011 and 2017
+      href: https://www.ssa.gov/oact/cola/SSIamts.html
     - title: UPM 5030.15 - Unearned Income Disregards
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/upms/upm5---treatment-of-income-income-eligibility/5030_15.doc
     - title: UPM 5045.10 - Applied Income Calculation Method
@@ -27,9 +33,14 @@ metadata:
     - title: DSS UP-12-07 - Disregarding unearned income, P-5030.15 item 9
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/policy-transmittals/2012/12-07.pdf?rev=1a8b5ae3dffd422da2bd7d8cd06a0a72#page=13
 
+# Through January 2017, section 17b-106(a) added each dollar increase in
+# federal SSI to these three disregards. The individual rate rose from
+# $674 in 2011 to $735 in 2017. The indexing requirement was repealed
+# later in 2017. The next available DSS chart is for July 2022.
 COMMUNITY_ALONE:
   2005-01-01: 183
   2011-01-01: 278
+  2017-01-01: 339
   2022-07-01: 409
   2025-10-01: 535
   2026-01-01: 562
@@ -37,6 +48,7 @@ COMMUNITY_ALONE:
 COMMUNITY_SHARED:
   2005-01-01: 250.90
   2011-01-01: 345.90
+  2017-01-01: 406.9
   2022-07-01: 476.90
   2025-10-01: 602.90
   2026-01-01: 629.90
@@ -44,6 +56,7 @@ COMMUNITY_SHARED:
 BOARDING_HOME:
   2005-01-01: 90.70
   2011-01-01: 185.70
+  2017-01-01: 246.7
   2022-07-01: 316.70
   2025-10-01: 442.70
   2026-01-01: 469.70

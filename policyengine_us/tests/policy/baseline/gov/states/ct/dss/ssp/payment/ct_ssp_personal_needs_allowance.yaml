@@ -166,3 +166,15 @@
   output:
     # DSS June 2021 letter, p. 1: The $60 allowance rises by $15 to $75.
     ct_ssp_personal_needs_allowance: 75
+
+- name: Connecticut raises the Medicaid facility allowance in July 2021.
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # DSS notice to nursing facilities, effective July 1, 2021.
+    ct_ssp_personal_needs_allowance: {2021-06: 60, 2021-07: 75}
