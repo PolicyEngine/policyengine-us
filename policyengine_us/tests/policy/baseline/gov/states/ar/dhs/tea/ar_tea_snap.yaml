@@ -570,7 +570,8 @@
     is_snap_eligible: false
     snap: 0
 
-# He can be the child's father or the mother's stepfather. The household counts as categorically eligible.
+# Both parents join. TEA for three is $204. SNAP counts $204 - $198 = $6
+# and rounds 30% of $6 up to $2, leaving $766 - $2 = $764.
 - name: A man of 40 who reports one child has 2900 dollars beside a mother of 36 without ids
   period: 2024-01
   input:
@@ -590,9 +591,9 @@
     households:
       home: {members: [mother, child, man], state_code: AR}
   output:
-    ar_tea_unit_member: [true, true, false]
-    ar_tea: 162
-    snap: 766
+    ar_tea_unit_member: [true, true, true]
+    ar_tea: 204
+    snap: 764
 
 # His own child is the cousin, so he isn't the father. His $2,900 is above $2,750.
 - name: A man of 40 reports one child, who is named by an id
@@ -620,7 +621,7 @@
 
 # Her ids show that she isn't in the unit. If he is the father, his savings don't count, and the four pass SNAP's
 # ordinary tests. $973 is the maximum for four.
-- name: A man of 40 who may be the father has 2900 dollars beside a grown half-sister
+- name: A man of 45 who may be the father has 2900 dollars beside a grown half-sister
   period: 2024-01
   input:
     people:
