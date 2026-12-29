@@ -14,6 +14,31 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 )
 
 
+def _entered(person, name, period, fallback):
+    """Read the original row before Core fills other people's blanks."""
+    simulation = person.simulation
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    rows = situation.get("people", {})
+    if not rows or person.count % len(rows):
+        return fallback
+    entries = []
+    for row in rows.values():
+        value = row.get(name)
+        if isinstance(value, dict):
+            entries.append(
+                any(str(k) == str(period) and v is not None for k, v in value.items())
+            )
+        else:
+            entries.append(value is not None)
+    if not any(entries):
+        return fallback
+    return np.tile(entries, person.count // len(rows))
+
+
 def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     """Return available cash and the cash budget for the SSI payment cap."""
     claim_type = person("ak_ssp_claim_type", period)
@@ -23,6 +48,11 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     # 7 AAC 40.320 excludes in-kind support from the cash budget.
     # Keep cents from each annual source until the joint budget is rounded.
     year = period.this_year
+    # The state exclusion schedule is documented here from 2026 only.
+    state = parameters(period).gov.states.ak.dpa.ssp
+    current = period.start.year >= 2026
+    spouse = person("ssi_co_resident_spouse_index", year)
+    partner = np.maximum(spouse, 0)
 
     def cents(amount):
         return np.rint(amount.astype(np.float64) * 100)
@@ -32,19 +62,29 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             couple_computation, _ssi_couple_total(person, year, values), values
         )
 
-    def yearly_average(source, unearned=False):
-        average = budget(cents(person(source, year))) / 100 / MONTHS_IN_YEAR
+    def yearly_average(source, unearned=False, when=period):
+        annual = cents(person(source, year))
+        average = (
+            where(
+                person("ssi_couple_computation_applies", when),
+                _ssi_couple_total(person, year, annual),
+                annual,
+            )
+            / 100
+            / MONTHS_IN_YEAR
+        )
         if unearned:
-            average = average - person("ssi_child_support_exclusion", period)
+            average = average - person("ssi_child_support_exclusion", when)
         return average
 
-    def monthly_income(name, source, unearned=False):
+    def monthly_income(name, source, unearned=False, when=period):
         annual = cents(person(source, year))
-        total = budget(annual)
-        average = yearly_average(source, unearned)
+        joint = person("ssi_couple_computation_applies", when)
+        total = where(joint, _ssi_couple_total(person, year, annual), annual)
+        average = yearly_average(source, unearned, when)
 
         # 7 AAC 40.300(c)-(d) counts wages and pensions when received.
-        amount = person(name, period)
+        amount = person(name, when)
         simulation = person.simulation
         inputs = person.get_holder(name).get_input_periods(simulation.branch_name)
         months = year.get_subperiods(MONTH)
@@ -54,24 +94,43 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             use_month &= person(name, year, options=[ADD]) != 0
             return where(use_month, amount, average)
 
-        # Input periods are shared across households. Only a nonzero
-        # entry identifies a reported month for this person and source.
+        # Each joint entry is already a total, even if repeated on both rows.
         remaining = total.copy()
         if unearned:
             remaining -= cents(
                 person("ssi_child_support_exclusion", year, options=[ADD])
             )
         missing = np.full(person.count, MONTHS_IN_YEAR)
+        entered = person.filled_array(False)
+        reported = cents(amount)
+        zeros = np.zeros(person.count, dtype=int)
         for month in supplied:
             value = cents(person(name, month))
+            present = value != 0
+            if current:
+                present |= _entered(person, name, month, False)
+                together = (spouse >= 0) & person(
+                    "ssi_couple_computation_applies", month
+                )
+                value = where(together & (value == 0), value[partner], value)
+                present |= together & present[partner]
+                zeros += present & (value == 0)
+            if month == when:
+                entered = present
+                reported = value
             remaining -= value
-            missing -= value != 0
+            missing -= present
+
+        # With no blank month and an inconsistent annual total, retain
+        # the former allocation over zero months.
+        conflict = (missing == 0) & (remaining != 0) & (zeros > 0)
+        missing += where(conflict, zeros, 0)
+        entered &= ~(conflict & (reported == 0))
 
         residual = max_(0, remaining) / 100 / max_(1, missing)
-        entered = (period in supplied) & (cents(amount) != 0)
-        monthly = where(entered, cents(amount) / 100, residual)
+        monthly = where(entered, reported / 100, residual)
         monthly = where(missing == MONTHS_IN_YEAR, average, monthly)
-        monthly = where(total <= 0, amount, monthly)
+        monthly = where(total <= 0, reported / 100 if current else amount, monthly)
         if not unearned:
             # 7 AAC 40.300(c) averages self-employment over the year.
             # Check each spouse before combining so offsets cannot hide wages.
@@ -81,7 +140,9 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             wages = cents(person("employment_income", year))
             premiums = max_(0, cents(person("pre_tax_health_insurance_premiums", year)))
             other = (wages > premiums) | (annual != business)
-            monthly = where((total <= 0) | (budget(other) > 0), monthly, average)
+            monthly = where(
+                (total <= 0) | other | (joint & other[partner]), monthly, average
+            )
         # Compare in cents without treating a one-cent difference as
         # sub-cent because of binary floating point subtraction.
         difference = np.round((monthly - average) * 100, 8)
@@ -131,12 +192,12 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
 
     # 7 AAC 40.320(a)(4) also disregards the SSI reduction due to shelter.
     # With deeming, SSI cannot exceed the award on the claimant's cash alone.
-    restore = (
-        one_eligible
-        & (person("ssi_in_kind_support_and_maintenance_monthly", period) > 0)
+    shelter = (
+        (person("ssi_in_kind_support_and_maintenance_monthly", period) > 0)
         & person("is_ssi_eligible", period)
         & person("takes_up_ssi_if_eligible", year)
     )
+    restore = one_eligible & shelter
     individual = rate - own
     cash_ssi = where(
         deeming,
@@ -160,16 +221,22 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         )
         # A couple's combined income can be entered for one spouse only.
         replaced = budget(replaced.astype(int)) > 0
-        if np.any(replaced) and not any(
-            has_input_for_period(person.simulation, name, when)
-            for name, when in (
-                ("ssi", period),
-                ("ssi_if_takes_up", period),
-                ("uncapped_ssi", period),
-                ("ssi_countable_income_monthly", period),
-                ("ssi_countable_income", year),
-            )
+        overridden = person.filled_array(False)
+        for name, when in (
+            ("ssi", period),
+            ("ssi_if_takes_up", period),
+            ("uncapped_ssi", period),
+            ("ssi_countable_income_monthly", period),
+            ("ssi_countable_income", year),
         ):
+            if has_input_for_period(person.simulation, name, when):
+                # Direct array overrides without row metadata retain priority.
+                overridden |= _entered(person, name, when, True) if current else True
+                if current:
+                    # Core also filled the other households' awards with zero.
+                    replaced |= ~overridden
+        replaced &= budget(overridden) == 0
+        if np.any(replaced):
             # 20 CFR 416.1163(e)(2) limits the deemed award to the
             # individual award. cash_ssi already excludes shelter support.
             countable = ssi_countable_income(
@@ -196,12 +263,74 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
                 award = 0
             received = where(replaced, award, received)
             restore &= ~(replaced & one_eligible)
-    return (
-        where(exclude, own, combined)
-        + where(restore, reduction, 0)
-        + (received if received is not None else 0),
-        where(exclude, rate + (combined - own), 0),
+
+    cap = where(exclude, rate + (combined - own), 0)
+    cash = where(exclude, own, combined) + where(restore, reduction, 0)
+    if received is None:
+        return cash, cap
+    if not current:
+        return cash + received, cap
+
+    # 7 AAC 40.320(a)(19): use each student's actual exclusion, even
+    # in SSI months. A new quarter resets only the quarterly allowance.
+    eligible = (
+        (person("age", year) < state.student_age_limit)
+        & person("is_full_time_student", year)
+        & (person("is_blind", year) | person("meets_ssi_disability_criteria", year))
     )
+    allowance = np.zeros(person.count)
+    if np.any(eligible):
+        annual_left = state.student_annual_limit
+        annual_wages = max_(0, cents(person("ssi_earned_income", year)))
+        total_wages = _ssi_couple_total(person, year, annual_wages)
+        for month in year.get_subperiods(MONTH)[: period.start.month]:
+            if (month.start.month - 1) % 3 == 0:
+                quarter_left = state.student_quarterly_limit
+            wages = monthly_income(
+                "ssi_marital_earned_income", "ssi_earned_income", when=month
+            )
+            # A combined report alone cannot identify the earner. Use
+            # each spouse's share of the year's earnings in joint months.
+            joint = person("ssi_couple_computation_applies", month)
+            wages = where(
+                joint & (total_wages > 0),
+                wages * annual_wages / max_(1, total_wages),
+                wages,
+            )
+            allowance = min_(
+                where(eligible, max_(0, wages), 0), min_(annual_left, quarter_left)
+            )
+            annual_left = annual_left - allowance
+            quarter_left = quarter_left - allowance
+
+    # 7 AAC 40.320(a)(20), (23), (b): the unused general exclusion
+    # comes off earnings after the half exclusion. Keep federal spouse
+    # deeming and the 40.370(f) cap on their own SSI basis.
+    state_earned = max_(0, budget_earned - budget(allowance) - state.earned_exclusion)
+    state_cash = max_(
+        0, unearned + state_earned * (1 - state.earned_share) - state.general_exclusion
+    )
+    spouse_cash = where(exclude, 0, combined - own)
+    state_cash += spouse_cash
+    # 40.300(e): the SSI standard already accounts for student earnings.
+    # Only available spouse income omitted from SSI remains to be added.
+    standard = where(
+        one_eligible | deeming, rate, budget(person("ssi_amount_if_eligible", period))
+    )
+    student_cash = standard + where(deeming, 0, spouse_cash)
+    working_student = (budget(eligible) > 0) & (budget_earned > 0)
+    positive = where(working_student, student_cash, cash + received)
+    # Shelter alone can reduce SSI to zero. Disregard that reduction
+    # for APA, without overriding an explicit award or an abolition.
+    if not parameters(period).gov.ssa.ssi.abolish_ssi:
+        sheltered = shelter & (budget(overridden) == 0) & (received <= 0)
+        cash_award = where(one_eligible, cash_ssi, standard - own)
+        state_cash = where(
+            sheltered & (cash_award > 0),
+            where(working_student, student_cash, combined + cash_award),
+            state_cash,
+        )
+    return where(received > 0, positive, state_cash), cap
 
 
 class ak_ssp_countable_income(Variable):
@@ -212,6 +341,7 @@ class ak_ssp_countable_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.AK
     reference = (
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395",
         "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=823",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1163.pdf",
         "https://www.akleg.gov/statutesPDF/Title-47.pdf#page=203",

@@ -1,0 +1,10 @@
+description: Alaska deducts this amount from monthly earnings before the percentage exclusion under Adult Public Assistance.
+values:
+  2026-01-01: 65
+metadata:
+  unit: currency-USD
+  period: month
+  label: Alaska APA monthly earnings deduction
+  reference:
+    - title: 7 AAC 40.320(a)(20) - Income exclusions
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395

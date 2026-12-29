@@ -1,0 +1,10 @@
+description: Alaska excludes this monthly amount first from unearned income then from remaining earnings under Adult Public Assistance.
+values:
+  2026-01-01: 20
+metadata:
+  unit: currency-USD
+  period: month
+  label: Alaska APA general income exclusion
+  reference:
+    - title: 7 AAC 40.320(a)(23) - Income exclusions
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395

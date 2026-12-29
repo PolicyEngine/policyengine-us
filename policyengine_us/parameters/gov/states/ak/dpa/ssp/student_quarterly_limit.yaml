@@ -1,0 +1,10 @@
+description: Alaska excludes up to this amount of a qualifying student's earnings per calendar quarter under Adult Public Assistance.
+values:
+  2026-01-01: 1_200
+metadata:
+  unit: currency-USD
+  period: quarter
+  label: Alaska APA quarterly student earnings limit
+  reference:
+    - title: 7 AAC 40.320(a)(19) - Income exclusions
+      href: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395

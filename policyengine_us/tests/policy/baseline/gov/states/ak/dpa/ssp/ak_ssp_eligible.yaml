@@ -84,16 +84,16 @@
   output:
     ak_ssp_eligible: [false]
 
-- name: Case A, countable self-employment income exceeds the individual APA limit.
+- name: Case A, self-employment income meets the need test but exceeds the payment standard.
   period: 2026-01
   input:
     state_code: AK
     age: 70
     self_employment_income: 45_324
   output:
-    # ($45,324 / 12 - $20 - $65) / 2 = $1,846, above $1,845.
-    ak_ssp_eligible: false
-    ak_ssp_countable_income: 1_846
+    # ($45,324 / 12 - $65) / 2 - $20 = $1,836, below $1,845.
+    ak_ssp_eligible: true
+    ak_ssp_countable_income: 1_836
     ak_ssp: 0
 
 - name: Countable pension at the individual APA limit meets the income test.
@@ -108,7 +108,7 @@
     ak_ssp_countable_income: 1_845
     ak_ssp: 0
 
-- name: Countable income at the APA couple limit meets the income test.
+- name: Countable earnings below the APA couple limit meet the income test.
   period: 2026-01
   input:
     people:
@@ -125,9 +125,9 @@
         members: [claimant, spouse]
         state_code: AK
   output:
-    # ($66,588 / 12 - $20 - $65) / 2 = $2,732, exactly the couple limit.
+    # ($66,588 / 12 - $65) / 2 - $20 = $2,722, below the $2,732 limit.
     ak_ssp_eligible: [true, true]
-    ak_ssp_countable_income: [1_366, 1_366]
+    ak_ssp_countable_income: [1_361, 1_361]
     ak_ssp: [0, 0]
 
 - name: Countable income a dollar above the APA couple limit fails the income test.
