@@ -537,3 +537,165 @@
     ut_dws_ssp_eligible: [true, true, false]
     # Manual 205-10 (2026): $12.19 / 2 = $6.095 per hosted spouse.
     ut_dws_ssp: [6.095, 6.095, 0]
+
+- name: Case 15, Utah DWS own-household couple and individual in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      person2:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      person3:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+      single:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # DWS Manual 205-10, $4.60 split equally plus $3.13 for the single recipient.
+    ut_dws_ssp: [2.30, 2.30, 3.13]
+
+- name: Case 16, Utah DWS hosted couple and individual in 2018.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      person2:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      person3:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+      single:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # DWS Manual 205-10, $9.73 split equally plus $3.13 for the single recipient.
+    ut_dws_ssp: [4.865, 4.865, 3.13]
+
+- name: Case 17, Utah DWS own-household couple and individual in 2019.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      person2:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      person3:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+      single:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # DWS Manual 205-10, $4.60 split equally plus $3.13 for the single recipient.
+    ut_dws_ssp: [2.30, 2.30, 3.13]
+
+- name: Case 18, Utah DWS own-household couple and individual in 2022.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      person2:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+      person3:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+      single:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # DWS Manual 205-10, $4.87 split equally plus $3.31 for the single recipient.
+    ut_dws_ssp: [2.435, 2.435, 3.31]
+
+- name: Case 19, Utah DWS hosted couple and individual in 2023.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      person2:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      person3:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+      single:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # DWS Manual 205-10, $10.30 split equally plus $3.31 for the single recipient.
+    ut_dws_ssp: [5.15, 5.15, 3.31]
+
+- name: Case 20, Utah DWS hosted couple and individual in 2024.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      person2:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD
+      person3:
+        ut_dws_ssp_eligible: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+    marital_units:
+      couple:
+        members: [person1, person2]
+      single:
+        members: [person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: UT
+  output:
+    # DWS Manual 205-10, $11.56 split equally plus $3.72 for the single recipient.
+    ut_dws_ssp: [5.78, 5.78, 3.72]
