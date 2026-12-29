@@ -136,3 +136,16 @@
     # $994 exceeds the $30 institutional SSI limit, so Kansas SSPP pays $0.
     ks_sspp_eligible: false
     ks_sspp: 0
+
+- name: Case 9, Kansas resident with reduced SSI in a Medicaid facility.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    medicaid_enrolled: true
+  output:
+    # SSA State Assistance Programs, Kansas Table 1, state share only.
+    ks_sspp: 32
