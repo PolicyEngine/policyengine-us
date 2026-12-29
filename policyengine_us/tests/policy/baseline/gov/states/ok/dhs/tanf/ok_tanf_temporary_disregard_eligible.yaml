@@ -447,3 +447,26 @@
     ok_tanf_temporary_disregard_eligible: {2026-01: true, 2026-03: true, 2026-04: false}
     ok_tanf_income_from_outside_case: {2026-01: 0, 2026-03: 0, 2026-04: 50}
     ok_tanf_countable_income: {2026-01: 0, 2026-03: 0, 2026-04: 265}
+
+- name: Outside income brings a new worker's family to the payment standard
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 6_000}
+        weekly_hours_worked_before_lsr: {2026: 10}
+      child: {age: {2026: 8}}
+    tax_units: {filers: {members: [parent, child]}}
+    families: {family: {members: [parent, child]}}
+    marital_units: {adult: {members: [parent]}, minor: {members: [child]}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        receives_tanf: {2025: true, 2026: true}
+        ok_tanf_income_from_outside_case: {2026-01: 35}
+    households: {home: {members: [parent, child], state_code: {2026: OK}}}
+  output:
+    # After December on TANF with no earnings, January pay is $6,000 / 12 = $500, below $2,064.
+    # At 10 hours, ($500 - $120) x 50% + $35 = $225, the standard for two.
+    ok_tanf_temporary_disregard_eligible: true
