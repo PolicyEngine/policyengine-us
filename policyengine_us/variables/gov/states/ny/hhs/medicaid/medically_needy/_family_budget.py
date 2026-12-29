@@ -37,7 +37,7 @@ def family_budget(person, period, parameters):
     year = period.this_year
     p = parameters(period).gov.states.ny.hhs.medicaid.medically_needy.income
     medicaid = parameters(period).gov.hhs.medicaid.eligibility
-    age = person("monthly_age", period)
+    age = person("age_in_month", period)
     child = age < medicaid.categories.medically_needy.categories.child.age_limit.NY
     pregnant = person("is_pregnant", year)
     first, second = co_resident_parent_indices(person, year)
