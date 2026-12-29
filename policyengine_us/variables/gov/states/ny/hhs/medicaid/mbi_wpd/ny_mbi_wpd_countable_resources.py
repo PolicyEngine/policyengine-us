@@ -30,7 +30,7 @@ class ny_mbi_wpd_countable_resources(Variable):
         # The SSI resource input excludes retirement plans, the home and car.
         resources = person("ssi_countable_resources", period.this_year)
         combined = _ssi_couple_total(person, period.this_year, resources)
-        child = person("is_child", period.this_year) & ssi_related(person, period)
+        child = (person("age_in_month", period) < 18) & ssi_related(person, period)
         if not child.any():
             return combined
         p = parameters(period).gov.ssa.ssi.eligibility.resources.limit
