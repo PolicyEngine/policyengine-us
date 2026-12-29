@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.states.hi.dhs.tanf._home import has_relative_at_home
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 # Modeling assumption for units without parent information, not a legal age limit.
 ASSUMED_PARENT_AGE_GAP = 12
@@ -27,8 +30,13 @@ class hi_tanf_independent_minor_parent(Variable):
         age = person("age_in_month", period)
         adult = age >= 18
         other_adults = has_relative_at_home(person, adult)
-        parent = person("is_parent", period.this_year)
+        year = period.this_year
         answered = has_entry(person, "is_parent", period)
+        # Another person's is_parent entry hides a child count or parent id here.
+        known = (person("own_children_in_household", year) > 0) | (
+            linked_child_count(person, year) > 0
+        )
+        parent = person("is_parent", year) | (~answered & known)
         inferred_parent = (
             ~answered
             & ~person.spm_unit.any(adult | parent)

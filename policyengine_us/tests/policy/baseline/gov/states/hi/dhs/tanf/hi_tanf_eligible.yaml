@@ -279,7 +279,7 @@
     people:
       parent:
         age: 35
-        hi_tanf_work_eligible_person: false
+        hi_tanf_work_exempt: true
         tanf_gross_unearned_income: 700
       child:
         age: 8

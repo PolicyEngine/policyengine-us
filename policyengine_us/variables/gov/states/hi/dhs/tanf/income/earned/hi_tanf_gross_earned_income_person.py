@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    full_time_student,
+    in_k12_school,
+)
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
     whole_dollar_income,
 )
@@ -30,9 +34,9 @@ class hi_tanf_gross_earned_income_person(Variable):
         part_time = part_time_college | person(
             "hi_tanf_part_time_secondary_student", year
         )
-        full_time = person("is_full_time_student", year) & ~part_time
+        full_time = full_time_student(person, period) & ~part_time
         secondary = person("is_in_secondary_school", year)
-        in_school = person("is_in_k12_school", year) | secondary | part_time
+        in_school = in_k12_school(person, period) | secondary | part_time
         minor = (age < 18) & ~person("hi_tanf_independent_minor_parent", period)
         dependent_at_18 = (
             (age >= 18) & (age < 19) & person("hi_tanf_lives_with_relative", period)

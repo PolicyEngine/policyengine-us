@@ -1,4 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    full_time_student,
+    in_k12_school,
+    is_enrolled,
+)
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
     full_standard_of_assistance,
 )
@@ -26,13 +31,13 @@ class hi_tanf_payment_standard(Variable):
         ) | minor_parent
         # An independent minor parent in full-time school keeps the full
         # standard. College alone doesn't count.
-        in_school = person("is_in_k12_school", year) | person(
+        in_school = in_k12_school(person, period) | person(
             "is_in_secondary_school", year
         )
         student_parent = (
             minor_parent
             & in_school
-            & person("is_full_time_student", year)
+            & full_time_student(person, period)
             & ~person("hi_tanf_part_time_secondary_student", year)
         )
         work_eligible = spm_unit.any(
@@ -41,8 +46,8 @@ class hi_tanf_payment_standard(Variable):
         other_adult = spm_unit.any(member & adult & ~student_parent)
         months = spm_unit("hi_tanf_full_months_received", period)
         # Pregnancy alone qualifies only from month nine (HAR 17-656.1-15(e)).
-        new_pregnancy = spm_unit("hi_tanf_pregnancy_only", period) & ~spm_unit(
-            "is_tanf_enrolled", period
+        new_pregnancy = spm_unit("hi_tanf_pregnancy_only", period) & ~is_enrolled(
+            spm_unit, period
         )
         used_full_months = where(
             months < 0, ~new_pregnancy, months >= p.full_months_before_reduction

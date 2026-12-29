@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import is_enrolled
 from policyengine_us.variables.gov.states.hi.dhs.tanf._income import (
     full_standard_of_assistance,
 )
@@ -32,7 +33,7 @@ class hi_tanf_eligible(Variable):
         gross_income_eligible = spm_unit("hi_tanf_gross_income_eligible", period)
         # Net income above the standard ends eligibility. Income equal to it
         # leaves a $0 payment.
-        enrolled = spm_unit("is_tanf_enrolled", period)
+        enrolled = is_enrolled(spm_unit, period)
         net_income = where(
             enrolled,
             spm_unit("hi_tanf_countable_income", period),

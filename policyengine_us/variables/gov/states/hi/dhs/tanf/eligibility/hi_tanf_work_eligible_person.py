@@ -13,9 +13,9 @@ class hi_tanf_work_eligible_person(Variable):
     )
     defined_for = StateCode.HI
     documentation = (
-        "Adults under 65 without a disability, SSI or SSDI. Enter the agency's "
-        "decision for the other groups, such as certified caregivers and single "
-        "parents of an infant under six months."
+        "Adults under 65 without a disability, SSI or SSDI. For the other "
+        "groups, such as certified caregivers and single parents of an infant "
+        "under six months, enter hi_tanf_work_exempt."
     )
 
     def formula(person, period, parameters):
@@ -26,6 +26,7 @@ class hi_tanf_work_eligible_person(Variable):
         return (
             adult
             & (person("age_in_month", period) < 65)
+            & ~person("hi_tanf_work_exempt", period)
             & ~person("is_disabled", period.this_year)
             & ~receives_ssi(person, period)
             & ~(person("social_security_disability", period) > 0)

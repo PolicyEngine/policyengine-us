@@ -708,3 +708,147 @@
   output:
     # Only the child counts. 582 × 12 = 6,984.
     hi_tanf: 6_984
+
+- name: Case 29, an exempt parent leaves the next family's work duty as it is.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_a: {age: 30, hi_tanf_work_exempt: true}
+      baby_a: {age: 0}
+      adult_b: {age: 40}
+      child_b: {age: 8}
+    marital_units:
+      a_adults: {members: [adult_a]}
+      a_baby: {members: [baby_a]}
+      b_adults: {members: [adult_b]}
+      b_child: {members: [child_b]}
+    tax_units:
+      a: {members: [adult_a, baby_a]}
+      b: {members: [adult_b, child_b]}
+    families:
+      a: {members: [adult_a, baby_a]}
+      b: {members: [adult_b, child_b]}
+    spm_units:
+      a: {members: [adult_a, baby_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      a: {members: [adult_a, baby_a], state_code: HI}
+      b: {members: [adult_b, child_b], state_code: HI}
+  output:
+    # The exempt parent keeps $784 a month. The other family's 20% cut stays:
+    # floor(1,265 x .62 x .80) = $627.
+    hi_tanf: [9_408, 7_524]
+
+- name: Case 30, one exempt adult of two leaves the reduced standard.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_a: {age: 35, hi_tanf_work_exempt: true}
+      adult2_a: {age: 35}
+      child_a: {age: 8}
+    marital_units:
+      a_adults: {members: [adult_a, adult2_a]}
+      a_child: {members: [child_a]}
+    tax_units:
+      a: {members: [adult_a, adult2_a, child_a]}
+    families:
+      a: {members: [adult_a, adult2_a, child_a]}
+    spm_units:
+      a: {members: [adult_a, adult2_a, child_a]}
+    households:
+      a: {members: [adult_a, adult2_a, child_a], state_code: HI}
+  output:
+    # The other adult can work, so floor(1,590 x .62 x .80) = $788 a month.
+    hi_tanf: 9_456
+
+- name: Case 31, a pupil keeps the school default beside a home with a school entry.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_a: {age: 40}
+      pupil_a: {age: 16, employment_income: 9_000}
+      adult_b: {age: 40}
+      child_b: {age: 8, is_in_k12_school: true}
+    marital_units:
+      a_adults: {members: [adult_a]}
+      a_pupil: {members: [pupil_a]}
+      b_adults: {members: [adult_b]}
+      b_child: {members: [child_b]}
+    tax_units:
+      a: {members: [adult_a, pupil_a]}
+      b: {members: [adult_b, child_b]}
+    families:
+      a: {members: [adult_a, pupil_a]}
+      b: {members: [adult_b, child_b]}
+    spm_units:
+      a: {members: [adult_a, pupil_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      a: {members: [adult_a, pupil_a], state_code: HI}
+      b: {members: [adult_b, child_b], state_code: HI}
+  output:
+    # The pupil's $750 a month doesn't count, whoever else has a school entry.
+    hi_tanf: [7_524, 7_524]
+
+- name: Case 32, reported receipt counts beside a home that enters enrollment.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      adult_a: {age: 40, employment_income: 22_200}
+      child_a: {age: 8}
+      adult_b: {age: 40}
+      child_b: {age: 8}
+    marital_units:
+      a_adults: {members: [adult_a]}
+      a_child: {members: [child_a]}
+      b_adults: {members: [adult_b]}
+      b_child: {members: [child_b]}
+    tax_units:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    families:
+      a: {members: [adult_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    spm_units:
+      a: {members: [adult_a, child_a], receives_tanf: true}
+      b: {members: [adult_b, child_b], is_tanf_enrolled: true}
+    households:
+      a: {members: [adult_a, child_a], state_code: HI}
+      b: {members: [adult_b, child_b], state_code: HI}
+  output:
+    # (1,850 - 370 - 200) x .45 = 576; 627 - 576 = $51 a month.
+    hi_tanf: [612, 7_524]
+
+- name: Case 33, parent ids name a parent of 17 beside a home that enters is_parent.
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      teen_a: {age: 17, person_id: 1}
+      child_a: {age: 6, person_id: 2, parent_1_id: 1}
+      adult_b: {age: 40, person_id: 3, is_parent: true}
+      child_b: {age: 8, person_id: 4}
+    marital_units:
+      a_teen: {members: [teen_a]}
+      a_child: {members: [child_a]}
+      b_adults: {members: [adult_b]}
+      b_child: {members: [child_b]}
+    tax_units:
+      a: {members: [teen_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    families:
+      a: {members: [teen_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    spm_units:
+      a: {members: [teen_a, child_a]}
+      b: {members: [adult_b, child_b]}
+    households:
+      a: {members: [teen_a, child_a], state_code: HI}
+      b: {members: [adult_b, child_b], state_code: HI}
+  output:
+    # A parent of 17 in school full time keeps $784 a month.
+    hi_tanf: [9_408, 7_524]
