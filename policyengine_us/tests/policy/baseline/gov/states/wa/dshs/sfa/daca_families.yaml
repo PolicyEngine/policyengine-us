@@ -215,8 +215,9 @@
     state_code: {2012: WA}
     immigration_status: {2012: DACA}
   output:
-    # One listed nonqualified status and no TANF status.
-    wa_sfa_immigration_status_eligible: true
+    # July 2012 precedes the first modeled payment standard in January
+    # 2015, so DACA adds zero eligible people.
+    wa_sfa_immigration_status_eligible: false
 
 - name: A pregnant woman with DACA, an undocumented partner and three undocumented children
   period: 2026-01
@@ -486,3 +487,68 @@
       home: {members: [adult, parent, child], state_code: WA}
   output:
     wa_sfa: 0
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2012
+  period: 2012
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2012-01: true, 2012-02: true, 2012-03: true, 2012-04: true, 2012-05: true, 2012-06: true, 2012-07: true, 2012-08: true, 2012-09: true, 2012-10: true, 2012-11: true, 2012-12: true}
+  output:
+    # No modeled Washington standard before January 2015.
+    wa_sfa_immigration_status_eligible: {2012-01: false, 2012-12: false}
+    wa_sfa: 0
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2013
+  period: 2013
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2013-01: true, 2013-02: true, 2013-03: true, 2013-04: true, 2013-05: true, 2013-06: true, 2013-07: true, 2013-08: true, 2013-09: true, 2013-10: true, 2013-11: true, 2013-12: true}
+  output:
+    # No modeled Washington standard before January 2015.
+    wa_sfa_immigration_status_eligible: {2013-01: false, 2013-12: false}
+    wa_sfa: 0
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2014
+  period: 2014
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2014-01: true, 2014-02: true, 2014-03: true, 2014-04: true, 2014-05: true, 2014-06: true, 2014-07: true, 2014-08: true, 2014-09: true, 2014-10: true, 2014-11: true, 2014-12: true}
+  output:
+    # No modeled Washington standard before January 2015.
+    wa_sfa_immigration_status_eligible: {2014-01: false, 2014-12: false}
+    wa_sfa: 0
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2015
+  period: 2015
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2015-01: true, 2015-02: true, 2015-03: true, 2015-04: true, 2015-05: true, 2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true, 2015-10: true, 2015-11: true, 2015-12: true}
+  output:
+    # The first one-person standard is $332 a month, or $3,984 a year.
+    wa_sfa_immigration_status_eligible: {2015-01: true, 2015-12: true}
+    wa_sfa: 3_984
+
+- name: Pregnant applicant with DACA and entered income eligibility in 2016
+  period: 2016
+  input:
+    age: 30
+    is_pregnant: true
+    immigration_status: DACA
+    state_code: WA
+    wa_tanf_income_eligible: {2016-01: true, 2016-02: true, 2016-03: true, 2016-04: true, 2016-05: true, 2016-06: true, 2016-07: true, 2016-08: true, 2016-09: true, 2016-10: true, 2016-11: true, 2016-12: true}
+  output:
+    # The first one-person standard is $332 a month, or $3,984 a year.
+    wa_sfa_immigration_status_eligible: {2016-01: true, 2016-12: true}
+    wa_sfa: 3_984

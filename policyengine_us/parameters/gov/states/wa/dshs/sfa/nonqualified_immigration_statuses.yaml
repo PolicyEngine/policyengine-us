@@ -4,12 +4,14 @@ description: Washington grants State Family Assistance to otherwise eligible res
 # residing in the United States under color of law": somebody who intended to stay
 # indefinitely and whose departure the immigration service wasn't enforcing. WAC
 # 388-424-0010(4) listed temporary protected status among these groups. The model
-# has no entry for that, and its Washington payment standards start in January 2016.
+# has no entry for that earlier category.
 values:
   0000-01-01: []
   2011-08-29:
     - TPS
-  2012-06-15:
+  # DACA began June 15, 2012. The model has no Washington payment
+  # amounts before January 2015.
+  2015-01-01:
     - TPS
     - DACA
 
