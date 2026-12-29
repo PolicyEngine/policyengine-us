@@ -654,3 +654,48 @@
       unit3: {members: [filer3, child3, baby3], state_code: FL}
   output:
     cdcc: [600, 600, 600]
+
+# IRC 21(b)(2): either joint filer can pay. The spouse's $1,000 is for
+# the three-year-old, so DC counts it all and the federal credit is 20%.
+- name: A spouse unable to care for themselves pays for a child on a joint return
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 40, employment_income: 40000, is_tax_unit_head: true}
+      spouse: {age: 35, employment_income: 20000, is_tax_unit_spouse: true, is_incapable_of_self_care: true, pre_subsidy_childcare_expenses: 1000}
+      child: {age: 3}
+    tax_units:
+      joint: {members: [filer, spouse, child], filing_status: JOINT}
+    spm_units:
+      home: {members: [filer, spouse, child], child_care_subsidies: 0}
+    households:
+      home: {members: [filer, spouse, child], state_code: DC}
+  output:
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 200
+    dc_kccatc: 1000
+
+# The dependent pays $3,000 from her own funds. IRC 21(b)(2) counts only
+# the filer's $1,000 payment for the three-year-old, giving a $200 credit.
+# The eight-year-old's free place takes none of the DC credit.
+- name: An adult dependent unable to care for herself pays her own bill
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 45, employment_income: 60000}
+      grandmother: {age: 68, is_tax_unit_dependent: true, is_incapable_of_self_care: true, own_children_in_household: 1, pre_subsidy_childcare_expenses: 3000}
+      younger: {age: 3, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 1000}
+      older: {age: 8, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      first: {members: [filer, grandmother, younger, older], tax_unit_childcare_expenses: 1000}
+    spm_units:
+      home: {members: [filer, grandmother, younger, older], child_care_subsidies: 0}
+    households:
+      home: {members: [filer, grandmother, younger, older], state_code: DC}
+  output:
+    childcare_expenses: 4000
+    cdcc_qualifying_childcare_expenses: 1000
+    cdcc: 200
+    dc_kccatc: 1000

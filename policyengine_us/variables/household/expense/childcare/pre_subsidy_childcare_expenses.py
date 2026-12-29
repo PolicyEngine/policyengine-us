@@ -23,8 +23,11 @@ class pre_subsidy_childcare_expenses(Variable):
     label = "Pre subsidy child care expenses"
     documentation = (
         "Enter each charge before subsidies on the person receiving care. "
-        "For care credits, a charge on someone unable to care for themselves "
-        "is for their own care, even if they are a parent. A capable parent, "
+        "For care credits, a filer or spouse can report the family bill even "
+        "if unable to care for themselves. A charge on a dependent unable to "
+        "care for themselves is for their own care. If the dependent pays, "
+        "enter only the filer's payments in tax_unit_childcare_expenses. "
+        "A parent able to care for themselves, "
         "including a teen identified by is_parent, a positive "
         "own_children_in_household count or a child's parent ID, can report "
         "the family bill. As with an SPM unit total or another adult payer, "
@@ -150,14 +153,17 @@ def childcare_charge_allocation(tax_unit, period):
     )
     bill = get_childcare_bill(spm_unit, period, minors_only=True)
     gross = np.rint(bill.astype(np.float64) * 100)
-    # IRC 21(b): a person needing care can have their own qualifying charge.
     # A direct is_parent input elsewhere masks both computed parent signals.
-    payer = ~person("is_incapable_of_self_care", period) & (
-        person("is_tax_unit_head_or_spouse", period)
-        | ~person("is_child", period)
-        | person("is_parent", period)
+    parent = (
+        person("is_parent", period)
         | (person("own_children_in_household", period) > 0)
         | (linked_child_count(person, period) > 0)
+    )
+    # IRC 21(b)(2): either filer can pay even when unable to care for
+    # themselves. A dependent in that position has a charge for their care.
+    payer = person("is_tax_unit_head_or_spouse", period) | (
+        ~person("is_incapable_of_self_care", period)
+        & (~person("is_child", period) | parent)
     )
     names_payer = spm_unit.any((charge > 0) & payer)
     usable = (
