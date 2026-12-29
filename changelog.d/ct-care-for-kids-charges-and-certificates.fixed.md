@@ -1,0 +1,3 @@
+Correct Connecticut Care 4 Kids payments. Keeping a disabled dependent parent's own charge separate prevents a $4,800 annual overpayment. Enter the baby's bill on the baby so the child's own payment cap applies. Continuing certified care through November for a child turning 13 in January corrects a $5,500 annual shortfall. A January exception to second-parent availability now leaves the rest of the year intact, restoring $11,966.90 for eleven full months in the 2026 example.
+
+Hours alone cannot distinguish free care from care billed at different prices. When the family confirms one price for all unassigned hours with `ct_c4k_uniform_hourly_charges`, a 40-hour preschooler sharing a bill with an ineligible 10-hour child gains $3,600 a year in the $12,000 example.
