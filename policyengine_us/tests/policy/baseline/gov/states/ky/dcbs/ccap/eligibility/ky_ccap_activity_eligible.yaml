@@ -400,7 +400,7 @@
         state_code: KY
   output:
     # The teen earns $57,600 / 12 = $4,800. Exclude the grandparent's $2,000.
-    # A determination from October 24 excludes the $4,800 for eligibility only.
+    # A determination from October 24 excludes the $4,800 and waives the fee.
     ky_ccap_countable_income: {2022-09: 4_800, 2022-10: 4_800}
     ky_ccap_income_eligible: {2022-09: false, 2022-10: true}
     ky_ccap_activity_eligible: {2022-09: false, 2022-10: true}

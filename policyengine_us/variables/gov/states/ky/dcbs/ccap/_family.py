@@ -9,6 +9,7 @@ from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income imp
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    has_parent_ids,
     household_has_parent_ids,
     linked_child_count,
     possible_parent,
@@ -127,19 +128,28 @@ def family_count(person, period, flag):
 def parents(person, period, role, child):
     """Identify parents before estimating the applicant from filing roles."""
     year = period.this_year
-    linked = linked_child_count(person, year, child) > 0
+    links = linked_child_count(person, year, child)
+    linked = links > 0
     available = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     candidate = possible_parent(person, year) & (role != 2)
     tax = person.tax_unit
     filer = person("is_tax_unit_head_or_spouse", year)
 
     # A claiming grandparent's count can describe the dependent parent.
-    # An ID naming the grandparent as the child's parent still takes priority.
+    # Count a further child only if the dependent parents cannot explain
+    # all eligible children and the filer's count allows for another.
     dependent_parent = ~filer & (candidate | linked | (role == 1))
     claims_parent = filer & tax.any(dependent_parent)
+    counts = person("own_children_in_household", year)
+    explained = tax.sum(dependent_parent * np.maximum(counts, np.maximum(links, 1)))
+    own_child = (counts > tax.sum(dependent_parent)) & (tax.sum(child) > explained)
     local_child = tax.any(child & available & ~candidate)
-    local = candidate & local_child & ~claims_parent
-    known = (role == 1) | ((role != 2) & (linked | local))
+    local = candidate & local_child & (~claims_parent | own_child)
+    # Sections 1(28) and 4(1)(a): a dependent parent does not share
+    # responsibility for the filer's own child unless they report role 1.
+    claiming_caregiver = claims_parent & (role != 2) & (linked | local)
+    excluded = dependent_parent & tax.any(claiming_caregiver)
+    known = (role == 1) | ((role != 2) & (linked | local) & ~excluded)
 
     # An unmarried co-parent may file separately. Only use an unexplained
     # own-child count for a single possible return with a parent slot open.
@@ -158,16 +168,21 @@ def parents(person, period, role, child):
     identified = known | other
     identified |= (role == 0) & spouse_of(person, year, identified)
     # A calculator may fill every count with zero in an unreported home.
-    positive = person("own_children_in_household", year) > 0
+    positive = counts > 0
     evidence = person.household.any(positive) | household_has_parent_ids(person, year)
     answered = reported(person, "own_children_in_household", year) & evidence
     blank = ~answered & ~reported(person, "is_parent", year)
+    # A child may name only the other parent. Keep the claiming filer
+    # possible even when two caregivers are known on other returns. With both
+    # IDs blank, the estimate from filing roles below stays.
+    names_one = open_child & has_parent_ids(person, year)
+    claimant = tax.any(names_one) & ~tax.any(identified)
+    separate = ~tax.any(child) & (family_count(person, period, identified) < 2)
     possible = (
         (role == 0)
         & filer
-        & ~tax.any(child)
+        & (claimant | separate)
         & ~claims_parent
-        & (family_count(person, period, identified) < 2)
         & blank
         # A blank filer cannot rely on a spouse who declined this month.
         & ~tax.any(filer & (role == 2))
