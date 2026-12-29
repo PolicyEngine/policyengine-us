@@ -1,7 +1,7 @@
 description: Florida counts these gross family income sources under the School Readiness program.
 # Florida checks "Public assistance" in State Plan section 2.2.4.c.
 # Leave TANF out because cash aid and child care subsidies depend on each
-# other. SSI counts, but reported general_assistance is still omitted.
+# other. Count reported general assistance and SSI once each.
 values:
   2025-10-01:
     # employment_income already includes tips, so tip_income is not listed
@@ -19,6 +19,7 @@ values:
     - survivor_benefits
     - pfml_benefits
     - ssi
+    - general_assistance
     - total_unemployment_compensation
     - workers_compensation
     - alimony_income
