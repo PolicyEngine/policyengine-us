@@ -31484,10 +31484,10 @@ candidates:
     from: 2018
     to: 2025
     type: tax
-  question: Is a married dependent whose spouse can also be claimed tested on the couple's combined gross income, or alone?
+  question: Is a married dependent tested on the couple's combined gross income and shared home, or alone, whether or not the spouse can also be claimed?
   sources:
   - kind: statute
-    citation: 26 U.S.C. 6012(f)(2)(A)
+    citation: 26 U.S.C. 6012(f)(2)(A)-(B)
     url: https://www.law.cornell.edu/uscode/text/26/6012#f
   - kind: guidance
     citation: IRS Publication 501 (2025), Table 2 (Chart B of the Form 1040 instructions)

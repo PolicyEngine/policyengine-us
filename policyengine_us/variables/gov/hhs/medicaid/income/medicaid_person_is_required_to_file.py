@@ -91,9 +91,9 @@ class medicaid_person_is_required_to_file(Variable):
         "part of gross income. Under section 6012(a)(1), reaching the "
         "limited basic deduction plus the age addition requires filing. "
         "For 2018 to 2025, a married dependent must file with any gross "
-        "income if their spouse files separately. When both are claimed, "
+        "income if their spouse files separately. Whether one or both are claimed, "
         "the same applies if their combined gross income exceeds their "
-        "joint standard deduction or either spouse's unearned income "
+        "joint standard deduction or a claimable spouse's unearned income "
         "exceeds the dependent floor, or if they don't share a home (section "
         "6012(f)(2)(A)-(D)). For a couple filing no return the model uses "
         "the Social Security taxable on a joint return for both tests. "
@@ -128,6 +128,7 @@ class medicaid_person_is_required_to_file(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.603#d_2",
         # Section 6012(a)(1)(A)-(D) and (f)(2)(A)-(D).
         "https://uscode.house.gov/us/usc/t26/s6012/",
+        "https://uscode.house.gov/us/usc/t26/s63/#c-5",
         "https://uscode.house.gov/us/usc/t26/s6017/",
         "https://uscode.house.gov/us/usc/t26/s152/",
         "https://www.irs.gov/publications/p501",
@@ -184,7 +185,10 @@ class medicaid_person_is_required_to_file(Variable):
             ),
         )
         dependent_standard_deduction = limited_basic + additional_deduction
-        spouse_itemizes = married & person.tax_unit("separate_filer_itemizes", period)
+        # The claimant's itemizing spouse is not the dependent's spouse.
+        spouse_itemizes = (
+            ~dependent & married & person.tax_unit("separate_filer_itemizes", period)
+        )
 
         # Each income less its limit, to the cent: a stored total can be a
         # fraction of a cent off.
@@ -228,7 +232,8 @@ class medicaid_person_is_required_to_file(Variable):
         )
         spouse_is_claimed = married & (person.marital_unit.sum(claimed) > claimed)
 
-        if filing_requirement.standard_deduction_rule.applies:
+        temporary_rule = filing_requirement.standard_deduction_rule.applies
+        if filing_requirement.dependent.combined_income_test:
             # Section 6012(f)(2)(A): apply the dependent worksheet once to
             # the couple. Round each person's amounts before adding them.
             # Social Security counts as on a joint return, whose base amount
@@ -252,21 +257,37 @@ class medicaid_person_is_required_to_file(Variable):
                     joint_earned + standard.dependent.additional_earned_income,
                 ),
             )
+            additions = aged_or_blind_count if temporary_rule else aged
             joint_deduction = joint_basic + (
-                standard.aged_or_blind.amount.JOINT
-                * person.marital_unit.sum(aged_or_blind_count)
+                standard.aged_or_blind.amount.JOINT * person.marital_unit.sum(additions)
             )
-            joint_over_limit = np.round(joint_gross - joint_deduction, 2) > 0
-            # (D) gives neither spouse an age or blindness addition.
-            joint_unearned = max_(0, other_gross + joint_benefits - earned_gross_income)
-            either_over_limit = person.marital_unit.any(
-                np.round(joint_unearned, 2) > standard.dependent.amount
-            )
-            # (B) asks for one household as the home of both at the end of
-            # the year.
+            joint_excess = np.round(joint_gross - joint_deduction, 2)
+            # Exclude a default pairing with the dependent's own filer.
+            separated = person.marital_unit.any(person("is_separated", period))
+            couple = dependent & (spouse_is_claimed | in_other_tax_unit) & ~separated
             home = person.household.reference_entity.members_entity_id
             apart = (person.marital_unit.sum(home) != 2 * home) | ~(
                 person.marital_unit.any(person("dependent_lives_with_spouse", period))
+            )
+            if not temporary_rule:
+                # Section 6012(a)(1)(A)(iv) requires strictly less. The
+                # individual tests in (C)(i) still apply.
+                required = where(
+                    couple,
+                    apart
+                    | spouse_files_separately
+                    | spouse_is_claimed
+                    | (joint_excess >= 0)
+                    | over_limit,
+                    required,
+                )
+                dependent = dependent & ~couple
+
+        if temporary_rule:
+            # (D) gives neither spouse an age or blindness addition.
+            joint_unearned = max_(0, other_gross + joint_benefits - earned_gross_income)
+            either_over_limit = person.marital_unit.any(
+                claimed & (np.round(joint_unearned, 2) > standard.dependent.amount)
             )
             # A section 6017 return defeats (C) for the other spouse.
             # Only if that spouse has gross income must they file in turn,
@@ -291,15 +312,10 @@ class medicaid_person_is_required_to_file(Variable):
                 | entered_return
                 | se_return
                 | apart
-                | joint_over_limit
+                | (joint_excess > 0)
                 | either_over_limit
             )
             own_gross = where(apart, other_gross + apart_benefits, gross_income)
-            # As in dependent_lives_with_spouse, is_separated stands for a
-            # legal separation, after which nobody is married (section
-            # 7703(a)(2)).
-            separated = person.marital_unit.any(person("is_separated", period))
-            couple = spouse_is_claimed & ~separated
             # If a claimed couple meets the exception, neither has to file,
             # whatever their limits on separate returns would be.
             return where(

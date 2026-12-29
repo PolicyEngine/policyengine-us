@@ -1,0 +1,11 @@
+description: The Internal Revenue Service tests married dependents on the couple's combined gross income for the joint return exception starting with the special rule for 2018.
+values:
+  2013-01-01: false
+  2018-01-01: true
+metadata:
+  unit: bool
+  period: year
+  label: Married dependent combined income filing test
+  reference:
+    - title: 26 U.S. Code § 6012(f)(2) and (a)(1)(A)(iv)
+      href: https://www.law.cornell.edu/uscode/text/26/6012#f
