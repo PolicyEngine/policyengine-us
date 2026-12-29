@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
-    has_parent_ids,
+    possible_parent,
 )
 
 # The rules set no age for a parent. We assume at least this many years between a
@@ -27,7 +27,9 @@ class id_tafi_caretaker_status(Variable):
         "link or an adult in the same family "
         "other than the child's spouse. If nobody in the family is an adult, "
         "a member at least 12 years older than a child without parent IDs "
-        "counts as the parent."
+        "counts as the parent. With exactly one parent ID, for an absent "
+        "parent, the same age gap applies only to a family member with "
+        "a child in the home unaccounted for by parent links."
     )
     definition_period = MONTH
     reference = (
@@ -45,10 +47,14 @@ def has_tafi_caretaker(person, period, ages, adult_age):
         person.marital_unit.sum(ages) - ages >= adult_age
     )
     # A caretaker relative must be an adult (§ 010.04), a parent need not be (§ 010.11).
-    minor_parent = (
-        (adults == 0)
-        & ~has_parent_ids(person, year)
-        & (person.family.max(ages) - ages >= MINOR_PARENT_AGE_GAP)
+    first_entered = person("parent_1_id", year) != 0
+    second_entered = person("parent_2_id", year) != 0
+    no_ids = ~first_entered & ~second_entered
+    one_absent = (first_entered ^ second_entered) & ~linked
+    oldest_parent = person.family.max(where(possible_parent(person, year), ages, -1))
+    minor_parent = (adults == 0) & (
+        (no_ids & (person.family.max(ages) - ages >= MINOR_PARENT_AGE_GAP))
+        | (one_absent & (oldest_parent - ages >= MINOR_PARENT_AGE_GAP))
     )
     inferred = linked | (adults > adult_spouse) | minor_parent
     status = person("id_tafi_caretaker_status", period)
