@@ -1100,3 +1100,54 @@
   output:
     # One, twelve, twelve, zero and zero months at the Fairfax rate.
     va_ccsp: [8_290, 7_080, 7_080, 8_400, 8_400]
+
+- name: An August change to annual payable days runs through December.
+  period: 2024
+  input:
+    <<: *one_child
+    people:
+      parent: *ccsp_applicant
+      child:
+        <<: *school_child
+        age: 8
+        childcare_attending_days_per_month: 18
+        va_ccsp_reimbursable_days: {2024: 20, 2024-08: 5}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  output:
+    # (7 × 20 + 5 × 5) × $30.
+    va_ccsp: 4_950
+
+- name: October replaces the August change to annual payable days.
+  period: 2024
+  input:
+    <<: *one_child
+    people:
+      parent: *ccsp_applicant
+      child:
+        <<: *school_child
+        age: 8
+        childcare_attending_days_per_month: 18
+        va_ccsp_reimbursable_days: {2024: 20, 2024-08: 5, 2024-10: 14}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  output:
+    # (7 × 20 + 2 × 5 + 3 × 14) × $30.
+    va_ccsp: 5_760
+
+- name: Twelve monthly entries isolate the August and October exceptions.
+  period: 2024
+  input:
+    <<: *one_child
+    people:
+      parent: *ccsp_applicant
+      child:
+        <<: *school_child
+        age: 8
+        childcare_attending_days_per_month: 18
+        va_ccsp_reimbursable_days: {2024-01: 20, 2024-02: 20, 2024-03: 20, 2024-04: 20, 2024-05: 20, 2024-06: 20, 2024-07: 20, 2024-08: 5, 2024-09: 20, 2024-10: 14, 2024-11: 20, 2024-12: 20}
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+  output:
+    # (10 × 20 + 5 + 14) × $30.
+    va_ccsp: 6_570
