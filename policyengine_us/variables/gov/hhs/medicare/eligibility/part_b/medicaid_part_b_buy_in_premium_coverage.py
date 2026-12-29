@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
+    other_medicaid_buy_in,
+)
 
 
 class medicaid_part_b_buy_in_premium_coverage(Variable):
@@ -9,10 +12,13 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
     definition_period = YEAR
     defined_for = "medicare_part_b_enrolled"
     reference = (
+        "https://www.law.cornell.edu/cfr/text/42/407.42#b_3",
+        "https://www.law.cornell.edu/cfr/text/42/431.625#d",
+        # PDF pages 17, 37, 60-62
+        "https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=37",
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
         "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)(5)",
-        "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)",
-        "https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=17",
+        "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(1)(i)",
         "https://www.ecfr.gov/current/title-42/section-408.28",
         "https://secure.ssa.gov/poms.nsf/lnx/0600815001",
     )
@@ -25,13 +31,22 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "and so are SSI recipients who qualify for Medicaid under a Section "
         "209(b) state's more restrictive criteria, since 42 CFR "
         "407.42(b)(1)(i) includes SSI recipients covered as categorically "
-        "needy. In states whose agreement covers all Medicaid groups, a "
-        "Medicaid enrollee within the Medicare Savings Program limits keeps "
-        "the buy-in after declining that program. Medicaid enrollees above "
-        "those limits, such as the medically needy, are not covered here, "
-        "although those agreements include them. As with Medicare Savings "
-        "Program coverage, any income-related monthly adjustment amount stays "
-        "with the enrollee."
+        "needy. In all-group states, annual coverage applies to optional "
+        "senior or disabled Medicaid, medically needy eligibility without "
+        "the standard premium, and the Pennsylvania supplement group. "
+        "Anyone else there who is enrolled in Medicaid and within the "
+        "Medicare Savings Program limits keeps the buy-in after declining "
+        "that program. "
+        "SSI alone still counts month by month. "
+        "An annual enrollment input overrides take-up. A missing entry "
+        "then reads as false too, so in all-group states a false entry "
+        "preserves prior QI coverage unless take-up is also false. "
+        "In the 23 narrower states we omit deemed SSI groups under 42 CFR "
+        "407.42(b)(1)(ii), including 1619(b) and disabled adult children. "
+        "The federal and state shares under 42 CFR 431.625(d) are outside "
+        "this calculation. As with Medicare Savings Program "
+        "coverage, any income-related monthly adjustment amount stays with "
+        "the enrollee."
     )
 
     def formula(person, period, parameters):
@@ -54,9 +69,10 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         # 42 CFR 407.42(b)(3): where the agreement covers all Medicaid groups,
         # the buy-in follows Medicaid enrollment, so a person who declines the
         # Medicare Savings Program keeps it.
-        p = parameters(period).gov.hhs.medicare.part_b
+        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
+        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
         declines_msp = (
-            np.isin(state, p.all_medicaid_groups_buy_in_states)
+            all_groups
             & ~person("takes_up_msp_if_eligible", period)
             & person("is_federal_medicaid_immigration_status_eligible", period)
         )
@@ -87,4 +103,8 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
                 keeps_buy_in & within_msp_limits
             )
             coverage = coverage + where(covered, monthly_premium, 0)
-        return coverage
+        if not np.any(all_groups):
+            return coverage
+        enrolled, _ = other_medicaid_buy_in(person, period, all_groups)
+        annual = where(enrolled, person("base_part_b_premium", period), 0)
+        return max_(coverage, annual)

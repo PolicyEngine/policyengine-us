@@ -7,12 +7,10 @@ class ut_fep_gross_income(Variable):
     label = "Utah Family Employment Program gross income"
     unit = USD
     definition_period = MONTH
-    reference = (
-        "https://www.law.cornell.edu/regulations/utah/Utah-Admin-Code-R986-200-239"
-    )
+    reference = "https://rules.utah.gov/wp-content/uploads/uac19_06.pdf#page=211"
     defined_for = StateCode.UT
 
     adds = [
-        "tanf_gross_earned_income",
-        "tanf_gross_unearned_income",
+        "ut_fep_gross_earned_income_person",
+        "ut_fep_gross_unearned_income_person",
     ]

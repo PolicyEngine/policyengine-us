@@ -13,12 +13,16 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_E",
         "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
+        "https://www.law.cornell.edu/uscode/text/42/1396b#v",
+        "https://www.law.cornell.edu/uscode/text/8/1613#a",
     )
     documentation = """
-    Count state QMB and SLMB payments and federal MSP coverage when
-    determining the premium expense for Medicaid. A state QI expansion
-    depends on the outcome of that determination. A person who declines the
-    program still owes the premium, so it counts as their expense.
+    Provisional standard Part B coverage for the Medicaid expense test.
+    Count state QMB and SLMB payments and federal MSP coverage before
+    checking other Medicaid eligibility, so spenddown cannot depend on its
+    own result. A state QI expansion depends on the outcome of that
+    determination. A person who declines the program still owes the premium,
+    so it counts as their expense.
     """
 
     def formula(person, period, parameters):
@@ -26,6 +30,9 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
         )
+        # MSP coverage is a federal Medicaid benefit, so the federal Medicaid
+        # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
+        # applies. State-funded Medicaid coverage does not open it.
         immigration_eligible = person(
             "is_federal_medicaid_immigration_status_eligible", period
         )
