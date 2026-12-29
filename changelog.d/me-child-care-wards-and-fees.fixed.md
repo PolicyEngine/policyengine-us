@@ -1,0 +1,5 @@
+Maine child care aid now tests each independent ward's income, fee and market cap separately when the family's charges identify who received care. In 2023 this raises annual aid from $0 to $13,680.16 for a four-year-old whose older ward sibling receives $62,000 in support. Unassigned or conflicting bills, undivided income and mixed families retain the combined calculation.
+
+Enter a resident parent or stepparent's unique nonzero person ID on the child. An unmatched own-child count can identify the parent in a two-person home, reducing 2026 aid from $15,000 to $11,412 in the $60,000 foster example. Identify every responsible guardian with me_ccap_guardian, including separate filers. After a July exclusion or foster placement, enter false in August to record a return. A blank continues the July answer.
+
+The November 26, 2019 poverty-guideline fee applies from December 2019 through December 2023 within the printed bands. For a parent earning $36,000 with one child in 2022, annual aid falls from $12,003.16 to $10,080.16. The January 2024 schedule remains in place.

@@ -4,11 +4,14 @@ from policyengine_us.variables.gov.hhs.hhs_smi import smi
 
 def family_size(spm_unit, period):
     member = spm_unit.members("me_ccap_family_member", period)
-    return where(
+    separate = spm_unit.any(spm_unit.members("me_ccap_ward_charge", period) > 0)
+    combined = where(
         spm_unit.any(~member),
         spm_unit.sum(member),
         spm_unit("spm_unit_size", period.this_year),
     )
+
+    return where(separate, 1, combined)
 
 
 class me_ccap_smi(Variable):

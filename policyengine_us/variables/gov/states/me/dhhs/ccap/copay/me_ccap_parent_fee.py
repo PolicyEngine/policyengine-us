@@ -1,6 +1,9 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.ccap.eligibility.me_ccap_income_eligible import (
+    ward_income_test,
+)
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.me.dhhs.ccap.income.me_ccap_smi import (
     family_size,
@@ -24,7 +27,18 @@ class me_ccap_parent_fee(Variable):
         countable_income = spm_unit("me_ccap_countable_income", period)
         monthly_smi = spm_unit("me_ccap_smi", period)
         size = family_size(spm_unit, period)
-        return monthly_fee(countable_income, monthly_smi, size, period, parameters)
+        combined = monthly_fee(countable_income, monthly_smi, size, period, parameters)
+        separate = spm_unit.any(spm_unit.members("me_ccap_ward_charge", period) > 0)
+        if not separate.any():
+            return combined
+        fees, _ = ward_fees(spm_unit, period, parameters)
+        return where(separate, spm_unit.sum(fees), combined)
+
+
+def ward_fees(spm_unit, period, parameters):
+    income, smi, payable = ward_income_test(spm_unit, period, parameters)
+    fees = monthly_fee(income, smi, 1, period, parameters)
+    return where(payable, fees, 0), payable
 
 
 def monthly_fee(countable_income, monthly_smi, size, period, parameters):
