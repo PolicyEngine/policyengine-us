@@ -1,0 +1,15 @@
+description: The Marketplace treats an asylum applicant under age 14 as lawfully present without employment authorization after their application has been pending for at least this many days.
+values:
+  2014-01-01: 180
+  2024-11-01: 0
+metadata:
+  unit: day
+  period: year
+  label: Marketplace minimum pending days for asylum applicants under age 14
+  reference:
+    - title: 45 CFR 152.2, former Marketplace definition of lawfully present
+      href: https://www.govinfo.gov/content/pkg/CFR-2023-title45-vol2/pdf/CFR-2023-title45-vol2-sec152-2.pdf
+    - title: 89 FR 39392, final rule removing the 180-day requirement
+      href: https://www.federalregister.gov/documents/2024/05/08/2024-09661/clarifying-the-eligibility-of-deferred-action-for-childhood-arrivals-daca-recipients-and-certain
+    - title: "45 CFR 155.20, definition of lawfully present #page 3-4"
+      href: https://www.govinfo.gov/content/pkg/CFR-2025-title45-vol2/pdf/CFR-2025-title45-vol2-sec155-20.pdf#page=3
