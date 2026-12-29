@@ -12,8 +12,9 @@ def create_ctc_expansion() -> Reform:
             p = parameters(period)
             ctc = p.gov.irs.credits.ctc
             wyden_smith = p.gov.contrib.congress.wyden_smith
-            # IRC 24(d)(1)(B)(i) uses section 32 earnings, including the half-SE-tax deduction.
-            earnings = tax_unit("eitc_earned_income", period)
+            # Compare prior earnings with the ACTC worksheet, which has
+            # its own election for excluded Medicaid waiver payments.
+            earnings = tax_unit("actc_earned_income", period)
             if wyden_smith.actc_lookback:
                 earnings = max_(
                     earnings, tax_unit("tax_unit_earned_income_last_year", period)

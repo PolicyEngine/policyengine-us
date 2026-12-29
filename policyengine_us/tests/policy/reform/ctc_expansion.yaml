@@ -101,3 +101,20 @@
     federal_scholarship_tax_credit: 600
     federal_scholarship_tax_credit_carryforward_remaining_0: 400
     refundable_ctc: 3_600
+
+- name: Wyden-Smith lookback compares prior income with the ACTC worksheet
+  period: 2027
+  reforms: policyengine_us.reforms.congress.wyden_smith.ctc_expansion.ctc_expansion
+  input:
+    gov.contrib.congress.wyden_smith.per_child_actc_phase_in: true
+    gov.contrib.congress.wyden_smith.actc_lookback: true
+    employment_income: 12_000
+    actc_excluded_medicaid_waiver_payments: 4_000
+    eitc_excluded_medicaid_waiver_payments: 0
+    tax_unit_earned_income_last_year: 10_000
+    ctc_qualifying_children: 2
+  output:
+    # The ACTC worksheet excludes 4,000. Prior earnings win over 8,000.
+    # (10,000 - 2,500) x 15% x 2 = 2,250.
+    actc_earned_income: 8_000
+    ctc_phase_in: 2_250
