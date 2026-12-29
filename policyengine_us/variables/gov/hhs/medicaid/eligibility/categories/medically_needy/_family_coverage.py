@@ -5,7 +5,14 @@ from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.transitional.medicaid_transitional_coverage_fraction import (
     transitional_months,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_family_medically_needy_income import (
+    medicaid_family_medically_needy_income,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_family_medically_needy_income_limit import (
+    medicaid_family_medically_needy_income_limit,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
+    budget_value,
     schedules,
 )
 
@@ -37,8 +44,12 @@ def spenddown_budgets(person, period, parameters):
     )
     net = np.stack(
         [
-            person("medicaid_family_medically_needy_income", m).astype(float)
-            - person("medicaid_family_medically_needy_income_limit", m).astype(float)
+            budget_value(
+                person, m, parameters, medicaid_family_medically_needy_income
+            ).astype(float)
+            - budget_value(
+                person, m, parameters, medicaid_family_medically_needy_income_limit
+            ).astype(float)
             for m in months
         ]
     )
