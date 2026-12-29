@@ -67,6 +67,7 @@
     age_spouse: 56
     tax_unit_size: 0
     ga_income_tax_before_non_refundable_credits: 1000000
+    takes_up_snap_if_eligible: false
   output:
     ga_low_income_credit: 0
 - name: Georgia low income credits - one aged and one exemption
@@ -110,6 +111,10 @@
     tax_units:
       tax_unit:
         members: [filer, child]
+    spm_units:
+      spm_unit:
+        members: [filer, child]
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [filer, child]
@@ -199,6 +204,10 @@
       tax_unit:
         members: [person_a, person_b, child]
         filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [person_a, person_b, child]
+        takes_up_snap_if_eligible: false
     households:
       household:
         members: [person_a, person_b, child]
