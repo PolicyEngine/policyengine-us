@@ -25,8 +25,8 @@ class al_ssp(Variable):
         return p.amount[payment_category]
 
     def formula_1995_01_01(person, period, parameters):
-        amount = al_ssp.formula(person, period, parameters)
         category = person("al_ssp_payment_category", period)
+        amount = parameters(period).gov.states.al.dhr.ssp.amount[category]
         award = al_ssp_award(person, period, parameters, category, amount)
         # Use the table for callers supplying eligibility directly.
         return where(award > 0, award, amount)

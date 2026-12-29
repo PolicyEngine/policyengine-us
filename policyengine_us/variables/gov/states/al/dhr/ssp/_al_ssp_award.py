@@ -17,7 +17,7 @@ def _in_kind_cents(person, period):
     return _annual_cents(in_kind.astype(np.float64) * MONTHS_IN_YEAR)
 
 
-def _gross_income_cents(person, period, parameters):
+def _income_cents(person, period, parameters):
     # Round each annual source before combining sources or spouses.
     year = period.this_year
     sources = parameters(year).gov.ssa.ssi.income.sources
@@ -25,20 +25,32 @@ def _gross_income_cents(person, period, parameters):
     def cents(name):
         return _annual_cents(person(name, year))
 
+    earned = 0
+    for name in sources.earned:
+        earned = earned + cents(name)
+    if "employment_income" in sources.earned:
+        earned -= min_(
+            max_(cents("employment_income"), 0),
+            max_(cents("pre_tax_health_insurance_premiums"), 0),
+        )
+    unearned = 0
+    for name in sources.unearned:
+        unearned = unearned + cents(name)
+
+    # Core fills omitted rows of a supplied total with zero. Keep those
+    # people's source budgets, including annual cents at the strict limits.
     if has_input_for_period(person.simulation, "ssi_earned_income", year):
-        earned = cents("ssi_earned_income")
-    else:
-        earned = sum(cents(name) for name in sources.earned)
-        if "employment_income" in sources.earned:
-            earned -= min_(
-                max_(cents("employment_income"), 0),
-                max_(cents("pre_tax_health_insurance_premiums"), 0),
-            )
+        supplied = cents("ssi_earned_income")
+        earned = where(supplied != 0, supplied, earned)
     if has_input_for_period(person.simulation, "ssi_unearned_income", year):
-        unearned = cents("ssi_unearned_income")
-    else:
-        unearned = sum(cents(name) for name in sources.unearned)
-    return max_(earned, 0) + max_(unearned, 0) + _in_kind_cents(person, period)
+        supplied = cents("ssi_unearned_income")
+        unearned = where(supplied != 0, supplied, unearned)
+    return max_(earned, 0), max_(unearned, 0)
+
+
+def _gross_income_cents(person, period, parameters):
+    earned, unearned = _income_cents(person, period, parameters)
+    return earned + unearned + _in_kind_cents(person, period)
 
 
 def _nursing_award(person, period, parameters):
@@ -57,6 +69,15 @@ def _nursing_award(person, period, parameters):
         person("al_ssp_1973_non_ssi_nursing_award", period),
     )
     temporary = person("al_ssp_temporary_nursing_stay_amount", period)
+    # The certification covers at most three consecutive monthly payments.
+    if np.any(temporary > 0):
+        continued = np.ones(person.count, dtype=bool)
+        for offset in (-1, -2, -3):
+            continued &= (
+                person("al_ssp_temporary_nursing_stay_amount", period.offset(offset))
+                > 0
+            )
+        temporary = where(continued, 0, temporary)
     return where(
         temporary > 0,
         temporary,
@@ -85,12 +106,13 @@ def _non_ssi_award(person, period, parameters, standard):
     single_award = standard - np.floor_divide(excess + units // 2, units)
 
     # An odd whole dollar of couple excess gives the wife the extra dollar.
-    # Section 12120(C) supplies no tie-break for spouses of the same sex.
+    # With identical or unspecified sex, give the extra dollar to the
+    # first spouse in input order. Section 12120(C) gives no tie-break.
     male = person("is_male", period)
-    husband = male & ~male[spouse]
+    lower_share = where(male == male[spouse], np.arange(person.count) > spouse, male)
     couple_award = standard - excess / (2 * units)
     odd_dollar = excess % (2 * units) == units
-    couple_award = np.floor(couple_award + where(odd_dollar & husband, 0, 0.5))
+    couple_award = np.floor(couple_award + where(odd_dollar & lower_share, 0, 0.5))
 
     # A couple's in-kind support counts once, so leave out the smaller entry.
     gross = _gross_income_cents(person, period, parameters)
@@ -118,7 +140,12 @@ def al_ssp_award(person, period, parameters, category, standard):
     )
     cerebral_palsy = category == values.CEREBRAL_PALSY
     grandfathered = person("al_ssp_grandfathered", period)
-    legacy_home_care = home_care & person("al_ssp_september_1986_recipient", period)
+    september = person("al_ssp_september_1986_recipient", period)
+    # Older callers used a single flag for all continuing recipients.
+    # Explicit March-only membership overrides that fallback per person.
+    legacy_home_care = home_care & (
+        (september == 1) | ((september == -1) & grandfathered)
+    )
     specialized = (
         home_care
         & person("al_receives_elderly_disabled_medicaid_waiver", period)

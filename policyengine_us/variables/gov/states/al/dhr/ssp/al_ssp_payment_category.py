@@ -32,7 +32,7 @@ class al_ssp_payment_category(Variable):
 
     def formula_1986_10_01(person, period):
         # DHR manual section 12015 keeps care levels for the March 1986 group.
-        legacy = person("al_ssp_september_1986_recipient", period) | person(
+        legacy = (person("al_ssp_september_1986_recipient", period) == 1) | person(
             "al_ssp_grandfathered", period
         )
         level_b = person("al_level_b_care", period) & legacy

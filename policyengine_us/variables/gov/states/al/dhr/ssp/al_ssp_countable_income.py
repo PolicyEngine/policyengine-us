@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.al.dhr.ssp._al_ssp_award import _income_cents
 from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import (
     ssi_living_arrangement_amount,
 )
@@ -28,8 +29,9 @@ class al_ssp_countable_income(Variable):
         spouse_index = _ssi_spouse_index(person, period)
         spouse = np.maximum(spouse_index, 0)
         couple = person("al_ssp_non_ssi_couple", period)
-        earned = max_(person("ssi_earned_income", period), 0)
-        unearned = max_(person("ssi_unearned_income", period), 0)
+        earned, unearned = _income_cents(person, period, parameters)
+        earned /= 100 * MONTHS_IN_YEAR
+        unearned /= 100 * MONTHS_IN_YEAR
         needs_based = min_(
             max_(person("al_ssp_needs_based_income", period), 0), unearned
         )
@@ -41,6 +43,9 @@ class al_ssp_countable_income(Variable):
         unit_unearned = other_unearned + where(couple, other_unearned[spouse], 0)
         # 20 CFR 416.1147(c) gives a couple one in-kind value. SSI's variable
         # holds that whole value for each spouse, so count the larger one once.
+        # When only one spouse belongs to the cohort, retain SSI's couple
+        # shelter valuation in that person's individual budget. DHR section
+        # 12210(F)(1) does not specify a different cap for this case.
         unit_unearned = unit_unearned + where(
             couple, max_(in_kind, in_kind[spouse]), in_kind
         )

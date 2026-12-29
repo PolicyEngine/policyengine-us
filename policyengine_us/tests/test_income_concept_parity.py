@@ -416,6 +416,7 @@ HOUSING_TEST = (
 )
 FORMULA_READS = {
     "ak_ssp": SPLITS,
+    "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
@@ -493,6 +494,7 @@ FORMULA_READS = {
 # part of the formula's variable nor a variable it is part of): what someone
 # read it with. Formulas not named here read none.
 RULED_READS = {
+    "al_ssp": {"employment_income", "ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
@@ -616,6 +618,8 @@ RULED_READS = {
 # starts to read by a computed name needs a reading first.
 READS_BY_COMPUTED_NAME = {
     "ak_ssp",
+    # Alabama tests gross income by reading each SSI source in annual cents.
+    "al_ssp",
     "capital_gains_behavioral_response",
     "employer_payroll_tax_fixed_employer_cost_change",
     "free_school_meals",
