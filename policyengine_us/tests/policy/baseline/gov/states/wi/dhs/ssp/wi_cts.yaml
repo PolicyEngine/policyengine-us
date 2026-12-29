@@ -2293,3 +2293,41 @@
     # premiums (410 + 200 = 610 <= 647) would pay 275.
     wi_cts: [0, 0, 0, 0]
     wi_ssp: [83.78, 0, 0, 0]
+
+- name: Case 56, Wisconsin raises the first and additional child amounts in July 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        person_id: 1
+        ssi: {2023-06: 914, 2023-07: 914}
+      person2:
+        age: 8
+        person_id: 2
+        parent_1_id: 1
+      person3:
+        age: 9
+        person_id: 3
+        parent_1_id: 1
+    marital_units:
+      parent:
+        members: [person1]
+      child1:
+        members: [person2]
+      child2:
+        members: [person3]
+    families:
+      family:
+        members: [person1, person2, person3]
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: WI
+        county: DANE_COUNTY_WI
+  output:
+    # CTS Handbook 1.1 and 5.2.6, $250 + $150 then $275 + $165.
+    wi_cts:
+      2023-06: [400, 0, 0]
+      2023-07: [440, 0, 0]

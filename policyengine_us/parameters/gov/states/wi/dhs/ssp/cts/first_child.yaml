@@ -1,6 +1,7 @@
 description: Wisconsin provides this amount as the monthly payment for the first eligible child under the Caretaker Supplement program.
 values:
-  2026-01-01: 275
+  1999-11-01: 250
+  2023-07-01: 275
 
 metadata:
   unit: currency-USD
@@ -9,5 +10,5 @@ metadata:
   reference:
     - title: Wis. Stat. 49.775(4)
       href: https://docs.legis.wisconsin.gov/document/statutes/49.775
-    - title: Caretaker Supplement Handbook 5.2.6
-      href: https://www.dhs.wisconsin.gov/publications/p23131-25-01.pdf#page=65
+    - title: "Caretaker Supplement Handbook 1.1 and 5.2.6 #page 6,65"
+      href: https://www.dhs.wisconsin.gov/publications/p23131-25-01.pdf#page=6
