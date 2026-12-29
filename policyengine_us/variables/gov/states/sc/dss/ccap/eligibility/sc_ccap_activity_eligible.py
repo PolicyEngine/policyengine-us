@@ -1,4 +1,32 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def dependent_parents(spm_unit, period, head_or_spouse, family_adult):
+    person = spm_unit.members
+    first, second = co_resident_parent_indices(person, period.this_year)
+    units = spm_unit.members_entity_id
+    linked = (
+        (first >= 0)
+        & (second >= 0)
+        & (units[first] == units)
+        & (units[second] == units)
+        & person("sc_ccap_in_care", period)
+        & person("sc_ccap_eligible_child", period)
+        & ~person("sc_ccap_is_outside_family", period.this_year)
+    )
+    # Either slot may identify the head or spouse. Only their co-parent
+    # belongs in the activity test, not every dependent adult in the unit.
+    parents = np.concatenate(
+        (
+            first[linked & head_or_spouse[second]],
+            second[linked & head_or_spouse[first]],
+        )
+    )
+    named = np.bincount(parents, minlength=person.count) > 0
+    return named & family_adult & person("is_tax_unit_dependent", period.this_year)
 
 
 class sc_ccap_activity_eligible(Variable):
@@ -24,7 +52,10 @@ class sc_ccap_activity_eligible(Variable):
             nobody_left = spm_unit.any(outside) & ~spm_unit.any(is_head_or_spouse)
             family_adult = person("is_adult", period.this_year) & ~outside
             is_head_or_spouse = where(
-                spm_unit.project(nobody_left), family_adult, is_head_or_spouse
+                spm_unit.project(nobody_left),
+                family_adult,
+                is_head_or_spouse
+                | dependent_parents(spm_unit, period, is_head_or_spouse, family_adult),
             )
         hours_worked = person("weekly_hours_worked", period.this_year)
         meets_work_requirement = hours_worked >= p.activity_hours
@@ -34,10 +65,7 @@ class sc_ccap_activity_eligible(Variable):
         # or both parents disabled).
         is_disabled = person("is_disabled", period.this_year)
         individually_eligible = meets_work_requirement | is_student | is_disabled
-        # Require at least one head/spouse in the unit so an SPM unit
-        # containing only dependents does not vacuously pass the test,
-        # and require every head/spouse present to be individually
-        # eligible. Mirrors the VA CCSP activity-test pattern.
+        # Require at least one tested adult and check each one individually.
         has_head_or_spouse = spm_unit.sum(is_head_or_spouse) >= 1
         all_covered = spm_unit.sum(is_head_or_spouse & ~individually_eligible) == 0
         return has_head_or_spouse & all_covered
