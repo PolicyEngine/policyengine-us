@@ -138,3 +138,46 @@
     # The contribution base floors at $0, so no gifts give $0, not a
     # negative deduction.
     ar_charitable_deduction_joint: 0
+
+- name: Arkansas includes the federally credited scholarship gift before proration
+  period: 2027
+  input:
+    state_code: AR
+    age: 35
+    employment_income: 90_000
+    charitable_cash_donations: 26_000
+    federal_scholarship_qualified_contributions: 1_700
+  output:
+    ar_agi_joint: 90_000
+    ar_agi_indiv: 90_000
+    # Act 870 § 5 adopts pre-§ 25F law. min($26,000, 50% × $90,000) = $26,000.
+    ar_charitable_deduction_joint: 26_000
+    ar_charitable_deduction_indiv: 26_000
+    # IRC § 25F(e) excludes $1,700 federally.
+    federal_scholarship_charitable_cash_donations: 24_300
+
+- name: Arkansas and federal cash agree without a scholarship gift
+  period: 2027
+  input:
+    state_code: AR
+    age: 35
+    employment_income: 90_000
+    charitable_cash_donations: 26_000
+  output:
+    ar_charitable_deduction_joint: 26_000
+    ar_charitable_deduction_indiv: 26_000
+    federal_scholarship_charitable_cash_donations: 26_000
+
+- name: Arkansas caps cash including a federally credited gift at half of AGI
+  period: 2027
+  input:
+    state_code: AR
+    age: 35
+    employment_income: 90_000
+    charitable_cash_donations: 50_000
+    federal_scholarship_qualified_contributions: 1_700
+  output:
+    # min($50,000, 50% × $90,000) = $45,000 before proration.
+    ar_charitable_deduction_joint: 45_000
+    ar_charitable_deduction_indiv: 45_000
+    federal_scholarship_charitable_cash_donations: 48_300
