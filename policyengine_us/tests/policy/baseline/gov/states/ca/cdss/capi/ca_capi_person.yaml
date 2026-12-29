@@ -1123,3 +1123,32 @@
     ssi: [994, 0, 626.11, 0, 626.10, 0, 511, 0]
     ca_state_supplement_person: [239.94, 0, 239.94, 0, 239.94, 0, 239.94, 0]
     ca_capi_person: [0, 0.01, 0, 367.89, 0, 367.89, 0, 367.89]
+
+- name: Only actual SSI or SSP receipt makes the citizen a paid spouse for CAPI.
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 70, takes_up_ssi_if_eligible: true}
+      b: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 7200}
+      c: {age: 70, takes_up_ssi_if_eligible: false}
+      d: {age: 68, immigration_status: LEGAL_PERMANENT_RESIDENT, ssi_qualifying_quarters_earnings: 39, pension_income: 7200}
+    marital_units:
+      paid: {members: [a, b]}
+      unpaid: {members: [c, d]}
+    tax_units:
+      paid: {members: [a, b]}
+      unpaid: {members: [c, d]}
+    spm_units:
+      paid: {members: [a, b]}
+      unpaid: {members: [c, d]}
+    households:
+      paid: {members: [a, b], state_code: CA}
+      unpaid: {members: [c, d], state_code: CA}
+  output:
+    # MPP 49-005(e)(3), (i)(2): 600 - 20 = 580. With receipt,
+    # 2098.83 - 580 - 994 - 239.94 = 284.89. Without receipt,
+    # min(994 - 580, 1491 - 580) + min(239.94, 607.83) = 653.94.
+    ssi: [994, 0, 0, 0]
+    ca_state_supplement_person: [239.94, 0, 0, 0]
+    ca_capi_person: [0, 284.89, 0, 653.94]

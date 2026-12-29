@@ -1421,3 +1421,30 @@
   output:
     # $21,880 +/- a cent less 12 x $20 = $21,640 +/- a cent.
     is_optional_senior_or_disabled_income_eligible: [true, true, true, true, false, false]
+
+- name: Two unrelated Medicaid couples retain their own shelter values and income months.
+  period: 2026-05
+  input:
+    people:
+      a: {age: {2026: 70}, ssi_in_kind_support_month: {2026: SECOND_MONTH_BEFORE}, ssi_receives_outside_shelter_support: {2026-03: true, 2026-05: true}, ssi_shelter_support_value: {2026-03: 220, 2026-05: 320}}
+      b: {age: {2026: 68}, immigration_status: {2026: UNDOCUMENTED}}
+      c: {age: {2026: 70}, ssi_receives_outside_shelter_support: true}
+      d: {age: {2026: 68}, immigration_status: {2026: UNDOCUMENTED}, ssi_receives_outside_shelter_support: true}
+    households:
+      actual: {members: [a, b], state_code: {2026: PA}}
+      presumed: {members: [c, d], state_code: {2026: PA}}
+    marital_units:
+      actual: {members: [a, b]}
+      presumed: {members: [c, d]}
+    tax_units:
+      actual: {members: [a, b]}
+      presumed: {members: [c, d]}
+    families:
+      actual: {members: [a, b]}
+      presumed: {members: [c, d]}
+  output:
+    # 416.420(a), 416.1147(c): March's $220 replaces the presumed value
+    # only for the first couple. ($220 - $20) / 2 = $100 per spouse.
+    # The second uses ($1,491 / 3 + $20 - $20) / 2 = $248.50.
+    medicaid_optional_senior_or_disabled_countable_income_monthly: [100, 100, 248.50, 248.50]
+    medicaid_medically_needy_ssi_countable_income_monthly: [100, 100, 248.50, 248.50]

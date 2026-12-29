@@ -14,9 +14,14 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_student_exclu
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_month import (
+    SSIInKindSupportMonth,
+    _support_periods,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_income,
     _ssi_couple_total,
+    _ssi_spouse_index,
     ssi_abd_couple,
 )
 
@@ -103,5 +108,18 @@ def medicaid_in_kind_support(person, period, parameters, couple):
     p = parameters(period).gov.ssa.ssi
     pmv = p.amount.couple * p.income.ism.pmv_fbr_fraction + p.income.exclusions.general
     actual = person("ssi_shelter_support_value", period)
+    # Follow SSI’s income month, including the first months after a stop.
+    second_month = (
+        person("ssi_in_kind_support_month", period.this_year)
+        == SSIInKindSupportMonth.SECOND_MONTH_BEFORE
+    )
+    if np.any(second_month):
+        for month, selected in _support_periods(person, period, second_month):
+            actual = where(selected, person("ssi_shelter_support_value", month), actual)
+    # 416.1147(c): either spouse can report the whole couple value.
+    partner = np.maximum(_ssi_spouse_index(person, period), 0)
+    applies = person("ssi_pmv_applies", period)
+    actual = where(applies, actual, 0)
+    actual = max_(actual, actual[partner])
     couple_ism = where(actual > 0, min_(actual, pmv), pmv)
-    return where(couple & person("ssi_pmv_applies", period), couple_ism, ism)
+    return where(couple & (applies | applies[partner]), couple_ism, ism)
