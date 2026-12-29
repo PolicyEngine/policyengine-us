@@ -32365,6 +32365,8 @@ candidates:
     only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
     true is entered in tip_income_deduction_occupation_requirement_met, which also uses the relief. For an excluded
     employer, enter tipped_employer_is_sstb as true. Then only tips from the worker's own businesses count.
+    For mixed employers enter the excluded portion in sstb_employer_tip_income, and on a joint return true in
+    tipped_employer_is_sstb for one spouse identifies the other's employer as allowed unless both enter true.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:
