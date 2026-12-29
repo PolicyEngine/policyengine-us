@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf.eligibility.me_tanf_pupil_lives_with_relative import (
+    pupil_links,
+)
 
 
 class me_tanf_has_eligible_child(Variable):
@@ -22,19 +25,56 @@ class me_tanf_has_eligible_child(Variable):
         # Below 19 in the yearly age, the school entry alone counts, because
         # is_full_time_student without an entry covers only ages 5 to 17.
         below_federal_limit = person("age", year) < age_limit.federal_student
-        # From 19 on, a pupil needs full-time attendance and a relative in the unit.
+        # From 19 on, a pupil needs full-time attendance.
         # For a pregnant pupil the school entry alone counts, because without an entry
         # of full-time attendance the model can't tell.
-        # NOTE: The model has no child-only amount for a pupil whose relatives are
-        # all ineligible noncitizens, so that pupil doesn't count.
-        older_pupil = (
-            (person("is_full_time_student", year) | person("is_pregnant", year))
-            & person("is_citizen_or_legal_immigrant", year)
-            & person("me_tanf_pupil_lives_with_relative", year)
+        attendance = (
+            below_federal_limit
+            | person("is_full_time_student", year)
+            | person("is_pregnant", year)
         )
-        limit = where(
-            secondary_student & (below_federal_limit | older_pupil),
-            age_limit.student,
-            age_limit.non_student,
+        child = age < age_limit.non_student
+        pupil = secondary_student & attendance & ~child & (age < age_limit.student)
+        if not np.any(pupil):
+            return spm_unit.any(child)
+
+        residence = person("me_tanf_pupil_lives_with_relative", year)
+        status = person("is_citizen_or_legal_immigrant", year)
+        # Before the first child-only chart, keep the earlier payment proxy.
+        chart = period.start.date >= date(2019, 10, 1)
+        if not chart or np.any(
+            pupil & (below_federal_limit | (person.spm_unit.nb_persons() > 2))
+        ):
+            earlier = np.zeros(person.count, dtype=bool)
+            unresolved = np.zeros(person.count, dtype=bool)
+            possible = np.zeros(person.count, dtype=bool)
+            home = person.household.reference_entity.members_entity_id
+            tax = person.tax_unit.reference_entity.members_entity_id
+            couple = person.marital_unit.reference_entity.members_entity_id
+            filer = person("is_tax_unit_head_or_spouse", year)
+            related = person("is_related_to_head_or_spouse", year)
+            member = person("me_tanf_is_assistance_unit_member", period)
+            for row, relative, previous in pupil_links(person, year):
+                earlier |= previous
+                other = (
+                    (row >= 0) & (row != np.arange(person.count)) & (home == home[row])
+                )
+                same_return = tax == tax[row]
+                spouse = (couple == couple[row]) | (same_return & filer & filer[row])
+                unrelated = same_return & (~related | ~related[row])
+                possible |= other & ~spouse & (relative | ~unrelated)
+                # A separate adult may be a roommate. Do not start a grant
+                # that pays them until their exclusion or relationship is known.
+                unresolved |= (
+                    other
+                    & ~relative
+                    & member[row]
+                    & ~child[row]
+                    & (~same_return | unrelated)
+                )
+            residence = where(unresolved | (not chart), earlier, residence)
+            # Below 19, retain the school route for unresolved relationships.
+            residence = where(below_federal_limit, possible, residence)
+        return spm_unit.any(
+            child | (pupil & residence & (status | (below_federal_limit & (not chart))))
         )
-        return spm_unit.any(age < limit)
