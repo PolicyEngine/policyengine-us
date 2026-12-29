@@ -4,7 +4,6 @@
   input:
     la_taxable_income: 10_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: SINGLE
   output:
     # Output from the LA taxtables
@@ -16,7 +15,6 @@
   input:
     la_taxable_income: 40_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: JOINT 
   output:
     # Output from the LA taxtables
@@ -28,7 +26,6 @@
   input:
     la_taxable_income: 20_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
   output:
     # Output from the LA taxtables
@@ -42,7 +39,6 @@
     # In the tax table, 5 exemptions equal to an exemption amount of 12,000
     la_exemptions: 12_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
   output:
     # Output from the LA taxtables
@@ -54,7 +50,6 @@
   input:
     la_taxable_income: 10_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: SINGLE
   output:
     # Output from the LA taxtables
@@ -66,7 +61,6 @@
   input:
     la_taxable_income: 40_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: JOINT 
   output:
     # Output from the LA taxtables
@@ -78,7 +72,6 @@
   input:
     la_taxable_income: 20_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
   output:
     # Output from the LA taxtables
@@ -92,7 +85,6 @@
     # In the tax table, 5 exemptions equal to an exemption amount of 12,000
     la_exemptions: 12_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
   output:
     # Output from the LA taxtables
@@ -103,7 +95,6 @@
   input:
     la_taxable_income: 120_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
     la_exemptions: 0
   output:
@@ -115,7 +106,6 @@
   input:
     la_taxable_income: 120_000
     state_code: LA
-    tax_unit_is_required_to_file: true
     filing_status: JOINT
     la_exemptions: 0
   output:
@@ -298,3 +288,82 @@
   output:
     tax_unit_is_required_to_file: true
     la_income_tax_before_non_refundable_credits: 88.68
+
+- name: A federal AGI entered on its own keeps the Louisiana tax
+  # No income is entered behind the AGI, so the federal filing test can't be
+  # applied and the tax is charged: 3% x ($50,000 - $12,838).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 50_000
+        tax_unit_itemizes: false
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    la_taxable_income: 37_162
+    la_income_tax_before_non_refundable_credits: 1_114.86
+
+- name: A federal AGI below the filing threshold, entered on its own, keeps the tax
+  # $15,000 could be net earnings from self-employment, which need a return
+  # from $400 (26 U.S.C. 6017). 3% x ($15,000 - $12,838).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 40
+    tax_units:
+      tax_unit:
+        members: [head]
+        adjusted_gross_income: 15_000
+        tax_unit_itemizes: false
+    households:
+      household:
+        members: [head]
+        state_code: LA
+  output:
+    la_income_tax_before_non_refundable_credits: 64.86
+
+- name: A Louisiana AGI entered on its own keeps the tax
+  # 3% x ($40,000 - $12,838).
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    filing_status: SINGLE
+    la_agi: 40_000
+    tax_unit_itemizes: false
+  output:
+    la_income_tax_before_non_refundable_credits: 814.86
+
+- name: A Louisiana taxable income entered on its own keeps the tax
+  # 3% x $30,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    filing_status: SINGLE
+    la_taxable_income: 30_000
+  output:
+    la_income_tax_before_non_refundable_credits: 900
+
+- name: An entered filing requirement of false applies to an entered AGI
+  # R.S. 47:101(A)(1): no federal return required, no Louisiana tax.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    filing_status: SINGLE
+    adjusted_gross_income: 50_000
+    tax_unit_itemizes: false
+    tax_unit_is_required_to_file: false
+  output:
+    la_income_tax_before_non_refundable_credits: 0

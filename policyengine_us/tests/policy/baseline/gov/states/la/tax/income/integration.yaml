@@ -224,8 +224,6 @@
   period: 2026
   input:
     state_code: LA
-    # A federal return is required; AGI alone gives no gross income.
-    tax_unit_is_required_to_file: true
     filing_status: SINGLE
     la_agi: 40_000
     tax_unit_itemizes: false
@@ -248,8 +246,6 @@
   period: 2026
   input:
     state_code: LA
-    # A federal return is required; AGI alone gives no gross income.
-    tax_unit_is_required_to_file: true
     filing_status: SINGLE
     adjusted_gross_income: 50_000
     tax_unit_itemizes: false
@@ -284,8 +280,6 @@
     tax_units:
       tax_unit:
         members: [head, spouse]
-        # A federal return is required; AGI alone gives no gross income.
-        tax_unit_is_required_to_file: true
         filing_status: JOINT
         adjusted_gross_income: 50_000
         tax_unit_itemizes: false
@@ -304,8 +298,6 @@
   period: 2026
   input:
     state_code: LA
-    # A federal return is required; AGI alone gives no gross income.
-    tax_unit_is_required_to_file: true
     filing_status: HEAD_OF_HOUSEHOLD
     adjusted_gross_income: 50_000
     tax_unit_itemizes: false
@@ -318,8 +310,6 @@
   period: 2026
   input:
     state_code: LA
-    # A federal return is required; AGI alone gives no gross income.
-    tax_unit_is_required_to_file: true
     filing_status: SURVIVING_SPOUSE
     adjusted_gross_income: 50_000
     tax_unit_itemizes: false
@@ -344,8 +334,6 @@
   period: 2026
   input:
     state_code: LA
-    # A federal return is required; AGI alone gives no gross income.
-    tax_unit_is_required_to_file: true
     filing_status: SINGLE
     adjusted_gross_income: 12_839
     tax_unit_itemizes: false
@@ -386,8 +374,6 @@
     tax_units:
       tax_unit:
         members: [head, spouse]
-        # A federal return is required; AGI alone gives no gross income.
-        tax_unit_is_required_to_file: true
         filing_status: JOINT
         adjusted_gross_income: 25_677
         tax_unit_itemizes: false
@@ -571,8 +557,6 @@
     tax_units:
       tax_unit:
         members: [person1, person2]
-        # A federal return is required; AGI alone gives no gross income.
-        tax_unit_is_required_to_file: true
         filing_status: JOINT
         adjusted_gross_income: 80_000
         tax_unit_itemizes: false

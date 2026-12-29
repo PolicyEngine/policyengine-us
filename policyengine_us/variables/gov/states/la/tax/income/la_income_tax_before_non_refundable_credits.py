@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 
 
+# Totals a user can enter in place of the income behind them.
+ENTERED_TOTALS = ("adjusted_gross_income", "la_agi", "la_taxable_income")
+
+
 class la_income_tax_before_non_refundable_credits(Variable):
     value_type = float
     entity = TaxUnit
@@ -20,7 +24,23 @@ class la_income_tax_before_non_refundable_credits(Variable):
         # R.S. 47:101(A)(1): no Louisiana tax is due for a period in which no
         # federal return is required. The IT-540 has such a filer enter zero
         # tax and still claim the refundable credits.
-        required_to_file = tax_unit("tax_unit_is_required_to_file", period)
+        #
+        # A federal AGI, Louisiana AGI or Louisiana taxable income entered on
+        # its own gives the model no gross income, so the federal filing test
+        # has nothing to work on. The tax is then charged on the entered
+        # total, unless tax_unit_is_required_to_file is entered too.
+        simulation = tax_unit.simulation
+        total_entered = any(
+            has_input_for_period(simulation, variable, period)
+            for variable in ENTERED_TOTALS
+        )
+        filing_requirement_entered = has_input_for_period(
+            simulation, "tax_unit_is_required_to_file", period
+        )
+        if total_entered and not filing_requirement_entered:
+            required_to_file = True
+        else:
+            required_to_file = tax_unit("tax_unit_is_required_to_file", period)
         income = tax_unit("la_taxable_income", period)
         p = parameters(period).gov.states.la.tax.income.main
         if p.flat.applies:
