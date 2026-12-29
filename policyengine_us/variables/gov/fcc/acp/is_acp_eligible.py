@@ -36,8 +36,21 @@ class is_acp_eligible(Variable):
                 payable.append(month)
         household = spm_unit.household
         is_on_tribal_land = household("is_on_tribal_land", period)
-        non_tribal_lifeline_programs = any_month(
-            spm_unit, period, fcc.lifeline.categorical_eligibility
+        lifeline_programs = fcc.lifeline.categorical_eligibility
+        other_programs = [p for p in lifeline_programs if p != "medicaid_enrolled"]
+        qualifying_medicaid = False
+        if "medicaid_enrolled" in lifeline_programs:
+            # 47 CFR 54.409(a)(2): D.C. Alliance coverage shares the enrollment
+            # flag with Medicaid. Check federal status on the enrolled person.
+            person = spm_unit.members
+            in_dc = person.household("state_code_str", period) == "DC"
+            enrolled = person("medicaid_enrolled", period)
+            federal_status = person(
+                "is_federal_medicaid_immigration_status_eligible", period
+            )
+            qualifying_medicaid = spm_unit.any(enrolled & (~in_dc | federal_status))
+        non_tribal_lifeline_programs = qualifying_medicaid | any_month(
+            spm_unit, period, other_programs
         )
         tribal_lifeline_programs = any_month(
             spm_unit, period, fcc.lifeline.tribal_categorical_eligibility
@@ -94,9 +107,10 @@ class is_acp_eligible(Variable):
                 categorically_eligible |= (
                     spm_unit("lifeline", period) > 0
                 ) & ~lifeline_categorically_eligible
-            lifeline_categorically_eligible = _received_during_acp(
-                spm_unit, period, receipt_months, fcc.lifeline.categorical_eligibility
-            ) | (
+            non_tribal_lifeline_programs = qualifying_medicaid | _received_during_acp(
+                spm_unit, period, receipt_months, other_programs
+            )
+            lifeline_categorically_eligible = non_tribal_lifeline_programs | (
                 is_on_tribal_land
                 & _received_during_acp(
                     spm_unit,
