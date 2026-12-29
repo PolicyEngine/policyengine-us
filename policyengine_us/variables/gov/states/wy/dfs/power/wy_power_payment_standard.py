@@ -79,10 +79,9 @@ class wy_power_payment_standard(Variable):
         has_ssi = spm_unit.any(_receives_ssi(spm_unit.members, period))
         shelter_qualified = qualified & (mixed | ~in_subsidized_housing) & ~has_ssi
         # Code M applies to the §506 unit even with a qualifying rent entry.
-        if period.start >= (2014, 7, 1):
-            shelter_qualified = shelter_qualified & ~spm_unit.any(
-                _minor_parent_at_home(spm_unit.members, period, parameters, member)
-            )
+        shelter_qualified = shelter_qualified & ~spm_unit.any(
+            _minor_parent_at_home(spm_unit.members, period, parameters, member)
+        )
         # Per Table II: Sizes 7-12 have same payment standard
         standard = where(
             shelter_qualified,

@@ -416,3 +416,21 @@
     # The pupil without a baby remains with the adult on the two-person rate.
     wy_power_countable_income: [0, 0, 0, 0, 0, 0, 0, 0]
     wy_power: [7_596, 7_596, 10_374, 6_624, 10_374, 11_046, 11_046, 10_374]
+
+- name: Before July 2014 only a resident on SSI is left out of the POWER unit
+  period: 2014-06
+  input:
+    people:
+      with_ssi: {age: {2014: 70}, ssi: {2014-06: 200}}
+      without_ssi: {age: {2014: 70}, ssi: {2014-06: 0}}
+    spm_units: &june_2014_homes
+      home0: {members: [with_ssi]}
+      home1: {members: [without_ssi]}
+    tax_units: *june_2014_homes
+    families: *june_2014_homes
+    marital_units: *june_2014_homes
+    households:
+      home0: {members: [with_ssi], state_code: {2014: WY}}
+      home1: {members: [without_ssi], state_code: {2014: WY}}
+  output:
+    wy_power_unit_member: [false, true]
