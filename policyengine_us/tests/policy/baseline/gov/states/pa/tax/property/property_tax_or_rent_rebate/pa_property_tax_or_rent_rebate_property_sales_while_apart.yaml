@@ -321,3 +321,29 @@
   output:
     pa_property_tax_or_rent_rebate_income: [30_000, 59_000]
     pa_property_tax_or_rent_rebate: [380, 0]
+
+- name: A spouse’s sale while apart leaves income at the inclusive limit or a cent either side.
+  period: 2026
+  input:
+    people:
+      exact: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 46200.42, rent: 10000}
+      exact_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 0, long_term_capital_gains: 6_474.39, pa_property_tax_or_rent_rebate_property_sales_while_apart: 2_594.81}
+      below: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 46200.41, rent: 10000}
+      below_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 0, long_term_capital_gains: 6_474.39, pa_property_tax_or_rent_rebate_property_sales_while_apart: 2_594.81}
+      above: {age: 70, ssi: 0, pa_ssp: 0, employment_income: 46200.43, rent: 10000}
+      above_spouse: {age: 64, ssi: 0, pa_ssp: 0, employment_income: 0, rent: 0, long_term_capital_gains: 6_474.39, pa_property_tax_or_rent_rebate_property_sales_while_apart: 2_594.81}
+    tax_units:
+      exact: {members: [exact, exact_spouse], filing_status: JOINT}
+      below: {members: [below, below_spouse], filing_status: JOINT}
+      above: {members: [above, above_spouse], filing_status: JOINT}
+    marital_units:
+      exact: {members: [exact, exact_spouse]}
+      below: {members: [below, below_spouse]}
+      above: {members: [above, above_spouse]}
+    households:
+      exact: {members: [exact, exact_spouse], state_code: PA}
+      below: {members: [below, below_spouse], state_code: PA}
+      above: {members: [above, above_spouse], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [50_080, 50_079.99, 50_080.01]
+    pa_property_tax_or_rent_rebate: [380, 380, 0]

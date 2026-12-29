@@ -4,6 +4,40 @@ from policyengine_us.variables.gov.irs.income.dependent_gross_income import (
 )
 
 
+def _cents(amount):
+    return np.round(amount.astype(np.float64), 2)
+
+
+def _total(person, period, sources):
+    total = np.zeros(person.count, dtype=np.float64)
+    for source in sources:
+        total += _cents(person(source, period))
+    return total
+
+
+def _gross_income(tax_unit, period, parameters):
+    # AGI plus deductions normally recovers federal gross income, but its
+    # float32 subtotal can already have lost a cent. Sum the same positive
+    # sources before that conversion, respecting direct income inputs.
+    person = tax_unit.members
+    inputs = tax_unit.simulation.input_variables
+    if "adjusted_gross_income" in inputs:
+        return _cents(tax_unit("adjusted_gross_income", period)) + _cents(
+            tax_unit("above_the_line_deductions", period)
+        )
+    if "irs_gross_income" in inputs:
+        gross = _cents(person("irs_gross_income", period))
+    else:
+        gross = np.zeros(person.count, dtype=np.float64)
+        for source in parameters(period).gov.irs.gross_income.sources:
+            gross += max_(0, _cents(person(source, period)))
+        gross -= _cents(person("excluded_medicaid_waiver_payments", period))
+        gross *= ~person("is_tax_unit_dependent", period)
+    if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
+        gross += _cents(person("filer_basic_income", period))
+    return tax_unit.sum(gross)
+
+
 class pa_property_tax_or_rent_rebate_income(Variable):
     value_type = float
     entity = TaxUnit
@@ -30,15 +64,16 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
         person = tax_unit.members
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        adjusted_gross_income = tax_unit("adjusted_gross_income", period)
-        above_the_line_deductions = tax_unit("above_the_line_deductions", period)
-        taxable_social_security = tax_unit("tax_unit_taxable_social_security", period)
+        gross_income = _gross_income(tax_unit, period, parameters)
+        taxable_social_security = _cents(
+            tax_unit("tax_unit_taxable_social_security", period)
+        )
         # pa_ssp includes the Supplement for Personal Needs for Medicaid
         # facility residents. The PA-1000 does not say whether it counts as SSP.
-        half_counted_benefits = add(
+        half_counted_benefits = _total(
             person, period, ["social_security", "ssi", "pa_ssp", "railroad_benefits"]
         )
-        tax_exempt_income = add(
+        tax_exempt_income = _total(
             person,
             period,
             [
@@ -47,7 +82,7 @@ class pa_property_tax_or_rent_rebate_income(Variable):
                 "tax_exempt_retirement_distributions",
             ],
         )
-        pa_1000_line_11_income = add(
+        pa_1000_line_11_income = _total(
             person,
             period,
             [
@@ -68,25 +103,25 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         # Line 11a counts gross wages. Federal adjusted gross income leaves out
         # these elective deferrals but floors wages less deferrals at zero, so
         # the add-back stops at each person's wages.
-        elective_deferrals = add(
+        elective_deferrals = _total(
             person,
             period,
             ["traditional_401k_contributions", "traditional_403b_contributions"],
         )
         elective_deferral_add_back = min_(
-            elective_deferrals, person("employment_income", period)
+            elective_deferrals, _cents(person("employment_income", period))
         )
         # Line 11b counts net gambling and lottery winnings: losses offset the
         # winnings but may not exceed them. The winnings are already in
         # federal adjusted gross income.
-        gambling_loss_offset = person("pa_gambling_loss_offset", period)
-        insurance_proceeds = max_(0, person("life_insurance_benefits", period))
-        reported_deaths = person(
-            "pa_property_tax_or_rent_rebate_death_benefits", period
+        gambling_loss_offset = _cents(person("pa_gambling_loss_offset", period))
+        insurance_proceeds = max_(0, _cents(person("life_insurance_benefits", period)))
+        reported_deaths = _cents(
+            person("pa_property_tax_or_rent_rebate_death_benefits", period)
         )
         death_payments = where(reported_deaths < 0, insurance_proceeds, reported_deaths)
-        reported_overlap = person(
-            "pa_property_tax_or_rent_rebate_death_benefits_overlap", period
+        reported_overlap = _cents(
+            person("pa_property_tax_or_rent_rebate_death_benefits_overlap", period)
         )
         overlap = where(
             reported_overlap < 0,
@@ -105,11 +140,11 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             "farm_operations_income",
             "partnership_s_corp_income",
         ):
-            amount = person(source, period)
+            amount = _cents(person(source, period))
             business_income = business_income + amount
             positive_business_income = positive_business_income + max_(0, amount)
         countable_business = max_(0, business_income)
-        csrs_pay = person("csrs_retirement_pay", period)
+        csrs_pay = _cents(person("csrs_retirement_pay", period))
         person_adjustment = (
             p.benefit_income_rate * half_counted_benefits
             + tax_exempt_income
@@ -122,8 +157,7 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             - min_(csrs_pay, p.csrs_income_exclusion)
         )
         income_before_death_benefits = (
-            adjusted_gross_income
-            + above_the_line_deductions
+            gross_income
             - taxable_social_security
             + tax_unit.sum(head_or_spouse * person_adjustment)
         )
@@ -149,11 +183,11 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         cross_return_head = linked_across_returns & head
 
         # Remove while-apart business income or loss before flooring line 10.
-        income_while_apart = person(
-            "pa_property_tax_or_rent_rebate_income_while_apart", period
+        income_while_apart = _cents(
+            person("pa_property_tax_or_rent_rebate_income_while_apart", period)
         )
-        reported_business_while_apart = person(
-            "pa_property_tax_or_rent_rebate_business_income_while_apart", period
+        reported_business_while_apart = _cents(
+            person("pa_property_tax_or_rent_rebate_business_income_while_apart", period)
         )
         business_while_apart = where(
             reported_business_while_apart == 0,
@@ -165,9 +199,9 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         )
         # PA-1000 line 8 floors each owner's net result after excluding
         # sales while apart. A loss cannot offset another income category.
-        capital_gains = person("capital_gains", period)
-        sales_while_apart = person(
-            "pa_property_tax_or_rent_rebate_property_sales_while_apart", period
+        capital_gains = _cents(person("capital_gains", period))
+        sales_while_apart = _cents(
+            person("pa_property_tax_or_rent_rebate_property_sales_while_apart", period)
         )
         sales_adjustment = max_(0, capital_gains - sales_while_apart) - max_(
             0, capital_gains
@@ -180,8 +214,11 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             death_payments
             - max_(
                 0,
-                person(
-                    "pa_property_tax_or_rent_rebate_death_benefits_while_apart", period
+                _cents(
+                    person(
+                        "pa_property_tax_or_rent_rebate_death_benefits_while_apart",
+                        period,
+                    )
                 ),
             ),
         )
@@ -202,17 +239,17 @@ class pa_property_tax_or_rent_rebate_income(Variable):
         nonfiler_income = 0
         if np.any(nonfiling_spouse):
             nonfiler_income = (
-                person("dependent_gross_income", period)
-                - person("dependent_taxable_social_security", period)
+                _cents(person("dependent_gross_income", period))
+                - _cents(person("dependent_taxable_social_security", period))
                 # Line 8 nets one owner's gains and losses, but a net loss
                 # there can't reduce other income. The dependent's gross
                 # income counts gains before losses.
-                - gross_capital_gains(person, period)
+                - _cents(gross_capital_gains(person, period))
                 + max_(0, capital_gains)
                 # Section 1303 counts "All income from whatever source
                 # derived". The dependent's gross income leaves out these
                 # benefits. A filer's are in adjusted_gross_income.
-                + max_(0, person("taxable_dependent_care_benefits", period))
+                + max_(0, _cents(person("taxable_dependent_care_benefits", period)))
                 + person_adjustment
             )
         annual_income = where(
