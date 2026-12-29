@@ -423,3 +423,52 @@
     # The payer has no income. All $62,000 is taxed at 3.07%.
     pa_tax_deductions: [0]
     pa_income_tax_after_forgiveness: [1903.4]
+
+- name: Schedule SP keeps personal deductions within one cent of calculated line 10
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000.004}
+      q0: {age: 30, employment_income: 5000, able_contributions_person: 1000.004}
+      p1: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000.006}
+      q1: {age: 30, employment_income: 5000, able_contributions_person: 1000.006}
+      p2: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000}
+      q2: {age: 30, employment_income: 5000, able_contributions_person: 1000}
+      p3: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 6100.004}
+      q3: {age: 30, employment_income: 5000, able_contributions_person: 1000.004}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT}
+      t1: {members: [p1, q1], filing_status: JOINT}
+      t2: {members: [p2, q2], filing_status: JOINT}
+      t3: {members: [p3, q3], filing_status: JOINT}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+      h1: {members: [p1, q1], state_code: PA}
+      h2: {members: [p2, q2], state_code: PA}
+      h3: {members: [p3, q3], state_code: PA}
+  output:
+    # The eligible spouse gets full forgiveness. The other pays 3.07%
+    # on $2,000 or $1,999.99, and nothing at the $6,000 limit.
+    pa_tax_deductions: [5000.01, 5000.01, 5000, 7000.01]
+    pa_income_tax_after_forgiveness: [61.4, 61.4, 61.4, 0]
+
+- name: A pooled cent on one return is not rounding on the other
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      p0: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000}
+      q0: {age: 30, employment_income: 5000, able_contributions_person: 1000}
+      p1: {age: 30, employment_income: 6000, claimable_as_dependent_on_another_return: true, able_contributions_person: 4000.004}
+      q1: {age: 30, employment_income: 5000, able_contributions_person: 1000.004}
+    tax_units:
+      t0: {members: [p0, q0], filing_status: JOINT, pa_529_plan_deduction: 0.01}
+      t1: {members: [p1, q1], filing_status: JOINT}
+    households:
+      h0: {members: [p0, q0], state_code: PA}
+      h1: {members: [p1, q1], state_code: PA}
+  output:
+    # Only t0 has an unexplained payment, retaining the 6/11 taxable share.
+    pa_tax_deductions: [5000.01, 5000.01]
+    pa_tax_forgiveness_eligible_share: [0.45454545, 0.66666667]
