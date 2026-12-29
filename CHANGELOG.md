@@ -1,3 +1,10 @@
+## [2.292.12] - 2026-12-29
+
+### Fixed
+
+- From 2024, other aged or disabled Medicaid coverage excludes Qualifying Individual (QI) assistance, and states covering all Medicaid groups pay the standard Medicare Part B premium for those enrollees. Income exactly at 120 percent of poverty falls in the QI band.
+
+
 ## [2.292.11] - 2026-12-29
 
 ### Changed
