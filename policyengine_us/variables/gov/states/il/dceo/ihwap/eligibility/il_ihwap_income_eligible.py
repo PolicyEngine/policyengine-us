@@ -40,4 +40,5 @@ class il_ihwap_income_eligible(Variable):
             large_household_limit,
             fpg_limit,
         )
-        return income <= income_limit
+        # Compared to the cent: a stored total can be a fraction of a cent off.
+        return np.round(income - income_limit, 2) <= 0

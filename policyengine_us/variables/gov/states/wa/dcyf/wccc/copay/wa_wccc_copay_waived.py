@@ -10,6 +10,7 @@ class wa_wccc_copay_waived(Variable):
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0075",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0024",
+        "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814",
     )
 
     def formula(spm_unit, period, parameters):
@@ -18,11 +19,13 @@ class wa_wccc_copay_waived(Variable):
         is_in_school = person("is_in_k12_school", period.this_year)
         age = person("age", period.this_year)
         # WAC 110-15-0075(5)(a) waives the copay for parents age 21 or younger
-        # attending high school. The HSE-certificate path is not modeled at
-        # the moment.
+        # who attend high school or work toward an equivalency certificate.
         p = parameters(period).gov.states.wa.dcyf.wccc.copay
+        is_student = is_in_school | (
+            p.equivalency_waiver_applies & person("wa_wccc_high_school_parent", period)
+        )
         is_teen_parent = (
-            is_head_or_spouse & is_in_school & (age <= p.teen_parent_age_limit)
+            is_head_or_spouse & is_student & (age <= p.teen_parent_age_limit)
         )
         any_teen_parent = spm_unit.sum(is_teen_parent) > 0
         # WAC 110-15-0075(5)(c)(i) waives the copay for HGP families.

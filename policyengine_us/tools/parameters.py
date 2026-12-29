@@ -68,14 +68,37 @@ def add_to_list_parameter(parameter, names) -> None:
     second call finds each name present.
     """
     names = list(dict.fromkeys(names))
+    _change_list_parameter(
+        parameter,
+        lambda members: members + [name for name in names if name not in members],
+    )
+
+
+def remove_from_list_parameter(parameter, names) -> None:
+    """Take variable names out of every dated value of a list parameter.
+
+    A reform that ends a benefit or credit calls this in its
+    ``modify_parameters``, and ``add_to_list_parameter`` for what replaces it.
+    Every other member stays, in order. Names the list lacks are ignored, so a
+    reform can be applied twice. The parameter is marked modified as in
+    ``add_to_list_parameter``.
+    """
+    names = set(names)
+    _change_list_parameter(
+        parameter, lambda members: [name for name in members if name not in names]
+    )
+
+
+def _change_list_parameter(parameter, change) -> None:
+    """Replace each dated list of members with ``change(members)``."""
     # values_list runs newest first. Each value lasts until the day before the
     # next newer value starts; the newest has no end.
     newer_start = None
     for index, value_at_instant in enumerate(list(parameter.values_list)):
         members = value_at_instant.value
         if members is not None:
-            missing = [name for name in names if name not in members]
-            if missing:
+            changed = change(list(members))
+            if changed != members:
                 parameter.update(
                     start=value_at_instant.instant_str,
                     stop=(
@@ -83,7 +106,7 @@ def add_to_list_parameter(parameter, names) -> None:
                         if newer_start is None
                         else str_to_instant(newer_start).offset(-1, "day")
                     ),
-                    value=list(members) + missing,
+                    value=changed,
                 )
                 # Parameter.update replaces this dated entry and clears its metadata.
                 parameter.values_list[index].metadata = value_at_instant.metadata.copy()

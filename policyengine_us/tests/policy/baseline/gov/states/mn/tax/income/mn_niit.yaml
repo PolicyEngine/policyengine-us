@@ -118,3 +118,38 @@
   output:
     net_investment_income: 1_200_000
     mn_niit: 2_000
+
+- name: A capital loss limit of $0 takes the capital loss out of the Minnesota tax base
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    gov.irs.ald.loss.capital.max.SINGLE: 0
+    gov.irs.ald.loss.capital.max.SEPARATE: 0
+    gov.irs.ald.loss.capital.max.HEAD_OF_HOUSEHOLD: 0
+    people:
+      person:
+        age: 50
+        taxable_interest_income: 1_500_000
+        long_term_capital_gains: -10_000
+    tax_units:
+      tax_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: MN
+  output:
+    # 1% of (1,500,000 - 1,000,000).
+    mn_niit: 5_000
+
+- name: Minnesota counts a capital gain entered as a total in net investment income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 50
+    capital_gains: 1_500_000
+  output:
+    # Minn. Stat. 290.033(b): 1% of the amount "in excess of $1,000,000".
+    # 1% x (1,500,000 - 1,000,000) = 5,000.
+    mn_niit: 5_000

@@ -1,0 +1,42 @@
+- name: Qualified Medicaid waiver pay is excluded under IRC 131
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      child: {age: 25, is_tax_unit_dependent: true, employment_income: 10_000, qualified_medicaid_waiver_payments: 10_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # 10,000 of wages less 10,000 of excluded pay.
+    fcc_gross_income_person: [25_000, 0]
+
+- name: Social Security taxability uses the dependent’s own income
+  period: 2025
+  input:
+    people:
+      parent: {age: 45, employment_income: 25_000}
+      child: {age: 17, taxable_interest_income: 24_000, social_security: 12_000}
+    tax_units:
+      unit: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: NV}
+  output:
+    # IRC 86 includes half of (24,000 + 6,000 - 25,000) = 2,500.
+    fcc_gross_income_person: [25_000, 26_500]
+
+- name: Direct gross income for a dependent is preserved
+  period: 2025
+  input:
+    state_code: NV
+    is_tax_unit_dependent: true
+    employment_income: 500
+    irs_gross_income: 800
+  output:
+    # The reported 800 already includes the 500 of wages.
+    fcc_gross_income_person: 800

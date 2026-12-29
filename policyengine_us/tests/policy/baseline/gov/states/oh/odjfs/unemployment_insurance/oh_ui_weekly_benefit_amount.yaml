@@ -103,3 +103,46 @@
     oh_ui_qualifying_weeks: 19
   output:
     oh_ui_weekly_benefit_amount: 0
+
+# $40,000 / 20 = $2,000; $1,000 capped at $648.
+- name: 2027 class A maximum
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+  output:
+    oh_ui_weekly_benefit_amount: 648
+
+# $1,000 capped at $786.
+- name: 2027 class B maximum with one dependent
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 1
+  output:
+    oh_ui_weekly_benefit_amount: 786
+
+# $1,000 capped at $874.
+- name: 2027 class C maximum with three dependents
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 40_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 3
+  output:
+    oh_ui_weekly_benefit_amount: 874
+
+# ODJFS example: $1,300 average weekly wage x 1/2 = $650.
+- name: 2027 ODJFS example with one dependent
+  period: 2027
+  input:
+    state_code: OH
+    oh_ui_base_period_wages: 26_000
+    oh_ui_qualifying_weeks: 20
+    oh_ui_dependents_count: 1
+  output:
+    oh_ui_weekly_benefit_amount: 650

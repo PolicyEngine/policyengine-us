@@ -15,9 +15,8 @@ class ny_ccap_family_share_exempt(Variable):
         "Family Assistance, Safety Net Assistance and veteran assistance. "
         "PolicyEngine reads reported receipt of each program and the Family "
         "Assistance grant the family takes up, which ny_ccap_countable_income "
-        "also counts. It does not read the Safety Net Assistance amount, "
-        "which can include payments to unit members other than a parent or "
-        "caretaker relative. "
+        "also counts. A Safety Net Assistance payment that replaces Family "
+        "Assistance also exempts the family. "
         "OCFS ties the foster care, protective and preventive exceptions to "
         "the child that receives the assistance. PolicyEngine computes one "
         "family share per unit and waives all of it when any member "
@@ -42,6 +41,7 @@ class ny_ccap_family_share_exempt(Variable):
             spm_unit("is_tanf_enrolled", period)
             | (spm_unit("ny_ccap_family_assistance", period) > 0)
             | spm_unit("ny_safety_net_assistance_received", period)
+            | spm_unit("ny_safety_net_assistance_replaces_family_assistance", period)
             | spm_unit("ny_veteran_assistance_received", period)
         )
         homeless = spm_unit.household("is_homeless", period.this_year)
