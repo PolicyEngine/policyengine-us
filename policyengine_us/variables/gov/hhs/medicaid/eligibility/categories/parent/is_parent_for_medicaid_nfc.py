@@ -82,9 +82,11 @@ class is_parent_for_medicaid_nfc(Variable):
         requires_deprivation = p.requires_deprivation[state].astype(bool)
         is_single_parent = person("is_single_parent_household", period)
         # Georgia's plan also counts a two-parent family as deprived through a
-        # parent's unemployment or incapacity.
-        has_deprived_child = is_single_parent | person.tax_unit(
-            "ga_medicaid_two_parent_deprivation", period
+        # parent's unemployment or incapacity, so its own rule applies there.
+        has_deprived_child = where(
+            state == "GA",
+            person.tax_unit("ga_medicaid_has_deprived_child", period),
+            is_single_parent,
         )
         qualifies = is_caretaker & (~requires_deprivation | has_deprived_child)
         # Annual parameters use January 1, so Hawaii's November 10, 2016

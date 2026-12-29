@@ -557,7 +557,7 @@ NO_RAILROAD_INCOME = {
     "dc_ccsp_qualified_need_eligible.py": SIGNAL,
     # 45 CFR 233.90(c)(1)(iv) takes a finding of eligibility for Social Security or
     # SSI benefits based on disability or blindness as proof of incapacity.
-    _STATE_CODE + "ga/dch/medicaid/ga_medicaid_two_parent_deprivation.py": SIGNAL,
+    _STATE_CODE + "ga/dch/medicaid/ga_medicaid_has_deprived_child.py": SIGNAL,
     # Schedule IQD, item (b): "Social Security Disability Income assistance or
     # Supplemental Security Income".
     _STATE_CODE + "ga/psc/iqd/ga_power_iqd_eligible.py": SIGNAL,

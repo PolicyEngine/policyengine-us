@@ -9453,7 +9453,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/parent/requires_deprivation.yaml
-    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_two_parent_deprivation.py
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_has_deprived_child.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12410
   state: ruled
@@ -9493,7 +9493,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/parameters/gov/states/ga/dch/medicaid/parent/principal_earner_max_hours.yaml
-    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_two_parent_deprivation.py
+    - policyengine_us/variables/gov/states/ga/dch/medicaid/ga_medicaid_has_deprived_child.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12410
   state: ruled
