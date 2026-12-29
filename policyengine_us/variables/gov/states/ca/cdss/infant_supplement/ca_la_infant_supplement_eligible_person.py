@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
+    effective_placement,
     allows_dependent_payment,
 )
 from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
@@ -19,14 +20,17 @@ class ca_la_infant_supplement_eligible_person(Variable):
     label = "Eligible for the California infant supplement"
     documentation = (
         "Co-resident parent IDs identify children even without an annual "
-        "count. Report any additional children in the annual total. Supply "
+        "count. Enter both parent IDs on the same child to identify overlap. "
+        "Equal counts alone cannot establish shared children. The primary "
+        "custodian ID selects the base rate and cannot establish a second "
+        "plan. Report any additional children in the annual total. Supply "
         "social_security_birth_month for births in the simulation year. "
         "The model uses birth_year, calculated from age when omitted."
     )
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        placement = person("ca_foster_care_placement_type", period)
+        placement = effective_placement(person, period, parameters)
         types = placement.possible_values
         ca = parameters(period).gov.states.ca
         dependent = person("ca_foster_care_minor_dependent", period)

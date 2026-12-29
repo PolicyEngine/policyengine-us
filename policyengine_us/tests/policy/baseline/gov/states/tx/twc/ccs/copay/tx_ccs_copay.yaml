@@ -405,3 +405,31 @@
       2025-10: [144.27, 255.79, 283.16]
       2026-09: [144.27, 255.79, 283.16]
       2026-10: [141.13, 250.18, 277.27]
+
+- name: No Texas family pays a share of cost in April and May 2020
+  period: 2020
+  input:
+    state_code: [TX, TX]
+    tx_ccs_workforce_board_region: [DALLAS_COUNTY, GULF_COAST]
+    tx_ccs_eligible: {2020-04: [true, true], 2020-05: [true, true]}
+    tx_ccs_family_size: {2020-04: [2, 2], 2020-05: [2, 2]}
+    tx_ccs_countable_income: {2020-04: [2_346.92, 2_346.92], 2020-05: [2_346.92, 2_346.92]}
+    tx_ccs_eligible_child: {2020-04: [true, true], 2020-05: [true, true]}
+  output:
+    # The Texas Workforce Commission waived it for all families, with a local
+    # scale (Dallas) and without one (Gulf Coast).
+    tx_ccs_copay: {2020-04: [0, 0], 2020-05: [0, 0]}
+
+- name: The waiver starts in April 2020 and ends in June 2020
+  period: 2020
+  input:
+    state_code: TX
+    tx_ccs_workforce_board_region: DALLAS_COUNTY
+    tx_ccs_eligible: {2020-03: true, 2020-06: true}
+    tx_ccs_family_size: {2020-03: 2, 2020-06: 2}
+    tx_ccs_countable_income: {2020-03: 2_346.92, 2020-06: 2_346.92}
+    tx_ccs_eligible_child: {2020-03: true, 2020-06: true}
+  output:
+    # $2,346.92 is above $2,114 and at most $2,466: $205 for one child.
+    tx_ccs_copay: {2020-03: 205, 2020-06: 205}
+

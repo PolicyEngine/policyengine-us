@@ -32,4 +32,7 @@ class oh_owf(Variable):
         days = parameters(period).gov.states.oh.odjfs.owf.proration_days
         # Count the application day, including one day for a return on the 31st.
         remaining = max_(days - (applied - start).astype(int), 1)
-        return where(in_month & ~enrolled, benefit * remaining / days, benefit)
+        payment = where(in_month & ~enrolled, benefit * remaining / days, benefit)
+        # The minimum in paragraph (E) is about the amount for a whole month.
+        withheld = spm_unit("oh_owf_grant_withheld", period)
+        return where(withheld, 0, payment)
