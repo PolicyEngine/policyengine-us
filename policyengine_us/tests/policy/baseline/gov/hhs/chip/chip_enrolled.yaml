@@ -164,8 +164,8 @@
     is_aca_ptc_eligible: [true, true]
     enrolls_in_aca_marketplace: false
     chip_enrolled: [false, true]
-    # Texas per-capita separate CHIP spending, 522,954,572 / 359,047.
-    chip: [0, 1_456.51]
+    # Texas per-capita separate CHIP spending, 736,745,059 / 388,257 x 5,158 / 4,788.
+    chip: [0, 2_044.21]
     # aca_ptc is the credit the couple qualifies for; premium_tax_credit
     # applies take-up.
     aca_ptc: 8_958.19
@@ -207,7 +207,7 @@
     chip_category: [NONE, PREGNANT_FCEP]
     is_aca_marketplace_enrollee: [true, false]
     chip_enrolled: [false, true]
-    chip: [0, 1_456.51]
+    chip: [0, 2_044.21]
 
 - name: Missouri, single pregnant woman with TPS - the Marketplace side of the choice
   period: 2026
@@ -266,7 +266,7 @@
     chip_category: PREGNANT_FCEP
     is_aca_ptc_eligible: true
     chip_enrolled: true
-    chip: 2_795.14
+    chip: 3_748.54
     premium_tax_credit: 0
 
 - name: California, single pregnant woman above the credit's income limit - keeps the unborn child's CHIP
@@ -302,7 +302,7 @@
     premium_tax_credit: 0
     chip_enrolled: true
     # California per-capita separate CHIP spending.
-    chip: 13_119.89
+    chip: 7_269.02
     enrolls_in_aca_marketplace: false
     selected_marketplace_plan_premium_proxy: 0
 
@@ -338,7 +338,7 @@
     has_marketplace_premium_subsidy: false
     premium_tax_credit: 0
     chip_enrolled: true
-    chip: 13_119.89
+    chip: 7_269.02
     enrolls_in_aca_marketplace: false
     selected_marketplace_plan_premium_proxy: 0
 
@@ -409,7 +409,7 @@
     has_marketplace_premium_subsidy: false
     premium_tax_credit: 0
     chip_enrolled: [false, true]
-    chip: [0, 13_119.89]
+    chip: [0, 7_269.02]
     # The head buys a plan at full price. The couple's benchmark is 9,585.18
     # (4,896.21 for the head and 4,688.97 for the spouse); she is not on it.
     enrolls_in_aca_marketplace: true
