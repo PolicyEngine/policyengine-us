@@ -72,7 +72,9 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     # the other child's own parent can cover the remaining increment.
     split = sole_parent >= 0
     if np.any(split):
-        shared_need = chart_amount(tanf, tanf.standard_of_need, 1, True)
+        shared_need = chart_amount(
+            tanf, tanf.standard_of_need, np.ones_like(children), True
+        )
         need = where(split, min_(need, shared_need + income[sole_parent]), need)
     return np.bincount(
         units[first], weights=min_(need, available), minlength=spm_unit.count
