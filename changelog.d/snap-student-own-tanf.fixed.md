@@ -1,1 +1,0 @@
-Stop counting a family's calculated TANF grant as a grown college student's own aid in the SNAP student rule. Count a parent in a family with a TANF cash grant as following the TANF work rule, which exempts the parent from SNAP's time limit. In Texas a parent with a child of 13 and a college student of 20 goes from $9,051 to $6,162 a year in 2026.
