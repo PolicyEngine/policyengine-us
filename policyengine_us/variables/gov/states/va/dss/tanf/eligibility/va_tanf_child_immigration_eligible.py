@@ -293,10 +293,13 @@ def _entered_zero_children(person, year):
     if not entries or person.count % len(entries):
         return person(name, year) == 0
     holder = simulation.get_holder(name)
+    visible = simulation._get_visible_branch_names()
     writes = [
         period
         for branch, period in getattr(holder, "_ltss_set_inputs", ())
-        if branch == simulation.branch_name and period.start <= year.start
+        if period.start <= year.start
+        and branch in visible
+        and has_input_for_period(simulation, name, period)
     ]
     # An axis replaces only its selected person's rows, even when no other
     # person supplied an answer. Later full arrays replace every row.
@@ -306,7 +309,9 @@ def _entered_zero_children(person, year):
             if axis["name"] == name:
                 period = to_period(axis.get("period") or year)
                 index = axis.get("index", 0)
-                if period.start <= year.start:
+                if period.start <= year.start and (
+                    index not in axes or period.start > axes[index].start
+                ):
                     axes[index] = period
     if not axes and not writes and all(value is None for _, value in entries):
         return person(name, year) == 0
