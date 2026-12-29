@@ -22953,7 +22953,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9970
   state: unreviewed
   note: 'PE-US follows the statute: Oklahoma LIHEAP uses SNAP''s immigration eligibility, whose status list drops
-    refugees and asylees from July 2025, and the comment records that the eCFR text of 7 CFR 273.4(a)(6) still lists
+    refugees and asylees from August 2025, and the comment records that the eCFR text of 7 CFR 273.4(a)(6) still lists
     them (ok_liheap_immigration_eligible.py, is_snap_immigration_status_eligible.py, eligibility/eligible_immigration_statuses.yaml).
     Verify statutory effective dates and Oklahoma LIHEAP''s incorporation of SNAP categories.'
 - id: us-ok:liheap-medicare-premium-income-test
@@ -32615,6 +32615,9 @@ candidates:
     citation: 7 CFR 273.4(a)(6), SNAP eligibility requirements for qualified aliens
     url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-4.pdf
   - kind: guidance
+    citation: FNS, Consolidated Appropriations Act, 2024 (P.L. 118-42), COFA eligibility, July 12, 2024
+    url: https://usda.azureedge.us/sites/default/files/guidance-documents/FNS.consolidated-appropriations-act-cofa-memo.pdf
+  - kind: guidance
     citation: FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Alien SNAP Eligibility, October 31, 2025, revised November 19, 2026
     url: https://usda.azureedge.us/sites/default/files/guidance-documents/fna.snap-obbbAlienEligibility.pdf
   readings:
@@ -32622,13 +32625,16 @@ candidates:
     other: The unamended 7 CFR 273.4(a) does not list lawful COFA residents as a basis for SNAP eligibility.
   example: A 30-year-old newly arrived lawful COFA resident in Texas satisfies the immigration requirement in April 2024 and January 2026.
   pe_us:
-    follows: unknown
+    follows: statute
     code:
     - policyengine_us/parameters/gov/usda/snap/eligibility/eligible_immigration_statuses.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11964
-  state: unreviewed
-  note: The statutes admit lawful COFA residents while the regulation has not been amended and does not list them. The FNS memorandum is included as agency guidance, but whether it addresses COFA residents has not been verified. The conflict awaits a project-lead ruling; PolicyEngine has recorded no ruling.
+  state: ruled
+  note: PolicyEngine follows the statute. The USDA memos of July 12, 2024 and October 31, 2025
+    (file pages 6, 7 and 11 of the latter) agree that citizens of the Freely Associated States
+    lawfully residing under a compact qualify immediately without a five-year wait.
+    Only the older list in 7 CFR 273.4(a) omits them.
 - id: us:snap-large-household-cap-effective-date
   program: snap
   years:
