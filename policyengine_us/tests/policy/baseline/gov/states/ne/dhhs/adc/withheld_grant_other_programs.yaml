@@ -298,3 +298,113 @@
       second: {members: [other_parent, other_child], state_code: NE}
   output:
     ne_adc_has_unissued_grant: [false, true]
+
+- name: SNAP excludes the savings of a parent covered by withheld Nebraska ADC
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &working_daughter_home
+    people:
+      parent: &covered_parent
+        person_id: 1
+        age: 41
+        social_security_disability: 5_820
+        ssi: 0
+        bank_account_assets: 5_500
+      child: &covered_child {person_id: 2, parent_1_id: 1, age: 8}
+      daughter: &working_daughter
+        person_id: 3
+        parent_1_id: 1
+        age: 20
+        employment_income_before_lsr: 40_800
+        weekly_hours_worked_before_lsr: 40
+        pre_subsidy_rent: 31_200
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [daughter]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+      third: {members: [daughter]}
+    spm_units:
+      unit: {members: [parent, child, daughter], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child, daughter], state_code: NE}
+  output: &parent_savings
+    # $5,500 passes ADC's $6,000 limit. $897 x 55% - $5,820 / 12 = $8.35 < $10.
+    ne_adc_calculated_grant: {2026-01: 8.35, 2026-10: 8.35}
+    ne_adc_has_unissued_grant: {2026-01: true, 2026-10: true}
+    ne_adc: 0
+    meets_snap_categorical_eligibility: {2026-01: false, 2026-10: false}
+    is_snap_resource_excluded_person:
+      2026-01: [true, true, false]
+      2026-10: [true, true, false]
+    snap_countable_resources: {2026-01: 0, 2026-10: 0}
+    # $485 + 80% x $3,400 - $209 = $2,996. Uncapped shelter deduction
+    # $2,600 - $1,498 = $1,102 leaves $1,894. $785 - ceil($568.20) = $216.
+    # October: $2,988 - ($2,600 - $1,494) = $1,882. $808 - ceil($564.60)
+    # = $243. Nine months at $216 plus three at $243 give $2,673.
+    snap: {2026-01: 216, 2026-10: 243, 2026: 2_673}
+
+- name: SNAP counts the working daughter's savings outside withheld Nebraska ADC
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *working_daughter_home
+    people:
+      parent: {<<: *covered_parent, bank_account_assets: 0}
+      child: *covered_child
+      daughter: {<<: *working_daughter, bank_account_assets: 5_500}
+  output:
+    <<: *parent_savings
+    # ADC disregards her account. SNAP counts it above both $4,500 and $4,750.
+    snap_countable_resources: {2026-01: 5_500, 2026-10: 5_500}
+    snap: {2026-01: 0, 2026-10: 0, 2026: 0}
+
+- name: Each Nebraska parent's savings are excluded only in that family's withheld month
+  period: 2026
+  input:
+    people:
+      parent: &saver {age: 41, bank_account_assets: 5_500, ssi: 0}
+      child: {age: 8, ssi: 0}
+      other_parent: *saver
+      other_child: {age: 8, ssi: 0}
+    tax_units: *two_homes
+    families: *two_homes
+    spm_units:
+      first:
+        members: [parent, child]
+        tanf: 0
+        receives_tanf: false
+        ne_adc_has_unissued_grant: {2026-01: true, 2026-02: false}
+      second:
+        members: [other_parent, other_child]
+        tanf: 0
+        receives_tanf: false
+        ne_adc_has_unissued_grant: {2026-01: false, 2026-02: true}
+    households:
+      first: {members: [parent, child], state_code: NE}
+      second: {members: [other_parent, other_child], state_code: NE}
+  output:
+    snap_countable_resources:
+      2026-01: [0, 5_500]
+      2026-02: [5_500, 0]
+
+- name: SNAP counts savings of an ADC unit member barred from the Nebraska grant
+  period: 2026-01
+  input:
+    people:
+      parent:
+        <<: *saver
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 1
+        snap_alien_qualifying_quarters: 0
+      child: {age: 8}
+    spm_units:
+      unit: {members: [parent, child], tanf: 0, receives_tanf: false, ne_adc_has_unissued_grant: true}
+    households:
+      home: {members: [parent, child], state_code: NE}
+  output:
+    # One year and zero quarters fail both the five-year and 40-quarter tests.
+    ne_adc_unit_member: [true, true]
+    is_snap_resource_excluded_person: [false, true]
+    snap_countable_resources: 5_500
