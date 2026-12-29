@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
@@ -9,7 +10,10 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
     value_type = bool
     label = "Caretaker meets the medically needy deprivation requirement"
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/42/435.310"
+    reference = (
+        "https://www.law.cornell.edu/cfr/text/42/435.310",
+        "https://www.law.cornell.edu/cfr/text/42/435.4",
+    )
 
     def formula(person, period, parameters):
         mn = parameters(
@@ -85,7 +89,13 @@ class is_medically_needy_caretaker_for_medicaid(Variable):
             | filer_meets_ground
             | linked_parent_meets_ground
         )
-        cares_for_deprived_child = person.tax_unit.any(is_deprived_child)
+        # The child can name a co-resident parent on another return.
+        # Only a filer can use their own return as a proxy. A dependent
+        # parent needs the link to the child who meets the test.
+        caretaker_filer = is_filer & ~person("is_tax_unit_dependent", period)
+        cares_for_deprived_child = (
+            caretaker_filer & person.tax_unit.any(is_deprived_child)
+        ) | (linked_child_count(person, period, is_deprived_child) > 0)
         requires_deprivation = caretaker.requires_deprivation[state].astype(bool)
         is_parent = is_caretaker & (~requires_deprivation | cares_for_deprived_child)
         return is_parent & mn.parent[state].astype(bool)
