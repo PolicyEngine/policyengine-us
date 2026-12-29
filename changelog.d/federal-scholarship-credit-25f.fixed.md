@@ -1,0 +1,1 @@
+Starting in 2027, a donor who gives $2,000 in qualifying cash, receives no state credit and has sufficient federal income tax can claim $1,700 a year instead of $0. Unused credit carries forward for up to five years, and the credited portion of the gift no longer counts toward the federal charitable deduction.
