@@ -43,7 +43,7 @@ def wage_surplus(spm_unit, period, parameters):
     simple = (spm_unit.sum(marked) == 1) & (
         spm_unit.sum(~spm_unit.members("ky_ktap_benefit_group_member", period)) == 1
     )
-    if not spm_unit.any(marked & (monthly > 0)).any():
+    if not (marked & (monthly > 0)).any():
         return np.zeros(spm_unit.count)
     sources = gov.hhs.tanf.cash.income.sources
     for source in (*sources.earned, *sources.unearned):
@@ -51,7 +51,7 @@ def wage_surplus(spm_unit, period, parameters):
             simple &= ~spm_unit.any(marked & (person(source, period.this_year) != 0))
     earnings = spm_unit.sum(where(marked, monthly, 0))
     after_work = max_(earnings - p.income.deductions.work_expense, 0)
-    return where(simple, max_(after_work - p.benefit.standard_of_need[1], 0), 0)
+    return where(simple, max_(after_work - p.benefit.standard_of_need["1"], 0), 0)
 
 
 def attributed_income(spm_unit, period, parameters):
