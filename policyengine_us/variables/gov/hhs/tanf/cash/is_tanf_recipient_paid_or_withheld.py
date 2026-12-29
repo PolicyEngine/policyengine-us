@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import has_entry
 from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
     _payment_decides,
 )
@@ -57,12 +58,27 @@ class is_tanf_recipient_paid_or_withheld(Variable):
             )
 
         hawaii = state == StateCode.HI
-        if hawaii.any() and not _payment_decides(
-            spm_unit, period, {"tanf", "tanf_if_takes_up", "hi_tanf"}, parameters
+        if (
+            hawaii.any()
+            and not parameters(period).gov.hhs.tanf.abolish_tanf
+            and not _payment_decides(
+                spm_unit,
+                period,
+                (),
+                parameters,
+                {"tanf", "tanf_if_takes_up", "hi_tanf"},
+            )
         ):
+            modeled = (
+                hawaii
+                & ~has_entry(spm_unit, "tanf", period, "spm_units")
+                & ~has_entry(spm_unit, "tanf_if_takes_up", period, "spm_units")
+            )
             for month in period.get_subperiods(MONTH):
                 recipient = recipient | (
-                    hawaii & spm_unit("hi_tanf_payment_withheld", month)
+                    modeled
+                    & ~has_entry(spm_unit, "hi_tanf", month, "spm_units")
+                    & spm_unit("hi_tanf_payment_withheld", month)
                 )
 
         ohio = state == StateCode.OH
