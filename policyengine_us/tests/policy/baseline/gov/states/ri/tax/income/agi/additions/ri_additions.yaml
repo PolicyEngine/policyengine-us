@@ -107,3 +107,12 @@
     adjusted_gross_income: 158_001
     ri_additions: 0
     ri_agi: 158_001
+
+- name: Rhode Island adds only reported recapture, not current 529 contributions
+  period: 2024
+  input:
+    state_code: RI
+    investment_in_529_plan: 1_000
+    ri_other_additions: 200
+  output:
+    ri_additions: 200

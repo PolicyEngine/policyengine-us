@@ -5,7 +5,7 @@
     employee_social_security_tax: 0
     employee_medicare_tax: 0
     unreported_payroll_tax: 0
-    self_employment_tax_ald_person: 0
+    refundable_ctc_self_employment_tax: 0
     additional_medicare_tax: 0
     excess_payroll_tax_withheld: 0
   output:
@@ -18,7 +18,7 @@
     employee_social_security_tax: 100
     employee_medicare_tax: 100
     unreported_payroll_tax: 0
-    self_employment_tax_ald_person: 50
+    refundable_ctc_self_employment_tax: 50
     additional_medicare_tax: 25
     excess_payroll_tax_withheld: 200
   output:
@@ -32,7 +32,7 @@
     employee_social_security_tax: 100
     employee_medicare_tax: 100
     unreported_payroll_tax: 0
-    self_employment_tax_ald_person: 50
+    refundable_ctc_self_employment_tax: 50
     additional_medicare_tax: 25
     excess_payroll_tax_withheld: 450
   output:
@@ -47,17 +47,17 @@
         age: 40
         employee_social_security_tax: 300
         employee_medicare_tax: 70
-        self_employment_tax_ald_person: 0
+        refundable_ctc_self_employment_tax: 0
       spouse:
         age: 40
         employee_social_security_tax: 100
         employee_medicare_tax: 30
-        self_employment_tax_ald_person: 50
+        refundable_ctc_self_employment_tax: 50
       dependent:
         age: 16
         employee_social_security_tax: 400
         employee_medicare_tax: 90
-        self_employment_tax_ald_person: 25
+        refundable_ctc_self_employment_tax: 25
     tax_units:
       tax_unit:
         members: [head, spouse, dependent]
@@ -83,19 +83,19 @@
         is_tax_unit_head: true
         employee_social_security_tax: 300
         employee_medicare_tax: 70
-        self_employment_tax_ald_person: 0
+        refundable_ctc_self_employment_tax: 0
       person2:
         age: 40
         is_tax_unit_spouse: true
         employee_social_security_tax: 100
         employee_medicare_tax: 30
-        self_employment_tax_ald_person: 50
+        refundable_ctc_self_employment_tax: 50
       person3:
         age: 16
         is_tax_unit_dependent: true
         employee_social_security_tax: 400
         employee_medicare_tax: 90
-        self_employment_tax_ald_person: 25
+        refundable_ctc_self_employment_tax: 25
     tax_units:
       tax_unit:
         members: [person1, person2, person3]

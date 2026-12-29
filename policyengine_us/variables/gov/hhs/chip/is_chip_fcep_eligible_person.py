@@ -21,7 +21,7 @@ class is_chip_fcep_eligible_person(Variable):
         "https://www.medicaid.gov/chip/chip-eligibility-enrollment",
         # 42 CFR 457.10 defines "child" to include the period from conception to
         # birth, so the unborn child (not the parent) is the CHIP beneficiary.
-        "https://www.law.cornell.edu/cfr/text/42/457.10",
+        "https://www.ecfr.gov/current/title-42/section-457.10",
         "https://www.ecfr.gov/current/title-42/section-457.310#p-457.310(b)(2)",
         "https://www.kff.org/affordable-care-act/state-indicator/medicaid-and-chip-income-eligibility-limits-for-pregnant-women-as-a-percent-of-the-federal-poverty-level",
         # California's FCEP population is the Medi-Cal Access Program. WIC

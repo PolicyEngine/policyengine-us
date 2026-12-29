@@ -706,13 +706,14 @@
         members: [parent1, parent2, child]
         state_code: MO
   output:
-    # The loss earner's -$300 deduction cancels their -$300 gross, so
+    # The $300 loss counts as $0 (DSS Manual 0210.015.25: expenses may not
+    # exceed income from the same source), so gross earnings are $480 and
     # countable income equals the wage earner's own result: $480 - $240
     # = $240 (13 CSR 40-2.310(9)(A) applies the disregards per
     # participant; no cross-earner loss offset). Benefit: $292 - $240
     # = $52.
-    mo_tanf_gross_earned_income: 180
-    mo_tanf_earned_income_deductions: -60
+    mo_tanf_gross_earned_income: 480
+    mo_tanf_earned_income_deductions: 240
     mo_tanf_countable_income: 240
     mo_tanf: 52
 
@@ -744,7 +745,7 @@
         state_code: MO
   output:
     # Enrolled wage earner: two-thirds of $480 = $320, plus the $90
-    # work exemption = $410; the loss earner's -$300 cancels their own
-    # gross, leaving countable income $480 - $410 = $70.
+    # work exemption = $410. The loss earner counts as $0, leaving
+    # countable income $480 - $410 = $70.
     mo_tanf_countable_income: 70
     mo_tanf: 222

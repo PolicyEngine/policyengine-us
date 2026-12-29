@@ -11,7 +11,7 @@ not move them.
 The tests draw a seeded random population of tax units, each single or
 joint, with wages, unemployment compensation and state tax refunds for the
 head and spouse, and zero to two dependent children with unemployment
-compensation and, in California, state tax refunds. Every unit is placed
+compensation and, in California and Wisconsin, state tax refunds. Every unit is placed
 in each of the three states, and each scenario runs as one vectorized
 simulation. TY2020 is the only year with a
 federal exclusion (IRC 85(c)), so Rhode Island's add-back is non-zero only
@@ -25,7 +25,8 @@ federal exclusion calculation gives.
 2. Each line equals a reference built from the head's and spouse's own
    amounts: California subtracts their taxable compensation and state tax
    refunds; Rhode Island adds their federally excluded compensation;
-   Wisconsin runs its worksheet on their taxable compensation.
+   Wisconsin runs its worksheet on their taxable compensation and state tax
+   refunds.
 3. For tax units without dependents each line equals the sum over every
    member, as before.
 """
@@ -106,10 +107,9 @@ def _compensation_inputs(person, year, scale=1.0):
 
 
 def _filer_inputs(filer, state, year):
-    # Only California subtracts state tax refunds among these lines;
-    # Wisconsin's worksheet counts them on line 5, which the model leaves out,
-    # so the refunds go only to the California units.
-    refunds = filer["salt_refund_income"] if state == "CA" else 0.0
+    # California subtracts state tax refunds, and Wisconsin's worksheet takes
+    # them out of income on line 5. Rhode Island's line does not use them.
+    refunds = filer["salt_refund_income"] if state in ("CA", "WI") else 0.0
     return {
         "employment_income": {year: filer["employment_income"]},
         "salt_refund_income": {year: refunds},
@@ -156,11 +156,11 @@ def _situation(units, year, *, zero_dependents=False):
                     "is_tax_unit_spouse": {year: False},
                     "is_tax_unit_dependent": {year: True},
                     **_compensation_inputs(dependent, year, scale=scale),
-                    # Wisconsin's general subtractions still take a
-                    # dependent's refund (a separate fix), so only the
-                    # California dependents get one.
+                    # Neither state's lines should use a dependent's refund.
                     "salt_refund_income": {
-                        year: scale * dependent["salt_refund_income"] * (state == "CA")
+                        year: scale
+                        * dependent["salt_refund_income"]
+                        * (state in ("CA", "WI"))
                     },
                 }
             tax_units[f"tu_{key}"] = {"members": members}
@@ -218,7 +218,7 @@ def simulations(request):
 def test_dependents_compensation_leaves_state_lines_unchanged(simulations):
     year, units, with_income, without_income = simulations
     # The population must exercise the property: some dependents have
-    # compensation in every state, and some California dependents refunds.
+    # compensation in every state, and some have refunds.
     assert any(d["unemployment_compensation"] for u in units for d in u["dependents"])
     assert any(d["salt_refund_income"] for u in units for d in u["dependents"])
     for state, variables in LINES.items():
@@ -263,7 +263,9 @@ def test_state_lines_use_the_filers_own_amounts(simulations):
         wi
     ]
     line_1 = filer_taxable[wi]
-    line_8 = np.maximum(0, agi - base - taxable_social_security) * WI_RATE
+    line_5 = filer_refunds[wi]
+    assert line_5.any()
+    line_8 = np.maximum(0, agi - base - taxable_social_security - line_5) * WI_RATE
     expected = line_1 - np.minimum(line_1, line_8)
     np.testing.assert_allclose(
         sim.calculate("wi_unemployment_compensation_subtraction", year)[wi],

@@ -17,7 +17,7 @@ class is_in_medicaid_medically_needy_category(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.4",
         "https://www.ecfr.gov/current/title-42/section-435.322",
         "https://www.ecfr.gov/current/title-42/section-435.324",
-        "https://www.law.cornell.edu/uscode/text/42/1396a#e_16",
+        "https://uscode.house.gov/us/usc/t42/s1396a/",
         "https://www.kff.org/report-section/medicaid-financial-eligibility-for-seniors-and-people-with-disabilities-findings-from-a-50-state-survey-appendix-tables/",
     )
 

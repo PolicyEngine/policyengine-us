@@ -60,8 +60,8 @@ metadata:
   label: Earnings test exempt amount (year of FRA)
   reference:
     - title: 42 U.S.C. § 403(f)(8)(D)
-      href: https://www.law.cornell.edu/uscode/text/42/403#f_8_D
+      href: https://uscode.house.gov/us/usc/t42/s403/#f-8-D
     - title: 20 CFR § 404.430
-      href: https://www.law.cornell.edu/cfr/text/20/404.430
+      href: https://www.ecfr.gov/current/title-20/section-404.430
     - title: Social Security Retirement Earnings Test Exempt Amounts
       href: https://www.ssa.gov/OACT/COLA/rtea.html

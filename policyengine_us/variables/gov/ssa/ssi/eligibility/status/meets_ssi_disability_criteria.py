@@ -10,4 +10,4 @@ class meets_ssi_disability_criteria(Variable):
         "disability criteria before the substantial gainful activity screen"
     )
     label = "Meets SSI disability criteria"
-    reference = "https://www.law.cornell.edu/uscode/text/42/1382c#a_3_A"
+    reference = "https://uscode.house.gov/us/usc/t42/s1382c/#a-3-A"

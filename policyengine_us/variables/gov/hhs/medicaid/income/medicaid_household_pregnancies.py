@@ -16,7 +16,7 @@ class medicaid_household_pregnancies(Variable):
     )
     definition_period = YEAR
     reference = (
-        "https://www.law.cornell.edu/cfr/text/42/435.603#b",
+        "https://www.ecfr.gov/current/title-42/section-435.603#p-435.603(b)",
         # 1 Tex. Admin. Code 366.1107(h) as it read before November 20, 2016.
         "https://web.archive.org/web/20170906002357/https://www.sos.state.tx.us/texreg/archive/August52016/Proposed%20Rules/1.ADMINISTRATION.html",
     )
