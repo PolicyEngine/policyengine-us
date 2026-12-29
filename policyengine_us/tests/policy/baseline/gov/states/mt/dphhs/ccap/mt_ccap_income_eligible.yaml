@@ -2034,8 +2034,8 @@
 - name: September 2024 still uses the lower renewal limit.
   period: 2024-09
   input:
-    state_code: MT
-    spm_unit_size: 3
+    state_code: {2024: MT}
+    spm_unit_size: {2024: 3}
     mt_ccap_countable_income: 4_000
     mt_ccap_enrolled: true
   output:
@@ -2045,16 +2045,16 @@
   period: 2024-10
   input:
     people:
-      p0: {age: 30}
-      p1: {age: 30}
-      p2: {age: 30}
+      p0: {age: {2024: 30}}
+      p1: {age: {2024: 30}}
+      p2: {age: {2024: 30}}
     spm_units:
-      u0: {members: [p0], spm_unit_size: 3, mt_ccap_enrolled: true, mt_ccap_countable_income: 4302.99}
-      u1: {members: [p1], spm_unit_size: 3, mt_ccap_enrolled: true, mt_ccap_countable_income: 4303}
-      u2: {members: [p2], spm_unit_size: 3, mt_ccap_enrolled: true, mt_ccap_countable_income: 4303.01}
+      u0: {members: [p0], spm_unit_size: {2024: 3}, mt_ccap_enrolled: true, mt_ccap_countable_income: 4302.99}
+      u1: {members: [p1], spm_unit_size: {2024: 3}, mt_ccap_enrolled: true, mt_ccap_countable_income: 4303}
+      u2: {members: [p2], spm_unit_size: {2024: 3}, mt_ccap_enrolled: true, mt_ccap_countable_income: 4303.01}
     households:
-      h0: {members: [p0], state_code: MT}
-      h1: {members: [p1], state_code: MT}
-      h2: {members: [p2], state_code: MT}
+      h0: {members: [p0], state_code: {2024: MT}}
+      h1: {members: [p1], state_code: {2024: MT}}
+      h2: {members: [p2], state_code: {2024: MT}}
   output:
     mt_ccap_income_eligible: [true, true, false]
