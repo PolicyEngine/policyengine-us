@@ -115,3 +115,30 @@
   output:
     # 3 x $54.25 from October and 12 x $54.25 at yearly age 60.
     commodity_supplemental_food_program: [162.75, 651]
+
+- name: One California household enters eligibility and another qualifies in October
+  period: 2026
+  input:
+    people:
+      first:
+        age: 60
+        monthly_age: {2026-01: 59, 2026-02: 59, 2026-03: 59, 2026-04: 59, 2026-05: 59, 2026-06: 59, 2026-07: 59, 2026-08: 59, 2026-09: 59, 2026-10: 60, 2026-11: 60, 2026-12: 60}
+      second: {commodity_supplemental_food_program_eligible: true}
+    households:
+      first: {members: [first], state_code: CA}
+      second: {members: [second], state_code: CA}
+    tax_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    families:
+      first: {members: [first]}
+      second: {members: [second]}
+    spm_units:
+      first: {members: [first]}
+      second: {members: [second]}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+  output:
+    # 3 x $54.25 from October and 12 x $54.25 by explicit eligibility.
+    commodity_supplemental_food_program: [162.75, 651]

@@ -1,4 +1,31 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.csfp.commodity_supplemental_food_program_eligible import (
+    commodity_supplemental_food_program_eligible,
+)
+
+
+def _entered_eligibility(person, period):
+    simulation = person.simulation
+    name = "commodity_supplemental_food_program_eligible"
+    if not has_input_for_period(simulation, name, period):
+        return False
+
+    # A situation pads missing booleans with False. Keep an explicit False
+    # distinct from an omitted answer, including at each point on an axis.
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    entries = []
+    for record in people.values():
+        value = record.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(period), value.get(period.start.year))
+        entries.append(value is not None)
+    if not any(entries):
+        # Direct array inputs cover the entire population.
+        return True
+    return np.tile(entries, person.count // len(entries))
 
 
 class commodity_supplemental_food_program(Variable):
@@ -7,7 +34,6 @@ class commodity_supplemental_food_program(Variable):
     unit = USD
     definition_period = YEAR
     label = "Commodity Supplemental Food Program"
-    defined_for = "commodity_supplemental_food_program_eligible"
 
     reference = (
         "https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec247-9.pdf",
@@ -18,9 +44,13 @@ class commodity_supplemental_food_program(Variable):
         p = parameters(period).gov.usda.csfp
         takes_up = person("takes_up_csfp_if_eligible", period)
         # Entered eligibility covers the whole year regardless of monthly ages.
-        entered = has_input_for_period(
-            person.simulation, "commodity_supplemental_food_program_eligible", period
-        )
+        entered = _entered_eligibility(person, period)
+        eligible = person("commodity_supplemental_food_program_eligible", period)
+        if np.any(entered) and not np.all(entered):
+            calculated = commodity_supplemental_food_program_eligible.formula(
+                person, period, parameters
+            )
+            eligible = where(entered, eligible, calculated)
         # The annual eligibility gate still checks December participation.
         # Only Texans above the direct income limit need certification
         # through SNAP, SSI or Extra Help (Texas Handbook, Section 3).
@@ -33,11 +63,16 @@ class commodity_supplemental_food_program(Variable):
         )
         certified = ~needs_help
         packages = 0
-        for month, participating in zip(months, helped):
+        ages = [person("age_in_month", month) for month in months]
+        # Core divides an annual monthly_age across all twelve months.
+        # Recover the yearly age only when every share matches that entry.
+        age = person("age", period)
+        divided = np.all(np.isclose(ages, age / MONTHS_IN_YEAR), axis=0)
+        for monthly_age, participating in zip(ages, helped):
             # 7 CFR 247.9(a) applies to every package. Certification starts
             # when both age and participation qualify, including a birthday
             # month, and lasts through December.
-            old_enough = entered | (person("age_in_month", month) >= p.min_age)
+            old_enough = entered | (where(divided, age, monthly_age) >= p.min_age)
             certified = certified | (old_enough & participating)
             packages = packages + (old_enough & certified)
-        return p.amount * takes_up * (packages / MONTHS_IN_YEAR)
+        return p.amount * eligible * takes_up * (packages / MONTHS_IN_YEAR)

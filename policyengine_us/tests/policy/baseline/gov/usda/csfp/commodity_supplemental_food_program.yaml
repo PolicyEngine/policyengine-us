@@ -76,3 +76,13 @@
   output:
     # 12 x ($651 / 12) = $651.
     commodity_supplemental_food_program: 651
+
+- name: A yearly monthly_age entry does not divide a senior's age by twelve
+  period: 2026
+  input:
+    state_code: CA
+    age: 60
+    monthly_age: 60
+  output:
+    # 12 packages at $651 / 12 = $651.
+    commodity_supplemental_food_program: 651
