@@ -168,6 +168,43 @@
   output:
     or_529_credit: [125, 100]
 
+- name: The higher-earning separate filer receives three quarters of the 2024 joint maximum.
+  period: 2024
+  input:
+    state_code: OR
+    filing_status: SEPARATE
+    adjusted_gross_income: 120_000
+    spouse_separate_adjusted_gross_income: 40_000
+    investment_in_529_plan_indv: 4_000
+  output:
+    # The known contribution alone earns $400 before the $360 joint cap.
+    or_529_credit: 270
+
+- name: Reported spouse income on one return leaves a different couple's linked returns intact.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1: {age: 40, employment_income: 40_000, investment_in_529_plan_indv: 4_000}
+      person2: {age: 42, employment_income: 120_000, investment_in_529_plan_indv: 4_000}
+      person3: {age: 39, employment_income: 120_000, investment_in_529_plan_indv: 4_000}
+    marital_units:
+      couple: {members: [person1, person2]}
+      individual: {members: [person3]}
+    tax_units:
+      unit1: {members: [person1], filing_status: SEPARATE}
+      unit2: {members: [person2], filing_status: SEPARATE}
+      unit3:
+        members: [person3]
+        filing_status: SEPARATE
+        spouse_separate_adjusted_gross_income: 40_000
+    households:
+      home1: {members: [person1, person2], state_code: OR}
+      home2: {members: [person3], state_code: OR}
+  output:
+    # Both couples reach $380. The second household reports only the 75% filer.
+    or_529_credit: [95, 285, 285]
+
 - name: Single filer contribution below max credit
   period: 2025
   input:

@@ -23,13 +23,18 @@ class or_529_credit(Variable):
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
         agi = tax_unit("adjusted_gross_income", period)
+        # A supplied spouse AGI on an unrelated return can leave zeros for
+        # the rest of the population. Prefer the linked return when present.
+        linked, reported_agi = separate_spouse_amount(tax_unit, period, separate, agi)
         spouse_agi = where(
-            separate, tax_unit("spouse_separate_adjusted_gross_income", period), 0
+            linked,
+            reported_agi,
+            tax_unit("spouse_separate_adjusted_gross_income", period),
         )
-        percentage = p.percentage.calc(agi + spouse_agi, right=True)
-        individual_credit = min_(
-            p.max_credit[filing_status], percentage * contributions
-        )
+        combined_agi = agi + where(separate, spouse_agi, 0)
+        percentage = p.percentage.calc(combined_agi, right=True)
+        credit = percentage * contributions
+        individual_credit = min_(p.max_credit[filing_status], credit)
         if not separate.any():
             return individual_credit
 
@@ -43,15 +48,15 @@ class or_529_credit(Variable):
             out=np.full_like(positive_agi, 0.5),
             where=total_positive > 0,
         )
-        linked, other_contributions = separate_spouse_amount(
+        _, other_contributions = separate_spouse_amount(
             tax_unit, period, separate, contributions
         )
         joint_max = p.max_credit.JOINT
         joint_credit = min_(
             joint_max, percentage * (contributions + other_contributions)
         )
-        # Without the spouse's return, use the reported contribution and
-        # the nonjoint maximum, bounded by the filer's share of the joint cap.
-        estimated_credit = min_(individual_credit, share * joint_max)
+        # Without the spouse's return, estimate from the known contribution.
+        # The AGI share of the joint maximum still applies, even above half.
+        estimated_credit = min_(credit, share * joint_max)
         separate_credit = where(linked, share * joint_credit, estimated_credit)
         return where(separate, separate_credit, individual_credit)
