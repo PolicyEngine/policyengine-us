@@ -10,7 +10,7 @@ from policyengine_us.variables.gov.states.me.dhhs.tanf._maine_tanf_standard impo
     chart_child,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    group_member_indices,
+    co_resident_parent_indices,
     tax_unit_parent_indices,
 )
 from policyengine_us.variables.gov.states.me.dhhs.tanf.me_tanf_is_assistance_unit_member import (
@@ -52,7 +52,7 @@ class me_tanf_countable_unearned_income(Variable):
 
 
 def _claim_income(spm_unit, period, gov):
-    """IV D(1) and II F(2)(a): count each claimed child only once."""
+    """Count a claim only if no parent is present and every filer is a nonparent."""
     tanf = gov.states.me.dhhs.tanf
     rate = tanf.income.claim_rate
     if not rate:
@@ -70,27 +70,18 @@ def _claim_income(spm_unit, period, gov):
     if situation and "people" in situation and not situation.get("tax_units"):
         return 0
     limit = gov.hhs.tanf.cash.eligibility.age_limit
-    filer = (
-        excluded
-        & person("is_tax_unit_head_or_spouse", year)
-        & (person("age", year) >= limit.non_student)
-    )
+    filer = person("is_tax_unit_head_or_spouse", year)
+    claimant = excluded & filer & (person("age", year) >= limit.non_student)
     dependent = (
         person("me_tanf_is_assistance_unit_member", period)
         & person("is_tax_unit_dependent", year)
         & chart_child(person, period, limit)
     )
     first, second = tax_unit_parent_indices(person, year)
+    home_first, home_second = co_resident_parent_indices(person, year)
+    no_parent = (first < 0) & (second < 0) & (home_first < 0) & (home_second < 0)
     identified = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
-    nonparent = reported_nonparent(person, year)
-    claimed = np.zeros(person.count, dtype=bool)
-    for row in group_member_indices(person.tax_unit):
-        claimed |= (
-            (row >= 0)
-            & filer[row]
-            & (first != row)
-            & (second != row)
-            & (identified | nonparent[row])
-        )
+    all_nonparents = ~person.tax_unit.any(filer & ~reported_nonparent(person, year))
+    claimed = person.tax_unit.any(claimant) & no_parent & (identified | all_nonparents)
     children = spm_unit.sum(dependent & claimed).astype(int)
     return rate * chart_amount(tanf, tanf.standard_of_need, children, True)

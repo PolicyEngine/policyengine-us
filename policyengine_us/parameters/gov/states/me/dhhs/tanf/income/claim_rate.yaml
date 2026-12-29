@@ -1,4 +1,4 @@
-description: Maine counts this share of full child-only need as unearned income when an excluded nonparent relative claims a participating child under the Temporary Assistance for Needy Families program.
+description: Maine counts this share of full child-only need as unearned income when an excluded nonparent relative claims a participating child with no parent at home or on the return and every filer is identified as a nonparent under the Temporary Assistance for Needy Families program.
 values:
   # Preserve the earlier model until the first verified rule date.
   2013-11-01: 0

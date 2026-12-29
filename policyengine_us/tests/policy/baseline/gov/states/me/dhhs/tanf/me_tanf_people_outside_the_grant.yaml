@@ -1984,6 +1984,250 @@
   output:
     me_tanf: 11082
 
+- name: Excluded stepfather beside mother by id
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 11, is_tax_unit_head: true}
+      b: {age: 40, person_id: 22, employment_income_before_lsr: 13656, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      c: {age: 8, person_id: 33, parent_1_id: 11, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, b, c]}
+    marital_units:
+      g0: {members: [a, b]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, b, c]}
+    households:
+      g0: {members: [a, b, c], state_code: ME}
+  output:
+    me_tanf: 3309
+
+- name: Excluded stepfather beside mother by count
+  period: 2026
+  input:
+    people:
+      a: {age: 35, person_id: 11, own_children_in_household: 1, is_tax_unit_head: true}
+      b: {age: 40, person_id: 22, employment_income_before_lsr: 13656, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, is_parent: false}
+      c: {age: 8, person_id: 33, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, b, c]}
+    marital_units:
+      g0: {members: [a, b]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, b, c]}
+    households:
+      g0: {members: [a, b, c], state_code: ME}
+  output:
+    me_tanf: 3309
+
+- name: Excluded grandmother claims daughter and grandchild
+  period: 2026
+  input:
+    people:
+      a: {age: 60, person_id: 11, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, is_tax_unit_head: true}
+      b: {age: 25, person_id: 22, is_tax_unit_dependent: true}
+      c: {age: 8, person_id: 33, parent_1_id: 22, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, b, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [b]}
+      g2: {members: [c]}
+    spm_units:
+      g0: {members: [a, b, c]}
+    households:
+      g0: {members: [a, b, c], state_code: ME}
+  output:
+    me_tanf: 8289
+
+- name: Excluded claimant with rent 0 and child support 0
+  period: 2026
+  input:
+    people:
+      a: {age: 42, person_id: 11, employment_income_before_lsr: 14808, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, is_tax_unit_head: true}
+      c: {age: 8, person_id: 33, parent_1_id: 98, parent_2_id: 99, child_support_received: 0, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c]}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    me_tanf: 1785
+
+- name: Excluded claimant with rent 7200 and child support 0
+  period: 2026
+  input:
+    people:
+      a: {age: 45, person_id: 11, employment_income_before_lsr: 14400, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, rent: 7200, is_tax_unit_head: true}
+      c: {age: 10, person_id: 33, parent_1_id: 98, parent_2_id: 99, child_support_received: 0, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c], me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    me_tanf: 5385
+
+- name: Excluded claimant with rent 3479.76 and child support 0
+  period: 2026
+  input:
+    people:
+      a: {age: 41, person_id: 11, employment_income_before_lsr: 12000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, rent: 3479.76, is_tax_unit_head: true}
+      c: {age: 6, person_id: 33, parent_1_id: 98, parent_2_id: 99, child_support_received: 0, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c], me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    me_tanf: 1785
+
+- name: Excluded claimant with rent 0 and child support 2375.88
+  period: 2026
+  input:
+    people:
+      a: {age: 41, person_id: 11, employment_income_before_lsr: 12000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, is_tax_unit_head: true}
+      c: {age: 6, person_id: 33, parent_1_id: 98, parent_2_id: 99, child_support_received: 2375.88, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c]}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    me_tanf: 9
+
+- name: Half rent at annual rent of 3551.99
+  period: 2026
+  input:
+    people:
+      a: {age: 41, person_id: 11, employment_income_before_lsr: 12000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, rent: 3551.99, is_tax_unit_head: true}
+      c: {age: 6, person_id: 33, parent_1_id: 98, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c], me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    # Half the rent must reach $148 a month, then $151.50 in October.
+    me_tanf: 1785
+
+- name: Half rent at annual rent of 3552
+  period: 2026
+  input:
+    people:
+      a: {age: 41, person_id: 11, employment_income_before_lsr: 12000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, rent: 3552, is_tax_unit_head: true}
+      c: {age: 6, person_id: 33, parent_1_id: 98, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c], me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    # Half the rent must reach $148 a month, then $151.50 in October.
+    me_tanf: 4485
+
+- name: Half rent at annual rent of 3552.01
+  period: 2026
+  input:
+    people:
+      a: {age: 41, person_id: 11, employment_income_before_lsr: 12000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, rent: 3552.01, is_tax_unit_head: true}
+      c: {age: 6, person_id: 33, parent_1_id: 98, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c], me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    # Half the rent must reach $148 a month, then $151.50 in October.
+    me_tanf: 4485
+
+- name: Half rent at annual rent of 3635.99
+  period: 2026
+  input:
+    people:
+      a: {age: 41, person_id: 11, employment_income_before_lsr: 12000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, rent: 3635.99, is_tax_unit_head: true}
+      c: {age: 6, person_id: 33, parent_1_id: 98, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c], me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    # Half the rent must reach $148 a month, then $151.50 in October.
+    me_tanf: 4485
+
+- name: Half rent at annual rent of 3636
+  period: 2026
+  input:
+    people:
+      a: {age: 41, person_id: 11, employment_income_before_lsr: 12000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, rent: 3636, is_tax_unit_head: true}
+      c: {age: 6, person_id: 33, parent_1_id: 98, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c], me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    # Half the rent must reach $148 a month, then $151.50 in October.
+    me_tanf: 5385
+
+- name: Half rent at annual rent of 3636.01
+  period: 2026
+  input:
+    people:
+      a: {age: 41, person_id: 11, employment_income_before_lsr: 12000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, rent: 3636.01, is_tax_unit_head: true}
+      c: {age: 6, person_id: 33, parent_1_id: 98, parent_2_id: 99, is_tax_unit_dependent: true}
+    tax_units:
+      g0: {members: [a, c]}
+    marital_units:
+      g0: {members: [a]}
+      g1: {members: [c]}
+    spm_units:
+      g0: {members: [a, c], me_tanf_shelter_cost_share: {2026-01: 0.5, 2026-02: 0.5, 2026-03: 0.5, 2026-04: 0.5, 2026-05: 0.5, 2026-06: 0.5, 2026-07: 0.5, 2026-08: 0.5, 2026-09: 0.5, 2026-10: 0.5, 2026-11: 0.5, 2026-12: 0.5}}
+    households:
+      g0: {members: [a, c], state_code: ME}
+  output:
+    # Half the rent must reach $148 a month, then $151.50 in October.
+    me_tanf: 5385
+
 - name: Count identifies a second parent on another return from July 2024
   period: 2024
   input:
