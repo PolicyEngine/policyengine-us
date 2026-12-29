@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ca.ca_foster_care_placement_type import (
+    effective_placement,
     allows_dependent_payment,
 )
 from policyengine_us.variables.gov.states.ca.cdss.infant_supplement._birth_month import (
@@ -26,7 +27,7 @@ class ca_la_infant_supplement_eligible_person(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        placement = person("ca_foster_care_placement_type", period)
+        placement = effective_placement(person, period)
         types = placement.possible_values
         ca = parameters(period).gov.states.ca
         dependent = person("ca_foster_care_minor_dependent", period)

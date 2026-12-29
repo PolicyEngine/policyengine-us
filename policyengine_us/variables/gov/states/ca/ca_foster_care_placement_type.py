@@ -19,21 +19,25 @@ class CaFosterCarePlacementType(Enum):
     EMERGENCY_CAREGIVER = "Emergency caregiver"
     EMERGENCY_ASSISTANCE = "Emergency assistance"
     ADOPTION_ASSISTANCE = "Adoption assistance"
+    NOT_STATED = "Placement not stated"
 
 
 class ca_foster_care_placement_type(Variable):
     value_type = Enum
     possible_values = CaFosterCarePlacementType
-    default_value = CaFosterCarePlacementType.NONE
+    default_value = CaFosterCarePlacementType.NOT_STATED
     entity = Person
     definition_period = MONTH
     set_input = set_input_dispatch_by_period
     label = "California foster care placement or assistance program"
     documentation = (
-        "An entered placement takes precedence over the older foster care "
-        "and group home flags and a directly entered dependent status when "
-        "determining which programs qualify. Kin-GAP uses the family "
-        "rate by inference because CDSS lists no separate infant rate. "
+        "Leave placement blank (NOT_STATED) to use this person’s monthly "
+        "foster care and group home flags. NONE explicitly reports no "
+        "placement. Before the January 15, 2027 repair, another parent’s entry "
+        "made blanks default to NONE, costing an eligible parent with one "
+        "child $10,800 in 2025 in either the same or a separate household. "
+        "CFL 16/17-07, page 1, sets the Kin-GAP rate outside group homes "
+        "at $900. Applying the July 2026 family rate to Kin-GAP is inferred. "
         "Neither emergency program nor adoption assistance appears in "
         "WIC 11465(a) or the CDSS letters as eligible for the infant supplement."
     )
@@ -44,14 +48,30 @@ class ca_foster_care_placement_type(Variable):
     )
 
     def formula(person, period, parameters):
-        placement = CaFosterCarePlacementType
-        foster = person("is_in_foster_care", period)
-        group = person("is_in_foster_care_group_home", period)
-        return select(
-            [foster & group, foster],
-            [placement.STRTP, placement.FOSTER_FAMILY_HOME],
-            default=placement.NONE,
-        )
+        return placement_from_flags(person, period)
+
+
+def placement_from_flags(person, period):
+    placement = CaFosterCarePlacementType
+    foster = person("is_in_foster_care", period)
+    group = person("is_in_foster_care_group_home", period)
+    return select(
+        [foster & group, foster],
+        [placement.STRTP, placement.FOSTER_FAMILY_HOME],
+        default=placement.NONE,
+    )
+
+
+def effective_placement(person, period):
+    """Resolve blank rows when an input replaces the formula for the array."""
+    placement = person("ca_foster_care_placement_type", period)
+    types = placement.possible_values
+    missing = placement == types.NOT_STATED
+    if missing.any():
+        placement = placement.copy()
+        inferred = types.encode(placement_from_flags(person, period))
+        placement[missing] = inferred[missing]
+    return placement
 
 
 def is_afdc_fc(placement):
@@ -78,7 +98,7 @@ def allows_dependent_payment(placement, arc_eligible):
 
 
 def is_residential(person, period):
-    placement = person("ca_foster_care_placement_type", period)
+    placement = effective_placement(person, period)
     types = placement.possible_values
     # Legacy callers can supply eligibility and the group flag directly
     # without setting is_in_foster_care.

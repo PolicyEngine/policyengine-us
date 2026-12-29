@@ -944,3 +944,140 @@
   output:
     # Only parents under 21 qualify for 12 months * $900.
     ca_la_infant_supplement: [10_800, 0, 0, 10_800, 0, 0]
+
+- name: A whole family placement leaves another home's foster flags intact
+  period: 2025
+  input:
+    people:
+      first: &whole_parent
+        person_id: 11
+        age: 17
+        ca_foster_care_placement_type: WHOLE_FAMILY_FOSTER_HOME
+        ca_infant_supplement_plan_children: 1
+      baby_one: &first_baby
+        person_id: 13
+        age: 1
+        parent_1_id: 11
+      second: &flag_parent
+        person_id: 12
+        age: 17
+        is_in_foster_care: true
+      baby_two: &second_baby
+        person_id: 14
+        age: 1
+        parent_1_id: 12
+    households:
+      whole:
+        members: [first, baby_one]
+        state_code: CA
+      foster:
+        members: [second, baby_two]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: [13_200, 10_800]  # 12 × ($900 + $200) and 12 × $900.
+
+- name: Whole family parent alone with one plan
+  period: 2025
+  input:
+    people:
+      first: *whole_parent
+      baby_one: *first_baby
+    households:
+      whole:
+        members: [first, baby_one]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: 13_200  # 12 × ($900 + $200).
+
+- name: Foster parent alone with only the original flag
+  period: 2025
+  input:
+    people:
+      second: *flag_parent
+      baby_two: *second_baby
+    households:
+      foster:
+        members: [second, baby_two]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: 10_800  # 12 × $900.
+
+- name: Unrelated parents in one home retain both babies' payments
+  period: 2025
+  input:
+    people:
+      first: *whole_parent
+      baby_one: *first_baby
+      second: *flag_parent
+      baby_two: *second_baby
+    households:
+      home:
+        members: [first, baby_one, second, baby_two]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: 24_000  # $13,200 + $10,800.
+
+- name: Annual NOT_STATED preserves foster flags while NONE overrides them
+  period: 2025
+  input:
+    state_code: [CA, CA]
+    age: [17, 17]
+    is_in_foster_care: [true, true]
+    own_children_in_household: [1, 1]
+    ca_foster_care_placement_type: {2025: [NOT_STATED, NONE]}
+  output:
+    ca_la_infant_supplement: [10_800, 0]  # 12 × $900 and 12 × $0.
+
+- name: July placements and omitted rows determine both payments independently
+  period: 2026-07
+  input:
+    people:
+      residential:
+        age: {2026: 17}
+        own_children_in_household: {2026: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        current_pregnancy_month: 7
+      family:
+        age: {2026: 17}
+        own_children_in_household: {2026: 1}
+        is_in_foster_care: true
+        current_pregnancy_month: 7
+      excluded:
+        age: {2026: 17}
+        own_children_in_household: {2026: 1}
+        is_in_foster_care: true
+        is_in_foster_care_group_home: true
+        current_pregnancy_month: 7
+        ca_foster_care_placement_type: EMERGENCY_CAREGIVER
+    households:
+      group_home:
+        members: [residential]
+        state_code: {2026: CA}
+      family_home:
+        members: [family]
+        state_code: {2026: CA}
+      emergency:
+        members: [excluded]
+        state_code: {2026: CA}
+  output:
+    # ACL 26-44 p. 5, one born child and one qualifying pregnancy per parent.
+    ca_la_infant_supplement: [1_429, 932, 0]
+    ca_la_expectant_parent_payment: [1_429, 932, 0]
+
+- name: Every member can dispatch an unfilled placement for the full year
+  period: 2025
+  input:
+    people:
+      parent:
+        <<: *flag_parent
+        ca_foster_care_placement_type: {2025: NOT_STATED}
+      baby:
+        <<: *second_baby
+        ca_foster_care_placement_type: {2025: NOT_STATED}
+    households:
+      home:
+        members: [parent, baby]
+        state_code: CA
+  output:
+    ca_la_infant_supplement: 10_800  # 12 × $900.
