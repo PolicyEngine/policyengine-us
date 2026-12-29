@@ -296,3 +296,29 @@
   output:
     sc_ssi_state_supplement_eligible: false
     sc_ssi_state_supplement: 0
+
+- name: Case 24, South Carolina resident with only SSI in January 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+  output:
+    # MPPM 103.10, $1,420 net limit less $735 federal SSI.
+    ssi: 735
+    sc_ssi_state_supplement: 685
+    sc_ssi_state_supplement_pna: 67
+
+- name: Case 25, South Carolina 2017 resident with other income receives the additional disregard.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SC
+    age: 70
+    is_in_residential_care_facility: true
+    pension_income: 12_000
+  output:
+    # MPPM 103.10, $1,420 less $980 countable pension, PNA $67 + $20.
+    sc_ssi_state_supplement: 440
+    sc_ssi_state_supplement_pna: 87
