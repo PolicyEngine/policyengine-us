@@ -3,7 +3,10 @@ from functools import reduce
 from policyengine_core.errors import VariableNotFoundError
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.tools.social_security_inputs import SOCIAL_SECURITY_COMPONENTS
+from policyengine_us.tools.social_security_inputs import (
+    SOCIAL_SECURITY_COMPONENTS,
+    holds_dataset_inputs,
+)
 from policyengine_us.variables.gov.states.va.dss.eap.va_eap_last_fall_known import (
     SOURCE_PARTS,
 )
@@ -103,9 +106,13 @@ def income_years(tax_unit, period, parameters):
     lag = period.start.year - 2
     # A complete dataset includes even the returns with no income. Earlier
     # return inputs can still precede the dataset (e.g. in a branch).
-    data_period = getattr(getattr(sim, "dataset", None), "time_period", None)
+    # Core sets the default calculation period from the dataset on load.
     missing = np.iinfo(np.int32).max
-    first = to_period(data_period).start.year if data_period is not None else missing
+    first = (
+        to_period(sim.default_calculation_period).start.year
+        if holds_dataset_inputs(sim)
+        else missing
+    )
     years = np.full(tax_unit.count, first)
     if first <= lag:
         return np.full(tax_unit.count, lag)
@@ -132,21 +139,22 @@ def income_years(tax_unit, period, parameters):
         except VariableNotFoundError:
             # A reform can remove a variable after its input was recorded.
             continue
-        if holder.variable.is_neutralized:
-            continue
+        person_amount = holder.population.entity.key == "person"
+        population = tax_unit.members if person_amount else tax_unit
         for when in holder.get_input_periods(sim.branch_name):
             year = when.start.year
             if year >= first:
                 continue
-            values = holder.get_array(when, sim.branch_name)
-            # The stored cell belongs to this person or return. A plain
-            # input at its default (including a padded zero) proves nothing.
-            present = (values != 0) & (values != holder.variable.default_value)
-            if name in RETURN_TOTALS:
+            # Only read periods confirmed as visible inputs. Neutralized
+            # sources read at their defaults. A return total can be zero,
+            # so check separately that the input is still in force.
+            values = population(name, when)
+            present = (values != 0) & (values != holder.default_array())
+            if name in RETURN_TOTALS and has_input_for_period(sim, name, when):
                 present |= entered_totals(tax_unit, name, when)
             if not np.any(present):
                 continue
-            if holder.population.entity.key == "person":
+            if person_amount:
                 roles = when if year >= FIRST_MODELED_YEAR else period
                 ald = parameters(roles).gov.irs.ald
                 if name not in ald.filer_amounts_recorded_on_dependents:
