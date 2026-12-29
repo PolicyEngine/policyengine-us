@@ -33,3 +33,37 @@
     state_code: NC
   output:
     nc_military_retirement_deduction_eligible: true
+
+- name: Retired pay without years entered is eligible
+  period: 2025
+  input:
+    military_retirement_pay: 1
+    state_code: NC
+  output:
+    nc_military_retirement_deduction_eligible: true
+
+- name: One entered year of service decides
+  period: 2025
+  input:
+    military_retirement_pay: 40_000
+    years_in_military: 1
+    state_code: NC
+  output:
+    nc_military_retirement_deduction_eligible: false
+
+- name: Nineteen entered years of service decide
+  period: 2025
+  input:
+    military_retirement_pay: 40_000
+    years_in_military: 19
+    state_code: NC
+  output:
+    nc_military_retirement_deduction_eligible: false
+
+- name: No retired pay and no years is not eligible
+  period: 2025
+  input:
+    years_in_military: 0
+    state_code: NC
+  output:
+    nc_military_retirement_deduction_eligible: false
