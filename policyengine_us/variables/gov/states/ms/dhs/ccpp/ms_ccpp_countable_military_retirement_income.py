@@ -21,6 +21,10 @@ class MSCCPPFamilyRole(Enum):
     RESPONSIBLE = "Parent or responsible guardian"
 
 
+# An adult at home counts as another adult's child only from this distance in age.
+# Below it a couple is far more common than a parent with a grown child.
+GROWN_CHILD_AGE_GAP = 16
+
 FAMILY_REFERENCE = "https://www.sos.ms.gov/adminsearch/ACCode/00000340c.pdf"
 
 
@@ -91,6 +95,7 @@ def family_roles(person, period):
     for row in group_member_indices(person.household):
         possible = (row >= 0) & open_slot[row] & (age - age[row] >= PARENT_AGE_GAP)
         possible &= (first[row] != index) & (second[row] != index)
+        possible &= (age[row] < 18) | (age - age[row] >= GROWN_CHILD_AGE_GAP)
         in_care = child[row] & (unit_id[row] == unit_id)
         applicant |= possible & in_care
         others = others + (possible & ~in_care)
