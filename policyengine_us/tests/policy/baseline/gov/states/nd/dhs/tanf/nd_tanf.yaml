@@ -1717,3 +1717,31 @@
     # $1,900 - $513 - $523 - $200 = $664, and $739 - $664 = $75. Without the $200
     # his $864 is above the standard of $739.
     nd_tanf: [75, 0]
+
+- name: Work care after the worker has exhausted the disregard
+  period: 2026
+  input: &nd_annual_care
+    people:
+      parent: {age: 30, employment_income_before_lsr: 10_800, nd_tanf_disregard_months_used: 12}
+      child: {age: 8}
+    spm_units:
+      family:
+        members: [parent, child]
+        nd_tanf_work_child_care_expenses: 1_800
+        nd_tanf_ccap_pays_for_care: PAYS_NOTHING
+    households:
+      home: {members: [parent, child], state_code: ND}
+  output:
+    # 3 * ($739 - $657) + 9 * ($739 - $657 + $150).
+    nd_tanf: 2_334
+
+- name: Without participation history the calendar still sets the disregard
+  period: 2026
+  input:
+    <<: *nd_annual_care
+    people:
+      parent: {age: 30, employment_income_before_lsr: 10_800}
+      child: {age: 8}
+  output:
+    # 6 * $410 + 3 * $311 + 3 * $246 + 9 * $150.
+    nd_tanf: 5_481

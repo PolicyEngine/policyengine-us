@@ -429,3 +429,36 @@
   output:
     # May counts ($1,000 - $270) * 50% = $365.
     nd_tanf_countable_earned_income_person: {2026-04: 0, 2026-05: 365}
+
+- name: Participation months before January determine each worker's disregard
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker0: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: 0}}
+      worker1: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: 5}}
+      worker2: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: 6}}
+      worker3: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: 8}}
+      worker4: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: 9}}
+      worker5: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: 11}}
+      worker6: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: 12}}
+      worker7: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: 13}}
+      worker8: {age: {2026: 30}, tanf_gross_earned_income: 900, nd_tanf_disregard_months_used: {2026: -1}}
+      worker9: {age: {2026: 30}, tanf_gross_earned_income: 900}
+    households:
+      home:
+        members: [worker0, worker1, worker2, worker3, worker4, worker5, worker6, worker7, worker8, worker9]
+        state_code: {2026: ND}
+  output:
+    # $900 - $243 = $657. Count 50%, 65%, 75%, then all. Unknown uses January.
+    nd_tanf_countable_earned_income_person: [328.50, 328.50, 427.05, 427.05, 492.75, 492.75, 657, 657, 328.50, 328.50]
+
+- name: A report of exhaustion for one month leaves the next month unknown
+  period: 2026
+  input:
+    state_code: ND
+    age: 30
+    tanf_gross_earned_income: 10_800
+    nd_tanf_disregard_months_used: {2026-01: 12}
+  output:
+    nd_tanf_countable_earned_income_person: {2026-01: 657, 2026-02: 328.50}

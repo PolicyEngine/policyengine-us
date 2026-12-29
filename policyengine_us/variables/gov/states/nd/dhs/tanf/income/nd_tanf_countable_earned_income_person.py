@@ -43,12 +43,10 @@ class nd_tanf_countable_earned_income_person(Variable):
             0,
         )
 
-        # Time Limited Percentage (TLP): declining rate based on calendar month proxy
-        # Uses calendar month (1-12) as proxy for participation months.
-        # In reality, TLP tracks cumulative participation months and ends after 12.
-        # Months 1-6: 50%, Months 7-9: 35%, Months 10-12: 25%
+        # Only workers with unknown participation use the calendar month.
         earned_after_expense = max_(gross_earned - standard_expense, 0)
-        month = period.start.month
+        used = person("nd_tanf_disregard_months_used", period)
+        month = where(used >= 0, used + 1, period.start.month)
         tlp_rate = p.time_limited_percentage.rate.calc(month)
         tlp_deduction = earned_after_expense * tlp_rate
 
