@@ -104,7 +104,7 @@ def _limited_share(amount, prior, cap, joint, index):
     total = amount + where(joint, amount[index], 0)
     allowed = min_(total, max_(cap - prior, 0))
     return amount * np.divide(
-        allowed, total, out=np.zeros(person.count), where=total > 0
+        allowed, total, out=np.zeros_like(total, dtype=float), where=total > 0
     )
 
 
