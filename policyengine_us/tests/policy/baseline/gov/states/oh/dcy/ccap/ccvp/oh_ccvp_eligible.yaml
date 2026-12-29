@@ -853,7 +853,7 @@
   output:
     oh_ccvp_eligible: true
 
-- name: A 14-year-old qualifies the family for the voucher but not for Publicly Funded Child Care.
+- name: A 14-year-old fails the shared child test.
   period: 2026-01
   input:
     people:
@@ -873,7 +873,8 @@
         state_code: OH
   output:
     oh_ccap_eligible: false
-    oh_ccvp_eligible: true
+    # Procedure Letter 36 requires PFCC eligibility. Age 14 is above 12.
+    oh_ccvp_eligible: false
 
 - name: A 15-year-old does not qualify the family.
   period: 2026-01

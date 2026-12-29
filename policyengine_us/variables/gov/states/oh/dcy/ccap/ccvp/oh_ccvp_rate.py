@@ -10,7 +10,7 @@ class oh_ccvp_rate(Variable):
     unit = USD
     label = "Ohio Child Care Choice Voucher Program monthly payment rate"
     definition_period = MONTH
-    defined_for = "oh_ccvp_eligible_child"
+    defined_for = "oh_ccap_eligible_child"
     reference = (
         # PDF pages 2-3
         "https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners/Rules%20and%20Resources/2025/PL_36.pdf#page=2",

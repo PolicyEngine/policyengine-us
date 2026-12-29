@@ -20,7 +20,7 @@ class oh_ccvp_eligible(Variable):
             return np.zeros_like(
                 spm_unit("spm_unit_size", period.this_year), dtype=bool
             )
-        has_eligible_child = add(spm_unit, period, ["oh_ccvp_eligible_child"]) > 0
+        has_eligible_child = add(spm_unit, period, ["oh_ccap_eligible_child"]) > 0
         # H.B. 96, Section 423.190: the family fails the income conditions for
         # Publicly Funded Child Care and income does not exceed 200% of the
         # poverty line. Procedure Letters 21 and 45 print this limit rounded up

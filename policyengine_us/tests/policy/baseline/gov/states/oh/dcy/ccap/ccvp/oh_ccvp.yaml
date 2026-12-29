@@ -475,3 +475,22 @@
     oh_ccvp_child_charge: [0, 500, 500, 0, 2_000, 0]
     # 500 + 500, then min(800, 2,000).
     oh_ccvp: [1_000, 800]
+
+- name: Only eligible children share an unitemized bill in their own family.
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, weekly_hours_worked_before_lsr: 40}
+      toddler: {age: 2, immigration_status: CITIZEN}
+      teen: {age: 13, immigration_status: CITIZEN}
+      other: {age: 35, weekly_hours_worked_before_lsr: 40}
+      pupil: {age: 12, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 3_600}
+    spm_units:
+      first: {members: [parent, toddler, teen], spm_unit_pre_subsidy_childcare_expenses: 12_000, oh_ccap_countable_income: 3_750}
+      second: {members: [other, pupil], oh_ccap_countable_income: 3_000}
+    households:
+      first: {members: [parent, toddler, teen], state_code: OH}
+      second: {members: [other, pupil], state_code: OH}
+  output:
+    # Only the toddler shares $1,000. The other bill caps $375 at $300.
+    oh_ccvp: [800, 300]

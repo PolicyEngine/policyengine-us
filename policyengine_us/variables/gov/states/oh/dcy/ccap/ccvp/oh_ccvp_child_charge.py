@@ -12,7 +12,7 @@ class oh_ccvp_child_charge(Variable):
     label = "Monthly child care charge under the Ohio Child Care Choice Voucher Program"
     documentation = (
         "The person's own charge or, when no one in the SPM unit has a positive "
-        "charge of their own, an equal share of the unit's bill. The members in "
+        "charge of their own, an equal share of the unit's bill. Eligible children in "
         "shares_childcare_bill split it, except anyone in reported free care."
     )
     definition_period = MONTH
@@ -28,8 +28,10 @@ class oh_ccvp_child_charge(Variable):
         own_charge = person("pre_subsidy_childcare_expenses", year)
         unit_bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
         split_bill = (unit_bill > 0) & ~itemizes_childcare_charges(spm_unit, year)
-        shares_bill = person("shares_childcare_bill", year) & (
-            ~reports_childcare_charge(person, year)
+        shares_bill = (
+            person("oh_ccap_eligible_child", period)
+            & person("shares_childcare_bill", year)
+            & ~reports_childcare_charge(person, year)
         )
         share = unit_bill / max_(spm_unit.sum(shares_bill), 1) * shares_bill
         return where(split_bill, share, own_charge) / MONTHS_IN_YEAR

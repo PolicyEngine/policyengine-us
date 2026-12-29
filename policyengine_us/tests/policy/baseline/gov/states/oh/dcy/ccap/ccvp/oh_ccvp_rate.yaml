@@ -168,7 +168,7 @@
   output:
     oh_ccvp_rate: [0, 300]
 
-- name: A 14-year-old takes the school-age rate.
+- name: A 14-year-old cannot claim the flat school-age rate.
   period: 2026-01
   input:
     people:
@@ -186,7 +186,8 @@
         members: [person1, person2]
         state_code: OH
   output:
-    oh_ccvp_rate: [0, 375]
+    # OAC 5180:6-1-02(B)(3)(a) excludes ages 13 and up without an exception.
+    oh_ccvp_rate: [0, 0]
 
 - name: A 16-year-old with special needs takes the school-age rate.
   period: 2026-01
@@ -368,7 +369,7 @@
     # OAC 5180:6-1-10 Appendix A, category 1 home toddler full-time: 162.71 a week x 52 / 12 = 705.08.
     oh_ccvp_rate: [0, 705.08]
 
-- name: November 2026 pays a 14-year-old the school-age rate.
+- name: November 2026 pays nothing for a 14-year-old.
   period: 2026-11
   absolute_error_margin: 0.01
   input:
@@ -396,8 +397,8 @@
         county_str:
           2026: BROWN_COUNTY_OH
   output:
-    # Category 1 center school-age full-time: 107.71 a week x 52 / 12 = 466.74.
-    oh_ccvp_rate: [0, 466.74]
+    # Age 14 fails the same under-13 test after the rate change.
+    oh_ccvp_rate: [0, 0]
 
 - name: November 2026 pays nothing for a child without care hours.
   period: 2026-11
