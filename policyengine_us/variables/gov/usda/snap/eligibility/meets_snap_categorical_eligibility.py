@@ -27,9 +27,8 @@ def passes_if_parent(spm_unit, period, parameters, outside):
 
     That parent belongs to the TEA unit. So either the family keeps its grant, and SNAP
     leaves out the savings of the parent too, or the parent's income or savings end the
-    grant, and the ordinary SNAP tests decide without it. TEA leaves out a child's wages,
-    so they can't end the grant and don't count here. ``outside`` marks the people who
-    aren't shown as recipients.
+    grant, and the ordinary SNAP tests decide without it. The TEA disregard for a
+    child's wages does not apply to SNAP's ordinary gross income test.
     """
     p = parameters(period).gov
     snap = p.usda.snap
@@ -42,20 +41,18 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     disregarded = (person("ar_tea_qualifying_child", period) | minor_member) & (
         person("ar_tea_gross_earned_income", period) == 0
     )
-    wages = add(
-        person,
-        period,
-        ["snap_earned_income_person", "snap_gross_self_employment_income_person"],
+    wages = np.round(person("snap_earned_income_person", period).astype(float), 2)
+    wages += np.round(
+        person("snap_gross_self_employment_income_person", period).astype(float), 2
     )
     counted = ~person("snap_excluded_child_earner", period) * person(
         "snap_income_counted_share", period
     )
     child_wages = spm_unit.sum(where(disregarded, wages * counted, 0))
     aged_or_disabled = spm_unit("has_snap_elderly_disabled_member", period)
-    income = (
-        spm_unit("snap_gross_test_income", period)
-        - tanf_income_this_month(spm_unit, period, parameters)
-        - child_wages
+    income = np.round(spm_unit("snap_gross_test_income", period).astype(float), 2)
+    income -= np.round(
+        tanf_income_this_month(spm_unit, period, parameters).astype(float), 2
     )
     income_limit = snap_monthly_income_standard(
         spm_unit, period, parameters, snap.income.limit.gross
@@ -63,25 +60,36 @@ def passes_if_parent(spm_unit, period, parameters, outside):
     within_income = aged_or_disabled | ~exceeds_snap_gross_limit(
         spm_unit, period, parameters, income, income_limit
     )
-    savings_limit = where(
-        aged_or_disabled,
-        snap.asset_test.limit.elderly_disabled,
-        snap.asset_test.limit.standard,
-    )
+    savings_limit = snap_savings_limit(spm_unit, period, parameters)
     receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-    savings = add(person, period.this_year, snap.asset_test.sources).astype(float)
+    savings = np.zeros(person.count, dtype=float)
+    for source in snap.asset_test.sources:
+        savings += np.round(person(source, period.this_year).astype(float), 2)
     savings = where(receives_ssi, 0, max_(savings, 0))
     total = spm_unit.sum(savings)
-    of_others = spm_unit.sum(where(outside, savings, 0))
-    in_unit = np.round(spm_unit.project(total - of_others) + savings, 2)
-    still_outside = np.round(spm_unit.project(of_others) - savings, 2)
-    keeps_grant = (
-        person("ar_tea_may_be_unshown_parent", period)
-        & (in_unit <= p.states.ar.dhs.tea.resources.limit)
-        & (still_outside <= spm_unit.project(savings_limit))
+    counts = person("ar_tea_income_and_resources_count", period)
+    of_unit = spm_unit.sum(where(counts, savings, 0))
+    candidate = outside & person("ar_tea_may_be_unshown_parent", period)
+
+    # One position selects at most one possible parent in each SPM unit.
+    keeps_grant = np.zeros(spm_unit.count, dtype=bool)
+    for position in np.unique(spm_unit.members_position[candidate]):
+        joins = candidate & (spm_unit.members_position == position)
+        joined = spm_unit.sum(where(joins, savings, 0))
+        has_grant = keeps_tea_grant(
+            spm_unit, period, parameters, of_unit + joined, joins
+        )
+        left_out = spm_unit.sum(where(outside & ~joins, savings, 0))
+        keeps_grant |= (
+            spm_unit.any(joins) & has_grant & (np.round(left_out, 2) <= savings_limit)
+        )
+
+    # Only a surviving grant can justify leaving out the child's wages.
+    ordinary = within_income & (np.round(total, 2) <= savings_limit)
+    with_grant = aged_or_disabled | ~exceeds_snap_gross_limit(
+        spm_unit, period, parameters, income - child_wages, income_limit
     )
-    within_savings = (np.round(total, 2) <= savings_limit) | spm_unit.any(keeps_grant)
-    return within_income & within_savings
+    return ordinary | (keeps_grant & with_grant)
 
 
 def passes_if_child(spm_unit, period, parameters, outside):
