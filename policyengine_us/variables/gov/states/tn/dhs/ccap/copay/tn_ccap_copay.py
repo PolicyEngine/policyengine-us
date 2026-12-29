@@ -42,7 +42,7 @@ class tn_ccap_copay(Variable):
             | (daily_hours > 0)
             | (monthly_days > 0)
             | (weekly_days > 0)
-            | assigned_paid_care(person, period.this_year)
+            | assigned_paid_care(person, period, parameters)
         )
         is_paying_child = is_eligible_child & in_care
         n_paying = spm_unit.sum(is_paying_child)
