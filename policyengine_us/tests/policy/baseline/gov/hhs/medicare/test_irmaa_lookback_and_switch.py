@@ -1,17 +1,17 @@
 """Medicare IRMAA's income lookback fallback and same-year income switch.
 
 The law sets IRMAA on MAGI from two years before the benefit year. When a
-simulation holds no input for that year or any earlier one (a single-year
-dataset in its data year and the year after, or a household entered for one
-year), the MAGI of the earliest year with inputs stands in, deflated to the
-lookback year. gov.simulation.medicare_irmaa_uses_current_year_income sets the
-charges from the benefit year's own MAGI instead.
+tax unit has no income history for that year or earlier, its first income
+year's MAGI stands in, deflated to the lookback year. With no income history
+the estimate uses the benefit year. The switch
+gov.simulation.medicare_irmaa_uses_current_year_income sets the charges
+from the benefit year's own MAGI instead.
 
 Invariants checked here, for every input drawn:
 - the Part B IRMAA amount and the Part D surcharge never fall as MAGI rises;
 - both are zero below the first IRMAA threshold and positive from it on;
-- the fallback is the earliest input year's MAGI times one positive factor,
-  the same for every tax unit, so it preserves order and zero;
+- the fallback scales MAGI by one positive factor for tax units sharing a
+  source year, preserving order and zero;
 - provided inputs for the lookback year, or a provided IRMAA MAGI, win;
 - the result does not depend on what else was calculated first;
 - with the switch on, the charges follow the benefit year's income, so a
@@ -399,3 +399,101 @@ def test_surcharges_are_zero_below_the_first_threshold(data, filing_status, year
     n = len(below)
     assert np.all(part_b[:n] == 0) and np.all(part_d[:n] == 0)
     assert np.all(part_b[n:] > 0) and np.all(part_d[n:] > 0)
+
+
+def worker_returns(wages, child=None, earlier_age=False, zero=None):
+    people, units, homes = {}, {}, {}
+    for i, (year, amount) in enumerate(wages):
+        key = f"worker{i}"
+        people[key] = {
+            "age": {2026: 70},
+            "employment_income": {year: amount},
+            "is_medicare_eligible": {2026: True},
+            "medicare_part_d_enrolled": {2026: True},
+        }
+        units[key] = {"members": [key], "filing_status": {2026: "SINGLE"}}
+        homes[key] = {"members": [key], "state_code": {2026: "IN"}}
+    if earlier_age:
+        people["worker0"]["age"][2024] = 68
+    if zero:
+        name, year = zero
+        units["worker0"][name] = {year: 0}
+    if child is not None:
+        people["parent"] = {"age": {2026: 40}}
+        people["child"] = {"age": {2026: 10}, **child}
+        units["illinois"] = {"members": ["parent", "child"]}
+        homes["illinois"] = {"members": ["parent", "child"], "state_code": {2026: "IL"}}
+        if not child:
+            homes["illinois"]["state_code"][2024] = "IL"
+    sim = Simulation(
+        tax_benefit_system=SYSTEM,
+        situation={"people": people, "tax_units": units, "households": homes},
+    )
+    n = len(wages)
+    return np.column_stack(
+        [
+            sim.calculate("medicare_irmaa_magi_two_years_prior", 2026)[:n],
+            sim.calculate("gross_medicare_part_b_premium", 2026)[:n],
+            part_d_irmaa(sim, 2026)[:n],
+        ]
+    )
+
+
+def test_earlier_non_income_entries_preserve_solo_estimates():
+    # CBO per-capita AGI ratio, 2024 to 2026. CMS monthly base $202.90,
+    # B adjustments $81.20 and $446.30, D adjustments $14.50 and $83.30.
+    factor = (16_685_900 / 346_588) / (18_810_400 / 352_304)
+    wages = [(2026, 130_000), (2026, 250_000)]
+    solo = np.vstack([worker_returns([entry]) for entry in wages])
+    np.testing.assert_allclose(
+        solo,
+        [[130_000 * factor, 3_409.20, 174], [250_000 * factor, 7_790.40, 999.60]],
+        rtol=0,
+        atol=0.02,
+    )
+    for child in (
+        {"il_bap_support_share": {2025: "MORE_THAN_HALF"}},
+        {"is_il_bap_qualified_additional_resident": {2024: True}},
+        {"age": {2024: 8, 2026: 10}},
+        {},  # Earlier Illinois state alone.
+        {
+            "il_bap_support_share": {2025: "NOT_STATED"},
+            "is_il_bap_qualified_additional_resident": {2024: False},
+        },
+    ):
+        np.testing.assert_array_equal(worker_returns(wages, child), solo)
+    np.testing.assert_array_equal(worker_returns(wages, earlier_age=True), solo)
+
+
+def test_each_return_uses_its_own_income_year_in_either_order():
+    wages = [(2026, 130_000), (2024, 120_000), (2025, 130_000)]
+    # For the last worker use (16,685,900 / 346,588) / (17,837,900 / 349,806).
+    expected = [[magi, 3_409.20, 174] for magi in (117_219.27, 120_000, 122_733.47)]
+    for order in (1, -1):
+        np.testing.assert_allclose(
+            worker_returns(wages[::order]), expected[::order], rtol=0, atol=0.02
+        )
+
+
+@pytest.mark.parametrize(
+    "name", ["adjusted_gross_income", "medicare_irmaa_tax_year_magi"]
+)
+def test_zero_return_belongs_only_to_the_worker_who_supplied_it(name):
+    # Zero MAGI leaves 12 x $202.90, without either adjustment.
+    np.testing.assert_allclose(
+        worker_returns([(2026, 130_000)] * 2, zero=(name, 2024)),
+        [[0, 2_434.80, 0], [117_219.27, 3_409.20, 174]],
+        rtol=0,
+        atol=0.02,
+    )
+
+
+def test_direct_zero_lookback_overrides_estimated_income():
+    np.testing.assert_allclose(
+        worker_returns(
+            [(2026, 130_000)], zero=("medicare_irmaa_magi_two_years_prior", 2026)
+        ),
+        [[0, 2_434.80, 0]],
+        rtol=0,
+        atol=0.01,
+    )
