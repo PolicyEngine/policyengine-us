@@ -18,24 +18,32 @@ class al_tanf_countable_income(Variable):
         )
 
     def formula_2021(spm_unit, period, parameters):
-        # Manual §§3225 and 3230(G)(5) apply to each individual's sources.
+        # Alabama DHR Public Assistance Payment Manual §§3225 and 3230(G)(5)
+        # https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=49
         gov = parameters(period).gov
         threshold = gov.states.al.dhs.tanf.income.unearned_income_threshold
         person = spm_unit.members
         annual = np.zeros(person.count, dtype=np.float64)
-        # All sources on the federal list are annual. Compare before averaging.
+        # Under Ala. Admin. Code r. 660-2-2-.30(1), only available gross
+        # income counts. Apply the exclusion per person and annual source.
         for source in gov.hhs.tanf.cash.income.sources.unearned:
-            amount = _restore_cents(person(source, period.this_year))
-            excluded = (amount > 0) & (amount < threshold * MONTHS_IN_YEAR)
-            annual += where(excluded, 0, amount)
+            amount = max_(_restore_cents(person(source, period.this_year)), 0)
+            annual += where(amount < threshold * MONTHS_IN_YEAR, 0, amount)
 
         monthly = annual / MONTHS_IN_YEAR
         gross = "tanf_gross_unearned_income"
         if has_input_for_period(person.simulation, gross, period):
-            # Core fills missing people with zero. A nonzero unitemized
-            # amount gives no basis for separating individual sources.
+            # §3225(E) counts interest when posted. Core fills missing people
+            # with zero, so only this person's nonzero inputs establish a
+            # monthly series. An unitemized total cannot be split by source.
             supplied = _restore_cents(person(gross, period))
-            monthly = where(supplied != 0, supplied, monthly)
+            has_series = supplied != 0
+            for month in period.this_year.get_subperiods(MONTH):
+                if month != period and has_input_for_period(
+                    person.simulation, gross, month
+                ):
+                    has_series |= person(gross, month) != 0
+            monthly = where(has_series, max_(supplied, 0), monthly)
 
         earned = spm_unit("al_tanf_countable_earned_income", period)
         return earned.astype(np.float64) + spm_unit.sum(monthly)
