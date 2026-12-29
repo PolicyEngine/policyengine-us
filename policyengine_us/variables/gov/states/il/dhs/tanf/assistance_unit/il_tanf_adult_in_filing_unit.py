@@ -54,10 +54,11 @@ class il_tanf_adult_in_filing_unit(Variable):
             age > limits.student_dependent,
             age >= limits.minor_child,
         )
+        linked_children = linked_child_count(person, period)
         no_own_child = (
             ~person("is_pregnant", period)
             & (person("own_children_in_household", period.this_year) == 0)
-            & (linked_child_count(person, period) == 0)
+            & (linked_children == 0)
         )
         grown_sibling = (
             adult & past_child_age & no_own_child & person.spm_unit.any(child)
@@ -65,8 +66,16 @@ class il_tanf_adult_in_filing_unit(Variable):
         first, second = co_resident_parent_indices(person, period)
         units = person.spm_unit.reference_entity.members_entity_id
         parent = adult & person("il_tanf_payment_eligible_requirements", period)
+        caretaker = parent & past_child_age & person.spm_unit.any(qualifying_child)
+        rows = np.arange(person.count)
         # Each child can share either qualifying parent with a half-sibling.
         for member in group_member_indices(person.spm_unit):
+            caretaker &= (
+                (member < 0)
+                | ~child[member]
+                | (first[member] == rows)
+                | (second[member] == rows)
+            )
             shared = np.zeros(person.count, dtype=bool)
             for index in (first, second):
                 shared |= (
@@ -76,6 +85,31 @@ class il_tanf_adult_in_filing_unit(Variable):
                     & ((index == first[member]) | (index == second[member]))
                 )
             grown_sibling &= (member < 0) | ~child[member] | shared
+        # PM 04-01-02 and 04-01-04. A link from the adult caring for
+        # every child does not make that adult's parent a caretaker.
+        # Keep possible caretakers if there is another child or spouse link.
+        parent_of_caretaker = np.zeros(person.count, dtype=bool)
+        for index in (first, second):
+            linked = (
+                caretaker
+                & (index >= 0)
+                & (units[index] == units)
+                & (age[index] > age)
+                & (first[index] != rows)
+                & (second[index] != rows)
+            )
+            parent_of_caretaker[index[linked]] = True
+        grandparent = (
+            adult
+            & past_child_age
+            & ~person("is_pregnant", period)
+            & (person("own_children_in_household", period.this_year) == 0)
+            & (linked_children == 1)
+            & parent_of_caretaker
+            & ~person.tax_unit.any(child)
+            & ~person.tax_unit.any(caretaker)
+            & ~person.marital_unit.any(caretaker)
+        )
         couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
             "is_couple_inferred_from_ages", period.this_year
         )
@@ -84,6 +118,6 @@ class il_tanf_adult_in_filing_unit(Variable):
         adult = where(
             pregnancy_only,
             person.marital_unit.any(pregnant_adult),
-            adult & ~grown_sibling & ~siblings_spouse,
+            adult & ~grown_sibling & ~siblings_spouse & ~grandparent,
         )
         return adult & ~excluded

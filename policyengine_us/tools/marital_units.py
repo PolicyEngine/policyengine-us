@@ -1,5 +1,6 @@
 """Construct missing household marital units without replacing supplied data."""
 
+import copy
 import numbers
 
 import numpy as np
@@ -292,6 +293,54 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     except _LeaveToCore:
         return situation
     return _fill_lived_apart({**situation, "marital_units": units}, default_period)
+
+
+def couples_by_household(simulation):
+    """Each person's spouse by row, or -1, and whether only ages suggest it.
+
+    One household's inputs can change the couple that
+    infer_missing_marital_units finds in another, because Core fills an input
+    for everybody once anyone supplies it. This looks at each household as if
+    it were calculated alone. Returns None for datasets and for a situation with
+    one household, whose marital units already show this.
+    """
+    from policyengine_us.tools.tax_unit_roles import complete_missing_tax_unit_roles
+
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    if not situation or len(situation.get("households") or {}) < 2:
+        return None
+    default_period = getattr(simulation, "_ltss_builder_default_period", None)
+    people = {str(name): person for name, person in situation["people"].items()}
+    row = {name: index for index, name in enumerate(people)}
+    partner = np.full(len(people), -1)
+    from_ages = np.zeros(len(people), dtype=bool)
+    homes = {}
+    for name, home in _membership(situation, "households", people).items():
+        homes.setdefault(home, []).append(name)
+    for members in homes.values():
+        alone = {"people": {name: copy.deepcopy(people[name]) for name in members}}
+        for plural in ("households", "tax_units", "families", "marital_units"):
+            groups = {}
+            for key, group in (situation.get(plural) or {}).items():
+                listed = np.atleast_1d(group.get("members", []))
+                kept = [str(name) for name in listed if str(name) in alone["people"]]
+                if kept:
+                    groups[key] = {**group, "members": kept}
+            if groups:
+                alone[plural] = groups
+        alone = complete_missing_tax_unit_roles(alone, default_period)
+        alone = infer_missing_marital_units(
+            alone, default_period, simulation.tax_benefit_system
+        )
+        for unit in (alone.get("marital_units") or {}).values():
+            if len(unit["members"]) == 2:
+                first, second = (row[name] for name in unit["members"])
+                partner[first], partner[second] = second, first
+                guessed = bool(unit.get("is_couple_inferred_from_ages"))
+                from_ages[first] = from_ages[second] = guessed
+    return partner, from_ages
 
 
 _MAX_PAIRING_POINTS = 256
