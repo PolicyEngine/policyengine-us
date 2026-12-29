@@ -38,13 +38,20 @@ class dc_ccsp(Variable):
             partial = spm_unit.any(attending & payable) & spm_unit.any(
                 attending & ~payable
             )
-            charges = np.rint(person(charge_name, year).astype(np.float64) * 100)
+            # Core pads missing entries with -0.0. Read the sign before rounding.
+            original = person(charge_name, year)
+            reported = np.isfinite(original) & ~np.signbit(original)
+            charges = np.rint(original.astype(np.float64) * 100)
             bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
             total = np.rint(bill.astype(np.float64) * 100)
             # Inputs span the population. Reconcile every family separately.
-            complete = spm_unit.all(
-                where(attending, person("is_child", year) & (charges > 0), charges == 0)
-            ) & (spm_unit.sum(charges) == total)
+            complete = (
+                spm_unit.all(
+                    where(attending, person("is_child", year) & reported, original == 0)
+                )
+                & ((total == 0) | spm_unit.any(attending & (original > 0)))
+                & (spm_unit.sum(charges) == total)
+            )
             covered = spm_unit.sum(where(payable, charges, 0)) / 100 / 12
             capped_expense = where(
                 partial & complete, min_(capped_expense, covered), capped_expense
