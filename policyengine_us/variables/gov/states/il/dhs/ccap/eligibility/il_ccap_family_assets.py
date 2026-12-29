@@ -19,10 +19,8 @@ class il_ccap_family_assets(Variable):
         "unless its own assets are entered here."
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents at the federal ceiling.
-        self.dtype = np.float64
+    # Preserve cents at the federal ceiling.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         determination = spm_unit("il_ccap_determination_date", period)

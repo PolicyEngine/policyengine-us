@@ -14,9 +14,9 @@ class roth_401k_contributions(Variable):
         "cap frees room, requested Roth deferrals are restored proportionally."
     )
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/uscode/text/26/402#g"
+    reference = "https://www.govinfo.gov/content/pkg/PLAW-107publ16/pdf/PLAW-107publ16.pdf#page=70"
 
-    def formula(person, period, parameters):
+    def formula_2006(person, period, parameters):
         desired = max_(person("roth_401k_contributions_desired", period), 0)
         scale = person("roth_elective_deferral_contribution_scale", period)
         return desired * scale

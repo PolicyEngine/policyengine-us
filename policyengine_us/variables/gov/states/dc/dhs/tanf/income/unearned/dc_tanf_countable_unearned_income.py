@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_receives_ssi,
+)
 
 
 class dc_tanf_countable_unearned_income(Variable):
@@ -20,18 +23,23 @@ class dc_tanf_countable_unearned_income(Variable):
         p = parameters(period).gov.states.dc.dhs.tanf.income
         person = spm_unit.members
         member = person("dc_tanf_is_assistance_unit_member", period)
+        excluded = person("dc_tanf_excluded_student_age_dependent", period)
+        member = member & ~excluded
         gac_child = person("dc_gac_eligible_child", period)
         unearned_income = person("dc_tanf_gross_unearned_income", period)
         child_support = add(person, period, ["child_support_received"])
 
         # Support received by either parent belongs to the children. When
         # only some children receive SSI, membership already preserves the
-        # full unit if an unallocated payment exceeds the disregard.
+        # full unit if an unallocated payment exceeds the disregard. An adult
+        # who is outside the unit without SSI is no parent of the children.
         child = person("dc_pap_eligible_child", period) & ~gac_child
         count_support = ~spm_unit.any(child) | spm_unit.any(child & member)
         parent = (
-            ~gac_child
+            ~excluded
+            & ~gac_child
             & ~child
+            & (member | dc_tanf_receives_ssi(person, period))
             & (
                 person("is_tax_unit_head_or_spouse", period)
                 | person("is_parent", period)
