@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.md._md_county_str import md_county_str
 
 
 class md_montgomery_county_tax(Variable):
@@ -11,7 +12,7 @@ class md_montgomery_county_tax(Variable):
     reference = "https://apps.montgomerycountymd.gov/ccllims/DownloadFilePage?FileName=12808_1_26787_Resolution_20-1121_Adopted_20260513.pdf#page=2"
 
     def formula(tax_unit, period, parameters):
-        county = tax_unit.household("county_str", period)
+        county = md_county_str(tax_unit.household, period)
         is_montgomery = county == "MONTGOMERY_COUNTY_MD"
         taxable_income = tax_unit("md_taxable_income", period)
 

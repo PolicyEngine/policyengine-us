@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.tin_inputs import has_taxpayer_number
 from policyengine_us.tools.state_eitc_helpers import (
     calculate_eitc_demographic_eligibility,
     eitc_filing_requirement_met,
@@ -54,7 +55,7 @@ class wa_working_families_tax_credit(Variable):
         # The indexed amounts come from Washington's own parameters, so a later
         # change to the federal credit does not move them.
         person = tax_unit.members
-        has_tin = person("has_tin", period)
+        has_tin = has_taxpayer_number(person, period)
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # The IRC 152(c) qualifying-child definition, including the
         # 152(c)(3)(B) disabled age waiver and the 152(c)(2) relationship test

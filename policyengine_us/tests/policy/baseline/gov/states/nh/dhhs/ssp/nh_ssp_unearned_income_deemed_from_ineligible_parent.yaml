@@ -1,0 +1,1058 @@
+- name: Case 6, a parent's court-ordered child support reduces deemed income.
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+        child_support_expense: 3_600
+      blind_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        ssi:
+          2026-01: 273.90
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [blind_child]
+    tax_units:
+      family_tax_unit:
+        members: [parent, blind_child]
+    households:
+      home:
+        members: [parent, blind_child]
+        state_code: NH
+  output:
+    people:
+      blind_child:
+        # 46,238.40 / 12 = 3,853.20. The 3,600 / 12 = 300 comes off once.
+        # He-W 652.03(f): (3,853.20 - 300 - 20 - 65) / 2 - 994 = 740.10.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 740.10
+        # 740.10 + 273.90 SSI - 13 = 1,001. 1,008 - 1,001 = 7.
+        nh_ssp_countable_income: 1_001
+        nh_ssp: 7
+
+- name: Case 7, a nonblind sibling receiving SSI does not share NH deemed income.
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      blind_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+      sibling:
+        age: 12
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        pension_income: 5_964
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [blind_child]
+      sibling_unit:
+        members: [sibling]
+    tax_units:
+      family_tax_unit:
+        members: [parent, blind_child, sibling]
+    households:
+      home:
+        members: [parent, blind_child, sibling]
+        state_code: NH
+  output:
+    people:
+      blind_child:
+        # The sibling's 497 pension covers the 1,491 - 994 allocation.
+        # The federal share is ((3,853.20 - 85) / 2 - 994) / 2 = 445.05.
+        # SSI is 994 - (445.05 - 20) = 568.95.
+        ssi: 568.95
+        # He-W 652.03(g): the sole ANB child receives 890.10.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 890.10
+        # 890.10 + 568.95 - 13 = 1,446.05, above the 1,008 standard.
+        nh_ssp_countable_income: 1_446.05
+        nh_ssp: 0
+      sibling:
+        # SSI is 994 - (497 + 445.05 - 20) = 71.95. The sibling gets no ANB share.
+        ssi: 71.95
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 0
+
+- name: Two blind children share the deemed income when the parent pays no support.
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      blind_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+      sibling:
+        age: 12
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+    marital_units:
+      parent_unit:
+        members: [parent]
+      child_unit:
+        members: [blind_child]
+      sibling_unit:
+        members: [sibling]
+    tax_units:
+      family_tax_unit:
+        members: [parent, blind_child, sibling]
+    households:
+      home:
+        members: [parent, blind_child, sibling]
+        state_code: NH
+  output:
+    # Parents receive no child share or SSI and are outside ANB.
+    # Both shares are ((3,853.20 - 85) / 2 - 994) / 2 = 445.05.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent: [0, 445.05, 445.05]
+    # Each child receives 994 - (445.05 - 20) = 568.95 in federal SSI.
+    ssi: [0, 568.95, 568.95]
+    # 1,008 - (445.05 + 568.95 - 13) = 7 per child.
+    nh_ssp: [0, 7, 7]
+
+- name: A separately filing stepparent pays verified alimony.
+  period: 2026-01
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      stepparent:
+        age: 38
+        person_id: 2
+        is_tax_unit_head: true
+        pension_income: 2_400
+        alimony_expense: 3_600
+        nh_ssp_alimony_is_verified: true
+      blind_child:
+        age: 10
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        ssi:
+          2026-01: 430.90
+    marital_units:
+      parents:
+        members: [parent, stepparent]
+      child_unit:
+        members: [blind_child]
+    tax_units:
+      parent_tax_unit:
+        members: [parent, blind_child]
+      stepparent_tax_unit:
+        members: [stepparent]
+    households:
+      home:
+        members: [parent, stepparent, blind_child]
+        state_code: NH
+  output:
+    people:
+      blind_child:
+        # SSI is held at 430.90. Both expenses and wages are annual inputs.
+        # He-W 652.03(f): (200 - 20) + (3,853.20 - 300 - 65) / 2 - 1,491 = 433.10.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 433.10
+        # 433.10 + 430.90 - 13 = 851. 1,008 - 851 = 157.
+        nh_ssp_countable_income: 851
+        nh_ssp: 157
+
+- name: No income, support, or applicant entered in New Hampshire
+  period: 2026-01
+  input:
+    state_code: {2026: NH}
+  output:
+    # No parent earnings, payments or blind child. Nothing to deem or pay.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent: 0
+    nh_ssp: 0
+
+- name: Verification covers only the payer in that home, including with saved defaults
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker_a:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      payer_a:
+        person_id: 2
+        age: 38
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 2_400
+        alimony_expense: 3_600
+        nh_ssp_alimony_is_verified: true
+      child_a:
+        person_id: 3
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_b:
+        person_id: 4
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      payer_b:
+        person_id: 5
+        age: 38
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 2_400
+        alimony_expense: 3_600
+      child_b:
+        person_id: 6
+        age: 10
+        parent_1_id: 4
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_c:
+        person_id: 7
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      payer_c:
+        person_id: 8
+        age: 38
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 2_400
+        alimony_expense: 3_600
+        nh_ssp_alimony_is_verified: false
+        child_support_expense: 0
+      child_c:
+        person_id: 9
+        age: 10
+        parent_1_id: 7
+        parent_2_id: 8
+        is_tax_unit_dependent: true
+        is_blind: true
+    tax_units:
+      return_a: {members: [worker_a, payer_a, child_a]}
+      return_b: {members: [worker_b, payer_b, child_b]}
+      return_c: {members: [worker_c, payer_c, child_c]}
+    marital_units:
+      parents_a: {members: [worker_a, payer_a]}
+      single_a: {members: [child_a]}
+      parents_b: {members: [worker_b, payer_b]}
+      single_b: {members: [child_b]}
+      parents_c: {members: [worker_c, payer_c]}
+      single_c: {members: [child_c]}
+    families:
+      family_a: {members: [worker_a, payer_a, child_a]}
+      family_b: {members: [worker_b, payer_b, child_b]}
+      family_c: {members: [worker_c, payer_c, child_c]}
+    spm_units:
+      spm_a: {members: [worker_a, payer_a, child_a]}
+      spm_b: {members: [worker_b, payer_b, child_b]}
+      spm_c: {members: [worker_c, payer_c, child_c]}
+    households:
+      home_a: {members: [worker_a, payer_a, child_a], state_code: NH}
+      home_b: {members: [worker_b, payer_b, child_b], state_code: NH}
+      home_c: {members: [worker_c, payer_c, child_c], state_code: NH}
+  output:
+    # All three have 46,238.40 / 12 = 3,853.20 wages and 2,400 / 12 = 200 pension.
+    # SSI keeps alimony in. (3,853.20 - 65) / 2 + 200 - 20 - 1,491 = 583.10.
+    # SSI pays 994 - (583.10 - 20) = 430.90, regardless of the NH flag.
+    # A alone deducts 3,600 / 12 = 300. 583.10 - 300 / 2 = 433.10.
+    # A counts 433.10 + 430.90 - 13 = 851. Grant = 1,008 - 851 = 157.
+    # B and C count 583.10 + 430.90 - 13 = 1,001. Grant = 1,008 - 1,001 = 7.
+    people:
+      child_a:
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 583.10
+        ssi: 430.90
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 433.10
+        nh_ssp_countable_income: 851
+        nh_ssp: 157
+      child_b:
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 583.10
+        ssi: 430.90
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 583.10
+        nh_ssp_countable_income: 1_001
+        nh_ssp: 7
+      child_c:
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 583.10
+        ssi: 430.90
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 583.10
+        nh_ssp_countable_income: 1_001
+        nh_ssp: 7
+
+- name: A stepparent with only a pension pays child support and files separately
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      stepparent:
+        age: 38
+        person_id: 2
+        is_tax_unit_head: true
+        taxable_private_pension_income: 2_400
+        child_support_expense: 3_600
+      child:
+        age: 10
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+    marital_units:
+      parents: {members: [parent, stepparent]}
+      single: {members: [child]}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [stepparent]}
+    households:
+      home: {members: [parent, stepparent, child], state_code: NH}
+  output:
+    people:
+      child:
+        # SSI takes only the payer's 200 pension for the 300 payment.
+        # (3,853.20 - 85) / 2 - 1,491 = 393.10. SSI = 994 - 373.10 = 620.90.
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 393.10
+        ssi: 620.90
+        # NH keeps the pension. 180 + (3,853.20 - 300 - 65) / 2 - 1,491 = 433.10.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 433.10
+        # 433.10 + 620.90 - 13 = 1,041, above 1,008. No grant.
+        nh_ssp_countable_income: 1_041
+        nh_ssp: 0
+
+- name: Both parents pay support and the sibling allocation uses gross interest
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 48_000
+        child_support_expense: 1_200
+      spouse:
+        person_id: 2
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 2_400
+        taxable_interest_income: 120
+        alimony_expense: 2_400
+        nh_ssp_alimony_is_verified: true
+      child:
+        person_id: 3
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        is_blind: true
+      sibling:
+        person_id: 4
+        age: 8
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+    marital_units:
+      parents: {members: [parent, spouse]}
+      single: {members: [child]}
+      other: {members: [sibling]}
+    tax_units:
+      joint: {members: [parent, spouse, child, sibling]}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: NH}
+  output:
+    people:
+      child:
+        # SSI omits interest. 497 - 200 = 297 still comes off earnings.
+        # (4,000 - 100 - 297 - 85) / 2 - 1,491 = 268. SSI = 994 - 248 = 746.
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 268
+        ssi: 746
+        # NH keeps 120 / 12 = 10 interest. 497 - 200 - 10 = 287 remains.
+        # (4,000 - 100 - 200 - 287 - 85) / 2 - 1,491 = 173.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 173
+        # 173 + 746 - 13 = 906. Grant = 1,008 - 906 = 102.
+        nh_ssp_countable_income: 906
+        nh_ssp: 102
+
+- name: A blind applicant stops sharing in the month they turn 18
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        person_id: {2026: 1}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 46_238.40}
+      younger:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_blind: {2026: true}
+      older:
+        age: {2026: 18}
+        monthly_age: {2026-05: 17, 2026-06: 18, 2026-07: 18}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_blind: {2026: true}
+        is_full_time_student: {2026: false}
+    tax_units:
+      joint: {members: [parent, younger, older]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [younger]}
+      second: {members: [older]}
+    households:
+      home: {members: [parent, younger, older], state_code: {2026: NH}}
+  output:
+    # (3,853.20 - 85) / 2 - 994 = 890.10. May has two applicants, 445.05 each.
+    # From June the 18-year-old is neither a recipient nor a student sibling.
+    # The younger child gets all 890.10. The parent never takes a share.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent:
+      2026-05: [0, 445.05, 445.05]
+      2026-06: [0, 890.10, 0]
+      2026-07: [0, 890.10, 0]
+
+- name: A blind nonapplicant can receive a sibling allocation up to the student limit
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        person_id: {2026: 1}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 46_238.40}
+        takes_up_ssi_if_eligible: {2026: true}
+      applicant:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_blind: {2026: true}
+        takes_up_ssi_if_eligible: {2026: true}
+      student:
+        age: {2026: 19}
+        monthly_age: {2026-05: 19, 2026-06: 20, 2026-07: 20}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_blind: {2026: true}
+        takes_up_ssi_if_eligible: {2026: false}
+        is_full_time_student: {2026: true}
+        is_in_secondary_school: {2026: true}
+    tax_units:
+      joint: {members: [parent, applicant, student]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [applicant]}
+      second: {members: [student]}
+    households:
+      home: {members: [parent, applicant, student], state_code: {2026: NH}}
+  output:
+    # The 19-year-old student gets the 1,491 - 994 = 497 allocation once.
+    # (3,853.20 - 497 - 85) / 2 - 994 = 641.60 to the sole applicant.
+    # At 20 no allocation remains. (3,853.20 - 85) / 2 - 994 = 890.10.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent:
+      2026-05: [0, 641.60, 0]
+      2026-06: [0, 890.10, 0]
+      2026-07: [0, 890.10, 0]
+
+- name: A 17-year-old who declines assistance gets an allocation until turning 18
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent:
+        age: {2026: 40}
+        person_id: {2026: 1}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 46_238.40}
+      applicant:
+        age: {2026: 10}
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_blind: {2026: true}
+        takes_up_ssi_if_eligible: {2026: true}
+      sibling:
+        age: {2026: 17}
+        monthly_age: {2026-05: 17, 2026-06: 18, 2026-07: 18}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        is_tax_unit_dependent: {2026: true}
+        is_blind: {2026: true}
+        takes_up_ssi_if_eligible: {2026: false}
+        is_full_time_student: {2026: false}
+    tax_units:
+      joint: {members: [parent, applicant, sibling]}
+    marital_units:
+      adult: {members: [parent]}
+      first: {members: [applicant]}
+      second: {members: [sibling]}
+    households:
+      home: {members: [parent, applicant, sibling], state_code: {2026: NH}}
+  output:
+    # Neither the parent nor the nonapplicant gets a share. In May the 497
+    # sibling allocation leaves (3,853.20 - 497 - 85) / 2 - 994 = 641.60.
+    # From June the nonstudent is 18. (3,853.20 - 85) / 2 - 994 = 890.10.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent:
+      2026-05: [0, 641.60, 0]
+      2026-06: [0, 890.10, 0]
+      2026-07: [0, 890.10, 0]
+
+- name: The year before readoption keeps the individual earnings deduction
+  period: 2011-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker:
+        age: {2011: 40}
+        person_id: {2011: 1}
+        is_tax_unit_head: {2011: true}
+        employment_income: {2011: 46_238.40}
+      payer:
+        age: {2011: 39}
+        person_id: {2011: 2}
+        is_tax_unit_spouse: {2011: true}
+        taxable_private_pension_income: {2011: 2_400}
+        child_support_expense: {2011: 3_600}
+      child:
+        age: {2011: 10}
+        person_id: {2011: 3}
+        parent_1_id: {2011: 1}
+        parent_2_id: {2011: 2}
+        is_tax_unit_dependent: {2011: true}
+        is_blind: {2011: true}
+    marital_units:
+      parents: {members: [worker, payer]}
+      single: {members: [child]}
+    tax_units:
+      joint: {members: [worker, payer, child]}
+    households:
+      home: {members: [worker, payer, child], state_code: {2011: NH}}
+  output:
+    people:
+      child:
+        # The payer has no wages. No pooled deduction or sibling allocation.
+        # (3,853.20 - 65) / 2 + 200 - 20 - 1,011 = 1,063.10.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 1_063.10
+
+- name: The combined deduction starts in May 2012
+  period: 2012-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker:
+        age: {2012: 40}
+        person_id: {2012: 1}
+        is_tax_unit_head: {2012: true}
+        employment_income: {2012: 46_238.40}
+      payer:
+        age: {2012: 39}
+        person_id: {2012: 2}
+        is_tax_unit_spouse: {2012: true}
+        taxable_private_pension_income: {2012: 2_400}
+        child_support_expense: {2012: 1_200}
+        alimony_expense: {2012: 2_400}
+        nh_ssp_alimony_is_verified: {2012: true}
+      child:
+        age: {2012: 10}
+        person_id: {2012: 3}
+        parent_1_id: {2012: 1}
+        parent_2_id: {2012: 2}
+        is_tax_unit_dependent: {2012: true}
+        is_blind: {2012: true}
+    marital_units:
+      parents: {members: [worker, payer]}
+      single: {members: [child]}
+    tax_units:
+      joint: {members: [worker, payer, child]}
+    households:
+      home: {members: [worker, payer, child], state_code: {2012: NH}}
+  output:
+    people:
+      child:
+        # April has no payer wages. (3,853.20 - 65) / 2 + 180 - 1,048 = 1,026.10.
+        # From May deduct (1,200 + 2,400) / 12 = 300 from combined wages.
+        # 1,026.10 - 300 / 2 = 876.10. Pension income remains 200.
+        nh_ssp_unearned_income_deemed_from_ineligible_parent:
+          2012-04: 1_026.10
+          2012-05: 876.10
+          2012-06: 876.10
+
+- name: NH floors each expense at zero before adding verified alimony
+  period: 2026-01
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      worker_a:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 6_780
+      payer_a:
+        person_id: 2
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: -0.12
+        alimony_expense: 2_400
+        nh_ssp_alimony_is_verified: true
+      child_a:
+        person_id: 3
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_b:
+        person_id: 4
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 6_780
+      payer_b:
+        person_id: 5
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: 0
+        alimony_expense: 2_400
+        nh_ssp_alimony_is_verified: true
+      child_b:
+        person_id: 6
+        age: 10
+        parent_1_id: 4
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_c:
+        person_id: 7
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 6_780
+      payer_c:
+        person_id: 8
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: 0.12
+        alimony_expense: 2_400
+        nh_ssp_alimony_is_verified: true
+      child_c:
+        person_id: 9
+        age: 10
+        parent_1_id: 7
+        parent_2_id: 8
+        is_tax_unit_dependent: true
+        is_blind: true
+    tax_units:
+      unit_a: {members: [worker_a, payer_a, child_a]}
+      unit_b: {members: [worker_b, payer_b, child_b]}
+      unit_c: {members: [worker_c, payer_c, child_c]}
+    marital_units:
+      parents_a: {members: [worker_a, payer_a]}
+      single_a: {members: [child_a]}
+      parents_b: {members: [worker_b, payer_b]}
+      single_b: {members: [child_b]}
+      parents_c: {members: [worker_c, payer_c]}
+      single_c: {members: [child_c]}
+    households:
+      home_a: {members: [worker_a, payer_a, child_a], state_code: NH}
+      home_b: {members: [worker_b, payer_b, child_b], state_code: NH}
+      home_c: {members: [worker_c, payer_c, child_c], state_code: NH}
+  output:
+    # Monthly wages 6,780 / 12 = 565, verified alimony 2,400 / 12 = 200.
+    # Pension 19,200 / 12 = 1,600 leaves 1,600 - 20 - 1,491 = 89.
+    # Child support -0.01 and 0 both leave 89 + (565 - 200 - 65) / 2 = 239.
+    # With 0.01, 89 + (565 - 200 - 0.01 - 65) / 2 = 238.995.
+    people:
+      child_a:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 239
+      child_b:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 239
+      child_c:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 238.995
+
+- name: One cent either side of the earned exclusion after pooling
+  period: 2026-01
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      worker_a:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 4_380
+      payer_a:
+        person_id: 2
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: 3_599.88
+      child_a:
+        person_id: 3
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_b:
+        person_id: 4
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 4_380
+      payer_b:
+        person_id: 5
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: 3_600
+      child_b:
+        person_id: 6
+        age: 10
+        parent_1_id: 4
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_c:
+        person_id: 7
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 4_380
+      payer_c:
+        person_id: 8
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: 3_600.12
+      child_c:
+        person_id: 9
+        age: 10
+        parent_1_id: 7
+        parent_2_id: 8
+        is_tax_unit_dependent: true
+        is_blind: true
+    tax_units:
+      unit_a: {members: [worker_a, payer_a, child_a]}
+      unit_b: {members: [worker_b, payer_b, child_b]}
+      unit_c: {members: [worker_c, payer_c, child_c]}
+    marital_units:
+      parents_a: {members: [worker_a, payer_a]}
+      single_a: {members: [child_a]}
+      parents_b: {members: [worker_b, payer_b]}
+      single_b: {members: [child_b]}
+      parents_c: {members: [worker_c, payer_c]}
+      single_c: {members: [child_c]}
+    households:
+      home_a: {members: [worker_a, payer_a, child_a], state_code: NH}
+      home_b: {members: [worker_b, payer_b, child_b], state_code: NH}
+      home_c: {members: [worker_c, payer_c, child_c], state_code: NH}
+  output:
+    # Wages 4,380 / 12 = 365. Pension leaves 1,600 - 20 - 1,491 = 89.
+    # Payments of 299.99, 300 and 300.01 leave 65.01, 65 and 64.99.
+    # Only the first exceeds 65. Add 0.01 / 2 = 0.005 to 89 for that child.
+    people:
+      child_a:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 89.005
+      child_b:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 89
+      child_c:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 89
+
+- name: Support at or above pooled wages leaves the full pension in the budget
+  period: 2026-01
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      worker_a:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 4_380
+      payer_a:
+        person_id: 2
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: 4_379.88
+      child_a:
+        person_id: 3
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_b:
+        person_id: 4
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 4_380
+      payer_b:
+        person_id: 5
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: 4_380
+      child_b:
+        person_id: 6
+        age: 10
+        parent_1_id: 4
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_c:
+        person_id: 7
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 4_380
+      payer_c:
+        person_id: 8
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 19_200
+        child_support_expense: 4_380.12
+      child_c:
+        person_id: 9
+        age: 10
+        parent_1_id: 7
+        parent_2_id: 8
+        is_tax_unit_dependent: true
+        is_blind: true
+    tax_units:
+      unit_a: {members: [worker_a, payer_a, child_a]}
+      unit_b: {members: [worker_b, payer_b, child_b]}
+      unit_c: {members: [worker_c, payer_c, child_c]}
+    marital_units:
+      parents_a: {members: [worker_a, payer_a]}
+      single_a: {members: [child_a]}
+      parents_b: {members: [worker_b, payer_b]}
+      single_b: {members: [child_b]}
+      parents_c: {members: [worker_c, payer_c]}
+      single_c: {members: [child_c]}
+    households:
+      home_a: {members: [worker_a, payer_a, child_a], state_code: NH}
+      home_b: {members: [worker_b, payer_b, child_b], state_code: NH}
+      home_c: {members: [worker_c, payer_c, child_c], state_code: NH}
+  output:
+    # Payments of 364.99, 365 and 365.01 against 365 of combined wages
+    # leave 0.01, 0 and 0 after the floor. The 65 exclusion covers all three.
+    # Each pension leaves 19,200 / 12 - 20 - 1,491 = 89, even above the cap.
+    people:
+      child_a:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 89
+      child_b:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 89
+      child_c:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 89
+
+- name: A cent of wages above the parental allowance leaves half a cent to deem
+  period: 2026-01
+  absolute_error_margin: 0.0005
+  input:
+    people:
+      worker_a:
+        person_id: 1
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 35_844
+      payer_a:
+        person_id: 2
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 2_400
+        child_support_expense: 3_599.88
+      child_a:
+        person_id: 3
+        age: 10
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_b:
+        person_id: 4
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 35_844
+      payer_b:
+        person_id: 5
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 2_400
+        child_support_expense: 3_600
+      child_b:
+        person_id: 6
+        age: 10
+        parent_1_id: 4
+        parent_2_id: 5
+        is_tax_unit_dependent: true
+        is_blind: true
+      worker_c:
+        person_id: 7
+        age: 40
+        is_tax_unit_head: true
+        employment_income: 35_844
+      payer_c:
+        person_id: 8
+        age: 39
+        is_tax_unit_spouse: true
+        taxable_private_pension_income: 2_400
+        child_support_expense: 3_600.12
+      child_c:
+        person_id: 9
+        age: 10
+        parent_1_id: 7
+        parent_2_id: 8
+        is_tax_unit_dependent: true
+        is_blind: true
+    tax_units:
+      unit_a: {members: [worker_a, payer_a, child_a]}
+      unit_b: {members: [worker_b, payer_b, child_b]}
+      unit_c: {members: [worker_c, payer_c, child_c]}
+    marital_units:
+      parents_a: {members: [worker_a, payer_a]}
+      single_a: {members: [child_a]}
+      parents_b: {members: [worker_b, payer_b]}
+      single_b: {members: [child_b]}
+      parents_c: {members: [worker_c, payer_c]}
+      single_c: {members: [child_c]}
+    households:
+      home_a: {members: [worker_a, payer_a, child_a], state_code: NH}
+      home_b: {members: [worker_b, payer_b, child_b], state_code: NH}
+      home_c: {members: [worker_c, payer_c, child_c], state_code: NH}
+  output:
+    # Wages 35,844 / 12 = 2,987. Pension 2,400 / 12 - 20 = 180 net.
+    # At 300 support, (2,987 - 300 - 65) / 2 + 180 - 1,491 = 0.
+    # At 299.99, add 0.01 / 2 = 0.005. At 300.01, floor -0.005 at zero.
+    people:
+      child_a:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 0.005
+      child_b:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 0
+      child_c:
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 0
+
+- name: An annual amount for one child leaves the other home's NH budget intact
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_parent:
+        age: 38
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+      first_child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_blind: true
+        ssi_unearned_income_deemed_from_ineligible_parent: {2026: 1_200}
+      second_parent:
+        age: 38
+        person_id: 3
+        is_tax_unit_head: true
+        employment_income: 46_238.40
+        child_support_expense: 3_600
+      second_child:
+        age: 10
+        person_id: 4
+        parent_1_id: 3
+        is_tax_unit_dependent: true
+        is_blind: true
+    marital_units:
+      adult_a: {members: [first_parent]}
+      minor_a: {members: [first_child]}
+      adult_b: {members: [second_parent]}
+      minor_b: {members: [second_child]}
+    tax_units:
+      unit_a: {members: [first_parent, first_child]}
+      unit_b: {members: [second_parent, second_child]}
+    households:
+      home_a: {members: [first_parent, first_child], state_code: NH}
+      home_b: {members: [second_parent, second_child], state_code: NH}
+  output:
+    # The first child uses 1,200 / 12 = 100. The second still gets
+    # (3,853.20 - 300 - 85) / 2 - 994 = 740.10. Neither parent gets a share.
+    nh_ssp_unearned_income_deemed_from_ineligible_parent: [0, 100, 0, 740.10]
+
+- name: Support above one wage reaches the other wage at the minimum grant
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      worker:
+        age: {2026: 40}
+        person_id: {2026: 1}
+        is_tax_unit_head: {2026: true}
+        employment_income: {2026: 45_036}
+      payer:
+        age: {2026: 39}
+        person_id: {2026: 2}
+        is_tax_unit_spouse: {2026: true}
+        employment_income: {2026: 1_200}
+        child_support_expense: {2026: 3_600}
+      child:
+        age: {2026: 10}
+        person_id: {2026: 3}
+        parent_1_id: {2026: 1}
+        parent_2_id: {2026: 2}
+        is_tax_unit_dependent: {2026: true}
+        is_blind: {2026: true}
+        # Hold SSI at three amounts to isolate the NH minimum payment.
+        ssi: {2026-01: 776.51, 2026-02: 776.50, 2026-03: 776.49}
+    marital_units:
+      parents: {members: [worker, payer]}
+      single: {members: [child]}
+    tax_units:
+      joint: {members: [worker, payer, child]}
+    households:
+      home: {members: [worker, payer, child], state_code: {2026: NH}}
+  output:
+    people:
+      child:
+        # Wages are 3,753 and 100. SSI removes only the payer's 100.
+        # (3,753 - 85) / 2 - 1,491 = 343. NH removes the whole 300.
+        # (3,853 - 300 - 85) / 2 - 1,491 = 243.
+        ssi_unearned_income_deemed_from_ineligible_parent_monthly: 343
+        nh_ssp_unearned_income_deemed_from_ineligible_parent: 243
+        # 1,008 - (243 + SSI - 13) = 778 - SSI = 1.49, 1.50 and 1.51.
+        # The nearest dollars are 1, 2 and 2. The minimum payable is 2.
+        nh_ssp:
+          2026-01: 0
+          2026-02: 2
+          2026-03: 2

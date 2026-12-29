@@ -1,0 +1,1169 @@
+# Richland County, $500 per month. Annual awards subtract 52 weekly fees.
+# $6 gives $5,688, $11 gives $5,428 and $20 gives $4,960.
+# Nine months at $17 or $11 give $3,837 or $4,071. Three months at
+# $20 give $1,240. Foster and protective cases pay no fee.
+# October 2026 DSS guidelines, p. 1. Limits are inclusive in annual cents.
+
+- name: Case 1, adult child outside the family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 34000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0:
+        age: 20
+        employment_income: 26000
+        weekly_hours_worked: 40
+        sc_ccap_is_outside_family: true
+    tax_units:
+      tax: {members: [parent, child]}
+      separate: {members: [member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 5688
+    sc_ccap_family_size:
+      2026-10: 2
+
+- name: Case 2, adult child with no entry.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 34000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0: {age: 20, employment_income: 26000, weekly_hours_worked: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+      separate: {members: [member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 3837
+
+- name: Case 3, all members explicitly included.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 34000
+        weekly_hours_worked: 40
+        sc_ccap_is_outside_family: false
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        sc_ccap_is_outside_family: false
+      member0:
+        age: 20
+        employment_income: 26000
+        weekly_hours_worked: 40
+        sc_ccap_is_outside_family: false
+    tax_units:
+      tax: {members: [parent, child]}
+      separate: {members: [member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 3837
+
+- name: Case 4, smaller family exceeds entrance limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 42000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0:
+        age: 20
+        employment_income: 18000
+        weekly_hours_worked: 40
+        sc_ccap_is_outside_family: true
+    tax_units:
+      tax: {members: [parent, child]}
+      separate: {members: [member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 4071
+
+- name: Case 5, grandmother outside the young mother’s family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 20, employment_income: 28000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0:
+        age: 48
+        employment_income: 30000
+        weekly_hours_worked: 40
+        sc_ccap_is_outside_family: true
+    tax_units:
+      tax: {members: [parent, child]}
+      separate: {members: [member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 6000
+
+- name: Case 6, business loss cannot offset wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 68000
+        weekly_hours_worked: 40
+        self_employment_income: -8000
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 0
+
+- name: Case 7, positive business income counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 50000
+        weekly_hours_worked: 40
+        self_employment_income: 8000
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 4960
+
+- name: Case 8, minor wages excluded at exit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0: {age: 16, is_tax_unit_dependent: true, employment_income: 3000}
+    tax_units:
+      tax: {members: [parent, child, member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 4960
+
+- name: Case 9, minor Social Security counts.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0: {age: 16, is_tax_unit_dependent: true, social_security: 3000}
+    tax_units:
+      tax: {members: [parent, child, member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 1240
+
+- name: Case 10, teen tax head wages count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 17, employment_income: 68000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 0
+
+- name: Case 11, minor wages excluded at entrance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 48500, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0: {age: 16, is_tax_unit_dependent: true, employment_income: 1500}
+    tax_units:
+      tax: {members: [parent, child, member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap:
+      2026-10: 452.33
+
+- name: Case 12, wages of 37820 plus support at entrance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 37820
+        weekly_hours_worked: 40
+        child_support_received: 2000
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 5428
+
+- name: Case 13, wages of 37820.01 plus support at entrance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 37820.01
+        weekly_hours_worked: 40
+        child_support_received: 2000
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 4071
+
+- name: Case 14, six members with wages of 119459.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 119459, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0: {age: 13, is_tax_unit_dependent: true}
+      member1: {age: 14, is_tax_unit_dependent: true}
+      member2: {age: 15, is_tax_unit_dependent: true}
+      member3: {age: 16, is_tax_unit_dependent: true}
+    tax_units:
+      tax: {members: [parent, child, member0, member1, member2, member3]}
+    spm_units:
+      unit:
+        members: [parent, child, member0, member1, member2, member3]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child, member0, member1, member2, member3]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 1240
+
+- name: Case 15, six members with wages of 119459.01.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 119459.01, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0: {age: 13, is_tax_unit_dependent: true}
+      member1: {age: 14, is_tax_unit_dependent: true}
+      member2: {age: 15, is_tax_unit_dependent: true}
+      member3: {age: 16, is_tax_unit_dependent: true}
+    tax_units:
+      tax: {members: [parent, child, member0, member1, member2, member3]}
+    spm_units:
+      unit:
+        members: [parent, child, member0, member1, member2, member3]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child, member0, member1, member2, member3]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 0
+
+- name: Case 16, foster pension at entrance.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 25000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        is_in_foster_care:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        pension_income: 35000
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 0
+
+- name: Case 17, foster pension at renewal.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 25000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        is_in_foster_care:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        pension_income: 35000
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 1500
+
+- name: Case 18, foster child without income all year.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 75000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        is_in_foster_care:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 6000
+
+- name: Case 19, foster care from October below family exit limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        is_in_foster_care:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 1500
+
+- name: Case 20, foster care from October above family exit limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 75000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        is_in_foster_care:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 1500
+
+- name: Case 21, mixed care keeps family test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 90000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        is_in_foster_care:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+      member0: {age: 6, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child, member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 0
+
+- name: Case 22, income tested protective category.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        receives_or_needs_protective_services: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        sc_ccap_protective_category: INCOME_TESTED
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 0
+    sc_ccap_copay:
+      2026-10: 0
+
+- name: Case 23, unspecified protective category.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        receives_or_needs_protective_services: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 1500
+
+- name: Case 24, open treatment case.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 75000, weekly_hours_worked: 40}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        receives_or_needs_protective_services: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+        sc_ccap_protective_category: NO_INCOME_TEST
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 6000
+
+- name: Case 25, category alone has no effect.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 75000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_protective_category: NO_INCOME_TEST
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 0
+
+- name: Case 26, ordinary continuing family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap:
+      2026-09: 0
+      2026-10: 413.33
+
+- name: Case 27, new family with status entered.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 60000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_is_new_applicant:
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 0
+
+- name: Case 28, secondary student earnings excluded.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 72000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0:
+        age: 18
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        employment_income: 3000
+    tax_units:
+      tax: {members: [parent, child, member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 4960
+
+- name: Case 29, outside adult need not work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 34000, weekly_hours_worked: 40}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      member0: {age: 52, sc_ccap_is_outside_family: true}
+    tax_units:
+      tax: {members: [parent, child]}
+      separate: {members: [member0]}
+    spm_units:
+      unit:
+        members: [parent, child, member0]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [parent, child, member0]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 5688
+
+- name: Case 30, loss with wages just over exit limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 62000
+        weekly_hours_worked: 40
+        self_employment_income: -8000
+      child: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 0
+
+- name: Only the first family excludes an adult and enters a protective category.
+  period: 2026
+  input:
+    people:
+      a: {age: 35, employment_income: 75000, weekly_hours_worked: 40}
+      b:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        receives_or_needs_protective_services: true
+      c: {age: 20, sc_ccap_is_outside_family: true}
+      d: {age: 35, employment_income: 75000, weekly_hours_worked: 40}
+      e:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        receives_or_needs_protective_services: true
+    tax_units:
+      one: {members: [a, b]}
+      adult: {members: [c]}
+      two: {members: [d, e]}
+    spm_units:
+      first:
+        members: [a, b, c]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+        sc_ccap_protective_category: NO_INCOME_TEST
+      second: {members: [d, e], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      first: {members: [a, b, c], state_code: SC, county: RICHLAND_COUNTY_SC}
+      second: {members: [d, e], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap_family_size:
+      2026-10: [2, 2]
+    sc_ccap: [6000, 0]
+
+- name: Monthly amounts are rounded to cents before annualizing.
+  period: 2026
+  input:
+    state_code: SC
+    spm_unit_size: 2
+    sc_ccap_is_new_applicant:
+      2026-10: true
+      2026-11: true
+    sc_ccap_countable_income:
+      2026-10: 3318.334
+      2026-11: 3318.34
+  output:
+    sc_ccap_income_eligible:
+      2026-10: true
+      2026-11: false
+
+- name: Business netting and the rental loss floor begin in January 2025.
+  period: 2025
+  input:
+    state_code:
+      2024: SC
+      2025: SC
+    age:
+      2024: 40
+      2025: 41
+    employment_income:
+      2024: 12000
+      2025: 12000
+    self_employment_income:
+      2024: -6000
+      2025: -6000
+    farm_operations_income:
+      2024: 3000
+      2025: 3000
+    rental_income:
+      2024: -12000
+      2025: -12000
+  output:
+    sc_ccap_countable_income:
+      2024-12: -250
+      2025-01: 0
+
+- name: Without reported care the foster child faces the one-person entrance limit.
+  period: 2026
+  input:
+    state_code: SC
+    age: 4
+    is_tax_unit_dependent: true
+    is_in_foster_care:
+      2026-10: true
+      2026-11: true
+    pension_income: 30450.01
+    sc_ccap_is_new_applicant:
+      2026-10: true
+      2026-11: false
+  output:
+    sc_ccap_child_income_eligible:
+      2026-10: false
+      2026-11: true
+
+# 85% of the median income for one person is $3,616 a month until
+# September 2025 and $3,777 from October 2025 (DSS income standards, p. 1).
+- name: A foster child passes from October 2025, when the limit rises.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        pension_income: 45323.55
+        is_in_foster_care:
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    # 45,323.55 / 12 = $3,776.96 a month.
+    sc_ccap_child_income_eligible:
+      2025-09: [false, false]
+      2025-10: [false, true]
+    sc_ccap: 1500
+
+- name: A foster child at the January 2025 limit passes all year.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        pension_income: 43392
+        is_in_foster_care:
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 6000
+
+- name: A foster child above both 2025 limits gets nothing.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 12000, weekly_hours_worked: 20}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        pension_income: 45336
+        is_in_foster_care:
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+    tax_units:
+      tax: {members: [parent, child]}
+    spm_units:
+      unit: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      home: {members: [parent, child], state_code: SC, county: RICHLAND_COUNTY_SC}
+  output:
+    sc_ccap: 0
+
+# The grandparent is the only tax head. Once outside the family, the
+# young parent takes the work test.
+- name: A pupil of 18 on the return of a grandparent outside the family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 40
+        employment_income: 25000
+        weekly_hours_worked: 40
+        person_id: 1
+        is_full_time_student: false
+        sc_ccap_is_outside_family: true
+      parent:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income: 3800
+        weekly_hours_worked: 10
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+        is_full_time_student: true
+        is_in_secondary_school: true
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        person_id: 3
+        parent_1_id: 2
+        is_full_time_student: false
+    tax_units:
+      tax: {members: [grandparent, parent, child]}
+    spm_units:
+      unit:
+        members: [grandparent, parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [grandparent, parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_activity_eligible:
+      2026-01: true
+    sc_ccap_family_size:
+      2026-01: 2
+    sc_ccap: 6000
+
+- name: The same pupil without an entry for the grandparent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 40
+        employment_income: 25000
+        weekly_hours_worked: 40
+        person_id: 1
+        is_full_time_student: false
+      parent:
+        age: 18
+        is_tax_unit_dependent: true
+        employment_income: 3800
+        weekly_hours_worked: 10
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+        is_full_time_student: true
+        is_in_secondary_school: true
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        person_id: 3
+        parent_1_id: 2
+        is_full_time_student: false
+    tax_units:
+      tax: {members: [grandparent, parent, child]}
+    spm_units:
+      unit:
+        members: [grandparent, parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [grandparent, parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_family_size:
+      2026-01: 3
+    sc_ccap: 6000
+
+- name: A parent of 19 on that return with 10 hours of work fails the test.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 45
+        employment_income: 30000
+        weekly_hours_worked: 40
+        person_id: 1
+        is_full_time_student: false
+        sc_ccap_is_outside_family: true
+      parent:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 8000
+        weekly_hours_worked: 10
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+        is_full_time_student: false
+        is_in_secondary_school: false
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        person_id: 3
+        parent_1_id: 2
+        is_full_time_student: false
+    tax_units:
+      tax: {members: [grandparent, parent, child]}
+    spm_units:
+      unit:
+        members: [grandparent, parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [grandparent, parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap_activity_eligible:
+      2026-01: false
+    sc_ccap: 0
+
+- name: A parent of 19 on that return with 15 hours of work passes.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent:
+        age: 45
+        employment_income: 30000
+        weekly_hours_worked: 40
+        person_id: 1
+        is_full_time_student: false
+        sc_ccap_is_outside_family: true
+      parent:
+        age: 19
+        is_tax_unit_dependent: true
+        employment_income: 8000
+        weekly_hours_worked: 15
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+        is_full_time_student: false
+        is_in_secondary_school: false
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        person_id: 3
+        parent_1_id: 2
+        is_full_time_student: false
+    tax_units:
+      tax: {members: [grandparent, parent, child]}
+    spm_units:
+      unit:
+        members: [grandparent, parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 6000
+    households:
+      home:
+        members: [grandparent, parent, child]
+        state_code: SC
+        county: RICHLAND_COUNTY_SC
+  output:
+    sc_ccap: 6000
+
+# Other states have no South Carolina family size, and the fee scale has none for zero.
+- name: A home in Georgia beside one in South Carolina.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, employment_income: 40000, weekly_hours_worked: 40}
+      b: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      c: {age: 35, employment_income: 40000, weekly_hours_worked: 40}
+      d: {age: 4, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+    tax_units:
+      one: {members: [a, b]}
+      two: {members: [c, d]}
+    spm_units:
+      first: {members: [a, b], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      second: {members: [c, d], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      first: {members: [a, b], state_code: SC, county: RICHLAND_COUNTY_SC}
+      second: {members: [c, d], state_code: GA}
+  output:
+    sc_ccap: [5428, 0]
