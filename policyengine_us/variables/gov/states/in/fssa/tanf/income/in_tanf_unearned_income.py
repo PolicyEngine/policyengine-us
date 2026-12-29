@@ -66,6 +66,15 @@ class in_tanf_unearned_income(Variable):
         head = person.tax_unit.max(
             where(person("is_tax_unit_head", year), row, -1)
         ).astype(int)
+        # A default tax unit can span several homes. Its head and inferred
+        # dependents are not reliable parent roles in another home.
+        oldest = person.spm_unit.max(age)
+        local = person.spm_unit.max(where((age == oldest) & ~minor, row, -1)).astype(
+            int
+        )
+        missing_head = (head < 0) | (unit[head] != unit)
+        head = where(missing_head, local, head)
+        shared_return = person.tax_unit.min(unit) != person.tax_unit.max(unit)
         reported = person.spm_unit.max(where(parent, row, -1)).astype(int)
         one_parent = person.spm_unit.sum(parent) == 1
         anchor = where(first >= 0, first, second)
@@ -104,7 +113,7 @@ class in_tanf_unearned_income(Variable):
             & ~minor
             & ~parent
             & (linked == 0)
-            & ~person("is_tax_unit_dependent", year)
+            & (missing_head | shared_return | ~person("is_tax_unit_dependent", year))
             & ~person("claimed_as_dependent_on_another_return", year)
         )
         # FSSA 3450.45.05: a spouse of a participating parent. In the

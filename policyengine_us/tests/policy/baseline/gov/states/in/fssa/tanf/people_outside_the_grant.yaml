@@ -1012,3 +1012,153 @@
   output:
     # One caretaker gets $248. A participating sibling gives a regular two-person grant of $409.
     in_tanf: [248, 409, 0, 0]
+
+- name: Excluded mother alone without tax records
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    spm_units:
+      family0: {members: [mother, child, sibling]}
+    households:
+      family0: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $2,000 less $90 and $248 leaves more than the children's $409 grant.
+    in_tanf: 0
+
+- name: Excluded mother beside an older parent without tax records
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child0: {age: {2026: 5}}
+      sibling0: {age: {2026: 8}}
+      adult1: {age: {2026: 50}}
+      young1: {age: {2026: 6}}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      adult1: {members: [adult1]}
+      young1: {members: [young1]}
+    spm_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    households:
+      family0: {members: [mother0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [adult1, young1], state_code: {2026: IN}}
+  output:
+    # $2,000 less $90 and $248 leaves more than the children's $409 grant.
+    in_tanf: [0, 409]
+
+- name: Excluded mother alone with separate tax records
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family0: {members: [mother, child, sibling]}
+    spm_units:
+      family0: {members: [mother, child, sibling]}
+    households:
+      family0: {members: [mother, child, sibling], state_code: {2026: IN}}
+  output:
+    # $2,000 less $90 and $248 leaves more than the children's $409 grant.
+    in_tanf: 0
+
+- name: Excluded mother beside an older parent with separate tax records
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2000}
+      child0: {age: {2026: 5}}
+      sibling0: {age: {2026: 8}}
+      adult1: {age: {2026: 50}}
+      young1: {age: {2026: 6}}
+    marital_units:
+      mother0: {members: [mother0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      adult1: {members: [adult1]}
+      young1: {members: [young1]}
+    tax_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    spm_units:
+      family0: {members: [mother0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    households:
+      family0: {members: [mother0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [adult1, young1], state_code: {2026: IN}}
+  output:
+    # $2,000 less $90 and $248 leaves more than the children's $409 grant.
+    in_tanf: [0, 409]
+
+- name: Couple alone without an entered tax head
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {age: {2026: 32}}
+      father: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2500}
+      child: {age: {2026: 5}}
+      sibling: {age: {2026: 8}}
+    marital_units:
+      mother: {members: [mother, father]}
+      child: {members: [child]}
+      sibling: {members: [sibling]}
+    tax_units:
+      family0: {members: [mother, father, child, sibling]}
+    spm_units:
+      family0: {members: [mother, father, child, sibling]}
+    households:
+      family0: {members: [mother, father, child, sibling], state_code: {2026: IN}}
+  output:
+    # The excluded spouse's wages exhaust the $513 grant.
+    in_tanf: 0
+
+- name: Couple beside a family that supplies a tax head
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother0: {age: {2026: 32}}
+      father0: {age: {2026: 34}, immigration_status: {2026: UNDOCUMENTED}, tanf_gross_earned_income: 2500}
+      child0: {age: {2026: 5}}
+      sibling0: {age: {2026: 8}}
+      adult1: {age: {2026: 50}, is_tax_unit_head: {2026: true}}
+      young1: {age: {2026: 6}}
+    marital_units:
+      mother0: {members: [mother0, father0]}
+      child0: {members: [child0]}
+      sibling0: {members: [sibling0]}
+      adult1: {members: [adult1]}
+      young1: {members: [young1]}
+    tax_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    spm_units:
+      family0: {members: [mother0, father0, child0, sibling0]}
+      family1: {members: [adult1, young1]}
+    households:
+      family0: {members: [mother0, father0, child0, sibling0], state_code: {2026: IN}}
+      family1: {members: [adult1, young1], state_code: {2026: IN}}
+  output:
+    # The excluded spouse's wages still exhaust the $513 grant.
+    in_tanf: [0, 409]
