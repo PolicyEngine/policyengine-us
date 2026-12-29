@@ -15,6 +15,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 # births were to mothers under 15:
 # https://www.cdc.gov/nchs/data/nvsr/nvsr74/nvsr74-1.pdf#page=16
 PARENT_AGE_GAP = 15
+# Above the highest age of a dependent child, a student of 18.
+CHILD_AGE_LIMIT = 19
 
 
 def dc_tanf_receives_ssi(person, period):
@@ -25,9 +27,28 @@ def dc_tanf_receives_ssi(person, period):
 def dc_tanf_unrelated_dependent(person, period):
     # D.C. Code § 4-205.15(a), (d) excludes unrelated dependents even
     # when they do not qualify for General Assistance for Children.
-    return person("is_tax_unit_dependent", period) & ~person(
+    year = period.this_year
+    claimed = person("is_tax_unit_dependent", period) & ~person(
         "is_related_to_head_or_spouse", period
     )
+    if not claimed.any():
+        return claimed
+    # (a)(1) keeps both parents of a related child in the unit, also when one
+    # parent claims the other. A child count above the number of claimed,
+    # unrelated people of a child's age shows such a parent too.
+    age = person("age", year)
+    child = ~claimed & (age < CHILD_AGE_LIMIT)
+    own_related = np.zeros(person.count, dtype=bool)
+    unrelated_children = np.zeros(person.count)
+    for member in group_member_indices(person.spm_unit):
+        younger = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+        own_related |= younger & child[member]
+        unrelated_children += younger & claimed[member]
+    count = person("own_children_in_household", year)
+    parent = (linked_child_count(person, year, child) > 0) | (
+        own_related & (count > unrelated_children)
+    )
+    return claimed & ~parent
 
 
 def dc_tanf_earlier_sanction_rate(parameters, period):

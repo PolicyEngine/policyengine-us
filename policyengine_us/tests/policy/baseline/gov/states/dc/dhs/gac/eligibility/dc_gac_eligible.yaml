@@ -522,13 +522,13 @@
   output:
     dc_gac_resources_eligible: {2014-09: false, 2014-10: true, 2015-09: true, 2015-10: true}
 
-- name: The first inflation increase for a child receiving SSI
+- name: The first inflation increase for a child receiving disability benefits
   # $3,000 × 225.722 / 208.352 rounds down to $3,250 in October 2011.
   # $3,250 exceeds September's $3,000 limit and equals October's limit.
   period: 2011-10
   input:
     state_code: {2011: DC}
-    receives_ssi: {2011-09: true, 2011-10: true}
+    social_security_disability: {2011: 1_200}
     dc_gac_eligible_child: {2011-09: true, 2011-10: true}
     bank_account_assets: {2011: 3_250}
   output:
