@@ -9,10 +9,10 @@ class sd_tanf_eligible(Variable):
     documentation = (
         "South Dakota requires a dependent child. The model checks age and "
         "full-time secondary enrollment, but does not test for lack of parental "
-        "support or parental unemployment. A pupil of 18 needs two entries, "
-        "is_in_secondary_school and is_full_time_student, because the model takes "
-        "only ages 5 to 17 as full-time pupils. One entry of is_full_time_student "
-        "sets everybody without an entry to false, so enter it for each person."
+        "support or parental unemployment. For a pupil of 18, enter "
+        "is_in_secondary_school. The model assumes full-time attendance unless "
+        "is_full_time_student is false. One entry of is_full_time_student sets "
+        "everybody without an entry to false, so enter it for each person."
     )
     reference = (
         "https://sdlegislature.gov/api/Statutes/28-7A-2.html",

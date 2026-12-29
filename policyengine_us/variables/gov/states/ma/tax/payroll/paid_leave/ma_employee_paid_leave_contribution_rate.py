@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
 
-MONTHS_IN_QUARTER = 3
-
 
 class ma_employee_paid_leave_contribution_rate(Variable):
     value_type = float
@@ -12,10 +10,8 @@ class ma_employee_paid_leave_contribution_rate(Variable):
         "Leave contribution that the employer may withhold from wages: the "
         "employee share of the family leave rate plus the employee share of "
         "the medical leave rate (M.G.L. c. 175M s. 6(c)-(e)). Contributions "
-        "began October 1, 2019, so the annual rate averages the rates in "
-        "effect at the start of each calendar quarter, assuming wages accrue "
-        "evenly over the year. Every rate change so far began a quarter, so "
-        "this equals the average over all twelve months."
+        "began October 1, 2019. The annual rate averages all twelve monthly "
+        "rates, including inactive months, assuming evenly earned wages."
     )
     definition_period = YEAR
     unit = "/1"
@@ -27,12 +23,12 @@ class ma_employee_paid_leave_contribution_rate(Variable):
     )
 
     def formula(person, period, parameters):
-        quarter_starts = period.get_subperiods(MONTH)[::MONTHS_IN_QUARTER]
+        months = period.get_subperiods(MONTH)
         total = 0
-        for quarter_start in quarter_starts:
-            p = parameters(quarter_start).gov.states.ma.tax.payroll.paid_leave
+        for month in months:
+            p = parameters(month).gov.states.ma.tax.payroll.paid_leave
             total = total + (
                 p.family_rate * p.family_employee_share
                 + p.medical_rate * p.medical_employee_share
             )
-        return total / len(quarter_starts)
+        return total / len(months)

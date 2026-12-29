@@ -1,0 +1,1 @@
+Fixed California’s CalEITC final phaseout for 2022 through 2025 to use the $50 table bands for whole-dollar earnings and AGI. A 2025 filer with three qualifying children and $32,800 of wages now receives $5 instead of $3.68.

@@ -766,3 +766,251 @@
   output:
     # ($1,908 - ($800 - $90)) x $821 / $1,908 = $515.49.
     ak_atap: 515.49
+
+- name: Twelve paid earnings months preserve the later rate during a three-month break
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: &parent_age {2025: 35, 2026: 35}
+        employment_income_before_lsr: {2025: 24_696, 2026: 24_696}
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: &short_break
+          2025-01: true
+          2025-02: true
+          2025-03: true
+          2025-04: true
+          2025-05: true
+          2025-06: true
+          2025-07: true
+          2025-08: true
+          2025-09: true
+          2025-10: true
+          2025-11: true
+          2025-12: true
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households: *ak_home
+  output:
+    # ($2,058 - $150) x 75% = $1,431. Annual grant = 12 x $477 x 821 / 1,908.
+    ak_atap_countable_earned_income: {2026-01: 1_431}
+    ak_atap: 2_463
+
+- name: Earnings at the applicant need cutoff during a three-month break
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult:
+        age: *parent_age
+        employment_income_before_lsr: {2025: 23_976, 2026: 23_976}
+      child: *school_child
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: *short_break}
+    households: *ak_home
+  output:
+    # ($1,998 - $150) x 75% = $1,386. Annual grant = 12 x $522 x 821 / 1,908.
+    ak_atap_countable_earned_income: {2026-03: 1_386}
+    ak_atap: 2_695.36
+
+- name: Only the worker with twelve qualifying months keeps the later rate during the break
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      adult: &steady_worker
+        age: *parent_age
+        employment_income_before_lsr: {2025: 9_600, 2026: 9_600}
+      child: *school_child
+      other: *steady_worker
+      dependent: *school_child
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: *short_break}
+      second:
+        members: [other, dependent]
+        receives_tanf: {<<: *short_break, 2025-01: false}
+    tax_units:
+      first: {members: [adult, child]}
+      second: {members: [other, dependent]}
+    households:
+      <<: *ak_home
+      second: {members: [other, dependent], state_code: {2025: AK, 2026: AK}}
+  output:
+    # $650 x 75% vs $800 - $90. The second worker reaches 12 months after April.
+    ak_atap_countable_earned_income: {2026-01: [487.50, 710]}
+    ak_atap:
+      2026-01: [611.23, 515.49]
+      # Second grant uses deficits of $1,198 x 3, $1,472.50 x 1 and $1,420.50 x 8.
+      2026: [7_334.78, 7_069.94]
+
+- name: Four full unpaid months end recent receipt even with established history
+  period: 2026-05
+  input:
+    people:
+      adult: *steady_worker
+      child: *school_child
+    spm_units:
+      unit:
+        members: [adult, child]
+        receives_tanf: {<<: *short_break, 2026-04: false, 2026-05: false}
+    households: *ak_home
+  output:
+    ak_atap_countable_earned_income: 710
+
+- name: An explicit zero takes precedence over twelve months of earnings during a break
+  period: 2026-01
+  input:
+    people:
+      adult: {<<: *steady_worker, ak_atap_prior_earnings_months: {2026-01: 0}}
+      child: *school_child
+    spm_units:
+      unit: {members: [adult, child], receives_tanf: *short_break}
+    households: *ak_home
+  output:
+    # ($800 - $150) x 67%.
+    ak_atap_countable_earned_income: 435.50
+
+- name: An undocumented parent's documented support affects only that family
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: &citizen_parent {age: 35, person_id: 1, immigration_status: CITIZEN}
+      spouse:
+        <<: &excluded_parent
+          age: 33
+          person_id: 2
+          immigration_status: UNDOCUMENTED
+          employment_income_before_lsr: 9_600
+        ak_atap_own_support: 589
+      child: &linked_child {age: 8, parent_1_id: 1, parent_2_id: 2, immigration_status: CITIZEN}
+      parent2: *citizen_parent
+      spouse2: *excluded_parent
+      child2: *linked_child
+      parent3: *citizen_parent
+      spouse3: {<<: *excluded_parent, ak_atap_own_support: {2026: -1}}
+      child3: *linked_child
+    spm_units:
+      first: &enrolled_family {members: [parent, spouse, child], is_tanf_enrolled: true}
+      second: {members: [parent2, spouse2, child2], is_tanf_enrolled: true}
+      third: {members: [parent3, spouse3, child3], is_tanf_enrolled: true}
+    tax_units:
+      first: &family_members {members: [parent, spouse, child]}
+      second: &second_members {members: [parent2, spouse2, child2]}
+      third: &third_members {members: [parent3, spouse3, child3]}
+    households:
+      first: &family_home {<<: *family_members, state_code: AK}
+      second: {<<: *second_members, state_code: AK}
+      third: {<<: *third_members, state_code: AK}
+  output:
+    # $800 - $90 - $589 = $121. Unknown allowances leave $710.
+    # Annual grants use 12 x ($1,787 or $1,198) x 821 / 1,908.
+    ak_atap_countable_earned_income: {2026-01: [121, 710, 710]}
+    ak_atap: [9_227.21, 6_185.90, 6_185.90]
+
+- name: An excluded stepparent retains documented support after the work deduction
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: *citizen_parent
+      spouse: &excluded_step
+        age: 33
+        person_id: 2
+        employment_income_before_lsr: 9_600
+        ak_atap_work_incentive_eligible_person: false
+        ak_atap_own_support: 589
+      child: &stepchild {age: 8, parent_1_id: 1, immigration_status: CITIZEN}
+    spm_units:
+      unit: *enrolled_family
+    households:
+      home: *family_home
+  output:
+    # 12 x ($1,908 - $121) x 821 / 1,908.
+    ak_atap_countable_earned_income: {2026-01: 121}
+    ak_atap: 9_227.21
+
+- name: The qualified parent's incentive and the excluded spouse's support apply separately
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: &working_parent {<<: *citizen_parent, employment_income_before_lsr: 9_600}
+      spouse: *excluded_step
+      child: *stepchild
+    spm_units:
+      unit: *enrolled_family
+    households:
+      home: *family_home
+  output:
+    # $650 x 67% + $121 = $556.50. Grant = 12 x $1,351.50 x 821 / 1,908.
+    ak_atap_countable_earned_income: {2026-01: 556.50}
+    ak_atap: 6_978.50
+
+- name: Support cannot exceed the spouse's remaining pay or offset the parent's pay
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: *citizen_parent
+      spouse: &low_pay {<<: *excluded_step, employment_income_before_lsr: 7_200}
+      child: *stepchild
+      parent2: *working_parent
+      spouse2: *low_pay
+      child2: *stepchild
+    spm_units:
+      first: *enrolled_family
+      second: {members: [parent2, spouse2, child2], is_tanf_enrolled: true}
+    tax_units:
+      first: *family_members
+      second: *second_members
+    households:
+      first: *family_home
+      second: {<<: *second_members, state_code: AK}
+  output:
+    # max($600 - $90 - $589, 0) = $0. Only the second parent earns $800.
+    ak_atap_countable_earned_income: {2026-01: [0, 435.50]}
+    ak_atap: [9_852, 7_603.29]
+
+- name: A sole disqualified parent keeps the work deduction alone
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      spouse: {<<: *excluded_parent, ak_atap_own_support: 589}
+      child: {age: 8, parent_1_id: 2, immigration_status: CITIZEN}
+    spm_units:
+      unit: {members: [spouse, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [spouse, child], state_code: AK}
+  output:
+    # 12 x ($1,908 - $710) x 821 / 1,908.
+    ak_atap: 6_185.90
+
+- name: An excluded grandparent supporting a parent in the home gets no spouse allowance
+  period: 2026
+  input:
+    people:
+      parent: {<<: *citizen_parent, parent_1_id: 2}
+      grandparent: {<<: *excluded_step, age: 60}
+      child: *stepchild
+    spm_units:
+      unit: {members: [parent, grandparent, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, grandparent, child], state_code: AK}
+  output:
+    ak_atap_countable_earned_income: {2026-01: 710}
