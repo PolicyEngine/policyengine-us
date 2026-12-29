@@ -1,0 +1,34 @@
+- name: Only the SLMB month without full Medicaid generates separate spending.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 67
+    medicare_enrolled: true
+    base_part_b_premium: 2_434.80
+    msp_category: {2026-01: SLMB, 2026-02: SLMB, 2026: NONE}
+    medicaid_enrolled: true
+    medicaid_category_monthly: {2026-01: MEDICALLY_NEEDY, 2026-02: NONE}
+  output:
+    # California and the federal government split February's $202.90 premium.
+    msp_cost: 202.90
+    msp_federal_cost: 101.45
+    msp_state_cost: 101.45
+
+- name: Medicaid eligibility without enrollment leaves QMB spending intact.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 67
+    medicare_enrolled: true
+    base_part_a_premium: 0
+    base_part_b_premium: 2_434.80
+    msp_category: QMB
+    medicaid_enrolled: false
+    medicaid_covered_in_month_if_enrolled: true
+  output:
+    # QMB covers the Part B premium and 20 percent of $18,983 in spending.
+    msp_cost: 6_231.40
+    msp_federal_cost: 3_115.70
+    msp_state_cost: 3_115.70
