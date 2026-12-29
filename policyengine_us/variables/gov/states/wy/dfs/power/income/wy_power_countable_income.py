@@ -30,14 +30,18 @@ class wy_power_countable_income(Variable):
         person = spm_unit.members
         child = _dependent_child(person, period, parameters)
         ssi = _receives_ssi(person, period)
-        for_member = spm_unit.any(child & member) & ~spm_unit.any(child & ssi)
-        recipient = (person("age_in_month", period) >= 18) & ssi & ~member
+        likely = spm_unit.project(~spm_unit.any(child & ssi)) & (
+            person("age_in_month", period) >= 18
+        )
+        # An answer that names a member settles whom the payment supports.
         beneficiary = person("wy_power_child_support_beneficiary", period)
+        named = beneficiary == beneficiary.possible_values.MEMBER
         nonmember = beneficiary == beneficiary.possible_values.NONMEMBER
         excluded = nonmember & _grown_child_with_other_adult(person, period, parameters)
+        counted = (named | likely) & ssi & ~member & ~excluded
         support = person("child_support_received", period)
         return (
             earned
             + spm_unit.sum(unearned * member)
-            + for_member * spm_unit.sum(support * (recipient & ~excluded))
+            + spm_unit.any(child & member) * spm_unit.sum(support * counted)
         )

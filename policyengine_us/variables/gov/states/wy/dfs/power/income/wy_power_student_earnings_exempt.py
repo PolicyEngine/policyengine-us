@@ -43,13 +43,22 @@ class wy_power_student_earnings_exempt(Variable):
         age = person("age_in_month", period)
         lives_with_adult = person.spm_unit.any(age >= 18)
         full_time = person("is_full_time_student", year)
-        entered = _entered(person, "is_full_time_student", year) | _entered(
-            person, "is_in_k12_school", year
+        # The person's own entry decides, the one on full-time status first.
+        # Another person's entry turns the yearly default off for everybody.
+        in_school = person("is_in_k12_school", year) | person(
+            "is_full_time_college_student", year
         )
         # The default for the year stops at a yearly age of 18. Take the months
-        # before the birthday in, from the same starting age. Another person's
-        # entry turns the yearly default off for everybody.
-        full_time = full_time | (~entered & (age >= 5))
+        # before the birthday in, from the same starting age.
+        full_time = where(
+            _entered(person, "is_full_time_student", year),
+            full_time,
+            where(
+                _entered(person, "is_in_k12_school", year),
+                in_school,
+                full_time | (age >= 5),
+            ),
+        )
         return (
             (age < 18)
             & full_time

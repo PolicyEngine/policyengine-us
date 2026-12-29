@@ -21,7 +21,9 @@ class wy_power_child_support_beneficiary(Variable):
         "A grown child on SSI living with another adult caretaker can receive "
         "support for themselves or a younger sibling. On that recipient enter "
         "NONMEMBER only if all support that month is for nonmembers. "
-        "MEMBER and the default NOT_STATED keep the usual recipient rule. "
+        "Enter MEMBER if a person on SSI receives it for a member. The support "
+        "then counts whatever that person's age, also with another child on SSI. "
+        "The default NOT_STATED keeps the usual recipient rule. "
         "Record each payment on just one person."
     )
     reference = (
