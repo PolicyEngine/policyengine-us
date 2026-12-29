@@ -1,4 +1,4 @@
-description: Oklahoma provides a special exemption for those with federal AGI below this amount.
+description: Oklahoma limits the special exemption to filers whose federal adjusted gross income, minus taxable Roth conversions by nondependents, is at or below this amount for their filing status.
 metadata:
   propagate_metadata_to_children: true
   label: Oklahoma special exemption federal AGI limit

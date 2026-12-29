@@ -16,13 +16,15 @@
     rent: 14_000
     la_general_relief_rent_contribution: 200
   output:
-    la_general_relief_housing_subsidy: 1_150
+    # One participant. Add the supplied $200 to the $475 allowance.
+    la_general_relief_housing_subsidy: 675
 
 - name: Capped at rent  
   period: 2022-01
   input:
     is_married: true
     la_general_relief_housing_subsidy_eligible: true
+    # One participant. Rent of $575 caps the $475 + $200 payment.
     rent: 6_900
     la_general_relief_rent_contribution: 200
   output:
@@ -287,3 +289,30 @@
     la_general_relief_rent_contribution: 150
     # Cash GR = 221 - 150 = 71; use the same supplied contribution.
     la_general_relief: 71
+
+- name: Separate returns in one marital unit share the couple housing schedule
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      couple_a: {age: {2026: 40}, rent: {2026: 13800}}
+      couple_b: {age: {2026: 40}}
+    families:
+      couple: {members: [couple_a, couple_b]}
+    tax_units:
+      couple_a: {members: [couple_a]}
+      couple_b: {members: [couple_b]}
+    marital_units:
+      couple: {members: [couple_a, couple_b]}
+    spm_units:
+      couple: {members: [couple_a, couple_b], la_general_relief_housing_subsidy_program_eligible: {2026: true}}
+    households:
+      couple: {members: [couple_a, couple_b], in_la: {2026: true}, state_code: {2026: CA}, is_homeless: {2026: true}}
+  output:
+    # DPSS 46-103 and PA 6182 items 2–3. The highest rent for a couple is $1,150. Pay min($1,150, $950 + $200) and retain $375 minus $200.
+    la_general_relief_base_amount: 375
+    la_general_relief_housing_subsidy_amount: 950
+    la_general_relief_rent_contribution: 200
+    la_general_relief_housing_subsidy: 1150
+    la_general_relief_housing_subsidy_paid: 950
+    la_general_relief: 175

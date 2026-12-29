@@ -1,6 +1,7 @@
 description: Hawaii reduces the Standard of Assistance by this share for mandatory-work-required households after their initial two months of TANF receipt under the Temporary Assistance for Needy Families program.
 
 values:
+  2007-07-01: 0
   2009-07-01: 0.2
 
 metadata:

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from policyengine_us.model_api import *
 from policyengine_core.periods import period as make_period
-from policyengine_us.tools.period_branch import drop_inherited_values
+from policyengine_us.tools.period_branch import drop_inherited_values, released
 from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
     NEUTRALIZED_BEHAVIORAL_RESPONSE_VARIABLES,
     PRE_RESPONSE_INPUTS,
@@ -104,6 +104,13 @@ def prepare_perturbation(simulation, period, increments) -> Perturbation:
         if variable not in period_input_variables:
             variable = PRE_RESPONSE_INPUTS.get(variable, variable)
         raised_values[variable] = simulation.calculate(variable, period) + increment
+    if "capital_gains" in increments and "long_term_capital_gains" in increments:
+        # Raising both can turn a missing total into a nonzero amount or
+        # bring an entered loss to zero. Keep each person's original choice
+        # of total or components while measuring the tax on the rise.
+        responses["uses_entered_capital_gains"] = simulation.person(
+            "uses_entered_capital_gains", period
+        )
     return Perturbation(input_variables, responses, raised_values)
 
 
@@ -146,7 +153,8 @@ def perturbed_branch(simulation, period, branch_name, increments):
     everything the branch needs has been read from ``simulation``. A
     simulation that keeps its branches holds it only while the block runs,
     and drops it when the block ends, even when a calculation in it raises;
-    a read-only simulation never keeps it.
+    a read-only simulation never keeps it. Either way the branch is then
+    emptied (see ``release_branch``).
 
     Args:
         simulation: The simulation to branch from.
@@ -162,7 +170,7 @@ def perturbed_branch(simulation, period, branch_name, increments):
             the name of a branch it holds (see ``temporary_branch``).
     """
     perturbation = prepare_perturbation(simulation, period, increments)
-    with simulation.temporary_branch(branch_name) as branch:
+    with released(simulation.temporary_branch(branch_name)) as branch:
         apply_perturbation(branch, period, perturbation)
         yield branch
 
