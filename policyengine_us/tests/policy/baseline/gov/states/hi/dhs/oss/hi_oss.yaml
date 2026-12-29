@@ -499,3 +499,14 @@
   output:
     # SI 01415.056 and .057 E: $45 - $0 excess.
     hi_oss: 45
+
+- name: January 2017 domiciliary care II.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: HI
+    age: 70
+    hi_oss_care_facility_type: DOMICILIARY_CARE_II
+  output:
+    # POMS SI 01415.049 E.2.a, OS I total $1,494.90 less $735 federal SSI.
+    hi_oss: 759.9
