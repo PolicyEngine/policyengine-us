@@ -719,3 +719,886 @@
       2026-10: [true, false, false, true, false, true]
     il_tanf:
       2026: [0, 1452]
+
+# PM 04-01-04. Only the caretaker and child remain. The existing payment
+# level gives 9 x $616 + 3 x $631. Neither excluded adult contributes wages.
+- name: Enrolled family with an unpaid married child and spouse
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: &enrolled2026
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false]
+    il_tanf:
+      2026-01: 616
+      2026-03: 616
+      2026-10: 631
+      2026: 7437
+
+- name: Only the grown child’s spouse earns $1,200
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+        employment_income: 14400
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false]
+    il_tanf:
+      2026-01: 616
+      2026-03: 616
+      2026-10: 631
+      2026: 7437
+
+- name: Only the married child earns $1,200
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+        employment_income: 14400
+      spouse:
+        age: 23
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false]
+    il_tanf:
+      2026-01: 616
+      2026-03: 616
+      2026-10: 631
+      2026: 7437
+
+- name: Applicant whose grown child’s spouse earns $2,000
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+        employment_income: 24000
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false]
+    il_tanf:
+      2026-01: 616
+      2026-03: 616
+      2026-10: 631
+      2026: 7437
+
+# The enrolled parent contributes $1,000 / 4 = $250 per month.
+- name: Enrolled parent earns $1,000 and the married couple has no pay
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+        employment_income: 12000
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false]
+    il_tanf:
+      2026-01: 366
+      2026-03: 366
+      2026-10: 381
+      2026: 4437
+
+- name: Parent earns $1,000 and the grown child’s spouse earns $1,200
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+        employment_income: 12000
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+        employment_income: 14400
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false]
+    il_tanf:
+      2026-01: 366
+      2026-03: 366
+      2026-10: 381
+      2026: 4437
+
+- name: Married couple on separate returns in one marital unit
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+        employment_income: 14400
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older]
+      tax2:
+        members: [spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false]
+    il_tanf:
+      2026-01: 616
+      2026-03: 616
+      2026-10: 631
+      2026: 7437
+
+- name: Joint return establishes marriage without marital units
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+        employment_income: 14400
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+        filing_status: JOINT
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false]
+    il_tanf:
+      2026-01: 616
+      2026-03: 616
+      2026-10: 631
+      2026: 7437
+
+# Size three less $300 gives 9 x $477 + 3 x $497.
+- name: Ages alone do not establish marriage
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+        employment_income: 14400
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, true]
+    il_tanf:
+      2026-01: 477
+      2026-03: 477
+      2026-10: 497
+      2026: 5784
+
+- name: Pregnant spouse stays in the case
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+        employment_income: 14400
+        is_pregnant: true
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, true]
+    il_tanf:
+      2026-01: 477
+      2026-03: 477
+      2026-10: 497
+      2026: 5784
+
+- name: Spouse reporting one child stays in the case
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+        parent_1_id: 1
+      spouse:
+        age: 23
+        employment_income: 14400
+        own_children_in_household: 1
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, true]
+    il_tanf:
+      2026-01: 477
+      2026-03: 477
+      2026-10: 497
+      2026: 5784
+
+# Size four less $300 gives 9 x $637 + 3 x $663.
+- name: Missing parent link keeps both adults in the case
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 22
+      spouse:
+        age: 23
+        employment_income: 14400
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, true, true]
+    il_tanf:
+      2026-01: 637
+      2026-03: 637
+      2026-10: 663
+      2026: 7722
+
+# The stepfather contributes $1,600 / 4 = $400 per month.
+- name: Unlinked stepfather married to the caretaker stays in the case
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 7
+        parent_1_id: 1
+      older:
+        age: 20
+        parent_1_id: 1
+      spouse:
+        age: 40
+        employment_income: 19200
+    tax_units:
+      tax0:
+        members: [parent, spouse, child]
+      tax1:
+        members: [older]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent, spouse]
+      m1:
+        members: [child]
+      m2:
+        members: [older]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, true]
+    il_tanf:
+      2026-01: 377
+      2026-03: 377
+      2026-10: 397
+      2026: 4584
+
+- name: Younger child names both unmarried parents and older child names one
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+        parent_2_id: 2
+      older:
+        age: 20
+        parent_1_id: 1
+      spouse:
+        age: 40
+        person_id: 2
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older]
+      tax2:
+        members: [spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, true]
+    il_tanf:
+      2026-01: 777
+      2026-03: 777
+      2026-10: 797
+      2026: 9384
+
+- name: Joint return in one household and only ages in the other
+  period: 2026
+  input:
+    people:
+      parent_1:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child_1:
+        age: 4
+        parent_1_id: 1
+      older_1:
+        age: 22
+        parent_1_id: 1
+      spouse_1:
+        age: 23
+        employment_income: 14400
+      parent_2:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child_2:
+        age: 4
+        parent_1_id: 1
+      older_2:
+        age: 22
+        parent_1_id: 1
+      spouse_2:
+        age: 23
+        employment_income: 14400
+    tax_units:
+      tax0_1:
+        members: [parent_1, child_1]
+      tax1_1:
+        members: [older_1, spouse_1]
+        filing_status: JOINT
+      tax0_2:
+        members: [parent_2, child_2]
+      tax1_2:
+        members: [older_2, spouse_2]
+    spm_units:
+      unit_1:
+        members: [parent_1, child_1, older_1, spouse_1]
+        is_tanf_enrolled: *enrolled2026
+      unit_2:
+        members: [parent_2, child_2, older_2, spouse_2]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home_1:
+        members: [parent_1, child_1, older_1, spouse_1]
+        state_code: IL
+      home_2:
+        members: [parent_2, child_2, older_2, spouse_2]
+        state_code: IL
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-10: [true, false, false, false, true, false, false, true]
+    il_tanf:
+      2026-01: [616, 477]
+      2026-03: [616, 477]
+      2026-10: [631, 497]
+      2026: [7437, 5784]
+
+# Drop paycheck cents, then deduct the whole-dollar 75% disregard.
+# $615, $615 and $616 count against $616 plus cents through September.
+- name: Enrolled wages at $2,460, one cent more and one dollar more
+  period: 2026
+  input:
+    people:
+      parent_1:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+        employment_income: 29520
+      child_1:
+        age: 4
+        parent_1_id: 1
+      older_1:
+        age: 22
+        parent_1_id: 1
+      spouse_1:
+        age: 23
+      parent_2:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+        employment_income: 29520.12
+      child_2:
+        age: 4
+        parent_1_id: 1
+      older_2:
+        age: 22
+        parent_1_id: 1
+      spouse_2:
+        age: 23
+      parent_3:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+        employment_income: 29532
+      child_3:
+        age: 4
+        parent_1_id: 1
+      older_3:
+        age: 22
+        parent_1_id: 1
+      spouse_3:
+        age: 23
+    tax_units:
+      tax0_1:
+        members: [parent_1, child_1]
+      tax1_1:
+        members: [older_1, spouse_1]
+      tax0_2:
+        members: [parent_2, child_2]
+      tax1_2:
+        members: [older_2, spouse_2]
+      tax0_3:
+        members: [parent_3, child_3]
+      tax1_3:
+        members: [older_3, spouse_3]
+    spm_units:
+      unit_1:
+        members: [parent_1, child_1, older_1, spouse_1]
+        is_tanf_enrolled: *enrolled2026
+      unit_2:
+        members: [parent_2, child_2, older_2, spouse_2]
+        is_tanf_enrolled: *enrolled2026
+      unit_3:
+        members: [parent_3, child_3, older_3, spouse_3]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home_1:
+        members: [parent_1, child_1, older_1, spouse_1]
+        state_code: IL
+      home_2:
+        members: [parent_2, child_2, older_2, spouse_2]
+        state_code: IL
+      home_3:
+        members: [parent_3, child_3, older_3, spouse_3]
+        state_code: IL
+    marital_units:
+      m0_1:
+        members: [parent_1]
+      m1_1:
+        members: [child_1]
+      m2_1:
+        members: [older_1, spouse_1]
+      m0_2:
+        members: [parent_2]
+      m1_2:
+        members: [child_2]
+      m2_2:
+        members: [older_2, spouse_2]
+      m0_3:
+        members: [parent_3]
+      m1_3:
+        members: [child_3]
+      m2_3:
+        members: [older_3, spouse_3]
+  output:
+    il_tanf:
+      2026-01: [1, 1, 0]
+      2026-03: [1, 1, 0]
+      2026-10: [16, 16, 15]
+      2026: [57, 57, 45]
+
+- name: Both spouses count through June when the older child turns 18 in July
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        own_children_in_household: 2
+      child:
+        age: 4
+        parent_1_id: 1
+      older:
+        age: 18
+        parent_1_id: 1
+        monthly_age:
+          2026-01: 17
+          2026-02: 17
+          2026-03: 17
+          2026-04: 17
+          2026-05: 17
+          2026-06: 17
+          2026-07: 18
+          2026-08: 18
+          2026-09: 18
+          2026-10: 18
+          2026-11: 18
+          2026-12: 18
+      spouse:
+        age: 19
+    tax_units:
+      tax0:
+        members: [parent, child]
+      tax1:
+        members: [older, spouse]
+    spm_units:
+      unit:
+        members: [parent, child, older, spouse]
+        is_tanf_enrolled: *enrolled2026
+    households:
+      home:
+        members: [parent, child, older, spouse]
+        state_code: IL
+    marital_units:
+      m0:
+        members: [parent]
+      m1:
+        members: [child]
+      m2:
+        members: [older, spouse]
+  output:
+    il_tanf_adult_in_filing_unit:
+      2026-01: [true, false, true, true]
+      2026-02: [true, false, true, true]
+      2026-03: [true, false, true, true]
+      2026-04: [true, false, true, true]
+      2026-05: [true, false, true, true]
+      2026-06: [true, false, true, true]
+      2026-07: [true, false, false, false]
+      2026-08: [true, false, false, false]
+      2026-09: [true, false, false, false]
+      2026-10: [true, false, false, false]
+      2026-11: [true, false, false, false]
+      2026-12: [true, false, false, false]
+    il_tanf:
+      2026-06: 937
+      2026-07: 616
+      2026-10: 631
+      2026: 9363
