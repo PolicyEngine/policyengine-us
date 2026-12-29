@@ -14,8 +14,8 @@ class or_tanf_support_for_person(Variable):
         "allocation for the unit. Omitted people then receive zero. If all are "
         "unspecified (-1), split adult receipts equally among dependent "
         "children without direct receipts, or among all dependent children "
-        "if each has a receipt. A qualifying adult student can receive their "
-        "own support when there is no other dependent child."
+        "if each has a receipt. A qualifying 18-year-old student keeps their "
+        "own support even when a younger dependent child is present."
     )
     reference = "https://ch461rules.odhs.oregon.gov/rules/461-145-0080.pdf#page=1"
     defined_for = StateCode.OR

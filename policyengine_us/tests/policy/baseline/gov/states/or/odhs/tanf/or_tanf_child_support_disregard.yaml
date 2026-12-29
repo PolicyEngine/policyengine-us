@@ -985,14 +985,14 @@
     or_tanf_child_support_disregard: {2026-07: [50, 0], 2026-08: [0, 0]}
 
 - name: Caretaker reports $99 for two children without explicit status
-  # $506 - $14 / 2 = $499 monthly, or $5988 for twelve months.
+  # $506 - $14 / 2 = $499 monthly ($5988 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
-      payee: {age: 40, employment_income_before_lsr: 168, child_support_received: 1188}
+      payee: {age: 40, own_children_in_household: 2, employment_income_before_lsr: 168, child_support_received: 1188}
       first: {age: 7}
       second: {age: 4}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, first, second]}
@@ -1002,17 +1002,17 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [99, 50]}
-    or_tanf: {2026-08: [499, 382]}
+    or_tanf: {2026-08: [499, 432]}
 
 - name: Caretaker reports $99 for two children with explicit status
-  # $506 - $14 / 2 = $499 monthly, or $5988 for twelve months.
+  # $506 - $14 / 2 = $499 monthly ($5988 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
       payee: {age: 40, or_tanf_caretaker_relative_status: {2026-08: CARETAKER}, employment_income_before_lsr: 168, child_support_received: 1188}
       first: {age: 7}
       second: {age: 4}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, first, second]}
@@ -1022,16 +1022,16 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [99, 50]}
-    or_tanf: {2026-08: [499, 382]}
+    or_tanf: {2026-08: [499, 432]}
 
 - name: Adult caretaker reports support for one child
-  # $432 - ($100 - $50) = $382 monthly, or $4584 for twelve months.
+  # $432 - $0 = $432 monthly ($5184 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
       payee: {age: 40, or_tanf_caretaker_relative_status: {2026-08: CARETAKER}, child_support_received: 1200}
       child: {age: 1}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, child]}
@@ -1041,16 +1041,16 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50]}
-    or_tanf: {2026-08: [382, 382]}
+    or_tanf: {2026-08: [432, 432]}
 
 - name: Adult secondary student reports support for an infant
-  # $432 - ($100 - $50) = $382 monthly, or $4584 for twelve months.
+  # $432 - $0 = $432 monthly ($5184 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
-      payee: {age: 35, is_full_time_student: true, is_in_secondary_school: true, child_support_received: 1200}
+      payee: {age: 35, own_children_in_household: 1, is_full_time_student: true, is_in_secondary_school: true, child_support_received: 1200}
       infant: {age: 0}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, infant]}
@@ -1060,17 +1060,17 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50]}
-    or_tanf: {2026-08: [382, 382]}
+    or_tanf: {2026-08: [432, 432]}
 
 - name: Child receives $83 and parent reports $48 for the sibling
-  # $506 - $18 / 2 - ($83 - $50) = $464 monthly, or $5568 for twelve months.
+  # $506 - $18 / 2 = $497 monthly ($5964 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
-      payee: {age: 35, employment_income_before_lsr: 216, child_support_received: 576}
+      payee: {age: 35, own_children_in_household: 2, employment_income_before_lsr: 216, child_support_received: 576}
       first: {age: 7, child_support_received: 996}
       second: {age: 4}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, first, second]}
@@ -1080,17 +1080,17 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [98, 50]}
-    or_tanf: {2026-08: [464, 382]}
+    or_tanf: {2026-08: [497, 432]}
 
 - name: Child receives $97 and parent reports $3 for the sibling
-  # $506 - $59 / 2 - ($97 - $50) = $429.5 monthly, or $5154 for twelve months.
+  # $506 - $59 / 2 = $476.5 monthly ($5718 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
-      payee: {age: 35, employment_income_before_lsr: 708, child_support_received: 36}
+      payee: {age: 35, own_children_in_household: 2, employment_income_before_lsr: 708, child_support_received: 36}
       first: {age: 7, child_support_received: 1164}
       second: {age: 4}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, first, second]}
@@ -1100,17 +1100,17 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [53, 50]}
-    or_tanf: {2026-08: [429.5, 382]}
+    or_tanf: {2026-08: [476.5, 432]}
 
 - name: Child receives $50 and parent reports $50 for the sibling
-  # $506 - $566 / 2 - ($50 - $50) = $223 monthly, or $2676 for twelve months.
+  # $506 - $566 / 2 = $223 monthly ($2676 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
-      payee: {age: 35, employment_income_before_lsr: 6792, child_support_received: 600}
+      payee: {age: 35, own_children_in_household: 2, employment_income_before_lsr: 6792, child_support_received: 600}
       first: {age: 7, child_support_received: 600}
       second: {age: 4}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, first, second]}
@@ -1120,16 +1120,16 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [100, 50]}
-    or_tanf: {2026-08: [223, 382]}
+    or_tanf: {2026-08: [223, 432]}
 
 - name: Secondary student parent reports support for an infant
-  # $432 - ($100 - $50) = $382 monthly, or $4584 for twelve months.
+  # $432 - $0 = $432 monthly ($5184 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
       payee: {age: 18, is_full_time_student: true, is_in_secondary_school: true, own_children_in_household: 1, child_support_received: 1200}
       infant: {age: 0}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, infant]}
@@ -1139,16 +1139,16 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50]}
-    or_tanf: {2026-08: [382, 382]}
+    or_tanf: {2026-08: [432, 432]}
 
 - name: Secondary student without a child receives their own support
-  # $432 - ($100 - $50) = $382 monthly, or $4584 for twelve months.
+  # $432 - $0 = $432 monthly ($5184 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
       payee: {age: 18, is_full_time_student: true, is_in_secondary_school: true, child_support_received: 1200}
-      adult: {age: 40}
-      other_parent: {age: 38, child_support_received: 1200}
+      adult: {age: 40, own_children_in_household: 1}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, adult]}
@@ -1158,16 +1158,16 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50]}
-    or_tanf: {2026-08: [382, 382]}
+    or_tanf: {2026-08: [432, 432]}
 
 - name: Student parent aged 18 with their own child and no allocation
-  # $432 - ($100 - $50) = $382 monthly, or $4584 for twelve months.
+  # $432 - $0 = $432 monthly ($5184 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
       payee: {age: 18, is_full_time_student: true, is_in_secondary_school: true, own_children_in_household: 1, child_support_received: 1200}
       child: {age: 1}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, child]}
@@ -1177,16 +1177,16 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50]}
-    or_tanf: {2026-08: [382, 382]}
+    or_tanf: {2026-08: [432, 432]}
 
 - name: Student caretaker aged 18 with a sibling and no allocation
-  # $432 - ($100 - $50) = $382 monthly, or $4584 for twelve months.
+  # $432 - $0 = $432 monthly ($5184 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
       payee: {age: 18, is_full_time_student: true, is_in_secondary_school: true, or_tanf_caretaker_relative_status: {2026-08: CARETAKER}, child_support_received: 1200}
       sibling: {age: 7}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, sibling]}
@@ -1196,16 +1196,16 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50]}
-    or_tanf: {2026-08: [382, 382]}
+    or_tanf: {2026-08: [432, 432]}
 
 - name: Student parent turning 19 without an allocation
-  # $432 - ($100 - $50) = $382 monthly, or $4584 for twelve months.
+  # $432 - $0 = $432 monthly ($5184 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
       payee: {age: 18, is_full_time_student: true, is_in_secondary_school: true, own_children_in_household: 1, monthly_age: {2026-08: 18.92, 2026-09: 19}, child_support_received: 1200}
       child: {age: 1}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100, 2026-09: 100}}
     spm_units:
       unit: {members: [payee, child]}
@@ -1215,17 +1215,17 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50], 2026-09: [50, 50]}
-    or_tanf: {2026-08: [382, 382], 2026-09: [382, 382]}
+    or_tanf: {2026-08: [432, 432], 2026-09: [432, 432]}
 
 - name: All children have receipts so the adult payment is shared equally
-  # $506 - ($55 - $50) = $501 monthly, or $6012 for twelve months.
+  # $506 - $0 / 2 = $506 monthly ($6072 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
-      payee: {age: 35, child_support_received: 240}
+      payee: {age: 35, own_children_in_household: 2, child_support_received: 240}
       first: {age: 7, child_support_received: 540}
       second: {age: 4, child_support_received: 240}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, first, second]}
@@ -1235,17 +1235,17 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [80, 50]}
-    or_tanf: {2026-08: [501, 382]}
+    or_tanf: {2026-08: [506, 432]}
 
 - name: Both payments are allocated to the same child
-  # $506 - $18 / 2 - ($131 - $50) = $416 monthly, or $4992 for twelve months.
+  # $506 - $18 / 2 = $497 monthly ($5964 yearly). Other home: $432 - $0 = $432.
   period: 2026
   input:
     people:
-      payee: {age: 35, employment_income_before_lsr: 216, child_support_received: 576}
+      payee: {age: 35, own_children_in_household: 2, employment_income_before_lsr: 216, child_support_received: 576}
       first: {age: 7, child_support_received: 996, or_tanf_support_for_person: {2026-08: 131}}
       second: {age: 4}
-      other_parent: {age: 38, child_support_received: 1200}
+      other_parent: {age: 38, own_children_in_household: 1, child_support_received: 1200}
       other_child: {age: 6, or_tanf_support_for_person: {2026-08: 100}}
     spm_units:
       unit: {members: [payee, first, second]}
@@ -1255,7 +1255,7 @@
       other: {members: [other_parent, other_child], state_code: OR}
   output:
     or_tanf_child_support_disregard: {2026-08: [50, 50]}
-    or_tanf: {2026-08: [416, 382]}
+    or_tanf: {2026-08: [497, 432]}
 
 - name: Two children receive their own support including a secondary student aged 18
   # Each child reaches the $50 cap on $90 monthly support.

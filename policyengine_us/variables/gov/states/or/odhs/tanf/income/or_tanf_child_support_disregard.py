@@ -1,4 +1,11 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+
+# The Oregon package name is a Python keyword.
+caretaker_flags = import_module(
+    "policyengine_us.variables.gov.states.or.odhs.tanf._caretakers"
+).caretaker_flags
 
 
 class or_tanf_child_support_disregard(Variable):
@@ -25,25 +32,7 @@ class or_tanf_child_support_disregard(Variable):
         age_limit = where(
             full_time_secondary_student, ages.secondary_student, ages.minor_child
         )
-        marital_unit = person.marital_unit
-        household_id = person.household.reference_entity.members_entity_id
-        is_separated = person("is_separated", year)
-        couple_size = marital_unit.nb_persons()
-        lives_with_spouse = (
-            (couple_size == 2)
-            & (marital_unit.min(household_id) == marital_unit.max(household_id))
-            & ~marital_unit.any(is_separated)
-        )
-
-        is_parent = person("is_parent", year)
-        caretaker_status = person("or_tanf_caretaker_relative_status", period)
-        statuses = caretaker_status.possible_values
-        # Co-resident parenthood estimates primary responsibility when unknown.
-        is_caretaker = where(
-            caretaker_status == statuses.UNKNOWN,
-            is_parent,
-            caretaker_status == statuses.CARETAKER,
-        )
+        is_parent, is_caretaker, lives_with_spouse, _ = caretaker_flags(person, period)
         is_emancipated = person("or_tanf_is_legally_emancipated", period)
         dependent_child = (
             (age < age_limit) & ~lives_with_spouse & ~is_caretaker & ~is_emancipated
