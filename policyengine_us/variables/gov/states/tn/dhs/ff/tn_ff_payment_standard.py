@@ -9,6 +9,17 @@ from policyengine_us.variables.gov.states.tn.dhs.ff._assistance_unit import (
 )
 
 
+def met_age_in_2007(person, year):
+    # Rule .20(1)(d)3. In the cutoff cohort, only an entered age
+    # through June establishes a birthday by July 1. July alone cannot.
+    cutoff_age = year.start.year - 1947
+    qualifies = np.floor(person("age", year)) > cutoff_age
+    for month in year.get_subperiods(MONTH)[:6]:
+        entered = person("medicaid_ltss_monthly_age_explicit_marker", month)
+        qualifies |= entered & (person("monthly_age", month) >= cutoff_age)
+    return qualifies
+
+
 class tn_ff_payment_standard(Variable):
     value_type = float
     entity = SPMUnit
@@ -30,13 +41,19 @@ class tn_ff_payment_standard(Variable):
 
         age = spm_unit.members("age_in_month", period)
         caretaker = spm_unit.members("tn_ff_is_included_caretaker", period)
-        meets_age = age >= p.dgpa.age_threshold
+        person = spm_unit.members
+        # Disability of a relative alone does not establish the full-time
+        # care requirement in .20(1)(d)5.
+        qualifies_person = (
+            (age >= p.dgpa.age_threshold)
+            | met_age_in_2007(person, period.this_year)
+            | person("is_disabled", period.this_year)
+        )
         has_caretaker = spm_unit.any(caretaker)
-        older_caretakers = has_caretaker & ~spm_unit.any(caretaker & ~meets_age)
+        all_qualify = has_caretaker & ~spm_unit.any(caretaker & ~qualifies_person)
         ssi_caretaker = is_caretaker(
             spm_unit.members, period, parameters
         ) & receives_ssi(spm_unit.members, period)
-        person = spm_unit.members
         child = is_dependent_child(person, period, parameters)
         parent = adult_parent(person, period, child)
         excluded_relative = (
@@ -50,6 +67,6 @@ class tn_ff_payment_standard(Variable):
             excluded_relative
         )
         child_only = ~has_caretaker & (spm_unit.any(ssi_caretaker) | relative_only)
-        qualifies = older_caretakers | child_only
+        qualifies = all_qualify | child_only
         supplement = p.dgpa.amount.calc(unit_size)
         return standard + where(qualifies, supplement, 0)
