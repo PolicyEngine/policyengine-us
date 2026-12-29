@@ -8076,14 +8076,16 @@ candidates:
     or under 19, as manual section 23.10.7 says?
   sources:
   - kind: plan
-    citation: West Virginia state plan amendment WV-25-0003, Medically Needy Children under Age 18
+    citation: 'West Virginia state plan amendment WV-25-0003, Medically Needy Children under Age 18 and Reasonable Classifications of Individuals under Age 21 #page 77,83'
     url: https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=77
   - kind: manual
-    citation: 'West Virginia Income Maintenance Manual 3.3.1.B and 23.10.7 #page 334,1863'
+    citation: 'West Virginia Income Maintenance Manual 3.3.1.B and 23.10.7 #page 334-335,1863'
     url: https://bfa.wv.gov/media/40020/download?inline#page=334
   readings:
     statute: No statute is supplied; the state plan covers children who '1. Are under age 18.', and manual section 3.3.1.B
       says 'Children must be under the age of 18, whether or not they are attending school or training.'
+      The plan covers full-time secondary or equivalent vocational or technical students separately until age 19.
+      Section 3.3.1.B requires expected completion of the program before age 19.
     other: Manual section 23.10.7 says 'Only children under 19, who would be eligible for Medicaid except that countable income/assets
       are too high, are required to be covered under AFDC-Related Medicaid.'
   pe_us:
@@ -8091,10 +8093,14 @@ candidates:
     code:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/age_limit.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_in_medicaid_medically_needy_category.py
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/student_states.yaml
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/categories/child/student_age_limit.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/is_medicaid_medically_needy_student.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11894
   state: ruled
-  note: 'Ruled 2026-12-09: 18. PE-US uses 18, following the state plan and the manual''s eligibility section.'
+  note: 'Ruled 2026-12-09: 18. PE-US keeps 18 as the general cutoff and applies the separate student exception
+    from 2026, the first verified year of the family budget.'
 - id: us-ks:snap-crop-share-farm-rent-classification
   program: snap
   years:

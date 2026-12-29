@@ -15,4 +15,6 @@ class medicaid_medically_needy_student_expected_to_finish_before_19(Variable):
     reference = (
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/001/",
         "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-1_Age_of_a_Dependent_Child_for_Family_Medicaid_.htm",
+        # PDF pages 334-335
+        "https://bfa.wv.gov/media/40020/download?inline#page=334",
     )

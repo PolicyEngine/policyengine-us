@@ -81,6 +81,8 @@ From 2026, states listed in `student_states.yaml` include qualifying 18-year-old
 
 [Utah](https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-1_Age_of_a_Dependent_Child_for_Family_Medicaid_.htm) uses the educational program’s definition of full-time attendance. The [family budget](https://oepmanuals.dhhs.utah.gov/400_Income_and_Household_Requirments/404-5_Whose_Income_to_Count_for_Family_Related_Medically_Needy_Medicaid.htm) includes countable parental income for a qualifying student living with their parents. Utah tests spenddown monthly.
 
+[West Virginia](https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=83) covers qualifying students separately from its general group for children under 18. [Section 3.3.1.B](https://bfa.wv.gov/media/40020/download?inline#page=334) includes summer breaks. The program must be expected to end before the student turns 19, but the graduation ceremony may take place later.
+
 #### Medical bills and months of coverage
 
 Enter `medicaid_family_medically_needy_expenses` separately for each applicant and budget month. Include only usable bills after third-party payments and previous use. A shared bill may count toward more than one applicant's budget if the state permits. Unspecified months get zero. For example, a two-person Florida family with $6,000 monthly countable income must meet a $5,613 share in that month. The model does not infer verified bills or service dates from annual medical spending.

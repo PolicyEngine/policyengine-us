@@ -3,7 +3,7 @@ description: These states extend the medically needy child group to qualifying f
 # verified for 2026. Keep earlier years at the general age limit.
 values:
   2015-01-01: []
-  2026-01-01: [KY, UT]
+  2026-01-01: [KY, UT, WV]
 metadata:
   unit: list
   period: year
@@ -19,3 +19,7 @@ metadata:
       href: https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-1_Age_of_a_Dependent_Child_for_Family_Medicaid_.htm
     - title: Utah Medicaid Policy Manual, Household Summary for Family Related Medicaid Programs, Child Medically Needy 347
       href: https://oepmanuals.dhhs.utah.gov/Resources/Resource_-_Household_Summary_for_Family_Related_Medicaid_Programs.htm
+    - title: West Virginia Medicaid state plan amendment WV-25-0003, Medically Needy Reasonable Classifications of Individuals under Age 21
+      href: https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=83
+    - title: "West Virginia Income Maintenance Manual 3.3.1.B, AFDC-Related Medicaid #page 334-335"
+      href: https://bfa.wv.gov/media/40020/download?inline#page=334

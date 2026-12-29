@@ -154,3 +154,66 @@
   output:
     is_medicaid_medically_needy_student:
       2026-05: [true, false, false, false, false]
+
+- name: West Virginia counts parental income for an 18-year-old vocational student in the six-month budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 42
+        person_id: 1
+        is_tax_unit_head: true
+        employment_income: 4800
+      student:
+        age: 18
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        is_full_time_student: true
+        medicaid_family_medically_needy_expenses: {2026-03: 210}
+    tax_units:
+      unit: {members: [parent, student]}
+    families:
+      family: {members: [parent, student]}
+    households:
+      home: {members: [parent, student], state_code: WV}
+  output:
+    # The student class is independent of the caretaker group's age limit.
+    is_medicaid_medically_needy_student: {2026-03: [false, true]}
+    is_in_medicaid_medically_needy_category: [false, true]
+    # $400 less $90 leaves $310. Six months at $35 above the $275
+    # two-person standard require $210 in bills. Coverage runs March–June.
+    medicaid_family_medically_needy_income: {2026-03: [310, 310]}
+    medicaid_family_medically_needy_coverage_months: [0, 4]
+
+- name: West Virginia keeps the general cutoff at 18 and limits the student exception to timely completion.
+  period: 2026
+  input:
+    people:
+      child:
+        age: 17
+      nonstudent:
+        age: 18
+      late_completion:
+        age: 18
+        is_in_secondary_school: true
+        is_full_time_student: true
+        medicaid_medically_needy_student_expected_to_finish_before_19: false
+      too_old:
+        age: 19
+        is_in_secondary_school: true
+        is_full_time_student: true
+    tax_units:
+      child_unit: {members: [child]}
+      nonstudent_unit: {members: [nonstudent]}
+      late_unit: {members: [late_completion]}
+      older_unit: {members: [too_old]}
+    households:
+      home:
+        members: [child, nonstudent, late_completion, too_old]
+        state_code: WV
+  output:
+    is_medicaid_medically_needy_student: {2026-05: [false, false, false, false]}
+    is_in_medicaid_medically_needy_category: [true, false, false, false]

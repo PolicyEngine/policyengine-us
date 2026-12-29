@@ -15,6 +15,7 @@ class is_medicaid_medically_needy_student(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.308",
         "https://apps.legislature.ky.gov/law/kar/titles/907/020/001/",
         "https://medicaid-documents.dhhs.utah.gov/stateplan/spa/2.2-A.pdf#page=37",
+        "https://www.medicaid.gov/medicaid/spa/downloads/WV-25-0003.pdf#page=83",
     )
 
     def formula(person, period, parameters):
