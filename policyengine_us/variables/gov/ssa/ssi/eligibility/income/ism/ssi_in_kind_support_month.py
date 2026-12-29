@@ -21,6 +21,8 @@ SHELTER = [
 ]
 FOOD = "ssi_receives_food_from_others"
 VALUE = "ssi_shelter_support_value"
+# The S.770 section 2 parameter needed for yearly income starts in 1983.
+FIRST_FULL_INCOME_YEAR = 1983
 
 
 class SSIInKindSupportMonth(Enum):
@@ -91,7 +93,7 @@ def _support_periods(person, period, second_month):
     """Yield each selected income month and the people who count it."""
     year = period.this_year
     code = person("ssi_in_kind_support_stops", year)
-    missing = second_month & (code == NOT_SHOWN)
+    missing = second_month & (code < 0)
     schedule = where(code >= 0, code, 0)
     if np.any(missing):
         schedule = where(
@@ -99,7 +101,7 @@ def _support_periods(person, period, second_month):
         )
     # The low three bits now represent two months ago, last month and now.
     recent = schedule >> (period.start.month - 1)
-    own = (code == PAYMENT_MONTH) | ((recent & 0b110) != 0)
+    own = (recent & 0b110) != 0
     previous = (recent & 0b001) != 0
     # Select the known gap in month two, even if help resumed in month three.
     excluded = (recent & (1 << 14)) != 0
@@ -141,16 +143,16 @@ class ssi_in_kind_support_month(Variable):
         "countable help in February, February and March omit January help "
         "(42 U.S.C. 1382(c)(9), POMS SI 02005.005 A.4). If only "
         "November's income ended SSI, January normally counts December. An explicit "
-        "SECOND_MONTH_BEFORE still counts the payment month when all help "
-        "falls in stopped months. With incomplete history it respects known "
-        "income stops, including prior November and December stops proven "
-        "by income alone (42 U.S.C. 1382(c)(1), (2), POMS SI 02005.005 A.2). "
-        "Without a stop it uses the second prior month. "
+        "SECOND_MONTH_BEFORE counts the second prior month and restarts "
+        "after each stop this year. With incomplete history, a stop last "
+        "October, November or December requires positive earned or unearned "
+        "income entered for that month. Entered help can put the claim over "
+        "the limit (42 U.S.C. 1382(c)(1), (2), POMS SI 02005.005 A.2). "
         "When the entries "
         "don't show it, shelter counts in the month of the payment. "
         "Food then counts in the second month before it, except that January "
         "and February count their own. "
-        "Last year's income belongs to the entries: a year's wages count as "
+        "For automatic selection, a year's wages count as "
         "steady wages. If they ended before November, enter "
         "ssi_marital_earned_income for November and December. The entries for "
         "those two months count for everybody in the same calculation, "
@@ -263,8 +265,8 @@ def _calculate_stops(person, period, parameters, *, explicit):
         return result
 
     def support_in(month, presumed, received=None):
-        value = np.round(larger(person(VALUE, month)).astype(float), 2)
-        support = where(value > 0, min_(value * MONTHS_IN_YEAR, presumed), presumed)
+        value = larger(person(VALUE, month)).astype(float) * MONTHS_IN_YEAR
+        support = where(value > 0, min_(np.round(value, 2), presumed), presumed)
         if received is None:
             received = helped(month)
         return where(larger(received), support, 0)
@@ -324,21 +326,52 @@ def _calculate_stops(person, period, parameters, *, explicit):
                 )
                 supports[i] = support_in(month, presumed, received)
                 stops[i] = countable_in(month, supports[i]) > limit
-        last_presumed, last_limit, last_countable_in = _budget(
-            person, last_year, parameters
-        )
-        if explicit:
-            # Missing support cannot establish a stop. Income alone can.
-            prior_budget = for_both(ordinary_budget(months_before))
-            stops_before = [
-                prior_budget & (last_countable_in(month, 0) > last_limit)
-                for month in months_before
-            ]
+        # January can be the third payment after an October stop.
+        october = months_before[0].offset(-1, "month")
+
+        def entered_income(month):
+            positive = np.zeros(person.count, dtype=bool)
+            for name in ("ssi_marital_earned_income", "ssi_marital_unearned_income"):
+                simulation.get_holder(name)._record_store(month, next_sequence_number())
+                if has_input_for_period(simulation, name, month):
+                    positive |= person(name, month) > 0
+            return positive
+
+        if explicit and last_year.start.year < FIRST_FULL_INCOME_YEAR:
+            october_stop = np.zeros(person.count, dtype=bool)
+            stops_before = [october_stop, october_stop]
         else:
-            stops_before = [
-                last_countable_in(month, support_in(month, last_presumed)) > last_limit
-                for month in months_before
-            ]
+            last_presumed, last_limit, last_countable_in = _budget(
+                person, last_year, parameters
+            )
+            if explicit:
+                prior_budget = for_both(ordinary_budget(months_before))
+                uses_values = larger(year_total(VALUE)) > 0
+
+                def prior_stop(month):
+                    # Require monthly income for this claim. Count reported
+                    # help at the presumed amount only if no values are used.
+                    valued = larger(person(VALUE, month)) > 0
+                    support = support_in(month, last_presumed)
+                    support = where(valued | ~uses_values, support, 0)
+                    return (
+                        prior_budget
+                        & entered_income(month)
+                        & (last_countable_in(month, support) > last_limit)
+                    )
+
+                october_stop = prior_stop(october)
+                stops_before = [prior_stop(month) for month in months_before]
+            else:
+                stops_before = [
+                    last_countable_in(month, support_in(month, last_presumed))
+                    > last_limit
+                    for month in months_before
+                ]
+                october_stop = entered_income(october) & (
+                    last_countable_in(october, support_in(october, last_presumed))
+                    > last_limit
+                )
         stops_in_turn = [*stops_before, *stops]
         supports_in_turn = [
             *(support_in(month, presumed) for month in months_before),
@@ -348,17 +381,6 @@ def _calculate_stops(person, period, parameters, *, explicit):
         def payment(month, support):
             return max_(limit - countable_in(month, support), 0)
 
-        # January can be the third payment after an October stop. Require
-        # evidence for this claim, even when another family entered October.
-        october = months_before[0].offset(-1, "month")
-        october_income = np.zeros(person.count, dtype=bool)
-        for name in ("ssi_marital_earned_income", "ssi_marital_unearned_income"):
-            simulation.get_holder(name)._record_store(october, next_sequence_number())
-            if has_input_for_period(simulation, name, october):
-                october_income |= person(name, october) > 0
-        october_stop = october_income & (
-            last_countable_in(october, support_in(october, last_presumed)) > last_limit
-        )
         # Index by the first eligible month, starting with last November.
         # Support already combines spouses and excludes food by receipt date.
         nonrecurring = [
