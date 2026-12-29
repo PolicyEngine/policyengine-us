@@ -71,12 +71,10 @@ class il_ccap_income_eligible(Variable):
             income_limit = (
                 np.floor(income_limit / MONTHS_IN_YEAR + 0.5) * MONTHS_IN_YEAR
             )
-            # Apply the federal applicant ceiling after rounding the Illinois
-            # schedule so rounding cannot admit income above 85% of SMI.
+            # 42 USC 9858n(4)(B) and 9858c(c)(2)(N)(i)(I) cap both
+            # initial and continuing eligibility after Illinois rounds.
             federal_limit = parameters(period).gov.hhs.ccdf.income_limit_smi * smi
-            income_limit = where(
-                enrolled_in_ccap, income_limit, min_(income_limit, federal_limit)
-            )
+            income_limit = min_(income_limit, federal_limit)
         # "At or below": drop the limit's fraction of a cent. The inner
         # rounding only clears 64-bit noise.
         limit_cents = np.floor(np.round(income_limit * 100, 4))
