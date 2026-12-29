@@ -6,7 +6,9 @@ from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_caretaker_
     has_tafi_caretaker,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
     is_parent_of_child_in_spm_unit,
     linked_child_count,
 )
@@ -24,7 +26,47 @@ def _pregnant_and_medically_unable_to_work(spm_unit, period):
     return pregnant & medically_unable
 
 
-def _family_members(person, period, children, pregnancy, age_limit):
+# Imputation only. A wider age gap suggests a different generation.
+MAX_PARENT_AGE_DIFFERENCE = 16
+
+
+def _presumed_parent(person, year, age, age_limit, unresolved, named):
+    candidate = (
+        (age >= age_limit)
+        & ~person("is_tax_unit_dependent", year)
+        & ~person("claimed_as_dependent_on_another_return", year)
+    )
+    first = person("parent_1_id", year)
+    second = person("parent_2_id", year)
+    ids = person("person_id", year)
+    units = person.spm_unit.reference_entity.members_entity_id
+    presumed = np.zeros(person.count, dtype=bool)
+    for child in household_member_indices(person):
+        parent = named[child]
+        # Exclude the named parent, their parents, children and siblings.
+        related = (ids == ids[parent]) | (
+            (ids != 0) & ((ids == first[parent]) | (ids == second[parent]))
+        )
+        for link in (first, second):
+            related |= (link != 0) & (
+                (link == ids[parent])
+                | (link == first[parent])
+                | (link == second[parent])
+            )
+        presumed |= (
+            (child >= 0)
+            & unresolved[child]
+            & (units == units[child])
+            & ~related
+            & (age - age[child] >= PARENT_AGE_GAP)
+            & (abs(age - age[parent]) < MAX_PARENT_AGE_DIFFERENCE)
+        )
+    return candidate & presumed
+
+
+def _family_members(
+    person, period, children, pregnancy, age_limit, *, presume_parent=True
+):
     # Section 101. Keep the full applying unit if any qualifying child
     # could depend on a caretaker relative instead of a resident parent.
     first, second = co_resident_parent_indices(person, period.this_year)
@@ -37,15 +79,28 @@ def _family_members(person, period, children, pregnancy, age_limit):
     # A child who names one parent may live with the other one, too.
     year = period.this_year
     one_id = (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
-    parent |= person.spm_unit.any(children & one_id) & (
-        person("own_children_in_household", year) > linked_child_count(person, year)
+    reported = person("own_children_in_household", year) > linked_child_count(
+        person, year
     )
-    spouse = (
-        (person.marital_unit.nb_persons() == 2)
-        & (person.marital_unit.min(units) == person.marital_unit.max(units))
-        & person.marital_unit.any(parent)
+    parent |= person.spm_unit.any(children & one_id) & reported
+    married = (person.marital_unit.nb_persons() == 2) & (
+        person.marital_unit.min(units) == person.marital_unit.max(units)
     )
-    minor = age_in_tafi_month(person, period) < age_limit
+    age = age_in_tafi_month(person, period)
+    if presume_parent:
+        named = max_(first, second)
+        # Only a report by someone other than the named parent fills the slot.
+        unresolved = (
+            children
+            & one_id
+            & linked
+            & ~married[named]
+            & (person.spm_unit.sum(reported) == reported[named])
+        )
+        if unresolved.any():
+            parent |= _presumed_parent(person, year, age, age_limit, unresolved, named)
+    spouse = married & person.marital_unit.any(parent)
+    minor = age < age_limit
     return ~resolved | minor | parent | spouse | pregnancy
 
 

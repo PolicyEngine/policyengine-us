@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_family_member import (
+    _family_members,
     archived_qualifiers,
     current_qualifiers,
 )
@@ -59,7 +60,15 @@ class id_tafi_eligible(Variable):
         foster_payment = person("id_tafi_receives_foster_care_payment", period)
         applicant = included & ~foster_payment
         qualifying = applicant & (child | qualifying_pregnancy)
-        members = person("id_tafi_family_member", period)
+        # A presumed second parent alone cannot trigger the AABD bar.
+        members = _family_members(
+            person,
+            period,
+            applicant & child,
+            qualifying_pregnancy,
+            p.dependent_child_age_limit,
+            presume_parent=False,
+        )
         receives_aabd = spm_unit.any(
             included & members & (person("id_aabd", period) > 0)
         )
