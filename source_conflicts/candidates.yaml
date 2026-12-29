@@ -11189,6 +11189,31 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. 921 KAR 3:030 Section 6(6) confers ECE through the information sheet with no income condition of its own, and the TANF State Plan limits the sheet by gross income only. The Volume II net sentences (MS 3160, MS 3175, MS 5200 and MS 5800) are manual text on households the regulation has already made ECE, so PolicyEngine applies no net test at any date."
+- id: us-ky:ccap-child-social-security
+  program: child-care-assistance
+  years:
+    from: 2019
+    type: calendar
+    note: The modeled caregiver income rule applies from June 2019.
+  question: Does a child's own Social Security count toward the Kentucky child care assistance income limit?
+  sources:
+  - kind: regulation
+    citation: 922 KAR 2:160 Section 8(2)
+    url: https://apps.legislature.ky.gov/law/kar/downloads/docs/15544/document.engrossed.pdf#page=7
+  - kind: manual
+    citation: Kentucky Operations Manual, Volume 8, MS 3545 (PDF page 73)
+    url: https://www.chfs.ky.gov/agencies/dcbs/dcc/Documents/Volume%208%20Child%20Care%20Assistance%20Program.pdf#page=73
+  readings:
+    statute: The regulation counts income received by "the applicant and the responsible adult".
+    other: The manual also counts "a child's own Social Security".
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ky/dcbs/ccap/ky_ccap_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11105
+  state: ruled
+  note: The regulation controls whose income counts. A child who receives benefits solely as a dependent is outside that group.
 - id: us-ky:ccap-eight-person-intake-limit
   program: child-care-assistance
   years:
