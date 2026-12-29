@@ -1,3 +1,10 @@
+## [2.299.3] - 2026-12-29
+
+### Fixed
+
+- Let Georgia SNAP households deduct the actual cost of a single utility, counting water and sewage as one and the electricity bill after the Georgia Power discount, and restore Georgia's limited and telephone allowances from October 2015. In every state, a credit on one utility account no longer hides or lowers the bills on other accounts in SNAP.
+
+
 ## [2.299.2] - 2026-12-29
 
 ### Fixed
