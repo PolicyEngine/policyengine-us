@@ -633,3 +633,36 @@
   output:
     # 12 times ($439 - floor(($1,000 - $125) / 2)).
     nm_works: 24
+
+- name: December exit expires in January and a new answer can restart school
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 45, person_id: 1}
+      pupil:
+        age: 18
+        parent_1_id: 1
+        is_in_secondary_school: true
+        nm_works_high_school_enrolled: {2025-12: 0, 2026-03: 0, 2026-06: 1}
+    spm_units:
+      family: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: {2026: NM}}
+  output:
+    # January uses the annual answer, March ends it and June restarts it.
+    nm_works: {2026-01: 439, 2026-03: 0, 2026-06: 439}
+
+- name: A linked minor parent with an adult caretaker in the home
+  period: 2026-01
+  input:
+    people:
+      adult: {age: 45}
+      mother: {age: 17, person_id: 1}
+      baby: {age: 1, parent_1_id: 1}
+    spm_units:
+      family: {members: [adult, mother, baby]}
+    households:
+      home: {members: [adult, mother, baby], state_code: NM}
+  output:
+    # Three people with no income.
+    nm_works: 549

@@ -52,7 +52,9 @@ class nm_works_benefit_group_member(Variable):
         unlinked = person("own_children_in_household", year) > linked_child_count(
             person, year
         )
-        outside = grandparent & adult & ~parent & ~child & ~unlinked
+        first, second = co_resident_parent_indices(person, year)
+        unresolved = person.spm_unit.any(child & (first < 0) & (second < 0))
+        outside = grandparent & adult & ~parent & ~child & ~unlinked & ~unresolved
 
         # 8.102.400.8 NMAC excludes undocumented participants. Keep the
         # existing case if exclusion could also discard parental support.
@@ -68,6 +70,7 @@ class nm_works_benefit_group_member(Variable):
                 (person("nm_works_earned_income_person", period) == 0)
                 & (person("tanf_gross_unearned_income", period) == 0)
                 & (cash == 0)
+                & (unit("nm_works_available_real_estate_equity", period) == 0)
             )
             outside = known_cash & (outside | (undocumented & no_support))
         pregnancy_only = person.spm_unit("nm_works_pregnancy_only", period)

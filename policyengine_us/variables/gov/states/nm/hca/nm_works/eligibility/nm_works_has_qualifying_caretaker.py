@@ -6,7 +6,13 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 def only_child_at_home(person, period):
     """An adult's count identifies the other resident only in a shared pair."""
-    pair = (person.household.nb_persons() == 2) & (person.spm_unit.nb_persons() == 2)
+    home = person.household.reference_entity.members_entity_id
+    unit = person.spm_unit
+    pair = (
+        (person.household.nb_persons() == 2)
+        & (unit.nb_persons() == 2)
+        & (unit.min(home) == unit.max(home))
+    )
     adult_parent = (person("age_in_month", period) >= 18) & (
         person("own_children_in_household", period.this_year) == 1
     )
