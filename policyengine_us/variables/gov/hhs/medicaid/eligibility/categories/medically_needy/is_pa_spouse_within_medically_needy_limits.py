@@ -39,10 +39,12 @@ class is_pa_spouse_within_medically_needy_limits(Variable):
 
 
 def pa_spouse_within_medically_needy_limits(
-    person, period, parameters, spouse_costs=False
+    person, period, parameters, spouse_costs=False, premium_removed=None
 ):
     """The one-person test for a month. With spouse_costs, it also deducts the
     other spouse's costs, unless each spouse's deductible costs are entered.
+    With premium_removed, the standard Part B premium doesn't come off the
+    income, because the state would pay it.
     """
     individual = person("pa_ssp_spouse_is_individual", period)
     if not np.any(individual):
@@ -68,6 +70,8 @@ def pa_spouse_within_medically_needy_limits(
         program_pays = (income < program_limit) & person(
             "is_federal_medicaid_immigration_status_eligible", year
         )
+        if premium_removed is not None:
+            program_pays = np.ones_like(program_pays)
         own_premium = person("medicare_part_b_enrolled", year) * max_(
             person("gross_medicare_part_b_premium", year)
             - program_pays * person("base_part_b_premium", year),
@@ -78,13 +82,16 @@ def pa_spouse_within_medically_needy_limits(
         premium_entered = (person("health_insurance_premiums", year) != 0) | (
             annual_input(person, period, premium) is not None
         )
+        entered_part = 0 if premium_removed is None else -premium_removed
         medical_expenses = person(name, year).astype(float) + where(
-            premium_entered, 0, own_premium - counted_premium
+            premium_entered, entered_part, own_premium - counted_premium
         )
         if spouse_costs:
             medical_expenses = _ssi_couple_total(person, year, medical_expenses)
     elif spouse_costs:
         return np.zeros_like(individual)
+    elif premium_removed is not None:
+        medical_expenses = medical_expenses - premium_removed
 
     # Countable income can hold half cents.
     income_left = np.round(income - np.round(medical_expenses.astype(float), 2), 3)

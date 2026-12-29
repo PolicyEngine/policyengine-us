@@ -279,7 +279,7 @@
     # entries don't say whose the countable income is: 12 x $105 = $1,260.
     sc_ssi_state_supplement_pna: [1_260, 1_260]
 
-- name: A couple with one spouse in a care home keeps the couple's sign of other income
+- name: A pension belonging to the spouse at home does not raise the resident's allowance
   period: 2026
   input:
     people:
@@ -303,8 +303,9 @@
         members: [resident, spouse_at_home]
         state_code: SC
   output:
-    # Regulation 126-920(B) speaks only of two spouses in care homes.
-    sc_ssi_state_supplement_pna: [1_260, 0]
+    # SC Medicaid manual 403.05 counts only the applicant's income.
+    # Only SSI belongs to the resident, so 12 x $85 = $1,020, not 12 x $105.
+    sc_ssi_state_supplement_pna: [1_020, 0]
 
 - name: A home without a state agreement gives no payment and no allowance, and its entry reaches nobody else
   period: 2026

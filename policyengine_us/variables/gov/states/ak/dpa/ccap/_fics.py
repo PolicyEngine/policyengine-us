@@ -2,19 +2,12 @@ import numpy as np
 
 from policyengine_us.variables.gov.states.ak.dpa.ccap.eligibility.ak_ccap_family_member import (
     ccap_smi,
+    certification_start,
+    months_since_certification,
 )
 
-MONTHS_CERTIFIED = 12
 # A change of three months or less is temporary (manual 2026, section 4270-5).
 LASTING_MONTHS = 4
-
-
-def months_since_certification(spm_unit, period):
-    """Count months since a running certification began, 0 in its first month or without one."""
-    start = spm_unit("ak_ccap_certification_start_date", period)
-    month = np.datetime64(period.start.date, "M")
-    months = (month - start.astype("datetime64[M]")).astype(int)
-    return np.where((months > 0) & (months < MONTHS_CERTIFIED), months, 0)
 
 
 def contribution_income(spm_unit, period, parameters):
@@ -23,7 +16,12 @@ def contribution_income(spm_unit, period, parameters):
     certified = spm_unit("ak_ccap_countable_income_at_certification", period)
     months = months_since_certification(spm_unit, period)
     smi_rate = parameters.gov.states.ak.dpa.ccap.income.smi_rate
+    copay = parameters(period).gov.states.ak.dpa.ccap.copay
+    running = (
+        (months > 0) & (certified > 0) & copay.temporary_decrease_disregard_in_effect
+    )
     held = np.where(certified > 0, np.minimum(countable, certified), countable)
+    held = np.where(running, certified, held)
     incomes = [countable]
     for elapsed in range(1, months.max(initial=0) + 1):
         earlier = period.offset(-elapsed, "month")
@@ -41,6 +39,23 @@ def contribution_income(spm_unit, period, parameters):
             # A lasting fall keeps its contribution when income rises again.
             lasting = np.max(incomes[-LASTING_MONTHS:], axis=0)
             held = np.minimum(held, lasting)
+    # Check the remaining four-month windows containing this month. Unknown
+    # future months, including those beyond December, add no evidence of a rise.
+    peak = countable
+    for ahead in range(1, LASTING_MONTHS):
+        if not np.any(running & (peak < held)):
+            break
+        if period.start.month + ahead <= 12:
+            later = period.offset(ahead, "month")
+            income = spm_unit("ak_ccap_countable_income", later)
+            known = (income > 0) | spm_unit(
+                "ak_ccap_parent_in_eligible_activity", later
+            )
+            peak = np.where(known, np.maximum(peak, income), peak)
+        needed = LASTING_MONTHS - ahead
+        if len(incomes) >= needed:
+            level = np.maximum(peak, np.max(incomes[:needed], axis=0))
+            held = np.where(running, np.minimum(held, level), held)
     return held
 
 
@@ -52,7 +67,7 @@ def family_size(spm_unit, period):
 
 def fics_groups(spm_unit, period, parameters):
     """Group families by schedule date and look up the corresponding monthly SMI."""
-    start = spm_unit("ak_ccap_certification_start_date", period)
+    start = certification_start(spm_unit, period)
     supplied = start <= np.datetime64(period.stop.date)
     size = family_size(spm_unit, period)
     p = parameters.gov.states.ak.dpa.ccap.income
