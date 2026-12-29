@@ -10,15 +10,16 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
     budget_value,
+    listed,
     schedules,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
-    medicaid_income_eligible,
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
+    current_medicaid_household_income,
 )
 
 
-def peachcare_before_spenddown(person, period, parameters):
+def peachcare_before_spenddown(person, period, parameters, p):
     """Screen PeachCare before Medicaid enrollment can disqualify the child."""
     year = period.this_year
     chip = parameters(period).gov.hhs.chip
@@ -38,24 +39,18 @@ def peachcare_before_spenddown(person, period, parameters):
             "is_older_child_for_medicaid",
         ],
     )
-    state = person.household("state_code", year)
-    limit = chip.child.income_limit[state]
-    income_ok = medicaid_income_eligible(person, year, parameters, limit, chip=True)
-    entered = person("medicaid_household_income_monthly_entered", period)
-    if entered.any():
-        size = person("chip_household_size", year)
-        guideline = fpg(size, "CONTIGUOUS_US", period, parameters)
-        cap = np.ceil(np.round(guideline * limit / MONTHS_IN_YEAR, 2))
-        income_ok = where(
-            entered,
-            person("medicaid_household_income_monthly", period) <= cap,
-            income_ok,
-        )
+    # Appendix A2 changes in March. Its Plus 5% column already includes
+    # the applicable disregard, and the printed dollars control.
+    size = person("chip_household_size", year)
+    limit = listed(p.peachcare_limit, size, p.peachcare_increment)
+    income = current_medicaid_household_income(person, period)
+    retroactive = person("medicaid_family_medically_needy_retroactive", period)
     return (
         (person("age_in_month", period) < chip.child.max_age)
         & ~regular
         & person("is_chip_immigration_status_eligible", year)
-        & income_ok
+        & ~retroactive
+        & (np.round(income, 2) <= limit)
         & (add(person, year, disqualifying) == 0)
     )
 
@@ -67,6 +62,7 @@ class medicaid_family_medically_needy_financially_eligible(Variable):
     definition_period = MONTH
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.845",
+        "https://pamms.dhs.ga.gov/dfcs/medicaid/2194/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2196/",
         "https://www.law.cornell.edu/cfr/text/42/435.831",
     )
@@ -104,7 +100,7 @@ class medicaid_family_medically_needy_financially_eligible(Variable):
                     exempt = pregnant | (age < p.exempt_age)
                 ok = ok & (exempt | (assets <= limit))
             if code == "GA":
-                ok = ok & ~peachcare_before_spenddown(person, period, parameters)
+                ok = ok & ~peachcare_before_spenddown(person, period, parameters, p)
             if code == "HI":
                 ceiling = (
                     fpg(size, "HI", period, parameters) * p.gross_limit / MONTHS_IN_YEAR
