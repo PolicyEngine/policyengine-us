@@ -5,6 +5,7 @@ values:
     - child_support_received
     - alimony_income
     - pension_income
+    - military_retirement_income
     - dividend_income
     - interest_income
     - rental_income
@@ -31,6 +32,8 @@ metadata:
   period: year
   label: Montana TANF unearned income sources
   reference:
+    - title: TANF 501-1 Unearned Income, Pension Payments
+      href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501.12.23.pdf#page=7
     - title: TANF 501-1 Unearned Income
       href: https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501-1Jan012018.pdf#page=1
     - title: Mont. Admin. r. 37.78.402 - TANF CASH ASSISTANCE; COUNTABLE INCOME
