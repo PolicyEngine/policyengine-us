@@ -1,2 +1,0 @@
-Align child care income limits with state charts in Alabama, Idaho, Indiana, Maryland, Missouri, Montana, Nevada and West Virginia. Use the guideline and median income years each chart applies, including the limits for large families. Correct Missouri’s transitional eligibility and funding thresholds and Nevada’s historical copay schedules.
-West Virginia now applies each child care fee through the printed row limit. A family of two earning $8,176 a year pays $44 for 22 days of care instead of $0.
