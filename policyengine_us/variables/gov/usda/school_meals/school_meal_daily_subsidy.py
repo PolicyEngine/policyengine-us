@@ -46,7 +46,7 @@ def school_meal_values_reform_changed(system, period):
 
 
 def _school_meal_tiers_without_household_category(
-    spm_unit, period, parameters, last_year_limits
+    spm_unit, period, parameters, last_year_limits=False
 ):
     """Return each meal's SPM-unit and member tiers, as strings, without the
     household's categorical eligibility. Each child's own categorical
