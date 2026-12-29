@@ -54,6 +54,9 @@ def ssi_abd_status(person, year):
 def ssi_age_attainment_month(person, period, parameters):
     """Return the attainment month, 0 for last December, or -1 if exempt."""
     year = period.this_year
+    # The model's age limit starts in 1975. Before that the annual test holds.
+    if year.start.year < 1975:
+        return np.full(person.count, -1)
 
     threshold = parameters(year).gov.ssa.ssi.eligibility.aged_threshold
     age = np.floor(person("age", year))
