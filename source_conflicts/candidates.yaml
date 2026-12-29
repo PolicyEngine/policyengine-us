@@ -33611,12 +33611,15 @@ candidates:
   - kind: regulation
     citation: 7 CFR 273.24(c)(10), 89 FR 102362, effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/pdf/2024-29072.pdf#page=21
+  - kind: rulemaking
+    citation: 89 FR 102342, 102362 (December 17, 2024), amends 7 CFR 273.24(c)(1) and adds (c)(10)
+    url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
   readings:
     statute: Read age in completed years. The over-50 exception starts at age 51, consistent with the same section's over-15 work requirement starting at 16. A fractional age from 50 inclusive to 51 exclusive remains completed age 50.
     other: The CFR exempts people age 50 or older, making the 50th birthday sufficient. 7 CFR 273.24(c)(10) restates that age limit for the reversion on October 1, 2030.
-  example: A pre-FRA person aged 50 or 50.99 with no other exemption is not age-exempt under the adopted statutory reading, while the CFR reading exempts that person. At age 51 both readings exempt the person. Veteran or homeless status alone supplies no pre-FRA exemption.
+  example: A pre-FRA person aged 50 or 50.99 with no other exemption is exempt under the CFR reading, which PolicyEngine follows. Completed years would keep that person subject until age 51. Veteran or homeless status alone supplies no pre-FRA exemption.
   pe_us:
-    follows: statute
+    follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/age_threshold/pre_fra_common_exempted.yaml
     - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/fra_exemptions_apply.yaml
@@ -33625,7 +33628,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
     - https://github.com/PolicyEngine/policyengine-us/pull/11697
   state: ruled
-  note: PolicyEngine reads age in completed years from January 2015 through August 2023. We found the same age wording in the cited provisions in the 2015, 2016 and 2017 editions. People under 18 or aged 51 and older qualify by age. People aged at least 50 and under 51 do not qualify by age. Veteran, homeless or former-foster status alone supplies no pre-FRA exemption. USDA OIG favored consistent treatment of the two age clauses in finding 2. FNS defended its existing CFR interpretation and agreed to review it. PolicyEngine follows the statute for this pre-FRA ruling. The FRA changes cease to have effect on October 1, 2030 (P.L. 118-5 section 311(b)(2)), so a counterfactual without HR1 returns to the same pre-FRA reading from October 2030.
+  note: PolicyEngine follows the CFR from January 2015 through August 2023. People under 18 or aged 50 and older qualify by age. The statute's words, over 50, allow both readings, and USDA OIG favored completed years in finding 2 of its 2016 audit. Congress kept the words when it raised the age in 2023 and 2025, and the committee report on the House bill of 2025 (H. Rept. 119-106) describes over 65 as an age limit of 64, up from 54. The final rule of December 2024 gives 50 years of age or older as the limit before the FRA and again from October 2030. Where the text leaves a tie, the agency that runs the program decides, so this row and us:snap-abawd-upper-age-wording follow one reading. Veteran, homeless or former-foster status alone supplies no pre-FRA exemption. The FRA changes cease to have effect on October 1, 2030 (P.L. 118-5 section 311(b)(2)), so a counterfactual without HR1 returns to 50 or older from October 2030.
 - id: us:snap-abawd-upper-age-wording
   program: snap
   years:
@@ -33641,9 +33644,18 @@ candidates:
   - kind: rulemaking
     citation: 89 FR 102342, age-based exception discussion and amendment to 7 CFR 273.24(c)(1), effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
+  - kind: statute
+    citation: Public Law 119-21 section 10102(a), 139 Stat. 81
+    url: https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11
+  - kind: guidance
+    citation: H. Rept. 119-106, part 1, on the House bill of 2025, "64 (up from 54 currently)"
+    url: https://www.govinfo.gov/content/pkg/CRPT-119hrpt106/html/CRPT-119hrpt106-pt1.htm
+  - kind: rulemaking
+    citation: 91 FR 72439 (November 10, 2026), proposed 7 CFR 273.24(c)(1), 65 years of age or older
+    url: https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22944.htm
   readings:
-    statute: FRA uses over 51, over 53 and over 55 by fiscal year. A completed-years reading gives exemption at 52, 54 and 56 respectively.
-    other: USDA describes the FRA phases as 51, 53 and 55 or older, treating the numbered birthday as sufficient.
+    statute: FRA uses over 51, over 53 and over 55 by fiscal year. HR1 uses over 65. A completed-years reading gives exemption at 52, 54, 56 and 66 respectively.
+    other: USDA describes the FRA phases as 51, 53 and 55 or older and the HR1 age as 65 or older, treating the numbered birthday as sufficient.
   example: In June 2025 an otherwise nonexempt person with completed age 55 is exempt under the inherited agency boundary, while a completed-years statutory reading would keep that person subject through age 55.
   pe_us:
     follows: conflicting-source
@@ -33652,8 +33664,8 @@ candidates:
     - policyengine_us/variables/gov/usda/snap/eligibility/work_requirements/is_snap_abawd_exempt.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
-  state: open
-  note: PolicyEngine uses the dated FNS age thresholds for the FRA phases and keeps the final threshold until each state adopts HR1. California uses the pre-HR1 branch through May 2026. The statute-versus-agency question for the FRA-era threshold remains open.
+  state: ruled
+  note: PolicyEngine follows FNS, 51 from September 2023, 53 from October 2023, 55 from October 2024 and 65 under HR1. It keeps 55 until each state adopts HR1, in California through May 2026. The statute's word over allows both readings. Congress used it again in 2023 and 2025 while FNS published or older for the same words, and the committee report on the House bill of 2025 describes the change as 64, up from 54. Where the text leaves a tie, the agency that runs the program decides.
 - id: us-sd:cca-initial-income-limit-equality
   program: ccdf
   years:

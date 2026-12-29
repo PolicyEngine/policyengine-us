@@ -1,0 +1,1 @@
+From January 2015 through August 2023, SNAP's three-month time limit no longer applies to adults of 50. USDA's rule, 7 CFR 273.24(c)(1), exempted people of 50 or older. Before, the exemption began at 51. An adult of 50 without income, work or another exemption keeps $281 a month in August 2023 instead of $0 after three months.
