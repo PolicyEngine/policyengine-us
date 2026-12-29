@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.medicaid_family_medically_needy_budget_size import (
+    medicaid_family_medically_needy_budget_size,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
+    budget_value,
     schedules,
     standard,
 )
@@ -19,7 +23,9 @@ class medicaid_family_medically_needy_income_limit(Variable):
     reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
 
     def formula(person, period, parameters):
-        size = person("medicaid_family_medically_needy_budget_size", period)
+        size = budget_value(
+            person, period, parameters, medicaid_family_medically_needy_budget_size
+        )
         result = np.zeros(person.count)
         for code, mask, p in schedules(person, period, parameters):
             result = where(
