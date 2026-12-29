@@ -183,11 +183,9 @@ class nj_ui(Variable):
       entered. Set the history inputs to false and zero only if no New Jersey
       benefit year came before.
 
-    The weekly maximum follows nj_ui_determination_year (§ 43:21-3(c)(3)).
-    Enter it each year. For a continuing claim it can be last year or this
-    year. For a new claim it can be this year or next year. Otherwise the
-    maximum follows the start year, except that a continuation in 2015 uses
-    2015's maximum. Before 2014 the maximum is an unverified fallback.
+    The weekly maximum follows the year the claim begins (N.J.A.C.
+    12:15-1.2(a)). A 2014 claim keeps its $636 maximum in 2015.
+    Before 2014 the maximum is an unverified fallback.
     The base-week and alternative earnings tests follow the start year back
     to 2015. For earlier starts they use the modeled year's schedule.
 
