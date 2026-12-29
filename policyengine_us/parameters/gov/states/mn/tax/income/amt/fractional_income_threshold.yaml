@@ -12,6 +12,18 @@ metadata:
   breakdown:
   - filing_status
   reference:
+  - title: 2015 Minnesota Schedule M1MT form, Line 21
+    href: https://web.archive.org/web/20160222064509/http://www.revenue.state.mn.us/Forms_and_Instructions/m1mt_15.pdf#page=1
+  - title: 2016 Minnesota Schedule M1MT form, Line 21
+    href: https://web.archive.org/web/20171026003834/http://www.revenue.state.mn.us/Forms_and_Instructions/m1mt_16.pdf#page=1
+  - title: 2017 Minnesota Schedule M1MT form, Line 21
+    href: https://web.archive.org/web/20180417091248/http://www.revenue.state.mn.us/Forms_and_Instructions/m1mt_17.pdf#page=1
+  - title: 2018 Minnesota Schedule M1MT form, Line 21
+    href: https://www.revenue.state.mn.us/sites/default/files/2018-11/m1mt_18.pdf#page=1
+  - title: 2019 Minnesota Schedule M1MT form, Line 21
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1mt_19.pdf#page=1
+  - title: 2020 Minnesota Schedule M1MT form, Line 21
+    href: https://www.revenue.state.mn.us/sites/default/files/2023-02/m1mt_20.pdf#page=1
   - title: Minnesota Statutes Section 290.091 — Alternative Minimum Tax On Preference Items Subd.3.a
     href: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.3
   - title: 2023 Minnesota Statutes Section 270C.22 — Cost Of Living Adjustment Subdivision 1.e
@@ -36,6 +48,12 @@ metadata:
     href: https://www.revenue.state.mn.us/sites/default/files/2026-12/inflation-adjusted-amounts-2027.pdf#page=3
 
 JOINT:
+  2015-01-01: 73_360
+  2016-01-01: 73_690
+  2017-01-01: 74_280
+  2018-01-01: 75_760
+  2019-01-01: 77_590
+  2020-01-01: 78_880
   2021-01-01: 79_660
   2022-01-01: 82_150
   2023-01-01: 87_960
@@ -44,6 +62,12 @@ JOINT:
   2026-01-01: 97_470
   2027-01-01: 100_630
 HEAD_OF_HOUSEHOLD:
+  2015-01-01: 55_020
+  2016-01-01: 55_270
+  2017-01-01: 55_710
+  2018-01-01: 56_820
+  2019-01-01: 58_190
+  2020-01-01: 59_150
   2021-01-01: 59_750
   2022-01-01: 61_610
   2023-01-01: 65_970
@@ -52,6 +76,12 @@ HEAD_OF_HOUSEHOLD:
   2026-01-01: 73_100
   2027-01-01: 75_470
 SURVIVING_SPOUSE:
+  2015-01-01: 73_360
+  2016-01-01: 73_690
+  2017-01-01: 74_280
+  2018-01-01: 75_760
+  2019-01-01: 77_590
+  2020-01-01: 78_880
   2021-01-01: 79_660
   2022-01-01: 82_150
   2023-01-01: 87_960
@@ -60,6 +90,12 @@ SURVIVING_SPOUSE:
   2026-01-01: 97_470
   2027-01-01: 100_630
 SINGLE:
+  2015-01-01: 55_020
+  2016-01-01: 55_270
+  2017-01-01: 55_710
+  2018-01-01: 56_820
+  2019-01-01: 58_190
+  2020-01-01: 59_150
   2021-01-01: 59_750
   2022-01-01: 61_610
   2023-01-01: 65_970
@@ -68,6 +104,12 @@ SINGLE:
   2026-01-01: 73_100
   2027-01-01: 75_470
 SEPARATE:
+  2015-01-01: 36_680
+  2016-01-01: 36_840
+  2017-01-01: 37_140
+  2018-01-01: 37_880
+  2019-01-01: 38_800
+  2020-01-01: 39_440
   2021-01-01: 39_840
   2022-01-01: 41_080
   2023-01-01: 43_990

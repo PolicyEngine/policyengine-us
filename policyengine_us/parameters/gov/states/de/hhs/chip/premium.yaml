@@ -1,4 +1,4 @@
-description: Delaware charges this monthly Delaware Healthy Children Program premium per household, based on the tax unit's modified adjusted gross income as a fraction of the federal poverty line.
+description: Delaware charges this monthly premium per household under the Delaware Healthy Children Program, based on income as a share of the federal poverty line.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -6,10 +6,18 @@ metadata:
   period: month
   label: Delaware Healthy Children Program monthly premium
   reference:
-    - title: Delaware Healthy Children Program flyer
-      href: https://dhss.delaware.gov/dmma/dhcpflyer/
-    - title: NASHP Delaware CHIP Fact Sheet
-      href: https://nashp.org/delaware-chip-fact-sheet/
+    - title: CMS approval of Delaware CHIP disaster relief amendment DE-20-0003-CHIP
+      href: https://www.medicaid.gov/CHIP/Downloads/DE/DE-20-0003_0.pdf#page=2
+    - title: Delaware CHIP premium waiver extension request DE-23-0001-DRAL
+      href: https://www.medicaid.gov/CHIP/Downloads/DE-23-0001-DRAL.pdf#page=1
+    - title: CMS approval of Delaware CHIP amendments DE-24-0003-CHIP and DE-24-0003
+      href: https://www.medicaid.gov/CHIP/Downloads/DE-24-0003-DE-24-0003-CHIP.pdf#page=2
+    - title: Delaware Register 28 DE Reg 45, final order removing CHIP premiums (DSSM 18700)
+      href: https://archive.regulations.delaware.gov/register/july2024/final/28%20DE%20Reg%2045%2007-01-24.htm
+# DE-20-0003-CHIP waived all premiums before the first modeled year (2021).
+# Delaware requested an extension through June 2024 in DE-23-0001-DRAL.
+# DSSM 18700 removed premiums effective January 2024. The state plan
+# amendment took effect in July 2024, immediately after the waiver.
 brackets:
   - threshold:
       2021-01-01: -.inf
@@ -18,8 +26,8 @@ brackets:
   - threshold:
       2021-01-01: 1.43
     amount:
-      2021-01-01: 15
+      2021-01-01: 0
   - threshold:
       2021-01-01: 1.77
     amount:
-      2021-01-01: 25
+      2021-01-01: 0

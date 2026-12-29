@@ -47,11 +47,11 @@ class mn_marriage_credit_earned_income(Variable):
                 person.tax_unit.sum(taxable_social_security),
             )
         if "mn_public_pension_subtraction" in subtractions:
-            # The joint subtraction is shared in proportion to each filer's
-            # taxable public pension income.
+            # Share the joint subtraction only among filers with qualifying
+            # pensions, in proportion to each filer's qualifying amount.
             is_dependent = person("is_tax_unit_dependent", period)
             filer_public_pension = (
-                person("taxable_public_pension_income", period) * ~is_dependent
+                person("mn_qualified_public_pension_income", period) * ~is_dependent
             )
             excluded = excluded + filer_public_pension * _subtracted_fraction(
                 person.tax_unit("mn_public_pension_subtraction", period),

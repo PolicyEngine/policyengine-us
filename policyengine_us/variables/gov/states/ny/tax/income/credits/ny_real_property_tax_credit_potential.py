@@ -103,8 +103,40 @@ class ny_real_property_tax_credit_potential(Variable):
         # only gross rent, so the cap is applied to gross rent. 606(e)(7)(D)
         # tests "the adjusted rent for the residence", so through 2024 it is
         # the household's rent.
-        assessed_value = add(tax_unit, period, ["assessed_property_value"])
-        meets_value_conditions = (assessed_value <= rptc.max_property_value) & (
+        property_claimant = person("is_tax_unit_head", period) | (
+            person("is_tax_unit_spouse", period)
+            & person.tax_unit("tax_unit_is_joint", period)
+        )
+        home_values = max_(person("primary_residence_value", period), 0)
+        primary_residence_values = where(property_claimant, home_values, 0)
+        reported_market_value = tax_unit(
+            "ny_real_property_tax_credit_property_market_value", period
+        )
+        largest_home_value = max_(tax_unit.max(primary_residence_values), 0)
+        # Each filer reports a share. An assessment is only a proxy when
+        # both the total market value and that filer’s home value are missing.
+        assessed = where(
+            property_claimant, max_(person("assessed_property_value", period), 0), 0
+        )
+        shares = where(primary_residence_values > 0, primary_residence_values, assessed)
+        estimated_value = tax_unit.sum(shares)
+        if not rptc.uses_household_gross_income:
+            # 2025 IT-214-I, page 1: each owner tests the whole property.
+            # A dependent's home is only known to be shared if confirmed.
+            same_home = tax_unit("ny_real_property_tax_credit_same_home_shares", period)
+            # Sum whole cents in double precision to avoid crossing the limit
+            # when several fractional shares add to exactly the ceiling.
+            cents = np.round(home_values.astype(np.float64) * 100)
+            shared_value = tax_unit.sum(cents) / 100 + tax_unit.sum(
+                where(home_values > 0, 0, assessed)
+            )
+            estimated_value = where(same_home, shared_value, estimated_value)
+        property_market_value = where(
+            reported_market_value >= 0,
+            max_(reported_market_value, largest_home_value),
+            estimated_value,
+        )
+        meets_value_conditions = (property_market_value <= rptc.max_property_value) & (
             rent_paid <= rptc.max_rent
         )
 

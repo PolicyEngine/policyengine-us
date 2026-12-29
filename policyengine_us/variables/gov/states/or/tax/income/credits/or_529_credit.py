@@ -8,8 +8,9 @@ class or_529_credit(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://www.oregon.gov/dor/programs/individuals/pages/credits.aspx",
-        "https://oregon.public.law/statutes/ors_315.643",
+        # ORS 315.650
+        "https://www.oregonlegislature.gov/bills_laws/ors/ors315.html",
+        "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf#page=119",
     )
     defined_for = StateCode.OR
 
