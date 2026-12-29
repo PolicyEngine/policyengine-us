@@ -2,6 +2,10 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
+from policyengine_us.variables.gov.states.wy.dfs.power.income.wy_power_student_earnings_exempt import (
+    _entered,
+    _full_time_pupil,
+)
 
 
 def _receives_ssi(person, period):
@@ -11,7 +15,17 @@ def _receives_ssi(person, period):
 def _dependent_child(person, period, parameters, age=None):
     # W.S. 42-2-104(b), as in wy_power_parent_of_ssi_child.
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
-    student = person("is_in_secondary_school", period.this_year)
+    year = period.this_year
+    student = person("is_in_secondary_school", year)
+    # Without an own answer, a pupil who turns 18 from September on is taken to
+    # finish the school year.
+    august = year.first_month.offset(7, "month")
+    turns_18_later = (person("age", year) < 18) & (person("age_in_month", august) < 18)
+    student = student | (
+        turns_18_later
+        & ~_entered(person, "is_in_secondary_school", year)
+        & _full_time_pupil(person, period)
+    )
     if age is None:
         age = person("age_in_month", period)
     return age < where(student, p.student, p.non_student)
@@ -43,8 +57,10 @@ class wy_power_unit_member(Variable):
         "For an 18-year-old pupil, enter is_in_secondary_school as true "
         "even on a separate return. Zero wages and full-time college attendance "
         "do not establish secondary attendance. Blank and false both use the "
-        "nonstudent limit. Before 18, a pupil's wages count only if "
-        "is_full_time_student is false. "
+        "nonstudent limit, but a blank pupil whose yearly age is 17 and who "
+        "turns 18 from September on stays a dependent child through December. "
+        "Before 18, a pupil's wages count only if is_full_time_student or "
+        "is_in_k12_school is false. "
         "If overriding wy_power_unit_member, enter a value "
         "for every person in the unit for that month. "
         "DFS Section 507 excludes SSI recipients and grown children who are no "

@@ -21,6 +21,28 @@ def _entered(person, name, year):
     return np.tile(entered, person.count // len(entered))
 
 
+def _full_time_pupil(person, period):
+    """Whether the entries or the defaults make each person a full-time pupil."""
+    year = period.this_year
+    # The person's own entry decides, the one on full-time status first.
+    # Another person's entry turns the yearly default off for everybody.
+    full_time = person("is_full_time_student", year)
+    in_school = person("is_in_k12_school", year) | person(
+        "is_full_time_college_student", year
+    )
+    # The default for the year stops at a yearly age of 18. Take the months
+    # before the birthday in, from the same starting age.
+    return where(
+        _entered(person, "is_full_time_student", year),
+        full_time,
+        where(
+            _entered(person, "is_in_k12_school", year),
+            in_school,
+            full_time | (person("age_in_month", period) >= 5),
+        ),
+    )
+
+
 class wy_power_student_earnings_exempt(Variable):
     value_type = bool
     entity = Person
@@ -42,26 +64,9 @@ class wy_power_student_earnings_exempt(Variable):
         year = period.this_year
         age = person("age_in_month", period)
         lives_with_adult = person.spm_unit.any(age >= 18)
-        full_time = person("is_full_time_student", year)
-        # The person's own entry decides, the one on full-time status first.
-        # Another person's entry turns the yearly default off for everybody.
-        in_school = person("is_in_k12_school", year) | person(
-            "is_full_time_college_student", year
-        )
-        # The default for the year stops at a yearly age of 18. Take the months
-        # before the birthday in, from the same starting age.
-        full_time = where(
-            _entered(person, "is_full_time_student", year),
-            full_time,
-            where(
-                _entered(person, "is_in_k12_school", year),
-                in_school,
-                full_time | (age >= 5),
-            ),
-        )
         return (
             (age < 18)
-            & full_time
+            & _full_time_pupil(person, period)
             & ~person("is_parent", year)
             & ~person("wy_power_emancipated", period)
             & lives_with_adult
