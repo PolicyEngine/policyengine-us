@@ -309,6 +309,24 @@
     ga_low_income_credit_potential: [26, 26]
     ga_low_income_credit: [26, 0]
 
+- name: 2025 a separate filer doesn't use the income of an unrelated adult in the home
+  period: 2025
+  input:
+    people:
+      filer: {age: 35, employment_income: 15_000}
+      housemate: {age: 34}
+    tax_units:
+      filer_return: {members: [filer], filing_status: SEPARATE}
+      housemate_return: {members: [housemate], filing_status: SINGLE}
+    spm_units:
+      spm_unit: {members: [filer, housemate], takes_up_snap_if_eligible: false}
+    households:
+      household: {members: [filer, housemate], state_code: GA}
+  output:
+    # The absent spouse's income is assumed equal: $15,000 x 2 = $30,000, over
+    # the $20,000 limit. The housemate's own $0 gives $26.
+    ga_low_income_credit_potential: [0, 26]
+
 - name: 2025 reported SNAP receipt in one month bars the credit for the year
   period: 2025
   input:
