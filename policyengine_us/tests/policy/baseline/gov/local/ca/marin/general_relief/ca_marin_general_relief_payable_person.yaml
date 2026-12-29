@@ -138,3 +138,31 @@
   output:
     # First gets (6 - 6) x $387. Partner and other each get 6 x $387.
     ca_marin_general_relief: [2322, 2322]
+
+- name: Four months before January expire from September through December
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 30, immigration_status: CITIZEN, ca_marin_general_relief_earlier_months_of_aid: 4}
+    households:
+      home: {members: [adult], county_str: MARIN_COUNTY_CA, state_code_str: CA, household_vehicles_owned: 0, household_vehicles_value: 0}
+    tax_units:
+      unit: {members: [adult]}
+    marital_units:
+      adult: {members: [adult]}
+    families:
+      family: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+  output:
+    # January and February use the two remaining months. Each expiring
+    # month frees another payment from September on. (2 + 4) x $387 = $2,322.
+    ca_marin_general_relief:
+      2026-01: 387
+      2026-02: 387
+      2026-03: 0
+      2026-08: 0
+      2026-09: 387
+      2026-12: 387
+      2026: 2322
