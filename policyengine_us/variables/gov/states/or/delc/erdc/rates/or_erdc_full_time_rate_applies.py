@@ -25,7 +25,4 @@ class or_erdc_full_time_rate_applies(Variable):
         # The worker guide pays the full-time monthly rate to the primary
         # provider only and prices a secondary provider by the hour.
         primary_provider = person("or_erdc_provider_is_primary", period)
-        # Hours are stored in single precision, so allow a few storage steps
-        # below the threshold.
-        storage_steps = 1e-4
-        return primary_provider & (hours >= full_time_hours - storage_steps)
+        return primary_provider & (hours >= full_time_hours)
