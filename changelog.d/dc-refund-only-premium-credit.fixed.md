@@ -1,0 +1,1 @@
+The federal premium tax credit now falls from $3,295.73 to $0 for a District of Columbia couple who report that they filed jointly only to recover withholding or estimated tax. Set `aca_joint_return_refund_only` to true for that purpose. False or omitted answers leave the credit unchanged.
