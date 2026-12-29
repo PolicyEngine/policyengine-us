@@ -660,8 +660,9 @@
       home: {members: [parent, child3], state_code: TX, county: DALLAS_COUNTY_TX}
   output:
     # $2,346.92 a month is in the 150 to 175 percent range of both tables ($2,114 to
-    # $2,466, then $2,156 to $2,514): $6,000 - 12 x $205.
-    tx_ccs: 3_540
+    # $2,466, then $2,156 to $2,514). Nobody pays in April and May 2020:
+    # $6,000 - 10 x $205.
+    tx_ccs: 3_950
 
 - name: Dallas parent with two children in care in 2021
   period: 2021
@@ -713,8 +714,9 @@
     households:
       home: {members: [parent, child3, child6, teen0, teen1, teen2, teen3], state_code: TX, county: DALLAS_COUNTY_TX}
   output:
-    # $7,494.61 a month is above 200 percent: $9,600 - 12 x ($286 + $121).
-    tx_ccs: 4_716
+    # $7,494.61 a month is above 200 percent. Nobody pays in April and May 2020:
+    # $9,600 - 10 x ($286 + $121).
+    tx_ccs: 5_530
 
 - name: A Dallas family of nine in 2022
   period: 2022
