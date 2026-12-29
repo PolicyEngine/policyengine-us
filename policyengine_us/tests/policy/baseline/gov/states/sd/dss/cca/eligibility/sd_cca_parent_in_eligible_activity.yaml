@@ -6,7 +6,7 @@
 # Sections 7.1, 8.3.1, and 10.1.1; ARSD 67:47:01:03.01).
 # Monthly hours are ceil(weekly hours x 4.3), so 18.4 weekly hours ->
 # ceil(79.12) = 80 meets the bar and 18.3 -> ceil(78.69) = 79 does not.
-# weekly_hours_worked defaults to 40, so the cases set it explicitly.
+# Use the original unchanged weekly entry to distinguish 79 from 80 hours.
 
 - name: Case 1, employed parent meeting the hours and wage requirements.
   period: 2027-01
@@ -146,3 +146,256 @@
         state_code: SD
   output:
     sd_cca_parent_in_eligible_activity: false
+
+# $1,000 monthly earnings exceed 80 x $7.25. At 4.3 weeks, the two
+# entries yield 78.9999999 and 79.0000042 hours before rounding up.
+
+- name: employment_income at weekly hours 18.372093
+  period: 2026-09
+  input:
+    people:
+      worker0:
+        age: {2026: 32}
+        weekly_hours_worked: {2026: 18.372093}
+        employment_income: {2026: 12000}
+    spm_units:
+      family0:
+        members: [worker0]
+    households:
+      family0:
+        members: [worker0]
+        state_code: {2026: SD}
+  output:
+    sd_cca_parent_in_eligible_activity: [false]
+
+- name: employment_income at weekly hours 18.372094
+  period: 2026-09
+  input:
+    people:
+      worker0:
+        age: {2026: 32}
+        weekly_hours_worked: {2026: 18.372094}
+        employment_income: {2026: 12000}
+    spm_units:
+      family0:
+        members: [worker0]
+    households:
+      family0:
+        members: [worker0]
+        state_code: {2026: SD}
+  output:
+    sd_cca_parent_in_eligible_activity: [true]
+
+- name: employment_income at weekly hours 18.372093, 18.372094, 18.372093023255815, 18.4
+  period: 2026-09
+  input:
+    people:
+      worker0:
+        age: {2026: 32}
+        weekly_hours_worked: {2026: 18.372093}
+        employment_income: {2026: 12000}
+      worker1:
+        age: {2026: 32}
+        weekly_hours_worked: {2026: 18.372094}
+        employment_income: {2026: 12000}
+      worker2:
+        age: {2026: 32}
+        weekly_hours_worked: {2026: 18.372093023255815}
+        employment_income: {2026: 12000}
+      worker3:
+        age: {2026: 32}
+        weekly_hours_worked: {2026: 18.4}
+        employment_income: {2026: 12000}
+    spm_units:
+      family0:
+        members: [worker0]
+      family1:
+        members: [worker1]
+      family2:
+        members: [worker2]
+      family3:
+        members: [worker3]
+    households:
+      family0:
+        members: [worker0]
+        state_code: {2026: SD}
+      family1:
+        members: [worker1]
+        state_code: {2026: SD}
+      family2:
+        members: [worker2]
+        state_code: {2026: SD}
+      family3:
+        members: [worker3]
+        state_code: {2026: SD}
+  output:
+    sd_cca_parent_in_eligible_activity: [false, true, false, true]
+
+- name: self_employment_income at weekly hours 18.372093, 18.372094
+  period: 2026-09
+  input:
+    people:
+      worker0:
+        age: {2026: 32}
+        weekly_hours_worked: {2026: 18.372093}
+        self_employment_income: {2026: 12000}
+      worker1:
+        age: {2026: 32}
+        weekly_hours_worked: {2026: 18.372094}
+        self_employment_income: {2026: 12000}
+    spm_units:
+      family0:
+        members: [worker0]
+      family1:
+        members: [worker1]
+    households:
+      family0:
+        members: [worker0]
+        state_code: {2026: SD}
+      family1:
+        members: [worker1]
+        state_code: {2026: SD}
+  output:
+    sd_cca_parent_in_eligible_activity: [false, true]
+
+# With excess or zero assets, $69/week gives $299 per month.
+# An eligible four-year-old adds $250/week, reaching the $800 bill.
+
+- name: Protective care survives the work threshold at both asset levels
+  period: 2026-09
+  input:
+    people:
+      head1:
+        age: {2026: 32}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 18.372093}
+        employment_income: {2026: 12000}
+      infant1:
+        age: {2026: 0.5}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child1:
+        age: {2026: 4}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+      head2:
+        age: {2026: 32}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 18.372094}
+        employment_income: {2026: 12000}
+      infant2:
+        age: {2026: 0.5}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child2:
+        age: {2026: 4}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+      head3:
+        age: {2026: 32}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 18.372093}
+        employment_income: {2026: 12000}
+      infant3:
+        age: {2026: 0.5}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child3:
+        age: {2026: 4}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+      head4:
+        age: {2026: 32}
+        is_tax_unit_head: {2026: true}
+        is_tax_unit_head_or_spouse: {2026: true}
+        weekly_hours_worked: {2026: 18.372094}
+        employment_income: {2026: 12000}
+      infant4:
+        age: {2026: 0.5}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        receives_or_needs_protective_services: {2026: true}
+        sd_cca_protective_services_asset_waiver_approved: true
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 1}
+      child4:
+        age: {2026: 4}
+        is_tax_unit_head: {2026: false}
+        is_tax_unit_head_or_spouse: {2026: false}
+        is_tax_unit_dependent: {2026: true}
+        sd_cca_provider_type: LICENSED_CENTER
+        childcare_hours_per_week: {2026: 40}
+    tax_units:
+      tax1:
+        members: [head1, infant1, child1]
+      tax2:
+        members: [head2, infant2, child2]
+      tax3:
+        members: [head3, infant3, child3]
+      tax4:
+        members: [head4, infant4, child4]
+    spm_units:
+      unit1:
+        members: [head1, infant1, child1]
+        spm_unit_assets: {2026: 1000001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+      unit2:
+        members: [head2, infant2, child2]
+        spm_unit_assets: {2026: 1000001}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+      unit3:
+        members: [head3, infant3, child3]
+        spm_unit_assets: {2026: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+      unit4:
+        members: [head4, infant4, child4]
+        spm_unit_assets: {2026: 0}
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 9600}
+    households:
+      home1:
+        members: [head1, infant1, child1]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      home2:
+        members: [head2, infant2, child2]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      home3:
+        members: [head3, infant3, child3]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+      home4:
+        members: [head4, infant4, child4]
+        state_code: {2026: SD}
+        county_str: {2026: MINNEHAHA_COUNTY_SD}
+  output:
+    sd_cca_copay: [0, 0, 0, 0]
+    sd_cca: [299, 800, 299, 800]
