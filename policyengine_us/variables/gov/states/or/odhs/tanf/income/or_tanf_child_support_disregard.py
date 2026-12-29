@@ -61,4 +61,14 @@ class or_tanf_child_support_disregard(Variable):
         capped = spm_unit.sum(
             where(eligible_recipient, min_(support, disregard.per_child), 0)
         )
+        # Older records put all support on an adult payee without naming
+        # beneficiaries. Keep the minor-child limit for those records only.
+        adult_payee = (
+            (age >= ages.secondary_student)
+            & ~full_time_secondary_student
+            & (caretaker_status == statuses.UNKNOWN)
+        )
+        adult_only = ~spm_unit.any((reported > 0) & ~adult_payee)
+        minors = spm_unit.sum(eligible_recipient & (age < ages.minor_child))
+        capped = where(~allocated & adult_only, minors * disregard.per_child, capped)
         return min_(min_(capped, disregard.max), spm_unit.sum(reported))
