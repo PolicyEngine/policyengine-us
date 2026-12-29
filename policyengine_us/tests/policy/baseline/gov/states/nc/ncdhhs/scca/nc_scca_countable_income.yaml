@@ -41,3 +41,91 @@
     miscellaneous_income: 1_000
   output:
     nc_scca_countable_income: 15_000
+
+- name: Active businesses establish work unless verified receipts override the proxy
+  period: 2026
+  input:
+    people:
+      parent1: {age: 30, rental_income: 30000, is_self_employed: true}
+      child1: {age: 3}
+      parent2: {age: 30, partnership_income: 30000, partnership_self_employment_net_earnings: 18000}
+      child2: {age: 3}
+      parent3: {age: 30, partnership_income: 30000, partnership_self_employment_net_earnings: 18000, nc_scca_self_employment_gross_receipts: {2026-01: -1, 2026-02: -1, 2026-03: -1, 2026-04: -1, 2026-05: -1, 2026-06: -1, 2026-07: -1, 2026-08: -1, 2026-09: -1, 2026-10: -1, 2026-11: -1, 2026-12: -1}}
+      child3: {age: 3}
+      parent4: {age: 30, partnership_income: 30000, partnership_self_employment_net_earnings: 18000, nc_scca_self_employment_gross_receipts: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}}
+      child4: {age: 3}
+      parent5: {age: 30, partnership_income: 30000, nc_scca_self_employment_gross_receipts: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}}
+      child5: {age: 3, pre_subsidy_childcare_expenses: 3600}
+      parent6: {age: 30, partnership_income: 30000, nc_scca_self_employment_gross_receipts: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 3000, 2026-08: 3000, 2026-09: 3000, 2026-10: 3000, 2026-11: 3000, 2026-12: 3000}}
+      child6: {age: 3, pre_subsidy_childcare_expenses: 6000}
+      parent7: {age: 30, partnership_income: 30000}
+      child7: {age: 3}
+      parent8: {age: 30, rental_income: 30000}
+      child8: {age: 3}
+      parent9: {age: 30, pension_income: 30000}
+      child9: {age: 3}
+    tax_units:
+      return1: {members: [parent1, child1]}
+      return2: {members: [parent2, child2]}
+      return3: {members: [parent3, child3]}
+      return4: {members: [parent4, child4]}
+      return5: {members: [parent5, child5]}
+      return6: {members: [parent6, child6]}
+      return7: {members: [parent7, child7]}
+      return8: {members: [parent8, child8]}
+      return9: {members: [parent9, child9]}
+    spm_units:
+      family1: {members: [parent1, child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      family2: {members: [parent2, child2], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      family3: {members: [parent3, child3], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      family4: {members: [parent4, child4], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      family5: {members: [parent5, child5], spm_unit_pre_subsidy_childcare_expenses: 3600}
+      family6: {members: [parent6, child6], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      family7: {members: [parent7, child7], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      family8: {members: [parent8, child8], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      family9: {members: [parent9, child9], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      home1: {members: [parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home2: {members: [parent2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home3: {members: [parent3, child3], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home4: {members: [parent4, child4], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home5: {members: [parent5, child5], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home6: {members: [parent6, child6], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home7: {members: [parent7, child7], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home8: {members: [parent8, child8], state_code: NC, county_str: WAKE_COUNTY_NC}
+      home9: {members: [parent9, child9], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # Chapter 7 counts each $30,000 once. Receipts and allocations add nothing.
+    nc_scca_countable_income: [30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000, 30000]
+    nc_scca_parent_fee:
+      2026-05: [250, 250, 250, 250, 250, 250, 250, 250, 250]
+    # All bills fit the $1,256 ceiling. Subtract $250 each month of care.
+    nc_scca: [9000, 9000, 9000, 0, 600, 3000, 0, 0, 0]
+
+- name: Chapter 7 adds active rental work in August 2024
+  period: 2024
+  input:
+    state_code: NC
+    rental_income: 30000
+    is_self_employed: true
+  output:
+    nc_scca_employment_eligible:
+      2024-07: false
+      2024-08: true
+
+- name: Verified receipts establish work with only a child charge and no household bill
+  period: 2026-01
+  input:
+    people:
+      parent1: {age: 30, partnership_income: 30000, nc_scca_self_employment_gross_receipts: 3000}
+      child1: {age: 3, pre_subsidy_childcare_expenses: 3600}
+    tax_units:
+      return1: {members: [parent1, child1]}
+    spm_units:
+      family1: {members: [parent1, child1]}
+    households:
+      home1: {members: [parent1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    # ($3,600 / 12) - ($30,000 / 12 x 10%) = $50 per month.
+    nc_scca_parent_fee: 250
+    nc_scca: 50
