@@ -8,10 +8,8 @@ class wy_ssp_noncash_gambling_winnings(Variable):
     definition_period = YEAR
     unit = USD
     documentation = (
-        "The value included in gambling_winnings for in-kind prizes with no "
-        "cash option. It has no effect on the payment, because Wyoming EOM "
-        "M200 counts money received. The input remains so that earlier "
-        "calculations with it still run."
+        "Enter the value included in gambling_winnings for in-kind prizes "
+        "with no cash option. Wyoming EOM M200 counts money received."
     )
     reference = (
         "https://ecom.wyo.gov/m200-definition-of-terms",

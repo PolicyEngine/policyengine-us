@@ -11,12 +11,12 @@ class wy_ssp_monthly_gambling_winnings(Variable):
     unit = USD
     documentation = (
         "Enter cash gambling winnings, including lottery prizes, in the "
-        "month received. An amount entered for the whole year counts one "
-        "twelfth in each month. Leave out in-kind prizes with no cash option. "
-        "Enter the same prizes in gambling_winnings for taxes. The payment's "
-        "income test does not count winnings entered only there, because "
-        "that annual total does not give the month of receipt. So enter every "
-        "month with winnings here: a month left out counts as having none."
+        "month received. Enter zero for a month without winnings. An amount "
+        "entered here for the whole year counts one twelfth in each month. "
+        "Include these amounts in gambling_winnings. After subtracting "
+        "wy_ssp_noncash_gambling_winnings and the cash entered here, one "
+        "twelfth of the remaining annual winnings counts in each month "
+        "that is not entered as zero."
     )
     reference = (
         "https://wyoleg.gov/statutes/compress/title42.pdf#page=7",

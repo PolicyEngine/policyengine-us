@@ -1,1 +1,1 @@
-Count cash gambling winnings toward the Wyoming State Supplemental Payment income test only in the month entered in `wy_ssp_monthly_gambling_winnings`, so winnings in the annual total alone no longer end the payment for the whole year.
+The Wyoming SSI supplement now treats a month entered as zero in `wy_ssp_monthly_gambling_winnings` as a month without winnings, reads only each person's own months, leaves nothing over when large prizes are entered by month in full, and pays $0 instead of stopping before 2015. Winnings entered only for the year still count in every month.

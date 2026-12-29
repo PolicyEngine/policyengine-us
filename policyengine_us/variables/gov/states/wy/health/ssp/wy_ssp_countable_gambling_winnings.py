@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class wy_ssp_countable_gambling_winnings(Variable):
@@ -13,16 +16,39 @@ class wy_ssp_countable_gambling_winnings(Variable):
     )
 
     def formula(person, period, parameters):
-        # W.S. 42-2-103(d) tests each calendar month, and M200 lists lottery
-        # winnings as a lump sum. gambling_winnings has no month of receipt,
-        # so only cash entered for this month counts.
-        # Net the prize in cents: a leftover fraction of a cent from float32
-        # would fail the zero-income test.
         def cents(amount):
             return np.rint(amount.astype(np.float64) * 100)
 
-        winnings = cents(person("wy_ssp_monthly_gambling_winnings", period))
+        year = period.this_year
+        annual = person("gambling_winnings", year)
+        noncash = max_(cents(person("wy_ssp_noncash_gambling_winnings", year)), 0)
+        # Count only this person's entries. A whole-year entry supplies
+        # one twelfth each month. An explicit zero rules out a share.
+        name = "wy_ssp_monthly_gambling_winnings"
+        accounted = noncash.copy()
+        for month in year.get_subperiods(MONTH):
+            entered = reported(person, name, month)
+            receipt = where(entered, max_(cents(person(name, month)), 0), 0)
+            accounted += receipt
+            if month == period:
+                dated = receipt
+                zero_reported = entered & (receipt == 0)
+
+        # Match the annual total's storage precision before spreading
+        # one twelfth of any remaining cash, even a single cent.
+        covered = (accounted / 100).astype(np.float32) >= annual
+        recurring = where(
+            covered | zero_reported, 0, max_(cents(annual) - accounted, 0) / 12
+        )
         deductions = max_(
             cents(person("wy_ssp_gambling_winnings_deductions", period)), 0
         )
-        return max_(winnings - deductions, 0) / 100
+        # M200 limits deductions to the payment they relate to.
+        return (
+            where(
+                dated > 0,
+                max_(dated - deductions, 0) + recurring,
+                max_(recurring - deductions, 0),
+            )
+            / 100
+        )
