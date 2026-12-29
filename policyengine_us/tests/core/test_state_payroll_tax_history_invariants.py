@@ -560,6 +560,64 @@ def test_public_first_year_payroll_wages_with_omitted_inputs():
     )
 
 
+@pytest.mark.parametrize(
+    ("stop", "months", "employee", "employer"),
+    [
+        (None, 6, 26.40, 79.20),
+        ("2024-08", 1, 4.40, 13.20),
+        ("2024-09", 2, 8.80, 26.40),
+    ],
+)
+def test_vermont_child_care_monthly_coverage(stop, months, employee, employer):
+    # Hypothetical repeal of both rates, effective on the first of the month.
+    reform = None
+    if stop:
+        reform = tuple(
+            set_parameter(
+                f"gov.states.vt.tax.payroll.child_care.{side}_rate", 0, start=stop
+            )
+            for side in ("employee", "employer")
+        )
+    people = {
+        name: {
+            "employment_income": {2023: 48_000, 2024: 48_000},
+            "employer_total_payroll_tax_gross_wages": {2024: 96_000},
+        }
+        for name in ("even", "zero", "uneven")
+    }
+    for name, wages in (("zero", 0), ("uneven", 4_000)):
+        people[name]["vt_child_care_contribution_wages"] = {2024: wages}
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "households": {
+                name: {"members": [name], "state_code": {2023: "VT", 2024: "VT"}}
+                for name in people
+            },
+        },
+        reform=reform,
+    )
+    # At full deduction each covered month adds $4,000 × 0.11% and $4,000 × 0.33%.
+    for side, rate, amount, reported in (
+        ("employee", VT_EMPLOYEE_RATE, employee, 4.40),
+        ("employer", VT_EMPLOYER_RATE, employer, 13.20),
+    ):
+        variable = f"vt_{side}_child_care_contribution"
+        assert simulation.calculate(f"{variable}_rate", 2024)[0] == pytest.approx(
+            rate * months / 12
+        )
+        np.testing.assert_allclose(
+            simulation.calculate(variable, 2024), [amount, 0, reported], atol=TOLERANCE
+        )
+        if stop is None:
+            np.testing.assert_array_equal(simulation.calculate(variable, 2023), 0)
+    np.testing.assert_allclose(
+        simulation.calculate("employer_vt_child_care_covered_wages", 2024),
+        8_000 * months,
+        atol=TOLERANCE,
+    )
+
+
 def _ma_simulation(year, records, reform=None):
     people = {}
     households = {}

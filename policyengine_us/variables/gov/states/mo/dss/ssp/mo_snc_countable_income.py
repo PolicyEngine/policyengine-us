@@ -14,7 +14,11 @@ class mo_snc_countable_income(Variable):
         "the month the Railroad Retirement Board withholds them. It allocates "
         "annual unemployment benefits among reported receipt months only when all "
         "twelve months are supplied and at least one indicates receipt. "
-        "Otherwise it spreads benefits evenly across the year. It omits other "
+        "Otherwise, for households with a reported start month, it divides "
+        "benefits equally over unemployment_compensation_months starting then "
+        "and wrapping from December to January within the year. Missing weeks "
+        "mean twelve months. Without a start month or for datasets, it spreads "
+        "benefits evenly across the year. It omits other "
         "Missouri-specific exclusions, overhead expenses and supported employment "
         "disregards."
     )
@@ -62,6 +66,15 @@ def annual_snc_income_cents(person, period):
             count += flag
             if month == period:
                 received = flag
+    # A month supplied for another household can store False for this person.
+    # Derive the fallback independently of those shared monthly inputs.
+    if not simulation.is_over_dataset:
+        start = person("unemployment_compensation_start_month", year)
+        duration = person("unemployment_compensation_months", year)
+        use_calendar = (count == 0) & (start >= 1) & (start <= MONTHS_IN_YEAR)
+        position = (period.start.month - start) % MONTHS_IN_YEAR
+        received = where(use_calendar, position < duration, received)
+        count = where(use_calendar, duration, count)
     scheduled = where(received, benefits * 12 / max_(count, 1), 0)
     return income + where(count > 0, scheduled, benefits)
 

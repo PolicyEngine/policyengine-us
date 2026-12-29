@@ -17,6 +17,6 @@ class ma_ccfa_countable_income(Variable):
         p = parameters(period).gov.states.ma.eec.ccfa.income.countable_income
         income = add(spm_unit, period, ["ma_ccfa_countable_income_person"])
         person = spm_unit.members
-        parent = person("ma_ccfa_is_parent", period.this_year)
+        parent = person("ma_ccfa_is_parent_in_month", period)
         deductions = add(person, period, p.deductions)
         return max_(income - spm_unit.sum(parent * deductions), 0)
