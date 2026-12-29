@@ -186,7 +186,7 @@
 - name: One cent below the grant limit still qualifies but pays zero
   period: 2026-10
   input:
-    state_code: DC
+    state_code: {2026: DC}
     dc_tanf_basic_eligibility_requirements: true
     dc_tanf_standard_payment: 803
     dc_tanf_countable_income: 802.99
