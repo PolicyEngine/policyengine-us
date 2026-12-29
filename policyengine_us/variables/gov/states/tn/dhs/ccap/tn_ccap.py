@@ -11,6 +11,18 @@ from policyengine_us.variables.household.expense.childcare.shares_childcare_bill
 )
 
 
+def assigned_paid_care(person, year):
+    """An explicit yes establishes care unless the child has a reported $0 charge."""
+    sharing = "shares_childcare_bill"
+    entered = reported(person, sharing, year)
+    if not entered.any():
+        return entered
+    free = reports_childcare_charge(person, year) & (
+        person("pre_subsidy_childcare_expenses", year) == 0
+    )
+    return entered & person(sharing, year) & ~free
+
+
 class tn_ccap(Variable):
     value_type = float
     entity = SPMUnit
@@ -22,7 +34,11 @@ class tn_ccap(Variable):
         "Each child's pre_subsidy_childcare_expenses takes priority. For a "
         "shared bill, shares_childcare_bill answers decide who takes a share. "
         "Children without an answer share equally if they have hours or days "
-        "of care. Blank hours with no days mean no care. A $0 charge or a no "
+        "of care. A yes also means care, at the full-time rate if hours are "
+        "blank. Without a yes, blank hours and days mean no care. Do not "
+        "enter a yes for a child staying home. An 18-year-old needs a parent "
+        "or caretaker at home even with a yes or an individual charge. "
+        "A $0 charge or a no "
         "marks free care. If the answers leave nobody, use the care schedules "
         "again, still excluding children with a $0 charge. Enter each child's "
         "own pre_subsidy_childcare_expenses when prices differ or a child in "

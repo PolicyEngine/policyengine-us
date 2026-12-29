@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    covered_children_charges,
+)
 
 
 class mt_child_dependent_care_expense_deduction_eligible_expenses(Variable):
@@ -28,6 +31,10 @@ class mt_child_dependent_care_expense_deduction_eligible_expenses(Variable):
             person("care_expenses", period) * qualifying_individual
         )
         childcare_expenses = tax_unit("tax_unit_childcare_expenses", period)
+        charges, settled = covered_children_charges(
+            tax_unit, period, qualifying_individual, p.age_limit
+        )
+        childcare_expenses = where(settled, tax_unit.sum(charges), childcare_expenses)
         total_expenses = childcare_expenses + qualifying_care_expenses
         # Form 2441-M line 2: the lesser of actual dependent care expenses
         # or the cap based on the number of qualifying individuals.

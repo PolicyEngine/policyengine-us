@@ -7,7 +7,12 @@ from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_unit_
 # Start: benefit amounts, and reported receipt for families the model gives
 # no benefit. head_start_qualifying_months reads the same lists.
 HEAD_START_ASSISTANCE_AMOUNTS = ("tanf", "ssi", "snap", "ne_adc_has_unissued_grant")
-HEAD_START_REPORTED_ASSISTANCE = ("receives_tanf", "receives_ssi", "receives_snap")
+HEAD_START_REPORTED_ASSISTANCE = (
+    "receives_tanf",
+    "receives_ssi",
+    "receives_snap",
+    "nd_tanf_certified_eligible",
+)
 
 
 def head_start_fanf_eligible(person, month, parameters):
@@ -71,6 +76,7 @@ class is_head_start_categorically_eligible(Variable):
         for month in period.get_subperiods(MONTH):
             family_eligible = (
                 family_eligible
+                | person.spm_unit("tanf_grant_withheld", month)
                 | head_start_fanf_eligible(person, month, parameters)
                 | head_start_de_tanf_recipient(person, month, parameters)
             )

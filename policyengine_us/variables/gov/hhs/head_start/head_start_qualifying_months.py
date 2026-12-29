@@ -38,8 +38,8 @@ class head_start_qualifying_months(Variable):
     default_value = MONTHS_IN_YEAR
     documentation = (
         "Twelve, unless the family qualifies for Head Start categorically and "
-        "only through assistance the model measures by month (SNAP, SSI, New Hampshire FANF eligibility, "
-        "Delaware TANF below the minimum grant, or "
+        "only through assistance the model measures by month (SNAP, SSI, withheld TANF, "
+        "New Hampshire FANF eligibility, Delaware TANF below the minimum grant, or "
         "reported SNAP, TANF or SSI receipt). Then it counts the months from "
         "the family's first month of that assistance through December. A child "
         "whom a program determines eligible stays eligible while participating, "
@@ -122,9 +122,11 @@ class head_start_qualifying_months(Variable):
         # Count from the first month with any monthly assistance.
         months = np.zeros(person.count, dtype=int)
         for index, month in enumerate(period.get_subperiods(MONTH)):
-            assisted = head_start_fanf_eligible(
-                person, month, parameters
-            ) | head_start_de_tanf_recipient(person, month, parameters)
+            assisted = (
+                person.spm_unit("tanf_grant_withheld", month)
+                | head_start_fanf_eligible(person, month, parameters)
+                | head_start_de_tanf_recipient(person, month, parameters)
+            )
             for program in monthly_programs:
                 assisted = assisted | (add(person.spm_unit, month, [program]) > 0)
             months = where((months == 0) & assisted, MONTHS_IN_YEAR - index, months)

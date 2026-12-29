@@ -20,7 +20,7 @@ class ct_tfa_max_benefit_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ct.dss.tfa.payment
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ct_tfa_unit_size", period)
         if not p.regional_in_effect:
             published_amount = p.published_statewide_benchmark.calc(size)
             payment_standard = spm_unit("ct_tfa_payment_standard", period)

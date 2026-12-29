@@ -2,34 +2,65 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    linked_child_count,
 )
 
 
 def iccp_family_member(person, period, parameters):
-    """Section 104.03 keeps dependent siblings and children eligible for care."""
+    """Identify family members under IDAPA 16.06.12.104 before the status test."""
     year = period.this_year
     included = ~person("id_iccp_outside_family", period)
     first, second = co_resident_parent_indices(person, period)
     if not np.any((first >= 0) | (second >= 0)):
         return included
 
-    # Count each minor once for each distinct parent in the same SPM unit.
-    # A missing link must not establish that an adult is everyone's sibling.
     p = parameters(period).gov.states.id.dhw.iccp.income
-    minor = person("age", year) < p.child_earnings_age_threshold
-    unit = person.spm_unit.reference_entity.members_entity_id
-    minors = person.spm_unit.sum(minor)
-    counts = np.zeros(person.count, dtype=int)
-    for parent in (first, second):
-        local = (parent >= 0) & (unit[parent] == unit)
-        np.add.at(counts, parent[local & minor], 1)
-    common_parent = (minors > 0) & (counts == minors)
-    sibling = ((first >= 0) & (unit[first] == unit) & common_parent[first]) | (
-        (second >= 0) & (unit[second] == unit) & common_parent[second]
+    child = (person("age", year) < p.child_earnings_age_threshold) | person(
+        "id_iccp_eligible_child", period
     )
-    dependent = person("is_tax_unit_dependent", year)
-    eligible = person("id_iccp_eligible_child", period)
-    return included & ~(sibling & ~minor & ~dependent & ~eligible)
+    dependent = person("is_tax_unit_dependent", year) | person(
+        "claimed_as_dependent_on_another_return", year
+    )
+    unit = person.spm_unit.reference_entity.members_entity_id
+    children = person.spm_unit.sum(child)
+    counts = np.zeros(person.count, dtype=int)
+    local_first = (first >= 0) & (unit[first] == unit)
+    local_second = (second >= 0) & (unit[second] == unit)
+    links = ((first, local_first), (second, local_second))
+    for parent, local in links:
+        np.add.at(counts, parent[local & child], 1)
+    common_parent = (children > 0) & (counts == children)
+    sibling = (local_first & common_parent[first]) | (
+        local_second & common_parent[second]
+    )
+
+    # A blank second slot can still belong to another adult, unless the
+    # common parent identifies that adult as the child's grandparent.
+    grandparent = np.zeros(person.count, dtype=bool)
+    for parent, local in links:
+        grandparent[parent[local & common_parent]] = True
+    one = person("parent_1_id", year)
+    two = person("parent_2_id", year)
+    complete = (one != 0) & (two != 0) & (one != two)
+    resident = local_first | local_second
+    all_linked = (children > 0) & ~person.spm_unit.any(child & ~resident)
+    all_complete = ~person.spm_unit.any(child & ~complete)
+    named = counts > 0
+    adult = ~child & ~dependent & ~named
+    protected = person.tax_unit.any(child | named) | person.marital_unit.any(named)
+    extra_children = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
+    outside = (
+        adult & all_linked & (all_complete | grandparent) & ~protected & ~extra_children
+    )
+
+    # A spouse can be identified even when only one grandparent is named.
+    filer = person("is_tax_unit_head_or_spouse", year)
+    spouse = person.marital_unit.any(outside) | (
+        filer & person.tax_unit.any(outside & filer)
+    )
+    return included & ~(adult & (sibling | outside | spouse))
 
 
 def iccp_guideline(unit, size, state_group, period, parameters):

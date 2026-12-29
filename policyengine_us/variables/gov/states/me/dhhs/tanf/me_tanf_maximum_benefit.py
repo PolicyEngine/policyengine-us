@@ -18,4 +18,7 @@ class me_tanf_maximum_benefit(Variable):
     defined_for = StateCode.ME
 
     def formula(spm_unit, period, parameters):
-        return maine_tanf_standard(spm_unit, period, parameters, "maximum_benefit")
+        standard = maine_tanf_standard(spm_unit, period, parameters, "maximum_benefit")
+        pregnancy_only = spm_unit("me_tanf_pregnancy_only", period)
+        schedule = parameters(period).gov.states.me.dhhs.tanf.maximum_benefit
+        return where(pregnancy_only, schedule.amount["1"], standard)

@@ -293,7 +293,7 @@
     me_tanf_maximum_benefit: {2026-01: [436, 260, 436, 495, 260]}
     me_tanf: {2026-01: [436, 260, 0, 495, 260], 2026-10: [448, 267, 0, 509, 267]}
 
-- name: Nothing changes before the child-only chart starts in October 2021.
+- name: The minor parent keeps the adult chart while siblings use the child-only chart in 2021.
   period: 2021
   input:
     people:
@@ -311,8 +311,8 @@
       family: {members: [parent, baby], state_code: ME}
       siblings: {members: [brother, sister], state_code: ME}
   output:
-    # September: $463 for two people. October: $469 with an adult, $339 without.
-    me_tanf: {2021-09: [463, 463], 2021-10: [469, 339]}
+    # Zero income, so pay both two-person maxima (Rule 118A p. 128, then 125A).
+    me_tanf: {2021-09: [463, 334], 2021-10: [469, 339]}
 
 - name: A parent of 30 with a child of 5 keeps the adult-included amounts.
   period: 2026
@@ -328,3 +328,24 @@
       home: {members: [parent, child], state_code: ME}
   output:
     me_tanf: {2026-01: 686, 2026-10: 705, 2026: 8_289}
+
+- name: The two-person charts separate in October 2019.
+  period: 2019
+  input:
+    people:
+      parent: {age: 17}
+      baby: {age: 0}
+      brother: {age: 17}
+      sister: {age: 5}
+    tax_units:
+      family: {members: [parent, baby]}
+      siblings: {members: [brother, sister]}
+    spm_units:
+      family: {members: [parent, baby]}
+      siblings: {members: [brother, sister]}
+    households:
+      family: {members: [parent, baby], state_code: ME}
+      siblings: {members: [brother, sister], state_code: ME}
+  output:
+    # No income: both get 444, then the minor parent gets 456 and siblings 329.
+    me_tanf: {2019-09: [444, 444], 2019-10: [456, 329]}
