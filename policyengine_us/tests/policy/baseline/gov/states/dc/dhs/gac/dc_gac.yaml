@@ -302,3 +302,31 @@
   output:
     # 19 < 19 is false, so the $504 one-child grant is reduced to $0.
     dc_gac: 0
+
+- name: A part-time entry in one home leaves a student without an entry in another home full time
+  period: 2026-01
+  input:
+    people:
+      adult_a: {age: 40}
+      student_a:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+      adult_b: {age: 40}
+      student_b:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+    spm_units: &pairs
+      a: {members: [adult_a, student_a]}
+      b: {members: [adult_b, student_b]}
+    tax_units: *pairs
+    households:
+      a: {members: [adult_a, student_a], state_code: DC}
+      b: {members: [adult_b, student_b], state_code: DC}
+  output:
+    # At 18 only the second student qualifies. $504 - $0 = $504.
+    dc_gac: [0, 504]

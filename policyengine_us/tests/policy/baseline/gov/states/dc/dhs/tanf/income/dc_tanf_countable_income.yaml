@@ -156,3 +156,23 @@
   output:
     # Exclude the sibling's $500 support and $100 interest. $3,600 / 12 - $150 = $150.
     dc_tanf_countable_income: 150
+
+- name: TANF keeps a sibling of 18 in secondary school without a full-time entry in the unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      younger: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      older:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: true
+        is_in_secondary_school: true
+        interest_income: 1_200
+    spm_units: {unit: {members: [parent, younger, older]}}
+    tax_units: {unit: {members: [parent, younger, older]}}
+    households: {unit: {members: [parent, younger, older], state_code: DC}}
+  output:
+    dc_tanf_demographic_eligible_person: [false, true, true]
+    # The sibling belongs to the unit, so $1,200 / 12 = $100 counts.
+    dc_tanf_countable_income: 100

@@ -32,7 +32,6 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
-    is_full_time_student: true
     immigration_status: CITIZEN
     state_code: DC
   output:
@@ -44,7 +43,6 @@
     age: 18
     is_tax_unit_dependent: true
     is_in_secondary_school: true
-    is_full_time_student: true
     immigration_status: UNDOCUMENTED
     state_code: DC
   output:

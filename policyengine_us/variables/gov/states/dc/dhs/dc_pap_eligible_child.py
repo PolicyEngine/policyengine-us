@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    entered_for,
+)
 
 
 class dc_pap_eligible_child(Variable):
@@ -19,9 +22,14 @@ class dc_pap_eligible_child(Variable):
         # A monthly input for one person leaves -1 for every omitted row.
         status = person("dc_pap_full_time_secondary_student", period)
         year = period.this_year
+        # The policy manual counts an ordinary high school program as full time.
+        # So only an entry for the student makes the attendance part time.
+        full_time = person("is_full_time_student", year) | ~entered_for(
+            person, "is_full_time_student", year
+        )
         annual_status = (
             person("is_in_secondary_school", year)
-            & person("is_full_time_student", year)
+            & full_time
             & ~person("is_full_time_college_student", year)
         )
         full_time_secondary_student = where(status == -1, annual_status, status == 1)

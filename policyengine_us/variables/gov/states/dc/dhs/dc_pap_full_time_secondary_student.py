@@ -16,5 +16,8 @@ class dc_pap_full_time_secondary_student(Variable):
         "Leave unset (-1) to use annual inputs. Supply this for the month of attendance when enrollment changes during "
         "the year or when a person also attends college full time. The annual "
         "enrollment inputs are used when they identify secondary attendance "
-        "and full-time student status without separate full-time college attendance."
+        "without separate full-time college attendance. A secondary student "
+        "counts as full time unless `is_full_time_student` is entered as false. "
+        "Also enter 1 for a student who attends part time because the diploma "
+        "needs no more, or because work study fills the rest of the day."
     )
