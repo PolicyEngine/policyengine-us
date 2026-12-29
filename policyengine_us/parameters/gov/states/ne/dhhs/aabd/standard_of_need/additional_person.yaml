@@ -1,12 +1,27 @@
 description: Nebraska adds this amount per person beyond the independent living table for Aid to the Aged, Blind, or Disabled.
+
+# Where a Title 469 cash table is unavailable, use the Title 477 payment
+# referral table as an estimate. Both schedules agree for 2021.
 values:
+  # The table specifies $199 beyond size ten despite the $197 step below it.
+  2019-01-01: 199
+  2020-01-01: 216
   2021-01-01: 222
+  2022-01-01: 250
+  2024-01-01: 302
+  2025-01-01: 313
   2026-01-01: 327
 metadata:
   unit: currency-USD
   period: month
   label: Nebraska AABD additional person standard of need
   reference:
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2019 and 2020
+      href: https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2022
+      href: https://web.archive.org/web/20220124114616id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2024 and 2025
+      href: https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS 477-000-044, ABD Standard of Need by unit size, 2026
       href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS 469-000-211 AABD or SDP Standard of Need

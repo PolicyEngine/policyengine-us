@@ -1,5 +1,6 @@
 description: Nebraska provides this amount as the monthly standard of need for individuals in alternate living arrangements under the Aid to the Aged, Blind, or Disabled program.
 
+# Use Title 477 referral rates as estimates for 2019, 2020 and 2022.
 # The August 2023 release gives the figures before and after LB 227.
 # The November release lists the January 2024 rates. Its comparison
 # column uses pre-LB 227 rates, so use August for the September change.
@@ -12,7 +13,10 @@ LONG_TERM_CARE:
 BOARD_AND_ROOM:
   2015-01-01: 737
   2017-01-01: 739
+  2019-01-01: 775
+  2020-01-01: 787
   2021-01-01: 798
+  2022-01-01: 845
   2023-01-01: 918
   2023-09-01: 929
   2024-01-01: 958
@@ -21,7 +25,10 @@ BOARD_AND_ROOM:
 ADULT_FAMILY_HOME:
   2015-01-01: 865
   2017-01-01: 867
+  2019-01-01: 903
+  2020-01-01: 915
   2021-01-01: 926
+  2022-01-01: 973
   2023-01-01: 1_046
   2023-09-01: 1_057
   2024-01-01: 1_086
@@ -30,7 +37,10 @@ ADULT_FAMILY_HOME:
 ASSISTED_LIVING_FACILITY:
   2015-01-01: 1_175
   2017-01-01: 1_177
+  2019-01-01: 1_213
+  2020-01-01: 1_225
   2021-01-01: 1_236
+  2022-01-01: 1_283
   2023-01-01: 1_356
   2023-09-01: 1_367
   2024-01-01: 1_396
@@ -39,7 +49,10 @@ ASSISTED_LIVING_FACILITY:
 ASSISTED_LIVING_WAIVER:
   2015-01-01: 733
   2017-01-01: 735
+  2019-01-01: 771
+  2020-01-01: 783
   2021-01-01: 794
+  2022-01-01: 841
   2023-01-01: 914
   2024-01-01: 943
   2025-01-01: 967
@@ -47,7 +60,10 @@ ASSISTED_LIVING_WAIVER:
 GROUP_HOME_CHILDREN:
   2015-01-01: 801
   2017-01-01: 803
+  2019-01-01: 839
+  2020-01-01: 851
   2021-01-01: 862
+  2022-01-01: 909
   2023-01-01: 982
   2023-09-01: 993
   2024-01-01: 1_022
@@ -66,6 +82,14 @@ metadata:
   breakdown:
     - ne_aabd_living_arrangement
   reference:
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2019 and 2020
+      href: https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2022
+      href: https://web.archive.org/web/20220124114616id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2023 alternate living arrangements
+      href: https://web.archive.org/web/20230328030905id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2024 and 2025
+      href: https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS N-FOCUS November 2023 Interim Release, AABD Standard of Need Increases
       href: https://dhhs.ne.gov/Documents/IR_23_Nov.pdf#page=4
     - title: Neb. Rev. Stat. 68-1006.01
@@ -74,7 +98,7 @@ metadata:
       href: https://dhhs.ne.gov/Documents/MajRel_23_AUG_EA.pdf#page=4
     - title: "Nebraska DHHS Title 469 Guidance, 2026 AABD or SDP Standard of Need #page 3-4"
       href: https://dhhs.ne.gov/Guidance%20Docs/Title%20469%20-%20Assistance%20to%20the%20Aged%2C%20Blind%2C%20Disabled%20Program.pdf#page=3
-    - title: Nebraska DHHS 477-000-044, ABD Standard of Need for payment referrals (2025 and 2026)
+    - title: Nebraska DHHS 477-000-044, ABD Standard of Need for payment referrals (2026)
       href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: Nebraska DHHS N-FOCUS November 2025 Interim Release, 2026 AABD Standard of Need Update
       href: https://dhhs.ne.gov/Documents/IR_25_Nov.pdf#page=3

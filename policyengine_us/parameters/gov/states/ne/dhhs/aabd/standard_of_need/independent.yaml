@@ -1,54 +1,111 @@
 description: Nebraska provides this amount as the monthly standard of need for households living independently, by household size, under the Aid to the Aged, Blind, or Disabled program.
 
+# Where a Title 469 cash table is unavailable, use the Title 477 payment
+# referral table as an estimate. Both schedules agree for 2021.
+# The November 2023 release gives the previous one- and two-person
+# standards and their January 2024 replacements. Assume the previous
+# rates began in January 2023. It does not list larger units.
 1:
   2015-01-01: 491
   2017-01-01: 505
+  2019-01-01: 520
+  2020-01-01: 541
   2021-01-01: 564
+  2022-01-01: 611
+  2023-01-01: 684
+  2024-01-01: 713
+  2025-01-01: 737
   2026-01-01: 764
 2:
   2015-01-01: 778
   2017-01-01: 799
+  2019-01-01: 821
+  2020-01-01: 853
   2021-01-01: 887
+  2022-01-01: 957
+  2023-01-01: 1_067
+  2024-01-01: 1_111
+  2025-01-01: 1_146
   2026-01-01: 1_187
 3:
   2015-01-01: 964
   2017-01-01: 989
+  2019-01-01: 990
+  2020-01-01: 1_064
   2021-01-01: 1_109
+  2022-01-01: 1_202
+  2024-01-01: 1_408
+  2025-01-01: 1_454
   2026-01-01: 1_509
 4:
   2015-01-01: 1_155
   2017-01-01: 1_186
+  2019-01-01: 1_187
+  2020-01-01: 1_280
   2021-01-01: 1_336
+  2022-01-01: 1_452
+  2024-01-01: 1_710
+  2025-01-01: 1_767
   2026-01-01: 1_836
 5:
   2015-01-01: 1_346
   2017-01-01: 1_383
+  2019-01-01: 1_384
+  2020-01-01: 1_496
   2021-01-01: 1_563
+  2022-01-01: 1_702
+  2024-01-01: 2_012
+  2025-01-01: 2_080
   2026-01-01: 2_163
 6:
   2015-01-01: 1_537
   2017-01-01: 1_580
+  2019-01-01: 1_581
+  2020-01-01: 1_712
   2021-01-01: 1_790
+  2022-01-01: 1_952
+  2024-01-01: 2_314
+  2025-01-01: 2_393
   2026-01-01: 2_490
 7:
   2015-01-01: 1_728
   2017-01-01: 1_777
+  2019-01-01: 1_778
+  2020-01-01: 1_928
   2021-01-01: 2_017
+  2022-01-01: 2_202
+  2024-01-01: 2_616
+  2025-01-01: 2_706
   2026-01-01: 2_817
 8:
   2015-01-01: 1_919
   2017-01-01: 1_974
+  2019-01-01: 1_975
+  2020-01-01: 2_144
   2021-01-01: 2_244
+  2022-01-01: 2_452
+  2024-01-01: 2_918
+  2025-01-01: 3_019
   2026-01-01: 3_144
 9:
   2015-01-01: 2_110
   2017-01-01: 2_171
+  2019-01-01: 2_172
+  2020-01-01: 2_360
   2021-01-01: 2_471
+  2022-01-01: 2_702
+  2024-01-01: 3_220
+  2025-01-01: 3_332
   2026-01-01: 3_471
 10:
   2015-01-01: 2_301
   2017-01-01: 2_368
+  2019-01-01: 2_369
+  2020-01-01: 2_576
   2021-01-01: 2_698
+  2022-01-01: 2_952
+  2024-01-01: 3_522
+  2025-01-01: 3_645
   2026-01-01: 3_798
 
 metadata:
@@ -61,6 +118,14 @@ metadata:
   breakdown_label:
     - Household size
   reference:
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2019 and 2020
+      href: https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2022
+      href: https://web.archive.org/web/20220124114616id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS 477-000-044, ABD standards for 2024 and 2025
+      href: https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    - title: Nebraska DHHS N-FOCUS November 2023 Interim Release, AABD Standard of Need Increases
+      href: https://dhhs.ne.gov/Documents/IR_23_Nov.pdf#page=4
     - title: Nebraska DHHS 477-000-044, ABD Standard of Need by unit size, 2026
       href: https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     - title: 469 NAC 469-000-211 AABD or SDP Standard of Need (effective 2021-01-01)

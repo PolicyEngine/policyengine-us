@@ -1,3 +1,6 @@
+# Estimate 2024–25 independent cash needs using the DHHS referral table.
+# https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+
 - name: Case 1, Nebraska resident receiving SSI is eligible.
   period: 2025-01
   input:
@@ -24,7 +27,7 @@
         is_ssi_aged: true
         is_ssi_eligible: true
         # $14,244 / 12 - $20 = $1,167, above both the $967 SSI rate
-        # and the $564 independent standard with no shelter costs.
+        # and the $737 independent standard with no shelter costs.
         social_security_retirement:
           2025: 14_244
     households:
@@ -74,7 +77,7 @@
         is_ssi_aged: true
         is_ssi_eligible: true
         # $11,844 / 12 - $20 = $967. Federal SSI and the state grant are $0
-        # because the independent standard with no shelter costs is $564.
+        # because the independent standard with no shelter costs is $737.
         social_security_retirement:
           2025: 11_844
     households:
@@ -577,3 +580,17 @@
     # The individual limit is $2,000. $1,447 - $994 = $453.
     ne_aabd_eligible: [true, false]
     ne_aabd: [453, 0]
+
+- name: The 2025 independent standard makes an applicant at the 2024 limit eligible.
+  period: 2025-01
+  input:
+    state_code: {2024: NE, 2025: NE}
+    age: {2024: 70, 2025: 71}
+    rent: {2024: 3_372, 2025: 3_372}
+    social_security_retirement: {2024: 12_168, 2025: 12_168}
+  output:
+    # Countable income is $12,168 / 12 - $20 = $994, above both SSI rates.
+    # With $281 rent, need rises from $713 + $281 = $994 to $737 + $281 = $1,018.
+    ne_aabd_countable_income: {2024-12: 994, 2025-01: 994}
+    ne_aabd_eligible: {2024-12: false, 2025-01: true}
+    ne_aabd: {2024-12: 0, 2025-01: 24}

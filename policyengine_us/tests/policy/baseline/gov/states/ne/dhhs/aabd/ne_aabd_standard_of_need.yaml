@@ -43,7 +43,7 @@
     ne_aabd: [0, 0, 453]
 
 # Nebraska DHHS 477-000-044, PDF p. 1 (effective January 1, 2025).
-# https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+# https://web.archive.org/web/20250901011252id_/https://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
 - name: Nebraska AABD alternate living standards in 2025
   period: 2025-01
   absolute_error_margin: 0.01
@@ -618,8 +618,8 @@
         pension_income: {2022: 18000}
   output:
     ne_aabd:
-      # Prior Title 469 pp. 125-126, solo standard 845 less FBR 841.
-      2022-06: [4, 0]
+      # Title 477 referral estimate, $611 + $281 shelter less $841 SSI.
+      2022-06: [51, 0]
       2022-07: [0, 0]
 
 - name: Single recipient with an ineligible spouse retains the historical shelter cap
@@ -640,14 +640,16 @@
         members: [applicant, spouse]
         state_code: {2015: NE, 2016: NE, 2017: NE, 2018: NE, 2019: NE, 2020: NE}
   output:
-    # $491 (then $505) plus $281, less the individual federal rate.
+    # 2019 and 2020 use the Title 477 referral amounts as estimates.
+    # ($520 + $281 - $771) x 12 and ($541 + $281 - $783) x 12.
+    # https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     ne_aabd:
       2015: [468, 0]
       2016: [468, 0]
       2017: [612, 0]
       2018: [432, 0]
-      2019: [180, 0]
-      2020: [36, 0]
+      2019: [360, 0]
+      2020: [468, 0]
 
 - name: Only the applicant's rent or verified share enters a shared state budget
   period: 2026-01
@@ -695,8 +697,8 @@
       b: {members: [other, earner], state_code: {2022: NE}}
   output:
     ne_aabd_standard_of_need:
-      2022-06: [845, 0, 845, 0]
-      2022-07: [913, 0, 845, 0]
+      2022-06: [892, 0, 892, 0]
+      2022-07: [960, 0, 892, 0]
 
 - name: Nebraska raises care standards in September 2023 and again in January 2024.
   period: 2023
@@ -728,11 +730,19 @@
           2023-09: ASSISTED_LIVING_WAIVER
           2024-01: ASSISTED_LIVING_WAIVER
       person5:
-        age: *age
+        age: {2023: 14, 2024: 15}
+        meets_ssi_disability_criteria: {2023: true, 2024: true}
         ne_aabd_alternate_living_arrangement:
           2023-08: GROUP_HOME_CHILDREN
           2023-09: GROUP_HOME_CHILDREN
           2024-01: GROUP_HOME_CHILDREN
+    tax_units: &units
+      first: {members: [person1]}
+      second: {members: [person2]}
+      third: {members: [person3]}
+      fourth: {members: [person4]}
+      fifth: {members: [person5]}
+    marital_units: *units
     households:
       first: {members: [person1], state_code: &state {2023: NE, 2024: NE}}
       second: {members: [person2], state_code: *state}
@@ -752,7 +762,41 @@
       2023-09: [15, 143, 453, 0, 79]
       2024-01: [15, 143, 453, 0, 79]
 
-- name: Nebraska independent single receives the 2026 supplement at the shelter cap.
+- name: Nebraska increases the independent standard for one person in January 2024.
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: NE, 2024: NE}
+    age: {2023: 70, 2024: 71}
+    rent: {2023: 3_372, 2024: 3_372}
+  output:
+    # N-FOCUS November 2023 release, p. 4. Add $281 monthly shelter.
+    ne_aabd_standard_of_need: {2023-12: 965, 2024-01: 994}
+    ssi: {2023-12: 914, 2024-01: 943}
+    ne_aabd: {2023-12: 51, 2024-01: 51}
+
+- name: Nebraska increases the independent standard for a couple in January 2024.
+  period: 2023-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: &ages {2023: 70, 2024: 71}
+      second:
+        age: *ages
+    marital_units:
+      couple: {members: [first, second]}
+    tax_units:
+      couple: {members: [first, second]}
+    households:
+      couple: {members: [first, second], state_code: {2023: NE, 2024: NE}}
+  output:
+    # N-FOCUS November 2023 release, p. 4. Each gets half of $1,067 or $1,111.
+    ne_aabd_standard_of_need:
+      2023-12: [533.5, 533.5]
+      2024-01: [555.5, 555.5]
+
+- name: Nebraska independent single at the shelter cap using the 2026 referral schedule.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
