@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+)
 
 
 class ky_ktap_benefit_group_member(Variable):
@@ -15,31 +18,40 @@ class ky_ktap_benefit_group_member(Variable):
     defined_for = StateCode.KY
 
     def formula(person, period, parameters):
-        # Parent links take precedence. In their absence, use adult SPM
-        # members as prospective caregivers, keeping school children in
-        # their child role when their monthly age changes.
-        year = period.this_year
-        adult = person("is_adult", year)
-        secondary = person("is_in_secondary_school", year)
-        linked_child = (person("co_resident_parent_1_index", year) >= 0) | (
-            person("co_resident_parent_2_index", year) >= 0
-        )
-        caregiver = person("is_parent", year) | (adult & ~secondary & ~linked_child)
-        child = person("ky_ktap_is_child", period)
-        # A person in school counts when the group has no other caregiver, or
-        # when their husband or wife is one. A couple is a marital unit of
-        # two. When no marital units are entered, the model pairs adults by
-        # age, and it can pair a grandparent with a student of 19.
-        no_caregiver = ~person.spm_unit.any(caregiver)
-        couple = person.marital_unit.nb_persons() == 2
-        spouse_is_caregiver = couple & person.marital_unit.any(caregiver)
-        caregiver = caregiver | (
-            (no_caregiver | spouse_is_caregiver) & ~child & ~linked_child
-        )
-        excluded = (
-            person("receives_ssi", period)
-            | (person("ssi", period) > 0)
-            | person("ky_ktap_receives_state_supplementation", period)
-            | person("ky_ktap_stepparent_without_common_child", period)
-        )
-        return (child | caregiver) & ~excluded
+        role = ky_ktap_group_role(person, period)
+        receives_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+        return role & ~receives_ssi
+
+
+def ky_ktap_group_role(person, period):
+    """Apply relationship and program exclusions before the dated SSI test for care."""
+    # Parent links take precedence. In their absence, use adult SPM
+    # members as prospective caregivers, keeping school children in
+    # their child role when their monthly age changes.
+    year = period.this_year
+    adult = person("is_adult", year)
+    secondary = person("is_in_secondary_school", year)
+    linked_child = (person("co_resident_parent_1_index", year) >= 0) | (
+        person("co_resident_parent_2_index", year) >= 0
+    )
+    parent = person("is_parent", year)
+    caregiver = parent | (adult & ~secondary & ~linked_child)
+    child = person("ky_ktap_is_child", period)
+    # A pair inferred from age alone can be a grandparent and a student.
+    # Use the model parent-age-gap proxy only where relationships are missing.
+    couple = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
+        "is_couple_inferred_from_ages", year
+    )
+    age = person("age_in_month", period)
+    oldest = person.spm_unit.max(where(caregiver, age, 0))
+    same_generation = oldest - age < PARENT_AGE_GAP
+    spouse = couple & person.marital_unit.any(caregiver)
+    caregiver |= ~child & ~linked_child & (spouse | same_generation)
+    # When a couple cares for the child, an additional adult does not
+    # qualify just by sharing the home. Keep identified parents.
+    has_couple = person.spm_unit.any(couple & caregiver)
+    caregiver = parent | (caregiver & (~has_couple | couple))
+    excluded = person("ky_ktap_receives_state_supplementation", period) | person(
+        "ky_ktap_stepparent_without_common_child", period
+    )
+    return (child | caregiver) & ~excluded

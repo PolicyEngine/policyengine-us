@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ktap.eligibility.ky_ktap_benefit_group_member import (
+    ky_ktap_group_role,
+)
 
 
 class ky_ktap_incapacitated_adult_care_disregard(Variable):
@@ -21,7 +24,7 @@ class ky_ktap_incapacitated_adult_care_disregard(Variable):
         p = parameters(period).gov.states.ky.dcbs.ktap.income.deductions
         person = spm_unit.members
         incapacitated_adult = (
-            person("ky_ktap_benefit_group_member", period)
+            ky_ktap_group_role(person, period)
             & person("is_adult", period.this_year)
             & person("is_incapable_of_self_care", period.this_year)
         )

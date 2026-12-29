@@ -344,3 +344,63 @@
     ky_ktap_countable_income: [551, 552, 552, 552, 552, 552]
     ky_ktap_eligible: [true, false, false, false, false, false]
     ky_ktap: [0.55, 0, 0, 0, 0, 0]
+
+- name: An inferred couple and two identified parents in unrelated homes
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 45}
+      student: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+      father: {age: 22, own_children_in_household: 1}
+      mother: {age: 19, is_in_secondary_school: true, own_children_in_household: 1}
+      infant: {age: 1}
+    spm_units:
+      first: {members: [grandmother, student, baby]}
+      second: {members: [father, mother, infant]}
+    households:
+      one: {members: [grandmother, student, baby], state_code: KY}
+      two: {members: [father, mother, infant], state_code: KY}
+  output:
+    # The student aged 19 is outside the first group. Two people receive
+    # $293 at zero income. Both parents in the second group give 2 + 1 = 3.
+    ky_ktap_benefit_group_size: [2, 3]
+    ky_ktap: [293, 341]
+
+- name: Unmarried young parents in separate marital units with a baby
+  period: 2026-01
+  input:
+    people:
+      father: {age: 22}
+      mother: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+    spm_units: {family: {members: [father, mother, baby]}}
+    marital_units:
+      first: {members: [father]}
+      second: {members: [mother]}
+      third: {members: [baby]}
+    households: {home: {members: [father, mother, baby], state_code: KY}}
+  output:
+    # Section 2(4) includes the second parent. At $0 income the maximum
+    # for two parents plus one baby is $341.
+    ky_ktap_benefit_group_size: 3
+    ky_ktap: 341
+
+- name: A grandmother sharing the home with married parents and their baby
+  period: 2026-01
+  input:
+    people:
+      grandmother: {age: 45}
+      father: {age: 22}
+      mother: {age: 19, is_in_secondary_school: true}
+      baby: {age: 1}
+    spm_units: {family: {members: [grandmother, father, mother, baby]}}
+    marital_units:
+      first: {members: [grandmother]}
+      couple: {members: [father, mother]}
+      third: {members: [baby]}
+    households: {home: {members: [grandmother, father, mother, baby], state_code: KY}}
+  output:
+    # Only the parents and baby count. Four less one gives the $341 maximum.
+    ky_ktap_benefit_group_member: [false, true, true, true]
+    ky_ktap: 341

@@ -399,3 +399,25 @@
     # 921 KAR 2:016 Section 5(3)(b)1.b excludes the SSI recipient.
     # The second adult receives min($1,200 / 12, $175) = $100.
     ky_ktap_incapacitated_adult_care_disregard: [0, 100]
+
+- name: The SSI care exclusion starts after the March 2009 monthly instant
+  period: 2009
+  input:
+    people:
+      adult:
+        age: 40
+        is_incapable_of_self_care: true
+        care_expenses: 2_100
+        receives_ssi: {2009-03: true, 2009-04: true}
+      step:
+        age: 38
+        is_incapable_of_self_care: true
+        care_expenses: 1_200
+        ky_ktap_stepparent_without_common_child: {2009-03: true, 2009-04: true}
+      child: {age: 5}
+    spm_units: {family: {members: [adult, step, child]}}
+    households: {home: {members: [adult, step, child], state_code: KY}}
+  output:
+    # The step excludes $1,200 / 12 in both months. Before March 11 the
+    # fallback allows min($2,100 / 12, $175). April excludes the SSI adult.
+    ky_ktap_incapacitated_adult_care_disregard: {2009-03: 175, 2009-04: 0}
