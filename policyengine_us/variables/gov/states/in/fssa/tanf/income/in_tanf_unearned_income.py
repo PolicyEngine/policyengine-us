@@ -1,6 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    group_member_indices,
     has_parent_ids,
     linked_child_count,
     possible_parent,
@@ -56,25 +58,70 @@ class in_tanf_unearned_income(Variable):
             in_unit & ~has_parent_ids(person, year)
         )
         without_ids = ~has_parent_ids(person, year)
-        # If nothing shows whose the children are, the adults who are nobody's
-        # tax dependents count as their parents. An imputation, not a rule.
-        presumed = (
+        # A blank slot can hide an unmarried parent. Compare each candidate
+        # with the named parent, the sole reported parent, or the head of
+        # this child's return. These age comparisons are imputations.
+        age = person("age", year)
+        row = np.arange(person.count)
+        head = person.tax_unit.max(
+            where(person("is_tax_unit_head", year), row, -1)
+        ).astype(int)
+        reported = person.spm_unit.max(where(parent, row, -1)).astype(int)
+        one_parent = person.spm_unit.sum(parent) == 1
+        anchor = where(first >= 0, first, second)
+        anchor = where(without_ids & one_parent, reported, anchor)
+        no_parent = without_ids & ~person.spm_unit.any(parent)
+        anchor = where(no_parent, head, anchor)
+        id1 = person("parent_1_id", year)
+        id2 = person("parent_2_id", year)
+        free_slot = (id1 == 0) | (id2 == 0)
+        open_child = in_unit & free_slot & (anchor >= 0) & (unit[anchor] == unit)
+        presumed = np.zeros(person.count, dtype=bool)
+        for member in group_member_indices(person.spm_unit):
+            other = anchor[member]
+            siblings = ((id1 != 0) & ((id1 == id1[other]) | (id1 == id2[other]))) | (
+                (id2 != 0) & ((id2 == id1[other]) | (id2 == id2[other]))
+            )
+            related = (
+                siblings
+                | (first == other)
+                | (second == other)
+                | (first[other] == row)
+                | (second[other] == row)
+            )
+            plausible = (
+                (age >= age[member] + PARENT_AGE_GAP)
+                & (np.abs(age - age[other]) < 16)
+                & ~related
+            )
+            presumed |= (
+                (member >= 0)
+                & open_child[member]
+                & ((no_parent[member] & (row == other)) | plausible)
+            )
+        presumed &= (
             outside
             & ~minor
+            & ~parent
+            & (linked == 0)
             & ~person("is_tax_unit_dependent", year)
-            & person.spm_unit.any(minor & without_ids)
-            & ~person.spm_unit.any(parent)
+            & ~person("claimed_as_dependent_on_another_return", year)
         )
-        # FSSA 3450.45.05: a stepparent, the spouse of a participating parent.
+        # FSSA 3450.45.05: a spouse of a participating parent. In the
+        # absence of links use the participating spouse of a presumed parent.
+        unlinked_couple = presumed & person.spm_unit.any(in_unit & no_parent)
         stepparent = (
-            outside & ~minor & ~parent & person.marital_unit.any(parent & participating)
+            outside
+            & ~minor
+            & ~parent
+            & (
+                person.marital_unit.any(participating & parent)
+                | (unlinked_couple & person.marital_unit.any(participating & ~minor))
+            )
         )
         children = linked_child_count(person, year, child)
         # An absent parent's id leaves room for the reported parent only
         # when the other slot is blank and neither id resolves at home.
-        free_slot = (person("parent_1_id", year) == 0) | (
-            person("parent_2_id", year) == 0
-        )
         unlinked = child & free_slot & (first < 0) & (second < 0)
         remaining = max_(person("own_children_in_household", year) - linked, 0)
         remaining = where(presumed, person.spm_unit.sum(child & without_ids), remaining)
