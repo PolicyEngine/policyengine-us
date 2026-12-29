@@ -80,7 +80,8 @@
       family:
         members: [person1, person2]
   output:
-    la_general_relief_base_amount: 375
+    # County Code 2.102.100(A), (I). With no earnings, deduct $200 / 12 from $375.
+    la_general_relief_base_amount: 358.333333
 
 - name: Single person, eligible
   period: 2022-01
@@ -426,3 +427,128 @@
     la_general_relief_net_income_limit: 775
     la_general_relief_base_amount: 0
     la_general_relief: 0
+
+- name: Applicant spouses with veterans benefits or unemployment on separate returns
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first_a: {age: {2026: 40}, veterans_benefits: {2026: 2160}}
+      first_b: {age: {2026: 40}}
+      second_a: {age: {2026: 40}, veterans_benefits: {2026: 2556}}
+      second_b: {age: {2026: 40}}
+      below_a: {age: {2026: 40}, total_unemployment_compensation: {2026: 4499.88}}
+      below_b: {age: {2026: 40}}
+      at_a: {age: {2026: 40}, total_unemployment_compensation: {2026: 4500}}
+      at_b: {age: {2026: 40}}
+      above_a: {age: {2026: 40}, total_unemployment_compensation: {2026: 4500.12}}
+      above_b: {age: {2026: 40}}
+    families:
+      first: {members: [first_a, first_b]}
+      second: {members: [second_a, second_b]}
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+    tax_units:
+      first_a: {members: [first_a]}
+      first_b: {members: [first_b]}
+      second_a: {members: [second_a]}
+      second_b: {members: [second_b]}
+      below_a: {members: [below_a]}
+      below_b: {members: [below_b]}
+      at_a: {members: [at_a]}
+      at_b: {members: [at_b]}
+      above_a: {members: [above_a]}
+      above_b: {members: [above_b]}
+    marital_units:
+      first: {members: [first_a, first_b]}
+      second: {members: [second_a, second_b]}
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+    spm_units:
+      first: {members: [first_a, first_b]}
+      second: {members: [second_a, second_b]}
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+    households:
+      first: {members: [first_a, first_b], in_la: {2026: true}, state_code: {2026: CA}}
+      second: {members: [second_a, second_b], in_la: {2026: true}, state_code: {2026: CA}}
+      below: {members: [below_a, below_b], in_la: {2026: true}, state_code: {2026: CA}}
+      at: {members: [at_a, at_b], in_la: {2026: true}, state_code: {2026: CA}}
+      above: {members: [above_a, above_b], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # Count all unearned income against $375. Only $374.99 passes at the boundary.
+    la_general_relief_net_income_eligible: [true, true, true, false, false]
+    la_general_relief: [195, 162, 0.01, 0, 0]
+
+- name: Gross earnings exemption cannot exceed each spouse’s take-home pay
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      applicant_a: {age: {2026: 40}, irs_employment_income: {2026: 4752}}
+      applicant_b: {age: {2026: 40}}
+      recipient_a: {age: {2026: 40}, irs_employment_income: {2026: 2400}}
+      recipient_b: {age: {2026: 40}, total_unemployment_compensation: {2026: 3600}}
+    families:
+      applicant: {members: [applicant_a, applicant_b]}
+      recipient: {members: [recipient_a, recipient_b]}
+    tax_units:
+      applicant_a: {members: [applicant_a], employee_payroll_tax: {2026: 426}}
+      applicant_b: {members: [applicant_b]}
+      recipient_a: {members: [recipient_a], employee_payroll_tax: {2026: 216}}
+      recipient_b: {members: [recipient_b]}
+    marital_units:
+      applicant: {members: [applicant_a, applicant_b]}
+      recipient: {members: [recipient_a, recipient_b]}
+    spm_units:
+      applicant: {members: [applicant_a, applicant_b]}
+      recipient: {members: [recipient_a, recipient_b], la_general_relief_recipient: {2026: true}}
+    households:
+      applicant: {members: [applicant_a, applicant_b], in_la: {2026: true}, state_code: {2026: CA}}
+      recipient: {members: [recipient_a, recipient_b], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # GR 44-101 and County Code 2.102.100(I). Exempt $337.60 of $360.50 or all $182 of net pay.
+    la_general_relief_net_income: [360.5, 482]
+    la_general_relief: [352.1, 75]
+
+- name: Responsible relative protects only the ineligible spouse’s own budget
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    people:
+      lower_a: {age: {2026: 40}}
+      lower_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, irs_employment_income: {2026: 3000}}
+      higher_a: {age: {2026: 40}}
+      higher_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, irs_employment_income: {2026: 3960}}
+      applicant_a: {age: {2026: 40}, irs_employment_income: {2026: 3960}}
+      applicant_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+    families:
+      lower: {members: [lower_a, lower_b]}
+      higher: {members: [higher_a, higher_b]}
+      applicant: {members: [applicant_a, applicant_b]}
+    tax_units:
+      lower_a: {members: [lower_a]}
+      lower_b: {members: [lower_b], employee_payroll_tax: {2026: 268.5}}
+      higher_a: {members: [higher_a]}
+      higher_b: {members: [higher_b], employee_payroll_tax: {2026: 354.42}}
+      applicant_a: {members: [applicant_a], employee_payroll_tax: {2026: 354.42}}
+      applicant_b: {members: [applicant_b]}
+    marital_units:
+      lower: {members: [lower_a, lower_b]}
+      higher: {members: [higher_a, higher_b]}
+      applicant: {members: [applicant_a, applicant_b]}
+    spm_units:
+      lower: {members: [lower_a, lower_b]}
+      higher: {members: [higher_a, higher_b]}
+      applicant: {members: [applicant_a, applicant_b]}
+    households:
+      lower: {members: [lower_a, lower_b], in_la: {2026: true}, state_code: {2026: CA}}
+      higher: {members: [higher_a, higher_b], in_la: {2026: true}, state_code: {2026: CA}}
+      applicant: {members: [applicant_a, applicant_b], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # Subtract only net pay above $221 from $221. The applicant’s own $300.465 fails the limit.
+    la_general_relief_net_income: [6.625, 79.465, 300.465]
+    la_general_relief: [214.375, 141.535, 0]
