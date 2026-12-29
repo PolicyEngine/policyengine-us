@@ -1,0 +1,76 @@
+- name: A working mother turns 18 in July, whichever age is entered for the year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother1: {age: 45, person_id: 11, is_tax_unit_head: true, age_in_month: {2026-01: 45, 2026-02: 45, 2026-03: 45, 2026-04: 45, 2026-05: 45, 2026-06: 45, 2026-07: 45, 2026-08: 45, 2026-09: 45, 2026-10: 45, 2026-11: 45, 2026-12: 45}}
+      daughter1: {age: 17, person_id: 12, is_tax_unit_dependent: true, employment_income_before_lsr: 12_000, age_in_month: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      baby1: {age: 1, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 12, parent_2_id: 99, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, age_in_month: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1, 2026-09: 1, 2026-10: 1, 2026-11: 1, 2026-12: 1}}
+      child1: {age: 7, person_id: 14, is_tax_unit_dependent: true, age_in_month: {2026-01: 7, 2026-02: 7, 2026-03: 7, 2026-04: 7, 2026-05: 7, 2026-06: 7, 2026-07: 7, 2026-08: 7, 2026-09: 7, 2026-10: 7, 2026-11: 7, 2026-12: 7}}
+      grandmother2: {age: 45, person_id: 21, is_tax_unit_head: true, age_in_month: {2026-01: 45, 2026-02: 45, 2026-03: 45, 2026-04: 45, 2026-05: 45, 2026-06: 45, 2026-07: 45, 2026-08: 45, 2026-09: 45, 2026-10: 45, 2026-11: 45, 2026-12: 45}}
+      daughter2: {age: 18, person_id: 22, is_tax_unit_dependent: true, employment_income_before_lsr: 12_000, age_in_month: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}}
+      baby2: {age: 1, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 22, parent_2_id: 99, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}, age_in_month: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1, 2026-06: 1, 2026-07: 1, 2026-08: 1, 2026-09: 1, 2026-10: 1, 2026-11: 1, 2026-12: 1}}
+      child2: {age: 7, person_id: 24, is_tax_unit_dependent: true, age_in_month: {2026-01: 7, 2026-02: 7, 2026-03: 7, 2026-04: 7, 2026-05: 7, 2026-06: 7, 2026-07: 7, 2026-08: 7, 2026-09: 7, 2026-10: 7, 2026-11: 7, 2026-12: 7}}
+    tax_units:
+      home1: {members: [grandmother1, daughter1, baby1, child1]}
+      home2: {members: [grandmother2, daughter2, baby2, child2]}
+    spm_units:
+      home1: {members: [grandmother1, daughter1, baby1, child1]}
+      home2: {members: [grandmother2, daughter2, baby2, child2]}
+    households:
+      home1: {members: [grandmother1, daughter1, baby1, child1], state_code: ME}
+      home2: {members: [grandmother2, daughter2, baby2, child2], state_code: ME}
+  output:
+    # Her $1,000 a month counts as ($1,000 - $108) x 50% = $446. From July she is an
+    # adult and may keep $296, from October $303, for her baby on SSI.
+    # 6 x ($1,052 - $446) + 3 x ($1,052 - $446 + $296) + 3 x ($1,078 - $446 + $303).
+    me_tanf: [9_147, 9_147]
+
+- name: An aunt outside the grant whose husband is in it claims their niece
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      aunt: {age: 40, is_tax_unit_head: true, employment_income_before_lsr: 12_000, me_tanf_excluded_from_assistance_group: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      uncle: {age: 42, is_tax_unit_spouse: true}
+      niece: {age: 8, parent_1_id: 101, parent_2_id: 102, is_tax_unit_dependent: true}
+    tax_units:
+      home: {members: [aunt, uncle, niece]}
+    marital_units:
+      couple: {members: [aunt, uncle]}
+      niece: {members: [niece]}
+    spm_units:
+      home: {members: [aunt, uncle, niece]}
+    households:
+      home: {members: [aunt, uncle, niece], state_code: ME}
+  output:
+    # The aunt's $446 counts because her husband is in the grant. The tax claim adds
+    # nothing to it. 9 x ($786 - $446) + 3 x ($805 - $446).
+    me_tanf: 4_137
+
+- name: Which child the worker's own-child count covers
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker1: {age: 28, person_id: 11, is_tax_unit_head: true, employment_income_before_lsr: 14_400, own_children_in_household: 1}
+      adopted: {age: 17, person_id: 12, is_tax_unit_dependent: true, parent_1_id: 11}
+      niece: {age: 8, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 91, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      worker2: {age: 56, person_id: 21, is_tax_unit_head: true, employment_income_before_lsr: 14_400, own_children_in_household: 1, is_grandparent_raising_grandchild: true}
+      own: {age: 9, person_id: 22, is_tax_unit_dependent: true, receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      grandchild: {age: 4, person_id: 23, is_tax_unit_dependent: true, parent_1_id: 91, parent_2_id: 92}
+    tax_units:
+      home1: {members: [worker1, adopted, niece]}
+      home2: {members: [worker2, own, grandchild]}
+    spm_units:
+      home1: {members: [worker1, adopted, niece]}
+      home2: {members: [worker2, own, grandchild]}
+    households:
+      home1: {members: [worker1, adopted, niece], state_code: ME}
+      home2: {members: [worker2, own, grandchild], state_code: ME}
+  output:
+    # ($1,200 - $108) x 50% = $546. The first worker's one child names them, although
+    # they are only 11 years apart, so nothing comes off for the niece on SSI. The
+    # second's grandchild names two other parents, so the child on SSI is the worker's.
+    # 9 x ($786 - $546) + 3 x ($805 - $546) and 9 x $296 + 3 x $303 more.
+    me_tanf: [2_937, 6_510]
