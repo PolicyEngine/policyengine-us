@@ -29,7 +29,16 @@ def entered(entity, name, period, *, named_month=False):
         if explicit.size == values.size:
             return explicit if named_month else explicit | (values != 0)
     if named_month:
-        return False
+        # Array-only simulations lose the submitted dates. A yearly input
+        # alone fills all twelve months equally for that person. Treat such
+        # a series as undated, even if another row has gaps or different pay.
+        nonzero = values != 0
+        varied = np.zeros(values.size, dtype=bool)
+        for month in period.this_year.get_subperiods("month"):
+            if not has_input_for_period(sim, name, month):
+                return nonzero
+            varied |= entity(name, month) != values
+        return nonzero & varied
     # Array-only inputs do not distinguish omitted rows from explicit zero.
     return (values != 0) | (values.size == 1)
 
