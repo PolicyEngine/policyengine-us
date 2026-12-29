@@ -767,3 +767,68 @@ def test_prior_cents_and_one_earlier_payroll_by_worker():
         expected = [amount for _, amount in batch]
         assert sim.calculate(QUALIFIED, "2003").tolist() == list(map(bool, expected))
         assert sim.calculate(CONTRIBUTION, "2003") == pytest.approx(expected)
+
+
+@pytest.mark.parametrize("year", [2004, 2026])
+@pytest.mark.parametrize("reported, owed", [(False, 3), (True, 0)])
+def test_state_axis_with_higher_priority_code(year, reported, owed):
+    current, prior = str(year), str(year - 1)
+    worker = {
+        "age": {current: 40},
+        "employment_income": {prior: 39_000, current: 600},
+        "weeks_worked": {prior: 52, current: 1},
+        "weekly_hours_worked_before_lsr": {prior: 40, current: 40},
+        "state_payroll_premium_deduction_share": {current: 1},
+    }
+    homes = {
+        key: {
+            "members": [key],
+            "state_name": {current: "HI"},
+            "state_was_entered": {prior: key == "a"},
+        }
+        for key in ("a", "b")
+    }
+    homes["b"]["state_code"] = {prior: "HI"}
+    if reported:
+        homes["a"]["state_code"] = {prior: "CA"}
+    axis = dict(name="state_name", index=1, period=prior, min=1, max=2, count=2)
+    sim = Simulation(
+        tax_benefit_system=SYSTEM,
+        situation={
+            "people": {"a": dict(worker), "b": dict(worker)},
+            "households": homes,
+            "axes": [[axis]],
+        },
+    )
+    # The second home's code wins at both points. Only an explicit CA
+    # excludes the first home's prior work. $600 * .005 = $3.
+    assert sim.calculate(CONTRIBUTION, current) == pytest.approx([owed, 3, owed, 3])
+
+
+@pytest.mark.parametrize(
+    "field,date", [("state_fips", "2025"), ("state_name", "2025-01")]
+)
+def test_state_axes_record_years_without_rewriting_fields(field, date):
+    from copy import deepcopy
+    from policyengine_us.system import _normalize_household_states
+
+    homes = {
+        "a": {"state_was_entered": {"2025": True}},
+        "b": {"state_code": {"2024": "HI"}, "state_was_entered": {"2025": False}},
+    }
+    axes = [
+        [
+            dict(name="state_name", index=1, period="2025"),
+            dict(name=field, index=1, period=date),
+        ]
+    ]
+    original = deepcopy((homes, axes))
+    result = _normalize_household_states({}, homes, None, axes)
+    assert result == {
+        "a": {"state_was_entered": {"2024": False, "2025": False}},
+        "b": {
+            "state_code": {"2024": "HI"},
+            "state_was_entered": {"2024": True, "2025": True},
+        },
+    }
+    assert (homes, axes) == original
