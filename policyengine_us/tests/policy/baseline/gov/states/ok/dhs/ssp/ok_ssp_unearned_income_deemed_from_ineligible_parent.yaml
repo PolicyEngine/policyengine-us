@@ -189,11 +189,12 @@
   output:
     # (2,802 + 101 - 85) / 2 - 994 = 415.
     ok_ssp_unearned_income_deemed_from_ineligible_parent: [0, 415]
-    # Federal: (2,801.50 + 100.50 - 85) / 2 - 994 = 414.50.
-    # SSI pays 994 - 394.50. SSP pays 1,034 - (395 + 599.50).
-    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 414.50]
-    ssi: [0, 599.50]
-    ok_ssp: [0, 39.50]
+    # Federal: SSI counts 92.35% of the profit, 100.50 x 0.9235 = 92.81175
+    # (20 CFR 416.1110(b)). (2,801.50 + 92.81175 - 85) / 2 - 994 = 410.655875.
+    # SSI pays 994 - 390.655875. SSP pays 1,034 - (395 + 603.344125).
+    ssi_unearned_income_deemed_from_ineligible_parent_monthly: [0, 410.655875]
+    ssi: [0, 603.344125]
+    ok_ssp: [0, 35.655875]
 
 - name: Round monthly self-employment income of $100.51
   period: 2026-07
