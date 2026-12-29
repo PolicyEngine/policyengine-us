@@ -290,3 +290,35 @@
       bill4: {members: [bill4], state_code: VA, county: FAIRFAX_COUNTY_VA}
   output:
     va_eap_cooling: [599.99, 600, 600, 0, 80]
+
+- name: Before the first supported bill season keep the annual expense.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 61, ssi: 0}
+    marital_units:
+      older: {members: [older]}
+    spm_units:
+      older: {members: [older], has_cooling_expense: true, pre_subsidy_electricity_expense: 360, va_eap_cooling_balance: 0}
+    households:
+      older: {members: [older], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # The historical proxy is min(360, 600).
+    va_eap_cooling: 360
+
+- name: Before the dated wage rules retain the annual wage proxy.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      older: {age: 61, ssi: 0, employment_income: 12000, va_eap_cooling_wages: {2024-05: 5000, 2024-06: 5000, 2024-07: 5000}}
+    marital_units:
+      older: {members: [older]}
+    spm_units:
+      older: {members: [older], has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+    households:
+      older: {members: [older], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # 1,000 - 50 passes, so the entire $125 bill is payable.
+    va_eap_cooling: 125

@@ -486,8 +486,8 @@
     va_eap_last_fall_known: [true, true, true, false, false, false, false, false]
     va_eap_disabled: [true, true, true, false, false, false, true, true]
     # 1,000 + 509.50 is 1,509.50, rounded to 1,510, less 50, times 12 for the
-    # first three. 12,000 for the next three. 12,000 + 12 x 536.50 - 600 and
-    # 12,000 + 6 x 536.50 - 600.
+    # first three. 12,000 for the next three. The last two have
+    # 12 or 6 months of SSI at 536.50 before rounding.
     # C.5.a gives (1,537 - 50) x 12 and (1,268 - 50) x 12.
     va_eap_countable_income: [17_520, 17_520, 17_520, 12_000, 12_000, 12_000, 17_844, 14_616]
     # 74%, 51%, 75% and 62% of 23,472.
@@ -673,7 +673,7 @@
     # was 967 last fall, and the last gets 86. Cases 21 and 23 enter SSI.
     va_eap_last_fall_known: [false, false, false, false, false]
     va_eap_disabled: [false, false, false, false, true]
-    # Wages of a member under 18 don't count. 21,000 + 1,938 - 600.
+    # Wages of a member under 18 don't count. Gross income is 21,000 + 1,938.
     # C.5.a gives 361 x 12 and (1,912 - 50) x 12.
     va_eap_countable_income: [4_332, 4_332, 4_332, 4_332, 22_344]
     # 18% and 95% of 23,472. 9 + 25 + 16 + 43 and 9 + 1 + 16 + 15 + 43.
@@ -850,7 +850,7 @@
     # entry left out. The second has a member whose wages of last fall no entry
     # shows. By law they get 78, 84 and 93 points.
     va_eap_last_fall_known: [false, false, false, true]
-    # 20,000 + 12 x 994 - 600, 20,000, 12 x 994 - 600 and 12 x (967 - 50).
+    # Annual wages of 20,000 round to 1,667 monthly in the first two homes.
     # C.5.a gives 20,004 + 11,928 - 600 and 1,667 x 12.
     va_eap_countable_income: [31_332, 20_004, 11_328, 11_004]
     # 98% and 63% of 31,716, 48% and 46% of 23,472.
@@ -948,8 +948,8 @@
     # 967 - (1,650 - 85) / 2 = 184.50 a month. Without the entry for last year
     # nothing explains the second one's SSI, so October 2026 stands in.
     va_eap_last_fall_known: [true, false]
-    # 184.50 + 1,650 rounds to 1,835 a month, less 50. 21,000 + 12 x 161.50 -
-    # 600 for the second.
+    # 184.50 + 1,650 rounds to 1,835 a month, less 50. The second has gross
+    # income of 21,000 + 12 x 161.50.
     # C.5.a gives (1,912 - 50) x 12.
     va_eap_countable_income: [21_420, 22_344]
     # 91% and 95% of 23,472 give 3 and 1 income points.

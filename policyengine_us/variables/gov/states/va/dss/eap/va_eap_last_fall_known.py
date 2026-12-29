@@ -5,8 +5,6 @@ from policyengine_us.variables.gov.states.va.dss.eap.va_eap_disabled import (
     va_eap_october,
     va_eap_ssi,
 )
-
-
 from policyengine_us.tools.geography.county_helpers import load_county_fips_dataset
 
 
@@ -78,7 +76,10 @@ def _entered(population, name, year, unknown):
         return population.filled_array(unknown)
     entered = [
         isinstance(row.get(name), dict)
-        and any(row[name].get(key) is not None for key in (str(year), year.start.year))
+        and any(
+            row[name].get(key) is not None
+            for key in (str(year), str(year.start.year), year.start.year)
+        )
         for row in rows.values()
     ]
     return np.tile(entered, population.count // len(rows))
