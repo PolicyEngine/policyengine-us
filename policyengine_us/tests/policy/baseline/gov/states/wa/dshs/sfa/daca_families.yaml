@@ -960,3 +960,125 @@
       mother_group: {members: [mother, father, child], state_code: WA}
   output:
     wa_sfa: 5_400
+
+- name: Wife with TPS files separately from the father claiming an SSI child
+  period: 2026
+  input:
+    people:
+      father: {age: 35, immigration_status: UNDOCUMENTED, person_id: 1}
+      spouse: {age: 33, immigration_status: TPS, person_id: 2}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 11_928, person_id: 3}
+    marital_units:
+      father: {members: [father, spouse]}
+      child: {members: [child]}
+    tax_units:
+      father: {members: [father, child]}
+      spouse: {members: [spouse]}
+    spm_units:
+      father: {members: [father, spouse, child]}
+    households:
+      father: {members: [father, spouse, child], state_code: WA}
+  output:
+    # The citizen child on SSI qualifies one caretaker for 12 x $450.
+    wa_tanf: 0
+    wa_sfa: 5400
+
+- name: Stepfather files separately and the child names an absent father
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, immigration_status: UNDOCUMENTED, person_id: 1}
+      spouse: {age: 33, immigration_status: TPS, person_id: 2}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 11_928, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    marital_units:
+      mother: {members: [mother, spouse]}
+      child: {members: [child]}
+    tax_units:
+      mother: {members: [mother, child]}
+      spouse: {members: [spouse]}
+    spm_units:
+      mother: {members: [mother, spouse, child]}
+    households:
+      mother: {members: [mother, spouse, child], state_code: WA}
+  output:
+    # The citizen child on SSI qualifies one caretaker for 12 x $450.
+    wa_tanf: 0
+    wa_sfa: 5400
+
+- name: An adult son linked to the first filer cannot be her inferred spouse
+  period: 2026
+  input:
+    people:
+      mother: {age: 48, immigration_status: UNDOCUMENTED, person_id: 1, own_children_in_household: 2}
+      son: {age: 27, immigration_status: DACA, person_id: 2, parent_2_id: 1}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 11_928, person_id: 3}
+    tax_units:
+      mother: {members: [mother, son, child]}
+    spm_units:
+      mother: {members: [mother, son, child]}
+    households:
+      mother: {members: [mother, son, child], state_code: WA}
+  output:
+    # The mother has no status and the SSI child gets no payment. No caretaker qualifies.
+    wa_tanf: 0
+    wa_sfa: 0
+
+- name: Without the adult link the second filer may provide care
+  period: 2026
+  input:
+    people:
+      mother: {age: 48, immigration_status: UNDOCUMENTED, person_id: 1}
+      son: {age: 27, immigration_status: DACA, person_id: 2}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 11_928, person_id: 3}
+    tax_units:
+      mother: {members: [mother, son, child]}
+    spm_units:
+      mother: {members: [mother, son, child]}
+    households:
+      mother: {members: [mother, son, child], state_code: WA}
+  output:
+    # The citizen child on SSI qualifies one caretaker for 12 x $450.
+    wa_tanf: 0
+    wa_sfa: 5400
+
+- name: Default zero IDs leave the second filer eligible
+  period: 2026
+  input:
+    people:
+      mother: {age: 48, immigration_status: UNDOCUMENTED}
+      son: {age: 27, immigration_status: DACA}
+      child: {age: 8, immigration_status: CITIZEN, ssi: 11_928}
+    tax_units:
+      mother: {members: [mother, son, child]}
+    spm_units:
+      mother: {members: [mother, son, child]}
+    households:
+      mother: {members: [mother, son, child], state_code: WA}
+  output:
+    # The citizen child on SSI qualifies one caretaker for 12 x $450.
+    wa_tanf: 0
+    wa_sfa: 5400
+
+- name: Entered roles apply only to their return even with reused IDs
+  period: 2026
+  input:
+    people:
+      linked_mother: {age: 48, immigration_status: UNDOCUMENTED, person_id: 1, own_children_in_household: 2}
+      linked_son: {age: 27, immigration_status: DACA, person_id: 2, parent_2_id: 1}
+      linked_child: {age: 8, immigration_status: CITIZEN, ssi: 11_928, person_id: 3}
+      unknown_mother: {age: 48, immigration_status: UNDOCUMENTED, person_id: 1, is_tax_unit_head: true}
+      unknown_son: {age: 27, immigration_status: DACA, person_id: 2, is_tax_unit_spouse: true}
+      unknown_child: {age: 8, immigration_status: CITIZEN, ssi: 11_928, person_id: 3}
+    tax_units:
+      linked_mother: {members: [linked_mother, linked_son, linked_child]}
+      unknown_mother: {members: [unknown_mother, unknown_son, unknown_child]}
+    spm_units:
+      linked_mother: {members: [linked_mother, linked_son, linked_child]}
+      unknown_mother: {members: [unknown_mother, unknown_son, unknown_child]}
+    households:
+      linked_mother: {members: [linked_mother, linked_son, linked_child], state_code: WA}
+      unknown_mother: {members: [unknown_mother, unknown_son, unknown_child], state_code: WA}
+  output:
+    # Only the second return names a spouse with DACA. It gets 12 x $450.
+    wa_tanf: [0,0]
+    wa_sfa: [0,5400]
