@@ -934,3 +934,97 @@
     id_health_insurance_premiums_medical_deduction: [4_500, 4_500]
     id_health_insurance_premiums_itemized_overlap: [3_000, 3_000]
     id_health_insurance_premiums_subtraction: [0, 0]
+
+- name: Form 39R counts premiums reported only on the parent's return
+  # Line 6 = 10,425 - 7.5% of 99,000 = 3,000. Line 8 takes 2,000.
+  # Tax = 5.3% of (99,000 - 40,000 - 9,622).
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &review_parent
+    people:
+      head: {age: 35, is_tax_unit_head: true, employment_income: 99_000}
+      child: {age: 16, is_tax_unit_dependent: true}
+    tax_units:
+      unit: &review_unit
+        members: [head, child]
+        id_qualified_health_insurance_premiums: 2_000
+        itemized_medical_expenses: 10_425
+        itemized_medical_expenses_is_schedule_a: true
+        id_itemized_deductions: 40_000
+    households:
+      home: {members: [head, child], state_code: ID}
+  output:
+    id_health_insurance_premiums_medical_deduction: 3_000
+    id_health_insurance_premiums_itemized_overlap: 2_000
+    id_health_insurance_premiums_subtraction: 0
+    id_income_tax_before_non_refundable_credits: 2_617.034
+
+- name: Standard deduction wins a tie after removing the double deduction
+  # 15,750 + 1,000 = 16,750. Tax = 5.3% of (80,000 - 16,750 - 4,811).
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      filer: {age: 35, employment_income: 80_000}
+    tax_units:
+      unit:
+        members: [filer]
+        id_qualified_health_insurance_premiums: 1_000
+        itemized_medical_expenses: 7_000
+        itemized_medical_expenses_is_schedule_a: true
+        id_itemized_deductions: 16_750
+    households:
+      home: {members: [filer], state_code: ID}
+  output:
+    id_itemizes: false
+    id_health_insurance_premiums_subtraction: 1_000
+    id_income_tax_before_non_refundable_credits: 3_097.267
+
+- name: A self-employed spouse's long-term care exclusion leaves the other spouse's health premiums on line 1
+  # The entire 1,000 exclusion is long-term care. Line 8 uses all
+  # 1,000 of the other spouse's health premiums.
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head:
+        age: 55
+        is_tax_unit_head: true
+        is_self_employed: true
+        self_employment_income: 50_000
+        long_term_health_insurance_premiums: 1_000
+      spouse:
+        age: 55
+        is_tax_unit_spouse: true
+        employment_income: 50_000
+        health_insurance_premiums: 1_000
+    tax_units:
+      unit:
+        members: [head, spouse]
+        itemized_medical_expenses: 12_000
+        itemized_medical_expenses_is_schedule_a: true
+        itemized_medical_expenses_applied_exclusion: 1_000
+        id_itemized_deductions: 40_000
+    households:
+      home: {members: [head, spouse], state_code: ID}
+  output:
+    id_health_insurance_premiums_itemized_overlap: 1_000
+    id_health_insurance_premiums_subtraction: 0
+    id_income_tax_before_non_refundable_credits: 1_947.86
+
+- name: The 2025 worksheet treatment does not apply to the parent's 2024 return
+  period: 2024
+  input: {<<: *review_parent}
+  output:
+    id_health_insurance_premiums_itemized_overlap: 0
+    id_health_insurance_premiums_subtraction: 2_000
+
+- name: An unmarked subtotal without an exclusion keeps the parent's full subtraction
+  period: 2025
+  input:
+    <<: *review_parent
+    tax_units:
+      unit: {<<: *review_unit, itemized_medical_expenses_is_schedule_a: false}
+  output:
+    id_health_insurance_premiums_itemized_overlap: 0
+    id_health_insurance_premiums_subtraction: 2_000
