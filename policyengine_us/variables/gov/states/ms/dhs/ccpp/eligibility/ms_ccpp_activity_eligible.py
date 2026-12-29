@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.ccpp.ms_ccpp_countable_military_retirement_income import (
+    current_roles,
+    MSCCPPFamilyRole,
+)
 
 
 class ms_ccpp_activity_eligible(Variable):
@@ -24,9 +28,8 @@ class ms_ccpp_activity_eligible(Variable):
         # Rule 5.1(3) also waives the requirement for a parent with a
         # life-threatening illness; we don't track that at the moment.
         individually_eligible = meets_work_requirement | is_student | is_ssi_disabled
-        # Require at least one head/spouse so a unit of only dependents does not
-        # vacuously pass, and require every head/spouse to be individually
-        # eligible.
-        has_head_or_spouse = spm_unit.sum(is_head_or_spouse) >= 1
-        all_covered = spm_unit.sum(is_head_or_spouse & ~individually_eligible) == 0
-        return has_head_or_spouse & all_covered
+        role = current_roles(person, period)
+        # A dependent parent must meet the same activity test as a filer.
+        responsible = role == MSCCPPFamilyRole.RESPONSIBLE.index
+        tested = where(person.spm_unit.any(responsible), responsible, is_head_or_spouse)
+        return spm_unit.any(tested) & ~spm_unit.any(tested & ~individually_eligible)

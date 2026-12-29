@@ -29,3 +29,8 @@ class va_tanf_unearned_income_before_deductions(Variable):
     def formula_2010_07(spm_unit, period, parameters):
         unearned = spm_unit.members("tanf_gross_unearned_income", period)
         return _replace_annual_child_support(spm_unit, period, unearned)
+
+    def formula_2010_11(spm_unit, period, parameters):
+        unearned = spm_unit.members("tanf_gross_unearned_income", period)
+        deemed = spm_unit("va_tanf_income_deemed_from_ineligible_adults", period)
+        return _replace_annual_child_support(spm_unit, period, unearned) + deemed
