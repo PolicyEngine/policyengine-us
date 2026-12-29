@@ -1,3 +1,104 @@
+## [2.299.0] - 2026-12-29
+
+### Added
+
+- Add Georgia DCA voucher payment standards and utility allowances in its 149-county jurisdiction, and limit the voucher subsidy month by month when the payment standard changes during the year.
+
+
+## [2.298.1] - 2026-12-29
+
+### Fixed
+
+- Pay Kansas TANF in whole dollars and withhold grants below the $10 minimum, except in a documented first month before August 18, 2017. Count withheld grants for WIC, Head Start, SNAP's exception for students and SNAP categorical eligibility when every included SNAP member receives TANF or SSI. Use Kansas's published shared-living standards for five or more people and when an SSI recipient lives with the family, and leave SSI recipients out of the assistance unit only in the months they receive SSI. Leave a parent, spouse or child without a qualifying immigration status out of the grant, count all of that person's income without deductions, and retain annual cents through the income tests and payment calculation. Without an entered parent ID, the head or spouse on a child's tax return counts as a parent, so a grandmother there with $4,800 of wages brings the family's yearly grant from $3,144 to $0, and an uncle alone with the child from $2,220 to $0.
+
+
+## [2.298.0] - 2026-12-29
+
+### Added
+
+- Added Oklahoma's nonrefundable faculty preceptor credit from 2026 using approved awards and available carryover.
+
+### Fixed
+
+- Count Alaska energy relief once when a reform lists both the payment and its taxable component. With $26,539 of wages in 2026, federal gross income and ACA MAGI fall from $27,939 to $27,739. Medicaid MAGI stays $27,539. The 2022 program remains excluded under current law even if paid in 2023. A supplied taxable payment still counts after the recipient moves.
+
+  Set `ak_energy_relief_received_in_medicaid_assessment_month` for each payee in the same assessment month. The model cannot infer the month and defaults to no receipt. In 2024 the $298.17 payment raises the annual rate from $25,803.83 to $29,381.87 for that month only. The regular PFD still counts monthly.
+
+  Exclude both Alaska payments from premium tax credit income for an adult explicitly entered as a nondependent outside a joint return with both filers identified. In 2026 this removes $1,200, reducing $43,600 to $42,400. A blank answer may have been filled automatically and cannot establish exclusion. Put an independent adult in a separate tax unit. This correction leaves other income and supplied Medicaid bases intact.
+- Corrected Alabama SSP eligibility and payments for nursing residents and continuing care cohorts, including the 2021 income ceilings, cash gift exclusion and reduced-rate grants. A permanent nursing resident in the December 1973 Old Age Pension group with $30 monthly SSI and no other income receives $276 a year instead of $1,200 when Medicaid pays most costs. For grandfathered home care on SSI, enter `al_ssp_september_1986_recipient` as 1 for verified September membership or 0 for March only, with omission preserving the previous home care rate.
+- Corrected Los Angeles County General Relief under the July 2021 schedule. GR 44-203 and 44-301 identify spouses living together even on separate returns. Two people who share a parent aren't taken for spouses. The case excludes an SSI spouse and their income, while only net income above $221 counts from an immigration-ineligible spouse under the responsible-relative rule. That excess now also comes off a recipient's grant: with $421 a month of the spouse's unemployment pay, annual cash falls from $1,259.54 to $252. If neither spouse can be aided, the home's whole income still counts. Under GR 44-101 and County Code 2.102.100(A) and (I), applicant couples deduct countable income and exempt each eligible earner’s wages up to net pay. At $374.99 monthly unemployment, annual cash falls by $4,499.88. Excluding a grandmother’s $300 monthly Social Security restores $3,600 a year. The earlier change lowered the unearned-only couple recipient limit from $621 to $375.
+
+  Applied DPSS 46-103 and PA 6182 items 2–3 to the same case. At $1,150 monthly rent, separate-filing spouses contribute $200 of their $375 grant and keep $175 cash. The $1,150 landlord payment includes $950 of additional aid. Annual cash falls by $1,200 and cash plus landlord payments rise by $5,700.
+- From July 2024, Delaware Purchase of Care pays the full state rate for each authorized child with a bill, less the family fee. For a four-year-old with a $1,000 monthly bill and $36,000 in family income, the monthly payment rises from $790 to $895. Enter zero for free care to receive no payment, since omitting it can overpay $13,591.50 for a four-year-old or $9,880 for an eight-year-old in 2026. Payment above a bill does not reduce another child's cost. An ineligible 18-year-old sibling's bill no longer counts toward the referred child's care.
+- Illinois TANF excludes a separately filing grandparent’s needs and income when a qualifying parent cares for every child and the grandparent has no case role. With $500 monthly Social Security, the example family’s 2026 grant rises from $3,384 without SSI or $1,437 with $514 monthly SSI to $7,446. Unclear relationships retain their previous treatment.
+
+  IDHS MR 25.39 sets whole-dollar family grant levels from October 2025 through September 2026 ($617, $777 and $938 for sizes two through four), adding $9 in 2026 for a two-person family with no counted income. The separate January and February 2026 applicant levels and employment deductions for sizes one through five restore two $379 payments for the excluded-spouse examples and raise the $881 applicant’s annual grant from $4,002 to $4,794. March keeps its separate deduction schedule.
+- Fixed Mississippi Child Care Payment Program income, activity and family size when a parent files separately or is a dependent. A disabled 18-year-old mother's $12,000 survivor annuity counts when her reported child can only be her baby. With her husband's $18,000 wages, monthly income rises from $1,500 to $2,500. A child's own annuity remains excluded. A parent's $36,000 retired pay raises monthly income from $1,500 to $4,500 even when another household reports newer information.
+
+  A student grandfather's activity cannot qualify an inactive dependent adult parent for $4,800 a year. A second parent on a separate return must meet the activity test too, when their child count leaves no other child or when they are married to the claiming filer. An independent grandfather does not have to work or increase family size. At $52,277.86 of parental earnings in 2026, a family of two receives $0 instead of $1,667.50. Enter each person's parent IDs and use the yearly ms_ccpp_family_role for unclear relationships. OUTSIDE excludes a relative, MEMBER includes income and family size, and RESPONSIBLE identifies a parent or guardian. With NOT_STATED, unresolved cases retain the filing and household assumptions. A child count alone cannot tell a parent from a relative with a different child.
+
+  A responsible student parent aged 16 or 17 can qualify for $4,200 a year even on a grandparent's return. A disabled claimant's reported child can be on another return in the same unit. An unnamed parent needs an open parent slot and an age gap of at least 12 years. Monthly poverty guideline and annual median income reforms apply to the smaller family, and shared income counts once throughout the year.
+
+  An unreported co-guardian can leave the annual award at $4,200 instead of $0 or $2,450.01. Enter RESPONSIBLE for the co-guardian. A child count alone may still be ambiguous when another young child lives in the unit on a separate return.
+- Montana Form WMRE now uses military pension and survivor benefit receipts during residence, and Schedule II uses the entered ordinary income ratio or treats all other ordinary income as Montana income. For a November mover with $54,000 in Montana wages and $6,000 of a $36,000 pension received as a resident, the exemption falls from $18,000 to $3,000 and tax before credits from $2,707.10 to $2,369.73. Without the ratio, the September parent with outside wages owes $150.54 too much, and omitting a spouse’s late 2025 pension start can leave a 2029 couple’s exemption $12,000 too low and tax $438.67 too high. Returns without any of the three entries are unchanged.
+- Correct New Hampshire FANF under RSA 167:79 II and He-W 652.03, 654.04 and 654.20. In 2026, counting a resident stepparent's SSI reduces the example grant by $11,928. Excluding a nonparticipating grandmother's support eliminates a $9,192 grant. For an adult sibling, removing the support deduction reduces the grant by $3,600 and correcting family size removes another $3,408. Annual support is spread evenly across months. Partial parent IDs alone do not establish that an adult is outside the case.
+- In 2025 and 2026, give New York state-funded Medicaid to DACA recipients aged 19–64 in blind or disabled groups who exceed the Essential Plan limit on both income tests, qualify for Medicare or have employer coverage. For a blind 34-year-old earning $40,000 in 2025, annual Medicaid coverage rises from $0 to $40,699.77 while the Marketplace premium credit stays at $6,092. Adults within the plan limit keep their previous result unless they qualify for Medicare or have employer coverage.
+- The Emergency Broadband Benefit and the Affordable Connectivity Program now
+  account for changing broadband bills. Enter optional `fcc_monthly_broadband_cost` before Lifeline, including
+  zero outside service. Each bill loses one twelfth of annual Lifeline, floored
+  at zero. Missing months or −1 keep one twelfth of annual net cost.
+  On $400 in 2021, EBB pays $266.67 by default, $400 for eight $50 bills from
+  May, or $360 for four $10 bills followed by eight $45 bills. In 2022 two
+  $50 legacy months plus ten $30 ACP months can pay $400. In 2024 full
+  non-Tribal pass-through pays up to $134. Use `ebb_monthly` and `acp_monthly`
+  for calculated discounts. Annual overrides stay annual and a one-month
+  request for an annual award still returns one twelfth. Enrollment dates and
+  the income test are unchanged. See 47 U.S.C. §1752, Public Law 117-58
+  §60502(b) transition note, FCC DA 21-1524 ¶¶14–15, DA 21-1654 ¶¶5–8 and DA 24-342.
+- On 2020 and 2021 returns, the election to use 2019 earnings for the federal earned income credit applies the single phase-out start when parent IDs and income identify the second adult as a relative and no other adult or disabled sibling makes filing status uncertain. A mother who earned $26,000 in 2019 and $8,000 in the return year and supports her grown daughter and grandchild receives $2,720 in both years, down from $3,459.36 in 2020 and $3,533.31 in 2021. A couple with a grandparent on the return keeps its credit, which without a shared marital unit or explicit tax roles can depend on the grandparent's 2019 pay and leave out the second parent's pay.
+- Corrected three WIC calculations. In Oregon in 2026, February month 10 after January month 9 now pays the mother $76.75 in August instead of $0. Repeated months do not extend that window. A yearly count of one at $35,000 now pays $84.90 instead of $543.92 with 1 in January and 0 in February. The count stays in every month for which the woman's own entries don't rule out pregnancy, including a later pregnancy. Leaving out the months of a later pregnancy after a zero can cost a three-year-old at $42,000 up to $246.34 from September through December 2026. The count still applies all year without positive months. At $39,400, a complete early pregnancy followed by an explicit zero or a matching end date counts separately from an infant at home. The April limit rises from $39,128 to $49,303. With months 1 through 4, annual family benefits rise from $1,434.57 to $2,511.46 without a date or $2,502.25 with an April 30 end. With just month 1 then zero they rise from $1,203.95 to $1,470.77. An omitted zero alone leaves a carried month ambiguous. The infant can still represent the pregnancy after months 6 through 9.
+- Virginia child care subsidies now apply the activity test to identified minor parents and parents established by household child counts from May 2023. In the 2024 Accomack examples, an inactive father reduces the annual award from $5,760 to $0. From January 2023, applicants exactly at their local income limit qualify, restoring $5,040 in Loudoun in 2024 and $4,650 in Accomack in 2025. The family role guidance distinguishes a helper from a guardian and explains who is assumed to apply.
+- Indiana TANF now sizes grants and income limits using participating family members, excludes SSI recipients' income, and counts only the income left after an ineligible parent's or stepparent's work expense and family allowance. Stepparents can deduct support and alimony paid outside the home. A blank parent slot can cause a close-in-age relative to count as a parent. For a mother with two children and an unlinked brother earning $2,000 a month in 2026, this gives $0 instead of $6,156 a year. Entering their shared parent or both children's parents restores $6,156.
+
+  Before July 2010 the model keeps the full family size. From July 2010, when SSI alone keeps the last eligible child out, one caretaker can qualify even with two parents at home. At January 2026 rates the annual grant without wages is $2,976. It falls to $2,076 at $300 a month and $1,962.03 at $337.99, then ends at $338.
+
+  A missing parent is now sought in the child's own family. A reported child count can cover missing parent IDs even when the other parent lives elsewhere. Age differences between spouses no longer rule out a parent. The oldest minor can be a parent to a child at least 12 years younger. If nothing names the parent and the oldest person or the head of the return is a grandparent by age, a younger adult without an eligible status counts as the parent. With a citizen grandmother and two citizen children, an excluded mother earning $2,000 a month keeps the grant at $0, as before. With two citizen children, a citizen parent and an excluded spouse 18 years younger earning $600 a month, the annual grant is $3,012.
+
+  Some relationships remain unclear. At $500 a month, an excluded aunt or grandmother alone with two children, or a grandmother reporting her grown daughter beside an unlinked grandchild, can leave $2,964 instead of $4,908. A mother's excluded brother or partner mistaken for the father of two children can leave $4,212 instead of $6,156. An excluded stepfather named as a parent earning $438.01 a month and paying $100 in support leaves $4,955.88 instead of $6,155.88. A husband whom the children don't name and who is at least 16 years older or younger than the mother counts only if the marriage is entered or the children don't name her either. Naming both parents can distinguish other relatives. Parent IDs alone cannot distinguish a stepparent from a natural parent.
+- New Mexico's low-income comprehensive rebate now uses both spouses' modified gross income and eligible exemptions on linked separate returns. Each eligible spouse receives half the joint rebate under NMSA 7-2-14(A). In 2025, two seniors with $17,400 in SSI and one student dependent receive $172 each ($344 together) instead of $491. Two spouses aged 65 with $4,500 and $9,000 keep $448. For two spouses under 65 without children earning $12,000 and $0, the total rises from $186.50 to $212. SSI, marital grouping and the property tax rebate are unchanged.
+- Corrected Virginia TANF for three Arlington households in 2026. Excluding an undocumented sibling lowers a mother and child's grant from $7,044 to $5,868. Excluding an undocumented parent without income lowers the child's grant from $5,868 to $4,392. With $700 in monthly wages, counting only the parent's income left after allowances raises the child's grant from $1,170 to $1,464 a year. SNAP and energy aid can move in the opposite direction.
+- Washington TANF and SFA now leave an 18-year-old part-time student out more often when a younger child lives with someone on SSI. Before August 2024 the family keeps its earlier grant if someone besides the student has income and SSI is entered or calculated for a married person. In 2024 a parent on SSI with no other income and a student earning $682 a month gets $5,400 instead of $4,805. A couple with one spouse on SSI and no other income gets $6,840 instead of $7,792. A 68-year-old earning $44 a month with no SSI entry and a student earning $462 gets $6,686 instead of $6,021. With no parent wages the grant rises from $6,175 to $6,840 without an SSI entry. Enter receives_ssi or ssi for a recipient to get $5,400.
+
+  Pupil wages stay out through the 18th birthday month shown by monthly_age. With a June birthday, a younger child and no parent income, $636 a month in part-time student wages brings the annual grant from $5,748 to $7,656 in 2024 and from $7,248 to $7,656 in 2026. At $2,000 a month the 2026 grant rises from $0 to $4,236. With secondary school entered, `is_full_time_student` entered as false and $636 in wages it rises from $7,656 to $8,064.
+
+  An excluded student's wages keep counting toward the gross limit, also with another school entry. The student's status no longer qualifies the family for TANF. In 2026 an undocumented parent and child lose the $6,840 grant, while a family in the five-year bar gets $6,840 in SFA instead. Unit size works again before July 2010.
+- Maryland's 529 subtraction could count a dependent's own savings or let one contributor use another's limit. It now caps each reported contributor's gifts to each beneficiary separately, including gifts from qualifying surviving spouses. In 2026, a couple who put $4,000 and $1,000 into the same child's plan can subtract $3,500 for the year instead of $5,000.
+- Oregon TANF now disregards up to $50 per month in current support for a qualifying full-time secondary student age 18. With two caretakers, $100 in monthly support and no other income, twelve monthly grants at the 2026 standard total $5,472 instead of $4,872. The calculation caps support by beneficiary and excludes negative support from calculated income.
+
+  From February 2014, current support after the disregard counts toward eligibility but does not reduce the grant for a family with one caretaker relative. If nobody enters who the caretakers are, the only adult in the family counts as the one caretaker.
+
+  Without an allocation, Oregon TANF shares adult receipts among children without direct payments, or among all children if each receives support. In 2026, an 18-year-old student parent receiving $100 a month for an infant with no other income gets $5,184 a year. If the support is for the parent, allocating it to the parent gives the same $5,184. With two children, $18 in monthly wages and payments of $83 and $48 to a child and parent respectively, annual aid is $5,964 for separate beneficiaries and $5,964 when both payments are allocated to the same child.
+- From January 2015 through August 2023, SNAP's three-month time limit no longer applies to adults of 50. USDA's rule, 7 CFR 273.24(c)(1), exempted people of 50 or older. Before, the exemption began at 51. An adult of 50 in Idaho without income, work or another exemption gets $3,111 for 2023 instead of $2,529, because August no longer uses up one of the three months and SNAP lasts through November.
+
+
+## [2.297.0] - 2026-12-29
+
+### Added
+
+- Pull request checks refuse a new replacement of a policyengine-core method or function, and the 45 variables that replaced core's constructor to keep fifteen digits declare `dtype` instead. The package requires policyengine-core 3.63.0 or later.
+
+
+## [2.296.0] - 2026-12-29
+
+### Added
+
+- Deem the income of a Massachusetts TAFDC teen parent's parents above 200% of the federal poverty guidelines to the teen parent's own assistance unit, choose between that unit and the parents' unit as 106 CMR 704.320(B) allows (month by month when the parents' unit includes a sibling), pay the clothing allowance to each member of the unit under 19, including a young parent, and limit the unit's dependent care deduction to that month's members.
+
+### Fixed
+
+- Treat Massachusetts TAFDC countable income equal to 200% of the poverty level as qualifying for the full earned income disregard, since 106 CMR 704.281(A) says it must not exceed that level.
+
+
 ## [2.295.9] - 2026-12-29
 
 ### Fixed

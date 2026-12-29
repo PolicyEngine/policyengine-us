@@ -1,6 +1,34 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.fcc.acp.acp_may_2024_discount import MAY_2024
-from policyengine_us.variables.gov.fcc.ebb.ebb import monthly_ebb_discount
+from policyengine_us.variables.gov.fcc.ebb.ebb import (
+    monthly_broadband_cost,
+    monthly_ebb_discount,
+)
+
+
+def monthly_acp_discount(
+    spm_unit, period, parameters, month, tribal, annual_ebb_positive, ebb_overridden
+):
+    monthly_cost = monthly_broadband_cost(spm_unit, period, month)
+    fcc = parameters(month.stop).gov.fcc
+    acp_cap = where(tribal, fcc.acp.amount.tribal, fcc.acp.amount.standard)
+    acp_discount = min_(monthly_cost, acp_cap)
+    if month == MAY_2024:
+        passed_through = spm_unit("acp_may_2024_discount", period)
+        acp_discount = min_(acp_discount, max_(passed_through, 0))
+
+    if ebb_overridden:
+        # A supplied annual EBB amount has no monthly breakdown.
+        amount = fcc.ebb.amount
+        ebb_month = where(tribal, amount.tribal, amount.standard) > 0
+    else:
+        ebb_month = (
+            monthly_ebb_discount(
+                spm_unit, period, parameters, fcc, tribal, monthly_cost
+            )
+            > 0
+        )
+    return where(annual_ebb_positive & ebb_month, 0, acp_discount)
 
 
 class acp(Variable):
@@ -21,32 +49,18 @@ class acp(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Allocate the annual cost uniformly; this does not reconstruct bills.
-        monthly_cost = (
-            max_(spm_unit("broadband_cost_after_lifeline", period), 0) / MONTHS_IN_YEAR
-        )
         tribal = spm_unit.household("is_on_tribal_land", period)
         annual_ebb_positive = spm_unit("ebb", period) > 0
         ebb_overridden = has_input_for_period(spm_unit.simulation, "ebb", period)
         total = 0
         for month in period.get_subperiods(MONTH):
-            fcc = parameters(month.stop).gov.fcc
-            acp_cap = where(tribal, fcc.acp.amount.tribal, fcc.acp.amount.standard)
-            acp_discount = min_(monthly_cost, acp_cap)
-            if month == MAY_2024:
-                passed_through = spm_unit("acp_may_2024_discount", period)
-                acp_discount = min_(acp_discount, max_(passed_through, 0))
-
-            if ebb_overridden:
-                # A supplied annual EBB amount has no monthly breakdown.
-                amount = fcc.ebb.amount
-                ebb_month = where(tribal, amount.tribal, amount.standard) > 0
-            else:
-                ebb_month = (
-                    monthly_ebb_discount(
-                        spm_unit, period, parameters, fcc, tribal, monthly_cost
-                    )
-                    > 0
-                )
-            total += where(annual_ebb_positive & ebb_month, 0, acp_discount)
+            total = total + monthly_acp_discount(
+                spm_unit,
+                period,
+                parameters,
+                month,
+                tribal,
+                annual_ebb_positive,
+                ebb_overridden,
+            )
         return total
