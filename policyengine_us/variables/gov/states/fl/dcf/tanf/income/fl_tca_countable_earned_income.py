@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    with_linked_families,
+)
 
 
 class fl_tca_countable_earned_income(Variable):
@@ -17,4 +20,7 @@ class fl_tca_countable_earned_income(Variable):
 
     # Per DCF 2420.0304 and 2420.0314, the $90 standard disregard and the
     # $200 and 1/2 disregard apply to each individual's earned income.
-    adds = ["fl_tca_countable_earned_income_person"]
+    def formula(spm_unit, period, parameters):
+        # Parent ids can link a family between SPM units (see family_units).
+        sources = ["fl_tca_countable_earned_income_person"]
+        return add(with_linked_families(spm_unit, period, parameters), period, sources)

@@ -1,0 +1,14 @@
+description: Alaska requires a claimant paid in the prior benefit year to earn at least this multiple of that year's weekly benefit amount, for work done since that year began, before receiving benefits in the next one under the Unemployment Insurance program.
+values:
+  # 8 AAC 85.255 has asked for eight times since March 24, 1985. This starts in
+  # 2008 with Alaska's other values.
+  2008-01-01: 8
+metadata:
+  unit: /1
+  period: year
+  label: Alaska UI requalifying pay multiple of the prior weekly benefit amount
+  reference:
+    - title: Alaska Statutes § 23.20.381(g)
+      href: https://www.akleg.gov/basis/statutes.asp#23.20.381
+    - title: 8 AAC 85.255(a), in effect since March 24, 1985
+      href: https://www.law.cornell.edu/regulations/alaska/8-AAC-85.255

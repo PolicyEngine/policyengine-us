@@ -26,12 +26,8 @@ class repayment_assistance_plan_applicable_monthly_payment(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.ed.student_loans.repayment_assistance_plan
-        # NOTE: Reading the annual base payment for a month divides it by 12.
-        monthly_base_payment = tax_unit(
-            "repayment_assistance_plan_base_payment", period
-        )
-        dependents = tax_unit("tax_unit_dependents", period.this_year)
-        reduced_payment = monthly_base_payment - p.dependent_reduction * dependents
+        if not p.in_effect:
+            return tax_unit.filled_array(0)
         # The head and spouse's amount. A dependent's eligibility alone does
         # not give the unit an applicable payment.
         person = tax_unit.members
@@ -39,4 +35,12 @@ class repayment_assistance_plan_applicable_monthly_payment(Variable):
             "is_tax_unit_head_or_spouse", period.this_year
         )
         has_borrower = tax_unit.any(is_borrower)
+        if not np.any(has_borrower):
+            return tax_unit.filled_array(0)
+        # NOTE: Reading the annual base payment for a month divides it by 12.
+        monthly_base_payment = tax_unit(
+            "repayment_assistance_plan_base_payment", period
+        )
+        dependents = tax_unit("tax_unit_dependents", period.this_year)
+        reduced_payment = monthly_base_payment - p.dependent_reduction * dependents
         return has_borrower * max_(reduced_payment, p.minimum_payment)

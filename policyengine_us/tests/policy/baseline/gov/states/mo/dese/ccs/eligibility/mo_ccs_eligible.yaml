@@ -11,7 +11,7 @@
     people:
       person1:
         age: 30
-        employment_income: 30_000
+        employment_income: 29_580
         immigration_status: CITIZEN
         weekly_hours_worked: 30
       person2:
@@ -55,7 +55,7 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # 60,000/yr = 5,000/mo > 2,643.75 (150% FPL size 2) -> income ineligible.
+    # 60,000/yr = 5,000/mo > 2,465 (150% FPL size 2) -> income ineligible.
     mo_ccs_eligible: false
 
 - name: Case 3, ineligible with no eligible child.
@@ -189,7 +189,7 @@
         members: [person1, person2]
         state_code: MO
   output:
-    # 60,000/yr = 5,000/mo > 2,643.75 (150% FPL size 2) -> income ineligible,
+    # 60,000/yr = 5,000/mo > 2,465 (150% FPL size 2) -> income ineligible,
     # but the foster (protective-services) child bypasses the income maximum
     # (5 CSR 25-200.060(7)(B)), so the unit is eligible.
     mo_ccs_income_eligible: false
@@ -223,7 +223,7 @@
   output:
     # Homelessness satisfies the need-for-care/activity requirement (Manual
     # sec. 6.8), but unlike the (7)(A) protective categories it does NOT
-    # bypass the income test. 60,000/yr = 5,000/mo > 2,643.75 (150% FPL size 2)
+    # bypass the income test. 60,000/yr = 5,000/mo > 2,465 (150% FPL size 2)
     # -> income ineligible, no protective pathway, so the unit is ineligible.
     mo_ccs_income_eligible: false
     mo_ccs_activity_eligible: true
@@ -256,7 +256,7 @@
         state_code: MO
         is_homeless: true
   output:
-    # 12,000/yr = 1,000/mo < 2,643.75 (150% FPL size 2) -> income eligible.
+    # 12,000/yr = 1,000/mo < 2,465 (150% FPL size 2) -> income eligible.
     # Homelessness satisfies the activity/need-for-care requirement (Manual
     # sec. 6.8), so the unit is eligible without any work activity.
     mo_ccs_income_eligible: true

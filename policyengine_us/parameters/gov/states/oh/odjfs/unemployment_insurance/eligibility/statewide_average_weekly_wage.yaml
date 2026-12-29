@@ -6,6 +6,16 @@ values:
   # $1,280.61, rounded down per ORC 4141.01(R)(3). ODJFS publishes
   # the 2026 minimum average weekly wage of $352 (27.5% of $1,280).
   2025-12-28: 1_280
+  # 2027: derived, because ODJFS does not print this wage. $1,330 is the only
+  # whole-dollar wage that raises the 2026 maximums of $624, $757 and $842 to
+  # the published 2027 maximums of $648, $786 and $874 under ORC
+  # 4141.30(B)(3). 27.5% of $1,330 is $365.75. ODJFS prints it rounded
+  # down, as $365. The model keeps the $365.75, so a claimant's whole-dollar
+  # average weekly wage must be at least $366. BWC prints the same ODJFS wage
+  # raised to the next dollar, $1,331 for 2027 (ORC 4123.62(C)); ORC
+  # 4141.01(R)(3) rounds it down instead, to $1,330, and starts it on the
+  # Sunday of the calendar week that includes January 1.
+  2026-12-27: 1_330
 
 metadata:
   unit: currency-USD
@@ -16,7 +26,7 @@ metadata:
       href: https://codes.ohio.gov/ohio-revised-code/section-4141.01
     - title: Ohio Revised Code 4141.30(B)(3)
       href: https://codes.ohio.gov/ohio-revised-code/section-4141.30
-    - title: ODJFS How UI Benefits are Calculated, 2026 minimum average weekly wage
+    - title: ODJFS How UI Benefits are Calculated, 2027 minimum average weekly wage and maximum weekly benefit amounts (2026 amounts until December 2026)
       href: https://jfs.ohio.gov/unemployment-services/for-workers/resources/how-ui-benefits-are-calculated
     - title: Ohio Revised Code 4123.62(C)
       href: https://codes.ohio.gov/ohio-revised-code/section-4123.62

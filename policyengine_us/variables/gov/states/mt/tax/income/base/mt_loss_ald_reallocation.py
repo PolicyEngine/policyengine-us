@@ -32,6 +32,10 @@ class mt_loss_ald_reallocation(Variable):
     )
 
     def formula(person, period, parameters):
+        if not above_the_line(parameters, period, ["loss_ald"]):
+            # A reform repealed the deduction, so neither spouse's federal AGI
+            # has a loss to divide.
+            return 0
         loss_ald = person.tax_unit("loss_ald", period)
         equal_share = filer_share(person, period, 0 * loss_ald)
         return person("loss_ald_person", period) - loss_ald * equal_share

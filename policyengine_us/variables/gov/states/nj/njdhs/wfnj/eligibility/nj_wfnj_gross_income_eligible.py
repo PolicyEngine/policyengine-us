@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nj.njdhs.wfnj.income._deeming import (
+    yearly,
+)
 
 
 class nj_wfnj_gross_income_eligible(Variable):
@@ -17,14 +20,20 @@ class nj_wfnj_gross_income_eligible(Variable):
         gross_income = spm_unit("nj_wfnj_gross_income", period)
         payment_levels = spm_unit("nj_wfnj_payment_levels", period)
         max_allowable = np.round(payment_levels * p.income.limit)
-        return gross_income <= max_allowable
+        return yearly(gross_income) <= max_allowable * MONTHS_IN_YEAR
 
-    def formula_2019_08_01(spm_unit, period, parameters):
+    def formula_2019_07_01(spm_unit, period, parameters):
         p = parameters(period).gov.states.nj.njdhs.wfnj
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("nj_wfnj_eligible_unit_size", period)
         capped_size = min_(size, p.max_household_size)
         additional = size - capped_size
         limit = p.income.initial_limit
-        # N.J.A.C. 10:90-3.3(a), Schedule I sets the whole-dollar limits.
-        max_allowable = limit.amount[capped_size] + limit.additional_person * additional
-        return spm_unit("nj_wfnj_gross_income", period) <= max_allowable
+        # N.J.A.C. 10:90-3.3(a), Schedule I sets the whole-dollar limits. Without
+        # an eligible member there is no row, so nobody passes.
+        max_allowable = (
+            limit.amount[max_(capped_size, 1)] + limit.additional_person * additional
+        )
+        gross_income = spm_unit("nj_wfnj_gross_income", period)
+        # Twelve months, because a twelfth of a year's income can have parts of a cent.
+        yearly_limit = max_allowable * MONTHS_IN_YEAR
+        return (size > 0) & (yearly(gross_income) <= yearly_limit)

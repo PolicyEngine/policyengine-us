@@ -8,6 +8,10 @@ class mn_standard_deduction(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
+        # Through 2018: 26 U.S.C. 63(c), 2016 edition, and the 2018 Form M1
+        # instructions, line 4, PDF pages 10-11
+        "https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partI-sec63.htm",
+        "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_18.pdf#page=10",
         "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf",
         "https://www.revenue.state.mn.us/sites/default/files/2024-02/m1-inst-22.pdf",
         "https://www.revisor.mn.gov/statutes/cite/290.0123",
@@ -20,6 +24,26 @@ class mn_standard_deduction(Variable):
     defined_for = StateCode.MN
 
     def formula(tax_unit, period, parameters):
+        # Through 2018 Minnesota took the federal standard deduction of
+        # 26 U.S.C. 63(c) as of 2016. It does not fall with income.
+        p = parameters(period).gov.states.mn.tax.income.deductions.standard
+        filing_status = tax_unit("filing_status", period)
+        base_amt = p.base[filing_status]
+        extra_amt = tax_unit("aged_blind_count", period) * p.extra[filing_status]
+        # Section 63(c)(5) limits only the basic amount of a filer whom
+        # another taxpayer can claim. The aged and blind amounts come on top.
+        earned_income = tax_unit("standard_deduction_worksheet_earned_income", period)
+        dependent_limit = max_(
+            p.dependent.amount,
+            earned_income + p.dependent.additional_earned_income,
+        )
+        dependent_elsewhere = tax_unit("head_or_spouse_is_dependent_elsewhere", period)
+        limited_base = where(
+            dependent_elsewhere, min_(base_amt, dependent_limit), base_amt
+        )
+        return limited_base + extra_amt
+
+    def formula_2019(tax_unit, period, parameters):
         # Calculate standard deduction base amount and any additional amount for aged/blind
         p = parameters(period).gov.states.mn.tax.income.deductions.standard
         filing_status = tax_unit("filing_status", period)
