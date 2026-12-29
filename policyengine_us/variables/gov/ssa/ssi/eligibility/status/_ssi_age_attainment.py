@@ -1,23 +1,48 @@
 import numpy as np
 
+from policyengine_core.data_storage.store_history import next_sequence_number
+from policyengine_core.holders.helpers import get_stored_input
 from policyengine_us.model_api import where
-from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
-    annual_input,
-)
 
 
 def _entered_status(person, year):
     """Core fills omitted people with false when a household supplies status."""
-    name = "is_ssi_aged_blind_disabled"
-    if annual_input(person, year, name) is None:
+    simulation = person.simulation
+    # Record the same dependency as annual_input so a later override
+    # invalidates cached monthly payments. Only the nearest visible store
+    # can supply the status, and a calculated annual value is not an input.
+    holder = simulation.get_holder("is_ssi_aged_blind_disabled")
+    holder._record_store(year, next_sequence_number())
+    stored = holder.get_known_branch_periods()
+    for branch in simulation._get_visible_branch_names():
+        if (branch, year) in stored:
+            if get_stored_input(holder, year, branch) is None:
+                return False
+            break
+    else:
         return False
-    people = (person.simulation.situation_input or {}).get("people", {})
+    # The YAML builder retains the original rows and their default period
+    # separately. Direct simulations normally have explicit period keys.
+    situation = getattr(simulation, "_ltss_builder_input", None) or getattr(
+        simulation, "situation_input", None
+    )
+    people = (situation or {}).get("people", {})
     if not people:
         return True  # A directly supplied vector covers the population.
-    entered = np.array(
-        [str(year) in people.get(pid, {}).get(name, {}) for pid in person.ids]
-    )
-    return entered if entered.any() else True
+    default = getattr(simulation, "_ltss_builder_default_period", None)
+    entered = []
+    for row in people.values():
+        value = row.get("is_ssi_aged_blind_disabled")
+        if isinstance(value, dict):
+            entered.append(
+                any(str(k) == str(year) and v is not None for k, v in value.items())
+            )
+        else:
+            entered.append(value is not None and str(default) == str(year))
+    if not any(entered):
+        return True
+    # Axes repeat the original population in situation order.
+    return np.tile(entered, person.count // len(entered))
 
 
 def ssi_abd_status(person, year):

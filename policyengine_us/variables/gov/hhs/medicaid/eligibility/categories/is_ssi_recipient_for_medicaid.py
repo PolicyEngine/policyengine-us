@@ -30,12 +30,13 @@ class is_ssi_recipient_for_medicaid(Variable):
         covered_classification = (classified == classifications.SECTION_1634) | (
             classified == classifications.SSI_CRITERIA
         )
-        receives_ssi = np.logical_or.reduce(
-            [
-                receives_ssi_in_month(person, month)
-                for month in period.get_subperiods(MONTH)
-            ]
+        # Preserve the annual count of reported months. A positive payment
+        # in any month independently establishes modeled receipt.
+        reported = add(person, period, ["receives_ssi"]) > 0
+        paid = np.logical_or.reduce(
+            [person("ssi", month) > 0 for month in period.get_subperiods(MONTH)]
         )
+        receives_ssi = reported | paid
         return (receives_ssi & is_covered & covered_classification) | person(
             "is_209b_ssi_recipient_for_medicaid", period
         )
