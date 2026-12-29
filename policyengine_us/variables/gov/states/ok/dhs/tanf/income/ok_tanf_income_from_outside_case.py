@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_is_assistance_unit_member import (
     _receives_ssi,
 )
+from policyengine_us.variables.gov.states.ok.dhs.tanf.eligibility.ok_tanf_left_out_by_age_or_status import (
+    _dependent_at_home,
+)
 
 
 def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
@@ -35,11 +38,36 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
     spouse = outside & ~ssi & (person.marital_unit.any(member) | separate_return_spouse)
     if ssi_dependent_exempts:
         spouse = spouse & ~person.tax_unit.any(dependent & ssi)
+    # OAC 340:10-3-57(h)(2), (f)(2) before September 2025: the income of a
+    # parent left out for immigration status counts like a stepparent's.
+    # Nobody enters who the parents are, so this takes every such person who
+    # isn't somebody's dependent for a parent.
+    noncitizen = (
+        person("ok_tanf_left_out_by_age_or_status", period)
+        & ~person("is_citizen_or_legal_immigrant", period.this_year)
+        & ~_dependent_at_home(person, period.this_year)
+    )
     # (1): OAC 340:10-3-33(1)(C) sets the lower work expense for a person
     # outside the case, whatever the hours. Half of the rest counts.
     earned = person("ok_tanf_gross_earned_income_person", period)
     after_work_expense = max_(earned - p.deductions.work_expense.calc(0), 0)
     net_earned = after_work_expense * (1 - p.disregard.rate)
+    # Care costs come off that pay too. Take what the members' own pay leaves
+    # of the deduction for the children in the case.
+    unused_care = max_(
+        person.spm_unit("ok_tanf_dependent_care_deduction", period)
+        - person.spm_unit("ok_tanf_countable_earned_income", period),
+        0,
+    )
+    noncitizen_pay = noncitizen * net_earned
+    total_pay = person.spm_unit.sum(noncitizen_pay)
+    share_of_pay = np.divide(
+        noncitizen_pay,
+        total_pay,
+        out=np.zeros_like(total_pay),
+        where=total_pay > 0,
+    )
+    net_earned = max_(net_earned - unused_care * share_of_pay, 0)
     # (2): unearned income counts in full.
     unearned = person("tanf_gross_unearned_income", period) - support_received
     # (3): the needs of the spouse and of dependents outside the case.
@@ -47,7 +75,9 @@ def _outside_income(spm_unit, period, parameters, ssi_dependent_exempts):
     # (4): support paid to people outside the home.
     support_paid = add(person, period, ["child_support_expense", "alimony_expense"])
     share = max_(net_earned + unearned - needs - max_(support_paid, 0), 0)
-    return spm_unit.sum(support_payee * support_received + spouse * share)
+    return spm_unit.sum(
+        (support_payee | noncitizen) * support_received + (spouse | noncitizen) * share
+    )
 
 
 class ok_tanf_income_from_outside_case(Variable):
@@ -65,7 +95,9 @@ class ok_tanf_income_from_outside_case(Variable):
         "when neither adult is separated. Support received by an adult excluded "
         "by SSI or the state supplement also counts unless a child at home "
         "is outside the case. The model doesn't "
-        "deduct the care costs of the spouse's own dependents."
+        "deduct the care costs of the spouse's own dependents. From July 2023 "
+        "the same part of the income of an adult without qualifying "
+        "immigration status counts, unless the adult is somebody's dependent."
     )
     reference = (
         # OAC 340:10-3-26(2), printed page 1439

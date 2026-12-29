@@ -23,8 +23,9 @@ class de_tanf_countable_earned_income_person(Variable):
         month = person("de_tanf_earned_income_disregard_month", period)
         gross_earned = person("de_tanf_gross_earned_income", period)
 
-        after_work_expense = max_(gross_earned - p.work_expense, 0)
-        flat = disregard.flat * (month <= disregard.flat_months)
+        allowed = ~person("de_tanf_earned_income_disregard_denied", period)
+        after_work_expense = max_(gross_earned - p.work_expense * allowed, 0)
+        flat = disregard.flat * allowed * (month <= disregard.flat_months)
         after_flat = max_(after_work_expense - flat, 0)
-        rate = disregard.percentage * (month <= disregard.percentage_months)
+        rate = disregard.percentage * allowed * (month <= disregard.percentage_months)
         return after_flat * (1 - rate)

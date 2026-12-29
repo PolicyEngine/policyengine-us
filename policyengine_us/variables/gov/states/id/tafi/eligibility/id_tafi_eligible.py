@@ -5,6 +5,11 @@ from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_age import
 from policyengine_us.variables.gov.states.id.tafi.eligibility.id_tafi_caretaker_status import (
     has_tafi_caretaker,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    is_parent_of_child_in_spm_unit,
+    linked_child_count,
+)
 
 
 def _meets_other_requirements(spm_unit, period):
@@ -27,6 +32,31 @@ def _pregnant_and_medically_unable_to_work(spm_unit, period):
     pregnant = spm_unit.members("is_pregnant", period.this_year)
     medically_unable = spm_unit.members("id_tafi_medically_unable_to_work", period)
     return pregnant & medically_unable
+
+
+def _aabd_members(person, period, children, pregnancy, age_limit):
+    # Section 101. Keep the full applying unit if any qualifying child
+    # could depend on a caretaker relative instead of a resident parent.
+    first, second = co_resident_parent_indices(person, period.this_year)
+    units = person.spm_unit.reference_entity.members_entity_id
+    linked = ((first >= 0) & (units[first] == units)) | (
+        (second >= 0) & (units[second] == units)
+    )
+    resolved = person.spm_unit.any(children) & ~person.spm_unit.any(children & ~linked)
+    parent = is_parent_of_child_in_spm_unit(person, period.this_year, children)
+    # A child who names one parent may live with the other one, too.
+    year = period.this_year
+    one_id = (person("parent_1_id", year) != 0) ^ (person("parent_2_id", year) != 0)
+    parent |= person.spm_unit.any(children & one_id) & (
+        person("own_children_in_household", year) > linked_child_count(person, year)
+    )
+    spouse = (
+        (person.marital_unit.nb_persons() == 2)
+        & (person.marital_unit.min(units) == person.marital_unit.max(units))
+        & person.marital_unit.any(parent)
+    )
+    minor = age_in_tafi_month(person, period) < age_limit
+    return ~resolved | minor | parent | spouse | pregnancy
 
 
 class id_tafi_eligible(Variable):
@@ -68,7 +98,11 @@ class id_tafi_eligible(Variable):
         )
         # Section 113.02 allows a child TAFI or foster care, not both.
         foster_payment = person("id_tafi_receives_foster_care_payment", period)
-        qualifying = ~foster_payment & (qualifying_child | qualifying_pregnancy)
+        child_only = person("id_tafi_child_only_recipient", period)
+        included = child_only | ~person.spm_unit.any(child_only)
+        qualifying = (
+            included & ~foster_payment & (qualifying_child | qualifying_pregnancy)
+        )
         return spm_unit.any(qualifying) & _meets_other_requirements(spm_unit, period)
 
     def formula_2026_07_01(spm_unit, period, parameters):
@@ -78,16 +112,26 @@ class id_tafi_eligible(Variable):
         qualifying_pregnancy = _pregnant_and_medically_unable_to_work(
             spm_unit, period
         ) & (pregnancy_month >= p.third_trimester_start_month)
-        # Sections 100.03-04. Approximate the TANF household with the
-        # SPM unit, restricting child-only applications to named children.
+        # Section 100.04 bars the household if a named child receives foster care.
         person = spm_unit.members
         child_only = person("id_tafi_child_only_recipient", period)
         included = child_only | ~person.spm_unit.any(child_only)
-        receives_aabd = spm_unit.any(included & (person("id_aabd", period) > 0))
         foster_payment = person("id_tafi_receives_foster_care_payment", period)
-        qualifying = included & ~foster_payment & (child | qualifying_pregnancy)
+        applicant = included & ~foster_payment
+        qualifying = applicant & (child | qualifying_pregnancy)
+        members = _aabd_members(
+            person,
+            period,
+            applicant & child,
+            qualifying_pregnancy,
+            p.dependent_child_age_limit,
+        )
+        receives_aabd = spm_unit.any(
+            included & members & (person("id_aabd", period) > 0)
+        )
         return (
             spm_unit.any(qualifying)
+            & ~spm_unit.any(child_only & foster_payment)
             & ~receives_aabd
             & _meets_other_requirements(spm_unit, period)
         )

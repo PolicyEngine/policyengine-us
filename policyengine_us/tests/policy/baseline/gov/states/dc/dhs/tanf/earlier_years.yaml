@@ -1,0 +1,26 @@
+# The limit for savings has no value before 2015 in the model.
+- name: DC, 2014, a parent and a child are a unit of two
+  period: 2014-01
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 35
+        employment_income: 12000
+      child:
+        person_id: 2
+        parent_1_id: 1
+        age: 4
+    tax_units:
+      tax_unit1:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: DC
+  output:
+    dc_tanf_is_assistance_unit_member: [true, true]
+    dc_tanf_assistance_unit_size: 2

@@ -1,0 +1,339 @@
+# COMAR 07.03.03.13 A(3): an undocumented member isn't in the assistance unit. That
+# member's income counts after the disregards of E(3), divided by the unit's size
+# plus one and multiplied by the unit's size.
+# Standards from January 2026: $348 for one person and $612 for two.
+
+- name: Case 1, half of an undocumented parent's pension counts for one citizen child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 4_175.88}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $4,175.88 / 12 = $347.99. $347.99 / 2 * 1 = $173.995, without the fraction of a cent.
+    md_tca_countable_income: 173.99
+    md_tca_maximum_benefit: 348
+    md_tca_eligible: true
+    # E(1) drops the cents: $348 - $173.
+    md_tca: 175
+
+- name: Case 2, two thirds of an undocumented parent's pension count for two citizen children.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 5_400}
+      child1:
+        age: {2026: 5}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # $450 / 3 * 2 = $300.
+    md_tca_countable_income: 300
+    md_tca_maximum_benefit: 612
+    # $612 - $300.
+    md_tca: 312
+
+- name: Case 3, an undocumented recipient's wages for one citizen child.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 10_400}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $200 a week * 4 = $800. $800 * 60% = $480. $480 / 2 * 1 = $240.
+    md_tca_countable_earned_income: 480
+    md_tca_countable_income: 240
+    md_tca_payment_countable_income: 240
+    # $348 - $240.
+    md_tca: 108
+
+- name: Case 4, an undocumented recipient's wages for two citizen children.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 10_400}
+      child1:
+        age: {2026: 5}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # $480 / 3 * 2 = $320.
+    md_tca_countable_income: 320
+    md_tca_payment_countable_income: 320
+    # $612 - $320.
+    md_tca: 292
+
+- name: Case 5, an undocumented applicant's wages for two citizen children.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 10_400}
+      child1:
+        age: {2026: 5}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent, child1, child2]
+        is_tanf_enrolled: false
+    households:
+      household:
+        members: [parent, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # Test: $800 * 80% = $640. $640 / 3 * 2 = $426.66, below $612.
+    md_tca_countable_income: 426.66
+    md_tca_eligible: true
+    # Payment: $800 * 60% = $480. $480 / 3 * 2 = $320.
+    md_tca_payment_countable_income: 320
+    md_tca: 292
+
+- name: Case 6, each of two undocumented parents counts by the same share.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 10_400}
+      parent2:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 1_800}
+      child1:
+        age: {2026: 5}
+      child2:
+        age: {2026: 8}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child1, child2]
+        is_tanf_enrolled: true
+    households:
+      household:
+        members: [parent1, parent2, child1, child2]
+        state_code: {2026: MD}
+  output:
+    # A(3)(b) adds only the one ineligible member to the unit of two:
+    # $480 / 3 * 2 + $150 / 3 * 2 = $420.
+    md_tca_countable_income: 420
+    md_tca_payment_countable_income: 420
+    # $612 - $420.
+    md_tca: 192
+
+- name: Case 7, a citizen parent's income counts in full beside an undocumented parent's share.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        taxable_pension_income: {2026: 1_200}
+      parent2:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 3_600}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: MD}
+  output:
+    # $100 + $300 / 3 * 2 = $300.
+    md_tca_countable_income: 300
+    md_tca_maximum_benefit: 612
+    md_tca: 312
+
+- name: Case 8, support that an undocumented parent pays comes off before the share.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 1_800}
+        child_support_expense: {2026: 960}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # ($150 - $80) / 2 * 1 = $35.
+    md_tca_countable_income: 35
+    # $348 - $35.
+    md_tca: 313
+
+- name: Case 9, support that a citizen parent pays comes off the unit's whole income.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        child_support_expense: {2026: 600}
+      parent2:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 3_600}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: MD}
+  output:
+    # $300 / 3 * 2 - $50 = $150.
+    md_tca_countable_income: 150
+    # $612 - $150.
+    md_tca: 462
+
+- name: Case 10, a share equal to the standard is denied.
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        taxable_pension_income: {2026: 8_352}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2026: MD}
+  output:
+    # $696 / 2 * 1 = $348, equal to the one-person standard.
+    md_tca_countable_income: 348
+    md_tca_eligible: false
+    md_tca: 0
+
+- name: Case 11, care payments come off in proportion to two parents' earnings.
+  period: 2026-01
+  input:
+    people:
+      parent1:
+        age: {2026: 35}
+        employment_income_before_lsr: {2026: 10_400}
+      parent2:
+        age: {2026: 35}
+        immigration_status: {2026: UNDOCUMENTED}
+        employment_income_before_lsr: {2026: 5_200}
+      child:
+        age: {2026: 5}
+    spm_units:
+      spm_unit:
+        members: [parent1, parent2, child]
+        is_tanf_enrolled: true
+        md_tca_childcare_deduction: 120
+    households:
+      household:
+        members: [parent1, parent2, child]
+        state_code: {2026: MD}
+  output:
+    # $800 * 60% = $480 and $400 * 60% = $240. $720 - $120 = $600, or $400 and $200.
+    # $400 + $200 / 3 * 2 = $533.33.
+    md_tca_countable_income: 533.33
+    md_tca_payment_countable_income: 533.33
+    # $612 - $533.
+    md_tca: 79
+
+- name: Case 12, all of the income counts before December 2022.
+  period: 2022-11
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        immigration_status: {2022: UNDOCUMENTED}
+        taxable_pension_income: {2022: 1_800}
+      child:
+        age: {2022: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2022: MD}
+  output:
+    # $1,800 / 12.
+    md_tca_countable_income: 150
+
+- name: Case 13, half of the income counts from December 2022.
+  period: 2022-12
+  input:
+    people:
+      parent:
+        age: {2022: 35}
+        immigration_status: {2022: UNDOCUMENTED}
+        taxable_pension_income: {2022: 1_800}
+      child:
+        age: {2022: 5}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: {2022: MD}
+  output:
+    # $150 / 2 * 1.
+    md_tca_countable_income: 75
