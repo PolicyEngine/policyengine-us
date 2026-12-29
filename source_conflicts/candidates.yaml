@@ -42882,6 +42882,34 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12404
   state: ruled
+- id: us-ga:medicaid-parent-additional-member-amount
+  program: medicaid
+  years:
+    from: 2024
+    type: calendar
+  question: How much does Georgia's monthly Medicaid parent and caretaker income standard rise for each family member above the last listed size, $150 as the Georgia Medicaid Policy Manual prints, or $50 as the approved state plan page S25 sets?
+  sources:
+  - kind: regulation
+    citation: 42 CFR 435.110(c), income standard
+    url: https://www.law.cornell.edu/cfr/text/42/435.110#c
+  - kind: plan
+    citation: Georgia approved state plan page S25-3, Parents and Other Caretaker Relatives (GA-13-0020-MM1), approved 02/07/2014, effective 01/01/2014
+    url: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/GA/GA-13-0020-MM1.pdf#page=19
+  - kind: manual
+    citation: Georgia DFCS Medicaid Policy Manual Appendix A2, 2026 parent/caretaker column (the 2024 table prints the same amount)
+    url: https://pamms.dhs.ga.gov/dfcs/medicaid/appendix-a2/2026-family-limits/
+  readings:
+    statute: No statute is supplied; 42 CFR 435.110(c) says "The agency must establish in its State plan the income standard as follows". Georgia's S25-3 lists standards for family sizes 1 to 11 and then "Increment amount $ 50".
+    other: Appendix A2 lists the parent column for family sizes 1 to 12 and then "For each additional member, add:" $150, or $173 in the column that includes the five-point disregard.
+  example: For 13 people in 2026 the base standard is $1,394 a month under the manual and $1,294 under the state plan. With the five-point disregard the limits are $1,745 and $1,645. Each further member widens the gap by $100. Family sizes 2 to 12 are the same under both texts.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/ga/dch/medicaid/parent/income_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12404
+  state: ruled
+  note: 'PE-US follows the manual, the table Georgia caseworkers apply and the more recent text: additional_person is $150 and published_additional_person is $173. Ruled by the project lead, 2026-12-28. The manual''s own step from size 11 to size 12 is $50, the state plan''s increment.'
 - id: us-ca:la-general-relief-two-earners
   program: general-relief
   years:

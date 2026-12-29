@@ -62,6 +62,7 @@ amount:
         2024-03-01: 12
       amount:
         2024-03-01: 1_244
+# Candidate: us-ga:medicaid-parent-additional-member-amount
 additional_person:
   description: Georgia adds this amount for each additional budget group member above the last listed Medicaid parent and caretaker standard.
   values:
