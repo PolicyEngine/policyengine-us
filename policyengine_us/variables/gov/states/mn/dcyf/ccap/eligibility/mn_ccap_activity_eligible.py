@@ -11,13 +11,14 @@ def _count_explained_by_adults(person, year, first, second, full, own_children):
     # A dependent can report a grown child on the same return. Count a
     # named child only once and never displace two known parents.
     age = person("age", year)
-    adult = person("is_adult", year)
+    adult_filer = (age >= 18) & person("is_tax_unit_head_or_spouse", year)
     index = np.arange(person.count)
     possible = np.zeros(person.count, dtype=int)
     for member in group_member_indices(person.tax_unit):
         named = (first[member] == index) | (second[member] == index)
-        grown = (age >= age[member] + PARENT_AGE_GAP) & ~full[member]
-        possible += (member >= 0) & adult[member] & (named | grown)
+        # Without a link, allow a wider age difference between co-parents.
+        grown = (age >= age[member] + 15) & ~full[member]
+        possible += (member >= 0) & adult_filer[member] & (named | grown)
     reported = person("is_parent_of_filer_or_spouse", year)
     return (
         person("is_tax_unit_dependent", year)
@@ -35,11 +36,13 @@ class mn_ccap_activity_eligible(Variable):
     documentation = (
         "Enter both parent IDs on the child, including a parent filing "
         "separately. Two distinct IDs exclude an unrelated unmarried partner "
-        "even if one parent lives elsewhere. With a blank slot the partner "
-        "remains a possible parent. For two separate filers and one child, "
-        "enter own_children_in_household of one for each when only one "
-        "parent ID is known. A dependent's count may refer to a grown "
-        "child on the return. Use is_grandparent_raising_grandchild for "
+        "unless the couple shares another child under 18 at home. With a "
+        "blank slot the partner remains a possible parent. For two separate "
+        "filers and one child with one parent ID, counts of one each in "
+        "own_children_in_household identify both parents only if the unnamed "
+        "filer is less than 12 years older than the named parent. A dependent "
+        "may count an adult filer or spouse as a child. Use "
+        "is_grandparent_raising_grandchild for "
         "a grandparent providing care."
     )
     reference = (
@@ -80,8 +83,21 @@ class mn_ccap_activity_eligible(Variable):
             one = person("parent_1_id", year)
             two = person("parent_2_id", year)
             full = (one != 0) & (two != 0) & (one != two)
-            partner = partner & person.spm_unit.any(child & ~full)
+            age = person("age", year)
             named = is_parent_of_child_in_spm_unit(person, year, child & linked)
+            # Manual 5.9: a shared minor can be too old for subsidized care.
+            shared = (
+                (age < 18)
+                & (first >= 0)
+                & (second >= 0)
+                & (units[first] == units)
+                & (units[second] == units)
+                & (named[first] | named[second])
+            )
+            partner = partner & (
+                person.spm_unit.any(child & ~full)
+                | is_parent_of_child_in_spm_unit(person, year, shared)
+            )
             explained = _count_explained_by_adults(
                 person, year, first, second, full, own_children
             )
@@ -89,7 +105,7 @@ class mn_ccap_activity_eligible(Variable):
 
             # Only two separate filers reporting the same sole child can
             # complete a partial link. Do not guess among other claimants.
-            claimant = head & person("is_adult", year) & (own_children == 1)
+            claimant = head & (age >= 18) & (own_children == 1)
             partial = linked & ((one == 0) ^ (two == 0))
             unambiguous = (
                 (person.spm_unit.nb_persons() == 3)
@@ -98,12 +114,14 @@ class mn_ccap_activity_eligible(Variable):
                 & person.spm_unit.any(child & partial)
                 & ~person.spm_unit.any(claimant & ((one != 0) | (two != 0)))
             )
-            parent |= claimant & unambiguous
+            # The older filer may be counting the named parent as a child.
+            named_age = person.spm_unit.sum(age * (named & claimant))
+            parent |= claimant & unambiguous & (age < named_age + PARENT_AGE_GAP)
 
         caretaker = (filer & person.tax_unit.any(child)) | parent
         spouse = person.marital_unit.any(caretaker)
         if current_rules:
-            spouse &= person.marital_unit.nb_persons() == 2
+            spouse &= ~child
         caretaker |= spouse | partner
         caretaker |= person("is_grandparent_raising_grandchild", year)
 
