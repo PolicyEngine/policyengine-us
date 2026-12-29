@@ -282,3 +282,47 @@
   output:
     # Third return gets $500 + 11 x $668.24 - $180.
     co_omnisalud: [7_838.88, 7_838.88, 7_670.64]
+
+- name: Each enrollee contributes $15 monthly on joint or separate returns
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a: &older {age: 40, immigration_status: UNDOCUMENTED, employment_income: 12_000}
+      b: &younger {age: 35, immigration_status: UNDOCUMENTED, employment_income: 12_000}
+      c: *older
+      d: *younger
+      e: *older
+      f: *younger
+      g: *older
+      h: *younger
+      i: *older
+      j: *younger
+      k: *older
+      l: *younger
+    marital_units:
+      m1: {members: [a, b]}
+      m2: {members: [c, d]}
+      m3: {members: [e, f]}
+      m4: {members: [g, h]}
+      m5: {members: [i, j]}
+      m6: {members: [k]}
+      m7: {members: [l]}
+    tax_units:
+      quoted: {members: [a, b]}
+      entered: {members: [c, d], slcsp: 8_000}
+      below: {members: [e, f], slcsp: 359.99}
+      equal: {members: [g, h], slcsp: 360}
+      above: {members: [i, j], slcsp: 360.01}
+      first: {members: [k]}
+      second: {members: [l]}
+    households:
+      home_1: {members: [a, b], state_code: CO, slcsp_age_0: 4_800}
+      home_2: {members: [c, d], state_code: CO, slcsp_age_0: 4_800}
+      home_3: {members: [e, f], state_code: CO, slcsp_age_0: 4_800}
+      home_4: {members: [g, h], state_code: CO, slcsp_age_0: 4_800}
+      home_5: {members: [i, j], state_code: CO, slcsp_age_0: 4_800}
+      home_6: {members: [k, l], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # 12 x ($400 x (1.6706 + 1.5974) - $30), or $360 off the entered price.
+    co_omnisalud: [15_326.40, 7_640, 0, 0, 0.01, 7_838.88, 7_487.52]

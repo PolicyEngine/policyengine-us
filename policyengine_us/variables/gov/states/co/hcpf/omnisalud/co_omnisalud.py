@@ -16,15 +16,14 @@ class co_omnisalud(Variable):
     ]
     documentation = """
     Colorado OmniSalud provides a premium subsidy (SilverEnhanced Savings)
-    assuming a place in the program. The state uses the second-lowest-cost
-    silver plan as a premium proxy. Starting in 2027 a single enrollee
-    pays a monthly contribution. Multiple enrollees retain full assistance
-    pending clarification of the contribution unit.
+    assuming a place in the program. The model uses the second-lowest-cost
+    silver plan as a premium proxy. Starting in 2027 each enrollee pays
+    a monthly contribution.
     """
 
     def formula(tax_unit, period, parameters):
         eligible = tax_unit.members("co_omnisalud_eligible", period)
-        single = tax_unit.sum(eligible) == 1
+        enrollees = tax_unit.sum(eligible)
         subsidy = np.zeros(tax_unit.count)
         for month in period.get_subperiods(MONTH):
             p = parameters(month).gov.states.co.hcpf.omnisalud
@@ -38,5 +37,5 @@ class co_omnisalud(Variable):
                     tax_unit, month, parameters, eligible, eligible
                 )
                 premium = where(premium > 0, premium, quote)
-            subsidy += max_(premium - single * p.monthly_contribution, 0)
+            subsidy += max_(premium - enrollees * p.monthly_contribution, 0)
         return subsidy
