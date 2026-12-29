@@ -1,7 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_member import (
-    _entered,
-)
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -93,6 +91,33 @@ class ne_adc_immigration_status_eligible(Variable):
         return person("is_citizen_or_legal_immigrant", period) & (
             ~is_permanent_resident | passes_permanent_resident_test
         )
+
+
+def _entered(person, name, period):
+    # Core fills missing rows with the default when another person answers.
+    simulation = person.simulation
+    if not has_input_for_period(simulation, name, period):
+        return False
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    default_period = getattr(simulation, "_ltss_builder_default_period", None)
+    if default_period is None:
+        default_period = simulation.default_input_period
+    entered = []
+    for inputs in people.values():
+        value = (inputs or {}).get(name)
+        if isinstance(value, dict):
+            value = value.get(str(period), value.get(period.start.year))
+        elif str(default_period) != str(period):
+            # An undated current status cannot override a dated prior status.
+            value = None
+        entered.append(value is not None)
+    # A complete array supplied outside a situation applies to every row.
+    if not any(entered) or person.count % len(entered):
+        return True
+    return np.tile(entered, person.count // len(entered))
 
 
 def _prior_status_exception(person, period):
