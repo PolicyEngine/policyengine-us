@@ -379,7 +379,7 @@
     ky_ccap_activity_eligible: {2023-07: [true, true]}
     ky_ccap_eligible: {2023-07: [false, true]}
 
-- name: Case 11, only the caregiver's paid support reduces uncertain income.
+- name: Case 11, both adults pay support and leave their roles blank.
   period: 2023
   input:
     people:
@@ -403,12 +403,11 @@
     households:
       h: {members: [head, adult, child], state_code: KY}
   output:
-    # No parent links. Keep both incomes, deduct the head's $1,200 only.
-    # ($48,000 + $9,600 - $1,200) / 12 = $4,700 > $4,623. The dependent's
-    # $6,000 / 12 = $500 would incorrectly bring the total down to $4,200.
-    ky_ccap_countable_income: {2023-07: 4_700}
+    # MS 3565 allows both payments because both incomes count.
+    # ($48,000 - $1,200 + $9,600 - $6,000) / 12 = $4,200 <= $4,623.
+    ky_ccap_countable_income: {2023-07: 4_200}
     ky_ccap_activity_eligible: {2023-07: true}
-    ky_ccap_income_eligible: {2023-07: false}
+    ky_ccap_income_eligible: {2023-07: true}
 
 - name: Case 12, the older daily fee chart uses the applicant and child.
   period: 2024-01

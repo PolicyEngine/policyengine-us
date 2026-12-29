@@ -32,13 +32,15 @@ class ky_ccap_countable_income(Variable):
         person = spm_unit.members
         # When no caregiver is known, an adult dependent's income counts too.
         carer = person("ky_ccap_is_caretaker", period)
-        counts_income = carer | person("ky_ccap_may_be_caretaker", period)
+        uncertain = person("ky_ccap_may_be_caretaker", period)
         gross = add(person, period, p.sources)
         # Section 8(5)(a): deduct actual, legally obligated child support paid
         # to a party not living in the family's residence. Section 8(5)(b)'s
         # self-employment operating-cost deduction is inherent in
         # self_employment_income, which is already net of expenses.
         child_support = add(person, period, ["child_support_expense"])
-        # An uncertain adult dependent cannot claim a caregiver deduction.
-        net = where(counts_income, gross, 0) - where(carer, child_support, 0)
+        # MS 3565 allows support paid by each adult whose income counts.
+        # A possible caretaker cannot offset another adult's income.
+        after_support = gross - child_support
+        net = where(carer, after_support, where(uncertain, max_(0, after_support), 0))
         return max_(0, family_total(spm_unit, period, net))
