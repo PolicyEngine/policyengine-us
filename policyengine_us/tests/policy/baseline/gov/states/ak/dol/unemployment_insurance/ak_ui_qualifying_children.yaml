@@ -936,3 +936,352 @@
       unit0: {members: [claimant, ward], state_code: AK}
   output:
     ak_ui: [10840, 0]
+
+# AS 23.20.350(g)(1)(A) and Manual 120 C exclude married children and spouses.
+# 20 paid weeks at $370 plus $24 per child give $7,400, $7,880 or $8,360.
+- name: Sole marital unit with an inferred dependent
+  period: 2026
+  input:
+    people:
+      earner: {age: 19, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      teen: {age: 17}
+    tax_units:
+      joint: {members: [earner, teen]}
+    marital_units:
+      couple: {members: [earner, teen]}
+    households:
+      home: {members: [earner, teen], state_code: AK}
+  output:
+    ak_ui: [7400, 0]
+
+- name: Declared couples at the age limits beside a baby and conflicting family roles
+  period: 2026
+  input:
+    people:
+      lower_c: {age: 19, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      lower_t: {age: 16}
+      same_c: {age: 19, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      same_t: {age: 17, tax_unit_role_input: UNSPECIFIED}
+      upper_c: {age: 20, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      upper_t: {age: 17}
+      young_c: {age: 18, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      young_t: {age: 15}
+      wide_c: {age: 21, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      wide_t: {age: 17}
+      baby_c: {age: 19, person_id: 1, tax_unit_role_input: UNSPECIFIED, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      baby_t: {age: 17, tax_unit_role_input: UNSPECIFIED}
+      baby_b: {age: 0, parent_1_id: 1}
+      claimed_c: {age: 19, tax_unit_role_input: HEAD, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      claimed_t: {age: 17, tax_unit_role_input: DEPENDENT}
+      direct_c: {age: 19, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      direct_t: {age: 17, parent_1_id: 1}
+    tax_units:
+      lower0: {members: [lower_c, lower_t]}
+      same0: {members: [same_c, same_t]}
+      upper0: {members: [upper_c, upper_t]}
+      young0: {members: [young_c, young_t]}
+      wide0: {members: [wide_c, wide_t]}
+      baby0: {members: [baby_c, baby_t, baby_b]}
+      claimed0: {members: [claimed_c, claimed_t]}
+      direct0: {members: [direct_c, direct_t]}
+    marital_units:
+      lower0: {members: [lower_c, lower_t]}
+      same0: {members: [same_c, same_t]}
+      upper0: {members: [upper_c, upper_t]}
+      young0: {members: [young_c, young_t]}
+      wide0: {members: [wide_c, wide_t]}
+      baby0: {members: [baby_c, baby_t]}
+      baby1: {members: [baby_b]}
+      claimed0: {members: [claimed_c, claimed_t]}
+      direct0: {members: [direct_c, direct_t]}
+    households:
+      lower0: {members: [lower_c, lower_t], state_code: AK}
+      same0: {members: [same_c, same_t], state_code: AK}
+      upper0: {members: [upper_c, upper_t], state_code: AK}
+      young0: {members: [young_c, young_t], state_code: AK}
+      wide0: {members: [wide_c, wide_t], state_code: AK}
+      baby0: {members: [baby_c, baby_t, baby_b], state_code: AK}
+      claimed0: {members: [claimed_c, claimed_t], state_code: AK}
+      direct0: {members: [direct_c, direct_t], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 7400, 0, 7400, 0, 7880, 0, 7880, 0, 7880, 0, 0, 7880, 0, 7880, 0]
+
+- name: A linked teen with a spouse on their own or the parent’s return and unmarried controls
+  period: 2026
+  input:
+    people:
+      own_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      own_t: {age: 17, parent_1_id: 1}
+      own_s: {age: 19}
+      together_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      together_t: {age: 17, parent_1_id: 1}
+      together_s: {age: 19}
+      minor_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      minor_t: {age: 17, parent_1_id: 1}
+      adult_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      adult_t: {age: 18, parent_1_id: 1}
+    tax_units:
+      own0: {members: [own_p]}
+      own1: {members: [own_t, own_s]}
+      together0: {members: [together_p, together_t, together_s]}
+      minor0: {members: [minor_p]}
+      minor1: {members: [minor_t]}
+      adult0: {members: [adult_p]}
+      adult1: {members: [adult_t]}
+    marital_units:
+      own0: {members: [own_p]}
+      own1: {members: [own_t, own_s]}
+      together0: {members: [together_p]}
+      together1: {members: [together_t, together_s]}
+      minor0: {members: [minor_p]}
+      minor1: {members: [minor_t]}
+      adult0: {members: [adult_p]}
+      adult1: {members: [adult_t]}
+    households:
+      own0: {members: [own_p, own_t, own_s], state_code: AK}
+      together0: {members: [together_p, together_t, together_s], state_code: AK}
+      minor0: {members: [minor_p, minor_t], state_code: AK}
+      adult0: {members: [adult_p, adult_t], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 7400, 0, 0, 7880, 0, 7400, 0]
+
+- name: Shared step-parent on independent returns and siblings on their parents’ return
+  period: 2026
+  input:
+    people:
+      two_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      two_t: {age: 17, parent_1_id: 1}
+      two_s: {age: 17, parent_2_id: 1}
+      flags_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      flags_t: {age: 17, parent_1_id: 1}
+      flags_s: {age: 17, parent_2_id: 1}
+      one_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      one_t: {age: 17, parent_1_id: 1}
+      one_s: {age: 19, parent_2_id: 1}
+      siblings_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      siblings_t: {age: 17, parent_1_id: 1}
+      siblings_s: {age: 17, parent_2_id: 1}
+      pair_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      pair_t: {age: 17, parent_1_id: 1}
+      pair_s: {age: 17, parent_2_id: 1}
+    tax_units:
+      two0: {members: [two_p]}
+      two1: {members: [two_t]}
+      two2: {members: [two_s]}
+      flags0: {members: [flags_p]}
+      flags1: {members: [flags_t], cohabitating_spouses: true}
+      flags2: {members: [flags_s], cohabitating_spouses: true}
+      one0: {members: [one_p]}
+      one1: {members: [one_t]}
+      one2: {members: [one_s]}
+      siblings0: {members: [siblings_p, siblings_t, siblings_s], cohabitating_spouses: true}
+      pair0: {members: [pair_p]}
+      pair1: {members: [pair_t, pair_s], cohabitating_spouses: true}
+    marital_units:
+      two0: {members: [two_p]}
+      two1: {members: [two_t, two_s]}
+      flags0: {members: [flags_p]}
+      flags1: {members: [flags_t, flags_s]}
+      one0: {members: [one_p]}
+      one1: {members: [one_t, one_s]}
+      siblings0: {members: [siblings_p]}
+      siblings1: {members: [siblings_t, siblings_s]}
+      pair0: {members: [pair_p]}
+      pair1: {members: [pair_t, pair_s]}
+    households:
+      two0: {members: [two_p, two_t, two_s], state_code: AK}
+      flags0: {members: [flags_p, flags_t, flags_s], state_code: AK}
+      one0: {members: [one_p, one_t, one_s], state_code: AK}
+      siblings0: {members: [siblings_p, siblings_t, siblings_s], state_code: AK}
+      pair0: {members: [pair_p, pair_t, pair_s], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 7400, 0, 0, 7400, 0, 0, 8360, 0, 0, 7400, 0, 0]
+
+- name: One own child among two teens on other returns with links and claimant overrides
+  period: 2026
+  input:
+    people:
+      unknown_p: {age: 45, person_id: 1, own_children_in_household: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      unknown_u: {age: 16}
+      unknown_s: {age: 17, is_separated: true}
+      linked_p: {age: 45, person_id: 1, own_children_in_household: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      linked_u: {age: 16, parent_1_id: 1}
+      linked_s: {age: 17, is_separated: true}
+      separated_p: {age: 45, person_id: 1, own_children_in_household: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      separated_u: {age: 16}
+      separated_s: {age: 17, is_separated: true, parent_2_id: 1}
+      entered_p: {age: 45, person_id: 1, own_children_in_household: 1, ak_ui_qualifying_children: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      entered_u: {age: 16}
+      entered_s: {age: 17, is_separated: true}
+      zero_p: {age: 45, person_id: 1, own_children_in_household: 1, ak_ui_qualifying_children: 0, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      zero_u: {age: 16, parent_1_id: 1}
+      zero_s: {age: 17, is_separated: true}
+    tax_units:
+      unknown0: {members: [unknown_p]}
+      unknown1: {members: [unknown_u]}
+      unknown2: {members: [unknown_s]}
+      linked0: {members: [linked_p]}
+      linked1: {members: [linked_u]}
+      linked2: {members: [linked_s]}
+      separated0: {members: [separated_p]}
+      separated1: {members: [separated_u]}
+      separated2: {members: [separated_s]}
+      entered0: {members: [entered_p]}
+      entered1: {members: [entered_u]}
+      entered2: {members: [entered_s]}
+      zero0: {members: [zero_p]}
+      zero1: {members: [zero_u]}
+      zero2: {members: [zero_s]}
+    marital_units:
+      unknown0: {members: [unknown_p]}
+      unknown1: {members: [unknown_u]}
+      unknown2: {members: [unknown_s]}
+      linked0: {members: [linked_p]}
+      linked1: {members: [linked_u]}
+      linked2: {members: [linked_s]}
+      separated0: {members: [separated_p]}
+      separated1: {members: [separated_u]}
+      separated2: {members: [separated_s]}
+      entered0: {members: [entered_p]}
+      entered1: {members: [entered_u]}
+      entered2: {members: [entered_s]}
+      zero0: {members: [zero_p]}
+      zero1: {members: [zero_u]}
+      zero2: {members: [zero_s]}
+    households:
+      unknown0: {members: [unknown_p, unknown_u, unknown_s], state_code: AK}
+      linked0: {members: [linked_p, linked_u, linked_s], state_code: AK}
+      separated0: {members: [separated_p, separated_u, separated_s], state_code: AK}
+      entered0: {members: [entered_p, entered_u, entered_s], state_code: AK}
+      zero0: {members: [zero_p, zero_u, zero_s], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 7880, 0, 0, 7400, 0, 0, 7880, 0, 0, 7400, 0, 0]
+
+- name: Sole couple with default roles entered
+  period: 2026
+  input:
+    people:
+      default_c: {age: 19, tax_unit_role_input: UNSPECIFIED, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      default_t: {age: 17, tax_unit_role_input: UNSPECIFIED}
+    tax_units:
+      default0: {members: [default_c, default_t]}
+    marital_units:
+      default0: {members: [default_c, default_t]}
+    households:
+      default0: {members: [default_c, default_t], state_code: AK}
+  output:
+    ak_ui: [7400, 0]
+
+- name: A dependent flag in a neighboring family applies only to that family
+  period: 2026
+  input:
+    people:
+      blank_c: {age: 19, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      blank_t: {age: 17}
+      flag_c: {age: 19, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      flag_t: {age: 17, is_tax_unit_dependent: true}
+    tax_units:
+      blank0: {members: [blank_c, blank_t]}
+      flag0: {members: [flag_c, flag_t]}
+    marital_units:
+      blank0: {members: [blank_c, blank_t]}
+      flag0: {members: [flag_c, flag_t]}
+    households:
+      blank0: {members: [blank_c, blank_t], state_code: AK}
+      flag0: {members: [flag_c, flag_t], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 7880, 0]
+
+- name: Only the teens’ own cohabitation answers identify spouses without a declared pair
+  period: 2026
+  input:
+    people:
+      both_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      both_t: {age: 17, parent_1_id: 1}
+      both_s: {age: 17, parent_2_id: 1}
+      one_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      one_t: {age: 17, parent_1_id: 1}
+      one_s: {age: 17, parent_2_id: 1}
+      joint_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      joint_t: {age: 17, parent_1_id: 1}
+      joint_s: {age: 17, parent_2_id: 1}
+      neither_p: {age: 45, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      neither_t: {age: 17, parent_1_id: 1}
+      neither_s: {age: 17, parent_2_id: 1}
+    tax_units:
+      both0: {members: [both_p]}
+      both1: {members: [both_t], cohabitating_spouses: true}
+      both2: {members: [both_s], cohabitating_spouses: true}
+      one0: {members: [one_p]}
+      one1: {members: [one_t], cohabitating_spouses: true}
+      one2: {members: [one_s]}
+      joint0: {members: [joint_p]}
+      joint1: {members: [joint_t, joint_s], cohabitating_spouses: true}
+      neither0: {members: [neither_p]}
+      neither1: {members: [neither_t]}
+      neither2: {members: [neither_s]}
+    marital_units:
+      both0: {members: [both_p]}
+      both1: {members: [both_t]}
+      both2: {members: [both_s]}
+      one0: {members: [one_p]}
+      one1: {members: [one_t]}
+      one2: {members: [one_s]}
+      joint0: {members: [joint_p]}
+      joint1: {members: [joint_t]}
+      joint2: {members: [joint_s]}
+      neither0: {members: [neither_p]}
+      neither1: {members: [neither_t]}
+      neither2: {members: [neither_s]}
+    households:
+      both0: {members: [both_p, both_t, both_s], state_code: AK}
+      one0: {members: [one_p, one_t, one_s], state_code: AK}
+      joint0: {members: [joint_p, joint_t, joint_s], state_code: AK}
+      neither0: {members: [neither_p, neither_t, neither_s], state_code: AK}
+  output:
+    ak_ui: [7400, 0, 0, 8360, 0, 0, 7400, 0, 0, 8360, 0, 0]
+
+- name: Only the baby qualifies when a young couple files with their infant
+  period: 2026
+  input:
+    people:
+      parents_c: {age: 19, person_id: 1, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      parents_t: {age: 17}
+      parents_b: {age: 0, parent_1_id: 1}
+    tax_units:
+      parents0: {members: [parents_c, parents_t, parents_b]}
+    marital_units:
+      parents0: {members: [parents_c, parents_t]}
+      parents1: {members: [parents_b]}
+    households:
+      parents0: {members: [parents_c, parents_t, parents_b], state_code: AK}
+  output:
+    ak_ui: [7880, 0, 0]
+
+- name: Ages alone do not identify spouses without a marital unit
+  period: 2026
+  input:
+    people:
+      unpaired_c: {age: 19, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      unpaired_t: {age: 17}
+    tax_units:
+      unpaired0: {members: [unpaired_c, unpaired_t]}
+    households:
+      unpaired0: {members: [unpaired_c, unpaired_t], state_code: AK}
+  output:
+    ak_ui: [7880, 0]
+
+- name: A two-person unit marked as inferred by age is insufficient
+  period: 2026
+  input:
+    people:
+      inferred_c: {age: 19, ak_ui_base_period_wages: 50000, ak_ui_high_quarter_wages: 12500, ak_ui_quarters_with_wages: 4, weeks_unemployed: 21, unemployment_insurance_benefit_year_start_day: 4}
+      inferred_t: {age: 17}
+    tax_units:
+      inferred0: {members: [inferred_c, inferred_t]}
+    marital_units:
+      inferred0: {members: [inferred_c, inferred_t], is_couple_inferred_from_ages: true}
+    households:
+      inferred0: {members: [inferred_c, inferred_t], state_code: AK}
+  output:
+    ak_ui: [7880, 0]
