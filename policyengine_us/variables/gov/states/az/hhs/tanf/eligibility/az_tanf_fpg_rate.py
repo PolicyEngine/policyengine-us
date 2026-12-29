@@ -10,9 +10,7 @@ class az_tanf_fpg_rate(Variable):
     defined_for = StateCode.AZ
 
     def formula(spm_unit, period, parameters):
-        # 130% FPG for non-parent relative heads requesting CA only for dependent children
-        # 100% FPG for all other families (default)
-        # Reference: A.R.S. § 46-292
+        # Before the monthly child-only application is available, retain the proxy.
         p = parameters(period).gov.states.az.hhs.tanf.income.fpg_limit
 
         person = spm_unit.members
@@ -31,3 +29,9 @@ class az_tanf_fpg_rate(Variable):
         is_non_parent_relative_case = ~head_is_parent & has_children
 
         return where(is_non_parent_relative_case, p.non_parent, p.base)
+
+    def formula_1997_08_01(spm_unit, period, parameters):
+        # A.R.S. § 46-292(P)(2) reserves 130% for child-only requests.
+        p = parameters(period).gov.states.az.hhs.tanf.income.fpg_limit
+        child_only = spm_unit("az_tanf_child_only_application", period)
+        return where(child_only, p.non_parent, p.base)
