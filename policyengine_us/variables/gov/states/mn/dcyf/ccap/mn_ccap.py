@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def _with_registration_fee(spm_unit, subsidy, period):
@@ -53,11 +56,22 @@ class mn_ccap(Variable):
             bills = person("mn_ccap_childcare_charge", month)
             charges = spm_unit.sum(max_(bills, 0))
             total_charges += charges
-            # A zero bill also settles a child's charge. Keep the usual
-            # share for months with no eligible child or any missing bill.
+            # A zero rate alone can mean missing hours. Exclude only a
+            # child with all three no-care entries for this provider month.
             eligible = person("mn_ccap_eligible_child", month)
-            fully_billed = spm_unit.any(eligible) & ~spm_unit.any(
-                eligible & (bills < 0)
+            outside_care = person("mn_ccap_max_rate", month) == 0
+            for name in (
+                "mn_ccap_provider_attending_days_per_month",
+                "mn_ccap_provider_hours_per_week",
+                "mn_ccap_provider_hours_per_day",
+            ):
+                outside_care &= reported(person, name, month) & (
+                    person(name, month) == 0
+                )
+            # A zero bill counts. Keep the usual share if nobody remains.
+            needs_bill = eligible & ~outside_care
+            fully_billed = spm_unit.any(needs_bill) & ~spm_unit.any(
+                needs_bill & (bills < 0)
             )
             share = where(fully_billed, 0, max_(monthly_budget - charges, 0))
             total_unused += share

@@ -891,3 +891,45 @@
   output:
     # 6 enrolled months x 13 days x $45. No work hours after enrollment.
     mn_child_care_subsidies: 3510
+
+- name: Only three explicit provider zeros settle a sibling's absence beside a free January bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      awayWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      awayBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}}
+      awaySibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0, mn_ccap_provider_hours_per_day: 0}
+      unknownWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      unknownBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}}
+      unknownSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE}
+      partialWorker: {age: 30, employment_income: 15_000, weekly_hours_worked_before_lsr: 40}
+      partialBaby: {age: 0, is_tax_unit_dependent: true, childcare_hours_per_week: 40, mn_ccap_provider_hours_per_week: 40, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_childcare_charge: {2026-01: 0}}
+      partialSibling: {age: 0, is_tax_unit_dependent: true, mn_ccap_provider_type: FAMILY_CHILD_CARE, mn_ccap_provider_attending_days_per_month: 0, mn_ccap_provider_hours_per_week: 0}
+    tax_units:
+      away: {members: [awayWorker, awayBaby, awaySibling]}
+      unknown: {members: [unknownWorker, unknownBaby, unknownSibling]}
+      partial: {members: [partialWorker, partialBaby, partialSibling]}
+    marital_units:
+      awayWorker: {members: [awayWorker]}
+      awayBaby: {members: [awayBaby]}
+      awaySibling: {members: [awaySibling]}
+      unknownWorker: {members: [unknownWorker]}
+      unknownBaby: {members: [unknownBaby]}
+      unknownSibling: {members: [unknownSibling]}
+      partialWorker: {members: [partialWorker]}
+      partialBaby: {members: [partialBaby]}
+      partialSibling: {members: [partialSibling]}
+    spm_units:
+      away: {members: [awayWorker, awayBaby, awaySibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      unknown: {members: [unknownWorker, unknownBaby, unknownSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+      partial: {members: [partialWorker, partialBaby, partialSibling], spm_unit_pre_subsidy_childcare_expenses: 6_600}
+    households:
+      away: {members: [awayWorker, awayBaby, awaySibling], state_code: MN, county: BECKER_COUNTY_MN}
+      unknown: {members: [unknownWorker, unknownBaby, unknownSibling], state_code: MN, county: BECKER_COUNTY_MN}
+      partial: {members: [partialWorker, partialBaby, partialSibling], state_code: MN, county: BECKER_COUNTY_MN}
+  output:
+    # $6,600 / 11 = $600 below $205 x 52 / 12. Missing schedules
+    # reserve $550 in January, leaving 11 x $550 payable.
+    mn_child_care_subsidies: [6600, 6050, 6050]
+    mn_ccap: {2026-01: [0, 0, 0], 2026-02: [600, 550, 550]}
