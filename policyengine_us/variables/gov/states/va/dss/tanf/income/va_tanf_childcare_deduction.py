@@ -44,6 +44,22 @@ def pooled_deduction(spm_unit, period, full_time_cap, recipients):
     return min_(costs, spm_unit.sum(full_time_cap * recipients))
 
 
+def child_bill_balance(spm_unit, year, child):
+    # Count missing recipient-months before pooling across the unit. Adult
+    # care is separate, and even the part above a cap consumes the total.
+    person = spm_unit.members
+    blanks = np.zeros(person.count, dtype=int)
+    paid = np.zeros(person.count, dtype=np.float64)
+    for month in year.get_subperiods(MONTH):
+        bills = person("va_tanf_dependent_care_expenses", month).astype(np.float64)
+        blanks += bills < 0
+        paid += np.rint(max_(bills, 0) * 100)
+    total = spm_unit("childcare_expenses", year).astype(np.float64)
+    balance = np.rint(total * 100) - spm_unit.sum(child * paid)
+    known = (spm_unit.sum(child * blanks) == 1) & (balance >= 0)
+    return spm_unit.project(known), spm_unit.project(balance / 100)
+
+
 class va_tanf_childcare_deduction(Variable):
     value_type = float
     entity = SPMUnit
@@ -120,7 +136,8 @@ class va_tanf_childcare_deduction(Variable):
         )
 
         costs = person("va_tanf_dependent_care_expenses", period)
-        # A blank annual input divides the -1 default across twelve months.
+        known, balance = child_bill_balance(spm_unit, year, child)
+        costs = where(child & (costs < 0) & known, balance, costs)
         itemized = costs >= 0
         itemized_cost = max_(costs, 0)
         adult_cost = where(
