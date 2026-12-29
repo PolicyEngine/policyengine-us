@@ -421,3 +421,13 @@
     ssi: 0
     tx_ssi_state_supplement_eligible: false
     tx_ssi_state_supplement: 0
+
+- name: Case 31, Texas facility recipient on reduced federal SSI.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    tx_ssi_state_supplement_eligible: true
+  output:
+    # MEPD H-1500, $60 personal needs allowance less $30 federal SSI.
+    tx_ssi_state_supplement: 30
