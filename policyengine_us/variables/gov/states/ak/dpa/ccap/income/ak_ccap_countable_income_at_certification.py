@@ -11,7 +11,10 @@ class ak_ccap_countable_income_at_certification(Variable):
     documentation = (
         "For irregular pay, enter the agency's monthly average in every "
         "month of the certification, including the first, along with "
-        "`ak_ccap_certification_start_date`. Otherwise the formula returns "
+        "`ak_ccap_certification_start_date`. A positive first-month average "
+        "prevents the April through July 2019 hold on a lower contribution. "
+        "From August 2019 it also sets the first month's contribution for "
+        "a temporary dip. Otherwise the formula returns "
         "zero in the first month or without a date and looks back to the "
         "first month's income in later months. Enter the amount if that "
         "year is missing. Zero counts as known income when the parents "
