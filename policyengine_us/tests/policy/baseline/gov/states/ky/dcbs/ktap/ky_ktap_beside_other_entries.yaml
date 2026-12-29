@@ -191,3 +191,33 @@
     # After $656 in deductions, only $551.49 rounds below $552.
     ky_ktap_attributed_income: [551.49, 551.5, 551.51]
     ky_ktap: [0.55, 0, 0]
+
+- name: Departures persist across January until the same pupil returns
+  period: 2022
+  input:
+    people:
+      december_parent: {age: 40}
+      december_child: {age: 16, ky_ktap_has_left_school: {2021-12: true}}
+      february_parent: {age: 40}
+      february_child: {age: 16, ky_ktap_has_left_school: {2022-02: true}}
+      returning_parent: {age: 40}
+      returning_child: {age: 16, ky_ktap_has_left_school: {2021-12: true, 2022-07: false}}
+      omitted_parent: {age: 40}
+      omitted_child: {age: 16}
+      defaults_parent: {age: 40}
+      defaults_child: {age: 16, ky_ktap_has_left_school: {2022-01: false, 2022-02: false, 2022-03: false, 2022-04: false, 2022-05: false, 2022-06: false, 2022-07: false, 2022-08: false, 2022-09: false, 2022-10: false, 2022-11: false, 2022-12: false}}
+    spm_units:
+      december: {members: [december_parent, december_child]}
+      february: {members: [february_parent, february_child]}
+      returning: {members: [returning_parent, returning_child]}
+      omitted: {members: [omitted_parent, omitted_child]}
+      defaults: {members: [defaults_parent, defaults_child]}
+    households:
+      december: {members: [december_parent, december_child], state_code: {2022: KY}}
+      february: {members: [february_parent, february_child], state_code: {2022: KY}}
+      returning: {members: [returning_parent, returning_child], state_code: {2022: KY}}
+      omitted: {members: [omitted_parent, omitted_child], state_code: {2022: KY}}
+      defaults: {members: [defaults_parent, defaults_child], state_code: {2022: KY}}
+  output:
+    # At $225 per month these pupils qualify for 0, 1, 6, 12 and 12 months.
+    ky_ktap: [0, 225, 1350, 2700, 2700]
