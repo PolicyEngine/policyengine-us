@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class ct_c4k(Variable):
@@ -40,19 +43,21 @@ class ct_c4k(Variable):
         family_total = spm_unit("spm_unit_pre_subsidy_childcare_expenses", period)
         bill = where(family_total > 0, family_total, spm_unit.sum(charge))
 
-        # A charge entered for a child stays that child's, even if the child is
-        # too old or has no hours of care. A charge entered for a filer, a parent
-        # or another adult names who pays. An omitted charge is -0.0.
-        needs_care = (
-            is_child
-            | person("is_disabled", period.this_year)
-            | person("is_incapable_of_self_care", period.this_year)
+        # A dependent who needs care keeps their own bill even as a parent.
+        # Outside care, a self-sufficient parent can report a payer's bill.
+        # Check the parent signals even if another family supplied is_parent.
+        disabled = person("is_disabled", period.this_year)
+        dependent = person("is_tax_unit_dependent", period.this_year)
+        needs_care = disabled | person("is_incapable_of_self_care", period.this_year)
+        pays = (
+            person("is_tax_unit_head_or_spouse", period.this_year)
+            | person("is_parent", period.this_year)
+            | (person("own_children_in_household", period.this_year) > 0)
+            | (linked_child_count(person, period.this_year) > 0)
         )
-        pays = person("is_tax_unit_head_or_spouse", period.this_year) | person(
-            "is_parent", period.this_year
-        )
+        # An omitted charge is -0.0, distinct from reported free care.
         itemized = (
-            (in_care | (needs_care & ~pays))
+            (in_care | (dependent & needs_care) | ((is_child | needs_care) & ~pays))
             & ~np.signbit(charge)
             & has_input_for_period(person.simulation, charge_name, period.this_year)
         )

@@ -348,3 +348,54 @@
       2026-02: [1_087.90, 1_087.90, 1_087.90, 0, 739.60]
       2026-03: [1_087.90, 0, 1_087.90, 0, 739.60]
       2026-12: [1_087.90, 1_087.90, 1_087.90, 0, 739.60]
+
+- name: Dependent parents keep their own charges even when their care is ineligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      bill1adult: &billadult {age: 50, employment_income: 12_000}
+      bill1child0: &disabled {age: 19, is_tax_unit_dependent: true, own_children_in_household: 1, is_disabled: true, pre_subsidy_childcare_expenses: 4_800}
+      bill1child1: &free {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      bill2adult: *billadult
+      bill2child0: {<<: *disabled, is_disabled: false, is_incapable_of_self_care: true}
+      bill2child1: *free
+      bill3adult: *billadult
+      bill3child0: {<<: *disabled, age: 17, is_disabled: false, childcare_hours_per_week: 10}
+      bill3child1: &baby {age: 1, is_tax_unit_dependent: true, childcare_hours_per_week: 40}
+      bill4adult: *billadult
+      bill4child0: {age: 17, is_tax_unit_dependent: true, own_children_in_household: 1, childcare_hours_per_week: 10}
+      bill4child1: {<<: *baby, pre_subsidy_childcare_expenses: 14_400}
+      bill5adult: *billadult
+      bill5child0: {<<: *disabled, age: 18, childcare_hours_per_week: 40, ct_c4k_second_parent_available_hours_per_week: 40, pre_subsidy_childcare_expenses: 12_000}
+      bill5child1: {<<: *baby, age: 4, pre_subsidy_childcare_expenses: 1_200}
+      bill6adult: *billadult
+      bill6child0: &covered {age: 18, is_tax_unit_dependent: true, own_children_in_household: 1, is_disabled: true, childcare_hours_per_week: 40, ct_c4k_second_parent_available_hours_per_week: 40}
+      bill6child1: &four {<<: *baby, age: 4}
+    tax_units:
+      bill1: {members: [bill1adult, bill1child0, bill1child1]}
+      bill2: {members: [bill2adult, bill2child0, bill2child1]}
+      bill3: {members: [bill3adult, bill3child0, bill3child1]}
+      bill4: {members: [bill4adult, bill4child0, bill4child1]}
+      bill5: {members: [bill5adult, bill5child0, bill5child1]}
+      bill6: {members: [bill6adult, bill6child0, bill6child1]}
+    spm_units:
+      bill1: {members: [bill1adult, bill1child0, bill1child1]}
+      bill2: {members: [bill2adult, bill2child0, bill2child1]}
+      bill3: {members: [bill3adult, bill3child0, bill3child1], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      bill4: {members: [bill4adult, bill4child0, bill4child1], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      bill5: {members: [bill5adult, bill5child0, bill5child1], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+      bill6: {members: [bill6adult, bill6child0, bill6child1], spm_unit_pre_subsidy_childcare_expenses: 13_200}
+    households:
+      bill1: {members: [bill1adult, bill1child0, bill1child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill2: {members: [bill2adult, bill2child0, bill2child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill3: {members: [bill3adult, bill3child0, bill3child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill4: {members: [bill4adult, bill4child0, bill4child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill5: {members: [bill5adult, bill5child0, bill5child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+      bill6: {members: [bill6adult, bill6child0, bill6child1], state_code: CT, county_str: NEW_LONDON_COUNTY_CT}
+  output:
+    # The first two bills leave 4,800 - 4,800 for the baby. The teen's own
+    # care leaves 14,400 - 4,800, but a baby's 14,400 fits under 12 x 315 x 4.3.
+    # Covered hours leave only the preschooler's 1,200 itemized charge.
+    # With no breakdown or confirmation the cap is 12 x 253 x 4.3.
+    ct_c4k: [0, 0, 9_600, 14_400, 1_200, 13_054.80]
