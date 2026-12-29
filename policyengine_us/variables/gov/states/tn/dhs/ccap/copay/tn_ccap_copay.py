@@ -19,7 +19,10 @@ class tn_ccap_copay(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        p = parameters(period).gov.states.tn.dhs.ccap.copay
+        ccap = parameters(period).gov.states.tn.dhs.ccap
+        if not ccap.in_effect:
+            return 0
+        p = ccap.copay
         countable_income = spm_unit("tn_ccap_countable_income", period)
         # The copay chart floors twice: the monthly dollar copay (5% of monthly
         # countable gross income) is floored to whole dollars, then divided by

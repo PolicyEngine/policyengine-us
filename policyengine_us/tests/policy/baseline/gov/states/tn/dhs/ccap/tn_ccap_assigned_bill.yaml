@@ -1792,3 +1792,78 @@
   output:
     tn_ccap_copay: 1186.80
     tn_ccap: 2413.20
+
+# Before modeled coverage, no fee even with an assigned bill.
+- name: Case 58, Assigned preschool care (2023).
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, employment_income: 36000}
+      child:
+        age: 4
+        shares_childcare_bill: true
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 9000
+    households:
+      home:
+        members: [adult, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# Last month before the reimbursement schedule starts.
+- name: Case 59, Assigned preschool care (2024-09).
+  period: 2024-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: {"2024": 40}, employment_income: {"2024": 36000}}
+      child:
+        age: {"2024": 4}
+        shares_childcare_bill: {"2024": true}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: {"2024": true}
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2024": 9000}
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2024": TN}
+        county_str: {"2024": DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# floor($3,000 x 5% / 4.3) x 4.3 = $146.20. $750 - $146.20 = $603.80.
+- name: Case 60, Assigned preschool care (2024-10).
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: {"2024": 40}, employment_income: {"2024": 36000}}
+      child:
+        age: {"2024": 4}
+        shares_childcare_bill: {"2024": true}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: {"2024": true}
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2024": 9000}
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2024": TN}
+        county_str: {"2024": DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 146.20
+    tn_ccap: 603.80
