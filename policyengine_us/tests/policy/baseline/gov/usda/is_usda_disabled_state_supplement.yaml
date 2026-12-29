@@ -175,6 +175,50 @@
     is_medicaid_work_requirement_in_effect: [true, false]
     is_usda_disabled: [false, false]
 
+# Until June 1, 2019 people on California's supplement couldn't get SNAP.
+# 2018: $800 - $20 = $780 countable, above the $750 federal rate.
+# $750 + $160.72 - $780 = $130.72 a month.
+- name: California supplement alone does not count before June 2019
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 9_600
+  output:
+    ssi: 0
+    ca_state_supplement_person: 1_568.64
+    is_usda_disabled: false
+
+# 2020: $830 - $20 = $810 countable, above the $783 federal rate.
+# $783 + $160.72 - $810 = $133.72 a month.
+- name: California supplement alone counts from the first full year after June 2019
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 9_960
+  output:
+    ssi: 0
+    ca_state_supplement_person: 1_604.64
+    is_usda_disabled: true
+
+- name: New Jersey supplement alone counts in 2018
+  period: 2018
+  input:
+    state_code: NJ
+    age: 45
+    is_blind: true
+    pension_income: 9_240  # $770 - $20 = $750, the federal rate
+  output:
+    ssi: 0
+    is_usda_disabled: true
+
 - name: A supplement based on age alone does not establish disability
   period: 2026
   absolute_error_margin: 0.01
