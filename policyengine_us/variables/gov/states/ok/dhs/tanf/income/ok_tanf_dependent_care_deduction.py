@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
+from policyengine_us.variables.household.expense.childcare.childcare_expenses import (
+    reported_childcare_expenses,
+)
 from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_earned_income import (
     ordinary_countable_earned_income,
     program_pay,
@@ -6,6 +14,42 @@ from policyengine_us.variables.gov.states.ok.dhs.tanf.income.ok_tanf_countable_e
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     get_minors_childcare_charge,
 )
+
+
+def _childcare_costs(spm_unit, year):
+    """Annual net expense and individual charges before apportionment."""
+    person = spm_unit.members
+    simulation = spm_unit.simulation
+    net = spm_unit("childcare_expenses", year)
+    supplied = has_input_for_period(simulation, "childcare_expenses", year)
+    missing_net = np.signbit(net) if supplied else spm_unit.filled_array(False)
+    charges = get_minors_childcare_charge(person, year)
+    if year.start.year >= 2024 and holds_dataset_inputs(simulation):
+        # Survey bills already reflect subsidies.
+        if missing_net.any():
+            paid = max_(reported_childcare_expenses(spm_unit, year), 0)
+            net = where(missing_net, paid * spm_unit.any(person("is_child", year)), net)
+        return net, charges
+
+    restore = spm_unit.filled_array(False)
+    if has_input_for_period(simulation, "pre_subsidy_childcare_expenses", year):
+        # A reported zero is an itemized charge. Restore the ordinary split
+        # only in units with no itemized charges of their own.
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        restore = (bill > 0) & ~spm_unit.any(reports_childcare_charge(person, year))
+        shares = person("shares_childcare_bill", year)
+        share = bill / max_(spm_unit.sum(shares), 1)
+        minor = shares & person("is_child", year)
+        charges = where(
+            spm_unit.project(restore), spm_unit.project(share) * minor, charges
+        )
+    # A suppressed split also suppresses the calculated net expense.
+    restore_net = missing_net if supplied else restore
+    if restore_net.any():
+        paid = spm_unit("child_care_subsidies", year)
+        absorbed = spm_unit("regular_child_care_charges_providers_absorb", year)
+        net = where(restore_net, max_(spm_unit.sum(charges) - paid - absorbed, 0), net)
+    return net, charges
 
 
 def pay_eligible_for_care(spm_unit, period, earned):
@@ -61,9 +105,11 @@ class ok_tanf_dependent_care_deduction(Variable):
         total_max_deduction = spm_unit.sum(max_deduction_per_person * care_recipient)
 
         # Cap at actual care expenses.
-        childcare_expenses = spm_unit("childcare_expenses", period)
+        annual_net, person_childcare_expenses = _childcare_costs(
+            spm_unit, period.this_year
+        )
+        childcare_expenses = annual_net / MONTHS_IN_YEAR
         # OAC 340:10-3-57(h)(1) prohibits diverting income to nonmembers.
-        person_childcare_expenses = get_minors_childcare_charge(person, period)
         total_childcare_expenses = spm_unit.sum(person_childcare_expenses)
         included_childcare_expenses = spm_unit.sum(person_childcare_expenses * member)
         # Apportion unit-level net expenses by reported or imputed shares.
