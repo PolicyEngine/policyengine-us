@@ -38,11 +38,11 @@
     pha_payment_standard: 10_800
     hud_ttp: 3_600
   output:
-    # The DCA rate of $970 a month would give 11_640 - 3_600 = 8_040.
+    # The kept DCA rate of $973 a month would give 11_676 - 3_600 = 8_076.
     hud_max_subsidy: 10_800 - 3_600
 
 - name: Case 4, a Georgia family before the first DCA schedule uses HUD's published rent.
-  period: 2024
+  period: 2023
   absolute_error_margin: 0.01
   input:
     state_code: GA
@@ -52,11 +52,11 @@
     hud_ttp: 3_600
   output:
     ga_dca_payment_standard:
-      2024-01: 0
-      2024-12: 0
-    # HUD's fair market rent is $885 a month.
-    pha_payment_standard: 885 * 12
-    hud_max_subsidy: 885 * 12 - 3_600
+      2023-01: 0
+      2023-12: 0
+    # HUD's fair market rent is $772 a month.
+    pha_payment_standard: 772 * 12
+    hud_max_subsidy: 772 * 12 - 3_600
 
 - name: Case 5, an entered payment standard equal to the Georgia DCA schedule's total still holds all year.
   period: 2026
@@ -71,5 +71,5 @@
     pha_payment_standard: 11_252
     hud_ttp: 3_600
   output:
-    # Keeping the earlier DCA rate of $970 would give 11_640 - 3_600 = 8_040.
+    # Keeping the 2024 DCA rate of $973 would give 11_676 - 3_600 = 8_076.
     hud_max_subsidy: 11_252 - 3_600
