@@ -1,6 +1,7 @@
 import numpy as np
 
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     has_parent_ids,
@@ -20,7 +21,9 @@ class ks_tanf_excluded_for_immigration_status(Variable):
         "https://content.dcf.ks.gov/ees/keesm/current/keesm6500.htm#6520",
     )
 
-    def formula(person, period, parameters):
+    # Federal law has defined qualified noncitizens since August 22, 1996
+    # (8 U.S.C. 1641), so 1997 is the first full year with an exclusion.
+    def formula_1997(person, period, parameters):
         lacks_status = ~person("is_citizen_or_legal_immigrant", period)
         if not lacks_status.any():
             return lacks_status
@@ -32,8 +35,12 @@ class ks_tanf_excluded_for_immigration_status(Variable):
         child = person("age", period) < where(student, p.student, p.non_student)
         parent = is_parent_of_child_in_spm_unit(person, period, child)
         filer = person("is_tax_unit_head_or_spouse", period)
-        status = person.tax_unit("filing_status", period)
-        joint = status == status.possible_values.JOINT
+        if period.start.year < FIRST_MODELED_YEAR:
+            # Federal filing status needs tax rules that start in 2015.
+            joint = person.tax_unit("tax_unit_married", period)
+        else:
+            status = person.tax_unit("filing_status", period)
+            joint = status == status.possible_values.JOINT
 
         # Without a parent ID, use the child's return even when the reported
         # child count defaults to zero. A named parent can live elsewhere.
