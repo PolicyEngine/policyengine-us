@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_spouse_index,
 )
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.mbi_wpd._ny_mbi_wpd_budget import (
+    default_gross_pay,
     basic_disability,
 )
 
@@ -28,7 +29,7 @@ class ny_mbi_wpd_eligible(Variable):
         gov = parameters(period).gov
         p = gov.states.ny.hhs.medicaid.mbi_wpd
         year = period.this_year
-        age = person("monthly_age", period)
+        age = person("age_in_month", period)
         final_month = (np.floor(age) == p.age_limit) & person(
             "ny_mbi_wpd_turns_age_limit_while_enrolled", period
         )
@@ -41,10 +42,16 @@ class ny_mbi_wpd_eligible(Variable):
         # Basic accepts documented self-employment even without a profit.
         # The stricter hours and wage floors apply only after medical improvement.
         pay = person("ny_mbi_wpd_gross_pay", period)
+        pay_entered = person("ny_mbi_wpd_gross_pay_entered", period)
+        if pay_entered.any():
+            pay = where(pay_entered, pay, default_gross_pay(person, period))
         working = (pay > 0) | person("is_self_employed", year)
         hours = person("ny_mbi_wpd_hours_worked", period)
         # 10 OHIP/ADM-2 B.2 rounds a self-employed worker's gross
         # receipts per hour to the nearest cent before comparison.
+        hours_entered = person("ny_mbi_wpd_hours_worked_entered", period)
+        if hours_entered.any():
+            hours = where(hours_entered, hours, person("monthly_hours_worked", year))
         hourly = pay / max_(hours, 1)
         rate = where(person("is_self_employed", year), np.round(hourly, 2), hourly)
         meets_minimum = (hours >= p.medical_improvement_hours) & (
