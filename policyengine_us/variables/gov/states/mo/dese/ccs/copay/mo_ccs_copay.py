@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dese.ccs.mo_ccs_maximum_daily_benefit import (
+    short_visit,
+)
 from policyengine_us.variables.gov.states.mo.dese.ccs.income.mo_ccs_adjusted_income import (
     chart_income,
 )
@@ -120,7 +123,12 @@ class mo_ccs_copay(Variable):
         # Children with special needs were individually exempt even before
         # the family waiver (5 CSR 25-200.060(3)(C)4).
         days = person("childcare_attending_days_per_month", period.this_year)
-        pays_sliding_fee = is_eligible_child & ~is_special_needs & (days > 0)
+        pays_sliding_fee = (
+            is_eligible_child
+            & ~is_special_needs
+            & (days > 0)
+            & ~short_visit(person, period, parameters)
+        )
         monthly_fee = spm_unit.sum(daily_fee * days * pays_sliding_fee)
 
         # Both fees require at least one nonexempt child in care.
