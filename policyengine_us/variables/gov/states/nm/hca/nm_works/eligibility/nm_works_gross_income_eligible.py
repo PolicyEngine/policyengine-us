@@ -24,13 +24,16 @@ class nm_works_gross_income_eligible(Variable):
         pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
         unit_size = where(pregnancy_only, size, participating_size(spm_unit, period))
         # Match tanf_fpg's October guideline year for a smaller child case.
-        if np.any(unit_size != size):
+        reduced = unit_size != size
+        if np.any(reduced):
             year = period.start.year - int(period.start.month < 10)
             guideline = parameters(f"{year}-10-01").gov.hhs.fpg
-            state = spm_unit.household("state_group_str", period.this_year)
+            state = spm_unit.household("state_group_str", period.this_year)[reduced]
             first = guideline.first_person[state] / MONTHS_IN_YEAR
             extra = guideline.additional_person[state] / MONTHS_IN_YEAR
-            fpg = where(unit_size == size, fpg, first + extra * (unit_size - 1))
+            # Preserve tanf_fpg's precision at the limit in every other unit.
+            fpg = fpg.copy()
+            fpg[reduced] = first + extra * (unit_size[reduced] - 1)
         published_limit = p.amount.calc(max_(1, unit_size))
         published_limit += max_(unit_size - 8, 0) * p.additional_person
         name = "nm_works_gross_income"
