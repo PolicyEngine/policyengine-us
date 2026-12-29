@@ -4,6 +4,7 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
     dc_cash_assets,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_parent_evidence,
     dc_tanf_receives_ssi,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_countable_income import (
@@ -75,10 +76,14 @@ class dc_tanf_is_working(Variable):
         # hours of all parents at home, on SSI or not, are still enough before the
         # family is enrolled. But savings of a parent on SSI count (4-205.11(b)), and
         # a family that is over the limit with them gets nothing.
-        all_parents_work = (spm_unit.sum(is_parent) > 1) & (
-            spm_unit.sum(is_parent * weekly_hours_worked) >= p.two_parents.amount
+        identified, unrelated = dc_tanf_parent_evidence(person, period)
+        available = is_parent & ~unrelated
+        all_parents_work = (spm_unit.sum(available) > 1) & (
+            spm_unit.sum(available * weekly_hours_worked) >= p.two_parents.amount
         )
-        outside_on_ssi = is_parent & ~is_member & dc_tanf_receives_ssi(person, period)
+        outside_on_ssi = (
+            available & ~identified & ~is_member & dc_tanf_receives_ssi(person, period)
+        )
         savings = spm_unit("dc_tanf_countable_resources", period) + spm_unit.sum(
             dc_cash_assets(person, period) * outside_on_ssi
         )

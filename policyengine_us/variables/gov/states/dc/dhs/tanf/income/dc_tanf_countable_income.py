@@ -1,9 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
-    dc_tanf_parent_entries,
-    dc_tanf_receives_ssi,
-)
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     linked_child_count,
@@ -14,8 +11,48 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 DEEMED_PARENT_WORK_EXPENSE = 90
 
 
+def annual_cents(person, period, name):
+    """Preserve the cents of an input before converting its period."""
+    annual = np.rint(person(name, period.this_year).astype(np.float64) * 100)
+    if has_input_for_period(person.simulation, name, period):
+        monthly = np.rint(person(name, period).astype(np.float64) * 100)
+        annual = where(monthly != 0, monthly * 12, annual)
+    return annual
+
+
+def monthly_sources(person, period, names):
+    """Sum the listed sources in double precision, before any disregard."""
+    amounts = [annual_cents(person, period, name) for name in names]
+    return np.sum(amounts, axis=0, dtype=np.float64) / 1200
+
+
+def monthly_earnings(person, period, parameters):
+    """Apply the deductions before aggregating or rounding any member."""
+    p = parameters(period).gov.states.dc.dhs.tanf.income
+    wages = monthly_sources(person, period, p.sources.earned)
+    net = max_(wages - p.deductions.work_related_expense.amount, 0)
+    enrolled = person.spm_unit("is_tanf_enrolled", period)
+    disregard = p.deductions.earned_income_disregard.percentage
+    return where(enrolled, net - net * disregard, net)
+
+
+def dc_tanf_person_income(person, period, parameters):
+    """Income for a proposed unit, without reading actual membership."""
+    p = parameters(period).gov.states.dc.dhs.tanf.income
+    unearned = monthly_sources(person, period, p.sources.unearned)
+    support = annual_cents(person, period, "child_support_received") / 1200
+    return monthly_earnings(person, period, parameters), unearned, support
+
+
 def deemed_parent_wages(person, period, parameters):
-    """Check an SSI parent's wages before restoring a grant."""
+    """Deem each excluded SSI parent's net income under § 4-205.11(b)."""
+    # Membership uses the pre-membership income calculation above.
+    from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+        dc_tanf_parent_evidence,
+        dc_tanf_parent_entries,
+        dc_tanf_receives_ssi,
+    )
+
     if period.start.year < FIRST_MODELED_YEAR:
         return np.zeros(person.count)
     home = person.spm_unit
@@ -58,17 +95,16 @@ def deemed_parent_wages(person, period, parameters):
         member & adult & ~person("dc_tanf_work_requirement_exempt", period)
     )
     # D.C. Code § 4-205.11(b) controls over the ESA Policy Manual (p. 101),
-    # which directs staff never to deem SSI recipients' income. Before
-    # enrollment, when other adults work too few hours, counts or ids can
-    # establish parenthood even for a lone parent. With unclear entries,
-    # count wages only if the grant depends on the adult's hours or an
-    # unrelated child's separate filer is left out.
+    # which directs staff never to deem SSI recipients' income. Retain
+    # the applicant and separate-filer tests only for uncertain parentage.
+    identified, nonparent = dc_tanf_parent_evidence(person, period)
     count_wages = (
         adult
         & ~others_named
         & (parent | (may_be_parent & (must_work | separate_filer)))
     )
-    wages = person("dc_tanf_gross_earned_income", period).astype(np.float64)
+    sources = parameters(period).gov.states.dc.dhs.tanf.income.sources
+    wages = monthly_sources(person, period, sources.earned)
     # § 4-205.22(b)(2)(B) covers the parent and dependents on their
     # return who live here and whose needs the grant does not cover.
     dependent = person("is_tax_unit_dependent", year) & ~member
@@ -80,17 +116,20 @@ def deemed_parent_wages(person, period, parameters):
     allowance = payment.amount[min_(size, payment.max_unit_size)]
     # Apply the allowance once against net wages plus the parent's own
     # income. Support belongs to the children and is handled separately.
-    other = person("dc_tanf_gross_unearned_income", period).astype(np.float64)
-    support = person("child_support_received", period.this_year).astype(np.float64) / 12
-    net_wages = max_(wages - DEEMED_PARENT_WORK_EXPENSE, 0)
-    deemed = max_(net_wages + other - support - allowance, 0)
-    return where(
-        (relies_on_hours | separate_filer) & outside & works & count_wages, deemed, 0
+    other = monthly_sources(
+        person,
+        period,
+        [name for name in sources.unearned if name != "child_support_received"],
     )
+    net_wages = max_(wages - DEEMED_PARENT_WORK_EXPENSE, 0)
+    deemed = max_(net_wages + other - allowance, 0)
+    fallback = (relies_on_hours | separate_filer) & works & count_wages & ~nonparent
+    return where(outside & (identified | fallback), deemed, 0)
 
 
 class dc_tanf_countable_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
     label = "DC Temporary Assistance for Needy Families (TANF) countable income"
     unit = USD
@@ -98,14 +137,18 @@ class dc_tanf_countable_income(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        income_sources = add(
-            spm_unit,
-            period,
-            [
-                "dc_tanf_countable_earned_income",
-                "dc_tanf_countable_unearned_income",
-            ],
+        person = spm_unit.members
+        member = person("dc_tanf_is_assistance_unit_member", period)
+        excluded = person("dc_tanf_excluded_student_age_dependent", period)
+        earned = spm_unit.sum(
+            monthly_earnings(person, period, parameters) * (member & ~excluded)
         )
+        if has_input_for_period(
+            spm_unit.simulation, "dc_tanf_countable_earned_income", period
+        ):
+            entered = spm_unit("dc_tanf_countable_earned_income", period)
+            earned = where(entered != 0, entered, earned)
+        income_sources = earned + spm_unit("dc_tanf_countable_unearned_income", period)
         # The earned income is the TANF unit's own. The unearned income still
         # holds that of unrelated children, who get General Assistance for
         # Children, so take theirs off.
