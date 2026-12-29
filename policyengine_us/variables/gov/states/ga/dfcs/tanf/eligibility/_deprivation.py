@@ -81,18 +81,47 @@ def unnamed_second_parent(person, year):
     # A child count can raise doubt without identifying a specific child.
     age = person("age", year)
     teenager = (age >= YOUNGEST_PARENT_AGE) & ~adult & ~both_home
+    has_own_child = person("own_children_in_household", year) > 0
     separate_filer = person("is_tax_unit_head", year) & (
-        ~person("claimed_as_dependent_on_another_return", year)
-        | (person("own_children_in_household", year) > 0)
+        ~person("claimed_as_dependent_on_another_return", year) | has_own_child
     )
     adults_apart = np.abs(age[second] - age[parent]) >= YOUNGEST_PARENT_AGE
-    for row in group_member_indices(person.spm_unit):
-        possible_parent = (
-            (row >= 0) & teenager[row] & (age[row] - age >= YOUNGEST_PARENT_AGE)
-        )
-        found &= ~(possible_parent & (adults_apart | separate_filer[row]))
-    # Someone whose own ids name a parent in the home is a child here too.
     first_id, second_id = co_resident_parent_indices(person, year)
+    named = (first_id == parent) | (second_id == parent)
+    # A teenager on the known parent's return may be the child's mother or
+    # father, and the known parent the grandparent, unless an id says otherwise.
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    may_be_grandparent = np.zeros(person.count, dtype=bool)
+    for row in group_member_indices(person.spm_unit):
+        may_be_grandparent |= (
+            (row >= 0)
+            & teenager[row]
+            & (age[row] - age >= YOUNGEST_PARENT_AGE)
+            & (tax_unit[row] == tax_unit[parent])
+            & ~named
+        )
+    for row in group_member_indices(person.spm_unit):
+        # A teenager with the same named parent is the child's sibling.
+        sibling = named & ((first_id[row] == parent) | (second_id[row] == parent))
+        possible_parent = (
+            (row >= 0)
+            & teenager[row]
+            & (age[row] - age >= YOUNGEST_PARENT_AGE)
+            & ~sibling
+        )
+        # The known parent's partner is no generation younger. If only the other
+        # adult reports a child, the teenager does not raise a doubt.
+        possible_partner = (age[parent] - age[row] < YOUNGEST_PARENT_AGE) & (
+            has_own_child[row] | ~has_own_child[second]
+        )
+        found &= ~(
+            possible_parent
+            & (
+                adults_apart
+                | (separate_filer[row] & (may_be_grandparent | possible_partner))
+            )
+        )
+    # Someone whose own ids name a parent in the home is a child here too.
     own_parent = (first_id >= 0) | (second_id >= 0)
     return second, found & ~own_parent[second]
 
