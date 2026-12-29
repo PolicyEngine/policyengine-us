@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    _parent_indices,
+    co_resident_parent_indices,
 )
 
 
@@ -23,11 +23,15 @@ class nv_ccdp_protective_care_group(Variable):
             return np.zeros(person.count, dtype=int)
 
         parents = np.stack((person("parent_1_id", year), person("parent_2_id", year)))
-        first, second = _parent_indices(person, year, person.spm_unit)
-        # Missing IDs do not establish a placement, even for siblings.
-        without_parent = np.any(parents != 0, axis=0) & (first < 0) & (second < 0)
-        placed = flagged & (foster | without_parent)
         unit = person.spm_unit.reference_entity
+        unit_of = unit.members_entity_id
+        first, second = co_resident_parent_indices(person, year)
+        # A parent in another SPM unit of the home isn't at home for this purpose.
+        first_absent = (first < 0) | (unit_of[first] != unit_of)
+        second_absent = (second < 0) | (unit_of[second] != unit_of)
+        # Missing IDs do not establish a placement, even for siblings.
+        without_parent = np.any(parents != 0, axis=0) & first_absent & second_absent
+        placed = flagged & (foster | without_parent)
         candidate = dependent & (foster | without_parent) & person.spm_unit.any(placed)
         group = np.arange(person.count)
 
