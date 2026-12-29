@@ -161,13 +161,13 @@
     # Countable earned: $688 x 0.80 = $550.4
     # Payment standard (independent): $701
     # Eligibility: $550.4 <= $701 = true
-    # Benefit: $701 - $550.4 = $150.6
+    # ARSD 67:10:05:02. $701 - ($778 - $90) x 80% = $150.60, rounded down to $150.
     is_person_demographic_tanf_eligible: [false, true, true]
     sd_tanf_countable_earned_income: 550.4
     sd_tanf_countable_income: 550.4
     sd_tanf_payment_standard: 701
     sd_tanf_eligible: true
-    sd_tanf: 150.6
+    sd_tanf: 150
 
 - name: Scenario 4b - Shared living with same income, ineligible.
   # Same family and income as 4a, but shared living reduces payment standard
@@ -1709,3 +1709,34 @@
   output:
     sd_tanf_uses_earlier_rules: [false, false]
     sd_tanf: [6_084, 6_972]
+
+- name: Support leaves nine dollars each month on both 2026 parent schedules.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, person_id: 41}
+      child:
+        age: 8
+        person_id: 42
+        parent_1_id: 41
+        parent_2_id: 91
+        sd_tanf_child_support_received:
+          2026-01: 555
+          2026-02: 555
+          2026-03: 555
+          2026-04: 555
+          2026-05: 555
+          2026-06: 555
+          2026-07: 592
+          2026-08: 592
+          2026-09: 592
+          2026-10: 592
+          2026-11: 592
+          2026-12: 592
+    households:
+      home: {members: [parent, child], state_code: SD}
+  output:
+    # Both $564 - $555 and $601 - $592 fall below the $10 minimum.
+    sd_tanf_payment_standard: {2026-06: 564, 2026-07: 601}
+    sd_tanf_eligible: {2026-06: true, 2026-07: true}
+    sd_tanf: 0
