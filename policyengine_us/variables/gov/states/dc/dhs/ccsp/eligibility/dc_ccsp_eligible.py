@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
+    current_family_rules,
+)
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     child_rule,
     caregiver_matches,
@@ -51,17 +54,17 @@ class dc_ccsp_payable_child(Variable):
 
 
 def payment_children(person, period):
-    # Preserve direct unit overrides and the original fee order for families
-    # whose children cannot be assigned to individual caregivers.
+    # A unit decision still ranks only the children in care (§5.1).
+    together = (
+        children_in_care(person, period)
+        if current_family_rules(period)
+        else person("dc_ccsp_eligible_child", period)
+    )
     simulation = person.simulation
     if period in simulation.get_holder("dc_ccsp_eligible").get_input_periods(
         simulation.branch_name
     ):
-        return person("dc_ccsp_eligible_child", period)
+        return together
     child = person("dc_ccsp_payable_child", period)
     settled, _ = caregiver_matches(person, period, child)
-    return where(
-        settled,
-        child,
-        person("dc_ccsp_eligible_child", period),
-    )
+    return where(settled, child, together)

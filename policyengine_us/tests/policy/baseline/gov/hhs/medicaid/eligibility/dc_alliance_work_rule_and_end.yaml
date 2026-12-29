@@ -360,3 +360,49 @@
   output:
     is_medicaid_eligible: [true, false]
     is_medicaid_ineligible_due_to_work_requirement: [false, true]
+
+# October 1, 2026 falls after the annual assessment date.
+- name: DC Alliance - Employer coverage before the annual exclusion
+  period: 2026
+  input:
+    state_code: DC
+    age: 35
+    immigration_status: UNDOCUMENTED
+    has_esi: true
+  output:
+    is_medicaid_immigration_status_eligible: true
+
+# Only the uninsured July applicant retains the full annual estimate.
+# The insured applicant previously cost $10,682.21 x 0.22 = $2,350.09.
+- name: DC Alliance - July applications with and without employer coverage
+  period: 2027
+  absolute_error_margin: 0.01
+  input:
+    state_code: [DC, DC]
+    age: [35, 35]
+    immigration_status: [UNDOCUMENTED, UNDOCUMENTED]
+    has_esi: [true, false]
+    monthly_hours_worked: [0, 0]
+    medicaid_community_engagement_pass_through_eligible: {2027-01: [false, false]}
+    medicaid_community_engagement_review: {2027-07: [APPLICATION, APPLICATION]}
+  output:
+    is_medicaid_immigration_status_eligible: [false, true]
+    is_medicaid_eligible: [false, true]
+    medicaid: [0, 10682.21]
+
+# At 19 and 20 the exclusion replaces $11,099.23 x 0.22 = $2,441.83
+# with zero. An offer alone leaves the full annual estimate intact.
+- name: DC Alliance - Employer enrollment, Medicare and offers at the age boundary
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: [DC, DC, DC, DC, DC, DC, DC]
+    age: [18, 19, 20, 20, 20, 20, 20]
+    immigration_status: [DACA, DACA, DACA, DACA, DACA, DACA, CITIZEN]
+    has_esi: [true, true, true, false, false, false, true]
+    medicare_enrolled: [false, false, false, false, true, false, false]
+    offered_esi: [false, false, false, false, false, true, false]
+  output:
+    is_medicaid_immigration_status_eligible: [true, false, false, true, false, true, true]
+    is_medicaid_eligible: [true, false, false, true, false, true, true]
+    medicaid: [1537.67, 0, 0, 11099.23, 0, 11099.23, 2441.83]

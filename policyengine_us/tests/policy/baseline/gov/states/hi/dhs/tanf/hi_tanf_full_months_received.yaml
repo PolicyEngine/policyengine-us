@@ -1,0 +1,258 @@
+- name: A family without history receives the reduced standard all year
+  period: 2026
+  input: &household
+    people:
+      parent: &parent {age: 35}
+      child: &child {age: 8}
+    spm_units:
+      family: &family {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: HI}
+  output:
+    # HAR 17-678-3.01(b) and 17-678-5. floor(1,265 × .62 × .80) = 627.
+    hi_tanf: {2026-01: 627, 2026: 7_524}
+
+- name: The first full month pays the full standard
+  period: 2026-01
+  input: &first_month
+    <<: *household
+    spm_units:
+      family: {<<: *family, hi_tanf_full_months_received: 0}
+  output:
+    # floor(1,265 × .62) = 784.
+    hi_tanf: 784
+
+- name: Entries for the first two months do not carry forward
+  period: 2026
+  input:
+    <<: *household
+    spm_units:
+      family:
+        <<: *family
+        hi_tanf_full_months_received: {2026-01: 0, 2026-02: 1}
+  output:
+    # 2 × 784 + 10 × 627 = 7,838.
+    hi_tanf: {2026-01: 784, 2026-02: 784, 2026-03: 627, 2026: 7_838}
+
+- name: Unknown history entered for a year stays unknown each month
+  period: 2026
+  input:
+    <<: *household
+    spm_units:
+      family: {<<: *family, hi_tanf_full_months_received: -1}
+  output:
+    hi_tanf: {2026-01: 627, 2026-12: 627, 2026: 7_524}
+
+- name: A yearly zero applies to each month
+  period: 2026
+  input: *first_month
+  output:
+    # 12 × 784 = 9,408.
+    hi_tanf: {2026-01: 784, 2026-12: 784, 2026: 9_408}
+
+- name: Returning applicant has used both full months
+  period: 2026-01
+  input:
+    <<: *household
+    spm_units:
+      family: {<<: *family, is_tanf_enrolled: false, hi_tanf_full_months_received: 2}
+  output:
+    hi_tanf: 627
+
+- name: Applicant history changes the net test and the payment
+  period: 2026-01
+  input:
+    people:
+      a: &worker {age: 35, employment_income_before_lsr: {2026: 21_360}}
+      child_a: *child
+      b: *worker
+      child_b: *child
+      c: *worker
+      child_c: *child
+    spm_units:
+      a: {members: [a, child_a]}
+      b: {members: [b, child_b], hi_tanf_full_months_received: 0}
+      c: {members: [c, child_c], hi_tanf_full_months_received: 2}
+    households:
+      a: {members: [a, child_a], state_code: HI}
+      b: {members: [b, child_b], state_code: HI}
+      c: {members: [c, child_c], state_code: HI}
+  output:
+    # 1,780 - 356 - 200 = 1,224. Net test 1,224 - 440 = 784.
+    # Grant income 1,224 - 673 = 551. 627 - 551 = 76 and 784 - 551 = 233.
+    hi_tanf_applicant_net_income: [784, 784, 784]
+    hi_tanf_eligible: [true, true, false]
+    hi_tanf: [76, 233, 0]
+
+- name: Pregnancy alone does not restore full months used or assumed for recipients
+  period: 2026-01
+  input:
+    people:
+      applicant: &pregnant {age: 28, is_pregnant: true, current_pregnancy_month: 9}
+      recipient: *pregnant
+    spm_units:
+      a: {members: [applicant], hi_tanf_full_months_received: 2}
+      b: {members: [recipient], is_tanf_enrolled: true}
+    households:
+      a: {members: [applicant], state_code: HI}
+      b: {members: [recipient], state_code: HI}
+  output:
+    # floor(939 × .62 × .80) = 465.
+    hi_tanf: [465, 465]
+
+- name: A secondary student of 18 qualifies even while working full time
+  period: 2026-01
+  input:
+    people:
+      a: &adult {age: 40}
+      student: &student {age: 18, is_in_secondary_school: true}
+      b: *adult
+      worker:
+        <<: *student
+        weekly_hours_worked_before_lsr: 40
+        employment_income_before_lsr: {2026: 9_000}
+    spm_units:
+      a: {members: [a, student], is_tanf_enrolled: true}
+      b: {members: [b, worker], is_tanf_enrolled: true}
+    households:
+      a: {members: [a, student], state_code: HI}
+      b: {members: [b, worker], state_code: HI}
+  output:
+    # HAR 17-676-80(1) exempts all $750 of monthly earnings.
+    hi_tanf_gross_income: [0, 0]
+    hi_tanf: [627, 627]
+
+- name: An adult in another home neither supports a child alone nor displaces a minor parent
+  period: 2026-01
+  input:
+    people:
+      mother: {age: 17, person_id: 1, employment_income_before_lsr: {2026: 12_000}}
+      infant: {age: 1, person_id: 2, parent_1_id: 1}
+      adult: {age: 40, person_id: 3}
+      alone: {age: 9, person_id: 4}
+    spm_units:
+      a: {members: [mother, infant], hi_tanf_full_months_received: 0}
+      b: {members: [adult]}
+      c: {members: [alone]}
+    households:
+      a: {members: [mother, infant], state_code: HI}
+      b: {members: [adult], state_code: HI}
+      c: {members: [alone], state_code: HI}
+  output:
+    # 1,000 - 200 - 200 = 600. 600 - 330 = 270. 784 - 270 = 514.
+    hi_tanf: [514, 0, 0]
+
+- name: A minor parent without parent links keeps the full standard while in school
+  period: 2026-01
+  input:
+    people:
+      a: &teen {age: 17}
+      infant_a: &infant {age: 1}
+    spm_units:
+      a: {members: [a, infant_a]}
+    households:
+      a: {members: [a, infant_a], state_code: HI}
+  output:
+    hi_tanf: 784
+
+# A school input overrides the age-based default for the whole simulation.
+- name: A minor parent out of school gets the reduction and siblings alone do not qualify
+  period: 2026-01
+  input:
+    people:
+      b: {age: 17, is_in_k12_school: false}
+      infant_b: *infant
+      c: *teen
+      sibling: {age: 15}
+    spm_units:
+      b: {members: [b, infant_b]}
+      c: {members: [c, sibling]}
+    households:
+      b: {members: [b, infant_b], state_code: HI}
+      c: {members: [c, sibling], state_code: HI}
+  output:
+    # The two teenagers in c have no qualifying relative.
+    hi_tanf: [627, 0]
+
+- name: An only child on SSI qualifies the parent but adds no needs
+  period: 2026-01
+  input:
+    people:
+      a: *parent
+      child_a: &ssi_child {age: 8, receives_ssi: true}
+      b: *parent
+      child_b: *ssi_child
+      c: {age: 35, alimony_income: {2026: 8_400}}
+      child_c: *ssi_child
+    spm_units:
+      a: {members: [a, child_a]}
+      b: {members: [b, child_b], hi_tanf_full_months_received: 0}
+      c: {members: [c, child_c], hi_tanf_full_months_received: 0}
+    households:
+      a: {members: [a, child_a], state_code: HI}
+      b: {members: [b, child_b], state_code: HI}
+      c: {members: [c, child_c], state_code: HI}
+  output:
+    # 8,400 / 12 = 700, above floor(939 × .62) = 582.
+    hi_tanf_payment_standard: [465, 582, 582]
+    hi_tanf_eligible: [true, true, false]
+    hi_tanf: [465, 582, 0]
+
+- name: A parent on SSI leaves one child and no work-eligible adult
+  period: 2026
+  input:
+    <<: *household
+    people:
+      parent: {age: 35, receives_ssi: true}
+      child: *child
+  output:
+    # 12 × 582 = 6,984.
+    hi_tanf: {2026-01: 582, 2026: 6_984}
+
+- name: Annual income is floored by source without rounding monthly cents
+  period: 2026-01
+  input:
+    people:
+      a: {age: 35, pension_income: {2026: 7_415.99}}
+      child_a: *child
+      b: {age: 35, pension_income: {2026: 3_710}, alimony_income: {2026: 3_710}}
+      child_b: *child
+    spm_units:
+      a: {members: [a, child_a], is_tanf_enrolled: true}
+      b: {members: [b, child_b], is_tanf_enrolled: true}
+    households:
+      a: {members: [a, child_a], state_code: HI}
+      b: {members: [b, child_b], state_code: HI}
+  output:
+    # floor(7,415.99 / 12) = 617. 2 × floor(3,710 / 12) = 618.
+    # The $10 grant is paid and the $9 grant withheld.
+    hi_tanf_countable_income: [617, 618]
+    hi_tanf: [10, 0]
+    hi_tanf_payment_withheld: [false, true]
+
+- name: An entered monthly wage total takes precedence over the yearly source
+  period: 2026-01
+  input:
+    <<: *first_month
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: {2026: 21_385}
+        tanf_gross_earned_income: 1_782
+      child: *child
+  output:
+    # 1,782 - 356 - 200 = 1,226. 1,226 - 441 = 785, above 784.
+    hi_tanf_gross_income: 1_782
+    hi_tanf_applicant_net_income: 785
+    hi_tanf_eligible: false
+    hi_tanf: 0
+
+- name: An entered zero alone does not mean the grant was withheld
+  period: 2026-01
+  input:
+    <<: *household
+    spm_units:
+      family: {<<: *family, is_tanf_enrolled: true, hi_tanf: 0}
+  output:
+    # The calculated grant of $627 exceeds the $10 minimum.
+    hi_tanf_payment_withheld: false

@@ -16,7 +16,9 @@ class il_isbe_reported_age_at_first_birth(Variable):
         "an older child has no parent ids beside younger children who have "
         "them. For that last case, own_children_in_household or the older "
         "child's parent id works too. For an adult without an own child at "
-        "home, enter is_parent as false. An entry here replaces the estimate."
+        "home, enter is_parent as false. Include any stepchild whose parent "
+        "ids name you in own_children_in_household. A reported age at first "
+        "birth overrides the estimate in every case."
     )
     reference = (
         "https://www.isbe.net/Documents/PI-sample-parent-interview-form.pdf#page=4"

@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.alaska_pfd_inputs import (
+    DOMICILE_INPUTS,
+    DOMICILE_INPUT_SOURCE,
     STATE_INPUTS,
     STATE_INPUT_SOURCE,
     STATUS_INPUTS,
@@ -31,13 +33,20 @@ def _alaska_residence(person, period, fallback):
     return in_alaska
 
 
-def _eligible_status(person, period, eligible_statuses, fallback):
+def _passes_status_test(status, eligible_statuses, allows_us_domicile):
+    # 15 AAC 23.154(a): some nonimmigrant statuses permit U.S. domicile.
+    nonimmigrant = status == "NONIMMIGRANT"
+    return np.isin(status, eligible_statuses) | (nonimmigrant & allows_us_domicile)
+
+
+def _eligible_status(person, period, eligible_statuses, allows_us_domicile, fallback):
     eligible = fallback
     for alias, rows in supplied_alaska_pfd_inputs(
         person, period, STATUS_INPUTS, STATUS_INPUT_SOURCE
     ):
         status = person(alias, period).decode_to_str()
-        eligible = where(rows, np.isin(status, eligible_statuses), eligible)
+        passes = _passes_status_test(status, eligible_statuses, allows_us_domicile)
+        eligible = where(rows, passes, eligible)
     return eligible
 
 
@@ -101,7 +110,8 @@ class ak_permanent_fund_dividend_eligible(Variable):
     label = "Alaska Permanent Fund Dividend eligible"
     documentation = (
         "Requires Alaska residence and eligible immigration status in the "
-        "dividend year. From 2026, supplied annual residence and immigration "
+        "dividend year. For a nonimmigrant, reads "
+        "ak_nonimmigrant_status_allows_us_domicile. From 2026, supplied annual residence and immigration "
         "history also apply to each applicant. When a row omits that history, "
         "the dividend-year tests apply. A supplied birth year after the "
         "qualifying year disqualifies a child. For a qualifying-year birth, "
@@ -133,8 +143,10 @@ class ak_permanent_fund_dividend_eligible(Variable):
             return resident
         p = parameters(period).gov.states.ak.dor
         status = person("immigration_status", period).decode_to_str()
-        return resident & np.isin(
-            status, p.permanent_fund_dividend_eligible_immigration_statuses
+        return resident & _passes_status_test(
+            status,
+            p.permanent_fund_dividend_eligible_immigration_statuses,
+            person("ak_nonimmigrant_status_allows_us_domicile", period),
         )
 
     def formula_2026(person, period, parameters):
@@ -148,13 +160,35 @@ class ak_permanent_fund_dividend_eligible(Variable):
         p = parameters(period).gov.states.ak.dor
         statuses = p.permanent_fund_dividend_eligible_immigration_statuses
         status = person("immigration_status", period).decode_to_str()
+        allows_us_domicile = person("ak_nonimmigrant_status_allows_us_domicile", period)
         current_status = _eligible_status(
-            person, period, statuses, np.isin(status, statuses)
+            person,
+            period,
+            statuses,
+            allows_us_domicile,
+            _passes_status_test(status, statuses, allows_us_domicile),
         )
         qualifying_year = period.last_year
+        # Without a person's own answer for the qualifying year, the dividend
+        # year's holds.
+        answered_no = False
+        for alias, rows in supplied_alaska_pfd_inputs(
+            person, qualifying_year, DOMICILE_INPUTS, DOMICILE_INPUT_SOURCE
+        ):
+            answer = person(alias, qualifying_year)
+            allows_us_domicile = where(rows, answer, allows_us_domicile)
+            answered_no = rows & ~answer
+        # A no counts for a nonimmigrant whose qualifying-year status is unknown.
+        nonimmigrant = _eligible_status(
+            person, period, ["NONIMMIGRANT"], False, status == "NONIMMIGRANT"
+        )
         resident_in_qualifying_year = _alaska_residence(person, qualifying_year, True)
         status_in_qualifying_year = _eligible_status(
-            person, qualifying_year, statuses, True
+            person,
+            qualifying_year,
+            statuses,
+            allows_us_domicile,
+            ~(nonimmigrant & answered_no),
         )
 
         # Age alone may place an infant in either calendar year.

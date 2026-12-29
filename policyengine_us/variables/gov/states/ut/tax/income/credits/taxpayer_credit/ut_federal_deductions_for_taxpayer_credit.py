@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 from policyengine_us.tools.schedule_a_line_5a import sales_tax_elected
 
 
@@ -69,8 +72,8 @@ class ut_federal_deductions_for_taxpayer_credit(Variable):
             if deduction != "salt_deduction"
         ]
         fallback_itemized = add(tax_unit, period, deductions)
-        property_taxes = add(
-            tax_unit, period, ["real_estate_taxes", "personal_property_tax_deduction"]
+        property_taxes = filer_real_estate_taxes(tax_unit, period) + tax_unit(
+            "personal_property_tax_deduction", period
         )
         reconstructed_itemized = fallback_itemized + salt_deduction
         # A positive federal total includes section 68's reduction. Preserve
