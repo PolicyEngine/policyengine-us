@@ -1,12 +1,43 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.income.vt_reach_up_countable_unearned_income import (
+    _annual_unearned_cents,
+    _cents,
+)
 
 
-def _grant_and_error(spm_unit, period):
-    standard = spm_unit("vt_reach_up_payment_standard", period)
-    income = max_(spm_unit("vt_reach_up_countable_income", period), 0)
-    # Allow a full step for the computed product and half for stored income.
-    error = np.spacing(standard) + np.spacing(income) / 2
-    return standard.astype(np.float64) - income, min_(error, 0.005)
+def _grant(spm_unit, period, parameters):
+    # Compare annual cents scaled by 1,000 so both the reduction factor
+    # and a year's income divided across twelve months stay exact.
+    simulation = spm_unit.simulation
+    if has_input_for_period(simulation, "vt_reach_up_payment_standard", period):
+        standard = _cents(spm_unit("vt_reach_up_payment_standard", period)) * 1_000
+    else:
+        p = parameters(period).gov.states.vt.dcf.reach_up.allowance
+        needs = (
+            _cents(spm_unit("vt_reach_up_basic_needs_allowance", period))
+            + _cents(spm_unit("vt_reach_up_housing_allowance", period))
+            + _cents(spm_unit("vt_reach_up_special_housing_allowance", period))
+        )
+        standard = needs * (p.ratable_reduction * 1_000)
+
+    if has_input_for_period(simulation, "vt_reach_up_countable_income", period):
+        income = (
+            _cents(spm_unit("vt_reach_up_countable_income", period)) * MONTHS_IN_YEAR
+        )
+    else:
+        earned = _cents(spm_unit("vt_reach_up_countable_earned_income", period))
+        if has_input_for_period(
+            simulation, "vt_reach_up_countable_unearned_income", period
+        ):
+            unearned = (
+                _cents(spm_unit("vt_reach_up_countable_unearned_income", period))
+                * MONTHS_IN_YEAR
+            )
+        else:
+            unearned = _annual_unearned_cents(spm_unit, period, parameters)
+        income = earned * MONTHS_IN_YEAR + unearned
+    grant = standard * MONTHS_IN_YEAR - max_(income, 0) * 1_000
+    return max_(grant, 0) / (100 * 1_000 * MONTHS_IN_YEAR)
 
 
 class vt_reach_up_before_minimum(Variable):
@@ -31,12 +62,7 @@ class vt_reach_up_before_minimum(Variable):
         return min_(benefit, payment_standard)
 
     def formula_2019_06_01(spm_unit, period, parameters):
-        p = parameters(period).gov.states.vt.dcf.reach_up
-        benefit, error = _grant_and_error(spm_unit, period)
-        # Restore an exact minimum without rounding other awards.
-        at_minimum = abs(benefit - p.minimum_grant) <= error
-        return where(at_minimum, p.minimum_grant, max_(benefit, 0))
+        return _grant(spm_unit, period, parameters)
 
     def formula_2020_02_01(spm_unit, period, parameters):
-        benefit, error = _grant_and_error(spm_unit, period)
-        return max_(np.floor(benefit + error), 0)
+        return np.floor(_grant(spm_unit, period, parameters))

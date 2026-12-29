@@ -379,3 +379,181 @@
   output:
     # Rules 2239 and 2242. ($942 + $8) x 0.496 - $63.20 = $408.
     vt_reach_up: 408
+
+- name: Apply Rule 2242 after combining annual income sources
+  period: 2026
+  input:
+    people:
+      p1:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        child_support_received: {2026: 282.24}
+        taxable_interest_income: {2026: 1027.56}
+        taxable_pension_income: {2026: 4953.24}
+      c1: {age: {2026: 13}}
+      p2:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        child_support_received: {2026: 282.24}
+        taxable_interest_income: {2026: 1027.56}
+        taxable_pension_income: {2026: 4953.36}
+      c2: {age: {2026: 13}}
+      p3:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 996}
+        child_support_received: {2026: 282.24}
+        taxable_interest_income: {2026: 1027.56}
+        taxable_pension_income: {2026: 4953.12}
+      c3: {age: {2026: 13}}
+      p4:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 456}
+        child_support_received: {2026: 1100.52}
+        taxable_interest_income: {2026: 1311.72}
+        taxable_pension_income: {2026: 4389.24}
+      c4: {age: {2026: 13}}
+      p5:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 5316}
+        child_support_received: {2026: 3073.32}
+        taxable_pension_income: {2026: 6250.2}
+      c5: {age: {2026: 13}}
+      p6:
+        age: {2026: 35}
+        immigration_status: {2026: CITIZEN}
+        pre_subsidy_rent: {2026: 3708}
+        taxable_pension_income: {2026: 7326}
+      c6: {age: {2026: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1]}
+      p2_unit: {members: [p2, c2]}
+      p3_unit: {members: [p3, c3]}
+      p4_unit: {members: [p4, c4]}
+      p5_unit: {members: [p5, c5]}
+      p6_unit: {members: [p6, c6]}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+      p2_tax: {members: [p2, c2]}
+      p3_tax: {members: [p3, c3]}
+      p4_tax: {members: [p4, c4]}
+      p5_tax: {members: [p5, c5]}
+      p6_tax: {members: [p6, c6]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p2_home: {members: [p2, c2], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p3_home: {members: [p3, c3], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p4_home: {members: [p4, c4], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p5_home: {members: [p5, c5], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+      p6_home: {members: [p6, c6], state_code: {2026: VT}, county: {2026: WASHINGTON_COUNTY_VT}}
+  output:
+    # $508.40 - ($85.63 + $412.77) = $10, then $9.99 and $10.01.
+    # $486.08 - ($109.31 + $365.77) = $11. Support is fully disregarded.
+    # $686.96 - ($256.11 - $100 + $520.85) = $10 with a parent share.
+    # $620.496 - $610.50 = $9.996, floored to $9 and withheld.
+    vt_reach_up: [120, 0, 120, 132, 120, 0]
+    vt_reach_up_before_minimum:
+      2026-01: [10, 9, 10, 11, 10, 9]
+
+- name: Keep the exact minimum and apply the flooring rule in 2019-08
+  period: 2019-08
+  input:
+    people:
+      p1:
+        age: {2019: 35}
+        immigration_status: {2019: CITIZEN}
+        pre_subsidy_rent: {2019: 3048}
+        child_support_received: {2019: 282.24}
+        taxable_interest_income: {2019: 1027.56}
+        taxable_pension_income: {2019: 4953.24}
+      c1: {age: {2019: 13}}
+      p2:
+        age: {2019: 35}
+        immigration_status: {2019: CITIZEN}
+        pre_subsidy_rent: {2019: 3048}
+        child_support_received: {2019: 282.24}
+        taxable_interest_income: {2019: 1027.56}
+        taxable_pension_income: {2019: 4953.12}
+      c2: {age: {2019: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1]}
+      p2_unit: {members: [p2, c2]}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+      p2_tax: {members: [p2, c2]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2019: VT}, county: {2019: WASHINGTON_COUNTY_VT}}
+      p2_home: {members: [p2, c2], state_code: {2019: VT}, county: {2019: WASHINGTON_COUNTY_VT}}
+  output:
+    # ($771 + $254) x 0.496 - $498.40 = $10. One cent less income gives $10.01.
+    vt_reach_up: [10, 10.01]
+
+- name: Keep the exact minimum and apply the flooring rule in 2020-01
+  period: 2020-01
+  input:
+    people:
+      p1:
+        age: {2020: 35}
+        immigration_status: {2020: CITIZEN}
+        pre_subsidy_rent: {2020: 3048}
+        child_support_received: {2020: 282.24}
+        taxable_interest_income: {2020: 1027.56}
+        taxable_pension_income: {2020: 4953.24}
+      c1: {age: {2020: 13}}
+      p2:
+        age: {2020: 35}
+        immigration_status: {2020: CITIZEN}
+        pre_subsidy_rent: {2020: 3048}
+        child_support_received: {2020: 282.24}
+        taxable_interest_income: {2020: 1027.56}
+        taxable_pension_income: {2020: 4953.12}
+      c2: {age: {2020: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1]}
+      p2_unit: {members: [p2, c2]}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+      p2_tax: {members: [p2, c2]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2020: VT}, county: {2020: WASHINGTON_COUNTY_VT}}
+      p2_home: {members: [p2, c2], state_code: {2020: VT}, county: {2020: WASHINGTON_COUNTY_VT}}
+  output:
+    # ($771 + $254) x 0.496 - $498.40 = $10. One cent less income gives $10.01.
+    vt_reach_up: [10, 10.01]
+
+- name: Keep the exact minimum and apply the flooring rule in 2020-02
+  period: 2020-02
+  input:
+    people:
+      p1:
+        age: {2020: 35}
+        immigration_status: {2020: CITIZEN}
+        pre_subsidy_rent: {2020: 3048}
+        child_support_received: {2020: 282.24}
+        taxable_interest_income: {2020: 1027.56}
+        taxable_pension_income: {2020: 4953.24}
+      c1: {age: {2020: 13}}
+      p2:
+        age: {2020: 35}
+        immigration_status: {2020: CITIZEN}
+        pre_subsidy_rent: {2020: 3048}
+        child_support_received: {2020: 282.24}
+        taxable_interest_income: {2020: 1027.56}
+        taxable_pension_income: {2020: 4953.12}
+      c2: {age: {2020: 13}}
+    spm_units:
+      p1_unit: {members: [p1, c1]}
+      p2_unit: {members: [p2, c2]}
+    tax_units:
+      p1_tax: {members: [p1, c1]}
+      p2_tax: {members: [p2, c2]}
+    households:
+      p1_home: {members: [p1, c1], state_code: {2020: VT}, county: {2020: WASHINGTON_COUNTY_VT}}
+      p2_home: {members: [p2, c2], state_code: {2020: VT}, county: {2020: WASHINGTON_COUNTY_VT}}
+  output:
+    # ($771 + $254) x 0.496 - $498.40 = $10. One cent less income gives $10.01.
+    vt_reach_up: [10, 10]
