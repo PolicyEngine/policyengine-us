@@ -44065,7 +44065,8 @@ candidates:
     code:
     - policyengine_us/variables/gov/states/ne/tax/income/agi/subtractions/plan_529_contributions/ne_529_deduction.py
     - policyengine_us/parameters/gov/states/ne/tax/income/agi/subtractions/plan_529_contributions/contributions.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13883
   state: unreviewed
   note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Enable contributions have been in subdivision (8)(b) since tax year 2015 (LB 591, 2015, section 13) and Give to Enable contributions join it from 2026 (LB 391, 2025). The model's contribution list starts in 2021, so the combined cap applies to Enable contributions from 2021. Only the 2025 and 2026 booklets were checked for separate caps.
 - id: us-ne:standard-deduction-federal-comparison
@@ -44092,6 +44093,7 @@ candidates:
     follows: gap-fill
     code:
     - policyengine_us/variables/gov/states/ne/tax/income/deductions/ne_standard_deduction.py
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13883
   state: unreviewed
   note: The statute's order leaves a tie, and reading it as base-then-increase counts the age or blindness amount twice, so the model follows the department's regulation and booklet, as the agency-tie rule and the canon against a double deduction without a clear statement in CONTRIBUTING.md both direct. Before this change the model compared the federal basic amount with the Nebraska base and then added Nebraska's increase, which gave the couple $4,750. Only filers another taxpayer can claim are affected under current law; for everyone else the federal amount is the larger.
