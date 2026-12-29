@@ -529,10 +529,8 @@
     households:
       home: {members: [applicant, child], state_code: {2016: RI}}
   output:
-    people:
-      applicant:
-        # $1,100 exceeds $11,880 / 12 for one but falls below $16,020 / 12 for two.
-        msp_category: QMB
+    # $1,100 exceeds $11,880 / 12 for one but falls below $16,020 / 12 for two.
+    msp_category: [QMB, NONE]
 
 - name: Rhode Island excludes the identified stepparent until adoption makes them a legal parent.
   period: 2026
@@ -564,7 +562,7 @@
     households:
       home: {members: [parent, spouse, child], state_code: RI}
   output:
-    people:
-      child:
-        # $1,980 alone falls below $2,234.40. Deemed parental earnings exceed it.
-        msp_category: {2026-07: QI, 2026-08: NONE}
+    # $1,980 alone falls below $2,234.40. Deemed parental earnings exceed it.
+    msp_category:
+      2026-07: [NONE, NONE, QI]
+      2026-08: [NONE, NONE, NONE]
