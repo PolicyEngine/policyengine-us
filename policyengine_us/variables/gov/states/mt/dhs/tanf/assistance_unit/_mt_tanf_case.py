@@ -178,7 +178,9 @@ def case_unearned_income(person, period, sources, couple=None):
     child = person("mt_tanf_eligible_child", period) & person.tax_unit.any(couple)
     support = couple * received
     share = person.spm_unit.sum(support) / max_(person.spm_unit.sum(child), 1)
-    return income - support + child * share
+    # ARM 37.78.208(5) excludes these shares without redistributing them.
+    included = child & ~_on_ssi(person, period) & ~person("is_in_foster_care", period)
+    return income - support + included * share
 
 
 def _amounts(person, period, parameters, outside, deemed):
@@ -213,15 +215,15 @@ def dependent_care(spm_unit, period, parameters, outside):
     if excluded.any():
         placed, _ = _placed_elsewhere(person, period)
         excluded = excluded & placed
-    adult_cost = spm_unit.sum(~excluded * person("care_expenses", period))
+    foster = child & person("is_in_foster_care", period)
     # A bill on the payer cannot be for an included adult if all are outside.
     all_out = spm_unit.any(excluded) & ~spm_unit.any(adult & ~excluded)
-    adult_cost = where(all_out, 0, adult_cost)
+    recipient = where(spm_unit.project(all_out), child & ~foster, ~excluded)
+    adult_cost = spm_unit.sum(recipient * person("care_expenses", period))
     child_cost = spm_unit("childcare_expenses", period)
     # Candidate: us-mt:tanf-care-costs-of-a-child-outside-the-case
     # A household total can be split evenly by the model. Only individual
     # bills identify a foster child's share of what the family actually paid.
-    foster = child & person("is_in_foster_care", period)
     if foster.any() and not has_input_for_period(
         spm_unit.simulation, "childcare_expenses", year
     ):
@@ -637,7 +639,8 @@ def least_grant(spm_unit, period, parameters, outside, deemed):
         # test if only children in paid foster care qualify the family.
         if period.start < instant("2015-01-01"):
             foster = person("is_in_foster_care", period)
-            doubt = doubt | (has_child & ~spm_unit.any(helped_child & ~foster))
+            only_foster = has_child & ~spm_unit.any(helped_child & ~foster)
+            doubt = doubt | (only_foster & ~spm_unit.any(due & paid))
         relatives = relatives & spm_unit.any(child & (~paid | (gross > 0)))
         doubt = doubt | relatives | spm_unit.any(claimed_adult)
         # A family without an eligible child has no case of its own.

@@ -1,0 +1,226 @@
+- name: Two people in 2008-12.
+  period: 2008-12
+  input:
+    people:
+      p1:
+        age: {2008: 35}
+        takes_up_ssi_if_eligible: {2008: false}
+      p2:
+        age: {2008: 5}
+        takes_up_ssi_if_eligible: {2008: false}
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: {2008: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: Two people in 2009-12.
+  period: 2009-12
+  input:
+    people:
+      p1:
+        age: {2009: 35}
+        takes_up_ssi_if_eligible: {2009: false}
+      p2:
+        age: {2009: 5}
+        takes_up_ssi_if_eligible: {2009: false}
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: {2009: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: Two people in 2010-06.
+  period: 2010-06
+  input:
+    people:
+      p1:
+        age: {2010: 35}
+        takes_up_ssi_if_eligible: {2010: false}
+      p2:
+        age: {2010: 5}
+        takes_up_ssi_if_eligible: {2010: false}
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: Two people in 2010-07.
+  period: 2010-07
+  input:
+    people:
+      p1:
+        age: {2010: 35}
+        takes_up_ssi_if_eligible: {2010: false}
+      p2:
+        age: {2010: 5}
+        takes_up_ssi_if_eligible: {2010: false}
+    spm_units:
+      group1:
+        members: [p1, p2]
+    households:
+      group1:
+        members: [p1, p2]
+        state_code: {2010: TN}
+  output:
+    tn_ff_payment_standard: 142
+
+- name: July 2010 income transition for worker.
+  period: 2010-06
+  input:
+    people:
+      worker1:
+        age: {2008: 35, 2009: 35, 2010: 35}
+        takes_up_ssi_if_eligible: {2008: false, 2009: false, 2010: false}
+        tanf_gross_earned_income: {2008-11: 500, 2009-01: 500, 2010-06: 500, 2010-07: 500}
+        tanf_gross_unearned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+      worker2:
+        age: {2008: 5, 2009: 5, 2010: 5}
+        takes_up_ssi_if_eligible: {2008: false, 2009: false, 2010: false}
+        tanf_gross_earned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+        tanf_gross_unearned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+    spm_units:
+      worker:
+        members: [worker1, worker2]
+        childcare_expenses: {2008: 0, 2009: 0, 2010: 0}
+    households:
+      worker:
+        members: [worker1, worker2]
+        state_code: {2008: TN, 2009: TN, 2010: TN}
+  output:
+    people:
+      worker1:
+        tn_ff_is_assistance_unit_member: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+      worker2:
+        tn_ff_is_assistance_unit_member: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+    spm_units:
+      worker:
+        tn_ff_countable_income: {2008-11: 350, 2009-01: 350, 2010-06: 350, 2010-07: 350}
+        tn_ff_income_eligible: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+
+- name: July 2010 income transition for ssi.
+  period: 2010-06
+  input:
+    people:
+      ssi1:
+        age: {2008: 40, 2009: 40, 2010: 40}
+        takes_up_ssi_if_eligible: {2008: false, 2009: false, 2010: false}
+        tanf_gross_earned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+        tanf_gross_unearned_income: {2008-11: 750, 2009-01: 750, 2010-06: 750, 2010-07: 750}
+        receives_ssi: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+      ssi2:
+        age: {2008: 5, 2009: 5, 2010: 5}
+        takes_up_ssi_if_eligible: {2008: false, 2009: false, 2010: false}
+        tanf_gross_earned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+        tanf_gross_unearned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+    spm_units:
+      ssi:
+        members: [ssi1, ssi2]
+        childcare_expenses: {2008: 0, 2009: 0, 2010: 0}
+    households:
+      ssi:
+        members: [ssi1, ssi2]
+        state_code: {2008: TN, 2009: TN, 2010: TN}
+  output:
+    people:
+      ssi1:
+        tn_ff_is_assistance_unit_member: {2008-11: false, 2009-01: false, 2010-06: false, 2010-07: false}
+      ssi2:
+        tn_ff_is_assistance_unit_member: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+    spm_units:
+      ssi:
+        tn_ff_countable_income: {2008-11: 750, 2009-01: 750, 2010-06: 750, 2010-07: 0}
+        tn_ff_income_eligible: {2008-11: false, 2009-01: false, 2010-06: false, 2010-07: true}
+
+- name: July 2010 income transition for worker, ssi, modern.
+  period: 2010-06
+  input:
+    people:
+      worker1:
+        age: {2008: 35, 2009: 35, 2010: 35}
+        takes_up_ssi_if_eligible: {2008: false, 2009: false, 2010: false}
+        tanf_gross_earned_income: {2008-11: 500, 2009-01: 500, 2010-06: 500, 2010-07: 500}
+        tanf_gross_unearned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+      worker2:
+        age: {2008: 5, 2009: 5, 2010: 5}
+        takes_up_ssi_if_eligible: {2008: false, 2009: false, 2010: false}
+        tanf_gross_earned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+        tanf_gross_unearned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+      ssi1:
+        age: {2008: 40, 2009: 40, 2010: 40}
+        takes_up_ssi_if_eligible: {2008: false, 2009: false, 2010: false}
+        tanf_gross_earned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+        tanf_gross_unearned_income: {2008-11: 750, 2009-01: 750, 2010-06: 750, 2010-07: 750}
+        receives_ssi: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+      ssi2:
+        age: {2008: 5, 2009: 5, 2010: 5}
+        takes_up_ssi_if_eligible: {2008: false, 2009: false, 2010: false}
+        tanf_gross_earned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+        tanf_gross_unearned_income: {2008-11: 0, 2009-01: 0, 2010-06: 0, 2010-07: 0}
+      modern1:
+        age: {2026: 35}
+        takes_up_ssi_if_eligible: {2026: false}
+        tanf_gross_earned_income: {2026-01: 0}
+        tanf_gross_unearned_income: {2026-01: 0}
+      modern2:
+        age: {2026: 5}
+        takes_up_ssi_if_eligible: {2026: false}
+        tanf_gross_earned_income: {2026-01: 0}
+        tanf_gross_unearned_income: {2026-01: 0}
+      modern3:
+        age: {2026: 8}
+        takes_up_ssi_if_eligible: {2026: false}
+        tanf_gross_earned_income: {2026-01: 0}
+        tanf_gross_unearned_income: {2026-01: 0}
+    spm_units:
+      worker:
+        members: [worker1, worker2]
+        childcare_expenses: {2008: 0, 2009: 0, 2010: 0}
+      ssi:
+        members: [ssi1, ssi2]
+        childcare_expenses: {2008: 0, 2009: 0, 2010: 0}
+      modern:
+        members: [modern1, modern2, modern3]
+        childcare_expenses: {2026: 0}
+    households:
+      worker:
+        members: [worker1, worker2]
+        state_code: {2008: TN, 2009: TN, 2010: TN}
+      ssi:
+        members: [ssi1, ssi2]
+        state_code: {2008: TN, 2009: TN, 2010: TN}
+      modern:
+        members: [modern1, modern2, modern3]
+        state_code: {2026: TN}
+  output:
+    people:
+      worker1:
+        tn_ff_is_assistance_unit_member: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+      worker2:
+        tn_ff_is_assistance_unit_member: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+      ssi1:
+        tn_ff_is_assistance_unit_member: {2008-11: false, 2009-01: false, 2010-06: false, 2010-07: false}
+      ssi2:
+        tn_ff_is_assistance_unit_member: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+    spm_units:
+      worker:
+        tn_ff_countable_income: {2008-11: 350, 2009-01: 350, 2010-06: 350, 2010-07: 350}
+        tn_ff_income_eligible: {2008-11: true, 2009-01: true, 2010-06: true, 2010-07: true}
+      ssi:
+        tn_ff_countable_income: {2008-11: 750, 2009-01: 750, 2010-06: 750, 2010-07: 0}
+        tn_ff_income_eligible: {2008-11: false, 2009-01: false, 2010-06: false, 2010-07: true}
+      modern:
+        tn_ff: {2026-01: 387}

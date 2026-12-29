@@ -807,8 +807,8 @@
     # $6,000 / 12 for the baby and ($12,000 - $6,000) / 12 for the mother.
     ne_child_care_subsidy: 1_000
 
-- name: Every covered child with a provider keeps their charge before the rate matrix
-  period: 2025-01
+- name: Every covered child with a provider keeps their charge before in-home hourly limits
+  period: 2023-01
   absolute_error_margin: 0.01
   input:
     people:
@@ -1963,3 +1963,34 @@
     # $47,772.12 / 12 = $3,981.01 exceeds $3,981.
     ne_child_care_subsidy_income_eligible: false
     ne_child_care_subsidy: 0
+
+- name: Only the two children at home share the January 2025 hourly limit
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30}
+      toddler: &hourly_child
+        age: 2
+        ne_child_care_subsidy_provider_type: LICENSE_EXEMPT_IN_HOME
+        ne_child_care_subsidy_authorized_weekly_hours: 20
+        pre_subsidy_childcare_expenses: 12_000
+      preschooler:
+        <<: *hourly_child
+        age: 3
+      kindergartner:
+        age: 5
+        ne_child_care_subsidy_provider_type: CENTER
+        childcare_attending_days_per_month: 21
+        pre_subsidy_childcare_expenses: 12_000
+    spm_units:
+      unit:
+        members: [parent, toddler, preschooler, kindergartner]
+        ne_child_care_subsidy_eligible: true
+        ne_child_care_subsidy_countable_income: 0
+        ne_child_care_subsidy_family_fee: 0
+    households:
+      home: {members: [parent, toddler, preschooler, kindergartner], state_code: NE}
+  output:
+    # 20 x $58.50 = $1,170 for both at home plus $1,000 for the center.
+    ne_child_care_subsidy: 2_170

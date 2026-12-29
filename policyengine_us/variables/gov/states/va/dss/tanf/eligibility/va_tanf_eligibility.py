@@ -36,6 +36,8 @@ class va_tanf_eligibility(Variable):
         person = spm_unit.members
         dependent_child = person("va_tanf_is_dependent_child", period)
         immigration_eligible = person("va_tanf_child_immigration_eligible", period)
+        # 22VAC40-295-30(C): the caretaker stays eligible for the caretaker's own
+        # needs when the only child receives SSI.
         has_eligible_child = spm_unit.any(dependent_child & immigration_eligible)
         income_eligible = spm_unit("va_tanf_income_eligibility", period)
         return has_eligible_child & income_eligible

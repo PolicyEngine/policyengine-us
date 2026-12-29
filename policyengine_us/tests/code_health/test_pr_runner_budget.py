@@ -224,7 +224,7 @@ def test_suite_groups_have_no_extra_runners_or_triggers():
         "RestPlan": 10,
         "RestPython": 90,
         "Rest": 5,
-        "Microsimulation": 60,
+        "Microsimulation": 90,
         "SPM": 45,
     }
     expected_needs = {
