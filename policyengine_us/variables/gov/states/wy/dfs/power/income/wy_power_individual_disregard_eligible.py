@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.income.wy_power_student_earnings_exempt import (
+    secondary_pupil,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
 )
@@ -33,7 +36,7 @@ class wy_power_individual_disregard_eligible(Variable):
         with_parent = ((first >= 0) & (unit[first] == unit) & member[first]) | (
             (second >= 0) & (unit[second] == unit) & member[second]
         )
-        child = (age < 18) | ((age == 18) & person("is_in_secondary_school", year))
+        child = (age < 18) | ((age == 18) & secondary_pupil(person, period))
         adult = (age >= 18) | person("is_parent", year)
         only_children_left = person.spm_unit.any(~member) & ~person.spm_unit.any(
             member & adult

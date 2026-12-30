@@ -1027,3 +1027,24 @@
     # 84,000 less the greater of 7,500 or 5,000 plus up to 6,000 of reported rent.
     wa_pte_combined_disposable_income: [76500, 76500, 76500, 73000, 73000.01, 73000]
     wa_senior_disabled_property_tax_exemption: [4000, 4000, 4000, 6880, 6880, 6880]
+
+- name: An unrelated resident's income counts only as the dependent owner's reported partner
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {age: 45, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40_000}
+      d1: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      p1: {age: 63, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 70_000, taxable_interest_income: 2_000, early_withdrawal_penalty: 500}
+      f2: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 61_000, real_estate_taxes: 8_100, assessed_property_value: 600_000}
+      u2: {age: 31, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, employment_income: 20_000, tax_exempt_interest_income: 4_000, prescription_expense: 3_000}
+    tax_units:
+      claim1: {members: [f1, d1, p1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2, u2], wa_pte_levies_exempt_for_all_tiers: 2_100}
+    households:
+      home1: {members: [f1, d1, p1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, u2], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # The partner adds 70,000 + 2,000 - 500, plus the 500 penalty, to 30,000. The other resident adds nothing to 61,000.
+    wa_pte_combined_disposable_income: [102000, 61000]
+    wa_senior_disabled_property_tax_exemption: [0, 2800]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    unrelated_gross_income,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     BUSINESS_LOSS_SOURCES,
 )
@@ -79,6 +82,8 @@ class wa_pte_combined_disposable_income(Variable):
         # claimant, spouse/domestic partner and occupying cotenants.
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
+        # Unrelated nonfilers aren't on the return, as in irs_gross_income.
+        on_return = on_federal_return(person, period)
         claimant = dependent & person("wa_pte_claimant", period)
         reported_partner = person("wa_pte_is_spouse_or_domestic_partner", period)
         partner = dependent & reported_partner
@@ -86,10 +91,10 @@ class wa_pte_combined_disposable_income(Variable):
         filing_partner = ~dependent & reported_partner & person.tax_unit.any(claimant)
         # Use the return only when it contains no unrelated filer.
         use_filers = ~tax_unit.any(claimant) | (
-            tax_unit.any(filing_partner) & ~tax_unit.any(~dependent & ~filing_partner)
+            tax_unit.any(filing_partner) & ~tax_unit.any(on_return & ~filing_partner)
         )
         separate_share = filing_partner & person.tax_unit.any(
-            ~dependent & ~filing_partner
+            on_return & ~filing_partner
         )
         irs = parameters(period).gov.irs
         sources = without_repealed_deductions(parameters, period, p.sources)
@@ -105,7 +110,7 @@ class wa_pte_combined_disposable_income(Variable):
         personal = annual_total(person, personal_sources, period)
         return_sources = [name for name in sources if name in filer_sources]
         filer_income = annual_total(tax_unit, return_sources, period)
-        filer_income = filer_income + tax_unit.sum(~dependent * personal)
+        filer_income = filer_income + tax_unit.sum(on_return * personal)
         dependent_income = personal + annual_total(
             person,
             ["dependent_adjusted_gross_income", "dependent_tax_exempt_social_security"],
@@ -117,6 +122,16 @@ class wa_pte_combined_disposable_income(Variable):
                 person, ["adjusted_gross_income_person", "social_security"], period
             )
             - annual_amount(person, "taxable_social_security", period)
+        )
+        # An unrelated partner's own income and deductions are off this return.
+        # Losses never reduce this gross income, so none need restoring.
+        unrelated = unrelated_nonfiler(person, period)
+        own_gross = unrelated_gross_income(person, period, parameters)
+        partner_income = (
+            partner_income
+            + np.round(own_gross.astype(np.float64), 2)
+            - unrelated
+            * annual_amount(person, "above_the_line_deductions_person", period)
         )
         if "loss_ald" in sources:
             dependent_income = dependent_income + dependent_losses(person, period, irs)
@@ -131,7 +146,7 @@ class wa_pte_combined_disposable_income(Variable):
         )
         costs = annual_total(person, p.deductions.sources, period)
         count_costs = (
-            include | filing_partner | (~dependent & ~person.tax_unit.any(claimant))
+            include | filing_partner | (on_return & ~person.tax_unit.any(claimant))
         )
         itemized = tax_unit.sum(count_costs * costs)
         rent = annual_amount(tax_unit, "wa_pte_qualifying_room_rent", period)

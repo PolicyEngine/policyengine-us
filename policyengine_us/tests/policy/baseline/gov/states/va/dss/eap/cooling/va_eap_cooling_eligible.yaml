@@ -176,9 +176,10 @@
         members: [person1, person2]
         state_code: VA
   output:
-    # 34,000 + 1,402 - 2 x 600 = 34,202 > 32,460, but every member receives
+    # Annual cooling income of 34,202 > 32,460, but every member receives
     # SSI (Manual B.6.a, applied to cooling by J.3.a).
-    va_eap_countable_income: 34_202
+    # C.5.a gives 2 x (1,475 - 50) x 12.
+    va_eap_countable_income: 34_200
     va_eap_cooling_eligible: true
 
 - name: Case 8, a household without a separate cooling cost is ineligible.
@@ -368,10 +369,11 @@
   output:
     # Manual B.7 (applied by J.3.a): the member is not counted in household
     # size. The income limit uses a size of at least one: 17,000 - 600 =
-    # 16,400 <= 23,940, and the member is 60 or older, so only the household
+    # Cooling income of 16,400 <= 23,940, and the member is 60 or older, so only the household
     # size term denies.
     va_eap_household_size: 0
-    va_eap_countable_income: 16_400
+    # C.5.a gives (1,417 - 50) x 12.
+    va_eap_countable_income: 16_404
     va_eap_cooling_income_limit: 23_940
     va_eap_cooling_eligible: false
     va_eap_cooling: 0
@@ -1051,3 +1053,83 @@
     # has 1,084 + 2,332 = $3,416. Its amounts have no cents and pass in June as
     # stored, so it stays as it was, too.
     va_eap_cooling: [0, 160, 0, 160]
+
+- name: Prior wages must cover each worker in each application month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      steady: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      steady1: {age: 38, employment_income: 18000, ssi: 0, va_eap_cooling_wages: {2026-05: 1500, 2026-06: 1500, 2026-07: 1500}}
+      peak: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      peak1: {age: 38, employment_income: 18000, ssi: 0, va_eap_cooling_wages: {2026-05: 0, 2026-06: 5000, 2026-07: 5000}}
+      below: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      below1: {age: 38, employment_income: 18000, ssi: 0, va_eap_cooling_wages: {2026-05: 0, 2026-06: 2755.49, 2026-07: 5000}}
+      half: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      half1: {age: 38, employment_income: 18000, ssi: 0, va_eap_cooling_wages: {2026-05: 0, 2026-06: 2755.5, 2026-07: 5000}}
+      above: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      above1: {age: 38, employment_income: 18000, ssi: 0, va_eap_cooling_wages: {2026-05: 0, 2026-06: 2755.51, 2026-07: 5000}}
+      partial: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      partial1: {age: 38, employment_income: 18000, ssi: 0, va_eap_cooling_wages: {2026-05: 0, 2026-07: 5000}}
+      omitted: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      omitted1: {age: 38, employment_income: 18000, ssi: 0}
+      unknown: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      unknown1: {age: 38, employment_income: 18000, ssi: 0, va_eap_cooling_wages: -1}
+      split: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      split1: {age: 38, employment_income: 9000, ssi: 0, va_eap_cooling_wages: {2026-05: 0, 2026-07: 5000}}
+      split2: {age: 36, employment_income: 9000, ssi: 0, va_eap_cooling_wages: {2026-06: 5000}}
+      complete: {age: 40, meets_ssi_disability_criteria: true, employment_income: 0, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}}
+      complete1: {age: 38, employment_income: 9000, ssi: 0, va_eap_cooling_wages: {2026-05: 0, 2026-06: 0, 2026-07: 5000}}
+      complete2: {age: 36, employment_income: 9000, ssi: 0, va_eap_cooling_wages: {2026-05: 0, 2026-06: 5000, 2026-07: 0}}
+    marital_units:
+      steady: {members: [steady]}
+      steady1: {members: [steady1]}
+      peak: {members: [peak]}
+      peak1: {members: [peak1]}
+      below: {members: [below]}
+      below1: {members: [below1]}
+      half: {members: [half]}
+      half1: {members: [half1]}
+      above: {members: [above]}
+      above1: {members: [above1]}
+      partial: {members: [partial]}
+      partial1: {members: [partial1]}
+      omitted: {members: [omitted]}
+      omitted1: {members: [omitted1]}
+      unknown: {members: [unknown]}
+      unknown1: {members: [unknown1]}
+      split: {members: [split]}
+      split1: {members: [split1]}
+      split2: {members: [split2]}
+      complete: {members: [complete]}
+      complete1: {members: [complete1]}
+      complete2: {members: [complete2]}
+    spm_units:
+      steady: {members: [steady, steady1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      peak: {members: [peak, peak1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      below: {members: [below, below1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      half: {members: [half, half1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      above: {members: [above, above1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      partial: {members: [partial, partial1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      omitted: {members: [omitted, omitted1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      unknown: {members: [unknown, unknown1], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      split: {members: [split, split1, split2], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+      complete: {members: [complete, complete1, complete2], tanf: 0, has_cooling_expense: true, pre_subsidy_electricity_expense: 125, va_eap_cooling_balance: 125}
+    households:
+      steady: {members: [steady, steady1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      peak: {members: [peak, peak1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      below: {members: [below, below1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      half: {members: [half, half1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      above: {members: [above, above1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      partial: {members: [partial, partial1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      omitted: {members: [omitted, omitted1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      unknown: {members: [unknown, unknown1], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      split: {members: [split, split1, split2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+      complete: {members: [complete, complete1, complete2], state_code: VA, county: FAIRFAX_COUNTY_VA}
+  output:
+    # No June vulnerability. July counts 1,450, 4,950, 2,705, 2,706
+    # and 2,706 against 2,705. August counts 2,444 or 5,944.
+    # Incomplete records retain (18,000 + 6 x 994) / 12 - 50 = 1,947.
+    # Even with three people, 4,950 and 5,944 exceed 3,415.
+    va_eap_cooling_eligible: [true, false, true, false, false, true, true, true, true, false]
+    va_eap_cooling: [125, 0, 125, 0, 0, 125, 125, 125, 125, 0]
