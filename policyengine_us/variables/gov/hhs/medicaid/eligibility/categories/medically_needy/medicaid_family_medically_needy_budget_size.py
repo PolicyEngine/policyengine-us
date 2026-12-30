@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
+    household_spouse_indices,
+)
 
 
 class medicaid_family_medically_needy_budget_size(Variable):
@@ -14,4 +17,11 @@ class medicaid_family_medically_needy_budget_size(Variable):
     reference = "https://www.law.cornell.edu/cfr/text/42/435.831"
 
     def formula(person, period, parameters):
-        return max_(person("medicaid_household_size", period.this_year), 1)
+        year = period.this_year
+        size = person("medicaid_household_size", year)
+        apart = person("pa_ssp_spouse_is_individual", period)
+        if apart.any():
+            # Only remove a spouse included in the annual household.
+            spouse = household_spouse_indices(person, year)
+            size = size - (apart & (spouse >= 0))
+        return max_(size, 1)

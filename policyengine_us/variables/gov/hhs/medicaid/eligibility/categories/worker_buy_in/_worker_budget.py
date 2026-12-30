@@ -67,8 +67,10 @@ def schedules(person, period, parameters):
             yield code, states == code, policies[code]
 
 
-def spouse_info(person, year):
-    spouse = household_spouse_indices(person, year)
+def spouse_info(person, period):
+    spouse = household_spouse_indices(person, period.this_year)
+    # PA ends spousal deeming in the month after a care-home separation.
+    spouse = np.where(person("pa_ssp_spouse_is_individual", period), -1, spouse)
     return spouse, spouse >= 0
 
 
@@ -223,7 +225,7 @@ def net_income(person, period, parameters, earned, unearned):
 def countable(person, period, parameters):
     year = period.this_year
     state = person.household("state_code_str", year)
-    spouse, married = spouse_info(person, year)
+    spouse, married = spouse_info(person, period)
     earned = np.maximum(
         worker_value(person, period, parameters, "medicaid_worker_buy_in_earnings"), 0
     )
@@ -374,7 +376,7 @@ def eligible(person, period, parameters):
         ),
         0,
     )
-    spouse, married = spouse_info(person, year)
+    spouse, married = spouse_info(person, period)
     size = worker_income_size(person, period, parameters, states, spouse, married)
     hours = worker_value(person, period, parameters, "medicaid_worker_buy_in_hours")
     wage = parameters(period).gov.dol.minimum_wage

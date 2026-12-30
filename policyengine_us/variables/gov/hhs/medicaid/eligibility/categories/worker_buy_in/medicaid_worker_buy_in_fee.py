@@ -29,7 +29,7 @@ class medicaid_worker_buy_in_fee(Variable):
                 fee = where(mask & first, p.enrollment_fee, fee)
             if code == "NC":
                 review = first | person("nc_medicaid_worker_annual_review", period)
-                _, married = spouse_info(person, period.this_year)
+                _, married = spouse_info(person, period)
                 n = unit_size(person, period, state, married)
                 income = worker_value(
                     person,

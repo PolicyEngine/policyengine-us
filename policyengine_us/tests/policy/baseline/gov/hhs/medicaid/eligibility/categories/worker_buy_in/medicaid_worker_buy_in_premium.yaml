@@ -1198,3 +1198,29 @@
   output:
     # $1,310 reaches the $1,305 band in February but falls below $1,330 in March.
     medicaid_worker_buy_in_premium: {2026-02: 100, 2026-03: 50}
+
+- name: Pennsylvania changes the premium tier when a worker and spouse count separately after a care-home move.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-02: 8_085, 2026-03: 8_085}
+        medicaid_worker_buy_in_hours: {2026-02: 160, 2026-03: 160}
+        pa_medicaid_worker_prior_months: {2026-02: 12, 2026-03: 12}
+      spouse:
+        age: 54
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      joint: {members: [worker, spouse], filing_status: JOINT}
+    households:
+      home: {members: [worker, spouse], state_code: PA}
+  output:
+    people:
+      worker:
+        # $4,000 lies below 250% for two but above it for one. Apply 5% then 7.5%.
+        medicaid_worker_buy_in_eligible: {2026-02: true, 2026-03: true}
+        medicaid_worker_buy_in_premium: {2026-02: 200, 2026-03: 300}
