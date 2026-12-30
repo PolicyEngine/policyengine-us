@@ -22,5 +22,6 @@ class lacks_required_health_coverage(Variable):
     )
 
     def formula(person, period, parameters):
-        # An entry applies only to the months it covers.
+        # When another person reports a full year, the payment limits each
+        # person's charge to the months that person reported.
         return False

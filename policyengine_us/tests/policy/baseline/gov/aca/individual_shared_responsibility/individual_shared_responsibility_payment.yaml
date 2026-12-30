@@ -1600,3 +1600,55 @@
   output:
     individual_shared_responsibility_household_income: [9000, 37000, 37000.01, 37000, 37000, 38500.01, 38500, 38500]
     individual_shared_responsibility_payment: [0, 268.5, 268.5, 268.5, 268.5, 345.5, 345.5, 345.5]
+
+- name: A twelve-month span and a summer span charge only their own months
+  # 2.5% x ($50,000 - $12,000) = $950. June through August costs $950 x 3/12 = $237.50.
+  # At the bronze cap, January costs $283 and three months cost 3 x $283 = $849.
+  # Last year's span ends before January, so no months count.
+  period: 2018
+  input:
+    people:
+      full:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: {month:2018-01:12: true}
+      summer:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: {month:2018-06:3: true}
+      capped:
+        age: 40
+        employment_income_before_lsr: 200000
+        lacks_required_health_coverage: {month:2018-06:3: true}
+      january:
+        age: 40
+        employment_income_before_lsr: 200000
+        lacks_required_health_coverage: {2018-01: true}
+      prior:
+        age: 40
+        employment_income_before_lsr: 50000
+        lacks_required_health_coverage: {2017: true}
+    tax_units:
+      a: {members: [full]}
+      b: {members: [summer]}
+      c: {members: [capped]}
+      d: {members: [january]}
+      e: {members: [prior]}
+    households:
+      a: {members: [full]}
+      b: {members: [summer]}
+      c: {members: [capped]}
+      d: {members: [january]}
+      e: {members: [prior]}
+  output:
+    individual_shared_responsibility_payment: [950, 237.5, 849, 283, 0]
+
+- name: No payment before the first liable year
+  # No liable months in 2013, so $0.
+  period: 2013
+  input:
+    age: 40
+    employment_income_before_lsr: 30000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 0

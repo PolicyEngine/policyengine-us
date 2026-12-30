@@ -1,3 +1,5 @@
+from policyengine_core.holders.holder import boolean_from_text
+from policyengine_core.periods import period as parse_period
 from policyengine_us.model_api import *
 from policyengine_us.tools.section_911 import section_911_gross_exclusion
 from policyengine_us.variables.gov.aca.individual_shared_responsibility.individual_shared_responsibility_household_income import (
@@ -16,20 +18,20 @@ def coverage_gaps(person, period, months):
     rows = input_rows(person)
     if not rows:
         return gaps
-    entries = [rows.get(key, {}).get(name) for key in person.ids]
-    year = str(period)
-    if not any(isinstance(row, dict) for row in entries):
-        return gaps
-    for i, month in enumerate(months):
-        supplied = np.array(
-            [
-                not isinstance(row, dict)
-                or bool(row.get(year, row.get(period.start.year, False)))
-                or str(month) in row
-                for row in entries
-            ]
-        )
-        gaps[i] = gaps[i] & supplied
+    # A multi-month input can also be stored as one span without filling
+    # individual months. Read those spans without changing the shared arrays.
+    gaps = [gap.copy() for gap in gaps]
+    for i, key in enumerate(person.ids):
+        row = rows.get(key, {}).get(name)
+        if isinstance(row, dict):
+            spans = []
+            for start, value in row.items():
+                if isinstance(value, (str, bytes)):
+                    value = boolean_from_text(value)
+                if value:
+                    spans.append(parse_period(start))
+            for month, gap in zip(months, gaps):
+                gap[i] = any(span.contains(month) for span in spans)
     return gaps
 
 
