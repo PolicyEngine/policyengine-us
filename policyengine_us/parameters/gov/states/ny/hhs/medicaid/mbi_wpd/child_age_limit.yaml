@@ -1,0 +1,13 @@
+description: New York treats people younger than this age as children when counting income and resources under its Medicaid Buy-In Program for Working People with Disabilities.
+values:
+  2003-07-01: 18
+
+metadata:
+  unit: year
+  period: month
+  label: New York MBI-WPD child age limit
+  reference:
+    - title: "New York Medicaid Reference Guide, Income, SSI-related budgeting #page 136,155"
+      href: https://www.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=136
+    - title: "New York Medicaid Reference Guide, Resources, SSI-related budgeting #page 85-86"
+      href: https://www.health.ny.gov/health_care/medicaid/reference/mrg/resources.pdf#page=85

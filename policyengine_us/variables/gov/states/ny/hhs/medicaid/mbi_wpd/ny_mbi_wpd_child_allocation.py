@@ -18,7 +18,9 @@ class ny_mbi_wpd_child_allocation(Variable):
     )
 
     def formula(person, period, parameters):
-        child = (person("age_in_month", period) < 18) & ~ssi_related(person, period)
+        p = parameters(period).gov.states.ny.hhs.medicaid.mbi_wpd
+        age = person("age_in_month", period)
+        child = (age < p.child_age_limit) & ~ssi_related(person, period)
         amount = person("ny_mbi_wpd_allocation_standard", period)
         income = earnings(person, period) + person("ssi_unearned_income", period)
         return where(
