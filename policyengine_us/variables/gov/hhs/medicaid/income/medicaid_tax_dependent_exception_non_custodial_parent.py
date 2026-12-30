@@ -10,7 +10,8 @@ class medicaid_tax_dependent_exception_non_custodial_parent(Variable):
         "claims the child without the parent who lives with the child. "
         "Under 42 CFR 435.603(f)(2)(iii) and (3) the child uses the "
         "non-filer household at home. Under (f)(1) the claiming parent "
-        "still counts the child, while the resident parent does not."
+        "still counts the child. The resident parent counts the child only "
+        "if the non-filer rules of (f)(3) apply to that parent."
     )
     definition_period = YEAR
     reference = (
