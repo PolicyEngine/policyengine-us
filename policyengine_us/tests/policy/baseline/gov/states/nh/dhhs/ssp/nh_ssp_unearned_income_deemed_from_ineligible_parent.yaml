@@ -1652,3 +1652,307 @@
     # No evidence of a birthday this year. SSI = 12 x 994 and NH = 12 x 27.
     ssi: [0, 11_928]
     nh_ssp: [0, 324]
+
+- name: Two parents report the child but only the earner is named
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &together
+    <<: *apart
+    people: &one_link
+      a: &parent_a {<<: *earner, age: 50, employment_income: 38_748, own_children_in_household: 1}
+      b: &parent_b {<<: *resident, is_tax_unit_head: false, is_tax_unit_dependent: true, own_children_in_household: 1}
+      child: &names_a {<<: *november, parent_2_id: 0}
+    tax_units:
+      first: {members: [a, b, child]}
+  output: &prior_budget
+    # Keep SSI 12 x 994 and NH 2 x 27. Both parents should count.
+    # By law SSI is 11 x 933 + 994 = 11,257 and NH is 11 x 7 + 27 = 104.
+    ssi: [0, 0, 11_928]
+    nh_ssp: [0, 0, 54]
+
+- name: Only the named earner reports the child on one return
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people: &one_count
+      <<: *one_link
+      b: &dependent_b {<<: *parent_b, own_children_in_household: 0}
+  output: *prior_budget
+
+- name: Only the earner reports the child and neither parent is named
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people:
+      <<: *one_count
+      child: &no_links {<<: *names_a, parent_1_id: 0}
+  output: *prior_budget
+
+- name: Both unmarried parents named on one return with both child counts
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people: {<<: *one_link, child: *november}
+  output: &both_budget
+    # (3,229 - 85) / 2 - 1,491 = 81. SSI = 11 x (994 - 61) + 994.
+    # NH = 11 x 7 + 27.
+    ssi: [0, 0, 11_257]
+    nh_ssp: [0, 0, 104]
+
+- name: Both unmarried parents report the child with no links on one return
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people: {<<: *one_link, child: *no_links}
+  output: *both_budget
+
+- name: A named absent parent rules out a dependent on the same return
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people:
+      <<: *one_count
+      child: &absent_link {<<: *names_a, parent_2_id: 99}
+  output: &single_budget
+    # 1,572 - 994 = 578. SSI = 11 x 436 + 994 and NH = 11 x 7 + 27.
+    ssi: [0, 0, 5_790]
+    nh_ssp: [0, 0, 104]
+
+- name: A dependent eleven years older reports no child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people: {<<: *one_count, b: {<<: *dependent_b, age: 29}}
+  output: *single_budget
+
+- name: A dependent twelve years older reports no child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people: {<<: *one_count, b: {<<: *dependent_b, age: 30}}
+  output: *prior_budget
+
+- name: A dependent thirteen years older reports no child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people: {<<: *one_count, b: {<<: *dependent_b, age: 31}}
+  output: *prior_budget
+
+- name: A dependent eleven years older reports a child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people: {<<: *one_link, b: {<<: *parent_b, age: 29}}
+  output: *prior_budget
+
+- name: The named parent's spouse counts on the joint return
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *together
+    people:
+      <<: *one_count
+      b: {<<: *dependent_b, is_tax_unit_dependent: false, is_tax_unit_spouse: true}
+    marital_units:
+      couple: {members: [a, b]}
+      single_child: {members: [child]}
+  output: *both_budget
+
+- name: Possible resident parent followed by a named absent parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &two_returns
+    people: &resident_first
+      <<: *one_link
+      d: {<<: *parent_a, person_id: 4}
+      e: &other_dependent {<<: *dependent_b, person_id: 5}
+      other: &other_absent {<<: *absent_link, person_id: 6, parent_1_id: 4}
+    tax_units: &two_groups
+      one: {members: [a, b, child]}
+      two: {members: [d, e, other]}
+    families: *two_groups
+    spm_units: *two_groups
+    marital_units:
+      a_unit: {members: [a]}
+      b_unit: {members: [b]}
+      c_unit: {members: [child]}
+      d_unit: {members: [d]}
+      e_unit: {members: [e]}
+      f_unit: {members: [other]}
+    households:
+      one: {members: [a, b, child], state_code: NH}
+      two: {members: [d, e, other], state_code: NH}
+  output:
+    # 12 x 994 and 2 x 27 beside 11 x 436 + 994 and 11 x 7 + 27.
+    ssi: [0, 0, 11_928, 0, 0, 5_790]
+    nh_ssp: [0, 0, 54, 0, 0, 104]
+
+- name: Named absent parent followed by a possible resident parent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *two_returns
+    people:
+      <<: *resident_first
+      b: *dependent_b
+      child: *absent_link
+      e: {<<: *other_dependent, own_children_in_household: 1}
+      other: {<<: *other_absent, parent_2_id: 0}
+  output:
+    ssi: [0, 0, 5_790, 0, 0, 11_928]
+    nh_ssp: [0, 0, 104, 0, 0, 54]
+
+- name: Fractional ages cross 18 in December
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &fractional
+    <<: *one_parent
+    people:
+      a: &high_wages {<<: *single_parent, employment_income: 48_012}
+      child: &fraction_child
+        <<: *june
+        monthly_age: &fractions {2026-01: 17.09, 2026-02: 17.18, 2026-03: 17.26, 2026-04: 17.34, 2026-05: 17.43, 2026-06: 17.51, 2026-07: 17.59, 2026-08: 17.68, 2026-09: 17.76, 2026-10: 17.84, 2026-11: 17.93, 2026-12: 18.01}
+  output: &all_year
+    # (4,001 - 85) / 2 - 994 = 964. SSI = 12 x (994 - 944) and NH = 12 x 7.
+    ssi: [0, 600]
+    nh_ssp: [0, 84]
+
+- name: Age 17.99 in November followed by exactly 18 in December
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *fractional
+    people:
+      a: *high_wages
+      child: {<<: *fraction_child, monthly_age: {<<: *fractions, 2026-11: 17.99, 2026-12: 18.00}}
+  output: *all_year
+
+- name: January birthday followed by alternate missing months
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_parent
+    people:
+      a: &low_wages {<<: *single_parent, employment_income: 25_356}
+      child:
+        <<: *june
+        monthly_age: {2025-12: 17, 2026-01: 18, 2026-03: 18, 2026-05: 18, 2026-07: 18, 2026-09: 18, 2026-11: 18}
+  output:
+    # (2,113 - 85) / 2 - 994 = 20. SSI = 12 x 994 and NH = 7 + 11 x 27.
+    ssi: [0, 11_928]
+    nh_ssp: [0, 304]
+
+- name: June birthday followed by alternate missing months
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_parent
+    people:
+      a: *low_wages
+      child: &sparse_child
+        <<: *june
+        monthly_age: &sparse_ages {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 18, 2026-08: 18, 2026-10: 18, 2026-12: 18}
+  output: &low_june
+    # SSI = 12 x 994 and NH = 6 x 7 + 6 x 27.
+    ssi: [0, 11_928]
+    nh_ssp: [0, 204]
+
+- name: Only June and December entered at 18
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_parent
+    people:
+      a: *low_wages
+      child: {<<: *june, monthly_age: {2026-06: 18, 2026-12: 18}}
+  output: *low_june
+
+- name: Missing months after June cannot restart federal deeming
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *one_parent
+    people: {a: *single_parent, child: *sparse_child}
+  output:
+    # SSI = 6 x 300 + 6 x 994 and NH = 6 x 7 + 6 x 27.
+    ssi: [0, 7_764]
+    nh_ssp: [0, 204]
+
+- name: June birthday with missing months beside a complete year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: *low_wages
+      child: *sparse_child
+      b: {<<: *low_wages, person_id: 4}
+      other:
+        <<: *sparse_child
+        person_id: 5
+        parent_1_id: 4
+        monthly_age: &complete_ages {<<: *sparse_ages, 2026-07: 18, 2026-09: 18, 2026-11: 18}
+    tax_units: &pairs
+      one: {members: [a, child]}
+      two: {members: [b, other]}
+    families: *pairs
+    spm_units: *pairs
+    marital_units:
+      a_unit: {members: [a]}
+      child_unit: {members: [child]}
+      b_unit: {members: [b]}
+      other_unit: {members: [other]}
+    households:
+      one: {members: [a, child], state_code: NH}
+      two: {members: [b, other], state_code: NH}
+  output:
+    # Each gets SSI 12 x 994 and NH 6 x 7 + 6 x 27.
+    ssi: [0, 11_928, 0, 11_928]
+    nh_ssp: [0, 204, 0, 204]
+
+- name: Older blind sibling with missing months after June
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &siblings_june
+    <<: *together
+    people: &blind_pair
+      a: *single_parent
+      b: {<<: *names_a, person_id: 2, age: 10, monthly_age: {}}
+      child: *sparse_child
+  output: &pair_amounts
+    # 714 / 2 = 357 each through June. SSI = 6 x (657 + 300) and
+    # 6 x (657 + 994), totaling 15,648. NH = 12 x 7 + 6 x (7 + 27).
+    ssi: [0, 5_742, 9_906]
+    nh_ssp: [0, 84, 204]
+
+- name: Older blind sibling with every month entered
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings_june
+    people:
+      <<: *blind_pair
+      child: {<<: *sparse_child, monthly_age: *complete_ages}
+  output: *pair_amounts
+
+- name: Sighted brother with missing months after June
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *siblings_june
+    people:
+      <<: *blind_pair
+      child: {<<: *sparse_child, is_blind: false}
+  output:
+    # The 497 allocation ends in June. SSI = 5 x 548.50 + 7 x 300 and NH = 12 x 7.
+    ssi: [0, 4_842.50, 0]
+    nh_ssp: [0, 84, 0]
