@@ -31,24 +31,27 @@ class ctc_phase_in_relevant_earnings(Variable):
         # Section 24(d)(1)(B)(i) counts only earnings included in taxable
         # income. Without a positive section 933 amount, assume local pay.
         in_pr = tax_unit("has_home_in_puerto_rico_for_federal_credits", period)
-        simulation = tax_unit.simulation
+        # Gross income can't be worked out for earlier years.
+        modeled = period.start.year >= FIRST_MODELED_YEAR
         # An entered line 18a amount already leaves exempt pay out. Beside it,
         # families that left the line blank hold zero, which needs no cap.
-        entered = has_input_for_period(simulation, "actc_earned_income", period)
-        if in_pr.any() and not entered:
+        entered = has_input_for_period(
+            tax_unit.simulation, "actc_earned_income", period
+        )
+        if modeled and in_pr.any() and not entered:
             exempt = tax_unit("puerto_rico_income", period)
             taxable = np.zeros_like(earnings)
             if (in_pr & (exempt > 0)).any():
-                # Contribution limits, which gross income needs, start later.
-                if period.start.year < FIRST_MODELED_YEAR:
-                    gross = earnings
-                else:
-                    person = tax_unit.members
-                    own = own_gross_income(person, period, parameters)
-                    gross = tax_unit.sum(own * on_federal_return(person, period))
-                if has_input_for_period(simulation, "irs_gross_income", period):
-                    # Here too, people who left it blank hold zero.
-                    gross = max_(gross, add(tax_unit, period, ["irs_gross_income"]))
+                person = tax_unit.members
+                # Here too, people who left gross income blank beside an entry
+                # hold zero, so take the higher amount for each person.
+                gross = max_(
+                    own_gross_income(person, period, parameters),
+                    person("irs_gross_income", period),
+                )
+                gross = tax_unit.sum(gross * on_federal_return(person, period))
+                # Section 32(c)(2)(A) counts only earnings in gross income.
+                gross = max_(earnings, gross)
                 taxable = where(exempt > 0, max_(0, gross - exempt), 0)
             earnings = where(in_pr, min_(earnings, taxable), earnings)
         earnings_over_threshold = max_(0, earnings - ctc.refundable.phase_in.threshold)

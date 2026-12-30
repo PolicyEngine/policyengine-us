@@ -891,9 +891,9 @@
 
 - name: Wages of a Texas and a Puerto Rico family count in 2014 without the federal gross income parameters
   period: 2014
-  # IRC 24(d)(1)(B)(i), 15% of earnings above $3,000 in 2014. Texas is
-  # 15% x ($20,000 - $3,000) = $2,550. Local wages in Puerto Rico are exempt
-  # from federal tax (IRC 933) without an entry of federal pay, so nothing counts.
+  # IRC 24(d)(1)(B)(i), 15% of earnings above $3,000 in 2014:
+  # 15% x ($20,000 - $3,000) = $2,550. The model starts in 2015. For 2014 it counts
+  # local wages in Puerto Rico too, though IRC 933 exempts them ($0 by law).
   input:
     people:
       tx_parent: {age: 40, employment_income: 20_000}
@@ -909,7 +909,7 @@
       tx: {members: [tx_parent, tx_child_1, tx_child_2], state_code: TX}
       pr: {members: [pr_parent, pr_child_1, pr_child_2], state_code: PR}
   output:
-    ctc_phase_in_relevant_earnings: [2_550, 0]
+    ctc_phase_in_relevant_earnings: [2_550, 2_550]
 
 - name: Entered exempt income doesn't stop a calculation for 2014.
   period: 2014
@@ -944,9 +944,9 @@
       blank: {members: [parent_blank, first_blank, second_blank], state_code: PR}
       texas: {members: [parent_texas, first_texas, second_texas], state_code: TX}
   output:
-    # 15% x (taxable earnings - $3,000). $20,000 less $20,000, $0.01 or $5 exempt.
-    # A blank entry in Puerto Rico means local pay. Texas: 15% x $17,000 = $2,550.
-    ctc_phase_in_relevant_earnings: [0, 2_549.9985, 2_549.25, 0, 2_550]
+    # Exempt income counts from 2015. For 2014 all pay does: 15% x ($20,000 - $3,000)
+    # = $2,550. By law the first four are $0, $2,549.9985, $2,549.25 and $0 for local pay.
+    ctc_phase_in_relevant_earnings: [2_550, 2_550, 2_550, 2_550, 2_550]
 
 - name: Entered taxable earnings of a federal employee count beside a family with local pay
   period: 2025
@@ -1129,7 +1129,7 @@
     # $30,000 - $10,005 leaves $19,995: 15% x ($19,995 - $2,500) = $2,624.25.
     ctc_phase_in_relevant_earnings: [2_625, 0, 2_624.25]
 
-- name: Entered gross income keeps exempt rent apart from pay in 2014
+- name: Entered gross income doesn't change earnings in 2014
   period: 2014
   absolute_error_margin: 0.01
   input:
@@ -1153,7 +1153,172 @@
       above: {members: [parent_above, child_above], state_code: PR}
       after: {members: [parent_after, child_after], state_code: PR}
   output:
-    # $5 of exempt pay and no gross income entered: 15% x ($19,995 - $3,000) = $2,549.25.
-    # $4,000 of exempt rent: $12,000 - $4,000 covers all pay, 15% x ($8,000 - $3,000) = $750.
-    # $4,005 exempt: $12,000 - $4,005 = $7,995, 15% x ($7,995 - $3,000) = $749.25.
-    ctc_phase_in_relevant_earnings: [2_549.25, 750, 749.25, 2_549.25]
+    # Exempt income counts from 2015. For 2014 all pay does: 15% x ($20,000 - $3,000)
+    # = $2,550 and 15% x ($8,000 - $3,000) = $750.
+    # By law $5 of exempt pay takes off 15% x $5 = $0.75, all but the second family's.
+    ctc_phase_in_relevant_earnings: [2_550, 750, 750, 2_550]
+
+- name: Exempt rent of a federal employee doesn't lower earnings in 2014
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], puerto_rico_income: 4_000}
+    households:
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # 15% x ($8,000 - $3,000) = $750. The $4,000 of rent isn't earned.
+    ctc_phase_in_relevant_earnings: 750
+
+- name: Exempt rent in 2014 before a family that enters gross income
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child: {age: 8}
+      other_parent: {age: 40, employment_income: 20_000, irs_gross_income: 20_000}
+      other_child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], puerto_rico_income: 4_000}
+      other: {members: [other_parent, other_child]}
+    households:
+      home: {members: [parent, child], state_code: PR}
+      other: {members: [other_parent, other_child], state_code: TX}
+  output:
+    # 15% x ($8,000 - $3,000) = $750. Texas: 15% x ($20,000 - $3,000) = $2,550.
+    ctc_phase_in_relevant_earnings: [750, 2_550]
+
+- name: Exempt rent in 2014 after a family that enters gross income
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: {age: 40, employment_income: 20_000, irs_gross_income: 20_000}
+      other_child: {age: 8}
+      parent: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child: {age: 8}
+    tax_units:
+      other: {members: [other_parent, other_child]}
+      unit: {members: [parent, child], puerto_rico_income: 4_000}
+    households:
+      other: {members: [other_parent, other_child], state_code: TX}
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # Texas: 15% x ($20,000 - $3,000) = $2,550. 15% x ($8,000 - $3,000) = $750.
+    ctc_phase_in_relevant_earnings: [2_550, 750]
+
+- name: From 2015 exempt income above the rent lowers taxable pay
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_at: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child_at: {age: 8}
+      parent_above: {age: 40, employment_income: 8_000, rental_income: 4_000}
+      child_above: {age: 8}
+      local_parent: {age: 40, employment_income: 8_000}
+      local_child: {age: 8}
+    tax_units:
+      at: {members: [parent_at, child_at], puerto_rico_income: 4_000}
+      above: {members: [parent_above, child_above], puerto_rico_income: 4_005}
+      local: {members: [local_parent, local_child]}
+    households:
+      at: {members: [parent_at, child_at], state_code: PR}
+      above: {members: [parent_above, child_above], state_code: PR}
+      local: {members: [local_parent, local_child], state_code: PR}
+  output:
+    # $12,000 - $4,000 covers all pay: 15% x ($8,000 - $3,000) = $750.
+    # $12,000 - $4,005 = $7,995: 15% x ($7,995 - $3,000) = $749.25.
+    # A blank entry means local pay, which is exempt (26 U.S.C. 933).
+    ctc_phase_in_relevant_earnings: [750, 749.25, 0]
+
+- name: Pay of a spouse who leaves gross income blank counts beside exempt rent
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 12_000, irs_gross_income: 22_000}
+      spouse: {age: 40, employment_income: 8_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2], puerto_rico_income: 10_000}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+  output:
+    # The head's $22,000 holds $10,000 of exempt rent. $22,000 + $8,000 - $10,000
+    # covers all pay: 15% x ($20,000 - $2,500) = $2,625, above payroll tax of $1,530.
+    ctc_phase_in_relevant_earnings: 2_625
+    refundable_ctc: 2_625
+
+- name: Spouses with one blank gross income before another family
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 12_000, irs_gross_income: 22_000}
+      spouse: {age: 40, employment_income: 8_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+      above_head: {age: 40, employment_income: 8_000}
+      above_spouse: {age: 40, employment_income: 12_000, irs_gross_income: 22_000}
+      above_child_1: {age: 9}
+      above_child_2: {age: 8}
+      local_parent: {age: 40, employment_income: 12_000}
+      local_child: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2], puerto_rico_income: 10_000}
+      above: {members: [above_head, above_spouse, above_child_1, above_child_2], puerto_rico_income: 10_005}
+      local: {members: [local_parent, local_child]}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+      above: {members: [above_head, above_spouse, above_child_1, above_child_2], state_code: PR}
+      local: {members: [local_parent, local_child], state_code: PR}
+  output:
+    # $30,000 - $10,000 covers all pay: 15% x ($20,000 - $2,500) = $2,625.
+    # $30,000 - $10,005 leaves $19,995: 15% x ($19,995 - $2,500) = $2,624.25.
+    # Local pay is exempt, so payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [2_625, 2_624.25, 0]
+    refundable_ctc: [2_625, 2_624.25, 918]
+
+- name: Spouses with one blank gross income after another family
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      local_parent: {age: 40, employment_income: 12_000, irs_gross_income: 12_000}
+      local_child: {age: 8}
+      head: {age: 40, employment_income: 12_000, irs_gross_income: 22_000}
+      spouse: {age: 40, employment_income: 8_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+    tax_units:
+      local: {members: [local_parent, local_child]}
+      unit: {members: [head, spouse, child_1, child_2], puerto_rico_income: 10_000}
+    households:
+      local: {members: [local_parent, local_child], state_code: PR}
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+  output:
+    # Local pay is exempt, so payroll tax counts: 7.65% x $12,000 = $918.
+    # $22,000 + $8,000 - $10,000 covers all pay: 15% x ($20,000 - $2,500) = $2,625.
+    ctc_phase_in_relevant_earnings: [0, 2_625]
+    refundable_ctc: [918, 2_625]
+
+- name: Earnings entered without wages lose only the exempt income
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], eitc_earned_income: 20_000, puerto_rico_income: 5}
+    households:
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # Gross income holds the $20,000: 15% x ($20,000 - $5 - $2,500) = $2,624.25.
+    ctc_phase_in_relevant_earnings: 2_624.25

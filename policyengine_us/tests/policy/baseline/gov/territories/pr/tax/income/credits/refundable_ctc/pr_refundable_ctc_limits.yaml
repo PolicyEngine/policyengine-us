@@ -563,3 +563,87 @@
     # Local pay owes no federal tax either: $3,442.50 stops at 2 x $1,700.
     # Federal pay only: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
     pr_refundable_ctc: [3_400, 1_350]
+
+- name: Entered taxable earnings below all pay leave the payroll refund whole
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 65_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+    tax_units:
+      unit: {members: [parent, child_1, child_2], actc_earned_income: 5_000}
+    households:
+      home: {members: [parent, child_1, child_2], state_code: PR}
+  output:
+    # $5,000 of federal pay and $60,000 of local pay owe no federal tax. Payroll tax of
+    # 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
+    pr_refundable_ctc: 3_400
+
+- name: Entered taxable earnings before a family that enters EITC earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mixed_parent: {age: 40, employment_income: 65_000}
+      mixed_child_1: {age: 9}
+      mixed_child_2: {age: 8}
+      lower_parent: {age: 40, employment_income: 45_000}
+      lower_child_1: {age: 9}
+      lower_child_2: {age: 8}
+      federal_head: {age: 40, employment_income: 40_000}
+      federal_spouse: {age: 40}
+      federal_child: {age: 8}
+      carer: {age: 40, employment_income: 50_000, qualified_medicaid_waiver_payments: 10_000}
+      carer_spouse: {age: 40}
+      carer_child: {age: 8}
+      other_parent: {age: 40, employment_income: 12_000}
+      other_child: {age: 8}
+    tax_units:
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], actc_earned_income: 5_000}
+      lower: {members: [lower_parent, lower_child_1, lower_child_2], actc_earned_income: 5_000}
+      federal: {members: [federal_head, federal_spouse, federal_child], actc_earned_income: 40_000}
+      carer: {members: [carer, carer_spouse, carer_child], actc_earned_income: 40_000}
+      other: {members: [other_parent, other_child], eitc_earned_income: 12_000}
+    households:
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], state_code: PR}
+      lower: {members: [lower_parent, lower_child_1, lower_child_2], state_code: PR}
+      federal: {members: [federal_head, federal_spouse, federal_child], state_code: PR}
+      carer: {members: [carer, carer_spouse, carer_child], state_code: PR}
+      other: {members: [other_parent, other_child], state_code: PR}
+  output:
+    # $5,000 of federal pay beside local pay owes no federal tax. Payroll tax of
+    # 7.65% x $65,000 = $4,972.50 or 7.65% x $45,000 = $3,442.50 stops at 2 x $1,700.
+    # Federal pay only: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
+    # The same with $10,000 of Medicaid waiver pay, which is excluded from gross income
+    # and, without an election, from line 18a.
+    # Other family: payroll tax of 7.65% x $12,000 = $918.
+    pr_refundable_ctc: [3_400, 3_400, 1_350, 1_350, 918]
+
+- name: Entered taxable earnings after a family that enters EITC earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other_parent: {age: 40, employment_income: 12_000}
+      other_child: {age: 8}
+      mixed_parent: {age: 40, employment_income: 65_000}
+      mixed_child_1: {age: 9}
+      mixed_child_2: {age: 8}
+      federal_head: {age: 40, employment_income: 40_000}
+      federal_spouse: {age: 40}
+      federal_child: {age: 8}
+    tax_units:
+      other: {members: [other_parent, other_child], eitc_earned_income: 12_000}
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], actc_earned_income: 5_000}
+      federal: {members: [federal_head, federal_spouse, federal_child], actc_earned_income: 40_000}
+    households:
+      other: {members: [other_parent, other_child], state_code: PR}
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], state_code: PR}
+      federal: {members: [federal_head, federal_spouse, federal_child], state_code: PR}
+  output:
+    # Other family: payroll tax of 7.65% x $12,000 = $918.
+    # Local pay owes no federal tax: 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
+    # Federal pay only: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
+    pr_refundable_ctc: [918, 3_400, 1_350]

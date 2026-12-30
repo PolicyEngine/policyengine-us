@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.earned_income.eitc_earned_income import (
+    earned_income_before_medicaid_waiver_exclusion,
+)
 
 
 class pr_refundable_ctc(Variable):
@@ -54,10 +57,14 @@ class pr_refundable_ctc(Variable):
         taxed = tax_unit("puerto_rico_income", period) > 0
         if has_input_for_period(tax_unit.simulation, "actc_earned_income", period):
             # An entered line 18a that covers all pay leaves none exempt. Filers
-            # may round it to whole dollars.
+            # may round it to whole dollars. Work out the pay here, because
+            # eitc_earned_income is zero beside another family that enters it.
             line_18a = tax_unit("actc_earned_income", period)
-            pay = np.floor(tax_unit("eitc_earned_income", period))
-            taxed = taxed | ((line_18a > 0) & (line_18a >= pay))
+            pay = earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
+            pay = pay - tax_unit_non_dep_sum(
+                "actc_excluded_medicaid_waiver_payments", tax_unit, period
+            )
+            taxed = taxed | ((line_18a > 0) & (line_18a >= np.floor(pay)))
         unused = max_(0, ctc - tax_unit("ctc_limiting_tax_liability", period))
         limit = where(taxed, min_(maximum, unused), maximum)
         payroll = where(eligible, min_(reduced_ss_tax, limit), 0)
