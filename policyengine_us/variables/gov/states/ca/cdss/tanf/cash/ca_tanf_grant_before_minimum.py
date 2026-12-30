@@ -75,6 +75,7 @@ class ca_tanf_grant_before_minimum(Variable):
     definition_period = MONTH
     defined_for = "ca_tanf_eligible"
     reference = (
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=55",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
         "https://www.cdss.ca.gov/Portals/9/Regs/Man/EAS/12EAS.docx",
         "https://cdss.ca.gov/portals/9/Additional-Resources/Letters-and-Notices/ACLs/2026/26-66.pdf#page=3",
@@ -116,12 +117,28 @@ class ca_tanf_grant_before_minimum(Variable):
         prorated_fraction = np.zeros_like(au_size, dtype=float)
         mask = au_size != 0
         prorated_fraction[mask] = eligible_members[mask] / au_size[mask]
-        # The immigration proration applies to the MAP and income only. The
-        # pregnancy special need already counts only eligible pregnant AU
-        # members, and MPP 44-315.33-.38 add it in full to the MAP before
-        # income is deducted (WIC 11450(a)(1); MPP 44-315.46).
+        # Keep the share of MAP and income when the aided count is -1 or
+        # the family MAP was supplied directly. The special need already
+        # counts only eligible pregnant members (MPP 44-315.46).
         maximum_aid = prorated_fraction * maximum_payment + pregnancy_special_need
         benefit = max_(maximum_aid - prorated_fraction * countable_income, 0)
         # Cap the benefit at the MAP plus special needs for the AU
         # (MPP 44-315.38) so negative income cannot inflate it.
-        return min_(benefit, maximum_aid)
+        grant = min_(benefit, maximum_aid)
+        aided = spm_unit("ca_tanf_mixed_status_aided_members", year)
+        if not np.any(aided >= 0) or is_set_directly(
+            spm_unit, year, "ca_tanf_maximum_payment"
+        ):
+            return grant
+
+        # MPP 44-315.35-.38 and 44-133.54, Example 2: compare the family's
+        # MAP less income with the aided members' MAP, adding the special
+        # need to both amounts.
+        family_maximum = monthly_maximum_payment(spm_unit, period, parameters)
+        own_maximum = monthly_maximum_payment(spm_unit, period, parameters, aided)
+        lesser = min_(
+            family_maximum + pregnancy_special_need - countable_income,
+            own_maximum + pregnancy_special_need,
+        )
+        lesser = where(aided > 0, max_(lesser, 0), 0)
+        return where(aided >= 0, lesser, grant)
