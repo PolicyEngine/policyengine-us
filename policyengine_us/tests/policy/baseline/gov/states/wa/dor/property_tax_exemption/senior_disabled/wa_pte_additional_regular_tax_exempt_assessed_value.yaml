@@ -682,9 +682,8 @@
   output:
     wa_pte_reported_tier: [0, 1]
     wa_pte_additional_regular_tax_exempt_assessed_value: [0, 120_000]
-    # RCW 84.36.381(3)(a)(i) tests disability retirement at filing.
-    # For 2025 collection, the 2024 benefits were $0 and $12,000 respectively.
-    wa_pte_categorical_eligible: [false, true]
+    # The bill estimate keeps reading the collection year's benefits.
+    wa_pte_categorical_eligible: [true, false]
 
 - name: An entered disability retirement is used as entered and the veteran facts are still inferred.
   period: 2025

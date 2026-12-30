@@ -10,14 +10,11 @@ class wa_pte_retired_due_to_disability(Variable):
         "reason of a disability as defined in RCW 84.36.383 (42 U.S.C. "
         "423(d)(1)(A): unable to engage in any substantial gainful activity "
         "because of a medically determinable impairment expected to result in "
-        "death or to last at least 12 months). Enter retirement status to "
-        "override the estimate based on Social Security disability benefits. "
-        "Enter both years, including zero, if benefits began or ended between "
-        "the filing and collection years. The bill estimate uses collection-year "
-        "benefits unless anyone in the simulation reports filing-year benefits. "
-        "Then a blank filing year counts as zero for everyone else. For example, "
-        "a King County owner reporting only collection-year benefits may get "
-        "$3,600 alone but $0 alongside a family reporting the filing year."
+        "death or to last at least 12 months). By default a person receiving "
+        "Social Security disability insurance benefits qualifies: an award is "
+        "the Social Security Administration's finding of disability under that "
+        "same definition. Set this to override the default, for example for a "
+        "person disabled under the definition who receives no award."
     )
     definition_period = YEAR
     reference = (
@@ -30,13 +27,4 @@ class wa_pte_retired_due_to_disability(Variable):
     )
 
     def formula(person, period, parameters):
-        benefits = person("social_security_disability", period)
-        simulation = person.simulation
-        # Initial SSDI entries are exposed through the reported source.
-        # Later overrides are inputs on the public benefit itself.
-        reported = simulation.get_holder("social_security_disability_reported")
-        if has_input_for_period(
-            simulation, "social_security_disability", period.last_year
-        ) or period.last_year in reported.get_input_periods(simulation.branch_name):
-            benefits = person("social_security_disability", period.last_year)
-        return benefits > 0
+        return person("social_security_disability", period) > 0

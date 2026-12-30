@@ -955,34 +955,18 @@
     wa_senior_disabled_property_tax_exemption: [3_600, 3_600, 0, 0]
     wa_pte_additional_regular_tax_exempt_assessed_value: [300_000, 300_000, 0, 0]
 
-- name: Disability retirement beginning after filing does not qualify for collection in 2024.
-  period: 2024
-  input:
-    state_code: WA
-    county: KING_COUNTY_WA
-    age: 45
-    social_security_disability:
-      2023: 0
-      2024: 12_000
-    real_estate_taxes: 5_000
-    assessed_property_value: 500_000
-    adjusted_gross_income: 25_000
-  output:
-    # No 2023 disability award and age 44 at filing, so no exemption.
-    wa_senior_disabled_property_tax_exemption: 0
-
-- name: A filing-year report for one family makes another family's blank count as zero.
+- name: One family's benefits for the filing year leave another family's exemption alone.
   period: 2024
   input:
     people:
-      former_recipient:
+      both_years:
         age: 45
         social_security_disability:
           2023: 12_000
-          2024: 0
+          2024: 12_000
         real_estate_taxes: 5_000
         assessed_property_value: 500_000
-      collection_only:
+      one_year:
         age: 45
         social_security_disability:
           2024: 12_000
@@ -990,53 +974,55 @@
         assessed_property_value: 500_000
     families:
       first:
-        members: [former_recipient]
+        members: [both_years]
       second:
-        members: [collection_only]
+        members: [one_year]
     tax_units:
       first:
-        members: [former_recipient]
+        members: [both_years]
         adjusted_gross_income: 25_000
       second:
-        members: [collection_only]
+        members: [one_year]
         adjusted_gross_income: 25_000
     households:
       first:
-        members: [former_recipient]
+        members: [both_years]
         state_code: WA
         county: KING_COUNTY_WA
       second:
-        members: [collection_only]
+        members: [one_year]
         state_code: WA
         county: KING_COUNTY_WA
   output:
-    # Filing-year SSDI qualifies the first owner for 1,500 + 0.60 * 3,500.
-    # The second owner's missing 2023 entry is indistinguishable from zero.
-    wa_senior_disabled_property_tax_exemption: [3_600, 0]
+    # $1,500 + 60% of $3,500 for each owner.
+    wa_senior_disabled_property_tax_exemption: [3_600, 3_600]
 
-- name: The collection-only family qualifies when calculated alone.
+- name: An owner retired because of a disability at filing gets relief without benefits.
+  period: 2024
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 45
+    social_security_disability: 0
+    wa_pte_retired_due_to_disability: true
+    real_estate_taxes: 5_000
+    assessed_property_value: 500_000
+    adjusted_gross_income: 25_000
+  output:
+    # $1,500 + 60% of $3,500.
+    wa_senior_disabled_property_tax_exemption: 3_600
+
+- name: An owner who retired after filing gets no relief in the first year of benefits.
   period: 2024
   input:
     state_code: WA
     county: KING_COUNTY_WA
     age: 45
     social_security_disability: 12_000
+    wa_pte_retired_due_to_disability: false
     real_estate_taxes: 5_000
     assessed_property_value: 500_000
     adjusted_gross_income: 25_000
   output:
-    # With no 2023 entries, 2024 SSDI qualifies the owner for 1,500 + 0.60 * 3,500.
-    wa_senior_disabled_property_tax_exemption: 3_600
-
-- name: No disability benefits reported for either year.
-  period: 2024
-  input:
-    state_code: WA
-    county: KING_COUNTY_WA
-    age: 45
-    real_estate_taxes: 5_000
-    assessed_property_value: 500_000
-    adjusted_gross_income: 25_000
-  output:
-    # No senior or disability eligibility, so the entire bill remains payable.
+    # RCW 84.36.381(3)(a)(i) tests retirement at the time of filing.
     wa_senior_disabled_property_tax_exemption: 0

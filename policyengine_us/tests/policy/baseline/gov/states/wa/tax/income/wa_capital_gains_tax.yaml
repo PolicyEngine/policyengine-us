@@ -414,3 +414,42 @@
   output:
     # (1,000,000 - 290,000 - 116,000) * 7%.
     wa_capital_gains_tax: 41_580
+
+- name: Spouses on separate returns share a deduction and an unrelated filer keeps a whole one.
+  period: 2026
+  input:
+    people:
+      a:
+        age: 45
+        long_term_capital_gains: 500_000
+      b:
+        age: 44
+        long_term_capital_gains: 500_000
+      c:
+        age: 46
+        long_term_capital_gains: 500_000
+    marital_units:
+      spouses:
+        members: [a, b]
+      single:
+        members: [c]
+    tax_units:
+      a:
+        members: [a]
+        filing_status: SEPARATE
+      b:
+        members: [b]
+        filing_status: SEPARATE
+      c:
+        members: [c]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [a, b]
+        state_code: WA
+      other:
+        members: [c]
+        state_code: WA
+  output:
+    # 7% of 500,000 - 145,000 for each spouse, and of 500,000 - 290,000 for the other filer.
+    wa_capital_gains_tax: [24_850, 24_850, 14_700]
