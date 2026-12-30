@@ -54,4 +54,6 @@ class ga_liheap_income(Variable):
         # Roomer/boarder expense allowances, mortgage-sale contracts and stipends
         # lack scoped handling. Cash contributions use financial_assistance;
         # gifts and lottery winnings follow the detailed manual (see sources).
-        return adult_income + interest + household_income
+        annual = adult_income + interest + household_income
+        recent = spm_unit("liheap_recent_monthly_income", period)
+        return where(recent >= 0, recent * MONTHS_IN_YEAR, annual)

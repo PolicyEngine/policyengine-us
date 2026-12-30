@@ -29,7 +29,9 @@ class la_liheap_matrix_amount(Variable):
         income = spm_unit("la_liheap_countable_income", period)
         # NOTE: the formula also runs for ineligible units, whose energy cost can
         # be negative; the floor keeps their burden band inside the matrix.
-        energy_cost = max_(spm_unit("la_liheap_energy_cost", period), 0)
+        annual = max_(spm_unit("la_liheap_energy_cost", period), 0)
+        current = spm_unit("la_liheap_current_monthly_energy_cost", period)
+        energy_cost = where(current >= 0, current * MONTHS_IN_YEAR, annual)
         # Annual cost over annual income stands in for the application-month
         # bill over 30-day income. The energy cost includes the rental unit's
         # heating and cooling cost when the rent covers it.

@@ -184,3 +184,27 @@
     ga_liheap_cooling: 400
     ga_liheap: 710
     liheap: 1_110
+
+- name: Cooling credit excludes accounts starting at one thousand dollars.
+  period: 2026
+  input:
+    people:
+      a: {age: 30, employment_income_before_lsr: 12_000}
+      b: {age: 30, employment_income_before_lsr: 12_000}
+      c: {age: 30, employment_income_before_lsr: 24_000}
+      d: {age: 30, employment_income_before_lsr: 24_000}
+    spm_units:
+      below: {members: [a], pre_subsidy_electricity_expense: 1_800, ga_liheap_cooling_account_credit: 999.99}
+      limit: {members: [b], pre_subsidy_electricity_expense: 1_800, ga_liheap_cooling_account_credit: 1_000}
+      high: {members: [c], pre_subsidy_electricity_expense: 1_800, liheap_recent_monthly_income: 4_000}
+      low: {members: [d], pre_subsidy_electricity_expense: 1_800, liheap_recent_monthly_income: 0}
+    households:
+      below: {members: [a], state_code: GA}
+      limit: {members: [b], state_code: GA}
+      high: {members: [c], state_code: GA}
+      low: {members: [d], state_code: GA}
+  output:
+    # 12,000 and zero are Level I (500) unless credit reaches 1,000.
+    # 4,000 x 12 exceeds the 34,549 limit.
+    ga_liheap_income: [12_000, 12_000, 48_000, 0]
+    ga_liheap_cooling: [500, 0, 0, 500]

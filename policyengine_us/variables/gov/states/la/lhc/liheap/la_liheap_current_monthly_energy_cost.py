@@ -1,0 +1,16 @@
+from policyengine_us.model_api import *
+
+
+class la_liheap_current_monthly_energy_cost(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = YEAR
+    unit = USD
+    default_value = -1
+    label = "Current monthly total energy cost for the Louisiana LIHEAP matrix"
+    documentation = (
+        "Enter the current month's cost after any applicable utility allowance, "
+        "including energy costs in rent. Zero is a reported cost. Leave blank "
+        "to estimate the burden from annual costs."
+    )
+    reference = "https://www.lhc.la.gov/hubfs/Document%20Libraries/Energy%20Assistance/Louisiana%20LIHEAP%20Service%20Delivery%20Guide%20-%20FINAL%20-%20Effective%20April%201%2c%202026.pdf#page=48"

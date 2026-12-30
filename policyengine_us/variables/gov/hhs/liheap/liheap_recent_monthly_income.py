@@ -1,0 +1,20 @@
+from policyengine_us.model_api import *
+
+
+class liheap_recent_monthly_income(Variable):
+    value_type = float
+    entity = SPMUnit
+    definition_period = YEAR
+    unit = USD
+    default_value = -1
+    label = "Monthly countable household income for the LIHEAP application"
+    documentation = (
+        "Enter the monthly equivalent of recent income after state exclusions "
+        "and disregards for Arkansas, Georgia or Louisiana. Zero means no "
+        "countable income. Leave blank to estimate from annual income."
+    )
+    reference = (
+        "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=56",
+        "https://liheapch.acf.gov/docs/2025/manuals/GA_Manual_2025.pdf#page=62",
+        "https://www.lhc.la.gov/hubfs/Document%20Libraries/Energy%20Assistance/Louisiana%20LIHEAP%20Service%20Delivery%20Guide%20-%20FINAL%20-%20Effective%20April%201%2c%202026.pdf#page=34",
+    )

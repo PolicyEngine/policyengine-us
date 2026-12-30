@@ -36,7 +36,7 @@ class la_liheap_cooling_eligible(Variable):
         # an allowance that the model does not know, so it does not count alone.
         # Section 4.1 C.1 (page 46) compares the allowance with the bill of the
         # same utility, so other fuel bills do not help to pass. It exempts
-        # applicants aged 60 or older. The model does not know who applies, so
+        # applicants aged 60 or older. Without a unique applicant,
         # when a counted member is 60 or older and another adult is younger,
         # the bill does not count alone (issue 13431). An older member whose
         # immigration status is not eligible cannot give the exemption, so the
@@ -44,13 +44,17 @@ class la_liheap_cooling_eligible(Variable):
         p = parameters(period).gov.states.la.lhc.liheap
         person = spm_unit.members
         age = person("age", period)
-        older = spm_unit.any(
-            person("is_citizen_or_legal_immigrant", period) & (age >= p.elderly_age)
-        )
+        applicant = person("is_la_liheap_applicant", period)
+        identified = spm_unit.sum(applicant) == 1
+        older = person("is_citizen_or_legal_immigrant", period) & (age >= p.elderly_age)
         younger_adult = spm_unit.any(person("is_adult", period) & (age < p.elderly_age))
         bill = spm_unit("pre_subsidy_electricity_expense", period)
         allowance = spm_unit.household("hud_utility_allowance", period)
-        passes_allowance_test = where(older, ~younger_adult, allowance < bill)
+        passes_allowance_test = where(
+            identified,
+            spm_unit.any(applicant & older) | (allowance < bill),
+            where(spm_unit.any(older), ~younger_adult, allowance < bill),
+        )
         pays_electric_bill = (bill > 0) & (
             ~subsidized | ((allowance > 0) & passes_allowance_test)
         )

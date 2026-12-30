@@ -282,3 +282,62 @@
       household3: {members: [grandparent, grandchild], state_code: LA, hud_utility_allowance: 1_560}
   output:
     la_liheap_cooling: [0, 300, 300]
+
+- name: The named applicant controls the exemption in either adult order.
+  period: 2026
+  input:
+    people:
+      a: {age: 59, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      b: {age: 60}
+      c: {age: 60, is_la_liheap_applicant: true}
+      d: {age: 59, employment_income_before_lsr: 18_000}
+      e: {age: 35, employment_income_before_lsr: 18_000}
+      f: {age: 65, ssi: 0, is_la_liheap_applicant: true}
+      g: {age: 65, ssi: 0}
+      h: {age: 35, employment_income_before_lsr: 18_000, is_la_liheap_applicant: true}
+      i: {age: 35, employment_income_before_lsr: 18_000}
+      j: {age: 65, ssi: 0}
+    spm_units:
+      first: {members: [a, b], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: false}
+      second: {members: [c, d], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: false}
+      third: {members: [e, f], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: true}
+      fourth: {members: [g, h], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: true}
+      fifth: {members: [i, j], receives_housing_assistance: true, pre_subsidy_electricity_expense: 1_800, has_cooling_expense: false}
+    households:
+      first: {members: [a, b], state_code: LA, hud_utility_allowance: 1_800}
+      second: {members: [c, d], state_code: LA, hud_utility_allowance: 1_800}
+      third: {members: [e, f], state_code: LA, hud_utility_allowance: 2_100}
+      fourth: {members: [g, h], state_code: LA, hud_utility_allowance: 2_100}
+      fifth: {members: [i, j], state_code: LA, hud_utility_allowance: 2_100}
+  output:
+    # Under 60 subtract 1,800 or 2,100. Exempt applicants retain the full
+    # bill, 1,800 / 18,000 = 10%, paying 350 + 100. Unknown stays bill-only.
+    la_liheap_energy_cost: [0, 1_800, 1_800, -300, 1_800]
+    la_liheap_cooling: [0, 450, 450, 0, 0]
+
+- name: Application income and current costs override annual estimates independently.
+  period: 2026
+  input:
+    people:
+      a: {age: 30, employment_income_before_lsr: 24_000}
+      b: {age: 30, employment_income_before_lsr: 12_000}
+      c: {age: 30, employment_income_before_lsr: 12_000}
+      d: {age: 30, employment_income_before_lsr: 12_000}
+      e: {age: 30, employment_income_before_lsr: 12_000}
+    spm_units:
+      high: {members: [a], pre_subsidy_electricity_expense: 1_800, liheap_recent_monthly_income: 4_000}
+      low: {members: [b], pre_subsidy_electricity_expense: 3_600, la_liheap_current_monthly_energy_cost: 60}
+      free: {members: [c], pre_subsidy_electricity_expense: 3_600, la_liheap_current_monthly_energy_cost: 0}
+      ordinary: {members: [d], pre_subsidy_electricity_expense: 3_600}
+      unpaid: {members: [e], pre_subsidy_electricity_expense: 600, liheap_recent_monthly_income: 0}
+    households:
+      high: {members: [a], state_code: LA}
+      low: {members: [b], state_code: LA}
+      free: {members: [c], state_code: LA}
+      ordinary: {members: [d], state_code: LA}
+      unpaid: {members: [e], state_code: LA}
+  output:
+    # 48,000 exceeds 30,618. Burdens of 6%, 0%, 30% and no income
+    # respectively select the bottom, bottom, top and top bands.
+    la_liheap_countable_income: [48_000, 12_000, 12_000, 12_000, 0]
+    la_liheap_cooling: [0, 200, 200, 650, 650]
