@@ -16,7 +16,9 @@ def _heap_disability(person, period):
     simulation = person.simulation
     flag = "is_permanently_and_totally_disabled"
     marker = "oh_liheap_disability_defaulted"
-    inputs = simulation.get_holder(flag).get_input_periods(simulation.branch_name)
+    holder = simulation.get_holder(flag)
+    inputs = holder.get_input_periods(simulation.branch_name)
+    replacements = getattr(holder, "_ltss_set_inputs", ())
     result = person("is_disabled", period)
     situation = getattr(simulation, "situation_input", None) or getattr(
         simulation, "_ltss_builder_input", None
@@ -33,18 +35,21 @@ def _heap_disability(person, period):
             break
         answers = person(flag, source)
         supplied = np.ones(person.count, dtype=bool)
-        if records and person.count % len(records) == 0:
+        # A replacement supplies every row even when its values match the
+        # original array. Only infer omissions for unreplaced periods.
+        replaced = (simulation.branch_name, source) in replacements
+        if not replaced and records and person.count % len(records) == 0:
             original = [
                 _answer_in_period(record.get(flag), source, default)
                 for record in records.values()
             ]
-            # Axes repeat the people. Direct arrays and replacement arrays
-            # supply every row unless the client marks a default explicitly.
+            # Axes repeat the original people in order.
             repeats = person.count // len(records)
             if any(value is not None for value in original) and np.array_equal(
                 answers, np.tile(np.asarray(original, dtype=bool), repeats)
             ):
                 supplied = np.tile([value is not None for value in original], repeats)
+        # A marked blank keeps the prior answer or proxy, even on replacement.
         if has_input_for_period(simulation, marker, source):
             supplied &= ~person(marker, source) | answers
         result = where(supplied, answers, result)
