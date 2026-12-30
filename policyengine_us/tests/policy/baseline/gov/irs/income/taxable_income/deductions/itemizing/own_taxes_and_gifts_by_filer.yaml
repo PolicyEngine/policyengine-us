@@ -1379,3 +1379,151 @@
   output:
     salt: [1000.0000, 0.0000]
     charitable_deduction: [40000.0000, 0.0000]
+
+# In each case the neighbor owes 1,655 + 12% x (70,000 - 21,900 - 16,550) - 2,000 = 3,441.
+# Main gives 17,168.50 + 24% x (170,000 - 40,000 - 100,525) = 24,242.50.
+# By law two parent credits reduce this to 23,242.50 (26 USC 24(h)(4)).
+- name: Single filer supports married parents
+  period: 2024
+  input: &single_payer
+    people: &supported_family
+      <<: *other
+      filer: &payer {age: 35, employment_income: 170000, real_estate_taxes: 5000, charitable_cash_donations: 35000}
+      spouse: &first_parent {age: 62, is_parent_of_filer_or_spouse: true}
+      relative: &second_parent {age: 60, is_parent_of_filer_or_spouse: true}
+    marital_units:
+      <<: *singles
+      filer: {members: [filer]}
+      parents: {members: [spouse, relative]}
+    tax_units:
+      unit: &single_return {<<: *couple, filing_status: SINGLE}
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [24242.5000, 3441.0000]
+
+# Main gives 17,168.50 + 24% x (130,000 - 100,525) = 24,242.50.
+# By law 24,242.50 - 2 x 500 = 23,242.50.
+- name: Separate filer supports married parents
+  period: 2024
+  input:
+    <<: *single_payer
+    tax_units:
+      unit: {<<: *single_return, filing_status: SEPARATE}
+      other: *parent
+  output:
+    income_tax: [24242.5000, 3441.0000]
+
+# Main gives 17,168.50 + 24% x (130,000 - 100,525) = 24,242.50.
+# By law 24,242.50 - 2 x 500 = 23,242.50 even when the payer is 17.
+- name: Single teen supports married parents
+  period: 2024
+  input:
+    <<: *single_payer
+    people:
+      <<: *supported_family
+      filer: {<<: *payer, age: 17}
+  output:
+    income_tax: [24242.5000, 3441.0000]
+
+# Entered roles identify both dependents so 24,242.50 - 2 x 500 = 23,242.50.
+- name: Single filer declares both married parents as dependents
+  period: 2024
+  input:
+    <<: *single_payer
+    people:
+      <<: *other
+      filer: {<<: *payer, tax_unit_role_input: HEAD}
+      spouse: {<<: *first_parent, tax_unit_role_input: DEPENDENT}
+      relative: {<<: *second_parent, tax_unit_role_input: DEPENDENT}
+  output:
+    income_tax: [23242.5000, 3441.0000]
+
+# No credit under 26 USC 152(c) and (e). Tax = 10,852 + 22% x (190,000 - 40,000 - 94,300).
+- name: Joint filers with a child of 16 claimed elsewhere
+  period: 2024
+  input: &claimed_elsewhere
+    <<: *together
+    people: &joint_family
+      <<: *other
+      filer: {age: 46, employment_income: 190000, real_estate_taxes: 2000, charitable_cash_donations: 38000}
+      spouse: {age: 43}
+      relative: &away {age: 16, claimed_as_dependent_on_another_return: true, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+  output:
+    income_tax: [23106.0000, 3441.0000]
+
+# At 18 the same exclusion gives 10,852 + 22% x (150,000 - 94,300) = 23,106.
+- name: Joint filers with a child of 18 claimed elsewhere
+  period: 2024
+  input:
+    <<: *claimed_elsewhere
+    people:
+      <<: *joint_family
+      relative: {<<: *away, age: 18}
+  output:
+    income_tax: [23106.0000, 3441.0000]
+
+# Main includes the child's pay, giving 23,106 + 22% x 1,000 = 23,326.
+# By law the child's pay belongs off the return and tax is 23,106.
+- name: Joint filers with a working child of 17 claimed elsewhere
+  period: 2024
+  input:
+    <<: *claimed_elsewhere
+    people:
+      <<: *joint_family
+      relative: {<<: *away, age: 17, employment_income: 1000}
+  output:
+    income_tax: [23326.0000, 3441.0000]
+
+# The supported parent qualifies under 26 USC 152(d), giving 23,106 - 500 = 22,606.
+- name: Joint filers support a parent of 71 without a dependent entry
+  period: 2024
+  input:
+    <<: *claimed_elsewhere
+    people:
+      <<: *joint_family
+      relative: {age: 71}
+  output:
+    income_tax: [22606.0000, 3441.0000]
+
+# Inferred JOINT gives 10,852 + 22% x (170,000 - 40,100 - 94,300) - 500 = 18,184.
+- name: Inferred joint filers keep the relative's credit beside another family
+  period: 2024
+  input:
+    <<: *together
+    tax_units:
+      unit: {members: [filer, spouse, relative], state_and_local_sales_or_income_tax: 0}
+      # Let both statuses calculate so the neighbor supplies no status default.
+      other: {members: [parent, child], state_and_local_sales_or_income_tax: 0}
+  output:
+    income_tax: [18184.0000, 3441.0000]
+
+# Main still gives 17,168.50 + 24% x (130,000 - 100,525) = 24,242.50, or 23,242.50 by law.
+- name: Single filer supports married parents with the neighbor first
+  period: 2024
+  input:
+    <<: *single_payer
+    tax_units:
+      other: *parent
+      unit: *single_return
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 24242.5000]
+
+# Reversing the families still gives 10,852 + 22% x (150,000 - 94,300) = 23,106.
+- name: Joint filers with a child of 16 claimed elsewhere with the neighbor first
+  period: 2024
+  input:
+    <<: *claimed_elsewhere
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 23106.0000]
