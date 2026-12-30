@@ -40,6 +40,7 @@ ROUNDING_INPUTS = {
     "student_loan_interest_ald_eligible": True,
     "is_tax_unit_head_or_spouse": True,
     "is_tax_unit_dependent": False,
+    "is_related_to_head_or_spouse": True,
     "is_tax_unit_head": True,
     "is_tax_unit_spouse": False,
     "filing_status": "SINGLE",
@@ -107,6 +108,8 @@ def test_tax_unit_deductions_are_ordered_unique_and_exclude_person_alds(
         def __call__(self, name, period):
             if name == "is_tax_unit_dependent":
                 return np.array([False])
+            if name in ("is_related_to_head_or_spouse", "is_tax_unit_head_or_spouse"):
+                return np.array([True])
             assert name == "irs_gross_income"
             return np.array([0], dtype=np.float32)
 
@@ -194,6 +197,8 @@ def test_person_deductions_are_summed_in_sorted_unique_order(reverse, empty):
         def __call__(self, name, period):
             if name == "is_tax_unit_dependent":
                 return np.array([False])
+            if name in ("is_related_to_head_or_spouse", "is_tax_unit_head_or_spouse"):
+                return np.array([True])
             return np.array([0], dtype=np.float32)
 
     module.above_the_line_deductions_person.formula(

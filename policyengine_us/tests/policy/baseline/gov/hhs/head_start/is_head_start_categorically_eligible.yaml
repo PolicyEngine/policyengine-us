@@ -367,3 +367,117 @@
     # The ineligible child keeps the default duration, with no benefit.
     is_head_start_categorically_eligible: [false, true]
     head_start_qualifying_months: [12, 6]
+
+- name: A withheld Reach Up grant qualifies a family without SNAP for Head Start
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 32
+        immigration_status: CITIZEN
+        taxable_pension_income: 7_332
+        pre_subsidy_rent: 3_696
+        ssi: 0
+      child: {age: 4, ssi: 0}
+    spm_units:
+      family:
+        members: [parent, child]
+        snap: 0
+        takes_up_tanf_if_eligible: true
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # ($942 + $308) x .496 - $611 = $9 withheld each month, 12 x $0 paid.
+    # Rule 2242(b)(1) preserves eligibility under 45 CFR 1302.12(c)(1)(ii).
+    tanf: 0
+    is_head_start_categorically_eligible: [true, true]
+
+- name: Reporting zero Reach Up with a calculated $420 grant does not qualify for Head Start
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 35
+        immigration_status: CITIZEN
+        taxable_pension_income: 2_400
+        pre_subsidy_rent: 3_696
+      child: {age: 4}
+    spm_units:
+      family:
+        members: [parent, child]
+        vt_reach_up: 0
+        takes_up_snap_if_eligible: false
+    households:
+      home: {members: [parent, child], state_code: VT, county: WASHINGTON_COUNTY_VT}
+  output:
+    # $620 - $200 exceeds the minimum in Rule 2242(b)(1).
+    is_head_start_categorically_eligible: [false, false]
+
+- name: Certified North Dakota TANF family with no cash grant
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, ssi: 0, medicaid_enrolled: false, miscellaneous_income: 8784}
+      child: {age: 3, ssi: 0, medicaid_enrolled: false}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        nd_tanf_certified_eligible: {2026-04: true}
+        takes_up_tanf_if_eligible: true
+        receives_tanf: {2026-04: false}
+        snap: 0
+        receives_snap: {2026-04: false}
+    households:
+      household: {members: [parent, child], state_code: ND}
+  output:
+    # $8,784 / 12 = $732 and $739 - $732 = $7, so annual cash is $0.
+    nd_tanf_eligible: {2026-04: true}
+    tanf: 0
+    # Documented eligibility qualifies the family even with a $0 payment.
+    is_head_start_categorically_eligible: [true, true]
+- name: A Kansas TANF family whose $9 payment is withheld in one month qualifies
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: {age: {2026: 30}}
+      child: {age: {2026: 4}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        takes_up_snap_if_eligible: {2026: false}
+        snap: {2026: 0}
+        # Eligible only in February: 309 - 300 = 9.
+        ks_tanf_eligible: {2026-01: false, 2026-02: true, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        ks_tanf_countable_income: {2026-02: 300}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # 42 U.S.C. 9840(a)(1)(B)(i): eligible for public assistance.
+    tanf: 0
+    is_head_start_categorically_eligible: [true, true]
+    head_start_qualifying_months: [12, 12]
+
+- name: A withheld Kansas TANF payment covers the year although SNAP starts in June
+  period: 2026
+  input:
+    people:
+      parent: {age: {2026: 30}, is_head_start_income_eligible: {2026: false}}
+      child: {age: {2026: 4}, is_head_start_income_eligible: {2026: false}}
+    spm_units:
+      unit:
+        members: [parent, child]
+        ks_tanf_eligible: {2026-01: false, 2026-02: true, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}
+        ks_tanf_countable_income: {2026-02: 300}
+        snap: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2026: KS}
+        county: {2026: ALLEN_COUNTY_KS}
+  output:
+    # SNAP alone would cover June through December, 7 months.
+    head_start_qualifying_months: [12, 12]

@@ -13,7 +13,10 @@ class wa_pte_claimant(Variable):
         "disability and veteran status, and wa_pte_owner_occupant describes that "
         "person's ownership and occupancy. If no one in the tax unit is entered, "
         "the claimant is the sole member, the head or a joint spouse. The bill "
-        "estimate does not read this input. An answer carries into later years "
+        "estimate uses a dependent claimant's income and medical costs in "
+        "place of the filers' amounts, but still tests the filers' ages. "
+        "If the head co-owns and occupies the home, enter their disposable "
+        "income in wa_pte_cotenant_disposable_income. An answer carries forward "
         "until one is entered for anyone in the same simulation."
     )
     definition_period = YEAR

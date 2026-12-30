@@ -141,7 +141,7 @@
         is_tax_unit_dependent: false
         is_disabled: false
         immigration_status_str: CITIZEN
-        employment_income_before_lsr: 5_136
+        employment_income_before_lsr: 5_149
       spouse:
         age: 28
         is_tax_unit_head: false
@@ -182,9 +182,12 @@
   output:
     spm_units:
       spm_unit:
-        # Income-cliff ineligible-side pin. Monthly earnings 5_136 / 12 = 428;
-        # applicant countable = (428 - 120) x 0.67 = 206.36 >= recognizable needs 206
-        # -> fails recognizable needs test (annual cliff is at ~5_129.55).
+        # Income-cliff ineligible-side pin. Part A of the recognizable needs test for
+        # applicants (TWH A-1341, A-1425.2; Form H1101 step 4) takes off the $120 work
+        # expense and 1/3 of the rest: (5_149 / 12 - 120) x 2/3 = 206.06 > recognizable
+        # needs 206 (C-111, the same before and from October 1, 2026) -> fails in all 12
+        # months. The annual cliff is (206 x 3/2 + 120) x 12 = 5_148, which leaves no
+        # unmet need.
         tx_tanf: 0.0
         tanf: 0.0
 - name: tanf_single_parent_two_children_zero_income_max_grant (federal)

@@ -304,6 +304,23 @@
     # 1,000 - 200 - 209 = 591, and 30% rounds up to 178. 785 - 178.
     snap: [577, 607]
 
+- name: One person's three amounts, each without its cents, add up to a whole number of dollars
+  # 35,172 / 12 = 2,931, 28,611.60 / 12 = 2,384.30 and 3,932.44 / 12 = 327.70. Ohio
+  # doesn't count interest, so its person has dividends instead.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    age: {2026: [68, 68, 68, 68]}
+    pension_income: {2026: [35_172, 35_172, 35_172, 35_172]}
+    social_security: {2026: [28_611.60, 28_611.60, 28_611.60, 28_611.60]}
+    interest_income: {2026: [3_932.44, 3_932.44, 3_932.44, 0]}
+    dividend_income: {2026: [0, 0, 0, 3_932.44]}
+    ssi: {2026-06: [0, 0, 0, 0]}
+    state_code: {2026: [IL, MD, MI, OH]}
+  output:
+    # 2,931 + 2,384 + 327
+    snap_unearned_income: [5_642, 5_642, 5_642, 5_642]
+
 # Only the child is eligible, so a third of each adult's income counts in the next
 # three cases (7 CFR 273.11(c)(2)(ii)). Illinois drops cents. SNAP is 298 less 30%
 # of net income, rounded up.
@@ -527,7 +544,7 @@
       2024-09: [0, 0, 0]
       2024-10: [0, 0, 0]
 
-- name: A higher CalWORKs grant from October can end a family's SNAP
+- name: SNAP stays zero on both sides of the October CalWORKs increase
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -547,14 +564,14 @@
     households:
       home: {members: [parent, child, grandparent], state_code: CA, county_str: FRESNO_COUNTY_CA}
   output:
-    # The grandparent gets SSI and its state supplement, $1,040.21 a month, and is not in
-    # the CalWORKs unit. The exempt MAP for two is $778, and $950 from October (ACL 22-60).
-    # ($1,743.33 - $550) x 50% = $596. $778 - $596 = $182, then $950 - $596 = $354.
+    # MPP 89-110.21: the grandparent's $1,040.21 SSI/SSP does not qualify the
+    # parent. Under MPP 44-315.316 and .34, ($20,920 / 12 - $600) / 2
+    # drops to $571 from June. Add $696 - $571 and then $850 - $571.
     snap_unearned_income:
-      2022-09: 1_222.21
-      2022-10: 1_394.21
-    # October: $1,743.33 x 80% + $1,394.21 - $193 = $2,596. 30% is $779, over the $740
-    # maximum for three. September: $2,440, and 30% is $732, over the $658 maximum.
+      2022-09: 1_165.21
+      2022-10: 1_319.21
+    # 30% of $2,383 and $2,521 rounds up to $715 and $757, exceeding
+    # the respective SNAP maxima of $658 and $740.
     snap:
       2022-09: 0
       2022-10: 0
@@ -641,3 +658,31 @@
     snap_unearned_income: 225
     # $306 - 30% of ($225 - $217), rounded up to $3.
     snap: 303
+
+- name: A lower nonexempt grant leaves a positive October SNAP allotment
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 18_000}
+      child: {age: 8}
+      grandparent: {age: 69}
+    spm_units:
+      family: {members: [parent, child, grandparent], is_tanf_enrolled: true}
+    tax_units:
+      parent_and_child: {members: [parent, child]}
+      grandparent: {members: [grandparent]}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      grandparent: {members: [grandparent]}
+    households:
+      home: {members: [parent, child, grandparent], state_code: CA, county_str: FRESNO_COUNTY_CA}
+  output:
+    # MPP 89-110.21 gives the ordinary MAP. Under MPP 44-315.316 and .34,
+    # ($1,500 - $550) / 2 = $475 falls to $450 in June with the $600 disregard.
+    # 5 x $221 + 4 x $246 + 3 x $400 = $3,289.
+    ca_tanf: 3_289
+    # 30% of $2,309 exceeds $658. From October, 30% of $2,447 rounds
+    # up to $735, leaving $5 and emergency aid up to $740 x 3 = $2,220.
+    snap: 2_220

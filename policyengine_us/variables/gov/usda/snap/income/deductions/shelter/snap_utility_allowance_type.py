@@ -1,6 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
+from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_energy_assistance_helpers import (
+    energy_assistance_could_count,
+    energy_assistance_counts,
+    has_complete_utility_inputs,
+)
 
 
 HEATING_COOLING_INPUTS = (
@@ -87,8 +92,10 @@ class snap_utility_allowance_type(Variable):
         "On a data file without any heating or cooling input, the model keeps "
         "the state's deemed standard allowance, unless a household's rent and "
         "bills show no heating or cooling cost of its own. For all others "
-        "the 2025 limit is switched off and repealing it there gives exactly "
-        "$0. That is not an estimate of its effect. To compare a reform with "
+        "the 2025 limit is switched off and repealing it there gives $0, which "
+        "is not an estimate of its effect. Kentucky's rule for energy assistance "
+        "above a yearly amount keeps the limit, so a repeal can still move "
+        "Kentucky households. To compare a reform with "
         "its baseline, set a heating or cooling input on both. The rent and "
         "bills count from the month in heat_and_eat_reads_rent_and_bills on, "
         "April 2026. That month is an approximation chosen here, not a date in "
@@ -107,8 +114,9 @@ class snap_utility_allowance_type(Variable):
         "has_heating_expense or has_cooling_expense. In Massachusetts and New "
         "York one bill for water, sewer, trash or cooking gas gives the limited "
         "allowance, so a household whose bill the file does not hold can lose "
-        "that too. Supply water_expense, sewage_expense, trash_expense or "
-        "gas_expense."
+        "that too. Supply water_expense, sewage_expense or trash_expense. For "
+        "cooking gas, supply gas_expense and set has_heating_expense to false, "
+        "because a gas bill alone keeps the standard allowance."
     )
     definition_period = MONTH
     reference = (
@@ -141,6 +149,14 @@ class snap_utility_allowance_type(Variable):
                     & shows_no_heating_or_cooling_cost(spm_unit, period)
                 )
             deemed_sua = always_sua & keeps_sua
+        # Some states also give the standard allowance to a household with more than
+        # $20 a year of energy assistance.
+        complete = has_complete_utility_inputs(spm_unit, period, p)
+        assisted_sua = (
+            complete
+            & energy_assistance_could_count(spm_unit, period, p)
+            & energy_assistance_counts(spm_unit, period)
+        )
         sua_is_defined = p.standard.active[region].astype(bool)
         lua_is_defined = lua.active[region].astype(bool)
         # Under 7 CFR 273.9(d)(6)(iii)(A)(3), including telephone in the LUA
@@ -148,15 +164,22 @@ class snap_utility_allowance_type(Variable):
         # not count toward the two-utility LUA qualification.
         lua_includes_phone = lua.includes_phone[region].astype(bool)
         has_phone = spm_unit("has_phone_expense", period)
-        lua_qualifying_bills = distinct_utility_bills - (
-            has_phone & ~lua_includes_phone
+        # Without a complete year, keep the previous count in every month.
+        has_water_and_sewage = (spm_unit("water_expense", period) > 0) & (
+            spm_unit("sewage_expense", period) > 0
+        )
+        counts_them_once = is_in(region, lua.water_and_sewage_count_once) & complete
+        lua_qualifying_bills = (
+            distinct_utility_bills
+            - (has_phone & ~lua_includes_phone)
+            - (has_water_and_sewage & counts_them_once)
         )
         one_bill = lua.one_bill[region].astype(bool)
         has_non_phone_bill = distinct_utility_bills > has_phone
         meets_lua_count = (lua_qualifying_bills >= 2) | (one_bill & has_non_phone_bill)
         return select(
             [
-                sua_is_defined & (has_heating_cooling | deemed_sua),
+                sua_is_defined & (has_heating_cooling | deemed_sua | assisted_sua),
                 lua_is_defined & meets_lua_count,
                 (distinct_utility_bills > 0) | has_heating_cooling,
             ],

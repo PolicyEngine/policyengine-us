@@ -10,12 +10,6 @@ metadata:
       href: https://pub.njleg.state.nj.us/Bills/2018/PL18/45_.HTM
     - title: P.L.2021, c.308, sections 1 and 2
       href: https://pub.njleg.state.nj.us/Bills/2020/PL21/308_.HTM
-    - title: 2018 NJ-1040 instructions, Worksheet J
-      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2018/1040i.pdf#page=38
-    - title: 2019 NJ-1040 instructions, Worksheet J
-      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2019/1040i.pdf#page=37
-    - title: 2020 NJ-1040 instructions, Worksheet J
-      href: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2020/1040i.pdf#page=36
     - title: Child and Dependent Care Credit
       href: https://www.nj.gov/treasury/taxation/depcarecred.shtml
     - title: 2022 Instructions for Form NJ-1040 (line 64)
@@ -31,46 +25,39 @@ metadata:
     - title: 2026 NJ-1040 Instructions (Line 64, Worksheet J)
       href: https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf#page=45
 brackets:
-  # 2015 is the first model year. New Jersey introduced the credit in 2018.
   - threshold:  
-      2015-01-01: -.inf
+      2018-01-01: -.inf
       2021-01-01: -.inf
     amount:
-      2015-01-01: 0
       2018-01-01: 0.5
       2021-01-01: 0.5
   - threshold:  
-      2015-01-01: 20_000
+      2018-01-01: 20_000
       2021-01-01: 30_000
     amount:
-      2015-01-01: 0
       2018-01-01: 0.4
       2021-01-01: 0.4
   - threshold:
-      2015-01-01: 30_000
+      2018-01-01: 30_000
       2021-01-01: 60_000
     amount:
-      2015-01-01: 0
       2018-01-01: 0.3
       2021-01-01: 0.3
   - threshold:
-      2015-01-01: 40_000
+      2018-01-01: 40_000
       2021-01-01: 90_000
     amount:
-      2015-01-01: 0
       2018-01-01: 0.2
       2021-01-01: 0.2
   - threshold:
-      2015-01-01: 50_000
+      2018-01-01: 50_000
       2021-01-01: 120_000
     amount:
-      2015-01-01: 0
       2018-01-01: 0.1
       2021-01-01: 0.1
   - threshold:
-      2015-01-01: 60_000
+      2018-01-01: 60_000
       2021-01-01: 150_000
     amount:
-      2015-01-01: 0
       2018-01-01: 0
       2021-01-01: 0

@@ -27,3 +27,203 @@
     state_code: IN
   output:
     in_withheld_income_tax: 0
+
+- name: No voluntary withholding on the deductible pension
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 60
+        employment_income: 60_000
+        home_mortgage_interest: 20_000
+        real_estate_taxes: 0
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 12_000}
+        taxable_federal_pension_income: {2024: 12_000}
+        in_civil_service_survivor_annuity: {2024: 12_000}
+    tax_units:
+      return:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [filer]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+        household_vehicles_value: 0
+  output:
+    # ($60,000 - $1,000) x 2.95%.
+    in_withheld_income_tax: 1_740.50
+    # AGI less mortgage interest, state withholding and $1,191.80 county tax.
+    taxable_income: 52_431.27
+
+- name: Voluntary withholding entered by the itemizer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 60
+        employment_income: 60_000
+        home_mortgage_interest: 20_000
+        real_estate_taxes: 0
+        is_surviving_spouse: true
+        taxable_public_pension_income: {2024: 12_000}
+        taxable_federal_pension_income: {2024: 12_000}
+        in_civil_service_survivor_annuity: {2024: 12_000}
+        in_withheld_income_tax: 2_193.73
+    tax_units:
+      return:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [filer]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+        household_vehicles_value: 0
+  output:
+    # The entry includes $453.23 on the pension.
+    in_withheld_income_tax: 2_193.73
+    # AGI less mortgage interest, state withholding and $1,191.80 county tax.
+    taxable_income: 51_978.04
+
+- name: An itemizer with only wages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 60
+        employment_income: 60_000
+        home_mortgage_interest: 20_000
+        real_estate_taxes: 0
+    tax_units:
+      return:
+        members: [filer]
+        filing_status: SINGLE
+    households:
+      home:
+        members: [filer]
+        state_code_str: IN
+        county_str: MARION_COUNTY_IN
+        household_vehicles_value: 0
+  output:
+    # ($60,000 - $1,000) x 2.95%.
+    in_withheld_income_tax: 1_740.50
+    # AGI less mortgage interest, state withholding and $1,191.80 county tax.
+    taxable_income: 37_067.70
+
+- name: A wage-only couple keeps both personal exemptions.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 40
+        employment_income: 60_000
+      spouse:
+        age: 39
+        employment_income: 40_000
+    tax_units:
+      joint:
+        members: [filer, spouse]
+    households:
+      home:
+        members: [filer, spouse]
+        state_code: IN
+  output:
+    in_withheld_income_tax: [1_740.50, 1_150.50]
+    in_civil_service_annuity_deduction: 0
+
+- name: A fully deductible pension leaves no income for estimated withholding.
+  period: 2026
+  input:
+    state_code: IN
+    age: 62
+    taxable_public_pension_income: 12_000
+    taxable_federal_pension_income: 12_000
+  output:
+    in_withheld_income_tax: 0
+
+- name: The 2016 estimate excludes a fully deductible pension.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 63
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 16_000
+    taxable_public_pension_income: 16_000
+  output:
+    in_civil_service_annuity_deduction: 16_000
+    # 3.3% x ($76,000 - $1,000 - $16,000).
+    in_withheld_income_tax: 1_947
+
+- name: Total Indiana withholding includes the voluntary WH-4P amount.
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 63
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 16_000
+    taxable_public_pension_income: 16_000
+    in_withheld_income_tax: 2_475
+  output:
+    in_civil_service_annuity_deduction: 16_000
+    # $1,947 on wages plus $528 withheld on the pension.
+    in_withheld_income_tax: 2_475
+
+- name: A widow under 62 reports that none of her pension was inherited.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 60
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 12_000
+    taxable_public_pension_income: 12_000
+    is_surviving_spouse: true
+    in_civil_service_survivor_annuity: 0
+  output:
+    in_civil_service_annuity_deduction: 0
+    # 2.95% x ($72,000 - $1,000).
+    in_withheld_income_tax: 2_094.50
+
+- name: A blank survivor amount preserves the inherited pension estimate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 60
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 12_000
+    taxable_public_pension_income: 12_000
+    is_surviving_spouse: true
+  output:
+    in_civil_service_annuity_deduction: 12_000
+    # 2.95% x ($72,000 - $1,000 - $12,000).
+    in_withheld_income_tax: 1_740.50
+
+- name: A survivor amount of minus one preserves the inherited pension estimate.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IN
+    age: 60
+    employment_income: 60_000
+    home_mortgage_interest: 20_000
+    taxable_federal_pension_income: 12_000
+    taxable_public_pension_income: 12_000
+    is_surviving_spouse: true
+    in_civil_service_survivor_annuity: -1
+  output:
+    in_civil_service_annuity_deduction: 12_000
+    # 2.95% x ($72,000 - $1,000 - $12,000).
+    in_withheld_income_tax: 1_740.50

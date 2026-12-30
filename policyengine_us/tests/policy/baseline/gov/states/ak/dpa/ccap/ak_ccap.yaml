@@ -1,0 +1,773 @@
+# 7 AAC 41.013 and CCAP manual §§4070-3 D, 4070-4 A.
+# Monthly award = lesser of the bill and authorized care, less the family copay.
+# Annual bills are $8,400 per child unless specified otherwise.
+# The state's schedules set the income limits and the copay, in whole dollars. 2022 cases:
+# https://health.alaska.gov/media/4heb442z/ccap-family-income-contributions-schedule-201908.pdf#page=1
+# 2024 to 2026 cases:
+# https://health.alaska.gov/media/okdlx2xm/alaska-fics.pdf#page=1
+# Case 6:
+# https://aws.state.ak.us/OnlinePublicNotices/Notices/Attachment.aspx?id=164624#page=3
+# Case 5 keeps the federal median: a certification from 2026 could still be running.
+- name: Case 1, Adult sibling no longer raises the income limit.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 60164.46}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 20, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    ak_ccap: 0
+
+- name: Case 2, Sibling aged 17 still counts.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 60164.46}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 17, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, true]
+    # 8% × $5,013.71 = $401.10, rounded to $401. $700 - $401.
+    ak_ccap: 299
+
+- name: Case 3, Jobless adult sibling leaves the family.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 36000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 20, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    # 6% × $3,000 = $180. $700 - $180.
+    ak_ccap: 520
+
+- name: Case 4, Adult sibling named by a baby still counts.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 36000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 20, person_id: 3, parent_1_id: 1, employment_income: 12000}
+      baby:
+        age: 1
+        person_id: 4
+        parent_1_id: 3
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other, baby]}
+    spm_units:
+      unit:
+        members: [parent, child, other, baby]
+        spm_unit_pre_subsidy_childcare_expenses: 16800
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other, baby], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, true, true]
+    # 6% × $4,000 = $240. $1,400 - $240.
+    ak_ccap: 1160
+
+- name: Case 5, Excluded adult pension and unrelated adult.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 36000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 20, person_id: 3, parent_1_id: 1, pension_income: 24000}
+      relative: {age: 60, person_id: 5}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+      third: {members: [relative]}
+    spm_units:
+      unit:
+        members: [parent, child, other, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other, relative], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false, false]
+    ak_ccap: 550
+
+- name: Case 6, Excluded wages don't raise the copay.
+  period: 2027-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 84000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 20, person_id: 3, parent_1_id: 1, employment_income: 1200}
+      relative: {age: 60, person_id: 5}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+      third: {members: [relative]}
+    spm_units:
+      unit:
+        members: [parent, child, other, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other, relative], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false, false]
+    # $7,000 is within the 2027 limit of $7,655. 7% × $7,000 = $490. $700 - $490.
+    ak_ccap: 210
+
+- name: Case 7, Excluded child support cannot reduce parent income.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 84000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 20, person_id: 3, parent_1_id: 1, employment_income: 24000, child_support_expense: 36000}
+      relative: {age: 60, person_id: 5}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+      third: {members: [relative]}
+    spm_units:
+      unit:
+        members: [parent, child, other, relative]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other, relative], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false, false]
+    ak_ccap: 0
+
+# The two cases below lie on either side of the limit for two people, $5,012 a month.
+- name: Case 8, Below the printed limit the parent pays nine percent.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 60000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 20, person_id: 3, parent_1_id: 1, employment_income: 24000}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    # 9% × $5,000 = $450. $700 - $450.
+    ak_ccap: 250
+
+- name: Case 9, Above the printed limit the parent gets no aid.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 66000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 20, person_id: 3, parent_1_id: 1, employment_income: 24000}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    # $5,500 is above $5,012.
+    ak_ccap: 0
+
+- name: Case 10, Common minor brings in both parents.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 36000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 40, person_id: 3, employment_income: 24000}
+      shared: {age: 15, person_id: 4, parent_1_id: 1, parent_2_id: 3}
+    tax_units:
+      first: {members: [parent, child, shared]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other, shared]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other, shared], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, true, true]
+    ak_ccap: 350
+
+- name: Case 11, Common adult brings in neither a parent nor another child.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 36000}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 40, person_id: 3, employment_income: 24000}
+      shared: {age: 19, person_id: 4, parent_1_id: 1, parent_2_id: 3}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+      third: {members: [shared]}
+    spm_units:
+      unit:
+        members: [parent, child, other, shared]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other, shared], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false, false]
+    # 7% × $3,000 = $210. $700 - $210.
+    ak_ccap: 490
+
+- name: Case 12, Own child count identifies the missing parent.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 32400}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 40, person_id: 3, employment_income: 48000, own_children_in_household: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, true]
+    ak_ccap: 0
+
+- name: Case 13, Blank own child count gives no evidence.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 32400}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 40, person_id: 3, employment_income: 48000}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    # 6% × $2,700 = $162. $700 - $162.
+    ak_ccap: 538
+
+- name: Case 14, One own child cannot account for two younger generations.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 32400}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 60, person_id: 3, employment_income: 48000, own_children_in_household: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    # 6% × $2,700 = $162. $700 - $162.
+    ak_ccap: 538
+
+- name: Case 15, Unresolved nonzero ID identifies an absent parent.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 32400}
+      child:
+        age: 4
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+        parent_2_id: 99
+      other: {age: 40, person_id: 3, employment_income: 48000, own_children_in_household: 1}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    # 6% × $2,700 = $162. $700 - $162.
+    ak_ccap: 538
+
+- name: Case 16, Inactive single daughter and baby form a separate family.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 40000}
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 18, person_id: 3, parent_1_id: 1}
+      baby:
+        age: 1
+        person_id: 4
+        parent_1_id: 3
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+    tax_units:
+      first: {members: [parent, child, other, baby]}
+    spm_units:
+      unit:
+        members: [parent, child, other, baby]
+        spm_unit_pre_subsidy_childcare_expenses: 7800
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other, baby], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, false, false]
+    # Only the school-age child receives care.
+    ak_ccap_benefit_per_child: [0, 650, 0, 0]
+    # 7% × $3,333.33 = $233.33, rounded to $233. $650 - $233.
+    ak_ccap: 417
+
+- name: Case 17, Working daughter remains a named parent.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 40000}
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 18, person_id: 3, parent_1_id: 1, employment_income: 12000}
+      baby:
+        age: 1
+        person_id: 4
+        parent_1_id: 3
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+    tax_units:
+      first: {members: [parent, child, other, baby]}
+    spm_units:
+      unit:
+        members: [parent, child, other, baby]
+        spm_unit_pre_subsidy_childcare_expenses: 7800
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child, other, baby], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, true, true]
+    # 6% × $4,333.33 = $260. $650 - $260.
+    ak_ccap: 390
+
+- name: Case 18, Federal activity fallback retains both generations.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 45, person_id: 1, employment_income: 40000}
+      child:
+        age: 10
+        person_id: 2
+        parent_1_id: 1
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+      other: {age: 18, person_id: 3, parent_1_id: 1}
+      baby:
+        age: 1
+        person_id: 4
+        parent_1_id: 3
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+    tax_units:
+      first: {members: [parent, child, other, baby]}
+    spm_units:
+      unit:
+        members: [parent, child, other, baby]
+        spm_unit_pre_subsidy_childcare_expenses: 7800
+        meets_ccdf_activity_test: true
+    households:
+      home: {members: [parent, child, other, baby], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true, true, true]
+    # 5% × $3,333.33 = $166.67, rounded to $167. $650 - $167.
+    ak_ccap: 483
+
+- name: Case 19, parent links and own-child counts stay in their own household.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1}
+      relative: {age: 40, person_id: 3}
+      adult: {age: 40, person_id: 4, own_children_in_household: 1}
+      preschooler: {age: 4, person_id: 5}
+      other: {age: 40, person_id: 6}
+    tax_units:
+      one: {members: [parent, child]}
+      two: {members: [relative]}
+      three: {members: [adult, preschooler]}
+      four: {members: [other]}
+    spm_units:
+      first: {members: [parent, child, relative]}
+      second: {members: [adult, preschooler, other]}
+    households:
+      first: {members: [parent, child, relative], state_code: AK}
+      second: {members: [adult, preschooler, other], state_code: AK}
+  output:
+    ak_ccap_family_member: [true, true, false, true, true, true]
+
+- name: Case 20, explicit default links and counts leave the whole unit included.
+  period: 2024-01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      child: {age: 4, person_id: 2, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      relative: {age: 40, person_id: 3, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+    spm_units:
+      unit: {members: [parent, child, relative]}
+    households:
+      home: {members: [parent, child, relative], state_code: AK}
+  output:
+    ak_ccap_family_member: [true, true, true]
+
+- name: Case 21, Ordinary working parent and preschooler without parent IDs.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 36000}
+      child:
+        age: 4
+        ak_ccap_provider_type: LICENSED_HOME
+        ak_ccap_care_schedule: FT_MONTH
+        immigration_status: CITIZEN
+    tax_units:
+      first: {members: [parent, child]}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [parent, child], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: [true, true]
+    # 7% × $3,000 = $210. $700 - $210.
+    ak_ccap: 490
+
+- name: Case 22, The aunt's only child already names her.
+  period: 2025
+  input:
+    people:
+      student: {age: 40, person_id: 1, is_full_time_student: true, own_children_in_household: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      relative: {age: 28, person_id: 3, own_children_in_household: 1}
+      teen: {age: 14, person_id: 4, parent_1_id: 3, parent_2_id: 99}
+    tax_units:
+      first: {members: [student, child]}
+      second: {members: [relative, teen]}
+    spm_units:
+      unit:
+        members: [student, child, relative, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 8_400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [student, child, relative, teen], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member:
+      2025-01: [true, true, false, false]
+    ak_ccap_parent_in_eligible_activity: {2025-01: true}
+    ak_ccap_copay: {2025-01: 0}
+    # 12 x ($700 - $0) for the student alone.
+    ak_ccap: {2025-01: 700}
+    ak_child_care_subsidies: 8400
+
+- name: Case 23, An unexplained second child identifies the inactive parent.
+  period: 2025
+  input:
+    people:
+      student: {age: 40, person_id: 1, is_full_time_student: true, own_children_in_household: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      relative: {age: 28, person_id: 3, own_children_in_household: 2}
+      teen: {age: 14, person_id: 4, parent_1_id: 3, parent_2_id: 99}
+    tax_units:
+      first: {members: [student, child]}
+      second: {members: [relative, teen]}
+    spm_units:
+      unit:
+        members: [student, child, relative, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 8_400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [student, child, relative, teen], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member:
+      2025-01: [true, true, true, true]
+    ak_ccap_parent_in_eligible_activity: {2025-01: false}
+    ak_ccap_copay: {2025-01: 0}
+    # Both parents must meet the activity test under §4070-3 D.
+    ak_ccap: {2025-01: 0}
+    ak_child_care_subsidies: 0
+
+- name: Case 24, The named child uses the other parent ID slot.
+  period: 2025
+  input:
+    people:
+      student: {age: 40, person_id: 1, is_full_time_student: true, own_children_in_household: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      relative: {age: 28, person_id: 3, own_children_in_household: 1}
+      teen: {age: 14, person_id: 4, parent_1_id: 99, parent_2_id: 3}
+    tax_units:
+      first: {members: [student, child]}
+      second: {members: [relative, teen]}
+    spm_units:
+      unit:
+        members: [student, child, relative, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 8_400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [student, child, relative, teen], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member:
+      2025-01: [true, true, false, false]
+    ak_ccap_parent_in_eligible_activity: {2025-01: true}
+    ak_ccap_copay: {2025-01: 0}
+    # 12 x ($700 - $0) for the student alone.
+    ak_ccap: {2025-01: 700}
+    ak_child_care_subsidies: 8400
+
+- name: Case 25, The preschooler directly names the inactive parent.
+  period: 2025
+  input:
+    people:
+      student: {age: 40, person_id: 1, is_full_time_student: true, own_children_in_household: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1, parent_2_id: 3, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      relative: {age: 28, person_id: 3, own_children_in_household: 1}
+      teen: {age: 14, person_id: 4, parent_1_id: 3, parent_2_id: 99}
+    tax_units:
+      first: {members: [student, child]}
+      second: {members: [relative, teen]}
+    spm_units:
+      unit:
+        members: [student, child, relative, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 8_400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [student, child, relative, teen], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member:
+      2025-01: [true, true, true, true]
+    ak_ccap_parent_in_eligible_activity: {2025-01: false}
+    ak_ccap_copay: {2025-01: 0}
+    # Both parents must meet the activity test under §4070-3 D.
+    ak_ccap: {2025-01: 0}
+    ak_child_care_subsidies: 0
+
+- name: Case 26, Child counts stay with their own household.
+  period: 2025
+  input:
+    people:
+      student: {age: 40, person_id: 1, is_full_time_student: true, own_children_in_household: 1}
+      child: {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      relative: {age: 28, person_id: 3, own_children_in_household: 1}
+      teen: {age: 14, person_id: 4, parent_1_id: 3, parent_2_id: 99}
+      student2: {age: 40, person_id: 5, is_full_time_student: true, own_children_in_household: 1}
+      child2: {age: 4, person_id: 6, parent_1_id: 5, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_HOME, ak_ccap_care_schedule: FT_MONTH}
+      relative2: {age: 28, person_id: 7, own_children_in_household: 2}
+      teen2: {age: 14, person_id: 8, parent_1_id: 7, parent_2_id: 99}
+    tax_units:
+      first: {members: [student, child]}
+      second: {members: [relative, teen]}
+      first2: {members: [student2, child2]}
+      second2: {members: [relative2, teen2]}
+    spm_units:
+      unit:
+        members: [student, child, relative, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 8_400
+        meets_ccdf_activity_test: false
+      unit2:
+        members: [student2, child2, relative2, teen2]
+        spm_unit_pre_subsidy_childcare_expenses: 8_400
+        meets_ccdf_activity_test: false
+    households:
+      home: {members: [student, child, relative, teen], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+      home2: {members: [student2, child2, relative2, teen2], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member:
+      2025-01: [true, true, false, false, true, true, true, true]
+    ak_ccap_parent_in_eligible_activity: {2025-01: [true, false]}
+    ak_ccap_copay: {2025-01: [0, 0]}
+    # 12 x ($700 - $0) for the student alone.
+    ak_ccap: {2025-01: [700, 0]}
+    ak_child_care_subsidies: [8400, 0]
