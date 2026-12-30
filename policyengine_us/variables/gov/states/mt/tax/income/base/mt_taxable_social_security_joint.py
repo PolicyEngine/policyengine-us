@@ -21,8 +21,8 @@ class mt_taxable_social_security_joint(Variable):
         # Joint filers run the Taxable Social Security Benefits Schedule once
         # in a single column, combining both spouses' lines 1-9 and applying
         # the joint base amounts once (Form 2, page 6). Only head and spouse
-        # benefits, tax-exempt interest, and subtractions belong on the
-        # spouses' return (IRS Pub 915, p. 5).
+        # benefits, tax-exempt interest, adjustments and subtractions belong on
+        # the spouses' return (IRS Pub 915, p. 5).
         # line 1 total net SS amount (floored at 0 after netting repayments; IRS Pub 915 p. 15)
         social_security = max_(
             0, tax_unit.sum(person("social_security", period) * head_or_spouse)
@@ -44,9 +44,9 @@ class mt_taxable_social_security_joint(Variable):
             + tax_exempt_interest_income
         )
         # line 7: Remove the student loans from the above the line deductions
-        ald_less_student_loan = add(
+        ald_less_student_loan = tax_unit_non_dep_add(
             tax_unit, period, ["mt_applicable_ald_deductions"]
-        ) - add(tax_unit, period, ["student_loan_interest_ald"])
+        ) - tax_unit_non_dep_add(tax_unit, period, ["student_loan_interest_ald"])
         # line 8: Montana subtractions + ald
         # Subtractions Schedule line 35 includes the partial pension, annuity,
         # and IRA income exemption (line 34) and uses the joint 529 tuition
