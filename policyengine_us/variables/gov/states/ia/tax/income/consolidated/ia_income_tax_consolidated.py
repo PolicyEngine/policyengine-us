@@ -28,11 +28,10 @@ class ia_income_tax_consolidated(Variable):
         separate, spouse = separate_filers(tax_unit, period)
         paired = spouse != np.arange(tax_unit.count)
         spouse_income = separate_filer_spouse_income(tax_unit, period, spouse)
-        reported = np.isfinite(spouse_income)
         # A spouse with no return in the model brings income but no regular tax.
         # Their share of the alternate tax follows the income ratio.
         income = tax_unit("ia_modified_income", period)
-        spouse_ratio = where(reported, spouse_income, 0) / where(income == 0, 1, income)
+        spouse_ratio = spouse_income / where(income == 0, 1, income)
         spouse_alt_tax = where(paired, alt_tax[spouse], alt_tax * spouse_ratio)
         spouse_reg_tax = where(paired, reg_tax[spouse], 0)
         combined_alt_tax = alt_tax + spouse_alt_tax
@@ -40,7 +39,6 @@ class ia_income_tax_consolidated(Variable):
         use_alternate = (
             alt_tax_eligible
             & alt_tax_eligible[spouse]
-            & reported
             & (combined_alt_tax > 0)
             & (combined_alt_tax < combined_reg_tax)
             # A spouse's loss can lift the filer's share above the couple's tax. No

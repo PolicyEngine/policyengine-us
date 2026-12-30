@@ -55,16 +55,16 @@ def separate_filer_carries_loss(tax_unit, period):
 
 
 def separate_filer_spouse_income(tax_unit, period, spouse):
-    """Return additional spouse income, infinite when unreported.
+    """Use the linked spouse's modified income or the amount entered for them.
 
     A spouse in this tax unit already contributes to its modified income.
     Adding zero leaves the unit with the full share of alternate tax.
     """
-    reported = tax_unit("ia_nonfiling_spouse_modified_income", period)
+    entered = tax_unit("ia_nonfiling_spouse_modified_income", period)
     return np.where(
         spouse != np.arange(tax_unit.count),
         tax_unit("ia_modified_income", period)[spouse],
-        np.where(tax_unit("tax_unit_married", period), 0, reported),
+        np.where(tax_unit("tax_unit_married", period), 0, entered),
     )
 
 

@@ -430,7 +430,7 @@
     ia_is_tax_exempt: true
     ia_income_tax_before_refundable_credits: 0
 
-- name: A separate filer without spouse income cannot establish the exemption
+- name: A separate filer under both limits is exempt with no spouse income entered
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -439,10 +439,10 @@
     filing_status: SEPARATE
     employment_income: 23_000
   output:
-    # $23,000 <= $24,000. The couple's income cannot be checked against $32,000.
-    ia_is_tax_exempt: false
-    # ($23,000 - $17,350) × 3.8% - $60 = $154.70.
-    ia_income_tax_before_refundable_credits: 154.70
+    # Iowa Code 422.5(3)(a). $23,000 < $24,000 and $23,000 + $0 < $32,000.
+    # The exemption makes tax zero.
+    ia_is_tax_exempt: true
+    ia_income_tax_before_refundable_credits: 0
 
 - name: A loss carry election bars both separate exemptions
   period: 2025

@@ -143,7 +143,7 @@
     # $121.63 - $60 of credits.
     ia_income_tax_before_refundable_credits: 61.63
 
-- name: A filer whose spouse's income isn't reported can't use the alternate tax
+- name: With no spouse income entered the credits cover the alternate tax
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -152,9 +152,10 @@
     filing_status: SEPARATE
     employment_income: 33_000
   output:
-    ia_alternate_tax_consolidated: 0
-    # ($33,000 - $17,350) × 3.8% = $594.70, less $60 of credits.
-    ia_income_tax_before_refundable_credits: 534.70
+    # Iowa Code 422.5(3)(b). ($33,000 + $0 - $32,000) × 4.3% = $43.
+    ia_alternate_tax_consolidated: 43
+    # The $60 of credits leave max($43 - $60, $0) = $0.
+    ia_income_tax_before_refundable_credits: 0
 
 - name: A filer pays regular tax when the couple's alternate tax is higher
   period: 2025

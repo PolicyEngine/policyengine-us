@@ -28,15 +28,12 @@ class ia_alternate_tax_consolidated(Variable):
         deduction = where(senior, p.deduction.elderly, p.deduction.nonelderly)
         individual_tax = max_(0, modified_income - deduction) * p.rate
 
-        # The instructions refuse a separate filer the alternate tax only when
-        # the spouse's income is not given (2025 IA 1040, page 12).
         spouse_income = separate_filer_spouse_income(tax_unit, period, spouse)
-        reported = np.isfinite(spouse_income)
-        combined_income = modified_income + where(reported, spouse_income, 0)
+        combined_income = modified_income + spouse_income
         combined_tax = max_(0, combined_income - deduction) * p.rate
         # Iowa Admin. Code r. 701-301.9 and 701-301.15 split the tax by each
         # spouse's share of combined income. Combined income exceeds the
         # deduction whenever there is tax to split. A loss can give a spouse a
         # negative share.
         share = modified_income / max_(1, combined_income)
-        return where(separate, where(reported, combined_tax * share, 0), individual_tax)
+        return where(separate, combined_tax * share, individual_tax)

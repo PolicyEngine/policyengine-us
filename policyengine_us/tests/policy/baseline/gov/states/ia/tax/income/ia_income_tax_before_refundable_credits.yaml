@@ -407,7 +407,7 @@
     ia_is_tax_exempt: [true, true, false, true, true, false]
     ia_alternate_tax_consolidated: [0, 0, 0.00043, 0, 0, 0.00043]
 
-- name: Reporting zero spouse income in one family leaves another family's disclosure missing
+- name: Entering spouse income for one family leaves the other family exempt
   period: 2025
   absolute_error_margin: 0.01
   input:
@@ -415,16 +415,17 @@
       reporter: {age: 66, employment_income: 23_000}
       other: {age: 66, employment_income: 23_000}
     tax_units:
-      reported: {members: [reporter], filing_status: SEPARATE, ia_nonfiling_spouse_modified_income: 0}
+      reported: {members: [reporter], filing_status: SEPARATE, ia_nonfiling_spouse_modified_income: 40_000}
       missing: {members: [other], filing_status: SEPARATE}
     households:
       first: {members: [reporter], state_code: IA}
       second: {members: [other], state_code: IA}
   output:
-    # $23,000 + $0 meets both limits. Without disclosure the other filer
-    # owes ($23,000 - $17,350) × 3.8% - $60 = $154.70.
-    ia_is_tax_exempt: [true, false]
-    ia_income_tax_before_refundable_credits: [0, 154.70]
+    # Iowa Code 422.5(3)(a). $23,000 + $40,000 > $32,000 for the first family.
+    # Regular tax less credits is ($23,000 - $17,350) × 3.8% - $60 = $154.70.
+    # The second owes $0 since $23,000 < $24,000 and $23,000 + $0 < $32,000.
+    ia_is_tax_exempt: [false, true]
+    ia_income_tax_before_refundable_credits: [154.70, 0]
 
 - name: An itemizing spouse's linked return supplies regular tax missing from income alone
   period: 2025
