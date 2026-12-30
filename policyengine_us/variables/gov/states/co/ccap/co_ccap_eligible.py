@@ -7,7 +7,7 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 CARE_CEILING_START = "2023-09"
 
 
-def decision_reported(spm_unit, name, month):
+def decision_reported(spm_unit, name, month, period):
     # Core stores a whole array when just one family enters a decision.
     # In a household situation, distinguish omitted rows from an explicit
     # denial (eligible defaults to false) or application (entry defaults to true).
@@ -18,17 +18,16 @@ def decision_reported(spm_unit, name, month):
         or {}
     )
     units = situation.get("spm_units", {})
-    if str(month) < CARE_CEILING_START or not units or spm_unit.count % len(units):
+    if str(period) < CARE_CEILING_START or not units or spm_unit.count % len(units):
         return spm_unit.filled_array(True)
     supplied = []
     for unit in units.values():
         dates = unit.get(name, {})
-        supplied.append(
-            not isinstance(dates, dict)
-            or str(month) in dates
-            or month.start.year in dates
-            or str(month.start.year) in dates
-        )
+        if isinstance(dates, dict):
+            keys = (str(month), month.start.year, str(month.start.year))
+            supplied.append(any(dates.get(key) is not None for key in keys))
+        else:
+            supplied.append(dates is not None)
     # A simulation can also supply a complete array directly.
     if not any(supplied):
         return spm_unit.filled_array(True)
@@ -85,7 +84,7 @@ class co_ccap_eligible(Variable):
         authorized_care = spm_unit.any(spm_unit.members(care, period))
         if period in reported[entry] and authorized_care.any():
             in_entry_process = where(
-                decision_reported(spm_unit, entry, period),
+                decision_reported(spm_unit, entry, period, period),
                 in_entry_process,
                 ~authorized_care,
             )
@@ -140,7 +139,7 @@ class co_ccap_eligible(Variable):
 
             entered = spm_unit.filled_array(False)
             if month in reported[authorization]:
-                entered = decision_reported(spm_unit, authorization, month)
+                entered = decision_reported(spm_unit, authorization, month, period)
                 authorized = spm_unit(authorization, month) > 0
                 income_closed = income_closed & ~authorized
                 has_decision = has_decision | authorized
@@ -157,7 +156,8 @@ class co_ccap_eligible(Variable):
                 continue
 
             in_entry = month in reported[entry] and (
-                spm_unit(entry, month) & decision_reported(spm_unit, entry, month)
+                spm_unit(entry, month)
+                & decision_reported(spm_unit, entry, month, period)
             )
             in_redetermination = month in reported[redetermination] and spm_unit(
                 redetermination, month
