@@ -1,1 +1,2 @@
 Treat spouses without a residence as individuals for SSI and exclude parental income and resource deeming for children without a residence.
+Allow either spouse to report months when SSI treats the spouses as living apart in any state.

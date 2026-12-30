@@ -85,10 +85,14 @@ def _ssi_spouses_separated(person, period):
     neither an eligible spouse nor a member of the other's household
     (20 CFR 416.1801(c)).
     """
-    barred = person("ssi_public_institution_exclusion_applies", period)
+    separate = person("ssi_public_institution_exclusion_applies", period) | person(
+        "ssi_household_separation_applies", period
+    )
     spouse = person("ssi_co_resident_spouse_index", period.this_year)
-    spouse_barred = (spouse >= 0) & barred[np.maximum(spouse, 0)]
-    return person("pa_ssp_personal_care_separation", period) | barred | spouse_barred
+    spouse_separate = (spouse >= 0) & separate[np.maximum(spouse, 0)]
+    return (
+        person("pa_ssp_personal_care_separation", period) | separate | spouse_separate
+    )
 
 
 def _ssi_monthly_joint_claim(person, period):

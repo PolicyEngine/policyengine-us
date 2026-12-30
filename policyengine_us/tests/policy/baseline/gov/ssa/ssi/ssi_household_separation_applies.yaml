@@ -1,0 +1,53 @@
+- name: Effective separation on either spouse separates only their SSI budget
+  period: 2026
+  input:
+    people:
+      resident: {age: 70, is_in_residential_care_facility: true, ssi_household_separation_applies: true}
+      home: {age: 70, social_security_retirement: 23856}
+      first: {age: 70, is_in_residential_care_facility: true, social_security_retirement: 18000}
+      second: {age: 70, is_in_residential_care_facility: true, social_security_retirement: 3600, ssi_household_separation_applies: true}
+      pa: {age: 70, pa_ssp_care_home: PERSONAL_CARE}
+      spouse: {age: 70, social_security_retirement: 23856}
+      together: {age: 70}
+      partner: {age: 70}
+    marital_units:
+      a: {members: [resident, home]}
+      b: {members: [first, second]}
+      c: {members: [pa, spouse]}
+      d: {members: [together, partner]}
+    tax_units:
+      a: {members: [resident, home]}
+      b: {members: [first, second]}
+      c: {members: [pa, spouse]}
+      d: {members: [together, partner]}
+    households:
+      a: {members: [resident, home], state_code: TX}
+      b: {members: [first, second], state_code: TX}
+      c: {members: [pa, spouse], state_code: PA}
+      d: {members: [together, partner], state_code: TX}
+  output:
+    # Individuals get 12 x 994 or 12 x (994 - 300 + 20), with zero
+    # above 1014 monthly. Together each gets 12 x 1491 / 2.
+    ssi: [11928, 0, 0, 8568, 11928, 0, 8946, 8946]
+
+- name: Temporary stay, move, effective separation and reunion
+  period: 2026
+  input:
+    people:
+      claimant: {age: 70}
+      spouse:
+        age: 60
+        bank_account_assets: 3001
+        is_in_residential_care_facility: {2026-01: true, 2026-03: true, 2026-04: true}
+        ssi_household_separation_applies: {2026-04: true}
+    marital_units:
+      pair: {members: [claimant, spouse]}
+    households:
+      home: {members: [claimant, spouse], state_code: TX}
+  output:
+    # 3001 > 3000 except when separated. Only April pays 994.
+    ssi:
+      2026-01: [0, 0]
+      2026-03: [0, 0]
+      2026-04: [994, 0]
+      2026-05: [0, 0]
