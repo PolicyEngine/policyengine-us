@@ -2,6 +2,65 @@
   period: 2024
   input:
     state_code: VA
+    taxable_interest_income: 5_000
     us_govt_interest_person: 5_000
   output:
     va_subtractions: 5_000
+
+# Each return subtracts min(reported, taxable) less the federal exclusion.
+- name: Virginia counts only government interest remaining in federal AGI
+  period: 2025
+  input:
+    people:
+      full:
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+      partial:
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+        us_bonds_for_higher_ed: 2_000
+      excluded:
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+        us_bonds_for_higher_ed: 5_000
+      capped:
+        taxable_interest_income: 3_000
+        us_govt_interest_person: 5_000
+      unsupported:
+        us_govt_interest_person: 5_000
+    tax_units:
+      a:
+        members: [full]
+      b:
+        members: [partial]
+      c:
+        members: [excluded]
+      d:
+        members: [capped]
+      e:
+        members: [unsupported]
+    household:
+      state_code: VA
+  output:
+    va_subtractions: [5_000, 3_000, 0, 3_000, 0]
+    federal_us_govt_interest: [5_000, 3_000, 0, 3_000, 0]
+
+# The spouse retains 5,000 - 2,000. The head keeps all 1,000.
+- name: Virginia assigns the education exclusion to the spouse who claimed it
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        taxable_interest_income: 1_000
+        us_govt_interest_person: 1_000
+      spouse:
+        age: 40
+        taxable_interest_income: 5_000
+        us_govt_interest_person: 5_000
+        us_bonds_for_higher_ed: 2_000
+    household:
+      state_code: VA
+  output:
+    va_subtractions_person: [1_000, 3_000]
+    va_subtractions: 4_000

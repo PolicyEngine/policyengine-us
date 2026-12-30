@@ -3,7 +3,7 @@ description: Virginia subtracts these sources from federal adjusted gross income
 # total (va_subtractions) and the per-spouse split (va_subtractions_person).
 values:
   2021-01-01:
-    - us_govt_interest_person
+    - federal_us_govt_interest_person
     - va_military_basic_pay_subtraction_person # Special instructions for members of the military
     - va_disability_income_subtraction_person # Certification Number 5
     - railroad_benefits # Certification Number 22
