@@ -31,7 +31,11 @@ class co_ccap_child_activity_eligible(Variable):
         "months were worked. Care also continues between a seasonal worker's "
         "seasons and through at least 13 weeks of job search (8 CCR 1403-1 "
         "3.111(G)(3)(a), 3.112(C)(1)). The county verifies earnings against "
-        "hours. Without reported hours, the model takes earnings as work. "
+        "hours. The model takes yearly earnings as work if hours or "
+        "weeks_worked aren't entered, or if a person has both a job and a "
+        "business, because one figure for weekly hours doesn't say how they "
+        "divide. Enter weeks_worked, or the hours and pay of each kind of "
+        "work for the month, to test the minimum wage. "
         "If a child's parent IDs are missing or name only one parent, "
         "own_children_in_household can show who a parent is."
     )
@@ -67,8 +71,7 @@ class co_ccap_child_activity_eligible(Variable):
             & meets_wage_floor(profit, business_hours, minimum_wage)
         )
 
-        # Annual records stand in for streams without monthly hours. Combined
-        # annual hours are an upper bound on each stream's hours.
+        # Annual records stand in for streams without monthly hours.
         earnings = np.sum(
             [
                 max_(person(source, year), 0)
@@ -81,10 +84,18 @@ class co_ccap_child_activity_eligible(Variable):
             ],
             axis=0,
         )
-        weeks = person("weeks_worked", year)
-        weeks_at_work = where(weeks > 0, min_(weeks, WEEKS_IN_YEAR), WEEKS_IN_YEAR)
+        # Without weeks, low pay for a year points to work in part of it. One
+        # figure for the hours of a job and a business doesn't say how they
+        # divide. Either way the hours of this pay are unknown, so take zero.
+        job = (person("employment_income", year) > 0) | (work_hours > 0)
+        business = business_hours > 0
+        for source in p.states.co.ccap.activity.earned_income_sources:
+            if source != "employment_income":
+                business = business | (person(source, year) != 0)
+        weeks = min_(person("weeks_worked", year), WEEKS_IN_YEAR)
+        weeks = where(job & business, 0, weeks)
         # Pre-response hours avoid a circular labor-supply dependency.
-        annual_hours = person("weekly_hours_worked_before_lsr", year) * weeks_at_work
+        annual_hours = person("weekly_hours_worked_before_lsr", year) * weeks
         annual_work = meets_wage_floor(earnings, annual_hours, minimum_wage)
         works = verified_work | annual_work
 

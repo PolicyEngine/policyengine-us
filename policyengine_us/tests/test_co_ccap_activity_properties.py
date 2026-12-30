@@ -4,7 +4,8 @@
 activity, and (D) and (E) say which households qualify.
 
 1. Work with annual inputs requires earnings at or above the federal minimum
-   wage for any reported hours (3.111(G)(1)(b) and (G)(2)(d)).
+   wage for any reported hours and weeks of one kind of work
+   (3.111(G)(1)(b) and (G)(2)(d)).
    Reported college, secondary school and technical enrollment can qualify
    (3.111(G)(4)). Without the exempt paths,
    a household qualifies when a caretaker is in an activity and every other
@@ -13,9 +14,9 @@ activity, and (D) and (E) say which households qualify.
    co_ccap_subsidy are both zero without it.
 3. Raising a caretaker's earnings never removes eligibility while hours stay the
    same.
-4. An adult who files separately, claims no eligible child, isn't named by the
-   child's parent ids and isn't married to a named parent doesn't change the
-   answer, whatever that adult earns.
+4. An adult who files separately, claims no eligible child, reports no child
+   of their own, isn't named by the child's parent ids and isn't married to
+   a named parent doesn't change the answer, whatever that adult earns.
 5. When the child's parent ids name both parents, tax filing doesn't change the
    answer (3.111(D)(2)).
 6. Child welfare and stabilization waivers and other approved monthly activities
@@ -39,7 +40,6 @@ from policyengine_us.variables.gov.states.co.ccap.co_ccap_child_activity_eligibl
 YEAR = 2026
 MONTH = "2026-01"
 MINIMUM_WAGE = 7.25
-WEEKS_IN_YEAR = 52
 
 caretakers = st.fixed_dictionaries(
     {
@@ -130,10 +130,11 @@ def activity_eligible(simulation):
 
 
 def in_activity(caretaker):
-    # Like the model, this divides all earnings by all hours: the inputs hold one
-    # figure for weekly hours, so a job and a business can't be timed apart.
+    # Without weeks, or with a job and a business in one figure for weekly
+    # hours, the inputs show no hourly rate, so positive earnings count.
     earnings = max(caretaker["wages"], 0) + max(caretaker["business"], 0)
-    weeks = caretaker["weeks"] or WEEKS_IN_YEAR
+    job_and_business = caretaker["wages"] > 0 and caretaker["business"] != 0
+    weeks = 0 if job_and_business else caretaker["weeks"]
     floor = MINIMUM_WAGE * caretaker["hours"] * weeks
     studies = any(
         caretaker.get(flag, False)

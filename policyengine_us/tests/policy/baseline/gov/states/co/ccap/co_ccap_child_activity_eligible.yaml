@@ -117,7 +117,7 @@
     # 40 x 26 = 1,040 hours x $7.25 = $7,540 <= $10,000
     co_ccap_eligible_children: 1
 
-- name: Case 6, with no weeks reported, usual hours run the full year, so the same $10,000 fails.
+- name: Case 6, with no weeks reported, $10,000 counts as pay for part of the year.
   period: 2026-01
   input:
     people:
@@ -138,7 +138,8 @@
         members: [parent, child]
         state_code: CO
   output:
-    co_ccap_eligible_children: 0
+    # $10,000 / (40 x $7.25) = 34.48, so the pay can belong to 34 weeks at the minimum wage or more.
+    co_ccap_eligible_children: 1
 
 - name: Case 7, self-employment income above the floor meets 3.111(G)(2).
   period: 2026-01
@@ -1998,3 +1999,266 @@
       kid: *activity_child
   # Reversing the families reverses which one receives $9,600 / 12.
   output: {co_ccap_subsidy: [0.0000, 800.0000]}
+
+- name: Annual pay 1, wages without weeks
+  period: 2026-01
+  input: &annual_home
+    people:
+      parent: &annual_job {age: 30, weekly_hours_worked_before_lsr: 40, employment_income: 10_400}
+      child: *activity_child
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: *activity_single
+    households: *activity_denver
+  # No weeks establish a rate. $7,200 / 12 - floor($866.67 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 2, wages for half a year
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_job, weeks_worked: 26}
+      child: *activity_child
+  # $10,400 exceeds 40 x 26 x $7.25 = $7,540. $600 - $8 = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 3, wages for a full year
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_full_job {<<: *annual_job, weeks_worked: 52}
+      child: *activity_child
+  # $10,400 falls below 40 x 52 x $7.25 = $15,080.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 4, business without weeks
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_business {age: 30, weekly_hours_worked_before_lsr: 40, self_employment_income: 10_400}
+      child: *activity_child
+  # Positive profit with no weeks. $600 - floor($866.67 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 5, business for a full year
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_full_business {<<: *annual_business, weeks_worked: 52}
+      child: *activity_child
+  # $10,400 falls below 40 x 52 x $7.25 = $15,080.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 6, less than one week's wages without weeks
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_job, employment_income: 289.99}
+      child: *activity_child
+  # No known hours for the year. $600 - floor($289.99 / 12 x 1%) = $600.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 600.0000}
+
+- name: Annual pay 7, one cent below the weekly floor
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_week {<<: *annual_job, employment_income: 289.99, weeks_worked: 1}
+      child: *activity_child
+  # $289.99 falls short of 40 x $7.25 = $290.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 8, exactly the weekly floor
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_week, employment_income: 290}
+      child: *activity_child
+  # $290 = 40 x $7.25. $600 - floor($290 / 12 x 1%) = $600.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 600.0000}
+
+- name: Annual pay 9, wages and a business loss share hours
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &annual_loss {<<: *annual_full_job, employment_income: 12_000, self_employment_income: -1_200}
+      child: *activity_child
+  # Job hours unknown. $600 - ($12,000 - $1,200) / 12 x 1% = $591.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 591.0000}
+
+- name: Annual pay 10, only the loss is verified monthly
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: &monthly_loss {<<: *annual_loss, co_ccap_business_hours: 130, co_ccap_business_profit: -100}
+      child: *activity_child
+  # The job can pay $12,000 / (2,080 - 130 x 12) = $23.08. $600 - $9 = $591.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 591.0000}
+
+- name: Annual pay 11, verified job qualifies beside a loss
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *monthly_loss, co_ccap_work_hours: 43.33, co_ccap_work_wages: 1_000}
+      child: *activity_child
+  # $1,000 exceeds 43.33 x $7.25 = $314.14. $600 - $9 = $591.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 591.0000}
+
+- name: Annual pay 12, neither verified activity qualifies
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent:
+        <<: *monthly_loss
+        co_ccap_work_hours: 151.67
+        co_ccap_work_wages: 1_000
+        co_ccap_business_hours: 21.67
+      child: *activity_child
+  # $1,000 falls below 151.67 x $7.25 = $1,099.61 and the business loses $100.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 13, only the lower paying business is verified
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent:
+        <<: *annual_full_job
+        employment_income: 9_000
+        self_employment_income: 1_200
+        co_ccap_business_hours: 100
+        co_ccap_business_profit: 100
+      child: *activity_child
+  # $100 / 100 fails but wages count. $600 - floor($850 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 14, only the lower paying job is verified
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent:
+        <<: *annual_full_business
+        employment_income: 1_200
+        self_employment_income: 9_000
+        co_ccap_work_hours: 100
+        co_ccap_work_wages: 100
+      child: *activity_child
+  # $100 / 100 fails but profit counts. $600 - floor($850 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay 15, passive partnership share leaves job hours intact
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_full_job, partnership_income: 1_200}
+      child: *activity_child
+  # Only the job counts. $10,400 < 2,080 x $7.25 = $15,080.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 16, a loss alone without weeks
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_business, self_employment_income: -1_200}
+      child: *activity_child
+  # A loss of $1,200 leaves $0 of positive earnings.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay 17, zero monthly job hours override wages
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_job, co_ccap_work_hours: 0}
+      child: *activity_child
+  # Zero hours in January exclude the $10,400 annual wages for this month.
+  output: {co_ccap_eligible_children: 0, co_ccap_subsidy: 0.0000}
+
+- name: Annual pay one cent above the weekly floor
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_week, employment_income: 290.01}
+      child: *activity_child
+  # $290.01 exceeds 40 x $7.25. $600 - floor($290.01 / 12 x 1%) = $600.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 600.0000}
+
+- name: Annual pay with explicit defaults for both people
+  period: 2026-01
+  input:
+    <<: *annual_home
+    people:
+      parent: {<<: *annual_job, weeks_worked: 0, self_employment_income: 0}
+      child: {<<: *activity_child, weeks_worked: 0, self_employment_income: 0}
+  # Zero weeks leave the wage rate unknown. $600 - floor($866.67 x 1%) = $592.
+  output: {co_ccap_eligible_children: 1, co_ccap_subsidy: 592.0000}
+
+- name: Annual pay isolation, missing weeks first
+  period: 2026-01
+  input: &annual_neighbors
+    people:
+      first: *annual_job
+      child_a: *activity_child
+      second: *annual_full_job
+      child_b: *activity_child
+    spm_units:
+      a: {members: [first, child_a], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      b: {members: [second, child_b], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units:
+      a: {members: [first, child_a]}
+      b: {members: [second, child_b]}
+    households:
+      a: {members: [first, child_a], state_code: CO, county: DENVER_COUNTY_CO}
+      b: {members: [second, child_b], state_code: CO, county: DENVER_COUNTY_CO}
+  # Only the second job fails the $15,080 floor. The first gets $600 - $8.
+  output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [592.0000, 0.0000]}
+
+- name: Annual pay isolation, missing weeks second
+  period: 2026-01
+  input:
+    <<: *annual_neighbors
+    people:
+      first: *annual_full_job
+      child_a: *activity_child
+      second: *annual_job
+      child_b: *activity_child
+  # Only the first job fails the $15,080 floor. The second gets $600 - $8.
+  output: {co_ccap_eligible_children: [0, 1], co_ccap_subsidy: [0.0000, 592.0000]}
+
+- name: Annual pay isolation, combined hours first
+  period: 2026-01
+  input:
+    <<: *annual_neighbors
+    people:
+      first: *annual_loss
+      child_a: *activity_child
+      second: *annual_full_business
+      child_b: *activity_child
+  # Wages qualify for $600 - $9. The separate business earns less than $15,080.
+  output: {co_ccap_eligible_children: [1, 0], co_ccap_subsidy: [591.0000, 0.0000]}
+
+- name: Annual pay isolation, combined hours second
+  period: 2026-01
+  input:
+    <<: *annual_neighbors
+    people:
+      first: *annual_full_business
+      child_a: *activity_child
+      second: *annual_loss
+      child_b: *activity_child
+  # The separate business earns less than $15,080. Wages qualify for $600 - $9.
+  output: {co_ccap_eligible_children: [0, 1], co_ccap_subsidy: [0.0000, 591.0000]}
