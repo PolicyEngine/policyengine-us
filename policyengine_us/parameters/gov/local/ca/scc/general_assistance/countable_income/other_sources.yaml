@@ -1,0 +1,23 @@
+description: Santa Clara County counts these additional cash receipts under General Assistance.
+values:
+  2025-01-01:
+    - military_retirement_income
+    - retirement_distributions
+    - farm_rent_income
+    - farm_operations_income
+    - partnership_s_corp_income
+    - estate_income
+    - capital_gains
+    - non_sch_d_capital_gains
+    - survivor_benefits
+    - strike_benefits
+    - financial_assistance
+    - gambling_winnings
+    - miscellaneous_income
+metadata:
+  unit: list
+  period: year
+  label: Santa Clara County General Assistance other countable income sources
+  reference:
+    - title: Santa Clara County General Assistance GA 201
+      href: https://stgenssa.sccgov.org/debs/program_handbooks/general_assistance/assets/01Policy/Policy.htm

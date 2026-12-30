@@ -33,10 +33,6 @@ class ca_sf_caap(Variable):
     #   - The Mandatory Direct Rent Payment routing (SEC. 20.7-33); we treat the
     #     full grant as received by the household.
     #   - The episodic housing supplement and +$50 cash payments (Div 94-14.1).
-    #   - California State Disability Insurance (DIB) benefits, which the manual
-    #     counts as income but which have no PolicyEngine variable (we do not
-    #     substitute social_security_disability, which is the federal SSDI
-    #     program, not state DIB).
     #   - Mid-month grant proration (Manual pp.495-497); we compute a full
     #     monthly grant.
 
@@ -70,4 +66,6 @@ class ca_sf_caap(Variable):
             floor,
             cash_grant,
         )
+        if period.start.year >= 2025:
+            grant = min_(grant, spm_unit("ca_sf_caap_separate_cases", period))
         return where(grant >= p.amount.minimum_payment, grant, 0)

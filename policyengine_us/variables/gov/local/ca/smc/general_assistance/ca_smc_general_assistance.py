@@ -21,4 +21,9 @@ class ca_smc_general_assistance(Variable):
         )
         per_person_income = where(n_eligible > 0, income / n_eligible, 0)
         per_person_benefit = max_(standard - max_(per_person_income, 0), 0)
-        return n_eligible * per_person_benefit
+        grant = n_eligible * per_person_benefit
+        if period.start.year >= 2025:
+            return min_(
+                grant, spm_unit("ca_smc_general_assistance_separate_cases", period)
+            )
+        return grant
