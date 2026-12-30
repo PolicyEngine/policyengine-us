@@ -117,17 +117,17 @@ class wa_pte_combined_disposable_income(Variable):
             ["dependent_adjusted_gross_income", "dependent_tax_exempt_social_security"],
             period,
         )
-        # AGI is zero for a partner who is off this return, and for everyone
-        # without an entry once another family enters one. Work it out then.
-        agi = annual_amount(person, "adjusted_gross_income_person", period)
-        own_agi = np.round(
-            own_gross_income(person, period, parameters), 2
-        ) - annual_amount(person, "above_the_line_deductions_person", period)
+        # Add up each partner's own sources. Stored AGI is zero for a partner
+        # who is off this return. Taxable benefits can include a resident's, so
+        # replace them with all of the partner's own benefits.
+        own_gross = own_gross_income(person, period, parameters) - person(
+            "taxable_social_security", period
+        )
         partner_income = (
             personal
-            + where(agi == 0, own_agi, agi)
+            + np.round(own_gross, 2)
             + annual_amount(person, "social_security", period)
-            - annual_amount(person, "taxable_social_security", period)
+            - annual_amount(person, "above_the_line_deductions_person", period)
         )
         if "loss_ald" in sources:
             dependent_income = dependent_income + dependent_losses(person, period, irs)

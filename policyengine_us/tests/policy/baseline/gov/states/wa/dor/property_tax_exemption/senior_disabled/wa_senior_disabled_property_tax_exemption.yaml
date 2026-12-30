@@ -1082,7 +1082,7 @@
     wa_pte_combined_disposable_income: [60000, 84000, 84000.01, 60000]
     wa_senior_disabled_property_tax_exemption: [5760, 2400, 0, 5760]
 
-- name: A partner's entered AGI replaces their wages and leaves other families' partners alone
+- name: A partner's entered AGI isn't added to their wages and leaves other families' partners alone
   period: 2026
   absolute_error_margin: 0.004
   input:
@@ -1179,3 +1179,186 @@
     # 68,000.16 + 2,000 + 13,999.84 is at the 84,000 limit. One more cent of interest is above it.
     wa_pte_combined_disposable_income: [84000, 84000.01]
     wa_senior_disabled_property_tax_exemption: [2400, 0]
+
+- name: A partner's Social Security counts once when their AGI is entered
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      d1: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      p1: {age: 63, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 40_000, social_security_retirement: 20_000, adjusted_gross_income_person: 57_000}
+      f2: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      d2: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      p2: {age: 63, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 40_000.01, social_security_retirement: 20_000, adjusted_gross_income_person: 57_000.01}
+      f3: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 40_000, social_security_retirement: 20_000, adjusted_gross_income_person: 57_000}
+      d3: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r3: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false}
+    tax_units:
+      claim1: {members: [f1, d1, p1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2, d2, p2], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim3: {members: [f3, d3, r3], wa_pte_levies_exempt_for_all_tiers: 2_400}
+    households:
+      home1: {members: [f1, d1, p1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, d2, p2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [f3, d3, r3], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # Taxable benefits of 85% x 20,000 make each entered AGI 17,000 more than the wages.
+    # Wages of 40,000 or 40,000.01 plus 20,000 of benefits, each once. The limit is 60,000.
+    # At 60,000 relief is 2,400 + 60% of 5,600. One cent more leaves 2,400 + 5,600 x 70,000 / 700,000.
+    wa_pte_combined_disposable_income: [60000, 60000.01, 60000]
+    wa_senior_disabled_property_tax_exemption: [5760, 2960, 5760]
+
+- name: Another family's entered benefits or AGI leave a partner's income alone
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      o1: {age: 64, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40_000, social_security_retirement: 20_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f2: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      d2: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      p2: {age: 63, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 40_000, social_security_retirement: 20_000, adjusted_gross_income_person: 57_000}
+      f3: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 40_000, social_security_retirement: 20_000, adjusted_gross_income_person: 57_000}
+      d3: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r3: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false}
+      f4: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 59_000.87, tax_exempt_interest_income: 999.13}
+      d4: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r4: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 25_000}
+      f5: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 59_000.87, tax_exempt_interest_income: 999.14}
+      d5: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r5: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 25_000}
+    tax_units:
+      claim1: {members: [o1], wa_pte_levies_exempt_for_all_tiers: 2_400, tax_unit_social_security: 20_000}
+      claim2: {members: [f2, d2, p2], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim3: {members: [f3, d3, r3], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim4: {members: [f4, d4, r4], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim5: {members: [f5, d5, r5], wa_pte_levies_exempt_for_all_tiers: 2_400}
+    households:
+      home1: {members: [o1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, d2, p2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [f3, d3, r3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [f4, d4, r4], state_code: WA, county: KING_COUNTY_WA}
+      home5: {members: [f5, d5, r5], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # One family enters its return's benefits and others a partner's AGI. Every home keeps its own amounts:
+    # 40,000 + 20,000 three times, then 59,000.87 + 999.13 and 59,000.87 + 999.14 without the resident's 25,000.
+    wa_pte_combined_disposable_income: [60000, 60000, 60000, 60000, 60000.01]
+    wa_senior_disabled_property_tax_exemption: [5760, 5760, 5760, 5760, 2960]
+
+- name: The same families with entered benefits or AGI in the opposite order
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 59_000.87, tax_exempt_interest_income: 999.14}
+      d1: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r1: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 25_000}
+      f2: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 59_000.87, tax_exempt_interest_income: 999.13}
+      d2: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r2: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 25_000}
+      f3: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 40_000, social_security_retirement: 20_000, adjusted_gross_income_person: 57_000}
+      d3: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r3: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false}
+      f4: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      d4: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      p4: {age: 63, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 40_000, social_security_retirement: 20_000, adjusted_gross_income_person: 57_000}
+      o5: {age: 64, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40_000, social_security_retirement: 20_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+    tax_units:
+      claim1: {members: [f1, d1, r1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2, d2, r2], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim3: {members: [f3, d3, r3], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim4: {members: [f4, d4, p4], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim5: {members: [o5], wa_pte_levies_exempt_for_all_tiers: 2_400, tax_unit_social_security: 20_000}
+    households:
+      home1: {members: [f1, d1, r1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, d2, r2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [f3, d3, r3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [f4, d4, p4], state_code: WA, county: KING_COUNTY_WA}
+      home5: {members: [o5], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # One family enters its return's benefits and others a partner's AGI. Every home keeps its own amounts:
+    # 59,000.87 + 999.14 and 59,000.87 + 999.13 without the resident's 25,000, then 40,000 + 20,000 three times.
+    wa_pte_combined_disposable_income: [60000.01, 60000, 60000, 60000, 60000]
+    wa_senior_disabled_property_tax_exemption: [2960, 5760, 5760, 5760, 5760]
+
+- name: A filing partner's wages and tax-exempt interest add up to the cent beside a resident
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 59_000.87, tax_exempt_interest_income: 999.13}
+      d1: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r1: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 25_000}
+      f2: {age: 63, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_is_spouse_or_domestic_partner: true, employment_income: 59_000.87, tax_exempt_interest_income: 999.14}
+      d2: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      r2: {age: 70, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 25_000}
+    tax_units:
+      claim1: {members: [f1, d1, r1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2, d2, r2], wa_pte_levies_exempt_for_all_tiers: 2_400}
+    households:
+      home1: {members: [f1, d1, r1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, d2, r2], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 59,000.87 + 999.13 is at the 60,000 limit. One more cent of interest is above it.
+    wa_pte_combined_disposable_income: [60000, 60000.01]
+    wa_senior_disabled_property_tax_exemption: [5760, 2960]
+
+- name: A named owner who is neither head, spouse nor dependent needs a tax unit of their own
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      f1: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 50_000}
+      u1: {age: 64, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, wa_pte_claimant: true, employment_income: 90_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f2: {age: 62, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 50_000}
+      u2: {age: 62, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, wa_pte_claimant: true, employment_income: 20_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f3: {age: 61, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 50_000}
+      u3: {age: 61, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, wa_pte_claimant: true, employment_income: 20_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f4: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, prescription_expense: 5_000}
+      s4: {age: 64, is_tax_unit_dependent: false, wa_pte_claimant: true, employment_income: 85_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f5: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 50_000}
+      u5: {age: 64, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_claimant: true, employment_income: 90_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      f6: {age: 35, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 50_000}
+      u6: {age: 64, is_tax_unit_head: true, is_tax_unit_spouse: false, wa_pte_claimant: true, employment_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+    tax_units:
+      claim1: {members: [f1, u1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [f2, u2], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim3: {members: [f3, u3], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim4: {members: [f4, s4], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim5: {members: [f5], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim6: {members: [u5], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim7: {members: [f6], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim8: {members: [u6], wa_pte_levies_exempt_for_all_tiers: 2_400}
+    households:
+      home1: {members: [f1, u1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [f2, u2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [f3, u3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [f4, s4], state_code: WA, county: KING_COUNTY_WA}
+      home5: {members: [f5, u5], state_code: WA, county: KING_COUNTY_WA}
+      home6: {members: [f6, u6], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # In the first three homes the filer's 50,000 and age count. Relief starts at 62, the age 61 of the year before.
+    # The related owner's 85,000 is on the filer's return, less 5,000 of costs. The filer of 35 is too young.
+    # In the last two homes the owner has a tax unit, so their own 90,000 or 30,000 counts. The limit is 84,000.
+    wa_pte_combined_disposable_income: [50000, 50000, 50000, 80000, 50000, 90000, 50000, 30000]
+    wa_senior_disabled_property_tax_exemption: [0, 5760, 0, 0, 0, 0, 0, 5760]
+
+- name: A partner's Social Security already counts in the tax unit of an owner who heads the return
+  period: 2026
+  absolute_error_margin: 0.004
+  input:
+    people:
+      o1: {age: 64, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      q1: {age: 63, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 20_000}
+      o2: {age: 64, is_tax_unit_head: true, is_tax_unit_spouse: false, employment_income: 40_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      q2: {age: 63, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, social_security_retirement: 20_000}
+    tax_units:
+      claim1: {members: [o1, q1], wa_pte_levies_exempt_for_all_tiers: 2_400}
+      claim2: {members: [o2, q2], wa_pte_levies_exempt_for_all_tiers: 2_400, wa_pte_cotenant_disposable_income: 0.01}
+    households:
+      home1: {members: [o1, q1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [o2, q2], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    # 40,000 + the partner's 20,000 is at the 60,000 limit. Only the partner's other income is entered, here one cent.
+    wa_pte_combined_disposable_income: [60000, 60000.01]
+    wa_senior_disabled_property_tax_exemption: [5760, 2960]

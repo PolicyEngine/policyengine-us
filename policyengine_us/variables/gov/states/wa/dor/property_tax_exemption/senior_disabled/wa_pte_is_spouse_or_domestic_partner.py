@@ -11,10 +11,11 @@ class wa_pte_is_spouse_or_domestic_partner(Variable):
         "Enter true for the claimant's spouse or registered domestic partner "
         "living in the residence if the two share a tax unit and one of them is "
         "a dependent in it, for example a filer who claims the owner as a "
-        "dependent. False or blank reports no relationship. Unless the couple "
-        "files jointly, enter any other partner's disposable income in "
+        "dependent. False or blank reports no relationship. For any other "
+        "partner outside the claimant's return, enter disposable income in "
         "wa_pte_cotenant_disposable_income, like that of other occupying "
-        "co-owners."
+        "co-owners. Leave out that partner's Social Security if they share the "
+        "claimant's tax unit: the estimate already counts it."
     )
     definition_period = YEAR
     defined_for = StateCode.WA
