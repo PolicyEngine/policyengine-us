@@ -197,10 +197,13 @@ class ri_ui(Variable):
     link, permanent and total disability, and no wages.
 
     Years before 2025: the minimum wage and the lowest weekly amount start in
-    2025, the highest weekly amount starts in July 2024, and the rules for
-    earnings in a claimed week start in May 2021. The model uses these first
+    2025, and the rules for earnings in a claimed week start in May 2021.
+    The model uses these first
     values for earlier years too, so its results for 2015 to 2024 don't follow
-    the amounts of those years.
+    the amounts of those years. The earlier weekly maximums come from July
+    2012, 2019, 2020, 2021 and 2023. The July 2016 through 2018 amounts and
+    the July 2022 amount remain unverified, so the model carries forward
+    $566 and $661 respectively.
 
     Microsimulation limitation: second-highest quarter wages default to
     unreported. Other wage and claim-history inputs default to zero or false
