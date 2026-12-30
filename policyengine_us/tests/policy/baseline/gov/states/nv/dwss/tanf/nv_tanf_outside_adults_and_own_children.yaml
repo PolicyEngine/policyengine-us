@@ -377,7 +377,7 @@
   output:
     nv_tanf_eligible: {2015-04: true, 2015-05: false, 2015-06: false}
 
-- name: An outside relative leaves the size only when another adult is present
+- name: An outside relative leaves the size only when another adult or a parent is present
   period: 2026-01
   input:
     people:
@@ -399,5 +399,341 @@
       h2: {members: [a2, p2, c2], state_code: NV}
       h3: {members: [a3, p3, c3], state_code: NV}
   output:
-    nv_tanf_standard_unit_size: [3, 2, 2]
-    nv_tanf_is_obligated_parent: [false, false, false, false, true, false, false, true, false]
+    # A-324 and A-630. The 17-year-old's count identifies the infant.
+    # The parent and infant count, so 3 less the outside relative is 2.
+    nv_tanf_standard_unit_size: [2, 2, 2]
+    nv_tanf_is_obligated_parent: [false, true, false, false, true, false, false, true, false]
+
+- name: A-630 excludes an outside grandmother's Social Security from both income tests
+  period: 2026-01
+  input:
+    people:
+      m0: *mother
+      g0: &retired
+        <<: *grandmother
+        age: 62
+        social_security_retirement: {"2026": 0}
+        nv_tanf_is_assistance_unit_member:
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+      c0: *child
+      m1: *mother
+      g1: &retired66 {<<: *retired, social_security_retirement: {"2026": 792}}
+      c1: *child
+      m2: *mother
+      g2: {<<: *retired, social_security_retirement: {"2026": 2400}}
+      c2: *child
+      m3: *mother
+      g3: {<<: *retired, social_security_retirement: {"2026": 18000}}
+      c3: *child
+      m4: *mother
+      g4: {<<: *retired, social_security_retirement: {"2026": 48000}}
+      c4: *child
+    spm_units:
+      s0: &ss0 {members: [m0, g0, c0]}
+      s1: &ss1 {members: [m1, g1, c1]}
+      s2: &ss2 {members: [m2, g2, c2]}
+      s3: &ss3 {members: [m3, g3, c3]}
+      s4: &ss4 {members: [m4, g4, c4]}
+    households:
+      h0: {<<: *ss0, state_code: NV}
+      h1: {<<: *ss1, state_code: NV}
+      h2: {<<: *ss2, state_code: NV}
+      h3: {<<: *ss3, state_code: NV}
+      h4: {<<: *ss4, state_code: NV}
+  output:
+    nv_tanf_standard_unit_size: [2, 2, 2, 2, 2]
+    nv_tanf:
+      2026-01: &monthly_ss [320, 320, 320, 320, 320]
+      2026-02: *monthly_ss
+      2026-03: *monthly_ss
+      2026-04: *monthly_ss
+      2026-05: *monthly_ss
+      2026-06: *monthly_ss
+      2026-07: *monthly_ss
+      2026-08: *monthly_ss
+      2026-09: *monthly_ss
+      2026-10: *monthly_ss
+      2026-11: *monthly_ss
+      2026-12: *monthly_ss
+
+- name: A determination excludes income without IDs but an unknown adult and a linked father still contribute
+  period: 2026-01
+  input:
+    people:
+      m1: &plain_mother {age: 34}
+      g1: {age: 62, nv_tanf_is_assistance_unit_member: false, nv_tanf_support_status: OUTSIDE_NO_DUTY, social_security_retirement: {"2026": 792}}
+      c1: &eight {age: 8}
+      m2: *plain_mother
+      g2: {age: 62, nv_tanf_is_assistance_unit_member: false, social_security_retirement: {"2026": 2400}}
+      c2: *eight
+      m3: {age: 34, person_id: 1}
+      dad: {age: 35, person_id: 4, immigration_status: UNDOCUMENTED, nv_tanf_is_assistance_unit_member: false, pension_income: {"2026": 1200}}
+      c3: *child
+    spm_units:
+      determined: &determined_ss {members: [m1, g1, c1]}
+      unknown: &unknown_ss {members: [m2, g2, c2]}
+      linked: &linked_dad {members: [m3, dad, c3]}
+    households:
+      h1: {<<: *determined_ss, state_code: NV}
+      h2: {<<: *unknown_ss, state_code: NV}
+      h3: {<<: *linked_dad, state_code: NV}
+  output:
+    nv_tanf: [320, 186, 220]
+
+- name: Outside income and needs leave together in August 2025
+  period: 2025-07
+  input:
+    people:
+      m1: &prior_mother {age: {"2025": 34}, person_id: {"2025": 1}, parent_1_id: {"2025": 3}}
+      g1: &prior_grandmother
+        age: {"2025": 62}
+        person_id: {"2025": 3}
+        nv_tanf_is_assistance_unit_member: {2025-07: false, 2025-08: false, 2025-09: false}
+        social_security_retirement: {"2025": 792}
+      c1: &prior_child {age: {"2025": 8}, person_id: {"2025": 2}, parent_1_id: {"2025": 1}, parent_2_id: {"2025": 4}}
+      m2: *prior_mother
+      g2: {<<: *prior_grandmother, social_security_retirement: {"2025": 2400}}
+      c2: *prior_child
+    spm_units: {s1: *ss1, s2: *ss2}
+    households:
+      h1: {<<: *ss1, state_code: {"2025": NV}}
+      h2: {<<: *ss2, state_code: {"2025": NV}}
+  output:
+    nv_tanf: {2025-07: [320, 186], 2025-08: [320, 320], 2025-09: [320, 320]}
+
+# C-140 uses one child, excluding the caregiver. The 275% ceiling rises
+# from $3,587 to $3,658 in April. Test a cent either side of both limits.
+- name: Sole caregiver income at the January and April ceilings
+  period: 2026-01
+  input:
+    people:
+      a1: &aunt_pension
+        age: 41
+        nv_tanf_support_status: &outside_months {2026-01: OUTSIDE_NO_DUTY, 2026-03: OUTSIDE_NO_DUTY, 2026-04: OUTSIDE_NO_DUTY, 2026-05: OUTSIDE_NO_DUTY}
+        pension_income: {"2026": 2400}
+      c1: *eight
+      a2: &aunt_work
+        age: 41
+        nv_tanf_support_status: *outside_months
+        employment_income_before_lsr: {"2026": 43043.88}
+      c2: *eight
+      a3: {<<: *aunt_work, employment_income_before_lsr: {"2026": 43044}}
+      c3: *eight
+      a4: {<<: *aunt_work, employment_income_before_lsr: {"2026": 43044.12}}
+      c4: *eight
+      a5: {<<: *aunt_work, employment_income_before_lsr: {"2026": 43895.88}}
+      c5: *eight
+      a6: {<<: *aunt_work, employment_income_before_lsr: {"2026": 43896}}
+      c6: *eight
+      a7: {<<: *aunt_work, employment_income_before_lsr: {"2026": 43896.12}}
+      c7: *eight
+    spm_units:
+      s1: &care1 {members: [a1, c1]}
+      s2: &care2 {members: [a2, c2]}
+      s3: &care3 {members: [a3, c3]}
+      s4: &care4 {members: [a4, c4]}
+      s5: &care5 {members: [a5, c5]}
+      s6: &care6 {members: [a6, c6]}
+      s7: &care7 {members: [a7, c7]}
+    households:
+      h1: {<<: *care1, state_code: NV}
+      h2: {<<: *care2, state_code: NV}
+      h3: {<<: *care3, state_code: NV}
+      h4: {<<: *care4, state_code: NV}
+      h5: {<<: *care5, state_code: NV}
+      h6: {<<: *care6, state_code: NV}
+      h7: {<<: *care7, state_code: NV}
+  output:
+    nv_tanf:
+      2026-01: [320, 320, 320, 0, 0, 0, 0]
+      2026-03: [320, 320, 320, 0, 0, 0, 0]
+      2026-04: [320, 320, 320, 320, 320, 320, 0]
+      2026-05: [320, 320, 320, 320, 320, 320, 0]
+
+- name: The caregiver ceiling includes all outside income even after prior enrollment
+  period: 2026-01
+  input:
+    people:
+      a1: {<<: *aunt_work, employment_income_before_lsr: {"2026": 59519.88}}
+      c1: *eight
+      b1: &ten_years {age: 10}
+      a2: {<<: *aunt_work, employment_income_before_lsr: {"2026": 59520}}
+      c2: *eight
+      b2: *ten_years
+      a3: {<<: *aunt_work, employment_income_before_lsr: {"2026": 59520.12}}
+      c3: *eight
+      b3: *ten_years
+      a4: &half {<<: *aunt_work, employment_income_before_lsr: {"2026": 24000}}
+      uncle: *half
+      c4: *eight
+      a5: {<<: *aunt_pension, employment_income_before_lsr: {"2026": 41496.12}}
+      c5: *eight
+    spm_units:
+      s1: &two1 {members: [a1, c1, b1]}
+      s2: &two2 {members: [a2, c2, b2]}
+      s3: &two3 {members: [a3, c3, b3]}
+      s4: &both_out {members: [a4, uncle, c4]}
+      s5: {<<: *care5, is_tanf_enrolled: {2026-03: true}}
+    households:
+      h1: {<<: *two1, state_code: NV}
+      h2: {<<: *two2, state_code: NV}
+      h3: {<<: *two3, state_code: NV}
+      h4: {<<: *both_out, state_code: NV}
+      h5: {<<: *care5, state_code: NV}
+  output:
+    nv_tanf: {2026-04: [386, 386, 0, 0, 0]}
+
+- name: A caregiver earning $5,000 a month exceeds both charts all year
+  period: 2026-01
+  input:
+    people:
+      aunt: &high_aunt
+        age: 41
+        employment_income_before_lsr: {"2026": 60000}
+        nv_tanf_support_status:
+          2026-01: OUTSIDE_NO_DUTY
+          2026-02: OUTSIDE_NO_DUTY
+          2026-03: OUTSIDE_NO_DUTY
+          2026-04: OUTSIDE_NO_DUTY
+          2026-05: OUTSIDE_NO_DUTY
+          2026-06: OUTSIDE_NO_DUTY
+          2026-07: OUTSIDE_NO_DUTY
+          2026-08: OUTSIDE_NO_DUTY
+          2026-09: OUTSIDE_NO_DUTY
+          2026-10: OUTSIDE_NO_DUTY
+          2026-11: OUTSIDE_NO_DUTY
+          2026-12: OUTSIDE_NO_DUTY
+      niece: *eight
+    spm_units: {s: &high_case {members: [aunt, niece]}}
+    households: {h: &high_home {<<: *high_case, state_code: NV}}
+  output:
+    nv_tanf: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+
+- name: A dependent high school student does not displace the aunt
+  period: 2026-01
+  input:
+    people:
+      a1: &sole_aunt {age: 41, nv_tanf_support_status: OUTSIDE_NO_DUTY}
+      c1: &student18 {age: 18, is_in_secondary_school: true, is_full_time_student: true}
+      a2: *sole_aunt
+      c2: *student18
+      b2: *ten_years
+    spm_units: {s1: *care1, s2: *two2}
+    households:
+      h1: {<<: *care1, state_code: NV}
+      h2: {<<: *two2, state_code: NV}
+  output:
+    nv_tanf_standard_unit_size: [2, 3]
+    nv_tanf: [320, 386]
+
+- name: A minor mother identified by count or ID keeps the outside relative out of the case
+  period: 2026-01
+  input:
+    people:
+      r: &outside53 {age: 53, nv_tanf_is_assistance_unit_member: false, nv_tanf_support_status: OUTSIDE_NO_DUTY, employment_income_before_lsr: {"2026": 1440}}
+      teen: &young_mother {age: 17, own_children_in_household: 1}
+      infant: *baby
+      r2: *outside53
+      teen2: {age: 17, person_id: 1}
+      infant2: {age: 1, parent_1_id: 1}
+    spm_units:
+      count: &young_case {members: [r, teen, infant]}
+      linked: &young_link {members: [r2, teen2, infant2]}
+    households:
+      h1: &young_home {<<: *young_case, state_code: NV}
+      h2: {<<: *young_link, state_code: NV}
+  output:
+    nv_tanf_standard_unit_size: [2, 2]
+    nv_tanf: [320, 320]
+
+# A-650.4 and A-660.12. $254 - $244.01 falls below $10.
+# With the $90 deduction, floor($320 - $154.01) = $165.
+- name: The minor parent's own child count establishes duty regardless of membership
+  period: 2026-01
+  input:
+    people:
+      p1: &minor_worker {age: 17, is_in_k12_school: false, is_citizen_or_legal_immigrant: false, own_children_in_household: 1, employment_income_before_lsr: {"2026": 2928}}
+      c1: *baby
+      p2: &minor_over {<<: *minor_worker, employment_income_before_lsr: {"2026": 2928.12}}
+      c2: *baby
+      p3: {<<: *minor_worker, nv_tanf_is_assistance_unit_member: false}
+      c3: *baby
+      p4: &minor_excluded {<<: *minor_over, nv_tanf_is_assistance_unit_member: false}
+      c4: *baby
+      p5: {<<: *minor_over, is_citizen_or_legal_immigrant: true}
+      c5: *baby
+      p6: {<<: *minor_worker, employment_income_before_lsr: {"2026": 2927.88}}
+      c6: *baby
+      p7: {<<: *minor_worker, nv_tanf_is_assistance_unit_member: false, employment_income_before_lsr: {"2026": 2927.88}}
+      c7: *baby
+    spm_units:
+      s1: &minor1 {members: [p1, c1]}
+      s2: &minor2 {members: [p2, c2]}
+      s3: &minor3 {members: [p3, c3]}
+      s4: &minor4 {members: [p4, c4]}
+      s5: &minor5 {members: [p5, c5]}
+      s6: &minor6 {members: [p6, c6]}
+      s7: &minor7 {members: [p7, c7]}
+    households:
+      h1: {<<: *minor1, state_code: NV}
+      h2: {<<: *minor2, state_code: NV}
+      h3: {<<: *minor3, state_code: NV}
+      h4: &minor_home {<<: *minor4, state_code: NV}
+      h5: {<<: *minor5, state_code: NV}
+      h6: {<<: *minor6, state_code: NV}
+      h7: {<<: *minor7, state_code: NV}
+  output:
+    nv_tanf: [10, 0, 10, 0, 165, 10, 10]
+
+- name: Outside income and minor parents in four independent cases
+  period: 2026-01
+  input:
+    people:
+      m1: *mother
+      g1: *retired66
+      c1: *child
+      aunt: *high_aunt
+      niece: *eight
+      r: *outside53
+      teen: *young_mother
+      infant: *baby
+      p4: *minor_excluded
+      c4: *baby
+    spm_units: {ss: *ss1, high: *high_case, young: *young_case, minor: *minor4}
+    households:
+      h1: &retired_home {<<: *ss1, state_code: NV}
+      h2: *high_home
+      h3: *young_home
+      h4: *minor_home
+  output:
+    nv_tanf: [320, 0, 320, 0]
+
+- name: Reversing the four cases preserves each grant
+  period: 2026-01
+  input:
+    people:
+      p4: *minor_excluded
+      c4: *baby
+      r: *outside53
+      teen: *young_mother
+      infant: *baby
+      aunt: *high_aunt
+      niece: *eight
+      m1: *mother
+      g1: *retired66
+      c1: *child
+    spm_units: {minor: *minor4, young: *young_case, high: *high_case, ss: *ss1}
+    households: {h4: *minor_home, h3: *young_home, h2: *high_home, h1: *retired_home}
+  output:
+    nv_tanf: [0, 320, 0, 320]
