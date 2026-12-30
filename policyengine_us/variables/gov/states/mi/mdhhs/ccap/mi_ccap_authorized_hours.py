@@ -57,9 +57,11 @@ class mi_ccap_authorized_hours(Variable):
                     & ~person("is_full_time_student", year)
                     & ~person("receives_or_needs_protective_services", year)
                 )
+                # A parent may be a dependent on the return of a relative
+                # who left the program group.
                 use_parent_hours = (
                     spm_unit.any(outside)
-                    & spm_unit.any(is_head_or_spouse & ~outside)
+                    & spm_unit.any(parent)
                     & ~spm_unit.any(parent & ~measured)
                 )
                 head_spouse_need = where(

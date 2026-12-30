@@ -1,0 +1,1 @@
+From April 2026, Michigan child care aid uses the work hours of a parent claimed as a dependent in place of the hours of the relative who claims them and is outside the program group. A mother working 5 hours a week whose mother works 40 and claims her receives $11,232 instead of $22,464 in 2026, and with their hours exchanged she receives $18,720 instead of $7,488.
