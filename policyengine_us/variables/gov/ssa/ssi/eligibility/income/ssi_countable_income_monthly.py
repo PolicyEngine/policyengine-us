@@ -5,6 +5,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_countable_income import (
     ssi_countable_income,
 )
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_counts_pay_by_month import (
+    ssi_income_in_month,
+)
 
 
 class ssi_countable_income_monthly(Variable):
@@ -33,4 +36,23 @@ class ssi_countable_income_monthly(Variable):
         if supplied is not None:
             return supplied / MONTHS_IN_YEAR
 
-        return ssi_countable_income(person, period, parameters)
+        countable = ssi_countable_income(person, period, parameters)
+        by_month = person("ssi_counts_pay_by_month", period.this_year)
+        if not np.any(by_month):
+            return countable
+        # 20 CFR 416.1111(a) and 416.1123(a) count wages and unemployment pay in
+        # the month they are received. NOTE: SSA generally pays on income two
+        # months earlier (416.420(a)). Use current income as in hi_oss because
+        # the entries omit last November and December.
+        in_month = ssi_countable_income(
+            person,
+            period,
+            parameters,
+            earned_income=ssi_income_in_month(
+                person, period, "monthly_employment_income"
+            ),
+            unearned_income=ssi_income_in_month(
+                person, period, "monthly_unemployment_compensation"
+            ),
+        )
+        return where(by_month, in_month, countable)
