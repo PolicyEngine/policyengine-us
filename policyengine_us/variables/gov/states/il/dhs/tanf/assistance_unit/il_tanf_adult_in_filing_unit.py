@@ -20,7 +20,13 @@ class il_tanf_adult_in_filing_unit(Variable):
         "names the sibling as a parent. Apply the same safeguards to the "
         "sibling's spouse in the same SPM unit. Leave the spouse out too "
         "when a marital unit, joint return or spouse role identifies the "
-        "couple. Ages alone do not establish a marriage."
+        "couple. Ages alone do not establish a marriage. When every child "
+        "names the same caretaker, leave out the caretaker's separately "
+        "filing parent if the caretaker is their only linked child and "
+        "own_children_in_household is zero or one. The same marriage "
+        "entries identify that grandparent's spouse in the SPM unit. "
+        "Keep either adult if pregnant, sharing a tax unit with the "
+        "caretaker or a case child, or reporting another child."
     )
     reference = (
         "https://www.dhs.state.il.us/page.aspx?item=13482",  # PM 04-01-02
@@ -103,7 +109,7 @@ class il_tanf_adult_in_filing_unit(Variable):
             adult
             & past_child_age
             & ~person("is_pregnant", period)
-            & (person("own_children_in_household", period.this_year) == 0)
+            & (person("own_children_in_household", period.this_year) <= linked_children)
             & (linked_children == 1)
             & parent_of_caretaker
             & ~person.tax_unit.any(child)
@@ -115,9 +121,24 @@ class il_tanf_adult_in_filing_unit(Variable):
         )
         sibling_unit = person.marital_unit.max(where(grown_sibling, units, -1))
         siblings_spouse = adult & couple & (sibling_unit == units) & no_own_child
+        grandparent_unit = person.marital_unit.max(where(grandparent, units, -1))
+        # A spouse whose only child is the linked caretaker already meets
+        # the grandparent test. Only the spouse without children remains.
+        grandparents_spouse = (
+            adult
+            & couple
+            & (grandparent_unit == units)
+            & no_own_child
+            & ~person.tax_unit.any(child)
+            & ~person.tax_unit.any(caretaker)
+        )
         adult = where(
             pregnancy_only,
             person.marital_unit.any(pregnant_adult),
-            adult & ~grown_sibling & ~siblings_spouse & ~grandparent,
+            adult
+            & ~grown_sibling
+            & ~siblings_spouse
+            & ~grandparent
+            & ~grandparents_spouse,
         )
         return adult & ~excluded
