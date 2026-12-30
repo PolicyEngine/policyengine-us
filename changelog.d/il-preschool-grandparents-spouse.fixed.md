@@ -1,0 +1,3 @@
+Illinois's preschool income test now excludes a grandparent's husband or wife on the same return even when no parent ID names that person, provided they are at least 12 years older than the child's parent.
+In 2026, a four-year-old whose 18-year-old mother earns $15,300 and lives with her parents, who earn $37,000 together, now qualifies for a place worth $8,500 a year for a full day or $3,900 for a half day instead of no place.
+If the grandparent's husband or wife is the child's guardian, enter PARENT_OR_GUARDIAN for that person or the model will incorrectly award the $8,500 place in this example.

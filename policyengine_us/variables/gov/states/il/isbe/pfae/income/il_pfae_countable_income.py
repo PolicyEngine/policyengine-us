@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.il.isbe.eligibility.il_isbe_was_teen_p
     isbe_parent,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
 )
@@ -19,7 +20,9 @@ class il_pfae_countable_income(Variable):
         "settles a guardian, an unrelated partner and a brother or sister "
         "without parent IDs. If a grandparent is the child's court-appointed "
         "guardian, enter PARENT_OR_GUARDIAN. Parent IDs exclude a grandparent "
-        "or sibling of every preschool child in the unit. For a sibling who "
+        "or sibling of every preschool child in the unit. The grandparent's "
+        "husband or wife on the same return is excluded too, if at least 12 "
+        "years older than the child's parent. For a sibling who "
         "is nobody's parent, one preschool child with a shared parent is "
         "enough. Then heads, spouses and parents "
         "count. A parent id or own_children_in_household settles a parent whom "
@@ -43,7 +46,11 @@ class il_pfae_countable_income(Variable):
             | person("is_tax_unit_spouse", period)
             | parent
         ) & ~is_relative_not_parent(
-            person, period, parent, parent & (status != statuses.NEITHER)
+            person,
+            period,
+            parent,
+            parent & (status != statuses.NEITHER),
+            status == statuses.PARENT_OR_GUARDIAN,
         )
         parent_or_guardian = where(
             status == statuses.NOT_ENTERED,
@@ -73,7 +80,7 @@ def to_whole_cents(amount):
     return where(cents.astype(np.float32) == stored, cents, exact)
 
 
-def is_relative_not_parent(person, period, is_parent, counted):
+def is_relative_not_parent(person, period, is_parent, counted, guardian):
     """Whether ids show a relative of the preschool children, not a parent.
 
     A brother or sister names a parent whom the child names too. Whoever is
@@ -90,6 +97,9 @@ def is_relative_not_parent(person, period, is_parent, counted):
     sibling = np.zeros(person.count, dtype=bool)
     children = np.zeros(person.count, dtype=int)
     shown = np.zeros(person.count, dtype=int)
+    age = person("age", period)
+    named_by_child = np.zeros(person.count, dtype=bool)
+    oldest_parent = np.full(person.count, -np.inf)
     for member in group_member_indices(person.spm_unit):
         child = (member >= 0) & (member != own_index) & preschool[member]
         named = np.zeros(person.count, dtype=bool)
@@ -97,6 +107,9 @@ def is_relative_not_parent(person, period, is_parent, counted):
         grandparent = np.zeros(person.count, dtype=bool)
         for parent in (first[member], second[member]):
             known = parent >= 0
+            oldest_parent = np.maximum(
+                oldest_parent, where(child & known, age[parent], -np.inf)
+            )
             named |= known & (parent == own_index)
             shares_parent |= known & ((parent == first) | (parent == second))
             grandparent |= (
@@ -105,7 +118,17 @@ def is_relative_not_parent(person, period, is_parent, counted):
                 & (units[parent] == units)
                 & ((first[parent] == own_index) | (second[parent] == own_index))
             )
+        named_by_child |= child & named
         sibling |= child & shares_parent
         children += child
         shown += child & ~named & (shares_parent | grandparent)
-    return (sibling & ~is_parent) | ((shown > 0) & (shown == children))
+    every_child = (shown > 0) & (shown == children)
+    # The husband or wife of a grandparent is no parent of the child either.
+    # Someone less than 12 years older than the child's parent can be the
+    # child's other parent whom the return takes for a spouse.
+    filer = person("is_tax_unit_head", period) | person("is_tax_unit_spouse", period)
+    couple = filer & person.tax_unit.any(filer & every_child & ~guardian)
+    grandparents_spouse = (
+        couple & ~named_by_child & (age >= oldest_parent + PARENT_AGE_GAP)
+    )
+    return (sibling & ~is_parent) | every_child | grandparents_spouse
