@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.railroad_benefits import without_railroad_lump_sums
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    outside_family,
     parent_roles,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -9,9 +10,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def parents_own_parent(person, period, parameters):
+def parents_own_parent(person, period, child, parent):
     """Grandparents whom a child's parent names, and their spouses (MPP 82-820.3)."""
-    child, parent, _, _ = parent_roles(person, period, parameters)
     unit = person.spm_unit.reference_entity.members_entity_id
     age = person("age", period)
     named = np.zeros(person.count, dtype=bool)
@@ -72,6 +72,7 @@ class ca_tanf_is_assistance_unit_member(Variable):
             add(person, period, ["receives_ssi"]) > 0
         )
         receives_ssp = without_awards("ca_state_supplement_person", period) > 0
-        return ~(
-            receives_ssi | receives_ssp | parents_own_parent(person, period, parameters)
-        )
+        child, parent, _, _ = parent_roles(person, period, parameters)
+        outside = outside_family(person, period, child, parent)
+        outside |= parents_own_parent(person, period, child, parent)
+        return ~(receives_ssi | receives_ssp | outside)

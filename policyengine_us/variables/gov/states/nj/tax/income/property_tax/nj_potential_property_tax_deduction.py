@@ -12,14 +12,17 @@ class nj_potential_property_tax_deduction(Variable):
         "https://pub.njleg.gov/bills/2018/AL18/45_.HTM",
         # N.J.S.A. 54A:3A-17 and 54A:3A-19 (homeowner and combined deductions).
         "https://pub.njleg.gov/Bills/2024/PL24/88_.HTM",
+        # 2015-2017 cap.
+        "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2017/1040i.pdf#page=33",
     )
     defined_for = "nj_property_tax_deduction_eligible"
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.deductions.property_tax
 
-        rent = add(tax_unit, period, ["rent"])
-        ptax = add(tax_unit, period, ["real_estate_taxes"])
+        # Count property taxes paid and the qualifying share of rent paid.
+        rent = max_(0, add(tax_unit, period, ["rent"]))
+        ptax = max_(0, add(tax_unit, period, ["real_estate_taxes"]))
         qualifying_rent = rent * p.qualifying_rent_fraction
 
         filing_status = tax_unit("filing_status", period)
