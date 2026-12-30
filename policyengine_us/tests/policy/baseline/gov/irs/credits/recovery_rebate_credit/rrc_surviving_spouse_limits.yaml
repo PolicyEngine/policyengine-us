@@ -1,0 +1,73 @@
+# A widowed parent of a child of 12 who files as surviving spouse.
+- name: Surviving spouse in 2021 has the limits of a joint return
+  period: 2021
+  input:
+    people:
+      w1: {age: 40, employment_income: 85_000, is_tax_unit_head: true}
+      w1_child: {age: 12, is_tax_unit_dependent: true}
+      w2: {age: 40, employment_income: 150_000, is_tax_unit_head: true}
+      w2_child: {age: 12, is_tax_unit_dependent: true}
+      w3: {age: 40, employment_income: 155_000, is_tax_unit_head: true}
+      w3_child: {age: 12, is_tax_unit_dependent: true}
+      w4: {age: 40, employment_income: 160_000, is_tax_unit_head: true}
+      w4_child: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      w1: {members: [w1, w1_child], filing_status: SURVIVING_SPOUSE}
+      w2: {members: [w2, w2_child], filing_status: SURVIVING_SPOUSE}
+      w3: {members: [w3, w3_child], filing_status: SURVIVING_SPOUSE}
+      w4: {members: [w4, w4_child], filing_status: SURVIVING_SPOUSE}
+    households:
+      w1: {members: [w1, w1_child], state_code: TX}
+      w2: {members: [w2, w2_child], state_code: TX}
+      w3: {members: [w3, w3_child], state_code: TX}
+      w4: {members: [w4, w4_child], state_code: TX}
+  output:
+    # 26 USC 6428B(d)(2)(A): the credit of 2 x $1,400 shrinks from $150,000
+    # and is gone $10,000 above it.
+    rrc_arpa: [2_800, 2_800, 1_400, 0]
+
+- name: Surviving spouse in 2020 has the limit of a joint return for the second rebate only
+  period: 2020
+  input:
+    people:
+      w1: {age: 40, employment_income: 75_000, is_tax_unit_head: true}
+      w1_child: {age: 12, is_tax_unit_dependent: true}
+      w2: {age: 40, employment_income: 100_000, is_tax_unit_head: true}
+      w2_child: {age: 12, is_tax_unit_dependent: true}
+      w3: {age: 40, employment_income: 150_000, is_tax_unit_head: true}
+      w3_child: {age: 12, is_tax_unit_dependent: true}
+      w4: {age: 40, employment_income: 160_000, is_tax_unit_head: true}
+      w4_child: {age: 12, is_tax_unit_dependent: true}
+      w5: {age: 40, employment_income: 174_000, is_tax_unit_head: true}
+      w5_child: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      w1: {members: [w1, w1_child], filing_status: SURVIVING_SPOUSE}
+      w2: {members: [w2, w2_child], filing_status: SURVIVING_SPOUSE}
+      w3: {members: [w3, w3_child], filing_status: SURVIVING_SPOUSE}
+      w4: {members: [w4, w4_child], filing_status: SURVIVING_SPOUSE}
+      w5: {members: [w5, w5_child], filing_status: SURVIVING_SPOUSE}
+    households:
+      w1: {members: [w1, w1_child], state_code: TX}
+      w2: {members: [w2, w2_child], state_code: TX}
+      w3: {members: [w3, w3_child], state_code: TX}
+      w4: {members: [w4, w4_child], state_code: TX}
+      w5: {members: [w5, w5_child], state_code: TX}
+  output:
+    # 26 USC 6428A(c)(1): 2 x $600 less 5% of the income above $150,000.
+    rrc_caa: [1_200, 1_200, 1_200, 700, 0]
+    # 26 USC 6428(c) names no surviving spouse: $1,700 less 5% above $75,000.
+    rrc_cares: [1_700, 450, 0, 0, 0]
+
+- name: A widowed parent who is head of household keeps that status's limits
+  period: 2021
+  input:
+    people:
+      parent: {age: 40, employment_income: 116_250, is_tax_unit_head: true}
+      child: {age: 12, is_tax_unit_dependent: true}
+    tax_units:
+      home: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    # Half of the way from $112,500 to $120,000: $2,800 / 2.
+    rrc_arpa: 1_400
