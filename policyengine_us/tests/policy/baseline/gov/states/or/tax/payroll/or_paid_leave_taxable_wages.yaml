@@ -1,0 +1,69 @@
+- name: Oregon caps each worker separately in 2023 and exempts small employers from the employer share.
+  # ORS 657B.150(1)-(4). Employee = capped wages x 0.006.
+  # Employer = capped wages x 0.004 for 25 or more employees.
+  period: 2023
+  absolute_error_margin: 0.0001
+  input:
+    people:
+      below: {employment_income: 132_899, employer_headcount: 25}
+      at: {employment_income: 132_900, employer_headcount: 25}
+      above: {employment_income: 132_901, employer_headcount: 25}
+      small: {employment_income: 160_200, employer_headcount: 24}
+      large: {employment_income: 170_000, employer_headcount: 25}
+      loss: {employment_income: -500, employer_headcount: 25}
+    households:
+      first: {members: [below, at, above], state_code: OR}
+      second: {members: [small, large, loss], state_code: OR}
+  output:
+    or_paid_leave_taxable_wages: [132_899, 132_900, 132_900, 132_900, 132_900, 0]
+    or_employee_paid_leave_contribution: [797.394, 797.4, 797.4, 797.4, 797.4, 0]
+    or_employer_paid_leave_contribution: [531.596, 531.6, 531.6, 0, 531.6, 0]
+
+- name: Oregon accepts employer payroll already capped per worker in 2023.
+  # 25 x 132,900 x 0.004 = 13,290, even if all 25 reached the federal cap.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    employer_headcount: 25
+    employer_total_taxable_earnings_for_social_security: 4_005_000
+    employer_total_or_paid_leave_taxable_wages: 3_322_500
+  output:
+    employer_total_additional_state_payroll_tax: 13_290
+
+- name: Oregon preserves the employer payroll estimate when only a federal total is supplied.
+  # 25 workers at 40,000 each are under both caps. 1,000,000 x 0.004 = 4,000.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    employer_headcount: 25
+    employer_total_taxable_earnings_for_social_security: 1_000_000
+  output:
+    employer_total_or_paid_leave_taxable_wages: 1_000_000
+    employer_total_additional_state_payroll_tax: 4_000
+
+- name: Oregon uses the Social Security wage base from 2024.
+  # 168,600 x 0.006 = 1,011.60 and 168,600 x 0.004 = 674.40.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    state_code: OR
+    employment_income: 170_000
+    employer_headcount: 25
+  output:
+    or_paid_leave_taxable_wages: 168_600
+    or_employee_paid_leave_contribution: 1_011.60
+    or_employer_paid_leave_contribution: 674.40
+
+- name: The fixed Oregon cap does not apply before contributions begin.
+  # Preserve the 2022 Social Security base of 147,000. Both rates are zero.
+  period: 2022
+  input:
+    state_code: OR
+    employment_income: 170_000
+    employer_headcount: 25
+  output:
+    or_paid_leave_taxable_wages: 147_000
+    or_employee_paid_leave_contribution: 0
+    or_employer_paid_leave_contribution: 0
