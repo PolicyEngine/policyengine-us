@@ -23,7 +23,9 @@ class ny_mbi_wpd_countable_income(Variable):
     )
 
     def formula(person, period, parameters):
-        exclusions = parameters(period).gov.ssa.ssi.income.exclusions
+        gov = parameters(period).gov
+        p = gov.states.ny.hhs.medicaid.mbi_wpd
+        exclusions = gov.ssa.ssi.income.exclusions
         earned, unearned = budget_income(person, period, parameters)
         couple, index, spouse_earned, spouse_unearned = spouse_income(
             person, period, earned, unearned
@@ -52,7 +54,7 @@ class ny_mbi_wpd_countable_income(Variable):
         premiums = person("medicaid_eligibility_health_insurance_premiums", period)
         approved = max_(person("ny_mbi_wpd_pass_income", period), 0)
         child_support = where(
-            (person("age_in_month", period) < 18),
+            person("age_in_month", period) < p.child_age_limit,
             person("child_support_received", period) * exclusions.child_support_share,
             0,
         )
