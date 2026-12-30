@@ -32,3 +32,27 @@
     de_other_additions: 3_000
     de_additions: 3_000
     de_pre_exclusions_agi: 53_000
+
+- name: Delaware ordinary additions stay off the parent's return when reported by a dependent
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_a: &parent {age: 40, employment_income: 75_000, real_estate_taxes: 9_000, charitable_cash_donations: 16_000}
+      child_a: &child {age: 10, is_tax_unit_dependent: true}
+      parent_b: *parent
+      child_b: {<<: *child, de_other_additions: 1_000}
+      parent_c: {<<: *parent, de_other_additions: 1_000}
+      child_c: *child
+    tax_units:
+      a: {members: [parent_a, child_a]}
+      b: {members: [parent_b, child_b]}
+      c: {members: [parent_c, child_c]}
+    households:
+      a: {members: [parent_a, child_a], state_code: DE}
+      b: {members: [parent_b, child_b], state_code: DE}
+      c: {members: [parent_c, child_c], state_code: DE}
+  output:
+    # Only the parent's addition increases tax by 5.55% * 1,000 = 55.50.
+    de_pre_exclusions_agi: [75_000, 0, 75_000, 0, 76_000, 0]
+    de_income_tax: [2_168.50, 2_168.50, 2_224]
