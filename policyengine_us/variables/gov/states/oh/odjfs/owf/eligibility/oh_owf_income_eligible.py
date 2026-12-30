@@ -1,6 +1,53 @@
 from policyengine_us.model_api import *
 
 
+def participation_history(spm_unit, period, parameters):
+    """Return months in scope and prior admissions still valid for each unit."""
+    start = np.datetime64(period.start.date, "D")
+    year = period.this_year
+    january = np.datetime64(year.start.date, "D")
+    seen = spm_unit.filled_array(False)
+    excluded = spm_unit.filled_array(False)
+    blank = np.datetime64("1970-01-01")
+    admitted = np.full(spm_unit.count, blank)
+
+    for month in year.get_subperiods(MONTH):
+        applied = spm_unit("oh_owf_application_date", month)
+        ceased = spm_unit("oh_owf_cessation_date", month)
+        in_month = applied.astype("datetime64[M]") == np.datetime64(
+            month.start.date, "M"
+        )
+        if not np.any(in_month):
+            continue
+
+        if month.start > period.start:
+            # A first application implies no prior participation unless it
+            # records an exit this year. Later returns identify gaps.
+            before_first = ~seen & (ceased < january)
+            after_exit = (ceased != blank) & (ceased <= start)
+            excluded |= in_month & (before_first | after_exit)
+        else:
+            # The return itself is tested by oh_owf_received_tanf_recently.
+            admitted[in_month & (ceased > admitted)] = blank
+            if month.start < period.start:
+                eligible = in_month & spm_unit("oh_owf_eligible", month)
+                admitted[eligible] = applied[eligible]
+        seen |= in_month
+
+    continuing = admitted != blank
+    if np.any(continuing):
+        p = parameters(period).gov.states.oh.odjfs.owf.continuing_eligibility
+        # Four months out puts the last eligible month five months back.
+        lookback = min(period.start.month - 1, p.reapplication_window_months + 1)
+        recent = spm_unit.filled_array(False)
+        for offset in range(1, lookback + 1):
+            recent |= spm_unit("oh_owf_eligible", period.offset(-offset))
+        continuing &= recent
+
+    participating = ~excluded | (start < np.datetime64("2016-10-01"))
+    return participating, continuing
+
+
 class oh_owf_income_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -28,18 +75,8 @@ class oh_owf_income_eligible(Variable):
             payment_standard.astype(np.float64), 2
         )
 
-        # Check the date recorded in each earlier month. Another unit may
-        # have supplied a new date since this group qualified.
-        admitted = spm_unit.filled_array(False)
-        for offset in range(1, period.start.month):
-            earlier = period.offset(-offset)
-            applied = spm_unit("oh_owf_application_date", earlier)
-            in_month = applied.astype("datetime64[M]") == np.datetime64(
-                earlier.start.date, "M"
-            )
-            if np.any(in_month):
-                admitted |= in_month & spm_unit("oh_owf_eligible", earlier)
-        return where(
+        participating, admitted = participation_history(spm_unit, period, parameters)
+        return (enrolled | participating) & where(
             enrolled | received_recently | admitted,
             ongoing_eligible,
             initial_eligible & ongoing_eligible,
