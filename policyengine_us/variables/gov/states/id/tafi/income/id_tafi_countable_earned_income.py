@@ -53,10 +53,8 @@ class id_tafi_countable_earned_income(Variable):
     )
     defined_for = StateCode.ID
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep fractional cents from uprating until the payment is floored.
-        self.dtype = np.dtype(np.float64)
+    # Keep fractional cents from uprating until the payment is floored.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.id.tafi

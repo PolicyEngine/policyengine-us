@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.marin.general_relief.income.ca_marin_general_relief_net_income import (
+    case_income,
+)
 
 
 class ca_marin_general_relief_net_income_in_month(Variable):
@@ -18,8 +21,14 @@ class ca_marin_general_relief_net_income_in_month(Variable):
         # Section 4.8.2 counts unearned income in the month it is received.
         # SSI and CAPI can start or stop during the year, so replace their
         # monthly average with the month's payment.
-        average_ssi = add(spm_unit, year, ["ssi"]) / MONTHS_IN_YEAR
-        ssi = add(spm_unit, period, ["ssi"])
+        annual, included = case_income(spm_unit, year, parameters)
+        # A directly supplied net total may also be unallocable.
+        included = included | spm_unit.project(
+            ~np.isclose(annual, net_income * MONTHS_IN_YEAR, rtol=0, atol=0.005)
+        )
+        person = spm_unit.members
+        average_ssi = spm_unit.sum(person("ssi", year) * included) / MONTHS_IN_YEAR
+        ssi = spm_unit.sum(person("ssi", period) * included)
         capi = spm_unit("ca_marin_general_relief_countable_capi", period)
         if period.start >= (2026, 1, 1):
             average_capi = (
@@ -28,7 +37,9 @@ class ca_marin_general_relief_net_income_in_month(Variable):
             )
             return max_(net_income + ssi - average_ssi + capi - average_capi, 0)
 
-        # Through 2025 only the annual average is available.
+        # Through 2025 only the annual average is available. The unit's CAPI
+        # follows the months of its recipients' payments. It is spread evenly
+        # when no recipient is identified.
         average_capi = capi
         recipients_average_capi = (
             add(spm_unit, year, ["ca_capi_person"]) / MONTHS_IN_YEAR
