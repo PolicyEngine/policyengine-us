@@ -1,0 +1,1 @@
+When spouses’ 529 payments add up to the entered total and the beneficiary count is blank, Pennsylvania now counts each spouse’s payments up to their own income and $19,000 per beneficiary in 2025. A couple who each pay $12,000 and enter a $24,000 total can deduct $24,000 instead of $19,000. Another household’s total no longer erases the couple’s deduction.

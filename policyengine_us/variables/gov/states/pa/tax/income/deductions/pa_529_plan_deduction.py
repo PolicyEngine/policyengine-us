@@ -1,6 +1,27 @@
 from policyengine_us.model_api import *
 
 
+def use_individual_contributions(tax_unit, period):
+    """Identify returns whose 529 payments can be attributed to filers."""
+    if not has_input_for_period(tax_unit.simulation, "investment_in_529_plan", period):
+        return True
+    if period.start.year < 2021:
+        return False
+
+    person = tax_unit.members
+    count = tax_unit.sum(person("count_529_contribution_beneficiaries", period))
+    total = tax_unit("investment_in_529_plan", period)
+    dependent = person("is_tax_unit_dependent", period)
+    # Recover whole cents before summing. The total may include dependents.
+    payments = person("investment_in_529_plan_indv", period)
+    cents = np.rint(payments.astype(np.float64) * 100)
+    filer_cents = tax_unit.sum(cents * ~dependent)
+    total_cents = np.rint(total.astype(np.float64) * 100)
+    matches = (total_cents == filer_cents) | (total_cents == tax_unit.sum(cents))
+    # A total entered on another return also fills this return with zero.
+    return (total == 0) | ((count == 0) & (filer_cents > 0) & matches)
+
+
 class pa_529_plan_deduction_person(Variable):
     value_type = float
     entity = Person
@@ -11,12 +32,7 @@ class pa_529_plan_deduction_person(Variable):
     defined_for = StateCode.PA
 
     def formula(person, period, parameters):
-        # A return-level amount replaces the individual entries, even if
-        # the two totals match. It cannot be attributed to either spouse.
-        simulation = person.simulation
-        if has_input_for_period(
-            simulation, "investment_in_529_plan", period
-        ) or has_input_for_period(simulation, "pa_529_plan_deduction", period):
+        if has_input_for_period(person.simulation, "pa_529_plan_deduction", period):
             return 0
 
         p = parameters(period).gov.states.pa.tax.income.deductions.plan_529
@@ -29,7 +45,8 @@ class pa_529_plan_deduction_person(Variable):
         if period.start.year >= 2021:
             beneficiaries = max_(beneficiaries, 1)
         dependent = person("is_tax_unit_dependent", period)
-        return min_(contributions, p.cap * beneficiaries) * ~dependent
+        individual = use_individual_contributions(person.tax_unit, period)
+        return min_(contributions, p.cap * beneficiaries) * ~dependent * individual
 
 
 class pa_529_plan_deduction(Variable):
@@ -60,7 +77,17 @@ class pa_529_plan_deduction(Variable):
                 )
                 total = where(count > 0, total, max_(total - dependent_total, 0))
                 count = max_(count, 1)
-            return min_(total, p.cap * count)
+            pooled = min_(total, p.cap * count)
+            individual = use_individual_contributions(tax_unit, period)
+            if not np.any(individual):
+                return pooled
+            return where(
+                individual,
+                tax_unit_non_dep_add(
+                    tax_unit, period, ["pa_529_plan_deduction_person"]
+                ),
+                pooled,
+            )
 
         # The per-contributor cap applies even when line 9 cannot be split.
         return tax_unit_non_dep_add(tax_unit, period, ["pa_529_plan_deduction_person"])
