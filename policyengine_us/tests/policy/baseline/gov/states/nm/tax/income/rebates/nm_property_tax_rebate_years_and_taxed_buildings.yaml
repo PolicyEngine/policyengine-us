@@ -1,0 +1,99 @@
+# In cases 1–6 the first return always gets $200 - $40 at $5,000.
+- name: Undated 2025 axis leaves 2024 wages above the limit
+  period: 2025
+  input: &owners
+    people: &people
+      first: {age: {2024: 68}, real_estate_taxes: {2024: 200}, takes_up_ssi_if_eligible: {2024: false}}
+      second: &earner
+        age: {2024: 68}
+        real_estate_taxes: {2024: 270}
+        employment_income: {2024: 16_001}
+        takes_up_ssi_if_eligible: {2024: false}
+    tax_units: &returns
+      one: {members: [first], filing_status: {2024: SINGLE}, nm_modified_gross_income: {2024: 5_000}}
+      two: &second_return {members: [second], filing_status: {2024: SINGLE}}
+    households:
+      a: {members: [first], state_code: {2024: NM}}
+      b: {members: [second], state_code: {2024: NM}}
+    axes:
+      - - &income_axis {name: nm_modified_gross_income, index: 1, min: 10_000, max: 12_000, count: 2}
+  output:
+    # $16,001 exceeds the $16,000 limit at both points.
+    nm_property_tax_rebate: {2024: [160.0000, 0.0000, 160.0000, 0.0000]}
+
+- name: Undated 2025 axis leaves 2024 wages at the limit
+  period: 2025
+  input:
+    <<: *owners
+    people:
+      <<: *people
+      second: {<<: *earner, employment_income: {2024: 16_000}}
+  output:
+    # $270 - $180 at $16,000.
+    nm_property_tax_rebate: {2024: [160.0000, 90.0000, 160.0000, 90.0000]}
+
+- name: Undated 2025 axis leaves 2024 wages at the previous bracket boundary
+  period: 2025
+  input:
+    <<: *owners
+    people:
+      <<: *people
+      second: {<<: *earner, employment_income: {2024: 15_000}}
+  output:
+    # $270 - $150 at $15,000.
+    nm_property_tax_rebate: {2024: [160.0000, 120.0000, 160.0000, 120.0000]}
+
+- name: Explicit 2025 axis leaves 2024 wages above the limit
+  period: 2025
+  input:
+    <<: *owners
+    axes:
+      - - {<<: *income_axis, period: 2025}
+  output:
+    # $16,001 exceeds $16,000.
+    nm_property_tax_rebate: {2024: [160.0000, 0.0000, 160.0000, 0.0000]}
+
+- name: Explicit 2024 axis replaces 2024 wages
+  period: 2025
+  input:
+    <<: *owners
+    axes:
+      - - {<<: *income_axis, period: 2024}
+  output:
+    # $270 less $75 at $10,000 or $105 at $12,000.
+    nm_property_tax_rebate: {2024: [160.0000, 195.0000, 160.0000, 165.0000]}
+
+- name: Undated 2025 income entry leaves 2024 wages above the limit
+  period: 2025
+  input:
+    people: *people
+    tax_units:
+      <<: *returns
+      two: {<<: *second_return, nm_modified_gross_income: 5_000}
+    households:
+      a: {members: [first], state_code: {2024: NM}}
+      b: {members: [second], state_code: {2024: NM}}
+  output:
+    # $16,001 exceeds $16,000 in 2024.
+    nm_property_tax_rebate: {2024: [160.0000, 0.0000]}
+
+- name: Undated axis in the standard year affects only the second return
+  period: 2025
+  input:
+    people:
+      first: {age: 68, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+      second: {age: 68, employment_income: 20_000, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+      third: {age: 68, employment_income: 15_000, real_estate_taxes: 200, takes_up_ssi_if_eligible: false}
+    tax_units:
+      one: {members: [first], filing_status: SINGLE, nm_modified_gross_income: 0}
+      two: {members: [second], filing_status: SINGLE}
+      three: {members: [third], filing_status: SINGLE}
+    households:
+      a: {members: [first], state_code: NM}
+      b: {members: [second], state_code: NM}
+      c: {members: [third], state_code: NM}
+    axes:
+      - - {name: nm_modified_gross_income, index: 1, min: 16_000, max: 16_001, count: 2}
+  output:
+    # $200 less $20, $180 (then ineligible), and $150 respectively.
+    nm_property_tax_rebate: [180.0000, 20.0000, 50.0000, 180.0000, 0.0000, 50.0000]
