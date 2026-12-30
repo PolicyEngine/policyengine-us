@@ -46,7 +46,7 @@ class sd_ssp_independent(Variable):
         qualifies = (
             receives_ssi
             & independent
-            & (person("age", period.this_year) >= p.minimum_age)
+            & (person("age_in_month", period) >= p.minimum_age)
             & ~student
             # ARSD 67:12:14:02(4) and POMS DEN01415.011 B: institutionalized,
             # assisted living and adult foster care residents are not eligible.

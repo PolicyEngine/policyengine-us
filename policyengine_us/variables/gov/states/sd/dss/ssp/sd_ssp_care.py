@@ -9,7 +9,11 @@ class sd_ssp_care(Variable):
     definition_period = MONTH
     unit = USD
     reference = (
+        "https://sdlegislature.gov/Rules/Administrative/67:46:04:01",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:04:03",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:04:06",
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:10",
+        "https://sdlegislature.gov/Rules/Administrative/67:46:06:07",
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:13",
         "https://sdlegislature.gov/Rules/Administrative/67:46:04:15",
         "https://sdlegislature.gov/Rules/Administrative/67:46:05:30",
@@ -20,6 +24,13 @@ class sd_ssp_care(Variable):
         "https://sdlegislature.gov/Rules/Administrative/67:46:01:14",
     )
     defined_for = StateCode.SD
+    documentation = (
+        "Report monthly gross earnings and non-SSI unearned income in "
+        "medicaid_ltss_reported_gross_earned_income and "
+        "medicaid_ltss_reported_gross_unearned_income. Unreported months "
+        "use yearly averages. Supply SSI separately in months when the "
+        "actual payment differs from the federal calculation."
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.sd.dss.ssp
@@ -95,13 +106,33 @@ class sd_ssp_care(Variable):
             # The later fee schedules publish only the daily state rate.
             cost = where(foster, cost, min_(cost, days * p.assisted_living_daily_rate))
             monthly_rate = cost * period.days / days
-        # Care uses gross income, including SSI, before state-approved
-        # deductions. Federal SSI's $20/$65 exclusions are not applied.
-        own_income = (
-            max_(person("ssi_earned_income", period), 0)
-            + max_(person("ssi_gross_unearned_income", period), 0)
-            + person("ssi", period)
+
+        # ARSD 67:46:04:06 counts income when received. A reported month
+        # (including zero) replaces the annual average for that source.
+        def monthly_income(report, annual_source):
+            average = max_(person(annual_source, period), 0)
+            # A single report can carry forward in Core. Only use it in
+            # the reported period. Each person can report zero or omit it.
+            holder = person.get_holder(report)
+            inputs = holder.get_input_periods(person.simulation.branch_name)
+            if period not in inputs and period.this_year not in inputs:
+                return average
+            amount = person(report, period)
+            return where(amount >= 0, amount, average)
+
+        earned = monthly_income(
+            "medicaid_ltss_reported_gross_earned_income", "ssi_earned_income"
         )
+        unearned = monthly_income(
+            "medicaid_ltss_reported_gross_unearned_income", "ssi_gross_unearned_income"
+        )
+        # ARSD 67:46:04:03(5) excludes the whole irregular amount only
+        # when all such receipts together are within the monthly limit.
+        irregular = max_(person("sd_ssp_care_irregular_unearned_income", period), 0)
+        excluded = where(
+            irregular <= p.irregular_unearned_income_limit, min_(irregular, unearned), 0
+        )
+        own_income = earned + unearned - excluded + person("ssi", period)
         # ARSD 67:46:04:10(6), applied to the payment by 67:46:06:03: when both
         # spouses enter care in the same month, their combined income is shared
         # equally in that month. The share is taken before each spouse's own
@@ -114,7 +145,18 @@ class sd_ssp_care(Variable):
             combined_income / 2,
             where(single_entry, combined_income, own_income),
         )
-        net_income = max_(income - person("sd_ssp_care_income_deductions", period), 0)
+        # ARSD 67:46:06:07 protects the independent living standard for
+        # dependents at home when the recipient has no community spouse.
+        size = person("sd_ssp_care_dependent_family_size", period)
+        need = p.dependent_need_standard.calc(size)
+        dependent_income = max_(person("sd_ssp_care_dependent_income", period), 0)
+        allowance = where(
+            person("medicaid_ltss_has_community_spouse", period),
+            0,
+            max_(need - dependent_income, 0),
+        )
+        deductions = person("sd_ssp_care_income_deductions", period)
+        net_income = max_(income - deductions - allowance, 0)
         # 67:46:06:09: income is not applied in a partial month unless the
         # recipient died or transferred to another long-term care facility.
         income_not_applied = partial_month & ~person(

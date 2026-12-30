@@ -8,4 +8,9 @@ class sd_ssp_care_income_deductions(Variable):
     definition_period = MONTH
     unit = USD
     reference = "https://sdlegislature.gov/Rules/Administrative/67:46:06"
-    documentation = "Verified statutory exclusions, eligible insurance premiums and dependent allocations. Nursing-facility-only personal needs allowances do not automatically apply."
+    documentation = (
+        "Other verified statutory exclusions, eligible insurance premiums and "
+        "dependent allocations. Omit amounts already calculated from the "
+        "irregular income or dependent family inputs. Nursing-facility-only "
+        "personal needs allowances do not automatically apply."
+    )

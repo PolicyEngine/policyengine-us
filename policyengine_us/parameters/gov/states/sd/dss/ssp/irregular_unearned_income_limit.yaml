@@ -1,0 +1,13 @@
+description: South Dakota excludes irregular unearned income totaling at most this amount per month under the Optional State Supplemental care program.
+values:
+  2004-06-13: 20
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: South Dakota SSP care irregular unearned income exclusion limit
+  reference:
+    - title: ARSD 67:46:04:03(5) Items not considered income
+      href: https://sdlegislature.gov/api/Rules/67%3A46%3A04%3A03.html
+    - title: ARSD 67:46:06:03 Income for determining long-term care assistance
+      href: https://sdlegislature.gov/api/Rules/67%3A46%3A06%3A03.html

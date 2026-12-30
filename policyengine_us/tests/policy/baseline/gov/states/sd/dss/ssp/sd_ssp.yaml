@@ -978,3 +978,98 @@
   output:
     # ARSD 67:46:06:09. Twenty days at $72.15 less $943 SSI.
     sd_ssp: 500
+
+- name: South Dakota tests age in the month of the independent living payment.
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 18
+    monthly_age: {2017-01: 17, 2017-02: 18}
+    is_blind: true
+    ssi: {2017-01: 735, 2017-02: 735}
+  output:
+    # ARSD 67:12:14:02(2) requires age 18 even for a blind SSI recipient.
+    sd_ssp_independent: {2017-01: 0, 2017-02: 15}
+
+- name: South Dakota protects a dependent relative at home in January 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: true
+    sd_ssp_care_setting: ADULT_FOSTER_CARE
+    sd_ssp_approved_care_cost: 1_500
+    sd_ssp_care_dependent_family_size: 1
+    sd_ssp_care_dependent_income: 58
+  output:
+    # ARSD 67:46:06:07 and 67:12:06:04.01. Protect $358 - $58 at home.
+    # The resident contributes $735 SSI minus $300.
+    sd_ssp: 1_065
+
+- name: South Dakota uses reported care income only in the month received.
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    social_security_retirement: 1_200
+    medicaid_ltss_reported_gross_unearned_income: {2018-01: 0}
+    medicaid_ltss_reported_gross_earned_income: {2018-01: 50}
+    ssi: {2018-01: 750}
+    sd_ssp_care_certified: {2018-01: true, 2018-02: true}
+    sd_ssp_care_setting: {2018-01: ADULT_FOSTER_CARE, 2018-02: ADULT_FOSTER_CARE}
+    sd_ssp_approved_care_cost: {2018-01: 1_500, 2018-02: 1_500}
+  output:
+    # ARSD 67:46:04:06. January counts $750 SSI, $50 wages and no pension.
+    # In February the annual pension yields $100 monthly and reduces SSI
+    # to $750 - ($100 - $20). The state counts all $100 plus $670 SSI.
+    ssi: {2018-01: 750, 2018-02: 670}
+    sd_ssp: {2018-01: 700, 2018-02: 730}
+
+- name: South Dakota keeps the family standard across the December 2025 rule revision.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: {2025-11: true, 2025-12: true}
+    sd_ssp_approved_care_cost: {2025-11: 1_500, 2025-12: 1_500}
+    sd_ssp_care_dependent_family_size: {2025-11: 2, 2025-12: 2}
+    sd_ssp_care_dependent_income: {2025-11: 100, 2025-12: 100}
+  output:
+    # ARSD 67:12:06:04.01. $1,500 - ($967 SSI - ($448 - $100)).
+    sd_ssp: {2025-11: 881, 2025-12: 881}
+
+- name: South Dakota limits dependent protection to unmet need without a community spouse.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: {2026-01: true, 2026-02: true}
+    sd_ssp_approved_care_cost: {2026-01: 1_500, 2026-02: 1_500}
+    sd_ssp_care_dependent_family_size: {2026-01: 2, 2026-02: 2}
+    sd_ssp_care_dependent_income: {2026-01: 500, 2026-02: 0}
+    medicaid_ltss_has_community_spouse: {2026-01: false, 2026-02: true}
+  output:
+    # ARSD 67:46:06:07. January income exceeds $448. In February the
+    # community spouse prevents this deduction. Each month costs $1,500 - $994.
+    sd_ssp_care: {2026-01: 506, 2026-02: 506}
+
+- name: South Dakota excludes irregular unearned receipts only through the monthly limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: {2026-01: true, 2026-02: true, 2026-04: true}
+    sd_ssp_approved_care_cost: {2026-01: 1_500, 2026-02: 1_500, 2026-04: 1_500}
+    medicaid_ltss_reported_gross_unearned_income: {2026-01: 20, 2026-02: 20, 2026-04: 20.01}
+    sd_ssp_care_irregular_unearned_income: {2026-01: 20, 2026-04: 20.01}
+    ssi: {2026-01: 994, 2026-02: 994, 2026-04: 994}
+  output:
+    # ARSD 67:46:04:03(5). January's $20 is excluded. February's $20
+    # is regular income. April exceeds the limit, so the entire $20.01 counts.
+    sd_ssp_care: {2026-01: 506, 2026-02: 486, 2026-04: 485.99}
