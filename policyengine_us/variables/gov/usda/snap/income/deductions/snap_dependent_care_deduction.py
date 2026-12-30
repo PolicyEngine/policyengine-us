@@ -6,6 +6,7 @@ from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import
     snap_rounding,
 )
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
+    get_childcare_bill,
     get_minors_childcare_charge,
 )
 
@@ -35,6 +36,10 @@ def dependent_care_deduction(spm_unit, period, parameters, rounding):
             # Spread the annual bill evenly and deduct the subsidy in the
             # month it pays. Other subsidy amounts keep their usual periods.
             gross = spm_unit.sum(get_minors_childcare_charge(spm_unit.members, period))
+            # Beside a family that lists charges by child, the split above is
+            # zero. The family's own bill still counts.
+            bill = get_childcare_bill(spm_unit, year, minors_only=True)
+            gross = where(gross == 0, bill / MONTHS_IN_YEAR, gross)
             # A reform can change the aggregate without changing the state
             # program. Allocate only the aid that the aggregate pays:
             # the Tennessee portion follows its monthly schedule and any

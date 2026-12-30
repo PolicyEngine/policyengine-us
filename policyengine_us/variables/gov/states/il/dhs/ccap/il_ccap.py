@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.expense.childcare._family_care_bill import (
+    family_charges,
+)
 
 
 class il_ccap(Variable):
@@ -20,7 +23,7 @@ class il_ccap(Variable):
         eligible_child = person("il_ccap_eligible_child", period) & (
             role != role.possible_values.OUTSIDE
         )
-        provider_charge = person("pre_subsidy_childcare_expenses", period)
+        provider_charge = family_charges(person, period.this_year) / MONTHS_IN_YEAR
         maximum_reimbursement = person(
             "il_ccap_max_monthly_reimbursement",
             period,

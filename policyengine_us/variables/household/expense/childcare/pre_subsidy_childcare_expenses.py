@@ -15,6 +15,9 @@ from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill impor
     reports_childcare_charge,
     restore_vt_pooled_bill,
 )
+from policyengine_us.variables.household.expense.childcare._family_care_bill import (
+    restore_family_bill,
+)
 
 
 class pre_subsidy_childcare_expenses(Variable):
@@ -91,6 +94,7 @@ def get_childcare_bill(spm_unit, period, minors_only=False):
     in_texas = state == StateCode.TX
     if in_texas.any():
         bill = where(in_texas, get_tx_ccs_gross_expenses(spm_unit, period), bill)
+    bill = restore_family_bill(spm_unit, period, bill, minors_only)
     in_vermont = state == StateCode.VT
     if in_vermont.any():
         restored = restore_vt_pooled_bill(spm_unit, period, bill, minors_only)

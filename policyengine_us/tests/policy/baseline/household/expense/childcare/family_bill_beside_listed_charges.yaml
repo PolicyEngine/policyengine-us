@@ -1,0 +1,460 @@
+- name: Pennsylvania family bill beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &pa
+    people: &people
+      parent: &worker {age: 35, employment_income: 60_000, weekly_hours_worked_before_lsr: 40}
+      child: &young {age: 3}
+      other: &other {age: 30}
+      listed: &listed {age: 3, pre_subsidy_childcare_expenses: 6_000}
+    tax_units: &tax
+      family: &family {members: [parent, child]}
+      neighbor: &neighbor {members: [other, listed]}
+    spm_units: &bills
+      family: &bill {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      neighbor: *neighbor
+    households: &pa_homes
+      family: &pa_home {members: [parent, child], state_code: PA}
+      neighbor: &pa_neighbor {members: [other, listed], state_code: PA}
+  output: &pa_result
+    # No aid. IRC 21(a)(2), (c)(1) gives 35% of min(6,000, 3,000).
+    childcare_expenses: [6000.0000, 6000.0000]
+    cdcc: [1050.0000, 0]
+
+- name: Pennsylvania listed charge first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {other: *other, listed: *listed, parent: *worker, child: *young}
+    tax_units: {neighbor: *neighbor, family: *family}
+    spm_units: {neighbor: *neighbor, family: *bill}
+    households: {neighbor: *pa_neighbor, family: *pa_home}
+  output:
+    # The second family still gets 35% of the 3,000 cap.
+    childcare_expenses: [6000.0000, 6000.0000]
+    cdcc: [0, 1050.0000]
+
+- name: Negative zero marks an omitted Pennsylvania charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pa
+    people:
+      <<: *people
+      child: {age: 3, pre_subsidy_childcare_expenses: -0.0}
+  # The 6,000 bill still gives 35% of 3,000.
+  output: *pa_result
+
+- name: New York care of a 14-year-old beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &ny
+    people: &teen_people
+      parent: &earner {age: 35, employment_income: 24_000, weekly_hours_worked_before_lsr: 40}
+      child: &teen {age: 14}
+      other: *other
+      listed: *listed
+    tax_units: *tax
+    spm_units: *bills
+    households:
+      family: {members: [parent, child], state_code: NY}
+      neighbor: {members: [other, listed], state_code: NY}
+  output: &food
+    # 6,000 / 12 = 500. Net = 2,000 - 400 - 209 - 500 = 891.
+    # 546 - ceil(0.30 * 891) = 278. The other unit has zero net income.
+    childcare_expenses: [6000.0000, 6000.0000]
+    snap_dependent_care_deduction:
+      2026-06: [500.0000, 500.0000]
+    snap:
+      2026-06: [278, 546]
+
+- name: Virginia care of a 14-year-old beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ny
+    households:
+      family: {members: [parent, child], state_code: VA}
+      neighbor: {members: [other, listed], state_code: VA}
+  # 6,000 / 12 = 500. SNAP = 546 - ceil(30% of (1,391 - 500)).
+  output: *food
+
+- name: Tennessee monthly gross care bill beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ny
+    households:
+      family: {members: [parent, child], state_code: TN}
+      neighbor: {members: [other, listed], state_code: TN}
+  # No monthly aid. 6,000 / 12 = 500. SNAP = 546 - ceil(30% of 891).
+  output: *food
+
+- name: Illinois licensed center paid from a family bill
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, employment_income: 24_000, is_tax_unit_head_or_spouse: true}
+      child:
+        age: 1
+        is_tax_unit_dependent: true
+        childcare_provider_type_group: DCC_SACC
+        childcare_hours_per_day: 8
+        childcare_attending_days_per_month: 20
+      other: *other
+      listed: *listed
+    tax_units: *tax
+    spm_units:
+      family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 24_000, il_ccap_fpg: 1_000}
+      neighbor: *neighbor
+    households:
+      family: {members: [parent, child], state_code: IL, county_str: COOK_COUNTY_IL}
+      neighbor: {members: [other, listed], state_code: IL}
+  output:
+    # min(24,000 / 12, 67 * 20) - 39 = 1,301. Table A copay rises
+    # to 40 in July, leaving 24,000 - 6 * (1,301 + 1,300) = 8,394.
+    il_ccap: [1301.0000, 0]
+    childcare_expenses:
+      2026: [8394.0000, 6000.0000]
+
+- name: California CAPP center paid from a family bill
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input: &ca
+    people:
+      parent:
+        age: 30
+        immigration_status: CITIZEN
+        employment_income: 48_000
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+      child:
+        age: 3
+        immigration_status: CITIZEN
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: MONTHLY
+        ca_calworks_child_care_full_time: true
+      other: *other
+      listed: *listed
+    tax_units: *tax
+    spm_units:
+      family: &ca_bill
+        members: [parent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 24_000
+        was_calworks_recipient: false
+      neighbor: *neighbor
+    households:
+      family: {members: [parent, child], state_code: CA}
+      neighbor: {members: [other, listed], state_code: CA}
+  output:
+    # Only the eligible child gets min(24,000 / 12, 1,253.26).
+    ca_capp_payment: [0, 1253.2600, 0, 0]
+
+- name: California Stage 2 center paid from a family bill
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *ca
+    spm_units:
+      family:
+        <<: *ca_bill
+        was_calworks_recipient: true
+        months_since_calworks_exit: 12
+      neighbor: *neighbor
+  output:
+    # Within 24 months of exit, Stage 2 pays min(2,000, 1,253.26).
+    ca_calworks_stage_2_payment: [0, 1253.2600, 0, 0]
+
+- name: Massachusetts enrolled family alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &care
+      parent: &low {age: 30, employment_income: 18_000, weekly_hours_worked_before_lsr: 40}
+      child: &attending
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        childcare_hours_per_week: 40
+        childcare_attending_days_per_month: 21
+    tax_units: &single {family: *family}
+    spm_units:
+      family: &ma_bill {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000, ma_ccfa_enrolled: true}
+    households:
+      family: &ma_home {members: [parent, child], state_code: MA}
+  output: &covered
+    # Aid covers the entire bill, leaving 12,000 - 12,000 = 0.
+    child_care_subsidies: 12000.0000
+    childcare_expenses: 0
+
+- name: Massachusetts enrolled family beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: &care_pair {<<: *care, other: *other, listed: *listed}
+    tax_units: *tax
+    spm_units: {family: *ma_bill, neighbor: *neighbor}
+    households:
+      family: *ma_home
+      neighbor: {members: [other, listed], state_code: MA}
+  output: &covered_pair
+    # 12,000 - 12,000 = 0 and 6,000 - 0 = 6,000.
+    child_care_subsidies: [12000.0000, 0]
+    childcare_expenses: [0, 6000.0000]
+
+- name: Washington enrolled family alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *low
+      child: &wa_child {<<: *attending, is_wccc_enrolled: true}
+    tax_units: *single
+    spm_units:
+      family: &wa_bill {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 12_000}
+    households:
+      family: &wa_home {members: [parent, child], state_code: WA}
+  # WCCC covers 12,000 of 12,000.
+  output: *covered
+
+- name: Washington enrolled family beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: *care_pair, child: *wa_child}
+    tax_units: *tax
+    spm_units: {family: *wa_bill, neighbor: *neighbor}
+    households:
+      family: *wa_home
+      neighbor: {members: [other, listed], state_code: WA}
+  # WCCC covers 12,000 of 12,000 and none of the neighbor's 6,000.
+  output: *covered_pair
+
+- name: Florida enrolled family alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *care
+    tax_units: *single
+    spm_units:
+      family: &fl_bill {<<: *wa_bill, fl_sr_enrolled: true}
+    households:
+      family: &fl_home {members: [parent, child], state_code: FL}
+  output:
+    # School Readiness pays 7,043.40, leaving 12,000 - 7,043.40.
+    child_care_subsidies: 7043.4000
+    childcare_expenses: 4956.6000
+
+- name: Florida enrolled family beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: *care_pair
+    tax_units: *tax
+    spm_units: {family: *fl_bill, neighbor: *neighbor}
+    households:
+      family: *fl_home
+      neighbor: {members: [other, listed], state_code: FL}
+  output:
+    # The same 12,000 - 7,043.40 remains, plus the separate listed 6,000.
+    child_care_subsidies: [7043.4000, 0]
+    childcare_expenses: [4956.6000, 6000.0000]
+
+- name: Only the younger child shares the Pennsylvania bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &siblings
+    people:
+      parent: *worker
+      child: {age: 3, shares_childcare_bill: true}
+      sibling: {age: 5, shares_childcare_bill: false}
+      other: *other
+      listed: *listed
+    tax_units:
+      family: {members: [parent, child, sibling]}
+      neighbor: *neighbor
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 9_000}
+      neighbor: *neighbor
+    households:
+      family: {members: [parent, child, sibling], state_code: PA}
+      neighbor: *pa_neighbor
+  output:
+    # One designated child receives the full 9,000 / 1.
+    childcare_expenses: [9000.0000, 6000.0000]
+
+- name: Explicit free care alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: &free {age: 3, pre_subsidy_childcare_expenses: 0}
+    tax_units: *single
+    spm_units: {family: *bill}
+    households: {family: *pa_home}
+  output:
+    # A reported zero overrides the 6,000 family bill.
+    childcare_expenses: 0
+
+- name: Explicit free care beside a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pa
+    people: {<<: *people, child: *free}
+  output:
+    # Each listed charge stands, including zero for free care.
+    childcare_expenses: [0, 6000.0000]
+
+- name: A charge on only the older child supersedes the family bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *siblings
+    people:
+      parent: *worker
+      child: *young
+      sibling: {age: 5, pre_subsidy_childcare_expenses: 2_500}
+      other: *other
+      listed: *listed
+    spm_units:
+      family: {members: [parent, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      neighbor: *neighbor
+  output:
+    # Only listed charges count, so 0 + 2,500.
+    childcare_expenses: [2500.0000, 6000.0000]
+
+- name: No minor shares a bill for an adult with a disability
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pa
+    people:
+      parent: {age: 45}
+      child: {age: 18, is_disabled: true}
+      other: *other
+      listed: *listed
+    spm_units: {family: *wa_bill, neighbor: *neighbor}
+  output:
+    # None of the 12,000 goes to a minor.
+    childcare_expenses: [0, 6000.0000]
+
+- name: Ohio keeps its existing treatment pending a subsidy repair
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pa
+    households:
+      family: {members: [parent, child], state_code: OH}
+      neighbor: {members: [other, listed], state_code: OH}
+  output:
+    # Only the listed 6,000 counts here.
+    childcare_expenses: [0, 6000.0000]
+
+- name: Georgia keeps its existing treatment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pa
+    households:
+      family: {members: [parent, child], state_code: GA}
+      neighbor: {members: [other, listed], state_code: GA}
+  output:
+    # Only the listed 6,000 counts here.
+    childcare_expenses: [0, 6000.0000]
+
+- name: Missouri before the first full year of family billing
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &mo
+    <<: *pa
+    households:
+      family: {members: [parent, child], state_code: MO}
+      neighbor: {members: [other, listed], state_code: MO}
+  output:
+    # October 2024 is midyear, so only the listed 6,000 counts.
+    childcare_expenses: [0, 6000.0000]
+
+- name: Missouri first full year of family billing
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *mo
+  output:
+    # Both bills count and neither receives aid, leaving 6,000 each.
+    childcare_expenses: [6000.0000, 6000.0000]
+
+- name: Pennsylvania, New York and Washington followed by a listed charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *worker
+      child: *young
+      ny_parent: *earner
+      ny_child: *teen
+      wa_parent: *low
+      wa_child: *wa_child
+      other: *other
+      listed: *listed
+    tax_units:
+      pa: *family
+      ny: &ny_members {members: [ny_parent, ny_child]}
+      wa: &wa_members {members: [wa_parent, wa_child]}
+      neighbor: *neighbor
+    spm_units:
+      pa: *bill
+      ny: &ny_total {<<: *ny_members, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      wa: &wa_total {<<: *wa_members, spm_unit_pre_subsidy_childcare_expenses: 12_000}
+      neighbor: *neighbor
+    households:
+      pa: *pa_home
+      ny: &ny_house {<<: *ny_members, state_code: NY}
+      wa: &wa_house {<<: *wa_members, state_code: WA}
+      neighbor: *pa_neighbor
+  output:
+    # PA gets 35% of 3,000. NY deducts 6,000 / 12. WA pays 12,000 - 12,000.
+    child_care_subsidies: [0, 0, 12000.0000, 0]
+    childcare_expenses: [6000.0000, 6000.0000, 0, 6000.0000]
+    cdcc: [1050.0000, 0, 0, 0]
+    snap_dependent_care_deduction:
+      2026-06: [500.0000, 500.0000, 0, 500.0000]
+
+- name: Listed charge followed by Washington, New York and Pennsylvania
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: *other
+      listed: *listed
+      wa_parent: *low
+      wa_child: *wa_child
+      ny_parent: *earner
+      ny_child: *teen
+      parent: *worker
+      child: *young
+    tax_units: {neighbor: *neighbor, wa: *wa_members, ny: *ny_members, pa: *family}
+    spm_units: {neighbor: *neighbor, wa: *wa_total, ny: *ny_total, pa: *bill}
+    households: {neighbor: *pa_neighbor, wa: *wa_house, ny: *ny_house, pa: *pa_home}
+  output:
+    # Only WA has full aid. The other bills give 6,000 / 12 each.
+    # Only PA has qualifying expenses and earnings, giving 35% of 3,000.
+    child_care_subsidies: [0, 12000.0000, 0, 0]
+    childcare_expenses: [6000.0000, 0, 6000.0000, 6000.0000]
+    cdcc: [0, 0, 0, 1050.0000]
+    snap_dependent_care_deduction:
+      2026-06: [500.0000, 0, 500.0000, 500.0000]
+
+- name: SNAP cannot distinguish a job search from other reasons for care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *pa
+    people: {<<: *people, parent: {age: 35}}
+  output:
+    # As alone, the model assumes deductible care, 6,000 / 12 = 500.
+    # With no qualifying need under 7 CFR 273.9(d)(4), omit the bill.
+    snap_dependent_care_deduction:
+      2026-06: [500.0000, 500.0000]
