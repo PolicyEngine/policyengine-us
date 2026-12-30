@@ -4,6 +4,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     linked_child_count,
 )
 
+# This age gap is an assumption for missing parent entries, not a program rule.
+CO_PARENT_AGE_GAP = 16
+
 
 class ct_c4k_member(Variable):
     value_type = bool
@@ -66,8 +69,23 @@ class ct_c4k_member(Variable):
         cash_member = person.spm_unit("is_tanf_enrolled", period) & person(
             "ct_tfa_member", period
         )
+        # A dependent near the filer's age may be the child's second parent. The same
+        # entries fit a brother or sister, so the adult counts until each child names
+        # two parents.
+        head = person("is_tax_unit_head", year)
+        years_apart = np.abs(age - person.tax_unit.max(age * head))
+        open_slot = minor & (
+            (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+        )
+        may_be_parent = (
+            dependent
+            & ~linked
+            & (years_apart < CO_PARENT_AGE_GAP)
+            & person.spm_unit.any(open_slot)
+        )
         protected = (
             parent
+            | may_be_parent
             | spouse
             | cash_member
             | person("is_household_head", year)
