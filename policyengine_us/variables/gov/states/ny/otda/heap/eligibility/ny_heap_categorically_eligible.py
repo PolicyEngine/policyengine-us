@@ -9,6 +9,7 @@ class ny_heap_categorically_eligible(Variable):
     defined_for = StateCode.NY
     reference = (
         "https://www.law.cornell.edu/regulations/new-york/18-NYCRR-393.4",
+        "https://www.law.cornell.edu/regulations/new-york/18-NYCRR-398-4.5",
         "https://liheapch.acf.gov/docs/2026/state-plans/NY_Plan_2026.pdf#page=5",
         # PDF pages 37, 110.
         "https://otda.ny.gov/programs/heap/HEAP-manual.pdf#page=37",
@@ -17,7 +18,11 @@ class ny_heap_categorically_eligible(Variable):
         "Receipt of SNAP, TANF or Code A SSI. 18 NYCRR 393.4(b), (c)(1)(iii) and the "
         "manual glossary define Code A as an SSI individual or couple living alone "
         "in the federal own-household arrangement, so the SPM unit may hold no one "
-        "but the recipient or the recipient couple, foster members aside. Recurring "
+        "but the recipient or the recipient couple, foster members aside, unless "
+        "a recipient counts as living alone under 18 NYCRR 398-4.5(a)(1). Two "
+        "recipients count as a couple if they share a return or a marital unit. "
+        "Set ny_ssp_living_arrangement to LIVING_ALONE for a recipient who "
+        "prepares most meals separately or has them prepared separately. Recurring "
         "receipt on the application date is approximated; expedited/emergency-only "
         "benefits and roomer-only awards cannot be distinguished. Chapter 8 D.10 "
         "also qualifies Safety Net Assistance, but no NY-specific receipt input "
@@ -36,10 +41,25 @@ class ny_heap_categorically_eligible(Variable):
         )
         excluded = person("ny_heap_is_excluded_person", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # State Code A is "living alone": one eligible individual or one
-        # eligible couple (14-ADM-07), so every included member must be an
-        # SSI recipient who is the head or spouse.
-        living_alone = spm_unit.all(excluded | (receives_ssi & head_or_spouse))
+        included = ~excluded
+        people = spm_unit.sum(included)
+        tax_unit = person.tax_unit.reference_entity.members_entity_id
+        marital_unit = person.marital_unit.reference_entity.members_entity_id
+
+        def in_one(unit):
+            low = spm_unit.min(where(included, unit, np.inf))
+            return low == spm_unit.max(where(included, unit, -1))
+
+        # Two recipients can be a couple unless both their returns and their
+        # marital units differ.
+        couple = (people == 2) & (in_one(tax_unit) | in_one(marital_unit))
+        # 18 NYCRR 398-4.5(a)(1): somebody who lives with others but, for
+        # example, prepares meals separately counts as living alone.
+        state = person("ny_ssp_living_arrangement", period.first_month)
+        state_alone = included & (state == state.possible_values.LIVING_ALONE)
+        living_alone = spm_unit.all(excluded | (receives_ssi & head_or_spouse)) & (
+            (people <= 1) | couple | spm_unit.any(state_alone)
+        )
         qualifying_ssi = living_alone & spm_unit.any(
             receives_ssi
             & own_household
