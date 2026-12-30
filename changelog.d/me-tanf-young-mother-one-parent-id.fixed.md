@@ -1,0 +1,1 @@
+Maine TANF now pays a parent under 18 who lives alone with a baby the grant for a parent and child, up to $2,307 a year more, even when only the absent parent's ID is entered and the young parent isn't the head of the tax unit.
