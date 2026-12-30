@@ -2,7 +2,7 @@ description: Montana uses these financial rules for family medically needy Medic
 metadata:
   label: Montana family Medicaid spenddown
   reference:
-  - title: Montana CMA 002, medically needy income standards and 2026 deduction
+  - title: "Montana CMA 002, 2026 ABD deduction and medically needy income standards #page 1,3"
     href: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA002.pdf#page=1
   - title: "Montana CMA 602-1, gross income test and medically needy deduction #page 2-3"
     href: https://www.dphhs.mt.gov/assets/hcsd/fmamanual/CMA602.1.pdf#page=2
@@ -83,8 +83,8 @@ gross_income_limits:
   values:
     2026-01-01: [683, 923, 1_164, 1_404, 1_644, 1_884, 2_124, 2_365]
 # ARM 37.82.1107(3)(b) and the plan specify one indexed amount for families
-# and ABD. Use the agency's published series ($371, $380, $391), whose
-# latest two increases match SSA COLAs rounded to whole dollars.
+# and ABD. The agency labels its latest figure ABD. Applying the same
+# amount to families is an estimate pending a family-specific schedule.
 living_allowance:
   description: Montana reduces the medical expense obligation by this monthly household allowance.
   metadata:
