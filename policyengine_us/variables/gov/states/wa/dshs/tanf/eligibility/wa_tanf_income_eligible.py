@@ -148,6 +148,11 @@ def _support_comes_off(spm_unit, period, parameters):
 
 
 def get_wa_loss_keeps_grant(spm_unit, period, parameters):
+    """wa_tanf_loss_keeps_grant, which is worked out once a month for all who ask."""
+    return spm_unit("wa_tanf_loss_keeps_grant", period)
+
+
+def loss_keeps_grant(spm_unit, period, parameters):
     """Whether a family with a business loss keeps the grant for everybody.
 
     A loss doesn't lower a person's other earnings (WAC 388-450-0085(4)). Somebody on
