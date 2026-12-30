@@ -1015,7 +1015,7 @@
     ssi: 30
     or_ssp: 0
 
-- name: Own income above $30 does not end Alabama's nursing facility supplement
+- name: Alabama pays a child no nursing facility supplement without a December 1973 award
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -1032,9 +1032,31 @@
     households:
       home: {members: [child], state_code: {2026: AL}}
   output:
-    # $80 countable is below $994, so the $60 supplement continues.
+    # Alabama pays nursing care only to people with a December 1973 award.
     ssi: 0
-    al_ssp: 60
+    al_ssp: 0
+
+- name: Own income above $30 does not end Alabama's cerebral palsy center supplement
+  period: 1997-03
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: {1997: 16}
+        social_security_survivors: {1997: 1_200}
+        meets_ssi_disability_criteria: {1997: true}
+        al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+        al_ssp_grandfathered: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: true
+    marital_units:
+      child: {members: [child]}
+    households:
+      home: {members: [child], state_code: {1997: AL}}
+  output:
+    # A June 1981 recipient. $80 countable is below $484, so the $196 continues.
+    ssi: 0
+    al_ssp: 196
 
 - name: South Carolina measures the residential care limit against SSI without the $30 limit
   period: 2026-03

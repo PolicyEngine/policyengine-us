@@ -908,9 +908,11 @@ FEDERAL_GAPS = {
     "chip_income_level": "CHIP MAGI ratio: Colorado CHP+, MS HMW other coverage",
     "aca_magi": "ACA MAGI: CA, CO, CT, MA, MD, NM, RI, VT and WA premium help",
     "aca_magi_fraction": "ACA MAGI ratio: CA, CT, MD, NJ and NM premium help",
-    # aca_ptc and aca_required_contribution_percentage still take ACA MAGI.
-    # Since PolicyEngine/policyengine-us#12673, aca_magi reaches Social Security
-    # through medicaid_magi, so R5 would find them only at a third formula step.
+    # aca_magi reads the federal gross income sources itself for a tax family
+    # without everybody on the return, so R5 finds what takes it.
+    "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
+    "aca_required_contribution_percentage": "ACA share of income: state premium help",
+    "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
     # coverage that rules out the credit.
     "gov.aca.ineligible_coverage": "ACA coverage list: NM Puente Health",
@@ -925,6 +927,8 @@ FEDERAL_GAPS = {
     # annuitant as disabled. The Medicare and SSI criteria for railroad
     # annuitants are in 7 CFR 271.2, under Elderly or disabled member.
     "is_usda_disabled": "SNAP disability test: NC, NV, NY and OK energy aid",
+    # The list behind that test names no railroad annuity either.
+    "gov.usda.disabled_programs": "SNAP disability list: DC GAC savings limit",
     # Under 42 U.S.C. 426(b)(2)(B), a person under 65 gets Medicare Part A
     # after 24 months as "a disabled qualified railroad retirement beneficiary".
     # is_medicare_eligible checks the age-65 and 24-month Social Security
@@ -954,10 +958,15 @@ FEDERAL_GAPS = {
 }
 # Names R5 finds that carry no railroad gap, and why.
 NOT_A_GAP = {
+    "aca_ptc_coverage_family_premium_by_month": (
+        "the price of a health plan; the household's income isn't read here"
+    ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # The guideline is a limit and holds no income. The ratio above has the gap.
+    "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
