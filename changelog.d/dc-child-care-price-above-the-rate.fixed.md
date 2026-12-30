@@ -1,0 +1,1 @@
+From October 2024, D.C. families receiving child care subsidies no longer count the price above the District's rate as their own cost. In 2026, a parent earning $30,000 whose center charges $14,400 a year for a one-year-old now has $0 in annual child care costs instead of $2,562.
