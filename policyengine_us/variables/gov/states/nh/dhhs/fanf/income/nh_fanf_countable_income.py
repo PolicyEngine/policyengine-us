@@ -15,6 +15,10 @@ def fanf_amount(values):
 
 
 def fanf_outside_case(person, period):
+    from policyengine_us.variables.household.demographic.person._parent_links import (
+        linked_child_count,
+    )
+
     # RSA 167:79 II and He-W 652.03(a). Require a common named adult
     # parent and a positive relationship to every dependent child.
     year = period.this_year
@@ -52,12 +56,24 @@ def fanf_outside_case(person, period):
     for month in year.get_subperiods(MONTH):
         uncertain |= ~child & (person("age_in_month", month) < 18)
     included = child | parent | person("nh_fanf_ssi_counts", period)
-    outside = (
-        relative
-        & ~included
-        & (person("own_children_in_household", year) == 0)
-        & (person.marital_unit.nb_persons() == 1)
+    marriage = person.marital_unit
+    unit = home.reference_entity.members_entity_id
+    couple = (
+        (marriage.nb_persons() == 2)
+        & ~marriage("is_couple_inferred_from_ages", year)
+        & (marriage.min(unit) == marriage.max(unit))
     )
+    # Either grandparent may report the same grown child even if only
+    # one parent ID was entered. Keep the couple together in either case.
+    linked = linked_child_count(person, year)
+    own = person("own_children_in_household", year)
+    single = (marriage.nb_persons() == 1) & relative & ~included & (own <= linked)
+    pair = (
+        couple
+        & marriage.any(relative)
+        & ~marriage.any(~adult | included | uncertain | (own > marriage.max(linked)))
+    )
+    outside = single | pair
     return outside & ~home.any(uncertain | ~(included | outside))
 
 
