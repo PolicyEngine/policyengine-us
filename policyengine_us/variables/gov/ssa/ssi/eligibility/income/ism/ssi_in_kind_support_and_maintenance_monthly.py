@@ -52,7 +52,9 @@ class ssi_in_kind_support_and_maintenance_monthly(Variable):
         # so use the larger entry when the spouses report different values.
         actual = ssi_own_shelter_support_value(person, period)
         actual_value = _ssi_couple_larger(person, period, where(pmv_applies, actual, 0))
-        return _capped_support(pmv_applies, pmv_amount, actual_value)
+        has_actual = actual_value > 0
+        ism_value = where(has_actual, min_(pmv_amount, actual_value), pmv_amount)
+        return pmv_applies * ism_value
 
 
 def ssi_own_shelter_support_value(person, period):
@@ -77,7 +79,8 @@ def individual_ism(person, period, parameters):
         p.amount.individual * p.income.ism.pmv_fbr_fraction
         + p.income.exclusions.general
     )
-    ism = _capped_support(applies, cap, ssi_own_shelter_support_value(person, period))
+    actual = ssi_own_shelter_support_value(person, period)
+    ism = applies * where(actual > 0, actual, cap)
     # As in the formula above, an entered total replaces the budget, but only
     # for the people who entered one: Core stores zero for everybody else.
     name = "ssi_in_kind_support_and_maintenance"
@@ -88,8 +91,5 @@ def individual_ism(person, period, parameters):
     supplied = monthly_input(person, period, f"{name}_monthly")
     if supplied is not None:
         ism = where(reported(person, f"{name}_monthly", period), supplied, ism)
-    return ism
-
-
-def _capped_support(applies, cap, actual):
-    return applies * where(actual > 0, min_(cap, actual), cap)
+    # 20 CFR 416.1140(b)(1): support never counts above the presumed value.
+    return min_(ism, cap)

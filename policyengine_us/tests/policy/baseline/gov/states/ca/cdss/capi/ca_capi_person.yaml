@@ -1209,3 +1209,95 @@
       2026-01: [62, 902.6067, 62, 1_153.94, 62, 1_053.94]
       2026-02: [62, 902.6067, 62, 1_233.94, 62, 1_153.94]
       2026-03: [62, 902.6067, 62, 902.6067, 62, 1_153.94]
+
+- name: A separated CAPI spouse's entered yearly support total counts up to one person's presumed value.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      care1: &care
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      blank_first: &sheltered
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+      care2: *care
+      below: {<<: *sheltered, ssi_in_kind_support_and_maintenance: 4_204}
+      care3: *care
+      at_limit: {<<: *sheltered, ssi_in_kind_support_and_maintenance: 4_216}
+      care4: *care
+      above: {<<: *sheltered, ssi_in_kind_support_and_maintenance: 4_228}
+      care5: *care
+      far_above: {<<: *sheltered, ssi_in_kind_support_and_maintenance: 9_600}
+      care6: *care
+      with_cash: {<<: *sheltered, social_security: 6_000, ssi_in_kind_support_and_maintenance: 9_600}
+      care7: *care
+      blank_last: *sheltered
+    marital_units:
+      one: {members: [care1, blank_first]}
+      two: {members: [care2, below]}
+      three: {members: [care3, at_limit]}
+      four: {members: [care4, above]}
+      five: {members: [care5, far_above]}
+      six: {members: [care6, with_cash]}
+      seven: {members: [care7, blank_last]}
+    households:
+      one: {members: [care1, blank_first], state_code: CA}
+      two: {members: [care2, below], state_code: CA}
+      three: {members: [care3, at_limit], state_code: CA}
+      four: {members: [care4, above], state_code: CA}
+      five: {members: [care5, far_above], state_code: CA}
+      six: {members: [care6, with_cash], state_code: CA}
+      seven: {members: [care7, blank_last], state_code: CA}
+  output:
+    # 20 CFR 416.1140(b)(1) and 416.1147(d)(1): the most that counts is one
+    # person's presumed value, 994 / 3 + 20 = 351.3333 a month, 4,216 a year.
+    # Without support the spouse at home gets 12 x 1,233.94 = 14,807.28.
+    # Blank, 14,807.28 - (4,216 - 240) = 10,831.28, before and after the others;
+    # 4,204 a year, 14,807.28 - (4,204 - 240) = 10,843.28;
+    # 4,216, 4,228 and 9,600 all count as 4,216, so 10,831.28;
+    # 6,000 of Social Security with 9,600, 14,807.28 - (6,000 + 4,216 - 240) = 4,831.28.
+    ca_capi_person: [744, 10_831.28, 744, 10_843.28, 744, 10_831.28, 744, 10_831.28, 744, 10_831.28, 744, 4_831.28, 744, 10_831.28]
+
+- name: A separated CAPI spouse's entered monthly support counts up to one person's presumed value.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      inpatient1: &inpatient
+        age: 72
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ca_in_medical_care_facility: true
+      by_month:
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+        ssi_in_kind_support_and_maintenance: 1_200
+        ssi_in_kind_support_and_maintenance_monthly: {2026-01: 800, 2026-02: 351, 2026-03: 352}
+      inpatient2: *inpatient
+      blank:
+        age: 68
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        ssi_qualifying_quarters_earnings: 39
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      one: {members: [inpatient1, by_month]}
+      two: {members: [inpatient2, blank]}
+    households:
+      one: {members: [inpatient1, by_month], state_code: CA}
+      two: {members: [inpatient2, blank], state_code: CA}
+  output:
+    # At most 351.3333 a month counts: 1,233.94 - 331.3333 = 902.6067 with 800
+    # in January and 352 in March. February's 351 leaves 1,233.94 - 331 = 902.94.
+    # April takes the year's 1,200: 1,233.94 - 80 = 1,153.94.
+    ca_capi_person:
+      2026-01: [62, 902.6067, 62, 902.6067]
+      2026-02: [62, 902.94, 62, 902.6067]
+      2026-03: [62, 902.6067, 62, 902.6067]
+      2026-04: [62, 1_153.94, 62, 902.6067]
