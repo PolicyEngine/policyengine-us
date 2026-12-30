@@ -12,7 +12,7 @@
       spouse: &spouse
         age: {2026: 34}
         tax_unit_role_input: {2026: SPOUSE}
-        is_disabled: {2026: true}
+        is_incapable_of_self_care: {2026: true}
         weekly_hours_worked_before_lsr: {2026: 0}
       child: &child
         age: {2026: 2}
@@ -33,15 +33,14 @@
         state_code: {2026: WI}
         county_str: {2026: ADAMS_COUNTY_WI}
   output:
-    # Only the spouse needs the exemption. Countable wages for SSI are
-    # (4,000 - 497 - 20 - 65) / 2 = 1,709 > 1,491, so SSI is zero.
+    # Only the spouse needs the exemption. No SSI disability is reported.
     wi_shares_parent_in_approved_activity: [true, true, false]
     wi_shares_activity_eligible: true
     # 12,000 / 12 = 1,000 below both 8.75 x 153 and 1,330.53.
     # 48,000 / 27,320 = 175.7% FPL. 1,000 - 1.97 x 152 = 700.56.
     wi_shares: 700.5600
 
-- name: Case 2, idle spouse without a disability.
+- name: Case 2, idle spouse capable of self-care.
   period: 2026-06
   input:
     <<: *couple
@@ -49,13 +48,13 @@
       <<: *family
       spouse: &idle
         <<: *spouse
-        is_disabled: {2026: false}
+        is_incapable_of_self_care: {2026: false}
   output:
     # One of two parents fails the activity test, so no aid.
     wi_shares_activity_eligible: false
     wi_shares: 0.0000
 
-- name: Case 3, no disability reported.
+- name: Case 3, no self-care information reported.
   period: 2026-06
   input:
     <<: *couple
@@ -107,7 +106,7 @@
         is_full_time_student: {2026: true}
       spouse: {<<: *spouse, is_full_time_student: {2026: false}}
   output:
-    # One student covers the other parent. SSI can affect the amount.
+    # The student's approved activity allows the spouse's exemption.
     wi_shares_activity_eligible: true
 
 - name: Case 7, an only parent cannot claim the exemption.
@@ -218,16 +217,17 @@
 
 - name: Case 13, issue 14467 with lower wages.
   period: 2026-06
+  absolute_error_margin: 0.001
   input:
     <<: *couple
     people:
       <<: *family
       worker: {<<: *worker, employment_income: {2026: 36_000}}
   output:
-    # One worker excuses the spouse. Test activity alone because the model
-    # adds SSI if the spouse meets SSI disability criteria. The issue's
-    # (1,000 - 1.39 x 152) x 12 = 9,464.64 excludes SSI.
+    # No SSI from the self-care entry. 36,000 / 27,320 = 131.8% FPL.
+    # 1,000 - 1.39 x 152 = 788.72 per month, or 9,464.64 per year.
     wi_shares_activity_eligible: true
+    wi_shares: 788.7200
 
 - name: Case 14, July precedes the amendment.
   period: 2019-07
@@ -242,7 +242,7 @@
       spouse:
         age: {2019: 34}
         tax_unit_role_input: {2019: SPOUSE}
-        is_disabled: {2019: true}
+        is_incapable_of_self_care: {2019: true}
         weekly_hours_worked_before_lsr: {2019: 0}
       child:
         age: {2019: 2}
@@ -311,7 +311,7 @@
       c: &hc {<<: *home, members: [c1, c2]}
       d: &hd {<<: *home, members: [d1, d2, d3]}
   output:
-    # Only A and D have both a disabled parent and an active co-parent.
+    # Only A and D have a parent incapable of self-care and an active co-parent.
     wi_shares_activity_eligible: [true, false, false, true]
 
 - name: Case 17, four families in reverse order.
@@ -356,5 +356,201 @@
       b: *hb
       a: *ha
   output:
-    # D and A qualify independently. C is single and B lacks a disability.
+    # D and A qualify independently. C is single and B can provide self-care.
     wi_shares_activity_eligible: [true, false, false, true]
+
+- name: Case 18, disability alone does not establish the exemption.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: &disabled
+        age: {2026: 34}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        is_disabled: {2026: true}
+  output:
+    # With these entries a doctor could certify inability both to participate
+    # and to care for the child ($700.56 as in Case 1). Otherwise $0 is due.
+    # Disability alone cannot distinguish the two families.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 19, disability and inability to provide self-care.
+  period: 2026-06
+  absolute_error_margin: 0.001
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse: {<<: *spouse, is_disabled: {2026: true}}
+  output:
+    # Self-care establishes the exemption. Countable wages for SSI are
+    # (4,000 - 497 - 20 - 65) / 2 = 1,709 > 1,491. Same 1,000 - 1.97 x 152.
+    wi_shares_activity_eligible: true
+    wi_shares: 700.5600
+
+- name: Case 20, permanent and total disability alone.
+  period: 2026-06
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      spouse:
+        age: {2026: 34}
+        tax_unit_role_input: {2026: SPOUSE}
+        weekly_hours_worked_before_lsr: {2026: 0}
+        is_permanently_and_totally_disabled: {2026: true}
+  output:
+    # Inability to work alone says nothing about providing care.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 21, unmarried parents with disability alone.
+  period: 2026-06
+  input:
+    <<: *unmarried
+    people:
+      <<: *linked
+      spouse: {<<: *disabled, tax_unit_role_input: *head, person_id: {2026: 2}}
+  output:
+    # Both links identify the parents but do not establish inability to care.
+    wi_shares_activity_eligible: false
+
+- name: Case 22, three generations on one return without tax roles.
+  period: 2026-06
+  input:
+    people:
+      grandmother: &grandmother
+        person_id: {2026: 1}
+        age: {2026: 57}
+        employment_income: {2026: 18_000}
+        weekly_hours_worked_before_lsr: {2026: 35}
+      parent: &grown
+        person_id: {2026: 2}
+        parent_1_id: {2026: 1}
+        age: {2026: 32}
+        is_incapable_of_self_care: {2026: true}
+        weekly_hours_worked_before_lsr: {2026: 0}
+      grandchild: &grandchild
+        person_id: {2026: 3}
+        parent_1_id: {2026: 2}
+        age: {2026: 3}
+        childcare_hours_per_week: {2026: 32}
+        pre_subsidy_childcare_expenses: {2026: 6_000}
+    tax_units:
+      generations: &generations {members: [grandmother, parent, grandchild]}
+    marital_units:
+      elder: &elder {members: [grandmother]}
+      adult: &adult {members: [parent]}
+      minor: &minor {members: [grandchild]}
+    spm_units:
+      generations: *generations
+    households:
+      generations: &hg {<<: *home, members: [grandmother, parent, grandchild]}
+  output:
+    # The working grandmother is the sole parent's mother, never their spouse.
+    wi_shares_activity_eligible: false
+    wi_shares: 0.0000
+
+- name: Case 23, spouse's mother files separately.
+  period: 2026-06
+  input:
+    people:
+      worker: *a1
+      spouse: {<<: *a2, parent_1_id: {2026: 4}}
+      child: *a3
+      grandmother:
+        <<: *worker
+        person_id: {2026: 4}
+        age: {2026: 58}
+        employment_income: {2026: 30_000}
+    tax_units:
+      joint: *three
+      separate: *elder
+    marital_units:
+      couple: {members: [worker, spouse]}
+      child_unit: {members: [child]}
+      elder: *elder
+    spm_units:
+      family: {members: [worker, spouse, child, grandmother]}
+    households:
+      home: {<<: *home, members: [worker, spouse, child, grandmother]}
+  output:
+    # A mother on another return does not displace the working spouse.
+    wi_shares_activity_eligible: true
+
+- name: Case 24, disability alone, medical exemption and sole parent together.
+  period: 2026-06
+  input:
+    people:
+      b1: *b1
+      b2: &disabled_b2 {<<: *disabled, person_id: {2026: 5}}
+      b3: *b3
+      a1: &worker7 {<<: *worker, person_id: {2026: 7}}
+      a2: &spouse8 {<<: *spouse, person_id: {2026: 8}}
+      a3: &child9 {<<: *child, person_id: {2026: 9}}
+      grandmother: *grandmother
+      parent: *grown
+      grandchild: *grandchild
+    tax_units:
+      b: *b
+      a: *a
+      g: *generations
+    marital_units:
+      mb: &mb {members: [b1, b2]}
+      mb3: &mb3 {members: [b3]}
+      ma: &ma {members: [a1, a2]}
+      ma3: &ma3 {members: [a3]}
+      elder: *elder
+      adult: *adult
+      minor: *minor
+    spm_units:
+      b: *b
+      a: *a
+      g: *generations
+    households:
+      b: *hb
+      a: *ha
+      g: *hg
+  output:
+    # Only the middle family has both an active parent and an exempt parent.
+    wi_shares_activity_eligible: [false, true, false]
+
+- name: Case 25, the same three families in reverse order.
+  period: 2026-06
+  input:
+    people:
+      grandmother: *grandmother
+      parent: *grown
+      grandchild: *grandchild
+      a1: *worker7
+      a2: *spouse8
+      a3: *child9
+      b1: *b1
+      b2: *disabled_b2
+      b3: *b3
+    tax_units:
+      g: *generations
+      a: *a
+      b: *b
+    marital_units:
+      elder: *elder
+      adult: *adult
+      minor: *minor
+      ma: *ma
+      ma3: *ma3
+      mb: *mb
+      mb3: *mb3
+    spm_units:
+      g: *generations
+      a: *a
+      b: *b
+    households:
+      g: *hg
+      a: *ha
+      b: *hb
+  output:
+    # Reordering cannot transfer the working spouse to the sole parent.
+    wi_shares_activity_eligible: [false, true, false]

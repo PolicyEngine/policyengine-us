@@ -8,7 +8,7 @@ def _other_parent_active(person, period, active):
     """Whether another parent of the same family is in an approved activity.
 
     The other parent is the husband or wife on the same return, or somebody
-    whom a child in care names as a parent beside this person. Another adult
+    whom an eligible child names as a parent beside this person. Another adult
     at home, such as a grandparent, is not one.
     """
     year = period.this_year
@@ -18,6 +18,10 @@ def _other_parent_active(person, period, active):
     child = person("wi_shares_eligible_child", period)
     units = person.spm_unit.reference_entity.members_entity_id
     first, second = co_resident_parent_indices(person, year)
+    # Without roles on a return, a parent and a grown child can look like a couple.
+    returns = person.tax_unit.reference_entity.members_entity_id
+    for parent in (first, second):
+        beside &= ~((parent >= 0) & (returns[parent] == returns) & active_filer[parent])
     for own, other in ((first, second), (second, first)):
         pair = child & (own >= 0) & (other >= 0)
         pair = pair & (units[own] == units) & (units[other] == units)
@@ -63,9 +67,10 @@ class wi_shares_parent_in_approved_activity(Variable):
         is_tanf_enrolled = person.spm_unit("is_tanf_enrolled", period)
         active = is_employed | is_student | is_tanf_enrolled
         # Wis. Admin. Code DCF 201.039(4)(a), in these words since August 1, 2019,
-        # and Handbook section 5.2: a parent with a disability is excused if
-        # another parent is in an approved activity. An only parent isn't.
+        # and Handbook section 5.2: a parent is excused beside a parent in an
+        # approved activity if a condition rules out both an activity and the care
+        # of the child. is_disabled doesn't show that. An only parent isn't excused.
         if (period.start.year, period.start.month) < (2019, 8):
             return active
-        excused = person("is_disabled", period.this_year)
+        excused = person("is_incapable_of_self_care", period.this_year)
         return active | (excused & _other_parent_active(person, period, active))
