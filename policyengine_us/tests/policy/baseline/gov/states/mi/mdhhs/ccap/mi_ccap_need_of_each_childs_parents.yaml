@@ -1,0 +1,214 @@
+# BEM 703 p. 4 identifies parents separately for each child in care.
+- name: Only the two-year-old has a working sole resident parent
+  period: 2025
+  input: &family
+    people: &people
+      mother: &mother
+        person_id: 1
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+      father: &father
+        person_id: 2
+        age: 28
+        weekly_hours_worked_before_lsr: 0
+        is_full_time_student: false
+        is_disabled: false
+      older: &older
+        person_id: 3
+        age: 2
+        parent_1_id: 1
+        parent_2_id: 91
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        mi_ccap_provider_type: CENTER
+        mi_ccap_star_rating: STAR_5
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 30_000
+      younger: &younger
+        <<: *older
+        person_id: 4
+        age: 1
+        parent_2_id: 2
+        pre_subsidy_childcare_expenses: 1_200
+    tax_units: &returns
+      primary: {members: [mother, older, younger]}
+      separate: {members: [father]}
+    marital_units: &singles
+      m: {members: [mother]}
+      f: {members: [father]}
+      o: {members: [older]}
+      y: {members: [younger]}
+    spm_units:
+      unit: &unit {members: [mother, father, older, younger]}
+    households:
+      home: &home {<<: *unit, state_code: MI}
+  output:
+    # Five stars waive the contribution. $9.60 x (40 x 2 + 10) x 26 = $22,464.
+    # Check $22,464 / 12 monthly to avoid annual float32 accumulation.
+    mi_ccap: {2025-01: 1_872.0000}
+    mi_ccap_eligible_child: {2025-01: [false, false, true, false]}
+    mi_ccap_eligible: {2025-01: true}
+
+- name: Only the older child brings a payment after April 2026 changes
+  period: 2026
+  input: *family
+  output:
+    # $9.60 x 90 x 26 / 12, below the $30,000 / 12 charge.
+    mi_ccap: {2026-04: 1_872.0000}
+
+- name: A working dependent mother qualifies her infant on grandmother's return
+  period: 2026
+  input: &three_generations
+    people: &generations
+      grandmother: &grandmother {<<: *father, age: 60}
+      daughter: &daughter
+        person_id: 1
+        age: 24
+        parent_1_id: 2
+        is_tax_unit_dependent: true
+        weekly_hours_worked_before_lsr: 40
+        is_full_time_student: false
+      infant: {<<: *older, age: 0}
+    tax_units:
+      return: &three {members: [grandmother, daughter, infant]}
+    marital_units:
+      g: {members: [grandmother]}
+      d: {members: [daughter]}
+      i: {members: [infant]}
+    spm_units:
+      unit: *three
+    households:
+      home: {<<: *three, state_code: MI}
+  output: &qualifies
+    mi_ccap_eligible: {2026-01: true, 2026-10: true}
+
+- name: One ID leaves the older child's second parent uncertain
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      older: &one {<<: *older, parent_2_id: 0}
+  output: &no_aid
+    # Neither child qualifies in any month.
+    mi_child_care_subsidies: 0.0000
+    mi_ccap_eligible: {2025-01: false}
+
+- name: Without parent IDs both heads need a reason
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      older: &unknown {<<: *one, parent_1_id: 0}
+      younger: &unlinked {<<: *younger, parent_1_id: 0, parent_2_id: 0}
+  output: *no_aid
+
+- name: A stepfather needs a reason even on a separate return
+  period: 2025
+  input: &married
+    <<: *family
+    marital_units:
+      parents: {members: [mother, father]}
+      o: {members: [older]}
+      y: {members: [younger]}
+  output: *no_aid
+
+- name: A stepfather on a joint return needs a reason
+  period: 2025
+  input:
+    <<: *married
+    tax_units:
+      joint: *unit
+  output: *no_aid
+
+- name: One hour of work qualifies the father and both children
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      father: {<<: *father, weekly_hours_worked_before_lsr: 1}
+  output:
+    mi_ccap_eligible_child: {2025-01: [false, false, true, true]}
+    # ($9.60 x 90 x 26 + the younger child's capped $1,200 bill) / 12.
+    mi_ccap: {2025-01: 1_972.0000}
+
+- name: Separate need tests start in October 2024
+  period: 2024
+  input: *family
+  output:
+    mi_ccap_eligible: {2024-09: false, 2024-10: true}
+
+- name: A working grandmother still qualifies when guardianship is unknown
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      grandmother: {<<: *grandmother, weekly_hours_worked_before_lsr: 40}
+      daughter: {<<: *daughter, weekly_hours_worked_before_lsr: 0}
+  output: *qualifies
+
+- name: A minor daughter cannot establish a resident adult parent
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      daughter: {<<: *daughter, age: 17}
+  output:
+    mi_ccap_eligible: {2026-01: false, 2026-10: false}
+
+- name: Known parents in the first home do not settle the second home
+  period: 2025
+  input: &pair
+    people:
+      <<: *people
+      m2: &m2 {<<: *mother, person_id: 5}
+      f2: &f2 {<<: *father, person_id: 6}
+      o2: &o2 {<<: *unknown, person_id: 7}
+      y2: &y2 {<<: *unlinked, person_id: 8}
+    tax_units:
+      <<: *returns
+      primary2: {members: [m2, o2, y2]}
+      separate2: {members: [f2]}
+    marital_units:
+      <<: *singles
+      m2: {members: [m2]}
+      f2: {members: [f2]}
+      o2: {members: [o2]}
+      y2: {members: [y2]}
+    spm_units:
+      unit: *unit
+      other: &other {members: [m2, f2, o2, y2]}
+    households:
+      home: *home
+      second: &second {<<: *other, state_code: MI}
+  output:
+    # $9.60 x 90 x 26 / 12 in the first home, no eligible child in the second.
+    mi_ccap: {2025-01: [1_872.0000, 0.0000]}
+
+- name: Unknown parents in the first home do not block the second home
+  period: 2025
+  input:
+    <<: *pair
+    people:
+      m2: *m2
+      f2: *f2
+      o2: *o2
+      y2: *y2
+      mother: *mother
+      father: *father
+      older: *older
+      younger: *younger
+    spm_units:
+      other: *other
+      unit: *unit
+    households:
+      second: *second
+      home: *home
+  output:
+    # No eligible child in the first home, $9.60 x 90 x 26 / 12 in the second.
+    mi_ccap: {2025-01: [0.0000, 1_872.0000]}

@@ -70,3 +70,32 @@ def lacks_need_reason_by_child(spm_unit, period, head_or_spouse, has_need_reason
     return (
         asked | _second_parents(person, year, in_care, units, first, second, asked)
     ) & ~has_need_reason
+
+
+def own_parents_have_need_reason(person, period, has_need_reason):
+    """Check each child in care against resident parents and stepparents."""
+    year = period.this_year
+    units = person.spm_unit.reference_entity.members_entity_id
+    age = person("age", year)
+    head_or_spouse = person("is_tax_unit_head_or_spouse", year)
+    first, second = co_resident_parent_indices(person, year)
+    filing_apart = _filing_apart(person, year, head_or_spouse, first, second)
+    idle = ~has_need_reason
+    # A resident parent's spouse also needs a reason, even on a separate return.
+    idle_couple = (
+        person.marital_unit.any(idle)
+        | (head_or_spouse & person.tax_unit.any(head_or_spouse & idle))
+        | (filing_apart & person.spm_unit.any(filing_apart & idle))
+    )
+
+    id_1 = person("parent_1_id", year)
+    id_2 = person("parent_2_id", year)
+    known = (id_1 != 0) & (id_2 != 0) & (id_1 != id_2)
+    eligible = person("mi_ccap_child_in_care", period) & known
+    has_parent = np.zeros(person.count, dtype=bool)
+    for index in (first, second):
+        at_home = index >= 0
+        adult = at_home & (units[index] == units) & (age[index] >= 18)
+        has_parent |= adult
+        eligible = eligible & (~at_home | (adult & ~idle_couple[index]))
+    return eligible & has_parent

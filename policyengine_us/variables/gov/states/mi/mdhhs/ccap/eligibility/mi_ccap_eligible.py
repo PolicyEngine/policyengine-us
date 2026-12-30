@@ -19,7 +19,9 @@ class mi_ccap_eligible(Variable):
         income_waived = spm_unit("mi_ccap_income_waived", period)
         income_eligible = spm_unit("mi_ccap_income_eligible", period)
         asset_eligible = spm_unit("is_ccdf_asset_eligible", period.this_year)
-        activity_eligible = spm_unit("mi_ccap_activity_eligible", period)
+        activity_eligible = spm_unit("mi_ccap_activity_eligible", period) | (
+            add(spm_unit, period, ["mi_ccap_child_need_met"]) > 0
+        )
         return (
             has_eligible_child
             & (income_waived | income_eligible)

@@ -64,4 +64,10 @@ class mi_ccap_eligible_child(Variable):
             eligible = (
                 eligible & (in_care | enrolled) & (income_eligible | income_waived)
             )
+        if p.need_reasons_by_child:
+            # BEM 703 p. 4: when only individual children establish need,
+            # limit payments to those children.
+            met = person("mi_ccap_child_need_met", period)
+            all_parents = person.spm_unit("mi_ccap_activity_eligible", period)
+            eligible = eligible & (all_parents | met | ~person.spm_unit.any(met))
         return eligible
