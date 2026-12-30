@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.ed.pell_grant._tax_year import from_income_year
+from policyengine_us.variables.gov.ed.pell_grant._tax_year import (
+    from_income_year,
+    return_agi,
+)
 
 
 class PellGrantEligibilityType(Enum):
@@ -27,7 +30,9 @@ class pell_grant_eligibility_type(Variable):
 
     def formula(person, period, parameters):
         agi = from_income_year(
-            person, period, lambda year: person.tax_unit("adjusted_gross_income", year)
+            person,
+            period,
+            lambda year: return_agi(person.tax_unit, period, year, parameters),
         )
         # FPG from the prior-prior year.
         fpg = person.tax_unit("tax_unit_fpg", period.offset(-2, "year"))

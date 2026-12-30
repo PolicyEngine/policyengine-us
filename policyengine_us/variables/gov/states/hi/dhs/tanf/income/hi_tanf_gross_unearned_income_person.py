@@ -18,5 +18,10 @@ class hi_tanf_gross_unearned_income_person(Variable):
         counted = person("hi_tanf_unit_member", period) | person(
             "hi_tanf_deeming_spouse", period
         )
-        unearned = whole_dollar_income(person, period, parameters, "unearned")
+        transferred = person("hi_tanf_child_support_transferred", period).astype(
+            np.float64
+        )
+        unearned = whole_dollar_income(
+            person, period, parameters, "unearned", transferred
+        )
         return where(counted, unearned, 0)
