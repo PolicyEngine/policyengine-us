@@ -91,15 +91,23 @@ def _nursing_award(person, period, parameters):
         person("al_ssp_1973_non_ssi_nursing_award", period),
     )
     temporary = person("al_ssp_temporary_nursing_stay_amount", period)
-    # The certification covers at most three consecutive monthly payments.
+    # DHR 11225(A) allows three months per certified stay. Without a
+    # recent valid start, use the consecutive payment history.
     if np.any(temporary > 0):
+        start = person("al_ssp_temporary_nursing_stay_start", period)
+        month = start % 100
+        elapsed = (period.start.year - start // 100) * MONTHS_IN_YEAR
+        elapsed += period.start.month - month
+        recent = (
+            (month >= 1) & (month <= MONTHS_IN_YEAR) & (elapsed >= 0) & (elapsed < 3)
+        )
         continued = np.ones(person.count, dtype=bool)
         for offset in (-1, -2, -3):
             continued &= (
                 person("al_ssp_temporary_nursing_stay_amount", period.offset(offset))
                 > 0
             )
-        temporary = where(continued, 0, temporary)
+        temporary = where(continued & ~recent, 0, temporary)
     return where(
         temporary > 0,
         temporary,

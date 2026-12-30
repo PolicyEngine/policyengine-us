@@ -1526,3 +1526,131 @@
   output:
     # $8,666 / 12 + $994 / 3 - $994 = $59.50, rounded up to $60 excess.
     al_ssp: [1, 0, 0, 0, 0, 0]
+
+- name: Two consecutive certified stays pay four months in total
+  period: 2026
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting:
+      2026-01: NURSING_FACILITY
+      2026-02: NURSING_FACILITY
+      2026-03: NURSING_FACILITY
+      2026-04: NURSING_FACILITY
+      2026-05: NONE
+    al_ssp_temporary_nursing_stay_amount:
+      2025-12: 0
+      2026-01: 60
+      2026-02: 60
+      2026-03: 60
+      2026-04: 60
+      2026-05: 0
+    al_ssp_temporary_nursing_stay_start:
+      2026-01: 202601
+      2026-03: 202603
+  output:
+    # January and February belong to the first stay, March and April to the next.
+    al_ssp:
+      2026-01: 60
+      2026-02: 60
+      2026-03: 60
+      2026-04: 60
+      "2026": 240
+
+- name: Only a recent valid start extends uninterrupted payments beyond March
+  period: 2026-04
+  input:
+    people:
+      january:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount: &four_months
+          2025-12: 0
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+        al_ssp_temporary_nursing_stay_start: {2026-01: 202601}
+      omitted:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount: *four_months
+      unknown:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount: *four_months
+        al_ssp_temporary_nursing_stay_start: {"2026": -1}
+      invalid:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount: *four_months
+        al_ssp_temporary_nursing_stay_start: 202613
+      future:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount: *four_months
+        al_ssp_temporary_nursing_stay_start: 202605
+      new_stay:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount: *four_months
+        al_ssp_temporary_nursing_stay_start: 202604
+    marital_units:
+      a: {members: [january]}
+      b: {members: [omitted]}
+      c: {members: [unknown]}
+      d: {members: [invalid]}
+      e: {members: [future]}
+      f: {members: [new_stay]}
+    tax_units:
+      a: {members: [january]}
+      b: {members: [omitted]}
+      c: {members: [unknown]}
+      d: {members: [invalid]}
+      e: {members: [future]}
+      f: {members: [new_stay]}
+    households:
+      a: {members: [january], state_code: AL}
+      b: {members: [omitted], state_code: AL}
+      c: {members: [unknown], state_code: AL}
+      d: {members: [invalid], state_code: AL}
+      e: {members: [future], state_code: AL}
+      f: {members: [new_stay], state_code: AL}
+  output:
+    al_ssp: [0, 0, 0, 0, 0, 60]
+
+- name: A March stay covers May but not June beside unrelated September Level B care
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 80
+        al_ssp_care_setting: NURSING_FACILITY
+        al_ssp_temporary_nursing_stay_amount:
+          2025-12: 0
+          2026-01: 60
+          2026-02: 60
+          2026-03: 60
+          2026-04: 60
+          2026-05: 60
+          2026-06: 60
+        al_ssp_temporary_nursing_stay_start: {2026-03: 202603}
+      at_home:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_level_b_care: true
+        al_ssp_september_1986_recipient: 1
+    marital_units:
+      a: {members: [resident]}
+      b: {members: [at_home]}
+    tax_units:
+      a: {members: [resident]}
+      b: {members: [at_home]}
+    households:
+      a: {members: [resident], state_code: AL}
+      b: {members: [at_home], state_code: AL}
+  output:
+    al_ssp:
+      2026-04: [60, 56]
+      2026-05: [60, 56]
+      2026-06: [0, 56]
