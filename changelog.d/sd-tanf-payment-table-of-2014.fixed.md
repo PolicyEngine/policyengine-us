@@ -1,0 +1,1 @@
+South Dakota cash aid for January 2015 through September 2016 now uses the payment table that took effect on June 30, 2014. A parent living independently with two children and no income receives $7,188 instead of $7,380 for 2015. Payments for later months are unchanged.
