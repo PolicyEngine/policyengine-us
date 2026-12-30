@@ -74,21 +74,13 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         for month in period.get_subperiods(MONTH):
             receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
             covered = receives_ssi & ssi_medicaid_state
-            # Avoid the national category calculation. Other programs can
-            # depend on the net Part B premium. Count overlapping SSI once.
+            # The gate belongs outside the specific worker determination.
+            # SSI coverage has its own effective date under 407.47(b).
             if workers.any():
-                participating = (
-                    workers
-                    & person("medicaid_worker_buy_in_state_plan_coverage", month)
-                    & person("takes_up_medicaid_buy_in", month)
+                payable = workers & person("medicaid_worker_part_b_payable", month)
+                participating = payable & person(
+                    "medicaid_worker_buy_in_state_plan_coverage", month
                 )
-                if has_input_for_period(
-                    person.simulation, "medicaid_category_monthly", month
-                ):
-                    group = person("medicaid_category_monthly", month)
-                    participating &= (
-                        group == group.possible_values.WORKING_DISABLED_BUY_IN
-                    )
                 if participating.any():
                     if has_input_for_period(
                         person.simulation, "medicaid_worker_buy_in_eligible", month

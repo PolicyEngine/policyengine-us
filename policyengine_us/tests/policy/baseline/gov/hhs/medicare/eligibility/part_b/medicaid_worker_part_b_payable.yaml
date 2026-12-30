@@ -1,0 +1,115 @@
+# CMS Part B manual section 1.6.3 and 42 CFR 407.47(d).
+- name: Arizona, a worker offer and take-up cannot override a failed Medicaid status test.
+  period: 2026
+  input:
+    people:
+      applicant_1:
+        age: 52
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+        is_medicare_eligible: true
+        medicare_part_b_enrolled: true
+        is_premium_free_part_a: true
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+        medicaid_worker_buy_in_eligible:
+          2026-10: true
+        takes_up_medicaid_buy_in:
+          2026-10: true
+      applicant_2:
+        age: 52
+        immigration_status: CITIZEN
+        years_since_us_entry: 35
+        is_medicare_eligible: true
+        medicare_part_b_enrolled: true
+        is_premium_free_part_a: true
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+        medicaid_worker_buy_in_eligible:
+          2026-10: true
+        takes_up_medicaid_buy_in:
+          2026-10: true
+    households:
+      home_1:
+        members:
+        - applicant_1
+        state_code: AZ
+      home_2:
+        members:
+        - applicant_2
+        state_code: AZ
+    tax_units:
+      unit_1:
+        members:
+        - applicant_1
+      unit_2:
+        members:
+        - applicant_2
+  output:
+    medicaid_worker_part_b_payable:
+      2026-10:
+      - false
+      - true
+    medicaid_part_b_buy_in_premium_coverage:
+    - 0
+    - 202.9
+  absolute_error_margin: 0.01
+- name: A July dual start pays from September, with no worker payment during a reported gap.
+  period: 2026
+  input:
+    state_code: CO
+    age: 52
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    medicaid_enrolled: true
+    is_premium_free_part_a: true
+    ssi: 0
+    takes_up_medicaid_buy_in: true
+    medicaid_worker_part_b_first_dual_date: 2026-07-05
+    medicaid_worker_buy_in_eligible: true
+    medicaid_covered_in_month_if_enrolled:
+      2026-11: false
+  output:
+    medicaid_worker_part_b_payable:
+      2026-07: false
+      2026-08: false
+      2026-09: true
+      2026-11: false
+    medicaid_part_b_buy_in_premium_coverage: 608.7
+  absolute_error_margin: 0.01
+- name: Verify reported months across a year boundary in California and Mississippi.
+  period: 2026
+  input:
+    people:
+      a:
+        takes_up_medicaid_buy_in: true
+        medicaid_enrolled: true
+        medicaid_worker_part_b_first_dual_date: 2025-12-01
+        medicaid_covered_in_month_if_enrolled:
+          2026-03: false
+      b:
+        takes_up_medicaid_buy_in: true
+        medicaid_enrolled: true
+        medicaid_worker_part_b_first_dual_date: 2025-12-01
+        medicaid_category_monthly:
+          2026-03: NONE
+    households:
+      ca:
+        members:
+        - a
+        state_code: CA
+      ms:
+        members:
+        - b
+        state_code: MS
+  output:
+    medicaid_worker_part_b_payable:
+      2026-01:
+      - false
+      - false
+      2026-02:
+      - true
+      - true
+      2026-03:
+      - false
+      - false
