@@ -1,7 +1,7 @@
 """Monthly family budgets for the Family Opportunity Act categories."""
 
 import numpy as np
-from policyengine_us.model_api import MONTHS_IN_YEAR
+from policyengine_us.model_api import MONTHS_IN_YEAR, has_input_for_period
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
     medicaid_parent_indices,
@@ -49,6 +49,10 @@ def family_budget(person, period, parameters, *, count_members):
         & ~person("is_tax_unit_dependent", year)
         & ~person("is_parent", year)
     )
+    # Siblings can share an absent parent. Only a co-resident parent
+    # contributes their own income to the budget.
+    id1 = person("parent_1_id", year)
+    id2 = person("parent_2_id", year)
     natural = co_resident_parent_indices(person, year)
     step = medicaid_parent_indices(person, year)
     married = medicaid_established_spouse_indices(person, year) >= 0
@@ -58,9 +62,15 @@ def family_budget(person, period, parameters, *, count_members):
         first, second = natural if code == "LA" else step
         sibling_age = age < p.age_limit
         if code == "TX":
-            sibling_age = (age < p.TX.sibling_age) | (
-                person("is_full_time_student", year) & (age < p.TX.student_age)
-            )
+            # 1 TAC 361.111(c)(2) includes the birthday month itself.
+            attending = person("medicaid_child_buy_in_sibling_attendance", period)
+            cutoff = np.where(attending, p.TX.student_age, p.TX.sibling_age)
+            sibling_age = age < cutoff
+            if has_input_for_period(
+                person.simulation, "monthly_age", period.last_month
+            ):
+                previous = person("monthly_age", period.last_month)
+                sibling_age |= (age == cutoff) & (previous == cutoff - 1)
             if not count_members:
                 single = guidelines(np.ones(person.count), p.TX, period, parameters)
                 disregard = (
@@ -82,6 +92,9 @@ def family_budget(person, period, parameters, *, count_members):
                 (first >= 0) & ((first == first[member]) | (first == second[member]))
             ) | (
                 (second >= 0) & ((second == first[member]) | (second == second[member]))
+            )
+            shared |= ((id1 != 0) & ((id1 == id1[member]) | (id1 == id2[member]))) | (
+                (id2 != 0) & ((id2 == id1[member]) | (id2 == id2[member]))
             )
             sibling = (
                 sibling_age[member]

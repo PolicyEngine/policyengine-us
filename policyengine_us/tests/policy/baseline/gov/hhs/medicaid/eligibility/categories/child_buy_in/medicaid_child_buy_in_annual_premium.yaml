@@ -54,3 +54,54 @@
     medicaid_coverage_months_if_enrolled: 1
     medicaid_group: AGED_DISABLED
     is_medicaid_eligible: true
+
+- name: Case 4, Texas charges the lowest participating quote across tax returns.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 45
+      first:
+        age: 10
+        medicaid_enrolled: true
+        medicaid_category: CHILD_DISABILITY_BUY_IN
+        medicaid_child_buy_in_eligible: {2026-06: true, 2026-07: true}
+        medicaid_child_buy_in_premium: {2026-06: 115, 2026-07: 0}
+      second:
+        age: 9
+        medicaid_enrolled: true
+        medicaid_category: CHILD_DISABILITY_BUY_IN
+        medicaid_child_buy_in_eligible: {2026-06: true, 2026-07: true}
+        medicaid_child_buy_in_premium: {2026-06: 230, 2026-07: 115}
+    tax_units:
+      one:
+        members: [parent, first]
+      two:
+        members: [second]
+    families:
+      family:
+        members: [parent, first, second]
+    households:
+      home:
+        members: [parent, first, second]
+        state_code: TX
+  output:
+    tax_units:
+      one:
+        # The participating zero quote waives July's bill.
+        medicaid_child_buy_in_annual_premium: 115
+      two:
+        medicaid_child_buy_in_annual_premium: 0
+
+- name: Case 5, a Texas premium quote is not paid for an uncovered month.
+  period: 2026
+  input:
+    state_code: TX
+    age: 10
+    medicaid_enrolled: true
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+    medicaid_child_buy_in_eligible: {2026-06: true}
+    medicaid_child_buy_in_premium: {2026-06: 180}
+    medicaid_covered_in_month_if_enrolled: {2026-06: false}
+  output:
+    medicaid_child_buy_in_annual_premium: 0

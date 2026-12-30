@@ -24,6 +24,8 @@ class medicaid_category_monthly(Variable):
         "https://www.law.cornell.edu/cfr/text/42/435.301",
         "https://www.law.cornell.edu/cfr/text/42/435.831",
         "https://www.law.cornell.edu/cfr/text/42/435.916",
+        "https://www.law.cornell.edu/cfr/text/42/435.926",
+        "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
     )
 
     def formula(person, period, parameters):
@@ -41,7 +43,7 @@ class medicaid_category_monthly(Variable):
         child = annual == group.CHILD_DISABILITY_BUY_IN
         child_gap = person.filled_array(False)
         if child.any():
-            child_gap = child & ~person("medicaid_child_buy_in_eligible", period)
+            child_gap = child & ~person("medicaid_child_buy_in_active", period)
         if not (worker | needy | ecf_gap | child_gap).any():
             return annual
         # The annual buy-in indicator means eligible in at least one month.
@@ -68,9 +70,19 @@ class medicaid_category_monthly(Variable):
             # bills and pregnancy protection forward through the selected month.
             current, _ = family_coverage(person, year, parameters, through_month=period)
             qualifies = qualifies | (partial & current)
+        # Colorado directs working teenagers to the worker program.
+        # Preserve the child route in months without higher-priority coverage.
+        child_fallback = (worker | needy) & gap
+        if child_fallback.any():
+            child_fallback &= person("medicaid_child_buy_in_active", period)
         return select(
-            [candidate & qualifies, gap] + [annual == value for value in group],
-            [MedicaidCategory.MEDICALLY_NEEDY, MedicaidCategory.NONE]
+            [candidate & qualifies, child_fallback, gap]
+            + [annual == value for value in group],
+            [
+                MedicaidCategory.MEDICALLY_NEEDY,
+                MedicaidCategory.CHILD_DISABILITY_BUY_IN,
+                MedicaidCategory.NONE,
+            ]
             + list(MedicaidCategory),
             default=MedicaidCategory.NONE,
         )

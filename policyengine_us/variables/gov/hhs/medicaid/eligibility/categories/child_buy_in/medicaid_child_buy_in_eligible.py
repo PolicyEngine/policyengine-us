@@ -13,7 +13,8 @@ class medicaid_child_buy_in_eligible(Variable):
     definition_period = MONTH
     label = "Meets monthly Medicaid child disability buy-in requirements"
     documentation = (
-        "Screen before priority for other Medicaid groups. SSI financial "
+        "Initial screen before continuous eligibility and priority for other "
+        "Medicaid groups. SSI financial "
         "eligibility and work are not required. Enter a child-specific SSI medical "
         "finding and report employer coverage when required."
     )

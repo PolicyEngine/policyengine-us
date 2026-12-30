@@ -31068,6 +31068,36 @@ candidates:
   note: 'PolicyEngine follows S10: New Hampshire''s value is unlimited from 2014, and the New Hampshire household in Case
     12 of medicaid_household_pregnancies.yaml pins it. The plan page and the manual section on household composition support
     the same choice. Appendix A of the same memo and its worked scenarios count the fetus for the other members.'
+- id: us-tx:medicaid-child-buy-in-continuous-eligibility
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: May unpaid Texas MBIC premiums end eligibility during the federally protected twelve months?
+  sources:
+  - kind: statute
+    citation: 42 USC 1396a(e)(12)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#e_12
+  - kind: regulation
+    citation: 42 CFR 435.926
+    url: https://www.law.cornell.edu/cfr/text/42/435.926
+  - kind: guidance
+    citation: CMS SHO 25-001, pp. 4–6
+    url: https://www.medicaid.gov/federal-policy-guidance/downloads/sho25001.pdf#page=4
+  - kind: regulation
+    citation: 1 TAC §361.115(a), Cost Sharing
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-115
+  readings:
+    statute: The federal continuous eligibility period covers children in optional Medicaid groups and CMS lists no exception for unpaid premiums.
+    other: The state rule describes termination after a 60-day payment grace period.
+  example: A child approved in January has an unpaid April bill. The state grace period expires before the federal period ends in December.
+  pe_us:
+    follows: not-modelled
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/child_buy_in/medicaid_child_buy_in_active.py
+    prs: []
+  state: open
+  note: No arrears or nonpayment termination is inferred. A reported monthly coverage decision can be entered directly.
 - id: us-tx:medicaid-child-buy-in-income-exclusion
   program: medicaid
   years:

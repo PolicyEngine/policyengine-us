@@ -1,0 +1,87 @@
+- name: Case 1, Texas preserves the January award despite a July income increase.
+  period: 2026
+  input:
+    state_code: TX
+    age: 10
+    is_ssi_disabled: true
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+    medicaid_child_buy_in_determination_month: 1
+    medicaid_child_buy_in_gross_income: {2026-01: 3_000, 2026-07: 6_000}
+  output:
+    medicaid_child_buy_in_eligible: {2026-01: true, 2026-07: false}
+    medicaid_child_buy_in_active: {2026-07: true}
+    medicaid_category_monthly: {2026-07: CHILD_DISABILITY_BUY_IN}
+    medicaid_coverage_months_if_enrolled: 12
+
+- name: Case 2, a July Iowa award protects through June of the next year.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_child_buy_in_effective_month: {2025: 7}
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+  output:
+    medicaid_child_buy_in_active: {2026-01: true, 2026-06: true, 2026-07: false}
+    medicaid_coverage_months_if_enrolled: 6
+
+- name: Case 3, an Iowa renewal begins another full protected period.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_child_buy_in_effective_month: {2025: 7, 2026: 7}
+    medicaid_child_buy_in_income: {2026-07: 3_000}
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+  output:
+    medicaid_child_buy_in_active: {2026-06: true, 2026-07: true, 2026-12: true}
+    medicaid_coverage_months_if_enrolled: 12
+
+- name: Case 4, a Louisiana child loses residence during a protected period.
+  period: 2026
+  input:
+    state_code: LA
+    age: 10
+    is_ssi_disabled: true
+    medicaid_child_buy_in_effective_month: 3
+    medicaid_child_buy_in_determination_month: 4
+    medicaid_child_buy_in_termination_month: 7
+    medicaid_category: CHILD_DISABILITY_BUY_IN
+  output:
+    medicaid_child_buy_in_active: {2026-02: false, 2026-03: true, 2026-06: true, 2026-07: false}
+    medicaid_coverage_months_if_enrolled: 4
+
+- name: Case 5, North Dakota retains the birthday month but ends protection at age 19.
+  period: 2026
+  input:
+    state_code: ND
+    age: 19
+    monthly_age: {2026-05: 18, 2026-06: 19, 2026-07: 19}
+    medicaid_child_buy_in_turns_19: {2026-06: true}
+    medicaid_child_buy_in_effective_month: 1
+  output:
+    medicaid_child_buy_in_active: {2026-05: true, 2026-06: true, 2026-07: false}
+
+- name: Case 6, Colorado switches to the child route once employment ends.
+  period: 2026
+  input:
+    state_code: CO
+    age: 16
+    is_ssi_disabled: true
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_worker_buy_in_earnings: {2026-06: 1_500, 2026-07: 0}
+    is_working_disabled_buy_in_for_medicaid_monthly: {2026-06: true, 2026-07: false}
+    medicaid_medically_needy_coverage_months: 0
+    medicaid_child_buy_in_income: {2026-06: 3_000, 2026-07: 3_000}
+  output:
+    medicaid_child_buy_in_active: {2026-06: false, 2026-07: true}
+    medicaid_category_monthly: {2026-06: WORKING_DISABLED_BUY_IN, 2026-07: CHILD_DISABILITY_BUY_IN}
+
+- name: Case 7, a prior termination prevents an expired case from carrying forward.
+  period: 2026
+  input:
+    state_code: IA
+    age: 10
+    medicaid_child_buy_in_effective_month: {2025: 7}
+    medicaid_child_buy_in_termination_month: {2025: 11}
+  output:
+    medicaid_child_buy_in_active: {2026-01: false}

@@ -27,7 +27,7 @@ class medicaid_child_buy_in_premium(Variable):
 
     def formula_2026(person, period, parameters):
         state = person.household("state_code_str", period.this_year)
-        eligible = person("medicaid_child_buy_in_eligible", period)
+        eligible = person("medicaid_child_buy_in_active", period)
         if not eligible.any():
             return 0
         p = parameters(period).gov.hhs.medicaid.eligibility.categories.child_buy_in

@@ -25,7 +25,7 @@ class is_child_disability_buy_in_for_medicaid(Variable):
             return False
         return np.logical_or.reduce(
             [
-                person("medicaid_child_buy_in_eligible", m)
+                person("medicaid_child_buy_in_active", m)
                 for m in period.get_subperiods(MONTH)
             ]
         )
