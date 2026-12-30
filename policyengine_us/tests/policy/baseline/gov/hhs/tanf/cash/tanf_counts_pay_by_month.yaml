@@ -1,0 +1,522 @@
+- name: New Jersey counts twelve weeks of unemployment pay from May
+  period: 2024
+  input: &nj
+    people:
+      p: &claim
+        age: 30
+        unemployment_compensation: 10248
+        monthly_unemployment_compensation: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 3416, 2024-06: 3416, 2024-07: 3416, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+      c: &child {age: 4}
+    tax_units: &units {u: {members: [p, c]}}
+    spm_units: *units
+    households: &nj_house {h: {members: [p, c], state_code: NJ}}
+  output:
+    # 4 x $854 exceeds $638 in three months. Nine grants of $425.
+    nj_wfnj: {2024: 3825.0000, 2024-04: 425.0000, 2024-05: 0.0000, 2024-08: 425.0000}
+
+- name: New Mexico counts unemployment only through March
+  period: 2026
+  input: &nm
+    <<: *nj
+    people:
+      p: &benefits
+        age: 30
+        unemployment_compensation: 3000
+        monthly_unemployment_compensation: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+    households: {h: {members: [p, c], state_code: NM}}
+  output:
+    # $1,000 exceeds $439, leaving 9 x $439.
+    nm_works: 3951.0000
+
+- name: New Mexico wages stop after June
+  period: 2026
+  input:
+    <<: *nm
+    people:
+      p:
+        age: 30
+        employment_income: 8400
+        monthly_employment_income: {2026-01: 1400, 2026-02: 1400, 2026-03: 1400, 2026-04: 1400, 2026-05: 1400, 2026-06: 1400, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # ($1,400 - $125) / 2 = $637.50 exceeds $439. Six grants of $439.
+    nm_works: 2634.0000
+
+- name: Ohio unemployment pay ends in March
+  period: 2026
+  input: &oh
+    <<: *nj
+    people:
+      p: &oh_claim
+        age: 30
+        unemployment_compensation: 6000
+        monthly_unemployment_compensation: {2026-01: 2000, 2026-02: 2000, 2026-03: 2000, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+    households: {h: {members: [p, c], state_code: OH}}
+  output:
+    # $2,000 exceeds $521, leaving 9 x $521.
+    oh_owf: 4689.0000
+
+- name: Ohio recipient earns wages through April
+  period: 2026
+  input: &recipient
+    <<: *oh
+    spm_units: &aid
+      u:
+        members: [p, c]
+        is_tanf_enrolled: &year {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    people:
+      p:
+        age: 30
+        employment_income: 9600
+        monthly_employment_income: {2026-01: 2400, 2026-02: 2400, 2026-03: 2400, 2026-04: 2400, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # ($2,400 - $250) / 2 = $1,075 exceeds $521. Eight grants of $521.
+    oh_owf: 4168.0000
+
+- name: Ohio recipient earns $1,000 in the first six months
+  period: 2026
+  input: &half
+    <<: *recipient
+    people:
+      p:
+        age: 30
+        employment_income: 6000
+        monthly_employment_income: {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # 6 x ($521 - ($1,000 - $250) / 2) + 6 x $521.
+    oh_owf: 4002.0000
+
+- name: Ohio recipient earns $1,000 in the last six months
+  period: 2026
+  input:
+    <<: *recipient
+    people:
+      p:
+        age: 30
+        employment_income: 6000
+        monthly_employment_income: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 1000, 2026-11: 1000, 2026-12: 1000}
+      c: *child
+  output:
+    # 6 x $521 + 6 x ($521 - $375).
+    oh_owf: 4002.0000
+
+- name: Ohio recipient has both wages and unemployment pay
+  period: 2026
+  input:
+    <<: *recipient
+    people:
+      p:
+        age: 30
+        employment_income: 7200
+        monthly_employment_income: {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        unemployment_compensation: 1200
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 400, 2026-08: 400, 2026-09: 400, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # 6 x ($521 - $475) + 3 x ($521 - $400) + 3 x $521.
+    oh_owf: 2202.0000
+
+- name: New York recipient earns $3,000 through June
+  period: 2026
+  input: &ny
+    <<: *recipient
+    households: &ny_house {h: {members: [p, c], state_code: NY}}
+    people:
+      p: &ny_worker
+        age: 30
+        employment_income: 18000
+        monthly_employment_income: {2026-01: 3000, 2026-02: 3000, 2026-03: 3000, 2026-04: 3000, 2026-05: 3000, 2026-06: 3000, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # Six unpaid months x floor($252 + $22.50 + $17).
+    ny_tanf: 1746.0000
+
+- name: New York recipient earns $1,500 through April
+  period: 2026
+  input:
+    <<: *ny
+    people:
+      p:
+        age: 30
+        employment_income: 6000
+        monthly_employment_income: {2026-01: 1500, 2026-02: 1500, 2026-03: 1500, 2026-04: 1500, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # 36% x $1,500 - $150 = $390 exceeds need. Eight grants of $291.
+    ny_tanf: 2328.0000
+
+- name: New Jersey one dollar below the grant
+  period: 2024
+  input: &below
+    <<: *nj
+    people:
+      p:
+        age: 30
+        unemployment_compensation: 424
+        monthly_unemployment_compensation: &jan {2024-01: 424, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 0, 2024-06: 0, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+      c: *child
+  output:
+    # $1 + 11 x $425.
+    nj_wfnj: 4676.0000
+
+- name: New Jersey exactly at the grant
+  period: 2024
+  input:
+    <<: *nj
+    people:
+      p: {age: 30, unemployment_compensation: 425, monthly_unemployment_compensation: {<<: *jan, 2024-01: 425}}
+      c: *child
+  output:
+    # $425 - $425 = $0 in January, then 11 x $425.
+    nj_wfnj: 4675.0000
+
+- name: New Jersey one dollar above the grant
+  period: 2024
+  input:
+    <<: *nj
+    people:
+      p: {age: 30, unemployment_compensation: 426, monthly_unemployment_compensation: {<<: *jan, 2024-01: 426}}
+      c: *child
+  output:
+    # January cannot be negative, leaving 11 x $425.
+    nj_wfnj: 4675.0000
+
+- name: New Mexico reports aid from September
+  period: 2026
+  input: &switch
+    <<: *nm
+    spm_units:
+      u:
+        members: [p, c]
+        receives_tanf: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    people:
+      p:
+        age: 30
+        employment_income: 16000
+        monthly_employment_income: {2026-01: 2000, 2026-02: 2000, 2026-03: 2000, 2026-04: 2000, 2026-05: 2000, 2026-06: 2000, 2026-07: 2000, 2026-08: 2000, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        unemployment_compensation: 800
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 200, 2026-10: 200, 2026-11: 200, 2026-12: 200}
+      c: *child
+  output:
+    # Only the four months with $200 countable income pay $439 - $200.
+    nm_works: 956.0000
+
+- name: Three monthly schedules beside an annual-only New Jersey claim
+  period: 2026
+  input:
+    people:
+      a: &nj_claim
+        age: 30
+        unemployment_compensation: 10248
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 3416, 2026-06: 3416, 2026-07: 3416, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      ac: *child
+      b: *oh_claim
+      bc: *child
+      d: *ny_worker
+      dc: *child
+      e: &annual {age: 30, unemployment_compensation: 10248}
+      ec: *child
+    tax_units: &four
+      a: &a {members: [a, ac]}
+      b: &b {members: [b, bc]}
+      d: &d {members: [d, dc]}
+      e: &e {members: [e, ec]}
+    families: *four
+    spm_units:
+      <<: *four
+      d: &enrolled {<<: *d, is_tanf_enrolled: *year}
+    households:
+      a: &ha {<<: *a, state_code: NJ}
+      b: &hb {<<: *b, state_code: OH}
+      d: &hd {<<: *d, state_code: NY}
+      e: &he {<<: *e, state_code: NJ}
+  output:
+    # 9 x $425, 9 x $521, 6 x $291 and $854 per month above $638.
+    tanf: [3825.0000, 4689.0000, 1746.0000, 0.0000]
+
+- name: The annual-only claim comes first in reverse order
+  period: 2026
+  input:
+    people: {e: *annual, ec: *child, d: *ny_worker, dc: *child, b: *oh_claim, bc: *child, a: *nj_claim, ac: *child}
+    tax_units: &reverse {e: *e, d: *d, b: *b, a: *a}
+    families: *reverse
+    spm_units: {e: *e, d: *enrolled, b: *b, a: *a}
+    households: {e: *he, d: *hd, b: *hb, a: *ha}
+  output:
+    # $854 exceeds $638, then 6 x $291, 9 x $521 and 9 x $425.
+    tanf: [0.0000, 1746.0000, 4689.0000, 3825.0000]
+
+- name: New Jersey annual total only
+  period: 2024
+  input:
+    <<: *nj
+    people: {p: *annual, c: *child}
+  output: &average
+    # $10,248 / 12 = $854 exceeds $638.
+    tanf_counts_pay_by_month: [false, false]
+    nj_wfnj: 0.0000
+
+- name: New Jersey missing December
+  period: 2024
+  input:
+    <<: *nj
+    people:
+      p:
+        <<: *annual
+        monthly_unemployment_compensation: {2024-01: 0, 2024-02: 0, 2024-03: 0, 2024-04: 0, 2024-05: 3416, 2024-06: 3416, 2024-07: 3416, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0}
+      c: *child
+  # Eleven entries leave the $854 average.
+  output: *average
+
+- name: New Jersey missing values for both sources
+  period: 2024
+  input:
+    <<: *nj
+    people:
+      p: {<<: *annual, monthly_employment_income: -1, monthly_unemployment_compensation: -1}
+      c: *child
+  # Negative entries leave the $854 average.
+  output: *average
+
+- name: New Jersey annual total exceeds monthly sum by $1.01
+  period: 2024
+  input:
+    <<: *nj
+    people: {p: {<<: *claim, unemployment_compensation: 10249.01}, c: *child}
+  # $10,249.01 / 12 exceeds $638 and the difference exceeds $1.
+  output: *average
+
+- name: New Jersey annual total exceeds monthly sum by exactly $1
+  period: 2024
+  input:
+    <<: *nj
+    people: {p: {<<: *claim, unemployment_compensation: 10249}, c: *child}
+  output:
+    # $1 is allowed, so nine grants of $425.
+    tanf_counts_pay_by_month: [true, false]
+    nj_wfnj: 3825.0000
+
+- name: New Mexico with pay every month and no reported aid keeps monthly SNAP
+  period: 2026
+  input: {<<: *switch, spm_units: *units}
+  output:
+    # Average wages alone leave over $439 after disregards.
+    # SNAP is 8 x ($546 - ceil(30% x $1,391)) + $546 + 3 x $562.
+    tanf_counts_pay_by_month: [false, false]
+    nm_works: 0.0000
+    snap_counts_pay_by_month: true
+    snap: 3256.0000
+
+- name: New Jersey recipient wages still use the annual average
+  period: 2026
+  input: &nj_wages
+    <<: *nj
+    spm_units: *aid
+    people:
+      p: &worker
+        age: 30
+        employment_income: 4200
+        monthly_employment_income: {2026-01: 700, 2026-02: 700, 2026-03: 700, 2026-04: 700, 2026-05: 700, 2026-06: 700, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # $425 + 6 x $337.50 + 5 x $250 on average wages of $350.
+    tanf_counts_pay_by_month: [false, false]
+    nj_wfnj: 3700.0000
+
+- name: New Jersey keeps both sources averaged when wages are present
+  period: 2026
+  input:
+    <<: *nj_wages
+    people:
+      p:
+        <<: *worker
+        unemployment_compensation: 1000
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 500, 2026-08: 500, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+      c: *child
+  output:
+    # $3,700 less 12 x ($1,000 / 12).
+    tanf_counts_pay_by_month: [false, false]
+    nj_wfnj: 2700.0000
+
+- name: Ohio wages without enrollment
+  period: 2026
+  input: {<<: *half, spm_units: *units}
+  output: &oh_average
+    # 12 x ($521 - ($500 - $250) / 2).
+    tanf_counts_pay_by_month: [false, false]
+    oh_owf: 4752.0000
+
+- name: Ohio wages with only eleven months of enrollment
+  period: 2026
+  input:
+    <<: *half
+    spm_units:
+      u: {members: [p, c], is_tanf_enrolled: {<<: *year, 2026-12: false}}
+  # Eleven months still give 12 x ($521 - $125).
+  output: *oh_average
+
+- name: New York recipient unemployment pay stays averaged
+  period: 2026
+  input:
+    <<: *ny
+    people: {p: *nj_claim, c: *child}
+  output:
+    # $854 exceeds $291 throughout the year.
+    tanf_counts_pay_by_month: [false, false]
+    ny_tanf: 0.0000
+
+- name: New Mexico second adult has annual wages only
+  period: 2026
+  input: &three
+    people: {p: *benefits, c: *child, q: {age: 32, employment_income: 12000}}
+    tax_units: &trio {u: {members: [p, c, q]}}
+    spm_units: *trio
+    households: {h: {members: [p, c, q], state_code: NM}}
+  output:
+    # $1,000 in each month protects SNAP. $437 + $250 exceeds need.
+    tanf_counts_pay_by_month: [false, false, false]
+    nm_works: 0.0000
+
+- name: New Mexico grandparent aged 65
+  period: 2026
+  input:
+    <<: *three
+    people: {p: *benefits, c: *child, q: {age: 65}}
+  # One SSI age flag excludes all three people.
+  output: {tanf_counts_pay_by_month: [false, false, false]}
+
+- name: New Mexico blind parent
+  period: 2026
+  input:
+    <<: *nm
+    people: {p: {<<: *benefits, is_blind: true}, c: *child}
+  # The parent's SSI flag excludes both people.
+  output: &off {tanf_counts_pay_by_month: [false, false]}
+
+- name: New Mexico work-study parent
+  period: 2026
+  input:
+    <<: *nm
+    people: {p: {<<: *benefits, is_federal_work_study_participant: true}, c: *child}
+  # Work-study excludes the parent and the child has no entries.
+  output: *off
+
+- name: Pennsylvania unemployment
+  period: 2024
+  input: {<<: *nj, households: {h: {members: [p, c], state_code: PA}}}
+  # PA is outside the unemployment list.
+  output: *off
+
+- name: Kansas unemployment
+  period: 2024
+  input: {<<: *nj, households: {h: {members: [p, c], state_code: KS}}}
+  # KS is outside the unemployment list.
+  output: *off
+
+- name: New Jersey before the first modeled year
+  period: 2014
+  input:
+    <<: *nj
+    people:
+      p:
+        <<: *annual
+        monthly_unemployment_compensation: {2014-01: 0, 2014-02: 0, 2014-03: 0, 2014-04: 0, 2014-05: 3416, 2014-06: 3416, 2014-07: 3416, 2014-08: 0, 2014-09: 0, 2014-10: 0, 2014-11: 0, 2014-12: 0}
+      c: *child
+  # 2014 precedes the first state list.
+  output: *off
+
+- name: New Jersey first modeled year
+  period: 2015
+  input:
+    <<: *nj
+    people:
+      p:
+        <<: *annual
+        monthly_unemployment_compensation: {2015-01: 0, 2015-02: 0, 2015-03: 0, 2015-04: 0, 2015-05: 3416, 2015-06: 3416, 2015-07: 3416, 2015-08: 0, 2015-09: 0, 2015-10: 0, 2015-11: 0, 2015-12: 0}
+      c: *child
+  # NJ joins in 2015 and 3 x $3,416 = $10,248.
+  output: &on {tanf_counts_pay_by_month: [true, false]}
+
+- name: New Mexico year of October amendment
+  period: 2017
+  input:
+    <<: *nm
+    people:
+      p:
+        <<: *benefits
+        monthly_unemployment_compensation: {2017-01: 1000, 2017-02: 1000, 2017-03: 1000, 2017-04: 0, 2017-05: 0, 2017-06: 0, 2017-07: 0, 2017-08: 0, 2017-09: 0, 2017-10: 0, 2017-11: 0, 2017-12: 0}
+      c: *child
+  # January 2017 precedes October 2017.
+  output: *off
+
+- name: New Mexico first full year
+  period: 2018
+  input:
+    <<: *nm
+    people:
+      p:
+        <<: *benefits
+        monthly_unemployment_compensation: {2018-01: 1000, 2018-02: 1000, 2018-03: 1000, 2018-04: 0, 2018-05: 0, 2018-06: 0, 2018-07: 0, 2018-08: 0, 2018-09: 0, 2018-10: 0, 2018-11: 0, 2018-12: 0}
+      c: *child
+  # January 2018 follows October 2017 and 3 x $1,000 = $3,000.
+  output: *on
+
+- name: Ohio year of July amendment
+  period: 2022
+  input:
+    <<: *oh
+    people:
+      p:
+        <<: *oh_claim
+        monthly_unemployment_compensation: {2022-01: 2000, 2022-02: 2000, 2022-03: 2000, 2022-04: 0, 2022-05: 0, 2022-06: 0, 2022-07: 0, 2022-08: 0, 2022-09: 0, 2022-10: 0, 2022-11: 0, 2022-12: 0}
+      c: *child
+  # January 2022 precedes July 2022.
+  output: *off
+
+- name: Ohio first full year
+  period: 2023
+  input:
+    <<: *oh
+    people:
+      p:
+        <<: *oh_claim
+        monthly_unemployment_compensation: {2023-01: 2000, 2023-02: 2000, 2023-03: 2000, 2023-04: 0, 2023-05: 0, 2023-06: 0, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}
+      c: *child
+  # January 2023 follows July 2022 and 3 x $2,000 = $6,000.
+  output: *on
+
+- name: New York year of May amendment
+  period: 2023
+  input:
+    <<: *ny
+    spm_units:
+      u:
+        members: [p, c]
+        is_tanf_enrolled: {2023-01: true, 2023-02: true, 2023-03: true, 2023-04: true, 2023-05: true, 2023-06: true, 2023-07: true, 2023-08: true, 2023-09: true, 2023-10: true, 2023-11: true, 2023-12: true}
+    people:
+      p:
+        <<: *ny_worker
+        monthly_employment_income: {2023-01: 3000, 2023-02: 3000, 2023-03: 3000, 2023-04: 3000, 2023-05: 3000, 2023-06: 3000, 2023-07: 0, 2023-08: 0, 2023-09: 0, 2023-10: 0, 2023-11: 0, 2023-12: 0}
+      c: *child
+  # January 2023 precedes May 2023 even with twelve months of aid.
+  output: *off
+
+- name: New York first full year
+  period: 2024
+  input:
+    <<: *ny
+    spm_units:
+      u:
+        members: [p, c]
+        is_tanf_enrolled: {2024-01: true, 2024-02: true, 2024-03: true, 2024-04: true, 2024-05: true, 2024-06: true, 2024-07: true, 2024-08: true, 2024-09: true, 2024-10: true, 2024-11: true, 2024-12: true}
+    people:
+      p:
+        <<: *ny_worker
+        monthly_employment_income: {2024-01: 3000, 2024-02: 3000, 2024-03: 3000, 2024-04: 3000, 2024-05: 3000, 2024-06: 3000, 2024-07: 0, 2024-08: 0, 2024-09: 0, 2024-10: 0, 2024-11: 0, 2024-12: 0}
+      c: *child
+  # January 2024 follows May 2023 and 6 x $3,000 = $18,000.
+  output: *on

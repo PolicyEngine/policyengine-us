@@ -1,0 +1,11 @@
+description: These states count wages in the months received for both applicants and recipients of Temporary Assistance for Needy Families.
+values:
+  2015-01-01: []
+  2018-01-01: [NM]
+metadata:
+  unit: list
+  period: year
+  label: TANF states counting wages by month for applicants and recipients
+  reference:
+    - title: 8.102.500.9 NMAC D(1) and G(1)
+      href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.500.9

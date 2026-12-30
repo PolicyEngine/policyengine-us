@@ -1,0 +1,16 @@
+description: These states count unemployment compensation in the months received under Temporary Assistance for Needy Families.
+values:
+  2015-01-01: [NJ]
+  2018-01-01: [NJ, NM]
+  2023-01-01: [NJ, NM, OH]
+metadata:
+  unit: list
+  period: year
+  label: TANF states counting unemployment compensation by month
+  reference:
+    - title: "N.J.A.C. 10:90-3.11(a), (b) and (e)1 #page 105-106"
+      href: https://nj.gov/humanservices/notices/documents/rules-and-regulations/NJAC%2010_90%20WORK%20FIRST%20NEW%20JERSEY%20PROGRAM.PDF#page=105
+    - title: 8.102.500.9 NMAC D(1) and G(1)
+      href: https://www.law.cornell.edu/regulations/new-mexico/N-M-Admin-Code-SS-8.102.500.9
+    - title: Ohio Administrative Code 5101:1-23-20(C)(3)(f) and (D)(1)
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20

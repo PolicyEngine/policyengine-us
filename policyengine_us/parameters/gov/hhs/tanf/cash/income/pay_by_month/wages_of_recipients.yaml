@@ -1,0 +1,14 @@
+description: These states count wages in the months received for households reporting Temporary Assistance for Needy Families throughout the year.
+values:
+  2015-01-01: []
+  2023-01-01: [OH]
+  2024-01-01: [NY, OH]
+metadata:
+  unit: list
+  period: year
+  label: TANF states counting wages by month only for year-round recipients
+  reference:
+    - title: Ohio Administrative Code 5101:1-23-20(D)(1)
+      href: https://codes.ohio.gov/ohio-administrative-code/rule-5101:1-23-20
+    - title: 18 NYCRR 352.17(c) through (e)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-352.17
