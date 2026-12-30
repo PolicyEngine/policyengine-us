@@ -6,7 +6,7 @@ values:
   1997-07-01:
     - veterans_benefits
     - survivor_benefits
-    - rental_income
+    # Section 1540 divides rent between earned and unearned income separately.
     - alimony_income
     - financial_assistance
     - dividend_income
