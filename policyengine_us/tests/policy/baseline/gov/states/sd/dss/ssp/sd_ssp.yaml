@@ -830,3 +830,151 @@
   output:
     # ARSD 67:46:05:30 and 67:46:06:03. Approved cost less $735 SSI.
     sd_ssp: 765
+
+- name: South Dakota limits a full assisted living month to $1,633 in 2018-12.
+  period: 2018-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2018: SD}
+    age: {2018: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 3_000
+  output:
+    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
+    ssi: 750
+    sd_ssp: 883
+
+- name: South Dakota limits a full assisted living month to $1,679 in 2019-01.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2019: SD}
+    age: {2019: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 3_000
+  output:
+    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
+    ssi: 771
+    sd_ssp: 908
+
+- name: South Dakota limits a full assisted living month to $1,746 in 2020-12.
+  period: 2020-12
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2020: SD}
+    age: {2020: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 3_000
+  output:
+    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
+    ssi: 783
+    sd_ssp: 963
+
+- name: South Dakota limits a full assisted living month to $1,816 in 2021-01.
+  period: 2021-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2021: SD}
+    age: {2021: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 3_000
+  output:
+    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
+    ssi: 794
+    sd_ssp: 1_022
+
+- name: South Dakota limits a full assisted living month to $1,923 in 2022-01.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2022: SD}
+    age: {2022: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 3_000
+  output:
+    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
+    ssi: 841
+    sd_ssp: 1_082
+
+- name: South Dakota limits a full assisted living month to $2,090 in 2023-01.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: SD}
+    age: {2023: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 3_000
+  output:
+    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
+    ssi: 914
+    sd_ssp: 1_176
+
+- name: South Dakota limits a full assisted living month to $2,195 in 2024-02.
+  period: 2024-02
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: SD}
+    age: {2024: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 3_000
+  output:
+    # Regular assisted living monthly rate less SSI, ARSD 67:46:06:10.
+    ssi: 943
+    sd_ssp: 1_252
+
+- name: South Dakota uses the non-waiver daily rate for a partial stay in July 2023.
+  period: 2023-07
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2023: SD}
+    age: {2023: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 900
+    sd_ssp_care_partial_month_days: 10
+  output:
+    # Table 18, $68.72 for 10 days. No ordinary partial-month contribution.
+    sd_ssp: 687.20
+
+- name: South Dakota compares income with the published monthly rate for a February partial stay.
+  period: 2024-02
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2024: SD}
+    age: {2024: 70}
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 216.45
+    sd_ssp_care_partial_month_days: 3
+    social_security_retirement: {2024: 25_800}
+  output:
+    # $2,150 is below $2,195 but above 29 x $72.15. ARSD 67:46:06:09
+    # leaves the full 3-day charge payable on admission.
+    ssi: 0
+    sd_ssp: 216.45
+
+- name: South Dakota denies a partial stay above the 2024 assisted living monthly limit.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 900
+    sd_ssp_care_partial_month_days: 10
+    social_security_retirement: 26_352
+  output:
+    # $2,196 is above the $2,195 monthly limit, even in a 31-day month.
+    sd_ssp: 0
+
+- name: South Dakota applies income on a partial assisted living transfer in 2024.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: SD
+    age: 70
+    sd_ssp_care_certified: true
+    sd_ssp_approved_care_cost: 2_000
+    sd_ssp_care_partial_month_days: 20
+    sd_ssp_care_died_or_transferred: true
+  output:
+    # ARSD 67:46:06:09. Twenty days at $72.15 less $943 SSI.
+    sd_ssp: 500

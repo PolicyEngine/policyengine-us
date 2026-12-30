@@ -70,12 +70,31 @@ class sd_ssp_care(Variable):
         cost = max_(person("sd_ssp_approved_care_cost", period), 0)
         setting = person("sd_ssp_care_setting", period)
         foster = setting == setting.possible_values.ADULT_FOSTER_CARE
-        cost = where(foster, cost, min_(cost, days * p.assisted_living_daily_rate))
-        # ARSD 67:46:04:15 makes a resident whose net income exceeds the monthly
-        # care rate ineligible. 67:46:06:01 applies this chapter 67:46:04 test
-        # before the 67:46:06:09 partial-month rule, so the covered-days charge
-        # is scaled to a full month.
+        # ARSD 67:46:04:15 tests the monthly rate even on a partial stay.
+        # Before the first documented ceiling, use the supplied approved
+        # charge. Adult foster care has no assisted living cap.
         monthly_rate = cost * period.days / days
+        if (2018, 12, 1) <= period.start < (2025, 1, 1):
+            # ARSD 67:46:06:10 uses the monthly provider rate. For a
+            # partial stay the approved charge already covers only those
+            # days. The regular program also publishes a per diem from
+            # July 2023. Do not convert it to a different monthly ceiling.
+            full_rate = p.assisted_living_monthly_rate
+            charge = min_(cost, full_rate)
+            if period.start >= (2023, 7, 1):
+                daily_cap = days * p.assisted_living_daily_rate
+                cost_cents = np.round(np.asarray(cost, dtype=np.float64) * 100)
+                at_daily_rate = partial_month & (
+                    cost_cents >= np.round(daily_cap * 100)
+                )
+                monthly_rate = where(~foster & at_daily_rate, full_rate, monthly_rate)
+                charge = where(partial_month, min_(charge, daily_cap), charge)
+            cost = where(foster, cost, charge)
+            monthly_rate = where(foster, monthly_rate, min_(monthly_rate, full_rate))
+        elif period.start >= (2025, 1, 1):
+            # The later fee schedules publish only the daily state rate.
+            cost = where(foster, cost, min_(cost, days * p.assisted_living_daily_rate))
+            monthly_rate = cost * period.days / days
         # Care uses gross income, including SSI, before state-approved
         # deductions. Federal SSI's $20/$65 exclusions are not applied.
         own_income = (
