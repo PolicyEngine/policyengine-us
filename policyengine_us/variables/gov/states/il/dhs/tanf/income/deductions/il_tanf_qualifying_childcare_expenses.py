@@ -15,6 +15,9 @@ class il_tanf_qualifying_childcare_expenses(Variable):
     With a child under 13 and an older dependent, a positive entry identifies
     who received care and replaces the family's childcare_expenses for the
     grant that month. Zeroes alone leave the family bill unassigned.
+    For families on aid with a child under 13, the bill then generally
+    counts as that child's care, which the state pays directly, so enter
+    qualifying care for an older dependent here.
     Qualifying care also includes teens who meet the direct-payment
     exception and the legacy October 1988 exception.
     """

@@ -38,10 +38,13 @@ class il_tanf_childcare_deduction(Variable):
         )
         qualifying = max_(person("il_tanf_qualifying_childcare_expenses", period), 0)
         person_deduction = min_(own_care + qualifying, limit)
-        # A zero entry leaves family costs available to older dependents.
         room = spm_unit.sum(older_dependent * (limit - person_deduction))
         no_entry = spm_unit.sum(qualifying) == 0
-        family_care = no_entry * min_(max_(childcare_expenses, 0), room)
+        # An unassigned bill usually covers the younger child's direct
+        # payment, so it should not use an older dependent's allowance.
+        family_care = (
+            no_entry & ~il_tanf_family_bill_paid_directly(spm_unit, period)
+        ) * min_(max_(childcare_expenses, 0), room)
         deduction = spm_unit.sum(person_deduction) + family_care
 
         return where(
@@ -49,6 +52,27 @@ class il_tanf_childcare_deduction(Variable):
             il_tanf_intake_care(spm_unit, period, parameters),
             deduction,
         )
+
+
+def il_tanf_family_bill_paid_directly(spm_unit, period):
+    """Under 112.143(b)(1), the state usually pays for care under 13.
+
+    An older dependent's disability leaves the recipient of an unassigned
+    bill uncertain, so keep the existing deduction in that case.
+    """
+    person = spm_unit.members
+    year = period.this_year
+    dependent = person("is_tax_unit_dependent", period)
+    age = person("age_in_month", period)
+    special_need = person("is_incapable_of_self_care", year) | person(
+        "is_disabled", year
+    )
+    return (
+        (period.start.date >= date(2010, 7, 1))
+        & spm_unit("is_tanf_enrolled", period)
+        & spm_unit.any(dependent & (age < 13))
+        & ~spm_unit.any(dependent & (age >= 13) & special_need)
+    )
 
 
 def il_tanf_intake_care(spm_unit, period, parameters):

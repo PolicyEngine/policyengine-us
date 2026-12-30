@@ -1,0 +1,1 @@
+From July 2010, Illinois families on cash aid no longer deduct the cost of care for a child under 13 just because an older dependent lives there. For a parent earning $800 a month with children aged 5 and 14 and a $160 monthly bill for the younger child, this corrects a $1,920 annual overpayment.
