@@ -172,12 +172,24 @@ def medicaid_claimed_by_absent_parent(person, period):
     external, absent = medicaid_known_claim_by_named_parent(
         person, period, absent_only=True
     )
+    # A joint claim by both parents is not a claim only by the absent
+    # parent (1 TAC 366.1107(d)(3)). Without an ID use the listed return.
+    resident = np.maximum(first, second)
+    unit = person.tax_unit.reference_entity.members_entity_id
+    on_return = where(
+        person("medicaid_has_known_claiming_tax_unit", period),
+        person.tax_unit("tax_unit_id", period)[resident]
+        == person("medicaid_claiming_tax_unit_id", period),
+        unit[resident] == unit,
+    )
+    resident_claims = on_return & person("is_tax_unit_head_or_spouse", period)[resident]
     current = person("is_tax_unit_dependent", period) & (
         person("medicaid_has_known_claiming_tax_unit", period)
         | ~person("claimed_as_dependent_on_another_return", period)
     )
     return (
         one_home
+        & ~resident_claims
         & person("medicaid_non_filer_child_age_eligible", period)
         & where(external, absent, current & _absent_parent_on_return(person, period))
     )

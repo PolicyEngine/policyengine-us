@@ -1,1 +1,3 @@
 Corrected Medicaid households for children claimed by a parent in another home and dependents living with a spouse. In Ohio in 2026, the claiming father earning $25,000 and the 21-year-old living with a spouse on $35,000 of household income regain eligibility, with estimated annual coverage worth $9,799.74 each. In Ohio in 2025, counting a separately filing spouse's $19,000 raises the student's household income from $28,000 to $47,000. When the entries do not distinguish the resident parent from the absent claimant, the result stays unchanged.
+
+A child claimed on both parents' joint return keeps that return's household even when the parents live in different homes.
