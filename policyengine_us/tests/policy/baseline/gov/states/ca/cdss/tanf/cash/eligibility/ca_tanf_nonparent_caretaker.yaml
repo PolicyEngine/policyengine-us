@@ -1,0 +1,81 @@
+- name: Case 1, entries that show the child's parents live elsewhere.
+  period: 2026
+  input:
+    people:
+      grandparent1: {age: 60, is_grandparent_raising_grandchild: true}
+      child1: {age: 8}
+      aunt2: {age: 35, person_id: 1}
+      child2: {age: 8, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+    spm_units:
+      marked: {members: [grandparent1, child1]}
+      both_ids: {members: [aunt2, child2]}
+    tax_units:
+      marked: {members: [grandparent1, child1]}
+      both_ids: {members: [aunt2, child2]}
+    households:
+      marked: {members: [grandparent1, child1], state_code: CA}
+      both_ids: {members: [aunt2, child2], state_code: CA}
+  output:
+    ca_tanf_nonparent_caretaker: [true, false, true, false]
+
+- name: Case 2, entries that leave room for a parent at home.
+  period: 2026
+  input:
+    people:
+      adult1: {age: 60, person_id: 1}
+      child1: {age: 8, person_id: 2}
+      adult2: {age: 60, person_id: 1}
+      child2: {age: 8, person_id: 2, parent_1_id: 90}
+      adult3: {age: 60, person_id: 1}
+      child3: {age: 8, person_id: 2, parent_1_id: 90, parent_2_id: 90}
+      adult4: {age: 60, person_id: 1}
+      older_child4: {age: 10, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+      child4: {age: 8, person_id: 3}
+      adult5: {age: 50, person_id: 1, is_grandparent_raising_grandchild: true, own_children_in_household: 1}
+      older_child5: {age: 10, person_id: 2}
+      child5: {age: 8, person_id: 3}
+    spm_units:
+      no_entry: {members: [adult1, child1]}
+      one_id: {members: [adult2, child2]}
+      same_id_twice: {members: [adult3, child3]}
+      sibling_without_ids: {members: [adult4, older_child4, child4]}
+      own_child_too: {members: [adult5, older_child5, child5]}
+    tax_units:
+      no_entry: {members: [adult1, child1]}
+      one_id: {members: [adult2, child2]}
+      same_id_twice: {members: [adult3, child3]}
+      sibling_without_ids: {members: [adult4, older_child4, child4]}
+      own_child_too: {members: [adult5, older_child5, child5]}
+    households:
+      no_entry: {members: [adult1, child1], state_code: CA}
+      one_id: {members: [adult2, child2], state_code: CA}
+      same_id_twice: {members: [adult3, child3], state_code: CA}
+      sibling_without_ids: {members: [adult4, older_child4, child4], state_code: CA}
+      own_child_too: {members: [adult5, older_child5, child5], state_code: CA}
+  output:
+    # MPP 82-820.33 puts a parent in the unit, so an adult who can be one stays there.
+    ca_tanf_nonparent_caretaker: [false, false, false, false, false, false, false, false, false, false, false, false]
+
+- name: Case 3, a parent lives in the same home.
+  period: 2026
+  input:
+    people:
+      grandparent1: {age: 58, person_id: 1, is_grandparent_raising_grandchild: true}
+      parent1: {age: 30, person_id: 2}
+      child1: {age: 8, person_id: 3, parent_1_id: 2, parent_2_id: 91}
+      grandparent2: {age: 58, person_id: 1, is_grandparent_raising_grandchild: true}
+      child2: {age: 8, person_id: 3, parent_1_id: 2, parent_2_id: 91}
+      parent2: {age: 30, person_id: 2}
+    spm_units:
+      same_unit: {members: [grandparent1, parent1, child1]}
+      grandparent2: {members: [grandparent2, child2]}
+      parent2: {members: [parent2]}
+    tax_units:
+      same_unit: {members: [grandparent1, parent1, child1]}
+      grandparent2: {members: [grandparent2, child2]}
+      parent2: {members: [parent2]}
+    households:
+      same_unit: {members: [grandparent1, parent1, child1], state_code: CA}
+      two_units: {members: [grandparent2, child2, parent2], state_code: CA}
+  output:
+    ca_tanf_nonparent_caretaker: [false, false, false, false, false, false]

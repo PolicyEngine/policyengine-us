@@ -1,0 +1,181 @@
+# ACL 26-66 has the MAP from October 2026 and the one before it. Region 1 pays one child
+# with an unaided relative $809, then $824: $809 x 9 + $824 x 3 = $9,753. It pays a child
+# and an aided relative $930, then $947: $930 x 9 + $947 x 3 = $11,211.
+- name: Case 1, a grandparent's pension decides whether they join the unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent1: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 14_400}
+      child1: {age: 8}
+      grandparent2: {age: 60, person_id: 1, pension_income: 14_400}
+      child2: {age: 8, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+      grandparent3: {age: 60, is_grandparent_raising_grandchild: true}
+      child3: {age: 8}
+      grandparent4: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 14_400}
+      child4: {age: 8}
+      parent5: {age: 60, pension_income: 14_400}
+      child5: {age: 8}
+    spm_units:
+      marked: {members: [grandparent1, child1], is_tanf_enrolled: true}
+      both_ids: {members: [grandparent2, child2], is_tanf_enrolled: true}
+      no_income: {members: [grandparent3, child3], is_tanf_enrolled: true}
+      region_2: {members: [grandparent4, child4], is_tanf_enrolled: true}
+      no_entry: {members: [parent5, child5], is_tanf_enrolled: true}
+    tax_units:
+      marked: {members: [grandparent1, child1]}
+      both_ids: {members: [grandparent2, child2]}
+      no_income: {members: [grandparent3, child3]}
+      region_2: {members: [grandparent4, child4]}
+      no_entry: {members: [parent5, child5]}
+    households:
+      marked: {members: [grandparent1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      both_ids: {members: [grandparent2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      no_income: {members: [grandparent3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      region_2: {members: [grandparent4, child4], state_code: CA, county_str: FRESNO_COUNTY_CA}
+      no_entry: {members: [parent5, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-828.21, 89-110.23 and Example 4. Region 2 pays $770 x 9 + $784 x 3 = $9,282.
+    # The last adult has no entry, so they count as the parent, and MPP 44-113.32 counts
+    # their pension: $1,200 a month is more than $947.
+    ca_tanf_unaided_nonparent_caretaker: [true, false, true, false, false, false, true, false, false, false]
+    ca_tanf_assistance_unit_size: [1, 1, 2, 1, 2]
+    ca_tanf_exempt: [true, true, false, true, false]
+    ca_tanf: [9_753, 9_753, 11_211, 9_282, 0]
+
+- name: Case 2, the year's grant decides at the break-even income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent1: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 1_452}
+      child1: {age: 8}
+      grandparent2: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 1_464}
+      child2: {age: 8}
+      grandparent3: {age: 60, is_grandparent_raising_grandchild: true, employment_income: 9_600}
+      child3: {age: 8}
+      grandparent4: {age: 60, is_grandparent_raising_grandchild: true, employment_income: 20_000}
+      child4: {age: 8}
+      aunt5: {age: 30, person_id: 1, is_pregnant: true, pension_income: 2_400}
+      child5: {age: 8, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+    spm_units:
+      pension_121: {members: [grandparent1, child1], is_tanf_enrolled: true}
+      pension_122: {members: [grandparent2, child2], is_tanf_enrolled: true}
+      low_wages: {members: [grandparent3, child3], is_tanf_enrolled: true}
+      higher_wages: {members: [grandparent4, child4], is_tanf_enrolled: true}
+      pregnant: {members: [aunt5, child5], is_tanf_enrolled: true}
+    tax_units:
+      pension_121: {members: [grandparent1, child1]}
+      pension_122: {members: [grandparent2, child2]}
+      low_wages: {members: [grandparent3, child3]}
+      higher_wages: {members: [grandparent4, child4]}
+      pregnant: {members: [aunt5, child5]}
+    households:
+      pension_121: {members: [grandparent1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      pension_122: {members: [grandparent2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      low_wages: {members: [grandparent3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      higher_wages: {members: [grandparent4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      pregnant: {members: [aunt5, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # $121 a month: ($930 - $121) x 9 + ($947 - $121) x 3 = $9,759, over $9,753.
+    # $122 a month: $808 x 9 + $825 x 3 = $9,747, so the grandparent stays out.
+    # $800 in wages count for ($800 - $600) x 50% = $100: $830 x 9 + $847 x 3 = $10,011.
+    # $1,666 count for $533. The pregnancy adds $100 a month to an aided aunt, less $200:
+    # $830 x 9 + $847 x 3 = $10,011.
+    ca_tanf_unaided_nonparent_caretaker: [false, false, true, false, false, false, true, false, false, false]
+    ca_tanf: [9_759, 9_753, 10_011, 9_753, 10_011]
+
+- name: Case 3, a relative with a benefit of their own, on SSI or without an eligible status.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent1: {age: 60, is_grandparent_raising_grandchild: true, workers_compensation: 6_000}
+      child1: {age: 8}
+      grandparent2: {age: 60, is_grandparent_raising_grandchild: true, workers_compensation: 12_000}
+      child2: {age: 8}
+      grandparent3: {age: 60, is_grandparent_raising_grandchild: true, receives_ssi: true}
+      child3: {age: 8}
+      grandparent4: {age: 60, is_grandparent_raising_grandchild: true, immigration_status: UNDOCUMENTED}
+      child4: {age: 8}
+    spm_units:
+      low_benefit: {members: [grandparent1, child1], is_tanf_enrolled: true}
+      higher_benefit: {members: [grandparent2, child2], is_tanf_enrolled: true}
+      ssi: {members: [grandparent3, child3], is_tanf_enrolled: true}
+      no_status: {members: [grandparent4, child4], is_tanf_enrolled: true}
+    tax_units:
+      low_benefit: {members: [grandparent1, child1]}
+      higher_benefit: {members: [grandparent2, child2]}
+      ssi: {members: [grandparent3, child3]}
+      no_status: {members: [grandparent4, child4]}
+    households:
+      low_benefit: {members: [grandparent1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      higher_benefit: {members: [grandparent2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      ssi: {members: [grandparent3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      no_status: {members: [grandparent4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.224 gives an aided relative with $500 a month in temporary workers'
+    # compensation the higher maximum for two, and the $600 disregard covers the $500:
+    # $1,039 x 9 + $1,058 x 3 = $12,525. $1,000 a month counts for $400, and $639 is less
+    # than $809. MPP 82-832.1(b) and (d) keep the last two out of the unit.
+    ca_tanf_unaided_nonparent_caretaker: [false, false, true, false, true, false, true, false]
+    ca_tanf: [12_525, 9_753, 9_753, 9_753]
+
+- name: Case 4, at most one of two adults joins the unit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandmother1: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 14_400}
+      grandfather1: {age: 62, is_grandparent_raising_grandchild: true}
+      child1: {age: 8}
+      grandmother2: {age: 60, person_id: 1, is_grandparent_raising_grandchild: true, pension_income: 14_400}
+      uncle2: {age: 25, person_id: 2, parent_1_id: 1}
+      child2: {age: 8, person_id: 3, parent_1_id: 90, parent_2_id: 91}
+    spm_units:
+      couple: {members: [grandmother1, grandfather1, child1], is_tanf_enrolled: true}
+      grown_child: {members: [grandmother2, uncle2, child2], is_tanf_enrolled: true}
+    tax_units:
+      couple: {members: [grandmother1, grandfather1, child1]}
+      grandmother2: {members: [grandmother2, child2]}
+      uncle2: {members: [uncle2]}
+    households:
+      couple: {members: [grandmother1, grandfather1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      grown_child: {members: [grandmother2, uncle2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-808.5 allows a child one caretaker relative. The grandfather has no income. In
+    # the second home the entry names the grandmother, and an uncle isn't on the lists of
+    # MPP 82-820.3 and 82-828.2.
+    ca_tanf_unaided_nonparent_caretaker: [true, false, false, true, true, false]
+    ca_tanf_has_other_adult: [false, false]
+    ca_tanf: [11_211, 9_753]
+
+- name: Case 5, a new applicant's wages and seven grandchildren.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent1: {age: 60, is_grandparent_raising_grandchild: true, employment_income: 40_000}
+      child1: {age: 8}
+      grandparent2: {age: 60, is_grandparent_raising_grandchild: true}
+      child2: {age: 2}
+      child3: {age: 4}
+      child4: {age: 6}
+      child5: {age: 8}
+      child6: {age: 10}
+      child7: {age: 12}
+      child8: {age: 14}
+    spm_units:
+      applicant: {members: [grandparent1, child1], is_tanf_enrolled: false}
+      seven_children: {members: [grandparent2, child2, child3, child4, child5, child6, child7, child8], is_tanf_enrolled: true}
+    tax_units:
+      applicant: {members: [grandparent1, child1]}
+      seven_children: {members: [grandparent2, child2, child3, child4, child5, child6, child7, child8]}
+    households:
+      applicant: {members: [grandparent1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      seven_children: {members: [grandparent2, child2, child3, child4, child5, child6, child7, child8], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # The higher maximum for seven is above the ordinary one for eight ($2,389, then
+    # $2,432): $2,395 x 9 + $2,438 x 3 = $28,869.
+    ca_tanf_unaided_nonparent_caretaker: [true, false, true, false, false, false, false, false, false, false]
+    ca_tanf: [9_753, 28_869]

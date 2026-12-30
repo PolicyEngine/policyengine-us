@@ -77,9 +77,10 @@ def parent_or_spouse(person, period, parameters):
 class ca_tanf_has_other_adult(Variable):
     value_type = bool
     entity = SPMUnit
-    label = "CalWORKs unit counts an adult who isn't a child's parent or that parent's spouse"
+    label = "CalWORKs unit counts an adult who isn't a parent, a parent's spouse or a nonparent caretaker"
     documentation = (
-        "The model counts everyone in the family unit who isn't on SSI. The manual "
+        "The model counts everyone in the family unit who isn't on SSI or an unaided "
+        "nonparent caretaker. Beside a parent, the manual "
         "leaves out a grandparent, a grown child or a friend of the parent (MPP "
         "82-820.3), and the father of an unborn child without another child in the "
         "unit (MPP 82-832.1(c)). So the maximum aid payment of such a unit is too "
@@ -103,7 +104,8 @@ class ca_tanf_has_other_adult(Variable):
         # Without a child, the unit is the pregnant person alone (MPP 82-836.1).
         belongs = where(
             person.spm_unit.any(child),
-            person("ca_tanf_parent_or_spouse", period),
+            person("ca_tanf_parent_or_spouse", period)
+            | person("ca_tanf_nonparent_caretaker", period),
             person("is_pregnant", period),
         )
         is_member = person("ca_tanf_is_assistance_unit_member", period)

@@ -21,9 +21,13 @@ class ca_tanf_exempt(Variable):
         without_awards = without_railroad_lump_sums(spm_unit, period)
         qualifies = add(without_awards.members, period, sources) > 0
         # MPP 89-110.21-.22, Examples 1 and 5. Each parent must qualify.
-        # Keep the unit test for receipt if no parent can be identified.
+        # Keep the unit test for receipt if no parent or caretaker is identified.
         person = spm_unit.members
-        parent = person("ca_tanf_parent_or_spouse", period)
+        caretaker = person("ca_tanf_nonparent_caretaker", period)
+        parent = person("ca_tanf_parent_or_spouse", period) | caretaker
+        # MPP 89-110.23, Example 4. An unaided nonparent caretaker qualifies.
+        unaided = person("ca_tanf_unaided_nonparent_caretaker", period)
+        qualifies = qualifies | unaided
         # MPP 89-110.213 tests only the pregnant person without a child.
         pregnant = person("is_pregnant", period)
         if pregnant.any():

@@ -205,3 +205,29 @@
     ca_tanf_parent_or_spouse: [false, false, false, true]
     ca_tanf_assistance_unit_size: 3
     ca_tanf_exempt: false
+
+- name: A grandchild's SSI does not qualify an aided grandparent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      grandparent1: {age: 60, is_grandparent_raising_grandchild: true}
+      child1: {age: 8}
+      older1: {age: 10, receives_ssi: true}
+      grandparent2: {age: 60, is_grandparent_raising_grandchild: true}
+      child2: {age: 8, receives_ssi: true}
+    spm_units:
+      home1: {members: [grandparent1, child1, older1], is_tanf_enrolled: true}
+      home2: {members: [grandparent2, child2], is_tanf_enrolled: true}
+    tax_units:
+      home1: {members: [grandparent1, child1, older1]}
+      home2: {members: [grandparent2, child2]}
+    households:
+      home1: {members: [grandparent1, child1, older1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home2: {members: [grandparent2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 89-110.211 tests the caretaker relative. Two people get $930 x 9 + $947 x 3.
+    # MPP 82-820.23 lets the relative of a child on SSI be the only member:
+    # $734 x 9 + $747 x 3 = $8,847.
+    ca_tanf_exempt: [false, false]
+    ca_tanf: [11_211, 8_847]

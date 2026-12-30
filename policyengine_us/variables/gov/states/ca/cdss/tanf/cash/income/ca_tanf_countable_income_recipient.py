@@ -4,6 +4,13 @@ from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_
 )
 
 
+def person_income(person, period, sources):
+    """Each person's income for the year, with every source rounded to the cent."""
+    return sum(
+        np.round(add(person, period, [source]).astype(float), 2) for source in sources
+    )
+
+
 def yearly_income(spm_unit, period, sources, total, *parts, pension=None):
     """The assistance unit's income for the year, to the cent.
 
@@ -19,9 +26,7 @@ def yearly_income(spm_unit, period, sources, total, *parts, pension=None):
     # Per MPP 44-133.21, the income of an SSI/SSP recipient, who is excluded
     # from the AU (MPP 82-832.1(d)), is not counted.
     is_member = person("ca_tanf_is_assistance_unit_member", period)
-    amounts = sum(
-        np.round(add(person, period, [source]).astype(float), 2) for source in sources
-    )
+    amounts = person_income(person, period, sources)
     if pension is not None:
         # Match ca_tanf_other_unearned_income, retaining cents and leaving
         # directly entered totals above untouched.
@@ -30,6 +35,20 @@ def yearly_income(spm_unit, period, sources, total, *parts, pension=None):
             include, np.round(add(person, period, pension).astype(float), 2), 0
         )
     return np.round(spm_unit.sum(amounts * is_member), 2)
+
+
+def income_after_disregards(p, earned, db_unearned, other_unearned):
+    """Apply the yearly disregards to annual or annualized income."""
+    # Flat exclusion only applies to disability-based unearned income and earned income.
+    disregards = p.disregards.recipient
+    flat = disregards.flat * MONTHS_IN_YEAR
+    countable_db_unearned = max_(db_unearned - flat, 0)
+    remaining_flat_exclusion = max_(flat - db_unearned, 0)
+    countable_earned = max_(earned - remaining_flat_exclusion, 0) * (
+        1 - disregards.percentage
+    )
+
+    return countable_earned + countable_db_unearned + other_unearned
 
 
 def recipient_income(spm_unit, period, p, earned):
@@ -44,17 +63,7 @@ def recipient_income(spm_unit, period, p, earned):
         "ca_tanf_other_unearned_income",
         pension=p.sources.pension,
     )
-
-    # Flat exclusion only applies to disability-based unearned income and earned income.
-    disregards = p.disregards.recipient
-    flat = disregards.flat * MONTHS_IN_YEAR
-    countable_db_unearned = max_(db_unearned - flat, 0)
-    remaining_flat_exclusion = max_(flat - db_unearned, 0)
-    countable_earned = max_(earned - remaining_flat_exclusion, 0) * (
-        1 - disregards.percentage
-    )
-
-    return countable_earned + countable_db_unearned + other_unearned
+    return income_after_disregards(p, earned, db_unearned, other_unearned)
 
 
 class ca_tanf_countable_income_recipient(Variable):

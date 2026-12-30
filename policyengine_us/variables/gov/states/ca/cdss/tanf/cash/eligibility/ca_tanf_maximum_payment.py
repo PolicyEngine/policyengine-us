@@ -18,14 +18,19 @@ def is_set_directly(spm_unit, year, name):
 def monthly_maximum_payment(spm_unit, month, parameters):
     """The Maximum Aid Payment in force in one month."""
     year = month.this_year
-    p = parameters(month).gov.states.ca.cdss.tanf.cash.monthly_payment
     # Per MPP 82-832.1(d), SSI/SSP recipients are excluded from the AU.
+    unit_size = spm_unit("ca_tanf_assistance_unit_size", year)
+    exempt = spm_unit("ca_tanf_exempt", year)
+    return maximum_payment(spm_unit, month, parameters, unit_size, exempt)
+
+
+def maximum_payment(population, month, parameters, unit_size, exempt):
+    """The month's Maximum Aid Payment for a unit of this size."""
+    p = parameters(month).gov.states.ca.cdss.tanf.cash.monthly_payment
     # NOTE: a unit with no AU members is ineligible (ca_tanf_eligible), so
     # the lookup is floored at one person to keep the table index valid.
-    unit_size = spm_unit("ca_tanf_assistance_unit_size", year)
     au_size = max_(min_(unit_size, p.max_au_size), 1)
-    region1 = spm_unit.household("ca_tanf_region1", year)
-    exempt = spm_unit("ca_tanf_exempt", year)
+    region1 = population.household("ca_tanf_region1", month.this_year)
     # Indexing on exempt_name works, but not a similar string for region.
     # Use a where instead.
     exempt_name = where(exempt, "exempt", "non_exempt")
