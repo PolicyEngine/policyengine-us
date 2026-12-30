@@ -7,6 +7,32 @@ from policyengine_us.variables.gov.usda.snap.income.deductions.shelter.snap_ener
 )
 
 
+def _two_counted_parents(person, year, gap):
+    """Adults who each report the household's only child as their own."""
+    household = person.household
+    age = person("age", year)
+    count = person("own_children_in_household", year)
+    minor = age < 18
+    counted = count > 0
+    has_ids = (person("parent_1_id", year) != 0) | (person("parent_2_id", year) != 0)
+    pair = counted & (count == 1) & ~minor
+    youngest = household.min(where(pair, age, np.inf))
+    oldest = household.max(where(pair, age, -np.inf))
+    child_age = household.max(where(minor, age, -np.inf))
+    stranger = ~pair & ~minor
+    settled = (
+        ~household.any(has_ids)
+        & (household.nb_persons() == person.spm_unit.nb_persons())
+        & (household.sum(minor) == 1)
+        & (household.sum(counted) == 2)
+        & (household.sum(pair) == 2)
+        & (youngest >= child_age + gap)
+        & (oldest < youngest + gap)
+        & ~household.any(stranger & (age + gap <= oldest))
+    )
+    return pair & settled
+
+
 class snap_countable_resources(Variable):
     value_type = float
     entity = SPMUnit
@@ -19,7 +45,9 @@ class snap_countable_resources(Variable):
         "a caregiver of a child under six on someone else's return or, "
         "studying full time without a spouse at home, as the only parent "
         "of a child under twelve. Parent IDs naming other members of the "
-        "unit can rule out these exceptions. "
+        "unit can rule out these exceptions. Counts of own children can "
+        "also rule out the single-parent exception when two adults of "
+        "similar age each report the household's only child as their own. "
         "An annual snap_assets entry includes any excluded people's savings."
     )
     unit = USD
@@ -84,6 +112,8 @@ class snap_countable_resources(Variable):
                 & single
                 & (sole_parent | possible_parent(older & neither_here))
             )
+            gap = snap.work_requirements.parent_child_age_difference
+            single_parent = single_parent & ~_two_counted_parents(person, year, gap)
             student = student & ~(caregiver | single_parent)
         excluded = person("is_snap_resource_excluded_person", period) | student
         total = spm_unit("snap_assets", year)

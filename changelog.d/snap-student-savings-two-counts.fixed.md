@@ -1,0 +1,1 @@
+SNAP now excludes an ineligible student's savings when only the adults' counts of their own children show that both parents live with the child. In Arkansas in 2026, a worker earning $12,000 who lives with a 7-year-old child and a student with $6,000 in savings receives $4,473 a year instead of $0.

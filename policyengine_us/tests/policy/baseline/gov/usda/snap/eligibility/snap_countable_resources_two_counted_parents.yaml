@@ -1,0 +1,337 @@
+# Arkansas, 2026. Under 7 CFR 273.5(b)(10) and 273.11(d), exclude
+# the ineligible student's $6,000. The worker's $1,000 passes $5,500.
+# $12,000 / 12 x 80% = $800. Round 30% of ($800 - $209 or $217)
+# up to $178 or $175. 9 x ($546 - $178) + 3 x ($562 - $175) = $4,473.
+- name: Both adults count the only child without parent IDs
+  period: 2026
+  input: &home
+    people: &people
+      worker: &worker {age: 38, person_id: 1, employment_income_before_lsr: 12000, weekly_hours_worked_before_lsr: 20, bank_account_assets: 1000, own_children_in_household: 1}
+      student: &student {age: 32, person_id: 2, is_tax_unit_dependent: true, is_full_time_college_student: true, bank_account_assets: 6000, own_children_in_household: 1}
+      child: &child {age: 7, person_id: 3, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: &members [worker, student, child]}
+    marital_units: &singles
+      m1: {members: [worker]}
+      m2: {members: [student]}
+      m3: {members: [child]}
+    spm_units:
+      family: &family {members: *members, tanf: 0}
+    households:
+      home: &ar {members: *members, state_code: AR}
+  output: &passes
+    snap_countable_resources: {2026-01: 1000.0000}
+    snap: 4473
+
+# Both IDs establish two parents. $1,000 passes, 9 x $368 + 3 x $387.
+- name: Both parents are named
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: &linked {<<: *child, parent_1_id: 1, parent_2_id: 2}
+  output: *passes
+
+# A sole student parent is possible. $1,000 + $6,000 > $5,500, so $0.
+- name: Only the student counts a child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: &no_worker_count {<<: *worker, own_children_in_household: 0}
+  output: &fails
+    snap_countable_resources: {2026-01: 7000.0000}
+    snap: 0
+
+# One count leaves $1,000 + $6,000 > $5,500, so $0.
+- name: Only the worker counts a child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      student: &no_student_count {<<: *student, own_children_in_household: 0}
+  output: *fails
+
+# No counts leave $1,000 + $6,000 > $5,500, so $0.
+- name: Neither adult counts a child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker: *no_worker_count
+      student: *no_student_count
+      child: *child
+  output: *fails
+
+# Same household across returns. $1,000 passes, 9 x $368 + 3 x $387.
+- name: Student files separately
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      student: {<<: *student, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [worker, child]}
+      second: {members: [student]}
+  output: *passes
+
+# 43 - 32 < 12. $1,000 passes, 9 x $368 + 3 x $387.
+- name: Adults eleven years apart
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, age: 43}
+  output: *passes
+
+# 44 - 32 = 12 allows a grandparent. $1,000 + $6,000 > $5,500.
+- name: Adults twelve years apart
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, age: 44}
+  output: *fails
+
+# 50 - 26 = 24 allows a grandparent. $1,000 + $6,000 > $5,500.
+- name: Worker could count the student
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, age: 50}
+      student: {<<: *student, age: 26}
+  output: *fails
+
+# Under six, a caregiver can qualify under (b)(8). $7,000 > $5,500.
+- name: Child aged five
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, age: 5}
+  output: *fails
+
+# Six ends the caregiver exception. $1,000 passes, 9 x $368 + 3 x $387.
+- name: Child aged six
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, age: 6}
+  output: *passes
+
+# Two parents at eleven. $1,000 passes, 9 x $368 + 3 x $387.
+- name: Child aged eleven
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, age: 11}
+  output: *passes
+
+# Twelve ends (b)(10). $1,000 passes, 9 x $368 + 3 x $387.
+- name: Child aged twelve
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, age: 12}
+  output: *passes
+
+# 19 - 7 = 12 permits two parents. $1,000 passes, 9 x $368 + 3 x $387.
+- name: Student twelve years older than child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: &young {<<: *worker, age: 24}
+      student: {<<: *student, age: 19}
+  output: *passes
+
+# 18 - 7 < 12 already excludes the student. $1,000 passes, 9 x $368 + 3 x $387.
+- name: Student eleven years older than child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: *young
+      student: {<<: *student, age: 18}
+  output: *passes
+
+# Counts may refer to different children. $1,000 + $6,000 = $7,000.
+- name: Two children and one count each
+  period: 2026
+  input: &four
+    people: &four_people
+      <<: *people
+      fourth: {age: 9, person_id: 4, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: &four_members [worker, student, child, fourth]}
+    marital_units:
+      <<: *singles
+      m4: {members: [fourth]}
+    spm_units:
+      family: {members: *four_members, tanf: 0}
+    households:
+      home: {members: *four_members, state_code: AR}
+  output: &both
+    snap_countable_resources: {2026-01: 7000.0000}
+
+# Two children leave the fallback unchanged. $1,000 + $6,000 = $7,000.
+- name: Student counts two children and worker counts one
+  period: 2026
+  input:
+    <<: *four
+    people:
+      <<: *four_people
+      student: {<<: *student, own_children_in_household: 2}
+  output: *both
+
+# 38 - 22 = 16 allows another counted child. $1,000 + $6,000 = $7,000.
+- name: Young adult could be the worker's child
+  period: 2026
+  input:
+    <<: *four
+    people:
+      <<: *people
+      fourth: {age: 22, person_id: 4}
+  output: *both
+
+# Neither adult can count a 60-year-old. $7,000 - $6,000 = $1,000.
+- name: Older adult cannot be the counted child
+  period: 2026
+  input:
+    <<: *four
+    people:
+      <<: *people
+      fourth: {age: 60, person_id: 4}
+  output:
+    snap_countable_resources: {2026-01: 1000.0000}
+
+# $11,500 - $6,000 = $5,500 passes, 9 x $368 + 3 x $387.
+- name: Worker at the Arkansas limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, bank_account_assets: 5500}
+  output:
+    snap_countable_resources: {2026-01: 5500.0000}
+    snap: 4473
+
+# $11,501 - $6,000 = $5,501 exceeds $5,500, so $0.
+- name: Worker one dollar over the Arkansas limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, bank_account_assets: 5501}
+  output:
+    snap_countable_resources: {2026-01: 5501.0000}
+    snap: 0
+
+# Work exempts this student, so $6,000 > $5,500 and SNAP is $0.
+- name: Working student living alone
+  period: 2026
+  input:
+    people:
+      solo: &solo {age: 23, person_id: 10, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 20, bank_account_assets: 6000}
+    tax_units:
+      t4: {members: &alone [solo]}
+    marital_units:
+      m10: {members: *alone}
+    spm_units:
+      d: &d {members: *alone, tanf: 0}
+    households:
+      hd: &hd {members: *alone, state_code: AR}
+  output:
+    snap_countable_resources: {2026-01: 6000.0000}
+    snap: 0
+
+# Counts and IDs leave $1,000 each, paying 9 x $368 + 3 x $387.
+# No counts ($7,000) and the working student ($6,000) exceed $5,500.
+- name: Counts, no counts, IDs and a working student in one calculation
+  period: 2026
+  input: &batch
+    people:
+      <<: *people
+      w2: &w2 {<<: *no_worker_count, person_id: 4}
+      s2: &s2 {<<: *no_student_count, person_id: 5}
+      c2: &c2 {<<: *child, person_id: 6}
+      w3: &w3 {<<: *worker, person_id: 7}
+      s3: &s3 {<<: *student, person_id: 8}
+      c3: &c3 {<<: *child, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+      solo: *solo
+    tax_units:
+      t1: {members: *members}
+      t2: {members: &second [w2, s2, c2]}
+      t3: {members: &third [w3, s3, c3]}
+      t4: {members: *alone}
+    marital_units:
+      <<: *singles
+      m4: {members: [w2]}
+      m5: {members: [s2]}
+      m6: {members: [c2]}
+      m7: {members: [w3]}
+      m8: {members: [s3]}
+      m9: {members: [c3]}
+      m10: {members: *alone}
+    spm_units:
+      a: *family
+      b: &b {members: *second, tanf: 0}
+      c: &c {members: *third, tanf: 0}
+      d: *d
+    households:
+      ha: *ar
+      hb: &hb {members: *second, state_code: AR}
+      hc: &hc {members: *third, state_code: AR}
+      hd: *hd
+  output:
+    snap_countable_resources: {2026-01: [1000.0000, 7000.0000, 1000.0000, 6000.0000]}
+    snap: [4473, 0, 4473, 0]
+
+# Reverse order. Only the $1,000 balances pass for 9 x $368 + 3 x $387.
+- name: Working student, IDs, no counts and counts in one calculation
+  period: 2026
+  input:
+    <<: *batch
+    people:
+      solo: *solo
+      w3: *w3
+      s3: *s3
+      c3: *c3
+      w2: *w2
+      s2: *s2
+      c2: *c2
+      worker: *worker
+      student: *student
+      child: *child
+    spm_units:
+      d: *d
+      c: *c
+      b: *b
+      a: *family
+    households:
+      hd: *hd
+      hc: *hc
+      hb: *hb
+      ha: *ar
+  output:
+    snap_countable_resources: {2026-01: [6000.0000, 1000.0000, 7000.0000, 1000.0000]}
+    snap: [0, 4473, 0, 4473]
