@@ -37,9 +37,8 @@ class mn_ccap_income_eligible(Variable):
     entity = SPMUnit
     label = "Eligible for Minnesota CCAP based on income"
     documentation = (
-        "The October 12, 2026 income limits apply for the full October 2026 "
-        "model month. From then on, the limits use the state median income "
-        "in effect in the month."
+        "The monthly model applies the October 13, 2025 entrance limits and "
+        "the October 12, 2026 income limits for their full October months."
     )
     definition_period = MONTH
     defined_for = StateCode.MN
@@ -56,9 +55,21 @@ class mn_ccap_income_eligible(Variable):
         annual_smi = spm_unit("hhs_smi", period.this_year)
         return countable_income <= annual_smi * _smi_rate(spm_unit, period, parameters)
 
+    def formula_2025_10_01(spm_unit, period, parameters):
+        countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
+        rate = _smi_rate(spm_unit, period, parameters)
+        size = spm_unit("spm_unit_size", period.this_year)
+        state = spm_unit.household("state_code_str", period.this_year)
+        current_smi = smi(size, state, period, parameters)
+        annual_smi = spm_unit("hhs_smi", period.this_year)
+        limit = where(
+            spm_unit("mn_ccap_enrolled", period),
+            annual_smi * rate,
+            _published_limit(current_smi, rate),
+        )
+        return countable_income <= limit
+
     def formula_2026_01_01(spm_unit, period, parameters):
-        # The limits of the October 13, 2025 schedule (DHS-6413N) apply from
-        # January 2026, when hhs_smi moves to the fiscal year 2026 amounts.
         countable_income = spm_unit("mn_ccap_countable_income", period.this_year)
         annual_smi = spm_unit("hhs_smi", period.this_year)
         rate = _smi_rate(spm_unit, period, parameters)

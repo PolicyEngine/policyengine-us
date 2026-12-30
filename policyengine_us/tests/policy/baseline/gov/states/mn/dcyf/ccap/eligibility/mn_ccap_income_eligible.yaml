@@ -852,3 +852,26 @@
     mn_ccap_income_eligible:
       2026-09: [false, false, false]
       2026-10: [true, true, false]
+
+- name: October 2025 entry limits for three-person families.
+  period: 2025-10
+  input:
+    people:
+      a: {age: {2025: 30}}
+      b: {age: {2025: 30}}
+      c: {age: {2025: 30}}
+      d: {age: {2025: 30}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 56849.99}}
+      exact: {members: [b], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 56850}}
+      above: {members: [c], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 56850.01}}
+      mfip: {members: [d], spm_unit_size: {2025: 3}, mn_ccap_countable_income: {2025: 81042}, is_tanf_enrolled: true}
+    households:
+      one: {members: [a], state_code: {2025: MN}}
+      two: {members: [b], state_code: {2025: MN}}
+      three: {members: [c], state_code: {2025: MN}}
+      four: {members: [d], state_code: {2025: MN}}
+  output:
+    # DHS-6413N p. 5. Round $143,998 x .84 to $120,958, then
+    # round 47% to $56,850 or 67% for MFIP to $81,042.
+    mn_ccap_income_eligible: [true, true, false, true]
