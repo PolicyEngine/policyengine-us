@@ -54,7 +54,8 @@ def _shared_claim(tax_unit, period, parameters):
     # Different incomes can make the election material. Without a unique
     # claimant, leave those returns on their original individual basis.
     shared = pair & (same_income | (unit.sum(candidate) == 1) | unique)
-    # Section 1305(d)(2): use the better Schedule D balance at equal income.
+    # Section 1305(d)(2): at equal income, use the larger Schedule D
+    # balance only when the spouses have left the choice open.
     # Book that single claim to the sole eligible payer, then the first
     # listed eligible head for a tie. No comparison of rebate amounts.
     payer = candidate & ((own_rent > 0) | (own_tax > 0))
@@ -68,7 +69,7 @@ def _shared_claim(tax_unit, period, parameters):
             candidate & (first | (unit.sum(candidate) == 1)),
         ),
     )
-    rent = where(same_income, unit.max(where(candidate, balance, 0)), balance)
+    rent = where(same_income & ~unique, unit.max(where(candidate, balance, 0)), balance)
     # Never choose between different incomes by applying the cap. Pending
     # an election, each return uses its own age and its own expenses.
     individual = (
@@ -123,9 +124,10 @@ class pa_property_tax_or_rent_rebate_countable_rent(Variable):
             period,
         )
         countable_rent = _rent_balance(rent, assistance_rent, months)
-        # Either qualifying spouse may claim under section 1305(d)(2).
-        can_claim = claimant_eligible & (months < MONTHS_IN_YEAR)
         shared, allowed, balance, _ = _shared_claim(tax_unit, period, parameters)
+        # A shared balance already accounts for the claimant's assistance
+        # months, which can differ from those of the spouse carrying it.
+        can_claim = claimant_eligible & (shared | (months < MONTHS_IN_YEAR))
         return tax_unit.max(
             where(allowed & can_claim, where(shared, balance, countable_rent), 0)
         )

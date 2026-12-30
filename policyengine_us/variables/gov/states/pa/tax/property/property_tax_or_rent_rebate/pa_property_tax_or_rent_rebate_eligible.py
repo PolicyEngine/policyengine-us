@@ -12,6 +12,8 @@ class pa_property_tax_or_rent_rebate_designated_claimant(Variable):
     defined_for = StateCode.PA
     documentation = (
         "Select one eligible spouse filing separately to claim for the home. "
+        "The selected spouse's own assistance months determine qualifying rent. "
+        "At equal incomes without a selection, the larger qualifying rent counts. "
         "When both qualify at different incomes, no selection or two selections "
         "leave the returns separate."
     )
