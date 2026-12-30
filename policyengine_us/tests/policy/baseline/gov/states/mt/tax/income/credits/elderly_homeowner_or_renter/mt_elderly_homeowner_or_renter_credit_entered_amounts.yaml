@@ -1,7 +1,9 @@
 # Once somebody enters an amount that the model calculates, core stores zero for
-# everybody without an entry. A deduction or an income is then missing, so the
-# credit leaves every dependent's taxable care benefits out, as if nobody had
-# any. Where the law gives another credit, the case names it.
+# everybody without an entry, and a deduction or an income can be missing. So a
+# dependent's taxable care benefits stay out for everybody once somebody enters
+# one of the 15 amounts in CALCULATED_AMOUNTS. They also stay out of a home where
+# somebody may have an above-the-line deduction, other than a dependent's own IRA
+# deduction. Where the law gives another credit, the case names it.
 # The owners are 70 and pay $3,400 of property tax. 3,400 - 5% x (35,000 -
 # 12,600) = 2,280, capped at 1,150. From $35,000 to $37,500 the credit is 40%
 # of that, 460 (MCA 15-30-2340).
@@ -635,8 +637,9 @@
 # In the next nine cases the second family enters one calculated amount. The
 # first household comes before it, the last two come after it. The last two are
 # one cent below $35,000 and at $35,000. The entry sets the same amount to zero
-# for the other dependents, so their taxable benefits stay out. Every credit is
-# also the law's.
+# for the other dependents. In the first two cases their taxable benefits stay
+# out for that reason, in the last seven because of their own deduction. Every
+# credit is also the law's.
 - name: A family that enters an elective deferral limit stands between students with a 401(k) deferral
   period: 2025
   absolute_error_margin: 0.004
@@ -904,3 +907,181 @@
     # 3,400 - 5% x (35,000 - 6,300) = 1,965, capped at 1,000. 40% of that is 400.
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_400, 4_500, 33_499.99, 1_500, 30_499.99, 4_500, 30_500, 4_500]
     mt_elderly_homeowner_or_renter_credit: [1_000, 0, 1_000, 0, 1_000, 0, 400, 0]
+
+# In the next five cases a deduction runs through an amount that another family
+# enters. The entry sets it to zero for the home, so its income is too high by
+# the deduction. The benefits stay out of a home with such a deduction.
+- name: A family that enters taxable self-employment income stands between self-employed students
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: *own_24400
+      seller1: *seller
+      owner2: *own_33499_99
+      entry2: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, self_employment_income: 1_600, taxable_self_employment_income: 1_500}
+      owner3: *own_24599_99
+      seller3: *even_seller
+      owner4: *own_24600
+      seller4: *even_seller
+    tax_units:
+      t1: {members: [owner1, seller1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, entry2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, seller3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, seller4], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, seller1], state_name: MT}
+      h2: {members: [owner2, entry2], state_name: MT}
+      h3: {members: [owner3, seller3], state_name: MT}
+      h4: {members: [owner4, seller4], state_name: MT}
+  output:
+    # The other students' tax is zero. They have 4,400 + 6,000 = 10,400, by law
+    # 10,376.1135 and 10,400.0035, as above. The homes have 34,800, 34,999.99 and
+    # 35,000. The second family has 1,600 - 1,500 x 0.153 / 2 = 1,485.25.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [24_400, 10_400, 33_499.99, 1_485.25, 24_599.99, 10_400, 24_600, 10_400]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
+
+- name: A family that enters the Social Security part of self-employment tax stands between self-employed students
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: *own_24400
+      seller1: *seller
+      owner2: *own_33399_99
+      entry2: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, self_employment_income: 1_600, self_employment_social_security_tax: 100}
+      owner3: *own_24400
+      seller3: *seller
+    tax_units:
+      t1: {members: [owner1, seller1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, entry2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, seller3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, seller1], state_name: MT}
+      h2: {members: [owner2, entry2], state_name: MT}
+      h3: {members: [owner3, seller3], state_name: MT}
+  output:
+    # Half of the Medicare part is left: 6,000 x 0.9235 x 0.029 / 2 = 80.3445. The
+    # students have 10,400 - 80.3445, and the homes 34,719.6555, by law 34,776.1135.
+    # The second family has 1,600 - (100 + 1,600 x 0.9235 x 0.029) / 2 = 1,528.5748.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [24_400, 10_319.6555, 33_399.99, 1_528.5748, 24_400, 10_319.6555]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0]
+
+- name: A family that enters the return's educator deduction stands between owners who teach
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: &teaching_owner {<<: *owner, taxable_pension_income: 15_400, employment_income: 15_000, educator_expense: 300}
+      student1: &student_300 {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 4_800, dependent_care_employer_benefits: 300}
+      owner2: {<<: *owner, taxable_pension_income: 33_599.99}
+      worker2: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 1_500}
+      owner3: {<<: *teaching_owner, taxable_pension_income: 15_499.99}
+      student3: *student_300
+      owner4: {<<: *teaching_owner, taxable_pension_income: 15_500}
+      student4: *student_300
+    tax_units:
+      t1: {members: [owner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, worker2], income_tax_refundable_credits: 0, educator_expense_ald: 100}
+      t3: {members: [owner3, student3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, student4], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, student1], state_name: MT}
+      h2: {members: [owner2, worker2], state_name: MT}
+      h3: {members: [owner3, student3], state_name: MT}
+      h4: {members: [owner4, student4], state_name: MT}
+  output:
+    # The other owners lose their deduction of 300, and their students have 4,800 -
+    # 300 = 4,500. By law it is 300 less and 300 more, the same sum. The homes have
+    # 34,900, 34,999.99 and 35,000. The second owner deducts 100.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_400, 4_500, 33_499.99, 1_500, 30_499.99, 4_500, 30_500, 4_500]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
+
+- name: A family that enters the pension contribution limit stands between self-employed students
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: *own_30400
+      planner1: *planner
+      owner2: *own_33499_99
+      entry2: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 1_200, self_employment_income: 400, self_employed_pension_contributions_desired: 100, self_employed_pension_contribution_limit: 400}
+      owner3: *own_30499_99
+      planner3: *planner
+      owner4: *own_30500
+      planner4: *planner
+    tax_units:
+      t1: {members: [owner1, planner1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, entry2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, planner3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, planner4], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, planner1], state_name: MT}
+      h2: {members: [owner2, entry2], state_name: MT}
+      h3: {members: [owner3, planner3], state_name: MT}
+      h4: {members: [owner4, planner4], state_name: MT}
+  output:
+    # With a limit of zero the other students deduct nothing: 4,400 - 300 + 400 =
+    # 4,500, by law 4,400 + 400 - 300. The second family has 1,200 + 400 - 100.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_400, 4_500, 33_499.99, 1_500, 30_499.99, 4_500, 30_500, 4_500]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
+
+- name: A family that enters the earned income limit for insurance stands between self-employed students
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: *own_30400
+      insured1: *insured
+      owner2: *own_33499_99
+      entry2: {age: 20, is_full_time_student: true, is_tax_unit_dependent: true, employment_income: 1_200, self_employment_income: 400, self_employed_health_insurance_premiums: 100, self_employed_health_insurance_earned_income_limit: 400}
+      owner3: *own_30499_99
+      insured3: *insured
+      owner4: *own_30500
+      insured4: *insured
+    tax_units:
+      t1: {members: [owner1, insured1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, entry2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, insured3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, insured4], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, insured1], state_name: MT}
+      h2: {members: [owner2, entry2], state_name: MT}
+      h3: {members: [owner3, insured3], state_name: MT}
+      h4: {members: [owner4, insured4], state_name: MT}
+  output:
+    # With a limit of zero the other students deduct nothing: 4,400 - 300 + 400 =
+    # 4,500, by law 4,400 + 400 - 300. The second family has 1,200 + 400 - 100.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_400, 4_500, 33_499.99, 1_500, 30_499.99, 4_500, 30_500, 4_500]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 1_150, 0, 460, 0]
+
+- name: An owner's own business keeps a student's care benefits out
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: &business {<<: *owner, taxable_pension_income: 19_200, self_employment_income: 12_000}
+      student1: *student_300
+      owner2: {<<: *business, taxable_pension_income: 19_347.76}
+      student2: *student_300
+      owner3: {<<: *business, taxable_pension_income: 19_347.78}
+      student3: *student_300
+      owner4: {<<: *owner, taxable_pension_income: 30_352.23}
+      student4: *student_300
+    tax_units:
+      t1: {members: [owner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, student2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, student3], income_tax_refundable_credits: 0}
+      t4: {members: [owner4, student4], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, student1], state_name: MT}
+      h2: {members: [owner2, student2], state_name: MT}
+      h3: {members: [owner3, student3], state_name: MT}
+      h4: {members: [owner4, student4], state_name: MT}
+  output:
+    # Half of the tax is 12,000 x 0.9235 x 0.153 / 2 = 847.773. The homes have
+    # 30,352.227, 30,499.987 and 30,500.007 and the student's 4,500. By law the
+    # student has 4,800, and the first two get 460 too. The last owner has no
+    # business: 30,352.23 + 4,800 = 35,152.23.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [30_352.227, 4_500, 30_499.987, 4_500, 30_500.007, 4_500, 30_352.23, 4_800]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0, 460, 0]

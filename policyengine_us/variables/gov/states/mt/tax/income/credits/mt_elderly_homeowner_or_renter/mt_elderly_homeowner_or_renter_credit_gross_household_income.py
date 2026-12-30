@@ -13,9 +13,9 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     dependent_line_1e,
 )
 
-# Calculated amounts behind a dependent's income. Once one person's is
+# Calculated amounts behind a household's income. Once one person's is
 # entered, core stores zero for everybody without an entry.
-CALCULATED_FOR_DEPENDENTS = (
+CALCULATED_AMOUNTS = (
     "pre_tax_contributions",
     "elective_deferral_limit",
     "elective_deferral_contribution_scale",
@@ -27,23 +27,35 @@ CALCULATED_FOR_DEPENDENTS = (
     "traditional_ira_contributions",
     "roth_ira_contributions",
     "dependent_traditional_ira_deduction",
-    "self_employment_tax",
-    "self_employment_tax_ald_person",
-    "self_employed_health_insurance_ald_person",
-    "self_employed_pension_contribution_ald_person",
-    "educator_expense_ald_person",
-    "alimony_expense_ald_person",
-    "dependent_charitable_contributions_ald",
+    "above_the_line_deductions",
+    "above_the_line_deductions_person",
+    "capped_qualified_tuition_expenses_ald",
+    "excluded_medicaid_waiver_payments",
 )
 
-# The amount that shows each above-the-line deduction of an unmarried partner.
-PARTNER_DEDUCTIONS = {
-    **PERSON_ABOVE_THE_LINE_DEDUCTIONS,
-    "traditional_ira_deduction": "traditional_ira_contributions_desired",
-    "student_loan_interest_ald": "student_loan_interest",
-    "health_savings_account_ald": "health_savings_account_ald_person",
-    "charitable_contributions_ald": "resolved_charitable_cash_donations_50_pct",
-}
+# What somebody enters for an above-the-line deduction, beside the amounts in
+# PERSON_ABOVE_THE_LINE_DEDUCTIONS.
+DEDUCTION_ENTRIES = [
+    "self_employment_income",
+    "sstb_self_employment_income",
+    "farm_operations_income",
+    "partnership_self_employment_net_earnings",
+    "s_corp_shareholder_medicare_wages",
+    "educator_expense",
+    "alimony_expense",
+    "health_savings_account_ald_person",
+]
+CHARITABLE_ENTRIES = [
+    "charitable_cash_donations",
+    "charitable_cash_donations_50_pct_orgs",
+]
+# A tax unit dependent can't take these. Their own IRA deduction is counted.
+FILER_DEDUCTION_ENTRIES = [
+    "student_loan_interest",
+    "student_loan_interest_ald",
+    "traditional_ira_contributions_desired",
+    "traditional_ira_deduction",
+]
 
 
 class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
@@ -111,25 +123,29 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         care_benefits = 0
         if not any(
             has_input_for_period(person.simulation, name, period)
-            for name in CALCULATED_FOR_DEPENDENTS
+            for name in CALCULATED_AMOUNTS
         ):
-            # unrelated_gross_income leaves out a partner's deductions, so the
-            # benefits stay out of a home with one as well.
-            partner_deductions = [
-                PARTNER_DEDUCTIONS[name]
-                for name in ald.deductions
-                if name in PARTNER_DEDUCTIONS
-            ]
-            partner_deducts = person.household.any(
-                unrelated_nonfiler(person, period)
-                & (add(person, period, partner_deductions) > 0)
-            )
-            counted = is_dependent & ~head_or_spouse & ~partner_deducts
-            care_benefits = np.float32(
-                counted * dependent_line_1e(person, period, parameters)
-            )
+            # They also stay out of a home where somebody may have another
+            # deduction. unrelated_gross_income leaves out a partner's, and an
+            # amount that another home enters can set anybody's to zero.
             ira = "dependent_traditional_ira_deduction"
-            own[ira] = where(care_benefits > 0, person(ira, period), own[ira])
+            entries = DEDUCTION_ENTRIES + deduction_variables
+            if "charitable_contributions_ald" in ald.deductions:
+                entries = entries + CHARITABLE_ENTRIES
+            deducts = person.filled_array(False)
+            for name in entries:
+                if name != ira:
+                    deducts = deducts | (person(name, period) > 0)
+            for name in FILER_DEDUCTION_ENTRIES:
+                deducts = deducts | (~is_dependent & (person(name, period) > 0))
+            line_1e = dependent_line_1e(person, period, parameters)
+            counted = is_dependent & ~head_or_spouse & (line_1e > 0)
+            counted = counted & ~person.household.any(deducts)
+            # Take off the part of the IRA deduction that rests on the benefits
+            # here, in whole cents, so that no fraction of a cent is left.
+            if ira in deduction_variables:
+                line_1e = line_1e - (np.float64(person(ira, period)) - own[ira])
+            care_benefits = np.float32(counted * np.round(line_1e, 2))
         own_deductions = add_with_amounts(person, period, deduction_variables, own)
         dependent_income = is_dependent * (
             # Schedule E stays net for this credit (MCA 15-30-2337).

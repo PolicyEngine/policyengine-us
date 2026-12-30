@@ -196,9 +196,10 @@
 # Adjusted Gross Income of each member of the household". A dependent's federal
 # AGI holds their taxable dependent care benefits (Form 1040 line 1e). The
 # credit counts them and the IRA deduction they support once the taxable amount
-# is settled. If anybody enters one of 18 calculated amounts, such as
-# traditional_ira_contributions, both stay out for everybody. Where the law
-# gives another amount, the case names it.
+# is settled. If anybody enters one of 15 calculated amounts, such as
+# traditional_ira_contributions, both stay out for everybody. They also stay out
+# of a home where somebody may have another above-the-line deduction. Where the
+# law gives another amount, the case names it.
 - name: A dependent's taxable care benefits and the IRA deduction that takes them out both stay out
   period: 2025
   absolute_error_margin: 0.004
@@ -999,3 +1000,29 @@
     # 3,000 - 5% x (38,000 - 12,600) = 1,730, capped at 1,150. The credit is 40%
     # of that at 36,000 and 30% from 37,501 to 40,000, 345.
     mt_elderly_homeowner_or_renter_credit: [460, 0, 345, 0, 345, 0]
+
+- name: An IRA contribution of all compensation leaves the household at exactly $35,000
+  period: 2025
+  absolute_error_margin: 0.004
+  input:
+    people:
+      owner1: {<<: *pensioner, taxable_pension_income: 1_999.99, ssi: 0}
+      student1: &all_paid {<<: *college, taxable_interest_income: 33_000, employment_income: 4_000.12, dependent_care_employer_benefits: 1_000.06, traditional_ira_contributions_desired: 4_000.12}
+      owner2: {<<: *pensioner, taxable_pension_income: 2_000, ssi: 0}
+      student2: *all_paid
+      owner3: {<<: *pensioner, taxable_pension_income: 2_000.01, ssi: 0}
+      student3: *all_paid
+    tax_units:
+      t1: {members: [owner1, student1], income_tax_refundable_credits: 0}
+      t2: {members: [owner2, student2], income_tax_refundable_credits: 0}
+      t3: {members: [owner3, student3], income_tax_refundable_credits: 0}
+    households:
+      h1: {members: [owner1, student1], state_name: MT}
+      h2: {members: [owner2, student2], state_name: MT}
+      h3: {members: [owner3, student3], state_name: MT}
+  output:
+    # 33,000 of interest, 3,000.06 of wages and 1,000.06 of benefits less 4,000.12
+    # leave 33,000, and the homes have 34,999.99, 35,000 and 35,000.01. 3,400 - 5% x
+    # (35,000 - 12,600) = 2,280, capped at 1,150. 40% of that is 460.
+    mt_elderly_homeowner_or_renter_credit_gross_household_income: [1_999.99, 33_000, 2_000, 33_000, 2_000.01, 33_000]
+    mt_elderly_homeowner_or_renter_credit: [1_150, 0, 460, 0, 460, 0]
