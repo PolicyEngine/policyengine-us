@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.individual_shared_responsibility.individual_shared_responsibility_household_income import (
+    filing_unit_2014,
+)
 
 
 class individual_shared_responsibility_filing_threshold(Variable):
@@ -18,18 +21,20 @@ class individual_shared_responsibility_filing_threshold(Variable):
         exemption = irs.income.exemption
         amount = 0 if exemption.suspended else exemption.amount
         standard = irs.deductions.standard
-        status = tax_unit("filing_status", period)
         aged = tax_unit("aged_head", period).astype(int) + tax_unit(
             "aged_spouse", period
         )
         if period.start.year == 2014:
+            with filing_unit_2014(tax_unit, period) as unit:
+                status = unit("filing_status", period)
+                count = unit("head_spouse_count", period)
             p = parameters(period).gov.aca.individual_shared_responsibility
             basic = p.basic_deduction[status]
             addition = p.age_addition[status]
         else:
+            status = tax_unit("filing_status", period)
+            count = tax_unit("head_spouse_count", period)
             basic = standard.amount[status]
             addition = standard.aged_or_blind.amount[status]
-        threshold = (
-            amount * tax_unit("head_spouse_count", period) + basic + aged * addition
-        )
+        threshold = amount * count + basic + aged * addition
         return where(status == status.possible_values.SEPARATE, amount, threshold)

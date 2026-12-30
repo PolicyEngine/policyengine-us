@@ -1,4 +1,7 @@
+from contextlib import contextmanager
+
 from policyengine_us.model_api import *
+from policyengine_us.tools.period_branch import temporary_override_branch
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
     magi_household_income,
 )
@@ -35,6 +38,22 @@ def entered_2014(population, period, name, fallback):
 
     mask = np.array([supplied(rows.get(key, {})) for key in population.ids])
     return where(mask, values, fallback)
+
+
+@contextmanager
+def filing_unit_2014(tax_unit, period):
+    # Filing status checks qualifying relatives' gross income even on a
+    # single return. That path also reads the dividend, including in loss_ald.
+    person = tax_unit.members
+    if not person.household("AK", period).any():
+        yield tax_unit
+        return
+    dividend = "ak_permanent_fund_dividend"
+    reported = entered_2014(person, period, dividend, person.filled_array(0.0))
+    with temporary_override_branch(
+        tax_unit.simulation, "aca_2014_filing", period, {dividend: reported}
+    ) as branch:
+        yield branch.tax_unit
 
 
 def gross_income_2014(person, period, parameters):
@@ -94,7 +113,8 @@ class individual_shared_responsibility_household_income(Variable):
         gross = gross_income_2014(person, period, parameters)
         # Both deductions exclude dependents. Keep losses out of the separate
         # gross income test and let a reported total replace both deductions.
-        losses = cents(tax_unit("loss_ald", period))
+        with filing_unit_2014(tax_unit, period) as unit:
+            losses = cents(unit("loss_ald", period))
         half_se_tax = cents(tax_unit("self_employment_tax_ald", period))
         deductions = entered_2014(
             tax_unit, period, "above_the_line_deductions", (losses + half_se_tax) / 100
