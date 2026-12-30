@@ -1,0 +1,142 @@
+Source: https://dam.ldr.la.gov/taxforms/IT540iWEB(2022)D1.pdf#page=15
+Pages 15-15, text extracted with pdftotext (poppler), reading order.
+PDF SHA256: a02c635da8a06257d33a3963883fa54d472536eca8299478f5547e408f1da1b0
+
+WHAT’S NEW FOR LOUISIANA 2022 INDIVIDUAL INCOME TAX?
+Extension of Time For Filing a Return – Act 410 of the 2022 Regular
+Legislative Session changed how an extension is granted. If you know
+you cannot file your return by the due date, you do not need to file for an
+extension. You will automatically be granted an extension of six months
+to November 15, 2023. An extension means only that you will not be
+assessed a delinquent filing penalty for filing your return after the due
+date but before the extended due date. Interest on the additional tax
+due from the due date of the return and any penalties will be assessed if
+applicable. If you file your return after the extended due date, you will be
+assessed delinquent filing penalty from the original due date of the return.
+NOTE: No paper or electronic extension form needs to be filed to obtain
+the automatic extension.
+
+SCHEDULE E – ADJUSTMENTS TO INCOME
+
+Exemptions – Lines 6D, 6E, and 6F – Act 378 of the 2021 Regular
+Legislative Session provides a deduction for certain adoptions. The
+deduction is equal to $5,000 and is in lieu of the $1,000 dependency
+deduction which is built into the tax tables. See the instructions under
+Schedule E for more information on the deduction. In order for the
+deduction to be applied correctly, Lines 6E and 6F were added. Line 6F is
+now the line used when looking at the tax tables.
+
+Lines 4I through 5B – These lines are no longer available because Act
+395 of the 2021 Regular Legislative Session repealed the federal income
+tax deduction effective December 31, 2021.
+
+Excess Federal Itemized Deductions – Lines 8A through 8D – Act
+395 of the 2021 Regular Legislative Session limited your Excess Federal
+Itemized Deductions to the amount by which your itemized deduction for
+medical and dental expenses exceeds your federal standard deduction. A
+new line was added to report your federal itemized deduction for medical
+and dental expenses. All lines after this point have been renumbered.
+
+IRC 280C Expense – Code 25E – This deduction was previously reported
+on Line 5B. It will now be reported using code 25E.
+
+Recapture of START K12 Contributions – Line 2C – Any previously
+exempted Louisiana Student Tuition Assistance and Revenue Trust
+Grades K-12 (START K12) contributions that were refunded to you during
+2022 by the Louisiana Office of Student Financial Aid is taxable and
+should be reported on Line 2C. (R.S. 47:293(9)(a)(xxv))
+Add Back of Donation to School Tuition Organization Credit – This
+add-back is no longer needed because Act 395 of the 2021 Regular
+Legislative Session limited excess federal itemized deductions to medical
+and dental expenses which eliminated the double state benefit for a
+donation to a school tuition organization effective December 31, 2021.
+
+Military Pay Exclusion – Code 10E – Act 161 of the 2021 Regular
+Legislative Session increased the exclusion to up to $50,000. See Revenue
+Information Bulletin 22-015 on LDR’s website. (R.S. 47:293(9)(e))
+
+START K12 Savings Program Contributions – Code 28E – R.S.
+47:293(9)(a)(xxv) provides that any Louisiana Student Tuition Assistance
+and Revenue Trust K-12 (START K12) account holders with a filing status
+of single, married filing separately, head of household, and qualifying
+widow(er) can exempt up to $1,200 per beneficiary from Louisiana taxable
+income. Account holders with a filing status of married filing jointly can
+exempt up to $2,400 per beneficiary from Louisiana taxable income.
+See Revenue Information Bulletin 22-016 on LDR’s website. Amounts
+deducted that are used to pay costs associated with a student’s enrollment
+in a school or home-schooled are not eligible for the deductions authorized
+pursuant R.S 47:297.10, 297.11 and 297.12.
+
+Federal Income Tax Deduction – This deduction is no longer available
+because Act 395 of the 2021 Regular Legislative Session repealed the
+deduction effective December 31, 2021.
+Your Louisiana Income Tax – Line 10 - Act 395 of the 2021 Regular
+Legislative Session reduced the income tax rates to 1.85%, 3.5%, and
+4.25%. The lower rates are reflected in the tax tables.
+Delinquent Filing Penalty – Line 43 and Delinquent Filing Penalty
+Calculation Worksheet – A delinquent filing penalty will be assessed for
+failure to file your return on or before the extended due date of November
+15, 2023. The penalty is five percent of the tax for each 30 days or
+fraction thereof during which the failure to file continues. If you file after
+the extended due date, the delinquent filing penalty that will be assessed
+is the maximum of 25 percent of the tax due.
+
+Digital Nomad – Code 29E – R.S. 47:293(9)(a)(xxii) provides that an
+individual who meets the requirement of a digital nomad is allowed to
+exclude 50 percent of their gross wages, not to exceed $150,000. The
+exemption only applies to gross wages resulting from services performed
+as a digital nomad and earned from remote work. To qualify as a
+digital nomad, the individual must establish residency in Louisiana after
+December 31, 2021, meet other requirements and apply to LDR to be
+certificated as a digital nomad.
+
+SCHEDULE C – NONREFUNDABLE PRIORITY 1 CREDITS
+
+Certain Adoptions – Code 30E – Only one deduction is allowed per child
+and the deduction is in lieu of the $1,000 dependency deduction. The
+deduction is taken the year in which the adoption becomes final.
+
+Conversion of Vehicle to Alternative Fuel – This credit is no longer
+available because Act 385 of the 2021 Regular Legislative Session ended
+the credit effective December 31, 2021. See Revenue Information Bulletin
+21-016.
+
+R.S. 47:297.20 provides a deduction of $5,000 for a taxpayer who adopts
+a child who is in foster care, as defined in Children’s Code Article 603, or
+a youth receiving extended foster care services pursuant to the Extended
+Foster Care Program Act. Attach a copy of the letter you received from
+DCFS certifying your eligibility.
+
+SCHEDULE D – DONATIONS
+Maddie’s Footprints – Line 19 – You may donate all or part of your
+adjusted overpayment to Maddie’s Footprints to help families who have
+experienced miscarriages, stillbirths or the loss of an infant. For more
+information, visit www.maddiesfootprints.org.
+
+R.S. 47:297.21 provides a deduction of $5,000 for a taxpayer who adopts
+an unrelated infant who is less than one year of age through a private
+agency, as defined in Children’s Code Article 1169(1), or through an
+attorney. The age of the infant is determined at the time of the adoption
+placement. Attach a copy of the adoption order or decree and a letter from
+the private agency or attorney stating the date of placement.
+
+University of New Orleans Foundation – Line 20 – You may donate
+all or part of your adjusted overpayment to the University of New Orleans
+(UNO) Foundation to provide the critical resources for UNO to achieve its
+mission of providing educational excellence to a diverse undergraduate
+and graduate student body and creating knowledge through research. For
+more information, visit www.unofoundation.org.
+Southeastern Louisiana University Foundation – Line 21 – You may
+donate all or part of your adjusted overpayment to the Southeastern
+Louisiana University Foundation to engage in initiatives that help build
+and advance the reputation of Southeastern and that support strong
+constituent relationships. For more information, visit www.southeastern.
+edu/alumni_donors/foundation.
+
+www. reve nu e.lo uisian a. gov
+
+14
+
+L o u i s i a n a D e p a r t m e n t o f Reve nu e
+
+

@@ -1,0 +1,1 @@
+Louisiana's dependent exemption for 2021 to 2024 now has a settled reading for a filer whom someone else can claim, when that person files only for a refund. For example, a single filer with one child keeps $4,500 for themself and $1,000 for the child, $5,500 in all. No result changes.
