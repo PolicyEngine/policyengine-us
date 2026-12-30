@@ -57,7 +57,13 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         )
         reduced_amount = max_(0, p.amount[filing_status] - reductions)
 
-        if period.start.year < 2022:
-            return min_(reduced_amount, income)
+        if above_the_line(parameters, period, ["loss_ald"]):
+            # Michigan worksheet line 7 counts only income included in AGI.
+            # Add back losses disallowed this year by 26 U.S.C. 1211(b).
+            losses = tax_unit_non_dep_sum("capital_losses", tax_unit, period)
+            allowed = tax_unit("capital_losses_allowed_against_gains", period)
+            limited = tax_unit("limited_capital_loss", period)
+            income = income + max_(0, losses - allowed - limited)
+
         # Only a positive worksheet amount carries to Schedule 1.
         return max_(0, min_(reduced_amount, income))
