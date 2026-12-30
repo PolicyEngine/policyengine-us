@@ -2,6 +2,4 @@ Fixed North Dakota TANF grants for families sharing a home or raising relatives�
 
 Independent families now pass the income test and receive whole-dollar payments separately. One family’s $500 monthly support payment could raise another’s annual grant by $6,000. Pooling three grants of $9.99, $9.99 and $10.02 could overpay $240 a year.
 
-A new $21,000 lot can end an $8,868 annual grant despite an earlier exemption. Report zero again for every later year in which you enter exempt land. Another home’s report or monthly override no longer hides a family’s $4,000 share or $20,000 lot.
-
-Enter both parent IDs for each child, including after a property sale. A stepparent entry applies only in the months entered. When both children name a stepparent and the counts identify one shared child, the older child may be shared even though the model assumes the youngest without support is shared. Counts alone cannot resolve that ambiguity.
+Enter both parent IDs for each child. For a child with parent IDs, a stepparent entry counts only in the months entered. For a child without them, an entry for one month still counts for the whole year. When both children name a stepparent and the counts identify one shared child, the older child may be shared even though the model assumes the youngest without support is shared. Counts alone cannot resolve that ambiguity.
