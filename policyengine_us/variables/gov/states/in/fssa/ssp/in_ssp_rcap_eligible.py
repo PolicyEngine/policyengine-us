@@ -28,7 +28,7 @@ class in_ssp_rcap_eligible(Variable):
         # Indiana RCAP page: "at least 65 years of age, or blind or disabled."
         is_abd = person("is_ssi_aged_blind_disabled", period.this_year)
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
-        age = person("age", period.this_year)
+        age = person("age_in_month", period)
         p = parameters(period).gov.states["in"].fssa.ssp
         age_eligible = age >= p.age_threshold
         living_arrangement = person("in_ssp_living_arrangement", period)

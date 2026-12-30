@@ -1,0 +1,76 @@
+- name: Case 1, Indiana counts the full pension and rounds fifty cents up.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        pension_income: 114
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 114.12
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: IN}
+      household2: {members: [person2], state_code: IN}
+  output:
+    # 405 IAC 7-1-1(b),(c) and 2-3-21(1). The federal $20 income
+    # exclusion does not reduce the Medicaid post-eligibility budget.
+    # $52 less $30 SSI less $9.50 or $9.51 leaves $12.50 or $12.49.
+    ssi: [30, 30]
+    in_ssp_sapn_budgeted_income: [39.50, 39.51]
+    in_ssp_sapn_eligible: [true, true]
+    in_ssp_sapn: [13, 12]
+    in_ssp: [13, 12]
+
+- name: Case 2, the last payable dollar of Indiana personal needs assistance.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 258
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        employment_income: 258.12
+        medicaid_enrolled: true
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: IN}
+      household2: {members: [person2], state_code: IN}
+  output:
+    # Ordinary monthly wages of $21.50 or $21.51 do not reduce SSI.
+    # 405 IAC 7-1-1(c) pays $1 for $0.50 remaining and nothing for $0.49.
+    ssi: [30, 30]
+    in_ssp_sapn_budgeted_income: [51.50, 51.51]
+    in_ssp_sapn_eligible: [true, false]
+    in_ssp_sapn: [1, 0]
+    in_ssp: [1, 0]
+
+- name: Indiana does not deduct an excluded VA receipt from wages.
+  period: 2023-01
+  absolute_error_margin: 0.001
+  input:
+    age: 70
+    state_code: IN
+    employment_income: 258.12
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    medicaid_ltss_reported_gross_unearned_income: 90
+    medicaid_ltss_va_aid_and_attendance_income: 90
+  output:
+    # The separate LTSS income includes the $90. Annual wages do not.
+    ssi: 30
+    in_ssp_sapn_budgeted_income: 51.51
+    in_ssp: 0

@@ -12,15 +12,12 @@ class in_ssp_sapn(Variable):
     definition_period = MONTH
     defined_for = "in_ssp_sapn_eligible"
     reference = (
-        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_5000.pdf",
+        "https://www.in.gov/fssa/ompp/files/Medicaid_PM_5000.pdf#page=2",
+        "https://www.law.cornell.edu/regulations/indiana/405-IAC-7-1-1",
         "https://secure.ssa.gov/poms.nsf/lnx/0501401001CHI",
     )
 
     def formula(person, period, parameters):
-        # Medicaid PM 5000 § 5005.05.00: SAPN = PNA minus budgeted
-        # income (IC 12-15-32-6.5, 405 IAC 7-1-1(c)).
-        # Uses actual SSI payment + SSI countable income as proxy for
-        # Medicaid post-eligibility budgeted income.
         p = parameters(period).gov.states["in"].fssa.ssp
         joint_claim = person("ssi_claim_is_joint", period.this_year)
         eligible = person("in_ssp_sapn_eligible", period)
@@ -28,21 +25,11 @@ class in_ssp_sapn(Variable):
             _ssi_couple_total(person, period.this_year, eligible.astype(int)) == 2
         )
         is_couple = joint_claim & both_eligible
-        ssi_monthly = person("ssi", period)
-        countable_income = person("ssi_countable_income_monthly", period)
-        max_individual = p.sapn.amount.individual
-        max_couple = p.sapn.amount.couple
+        budgeted = person("in_ssp_sapn_budgeted_income", period)
         pna = p.personal_needs_allowance
-
-        individual_amount = max_(
-            min_(pna - ssi_monthly - countable_income, max_individual),
-            0,
-        )
-        couple_budgeted = _ssi_couple_total(
-            person, period.this_year, ssi_monthly + countable_income
-        )
-        couple_amount = max_(
-            min_(2 * pna - couple_budgeted, max_couple),
-            0,
-        )
-        return where(is_couple, couple_amount / 2, individual_amount)
+        individual_amount = clip(pna - budgeted, 0, p.sapn.amount.individual)
+        couple_budgeted = _ssi_couple_total(person, period.this_year, budgeted)
+        couple_amount = clip(2 * pna - couple_budgeted, 0, p.sapn.amount.couple)
+        amount = where(is_couple, couple_amount / 2, individual_amount)
+        # 405 IAC 7-1-1(c) rounds each recipient's half dollar up.
+        return np.floor(amount + 0.5)

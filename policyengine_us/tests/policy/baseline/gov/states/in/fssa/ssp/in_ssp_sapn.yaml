@@ -156,3 +156,18 @@
     in_ssp_sapn_eligible: true
     # POMS SI CHI01401.001, $52 allowance less $30 federal SSI.
     in_ssp_sapn: 22
+
+- name: Case 8, temporary institutionalization without the federal reduction.
+  period: 2022-01
+  input:
+    state_code: IN
+    age: 70
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    ssi_temporary_institutionalization_applies: true
+    ssi: 841
+  output:
+    # 405 IAC 7-1-1(a)(2) requires the reduced institutional rate.
+    in_ssp_sapn_eligible: false
+    in_ssp: 0
