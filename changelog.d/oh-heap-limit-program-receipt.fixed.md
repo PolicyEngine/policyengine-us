@@ -1,0 +1,1 @@
+In 2023 and 2024, Ohio energy aid keeps the state's printed income limit for households of eight or more with a member receiving SSI, TANF, SNAP or a needs-based veterans' pension. An eight-person household with propane heat in Franklin County gets $931 instead of $0 at $77,541 in 2023 and $632 instead of $0 at $82,887 in 2024.

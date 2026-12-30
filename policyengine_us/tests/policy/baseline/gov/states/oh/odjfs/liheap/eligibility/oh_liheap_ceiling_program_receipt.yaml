@@ -1,0 +1,231 @@
+# 42 USC 8624(b)(2)(A) makes program receipt an alternative to (B).
+# Ohio E-2.2 excludes the dependent child's SSI from countable income.
+# 2023: floor(1.75 x (13,590 + 7 x 4,720)) = 81,602.
+# 2024: 1.75 x (14,580 + 7 x 5,140) = 88,480.
+# Franklin County propane with an elder, at the 150% row:
+# 2023: (731.50 - 150 x 1.33) x 1.75 = 931.
+# 2024: (475 - 150 x 0.76) x 1.75 = 631.75, rounded to 632.
+
+# 50,000 + 27,541 = 77,541 <= 81,602 with SSI, so pay 931.
+- name: Child SSI above the 2023 federal ceiling
+  period: 2023
+  input: &base
+    people: &people
+      elder: &elder {age: 60, immigration_status: CITIZEN, ssi: 0, employment_income: 50_000}
+      worker: &worker {age: 35, immigration_status: CITIZEN, ssi: 0, employment_income: 27_541}
+      a: &adult {age: 35, immigration_status: CITIZEN, ssi: 0}
+      b: *adult
+      c: *adult
+      d: *adult
+      e: *adult
+      child: &child {age: 10, immigration_status: CITIZEN, is_tax_unit_dependent: true, ssi: 6_000}
+    spm_units:
+      unit: &unit
+        members: &members [elder, worker, a, b, c, d, e, child]
+        heating_type: PROPANE
+        heating_expense: 1_200
+        oh_pipp_plus_enrolled: false
+        snap: 0
+        tanf: 0
+    households:
+      home: &home
+        members: *members
+        state_code: OH
+        county: FRANKLIN_COUNTY_OH
+  output: &paid23
+    oh_liheap_countable_income: 77_541
+    oh_liheap_income_limit: 81_602
+    oh_liheap_eligible: true
+    oh_liheap: 931
+
+# Without receipt, 77,541 > max(69,945, 77,540), so pay 0.
+- name: No program above the 2023 ceiling
+  period: 2023
+  input: &none
+    <<: *base
+    people: &no_ssi
+      <<: *people
+      child: &no_benefit {<<: *child, ssi: 0}
+  output: &denied23
+    oh_liheap_countable_income: 77_541
+    oh_liheap_income_limit: 77_540
+    oh_liheap_eligible: false
+    oh_liheap: 0
+
+# 50,000 + 31,602 = 81,602 exactly, so pay 931.
+- name: SSI at the 2023 Ohio limit
+  period: 2023
+  input:
+    <<: *base
+    people: {<<: *people, worker: {<<: *worker, employment_income: 31_602}}
+  output: {<<: *paid23, oh_liheap_countable_income: 81_602}
+
+# 50,000 + 31,602.01 > 81,602, so pay 0 even with SSI.
+- name: SSI one cent above the 2023 Ohio limit
+  period: 2023
+  input:
+    <<: *base
+    people: {<<: *people, worker: {<<: *worker, employment_income: 31_602.01}}
+  output: &over23
+    oh_liheap_income_limit: 81_602
+    oh_liheap_eligible: false
+    oh_liheap: 0
+
+# 50,000 + 31,603 > 81,602, so pay 0.
+- name: SSI one dollar above the 2023 Ohio limit
+  period: 2023
+  input:
+    <<: *base
+    people: {<<: *people, worker: {<<: *worker, employment_income: 31_603}}
+  output: *over23
+
+# 50,000 + 27,540 = 77,540 <= 81,602, so pay 931 under either limit.
+- name: SSI at the 2023 federal ceiling
+  period: 2023
+  input:
+    <<: *base
+    people: {<<: *people, worker: {<<: *worker, employment_income: 27_540}}
+  output: {<<: *paid23, oh_liheap_countable_income: 77_540}
+
+# 50,000 + 32,887 = 82,887 <= 88,480 with SSI, so pay 632.
+- name: Child SSI above the 2024 federal ceiling
+  period: 2024
+  input:
+    <<: *base
+    people: {<<: *people, worker: &worker24 {<<: *worker, employment_income: 32_887}}
+  output: &paid24
+    oh_liheap_countable_income: 82_887
+    oh_liheap_income_limit: 88_480
+    oh_liheap_eligible: true
+    oh_liheap: 632
+
+# Without receipt, 82,887 > max(75,840, 82,886), so pay 0.
+- name: No program above the 2024 ceiling
+  period: 2024
+  input:
+    <<: *none
+    people: {<<: *no_ssi, worker: *worker24}
+  output:
+    oh_liheap_countable_income: 82_887
+    oh_liheap_income_limit: 82_886
+    oh_liheap_eligible: false
+    oh_liheap: 0
+
+# 50,000 + 38,480 = 88,480 exactly, so pay 632.
+- name: SSI at the 2024 Ohio limit
+  period: 2024
+  input:
+    <<: *base
+    people: {<<: *people, worker: {<<: *worker, employment_income: 38_480}}
+  output: {<<: *paid24, oh_liheap_countable_income: 88_480}
+
+# 50,000 + 38,481 > 88,480, so pay 0.
+- name: SSI one dollar above the 2024 Ohio limit
+  period: 2024
+  input:
+    <<: *base
+    people: {<<: *people, worker: {<<: *worker, employment_income: 38_481}}
+  output:
+    oh_liheap_income_limit: 88_480
+    oh_liheap_eligible: false
+    oh_liheap: 0
+
+# SNAP adds 0 to income and opens (A)(iii): 77,541 <= 81,602, so pay 931.
+- name: SNAP alone in 2023
+  period: 2023
+  input:
+    <<: *none
+    spm_units: {unit: {<<: *unit, snap: 1_200}}
+  output: *paid23
+
+# TANF adds 0 to income and opens (A)(i): 77,541 <= 81,602, so pay 931.
+- name: TANF alone in 2023
+  period: 2023
+  input:
+    <<: *none
+    spm_units: {unit: {<<: *unit, tanf: 1_200}}
+  output: *paid23
+
+# Pension receipt opens (A)(iv): 77,541 <= 81,602, so pay 931.
+- name: Needs-based veterans pension in 2023
+  period: 2023
+  input:
+    <<: *none
+    people: {<<: *no_ssi, elder: {<<: *elder, receives_veterans_pension: true}}
+  output: *paid23
+
+# Pooled VA benefits do not establish receipt: 50,000 + 26,541 + 1,000 > 77,540.
+- name: Unspecified veterans benefits in 2023
+  period: 2023
+  input:
+    <<: *none
+    people:
+      <<: *no_ssi
+      elder: {<<: *elder, veterans_benefits: 1_000}
+      worker: {<<: *worker, employment_income: 26_541}
+  output: *denied23
+
+# floor(1.75 x (13,590 + 6 x 4,720)) = 73,342 < 75,855.
+- name: Seven members with SSI in 2023
+  period: 2023
+  input:
+    people: {elder: *elder, worker: *worker, a: *adult, b: *adult, c: *adult, d: *adult, child: *child}
+    spm_units:
+      unit: {<<: *unit, members: &seven [elder, worker, a, b, c, d, child]}
+    households:
+      home: {<<: *home, members: *seven}
+  output:
+    oh_liheap_income_limit: 73_342
+
+# 2025-2026 application p. 1: floor(1.75 x (15,650 + 7 x 5,500)) = 94,762.
+- name: SSI leaves the 2026 limit unchanged
+  period: 2026
+  input: *base
+  output:
+    oh_liheap_income_limit: 94_762
+
+# 2026-2027 Guidelines p. 8: floor(1.38 x floor(0.60 x 117,810)) = 97,546.
+- name: SSI leaves the 2027 limit unchanged
+  period: 2027
+  input: *base
+  output:
+    oh_liheap_income_limit: 97_546
+
+# 77,541 <= 81,602 with SSI (931), but 77,541 > 77,540 without it (0).
+- name: SSI household first in 2023
+  period: 2023
+  input:
+    people: &both
+      <<: *people
+      elder2: *elder
+      worker2: *worker
+      a2: *adult
+      b2: *adult
+      c2: *adult
+      d2: *adult
+      e2: *adult
+      child2: *no_benefit
+    spm_units:
+      first: *unit
+      second: &unit2 {<<: *unit, members: &others [elder2, worker2, a2, b2, c2, d2, e2, child2]}
+    households:
+      first: *home
+      second: &home2 {<<: *home, members: *others}
+  output:
+    oh_liheap_income_limit: [81_602, 77_540]
+    oh_liheap: [931, 0]
+
+# Reverse the units: 77,541 > 77,540 (0), then 77,541 <= 81,602 (931).
+- name: SSI household second in 2023
+  period: 2023
+  input:
+    people: *both
+    spm_units:
+      first: *unit2
+      second: *unit
+    households:
+      first: *home2
+      second: *home
+  output:
+    oh_liheap_income_limit: [77_540, 81_602]
+    oh_liheap: [0, 931]

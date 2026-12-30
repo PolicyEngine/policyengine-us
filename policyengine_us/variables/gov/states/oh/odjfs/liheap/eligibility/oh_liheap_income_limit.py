@@ -11,6 +11,7 @@ class oh_liheap_income_limit(Variable):
     label = "Ohio HEAP annual income limit"
     defined_for = StateCode.OH
     reference = (
+        "https://www.law.cornell.edu/uscode/text/42/8624#b_2",
         "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
         "https://irp.cdn-website.com/aa88b0b1/files/uploaded/2022-24%20ATTACHMENT%202022-2023%20EAP%20Guidelines%20%281%29.pdf#page=7",
         "https://clevelandohio.gov/sites/clevelandohio/files/aging/2024-2025_HEAP_application_B_W_1.pdf#page=1",
@@ -49,7 +50,15 @@ class oh_liheap_income_limit(Variable):
                 size, state, federal.smi_limit, period, parameters
             )
             ceiling = max_(guideline * federal.fpg_limit, smi_limit)
-            return where(size > 0, min_(fpg_limit, ceiling), 0)
+            # 42 U.S.C. 8624(b)(2)(A): the ceiling of (B) doesn't bind a
+            # household in which somebody receives SSI, TANF, SNAP or a
+            # needs-based veterans' pension. The application month isn't an
+            # input, so receipt in any month of the year counts.
+            receives = (add(spm_unit, period, ["ssi", "tanf", "snap"]) > 0) | (
+                spm_unit.any(spm_unit.members("receives_veterans_pension", period))
+            )
+            limit = where(receives, fpg_limit, min_(fpg_limit, ceiling))
+            return where(size > 0, limit, 0)
         # Larger units use 60% of SMI for the federal fiscal year that starts in
         # the program season (smi_year_lag of zero): printed in the 2026-27
         # Guidelines and inferred from the federal cap for 2024-25 and 2025-26.
