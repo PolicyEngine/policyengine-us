@@ -1,4 +1,10 @@
+from importlib import import_module
+
 from policyengine_us.model_api import *
+
+five_year_barred = import_module(
+    "policyengine_us.variables.gov.states.in.fssa.tanf.eligibility.in_tanf_is_participating_member"
+).five_year_barred
 
 
 class in_tanf_caretaker_only(Variable):
@@ -18,7 +24,11 @@ class in_tanf_caretaker_only(Variable):
         student = person("is_in_secondary_school", year)
         child = person("age", year) < where(student, limits.student, limits.non_student)
         participating = person("in_tanf_is_participating_member", period)
-        eligible_child = child & person("is_citizen_or_legal_immigrant", year)
+        eligible_child = (
+            child
+            & person("is_citizen_or_legal_immigrant", year)
+            & ~five_year_barred(person, period, parameters)
+        )
         return (
             spm_unit.any(eligible_child & ~participating)
             & ~spm_unit.any(child & participating)
