@@ -118,7 +118,7 @@
 
 - name: Case 6, the under-two and older dependent caps apply separately against earned income.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       person1:
@@ -131,18 +131,23 @@
         person_id: 102
         parent_1_id: 101
         is_tax_unit_dependent: true
-        ny_medicaid_excess_income_care_expense: {2026-03: 250}
+        ny_medicaid_excess_income_care_expense: {2026-03: 250, 2026-04: 190}
+        ny_medicaid_excess_income_care_payer_part_time_or_partial_month: {2026-04: true}
       person3:
         age: 2
         person_id: 103
         parent_1_id: 101
         is_tax_unit_dependent: true
-        ny_medicaid_excess_income_care_expense: {2026-03: 250}
+        ny_medicaid_excess_income_care_expense: {2026-03: 250, 2026-04: 175}
+        ny_medicaid_excess_income_care_payer_part_time_or_partial_month: {2026-04: true}
     households:
       household: {members: [person1, person2, person3], state_code: NY}
   output:
-    # $5,000 gross less $90 work and $375 care.
-    ny_medicaid_family_medically_needy_income: {2026-03: [4_535, 4_535, 4_535]}
+    # March uses both full caps. In April actual infant care is below its cap.
+    # $5,000 - $90 - $190 - $174.99 = $4,545.01 for partial-month work.
+    ny_medicaid_family_medically_needy_income:
+      2026-03: [4_535, 4_535, 4_535]
+      2026-04: [4_545.01, 4_545.01, 4_545.01]
 
 - name: Case 7, a qualifying single Partnership policyholder gets half the community spouse allowance.
   period: 2026
@@ -156,9 +161,9 @@
     # $4,000 less $90 less half of $4,066.50.
     ny_medicaid_family_medically_needy_income: {2026-05: 1_876.75}
 
-- name: A New York part-time worker can deduct the full monthly cost at the infant care cap.
+- name: The New York infant cap falls by one cent only in the month with reported part-time work.
   period: 2026
-  absolute_error_margin: 0.01
+  absolute_error_margin: 0.001
   input:
     people:
       parent:
@@ -172,12 +177,15 @@
         person_id: 102
         parent_1_id: 101
         is_tax_unit_dependent: true
-        ny_medicaid_excess_income_care_expense: {2026-03: 200}
+        ny_medicaid_excess_income_care_expense: {2026-02: 200, 2026-03: 200}
+        ny_medicaid_excess_income_care_payer_part_time_or_partial_month: {2026-02: true}
     households:
       household: {members: [parent, infant], state_code: NY}
   output:
-    # $2,000 less the $90 work allowance and $200 of care.
-    ny_medicaid_family_medically_needy_income: {2026-03: [1710, 1710]}
+    # 91 ADM-8 IV.A.2 caps February at $199.99. No March schedule is reported.
+    ny_medicaid_family_medically_needy_income:
+      2026-02: [1710.01, 1710.01]
+      2026-03: [1710, 1710]
 
 - name: Independent worker deducts half of the self-employment tax.
   period: 2026
