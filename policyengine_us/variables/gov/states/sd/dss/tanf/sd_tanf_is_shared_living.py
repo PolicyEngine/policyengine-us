@@ -49,7 +49,8 @@ class sd_tanf_is_shared_living(Variable):
         "a rent subsidy or an SSI recipient at home (unless homeless) if the unit "
         "includes an adult, no named parent lives in another unit in the home "
         "and only children and known parents have income. "
-        "Entering both parent IDs for each child settles the relationships. "
+        "Entering both parent IDs for each child settles the relationships, "
+        "except beside a possible stepparent. "
         "An explicit shared living entry takes precedence."
     )
     definition_period = MONTH
