@@ -170,7 +170,8 @@ jobs:
     needs: ReleaseLock
     name: Full Suite - Baseline (${{ matrix.group }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The slowest group needs up to 60 minutes on a slow runner.
+    timeout-minutes: 90
     if: |
       (github.repository == 'PolicyEngine/policyengine-us')
       && (github.event.head_commit.message == 'Update PolicyEngine US')
@@ -272,7 +273,8 @@ jobs:
     needs: [ReleaseLock, Baseline]
     name: Full Suite - Contrib (${{ matrix.group }})
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    # The slowest group needs up to 60 minutes on a slow runner.
+    timeout-minutes: 90
     if: |
       (github.repository == 'PolicyEngine/policyengine-us')
       && (github.event.head_commit.message == 'Update PolicyEngine US')

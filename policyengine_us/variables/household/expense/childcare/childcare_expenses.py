@@ -59,6 +59,8 @@ class childcare_expenses(Variable):
     value_type = float
     entity = SPMUnit
     label = "Child care expenses"
+    # Keep omitted annual inputs distinct from reported zero net expenses.
+    default_value = -0.0
     definition_period = YEAR
     documentation = (
         "What the family pays for child care after subsidies, as deductions in "

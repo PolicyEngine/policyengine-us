@@ -1,9 +1,18 @@
+from datetime import date
+
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.ccap.eligibility.me_ccap_outside_family import (
+    monthly_status,
+)
+from policyengine_us.variables.gov.states.me.dhhs.ccap.eligibility.me_ccap_guardian import (
+    MECCAPGuardian,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
     household_member_indices,
     linked_child_count,
+    possible_parent,
 )
 
 
@@ -56,9 +65,9 @@ class me_ccap_family_member(Variable):
 
 def _family_members(person, period, parameters, use_counts):
     child = person("me_ccap_eligible_child", period)
-    outside = person("me_ccap_outside_family", period)
+    outside = monthly_status(person, period, "me_ccap_outside_family")
     older_chart = parameters(period).gov.states.me.dhhs.ccap.income.use_parent_ids
-    foster = person("is_in_foster_care", period)
+    foster = monthly_status(person, period, "is_in_foster_care")
     first = person("parent_1_id", period.this_year)
     second = person("parent_2_id", period.this_year)
     linked = (first != 0) | (second != 0)
@@ -81,8 +90,23 @@ def _family_members(person, period, parameters, use_counts):
         independent |= reliable & absent & (foster | (older_chart & both))
 
     year = period.this_year
-    if use_counts and older_chart:
-        independent &= foster | ~_own_child_needed(person, year, child, outside)
+    if period.start.date >= date(2019, 11, 26):
+        # §1(58) includes stepparents. An unexplained count identifies
+        # this child only when nobody else could be the adult's child.
+        guardian = person("me_ccap_guardian", year) == MECCAPGuardian.YES
+        unlinked = person("own_children_in_household", year) > linked_child_count(
+            person, year
+        )
+        parent = (
+            possible_parent(person, year) & unlinked & ~child & ~outside & ~guardian
+        )
+        only_pair = person.household.sum(np.ones(person.count)) == 2
+        independent &= ~(only_pair & person.spm_unit.any(parent))
+        if use_counts and older_chart:
+            # In a larger home the count must cover every eligible child.
+            independent &= foster | ~_own_child_needed(
+                person, year, child, outside | guardian
+            )
     children_only = person.spm_unit.any(child) & ~person.spm_unit.any(
         child & ~independent
     )
