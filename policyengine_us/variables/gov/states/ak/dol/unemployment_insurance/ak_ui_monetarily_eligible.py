@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
+    prior_schedule_date,
+    uses_prior_schedule,
+)
 from policyengine_us.variables.gov.states._ui_wage_records import (
     ui_wage_record_fits,
 )
@@ -29,6 +33,7 @@ class ak_ui_monetarily_eligible(Variable):
     reference = (
         "https://www.akleg.gov/basis/statutes.asp#23.20.350",
         "https://www.akleg.gov/basis/statutes.asp#23.20.376",
+        "https://labor.alaska.gov/news/2008/news08-87.pdf",
         # The test for a later benefit year
         "https://www.akleg.gov/basis/statutes.asp#23.20.381",
         # Subsection (a)(14) puts that test among the nonmonetary ones
@@ -37,6 +42,13 @@ class ak_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dol.unemployment_insurance.eligibility
+        minimum = p.min_base_period_wages
+        if period.start.year == 2009:
+            prior = parameters(prior_schedule_date(period))
+            old = prior.gov.states.ak.dol.unemployment_insurance.eligibility
+            minimum = where(
+                uses_prior_schedule(person, period), old.min_base_period_wages, minimum
+            )
         wages = person("ak_ui_base_period_wages", period)
         adjusted = person("ak_ui_adjusted_base_period_wages", period)
         quarters = person("ak_ui_quarters_with_wages", period)
@@ -53,8 +65,8 @@ class ak_ui_monetarily_eligible(Variable):
         )
         return (
             wage_record_fits
-            & (wages >= p.min_base_period_wages)
+            & (wages >= minimum)
             & (quarters >= p.min_quarters)
-            & (adjusted >= p.min_base_period_wages)
+            & (adjusted >= minimum)
             & person("ak_ui_meets_requalifying_test", period)
         )

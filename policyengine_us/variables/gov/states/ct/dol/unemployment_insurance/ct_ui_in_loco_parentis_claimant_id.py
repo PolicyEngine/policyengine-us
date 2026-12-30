@@ -28,7 +28,9 @@ class ct_ui_in_loco_parentis_claimant_id(Variable):
     nothing payable, ct_ui_dependent_allowance still counts this person for
     that claimant, but ct_ui pays no allowance, and the other spouse still does
     not count this person. In both situations, not letting the other spouse
-    count this person is the model's choice. The model takes this as a direct
+    count this person is the model's choice. Also enter the ID of the spouse who
+    alone is the child's main support, so that the child does not pass to the
+    other spouse. The model takes this as a direct
     input and does not test the parental role. Defaults to -1, meaning that no
     claimant is designated.
     """

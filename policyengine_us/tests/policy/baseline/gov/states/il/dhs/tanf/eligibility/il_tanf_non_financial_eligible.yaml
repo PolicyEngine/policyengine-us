@@ -163,11 +163,11 @@
         employment_income: {2026: 6000}
   output:
     # PM 04-01-07-a: the claiming parent's $300 monthly benefit is outside her case.
-    # PM 10-02-02-c: $500 - $199.50 = $300.50 at intake. At the second
+    # PM 10-02-02-c: $500 - $199 = $301 at intake. At the second
     # test $500 x 25% = $125 exceeds the one-adult payment level.
     il_tanf_payment_eligible_parent: [false, true]
     il_tanf_countable_unearned_income: 0
-    il_tanf_countable_income_for_initial_eligibility: 300.5
+    il_tanf_countable_income_for_initial_eligibility: 301
     il_tanf_countable_income_for_grant_calculation: 125
     il_tanf_eligible: false
     il_tanf: 0

@@ -1,6 +1,21 @@
 from policyengine_us.model_api import *
 
 
+def pa_ssp_only_gross_income_eligible(person, period, parameters):
+    """Whether Medicaid covers the supplement-only group in the year and the
+    person's own gross income is within the group's limit."""
+    p = parameters(period).gov.states.pa.dhs.ssp
+    # Test gross income before the SSI exclusions. Both sources are
+    # annual in the model, so use their monthly equivalent.
+    gross = add(person, period, ["ssi_earned_income", "ssi_gross_unearned_income"])
+    monthly_gross = np.round(gross / MONTHS_IN_YEAR, 2)
+    limit = (
+        parameters(period).gov.ssa.ssi.amount.individual
+        * p.medicaid_gross_income_limit_rate
+    )
+    return p.medicaid_covers_ssp_only & (monthly_gross <= limit)
+
+
 class is_pa_ssp_only_for_medicaid(Variable):
     value_type = bool
     entity = Person
@@ -14,27 +29,10 @@ class is_pa_ssp_only_for_medicaid(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.pa.dhs.ssp
         receives_ssi = any_month(person, period, ["ssi", "receives_ssi"])
-        # Test gross income before the SSI exclusions. Both sources are
-        # annual in the model, so use their monthly equivalent.
-        gross = add(person, period, ["ssi_earned_income", "ssi_gross_unearned_income"])
-        monthly_gross = np.round(gross / MONTHS_IN_YEAR, 2)
-        limit = (
-            parameters(period).gov.ssa.ssi.amount.individual
-            * p.medicaid_gross_income_limit_rate
-        )
-        # A float32 residual at the combined standard is not a payment.
-        # Check each month in cents before combining months for the year.
-        payable = np.logical_or.reduce(
-            [
-                np.round(person("pa_ssp", month), 2) > 0
-                for month in period.get_subperiods(MONTH)
-            ]
-        )
+        payable = any_month(person, period, ["is_pa_ssp_payable_for_medicaid"])
         return (
-            p.medicaid_covers_ssp_only
+            pa_ssp_only_gross_income_eligible(person, period, parameters)
             & ~receives_ssi
-            & (monthly_gross <= limit)
             & payable
         )

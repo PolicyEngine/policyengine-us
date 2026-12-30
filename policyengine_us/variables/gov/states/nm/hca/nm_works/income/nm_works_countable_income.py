@@ -13,3 +13,8 @@ class nm_works_countable_income(Variable):
         "nm_works_countable_earned_income",
         "nm_works_countable_unearned_income",
     ]
+
+
+def floor_nm_works_countable_income(income):
+    # The float32 sum can land one representable step below a whole dollar.
+    return np.floor(np.nextafter(income, np.inf))

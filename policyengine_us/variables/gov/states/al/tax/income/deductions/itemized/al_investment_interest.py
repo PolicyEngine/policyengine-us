@@ -16,8 +16,9 @@ class al_interest_deduction(Variable):
         # Code of Alabama Section 40-18-15(a)(2)
         "https://law.justia.com/codes/alabama/2022/title-40/chapter-18/article-1/section-40-18-15/",
         # 2025 Form 40 instructions, Schedule A lines 10a through 14,
-        # PDF pages 19-20
+        # PDF pages 19-20, 31 (qualified vehicle loan interest worksheet)
         "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=19",
+        "https://uscode.house.gov/us/usc/t26/s163/#h-4",
         # 2021 Form 40 instructions, Schedule A lines 10a through 14: the
         # amount currently allowed for federal purposes
         "https://www.revenue.alabama.gov/wp-content/uploads/2022/06/21f40bk.pdf#page=19",
@@ -39,4 +40,5 @@ class al_interest_deduction(Variable):
         "deductible_mortgage_interest",
         "investment_interest_expense",
         "deductible_mortgage_insurance_premiums",
+        "auto_loan_interest_deduction",
     ]

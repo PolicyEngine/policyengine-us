@@ -43,6 +43,22 @@ class ga_chip_premium(Variable):
         )
         n_chip_children = tax_unit.sum(charged_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", year)
-        per_child = p.per_child.calc(income_level)
-        family_cap = p.family_cap.calc(income_level)
+
+        def calc_premium(scale):
+            # Manual 2194's premium tiers include their lower FPL thresholds.
+            # Core stores the income ratio as float32, but the scale compares
+            # it with float64 thresholds. Restore the exact threshold only
+            # when its representation matches the stored ratio, so ratios
+            # genuinely below a threshold remain in the preceding tier.
+            bracket_income = income_level.astype(np.float64)
+            for threshold in scale.thresholds:
+                bracket_income = where(
+                    income_level == np.asarray(threshold, dtype=income_level.dtype),
+                    threshold,
+                    bracket_income,
+                )
+            return scale.calc(bracket_income)
+
+        per_child = calc_premium(p.per_child)
+        family_cap = calc_premium(p.family_cap)
         return min_(n_chip_children * per_child, family_cap)

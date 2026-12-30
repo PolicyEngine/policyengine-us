@@ -4,6 +4,30 @@ from policyengine_us.model_api import *
 # https://www.govinfo.gov/content/pkg/CFR-2025-title7-vol4/pdf/CFR-2025-title7-vol4-sec273-9.pdf#page=1
 SNAP_CONTIGUOUS_US_GUIDELINE_AREAS = ["GU", "VI"]
 
+# The rules count whole cents, so a smaller difference is none.
+HALF_A_CENT = 0.005
+
+
+def exceeds_snap_limit(amount, limit, ignored_excess=0):
+    """Whether a monthly amount is over a limit.
+
+    7 USC 2014(c) bars income that "exceeds" the limit. Adding each person's
+    yearly amount divided by 12 can come out a fraction of a cent above a limit
+    that the household only meets, so an excess under half a cent counts as
+    none. Where a state disregards a larger excess, an excess below
+    `ignored_excess` counts as none too, and one equal to it doesn't.
+    """
+    excess = np.asarray(amount, dtype=np.float64) - np.asarray(limit, dtype=np.float64)
+    return excess >= max_(ignored_excess - HALF_A_CENT, HALF_A_CENT)
+
+
+def exceeds_snap_gross_limit(spm_unit, period, parameters, income, limit):
+    """Whether gross income is over a gross income limit, as the state tests it."""
+    p = parameters(period).gov.usda.snap.income.rounding.gross_limit_excess
+    state = spm_unit.household("state_code_str", period)
+    ignored_excess = np.isin(state, p.states) * p.ineligible_amount
+    return exceeds_snap_limit(income, limit, ignored_excess)
+
 
 def _snap_fpg_context(spm_unit, period):
     """Return SNAP's guideline area and October reference date."""

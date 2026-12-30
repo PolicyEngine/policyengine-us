@@ -1,0 +1,13 @@
+description: The District of Columbia sets the medically needy income limit for one person at this share of the limit for a couple under the Medicaid program.
+values:
+  2018-01-01: 0
+  2027-01-01: 0.95
+metadata:
+  unit: /1
+  period: year
+  label: DC Medicaid medically needy individual share of couple income limit
+  reference:
+    - title: DC Medicaid State Plan, Attachment 2.6-A, Supplement 8a, Section IV
+      href: https://dhcf.dc.gov/sites/default/files/dc/sites/dhcf/publication/attachments/DHCFStatePlanAttach2-6aSup8a.pdf#page=2
+    - title: 29 DCMR 901.1 - Medically needy income levels
+      href: https://dbh.dc.gov/sites/default/files/dc/sites/dmh/publication/attachments/GrievanceFinalRulemaking.pdf#page=1

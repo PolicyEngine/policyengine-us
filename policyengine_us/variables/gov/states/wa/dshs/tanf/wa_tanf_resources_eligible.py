@@ -5,7 +5,7 @@ class wa_tanf_resources_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Washington TANF resources eligible"
-    definition_period = YEAR
+    definition_period = MONTH
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=388-470-0005"
     defined_for = StateCode.WA
 

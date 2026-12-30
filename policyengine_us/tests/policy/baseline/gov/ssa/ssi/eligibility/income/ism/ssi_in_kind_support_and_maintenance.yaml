@@ -132,3 +132,314 @@
   output:
     # $943 / 3 + $20, a monthly amount.
     ssi_pmv_amount_monthly: 334.33
+
+- name: Case 10, food entered for one spouse counts for the couple before the exclusion.
+  period: 2024-08
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age:
+          2024: 70
+        ssi_receives_food_from_others:
+          2024: true
+      second:
+        age:
+          2024: 70
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The 2024 couple rate: $1,415 / 3 + $20 = $491.67, held by each spouse.
+    ssi_in_kind_support_and_maintenance_monthly: [491.67, 491.67]
+
+- name: Shelter support entered for the first spouse lowers both payments
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+      second:
+        age: 70
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 20 CFR 416.1147(c), one value for the couple: $1,491 / 3 + $20 = $517.
+    # ($1,491 - ($517 - $20)) / 2 = $497 each. $497 x 12 = $5,964
+    ssi: [5_964, 5_964]
+
+- name: Shelter support entered for the second spouse lowers both payments
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+      second:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 20 CFR 416.1147(c), one value for the couple: $1,491 / 3 + $20 = $517.
+    # ($1,491 - ($517 - $20)) / 2 = $497 each. $497 x 12 = $5,964
+    ssi: [5_964, 5_964]
+
+- name: Shelter support entered for both spouses counts once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+      second:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 20 CFR 416.1147(c), one value for the couple: $1,491 / 3 + $20 = $517.
+    # ($1,491 - ($517 - $20)) / 2 = $497 each. $497 x 12 = $5,964
+    ssi: [5_964, 5_964]
+
+- name: An actual shelter value entered for one spouse counts for the couple
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+        # $300 a month
+        ssi_shelter_support_value: 3_600
+      second:
+        age: 70
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The actual $300 is below the $517 (20 CFR 416.1140(a)(2)).
+    # ($1,491 - ($300 - $20)) / 2 = $605.50 each. $605.50 x 12 = $7,266
+    ssi: [7_266, 7_266]
+
+- name: An actual shelter value entered for each spouse counts once
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+        # $300 a month
+        ssi_shelter_support_value: 3_600
+      second:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+        # $300 a month
+        ssi_shelter_support_value: 3_600
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The actual $300 is below the $517 (20 CFR 416.1140(a)(2)).
+    # ($1,491 - ($300 - $20)) / 2 = $605.50 each. $605.50 x 12 = $7,266
+    ssi: [7_266, 7_266]
+
+- name: An actual shelter value counts when the support is entered for the other spouse
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+      second:
+        age: 70
+        # $300 a month
+        ssi_shelter_support_value: 3_600
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # The actual $300 is below the $517 (20 CFR 416.1140(a)(2)).
+    # ($1,491 - ($300 - $20)) / 2 = $605.50 each. $605.50 x 12 = $7,266
+    ssi: [7_266, 7_266]
+
+- name: Two people who aren't a couple keep their own shelter support
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      first:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+      second:
+        age: 70
+    tax_units:
+      unit0:
+        members: [first]
+      unit1:
+        members: [second]
+    marital_units:
+      unit0:
+        members: [first]
+      unit1:
+        members: [second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # $994 / 3 + $20 = $351.33, of which $331.33 counts.
+    # ($994 - $331.33) x 12 = $7,952
+    ssi: [7_952, 11_928]
+
+- name: One spouse in a medical facility doesn't share the other's shelter support
+  period: 2026
+  absolute_error_margin: 0.1
+  input:
+    people:
+      first:
+        age: 70
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      second:
+        age: 70
+        ssi_receives_outside_shelter_support: true
+    tax_units:
+      unit0:
+        members: [first, second]
+    marital_units:
+      unit0:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+  output:
+    # 20 CFR 416.414(b)(3) computes the two separately: $30 x 12, and
+    # ($994 - $331.33) x 12 = $7,952
+    ssi: [360, 7_952]
+
+- name: A spouse with the one-third reduction doesn't pass on in-kind support
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      reduced:
+        age: 70
+        social_security: 3_600
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+      other:
+        age: 68
+    tax_units:
+      tax_unit:
+        members: [reduced, other]
+    marital_units:
+      unit0:
+        members: [reduced, other]
+    households:
+      household:
+        members: [reduced, other]
+  output:
+    # The reduction already stands for the shelter (20 CFR 416.1131). Each
+    # spouse counts ($300 - $20) / 2 = $140. The inputs are entered for one
+    # spouse only, so only that one's rate falls by a third:
+    # $745.50 x 2/3 - $140 = $357, and $745.50 - $140 = $605.50
+    ssi_in_kind_support_and_maintenance: [0, 0]
+    ssi: [4_284, 7_266]
+
+- name: Only spouses subject to the presumed value rule share actual shelter values
+  period: 2026-03
+  absolute_error_margin: 0.001
+  input:
+    people:
+      reduced:
+        age: {2026: 70}
+        ssi_lives_in_another_persons_household: true
+        ssi_receives_shelter_from_others_in_household: true
+        ssi_others_pay_all_meals: true
+        ssi_shelter_support_value: 400
+      other:
+        age: {2026: 70}
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 100
+      first:
+        age: {2026: 70}
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 200
+      second:
+        age: {2026: 70}
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: 300
+    marital_units:
+      mixed:
+        members: [reduced, other]
+      ordinary:
+        members: [first, second]
+    tax_units:
+      mixed_tax:
+        members: [reduced, other]
+      ordinary_tax:
+        members: [first, second]
+    households:
+      mixed_home:
+        members: [reduced, other]
+      ordinary_home:
+        members: [first, second]
+  output:
+    # 20 CFR 416.1140(a)(1) excludes the reduced spouse's $400.
+    # $1,491 / 2 x 2/3 = $497. ($1,491 - ($100 - $20)) / 2 = $705.50.
+    # Under 416.1147(c) the other couple has one value capped at
+    # $1,491 / 3 + $20 = $517. By convention max($200, $300) = $300.
+    # ($1,491 - ($300 - $20)) / 2 = $605.50 each.
+    ssi_in_kind_support_and_maintenance_monthly: [0, 100, 300, 300]
+    ssi: [497, 705.50, 605.50, 605.50]

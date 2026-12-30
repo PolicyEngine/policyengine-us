@@ -730,3 +730,147 @@
     # relief cannot exceed the entire bill, and ineligible claimants get $0.
     # Unknown levies retain the current model's 30% estimate.
     wa_senior_disabled_property_tax_exemption: [0, 1_800, 6_000, 0, 0]
+
+- name: Case 27, a 2025 caller using the original inputs keeps the legacy bill estimate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 62
+    real_estate_taxes: 2_000
+    assessed_property_value: 200_000
+    wa_pte_combined_disposable_income: 60_000
+  output:
+    wa_pte_tier: 1
+    # The existing approximation exempts 30% of the bill, plus 60% of
+    # the 70% regular share. It uses the original input fields.
+    wa_senior_disabled_property_tax_exemption: 1_440
+
+# RCW 84.36.383(7)(b). Federal losses and the savings penalty come back
+# once. King County tier 1 exempts 2,400 + 60% of 5,600, tier 2 exempts
+# 2,400 + 70,000 / 700,000 of 5,600.
+- name: Business loss with a grandchild whose survivor benefits stay out
+  period: 2026
+  input:
+    people:
+      owner:
+        age: 64
+        employment_income: 67_500
+        self_employment_income: -9_000
+        real_estate_taxes: 8_000
+        assessed_property_value: 700_000
+      grandchild:
+        age: 14
+        social_security_survivors: 10_500
+    tax_units:
+      unit:
+        members: [owner, grandchild]
+        wa_pte_levies_exempt_for_all_tiers: 2_400
+    households:
+      home:
+        members: [owner, grandchild]
+        state_code: WA
+        county: KING_COUNTY_WA
+  output:
+    wa_pte_combined_disposable_income: 67_500
+    wa_senior_disabled_property_tax_exemption: 2_960
+
+- name: Business loss alone, capital loss, savings penalty, same tier loss and ordinary wages
+  period: 2026
+  input:
+    state_code: [WA, WA, WA, WA, WA]
+    county: [KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA, KING_COUNTY_WA]
+    age: [64, 64, 64, 64, 64]
+    employment_income: [67_500, 63_000, 61_000, 58_000, 60_000]
+    self_employment_income: [-9_000, 0, 0, -1_000, 0]
+    capital_losses: [0, 3_000, 0, 0, 0]
+    early_withdrawal_penalty: [0, 0, 1_000, 0, 0]
+    real_estate_taxes: [8_000, 8_000, 8_000, 8_000, 8_000]
+    assessed_property_value: [700_000, 700_000, 700_000, 700_000, 700_000]
+    wa_pte_levies_exempt_for_all_tiers: [2_400, 2_400, 2_400, 2_400, 2_400]
+  output:
+    wa_pte_combined_disposable_income: [67_500, 63_000, 61_000, 58_000, 60_000]
+    wa_senior_disabled_property_tax_exemption: [2_960, 2_960, 2_960, 5_760, 5_760]
+
+- name: Dependent owner replaces the filers, with the head counted only as an occupying cotenant
+  period: 2026
+  input:
+    people:
+      child1: {age: 63}
+      owner1: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, tax_exempt_interest_income: 96_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      child2: {age: 63, employment_income: 70_000}
+      owner2: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      child3: {age: 63, employment_income: 70_000}
+      owner3: {age: 84, is_tax_unit_dependent: true, wa_pte_claimant: true, tax_exempt_interest_income: 30_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      owner4: {age: 63, employment_income: 70_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      parent4: {age: 84, is_tax_unit_dependent: true, tax_exempt_interest_income: 30_000}
+    tax_units:
+      family1: {members: [child1, owner1]}
+      family2: {members: [child2, owner2]}
+      family3: {members: [child3, owner3], wa_pte_cotenant_disposable_income: 70_000}
+      family4: {members: [owner4, parent4]}
+    households:
+      home1: {members: [child1, owner1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [child2, owner2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [child3, owner3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [owner4, parent4], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    wa_pte_combined_disposable_income: [96_000, 30_000, 100_000, 70_000]
+    wa_senior_disabled_property_tax_exemption: [0, 5_760, 0, 2_960]
+
+- name: Partner interest and prescriptions count only in homes that report the relationship
+  period: 2026
+  input:
+    people:
+      owner1: {age: 64, employment_income: 56_500, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      partner1: {age: 63, is_tax_unit_dependent: true, tax_exempt_interest_income: 9_800, wa_pte_is_spouse_or_domestic_partner: true}
+      owner2: {age: 64, employment_income: 56_500, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      relative2: {age: 63, is_tax_unit_dependent: true, tax_exempt_interest_income: 9_800}
+      owner3: {age: 64, employment_income: 65_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      partner3: {age: 63, is_tax_unit_dependent: true, prescription_expense: 6_500, wa_pte_is_spouse_or_domestic_partner: true}
+      owner4: {age: 64, employment_income: 65_000, real_estate_taxes: 8_000, assessed_property_value: 700_000}
+      relative4: {age: 63, is_tax_unit_dependent: true, prescription_expense: 6_500}
+      owner5: {age: 64, employment_income: 56_500, real_estate_taxes: 8_000, assessed_property_value: 700_000, wa_pte_is_spouse_or_domestic_partner: false}
+      relative5: {age: 63, is_tax_unit_dependent: true, tax_exempt_interest_income: 9_800, wa_pte_is_spouse_or_domestic_partner: false}
+    tax_units:
+      family1: {members: [owner1, partner1]}
+      family2: {members: [owner2, relative2]}
+      family3: {members: [owner3, partner3]}
+      family4: {members: [owner4, relative4]}
+      family5: {members: [owner5, relative5]}
+    households:
+      home1: {members: [owner1, partner1], state_code: WA, county: KING_COUNTY_WA}
+      home2: {members: [owner2, relative2], state_code: WA, county: KING_COUNTY_WA}
+      home3: {members: [owner3, partner3], state_code: WA, county: KING_COUNTY_WA}
+      home4: {members: [owner4, relative4], state_code: WA, county: KING_COUNTY_WA}
+      home5: {members: [owner5, relative5], state_code: WA, county: KING_COUNTY_WA}
+  output:
+    wa_pte_combined_disposable_income: [66_300, 56_500, 58_500, 65_000, 56_500]
+    wa_senior_disabled_property_tax_exemption: [2_960, 5_760, 5_760, 2_960, 5_760]
+
+- name: Ordinary homeowner with wages and Social Security at the first income limit
+  period: 2026
+  input:
+    state_code: WA
+    county: KING_COUNTY_WA
+    age: 64
+    employment_income: 40_000
+    social_security_retirement: 20_000
+    real_estate_taxes: 8_000
+    assessed_property_value: 700_000
+  output:
+    wa_pte_combined_disposable_income: 60_000
+    wa_senior_disabled_property_tax_exemption: 5_760
+
+- name: Ordinary homeowner reporting a bill without an assessed value
+  period: 2026
+  input:
+    state_code: WA
+    age: 64
+    employment_income: 20_000
+    social_security_retirement: 10_000
+    real_estate_taxes: 8_000
+  output:
+    # Without a valuation only the estimated 30% levy share can be priced.
+    wa_senior_disabled_property_tax_exemption: 2_400

@@ -1,0 +1,40 @@
+# The payment amounts start in January 2011 in the model.
+- name: HI, 2010, SSI and a care home decide
+  period: 2010-01
+  input:
+    people:
+      person:
+        age: 70
+        hi_oss_living_arrangement: DOMICILIARY_CARE_I
+    tax_units:
+      tax_unit1:
+        members: [person]
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: HI
+  output:
+    hi_oss_eligible: true
+
+- name: HI, 2010, no supplement at home
+  period: 2010-01
+  input:
+    people:
+      person:
+        age: 70
+    tax_units:
+      tax_unit1:
+        members: [person]
+    spm_units:
+      spm_unit:
+        members: [person]
+    households:
+      household:
+        members: [person]
+        state_code: HI
+  output:
+    hi_oss_eligible: false
+    hi_oss: 0

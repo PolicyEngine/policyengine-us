@@ -49,7 +49,12 @@ class head_of_household_eligible(Variable):
         if nonresident_grandparent.any():
             parent = parent_of_filer_or_spouse(person, period)
             related_relative &= ~nonresident_grandparent | parent
-        has_qualifying_person = tax_unit.any(is_qualifying_child | related_relative)
+        # Under IRC 2(b)(1)(A), a newly inferred head marked as a
+        # dependent cannot qualify by counting themselves.
+        inferred_head = person("inferred_tax_unit_head", period) & is_head_or_spouse
+        has_qualifying_person = tax_unit.any(
+            (is_qualifying_child | related_relative) & ~inferred_head
+        )
         # IRC 7703(b) treated-unmarried status supports HoH only through the
         # child-abode path, not the broader qualifying-relative route.
         # IRC 7703(b)(1) further requires the taxpayer to file a separate

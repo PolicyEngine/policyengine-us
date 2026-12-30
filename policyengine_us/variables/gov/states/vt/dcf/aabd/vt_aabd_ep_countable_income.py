@@ -68,11 +68,19 @@ class vt_aabd_ep_countable_income(Variable):
         abd_earned = max_(abd_earned - remaining_general_abd - exclusions.earned, 0) * (
             1 - exclusions.earned_share
         )
+        # Rule 2786 counts SSI actually received. If receipt is reported
+        # without a positive payment, estimate it from the payable amount.
+        ssi = person("ssi", period)
+        received_ssi = where(
+            person("receives_ssi", period) & (ssi <= 0),
+            person("ssi_if_takes_up", period),
+            ssi,
+        )
         needs_based = _ssi_couple_total(
             person,
             period.this_year,
             in_household
-            * (veterans + person("ssi", period) + person("vt_aabd_federal", period)),
+            * (veterans + received_ssi + person("vt_aabd_federal", period)),
         )
         additional_income = max_(
             person("vt_aabd_ep_additional_countable_income", period), 0

@@ -1,0 +1,14 @@
+description: The IRS allows filers to substitute higher earned income from this year for current earned income in computing the earned income credit, with zero indicating no election.
+metadata:
+  label: EITC optional earned income year
+  unit: year
+  reference:
+    - title: Taxpayer Certainty and Disaster Tax Relief Act of 2020, Division EE, section 211
+      href: https://www.govinfo.gov/content/pkg/PLAW-116publ260/pdf/PLAW-116publ260.pdf
+    - title: American Rescue Plan Act of 2021, section 9626
+      href: https://www.govinfo.gov/content/pkg/PLAW-117publ2/pdf/PLAW-117publ2.pdf#page=155
+values:
+  1995-01-01: 0
+  2020-01-01: 2019
+  2021-01-01: 2019
+  2022-01-01: 0

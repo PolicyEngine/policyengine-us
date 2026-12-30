@@ -31,33 +31,39 @@ class or_tanf_resources_eligible(Variable):
         p = parameters(period).gov.states["or"].odhs.tanf.resources
         qualifies = spm_unit("or_tanf_qualifies_for_higher_resource_limit", period)
         limit = where(qualifies, p.limit.amount, p.limit.lower_amount)
-        return _countable_resources(spm_unit, period, p) <= limit
+        return _within_resource_limit(spm_unit, period, p, limit)
 
     def formula_2023_01_01(spm_unit, period, parameters):
         p = parameters(period).gov.states["or"].odhs.tanf.resources
-        return _countable_resources(spm_unit, period, p) <= p.limit.amount
+        return _within_resource_limit(spm_unit, period, p, p.limit.amount)
 
 
-def _countable_resources(spm_unit, period, resources):
-    cash_assets = _available_cash(spm_unit, period)
+def _balance_cents(balance):
+    # Recover whole cents from each stored balance before adding or subtracting.
+    return np.rint(balance.astype(np.float64) * 100)
+
+
+def _within_resource_limit(spm_unit, period, resources, limit):
+    cash_cents = _available_cash_cents(spm_unit, period)
     vehicle_equity = spm_unit("or_tanf_financial_group_vehicle_equity", period)
-    countable_vehicle_equity = max_(
-        vehicle_equity - resources.vehicle_equity_exclusion, 0
+    vehicle_cents = max_(
+        _balance_cents(vehicle_equity) - resources.vehicle_equity_exclusion * 100, 0
     )
-    return cash_assets + countable_vehicle_equity
+    limit_cents = np.floor(np.asarray(limit, dtype=np.float64) * 100)
+    return cash_cents + vehicle_cents <= limit_cents
 
 
-def _available_cash(spm_unit, period):
+def _available_cash_cents(spm_unit, period):
     year = period.this_year
     if has_input_for_period(spm_unit.simulation, "spm_unit_cash_assets", year):
-        return max_(spm_unit("spm_unit_cash_assets", year), 0)
+        return max_(_balance_cents(spm_unit("spm_unit_cash_assets", year)), 0)
 
     person = spm_unit.members
     excluded = person("or_tanf_excluded_from_financial_group", period)
     # A negative balance cannot reduce another available asset.
     balances = (
-        max_(person("bank_account_assets", year), 0)
-        + max_(person("stock_assets", year), 0)
-        + max_(person("bond_assets", year), 0)
+        max_(_balance_cents(person("bank_account_assets", year)), 0)
+        + max_(_balance_cents(person("stock_assets", year)), 0)
+        + max_(_balance_cents(person("bond_assets", year)), 0)
     )
     return spm_unit.sum(where(excluded, 0, balances))

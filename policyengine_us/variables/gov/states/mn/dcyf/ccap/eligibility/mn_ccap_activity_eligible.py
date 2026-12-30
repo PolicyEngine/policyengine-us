@@ -1,4 +1,30 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    group_member_indices,
+    is_parent_of_child_in_spm_unit,
+)
+
+
+def _count_explained_by_adults(person, year, first, second, full, own_children):
+    # A dependent can report a grown child on the same return. Count a
+    # named child only once and never displace two known parents.
+    age = person("age", year)
+    adult_filer = (age >= 18) & person("is_tax_unit_head_or_spouse", year)
+    index = np.arange(person.count)
+    possible = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.tax_unit):
+        named = (first[member] == index) | (second[member] == index)
+        # Without a link, allow a wider age difference between co-parents.
+        grown = (age >= age[member] + 15) & ~full[member]
+        possible += (member >= 0) & adult_filer[member] & (named | grown)
+    reported = person("is_parent_of_filer_or_spouse", year)
+    return (
+        person("is_tax_unit_dependent", year)
+        & (own_children > 0)
+        & (own_children <= max_(possible, reported))
+    )
 
 
 class mn_ccap_activity_eligible(Variable):
@@ -7,19 +33,107 @@ class mn_ccap_activity_eligible(Variable):
     label = "Eligible for Minnesota CCAP based on authorized activity"
     definition_period = MONTH
     defined_for = StateCode.MN
+    documentation = (
+        "Enter both parent IDs on the child, including a parent filing "
+        "separately. Two distinct IDs exclude an unrelated unmarried partner "
+        "unless the couple shares another child under 18 at home. With a "
+        "blank slot the partner remains a possible parent. For two separate "
+        "filers and one child with one parent ID, counts of one each in "
+        "own_children_in_household identify both parents only if the unnamed "
+        "filer is less than 12 years older than the named parent. A dependent "
+        "may count an adult filer or spouse as a child. Use "
+        "is_grandparent_raising_grandchild for "
+        "a grandparent providing care."
+    )
     reference = (
+        # CCAP Policy Manual sections 4.1, 4.6.1, 5.3 and 5.9.
+        "https://www.dhs.state.mn.us/main/groups/manuals/documents/pub/mndhs-063513.pdf",
+        "https://www.revisor.mn.gov/rules/3400.0040/#rule.3400.0040.5",
+        # Minnesota family definition, subdivision 14.
+        "https://www.revisor.mn.gov/statutes/cite/142E.01",
         # Minn. Stat. 142E.12, subd. 1(b) — minimum weekly hours for an
         # employed caretaker (20).
         "https://www.revisor.mn.gov/statutes/cite/142E.12",
-        # Minn. Rules 3400.0040; CCAP Policy Manual 4.6.1 — activity
-        # requirements based on family composition.
-        "https://www.revisor.mn.gov/rules/3400.0040/",
+        # Minn. Rules 3400.0040, subp. 8(E) — continuing eligibility.
+        "https://www.revisor.mn.gov/rules/3400.0040/#rule.3400.0040.8.E",
+        "https://www.revisor.mn.gov/rules/3400.0175/#rule.3400.0175.2",
     )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.mn.dcyf.ccap.activity
         person = spm_unit.members
-        is_caretaker = person("is_tax_unit_head_or_spouse", period.this_year)
+        year = period.this_year
+        filer = person("is_tax_unit_head_or_spouse", year)
+        child = person("mn_ccap_eligible_child", period)
+        # Section 5.3: a separate return may belong to a parent or spouse.
+        parent = is_parent_of_child_in_spm_unit(person, year, child)
+        first, second = co_resident_parent_indices(person, year)
+        units = spm_unit.members_entity_id
+        linked = ((first >= 0) & (units[first] == units)) | (
+            (second >= 0) & (units[second] == units)
+        )
+        head = person("is_tax_unit_head", year)
+        own_children = person("own_children_in_household", year)
+        partner = person("is_unmarried_partner_of_household_head", year)
+        current_rules = parameters(
+            period
+        ).gov.states.mn.dcyf.ccap.certification_and_weekly_rules_in_effect
+        if current_rules:
+            # A nonresident parent's ID still occupies a slot.
+            one = person("parent_1_id", year)
+            two = person("parent_2_id", year)
+            full = (one != 0) & (two != 0) & (one != two)
+            age = person("age", year)
+            named = is_parent_of_child_in_spm_unit(person, year, child & linked)
+            # Manual 5.9: a shared minor can be too old for subsidized care.
+            shared = (
+                (age < 18)
+                & (first >= 0)
+                & (second >= 0)
+                & (units[first] == units)
+                & (units[second] == units)
+                & (named[first] | named[second])
+            )
+            partner = partner & (
+                person.spm_unit.any(child & ~full)
+                | is_parent_of_child_in_spm_unit(person, year, shared)
+            )
+            explained = _count_explained_by_adults(
+                person, year, first, second, full, own_children
+            )
+            parent = named | (parent & ~explained)
+
+            # Only two separate filers reporting the same sole child can
+            # complete a partial link. Do not guess among other claimants.
+            claimant = head & (age >= 18) & (own_children == 1)
+            partial = linked & ((one == 0) ^ (two == 0))
+            unambiguous = (
+                (person.spm_unit.nb_persons() == 3)
+                & (person.household.nb_persons() == 3)
+                & (person.spm_unit.sum(claimant) == 2)
+                & person.spm_unit.any(child & partial)
+                & ~person.spm_unit.any(claimant & ((one != 0) | (two != 0)))
+            )
+            # The older filer may be counting the named parent as a child.
+            named_age = person.spm_unit.sum(age * (named & claimant))
+            parent |= claimant & unambiguous & (age < named_age + PARENT_AGE_GAP)
+
+        caretaker = (filer & person.tax_unit.any(child)) | parent
+        spouse = person.marital_unit.any(caretaker)
+        if current_rules:
+            spouse &= ~child
+        caretaker |= spouse | partner
+        caretaker |= person("is_grandparent_raising_grandchild", year)
+
+        # Retain all filers unless every eligible child has a parent in
+        # this unit, a two-filer return or a head reporting own children.
+        known = (
+            linked
+            | (person.tax_unit.sum(filer) >= 2)
+            | person.tax_unit.any(head & (own_children > 0))
+        )
+        settled = person.spm_unit.any(child) & ~person.spm_unit.any(child & ~known)
+        is_caretaker = where(settled, caretaker, filer)
         # Use the pre-labor-supply-response hours to avoid a circular
         # dependency in reform and microsimulation runs.
         hours_worked = person("weekly_hours_worked_before_lsr", period.this_year)
@@ -56,9 +170,29 @@ class mn_ccap_activity_eligible(Variable):
         # household flagged as homeless is treated as meeting the requirement for
         # the full period.
         is_homeless = spm_unit.household("is_homeless", period.this_year)
-        return (
-            on_mfip_or_dwp
-            | fallback
-            | is_homeless
-            | (no_inactive_caretaker & has_active_caretaker)
+        active = (
+            on_mfip_or_dwp | fallback | (no_inactive_caretaker & has_active_caretaker)
         )
+        if not current_rules:
+            return is_homeless | active
+        enrolled = spm_unit("mn_ccap_enrolled", period)
+        at_redetermination = spm_unit("mn_ccap_at_redetermination", period)
+        activity_end = spm_unit("mn_ccap_activity_end_date", period)
+        # Include the last month with any covered day. An end on the first
+        # day of a month leaves that month and the next two covered.
+        day_before_end = activity_end - np.timedelta64(1, "D")
+        first_uncovered_month = (
+            day_before_end.astype("datetime64[M]") + p.extended_eligibility_months + 1
+        )
+        month = np.datetime64(period.start.date, "M")
+        ended = activity_end.astype("datetime64[M]") <= month
+        search_ended = spm_unit("mn_ccap_job_search_ended", period)
+        continuing = (
+            enrolled
+            & ~search_ended
+            & ~at_redetermination
+            & (month < first_uncovered_month)
+        )
+        # A reported end of ALL activity supersedes annual work and study
+        # information and the presumption of participation in an MFIP plan.
+        return is_homeless | continuing | (~ended & active)

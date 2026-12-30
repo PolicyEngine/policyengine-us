@@ -9,12 +9,13 @@ class co_premium_assistance_eligible(Variable):
     defined_for = StateCode.CO
     # A tax unit is eligible for Colorado Premium Assistance when the program is
     # in effect, at least one member is eligible for the federal ACA premium tax
-    # credit (which embeds on-Marketplace enrollment and the required-
-    # contribution income test), and household income is at or below the 400%
-    # federal poverty line ceiling, on the exact ratio of ACA MAGI to aca_fpg
-    # (the prior-year guideline for the section 36B tax family). Regulation
-    # 4-2-78 Section 4.C sets a 400%-inclusive ceiling with no explicit lower
-    # bound.
+    # credit, the household receives that credit, and household income is at or
+    # below the 400% federal poverty line ceiling, on the exact ratio of ACA
+    # MAGI to aca_fpg (the prior-year guideline for the section 36B tax
+    # family). A household receives the credit if the year's credit is positive
+    # or if advance payments of it are reported for a member who is eligible.
+    # Regulation 4-2-78 Section 4.C sets a 400%-inclusive ceiling with no
+    # explicit lower bound.
     reference = (
         # Amended Regulation 4-2-78 (3 CCR 702-4), Section 5.B and the 400%-
         # inclusive income ceiling in Section 4.C. Adopted via the DOI notice
@@ -27,9 +28,10 @@ class co_premium_assistance_eligible(Variable):
         # Section 6.A), Section 3 (2027 benefit year and annually thereafter)
         # and the 400%-inclusive income ceiling in Section 4.C.
         "https://doi.colorado.gov/sites/doi/files/documents/Amended%204-2-78%20Concerning%20HIAE%20On-Exchange%20Subsidies_0.pdf#page=1",
-        # Enrolled HB25B-1006, Section 10-16-1207(5) (rule authority) and
-        # Section 10-16-1205(1)(b)(II) (payment authority).
-        "https://content.leg.colorado.gov/sites/default/files/documents/2025B/bills/2025b_1006_enr.pdf",
+        # SB20-215, C.R.S. 10-16-1205(1)(b)(II) (payment authority).
+        "https://content.leg.colorado.gov/sites/default/files/2020a_215_signed.pdf#page=8",
+        # HB25B-1006, C.R.S. 10-16-1205(2)(e)(I)(B) (2026 funding).
+        "https://content.leg.colorado.gov/sites/default/files/documents/2025B/bills/2025b_1006_enr.pdf#page=2",
         "https://connectforhealthco.com/new-customers/tips-for-choosing-a-plan/colorado-premium-assistance/",
     )
 
@@ -41,7 +43,9 @@ class co_premium_assistance_eligible(Variable):
         # gate embeds on-Marketplace enrollment (pays_aca_premium), the MFS
         # exclusion, immigration/TIN status, and the required-contribution
         # income test.
-        aptc_eligible = tax_unit.any(tax_unit.members("is_aca_ptc_eligible", period))
+        person = tax_unit.members
+        ptc_eligible = person("is_aca_ptc_eligible", period)
+        aptc_eligible = tax_unit.any(ptc_eligible)
         # Regulation 4-2-78 Section 4.C defines an eligible enrollee by
         # household income "no greater than 400% of the Federal Poverty Level"
         # and states no lower bound. Test the exact ratio, not the truncated
@@ -55,4 +59,15 @@ class co_premium_assistance_eligible(Variable):
         # a limit down onto it.
         exact_magi_frac = magi.astype(np.float64) / fpg
         income_eligible = exact_magi_frac <= p.fpl_limit.upper
-        return aptc_eligible & income_eligible
+        # C.R.S. 10-16-1205(1)(b)(II) requires PTC receipt, not just
+        # eligibility. A positive annual credit stands for receipt. So do
+        # advance payments reported for an eligible member, even if the
+        # household's actual income leaves no credit for the year: Colorado
+        # pays its assistance upfront, and co_premium_assistance models no
+        # reconciliation. The input is true for payments in one or more months
+        # of the year, and the assistance then covers the whole year, as
+        # co_premium_assistance assumes for everyone.
+        has_annual_credit = tax_unit("aca_ptc", period) > 0
+        paid_in_advance = person("aca_advance_ptc_paid_on_eligible_estimate", period)
+        receives_ptc = has_annual_credit | tax_unit.any(ptc_eligible & paid_in_advance)
+        return aptc_eligible & income_eligible & receives_ptc

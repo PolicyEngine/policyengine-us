@@ -53,6 +53,7 @@ def make_small_system(parameters):
         "is_full_time_student",
         "is_full_time_college_student",
         "is_in_k12_school",
+        "is_in_secondary_school",
         "is_ssi_eligible",
         "person_id",
         "is_tax_unit_head_or_spouse",
@@ -67,11 +68,17 @@ def make_small_system(parameters):
         "child_support_expense",
         "alimony_expense",
         "ssi_spousal_deeming_child_allocations",
+        "pa_ssp_personal_care_separation",
+        "ssi_public_institution_exclusion_applies",
         *ANNUAL_INPUT_VARIABLES,
         *(f"{name}_monthly" for name in ANNUAL_INPUT_VARIABLES),
     )
     result.add_variables(*(type(country_system.variables[name]) for name in names))
     result.parameters = parameters
+    # No state here, so nobody is in Pennsylvania's personal care.
+    result.neutralize_variable("pa_ssp_personal_care_separation")
+    # The bar's inputs are not here either, and nobody is in an institution.
+    result.neutralize_variable("ssi_public_institution_exclusion_applies")
     return result
 
 

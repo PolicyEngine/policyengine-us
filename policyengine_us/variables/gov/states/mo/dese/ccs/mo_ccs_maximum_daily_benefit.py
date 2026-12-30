@@ -4,6 +4,13 @@ from policyengine_us.variables.gov.states.mo.dese.ccs.mo_ccs_provider_type impor
 )
 
 
+def short_visit(person, period, parameters):
+    # Zero is also the default when the duration is unknown.
+    hours = person("childcare_hours_per_day", period.this_year)
+    minimum = parameters(period).gov.states.mo.dese.ccs.time_category.minimum_hours
+    return (hours > 0) & (hours < minimum)
+
+
 class mo_ccs_maximum_daily_benefit(Variable):
     value_type = float
     entity = Person
@@ -56,12 +63,30 @@ class mo_ccs_maximum_daily_benefit(Variable):
                 provider_types,
                 [s.base[region][age_group][time_category] for s in schedules],
             )
+            # Continuing providers keep a September 2025 rate that is higher.
+            # Compare the same care under both schedules: the base rate before
+            # any enhancement, and the published protective-services rate.
+            continuing = person("mo_ccs_continuing_provider", period)
+            september = parameters("2025-09-01").gov.states.mo.dese.ccs.rates.msa
+            msa = person.household("mo_ccs_msa", period.this_year)
+            time_share = september.time_share[time_category]
+            prior_base = september.base[provider_type][msa][age_group] * time_share
+            base = where(continuing, max_(prior_base, base), base)
             protective_services_rate = select(
                 provider_types,
                 [
                     s.protective_services[region][age_group][time_category]
                     for s in schedules
                 ],
+            )
+            prior_protective_services_rate = (
+                september.protective_services[provider_type][msa][age_group]
+                * time_share
+            )
+            protective_services_rate = where(
+                continuing,
+                max_(prior_protective_services_rate, protective_services_rate),
+                protective_services_rate,
             )
 
         # The workbooks' "PS" columns are for children in protective services.
@@ -73,4 +98,5 @@ class mo_ccs_maximum_daily_benefit(Variable):
         is_protective = person("mo_ccs_protective_services", period)
         is_special_needs = person("mo_ccs_special_needs", period)
         base_rate = base * (1 + p.special_needs_enhancement * is_special_needs)
-        return where(is_protective, protective_services_rate, base_rate)
+        rate = where(is_protective, protective_services_rate, base_rate)
+        return where(short_visit(person, period, parameters), 0, rate)

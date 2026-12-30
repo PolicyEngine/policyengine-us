@@ -73,7 +73,8 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         )
         defined_for = StateCode.MN
 
-        def formula(tax_unit, period, parameters):
+        # Through 2018 the baseline formula applies.
+        def formula_2019(tax_unit, period, parameters):
             p = parameters(period).gov.states.mn.tax.income.deductions.standard
             # ... calculate pre-limitation amount
             filing_status = tax_unit("filing_status", period)
@@ -118,6 +119,9 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         unit = USD
         definition_period = YEAR
         reference = (
+            # Subdivisions 2(c)(1) and 5(3)
+            "https://www.revisor.mn.gov/statutes/2022/cite/290.0122",
+            "https://www.revisor.mn.gov/laws/2023/0/Session+Law/Chapter/64/#laws.1.18.0",
             "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_21_0.pdf",
             "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_21.pdf",
             "https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_22.pdf",
@@ -125,14 +129,21 @@ def create_mn_walz_hf1938_repeal() -> Reform:
         )
         defined_for = StateCode.MN
 
-        def formula(tax_unit, period, parameters):
+        # Through 2018 the baseline formula applies.
+        def formula_2019(tax_unit, period, parameters):
             # 2021 Form M1 instructions say:
             #   You may claim the Minnesota standard deduction or itemize
             #   your deductions on your Minnesota return. You will generally
             #   pay less Minnesota income tax if you take the larger of your
             #   itemized or standard deduction.
             # ... calculate pre-limitation itemized deductions
+            # Subd. 5(3) excludes federally deducted mortgage insurance.
+            p = parameters(period).gov.states.mn.tax.income.deductions.itemized
             itm_deds_less_salt = tax_unit("itemized_deductions_less_salt", period)
+            if p.disallowed_interest_components:
+                itm_deds_less_salt = itm_deds_less_salt - add(
+                    tax_unit, period, p.disallowed_interest_components
+                )
             # The Legislature amended only subdivision 2 of section 290.0122
             # in House File 1938 (Laws 2023, chapter 64). Keep Minnesota's
             # property tax cap (subd. 3) and charitable amount (subd. 4)
@@ -154,8 +165,13 @@ def create_mn_walz_hf1938_repeal() -> Reform:
             federal_educator_expenses = tax_unit(
                 "itemized_educator_expense_deduction", period
             )
+            # Subd. 7 (employee expenses) also stands under the repeal.
+            federal_misc = tax_unit("misc_deduction", period)
+            mn_misc = tax_unit("mn_misc_deduction", period)
             mn_itm_deds = (
                 itm_deds_less_salt
+                - federal_misc
+                + mn_misc
                 - federal_casualty_loss
                 + mn_casualty_loss
                 - federal_medical
@@ -165,7 +181,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
                 + charity_adjustment
             )
             # ... calculate itemized deductions offset
-            p = parameters(period).gov.states.mn.tax.income.deductions.itemized
+            # Subd. 2(c)(1) (2022), now (d)(1), exempts investment interest.
             # As in the baseline: Minn. Stat. 290.0122, subd. 2(d)(3) leaves
             # the subd. 8 losses, including wagering losses, out of the
             # limitation.
@@ -174,6 +190,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
                 period,
                 [
                     "mn_medical_expense_deduction",
+                    "investment_interest_expense",
                     "mn_casualty_loss_deduction",
                     "wagering_losses_deduction",
                 ],
@@ -219,7 +236,7 @@ def create_mn_walz_hf1938_repeal() -> Reform:
                 max_(p.maximum_expense * eligible_count - excluded_benefits, 0),
             )
             # ... cap expense by lower earnings of head and spouse if present
-            expense = min_(expense, tax_unit("min_head_spouse_earned", period))
+            expense = min_(expense, tax_unit("cdcc_credit_earned_income_limit", period))
             # calculate pre-phaseout credit amount
             agi = tax_unit("adjusted_gross_income", period)
             pre_po_amount = expense * p.expense_fraction.calc(agi)

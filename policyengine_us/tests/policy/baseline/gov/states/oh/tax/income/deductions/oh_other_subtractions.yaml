@@ -28,3 +28,36 @@
     oh_other_subtractions: 2_000
     oh_deductions: 2_000
     oh_agi_person: 48_000
+
+- name: Ohio deducts taxable room and board entered separately for one student
+  # 2025 IT 1040 line 38: $30,000 + $2,000 taxable - $2,000 = $30,000.
+  # The other $3,000 of the grant is excluded. The worker keeps $30,000 - $0.
+  period: 2025
+  input:
+    people:
+      student:
+        is_tax_unit_head: true
+        age: 25
+        employment_income: 30_000
+        pell_grant: 5_000
+        miscellaneous_income: 2_000
+        oh_other_subtractions: 2_000
+      worker:
+        is_tax_unit_head: true
+        age: 25
+        employment_income: 30_000
+    tax_units:
+      unit1:
+        members: [student]
+      unit2:
+        members: [worker]
+    households:
+      household1:
+        members: [student]
+        state_code: OH
+      household2:
+        members: [worker]
+        state_code: OH
+  output:
+    oh_deductions: [2_000, 0]
+    oh_agi: [30_000, 30_000]

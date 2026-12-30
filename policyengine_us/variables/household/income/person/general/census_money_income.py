@@ -1,5 +1,7 @@
 from policyengine_us.model_api import *
 
+SOURCE_ALIASES = {"ny_safety_net_assistance_for_benefits": "ny_safety_net_assistance"}
+
 
 class census_money_income(Variable):
     value_type = float
@@ -161,6 +163,9 @@ class census_money_income(Variable):
                     )
                 if delimited_sources is not None:
                     reported = np.char.find(delimited_sources, f",{name},") >= 0
+                    if name in SOURCE_ALIASES:
+                        alias = SOURCE_ALIASES[name]
+                        reported |= np.char.find(delimited_sources, f",{alias},") >= 0
                     share = where(
                         group.project(group.any(reported)),
                         person.get_rank(group, -age, reported) == 0,

@@ -28,6 +28,8 @@ class ne_child_care_subsidy_maximum_provider_rate(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ne.dhhs.child_care_subsidy
+        if not p.in_home_hourly_rate_in_effect:
+            return person.filled_array(0)
         provider = person("ne_child_care_subsidy_provider_type", period)
         age_group = person("ne_child_care_subsidy_age_group", period)
         quality = person("ne_child_care_subsidy_quality_tier", period)
@@ -73,10 +75,13 @@ class ne_child_care_subsidy_maximum_provider_rate(Variable):
             ],
             default=NEChildCareSubsidyRateUnit.PARTIAL_DAY.name,
         )
-        licensed_daily = p.rates.licensed[location][provider_key][age_group][
-            quality_key
-        ][unit_key]
-        exempt_family_daily = p.rates.license_exempt_family_home[location][unit_key]
+        # Daily rates start later. A zero maximum leaves the charge uncapped.
+        licensed_daily = exempt_family_daily = 0
+        if p.provider_rate_model_in_effect:
+            licensed_daily = p.rates.licensed[location][provider_key][age_group][
+                quality_key
+            ][unit_key]
+            exempt_family_daily = p.rates.license_exempt_family_home[location][unit_key]
 
         attending_days = max_(
             person("childcare_attending_days_per_month", period.this_year), 0
@@ -92,9 +97,36 @@ class ne_child_care_subsidy_maximum_provider_rate(Variable):
             member_provider == NEChildCareSubsidyProviderType.LICENSE_EXEMPT_IN_HOME
         ) & member_provider_eligible
         member_hours = members("ne_child_care_subsidy_authorized_weekly_hours", period)
-        # One in-home provider serves the family, so the base uses the
-        # maximum concurrent authorization rather than a wage per child.
-        in_home_hours = person.spm_unit.max(member_hours * member_in_home)
+        # One provider serves the family. Overlap the children's whole days
+        # as much as possible, keeping the longest shift on each day.
+        limit = p.activity.max_weekly_hours
+        daily = min_(
+            members("childcare_hours_per_day", period.this_year),
+            p.activity.max_daily_hours,
+        )
+        days = members("childcare_days_per_week", period.this_year)
+        scheduled = min_(daily * days, limit)
+        # A shorter weekly authorization does not prove the daily schedule.
+        full_schedule = (
+            member_in_home
+            & (daily > 0)
+            & (days > 0)
+            & (np.round(member_hours, 2) >= np.round(scheduled, 2))
+        )
+        schedule_hours = 0
+        for day in range(1, 8):
+            schedule_hours += person.spm_unit.max(
+                where(full_schedule & (days >= day), daily, 0)
+            )
+
+        longest = person.spm_unit.max(member_hours * member_in_home)
+        hours = min_(limit, max_(longest, schedule_hours))
+        overtime = max_(hours - p.overtime_threshold, 0)
+        paid_hours = hours + overtime * (p.overtime_multiplier - 1)
+        # Without reported hours the full charge counts until October 2025.
+        # After that use 60 plain hours. Enter actual hours to claim overtime.
+        fallback = limit if p.provider_rate_model_in_effect else 0
+        in_home_hours = where(longest == 0, fallback, paid_hours)
         in_home_monthly = (
             p.rates.license_exempt_in_home
             * in_home_hours

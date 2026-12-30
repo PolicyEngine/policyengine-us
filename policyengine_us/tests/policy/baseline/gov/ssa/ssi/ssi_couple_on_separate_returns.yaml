@@ -1,0 +1,21 @@
+- name: Spouses on separate returns share the couple rate, also with the default cohabitation entry.
+  period: 2026
+  # The 2026 federal benefit rate for a couple is $1,491 a month, $17,892 a
+  # year, half for each spouse (20 CFR 416.412). False is the default of
+  # cohabitating_spouses, so entering it changes nothing.
+  input:
+    people:
+      person1: {age: 70}
+      person2: {age: 68}
+      person3: {age: 70}
+      person4: {age: 68}
+    tax_units:
+      tax_unit1: {members: [person1], filing_status: SEPARATE}
+      tax_unit2: {members: [person2], filing_status: SEPARATE}
+      tax_unit3: {members: [person3], filing_status: SEPARATE, cohabitating_spouses: false}
+      tax_unit4: {members: [person4], filing_status: SEPARATE, cohabitating_spouses: false}
+    households:
+      household1: {members: [person1, person2], state_code: TX}
+      household2: {members: [person3, person4], state_code: TX}
+  output:
+    ssi: [8_946, 8_946, 8_946, 8_946]

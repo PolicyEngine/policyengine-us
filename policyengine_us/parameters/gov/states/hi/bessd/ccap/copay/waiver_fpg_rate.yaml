@@ -1,0 +1,9 @@
+description: Hawaii waives the Child Care Subsidy family co-payment through this share of the federal poverty guideline.
+values:
+  2024-10-01: 1
+metadata:
+  unit: /1
+  label: Hawaii CCAP family co-payment waiver poverty threshold
+  reference:
+    - title: Hawaii FFY 2025–2027 CCDF State Plan, section 3.3.1(i), page 39
+      href: https://humanservices.hawaii.gov/bessd/files/2024/11/ACF-118-CCDF-FFY-2025-2027-For-Hawaii.pdf#page=39

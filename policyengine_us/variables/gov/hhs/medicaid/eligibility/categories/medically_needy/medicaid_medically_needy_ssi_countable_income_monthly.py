@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.income._applies_ssi_support_rule import (
+    applies_ssi_support_rule,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
 )
@@ -23,7 +26,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     label = "SSI countable income under the state's Medicaid income rules"
     unit = USD
     definition_period = MONTH
-    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A state whose deeming rule counts a parent's interest and dividends deems them to the child. Virginia uses its own parental budget. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
+    documentation = "SSI countable income for Medicaid's medically needy test. It equals ssi_countable_income_monthly, except that a state whose rules count the interest and dividends SSI excludes counts the person's own, and an eligible spouse's, here. A state whose deeming rule counts a parent's interest and dividends deems them to the child. A 209(b) state counts support payments in full, received or paid, unless its own rule names the exclusion. Virginia uses its own parental budget. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.601",
         "https://www.ecfr.gov/current/title-42/section-435.602",
@@ -62,6 +65,35 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
             person, period, "ssi_unearned_income_deemed_from_ineligible_parent_monthly"
         )
         if supplied_parent is None and supplied_parent_month is None:
+            # SSI takes the support a parent pays off first (20 CFR
+            # 416.1161(a)(10)), and divides a parent's income between two
+            # children after it leaves out one-third of a child's support
+            # (416.1165(e)(3)). The 209(b) states have their own methods, so
+            # both amounts stay in there.
+            support_deducted = applies_ssi_support_rule(person, period, ["VA"])
+            child_support_excluded = applies_ssi_support_rule(
+                person, period, ["MN", "VA"]
+            )
+            paid, received = [
+                person.household.sum(person(name, period)) > 0
+                for name in ("child_support_expense", "child_support_received")
+            ]
+            keeps_support = (~support_deducted & paid) | (
+                ~child_support_excluded & received
+            )
+            if np.any(keeps_support):
+                parent_deemed = parent_deemed + where(
+                    keeps_support,
+                    ssi_parental_deemed_income(
+                        person,
+                        period,
+                        parameters,
+                        support_deducted=support_deducted,
+                        child_support_excluded=child_support_excluded,
+                    )
+                    - ssi_parental_deemed_income(person, period, parameters),
+                    0,
+                )
             # A state whose own rule counts a parent's interest and dividends
             # deems them too (42 CFR 435.602(b)(2)).
             state = person.household("state_code_str", period)
@@ -90,6 +122,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                         "medicaid_senior_or_disabled_unearned_income", period
                     ),
                     split_between_children=split_between_children,
+                    support_deducted=support_deducted,
                 )
                 without_interest_and_dividends = ssi_parental_deemed_income(
                     person,
@@ -97,6 +130,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                     parameters,
                     recipients=recipients,
                     split_between_children=split_between_children,
+                    support_deducted=support_deducted,
                 )
                 parent_deemed = (
                     parent_deemed

@@ -688,7 +688,7 @@
     meets_snap_parent_exception: [true, false, false]
     is_snap_ineligible_student: [false, true, false]
 
-- name: Case 45, Missouri lets both parents claim the exception before the 2025 modeling start.
+- name: Case 45, Missouri limits two parents to one caregiver claim in 2024.
   period: 2024
   input:
     people:
@@ -703,10 +703,12 @@
     households:
       household: {members: [person1, person2, person3, person4], state_code: MO}
   output:
-    meets_snap_parent_exception: [true, true, false, false]
-    is_snap_ineligible_student: [false, false, false, false]
+    # § 1135.025.00 (May 27, 2010): "only one adult in the household may
+    # claim this responsibility." The first student gets the one claim.
+    meets_snap_parent_exception: [true, false, false, false]
+    is_snap_ineligible_student: [false, true, false, false]
 
-- name: Case 46, Missouri applies one caregiver claim from the 2025 modeling start.
+- name: Case 46, Missouri allows one caregiver claim in 2025.
   period: 2025
   input:
     people:
@@ -724,7 +726,7 @@
     meets_snap_parent_exception: [true, false, false, false]
     is_snap_ineligible_student: [false, true, false, false]
 
-- name: Case 47, Missouri keeps one caregiver claim after the 2025 modeling start.
+- name: Case 47, Missouri keeps one caregiver claim in 2026.
   period: 2026
   input:
     people:
@@ -841,15 +843,19 @@
 
 # Both parents are citizen full-time students. The first works 10 hours a
 # week, under the 20-hour work exception, and the second does not work, so
-# each needs the under-six exception. Under Georgia's one-parent cap the
-# first-listed parent takes the single claim and the second is an
-# ineligible student outside the unit.
+# each needs the under-six exception. Georgia allows one parent the claim.
+# Who gives the care isn't an input, so of two spouses the one with the lower
+# counted income claims.
 # Wages: federal minimum wage of $7.25 an hour: 10 x 52 x 7.25 = 3,770.
-# Earned income = 3,770 / 12 = 314.17; earned deduction 20% = 62.83;
-# standard deduction (one to three people) 198; no shelter costs.
-# Net = 314.17 - 62.83 - 198 = 53.33, rounded to 53;
-# contribution = 0.3 x 53 = 15.90, rounded up to 16.
-# SNAP = 535 two-person maximum - 16 = 519.
+# Counted income of the first parent = 3,770 / 12 x 0.8 = 251.33 after the 20%
+# earned income deduction; of the second parent = 0. So the second claims. The
+# first is an ineligible student outside the unit, whose wages don't count (7
+# CFR 273.11(d)).
+# The unit is the second parent and the child, who have no income. Net = 0;
+# contribution = 0.3 x 0 = 0. SNAP = 535 two-person maximum - 0 = 535.
+# If the first parent claimed: standard deduction (one to three people) 198;
+# no shelter costs; net = 251.33 - 198 = 53.33, rounded to 53; contribution =
+# 0.3 x 53 = 15.90, rounded up to 16. SNAP = 535 - 16 = 519.
 - name: Case 52, In June 2024 one of two Georgia student parents can claim their four-year-old.
   period: 2024
   input:
@@ -871,13 +877,13 @@
       home: {members: [first, second, child], state_code: GA}
   output:
     meets_snap_parent_exception:
-      2024-06: [true, false, false]
-    is_snap_ineligible_student:
       2024-06: [false, true, false]
+    is_snap_ineligible_student:
+      2024-06: [true, false, false]
     snap_unit_size:
       2024-06: 2
     snap:
-      2024-06: 519
+      2024-06: 535
 
 # person1 is an undocumented student working 15 hours a week, under the
 # 20-hour work exception, so only the under-six exception applies. As an
@@ -1373,15 +1379,18 @@
 # Both parents are citizen full-time students. The first works 10 hours a
 # week, under the 20-hour work exception, and the second does not work, so
 # each needs the under-six exception. Kansas allows one claim per child. With
-# one child, the first parent claims it and the second is an ineligible
-# student outside the unit.
+# one child, the spouse with the lower counted income claims.
 # Wages: federal minimum wage of $7.25 an hour, also Kansas's minimum:
 # 10 x 52 x 7.25 = 3,770.
-# Earned income less the 20% deduction = 3,770 / 12 x 0.8 = 251.33;
-# standard deduction (one to three people) 204; no shelter costs.
-# Net = 251.33 - 204 = 47.33, rounded to 47;
-# contribution = 0.3 x 47 = 14.10, rounded up to 15.
-# SNAP = 536 two-person maximum - 15 = 521.
+# Counted income of the first parent = 3,770 / 12 x 0.8 = 251.33 after the 20%
+# earned income deduction; of the second parent = 0. So the second claims. The
+# first is an ineligible student outside the unit, whose wages don't count (7
+# CFR 273.11(d)).
+# The unit is the second parent and the child, who have no income. Net = 0;
+# contribution = 0.3 x 0 = 0. SNAP = 536 two-person maximum - 0 = 536.
+# If the first parent claimed: standard deduction (one to three people) 204;
+# no shelter costs; net = 251.33 - 204 = 47.33, rounded to 47; contribution =
+# 0.3 x 47 = 14.10, rounded up to 15. SNAP = 536 - 15 = 521.
 - name: Case 72, In June 2025 one of two Kansas student parents can claim their four-year-old.
   period: 2025
   input:
@@ -1406,17 +1415,19 @@
       home: {members: [first, second, child], state_code: KS}
   output:
     meets_snap_parent_exception:
-      2025-06: [true, false, false]
-    is_snap_ineligible_student:
       2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
     snap_unit_size:
       2025-06: 2
     snap:
-      2025-06: 521
+      2025-06: 536
 
 # Case 72's household with a second child under six, so each parent claims a
 # different child and all four people are in the unit.
-# Earned income less the 20% deduction as in Case 72: 251.33;
+# Wages: federal minimum wage of $7.25 an hour, also Kansas's minimum:
+# 10 x 52 x 7.25 = 3,770.
+# Earned income less the 20% deduction = 3,770 / 12 x 0.8 = 251.33;
 # standard deduction (four people) 217.
 # Net = 251.33 - 217 = 34.33, rounded to 34;
 # contribution = 0.3 x 34 = 10.20, rounded up to 11.
@@ -1566,3 +1577,2552 @@
   output:
     meets_snap_parent_exception: [false, true, true, false, false]
     is_snap_ineligible_student: [true, false, false, false, false]
+
+# Washington asks who gives more than half of the child's care: "One child can't
+# make more than one student eligible for Basic Food" (EA-Z Manual, Student
+# Status). The model has no input for care, so the parent with the lower income
+# takes the claim. The other parent is an ineligible student outside the unit,
+# whose wages don't count (7 CFR 273.11(d)).
+# SNAP = 536 two-person maximum. If the first parent gives more than half of the
+# care, that parent claims, and 129 is right:
+# Earned income less the 20% deduction = 23,400 / 12 x 0.8 = 1,560;
+# standard deduction (one to three people) 204; no shelter costs.
+# Net = 1,560 - 204 = 1,356; contribution = 0.3 x 1,356 = 406.80, rounded up to
+# 407. SNAP = 536 two-person maximum - 407 = 129.
+- name: Case 78, In June 2025 the Washington student parent without a job claims their three-year-old.
+  period: 2025
+  input:
+    people:
+      person1: {age: 34, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {age: 34, is_full_time_college_student: true}
+      person3: {age: 3}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 536
+
+# Case 78's household with the parents listed the other way round. The parent
+# without a job claims here too, so SNAP = 536 two-person maximum.
+- name: Case 79, The list order of the two Washington student parents doesn't change who claims.
+  period: 2025
+  input:
+    people:
+      person1: {age: 34, is_full_time_college_student: true}
+      person2: {age: 34, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person3: {age: 3}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 536
+
+# Case 78's household in Pennsylvania, whose manual states no limit, so both
+# parents claim.
+- name: Case 80, Both Pennsylvania student parents claim the exception for their three-year-old.
+  period: 2025
+  input:
+    people:
+      person1: {age: 34, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {age: 34, is_full_time_college_student: true}
+      person3: {age: 3}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: PA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false]
+    snap_unit_size:
+      2025-06: 3
+
+# Both parents work under 20 hours. The second earns less and claims, so only the
+# second parent's wages count.
+# Wages: federal minimum wage of $7.25 an hour, also Kansas's minimum:
+# 10 x 52 x 7.25 = 3,770.
+# Earned income less the 20% deduction = 3,770 / 12 x 0.8 = 251.33;
+# standard deduction (one to three people) 204; no shelter costs.
+# Net = 251.33 - 204 = 47.33, rounded to 47;
+# contribution = 0.3 x 47 = 14.10, rounded up to 15.
+# SNAP = 536 two-person maximum - 15 = 521.
+- name: Case 81, In June 2025 the Kansas student parent with the lower wages claims when both work under 20 hours.
+  period: 2025
+  input:
+    people:
+      person1: {age: 32, is_full_time_college_student: true, employment_income_before_lsr: 5_655, weekly_hours_worked_before_lsr: 15}
+      person2: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 3_770, weekly_hours_worked_before_lsr: 10}
+      person3: {age: 4}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 521
+
+# The first student files alone and has no child. The child's parent ids name
+# the second student, who studies full-time, and someone who isn't in the home.
+# So the second student is exempt as a single parent (7 CFR 273.5(b)(10)),
+# whatever the list order. In Washington, "One child can't make more than one
+# student eligible", so the relative has no claim for the child, and the
+# relative's wages don't count (7 CFR 273.11(d)).
+# SNAP = 536 two-person maximum. If the relative is the one who is responsible
+# for the child, 536 - 407 = 129 is right, as in Case 78. The model has no input
+# for that.
+- name: Case 82, In June 2025 a Washington full-time single parent is exempt beside a student relative listed first.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 26, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {person_id: 2, age: 29, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 536
+
+# Part-time study rules out the single-parent exemption, so the parent needs the
+# under-six claim here. Washington allows one for the child. The parent ids name
+# this parent, so the relative listed first has no claim for the child.
+# No income, so SNAP = 536 two-person maximum.
+- name: Case 83, A Washington part-time single parent has the claim beside a student relative listed first.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 26, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 29, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 3, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 536
+
+# Two single parents share a home, and each studies full-time. Only one child is
+# under six, so Kansas allows one claim for that child. But a full-time student
+# who is a child's only parent in the home is exempt until the child is 12 (7 CFR
+# 273.5(b)(10); KEESM 2531). The parent ids show that for both, so both are
+# eligible.
+# No income, so SNAP = 975 four-person maximum.
+- name: Case 84, In June 2025 two Kansas single student parents of a seven-year-old and a four-year-old are both eligible.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 7, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 4, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# A married couple with the same children as in Case 84. Neither is a single
+# parent, and only the four-year-old counts, so one parent claims.
+# No income, so SNAP = 768 three-person maximum.
+- name: Case 85, In June 2025 one of two married Kansas student parents of a seven-year-old and a four-year-old can claim.
+  period: 2025
+  input:
+    people:
+      person1: {age: 30, is_full_time_college_student: true}
+      person2: {age: 32, is_full_time_college_student: true}
+      person3: {age: 7}
+      person4: {age: 4}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false, false]
+    snap_unit_size:
+      2025-06: 3
+    snap:
+      2025-06: 768
+
+# Kentucky allows one under-six claim per household, but it exempts a full-time
+# student who is the only parent in the home of a child under 12 separately
+# (Operation Manual Volume II, MS 2300, items 4 and 5). Each child's parent ids
+# name one parent in the home and one who lives elsewhere.
+# No income, so SNAP = 994 four-person maximum.
+- name: Case 86, In July 2026 two Kentucky single student parents who each have a young child are both eligible.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, true, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, false, false, false]
+    snap_unit_size:
+      2026-07: 4
+    snap:
+      2026-07: 994
+
+# The first parent studies full-time and has the single-parent exemption. The
+# second studies part-time and needs the household's one under-six claim.
+# No income, so SNAP = 994 four-person maximum.
+- name: Case 87, In July 2026 a Kentucky part-time student parent takes the claim that a full-time single parent doesn't need.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, true, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, false, false, false]
+    snap_unit_size:
+      2026-07: 4
+    snap:
+      2026-07: 994
+
+# The single-parent exemption needs full-time study, so two part-time students
+# share Kentucky's one claim. No income, so SNAP = 785 three-person maximum.
+- name: Case 88, In July 2026 one of two Kentucky part-time student parents can claim.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_part_time_college_student: true}
+      person2: {age: 32, is_part_time_college_student: true}
+      person3: {age: 4}
+      person4: {age: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, true, false, false]
+    snap_unit_size:
+      2026-07: 3
+    snap:
+      2026-07: 785
+
+# An unmarried couple files apart, and each claims one of their two children. The
+# children's parent ids name both, so neither is a single parent, and Kentucky
+# allows one claim. No income, so SNAP = 785 three-person maximum.
+- name: Case 89, In July 2026 one of two unmarried Kentucky student parents of the same children can claim.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 2}
+      person4: {person_id: 4, age: 2, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, true, false, false]
+    snap_unit_size:
+      2026-07: 3
+    snap:
+      2026-07: 785
+
+# A married couple files separate returns, and each return lists one child. Two
+# parents are in the home, so neither is a single parent (7 CFR
+# 273.5(b)(10)(i)), and Kentucky allows one claim (MS 2300, item 4), as on a
+# joint return. No income, so SNAP = 785 three-person maximum.
+- name: Case 90, In July 2026 one of two married Kentucky student parents who file separate returns can claim.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_full_time_college_student: true}
+      person2: {age: 32, is_full_time_college_student: true}
+      person3: {age: 4}
+      person4: {age: 2}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, true, false, false]
+    snap_unit_size:
+      2026-07: 3
+    snap:
+      2026-07: 785
+
+# Unmarried parents can't file a joint return. The first works and lists the
+# child, whose parent ids name both. The ids don't show who gives the care, so
+# the parent with the lower income takes Washington's one claim for the child, as
+# in Case 78. SNAP = 536 two-person maximum.
+- name: Case 91, In June 2025 the unmarried Washington student parent without a job claims the child whose ids name both.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 34, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {person_id: 2, age: 34, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 536
+
+# Case 91's household with the parents listed the other way round, and the child
+# on the other return. The parent without a job claims here too, so SNAP = 536
+# two-person maximum.
+- name: Case 92, The list order of two Washington student parents who file apart doesn't change who claims.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 34, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 34, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 536
+
+# Case 91's household as a married couple with separate returns and no parent
+# ids. SNAP = 536 two-person maximum.
+- name: Case 93, In June 2025 the married Washington student parent without a job claims when they file separate returns.
+  period: 2025
+  input:
+    people:
+      person1: {age: 34, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {age: 34, is_full_time_college_student: true}
+      person3: {age: 3}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 536
+
+# The first student lists a partner's child, whose parent ids name the second
+# student and someone who isn't in the home. So the second student is exempt as a
+# single parent, and the first has no claim for the child, as in Case 82.
+# SNAP = 536 two-person maximum.
+- name: Case 94, In June 2025 a Washington full-time single parent is exempt when a partner's return lists the child.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 34, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {person_id: 2, age: 34, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 536
+
+# The first parent has an eight-year-old whose other parent lives elsewhere, so
+# the single-parent exemption applies and uses up no claim. The second parent has
+# Kansas's one claim, for the three-year-old whom they share.
+# No income, so SNAP = 975 four-person maximum. If the first parent gives the
+# care of both children, the second has no exemption, and the 768 three-person
+# maximum is right. Who gives the care isn't an input.
+- name: Case 95, In June 2025 a Kansas student claims for a child shared with the full-time single parent of another child.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+      person4: {person_id: 4, age: 8, parent_1_id: 1, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3, person4]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# Georgia's manual says "Only one parent in the AU can claim the status of a
+# caretaker responsible for a dependent child" (section 3245). Where parent ids
+# show a child's only parent, the model reads that as a limit on parents who
+# share a child, and follows 7 CFR 273.5(b)(10). The conflict is in
+# source_conflicts.
+# No income, so SNAP = 975 four-person maximum.
+- name: Case 96, In June 2025 two Georgia single student parents who each have a young child are both eligible.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# The single-parent exemption covers a child under 12, and an 11-year-old
+# counts. No income, so SNAP = 975 four-person maximum.
+- name: Case 97, In June 2025 an Illinois single student parent of an 11-year-old is eligible next to a parent of a young child.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 34, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 5, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 11, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: IL}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# Case 97's household with a 12-year-old. The second parent has no exemption.
+# No income, so SNAP = 768 three-person maximum.
+- name: Case 98, In June 2025 an Illinois single student parent of a 12-year-old is not eligible.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 34, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 5, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 12, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: IL}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false, false]
+    snap_unit_size:
+      2025-06: 3
+    snap:
+      2025-06: 768
+
+# Case 86's household without parent ids. It can also be an unmarried couple
+# whose returns list one child each, as in Case 89, and Kentucky allows them one
+# claim. Their incomes are equal, so the first parent listed takes it.
+# No income, so SNAP = 785 three-person maximum.
+- name: Case 99, In July 2026 two Kentucky student parents who file apart share one claim without parent ids.
+  period: 2026
+  input:
+    people:
+      person1: {age: 30, is_full_time_college_student: true}
+      person2: {age: 32, is_full_time_college_student: true}
+      person3: {age: 4}
+      person4: {age: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, true, false, false]
+    snap_unit_size:
+      2026-07: 3
+    snap:
+      2026-07: 785
+
+# Case 86's household with one id for each child. An id left at 0 means unknown,
+# so the other student can still be the child's second parent.
+# No income, so SNAP = 785 three-person maximum.
+- name: Case 100, In July 2026 two Kentucky student parents share one claim when each child has only one parent id.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1}
+      person4: {person_id: 4, age: 2, parent_1_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, true, false, false]
+    snap_unit_size:
+      2026-07: 3
+    snap:
+      2026-07: 785
+
+# Each child's other parent lives elsewhere, but the two students are married and
+# file separate returns. A stepparent counts as a parent (7 CFR
+# 273.5(b)(10)(i)), so neither is a single parent.
+# No income, so SNAP = 785 three-person maximum.
+- name: Case 101, In July 2026 one of two married Kentucky student parents who each have an own child can claim.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, true, false, false]
+    snap_unit_size:
+      2026-07: 3
+    snap:
+      2026-07: 785
+
+# Each student is the only parent in the home of a young child. The first is
+# exempt as a single parent and uses up no claim. The two part-time students both
+# need Kentucky's one under-six claim. Who takes it isn't an input. Their incomes
+# are equal, so the first of the two listed does.
+# No income, so SNAP = 1,183 five-person maximum.
+- name: Case 102, In July 2026 a full-time and the first of two part-time Kentucky single parents are eligible.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 34, is_part_time_college_student: true}
+      person4: {person_id: 4, age: 4, parent_1_id: 1, parent_2_id: 7}
+      person5: {person_id: 5, age: 2, parent_1_id: 2, parent_2_id: 8}
+      person6: {person_id: 6, age: 3, parent_1_id: 3, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5, person6]}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person5]}
+      tax_unit3: {members: [person3, person6]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5, person6], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5, person6], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, true, false, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, false, true, false, false, false]
+    snap_unit_size:
+      2026-07: 5
+    snap:
+      2026-07: 1_183
+
+# Case 86's household with a third child, one of whose parents is unknown. Each
+# student is still another child's only parent in the home, so both are exempt.
+# No income, so SNAP = 1,183 five-person maximum.
+- name: Case 103, In July 2026 two Kentucky single student parents are both eligible when one more child has an unknown parent.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 9}
+      person5: {person_id: 5, age: 3, parent_1_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, true, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, false, false, false, false]
+    snap_unit_size:
+      2026-07: 5
+    snap:
+      2026-07: 1_183
+
+# The third student is the four-year-old's only parent in the home, so the
+# single-parent exemption applies, whatever the list order. Which of the
+# two-year-old's parents gives the care isn't an input. Their incomes are equal,
+# so the first one listed takes Illinois's one claim.
+# No income, so SNAP = 975 four-person maximum.
+- name: Case 104, In June 2025 an Illinois full-time single parent is exempt beside a couple with one claim.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 34, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 2, parent_1_id: 1, parent_2_id: 2}
+      person5: {person_id: 5, age: 4, parent_1_id: 3, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+      marital_unit4: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person4]}
+      tax_unit2: {members: [person3, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: IL}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# The first student studies part-time, so the seven-year-old gives an exemption
+# only if adequate child care isn't available (7 CFR 273.5(b)(9)). That is not an
+# input. The second student is the four-year-old's parent and takes the claim.
+# No income, so SNAP = 768 three-person maximum.
+- name: Case 105, In June 2025 a Kansas student parent of a four-year-old claims beside a part-time student parent of a seven-year-old listed first.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_part_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 7, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 4, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false]
+    snap_unit_size:
+      2025-06: 3
+    snap:
+      2025-06: 768
+
+# The three-year-old's only parent in the home isn't a student and needs no claim.
+# The brothers' incomes are equal, so the first one listed claims.
+# No income, so SNAP = 768 three-person maximum.
+- name: Case 106, In June 2025 the first of two Kansas student brothers listed claims their sister's child.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 24, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 26, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 29}
+      person4: {person_id: 4, age: 3, parent_1_id: 3, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false, false]
+    snap_unit_size:
+      2025-06: 3
+    snap:
+      2025-06: 768
+
+# Kansas allows one claim for each child under six. With two such children, their
+# only parent and the relative each have one.
+# No income, so SNAP = 975 four-person maximum.
+- name: Case 107, In June 2025 a Kansas student relative keeps the claim that a parent of two young children leaves.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 26, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 29, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 2, parent_2_id: 9}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# Utah's exemption for the care of a child under six "is not limited to parents
+# of the child but applies to all adult students in the household" (section 257),
+# one student for each child. The aunt has no job, and the mother studies
+# part-time. Who gives the care isn't an input. The parent ids name the mother,
+# so she comes first for the child. The aunt has no claim.
+# SNAP = 536 two-person maximum - 407 = 129, with the mother's wages as in Case
+# 78. If the aunt gives the care and claims, 536 is right.
+- name: Case 108, In June 2025 a Utah part-time student mother has the claim beside a student aunt listed first.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 24, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person3: {person_id: 3, age: 3, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: UT}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 129
+
+# Case 108's household with a full-time student mother. She is exempt as a single
+# parent (7 CFR 273.5(b)(10)), whatever the list order. Utah exempts one student
+# for each child under six, so the aunt has no claim for the child.
+# SNAP = 536 two-person maximum - 407 = 129, with the mother's wages as in Case
+# 78. If the aunt is the one who is responsible for the child, only the aunt is
+# exempt, and 536 is right. The model has no input for that.
+- name: Case 109, In June 2025 a Utah full-time student mother is exempt beside a student aunt listed first.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 24, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person3: {person_id: 3, age: 3, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: UT}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 129
+
+# The second student is the four-year-old's only parent in the home and is exempt
+# as a single parent. The first student's child is 12, too old for an exemption.
+# In Kansas only one person can claim the responsibility for a child (KEESM
+# 2531), so the first student has no claim for the four-year-old.
+# SNAP = 768 three-person maximum. If the first student is the one who is
+# responsible for the four-year-old, 768 - 407 = 361 is right, with the wages of
+# Case 78.
+- name: Case 110, In June 2025 a Kansas student parent of a 12-year-old has no claim beside the single parent of a four-year-old.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 34, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 12, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 4, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false]
+    snap_unit_size:
+      2025-06: 3
+    snap:
+      2025-06: 768
+
+# Each student is a child's only parent in the home. The first studies full-time
+# and is exempt as a single parent of the seven-year-old. The second studies
+# part-time and takes Utah's one under-six claim, for an own child.
+# No income, so SNAP = 975 four-person maximum. If the first student gave the
+# care of both children, the second would have no exemption, and the 768
+# three-person maximum would be right. The ids don't show that.
+- name: Case 111, In June 2025 a Utah part-time student parent claims for an own three-year-old beside a full-time single parent.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 28, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 7, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 3, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: UT}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# The second student is the two-year-old's only parent in the home and is exempt
+# as a single parent, whatever the list order. The married couple has no claim for
+# that child (KEESM 2531). Their own child is eight, which gives an exemption only
+# if adequate child care isn't available, and that is not an input. So neither of
+# the couple is eligible, and their wages don't count (7 CFR 273.11(d)).
+# SNAP = 808 three-person maximum.
+- name: Case 112, In January 2027 a Kansas full-time single parent is exempt beside a student couple with an eight-year-old.
+  period: 2027
+  input:
+    people:
+      person1: {person_id: 1, age: 41, is_part_time_college_student: true, employment_income_before_lsr: 21_660, weekly_hours_worked_before_lsr: 19}
+      person2: {person_id: 2, age: 45, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 41, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 8, parent_1_id: 1, parent_2_id: 3}
+      person5: {person_id: 5, age: 2, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1, person3]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person4]}
+      marital_unit4: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1, person3, person4]}
+      tax_unit2: {members: [person2, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2027-01: [false, true, false, false, false]
+    is_snap_ineligible_student:
+      2027-01: [true, false, true, false, false]
+    snap_unit_size:
+      2027-01: 3
+    snap:
+      2027-01: 808
+
+# The third student is the three-year-old's only parent in the home and is exempt
+# as a single parent, whatever the list order. That uses up no claim, so the
+# married couple keeps Kentucky's one claim for their own two-year-old. "The
+# parents must decide who has primary responsibility" (MS 2300, item 4), and the
+# model gives the claim to the one with the lower income. The other parent's wages
+# don't count (7 CFR 273.11(d)).
+# SNAP = 1,023 four-person maximum.
+- name: Case 113, In January 2027 a Kentucky full-time single parent listed last is exempt beside a student couple with one claim.
+  period: 2027
+  input:
+    people:
+      person1: {person_id: 1, age: 38, is_full_time_college_student: true, employment_income_before_lsr: 15_360, weekly_hours_worked_before_lsr: 18}
+      person2: {person_id: 2, age: 39, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 23, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 2, parent_1_id: 1, parent_2_id: 2}
+      person5: {person_id: 5, age: 3, parent_1_id: 3, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+      marital_unit4: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person4]}
+      tax_unit2: {members: [person3, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2027-01: [false, true, true, false, false]
+    is_snap_ineligible_student:
+      2027-01: [true, false, false, false, false]
+    snap_unit_size:
+      2027-01: 4
+    snap:
+      2027-01: 1_023
+
+# The first student is exempt as a single parent and uses up no claim. The second
+# studies part-time and has Kentucky's one claim, for a child of their own. The
+# third has no child and no exemption.
+# No income, so SNAP = 994 four-person maximum.
+- name: Case 114, In July 2026 a Kentucky part-time single parent claims for a child of their own beside a full-time single parent and a relative.
+  period: 2026
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 24, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 4, parent_1_id: 1, parent_2_id: 8}
+      person5: {person_id: 5, age: 2, parent_1_id: 2, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person5]}
+      tax_unit3: {members: [person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KY}
+  output:
+    meets_snap_parent_exception:
+      2026-07: [true, true, false, false, false]
+    is_snap_ineligible_student:
+      2026-07: [false, false, true, false, false]
+    snap_unit_size:
+      2026-07: 4
+    snap:
+      2026-07: 994
+
+# The first student is exempt as a single parent. The eight-year-old has one
+# parent id, so the second student can be a single parent too. Both are then
+# exempt, as in a state without a limit.
+# No income, so SNAP = 975 four-person maximum. If the eight-year-old's other
+# parent lives in the home, the second student has no exemption, and the 768
+# three-person maximum is right. The other parent's id would show that.
+- name: Case 115, In June 2025 a Kansas student whose eight-year-old has an unknown parent is exempt beside a full-time single parent.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 32, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 8}
+      person4: {person_id: 4, age: 8, parent_1_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# The single-parent exemption covers a child under 12 and needs no child under six
+# in the home. It doesn't depend on a state's limit either: Kansas has one, and
+# Pennsylvania's manual states none. The relative has no exemption.
+# No income, so SNAP = 536 two-person maximum.
+- name: Case 116, In June 2025 a full-time single parent of an eight-year-old is exempt beside a relative in Kansas and in Pennsylvania.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 24, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 8, parent_1_id: 2, parent_2_id: 8}
+      person4: {person_id: 4, age: 24, is_full_time_college_student: true}
+      person5: {person_id: 5, age: 30, is_full_time_college_student: true}
+      person6: {person_id: 6, age: 8, parent_1_id: 5, parent_2_id: 9}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+      tax_unit3: {members: [person4]}
+      tax_unit4: {members: [person5, person6]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: KS}
+      household2: {members: [person4, person5, person6], state_code: PA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, true, false, false]
+    snap_unit_size:
+      2025-06: [2, 2]
+    snap:
+      2025-06: [536, 536]
+
+# The third student is exempt as a single parent and uses up no claim. The second
+# is the two-year-old's only parent in the home and studies part-time, so she
+# needs Kansas's one claim for that child. The relative listed first has no child,
+# so the claim goes to the mother.
+# Earned income less the 20% deduction = 23,400 / 12 x 0.8 = 1,560; standard
+# deduction (four people) 217; no shelter costs. Net = 1,560 - 217 = 1,343;
+# contribution = 0.3 x 1,343 = 402.90, rounded up to 403.
+# SNAP = 975 four-person maximum - 403 = 572.
+- name: Case 117, In June 2025 a Kansas part-time student mother keeps the claim for her own child beside a relative and a full-time single parent.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person3: {person_id: 3, age: 31, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 91}
+      person5: {person_id: 5, age: 4, parent_1_id: 3, parent_2_id: 92}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person4]}
+      tax_unit3: {members: [person3, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 572
+
+# The third student is exempt as a single parent. The first student's child of
+# eight has one parent id, so this student can be a single parent too and uses up
+# no claim, as in Case 115. The part-time mother has the claim for her own child
+# of two.
+# Earned income less the 20% deduction = 1,560, as in Case 117; standard deduction
+# (six people) 291. Net = 1,560 - 291 = 1,269; contribution = 0.3 x 1,269 =
+# 380.70, rounded up to 381.
+# SNAP = 1,390 six-person maximum - 381 = 1,009.
+- name: Case 118, In June 2025 three Kansas student parents are exempt when one child has an unknown parent.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person3: {person_id: 3, age: 31, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 8, parent_1_id: 1}
+      person5: {person_id: 5, age: 2, parent_1_id: 2, parent_2_id: 91}
+      person6: {person_id: 6, age: 4, parent_1_id: 3, parent_2_id: 92}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5, person6]}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2, person5]}
+      tax_unit3: {members: [person3, person6]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5, person6], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5, person6], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, true, false, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false, false, false]
+    snap_unit_size:
+      2025-06: 6
+    snap:
+      2025-06: 1_009
+
+# Case 117's household in Texas, whose limit also allows one claim for each child.
+# Earned income less the 20% deduction = 1,560; standard deduction (four people)
+# 229. Net = 1,560 - 229 = 1,331; contribution = 0.3 x 1,331 = 399.30, rounded up
+# to 400.
+# SNAP = 1,023 four-person maximum - 400 = 623.
+- name: Case 119, In January 2027 a Texas part-time student mother keeps the claim for her own child beside a relative and a full-time single parent.
+  period: 2027
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person3: {person_id: 3, age: 31, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 91}
+      person5: {person_id: 5, age: 4, parent_1_id: 3, parent_2_id: 92}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person4]}
+      tax_unit3: {members: [person3, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: TX}
+  output:
+    meets_snap_parent_exception:
+      2027-01: [false, true, true, false, false]
+    is_snap_ineligible_student:
+      2027-01: [true, false, false, false, false]
+    snap_unit_size:
+      2027-01: 4
+    snap:
+      2027-01: 623
+
+# Two unmarried parents share a child, and both have wages. The one who earns
+# 7,800 a year claims, listed second in the first household and first in the
+# second.
+# Earned income less the 20% deduction = 7,800 / 12 x 0.8 = 520; standard
+# deduction (one to three people) 204; no shelter costs. Net = 520 - 204 = 316;
+# contribution = 0.3 x 316 = 94.80, rounded up to 95.
+# SNAP = 536 two-person maximum - 95 = 441.
+- name: Case 120, In June 2025 the Kansas student parent with the lower wages claims in either list order.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true, employment_income_before_lsr: 15_600, weekly_hours_worked_before_lsr: 19}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+      person4: {person_id: 4, age: 29, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person5: {person_id: 5, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 15_600, weekly_hours_worked_before_lsr: 19}
+      person6: {person_id: 6, age: 3, parent_1_id: 4, parent_2_id: 5}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person4, person6]}
+      tax_unit4: {members: [person5]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: KS}
+      household2: {members: [person4, person5, person6], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false, true, false]
+    snap_unit_size:
+      2025-06: [2, 2]
+    snap:
+      2025-06: [441, 441]
+
+# Both parents earn 7,800 a year, so the list order decides. SNAP = 536 two-person
+# maximum - 95 = 441, as in Case 120.
+- name: Case 121, In June 2025 the first Kansas student parent listed claims when both have the same wages.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 441
+
+# KEESM 2531 gives priority to the main caregiver. With alimony alone
+# the first parent works zero hours against ten. Net = 1,000 - 204 = 796.
+# SNAP = 536 - ceil(796 x 0.3) = 297. Self-employment without hours
+# leaves care unknown. After Kansas's 25% costs (KEESM 7122.1), 1,000
+# x 0.75 x 0.8 = 600 exceeds 650 x 0.8 = 520, so the wage earner claims.
+# SNAP = 536 - ceil((520 - 204) x 0.3) = 441.
+- name: Case 122, In June 2025 Kansas distinguishes no job from self-employment with unknown hours.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true, alimony_income: 12_000}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+      person4: {person_id: 4, age: 29, is_full_time_college_student: true, self_employment_income_before_lsr: 12_000}
+      person5: {person_id: 5, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person6: {person_id: 6, age: 3, parent_1_id: 4, parent_2_id: 5}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person4, person6]}
+      tax_unit4: {members: [person5]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: KS}
+      household2: {members: [person4, person5, person6], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false, false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false, true, false, false]
+    snap_unit_size:
+      2025-06: [2, 2]
+    snap:
+      2025-06: [297, 441]
+
+# One parent has an eight-year-old whose other parent lives elsewhere and is exempt
+# as a single parent, which uses up no claim. The other parent has Georgia's one
+# claim, for the three-year-old whom they share, listed second in the first
+# household and first in the second.
+# No income, so SNAP = 975 four-person maximum.
+- name: Case 123, In June 2025 a Georgia student claims for a child shared with the full-time single parent of another child, in either list order.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+      person4: {person_id: 4, age: 8, parent_1_id: 1, parent_2_id: 91}
+      person5: {person_id: 5, age: 29, is_full_time_college_student: true}
+      person6: {person_id: 6, age: 30, is_full_time_college_student: true}
+      person7: {person_id: 7, age: 3, parent_1_id: 5, parent_2_id: 6}
+      person8: {person_id: 8, age: 8, parent_1_id: 6, parent_2_id: 92}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+      marital_unit7: {members: [person7]}
+      marital_unit8: {members: [person8]}
+    families:
+      family1: {members: [person1, person2, person3, person4]}
+      family2: {members: [person5, person6, person7, person8]}
+    tax_units:
+      tax_unit1: {members: [person1, person3, person4]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person5, person7]}
+      tax_unit4: {members: [person6, person8]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3, person4], tanf: 0}
+      spm_unit2: {members: [person5, person6, person7, person8], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: GA}
+      household2: {members: [person5, person6, person7, person8], state_code: GA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false, true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false, false, false, false, false]
+    snap_unit_size:
+      2025-06: [4, 4]
+    snap:
+      2025-06: [975, 975]
+
+# Kansas allows one claim for each child under six. The second student is the only
+# parent in the home of the two-year-old, and shares the four-year-old with the
+# third. So the second claims the two-year-old and the third the four-year-old,
+# although the third has the highest income. The relative listed first has no claim.
+# Earned income less the 20% deduction = 520, as in Case 120; standard deduction
+# (four people) 217. Net = 520 - 217 = 303; contribution = 0.3 x 303 = 90.90,
+# rounded up to 91.
+# SNAP = 975 four-person maximum - 91 = 884.
+- name: Case 124, In June 2025 two Kansas student parents each claim a young child when one of the two children is shared.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 31, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person4: {person_id: 4, age: 4, parent_1_id: 2, parent_2_id: 3}
+      person5: {person_id: 5, age: 2, parent_1_id: 2, parent_2_id: 91}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person4, person5]}
+      tax_unit3: {members: [person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 884
+
+# The mother is exempt as a single parent. Utah: "If there is more than one
+# dependent child, one student will be exempt for each dependent under age six",
+# and this "is not limited to parents of the child but applies to all adult
+# students in the household" (section 257). So the second child gives the aunt a
+# claim.
+# No income, so SNAP = 975 four-person maximum.
+- name: Case 125, In June 2025 a Utah student aunt claims the second young child of a full-time single parent.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 2, parent_2_id: 91}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 91}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: UT}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# The two students are married and file separate returns. Each has a child from
+# before, whose other parent lives elsewhere. A stepparent counts as a parent (7
+# CFR 273.5(b)(10)(i)), so both are parents of the three-year-old, and the second
+# earns less and claims. The eight-year-old gives no claim.
+# The first parent's wages don't count (7 CFR 273.11(d)).
+# SNAP = 768 three-person maximum.
+- name: Case 126, In June 2025 a Kansas stepparent with the lower income claims for a spouse's young child.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 91}
+      person4: {person_id: 4, age: 8, parent_1_id: 2, parent_2_id: 92}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false]
+    snap_unit_size:
+      2025-06: 3
+    snap:
+      2025-06: 768
+
+# The second student is the two-year-old's only parent in the home and has Kansas's
+# one claim. The first studies full-time, and the eight-year-old has one parent
+# id, so this student can be a single parent too. Both are then exempt, as in Case
+# 115.
+# No income, so SNAP = 975 four-person maximum. If the eight-year-old's other
+# parent lives in the home, the first student has no exemption, and the 768
+# three-person maximum is right. The other parent's id would show that.
+- name: Case 127, In June 2025 a Kansas student whose eight-year-old has an unknown parent is exempt beside a part-time single parent.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_part_time_college_student: true}
+      person3: {person_id: 3, age: 8, parent_1_id: 1}
+      person4: {person_id: 4, age: 2, parent_1_id: 2, parent_2_id: 91}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# Without parent ids, the entries don't show whether the two are a couple or a
+# single parent and a relative. So the first one listed takes Washington's one
+# claim, here the student with wages. Parent ids settle it: with ids for both, the
+# student without a job claims, as in Case 91.
+# SNAP = 536 two-person maximum - 407 = 129, with the wages of Case 78.
+- name: Case 128, In June 2025 the first of two unmarried Washington students listed claims without parent ids, whatever the wages.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 129
+
+# The mother is exempt as a single parent. Georgia asks that "the student is the
+# parent of the minor child", or has parental control "when no parent is present"
+# (section 3245). So the second young child gives the relative no claim. In the
+# second household, the relative earns 23,400 a year, which doesn't count (7 CFR
+# 273.11(d)). In Utah, the relative has a claim (Case 125).
+# No other income, so SNAP = 768 three-person maximum.
+- name: Case 129, In June 2025 a Georgia student relative has no claim for a child whose parent lives in the home.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 4, parent_1_id: 1, parent_2_id: 91}
+      person4: {person_id: 4, age: 2, parent_1_id: 1, parent_2_id: 91}
+      person5: {person_id: 5, age: 29, is_full_time_college_student: true}
+      person6: {person_id: 6, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person7: {person_id: 7, age: 4, parent_1_id: 5, parent_2_id: 92}
+      person8: {person_id: 8, age: 2, parent_1_id: 5, parent_2_id: 92}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+      marital_unit7: {members: [person7]}
+      marital_unit8: {members: [person8]}
+    families:
+      family1: {members: [person1, person2, person3, person4]}
+      family2: {members: [person5, person6, person7, person8]}
+    tax_units:
+      tax_unit1: {members: [person1, person3, person4]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person5, person7, person8]}
+      tax_unit4: {members: [person6]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3, person4], tanf: 0}
+      spm_unit2: {members: [person5, person6, person7, person8], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: GA}
+      household2: {members: [person5, person6, person7, person8], state_code: GA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false, false, true, false, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false, false, false, true, false, false]
+    snap_unit_size:
+      2025-06: [3, 3]
+    snap:
+      2025-06: [768, 768]
+
+# Under KEESM 2531 the parent with only alimony is the assumed main
+# caregiver (zero hours against 19), in both orders. The four-person
+# unit has net income of 34,200 / 12 - 217 = 2,633, above 2,600, so
+# SNAP is zero. The wage earner would give 975 - ceil(0.3 x
+# (34,320 / 12 x 0.8 - 217)) = 353.
+- name: Case 130, In June 2025 Kansas gives the claim to the parent with only alimony in either list order.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true, employment_income_before_lsr: 34_320, weekly_hours_worked_before_lsr: 19}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, alimony_income: 34_200}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+      person4: {person_id: 4, age: 8, parent_1_id: 1, parent_2_id: 2}
+      person5: {person_id: 5, age: 9, parent_1_id: 1, parent_2_id: 2}
+      person6: {person_id: 6, age: 29, is_full_time_college_student: true, alimony_income: 34_200}
+      person7: {person_id: 7, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 34_320, weekly_hours_worked_before_lsr: 19}
+      person8: {person_id: 8, age: 3, parent_1_id: 6, parent_2_id: 7}
+      person9: {person_id: 9, age: 8, parent_1_id: 6, parent_2_id: 7}
+      person10: {person_id: 10, age: 9, parent_1_id: 6, parent_2_id: 7}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+      marital_unit7: {members: [person7]}
+      marital_unit8: {members: [person8]}
+      marital_unit9: {members: [person9]}
+      marital_unit10: {members: [person10]}
+    families:
+      family1: {members: [person1, person2, person3, person4, person5]}
+      family2: {members: [person6, person7, person8, person9, person10]}
+    tax_units:
+      tax_unit1: {members: [person1, person3, person4, person5]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person6, person8, person9, person10]}
+      tax_unit4: {members: [person7]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3, person4, person5], tanf: 0}
+      spm_unit2: {members: [person6, person7, person8, person9, person10], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3, person4, person5], state_code: KS}
+      household2: {members: [person6, person7, person8, person9, person10], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, false, false, true, false, false, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false, false, false, true, false, false, false]
+    snap_unit_size:
+      2025-06: [4, 4]
+    snap:
+      2025-06: [0, 0]
+
+# Case 128's household, and the first student's own parents have ids. These don't
+# show who the three-year-old's parents are, so the list order still decides.
+# SNAP = 536 two-person maximum - 407 = 129, as in Case 128.
+- name: Case 131, In June 2025 the first of two unmarried Washington students listed claims when only that student's own parents have ids.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, parent_1_id: 95, parent_2_id: 96, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: WA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 129
+
+# The couple's joint return lists the child, who has no parent ids. The two spouses
+# change places by income: the second earns 7,200 a year, less than the first. The
+# relative is listed last and has no claim, although this student has no income.
+# Earned income less the 20% deduction = 7,200 / 12 x 0.8 = 480; standard deduction
+# (one to three people) 204. Net = 480 - 204 = 276; contribution = 0.3 x 276 =
+# 82.80, rounded up to 83.
+# SNAP = 536 two-person maximum - 83 = 453. If the child is the relative's, 536 is
+# right. Parent ids would show that.
+- name: Case 132, In June 2025 the Kansas spouse with the lower wages claims before a relative when the child has no parent ids.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_200, weekly_hours_worked_before_lsr: 10}
+      person3: {person_id: 3, age: 31, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 3}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person4]}
+      tax_unit2: {members: [person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, true, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 453
+
+# Three students need a claim, and two children are under six. The first two share
+# the three-year-old, so one of them goes without: the one who earns 7,800 a year.
+# The third is the two-year-old's only parent in the home and claims, although this
+# student has the highest income of the three.
+# Earned income less the 20% deduction = 23,400 / 12 x 0.8 = 1,560; standard
+# deduction (four people) 217. Net = 1,560 - 217 = 1,343; contribution = 0.3 x
+# 1,343 = 402.90, rounded up to 403.
+# SNAP = 975 four-person maximum - 403 = 572.
+- name: Case 133, In June 2025 a Kansas couple's parent without a job and a part-time single parent each claim an own child.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person3: {person_id: 3, age: 31, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person4: {person_id: 4, age: 3, parent_1_id: 1, parent_2_id: 2}
+      person5: {person_id: 5, age: 2, parent_1_id: 3, parent_2_id: 91}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+    families:
+      family: {members: [person1, person2, person3, person4, person5]}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3, person5]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4, person5], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4, person5], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 572
+
+# The mother is exempt as a single parent of the eight-year-old, a child under 12.
+# So the three-year-old is left and gives the aunt a claim, as in Case 125.
+# No income, so SNAP = 975 four-person maximum.
+- name: Case 134, In June 2025 a Utah student aunt claims a full-time single parent's only young child when an older child exempts the parent.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 8, parent_1_id: 2, parent_2_id: 91}
+      person4: {person_id: 4, age: 3, parent_1_id: 2, parent_2_id: 91}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3, person4]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3, person4], state_code: UT}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: 4
+    snap:
+      2025-06: 975
+
+# The first parent earns 7,800.12 / 12 = 650.01 a month and the second 7,800 / 12 =
+# 650. The model compares incomes in cents, so the second claims. In Case 121 both
+# earn 650, and the first claims.
+# SNAP = 536 two-person maximum - 95 = 441, as in Case 120.
+- name: Case 135, In June 2025 a Kansas student parent whose wages are one cent a month lower claims, although listed second.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true, employment_income_before_lsr: 7_800.12, weekly_hours_worked_before_lsr: 10}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1, person3]}
+      tax_unit2: {members: [person2]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 441
+
+# The first parent's self-employment income is 12,000 / 12 = 1,000 a month. Kansas
+# takes off "a standard income producing cost deduction of 25%" (KEESM 7122.1), and
+# SNAP takes 20% off the rest: 750 x 0.8 = 600. The second parent earns 9,360 / 12 =
+# 780 a month, of which 780 x 0.8 = 624 count. So the first has the lower income and
+# claims.
+# Standard deduction (one to three people) 204. Net = 600 - 204 = 396; contribution
+# = 0.3 x 396 = 118.80, rounded up to 119.
+# SNAP = 536 two-person maximum - 119 = 417.
+- name: Case 136, In June 2025 a Kansas self-employed student parent claims beside one with less income before costs.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: true, self_employment_income_before_lsr: 12_000}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person3: {person_id: 3, age: 3, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+    families:
+      family: {members: [person1, person2, person3]}
+    tax_units:
+      tax_unit1: {members: [person1]}
+      tax_unit2: {members: [person2, person3]}
+    spm_units:
+      spm_unit: {members: [person1, person2, person3], tanf: 0}
+    households:
+      household: {members: [person1, person2, person3], state_code: KS}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, true, false]
+    snap_unit_size:
+      2025-06: 2
+    snap:
+      2025-06: 417
+
+# The mother of the three-year-old isn't a student and needs no claim. In the first
+# household, this child's second parent is unknown and can be one of the two
+# students. So the first of them listed takes Georgia's one claim. In the second
+# household, the ids show that the other parent lives elsewhere, and neither student
+# is the child's parent. So neither has a claim (section 3245, as in Case 129). In
+# the third household, the student's own child is eight and has one parent id. This
+# full-time student can be a single parent and keeps the claim.
+# Earned income less the 20% deduction = 7,800 / 12 x 0.8 = 520; standard deduction
+# (one to three people) 204. Net = 520 - 204 = 316; contribution = 0.3 x 316 =
+# 94.80, rounded up to 95.
+# SNAP = 768 three-person maximum - 95 = 673, 536 two-person maximum, and 975
+# four-person maximum. If neither student is the child's parent, 536 is right in the
+# first household too. If the eight-year-old's other parent lives in the home, 768 is
+# right in the third. The second parent ids would show that.
+- name: Case 137, In June 2025 the first other Georgia student listed claims beside a parent only if a child's second parent is unknown.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 29, is_full_time_college_student: false}
+      person2: {person_id: 2, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person3: {person_id: 3, age: 31, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 3, parent_1_id: 1}
+      person5: {person_id: 5, age: 29, is_full_time_college_student: false}
+      person6: {person_id: 6, age: 30, is_full_time_college_student: true, employment_income_before_lsr: 7_800, weekly_hours_worked_before_lsr: 10}
+      person7: {person_id: 7, age: 31, is_full_time_college_student: true}
+      person8: {person_id: 8, age: 3, parent_1_id: 5, parent_2_id: 92}
+      person9: {person_id: 9, age: 29, is_full_time_college_student: false}
+      person10: {person_id: 10, age: 30, is_full_time_college_student: true}
+      person11: {person_id: 11, age: 3, parent_1_id: 9, parent_2_id: 93}
+      person12: {person_id: 12, age: 8, parent_1_id: 10}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+      marital_unit7: {members: [person7]}
+      marital_unit8: {members: [person8]}
+      marital_unit9: {members: [person9]}
+      marital_unit10: {members: [person10]}
+      marital_unit11: {members: [person11]}
+      marital_unit12: {members: [person12]}
+    families:
+      family1: {members: [person1, person2, person3, person4]}
+      family2: {members: [person5, person6, person7, person8]}
+      family3: {members: [person9, person10, person11, person12]}
+    tax_units:
+      tax_unit1: {members: [person1, person4]}
+      tax_unit2: {members: [person2]}
+      tax_unit3: {members: [person3]}
+      tax_unit4: {members: [person5, person8]}
+      tax_unit5: {members: [person6]}
+      tax_unit6: {members: [person7]}
+      tax_unit7: {members: [person9, person11]}
+      tax_unit8: {members: [person10, person12]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3, person4], tanf: 0}
+      spm_unit2: {members: [person5, person6, person7, person8], tanf: 0}
+      spm_unit3: {members: [person9, person10, person11, person12], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: GA}
+      household2: {members: [person5, person6, person7, person8], state_code: GA}
+      household3: {members: [person9, person10, person11, person12], state_code: GA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, false, true, false, false, false, false, true, false, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, true, false, false, true, true, false, false, false, false, false]
+    snap_unit_size:
+      2025-06: [3, 2, 4]
+    snap:
+      2025-06: [673, 536, 975]
+
+# The mother works and isn't a student, so she needs no claim, and the father takes
+# Georgia's one claim. In the second household he is listed after the child, as the
+# last person of all.
+# Earned income less the 20% deduction = 23,400 / 12 x 0.8 = 1,560; standard
+# deduction (one to three people) 204; no shelter costs. Net = 1,560 - 204 = 1,356;
+# contribution = 0.3 x 1,356 = 406.80, rounded up to 407.
+# SNAP = 768 three-person maximum - 407 = 361.
+- name: Case 138, In June 2025 a Georgia father who studies has the claim, although he is the last person listed.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 30}
+      person2: {person_id: 2, age: 31, is_full_time_college_student: true}
+      person3: {person_id: 3, age: 3}
+      person4: {person_id: 4, age: 30, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 30}
+      person5: {person_id: 5, age: 3}
+      person6: {person_id: 6, age: 31, is_full_time_college_student: true}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4, person6]}
+      marital_unit4: {members: [person5]}
+    families:
+      family1: {members: [person1, person2, person3]}
+      family2: {members: [person4, person5, person6]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: GA}
+      household2: {members: [person4, person5, person6], state_code: GA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, true, false, false, false, true]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false, false, false]
+    snap_unit_size:
+      2025-06: [3, 3]
+    snap:
+      2025-06: [361, 361]
+
+# The mother of the three-year-old works and isn't a student. Both ids of her child are
+# known. The eight-year-old is on the student's own return and has no parent ids. So
+# this student can be a single parent and keeps the claim, as with one id (Case 137).
+# Standard deduction (four people) 217. Net = 1,560 (Case 138) - 217 = 1,343;
+# contribution = 0.3 x 1,343 = 402.90, rounded up to 403.
+# SNAP = 975 four-person maximum - 403 = 572. If the mother is the eight-year-old's
+# parent too, 361 is right. The eight-year-old's parent ids would show that.
+- name: Case 139, In June 2025 a Georgia full-time student with an eight-year-old keeps the claim when that child has no parent ids.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 30}
+      person2: {person_id: 2, age: 3, parent_1_id: 1, parent_2_id: 91}
+      person3: {person_id: 3, age: 31, is_full_time_college_student: true}
+      person4: {person_id: 4, age: 8}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+    families:
+      family1: {members: [person1, person2, person3, person4]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3, person4], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: GA}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, false, true, false]
+    is_snap_ineligible_student:
+      2025-06: [false, false, false, false]
+    snap_unit_size:
+      2025-06: [4]
+    snap:
+      2025-06: [572]
+
+# Indiana allows one claim. The two-year-old has no parent ids, and the ids of the
+# three-year-old name the student without a job. A parent whom an id names comes
+# first, so this student claims in both list orders. The other student is outside
+# the unit, and the wages don't count (7 CFR 273.11(d)).
+# The unit is the claiming student and the two children, who have no income. Net = 0.
+# SNAP = 768 three-person maximum - 0 = 768. If the student with wages claimed, it
+# would be 768 - 407 = 361 (Case 138).
+- name: Case 140, In June 2025 an Indiana parent whom an id names claims before a student whose child has no parent ids, in either list order.
+  period: 2025
+  input:
+    people:
+      person1: {person_id: 1, age: 30, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person2: {person_id: 2, age: 2}
+      person3: {person_id: 3, age: 29, is_part_time_college_student: true}
+      person4: {person_id: 4, age: 3, parent_1_id: 3, parent_2_id: 91}
+      person5: {person_id: 5, age: 29, is_part_time_college_student: true}
+      person6: {person_id: 6, age: 3, parent_1_id: 5, parent_2_id: 92}
+      person7: {person_id: 7, age: 30, is_part_time_college_student: true, employment_income_before_lsr: 23_400, weekly_hours_worked_before_lsr: 15}
+      person8: {person_id: 8, age: 2}
+    marital_units:
+      marital_unit1: {members: [person1]}
+      marital_unit2: {members: [person2]}
+      marital_unit3: {members: [person3]}
+      marital_unit4: {members: [person4]}
+      marital_unit5: {members: [person5]}
+      marital_unit6: {members: [person6]}
+      marital_unit7: {members: [person7]}
+      marital_unit8: {members: [person8]}
+    families:
+      family1: {members: [person1, person2, person3, person4]}
+      family2: {members: [person5, person6, person7, person8]}
+    tax_units:
+      tax_unit1: {members: [person1, person2]}
+      tax_unit2: {members: [person3, person4]}
+      tax_unit3: {members: [person5, person6]}
+      tax_unit4: {members: [person7, person8]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3, person4], tanf: 0}
+      spm_unit2: {members: [person5, person6, person7, person8], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3, person4], state_code: IN}
+      household2: {members: [person5, person6, person7, person8], state_code: IN}
+  output:
+    meets_snap_parent_exception:
+      2025-06: [false, false, true, false, true, false, false, false]
+    is_snap_ineligible_student:
+      2025-06: [true, false, false, false, false, false, true, false]
+    snap_unit_size:
+      2025-06: [3, 3]
+    snap:
+      2025-06: [768, 768]
+
+# January 2026, two eligible people. After the 20% earnings deduction and
+# $209 standard deduction, the parents have $975 x 0.8 - $209 = $571 and
+# $780 x 0.8 - $209 = $415. The payer's $1,000 rent gives excess shelter
+# of $714.50 or $792.50 (capped at $744), enough to leave zero in either
+# case. SNAP is then $546. With the second parent claiming without rent,
+# SNAP is $546 - ceil(0.30 x $415) = $421.
+# Texas in both orders, Illinois with either payer and equal hours,
+# Kansas with unknown hours ($15,600 x 75% after costs = $11,700),
+# Illinois one hour below and above the tie, and Texas with the second payer.
+- name: Case 141, Rent decides between spouses unless the state gives priority to the parent working fewer known hours.
+  period: 2026
+  input:
+    people:
+      person1: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15, rent: 12_000}
+      person2: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person3: {age: 3}
+      person4: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person5: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15, rent: 12_000}
+      person6: {age: 3}
+      person7: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15, rent: 12_000}
+      person8: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person9: {age: 3}
+      person10: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15}
+      person11: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12, rent: 12_000}
+      person12: {age: 3}
+      person13: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 12, rent: 12_000}
+      person14: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person15: {age: 3}
+      person16: {age: 29, is_full_time_college_student: true, self_employment_income_before_lsr: 15_600, rent: 12_000}
+      person17: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person18: {age: 3}
+      person19: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 11, rent: 12_000}
+      person20: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person21: {age: 3}
+      person22: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 13, rent: 12_000}
+      person23: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12}
+      person24: {age: 3}
+      person25: {age: 29, is_full_time_college_student: true, employment_income_before_lsr: 11_700, weekly_hours_worked_before_lsr: 15}
+      person26: {age: 30, is_full_time_college_student: true, employment_income_before_lsr: 9_360, weekly_hours_worked_before_lsr: 12, rent: 12_000}
+      person27: {age: 3}
+    marital_units:
+      marital_unit1: {members: [person1, person2]}
+      marital_unit2: {members: [person3]}
+      marital_unit3: {members: [person4, person5]}
+      marital_unit4: {members: [person6]}
+      marital_unit5: {members: [person7, person8]}
+      marital_unit6: {members: [person9]}
+      marital_unit7: {members: [person10, person11]}
+      marital_unit8: {members: [person12]}
+      marital_unit9: {members: [person13, person14]}
+      marital_unit10: {members: [person15]}
+      marital_unit11: {members: [person16, person17]}
+      marital_unit12: {members: [person18]}
+      marital_unit13: {members: [person19, person20]}
+      marital_unit14: {members: [person21]}
+      marital_unit15: {members: [person22, person23]}
+      marital_unit16: {members: [person24]}
+      marital_unit17: {members: [person25, person26]}
+      marital_unit18: {members: [person27]}
+    families:
+      familie1: {members: [person1, person2, person3]}
+      familie2: {members: [person4, person5, person6]}
+      familie3: {members: [person7, person8, person9]}
+      familie4: {members: [person10, person11, person12]}
+      familie5: {members: [person13, person14, person15]}
+      familie6: {members: [person16, person17, person18]}
+      familie7: {members: [person19, person20, person21]}
+      familie8: {members: [person22, person23, person24]}
+      familie9: {members: [person25, person26, person27]}
+    tax_units:
+      tax_unit1: {members: [person1, person2, person3]}
+      tax_unit2: {members: [person4, person5, person6]}
+      tax_unit3: {members: [person7, person8, person9]}
+      tax_unit4: {members: [person10, person11, person12]}
+      tax_unit5: {members: [person13, person14, person15]}
+      tax_unit6: {members: [person16, person17, person18]}
+      tax_unit7: {members: [person19, person20, person21]}
+      tax_unit8: {members: [person22, person23, person24]}
+      tax_unit9: {members: [person25, person26, person27]}
+    spm_units:
+      spm_unit1: {members: [person1, person2, person3], tanf: 0}
+      spm_unit2: {members: [person4, person5, person6], tanf: 0}
+      spm_unit3: {members: [person7, person8, person9], tanf: 0}
+      spm_unit4: {members: [person10, person11, person12], tanf: 0}
+      spm_unit5: {members: [person13, person14, person15], tanf: 0}
+      spm_unit6: {members: [person16, person17, person18], tanf: 0}
+      spm_unit7: {members: [person19, person20, person21], tanf: 0}
+      spm_unit8: {members: [person22, person23, person24], tanf: 0}
+      spm_unit9: {members: [person25, person26, person27], tanf: 0}
+    households:
+      household1: {members: [person1, person2, person3], state_code: TX}
+      household2: {members: [person4, person5, person6], state_code: TX}
+      household3: {members: [person7, person8, person9], state_code: IL}
+      household4: {members: [person10, person11, person12], state_code: IL}
+      household5: {members: [person13, person14, person15], state_code: IL}
+      household6: {members: [person16, person17, person18], state_code: KS}
+      household7: {members: [person19, person20, person21], state_code: IL}
+      household8: {members: [person22, person23, person24], state_code: IL}
+      household9: {members: [person25, person26, person27], state_code: TX}
+  output:
+    meets_snap_parent_exception:
+      2026-01: [true, false, false, false, true, false, false, true, false, false, true, false, true, false, false, true, false, false, true, false, false, false, true, false, false, true, false]
+    snap:
+      2026-01: [546, 546, 421, 546, 546, 546, 546, 421, 546]

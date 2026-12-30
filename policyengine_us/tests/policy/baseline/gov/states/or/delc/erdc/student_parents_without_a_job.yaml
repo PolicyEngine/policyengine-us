@@ -1,0 +1,286 @@
+- name: College hours count without a job unless another caretaker can provide care.
+  # 14 or 10 school hours plus any work cover $800 x 12. An available parent brings zero.
+  period: 2026
+  input:
+    people:
+      full0: {age: 29, own_children_in_household: 1, is_full_time_college_student: true}
+      full1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      part0: {age: 29, own_children_in_household: 1, is_part_time_college_student: true}
+      part1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      job0: {age: 29, own_children_in_household: 1, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 1, employment_income: 600}
+      job1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      both0: {age: 35, own_children_in_household: 1, is_full_time_college_student: true}
+      both1: {age: 29, own_children_in_household: 1, is_full_time_college_student: true}
+      both2: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      disabled0: {age: 35, own_children_in_household: 1, is_disabled: true}
+      disabled1: {age: 29, own_children_in_household: 1, is_full_time_college_student: true}
+      disabled2: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      available0: {age: 35, own_children_in_household: 1}
+      available1: {age: 29, own_children_in_household: 1, is_full_time_college_student: true}
+      available2: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+    tax_units:
+      full: {members: [full0, full1]}
+      part: {members: [part0, part1]}
+      job: {members: [job0, job1]}
+      both: {members: [both0, both1, both2]}
+      disabled: {members: [disabled0, disabled1, disabled2]}
+      available: {members: [available0, available1, available2]}
+    marital_units:
+      full: {members: [full0]}
+      full1: {members: [full1]}
+      part: {members: [part0]}
+      part1: {members: [part1]}
+      job: {members: [job0]}
+      job1: {members: [job1]}
+      both: {members: [both0, both1]}
+      both2: {members: [both2]}
+      disabled: {members: [disabled0, disabled1]}
+      disabled2: {members: [disabled2]}
+      available: {members: [available0, available1]}
+      available2: {members: [available2]}
+    spm_units:
+      full: {members: [full0, full1]}
+      part: {members: [part0, part1]}
+      job: {members: [job0, job1]}
+      both: {members: [both0, both1, both2]}
+      disabled: {members: [disabled0, disabled1, disabled2]}
+      available: {members: [available0, available1, available2]}
+    households:
+      full: {members: [full0, full1], state_code: OR}
+      part: {members: [part0, part1], state_code: OR}
+      job: {members: [job0, job1], state_code: OR}
+      both: {members: [both0, both1, both2], state_code: OR}
+      disabled: {members: [disabled0, disabled1, disabled2], state_code: OR}
+      available: {members: [available0, available1, available2], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours:
+      2026-02: [14, 10, 15, 14, 14, 0]
+    or_child_care_subsidies: [9_600, 9_600, 9_600, 9_600, 9_600, 0]
+
+- name: Filers count work and school with family details omitted.
+  # The lowest hours among able filers decide each home separately. $800 is below the cap.
+  period: 2026
+  input:
+    people:
+      worker0: {age: 35, weekly_hours_worked_before_lsr: 35, employment_income: 25_200}
+      worker1: {age: 29, is_full_time_college_student: true}
+      worker2: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      alone0: {age: 29, is_full_time_college_student: true}
+      alone1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      both0: {age: 35, is_full_time_college_student: true}
+      both1: {age: 29, is_full_time_college_student: true}
+      both2: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      available0: {age: 35, weekly_hours_worked_before_lsr: 35, employment_income: 25_200}
+      available1: {age: 29}
+      available2: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      part0: {age: 29, is_part_time_college_student: true}
+      part1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      job0: {age: 29, is_full_time_college_student: true, weekly_hours_worked_before_lsr: 1, employment_income: 600}
+      job1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      disabled0: {age: 35, is_disabled: true}
+      disabled1: {age: 29, is_full_time_college_student: true}
+      disabled2: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      idle0: {age: 29}
+      idle1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+    tax_units:
+      worker: {members: [worker0, worker1, worker2]}
+      alone: {members: [alone0, alone1]}
+      both: {members: [both0, both1, both2]}
+      available: {members: [available0, available1, available2]}
+      part: {members: [part0, part1]}
+      job: {members: [job0, job1]}
+      disabled: {members: [disabled0, disabled1, disabled2]}
+      idle: {members: [idle0, idle1]}
+    marital_units:
+      worker: {members: [worker0, worker1]}
+      worker2: {members: [worker2]}
+      alone: {members: [alone0]}
+      alone1: {members: [alone1]}
+      both: {members: [both0, both1]}
+      both2: {members: [both2]}
+      available: {members: [available0, available1]}
+      available2: {members: [available2]}
+      part: {members: [part0]}
+      part1: {members: [part1]}
+      job: {members: [job0]}
+      job1: {members: [job1]}
+      disabled: {members: [disabled0, disabled1]}
+      disabled2: {members: [disabled2]}
+      idle: {members: [idle0]}
+      idle1: {members: [idle1]}
+    spm_units:
+      worker: {members: [worker0, worker1, worker2]}
+      alone: {members: [alone0, alone1]}
+      both: {members: [both0, both1, both2]}
+      available: {members: [available0, available1, available2]}
+      part: {members: [part0, part1]}
+      job: {members: [job0, job1]}
+      disabled: {members: [disabled0, disabled1, disabled2]}
+      idle: {members: [idle0, idle1]}
+    households:
+      worker: {members: [worker0, worker1, worker2], state_code: OR}
+      alone: {members: [alone0, alone1], state_code: OR}
+      both: {members: [both0, both1, both2], state_code: OR}
+      available: {members: [available0, available1, available2], state_code: OR}
+      part: {members: [part0, part1], state_code: OR}
+      job: {members: [job0, job1], state_code: OR}
+      disabled: {members: [disabled0, disabled1, disabled2], state_code: OR}
+      idle: {members: [idle0, idle1], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours:
+      2026-02: [14, 14, 14, 0, 10, 15, 14, 0]
+    or_child_care_subsidies: [9_600, 9_600, 9_600, 0, 9_600, 9_600, 9_600, 0]
+
+- name: Filers count work and school with family details set to their defaults.
+  # The lowest hours among able filers decide each home separately. $800 is below the cap.
+  period: 2026
+  input:
+    people:
+      worker0: {age: 35, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, weekly_hours_worked_before_lsr: 35, employment_income: 25_200}
+      worker1: {age: 29, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: true, is_part_time_college_student: false}
+      worker2: {age: 4, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      alone0: {age: 29, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: true, is_part_time_college_student: false}
+      alone1: {age: 4, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      both0: {age: 35, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: true, is_part_time_college_student: false}
+      both1: {age: 29, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: true, is_part_time_college_student: false}
+      both2: {age: 4, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      available0: {age: 35, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, weekly_hours_worked_before_lsr: 35, employment_income: 25_200}
+      available1: {age: 29, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false}
+      available2: {age: 4, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      part0: {age: 29, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: true}
+      part1: {age: 4, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      job0: {age: 29, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: true, is_part_time_college_student: false, weekly_hours_worked_before_lsr: 1, employment_income: 600}
+      job1: {age: 4, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      disabled0: {age: 35, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, is_disabled: true}
+      disabled1: {age: 29, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: true, is_part_time_college_student: false}
+      disabled2: {age: 4, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      idle0: {age: 29, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false}
+      idle1: {age: 4, own_children_in_household: 0, parent_1_id: 0, parent_2_id: 0, is_full_time_college_student: false, is_part_time_college_student: false, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+    tax_units:
+      worker: {members: [worker0, worker1, worker2]}
+      alone: {members: [alone0, alone1]}
+      both: {members: [both0, both1, both2]}
+      available: {members: [available0, available1, available2]}
+      part: {members: [part0, part1]}
+      job: {members: [job0, job1]}
+      disabled: {members: [disabled0, disabled1, disabled2]}
+      idle: {members: [idle0, idle1]}
+    marital_units:
+      worker: {members: [worker0, worker1]}
+      worker2: {members: [worker2]}
+      alone: {members: [alone0]}
+      alone1: {members: [alone1]}
+      both: {members: [both0, both1]}
+      both2: {members: [both2]}
+      available: {members: [available0, available1]}
+      available2: {members: [available2]}
+      part: {members: [part0]}
+      part1: {members: [part1]}
+      job: {members: [job0]}
+      job1: {members: [job1]}
+      disabled: {members: [disabled0, disabled1]}
+      disabled2: {members: [disabled2]}
+      idle: {members: [idle0]}
+      idle1: {members: [idle1]}
+    spm_units:
+      worker: {members: [worker0, worker1, worker2]}
+      alone: {members: [alone0, alone1]}
+      both: {members: [both0, both1, both2]}
+      available: {members: [available0, available1, available2]}
+      part: {members: [part0, part1]}
+      job: {members: [job0, job1]}
+      disabled: {members: [disabled0, disabled1, disabled2]}
+      idle: {members: [idle0, idle1]}
+    households:
+      worker: {members: [worker0, worker1, worker2], state_code: OR}
+      alone: {members: [alone0, alone1], state_code: OR}
+      both: {members: [both0, both1, both2], state_code: OR}
+      available: {members: [available0, available1, available2], state_code: OR}
+      part: {members: [part0, part1], state_code: OR}
+      job: {members: [job0, job1], state_code: OR}
+      disabled: {members: [disabled0, disabled1, disabled2], state_code: OR}
+      idle: {members: [idle0, idle1], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours:
+      2026-02: [14, 14, 14, 0, 10, 15, 14, 0]
+    or_child_care_subsidies: [9_600, 9_600, 9_600, 0, 9_600, 9_600, 9_600, 0]
+
+- name: Expenses cap care for a lone student and a worker without a care bill.
+  # 108 x $11 limits $1,400. A worker without care gets $0.
+  period: 2026
+  input:
+    people:
+      cap0: {age: 29, own_children_in_household: 1, is_full_time_college_student: true}
+      cap1: {age: 4, pre_subsidy_childcare_expenses: 16_800, or_erdc_provider_area: AREA_A}
+      ordinary0: {age: 29, weekly_hours_worked_before_lsr: 35, employment_income: 25_200, rent: 12_000}
+      ordinary1: {age: 4}
+    tax_units:
+      cap: {members: [cap0, cap1]}
+      ordinary: {members: [ordinary0, ordinary1]}
+    marital_units:
+      cap: {members: [cap0]}
+      cap1: {members: [cap1]}
+      ordinary: {members: [ordinary0]}
+      ordinary1: {members: [ordinary1]}
+    spm_units:
+      cap: {members: [cap0, cap1]}
+      ordinary: {members: [ordinary0, ordinary1]}
+    households:
+      cap: {members: [cap0, cap1], state_code: OR}
+      ordinary: {members: [ordinary0, ordinary1], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours:
+      2026-02: [14, 35]
+    or_erdc:
+      2026-02: [1_188, 0]
+
+- name: A lone student counts from July 2023 with or without a child count.
+  # OAR 414-175-0023 takes effect July 1.
+  period: 2023
+  input:
+    people:
+      entered0: {age: 29, own_children_in_household: 1, is_full_time_college_student: true}
+      entered1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+      blank0: {age: 29, is_full_time_college_student: true}
+      blank1: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+    tax_units:
+      entered: {members: [entered0, entered1]}
+      blank: {members: [blank0, blank1]}
+    marital_units:
+      entered: {members: [entered0]}
+      entered1: {members: [entered1]}
+      blank: {members: [blank0]}
+      blank1: {members: [blank1]}
+    spm_units:
+      entered: {members: [entered0, entered1]}
+      blank: {members: [blank0, blank1]}
+    households:
+      entered: {members: [entered0, entered1], state_code: OR}
+      blank: {members: [blank0, blank1], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours:
+      2023-06: [0, 0]
+      2023-07: [14, 14]
+
+- name: Two students enter zero overlapping hours.
+  # An explicit hours input replaces the formula for the whole array.
+  period: 2026
+  input:
+    people:
+      override0: {age: 35, own_children_in_household: 1, is_full_time_college_student: true}
+      override1: {age: 29, own_children_in_household: 1, is_full_time_college_student: true}
+      override2: {age: 4, pre_subsidy_childcare_expenses: 9_600, or_erdc_provider_area: AREA_A}
+    tax_units:
+      override: {members: [override0, override1, override2]}
+    marital_units:
+      override: {members: [override0, override1]}
+      override2: {members: [override2]}
+    spm_units:
+      override: {members: [override0, override1, override2], or_erdc_caretaker_weekly_need_hours: {2026-02: 0}}
+    households:
+      override: {members: [override0, override1, override2], state_code: OR}
+  output:
+    or_erdc_caretaker_weekly_need_hours:
+      2026-02: 0
+    or_erdc:
+      2026-02: 0

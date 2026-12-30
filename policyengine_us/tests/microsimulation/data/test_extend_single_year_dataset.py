@@ -440,6 +440,29 @@ class TestExtendSingleYearDataset:
         for year in result.years:
             np.testing.assert_array_equal(result[year].person["age"].values, AGE_BASE)
 
+    def test_given_claim_year_reports_then_only_base_year_keeps_them(
+        self, base_dataset, mock_system
+    ):
+        # Given one year's Washington property tax claim
+        reports = {
+            "wa_pte_reported_combined_disposable_income": 25_000.0,
+            "wa_pte_assessor_approved_value": 200_000.0,
+            "wa_pte_reported_tier": 1,
+        }
+        for name, amount in reports.items():
+            base_dataset.tax_unit[name] = amount
+
+        # When
+        result = call_extend_with_mock_system(
+            mock_system, base_dataset, end_year=END_YEAR_SHORT
+        )
+
+        # Then — a copy in a later year would read as a new report
+        for name, amount in reports.items():
+            assert (result[BASE_YEAR].tax_unit[name] == amount).all()
+            for year in range(BASE_YEAR + 1, END_YEAR_SHORT + 1):
+                assert name not in result[year].tax_unit
+
     def test_given_extended_dataset_then_row_counts_preserved(
         self, base_dataset, mock_system
     ):

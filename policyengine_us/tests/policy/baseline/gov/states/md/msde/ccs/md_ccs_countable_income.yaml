@@ -120,7 +120,7 @@
   output:
     # COMAR 13A.14.06.02B(28)(c)(v) excludes the personal stock sale.
     # Countable income is $75,000 / 12 = $6,250 per month.
-    # The modeled initial limit is $154,117 * 0.68 * 0.75 = $78,599.67 per year.
+    # The posted initial limit is $149,249 * 0.68 * 0.75 = $76,116.99 per year.
     md_ccs_countable_income: 6_250
     md_ccs_income_eligible: true
 

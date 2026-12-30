@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.salt import (
+    filer_real_estate_taxes,
+)
 
 
 class de_capped_real_estate_tax(Variable):
@@ -18,6 +21,6 @@ class de_capped_real_estate_tax(Variable):
     defined_for = StateCode.DE
 
     def formula(tax_unit, period, parameters):
-        real_estate_tax = add(tax_unit, period, ["real_estate_taxes"])
+        real_estate_tax = filer_real_estate_taxes(tax_unit, period)
         cap = tax_unit("salt_cap", period)
         return min_(real_estate_tax, cap)

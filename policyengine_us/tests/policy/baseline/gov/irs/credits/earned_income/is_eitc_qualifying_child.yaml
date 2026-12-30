@@ -104,3 +104,17 @@
         ssn_card_type: NONE
   output:
     is_eitc_qualifying_child: [false, true]
+
+- name: A 19-year-old dependent in full-time secondary school meets the EITC qualifying-child age test.
+  period: 2025
+  input:
+    people:
+      person1:
+        age: 43
+        is_tax_unit_head: true
+      person2:
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+  output:
+    is_eitc_qualifying_child: [false, true]

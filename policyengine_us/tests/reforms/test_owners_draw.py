@@ -52,6 +52,9 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 from policyengine_us.variables.household.expense.retirement.self_employed_pension_earned_income import (
     self_employed_pension_earned_income,
 )
+from policyengine_us.variables.household.expense.retirement.self_employed_pension_plan_business import (
+    SelfEmployedPensionPlanBusiness,
+)
 from policyengine_us.variables.gov.irs.tax.payroll.social_security.taxable_earnings_for_social_security import (
     taxable_earnings_for_social_security,
 )
@@ -146,6 +149,13 @@ def _parameters(
                 ),
             ),
             irs=SimpleNamespace(
+                # Form 7206 line 9 reads the plan rate for plans under every
+                # business.
+                gross_income=SimpleNamespace(
+                    retirement_contributions=SimpleNamespace(
+                        limit=SimpleNamespace(profit_sharing_deduction_rate=0.25)
+                    )
+                ),
                 payroll=SimpleNamespace(social_security=SimpleNamespace(cap=cap)),
                 self_employment=SimpleNamespace(
                     rate=SimpleNamespace(social_security=oasdi_rate, medicare=hi_rate),
@@ -187,15 +197,30 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "farm_operations_income": 0,
         "payroll_tax_gross_wages": 0,
         "self_employed_pension_contribution_ald_person": 0,
+        "self_employed_partnership_has_separate_pension_limits": False,
         "s_corp_shareholder_medicare_wages": 0,
+        # Line 9 for plans under every business also reads the person's
+        # elective deferral room; the oracles below name the Schedule C
+        # business, so the room never changes their results.
+        "elective_deferral_limit": 0,
+        "traditional_401k_contributions": 0,
+        "roth_401k_contributions": 0,
+        "traditional_403b_contributions": 0,
+        "roth_403b_contributions": 0,
+        "k401_catch_up_limit": 0,
+        "k403b_long_service_catch_up_allowance": 0,
+        "k403b_usable_long_service_catch_up_allowance": 0,
+        "self_employed_pension_roth_catch_up_required": False,
         # Only the QBI formulas read the rest.
         "self_employed_health_insurance_ald_person": 0,
         "eitc_passive_income_also_in_earned_income": 0,
         "farm_rent_income": 0,
         "rental_income": 0,
         "rental_income_without_material_participation": 0,
+        "self_employment_income_without_material_participation": 0,
         "estate_income": 0,
         "passive_estate_income": 0,
+        "qbi_tip_income_exclusion": 0,
         **{
             f"{source}_would_be_qualified": True
             for source in [*QBI_SOURCES, "sstb_self_employment_income"]
@@ -220,15 +245,24 @@ def _calculate(variables, parameters, inputs, outputs=None):
         "partnership_s_corp_income",
         values["partnership_income"] + values["s_corp_income"],
     )
-    # The oracles below take the Schedule C business as the plan business.
+    # The oracles below take the Schedule C business as the business under
+    # which both the health insurance plan and the retirement plan are
+    # established, so Form 7206 line 9 is the whole plan deduction. The enums
+    # take the inputs' own shape, so scalar inputs give scalar results.
+    shape = np.shape(values["total_self_employment_income"])
+
+    def schedule_c_plan(business):
+        return business.encode(
+            np.full(np.atleast_1d(np.zeros(shape)).shape, business.SCHEDULE_C)
+        ).reshape(shape)
+
     values.setdefault(
         "self_employed_health_insurance_plan_business",
-        SelfEmployedHealthInsurancePlanBusiness.encode(
-            np.full(
-                np.atleast_1d(values["total_self_employment_income"]).shape,
-                SelfEmployedHealthInsurancePlanBusiness.SCHEDULE_C,
-            )
-        ),
+        schedule_c_plan(SelfEmployedHealthInsurancePlanBusiness),
+    )
+    values.setdefault(
+        "self_employed_pension_plan_business",
+        schedule_c_plan(SelfEmployedPensionPlanBusiness),
     )
 
     def person(name, instant, options=None):
@@ -1856,3 +1890,20 @@ def test_s770_rejects_unclassified_passive_inclusive_draw(
             del invalid_q(PERIOD).gov.contrib.ssa.owners_draw
         with pytest.raises(ValueError, match="netting factor must be positive"):
             s770_active_business_income.formula(tax_unit, PERIOD, invalid_q)
+
+
+def test_draw_shares_tax_but_does_not_sponsor_the_plan(reform_variables):
+    inputs = {
+        "self_employment_income": 40_000,
+        "farm_operations_income": 10_000,
+        "s_corp_income": 50_000,
+        "self_employed_pension_contribution_ald_person": 3_000,
+    }
+    earned = "self_employed_pension_earned_income"
+    result = _calculate(reform_variables, _parameters(), inputs, [earned, SEHI_LIMIT])
+    # Only the Schedule C plan takes 40% of the tax on the two businesses
+    # and the draw. Form 7206 then subtracts the same plan's payment.
+    half_tax = 50_000 * 0.9235 * (0.153 + 0.124) / 2
+    expected = 40_000 - 0.4 * half_tax
+    np.testing.assert_allclose(result[earned], expected)
+    np.testing.assert_allclose(result[SEHI_LIMIT], expected - 3_000)

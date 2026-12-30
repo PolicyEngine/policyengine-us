@@ -1,0 +1,602 @@
+# Cumberland licensed center (default provider). The annual cap in 2022
+# is $263.08 x 52 = $13,680.16. In 2026 the $15,000 bill binds.
+- name: Two known absent parents leave only the child in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &guardian
+    people:
+      adult: &adult
+        person_id: 1
+        age: 35
+        employment_income: 60_000
+        weekly_hours_worked: 40
+      child: &absent
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        parent_1_id: 8
+        parent_2_id: 9
+    spm_units:
+      family: {members: &pair [adult, child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      family: {members: *pair}
+    households:
+      home: &home {members: *pair, state_code: ME, county_str: CUMBERLAND_COUNTY_ME}
+  output:
+    me_ccap: 13_680.16
+
+- name: A guardian with unknown links still counts
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: &child
+        person_id: 2
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+  output:
+    me_ccap: 0
+
+- name: An explicit guardian exclusion works without links
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: &outside {<<: *adult, me_ccap_outside_family: true}
+      child: *child
+  output:
+    me_ccap: 13_680.16
+
+- name: A resident parent keeps the adult in the family
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *absent, parent_1_id: 1}
+  output:
+    me_ccap: 0
+
+- name: One unknown parent prevents inference
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *absent, parent_2_id: 0}
+  output:
+    me_ccap: 0
+
+- name: The guardian still has to meet the activity test
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, weekly_hours_worked: 0}
+      child: *absent
+  output:
+    me_ccap: 0
+
+- name: Parent links alone stop settling the question in July
+  period: 2024
+  absolute_error_margin: 0.01
+  input: *guardian
+  output:
+    me_ccap_family_member: {2024-06: [false, true], 2024-07: [true, true]}
+    # July counts $60,000 and deducts floor(60,000 x .07 / 52) = $80/week.
+    me_ccap: {2024-06: 1_140.01, 2024-07: 793.35}
+
+- name: Foster placement in July only
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *child, is_in_foster_care: {2024-07: true}}
+  output:
+    me_ccap: {2024-06: 793.35, 2024-07: 1_140.01}
+
+- name: Explicit exclusion in July only
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: {<<: *adult, me_ccap_outside_family: {2024-07: true}}
+      child: *child
+  output:
+    me_ccap: {2024-06: 793.35, 2024-07: 1_140.01}
+
+- name: A foster parent's income is excluded throughout 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *child, is_in_foster_care: true}
+  output:
+    me_ccap: 15_000
+
+- name: A second eligible child lives with her own parent
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      adult: *adult
+      child: *absent
+      sibling: {<<: *child, person_id: 3, age: 8, parent_1_id: 1}
+    spm_units:
+      family: {members: &three [adult, child, sibling], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      family: {members: *three}
+    households:
+      home: {<<: *home, members: *three}
+  output:
+    # $15,000 less 39 weeks at $80 and 13 weeks at $69.
+    me_ccap: 10_983
+
+- name: Excluding an unmarried partner leaves a parent and child
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &partners
+    people:
+      adult: &mother {<<: *adult, employment_income: 36_000}
+      child: *child
+      partner: &marked {age: 32, person_id: 3, employment_income: 36_000, weekly_hours_worked: 40, me_ccap_outside_family: true}
+    spm_units:
+      family: {members: &trio [adult, child, partner], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      family: {members: *pair}
+      other: {members: [partner]}
+    households:
+      home: {<<: *home, members: *trio}
+  output:
+    # $13,680.16 less 39 weeks at $34 and 13 at $27.
+    me_ccap: 12_003.16
+
+- name: A separate return does not establish an exclusion
+  period: 2022
+  input: &together
+    <<: *partners
+    people: &all
+      adult: *mother
+      child: *child
+      partner: &partner {age: 32, person_id: 3, employment_income: 36_000, weekly_hours_worked: 40}
+  output:
+    me_ccap: 0
+
+- name: Partner status and links cannot rule out registered domestic partnership
+  period: 2022
+  input:
+    <<: *partners
+    people:
+      adult: *mother
+      child: {<<: *absent, parent_1_id: 1}
+      partner: {<<: *partner, is_unmarried_partner_of_household_head: true}
+  output:
+    me_ccap: 0
+
+- name: Both parents live with their shared child
+  period: 2022
+  input:
+    <<: *partners
+    people:
+      <<: *all
+      child: {<<: *child, parent_1_id: 1, parent_2_id: 3}
+  output:
+    me_ccap: 0
+
+- name: Spouses on a joint return count together
+  period: 2022
+  input:
+    <<: *together
+    tax_units:
+      joint: {members: *trio, filing_status: JOINT}
+  output:
+    me_ccap: 0
+
+- name: The parent works and the excluded partner does not
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *partners
+    people:
+      <<: *all
+      partner: {<<: *marked, employment_income: 0, weekly_hours_worked: 0}
+  output:
+    # $15,000 less $20 a week.
+    me_ccap: 13_960
+
+- name: Without the exclusion both adults must qualify
+  period: 2026
+  input:
+    <<: *partners
+    people:
+      <<: *all
+      partner: {<<: *partner, employment_income: 0, weekly_hours_worked: 0}
+  output:
+    me_ccap: 0
+
+- name: Removing a low earner lowers the limit below the parent's wages
+  period: 2022
+  input:
+    <<: *partners
+    people:
+      adult: *adult
+      child: *child
+      partner: {<<: *marked, employment_income: 6_000}
+  output:
+    me_ccap: 0
+
+- name: Counting the low earner keeps the family of three eligible
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *partners
+    people:
+      adult: *adult
+      child: *child
+      partner: {<<: *partner, employment_income: 6_000}
+  output:
+    # $13,680.16 less $88 a week.
+    me_ccap: 9_104.16
+
+- name: A partner's exclusion applies only in that SPM unit
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: *mother
+      child: *child
+      partner: *marked
+      parent2: {<<: *mother, person_id: 4}
+      child2: {<<: *child, person_id: 5}
+      partner2: {<<: *partner, person_id: 6}
+    spm_units:
+      first: {members: *trio, spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      second: {members: &others [parent2, child2, partner2], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      first: {members: *pair}
+      other: {members: [partner]}
+      second: {members: [parent2, child2]}
+      other2: {members: [partner2]}
+    households:
+      first: {<<: *home, members: *trio}
+      second: {<<: *home, members: *others}
+  output:
+    me_ccap: [12_003.16, 0]
+
+- name: Explicit defaults do not exclude anyone
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult:
+        <<: *mother
+        parent_1_id: 0
+        parent_2_id: 0
+        is_in_foster_care: false
+        me_ccap_outside_family: false
+      child:
+        <<: *child
+        parent_1_id: 0
+        parent_2_id: 0
+        is_in_foster_care: false
+        me_ccap_outside_family: false
+  output:
+    me_ccap_family_member: {2022-01: [true, true]}
+    me_ccap: 12_003.16
+
+- name: Ordinary working parent in 2022 without links
+  period: 2022
+  absolute_error_margin: 0.01
+  input: &ordinary
+    <<: *guardian
+    people:
+      adult: *mother
+      child: *child
+  output:
+    me_ccap: 12_003.16
+
+- name: Ordinary working parent in 2026 without links
+  period: 2026
+  absolute_error_margin: 0.01
+  input: *ordinary
+  output:
+    me_ccap: 13_960
+
+- name: An excluded child cannot qualify or prevent child-only treatment
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      adult: *adult
+      child: *absent
+      sibling: {<<: *child, person_id: 3, age: 8, parent_1_id: 1, me_ccap_outside_family: true}
+  output:
+    me_ccap_eligible_child: {2022-01: [false, true, false]}
+    me_ccap: 13_680.16
+
+- name: An entered monthly income overrides the family's calculated income
+  period: 2022
+  input:
+    <<: *guardian
+    spm_units:
+      family: {members: *pair, me_ccap_countable_income: {2022-01: 4_000}}
+  output:
+    me_ccap_income_eligible: {2022-01: false}
+
+- name: No head or spouse cannot meet the activity test
+  period: 2026-01
+  input:
+    state_code: ME
+    is_tax_unit_head_or_spouse: false
+  output:
+    me_ccap_activity_eligible: false
+
+# $93,560 x .68 x .85 = $54,077.68.
+- name: 2022-01 wages of $54077.67 for a parent with an excluded partner
+  period: 2022
+  input:
+    <<: *partners
+    people:
+      adult: {<<: *mother, employment_income: 54077.67}
+      child: *child
+      partner: {<<: *marked, employment_income: 0}
+  output:
+    me_ccap_income_eligible: {2022-01: true}
+
+- name: 2022-01 wages of $54077.68 for a parent with an excluded partner
+  period: 2022
+  input:
+    <<: *partners
+    people:
+      adult: {<<: *mother, employment_income: 54077.68}
+      child: *child
+      partner: {<<: *marked, employment_income: 0}
+  output:
+    me_ccap_income_eligible: {2022-01: true}
+
+- name: 2022-01 wages of $54077.69 for a parent with an excluded partner
+  period: 2022
+  input:
+    <<: *partners
+    people:
+      adult: {<<: *mother, employment_income: 54077.69}
+      child: *child
+      partner: {<<: *marked, employment_income: 0}
+  output:
+    me_ccap_income_eligible: {2022-01: false}
+
+# $93,560 x .52 x .85 = $41,353.52.
+- name: 2022-01 support of $41353.51 for a guardian's child
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *absent, child_support_received: 41353.51}
+  output:
+    me_ccap_income_eligible: {2022-01: true}
+
+- name: 2022-01 support of $41353.52 for a guardian's child
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *absent, child_support_received: 41353.52}
+  output:
+    me_ccap_income_eligible: {2022-01: true}
+
+- name: 2022-01 support of $41353.53 for a guardian's child
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *absent, child_support_received: 41353.53}
+  output:
+    me_ccap_income_eligible: {2022-01: false}
+
+# $104,719 x .52 x .85 = $46,285.798 (last eligible cent $46,285.79).
+- name: 2024-06 support of $46285.78 for a guardian's child
+  period: 2024
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *absent, child_support_received: 46285.78}
+  output:
+    me_ccap_income_eligible: {2024-06: true}
+
+- name: 2024-06 support of $46285.79 for a guardian's child
+  period: 2024
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *absent, child_support_received: 46285.79}
+  output:
+    me_ccap_income_eligible: {2024-06: true}
+
+- name: 2024-06 support of $46285.80 for a guardian's child
+  period: 2024
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *absent, child_support_received: 46285.80}
+  output:
+    me_ccap_income_eligible: {2024-06: false}
+
+# $104,719 x .52 x 1.25 = $68,067.35.
+- name: 2024-07 support of $68067.34 for a guardian's child
+  period: 2024
+  input:
+    <<: *guardian
+    people:
+      adult: *outside
+      child: {<<: *absent, child_support_received: 68067.34}
+  output:
+    me_ccap_income_eligible: {2024-07: true}
+
+- name: 2024-07 support of $68067.35 for a guardian's child
+  period: 2024
+  input:
+    <<: *guardian
+    people:
+      adult: *outside
+      child: {<<: *absent, child_support_received: 68067.35}
+  output:
+    me_ccap_income_eligible: {2024-07: true}
+
+- name: 2024-07 support of $68067.36 for a guardian's child
+  period: 2024
+  input:
+    <<: *guardian
+    people:
+      adult: *outside
+      child: {<<: *absent, child_support_received: 68067.36}
+  output:
+    me_ccap_income_eligible: {2024-07: false}
+
+- name: A foster child alone in the benefit unit retains coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child: {<<: *child, is_in_foster_care: true, is_tax_unit_head: false, is_tax_unit_head_or_spouse: false}
+    spm_units:
+      family: {members: [child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      family: {members: [child]}
+    households:
+      home: {<<: *home, members: [child]}
+  output:
+    # No income or fee. The $15,000 bill is below the market cap.
+    me_ccap: 15_000
+
+- name: A resident parent prevents automatic foster exclusion
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      child: {<<: *child, is_in_foster_care: true, parent_1_id: 1}
+  output:
+    # $15,000 - 52 x floor($60,000 x .06 / 52) = $11,412.
+    me_ccap: 11_412
+
+- name: An inactive grandmother filing separately is not the foster carer
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *partners
+    people:
+      adult: *adult
+      child: {<<: *child, is_in_foster_care: true}
+      partner: {age: 70, person_id: 3, weekly_hours_worked: 0}
+  output:
+    # The working foster parent qualifies. $15,000 less a zero child fee.
+    me_ccap: 15_000
+
+- name: A foster child and the carer's own child retain the combined fee
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      adult: *adult
+      child: {<<: *absent, is_in_foster_care: true}
+      sibling: {<<: *child, person_id: 3, age: 8, parent_1_id: 1}
+  output:
+    # One unit as on main. $15,000 - 52 x floor($60,000 x .05 / 52).
+    me_ccap: 12_036
+
+- name: Omitted person IDs cannot establish absent parents
+  period: 2022
+  input:
+    <<: *guardian
+    people:
+      child: &unidentified_child
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        parent_1_id: 1
+        parent_2_id: 9
+      adult: &unidentified_adult {age: 35, employment_income: 60_000, weekly_hours_worked: 40}
+  output:
+    # $60,000 exceeds the two-person limit, even after October.
+    me_ccap: 0
+
+- name: Entering IDs in another home cannot establish absent parents here
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child: *unidentified_child
+      adult: *unidentified_adult
+      guardian: *adult
+      ward: *absent
+    spm_units:
+      first: {members: *pair, spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      second: {members: &second_pair [guardian, ward], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      first: {members: *pair}
+      second: {members: *second_pair}
+    households:
+      first: *home
+      second: {<<: *home, members: *second_pair}
+  output:
+    # First still exceeds the limit. Second gets $263.08 x 52 with no fee.
+    me_ccap: [0, 13_680.16]
+
+- name: IDs entered only for an earlier year cannot establish absent parents
+  period: 2023
+  input:
+    people:
+      # Unlike 1 to 4, these IDs can't be mistaken for places in the list of people.
+      first_parent: &earlier_parent
+        person_id: {2022: 51}
+        age: 35
+        employment_income: 70_000
+        weekly_hours_worked: 40
+      first_child: &earlier_child
+        person_id: {2022: 52}
+        parent_1_id: {2022: 51}
+        parent_2_id: {2022: 59}
+        age: 4
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+      second_parent: {<<: *earlier_parent, person_id: {2022: 53}}
+      second_child: {<<: *earlier_child, person_id: {2022: 54}, parent_1_id: {2022: 53}}
+    spm_units:
+      first: {members: [first_parent, first_child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+      second: {members: [second_parent, second_child], spm_unit_pre_subsidy_childcare_expenses: 15_000}
+    tax_units:
+      first: {members: [first_parent, first_child]}
+      second: {members: [second_parent, second_child]}
+    households:
+      first: {members: [first_parent, first_child], state_code: ME, county_str: CUMBERLAND_COUNTY_ME}
+      second: {members: [second_parent, second_child], state_code: ME, county_str: CUMBERLAND_COUNTY_ME}
+  output:
+    # $70,000 exceeds the two-person limit, whichever home comes first.
+    me_ccap: [0, 0]

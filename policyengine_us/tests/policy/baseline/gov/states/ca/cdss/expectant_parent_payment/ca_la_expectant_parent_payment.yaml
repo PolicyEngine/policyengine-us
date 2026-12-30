@@ -156,3 +156,46 @@
     current_pregnancy_month: 8
   output:
     ca_la_expectant_parent_payment: 1_429  # $1,429 * 1 month; group home rate from July 2026.
+
+- name: Group home expectant parent payment in 2022-01
+  period: 2022-01
+  input:
+    state_code: {2022: CA}
+    county_str: {2022: FRESNO_COUNTY_CA}
+    age: {2022: 19}
+    is_in_foster_care: true
+    is_in_foster_care_group_home: true
+    current_pregnancy_month: 8
+  output:
+    ca_la_expectant_parent_payment: 900  # $900 * 1 month under ACL 21-123, p. 3.
+
+- name: Emergency caregiver placement overrides foster status while approval is pending
+  period: 2022-10
+  input:
+    state_code: {2022: CA}
+    age: {2022: 17}
+    is_in_foster_care: true
+    ca_foster_care_placement_type: EMERGENCY_CAREGIVER
+    current_pregnancy_month: 7
+    own_children_in_household: {2022: 1}
+  output:
+    ca_la_expectant_parent_payment: 0  # CFL 21/22-74, 0 eligible months * $900.
+    ca_la_infant_supplement: 0  # WIC 11465(a), 0 qualifying children * $900.
+
+- name: Only the expectant payment begins in January 2022
+  period: 2022-01
+  input:
+    state_code: {2021: CA, 2022: CA}
+    age: {2021: 17, 2022: 17}
+    own_children_in_household: {2021: 1, 2022: 1}
+    ca_foster_care_minor_dependent: {2021-12: true, 2022-01: true, 2022-02: true}
+    current_pregnancy_month: {2021-12: 7, 2022-01: 8, 2022-02: 9}
+  output:
+    ca_la_expectant_parent_payment:
+      2021-12: 0  # Before ACL 21-123 takes effect.
+      2022-01: 900  # One eligible month at the family rate.
+      2022-02: 900  # One eligible month at the family rate.
+    ca_la_infant_supplement:
+      2021-12: 900  # The existing child receives $900 in each month.
+      2022-01: 900
+      2022-02: 900

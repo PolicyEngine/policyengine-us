@@ -1,0 +1,225 @@
+# The member test of C.G.S. 19a-754c(b)(1), 2023 revision:
+# https://www.cga.ct.gov/2023/pub/chap_368dd.htm#sec_19a-754c
+# A member needs the federal credit and a covered age or family group.
+# Income must also exceed the member's Medicaid limit. The age and family
+# cases supply the credit alone and leave Medicaid income unspecified.
+
+- name: Case 1, the adult ages run from 19 to 64.
+  # The person of 64.9 hasn't turned 65.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 18
+        is_aca_ptc_eligible: true
+      person2:
+        age: 19
+        is_aca_ptc_eligible: true
+      person3:
+        age: 64
+        is_aca_ptc_eligible: true
+      person4:
+        age: 64.9
+        is_aca_ptc_eligible: true
+      person5:
+        age: 65
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+      tax_unit3:
+        members: [person3]
+      tax_unit4:
+        members: [person4]
+      tax_unit5:
+        members: [person5]
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+      spm_unit3:
+        members: [person3]
+      spm_unit4:
+        members: [person4]
+      spm_unit5:
+        members: [person5]
+    households:
+      household1:
+        members: [person1]
+        state_code: CT
+      household2:
+        members: [person2]
+        state_code: CT
+      household3:
+        members: [person3]
+        state_code: CT
+      household4:
+        members: [person4]
+        state_code: CT
+      household5:
+        members: [person5]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible_person: [false, true, true, true, false]
+
+- name: Case 2, a member without the federal credit doesn't qualify.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible_person: false
+
+- name: Case 3, a caretaker over 64 and the caretaker's dependent child qualify.
+  # Subparagraph (A) sets no age limit for parents and needy caretaker relatives.
+  period: 2024
+  input:
+    people:
+      caretaker:
+        age: 67
+        is_aca_ptc_eligible: true
+      child:
+        age: 10
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [caretaker, child]
+    spm_units:
+      spm_unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible_person: [true, true]
+
+- name: Case 4, a tax dependent of 18 qualifies and one of 66 doesn't.
+  period: 2024
+  input:
+    people:
+      filer:
+        age: 40
+        is_aca_ptc_eligible: true
+        is_tax_unit_head: true
+      young:
+        age: 18
+        is_aca_ptc_eligible: true
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+      old:
+        age: 66
+        is_aca_ptc_eligible: true
+        is_tax_unit_dependent: true
+        is_tax_unit_spouse: false
+    tax_units:
+      tax_unit:
+        members: [filer, young, old]
+    spm_units:
+      spm_unit:
+        members: [filer, young, old]
+    households:
+      household:
+        members: [filer, young, old]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible_person: [true, true, false]
+
+- name: Case 5, only a status that keeps someone out of a Medicaid category matters.
+  # Residents of three years. At $15,000 the first is in the adult category
+  # (under 138% of $15,060 = $20,782.80), and only the five-year bar keeps
+  # Medicaid away. At $25,000 the second is over the limit.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 35
+        employment_income: 15_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+        is_aca_ptc_eligible: true
+      person2:
+        age: 35
+        employment_income: 25_000
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 3
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit1:
+        members: [person1]
+      tax_unit2:
+        members: [person2]
+    spm_units:
+      spm_unit1:
+        members: [person1]
+      spm_unit2:
+        members: [person2]
+    households:
+      household1:
+        members: [person1]
+        state_code: CT
+      household2:
+        members: [person2]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible_person: [false, true]
+
+- name: Case 6, a household in another state doesn't qualify.
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 40
+        is_aca_ptc_eligible: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: NY
+  output:
+    ct_covered_connecticut_eligible_person: false
+
+- name: Case 7, entering federal eligibility leaves the Medicaid income test in place.
+  # The parent's $28,400 is below the $31,552 HUSKY A limit for two.
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 28_400
+        is_aca_ptc_eligible: true
+      child:
+        age: 6
+        is_aca_ptc_eligible: false
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: CT
+  output:
+    ct_covered_connecticut_eligible_person: [false, false]

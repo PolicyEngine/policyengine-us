@@ -163,3 +163,84 @@
     va_child_dependent_care_deduction_cdcc_limit: 6_000
     # min(9,000 expenses, 6,000 limit, 2,500 earned income) = 2,500.
     va_child_dependent_care_expense_deduction: 2_500
+
+- name: Code 101 deducts the net bill up to the net 4000 ceiling
+  period: 2024
+  input:
+    people:
+      head1: {age: 35, employment_income: 60000}
+      spouse1: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000}
+      child1: {age: 4}
+      older1: {age: 8}
+      head2: {age: 35, employment_income: 60000}
+      spouse2: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000}
+      child2: {age: 4}
+      older2: {age: 8}
+      head3: {age: 35, employment_income: 60000}
+      spouse3: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000}
+      child3: {age: 4}
+      older3: {age: 8}
+      head4: {age: 35, employment_income: 60000}
+      spouse4: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000}
+      child4: {age: 4}
+      older4: {age: 8}
+      head5: {age: 35, employment_income: 60000}
+      spouse5: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: 3000}
+      child5: {age: 4}
+      older5: {age: 8}
+      head6: {age: 35, employment_income: 60000}
+      spouse6: {age: 34, employment_income: 7000, dependent_care_employer_benefits: 5000, taxable_dependent_care_benefits_reported: -1}
+      child6: {age: 4}
+      older6: {age: 8}
+    tax_units:
+      unit1:
+        members: [head1, spouse1, child1, older1]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 4000
+        dependent_care_assistance_qualified_expenses: 4000
+      unit2:
+        members: [head2, spouse2, child2, older2]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 3500
+        dependent_care_assistance_qualified_expenses: 3500
+      unit3:
+        members: [head3, spouse3, child3, older3]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 10000
+        dependent_care_assistance_qualified_expenses: 10000
+      unit4:
+        members: [head4, spouse4, child4, older4]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 2000
+        dependent_care_assistance_qualified_expenses: 2000
+      unit5:
+        members: [head5, spouse5, child5, older5]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 4000
+      unit6:
+        members: [head6, spouse6, child6, older6]
+        filing_status: JOINT
+        tax_unit_childcare_expenses: 4000
+        dependent_care_assistance_qualified_expenses: 0
+    households:
+      home1:
+        members: [head1, spouse1, child1, older1]
+        state_code: VA
+      home2:
+        members: [head2, spouse2, child2, older2]
+        state_code: VA
+      home3:
+        members: [head3, spouse3, child3, older3]
+        state_code: VA
+      home4:
+        members: [head4, spouse4, child4, older4]
+        state_code: VA
+      home5:
+        members: [head5, spouse5, child5, older5]
+        state_code: VA
+      home6:
+        members: [head6, spouse6, child6, older6]
+        state_code: VA
+  output:
+    cdcc_credit_earned_income_limit: [5000, 5000, 5000, 5000, 5000, 2000]
+    va_child_dependent_care_expense_deduction: [2000, 1500, 4000, 0, 2000, 2000]

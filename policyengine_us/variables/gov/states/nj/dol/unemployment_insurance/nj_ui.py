@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_continuing_claims import has_weeks_entered
 
 
 class nj_ui(Variable):
@@ -13,6 +14,15 @@ class nj_ui(Variable):
     No waiting week: § 43:21-4(d) says "The waiting period provided by this
     subsection shall not apply to benefit years commencing on or after January
     1, 2002", so no week in weeks_unemployed is deducted.
+
+    Base year. nj_ui_base_period_wages and nj_ui_base_weeks describe the base
+    year that applies to the claim. That is the regular one or, for a claimant
+    who has too few base weeks and too little pay in it, one of the two
+    alternative base years of § 43:21-19(c)(1): the last four completed
+    calendar quarters, then the last three and the part of the current quarter
+    before the benefit year begins. The rest of the calculation is the same for
+    each. The caller works out which one applies, as nj_ui_base_period_wages
+    explains; the model does not compare them.
 
     weeks_unemployed counts claimed weeks of unemployment as
     § 43:21-19(m)(1)(A) defines them: weeks without full-time work whose
@@ -145,13 +155,16 @@ class nj_ui(Variable):
       earlier year.
 
     Claims that continue past January 1, and later claims. Each year's inputs
-    describe one claim whose benefit year the simulated calendar year covers. A
-    claim that spans two calendar years is computed in each year's run as if a
-    new benefit year began. No balance or prior payment carries across January
-    1, and dependency benefits are worked out again from each year's inputs.
-    The model gives a new maximum benefit in each calendar year, whatever the
-    claim has already used, so year-by-year runs can pay more than one benefit
-    year's maximum. There is no waiting week to charge again.
+    describe one claim. For a continuing claim enter the number of days
+    before January 1 as a negative unemployment_insurance_benefit_year_start_day.
+    Enter actual unemployment_insurance_benefits_already_paid for this claim
+    before January 1, including zero if nothing was paid. A blank or -1 uses
+    last year's modeled benefit only when the starts and weeks match this
+    claim, capped at full weeks elapsed times last year's weekly payment.
+    Without a match nothing is deducted. In each year count only weeks on
+    this claim ending that year. For partial work enter each year's gross
+    weekly earnings, including zero when work stops. Enter actual payments
+    if a representative week would misstate the total.
     - The claim history does carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a continuing claim,
       keep the history it was filed with, and do not mark the claim's own
@@ -160,8 +173,8 @@ class nj_ui(Variable):
       with incomes, which can change the weekly benefit rate and the base-year
       test. nj_ui_base_weeks and nj_ui_dependent_count keep the last number
       entered; for a continuing claim, leave them as they are.
-    - Also enter the new year's own weeks_unemployed, which otherwise keeps the
-      last number entered, and nj_ui_gross_weekly_earnings, which grows with
+    - Only weeks_unemployed entered for this year count toward this year's
+      payment. Also enter nj_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
@@ -170,36 +183,29 @@ class nj_ui(Variable):
       entered. Set the history inputs to false and zero only if no New Jersey
       benefit year came before.
 
-    Parameters are read on January 1 of the simulated year. NJDOL changes the
-    maximum weekly benefit rate, base-week amount and alternative earnings
-    amount only for claims beginning on or after January 1 (2026: $905, $310
-    and $15,500; 2027: $937, $319 and $16,000). So the model gets some claims
-    that continue into a new year wrong. None of this affects the test for a
-    later benefit year.
-    - A claim begun in 2026, for weeks in 2027, is wrongly refused if its
-      base-period wages are $310.00 to $318.99 for each base week, or if it has
-      fewer than 20 base weeks and wages of $15,500.00 to $15,999.99. A weekly
-      benefit rate held to $905 can come out up to $32 too high.
-    - A claim begun in 2025, for weeks in 2026, has the same errors at $303.00
-      to $309.99 for each base week, at wages of $15,200.00 to $15,499.99, and
-      at a rate held to $875, which can come out up to $30 too high.
+    The weekly maximum follows the year the claim begins (N.J.A.C.
+    12:15-1.2(a)). A 2014 claim keeps its $636 maximum in 2015.
+    Before 2014 the maximum is an unverified fallback.
+    The base-week and alternative earnings tests follow the start year back
+    to 2015. For earlier starts they use the modeled year's schedule.
 
     P.L.2026, c.47, approved and effective July 22, 2026, changed the
     § 43:21-19(m)(2) exclusion of county board of elections pay mid-year; no
     parameter carries that rule, which callers apply through
     nj_ui_gross_weekly_earnings.
 
-    Not modeled: the alternative base years in § 43:21-19(c)(1) and the
-    disability base years in § 43:21-19(c)(2)-(3); agricultural-crop
-    eligibility (§ 43:21-4(e)(5)); non-monetary eligibility (able, available
-    and actively seeking work), disqualifications and the corporate-officer
-    exclusion; self-employment assistance allowances; pension, severance and
-    workers' compensation offsets; the § 43:21-3(d)(2) limit of one and
-    one-half times the maximum for a claimant who qualifies under both
-    § 43:21-4(c) and (f) in one benefit year; varying earnings by claimed week;
-    Extended Benefits, training extensions and work sharing; and interstate and
-    combined-wage claims (the household's state stands in for the state paying
-    the claim). New Jersey sets no minimum weekly benefit, so none is imposed.
+    Not modeled: automatic choice between the regular and alternative base
+    years; the base years set by a disability in § 43:21-19(c)(2)-(3);
+    qualifying on 770 hours of harvest work (§ 43:21-4(e)(5)(C)); non-monetary
+    eligibility (able, available and actively seeking work), disqualifications
+    and the corporate-officer exclusion; self-employment assistance allowances;
+    pension, severance and workers' compensation offsets; the § 43:21-3(d)(2)
+    limit of one and one-half times the maximum for a claimant who qualifies
+    under both § 43:21-4(c) and (f) in one benefit year; varying earnings by
+    claimed week; Extended Benefits, training extensions and work sharing; and
+    interstate and combined-wage claims (the household's state stands in for
+    the state paying the claim). New Jersey sets no minimum weekly benefit, so
+    none is imposed.
 
     Microsim limitation: the wage, base-week, dependent and earnings inputs
     default to 0, the claim-history inputs default to false and 0, and none is
@@ -219,6 +225,10 @@ class nj_ui(Variable):
         "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41232?f=templates$fn=document-frameset.htm",
         "https://lis.njleg.state.nj.us/nxt/gateway.dll/statutes/1/40032/41289?f=templates$fn=document-frameset.htm",
         "https://www.nj.gov/labor/myunemployment/before/about/calculator/index.shtml",
+        # The regular and alternative base years: § 43:21-19(c)(1)
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=123",
+        "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=124",
+        "https://www.nj.gov/labor/myunemployment/before/about/who/alternatebaseyears.shtml",
         # The test for a later benefit year: § 43:21-4(e)(6), then
         # § 43:21-3(c)(2)(A), § 43:21-5(a), and § 43:21-19(d), (i), (o) and (p)
         "https://www.nj.gov/labor/myunemployment/assets/pdfs/UI_statute.pdf#page=18",
@@ -251,14 +261,21 @@ class nj_ui(Variable):
         # § 43:21-4(d): no waiting week for benefit years from January 1, 2002.
         # § 43:21-19(d): the 364-day benefit year holds at most 52 weeks.
         # Candidate: us-nj:ui-benefit-year-364-days
-        weeks = min_(
-            max_(person("weeks_unemployed", period), 0),
-            p.duration.benefit_year_weeks,
+        start = person("unemployment_insurance_benefit_year_start_day", period)
+        # A week straddling January 1 ends in this year.
+        elapsed = -np.minimum(start.astype(np.int64), 0) // 7
+        remaining = max_(p.duration.benefit_year_weeks - elapsed, 0)
+        weeks = where(
+            has_weeks_entered(person, period),
+            min_(person("weeks_unemployed", period), remaining),
+            0,
         )
+        paid = person("nj_ui_benefits_already_paid", period)
+        balance = max_(maximum_benefit_amount - paid, 0)
         # § 43:21-3(d)(2) limits the dollar total, not the count of weeks.
         # § 43:21-6(b)(1) lets the division reduce a determination "to avoid
         # payment of benefits for a number of weeks in excess of the maximum
         # specified in subsection (d) of R.S.43:21-3", which points back to
         # that dollar limit and adds no separate week count.
         # Candidate: us-nj:ui-maximum-benefits-26-weeks
-        return min_(weekly_payable * weeks, maximum_benefit_amount)
+        return min_(weekly_payable * weeks, balance)

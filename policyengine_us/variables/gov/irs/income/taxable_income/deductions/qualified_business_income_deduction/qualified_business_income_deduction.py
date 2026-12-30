@@ -49,6 +49,12 @@ class qualified_business_income_deduction(Variable):
             # The minimum counts active income only. Subtract the passive part, so
             # that a directly supplied qualified_business_income still counts.
             qbi = qbi - person("passive_qualified_business_income", period)
+            # Tips may exhaust active profit, but cannot create an active
+            # loss. Preserve any loss that existed before the exclusion.
+            ordinary_tips = person("qbi_tip_income_exclusion", period) * (
+                person("sstb_self_employment_income", period) <= 0
+            )
+            qbi = qbi + min_(ordinary_tips, max_(0, -qbi))
             legacy_sstb = person("business_is_sstb", period)
             non_sstb = where(legacy_sstb, 0, qbi)
             sstb = person("sstb_qualified_business_income", period) + where(

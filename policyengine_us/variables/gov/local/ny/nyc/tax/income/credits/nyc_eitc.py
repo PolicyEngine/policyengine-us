@@ -21,6 +21,8 @@ class nyc_eitc(Variable):
         # NYC EIC rate table: the first row, under $5,000 of NYAGI, has no
         # lower bound.
         "https://www.tax.ny.gov/pdf/2025/inc/it215i_2025.pdf#page=3",
+        "https://www.nysenate.gov/legislation/laws/TAX/1310",
+        "https://www.tax.ny.gov/pdf/2025/inc/it215i_2025.pdf#page=2",
     )
 
     def formula(tax_unit, period, parameters):
@@ -30,7 +32,7 @@ class nyc_eitc(Variable):
         # line 19a; IT-215 instructions) when it differs from federal AGI.
         p_ny = parameters(period).gov.states.ny.tax.income.credits
         if p_ny.eitc.decoupled:
-            federal_eitc = ny_pre_arpa_federal_eitc(tax_unit, period)
+            federal_eitc = ny_pre_arpa_federal_eitc(tax_unit, period, parameters)
         else:
             branch = get_ny_recomputed_branch(tax_unit, period)
             if branch is None:
@@ -52,6 +54,13 @@ class nyc_eitc(Variable):
         excess = max_(0, ny_agi - threshold)
         pct_point_reduction_if_applicable = p.percent_reduction * excess
         pct_point_reduction = where(threshold > 0, pct_point_reduction_if_applicable, 0)
+
+        # Worksheet line 4 rounds halves up. Earlier schedules have no
+        # reduction, so rounding zero leaves their flat rate unchanged.
+        # Protect exact halves from floating-point error before taking the floor.
+        pct_point_reduction = (
+            np.floor(np.nextafter(pct_point_reduction * 10_000, np.inf) + 0.5) / 10_000
+        )
 
         # Percentage is nonnegative because the last bracket is a flat 10%.
         percentage = percentage_pre_reduction - pct_point_reduction

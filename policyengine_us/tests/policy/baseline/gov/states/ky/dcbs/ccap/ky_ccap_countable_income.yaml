@@ -120,3 +120,30 @@
     # 1_200 / 12 = 100/month gross; 2_400 / 12 = 200/month deduction.
     # max(0, 100 - 200) = 0.
     ky_ccap_countable_income: 0
+
+- name: Case 7, a child's railroad survivor annuity doesn't count and a parent's annuity does.
+  # 922 KAR 2:160 section 8(2) considers income "received by the applicant and responsible adult".
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 24_000
+        railroad_benefits: 6_000
+      child:
+        age: 8
+        railroad_benefits: 9_600
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: KY
+  output:
+    # 24,000 / 12 + 6,000 / 12 = 2,500
+    ky_ccap_countable_income: 2_500

@@ -127,3 +127,232 @@
     ar_agi_joint: 70_000
     ar_itemized_deductions_joint: 8_000
     ar_taxable_income_joint: 62_000
+
+- name: Married filing separately on the same return prorates pooled itemized deductions, gambling losses included, by AGI
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        employment_income: 200_000
+        real_estate_taxes: 20_000
+      spouse:
+        age: 40
+        employment_income: 10_000
+        gambling_winnings: 50_000
+        gambling_losses: 50_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_agi_indiv: [200_000, 60_000]
+    ar_gambling_loss_deduction: 50_000
+    # AR3 lines 31-35: the 70,000 of pooled itemized deductions is split by AGI
+    # share rounded to the nearest percent, 77% / 23%. The winnings raise the
+    # spouse's share, so part of the head's real estate tax moves to the spouse,
+    # which is how the form works. Total taxable income is unchanged at 190,000.
+    ar_itemized_deductions_indiv: [53_900, 16_100]
+    ar_taxable_income_indiv: [146_100, 43_900]
+
+- name: Status 4 gives the spouse the remainder of pooled gambling losses
+  period: 2025
+  input:
+    people:
+      head:
+        age: 42
+        employment_income: 81_000
+        gambling_winnings: 10_000
+      spouse:
+        age: 40
+        employment_income: 109_000
+        gambling_losses: 10_000
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_agi_indiv: [91_000, 109_000]
+    ar_gambling_loss_deduction: 10_000
+    # AR3 lines 30-35: 91,000 / 200,000 is 45.5%, which rounds to 46%.
+    # The head gets 10,000 × 46% = 4,600. The spouse gets 10,000 − 4,600 = 5,400.
+    ar_itemized_deductions_indiv: [4_600, 5_400]
+
+- name: Status 4 rounds the head's exact 62.5 percent share up
+  period: 2025
+  input:
+    people:
+      spouse:
+        age: 40
+        employment_income: 75_000
+        gambling_losses: 10_000
+      head:
+        age: 42
+        employment_income: 115_000
+        gambling_winnings: 10_000
+      child:
+        age: 17
+    tax_units:
+      tax_unit:
+        members: [spouse, head, child]
+    households:
+      household:
+        members: [spouse, head, child]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_agi_indiv: [75_000, 125_000, 0]
+    # The head gets 63% of 10,000. The spouse gets the remaining 3,700.
+    ar_itemized_deductions_indiv: [3_700, 6_300, 0]
+
+- name: A single Arkansas filer keeps the full gambling loss deduction
+  period: 2025
+  input:
+    age: 40
+    irs_employment_income: 60_000
+    gambling_winnings: 10_000
+    gambling_losses: 10_000
+    state_code: AR
+  output:
+    ar_files_separately: false
+    ar_gambling_loss_deduction: 10_000
+    ar_itemized_deductions_indiv: 10_000
+    ar_itemized_deductions_joint: 10_000
+    ar_taxable_income_joint: 60_000
+
+- name: Arkansas head of household with gambling losses and no winnings
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+        real_estate_taxes: 6_000
+        gambling_losses: 5_000
+        tax_unit_role_input: HEAD
+      child:
+        age: 19
+        is_full_time_student: true
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    # The cap is min(5,000, 0) = 0. Taxable income is 50,000 - 6,000.
+    # The 2025 DFA regular table gives 1,298. Personal credits are 3 x 29.
+    ar_agi_joint: [50_000, 0]
+    ar_gambling_loss_deduction: 0
+    ar_taxable_income_joint: [44_000, 0]
+    ar_income_tax: 1_211
+
+- name: A dependent's winnings cannot raise the Arkansas gambling loss cap
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 50_000
+        real_estate_taxes: 6_000
+        gambling_losses: 5_000
+        tax_unit_role_input: HEAD
+      child:
+        age: 19
+        is_full_time_student: true
+        gambling_winnings: 5_000
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [head, child]
+    households:
+      household:
+        members: [head, child]
+        state_code: AR
+  output:
+    # The filer reports 0 winnings, so min(5,000, 0) = 0.
+    # Taxable income is 50,000 - 6,000 = 44,000. Tax is 1,298 - 87.
+    ar_agi_joint: [50_000, 0]
+    ar_gambling_loss_deduction: 0
+    ar_taxable_income_joint: [44_000, 0]
+    ar_income_tax: 1_211
+
+- name: Status 4 rounds the higher AGI primary filer's 62.5 percent share up
+  period: 2025
+  input:
+    people:
+      higher_agi:
+        age: 42
+        employment_income: 20_000
+        gambling_winnings: 80_000
+        real_estate_taxes: 20_000
+        tax_unit_role_input: HEAD
+      lower_agi:
+        age: 40
+        employment_income: 60_000
+        gambling_losses: 80_000
+        tax_unit_role_input: SPOUSE
+      child:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [higher_agi, lower_agi, child]
+    households:
+      household:
+        members: [higher_agi, lower_agi, child]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_agi_indiv: [100_000, 60_000, 0]
+    # 100,000 / 160,000 = 62.5%, rounded half-up to 63%.
+    # The primary gets 63% x (80,000 + 20,000); the spouse gets the rest.
+    ar_itemized_deductions_indiv: [63_000, 37_000, 0]
+    ar_taxable_income_indiv: [37_000, 23_000, 0]
+    # The 2025 DFA regular table gives 1,025 + 496. Credits are 87 + 60.
+    ar_income_tax: 1_374
+
+- name: Status 4 rounds the lower AGI primary filer's 37.5 percent share up
+  period: 2025
+  input:
+    people:
+      higher_agi:
+        age: 42
+        employment_income: 20_000
+        gambling_winnings: 80_000
+        real_estate_taxes: 20_000
+        tax_unit_role_input: SPOUSE
+      lower_agi:
+        age: 40
+        employment_income: 60_000
+        gambling_losses: 80_000
+        tax_unit_role_input: HEAD
+      child:
+        age: 17
+        tax_unit_role_input: DEPENDENT
+    tax_units:
+      tax_unit:
+        members: [higher_agi, lower_agi, child]
+    households:
+      household:
+        members: [higher_agi, lower_agi, child]
+        state_code: AR
+  output:
+    ar_files_separately: true
+    ar_agi_indiv: [100_000, 60_000, 0]
+    # 60,000 / 160,000 = 37.5%, rounded half-up to 38%.
+    # The primary gets 38% x (80,000 + 20,000); the spouse gets the rest.
+    ar_itemized_deductions_indiv: [62_000, 38_000, 0]
+    ar_taxable_income_indiv: [38_000, 22_000, 0]
+    # The 2025 DFA regular table gives 1,064 + 462. Credits are 87 + 60.
+    ar_income_tax: 1_379

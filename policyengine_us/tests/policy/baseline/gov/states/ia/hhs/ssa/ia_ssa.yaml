@@ -1136,15 +1136,124 @@
         state_code:
           2026: IA
   output:
-    # SSI countable income 1,500 - 20 = 1,480 exceeds 994, so SSI is 0.
-    # Iowa: 1,500 - 500 one-third exclusion = 1,000; participation 1,000 - 994 = 6.
-    # Federal SSI does not yet apply 20 CFR 416.1124(c)(11) (issue 10242). Once
-    # it does, SSI is 994 - (1,000 - 20) = 14, participation
-    # 1,000 + 14 - 994 = 20 and ia_ssa 380.
-    ssi: [0, 0]
-    ia_ssa_care_countable_income: [0, 1_000]
-    ia_ssa_ihhrc_participation: [0, 6]
-    ia_ssa: [0, 394]
+    # 20 CFR 416.1124(c)(11) and Iowa both leave out one-third: 1,500 - 500 =
+    # 1,000. SSI is 994 - (1,000 - 20) = 14.
+    # 6-B p.49 counts "all income received by the child", so SSI too:
+    # participation 1,000 + 14 - 994 = 20 and ia_ssa 400 - 20 = 380. The
+    # manual's example leaves SSI out and stops at 1,000 - 994 = 6.
+    ssi: [0, 14]
+    ia_ssa_care_countable_income: [0, 1_014]
+    ia_ssa_ihhrc_participation: [0, 20]
+    ia_ssa: [0, 380]
+
+- name: Case 46c, the SSI that the one-third exclusion brings counts toward the cost of care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 40
+        person_id:
+          2026: 1
+      person2:
+        age:
+          2026: 10
+        person_id:
+          2026: 2
+        parent_1_id:
+          2026: 1
+        child_support_received:
+          2026: 17_928
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: 400
+        meets_ssi_disability_criteria:
+          2026: true
+    marital_units:
+      parent:
+        members: [person1]
+      child:
+        members: [person2]
+    families:
+      family:
+        members: [person1, person2]
+    tax_units:
+      family:
+        members: [person1, person2]
+    spm_units:
+      unit:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2026: IA
+  output:
+    # $1,494 of child support a month less one-third is $996.
+    # SSI is $994 - ($996 - $20) = $18.
+    # 441 IAC 177.8(2)"a": "all income remaining after excluding the amounts
+    # identified in" 177.2(1)"f" and "g" is client participation. 6-B p.45 (PDF
+    # page 49): "count all income received by the child". The manual counts an
+    # SSI payment as income: Ms. A's $471 on p.39 (PDF page 43).
+    # $996 + $18 - $994 = $20, and $400 - $20 = $380 a month, $4,560 a year.
+    ssi: [0, 18]
+    ia_ssa_care_countable_income: [0, 1_014]
+    ia_ssa_ihhrc_participation: [0, 20]
+    ia_ssa: [0, 380]
+
+- name: Case 46b, SSI and Iowa both leave out one-third of a student's child support.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age:
+          2026: 45
+        person_id:
+          2026: 1
+      person2:
+        age:
+          2026: 19
+        person_id:
+          2026: 2
+        parent_1_id:
+          2026: 1
+        # The other parent, who isn't in the household.
+        parent_2_id:
+          2026: 3
+        is_full_time_student:
+          2026: true
+        child_support_received:
+          2026: 6_000
+        ia_ssa_category: IN_HOME_CARE
+        ia_ssa_ihhrc_monthly_cost: 400
+        meets_ssi_disability_criteria:
+          2026: true
+    marital_units:
+      parent:
+        members: [person1]
+      child:
+        members: [person2]
+    families:
+      family:
+        members: [person1, person2]
+    tax_units:
+      family:
+        members: [person1, person2]
+    spm_units:
+      unit:
+        members: [person1, person2]
+    households:
+      home:
+        members: [person1, person2]
+        state_code:
+          2026: IA
+  output:
+    # 20 CFR 416.1856(a)(2): a student under 22 is a child. $500 x 2/3 =
+    # $333.33, and $994 - ($333.33 - $20) = $680.67.
+    ssi: [0, 680.67]
+    # $333.33 + $680.67
+    ia_ssa_care_countable_income: [0, 1_014]
 
 # Iowa Code 249.3(4)(g): income "of at least one hundred twenty percent of the
 # federal poverty level" (441 IAC 51.7(6) and 6-B p.77 say "exceed"; the model

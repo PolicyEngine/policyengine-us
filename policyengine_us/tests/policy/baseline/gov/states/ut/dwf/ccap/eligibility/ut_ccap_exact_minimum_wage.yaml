@@ -1,0 +1,78 @@
+# R986-700-709 asks for the federal minimum wage, $7.25 an hour. Pay is in whole cents.
+- name: Weekly hours in tenths at exactly the minimum wage
+  period: 2026-10
+  input:
+    people:
+      exact: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 16.1}, employment_income: {2026: 6069.70}}
+      exact_child: {age: {2026: 4}}
+      cent_short: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 16.1}, employment_income: {2026: 6069.69}}
+      cent_short_child: {age: {2026: 4}}
+      two_decimals: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 15.16}, employment_income: {2026: 5715.32}}
+      two_decimals_child: {age: {2026: 4}}
+    tax_units:
+      exact: {members: [exact, exact_child]}
+      cent_short: {members: [cent_short, cent_short_child]}
+      two_decimals: {members: [two_decimals, two_decimals_child]}
+    spm_units:
+      exact: {members: [exact, exact_child]}
+      cent_short: {members: [cent_short, cent_short_child]}
+      two_decimals: {members: [two_decimals, two_decimals_child]}
+    households:
+      exact: {members: [exact, exact_child], state_code: {2026: UT}}
+      cent_short: {members: [cent_short, cent_short_child], state_code: {2026: UT}}
+      two_decimals: {members: [two_decimals, two_decimals_child], state_code: {2026: UT}}
+  output:
+    # 16.1 x 52 x $7.25 = $6,069.70. 15.16 x 52 x $7.25 = $5,715.32.
+    ut_ccap_activity_eligible: [true, false, true]
+
+- name: A month's record at exactly the minimum wage
+  period: 2026-10
+  input:
+    people:
+      exact: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 15}, ut_ccap_employment_hours: {2026-10: 65.2}, ut_ccap_employment_pay: {2026-10: 472.70}}
+      exact_child: {age: {2026: 4}}
+      cent_short: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 15}, ut_ccap_employment_hours: {2026-10: 65.2}, ut_ccap_employment_pay: {2026-10: 472.69}}
+      cent_short_child: {age: {2026: 4}}
+      rounded: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, ut_ccap_employment_hours: {2026-10: 173.33}, ut_ccap_employment_pay: {2026-10: 1256.64}}
+      rounded_child: {age: {2026: 4}}
+      rounded_short: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 40}, ut_ccap_employment_hours: {2026-10: 173.33}, ut_ccap_employment_pay: {2026-10: 1256.63}}
+      rounded_short_child: {age: {2026: 4}}
+    tax_units:
+      exact: {members: [exact, exact_child]}
+      cent_short: {members: [cent_short, cent_short_child]}
+      rounded: {members: [rounded, rounded_child]}
+      rounded_short: {members: [rounded_short, rounded_short_child]}
+    spm_units:
+      exact: {members: [exact, exact_child]}
+      cent_short: {members: [cent_short, cent_short_child]}
+      rounded: {members: [rounded, rounded_child]}
+      rounded_short: {members: [rounded_short, rounded_short_child]}
+    households:
+      exact: {members: [exact, exact_child], state_code: {2026: UT}}
+      cent_short: {members: [cent_short, cent_short_child], state_code: {2026: UT}}
+      rounded: {members: [rounded, rounded_child], state_code: {2026: UT}}
+      rounded_short: {members: [rounded_short, rounded_short_child], state_code: {2026: UT}}
+  output:
+    # 65.2 x $7.25 = $472.70. 173.33 x $7.25 = $1,256.6425, which pays $1,256.64.
+    ut_ccap_activity_eligible: [true, false, true, false]
+
+- name: Three months of business records at exactly the minimum wage
+  period: 2026-10
+  input:
+    people:
+      exact: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 15}, ut_ccap_self_employment_hours: {2026-07: 65.04, 2026-08: 65.04, 2026-09: 65.04}, ut_ccap_self_employment_profit: {2026-07: 471.54, 2026-08: 471.54, 2026-09: 471.54}}
+      exact_child: {age: {2026: 4}}
+      cent_short: {age: {2026: 30}, own_children_in_household: {2026: 1}, weekly_hours_worked_before_lsr: {2026: 15}, ut_ccap_self_employment_hours: {2026-07: 65.04, 2026-08: 65.04, 2026-09: 65.04}, ut_ccap_self_employment_profit: {2026-07: 471.54, 2026-08: 471.54, 2026-09: 471.53}}
+      cent_short_child: {age: {2026: 4}}
+    tax_units:
+      exact: {members: [exact, exact_child]}
+      cent_short: {members: [cent_short, cent_short_child]}
+    spm_units:
+      exact: {members: [exact, exact_child]}
+      cent_short: {members: [cent_short, cent_short_child]}
+    households:
+      exact: {members: [exact, exact_child], state_code: {2026: UT}}
+      cent_short: {members: [cent_short, cent_short_child], state_code: {2026: UT}}
+  output:
+    # 3 x 65.04 x $7.25 = $1,414.62 = 3 x $471.54.
+    ut_ccap_activity_eligible: [true, false]

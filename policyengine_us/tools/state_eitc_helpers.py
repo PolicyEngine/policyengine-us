@@ -233,8 +233,50 @@ def pro_forma_federal_eitc(tax_unit, federal, period, branch_name, eligible, cha
     return where(recompute, branch.tax_unit("eitc", period), tax_unit("eitc", period))
 
 
+def leaves_living_apart_blank(tax_unit, period):
+    """Whether each return has no entry for living apart in the last six months.
+
+    If one return enters it, Core stores false for all the others. Only the
+    situation shows whose entry it is. An array without one, as from a data
+    file, answers for every return.
+    """
+    name = "eitc_spouses_lived_apart_last_six_months"
+    simulation = tax_unit.simulation
+    if not has_input_for_period(simulation, name, period):
+        return np.ones(tax_unit.count, dtype=bool)
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+        simulation, "default_input_period", None
+    )
+
+    def is_blank(record):
+        entries = (record or {}).get(name)
+        if not isinstance(entries, dict):
+            entries = {default: entries}
+        return not any(
+            value is not None and to_period(when).start.year == period.start.year
+            for when, value in entries.items()
+        )
+
+    blank = [is_blank(record) for record in (situation.get("tax_units") or {}).values()]
+    if all(blank) or tax_unit.count % len(blank):
+        return np.zeros(tax_unit.count, dtype=bool)
+    # A chart repeats the returns at each point.
+    return np.tile(blank, tax_unit.count // len(blank))
+
+
 def eitc_filing_status_eligible(
-    tax_unit, period, parameters, separate_filer_eligible=None
+    tax_unit,
+    period,
+    parameters,
+    separate_filer_eligible=None,
+    *,
+    filing_status=None,
+    living_apart_blank=False,
 ):
     """Apply IRC 32(d), optionally using a state's frozen exception switch.
 
@@ -245,13 +287,15 @@ def eitc_filing_status_eligible(
     Qualifying children are counted before identification requirements:
     IRC 32(c)(3)(D) limits the credit schedule, not the separated-spouse
     exception in IRC 32(d)(2)(B).
+    A return marked in living_apart_blank counts as living apart.
     """
 
     if separate_filer_eligible is None:
         separate_filer_eligible = parameters(
             period
         ).gov.irs.credits.eitc.eligibility.separate_filer
-    filing_status = tax_unit("filing_status", period)
+    if filing_status is None:
+        filing_status = tax_unit("filing_status", period)
     statuses = filing_status.possible_values
     separate = filing_status == statuses.SEPARATE
     if not separate_filer_eligible:
@@ -282,9 +326,11 @@ def eitc_filing_status_eligible(
         person("is_eitc_qualifying_child", period)
         & person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
     )
-    meets_separation_conditions = tax_unit(
-        "eitc_spouses_lived_apart_last_six_months", period
-    ) | tax_unit("eitc_legal_separation_and_apart_at_year_end", period)
+    meets_separation_conditions = (
+        tax_unit("eitc_spouses_lived_apart_last_six_months", period)
+        | tax_unit("eitc_legal_separation_and_apart_at_year_end", period)
+        | living_apart_blank
+    )
     return ~needs_exception | (
         has_resident_qualifying_child & meets_separation_conditions
     )

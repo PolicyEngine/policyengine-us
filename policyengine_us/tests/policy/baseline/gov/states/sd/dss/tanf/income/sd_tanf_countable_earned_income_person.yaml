@@ -160,3 +160,129 @@
     # After 20% disregard: $1 * 0.8 = $0.80
     # Edge case: smallest positive countable earned income
     sd_tanf_countable_earned_income_person: 0.8
+
+- name: Dependent students under 18 have exempt earnings.
+  period: 2026-07
+  input:
+    people:
+      parent:
+        age: {2026: 30}
+      secondary_student:
+        age: {2026: 16}
+        is_tax_unit_dependent: {2026: true}
+        is_in_k12_school: {2026: false}
+        is_in_secondary_school: {2026: true}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: AT_LEAST_HALF_TIME
+        tanf_gross_earned_income: 400
+      k12_student:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        is_in_k12_school: {2026: true}
+        is_in_secondary_school: {2026: false}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: AT_LEAST_HALF_TIME
+        tanf_gross_earned_income: 400
+      nonstudent:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        is_in_k12_school: {2026: false}
+        is_in_secondary_school: {2026: false}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: BELOW_HALF_TIME
+        tanf_gross_earned_income: 400
+      student_age_18:
+        age: {2026: 18}
+        is_tax_unit_dependent: {2026: true}
+        is_in_secondary_school: {2026: true}
+        is_full_time_student: {2026: false}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: AT_LEAST_HALF_TIME
+        tanf_gross_earned_income: 400
+      independent_minor:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: false}
+        is_in_k12_school: {2026: true}
+        sd_tanf_meets_child_dependency_conditions: false
+        sd_tanf_school_attendance: AT_LEAST_HALF_TIME
+        tanf_gross_earned_income: 400
+    households:
+      household:
+        members: [parent, secondary_student, k12_student, nonstudent, student_age_18, independent_minor]
+        state_code: {2026: SD}
+  output:
+    # The two dependent students under 18 have $0 countable earnings.
+    # Each other earner has ($400 - $90) x 0.80 = $248.
+    sd_tanf_countable_earned_income_person: [0, 0, 0, 248, 248, 248]
+
+- name: Enrollment alone does not establish half-time attendance.
+  period: 2026-07
+  input:
+    people:
+      dropout:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        sd_tanf_meets_child_dependency_conditions: true
+        tanf_gross_earned_income: 400
+      below_half_time:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        is_tax_unit_dependent: {2026: true}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: BELOW_HALF_TIME
+        tanf_gross_earned_income: 400
+    households:
+      household: {members: [dropout, below_half_time], state_code: {2026: SD}}
+  output:
+    # Each earns ($400 - $90) x 0.80 = $248 in countable income.
+    sd_tanf_countable_earned_income_person: [248, 248]
+
+- name: A qualifying student living with an aunt need not be a tax dependent.
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 40}}
+      dependent_student:
+        age: {2026: 17}
+        is_in_k12_school: {2026: true}
+        is_tax_unit_dependent: {2026: false}
+        sd_tanf_meets_child_dependency_conditions: true
+        sd_tanf_school_attendance: AT_LEAST_HALF_TIME
+        tanf_gross_earned_income: 400
+      tax_dependent_only:
+        age: {2026: 17}
+        is_tax_unit_dependent: {2026: true}
+        sd_tanf_school_attendance: AT_LEAST_HALF_TIME
+        tanf_gross_earned_income: 400
+    households:
+      household:
+        members: [aunt, dependent_student, tax_dependent_only]
+        state_code: {2026: SD}
+  output:
+    # The qualifying student's $400 is exempt. The other student's countable
+    # income is ($400 - $90) x 0.80 = $248.
+    sd_tanf_countable_earned_income_person: [0, 0, 248]
+
+- name: At age 18, the exemption requires full-time secondary school.
+  period: 2026-07
+  input:
+    state_code: {2026: SD}
+    sd_tanf_meets_child_dependency_conditions: {2026-07: true, 2026-08: true, 2026-09: true}
+    sd_tanf_school_attendance: {2026-07: FULL_TIME_SECONDARY, 2026-08: AT_LEAST_HALF_TIME, 2026-09: FULL_TIME_SECONDARY}
+    monthly_age: {2026-07: 18, 2026-08: 18, 2026-09: 19}
+    tanf_gross_earned_income: {2026-07: 400, 2026-08: 400, 2026-09: 400}
+  output:
+    # July is exempt. In August and September, ($400 - $90) x 0.80 = $248.
+    sd_tanf_countable_earned_income_person: {2026-07: 0, 2026-08: 248, 2026-09: 248}
+
+- name: The December 2009 student rule first applies in the January calculation.
+  period: 2010-01
+  input:
+    state_code: {2009: SD, 2010: SD}
+    age: {2009: 16, 2010: 16}
+    sd_tanf_meets_child_dependency_conditions: {2009-12: true, 2010-01: true}
+    sd_tanf_school_attendance: {2009-12: AT_LEAST_HALF_TIME, 2010-01: AT_LEAST_HALF_TIME}
+    tanf_gross_earned_income: {2009-12: 400, 2010-01: 400}
+  output:
+    # December: ($400 - $90) x 0.80 = $248. January: $400 is exempt.
+    sd_tanf_countable_earned_income_person: {2009-12: 248, 2010-01: 0}
