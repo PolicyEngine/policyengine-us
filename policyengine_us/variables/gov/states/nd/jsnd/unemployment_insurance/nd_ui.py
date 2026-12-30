@@ -249,6 +249,8 @@ class nd_ui(Variable):
       and nothing is then payable. If only some are entered again, the wages
       left can grow past the full ones, and the model then pays a claimant who
       falls short nothing.
+    - Enter the day the benefit year began as a negative number, as explained
+      under the maximum weekly benefit amount.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and nd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -267,21 +269,25 @@ class nd_ui(Variable):
 
     Maximum weekly benefit amount. It changes on the first Sunday of July:
     $786 from July 7, 2024, $815 from July 6, 2025 and $800 from July 5, 2026.
-    The model uses the January 1 amount all year. We read § 52-06-04(1) to give
-    a claim the maximum in force when its benefit year begins, for the whole
-    year. If so, the model is off for a claimant at a maximum, both in what a
-    week pays and in the ten-times test. At the maximum in both years:
-    - A benefit year that began July 6 to December 31, 2025, run for 2025: the
-      model uses $786, not $815. Pay since the earlier claim of $7,860.00 to
-      $8,149.99 wrongly passes.
-    - One that began January 1 to July 5, 2025, run for 2026: $815, not $786.
-      The same range wrongly fails.
-    - One that began July 5 to December 31, 2026, run for 2026: $815, not $800.
-      Pay since of $8,000.00 to $8,149.99 wrongly fails.
-    - One that began January 1 to July 4, 2026, run for 2027: $800, not $815.
-      The same range wrongly passes.
-    - One that began before July 7, 2024, run for 2025: $786, not the maximum
-      in force before that date, which the model does not hold.
+    We read § 52-06-04(1) to give a claim the maximum in force when its benefit
+    year begins, for the whole year. What a week pays and the ten-times test
+    both use it. So enter the day that the benefit year began in
+    unemployment_insurance_benefit_year_start_day:
+    - It is the Sunday of the week the claim was filed in. A claim filed July 1
+      to 4, 2026 has a year that began June 28, so it keeps $815.
+    - If the benefit year began in the year modeled, count January 1 as day 1.
+      July 5, 2026 is day 186.
+    - If it began the year before, count back from January 1 and enter a
+      negative number. For 2026, June 29, 2025 is -186. For 2027, July 5, 2026
+      is -180.
+    - The day does not carry over. Enter it again for each year.
+    - If no day is entered, the model uses the maximum of January 1. For a
+      claimant at a maximum that can be wrong, both in what a week pays and in
+      the test. Take a benefit year that began July 5, 2026, run for 2026
+      without its day: the model uses $815, not $800, and pay since the earlier
+      claim of $8,000.00 to $8,149.99 wrongly fails.
+    - The model holds no maximum from before July 7, 2024. A benefit year that
+      began earlier gets $786.
 
     Not modeled: non-monetary eligibility; disqualifications; the pension
     offset (N.D.C.C. § 52-06-02(15)); the ownership-interest wage caps

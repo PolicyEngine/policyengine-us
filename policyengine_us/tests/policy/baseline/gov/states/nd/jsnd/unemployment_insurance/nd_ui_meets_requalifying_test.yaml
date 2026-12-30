@@ -6974,3 +6974,1678 @@
       7_335, 7_335, 7_335,
       7_335, 7_335, 7_335,
       0, 7_335, 7_335]
+
+- name: Case 49, the $800 maximum of a benefit year that began July 5, 2026.
+  period: 2026
+  input:
+    people:
+      person1: # began July 5, 2026
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person2: # a cent less since
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person3: # two quarters left
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_third_high_quarter_wages: 1_600
+        nd_ui_base_period_wages: 58_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 1_600
+        nd_ui_second_high_quarter_wages_after_removal: 1_400
+        nd_ui_base_period_wages_after_removal: 3_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person4: # a cent less since
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_third_high_quarter_wages: 1_600
+        nd_ui_base_period_wages: 58_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 1_600
+        nd_ui_second_high_quarter_wages_after_removal: 1_400
+        nd_ui_base_period_wages_after_removal: 3_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person5: # the full record misses 1.5 x
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 2_500
+        nd_ui_third_high_quarter_wages: 2_000
+        nd_ui_base_period_wages: 64_500
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 2_500
+        nd_ui_second_high_quarter_wages_after_removal: 2_000
+        nd_ui_base_period_wages_after_removal: 4_500
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person6: # a cent less since
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 2_500
+        nd_ui_third_high_quarter_wages: 2_000
+        nd_ui_base_period_wages: 64_500
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 2_500
+        nd_ui_second_high_quarter_wages_after_removal: 2_000
+        nd_ui_base_period_wages_after_removal: 4_500
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person7: # began June 28, 2026
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 179
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person8: # ten times 801
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 179
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_010
+      person9: # earns 500 a week
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        nd_ui_gross_weekly_earnings: 500
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person10: # earns 800 a week
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        nd_ui_gross_weekly_earnings: 800
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person11:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person12:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person13:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_third_high_quarter_wages: 1_600
+        nd_ui_base_period_wages: 58_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 1_600
+        nd_ui_second_high_quarter_wages_after_removal: 1_400
+        nd_ui_base_period_wages_after_removal: 3_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person14:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_third_high_quarter_wages: 1_600
+        nd_ui_base_period_wages: 58_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 1_600
+        nd_ui_second_high_quarter_wages_after_removal: 1_400
+        nd_ui_base_period_wages_after_removal: 3_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person15:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 2_500
+        nd_ui_third_high_quarter_wages: 2_000
+        nd_ui_base_period_wages: 64_500
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 2_500
+        nd_ui_second_high_quarter_wages_after_removal: 2_000
+        nd_ui_base_period_wages_after_removal: 4_500
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person16:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 2_500
+        nd_ui_third_high_quarter_wages: 2_000
+        nd_ui_base_period_wages: 64_500
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 2_500
+        nd_ui_second_high_quarter_wages_after_removal: 2_000
+        nd_ui_base_period_wages_after_removal: 4_500
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person17:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 179
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person18:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 179
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_010
+      person19:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        nd_ui_gross_weekly_earnings: 500
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person20:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        nd_ui_gross_weekly_earnings: 800
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person21:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person22:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person23:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_third_high_quarter_wages: 1_600
+        nd_ui_base_period_wages: 58_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 1_600
+        nd_ui_second_high_quarter_wages_after_removal: 1_400
+        nd_ui_base_period_wages_after_removal: 3_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person24:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_third_high_quarter_wages: 1_600
+        nd_ui_base_period_wages: 58_000
+        nd_ui_quarters_with_wages: 4
+        nd_ui_high_quarter_wages_after_removal: 1_600
+        nd_ui_second_high_quarter_wages_after_removal: 1_400
+        nd_ui_base_period_wages_after_removal: 3_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person25:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 2_500
+        nd_ui_third_high_quarter_wages: 2_000
+        nd_ui_base_period_wages: 64_500
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 2_500
+        nd_ui_second_high_quarter_wages_after_removal: 2_000
+        nd_ui_base_period_wages_after_removal: 4_500
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person26:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 2_500
+        nd_ui_third_high_quarter_wages: 2_000
+        nd_ui_base_period_wages: 64_500
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 2_500
+        nd_ui_second_high_quarter_wages_after_removal: 2_000
+        nd_ui_base_period_wages_after_removal: 4_500
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person27:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 179
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person28:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 179
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_010
+      person29:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        nd_ui_gross_weekly_earnings: 500
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person30:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        nd_ui_gross_weekly_earnings: 800
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person31: # first claim, July 5
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 186
+      person32: # no day entered: January 1
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+      person33: # first claim, June 28
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 20_065
+        nd_ui_base_period_wages: 52_065
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 179
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+          - person21
+          - person22
+          - person23
+          - person24
+          - person25
+          - person26
+          - person27
+          - person28
+          - person29
+          - person30
+          - person31
+          - person32
+          - person33
+        state_code: ND
+  output:
+    # Other dates: except as stated, the earlier claim was filed Monday, July 7, 2025,
+    # and the new year began Sunday, July 5, 2026, day 186. The base period is April
+    # 2025 to March 2026. The large quarters were earned by July 7, 2025, the second
+    # paid that day for work in June, and are at risk. Pay since is mostly from April to
+    # July 2026, after the base period. 13 weeks out of work, 12 of them paid. The
+    # maximum is 800 from July 5, 2026 and 815 before. First claimant: 52,065 / 65 =
+    # 801, held to 800. 8,000 = 10 x 800, so all the wages count: 12 x 800 = 9,600.
+    # Second: a cent short, and nothing is left. Third: 55,800 / 65 = 858, held to 800,
+    # and 9,600 again. Fourth: a cent short. 3,000 / 65 = 46, and 12 x 46 = 552. Fifth:
+    # 8,000 meets the test, but 64,500 is below 1.5 x 60,000. Sixth: a cent short, so
+    # the 60,000 is lost. 4,500 >= 1.5 x 2,500, and 4,500 / 65 = 69: 828. Seventh and
+    # eighth: the year began June 28, 2026, day 179, so 801 stands. The earlier claim
+    # was filed June 30, 2025 and the base period is 2025. 8,000 < 8,010, and 8,010 is
+    # enough: 9,612. Ninth: 500 a week. The disregard is 480, so 780, and 12 x 780 =
+    # 9,360. Tenth: 800 a week reaches the amount. These ten are listed three times: the
+    # earlier year paid nothing, both inputs, only the paid one. The last three are
+    # first claims.
+    nd_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    nd_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+    nd_ui_weekly_benefit_amount_with_all_wages:
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 801
+      - 801
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 801
+      - 801
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 800
+      - 801
+      - 801
+      - 800
+      - 800
+      - 800
+      - 801
+      - 801
+    nd_ui_weekly_benefit_amount:
+      - 800
+      - 43
+      - 800
+      - 46
+      - 800
+      - 69
+      - 43
+      - 801
+      - 800
+      - 800
+      - 800
+      - 43
+      - 800
+      - 46
+      - 800
+      - 69
+      - 43
+      - 801
+      - 800
+      - 800
+      - 800
+      - 43
+      - 800
+      - 46
+      - 800
+      - 69
+      - 43
+      - 801
+      - 800
+      - 800
+      - 800
+      - 801
+      - 801
+    nd_ui_max_weeks:
+      - 12
+      - 0
+      - 12
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 12
+      - 12
+      - 12
+      - 0
+      - 12
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 12
+      - 12
+      - 12
+      - 0
+      - 12
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 12
+      - 12
+      - 12
+      - 12
+      - 12
+    nd_ui_weekly_payable:
+      - 800
+      - 0
+      - 800
+      - 46
+      - 0
+      - 69
+      - 0
+      - 801
+      - 780
+      - 0
+      - 800
+      - 0
+      - 800
+      - 46
+      - 0
+      - 69
+      - 0
+      - 801
+      - 780
+      - 0
+      - 800
+      - 0
+      - 800
+      - 46
+      - 0
+      - 69
+      - 0
+      - 801
+      - 780
+      - 0
+      - 800
+      - 801
+      - 801
+    nd_ui_maximum_benefit_amount:
+      - 9_600
+      - 0
+      - 9_600
+      - 552
+      - 0
+      - 828
+      - 0
+      - 9_612
+      - 9_600
+      - 9_600
+      - 9_600
+      - 0
+      - 9_600
+      - 552
+      - 0
+      - 828
+      - 0
+      - 9_612
+      - 9_600
+      - 9_600
+      - 9_600
+      - 0
+      - 9_600
+      - 552
+      - 0
+      - 828
+      - 0
+      - 9_612
+      - 9_600
+      - 9_600
+      - 9_600
+      - 9_612
+      - 9_612
+    nd_ui:
+      - 9_600
+      - 0
+      - 9_600
+      - 552
+      - 0
+      - 828
+      - 0
+      - 9_612
+      - 9_360
+      - 0
+      - 9_600
+      - 0
+      - 9_600
+      - 552
+      - 0
+      - 828
+      - 0
+      - 9_612
+      - 9_360
+      - 0
+      - 9_600
+      - 0
+      - 9_600
+      - 552
+      - 0
+      - 828
+      - 0
+      - 9_612
+      - 9_360
+      - 0
+      - 9_600
+      - 9_612
+      - 9_612
+
+- name: Case 50, a benefit year that began in 2025 and runs on in 2026.
+  period: 2026
+  input:
+    people:
+      person1: # began June 29, 2025
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_860
+      person2: # a cent less since
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_859.99
+      person3: # between the two maximums
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_900
+      person4: # the same with no day entered
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_900
+      person5: # began July 6, 2025
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -179
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person6: # a cent less since
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -179
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person7:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_860
+      person8:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_859.99
+      person9:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_900
+      person10:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_900
+      person11:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -179
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person12:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -179
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person13:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_860
+      person14:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_859.99
+      person15:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_900
+      person16:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_900
+      person17:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -179
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person18:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -179
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person19: # first claim, June 29, 2025
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -186
+      person20: # first claim, July 6, 2025
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -179
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
+          - person20
+        state_code: ND
+  output:
+    # A negative day counts back from January 1, 2026: -186 is June 29, 2025 and -179 is
+    # July 6, 2025. The maximum is 786 before July 6, 2025 and 815 from then on, and a
+    # claim keeps its own for the whole benefit year. 55,000 / 65 = 846, more than
+    # either. All 13 weeks out of work are in 2026. For the first four, the earlier
+    # claim was filed Monday, July 1, 2024, the base period is 2024, and its wages were
+    # earned by that day. For the next two it was filed Monday, July 8, 2024, and the
+    # base period is April 2024 to March 2025. First claimant: 7,860 = 10 x 786: 12 x
+    # 786 = 9,432. Second: a cent short, and nothing is left. Third: 7,900 is enough for
+    # 786. Fourth: with no day entered the model reads January 1, 815, and 7,900 <
+    # 8,150. Fifth: 8,150 = 10 x 815: 9,780. Sixth: a cent short. These six are listed
+    # three times, as in Case 49. The last two are first claims.
+    nd_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+    nd_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+    nd_ui_weekly_benefit_amount_with_all_wages:
+      - 786
+      - 786
+      - 786
+      - 815
+      - 815
+      - 815
+      - 786
+      - 786
+      - 786
+      - 815
+      - 815
+      - 815
+      - 786
+      - 786
+      - 786
+      - 815
+      - 815
+      - 815
+      - 786
+      - 815
+    nd_ui_weekly_benefit_amount:
+      - 786
+      - 43
+      - 786
+      - 43
+      - 815
+      - 43
+      - 786
+      - 43
+      - 786
+      - 43
+      - 815
+      - 43
+      - 786
+      - 43
+      - 786
+      - 43
+      - 815
+      - 43
+      - 786
+      - 815
+    nd_ui_max_weeks:
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 0
+      - 12
+      - 12
+    nd_ui_weekly_payable:
+      - 786
+      - 0
+      - 786
+      - 0
+      - 815
+      - 0
+      - 786
+      - 0
+      - 786
+      - 0
+      - 815
+      - 0
+      - 786
+      - 0
+      - 786
+      - 0
+      - 815
+      - 0
+      - 786
+      - 815
+    nd_ui_maximum_benefit_amount:
+      - 9_432
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 9_780
+    nd_ui:
+      - 9_432
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 9_780
+
+- name: Case 51, a benefit year that began in 2026 and runs on in 2027.
+  period: 2027
+  input:
+    people:
+      person1: # began June 28, 2026
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person2: # a cent less since
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person3: # began July 5, 2026
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person4: # a cent less since
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person5: # June 28 with no day entered
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person6:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person7:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person8:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person9:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person10:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person11:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person12:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person13:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person14:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_999.99
+      person15:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_000
+      person16: # first claim, June 28, 2026
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -187
+      person17: # first claim, July 5, 2026
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: -180
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+        state_code: ND
+  output:
+    # The other way round: the maximum fell from 815 to 800 on July 5, 2026. Counting
+    # back from January 1, 2027, -187 is June 28 and -180 is July 5, 2026. All 13 weeks
+    # out of work are in 2027. For the first two and the fifth, the earlier claim was
+    # filed Monday, June 30, 2025, and the base period is 2025. For the third and fourth
+    # it was filed Monday, July 7, 2025, and the base period is April 2025 to March
+    # 2026. First claimant: 8,150 = 10 x 815: 9,780. Second: a cent short, and nothing
+    # is left. Third: 8,000 = 10 x 800: 9,600. Fourth: a cent short. Fifth: with no day
+    # entered the model reads January 1, 800, so 8,000 is enough, though the law asks
+    # for 8,150. These five are listed three times, as in Case 49. The last two are
+    # first claims.
+    nd_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+    nd_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+    nd_ui_weekly_benefit_amount_with_all_wages:
+      - 815
+      - 815
+      - 800
+      - 800
+      - 800
+      - 815
+      - 815
+      - 800
+      - 800
+      - 800
+      - 815
+      - 815
+      - 800
+      - 800
+      - 800
+      - 815
+      - 800
+    nd_ui_weekly_benefit_amount:
+      - 815
+      - 43
+      - 800
+      - 43
+      - 800
+      - 815
+      - 43
+      - 800
+      - 43
+      - 800
+      - 815
+      - 43
+      - 800
+      - 43
+      - 800
+      - 815
+      - 800
+    nd_ui_max_weeks: [12, 0, 12, 0, 12, 12, 0, 12, 0, 12, 12, 0, 12, 0, 12, 12, 12]
+    nd_ui_weekly_payable:
+      - 815
+      - 0
+      - 800
+      - 0
+      - 800
+      - 815
+      - 0
+      - 800
+      - 0
+      - 800
+      - 815
+      - 0
+      - 800
+      - 0
+      - 800
+      - 815
+      - 800
+    nd_ui_maximum_benefit_amount:
+      - 9_780
+      - 0
+      - 9_600
+      - 0
+      - 9_600
+      - 9_780
+      - 0
+      - 9_600
+      - 0
+      - 9_600
+      - 9_780
+      - 0
+      - 9_600
+      - 0
+      - 9_600
+      - 9_780
+      - 9_600
+    nd_ui:
+      - 9_780
+      - 0
+      - 9_600
+      - 0
+      - 9_600
+      - 9_780
+      - 0
+      - 9_600
+      - 0
+      - 9_600
+      - 9_780
+      - 0
+      - 9_600
+      - 0
+      - 9_600
+      - 9_780
+      - 9_600
+
+- name: Case 52, benefit years on both sides of July 6, 2025, in 2025.
+  period: 2025
+  input:
+    people:
+      person1: # began June 29, 2025
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_860
+      person2: # a cent less since
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_859.99
+      person3: # began July 6, 2025
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person4: # a cent less since
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person5:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_860
+      person6:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_859.99
+      person7:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person8:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person9:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 180
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_860
+      person10:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 180
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 7_859.99
+      person11:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 187
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_150
+      person12:
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 187
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 8_149.99
+      person13: # first claim, June 29
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 180
+      person14: # first claim, July 6
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+        unemployment_insurance_benefit_year_start_day: 187
+      person15: # no day entered: January 1
+        nd_ui_high_quarter_wages: 32_000
+        nd_ui_second_high_quarter_wages: 23_000
+        nd_ui_base_period_wages: 55_000
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 13
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+        state_code: ND
+  output:
+    # Case 50's claims in the year they began. Day 180 of 2025 is June 29 and day 187 is
+    # July 6. 13 weeks out of work. 7,860 = 10 x 786 and 8,150 = 10 x 815, and a cent
+    # less leaves nothing. 12 x 786 = 9,432 and 12 x 815 = 9,780. These four are listed
+    # three times, as in Case 49. The last three are first claims.
+    nd_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+    nd_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - true
+    nd_ui_weekly_benefit_amount_with_all_wages:
+      - 786
+      - 786
+      - 815
+      - 815
+      - 786
+      - 786
+      - 815
+      - 815
+      - 786
+      - 786
+      - 815
+      - 815
+      - 786
+      - 815
+      - 786
+    nd_ui_weekly_benefit_amount:
+      - 786
+      - 43
+      - 815
+      - 43
+      - 786
+      - 43
+      - 815
+      - 43
+      - 786
+      - 43
+      - 815
+      - 43
+      - 786
+      - 815
+      - 786
+    nd_ui_max_weeks: [12, 0, 12, 0, 12, 0, 12, 0, 12, 0, 12, 0, 12, 12, 12]
+    nd_ui_weekly_payable:
+      - 786
+      - 0
+      - 815
+      - 0
+      - 786
+      - 0
+      - 815
+      - 0
+      - 786
+      - 0
+      - 815
+      - 0
+      - 786
+      - 815
+      - 786
+    nd_ui_maximum_benefit_amount:
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 9_780
+      - 9_432
+    nd_ui:
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 0
+      - 9_780
+      - 0
+      - 9_432
+      - 9_780
+      - 9_432

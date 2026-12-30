@@ -11,7 +11,9 @@ class nd_ui_weekly_benefit_amount(Variable):
     documentation = """
     What the claim pays for a full week: 1/65 of the wages in the two highest
     quarters and half the third highest, with any fraction of a dollar dropped,
-    up to the maximum (N.D.C.C. § 52-06-04(1)(b)).
+    up to the maximum (N.D.C.C. § 52-06-04(1)(b)). The maximum is the one in
+    force on the day in unemployment_insurance_benefit_year_start_day, or on
+    January 1 if no day is entered. nd_ui says what to enter.
 
     Most claims use nd_ui_high_quarter_wages, nd_ui_second_high_quarter_wages
     and nd_ui_third_high_quarter_wages. A claimant who falls short of
@@ -37,7 +39,6 @@ class nd_ui_weekly_benefit_amount(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.nd.jsnd.unemployment_insurance.wba
         quarters = nd_ui_wages_used(
             person,
             period,
@@ -45,4 +46,4 @@ class nd_ui_weekly_benefit_amount(Variable):
             "nd_ui_second_high_quarter_wages",
             "nd_ui_third_high_quarter_wages",
         )
-        return nd_ui_bounded_weekly_amount(*quarters, p)
+        return nd_ui_bounded_weekly_amount(*quarters, person, period, parameters)
