@@ -2,8 +2,7 @@ description: Alabama allows for the following itemized deductions.
 values:
   2021-01-01:
     - real_estate_taxes # Section (a), (3), (d)
-    - employee_payroll_tax # Section (a), (3), (a)
-    - self_employment_tax # Section (a), (3), (a)
+    - al_payroll_tax_deduction # Schedule A, line 6
     - al_charitable_deduction # Section (a), (10)
     - al_medical_expense_deduction # Section (a), (13)
     - al_casualty_loss_deduction # Section (a), (6)

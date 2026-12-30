@@ -1,0 +1,88 @@
+# Alabama Form 40, Schedule A line 6. Only the filers' taxes qualify.
+# https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf#page=19
+- name: Dependent wages and business income stay off each parent's Schedule A
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: {age: 35, employment_income: 40_000}
+      child1: {age: 16}
+      parent2: {age: 35, employment_income: 40_000}
+      child2: {age: 16, employment_income: 4_000}
+      parent3: {age: 35, employment_income: 40_000}
+      child3: {age: 16, self_employment_income: 4_000}
+      parent4: {age: 35, employment_income: 40_000}
+      child4: {age: 16, employment_income: 4_000, self_employment_income: 4_000}
+    tax_units:
+      no_income: {members: [parent1, child1]}
+      wages: {members: [parent2, child2]}
+      business: {members: [parent3, child3]}
+      both: {members: [parent4, child4]}
+    households:
+      home1: {members: [parent1, child1], state_code: AL}
+      home2: {members: [parent2, child2], state_code: AL}
+      home3: {members: [parent3, child3], state_code: AL}
+      home4: {members: [parent4, child4], state_code: AL}
+  output:
+    tax_unit_dependents: [1, 1, 1, 1]
+    # FICA = 40,000 * 7.65%. The child's $306 and/or $565.18 are excluded.
+    employee_payroll_tax: [3_060, 3_366, 3_060, 3_366]
+    al_itemized_deductions: [3_060, 3_060, 3_060, 3_060]
+    # Taxable = 40,000 - 3,060 - 4,000. Tax = 110 + 5% * (32,940 - 3,000).
+    al_income_tax: [1_607, 1_607, 1_607, 1_607]
+
+- name: Joint filers include both spouses and return-level payroll taxes once
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 36, employment_income: 30_000}
+      spouse: {age: 35, employment_income: 10_000, self_employment_income: 4_000}
+      child: {age: 16, employment_income: 4_000}
+    tax_units:
+      joint:
+        members: [head, spouse, child]
+        additional_medicare_tax: 25
+        employee_state_payroll_tax: 10
+    households:
+      home: {members: [head, spouse, child], state_code: AL}
+  output:
+    # 40,000 * 7.65% + 4,000 * 92.35% * 15.3% + 25 + 10.
+    al_payroll_tax_deduction: 3_660.18
+
+- name: A dependent's FICA cannot push the parent above the standard deduction
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 30_000}
+      child: {age: 16, employment_income: 4_000, real_estate_taxes: 1_690}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AL}
+  output:
+    # 30,000 * 7.65% + 1,690 pooled property taxes = 3,985.
+    al_itemized_deductions: 3_985
+    al_standard_deduction: 3_985
+    al_taxable_income: 22_015 # 30,000 - 3,985 - 4,000
+
+- name: Abolishing employee payroll tax leaves the filer's self-employment tax
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    gov.contrib.ubi_center.flat_tax.abolish_payroll_tax: true
+    employment_income: 40_000
+    self_employment_income: 4_000
+  output:
+    al_payroll_tax_deduction: 565.18 # 4,000 * 92.35% * 15.3%
+
+- name: Abolishing self-employment tax leaves employee FICA
+  period: 2025
+  input:
+    state_code: AL
+    gov.contrib.ubi_center.flat_tax.abolish_self_emp_tax: true
+    employment_income: 40_000
+    self_employment_income: 4_000
+  output:
+    al_payroll_tax_deduction: 3_060 # 40,000 * 7.65%
