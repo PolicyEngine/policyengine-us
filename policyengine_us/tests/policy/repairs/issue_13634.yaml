@@ -1,0 +1,91 @@
+# 26 USC 36B(c)(2)(C)(iv) applies the credit table's indexing method to
+# employer affordability. Rev. Proc. 2026-26 section 3.02 sets 2027 at
+# 10.22%. Later rates are cumulative projections rounded to 0.01 percentage point.
+- name: In 2028 only the worker with an affordable offer loses the credit.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 60
+        employment_income: 40_000
+        offered_esi: true
+        esi_self_only_required_contribution: 4_120
+      neighbor:
+        age: 60
+        employment_income: 40_000
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [neighbor]}
+    families:
+      first: {members: [worker]}
+      second: {members: [neighbor]}
+    spm_units:
+      first: {members: [worker]}
+      second: {members: [neighbor]}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [neighbor]}
+    households:
+      first:
+        members: [worker]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+      second:
+        members: [neighbor]
+        state_code: TX
+        county: HARRIS_COUNTY_TX
+  output:
+    # $4,088 (2027 limit) < $4,120 <= $40,000 x 10.33% = $4,132.
+    # Without an offer, $17,757.83 - $40,000 x 8.48% = $14,365.83.
+    offered_aca_disqualifying_esi: [true, false]
+    aca_ptc: [0, 14_365.83]
+
+- name: The projected 2028 affordability limit is inclusive.
+  period: 2028
+  input:
+    age: 60
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    employment_income: 40_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_132
+  output:
+    # $40,000 x 10.33% = $4,132, so the offer bars the credit.
+    offered_aca_disqualifying_esi: true
+    aca_ptc: 0
+
+- name: One cent above the projected 2028 limit leaves the credit intact.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    age: 60
+    state_code: TX
+    county: HARRIS_COUNTY_TX
+    employment_income: 40_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_132.01
+  output:
+    # $4,132.01 > $4,132. Credit = $17,757.83 - $40,000 x 8.48%.
+    offered_aca_disqualifying_esi: false
+    aca_ptc: 14_365.83
+
+- name: The 2029 projection avoids chaining rounded annual rates.
+  period: 2029
+  input:
+    employment_income: 40_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_188.01
+  output:
+    # $40,000 x 10.47% = $4,188, one cent below the offer.
+    offered_aca_disqualifying_esi: false
+
+- name: The 2030 projection continues to raise the affordability limit.
+  period: 2030
+  input:
+    employment_income: 40_000
+    offered_esi: true
+    esi_self_only_required_contribution: 4_224
+  output:
+    # $40,000 x 10.56% = $4,224.
+    offered_aca_disqualifying_esi: true
