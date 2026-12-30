@@ -1,0 +1,23 @@
+description: Michigan limits growth in a homestead's taxable value using this cumulative index of capped inflation multipliers.
+metadata:
+  unit: /1
+  period: year
+  label: Michigan homestead capped taxable value index
+  reference:
+    - title: MCL 211.27a(2)(a)
+      href: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-211-27a
+    - title: Michigan State Tax Commission Bulletin 14 of 2025
+      href: https://www.michigan.gov/treasury/-/media/Project/Websites/treasury/STC/Bulletins/2025/Bulletin-14-of-2025--Inflation-Rate-Multiplier-for-2026.pdf#page=3
+values:
+  2015-01-01: 1.0000000000000
+  2016-01-01: 1.0030000000000
+  2017-01-01: 1.0120270000000
+  2018-01-01: 1.0332795670000
+  2019-01-01: 1.0580782766080
+  2020-01-01: 1.0781817638636
+  2021-01-01: 1.0932763085576
+  2022-01-01: 1.1293544267400
+  2023-01-01: 1.1858221480770
+  2024-01-01: 1.2451132554809
+  2025-01-01: 1.2837117664008
+  2026-01-01: 1.3183719840936

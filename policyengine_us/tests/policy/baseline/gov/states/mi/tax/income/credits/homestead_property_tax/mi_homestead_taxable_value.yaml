@@ -28,7 +28,7 @@
         members: [owner2]
         state_code: MI
   output:
-    # $158,880.86 <= $165,400 < $205,400.
+    # $154,650 <= $165,400 < $205,400.
     mi_homestead_property_tax_credit: [1_900, 0]
 
 - name: The same blank owner alone exceeds the assessed value limit
@@ -79,7 +79,7 @@
         members: [owner3, owner4]
         state_code: MI
   output:
-    # $100,624.55 plus $110,000 exceeds $165,400, but adding $60,000 passes.
+    # $97,945 plus $110,000 exceeds $165,400, but adding $60,000 passes.
     mi_homestead_property_tax_credit: [0, 1_900]
 
 - name: An explicit blank uses the same assessed value as an omitted entry
