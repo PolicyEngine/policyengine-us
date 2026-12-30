@@ -8,7 +8,9 @@ metadata:
     href: https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160%241-5-04_20260401.pdf#page=1
   - title: Ohio MBIWD and Ohio WorkAbility — dam.assets.ohio.gov
     href: https://dam.assets.ohio.gov/image/upload/benefits.ohio.gov/2026_Medicaid_Standards_Help_Sheet_10012026.pdf#page=1
-  - title: Ohio MBIWD and Ohio WorkAbility — dam.assets.ohio.gov
+  - title: Ohio MEPL 186, 2025 poverty guideline limits
+    href: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL_186_-_2025_FPL_Updates.pdf#page=2
+  - title: 'Ohio MEPL 194, 2026 poverty guideline limits #page 1-2'
     href: https://dam.assets.ohio.gov/image/upload/medicaid.ohio.gov/About%20Us/PoliciesGuidelines/MEPL/MEPL_194_-_2026_Federal_Poverty_Level_Income_Guidelines.pdf#page=1
 min_age:
   description: Ohio allows a worker to join beginning at this age.
@@ -55,3 +57,10 @@ improved_hours:
     label: OH improved hours
   values:
     2026-01-01: 40
+fpl_month:
+  description: Ohio applies the current poverty guidelines starting in this month for MBIWD and WorkAbility.
+  metadata:
+    unit: month
+    label: Ohio worker Buy-In poverty guideline change month
+  values:
+    2026-01-01: 3
