@@ -1,0 +1,1 @@
+From July 2024, New Mexico Works excludes an undocumented parent identified by a child even when the parent has income and counts the share required by 8.102.520.13 NMAC. In 2026, a family with one citizen parent, one child and $700 in monthly wages from the undocumented parent receives $672 a year instead of $3,747.
