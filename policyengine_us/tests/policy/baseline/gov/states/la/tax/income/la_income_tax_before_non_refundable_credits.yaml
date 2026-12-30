@@ -241,3 +241,14 @@
     la_exemptions: 13_000
     # $856.875 less $231.25 and 3.5% of $500.
     la_income_tax_before_non_refundable_credits: 608.125
+
+- name: 2020 SINGLE with $4,500 exemptions and $20000 taxable income
+  period: 2020
+  input:
+    state_code: LA
+    filing_status: SINGLE
+    la_taxable_income: 20_000
+    la_exemptions: 4_500
+  output:
+    # 2% of $12,500 plus 4% of $7,500 is $550, less 2% of $4,500 in the first bracket.
+    la_income_tax_before_non_refundable_credits: 460
