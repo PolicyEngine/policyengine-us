@@ -11,12 +11,13 @@ def covered_premium(person, period, parameters, excludes_qi=False):
     """Standard Part B premium for one month, excluding other Medicaid from QI."""
     year = period.this_year
     qmb, slmb, _ = msp_tier_limits(person, period, parameters)
+    qi_is_closed = excludes_qi & ~person("pa_spouse_without_medicaid_as_couple", period)
     covered = (
         person("medicare_enrolled", year)
         & person("is_federal_medicaid_immigration_status_eligible", year)
         & person("msp_income_eligible", period)
         & person("msp_asset_eligible", period)
-        & ~(excludes_qi & ~qmb & ~slmb)
+        & ~(qi_is_closed & ~qmb & ~slmb)
     )
     return where(covered, person("base_part_b_premium", period), 0)
 
