@@ -1,0 +1,1 @@
+Leave the K-12 expenses used for Minnesota's K-12 education credit out of its K-12 education subtraction, so each dollar counts once, let users mark expenses that only the subtraction covers, and count untaxed Social Security in the credit's 2021 and 2022 income test.
