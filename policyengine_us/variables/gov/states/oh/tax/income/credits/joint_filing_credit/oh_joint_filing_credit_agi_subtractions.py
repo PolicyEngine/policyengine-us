@@ -54,6 +54,7 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
             allowed_loss = capital_part * share
             business_part = max_(0, person("loss_ald_person", period) - allowed_loss)
             rent = person("rental_income", period)
+            farm_rent = person("farm_rent_income", period)
 
         included = 0
         for source in p.agi_subtractions:
@@ -72,5 +73,10 @@ class oh_joint_filing_credit_agi_subtractions(Variable):
                     # Section 461(l) can limit the loss included in AGI.
                     net_rent = max_(rent, 0) - min_(max_(-rent, 0), business_part)
                     amount = where(known, net_rent, amount)
+                elif deduct_losses and source == "farm_rent_income":
+                    # Other rental losses use the deductible loss first.
+                    left = max_(business_part - max_(-rent, 0), 0)
+                    farm_loss = min_(max_(-farm_rent, 0), left)
+                    amount = where(known, max_(farm_rent, 0) - farm_loss, amount)
             included = included + amount
         return included
