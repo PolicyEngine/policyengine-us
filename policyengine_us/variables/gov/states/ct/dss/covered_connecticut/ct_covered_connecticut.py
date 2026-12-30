@@ -55,7 +55,9 @@ class ct_covered_connecticut(Variable):
         "benefits and subsidies are not counted as income for Connecticut "
         "personal income tax purposes (C.G.S. 19a-754c(e), formerly Public Act "
         "21-2, Section 16(d)), so they are not added to Connecticut adjusted "
-        "gross income."
+        "gross income. Covered Connecticut pays nothing on a reported "
+        "refund-only joint return because enrollees must use the full "
+        "advance credit and reconcile it on their return."
     )
 
     def formula(tax_unit, period, parameters):
@@ -71,7 +73,10 @@ class ct_covered_connecticut(Variable):
         # Residual benchmark premium after the federal APTC. The max_(0, ...)
         # floor is defensive and redundant in the baseline, where aca_ptc never
         # exceeds the benchmark slcsp, but is retained for robustness.
-        residual = max_(0, slcsp_annual - aca_ptc)
+        status = tax_unit("filing_status", period)
+        joint = status == status.possible_values.JOINT
+        refund_only = joint & tax_unit("aca_joint_return_refund_only", period)
+        residual = where(refund_only, 0, max_(0, slcsp_annual - aca_ptc))
         # Known model limitation in 2026 and 2027. The full residual stays
         # when only one spouse qualifies. The model blocks similar Temporary
         # Premium Assistance for the other spouse. The statute has no such
