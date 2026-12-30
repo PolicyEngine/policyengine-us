@@ -13,6 +13,26 @@ def _possible_entry(person, name, period, blank):
     return value, entered & (value > blank)
 
 
+def _reported_zero(person, period):
+    """With only monthly inputs, Core can fill other people's rows with zero."""
+    simulation = person.simulation
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    rows = (situation or {}).get("people")
+    if not rows or person.count % len(rows):
+        # Without individual records only a sole person's zero is unambiguous.
+        return person.count == 1
+    reported = []
+    for row in rows.values():
+        months = row.get("current_pregnancy_month")
+        reported.append(
+            isinstance(months, dict) and months.get(str(period)) is not None
+        )
+    # Each point on a simulation axis repeats the original people in order.
+    return np.tile(reported, person.count // len(rows))
+
+
 class me_tanf_pregnancy_due_date_eligible(Variable):
     value_type = bool
     entity = Person
@@ -41,14 +61,15 @@ class me_tanf_pregnancy_due_date_eligible(Variable):
             name = "current_pregnancy_month"
             value, has_entry = _possible_entry(person, name, earlier, 0)
             same_year = months_since < earlier.start.month - 1
-            # Within the year Core carries a positive entry forward for this
-            # person, so a stored zero after it is their own report of an end.
+            # A January default cannot end a pregnancy reported last year.
             own_zero = (
                 has_input_for_period(person.simulation, name, earlier)
                 & (value == 0)
                 & (last_entry > 0)
                 & same_year
             )
+            if np.any(own_zero):
+                own_zero = own_zero & _reported_zero(person, earlier)
             is_new = has_entry & ~(same_year & (value == last_entry))
             ended = (ended | own_zero) & ~is_new & ~new_due_date
             last_entry = where(own_zero, 0, where(is_new, value, last_entry))
