@@ -50,9 +50,9 @@ def filer_schedule_d_lines(tax_unit, period):
     floored at zero here, as irs_gross_income floors it.
     """
     person = tax_unit.members
-    dependent = person("is_tax_unit_dependent", period)
+    off_return = ~on_federal_return(person, period)
     distributions = tax_unit.sum(
-        ~dependent * max_(0, person("non_sch_d_capital_gains", period))
+        ~off_return * max_(0, person("non_sch_d_capital_gains", period))
     )
     line_7 = tax_unit_non_dep_add(tax_unit, period, ["short_term_capital_gains"])
     line_15 = (
@@ -67,13 +67,13 @@ def filer_schedule_d_lines(tax_unit, period):
     computed_gains = add(
         tax_unit, period, ["long_term_capital_gains", "short_term_capital_gains"]
     ).astype(net_capital_gains.dtype)
-    dependent_gains = tax_unit.sum(
-        dependent * person("long_term_capital_gains", period)
-    ) + tax_unit.sum(dependent * person("short_term_capital_gains", period))
+    off_return_gains = tax_unit.sum(
+        off_return * person("long_term_capital_gains", period)
+    ) + tax_unit.sum(off_return * person("short_term_capital_gains", period))
     line_16 = where(
         net_capital_gains == computed_gains,
-        tax_unit.sum(~dependent * person_schedule_d_gains(person, period))
+        tax_unit.sum(~off_return * person_schedule_d_gains(person, period))
         + distributions,
-        net_capital_gains.astype(float) - dependent_gains + distributions,
+        net_capital_gains.astype(float) - off_return_gains + distributions,
     )
     return FilerScheduleDLines(line_7=line_7, line_15=line_15, line_16=line_16)

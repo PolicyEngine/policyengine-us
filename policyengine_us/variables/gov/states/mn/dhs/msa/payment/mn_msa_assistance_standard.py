@@ -25,4 +25,12 @@ class mn_msa_assistance_standard(Variable):
         )
         held = unsettled_amounts(period, parameters).assistance_standard
         category = person("mn_msa_payment_category", period)
-        return where(unsettled, held.amount[category], p.amount[category])
+        # The held 2011 table lacks the protected couple rates. Index each
+        # table only for people whose standard comes from that table.
+        standard = np.empty(category.shape)
+        if np.any(unsettled):
+            standard[unsettled] = held.amount[category[unsettled]]
+        settled = ~unsettled
+        if np.any(settled):
+            standard[settled] = p.amount[category[settled]]
+        return standard
