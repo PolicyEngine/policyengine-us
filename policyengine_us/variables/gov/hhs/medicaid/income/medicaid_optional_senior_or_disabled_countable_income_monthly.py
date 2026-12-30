@@ -5,7 +5,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
 )
-from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_own_income import (
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
     medicaid_senior_or_disabled_in_kind_support,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (

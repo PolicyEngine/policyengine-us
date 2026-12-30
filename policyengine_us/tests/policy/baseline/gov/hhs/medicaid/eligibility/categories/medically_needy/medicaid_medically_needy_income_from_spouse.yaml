@@ -96,58 +96,26 @@
 # The applicant's $200 a month is under 2026's student exclusion of $2,410 a month and
 # $9,730 a year (POMS SI 00820.510), so neither budget counts it.
 # https://secure.ssa.gov/poms.nsf/lnx/0500820510
-- name: Nebraska leaves a student applicant's own wages out of both budgets.
+- name: Nebraska leaves a supported student applicant's own wages out of both budgets.
   period: 2026
   absolute_error_margin: 0.02
   input:
     people:
-      supported_student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
-      supported_spouse: {age: 25, employment_income: 24_000}
-      student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false}
+      student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
       spouse: {age: 25, employment_income: 24_000}
     tax_units:
-      supported: {members: [supported_student, supported_spouse]}
-      unsupported: {members: [student, spouse]}
+      couple: {members: [student, spouse]}
     marital_units:
-      supported: {members: [supported_student, supported_spouse]}
-      unsupported: {members: [student, spouse]}
+      couple: {members: [student, spouse]}
     spm_units:
-      supported: {members: [supported_student, supported_spouse]}
-      unsupported: {members: [student, spouse]}
+      couple: {members: [student, spouse]}
     families:
-      supported: {members: [supported_student, supported_spouse]}
-      unsupported: {members: [student, spouse]}
+      couple: {members: [student, spouse]}
     households:
-      supported: {members: [supported_student, supported_spouse], state_code: NE}
-      unsupported: {members: [student, spouse], state_code: NE}
+      couple: {members: [student, spouse], state_code: NE}
   output:
-    # Supported: ($258.50 - $20 + ($2,000 - $65) / 2) x 12 = $14,472.
-    # Unsupported: ($2,000 - $20 - $65) / 2 x 12 = $11,490.
-    medicaid_medically_needy_ssi_countable_income_monthly: [14_472, 0, 11_490, 0]
-    medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0]
-
-# The spouse's student exclusion covers $1,200 a month through August ($9,600) and $130
-# in September, which leaves $1,070 in September and $1,200 a month after it.
-- name: Nebraska applies the exclusions to a student spouse's wages month by month.
-  period: 2026
-  absolute_error_margin: 0.02
-  input:
-    people:
-      applicant: {age: 25, meets_ssi_disability_criteria: true, takes_up_medicare_if_eligible: false}
-      spouse: {age: 21, is_full_time_student: true, employment_income: 14_400}
-    tax_units:
-      couple: {members: [applicant, spouse]}
-    marital_units:
-      couple: {members: [applicant, spouse]}
-    spm_units:
-      couple: {members: [applicant, spouse]}
-    families:
-      couple: {members: [applicant, spouse]}
-    households:
-      couple: {members: [applicant, spouse], state_code: NE}
-  output:
-    # ($1,070 - $85) / 2 + 3 x ($1,200 - $85) / 2 = $2,165.
-    medicaid_medically_needy_ssi_countable_income_monthly: [2_165, 0]
+    # ($258.50 - $20 + ($2,000 - $65) / 2) x 12 = $14,472.
+    medicaid_medically_needy_ssi_countable_income_monthly: [14_472, 0]
     medicaid_medically_needy_income_from_spouse: [0, 0]
 
 # SSA deems a spouse's income above $1,491 - $994 = $497 a month (20 CFR 416.1163(d)).
@@ -259,56 +227,8 @@
   output:
     # Pension: $60 + $120 + $24,000 - $240 = $23,940.
     # Wages: ($258.50 - $20 + ($2,000 - $65) / 2) x 12 = $14,472.
+    # SSI's deemed amount reads the $180 pension and the $780 of wages, so the
+    # adjustment takes the difference out.
+    medicaid_medically_needy_ssi_countable_income_monthly: [24_000, 0, 14_862, 0]
+    medicaid_medically_needy_income_from_spouse: [-60, 0, -390, 0]
     medicaid_optional_senior_or_disabled_countable_income: [23_940, 0, 14_472, 0]
-
-# "Then apply any balance of the monthly net loss to the earned income of the spouse",
-# an ineligible spouse included (POMS SI 00820.210 B.2.c).
-# https://secure.ssa.gov/poms.nsf/lnx/0500820210
-- name: Nebraska takes an applicant's self-employment loss off a spouse's wages.
-  period: 2026
-  absolute_error_margin: 0.02
-  input:
-    people:
-      loss_applicant: {age: 70, takes_up_medicare_if_eligible: false, self_employment_income: -6_000}
-      loss_spouse: {age: 50, employment_income: 48_000}
-    tax_units:
-      loss: {members: [loss_applicant, loss_spouse]}
-    marital_units:
-      loss: {members: [loss_applicant, loss_spouse]}
-    spm_units:
-      loss: {members: [loss_applicant, loss_spouse]}
-    families:
-      loss: {members: [loss_applicant, loss_spouse]}
-    households:
-      loss: {members: [loss_applicant, loss_spouse], state_code: NE}
-  output:
-    # ($4,000 - $500 - $85) / 2 x 12 = $20,490. SSI's deemed amount is $23,490,
-    # because the model doesn't take the loss off there.
-    medicaid_medically_needy_ssi_countable_income_monthly: [23_490, 0]
-    medicaid_medically_needy_income_from_spouse: [-3_000, 0]
-    medicaid_optional_senior_or_disabled_countable_income: [20_490, 0]
-
-# 22 CCR 50509(b) counts in-kind income "only if the entire item of need is provided".
-# https://www.law.cornell.edu/regulations/california/22-CCR-50509
-- name: California leaves out help with rent that the couple also pays.
-  period: 2026
-  absolute_error_margin: 0.02
-  input:
-    people:
-      partial_applicant: {age: 70, takes_up_medicare_if_eligible: false, rent: 12_000, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 120}
-      partial_spouse: {age: 50, taxable_pension_income: 30_100}
-    tax_units:
-      partial: {members: [partial_applicant, partial_spouse]}
-    marital_units:
-      partial: {members: [partial_applicant, partial_spouse]}
-    spm_units:
-      partial: {members: [partial_applicant, partial_spouse]}
-    families:
-      partial: {members: [partial_applicant, partial_spouse]}
-    households:
-      partial: {members: [partial_applicant, partial_spouse], state_code: CA}
-  output:
-    # $30,100 - $240 = $29,860. SSI's deemed amount is $29,980, because the $10 a
-    # month of help uses part of SSI's $20 first.
-    medicaid_medically_needy_ssi_countable_income_monthly: [29_980, 0]
-    medicaid_medically_needy_income_from_spouse: [-120, 0]

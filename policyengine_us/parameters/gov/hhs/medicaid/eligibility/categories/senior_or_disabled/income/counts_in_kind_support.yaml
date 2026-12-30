@@ -67,9 +67,10 @@ AR:
 AZ:
   2015-01-01: true
 CA:
-  # 22 CCR 50509(b) counts housing only when the entire item is provided, so the
-  # model leaves out help with housing that the couple also pays for.
-  # NOTE: It counts whole help at SSI's value, not at the amounts in 22 CCR 50511.
+  # 22 CCR 50509(b) counts in-kind income only when the entire item of need is
+  # provided, and 22 CCR 50511 sets its value.
+  # NOTE: The inputs don't say whether an entire item is provided, so the model
+  # counts SSI's value for partial and whole help alike.
   2015-01-01: true
 CO:
   # 10 CCR 2505-10 8.100.5 counts support and maintenance in kind, up to
@@ -109,8 +110,8 @@ MA:
   # 130 CMR 520.015(C) lists income-in-kind as noncountable.
   2015-01-01: false
 MD:
-  # COMAR 10.09.24.07 J(16) and (17) exclude in-kind income and third-party
-  # payments for shelter that aren't pay for services.
+  # COMAR 10.09.24.07 J(16) and (17) exclude in-kind income, and third-party
+  # payments for shelter if they aren't "reimbursement for services rendered".
   2015-01-01: false
 ME:
   2015-01-01: true

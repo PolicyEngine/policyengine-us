@@ -18,7 +18,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     ssi_parental_deemed_income,
     ssi_parental_deeming_recipients,
 )
-from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_own_income import (
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
     medicaid_senior_or_disabled_in_kind_support,
 )
 

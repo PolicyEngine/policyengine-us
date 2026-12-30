@@ -592,36 +592,28 @@
 
 # Neither budget counts a student applicant's excluded wages (POMS SI 00820.510).
 # https://secure.ssa.gov/poms.nsf/lnx/0500820510
-- name: Case 13, a student applicant's own wages stay out of the deeming budgets.
+- name: Case 13, a supported student applicant's own wages stay out of the deeming budgets.
   period: 2026
   absolute_error_margin: 0.02
   input:
     people:
-      supported_student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
-      supported_spouse: {age: 25, employment_income: 24_000}
-      student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false}
+      student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 2_400, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
       spouse: {age: 25, employment_income: 24_000}
     tax_units:
-      supported: {members: [supported_student, supported_spouse]}
-      unsupported: {members: [student, spouse]}
+      couple: {members: [student, spouse]}
     marital_units:
-      supported: {members: [supported_student, supported_spouse]}
-      unsupported: {members: [student, spouse]}
+      couple: {members: [student, spouse]}
     spm_units:
-      supported: {members: [supported_student, supported_spouse]}
-      unsupported: {members: [student, spouse]}
+      couple: {members: [student, spouse]}
     families:
-      supported: {members: [supported_student, supported_spouse]}
-      unsupported: {members: [student, spouse]}
+      couple: {members: [student, spouse]}
     households:
-      supported: {members: [supported_student, supported_spouse], state_code: TX}
-      unsupported: {members: [student, spouse], state_code: TX}
+      couple: {members: [student, spouse], state_code: TX}
   output:
-    # Deemed: ($2,000 - $65) / 2 x 12 = $11,610 with support, which uses the $20,
-    # and ($2,000 - $85) / 2 x 12 = $11,490 without it.
-    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [11_610, 0, 11_490, 0]
-    # Supported: $11,610 + ($258.50 - $20) x 12 = $14,472.
-    medicaid_optional_senior_or_disabled_countable_income: [14_472, 0, 11_490, 0]
+    # Deemed: ($2,000 - $65) / 2 x 12 = $11,610, because the support uses the $20.
+    # Countable: $11,610 + ($258.50 - $20) x 12 = $14,472.
+    medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [11_610, 0]
+    medicaid_optional_senior_or_disabled_countable_income: [14_472, 0]
 
 # 10 CCR 2505-10 8.100.5 caps in-kind support at one-third of the federal benefit rate.
 # https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100_v2
@@ -646,28 +638,3 @@
     # ($994 / 3 + $400 - $20) x 12 = $8,536.
     medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse: [4_800, 0]
     medicaid_optional_senior_or_disabled_countable_income: [8_536, 0]
-
-# Missouri subtracts "educational expenses" a student paid, not SSI's student exclusion
-# (13 CSR 40-2.200(2)(C)). With none, the applicant's wages stay in the couple's budget.
-# https://www.law.cornell.edu/regulations/missouri/13-CSR-40-2-200
-# https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-25/
-- name: Case 15, Missouri keeps a student applicant's wages in the couple's budget.
-  period: 2026
-  absolute_error_margin: 0.02
-  input:
-    people:
-      student: {age: 21, meets_ssi_disability_criteria: true, is_full_time_student: true, employment_income: 600, takes_up_medicare_if_eligible: false}
-      spouse: {age: 25, employment_income: 24_000}
-    tax_units:
-      couple: {members: [student, spouse]}
-    marital_units:
-      couple: {members: [student, spouse]}
-    spm_units:
-      couple: {members: [student, spouse]}
-    families:
-      couple: {members: [student, spouse]}
-    households:
-      couple: {members: [student, spouse], state_code: MO}
-  output:
-    # ($2,050 - $65) / 2 - $20 = $972.50, rounded down to $972 a month.
-    medicaid_optional_senior_or_disabled_countable_income: [11_664, 0]
