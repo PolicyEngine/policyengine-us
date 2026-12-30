@@ -100,7 +100,8 @@
     people:
       <<: *single_people
       b: {age: 25, tax_unit_role_input: DEPENDENT, weekly_hours_worked_before_lsr: 0}
-  # Two adults and no active parent, so the exemption cannot apply.
+  # No entry says whether the brother is the child's other parent, so main's
+  # result stays. By the rule it's $1,000 a month if he isn't.
   output: *fails
 
 - <<: *couple
@@ -573,3 +574,283 @@
   # Two 40-hour parents, two failures at zero hours, then one exemption.
   output:
     ri_ccap_activity_eligible: [true, true, false, false, true]
+
+- <<: *couple
+  name: 18a. Two inactive parents with disabilities and a working grown child
+  input: &two_idle
+    people: &two_idle_people
+      a: &idle_head {<<: *disabled, age: 45, person_id: 1, social_security_disability: 16_000}
+      b: &idle_spouse {<<: *spouse, age: 44, person_id: 2, social_security_disability: 16_000}
+      c: *both
+      d: &grown
+        <<: *worker
+        age: 20
+        person_id: 4
+        parent_1_id: 1
+        parent_2_id: 2
+        weekly_hours_worked_before_lsr: 20
+        employment_income: 17_000
+    marital_units:
+      couple: {members: [a, b]}
+      child: {members: [c]}
+      relative: {members: [d]}
+    tax_units: &with_relative
+      <<: *joint
+      relative: {members: [d]}
+    spm_units: *four
+    households: *four_home
+  # 49,000 / 33,000 = 148.5%, but the worker cannot excuse two idle parents.
+  output: *denied
+
+- <<: *couple
+  name: 18b. Two inactive parents with disabilities and a working grandparent
+  input:
+    <<: *two_idle
+    people:
+      a: {<<: *idle_head, age: 30, parent_1_id: 4}
+      b: {<<: *idle_spouse, age: 30}
+      c: *both
+      d: &relative {<<: *worker, age: 59, person_id: 4, weekly_hours_worked_before_lsr: 20, employment_income: 17_000}
+  # A working grandparent also leaves two parents needing the single exemption.
+  output: *denied
+
+- <<: *couple
+  name: 19. Lone parent with a disability and a working relative
+  input:
+    <<: *unmarried
+    people:
+      a: &lone {<<: *idle_head, age: 30}
+      b: &young_relative {<<: *relative, age: 20}
+      c: &one_link {<<: *child, person_id: 3, parent_1_id: 1}
+    tax_units:
+      parent: {members: [a, c]}
+      relative: {members: [b]}
+  # One exemption. 33,000 / 27,320 = 120.8%, so 1,000 - 2% * 33,000 / 12 = 945.
+  # By law the relative is outside the family, giving $1,000 a month.
+  output: {ri_ccap_activity_eligible: true, ri_ccap: 945.0000}
+
+- <<: *couple
+  name: 20a. No parent links and only a separate filer works
+  input: &uncertain
+    <<: *two_idle
+    people:
+      a: &idle_filer {<<: *idle_head, age: 35}
+      b: *claimed
+      c: {<<: *child, person_id: 3}
+      d: *young_relative
+    marital_units:
+      <<: *separate
+      relative: {members: [d]}
+  # The dependent could be the other parent. Nobody on that return works.
+  output: *fails
+
+- <<: *couple
+  name: 20b. Both parents identified and the dependent has a permanent disability
+  input:
+    <<: *uncertain
+    people:
+      a: *idle_filer
+      b: {<<: *claimed, is_permanently_and_totally_disabled: true}
+      c: *both
+      d: *young_relative
+  # Both parents lack an activity even though the dependent has disability evidence.
+  output: *fails
+
+- <<: *couple
+  name: 21. Working spouse and an adult dependent
+  input:
+    <<: *two_idle
+    people:
+      <<: *couple_people
+      a: {<<: *worker, employment_income: 60_000}
+      d: {age: 19, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      return: {members: [a, b, c, d]}
+  # One active spouse. 60,000 / 33,000 = 181.8%, so 1,000 - 7% * 5,000 = 650.
+  output: {ri_ccap_activity_eligible: true, ri_ccap: 650.0000}
+
+- <<: *couple
+  name: 22. Parents on separate returns with one disability
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, tax_unit_role_input: HEAD, is_disabled: true}
+    tax_units:
+      first: {members: [a, c]}
+      second: {members: [b]}
+  # Both parents are tested and only one needs the exemption.
+  output: *passes
+
+- <<: *couple
+  name: 23a. Claimed parent with family activity evidence
+  input:
+    <<: *unmarried
+    spm_units: &approved
+      family: {<<: *unit, meets_ccdf_activity_test: {2026: true}}
+  # Approved activity can include training or job search. 1,000 - 280 = 720.
+  output: *paid
+
+- <<: *couple
+  name: 23b. Inactive spouse with family activity evidence
+  input:
+    <<: *married
+    spm_units: *approved
+    people:
+      <<: *couple_people
+      b: {<<: *spouse, is_disabled: false}
+  # A spouse still faces the individual test and has zero hours.
+  output: *denied
+
+- <<: *couple
+  name: 24a. Claimed parent in a work program
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_in_work_program: true}
+  # A work program can provide approved training this month.
+  output: *passes
+
+- <<: *couple
+  name: 24b. Claimed parent with SNAP work program hours
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, weekly_snap_work_program_hours: 20}
+  # Program hours can indicate training even without paid hours.
+  output: *passes
+
+- <<: *couple
+  name: 24c. Claimed parent at a technical institution
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, technical_institution_student: true}
+  # Technical study may qualify as training.
+  output: *passes
+
+- <<: *couple
+  name: 24d. Claimed parent at a four-year college
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, four_year_college_student: true}
+  # College attendance may meet the education requirement.
+  output: *passes
+
+- <<: *couple
+  name: 24e. Claimed parent in SNAP work incentive study
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_snap_work_incentive_student: true}
+  # Work incentive study may be approved education.
+  output: *passes
+
+- <<: *couple
+  name: 24f. Claimed parent unable to care for themselves
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_incapable_of_self_care: true}
+  # Inability to provide self-care may indicate a disability preventing care.
+  output: *passes
+
+- <<: *couple
+  name: 25a. Claimed parent with farm income and unknown hours
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {age: 32, person_id: 2, tax_unit_role_input: DEPENDENT, farm_operations_income: 5_000}
+  # Farm income indicates possible work without a usual schedule.
+  output: *passes
+
+- <<: *couple
+  name: 25b. Claimed parent with partnership earnings and unknown hours
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: &partner {age: 32, person_id: 2, tax_unit_role_input: DEPENDENT, partnership_self_employment_net_earnings: 5_000}
+  # Partnership earnings leave usual hours unknown.
+  output: *passes
+
+- <<: *couple
+  name: 25c. Claimed parent with hours last week only
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {age: 32, person_id: 2, tax_unit_role_input: DEPENDENT, hours_worked_last_week: 20}
+  # Last week's hours show work even without usual hours.
+  output: *passes
+
+- <<: *couple
+  name: 25d. Claimed partner with ten usual hours
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *partner, weekly_hours_worked_before_lsr: 10}
+  # Known hours control and 10 < 20.
+  output: *fails
+
+- <<: *couple
+  name: 26a. Two inactive parents followed by two families needing one exemption
+  input: &exemptions
+    people:
+      <<: *two_idle_people
+      m1: {<<: *worker, person_id: 11}
+      m2: {<<: *spouse, person_id: 12}
+      m3: {<<: *child, person_id: 13}
+      s1: {<<: *lone, person_id: 21}
+      s2: {<<: *young_relative, person_id: 22}
+      s3: {<<: *one_link, person_id: 23, parent_1_id: 21}
+    marital_units:
+      couple: {members: [a, b]}
+      child: {members: [c]}
+      relative: {members: [d]}
+      married: {members: [m1, m2]}
+      m3: {members: [m3]}
+      s1: {members: [s1]}
+      s2: {members: [s2]}
+      s3: {members: [s3]}
+    tax_units:
+      <<: *with_relative
+      m: {members: [m1, m2, m3]}
+      s: {members: [s1, s3]}
+      worker: {members: [s2]}
+    spm_units:
+      <<: *four
+      m: *m
+      s: &lone_unit {<<: *unit, members: [s1, s2, s3]}
+    households:
+      <<: *four_home
+      m: *mh
+      s: &lone_home {members: [s1, s2, s3], state_code: RI}
+  # Only the first family needs more than one exemption.
+  output:
+    ri_ccap_activity_eligible: [false, true, true]
+
+- <<: *couple
+  name: 26b. Three families needing exemptions in reverse order
+  input:
+    <<: *exemptions
+    spm_units:
+      s: *lone_unit
+      m: *m
+      family: {<<: *unit, members: [a, b, c, d]}
+    households:
+      s: *lone_home
+      m: *mh
+      home: {members: [a, b, c, d], state_code: RI}
+  # Reordering families must leave the two-parent denial with the last family.
+  output:
+    ri_ccap_activity_eligible: [true, true, false]

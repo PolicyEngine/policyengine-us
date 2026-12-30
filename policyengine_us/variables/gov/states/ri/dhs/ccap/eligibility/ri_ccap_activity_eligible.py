@@ -19,7 +19,7 @@ def _family_links(spm_unit, year, child, filer):
         pair = child & (own >= 0) & (other >= 0) & filer[other]
         beside_filer[own[pair]] = True
     # Both ids of a child must name people of this family. One id alone
-    # shows no second parent. Nobody under 18 is newly asked.
+    # shows no second parent. Nobody under 18 counts as a second parent here.
     second_parent = beside_filer & ~filer & ~person("is_child", year)
     elder = np.zeros(person.count, dtype=bool)
     for index in (first, second):
@@ -34,22 +34,34 @@ def _family_links(spm_unit, year, child, filer):
 def _may_be_active(person, period, hours_worked):
     """Entries that leave open whether a claimed parent meets the test."""
     year = period.this_year
-    studies = (
-        person("is_full_time_college_student", year)
-        | person("is_part_time_college_student", year)
-        | person("is_in_secondary_school", year)
-    )
-    has_pay = (
-        (person("employment_income_before_lsr", year) > 0)
-        | (person("self_employment_income_before_lsr", year) != 0)
-        | (person("sstb_self_employment_income_before_lsr", year) != 0)
-    )
-    return (
-        studies
-        | (has_pay & (hours_worked == 0))
-        | person("is_permanently_and_totally_disabled", year)
+    unsettled = (
+        person("is_in_work_program", period)
+        | (person("weekly_snap_work_program_hours", year) > 0)
+        | person.spm_unit("meets_ccdf_activity_test", year)
         | person.spm_unit("is_tanf_enrolled", period)
     )
+    for name in (
+        "is_full_time_college_student",
+        "is_part_time_college_student",
+        "is_in_secondary_school",
+        "four_year_college_student",
+        "technical_institution_student",
+        "is_snap_work_incentive_student",
+        "is_permanently_and_totally_disabled",
+        "is_incapable_of_self_care",
+    ):
+        unsettled = unsettled | person(name, year)
+    has_work = np.zeros(person.count, dtype=bool)
+    for name in (
+        "employment_income_before_lsr",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
+        "farm_operations_income",
+        "partnership_self_employment_net_earnings",
+        "hours_worked_last_week",
+    ):
+        has_work = has_work | (person(name, year) != 0)
+    return unsettled | (has_work & (hours_worked == 0))
 
 
 class ri_ccap_activity_eligible(Variable):
@@ -88,11 +100,14 @@ class ri_ccap_activity_eligible(Variable):
             | (named & any_released)
             | (second_parent & ~_may_be_active(person, period, hours_worked))
         )
-        # Section 4.6.4(A)(1)(a): one parent of two, or an only parent.
+        # Section 4.6.4(A)(1)(a) excuses one parent of two, or an only parent.
+        # So nobody else may lack an activity. An adult who isn't asked could
+        # be the second parent. Then somebody on the same return has to be
+        # active.
+        idle = (asked | second_parent) & ~active
+        one_idle = spm_unit.project(spm_unit.sum(idle) == 1)
         other_adult = (person("age", year) >= 18) & ~asked & ~released
-        only_parent = (spm_unit.sum(asked) == 1) & ~spm_unit.any(other_adult)
-        one_active = spm_unit.any(asked & active)
-        excused = person("is_disabled", year) & spm_unit.project(
-            only_parent | one_active
-        )
+        nobody_else = spm_unit.project(~spm_unit.any(other_adult))
+        beside_active = person.tax_unit.any(asked & active)
+        excused = person("is_disabled", year) & one_idle & (nobody_else | beside_active)
         return ~spm_unit.any(asked & ~active & ~excused)
