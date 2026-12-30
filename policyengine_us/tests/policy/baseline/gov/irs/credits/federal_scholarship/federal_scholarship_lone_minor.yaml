@@ -464,3 +464,127 @@
     # The first filer owes 1,500 * 10% = 150. The credit covers 500 * 10% = 50.
     federal_scholarship_tax_credit: [0.0000, 50.0000]
     dependent_income_tax: [150.0000, 0.0000]
+
+- name: A person who itemizes gets no deduction for people who don't itemize.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 48_000
+    charitable_cash_donations: 16_840
+    tax_unit_itemizes: true
+  output:
+    # Itemized: 16,840 - 0.5% * 48,000 = 16,600, the same as the standard
+    # deduction. 1,280 + (48,000 - 16,600 - 12,800) * 12% = 3,512.
+    dependent_income_tax_before_credits: 3_512
+    dependent_income_tax: 3_512
+
+- name: The same person without the election deducts $1,000 of the gifts.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 48_000
+    charitable_cash_donations: 16_840
+    tax_unit_itemizes: false
+  output:
+    # 1,280 + (48,000 - 16,600 - 1,000 - 12,800) * 12% = 3,392.
+    dependent_income_tax_before_credits: 3_392
+    dependent_income_tax: 3_392
+
+- name: Only the first home elects to itemize.
+  period: 2027
+  input:
+    people:
+      itemizer: {age: 17, employment_income: 48_000, charitable_cash_donations: 16_840}
+      other: {age: 17, employment_income: 48_000, charitable_cash_donations: 1_000}
+    tax_units:
+      t1: {members: [itemizer], tax_unit_itemizes: true}
+      t2: {members: [other]}
+    households:
+      h1: {members: [itemizer], state_code: TX}
+      h2: {members: [other], state_code: TX}
+  output:
+    # 3,512 without the deduction. 3,512 - 1,000 * 12% = 3,392 with it.
+    dependent_income_tax: [3_512, 3_392]
+
+- name: Only the second home elects to itemize.
+  period: 2027
+  input:
+    people:
+      other: {age: 17, employment_income: 48_000, charitable_cash_donations: 1_000}
+      itemizer: {age: 17, employment_income: 48_000, charitable_cash_donations: 16_840}
+    tax_units:
+      t1: {members: [other]}
+      t2: {members: [itemizer], tax_unit_itemizes: true}
+    households:
+      h1: {members: [other], state_code: TX}
+      h2: {members: [itemizer], state_code: TX}
+  output:
+    # 3,512 - 1,000 * 12% = 3,392 with the deduction. 3,512 without it.
+    dependent_income_tax: [3_392, 3_512]
+
+- name: Foreign tax credits use the return's $200 before the scholarship credit.
+  period: 2027
+  input:
+    people:
+      zero: &donor
+        age: 17
+        employment_income: 30_000
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+      half: *donor
+      all: *donor
+    tax_units:
+      t1: {members: [zero], income_tax_before_credits: 200, foreign_tax_credit: 0}
+      t2: {members: [half], income_tax_before_credits: 200, foreign_tax_credit: 100}
+      t3: {members: [all], income_tax_before_credits: 200, foreign_tax_credit: 200}
+    households:
+      h1: {members: [zero], state_code: TX}
+      h2: {members: [half], state_code: TX}
+      h3: {members: [all], state_code: TX}
+  output:
+    # Own tax is 1,352. The return absorbs 200, 100 and 0 of the 1,000.
+    # 1,352 - 800 = 552. 1,352 - 900 = 452. 1,352 - 1,000 = 352.
+    federal_scholarship_tax_credit: [1_000, 1_000, 1_000]
+    dependent_income_tax: [552, 452, 352]
+
+- name: Only the first home has tax and a foreign tax credit on the return.
+  period: 2027
+  input:
+    people:
+      split: &giver
+        age: 17
+        employment_income: 30_000
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+      plain: *giver
+    tax_units:
+      t1: {members: [split], income_tax_before_credits: 200, foreign_tax_credit: 100}
+      t2: {members: [plain]}
+    households:
+      h1: {members: [split], state_code: TX}
+      h2: {members: [plain], state_code: TX}
+  output:
+    # 1,352 - (1,000 - (200 - 100)) = 452. 1,352 - 1,000 = 352.
+    dependent_income_tax: [452, 352]
+
+- name: Only the second home has tax and a foreign tax credit on the return.
+  period: 2027
+  input:
+    people:
+      plain: &contributor
+        age: 17
+        employment_income: 30_000
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+      split: *contributor
+    tax_units:
+      t1: {members: [plain]}
+      t2: {members: [split], income_tax_before_credits: 200, foreign_tax_credit: 100}
+    households:
+      h1: {members: [plain], state_code: TX}
+      h2: {members: [split], state_code: TX}
+  output:
+    # 1,352 - 1,000 = 352. 1,352 - (1,000 - (200 - 100)) = 452.
+    dependent_income_tax: [352, 452]
