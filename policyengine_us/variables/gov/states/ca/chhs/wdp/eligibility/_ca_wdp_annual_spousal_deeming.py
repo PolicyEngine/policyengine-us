@@ -778,7 +778,7 @@ def _possible_disability_income(person, period, parameters):
     )
 
 
-def ca_wdp_income_tests(person, period, parameters):
+def ca_wdp_income_tests(person, period, parameters, *, monthly_coverage=False):
     """Test each person's income month by month for the 250% and SSI/SSP limits.
 
     Under 19, passing both tests keeps both satisfied for the rest of the
@@ -1128,6 +1128,11 @@ def ca_wdp_income_tests(person, period, parameters):
         for month in months
     ]
     continuous = np.zeros(person.count, dtype=bool)
+    # Preserve the two annual majority tests for their annual callers.
+    # For monthly eligibility keep exactly which worksheets passed, including
+    # approved leave and the protected months of a qualifying child.
+    protected = np.zeros(person.count, dtype=bool)
+    covered_months = np.zeros(person.count, dtype=int)
     counts = np.zeros((3, person.count), dtype=int)
     for index, month in enumerate(months):
         earned = where(has_pay, monthly_pay[index] * MONTHS_IN_YEAR, annual_earned)
@@ -1199,6 +1204,16 @@ def ca_wdp_income_tests(person, period, parameters):
         ):
             poverty, ssi = monthly_tests()
             previous = current
+        if monthly_coverage:
+            worked = where(
+                has_pay, monthly_pay[index] > 0, person("ca_wdp_work_eligible", period)
+            )
+            approved = person("ca_wdp_approved_unemployment", month)
+            passes = (worked | approved) & poverty & ssi
+            protected &= under_19[max(index - 1, 0)]
+            protected |= under_19[index] & passes
+            covered_months |= (passes | protected).astype(int) << index
+            continue
         # Keep the cached worksheet unchanged when the pay history changes.
         started_work |= monthly_pay[index] > 0
         together = started_work & poverty & ssi
@@ -1206,5 +1221,7 @@ def ca_wdp_income_tests(person, period, parameters):
         continuous &= under_19[max(index - 1, 0)]
         continuous |= under_19[index] & together
         counts += (np.stack((poverty, ssi, together)) & started_work) | continuous
+    if monthly_coverage:
+        return covered_months
     poverty, ssi, together = counts > MONTHS_IN_YEAR // 2
     return poverty & (~ssi | together), ssi

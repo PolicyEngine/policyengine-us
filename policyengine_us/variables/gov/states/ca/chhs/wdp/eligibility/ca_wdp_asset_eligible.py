@@ -16,7 +16,11 @@ class ca_wdp_asset_eligible(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.chhs.wdp.eligibility.asset
         countable_resources = person.tax_unit.sum(
-            person("ssi_countable_resources", period)
+            max_(
+                person("ssi_countable_resources", period)
+                - max_(person("ca_wdp_separate_earned_savings", period), 0),
+                0,
+            )
         )
         tax_unit_size = person.tax_unit("tax_unit_size", period)
         capped_size = min_(tax_unit_size, p.max_people)
