@@ -1,0 +1,306 @@
+# BEM 205 pp. 1-2, BEM 703 p. 12 and RFT 270 pp. 3-5.
+# One infant at a one-star center earns 7.15 x 90 x 26 / 12 = 1394.25
+# monthly. A $15 fortnightly contribution reduces this to 1361.75.
+- name: A grandmother raising an infant leaves the infant alone in the group
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      grandmother: &grandmother
+        age: 58
+        person_id: 1
+        immigration_status: CITIZEN
+        employment_income: 48000
+        weekly_hours_worked_before_lsr: 40
+        is_grandparent_raising_grandchild: true
+      infant: &infant
+        age: 1
+        person_id: 2
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 18000
+    tax_units:
+      return: {members: [grandmother, infant]}
+    spm_units:
+      unit: {members: [grandmother, infant]}
+    households:
+      home: {members: [grandmother, infant], state_code: MI}
+  output:
+    mi_ccap_is_outside_program_group: {2026-03: [true, false]}
+    mi_ccap_program_group_size: {2026-03: 1}
+    mi_ccap_countable_income: {2026-03: 0}
+    mi_child_care_subsidies: 16731
+
+- name: Grandmother earns exactly the October two-person limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      grandmother: {<<: *grandmother, employment_income: 43272}
+      infant: *infant
+  output:
+    mi_child_care_subsidies: 16731
+
+- name: Grandmother earns one cent a month above the October limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      grandmother: {<<: *grandmother, employment_income: 43272.12}
+      infant: *infant
+  output:
+    mi_child_care_subsidies: 16731
+
+- name: The infant retains survivor benefits below the contribution threshold
+  period: 2026
+  input:
+    <<: *home
+    people:
+      grandmother: *grandmother
+      infant: {<<: *infant, social_security_survivors: 9600}
+  output:
+    # 9600 / 12 = 800 < 1304.
+    mi_ccap_countable_income: {2026-03: 800}
+    mi_child_care_subsidies: 16731
+
+- name: One grandparent reports raising the infant on a joint return
+  period: 2026
+  input:
+    people:
+      grandmother: *grandmother
+      grandfather: {age: 60, person_id: 3, immigration_status: CITIZEN, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+      infant: *infant
+    tax_units:
+      joint: {members: [grandmother, grandfather, infant]}
+    spm_units:
+      unit: {members: [grandmother, grandfather, infant]}
+    households:
+      home: {members: [grandmother, grandfather, infant], state_code: MI}
+  output:
+    mi_ccap_program_group_size: {2026-10: 1}
+    mi_child_care_subsidies: 16731
+
+- name: An aunt cares for an infant whose two parents live elsewhere
+  period: 2026
+  input:
+    people:
+      aunt: {age: 35, person_id: 1, immigration_status: CITIZEN, employment_income: 48000, weekly_hours_worked_before_lsr: 40}
+      infant: {<<: *infant, parent_1_id: 91, parent_2_id: 92}
+    tax_units:
+      return: {members: [aunt, infant]}
+    spm_units:
+      unit: {members: [aunt, infant]}
+    households:
+      home: {members: [aunt, infant], state_code: MI}
+  output:
+    mi_child_care_subsidies: 16731
+
+- name: No evidence that the filer is raising a grandchild
+  period: 2026
+  input:
+    <<: *home
+    people:
+      grandmother: &filer {age: 58, person_id: 1, immigration_status: CITIZEN, employment_income: 48000, weekly_hours_worked_before_lsr: 40}
+      infant: *infant
+  output: &unchanged
+    mi_ccap_is_outside_program_group: {2026-03: [false, false]}
+    mi_child_care_subsidies: 0
+
+- name: One absent parent leaves the other parent unknown
+  period: 2026
+  input:
+    <<: *home
+    people:
+      grandmother: *filer
+      infant: {<<: *infant, parent_1_id: 91}
+  output: *unchanged
+
+- name: Explicit false and zero inputs match missing entries
+  period: 2026
+  input:
+    <<: *home
+    people:
+      grandmother: {<<: *filer, is_grandparent_raising_grandchild: false, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      infant: {<<: *infant, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+  output: *unchanged
+
+- name: The grandmother also has a child at home who names her
+  period: 2026
+  input:
+    people:
+      grandmother: *grandmother
+      infant: *infant
+      teen: {age: 15, person_id: 3, immigration_status: CITIZEN, is_tax_unit_dependent: true, parent_1_id: 1}
+    tax_units:
+      return: {members: [grandmother, infant, teen]}
+    spm_units:
+      unit: {members: [grandmother, infant, teen]}
+    households:
+      home: {members: [grandmother, infant, teen], state_code: MI}
+  output:
+    mi_ccap_is_outside_program_group: {2026-03: [false, false, false]}
+    mi_child_care_subsidies: 16341
+
+- name: Three generations with the mother identified
+  period: 2026
+  input: &generations
+    people:
+      mother: &mother {age: 30, person_id: 1, immigration_status: CITIZEN, parent_1_id: 3, employment_income: 30000, weekly_hours_worked_before_lsr: 40}
+      infant: &linked {<<: *infant, parent_1_id: 1}
+      grandmother: &relative {age: 55, person_id: 3, immigration_status: CITIZEN, employment_income: 24000, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      return: {members: [mother, infant]}
+      separate: {members: [grandmother]}
+    spm_units:
+      unit: {members: [mother, infant, grandmother]}
+    households:
+      home: {members: [mother, infant, grandmother], state_code: MI}
+  output:
+    mi_child_care_subsidies: 16341
+
+- name: Three generations before child-specific payments
+  period: 2025
+  input: *generations
+  output:
+    # 2500 <= 3526 for two, while 4500 > 4442 for three.
+    mi_ccap: {2025-10: 1361.75}
+
+- name: The membership rule starts in October 2024
+  period: 2024
+  input: *generations
+  output:
+    mi_ccap_is_outside_program_group:
+      2024-09: [false, false, false]
+      2024-10: [false, false, true]
+
+- name: A brother who has his own child stays when the grandmother leaves
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      brother: &brother {age: 28, person_id: 4, immigration_status: CITIZEN, parent_1_id: 3, employment_income: 18000, weekly_hours_worked_before_lsr: 40}
+      grandmother: &elder {<<: *relative, employment_income: 36000}
+      infant: *linked
+      child: &child {age: 6, person_id: 5, immigration_status: CITIZEN, is_tax_unit_dependent: true, parent_1_id: 4}
+    tax_units:
+      return: {members: [mother, brother, infant, child]}
+      separate: {members: [grandmother]}
+    spm_units:
+      unit: {members: [mother, brother, grandmother, infant, child]}
+    households:
+      home: {members: [mother, brother, grandmother, infant, child], state_code: MI}
+  output:
+    # 4000 <= 5358. The pooled contribution lasts through March.
+    # 3 x (1394.25 - 65) + 9 x 1361.75.
+    mi_ccap_program_group_size: {2026-03: 4}
+    mi_ccap_countable_income: {2026-03: 4000}
+    mi_child_care_subsidies: 16243.5
+
+- name: Married stepsiblings report living together
+  period: 2026
+  input: &steps
+    people:
+      mother: {<<: *mother, employment_income: 48000}
+      husband: {<<: *brother, employment_income: 0, weekly_hours_worked_before_lsr: 20}
+      grandmother: *relative
+      infant: *linked
+    tax_units:
+      return: {members: [mother, husband, infant], cohabitating_spouses: true}
+      separate: {members: [grandmother]}
+    spm_units:
+      unit: {members: [mother, husband, grandmother, infant]}
+    households:
+      home: {members: [mother, husband, grandmother, infant], state_code: MI}
+  output:
+    mi_ccap_program_group_size: {2026-03: 3}
+    mi_child_care_subsidies: 16341
+
+- name: A shared parent without a spouse report still identifies siblings
+  period: 2026
+  input:
+    <<: *steps
+    tax_units: &returns
+      return: {members: [mother, husband, infant]}
+      separate: {members: [grandmother]}
+  output:
+    mi_ccap_program_group_size: {2026-03: 2}
+    mi_child_care_subsidies: 0
+
+- name: Ages alone cannot identify the mother-in-law
+  period: 2026
+  input: &inlaws
+    <<: *steps
+    people:
+      mother: {<<: *mother, parent_1_id: 0, employment_income: 24000}
+      husband: {<<: *brother, age: 32, employment_income: 24000}
+      grandmother: {<<: *relative, employment_income: 40000}
+      infant: *linked
+    tax_units: *returns
+  output:
+    mi_ccap_is_outside_program_group: {2026-03: [false, false, false, false]}
+    mi_child_care_subsidies: 0
+
+- name: An entered marriage identifies the mother-in-law
+  period: 2026
+  input:
+    <<: *inlaws
+    marital_units:
+      couple: {members: [mother, husband]}
+      elder: {members: [grandmother]}
+      baby: {members: [infant]}
+  output:
+    mi_ccap_is_outside_program_group: {2026-03: [false, false, true, false]}
+    mi_child_care_subsidies: 16341
+
+- name: A grandparent report affects only the reporting home
+  period: 2026
+  input:
+    people:
+      guardian: {<<: *grandmother, person_id: 6}
+      baby: {<<: *infant, person_id: 7}
+      mother: *mother
+      brother: *brother
+      grandmother: *elder
+      infant: *linked
+      child: *child
+    tax_units:
+      guardian_return: {members: [guardian, baby]}
+      return: {members: [mother, brother, infant, child]}
+      separate: {members: [grandmother]}
+    spm_units:
+      first: {members: [guardian, baby]}
+      second: {members: [mother, brother, grandmother, infant, child]}
+    households:
+      first_home: {members: [guardian, baby], state_code: MI}
+      second_home: {members: [mother, brother, grandmother, infant, child], state_code: MI}
+  output:
+    mi_child_care_subsidies: [16731, 16243.5]
+
+- name: An unlinked own child prevents excluding the filer
+  period: 2026
+  input:
+    <<: *home
+    people:
+      grandmother: {<<: *grandmother, own_children_in_household: 1}
+      infant: *infant
+  output: *unchanged
+
+- name: A grandparent report leaves another adult on a separate return unresolved
+  period: 2026
+  input:
+    people:
+      grandmother: *grandmother
+      infant: *infant
+      other: *relative
+    tax_units:
+      return: {members: [grandmother, infant]}
+      separate: {members: [other]}
+    spm_units:
+      unit: {members: [grandmother, infant, other]}
+    households:
+      home: {members: [grandmother, infant, other], state_code: MI}
+  output:
+    # The two separate filers earn 6000 per month, above 4554 for three.
+    mi_ccap_is_outside_program_group: {2026-03: [false, false, false]}
+    mi_child_care_subsidies: 0
