@@ -1,0 +1,219 @@
+# Nevada Child Care Manual, July 2024, MS 216.4.2, 216.4.3.1 and 450.1.
+# Clark County bills of $7,200 / 12 = $600 are below the monthly rate.
+- name: A foster parent's high wages do not count against the minor parent's child.
+  period: 2026
+  input: &teen_home
+    people: &family
+      adult: &worker {person_id: 1, age: 35, employment_income: 84_000, is_licensed_foster_parent: true}
+      teen: &student {person_id: 2, age: 16, is_in_foster_care: true, is_in_k12_school: true, is_tax_unit_dependent: true}
+      toddler: &baby {person_id: 3, age: 2, parent_1_id: 2, is_tax_unit_dependent: true, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}
+    tax_units: {t: &three {members: [adult, teen, toddler]}}
+    spm_units: {s: *three}
+    households: {h: &house {<<: *three, state_code: NV, county: CLARK_COUNTY_NV}}
+  # Exclude $7,000/month. Foster group pays no fee, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A foster parent's wages do not trigger the ordinary copayment.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, adult: &middle {<<: *worker, employment_income: 24_000}}
+  # Exclude $2,000/month and waive the $90 fee, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: Low wages leave the full award unchanged.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, adult: &low {<<: *worker, employment_income: 18_000}}
+  # At $1,500/month neither group owes a fee, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: The foster teenager neither studies nor works.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, teen: &idle_teen {<<: *student, is_in_k12_school: false}}
+  # MS 450.1 fails, zero eligible months.
+  output: {nv_ccdp: 0.0000}
+
+- name: The license holder has no work.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, adult: &idle {<<: *worker, employment_income: 0}}
+  # MS 216.4.3.1 fails, zero eligible months.
+  output: {nv_ccdp: 0.0000}
+
+- name: Without a recorded license the working filer meets the activity test.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, adult: &filer {person_id: 1, age: 35, employment_income: 84_000}}
+  # Work and school qualify. Exclude $7,000/month, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: Without a recorded license the inactive filer fails the activity test.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, adult: {<<: *filer, employment_income: 0}}
+  # No work for the claiming adult, zero eligible months.
+  output: {nv_ccdp: 0.0000}
+
+- name: A working license holder qualifies despite an inactive claimant.
+  period: 2026
+  input: &split
+    people: &split_people
+      <<: *family
+      adult: *low
+      claimant: &claimant {person_id: 4, age: 40, employment_income: 0}
+    tax_units: {t: {members: [claimant, teen, toddler]}, u: {members: [adult]}}
+    spm_units: {s: {members: [adult, claimant, teen, toddler]}}
+    households: {h: {<<: *house, members: [adult, claimant, teen, toddler]}}
+  # The license holder works and the teen studies, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A working claimant cannot substitute for an inactive license holder.
+  period: 2026
+  input:
+    <<: *split
+    people: {<<: *split_people, adult: *idle, claimant: {<<: *claimant, employment_income: 18_000}}
+  # No activity on the license, zero eligible months.
+  output: {nv_ccdp: 0.0000}
+
+- name: The student files separately with the toddler and no license is entered.
+  period: 2026
+  input:
+    <<: *teen_home
+    people:
+      <<: *family
+      adult: {<<: *filer, employment_income: 18_000}
+      teen: {<<: *student, is_tax_unit_dependent: false}
+    tax_units: {t: {members: [teen, toddler]}, u: {members: [adult]}}
+  # School meets the filing parent's activity test, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A separately placed toddler retains a separate group.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, toddler: {<<: *baby, is_in_foster_care: true}}
+  # The working license holder qualifies the placement, 12 x $600.
+  output: {nv_ccdp: 7200.0000}
+
+- name: A teenager in foster care aged 18 is outside the minor parent rule.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, teen: {<<: *student, age: 18}}
+  # Ordinary income of $7,000/month exceeds the limit, zero months.
+  output: {nv_ccdp: 0.0000}
+
+- name: No parent ID establishes no link to the teenager.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, toddler: &unlinked {person_id: 3, age: 2, is_tax_unit_dependent: true, immigration_status: CITIZEN, pre_subsidy_childcare_expenses: 7_200}}
+  # Ordinary income of $7,000/month exceeds the limit, zero months.
+  output: {nv_ccdp: 0.0000}
+
+- name: An absent parent does not establish a link to the teenager.
+  period: 2026
+  input:
+    <<: *teen_home
+    people: {<<: *family, toddler: {<<: *baby, parent_1_id: 99}}
+  # Ordinary income of $7,000/month exceeds the limit, zero months.
+  output: {nv_ccdp: 0.0000}
+
+- name: The minor parent's earnings equal the two-person limit.
+  period: 2026-01
+  input:
+    <<: *teen_home
+    people: {<<: *family, teen: {<<: *student, employment_income: 28_068}}
+  # $28,068 / 12 = $2,339 qualifies, $600 less zero fee.
+  output: {nv_ccdp: 600.0000}
+
+- name: The minor parent's earnings exceed the two-person limit.
+  period: 2026-01
+  input:
+    <<: *teen_home
+    people: {<<: *family, teen: {<<: *student, employment_income: 28_080}}
+  # $28,080 / 12 = $2,340 exceeds $2,339, no payment.
+  output: {nv_ccdp: 0.0000}
+
+- name: Both groups qualify with the foster parent earning $2,000 per month.
+  period: 2026-01
+  input: &own_home
+    people: &own_people
+      <<: *family
+      adult: *middle
+      own: {<<: *baby, person_id: 4, age: 4, parent_1_id: 1}
+    tax_units: {t: &own_four {members: [adult, teen, toddler, own]}}
+    spm_units: {s: *own_four}
+    households: {h: {<<: *house, members: [adult, teen, toddler, own]}}
+  # $24,000 / 12 = $2,000. Two $600 bills with the placement waiver.
+  output: {nv_ccdp: 1200.0000}
+
+- name: Only the foster group qualifies at $2,500 per month.
+  period: 2026-01
+  input:
+    <<: *own_home
+    people: {<<: *own_people, adult: {<<: *worker, employment_income: 30_000}}
+  # $30,000 / 12 > $2,339 for two. Only the toddler gets $600.
+  output: {nv_ccdp: 600.0000}
+
+- name: The foster group rule starts in July 2024.
+  period: 2024
+  input: *teen_home
+  # June counts $7,000/month. July excludes it and pays $7,200 / 12.
+  output:
+    nv_ccdp: {2024-06: 0.0000, 2024-07: 600.0000}
+
+- name: Unrelated households keep their own income and activity tests.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      parent: *filer
+      child: {<<: *baby, parent_1_id: 1}
+      second: *middle
+      student2: *student
+      baby2: *baby
+      third: *worker
+      student3: *idle_teen
+      baby3: *baby
+    tax_units: &units
+      a: *three
+      b: &b {members: [parent, child]}
+      c: &c {members: [second, student2, baby2]}
+      d: &d {members: [third, student3, baby3]}
+    spm_units: *units
+    households:
+      a: *house
+      b: &hb {<<: *house, members: [parent, child]}
+      c: &hc {<<: *house, members: [second, student2, baby2]}
+      d: &hd {<<: *house, members: [third, student3, baby3]}
+  # Two student homes get 12 x $600. Ordinary income and inactivity fail.
+  output: {nv_ccdp: [7200.0000, 0.0000, 7200.0000, 0.0000]}
+
+- name: Reversing the households preserves each award.
+  period: 2026
+  input:
+    people:
+      third: *worker
+      student3: *idle_teen
+      baby3: *baby
+      second: *middle
+      student2: *student
+      baby2: *baby
+      parent: *filer
+      child: {<<: *baby, parent_1_id: 1}
+      adult: *worker
+      teen: *student
+      toddler: *baby
+    tax_units: &reverse {d: *d, c: *c, b: *b, a: *three}
+    spm_units: *reverse
+    households: {d: *hd, c: *hc, b: *hb, a: *house}
+  # Inactivity, 12 x $600, ordinary income over limit, 12 x $600.
+  output: {nv_ccdp: [0.0000, 7200.0000, 0.0000, 7200.0000]}

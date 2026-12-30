@@ -1,0 +1,1 @@
+Starting in July 2024, Nevada child care aid includes the child of a foster teenager under 18 in the teenager's foster group, so the foster parent's income no longer counts and a home with $84,000 in foster parent wages and a $7,200 child care bill receives $7,200 a year instead of $0.

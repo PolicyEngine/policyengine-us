@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
+    child_of_foster_teen,
     nv_ccdp_child_in_month,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -43,6 +44,11 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     year = period.this_year
     placed = person("nv_ccdp_protective_care_group", period) > 0
     child = nv_ccdp_child_in_month(person, period, parameters)
+    # A foster teenager's child shares the group but keeps the ordinary
+    # activity test unless a foster license is recorded in the home.
+    served, teen = child_of_foster_teen(person, period, parameters)
+    served = served & placed
+    placed = placed & ~served
     foster = person("is_in_foster_care", period)
     protected = foster | person("receives_or_needs_protective_services", year)
     # State Plan 2.2.2(h) waives the activity case by case for a child who
@@ -70,7 +76,13 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     verified |= spm_unit("meets_ccdf_activity_test", year)
     # MS 440: a homeless household makes its own self-sufficiency plan.
     verified |= spm_unit.household("is_homeless", year)
-    return where(placed, spm_unit.project(verified), ordinary) | waiver
+    result = where(placed, spm_unit.project(verified), ordinary)
+    # MS 216.4.3.1 asks the foster parents on the license, and MS 450.1 the
+    # minor parent. A plan, a referral or cash aid covers the unit as before.
+    has_license = spm_unit.project(spm_unit.any(licensed))
+    both = spm_unit.project(verified) & covered[teen]
+    with_license = both | spm_unit.project(_unit_activity(spm_unit, period))
+    return where(served & has_license, with_license, result) | waiver
 
 
 def _ordinary_activity(spm_unit, period, child):
