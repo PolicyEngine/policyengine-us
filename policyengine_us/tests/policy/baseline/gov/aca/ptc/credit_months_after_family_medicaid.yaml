@@ -906,3 +906,38 @@
   output:
     # Equal benchmarks give the head half of 900 a month: 2 x 300 + 6 x 450.
     used_aca_ptc: 3_300
+
+- name: Yearly credit and premium entries answer for 2014 beside an entered Medicaid share
+  period: 2014
+  absolute_error_margin: 0.002
+  input:
+    people:
+      below: {age: 30, medicaid_transitional_coverage_fraction: 0.5}
+      at: {age: 30, medicaid_transitional_coverage_fraction: 0.5}
+      above: {age: 30, medicaid_transitional_coverage_fraction: 0.5}
+    tax_units:
+      below:
+        members: [below]
+        aca_magi: 17_235
+        aca_ptc_for_marketplace_months: 2_055.30
+        aca_ptc_coverage_family_premium: 1_800
+      at:
+        members: [at]
+        aca_magi: 17_235
+        aca_ptc_for_marketplace_months: 2_055.30
+        aca_ptc_coverage_family_premium: 2_055.30
+      above:
+        members: [above]
+        aca_magi: 17_235
+        aca_ptc_for_marketplace_months: 2_055.30
+        aca_ptc_coverage_family_premium: 2_100
+    households:
+      below: {members: [below], state_code: TX}
+      at: {members: [at], state_code: TX}
+      above: {members: [above], state_code: TX}
+  output:
+    # Contribution 17,235 x 4% / 12 = 57.45 a month. A benchmark of 400 leaves
+    # 342.55 a month, 6 x 342.55 = 2,055.30 for six Marketplace months.
+    # Premiums of 300, 342.55 and 350 a month: 6 x 300 = 1,800, 2,055.30, and
+    # 2,055.30 again, because the credit is below 6 x 350 = 2,100.
+    used_aca_ptc: [1_800, 2_055.30, 2_055.30]

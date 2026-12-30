@@ -1168,3 +1168,35 @@
   output:
     # 8 x (900 - 5) = 7,160, and 2 x 300 + 6 x (900 - 5) = 5,970.
     used_aca_ptc: [7_160, 5_970]
+
+- name: A yearly family premium leaves the minimum for the Marketplace months only
+  period: 2025
+  absolute_error_margin: 0.002
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      below_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      below_younger: {age: 4}
+      below_older: {age: 10}
+      above_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      above_younger: {age: 4}
+      above_older: {age: 10}
+    tax_units:
+      below:
+        members: [below_parent, below_younger, below_older]
+        slcsp: &flat_900 {2025-01: 900, 2025-02: 900, 2025-03: 900, 2025-04: 900, 2025-05: 900, 2025-06: 900, 2025-07: 900, 2025-08: 900, 2025-09: 900, 2025-10: 900, 2025-11: 900, 2025-12: 900}
+        aca_ptc_coverage_family_premium: 6_000
+      above:
+        members: [above_parent, above_younger, above_older]
+        slcsp: *flat_900
+        aca_ptc_coverage_family_premium: 7_500
+    households:
+      below: {members: [below_parent, below_younger, below_older], state_code: TX}
+      above: {members: [above_parent, above_younger, above_older], state_code: TX}
+  output:
+    # No contribution. The credit is (12 x 900 - 12 x 5) x 8/12 = 7,160. The
+    # minimum for eight months is 60 x 8/12 = 40. Premiums less the minimum are
+    # 6,000 - 40 = 5,960, below the credit, and 7,500 - 40 = 7,460, above it.
+    aca_required_contribution_percentage: [0, 0]
+    used_aca_ptc: [5_960, 7_160]

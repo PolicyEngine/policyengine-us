@@ -19,13 +19,14 @@ def used_credit_for_marketplace_months(
     # family (26 CFR 1.36B-3(d)(1)(i)); an enrollee outside the tax family
     # pays their own share of the policy.
     premium = max_(0, tax_unit("aca_ptc_coverage_family_premium", period))
-    share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
     minimum = 0
     if annual_minimum is not None:
+        share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
         premium = max_(0, premium - annual_minimum * share)
         minimum = annual_minimum / MONTHS_IN_YEAR
     fallback = min_(available, premium)
     # Annual overrides do not tell us how to split the amount across months.
+    # Return before the Medicaid share, whose rules have no parameters before 2015.
     if any(
         has_input_for_period(tax_unit.simulation, name, period)
         for name in (
@@ -36,7 +37,10 @@ def used_credit_for_marketplace_months(
         return fallback
 
     matches, credits = matched_monthly_credits(
-        tax_unit, period, tax_unit("aca_ptc", period), share
+        tax_unit,
+        period,
+        tax_unit("aca_ptc", period),
+        tax_unit("marketplace_share_of_year_outside_family_medicaid", period),
     )
     if not credits:
         return fallback

@@ -59,8 +59,8 @@ def coverage_family_selected_plan_premium(
 ):
     """Allocate the selected Marketplace plan premium to the PTC coverage family.
 
-    With monthly=True, return the allocated premiums by month for use
-    after assignment, preserving any supplied annual selected premium.
+    With monthly=True, return the allocated premiums of the entered months for
+    use after assignment, preserving any supplied annual selected premium.
 
     When ``use_enrollment_gate`` is False, derived monthly plan quotes use
     ``<take_up_variable> & pays_marketplace_premium`` instead of
@@ -137,18 +137,17 @@ def coverage_family_selected_plan_premium(
         # needed (as in aca_magi).
         return where(any_enrollee_covered | no_enrollee_found, premium, 0)
 
+    if monthly:
+        # Callers match the entered months with the months left after family
+        # Medicaid, so a supplied annual premium belongs to those months.
+        months = [m for m, supplied in zip(months, monthly_supplied) if supplied]
     if monthly_premiums is None:
         monthly_premiums = [
             tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
             for month in months
         ]
     monthly_premiums = max_(0, np.stack(monthly_premiums))
-    if monthly:
-        # Callers match the entered months with the months left after family
-        # Medicaid, so a supplied annual premium belongs to those months.
-        annual_proxy = monthly_premiums[monthly_supplied].sum(axis=0)
-    else:
-        annual_proxy = monthly_premiums.sum(axis=0)
+    annual_proxy = monthly_premiums.sum(axis=0)
     allocated_share = 0
     allocated_months = {}
     for month, monthly_premium in zip(months, monthly_premiums):
