@@ -16,5 +16,5 @@ class wa_pte_qualifying_room_rent(Variable):
     )
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=84.36.383",  # (2)(n)
-        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/6162-S.SL.pdf#page=9",
+        "https://lawfilesext.leg.wa.gov/biennium/2025-26/Pdf/Bills/Session%20Laws/Senate/6162-S.SL.pdf#page=6",
     )

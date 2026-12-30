@@ -6,6 +6,9 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     BUSINESS_LOSS_SOURCES,
     amount_in_whole_cents,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def annual_amount(entity, name, period):
@@ -20,6 +23,21 @@ def annual_total(entity, names, period):
     for name in names:
         total = total + entity(name, period).astype(np.float64)
     return np.round(total, 2)
+
+
+def taxable_benefits_in_agi(p, agi, benefits):
+    # IRC 86 for one filer, solved for the taxable part that the AGI already holds.
+    base = p.threshold.base.main["SINGLE"]
+    adjusted = p.threshold.adjusted_base.main["SINGLE"]
+    combined = agi + p.combined_income_ss_fraction * benefits
+    cap = p.rate.base.benefit_cap * benefits
+    rate = p.rate.base.excess
+    lower = min_(cap, rate * max_(0, combined - base) / (1 + rate))
+    bracket = min_(cap, p.rate.additional.bracket * (adjusted - base))
+    rate = p.rate.additional.excess
+    upper = (rate * (combined - adjusted) + bracket) / (1 + rate)
+    upper = min_(p.rate.additional.benefit_cap * benefits, upper)
+    return where(combined - lower <= adjusted, lower, upper)
 
 
 def dependent_losses(person, period, irs):
@@ -103,7 +121,7 @@ class wa_pte_combined_disposable_income(Variable):
             "wa_pte_tax_exempt_social_security",
         }
         personal_sources = [name for name in sources if name not in filer_sources]
-        personal = annual_total(person, personal_sources, period)
+        personal = sum(annual_amount(person, name, period) for name in personal_sources)
         return_sources = [name for name in sources if name in filer_sources]
         filer_income = annual_total(tax_unit, return_sources, period)
         filer_income = filer_income + tax_unit.sum(on_return * personal)
@@ -123,48 +141,52 @@ class wa_pte_combined_disposable_income(Variable):
             + amount_in_whole_cents(person, period, parameters, wages)
             - person(wages, period)
         )
-        benefits = annual_amount(person, "social_security", period)
+        # Benefits that only the return's total holds are the partner's. Five cents
+        # allow for 32-bit rounding.
+        own = max_(0, annual_amount(person, "social_security", period))
+        ss = ["tax_unit_taxable_social_security", "wa_pte_tax_exempt_social_security"]
+        rest = annual_total(tax_unit, ss, period) - tax_unit.sum(~dependent * own)
+        filer = person("is_tax_unit_head_or_spouse", period)
+        benefits = own + filer * tax_unit.project(rest * (rest > 0.05))
         own_agi = (
             np.round(own_gross, 2)
             + benefits
             - annual_amount(person, "above_the_line_deductions_person", period)
         )
-        # An entered AGI replaces the sources. It can leave out benefits, so with
-        # benefits the larger amount counts. A return's AGI is the head's or
-        # spouse's, less the others' gross income. If only another family entered
-        # one, it is stored as 0 here, which doesn't count.
-        simulation = tax_unit.simulation
-        entered = 0
-        if has_input_for_period(simulation, "adjusted_gross_income_person", period):
-            entered = annual_amount(person, "adjusted_gross_income_person", period)
-        if has_input_for_period(simulation, "adjusted_gross_income", period):
-            agi = annual_amount(tax_unit, "adjusted_gross_income", period)
-            others = tax_unit.sum(~filing_partner * person("irs_gross_income", period))
-            filer = person("is_tax_unit_head_or_spouse", period)
-            entered = max_(entered, filer * tax_unit.project(agi - others))
-        use_entered = (entered > 0) & ((benefits <= 0) | (entered > own_agi))
+        # An entered AGI stands: the partner's own, or the return's less the others'
+        # gross income. If only another family entered one, it is stored as 0 here and
+        # doesn't count. The benefits that the AGI leaves out are added. It holds
+        # none if only untaxed benefits are entered.
+        name = "adjusted_gross_income_person"
+        own_entered = reported(person, name, period)
+        agi = "adjusted_gross_income"
+        others = tax_unit.sum(~filing_partner * person("irs_gross_income", period))
+        rest = tax_unit.project(annual_amount(tax_unit, agi, period) - others)
+        entered = where(own_entered, annual_amount(person, name, period), rest)
+        interest = person("tax_exempt_interest_income", period)
+        p_ss = irs.social_security.taxability
+        taxable = taxable_benefits_in_agi(p_ss, entered + interest, benefits)
+        total = tax_unit("tax_unit_social_security_for_taxability", period)
+        taxable = where((own > 0) | tax_unit.project(total > 0), taxable, 0)
+        entered = entered + benefits - taxable
+        agi_entered = reported(tax_unit, agi, period)
+        use_entered = own_entered | (filer & tax_unit.project(agi_entered))
         partner_income = personal + where(use_entered, entered, own_agi)
         if "loss_ald" in sources:
             dependent_income = dependent_income + dependent_losses(person, period, irs)
             partner_income = partner_income + annual_amount(
                 person, "loss_ald_person", period
             )
-        partners = tax_unit.sum(filing_partner * partner_income)
-        # If the partner is the one nondependent, the return's total counts where
-        # it holds more, such as benefits entered for the return. It holds less if
-        # another family's entry left its AGI or benefits at 0. Five cents allow
-        # for 32-bit rounding.
-        use_filers = ~tax_unit.any(claimant) | (
-            tax_unit.any(filing_partner)
-            & ~tax_unit.any(~dependent & ~filing_partner)
-            & (filer_income > partners + 0.05)
-        )
+        use_filers = ~tax_unit.any(claimant)
         income = (
-            where(use_filers, filer_income, partners)
+            use_filers * filer_income
+            + tax_unit.sum(filing_partner * partner_income)
             + tax_unit.sum(include * dependent_income)
             + annual_amount(tax_unit, "wa_pte_cotenant_disposable_income", period)
         )
-        costs = annual_total(person, p.deductions.sources, period)
+        costs = sum(
+            annual_amount(person, name, period) for name in p.deductions.sources
+        )
         count_costs = (
             include | filing_partner | (on_return & ~person.tax_unit.any(claimant))
         )
