@@ -11,28 +11,44 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
+    has_parent_ids,
     household_member_indices,
+    linked_child_count,
+    unlinked_parent,
 )
 
 
 def _possible_parent_outside_budget(person, year):
-    """The parental budget includes other tax units only through spouses."""
+    """Check each resident against the child's parental budget."""
     first, second = co_resident_parent_indices(person, year)
     unknown = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    no_ids = ~has_parent_ids(person, year)
+    unlinked = unlinked_parent(person, year)
+    extra_children = person("own_children_in_household", year) > linked_child_count(
+        person, year
+    )
     spouse = _ssi_spouse_index(person, year)
     unit = person.tax_unit.reference_entity.members_entity_id
     age = person("age", year)
+    rows = np.arange(person.count)
+
     possible = np.zeros(person.count, dtype=bool)
     for member in household_member_indices(person):
+        same_return = unit[member] == unit
+        named = (member == first) | (member == second)
+        older = age[member] >= age + PARENT_AGE_GAP
+        candidate = named | (unknown & (older | extra_children[member]))
         partner = spouse[member]
-        covered = (partner >= 0) & (unit[partner] == unit)
-        possible |= (
-            (member >= 0)
-            & (age[member] >= age + PARENT_AGE_GAP)
-            & (unit[member] != unit)
-            & ~covered
-            & (unknown | (first == member) | (second == member))
+        parent = named | (no_ids & unlinked[member])
+        partner_parent = (partner == first) | (partner == second) | (
+            no_ids & unlinked[partner]
         )
+        covered = (same_return & parent) | (
+            (partner >= 0)
+            & (unit[partner] == unit)
+            & (~same_return | partner_parent)
+        )
+        possible |= (member >= 0) & (member != rows) & candidate & ~covered
     return possible
 
 
@@ -61,7 +77,7 @@ def monthly_child_status(person, period, *, include_birthday=False, fallback=Non
             )
             was_child = (previous == 17) | (missing & annual_child)
         child = child | ((entered == 18) & was_child)
-        # At yearly age 18 keep fallback for a possible parent outside the budget.
+        # At yearly age 18 keep fallback for a missed parent on either return.
         changed = supplied & child & ~annual_child
         if np.any(changed):
             outside = _possible_parent_outside_budget(person, period.this_year)
