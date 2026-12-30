@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 def monthly_income(person, period, sources):
@@ -20,6 +26,31 @@ def counted_income(person, period, sources):
     § 372.404(17) excludes."""
     receives_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
     return where(receives_ssi, 0, monthly_income(person, period, sources))
+
+
+# 1 Tex. Admin. Code § 372.404, "adopted to be effective September 1, 2009".
+FIRST_MONTH_WITHOUT_PUPILS_WAGES = (2009, 9)
+
+
+def is_pupil_without_child(person, period):
+    """A certified child who is a full-time student (§ 372.404(2)(A)).
+
+    The model takes everybody of 5 to 17 for a full-time student. One entry of
+    is_full_time_student sets everybody without an entry to false, so only the
+    child's own false says that the child isn't one.
+    """
+    if (period.start.year, period.start.month) < FIRST_MONTH_WITHOUT_PUPILS_WAGES:
+        return person.filled_array(False, dtype=bool)
+    year = period.this_year
+    name = "is_full_time_student"
+    pupil = person(name, year) | (
+        person("is_in_k12_school", year) & ~reported(person, name, year)
+    )
+    # Someone who has a child is tested with rules of their own.
+    has_child = (linked_child_count(person, year) > 0) | (
+        person("own_children_in_household", year) > 0
+    )
+    return person("tx_tanf_eligible_child", period) & pupil & ~has_child
 
 
 def income_not_counted(person, period, parameters):
@@ -50,7 +81,9 @@ class tx_tanf_gross_earned_income(Variable):
         "Earnings before deductions. Zero for a person who receives SSI, for a "
         "parent disqualified by immigration status, whose earnings are in "
         "tx_tanf_applied_income, and for any other adult with such a status. In a "
-        "home with tx_tanf_has_unsettled_income, everyone's earnings."
+        "home with tx_tanf_has_unsettled_income, everyone's earnings. From September "
+        "2009, both cases exclude certified children who attend school full time "
+        "and have no children of their own (§ 372.404(2)(A))."
     )
     unit = USD
     definition_period = MONTH
@@ -59,6 +92,7 @@ class tx_tanf_gross_earned_income(Variable):
         "https://www.law.cornell.edu/regulations/texas/1-TAC-372-601",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-403",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-404",
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1320-types-income",
     )
     defined_for = StateCode.TX
 
@@ -71,7 +105,11 @@ class tx_tanf_gross_earned_income(Variable):
         sources = parameters(period).gov.states.tx.tanf.income.sources.earned
         not_counted = income_not_counted(person, period, parameters)
         return where(
-            person.spm_unit("tx_tanf_has_unsettled_income", period),
-            monthly_income(person, period, sources),
-            where(not_counted, 0, counted_income(person, period, sources)),
+            is_pupil_without_child(person, period),
+            0,
+            where(
+                person.spm_unit("tx_tanf_has_unsettled_income", period),
+                monthly_income(person, period, sources),
+                where(not_counted, 0, counted_income(person, period, sources)),
+            ),
         )

@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_earned_income_after_disregard_person import (
     income_after_disregard,
 )
+from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_gross_earned_income import (
+    is_pupil_without_child,
+)
 
 
 def ordinary_countable_income(spm_unit, period, parameters, earned, other, support):
@@ -30,6 +33,7 @@ def stored_countable_income(spm_unit, period, parameters):
     person = spm_unit.members
     p = parameters(period).gov.states.tx.tanf.income
     earned = add(person, period, p.sources.earned).astype(np.float32)
+    earned = where(is_pupil_without_child(person, period), 0, earned)
     if period.start.date >= date(2026, 10, 1):
         # From October 2026, a recipient's wages were read to the cent.
         yearly = np.round(earned.astype(np.float64) * MONTHS_IN_YEAR, 2)

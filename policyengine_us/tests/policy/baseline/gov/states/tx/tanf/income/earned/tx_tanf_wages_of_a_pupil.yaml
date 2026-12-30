@@ -1,0 +1,266 @@
+# 1 TAC § 372.404(2)(A) excludes a full-time pupil's earned income.
+- name: A dependent aged 16 is presumed to attend school full time.
+  period: 2026-06
+  input: &home
+    people:
+      parent: &parent {age: {2026: 40}}
+      child: &child {age: {2026: 16}, is_tax_unit_dependent: {2026: true}, employment_income: {2026: 2_760}}
+    tax_units: &pair
+      unit: {members: [parent, child]}
+    spm_units: *pair
+    households:
+      home: {members: [parent, child], state_code: {2026: TX}}
+  output:
+    tx_tanf: 331.0000  # Exclude 2,760 / 12 = 230, leaving 331 - 0.
+
+- name: The pupil's wages are excluded across the October rate change.
+  period: 2026
+  input: *home
+  output:
+    tx_tanf: 3_987.0000  # 9 * 331 + 3 * 336.
+
+- name: Higher pupil wages cannot disqualify the family.
+  period: 2026-06
+  input: &higher
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, employment_income: {2026: 6_000}}
+  output:
+    tx_tanf: 331.0000  # Exclude 6,000 / 12 = 500, leaving 331 - 0.
+
+- name: Higher pupil wages are excluded all year.
+  period: 2026
+  input: *higher
+  output:
+    tx_tanf: 3_987.0000  # 9 * 331 + 3 * 336.
+
+- name: Pupil wages just below the former income cutoff.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, employment_income: {2026: 4_344}}
+  output:
+    tx_tanf: 331.0000  # (362 - 120) * .67 = 162.14 excluded, 331 - 0.
+
+- name: Pupil wages just above the former income cutoff.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, employment_income: {2026: 4_356}}
+  output:
+    tx_tanf: 331.0000  # (363 - 120) * .67 = 162.81 excluded, 331 - 0.
+
+- name: Only the parent's wages count.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, employment_income: {2026: 3_600}}
+      child: *child
+  output:
+    tx_tanf: 210.4000  # 331 - (3,600 / 12 - 120) * .67.
+
+- name: Two children without parent IDs still get the pupil exclusion.
+  period: 2026-06
+  input: &three
+    people:
+      parent: *parent
+      child: *child
+      sibling: &sibling {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+    tax_units: &trio
+      unit: {members: [parent, child, sibling]}
+    spm_units: *trio
+    households:
+      home: {members: [parent, child, sibling], state_code: {2026: TX}}
+  output:
+    tx_tanf: 382.0000  # Three people, 382 - 0 after excluding 230.
+
+- name: Two children with a shared parent ID get the same grant.
+  period: 2026-06
+  input:
+    <<: *three
+    people:
+      parent: &linked_parent {<<: *parent, person_id: {2026: 1}}
+      child: &linked_child {<<: *child, person_id: {2026: 2}, parent_1_id: {2026: 1}}
+      sibling: {<<: *sibling, person_id: {2026: 3}, parent_1_id: {2026: 1}}
+  output:
+    tx_tanf: 382.0000  # Three people, 382 - 0 after excluding 230.
+
+- name: A continuing recipient excludes all the pupil's wages.
+  period: 2026-06
+  input:
+    <<: *home
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+  output:
+    tx_tanf: 331.0000  # Exclusion leaves 331 - 0 instead of 331 - (230 - 120) * .10.
+
+- name: An explicit false overrides the school attendance assumption.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: &out {<<: *child, is_full_time_student: {2026: false}}
+  output:
+    tx_tanf: 257.3000  # 331 - (230 - 120) * .67.
+
+- name: Age 17 is included in the school attendance assumption.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, age: {2026: 17}}
+  output:
+    tx_tanf: 331.0000  # Exclude 230, leaving 331 - 0.
+
+- name: A full-time student aged 18 is still a certified child.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, age: {2026: 18}, is_full_time_student: {2026: true}}
+  output:
+    tx_tanf: 331.0000  # Exclude 230, leaving 331 - 0.
+
+- name: A pupil identified as a baby's parent keeps the prior treatment.
+  period: 2026-06
+  input: &with_baby
+    people:
+      parent: *linked_parent
+      child: *linked_child
+      baby: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+    tax_units: &generations
+      unit: {members: [parent, child, baby]}
+    spm_units: *generations
+    households:
+      home: {members: [parent, child, baby], state_code: {2026: TX}}
+  output:
+    tx_tanf_gross_earned_income: [0.0000, 230.0000, 0.0000]  # Young parent earns 2,760 / 12.
+
+- name: A pupil reporting an own child keeps the prior treatment without IDs.
+  period: 2026-06
+  input:
+    <<: *with_baby
+    people:
+      parent: *parent
+      child: {<<: *child, own_children_in_household: {2026: 1}}
+      baby: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+  output:
+    tx_tanf_gross_earned_income: [0.0000, 230.0000, 0.0000]  # Young parent earns 2,760 / 12.
+
+- name: A pupil excluded by immigration status keeps the prior treatment.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      parent: *parent
+      child: {<<: *child, immigration_status: {2026: UNDOCUMENTED}}
+  output:
+    tx_tanf_gross_earned_income: [0.0000, 230.0000]  # Outside the certified group, 2,760 / 12.
+
+- name: Another family's school entry does not suppress presumed attendance.
+  period: 2026-06
+  input:
+    people:
+      pa: *parent
+      a: *child
+      pb: *parent
+      b: &student {age: {2026: 17}, is_tax_unit_dependent: {2026: true}, is_full_time_student: {2026: true}}
+      pc: *parent
+      c: *out
+    tax_units: &forward
+      first: {members: [pa, a]}
+      second: {members: [pb, b]}
+      third: {members: [pc, c]}
+    spm_units: *forward
+    households:
+      first: &a {members: [pa, a], state_code: {2026: TX}}
+      second: &b {members: [pb, b], state_code: {2026: TX}}
+      third: &c {members: [pc, c], state_code: {2026: TX}}
+  output:
+    # Only the last family counts (230 - 120) * .67 = 73.70 against 331.
+    tx_tanf: [331.0000, 331.0000, 257.3000]
+
+- name: The explicit false applies only to its own family in reverse order too.
+  period: 2026-06
+  input:
+    people:
+      pc: *parent
+      c: *out
+      pb: *parent
+      b: *student
+      pa: *parent
+      a: *child
+    tax_units: &reverse
+      first: {members: [pc, c]}
+      second: {members: [pb, b]}
+      third: {members: [pa, a]}
+    spm_units: *reverse
+    households:
+      first: *c
+      second: *b
+      third: *a
+  output:
+    # Only the first family counts (230 - 120) * .67 = 73.70 against 331.
+    tx_tanf: [257.3000, 331.0000, 331.0000]
+
+# Texas earnings sources and age thresholds start in 2010 in the model.
+# Supply the wage source and certification facts to isolate the 2009 cutoff.
+- name: August 2009 precedes the effective date of section 372.404.
+  period: 2009-08
+  input: &dates
+    gov.states.tx.tanf.income.sources.earned: [employment_income]
+    gov.states.tx.tanf.age_threshold.minor_child: 18
+    people:
+      adult:
+        age: {2009: 40}
+        tx_tanf_age_eligible_child: false
+        tx_tanf_eligible_child: false
+        tx_tanf_immigration_disqualified_parent: false
+        tx_tanf_immigration_disqualified_non_parent: false
+        ssi: 0
+      child:
+        age: {2009: 16}
+        employment_income: {2009: 2_760}
+        is_tax_unit_dependent: {2009: true}
+        tx_tanf_age_eligible_child: true
+        tx_tanf_eligible_child: true
+        tx_tanf_immigration_disqualified_parent: false
+        tx_tanf_immigration_disqualified_non_parent: false
+        ssi: 0
+    tax_units:
+      unit: {members: [adult, child]}
+    spm_units:
+      unit: {members: [adult, child], tx_tanf_has_unsettled_income: false}
+    households:
+      unit: {members: [adult, child], state_code: {2009: TX}}
+  output:
+    tx_tanf_gross_earned_income: [0.0000, 230.0000]  # 2,760 / 12 before the exclusion.
+
+- name: September 2009 is the first month of the pupil exclusion.
+  period: 2009-09
+  input: *dates
+  output:
+    tx_tanf_gross_earned_income: [0.0000, 0.0000]  # Exclude all 2,760 / 12 = 230.
+
+- name: The stored income comparison also excludes pupil wages at the recipient limit.
+  period: 2026-10
+  input:
+    <<: *three
+    people:
+      parent: {<<: *parent, taxable_interest_income: {2026: 2_256}}
+      child: *child
+      sibling: *sibling
+    spm_units:
+      unit: {members: [parent, child, sibling], is_tanf_enrolled: true}
+  output:
+    # C-111 and § 372.408(a)(2) allow 2,256 / 12 = 188 exactly. Grant = 388 - 188.
+    tx_tanf: 200.0000

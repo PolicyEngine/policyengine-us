@@ -1,0 +1,1 @@
+From September 2009, Texas TANF excludes the earnings of a full-time student in the certified group who is a child without children of their own. In 2026, a parent with no other income and a 16-year-old pupil earning $2,760 a year receives $3,987 instead of $3,102.60. If the pupil earns $6,000, the family receives $3,987 instead of $0.
