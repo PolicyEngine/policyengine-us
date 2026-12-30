@@ -1,8 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.social_security_inputs import (
-    SOCIAL_SECURITY_COMPONENTS,
-    _effective_value,
-)
+from policyengine_us.tools.social_security_inputs import SOCIAL_SECURITY_COMPONENTS
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.wa.dcyf.eceap._applicant_parents import (
@@ -118,12 +115,13 @@ def eceap_has_prior_income(person, prior_year, parameters, rules):
         if has_input_for_period(simulation, "railroad_benefits", prior_year):
             railroad |= person("railroad_benefits", prior_year) != 0
             itemized |= railroad
+        # The reported holder exposes migrated inputs for their exact
+        # periods. A projected value from an earlier year is not an entry.
         for name in SOCIAL_SECURITY_COMPONENTS:
-            source, _ = _effective_value(
-                simulation, f"{name}_reported", prior_year, registered_only=True
-            )
-            if source is not None:
-                nonzero = source.array != 0
+            reported = f"{name}_reported"
+            holder = simulation.get_holder(reported)
+            if prior_year in holder.get_input_periods(simulation.branch_name):
+                nonzero = person(reported, prior_year) != 0
                 records |= nonzero
                 itemized |= nonzero
     # Only named parents' income includes railroad benefits.
