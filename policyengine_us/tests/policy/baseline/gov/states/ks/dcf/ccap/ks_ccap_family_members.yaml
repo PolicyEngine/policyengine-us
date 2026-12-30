@@ -287,3 +287,156 @@
       baby: {<<: *baby, parent_1_id: 1, parent_2_id: 2}
   # Both named parents count. Zero hours fails all twelve months.
   output: {ks_ccap: 0}
+
+- name: Partner entry, age 47 at the 16-year gap
+  period: 2026
+  input:
+    <<: *separate
+    people: &entered
+      mother: &worker {<<: *mother, age: 31}
+      other: &companion {age: 47, is_unmarried_partner_of_household_head: true}
+      baby: *baby
+  # Section 4410 includes the partner. Zero hours falls short of 20 all year.
+  output: {ks_ccap: 0.0000}
+
+- name: Partner entry, age 46 below the gap
+  period: 2026
+  input:
+    <<: *separate
+    people: {<<: *entered, other: {<<: *companion, age: 46}}
+  # Zero hours falls short of 20 all year.
+  output: {ks_ccap: 0.0000}
+
+- name: Partner entry, age 48 above the gap
+  period: 2026
+  input:
+    <<: *separate
+    people: {<<: *entered, other: {<<: *companion, age: 48}}
+  # Zero hours falls short of 20 all year.
+  output: {ks_ccap: 0.0000}
+
+- name: Partner entry, both adults work
+  period: 2026
+  input:
+    <<: *separate
+    people: {<<: *entered, other: {<<: [*companion, *mother]}}
+  # $48,000 / 12 for three, 4 x $630 + 8 x $634.
+  output: {ks_ccap: 7_592.0000}
+
+- name: Partner entry, older partner unable to work
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      mother: {<<: *mother, age: 33, employment_income_before_lsr: 24_732}
+      other:
+        <<: *companion
+        age: 53
+        ks_ccap_work_capacity: &unable {2026-01: UNABLE, 2026-02: UNABLE, 2026-03: UNABLE, 2026-04: UNABLE, 2026-05: UNABLE, 2026-06: UNABLE, 2026-07: UNABLE, 2026-08: UNABLE, 2026-09: UNABLE, 2026-10: UNABLE, 2026-11: UNABLE, 2026-12: UNABLE}
+      baby: *baby
+  # $24,732 / 12 = $2,061 for three, no share, 12 x $750.
+  output: {ks_ccap: 9_000.0000}
+
+- name: Partner entry, one year older
+  period: 2026
+  input:
+    <<: *separate
+    people: {<<: *entered, other: {<<: *companion, age: 32}}
+  # Zero hours falls short of 20 all year.
+  output: {ks_ccap: 0.0000}
+
+- name: Partner entry, younger dependent partner
+  period: 2026
+  input: &four
+    people: &four_people
+      mother: {<<: *older, age: 41}
+      other:
+        <<: &dependent {age: 24, is_tax_unit_dependent: true, ks_ccap_work_capacity: *unable}
+        is_unmarried_partner_of_household_head: true
+      baby: &named_baby {<<: *baby, parent_1_id: 1}
+      child: {age: 10, parent_1_id: 1, is_tax_unit_dependent: true}
+    tax_units: {first: {members: &four_members [mother, other, baby, child]}}
+    spm_units: {unit: {<<: *unit, members: *four_members}}
+    households: {home: {<<: *home, members: *four_members}}
+  # $30,000 / 12 for four, no share, 12 x $750.
+  output: {ks_ccap: 9_000.0000}
+
+- name: Partner entry, age 47 in 2025
+  period: 2025
+  input:
+    <<: *prior
+    people: {<<: *prior_people, mother: *worker, other: *companion}
+  # Before the family exclusions, zero hours fails all twelve months.
+  output: {ks_ccap: 0.0000}
+
+- name: Partner entry omitted, dependent could be a grown son
+  period: 2026
+  input:
+    <<: *four
+    people: {<<: *four_people, other: *dependent}
+  # $2,500 for three, 4 x $677 + 8 x $682.
+  output: {ks_ccap: 8_164.0000}
+
+- name: Partner entry false for the retired grandmother
+  period: 2026
+  input:
+    <<: *separate
+    people:
+      <<: *retired
+      other: {<<: *grandmother, is_unmarried_partner_of_household_head: false}
+  # $2,000 for two, 4 x $692 + 8 x $690.
+  output: {ks_ccap: 8_288.0000}
+
+- name: Partner entry in the second household only
+  period: 2026
+  input:
+    <<: *both
+    people: {<<: *both_people, parent: *worker, man: *companion}
+  # 4 x $692 + 8 x $690, then zero for insufficient hours.
+  output: {ks_ccap: [8_288.0000, 0.0000]}
+
+- name: Partner entry in the first household only
+  period: 2026
+  input:
+    <<: *both
+    people: {parent: *worker, man: *companion, infant: *baby, mother: *mother, other: *grandmother, baby: *baby}
+    spm_units: {first: *second, second: *unit}
+    households: {first: *second_home, second: *home}
+  # Zero for insufficient hours, then 4 x $692 + 8 x $690.
+  output: {ks_ccap: [0.0000, 8_288.0000]}
+
+- name: Partner entry for grandmother's own partner
+  period: 2026
+  input: &grandparents
+    people: &generations
+      mother: *mother
+      other: {age: 62}
+      baby: *baby
+      companion: &senior {<<: *companion, age: 64}
+    tax_units:
+      <<: *returns
+      third: {members: [companion]}
+    spm_units: {unit: {<<: *unit, members: &all_four [mother, other, baby, companion]}}
+    households: {home: {<<: *home, members: *all_four}}
+  # Without a named head, the partner fails the hours test. Excluding both
+  # older adults would give 4 x $692 + 8 x $690 under section 4410.
+  output: {ks_ccap: 0.0000}
+
+- name: Partner entry for grandmother's partner reported outside all year
+  period: 2026
+  input:
+    <<: *grandparents
+    people: {<<: *generations, companion: {<<: [*senior, *brother]}}
+  # $2,000 for two, 4 x $692 + 8 x $690.
+  output: {ks_ccap: 8_288.0000}
+
+- name: Partner entry absent for a disabled grown son
+  period: 2026
+  input:
+    <<: *joint
+    people:
+      mother: {<<: *mother, age: 40, person_id: 1}
+      other: {age: 20, is_disabled: true, is_tax_unit_dependent: true, parent_1_id: 1}
+      baby: *named_baby
+  # Section 4410 excludes the adult son. $2,000 for two, 4 x $692 + 8 x $690.
+  output: {ks_ccap: 8_288.0000}
