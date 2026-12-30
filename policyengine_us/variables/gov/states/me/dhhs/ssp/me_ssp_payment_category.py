@@ -29,8 +29,17 @@ class me_ssp_payment_category(Variable):
             federal_arrangement == federal_values.ANOTHER_PERSONS_HOUSEHOLD
         )
         living_arrangement = person("me_ssp_living_arrangement", period)
+        # Part 12 §4.1 classifies private AFH residents as living with
+        # others. Part 11 §5 reserves D for State and Waiver State homes.
+        private_home = (living_arrangement == MESSPCategory.ADULT_FOSTER_HOME) & person(
+            "me_ssp_private_adult_foster_home", period
+        )
         return select(
-            [in_medical_facility, in_another_household],
-            [MESSPCategory.MEDICAID_FACILITY, MESSPCategory.HOUSEHOLD_OF_ANOTHER],
+            [in_medical_facility, in_another_household, private_home],
+            [
+                MESSPCategory.MEDICAID_FACILITY,
+                MESSPCategory.HOUSEHOLD_OF_ANOTHER,
+                MESSPCategory.LIVING_ALONE_OR_WITH_OTHERS,
+            ],
             default=living_arrangement,
         )

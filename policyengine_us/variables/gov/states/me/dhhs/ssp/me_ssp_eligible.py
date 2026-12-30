@@ -63,4 +63,7 @@ class me_ssp_eligible(Variable):
             within_limit = within_limit & (
                 ~separate_tests | (combined < combined_limit)
             )
-        return categorically_eligible & in_qualifying_category & within_limit
+        ordinary = categorically_eligible & in_qualifying_category & within_limit
+        # Part 12 §5.1 waives the age, blindness and disability test for
+        # the spouse at home, who is budgeted separately from the resident.
+        return ordinary | (person("me_ssp_spousal_living_allowance", period) > 0)

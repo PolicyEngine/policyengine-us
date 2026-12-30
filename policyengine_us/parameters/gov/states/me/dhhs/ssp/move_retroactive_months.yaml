@@ -1,0 +1,12 @@
+description: Maine allows a State Supplemental Income Program increase for this many months before the month a move was reported.
+values:
+  2016-10-01: 3
+
+metadata:
+  unit: month
+  label: Maine SSP retroactive months after a move
+  reference:
+    - title: MaineCare Eligibility Manual, Part 11, Section 6, October 2016
+      href: https://web.archive.org/web/20170217194251id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.doc
+    - title: MaineCare Eligibility Manual, Part 11, Section 6
+      href: https://regulations.justia.com/states/maine/10/144/chapter-332/part-11/section-144-332-11-6/
