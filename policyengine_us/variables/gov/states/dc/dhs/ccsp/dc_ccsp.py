@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.dc_ccsp_countable_income import (
     current_family_rules,
 )
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.dc_ccsp_eligible import (
+    in_free_place,
+)
 from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
     child_rule,
 )
@@ -26,7 +29,10 @@ class dc_ccsp(Variable):
         payable = child_rule(
             person, period, "dc_ccsp_eligible", "dc_ccsp_payable_child"
         )
-        maximum_payment = spm_unit.sum(where(payable, maximum, 0))
+        # Manual section 12: the District pays each child's own rate. A free
+        # place leaves its rate unused and can't pay for a sibling's care.
+        billed = payable & ~in_free_place(person, period)
+        maximum_payment = spm_unit.sum(where(billed, maximum, 0))
         pre_subsidy_childcare_expense = spm_unit(
             "spm_unit_pre_subsidy_childcare_expenses", period
         )
@@ -58,12 +64,5 @@ class dc_ccsp(Variable):
             covered = spm_unit.sum(where(payable, charges, 0)) / 100 / 12
             capped_expense = where(
                 partial & complete, min_(capped_expense, covered), capped_expense
-            )
-            # Manual section 12: the District pays each child's own rate. A free
-            # place leaves its rate unused and can't pay for a sibling's care.
-            billed = payable & (charges > 0)
-            billed_maximum = spm_unit.sum(where(billed, maximum, 0))
-            capped_expense = where(
-                complete, min_(capped_expense, billed_maximum), capped_expense
             )
         return max_(capped_expense - copay, 0)
