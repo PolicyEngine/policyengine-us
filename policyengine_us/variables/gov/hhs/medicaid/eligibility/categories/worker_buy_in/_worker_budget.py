@@ -109,6 +109,31 @@ def unit_size(person, period, state, married):
     )
 
 
+def kansas_wages(person, period, parameters, earned, married):
+    # KEESM 6410 exempts schoolchildren and qualifying disabled students.
+    # Monthly regular attendance can cover part-time college or training.
+    year = period.this_year
+    p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.KS
+    age = person("age_in_month", period)
+    school_child = (
+        (age < p.minor_age)
+        & ~married
+        & (person("is_in_k12_school", year) | person("is_in_secondary_school", year))
+    )
+    regular = person("medicaid_ltss_is_ssi_regularly_attending_student", period)
+    explicit = person(
+        "medicaid_ltss_is_ssi_regularly_attending_student_explicit_marker", period
+    )
+    attends = regular | (~explicit & person("is_full_time_student", year))
+    disabled = (
+        person("meets_ssi_disability_criteria", year)
+        | person("is_blind", year)
+        | (person("social_security_disability", period) > 0)
+    )
+    student = disabled & attends & (age < p.student_age_limit)
+    return np.where(school_child | student, 0, earned)
+
+
 def kansas_plan(person, period, parameters, married):
     # KEESM 2664.1 and 4311. An unmarried minor ordinarily shares a
     # plan with resident parents. LTC and HCBS recipients have separate plans.
@@ -215,6 +240,12 @@ def countable(person, period, parameters):
         ),
         0,
     )
+    if (state == "KS").any():
+        earned = np.where(
+            state == "KS",
+            kansas_wages(person, period, parameters, earned, married),
+            earned,
+        )
     spouse_wages = spouse_value(earned, spouse)
     spouse_other = spouse_value(other, spouse)
     combine = (
@@ -228,13 +259,10 @@ def countable(person, period, parameters):
     if (state == "KS").any():
         minor, included = kansas_plan(person, period, parameters, married)
         minor = minor & (state == "KS")
-        student = person("is_in_k12_school", year) | person(
-            "is_in_secondary_school", year
-        )
         # KEESM 6100, 6410 and 7241. Pool income before taking the plan's
         # exclusions. Do not deem a stepparent through a spouse link.
         parental = parent_amount(person, year, included * earned)
-        wages = np.where(minor, np.where(student, 0, earned) + parental, wages)
+        wages = wages + np.where(minor, parental, 0)
         parental_other = parent_amount(person, year, included * other)
         unearned = unearned + np.where(minor, parental_other, 0)
     if (state == "UT").any():
@@ -608,7 +636,9 @@ def eligible(person, period, parameters):
         if code == "KS":
             costs = person("medicaid_ltss_impairment_related_work_expenses", period)
             blind_costs = person("medicaid_ltss_blind_work_expenses", period)
-            net = earned - np.maximum(costs, 0) - np.maximum(blind_costs, 0)
+            # KEESM 2664.3 allows exempt earnings only for the hourly test.
+            nonexempt = kansas_wages(person, period, parameters, earned, married)
+            net = nonexempt - np.maximum(costs, 0) - np.maximum(blind_costs, 0)
             enough = net > p.min_earned if p.strict_min_earned else net >= p.min_earned
             self_employed = person("is_self_employed", year) | (
                 person("self_employment_income", period) > 0

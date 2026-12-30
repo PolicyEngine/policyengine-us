@@ -1116,3 +1116,69 @@
       worker:
         medicaid_worker_buy_in_eligible: {2026-10: true}
         medicaid_worker_buy_in_premium: {2026-10: 198}
+
+- name: Kansas exempt wages do not satisfy the minimum countable employment test for a school student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 17
+        is_in_k12_school: true
+        is_in_secondary_school: true
+        person_id: 1
+        parent_1_id: 2
+        meets_ssi_disability_criteria: true
+        employment_income: 12_000
+        medicaid_worker_buy_in_hours: {2026-10: 40}
+      parent:
+        age: 45
+        person_id: 2
+        employment_income: 108_000
+    families:
+      family: {members: [worker, parent]}
+    households:
+      home: {members: [worker, parent], state_code: KS}
+    tax_units:
+      child: {members: [worker]}
+      adult: {members: [parent]}
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_countable_income: {2026-10: 4_457.5}
+        medicaid_worker_buy_in_eligible: {2026-10: false}
+        medicaid_worker_buy_in_premium: {2026-10: 0}
+
+- name: Minnesota counts a sibling living with a worker when both name the same nonresident parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 20
+        person_id: 1
+        parent_1_id: 99
+        employment_income: 48_000
+        meets_ssi_disability_criteria: true
+      sibling:
+        age: 19
+        person_id: 2
+        parent_2_id: 99
+      unrelated:
+        age: 40
+        person_id: 3
+    households:
+      home: {members: [worker, sibling, unrelated], state_code: MN}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [sibling]}
+      third: {members: [unrelated]}
+    families:
+      first: {members: [worker]}
+      second: {members: [sibling]}
+      third: {members: [unrelated]}
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_eligible: {2026-10: true}
+        medicaid_worker_buy_in_premium: {2026-10: 198}
