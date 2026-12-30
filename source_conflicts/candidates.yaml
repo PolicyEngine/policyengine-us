@@ -34001,12 +34001,15 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/13235
   state: open
-  note: The employer is unknown. For workers with specified service profit the model assumes an eligible employer
-    only in the 11 occupations listed in employee_occupation_groups.yaml. Elsewhere the deduction stays $0 until
-    true is entered in tip_income_deduction_occupation_requirement_met, which also uses the relief. For an excluded
-    employer, enter tipped_employer_is_sstb as true. Then only tips from the worker's own businesses count.
-    For mixed employers enter the excluded portion in sstb_employer_tip_income, and on a joint return true in
-    tipped_employer_is_sstb for one spouse identifies the other's employer as allowed unless both enter true.
+  note: Under 26 USC 224(d)(2)(B), the employer's business matters. For a listed worker with specified service
+    profit, include all tips in tip_income and enter the worker's own business tips in self_employment_tip_income,
+    zero if all came from jobs. For an unknown employer the model assumes eligibility only in the 11 occupations
+    in employee_occupation_groups.yaml. Even outside those codes, enter tips from specified service employers
+    in sstb_employer_tip_income, zero for none. The default of -1 means unknown. Only excluded job tips come off.
+    An amount says nothing about the other spouse's job. On a joint return, setting tipped_employer_is_sstb
+    to true for only one filer treats the other job as eligible. Mark both true if both jobs are excluded.
+    Separately, setting tip_income_deduction_occupation_requirement_met to true claims Notice 2025-69 transition
+    relief for a listed occupation and overrides the employer entries.
 - id: us:qualified-tips-partner-statement
   program: federal-income-tax
   years:
