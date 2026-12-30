@@ -1,0 +1,73 @@
+- name: April-only unemployment receipt does not reduce January POWER
+  # January excludes $1,200 / 12 = $100, leaving $629 - $0 = $629.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        is_parent: true
+        is_incapable_of_self_care: true
+        unemployment_compensation: 1200
+        dc_power_receives_unemployment_compensation: {2026: 2, 2026-04: 1}
+      child: {age: 3, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, child], dc_tanf: 0}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_power_has_disqualifying_benefits: {2026-01: false, 2026-04: true}
+    dc_tanf_countable_income: {2026-01: 0}
+    dc_power: {2026-01: 629, 2026-04: 0}
+
+- name: One person's report of no unemployment pay does not let another recipient draw POWER
+  # The first parent has no report, so $1,200 / 12 = $100 a month counts as
+  # receipt. The only possible head is disqualified and POWER is $0.
+  # The second parent reports 2 (not received) and gets $629 - $0 = $629.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, unemployment_compensation: {2026: 1200}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      reporting_parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, dc_power_receives_unemployment_compensation: 2}
+      reporting_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+      reporting_unit: {members: [reporting_parent, reporting_child], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, child]}
+      reporting_unit: {members: [reporting_parent, reporting_child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+      reporting_unit: {members: [reporting_parent, reporting_child], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_income: [100, 0]
+    dc_power_has_disqualifying_benefits: [true, false]
+    dc_power: [0, 629]
+
+- name: One person's report of no unemployment pay does not remove a spouse's unemployment income
+  # TANF counts $1,200 / 12 = $100 a month. POWER excludes the spouse,
+  # leaving two people. $100 is under the $504 allowance, so $629 - $0 = $629.
+  # The second family has no income and gets $629 - $0 = $629.
+  period: 2026-04
+  input:
+    people:
+      parent: {age: {2026: 32}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}}
+      spouse: {age: {2026: 30}, is_parent: {2026: true}, is_tax_unit_spouse: {2026: true}, unemployment_compensation: {2026: 1200}}
+      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+      reporting_parent: {age: {2026: 30}, is_parent: {2026: true}, is_incapable_of_self_care: {2026: true}, dc_power_receives_unemployment_compensation: 2}
+      reporting_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
+    spm_units:
+      unit: {members: [parent, spouse, child], is_tanf_enrolled: false}
+      reporting_unit: {members: [reporting_parent, reporting_child], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, spouse, child]}
+      reporting_unit: {members: [reporting_parent, reporting_child]}
+    households:
+      unit: {members: [parent, spouse, child], state_code: {2026: DC}}
+      reporting_unit: {members: [reporting_parent, reporting_child], state_code: {2026: DC}}
+  output:
+    dc_tanf_countable_income: [100, 0]
+    dc_power_has_disqualifying_benefits: [false, false]
+    dc_power: [629, 629]

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_receives_ssi,
+)
 
 
 class dc_power_head_or_spouse_eligible(Variable):
@@ -10,7 +13,6 @@ class dc_power_head_or_spouse_eligible(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.72",
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.72a",
     )
-    defined_for = "is_tax_unit_head_or_spouse"
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.dc.dhs.power.age_threshold
@@ -29,10 +31,31 @@ class dc_power_head_or_spouse_eligible(Variable):
             is_parent & has_minor_child & has_incapable_of_self_care
         )
 
-        # Parent of a minor child and experienced domestic violence (4-205.72a (a)(2)(A))(not modeled)
-        # Pregnant or parenting teen under 19 (4-205.72a(a)(3))
-        teen_parent = (is_pregnant | is_parent) & (age < p.younger)
+        # Pregnant or parenting teen who heads the assistance unit (4-205.72a(a)(3)).
+        # Preserve the tax head or spouse route when the administrative
+        # record is incomplete. A reported denial overrides that fallback.
+        head_or_spouse = person("is_tax_unit_head_or_spouse", period)
+        head = person("dc_power_is_assistance_unit_head", period)
+        school = person("dc_power_teen_in_school", period)
+        exemption = person("dc_power_teen_home_living_exempt", period)
+        plan = person("dc_power_teen_meets_work_plan", period)
+        teen_parent = (
+            (is_pregnant | is_parent)
+            & (age < p.younger)
+            & (
+                (
+                    head_or_spouse
+                    & (head != 0)
+                    & (school != 0)
+                    & (exemption != 0)
+                    & (plan != 0)
+                )
+                | ((head == 1) & (school == 1) & (exemption == 1) & (plan == 1))
+            )
+        )
 
-        # Parent or caretaker who is 60 years of age or older (4-205.72a (a)(5))
-
-        return parent_with_incapacitated | teen_parent | (age >= p.older)
+        # The other modeled routes use the tax-unit head or spouse.
+        other_route = parent_with_incapacitated | (age >= p.older)
+        return (teen_parent | (head_or_spouse & other_route)) & ~dc_tanf_receives_ssi(
+            person, period
+        )

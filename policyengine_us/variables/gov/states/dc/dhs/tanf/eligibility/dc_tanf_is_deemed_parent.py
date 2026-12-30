@@ -31,7 +31,7 @@ def parent_of_paid_child(person, period, excluded=None):
         & single_return
         & ~person.spm_unit.any(other_adult)
     )
-    return parent | reported
+    return person.spm_unit.any(paid) & (parent | reported)
 
 
 class dc_tanf_is_deemed_parent(Variable):
@@ -47,6 +47,8 @@ class dc_tanf_is_deemed_parent(Variable):
 
     def formula(person, period, parameters):
         member = person("dc_tanf_is_assistance_unit_member", period)
-        return ~member & dc_tanf_receives_ssi(person, period) & parent_of_paid_child(
-            person, period
+        return (
+            ~member
+            & dc_tanf_receives_ssi(person, period)
+            & parent_of_paid_child(person, period)
         )
