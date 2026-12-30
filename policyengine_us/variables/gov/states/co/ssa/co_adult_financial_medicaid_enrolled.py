@@ -59,6 +59,14 @@ class co_adult_financial_medicaid_enrolled(Variable):
             simulation,
             branch_name,
             period,
-            {"co_adult_financial_medicaid_enrolled": np.asarray(reported, dtype=bool)},
+            {
+                "co_adult_financial_medicaid_enrolled": np.asarray(
+                    reported, dtype=bool
+                ),
+                # Keep only reported coverage in the SNAP calculation.
+                "co_adult_financial_medicaid_renewal_month": np.zeros(
+                    person.count, dtype=int
+                ),
+            },
         ) as branch:
             return branch.calculate("medicaid_enrolled", period) | reported
