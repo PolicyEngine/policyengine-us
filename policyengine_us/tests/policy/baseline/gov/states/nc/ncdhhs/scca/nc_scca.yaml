@@ -437,3 +437,88 @@
   output:
     # $1,000 - $250, $500 - $250 and $1,000 - $250.
     nc_scca: [750, 250, 750]
+
+# No activity need under 10A NCAC 10 .0905. Each family owes its full bill.
+
+- name: Wake County pooled bill alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 3}
+    tax_units:
+      unit1: {members: [filer1, child1]}
+    spm_units:
+      unit1: {members: [filer1, child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      unit1: {members: [filer1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca: 0
+    childcare_expenses: 12000
+
+- name: Wake County pooled bill beside an itemized bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 3}
+      filer2: {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child2: {age: 3, pre_subsidy_childcare_expenses: 6000}
+    tax_units:
+      unit1: {members: [filer1, child1]}
+      unit2: {members: [filer2, child2]}
+    spm_units:
+      unit1: {members: [filer1, child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      unit2: {members: [filer2, child2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      unit2: {members: [filer2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca: [0, 0]
+    childcare_expenses: [12000, 6000]
+
+- name: An omitted charge preserves the Wake County family bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 3, pre_subsidy_childcare_expenses: -0.0}
+      filer2: {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child2: {age: 3, pre_subsidy_childcare_expenses: 6000}
+    tax_units:
+      unit1: {members: [filer1, child1]}
+      unit2: {members: [filer2, child2]}
+    spm_units:
+      unit1: {members: [filer1, child1], spm_unit_pre_subsidy_childcare_expenses: 12000}
+      unit2: {members: [filer2, child2], spm_unit_pre_subsidy_childcare_expenses: 6000}
+    households:
+      unit1: {members: [filer1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      unit2: {members: [filer2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca: [0, 0]
+    childcare_expenses: [12000, 6000]
+
+- name: Itemizing first leaves the other Wake County bill intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer1: {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child1: {age: 3, pre_subsidy_childcare_expenses: 6000}
+      filer2: {age: 30, employment_income: 0, weekly_hours_worked_before_lsr: 0}
+      child2: {age: 3}
+    tax_units:
+      unit1: {members: [filer1, child1]}
+      unit2: {members: [filer2, child2]}
+    spm_units:
+      unit1: {members: [filer1, child1], spm_unit_pre_subsidy_childcare_expenses: 6000}
+      unit2: {members: [filer2, child2], spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      unit1: {members: [filer1, child1], state_code: NC, county_str: WAKE_COUNTY_NC}
+      unit2: {members: [filer2, child2], state_code: NC, county_str: WAKE_COUNTY_NC}
+  output:
+    nc_scca: [0, 0]
+    childcare_expenses: [6000, 12000]

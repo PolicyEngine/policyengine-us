@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_grant_standard import (
+    standard_unit_size,
+)
 
 
 class va_tanf_need_standard(Variable):
@@ -24,7 +27,7 @@ class va_tanf_need_standard(Variable):
 
 
 def _need_standard_amount(spm_unit, period, p, table):
-    unit_size = spm_unit("va_tanf_unit_size", period)
+    unit_size = standard_unit_size(spm_unit, period)
     ceiling = clip(unit_size, 1, p.max_unit_size)
     additional = unit_size - ceiling
 

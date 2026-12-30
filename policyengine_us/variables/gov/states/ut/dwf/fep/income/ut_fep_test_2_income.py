@@ -17,6 +17,8 @@ class ut_fep_test_2_income(Variable):
         recent_receipt = False
         reported = False
         paid_this_year = False
+        # A confirmed history leaves no month open. Only reported payments count.
+        confirmed = person("ut_fep_payment_history_complete", period)
         for offset in range(period.start.month):
             month = period.offset(-offset)
             reported = (
@@ -25,7 +27,11 @@ class ut_fep_test_2_income(Variable):
                 | person.spm_unit("receives_tanf", month)
             )
             entry = person("ut_fep_received_cash_assistance", month)
-            paid_this_year = paid_this_year | (entry == entry.possible_values.RECEIVED)
+            paid_this_year = (
+                paid_this_year
+                | (entry == entry.possible_values.RECEIVED)
+                | person("ut_fep_received_payment", month)
+            )
 
         # Take the oldest month first. Then each month finds the ones before it
         # calculated, and the calls don't nest through the whole year.
@@ -33,7 +39,9 @@ class ut_fep_test_2_income(Variable):
             month = period.offset(-months_ago)
             entry = person("ut_fep_received_cash_assistance", month)
             answer = entry.possible_values
-            received = entry == answer.RECEIVED
+            received = (entry == answer.RECEIVED) | person(
+                "ut_fep_received_payment", month
+            )
             paid = (
                 reported
                 | person.spm_unit("is_tanf_enrolled", month)
@@ -44,7 +52,7 @@ class ut_fep_test_2_income(Variable):
             else:
                 # A current-year receipt can fill a gap across January only.
                 paid = paid | paid_this_year
-            received = received | ((entry == answer.NOT_STATED) & paid)
+            received = received | ((entry == answer.NOT_STATED) & paid & ~confirmed)
             recent_receipt = recent_receipt | received
         earned = person("ut_fep_earned_income_after_work_expense", period)
         countable_earned = spm_unit.sum(earned * (1 - recent_receipt * disregard.rate))

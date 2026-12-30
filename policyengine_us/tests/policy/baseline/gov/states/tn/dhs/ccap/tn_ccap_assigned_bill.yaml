@@ -1568,3 +1568,549 @@
         county_str: DAVIDSON_COUNTY_TN
   output:
     tn_ccap: 0
+
+# At $2,000 or $2,007 monthly, 5% floors to $100. The weekly fee is
+# floor(100 / 4.3) = $23, or $98.90 monthly. A spouse cannot act as parent.
+- name: Case 51, Spouse aged eighteen (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 18, employment_income: 24000}
+      child:
+        age: 18
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      couple: {members: [adult, child]}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [adult, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_max_weekly_benefit: [0, 0]
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# Two-person waiver through September. $3,600 - 3 x $98.90 = $3,303.30.
+- name: Case 52, Guardian aged eighteen (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 18, employment_income: 24000}
+      child:
+        age: 18
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      adult_unit: {members: [adult]}
+      child_unit: {members: [child]}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [adult, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: 296.70
+    tn_ccap: 3303.30
+
+# A spouse alone cannot establish paid care for the $3,000 bill.
+- name: Case 53, Seventeen-year-old with a spouse (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 25, employment_income: 24084}
+      child:
+        age: 17
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      couple: {members: [adult, child]}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home:
+        members: [adult, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_max_weekly_benefit: [0, 0]
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# $3,000 - 3 x $98.90 = $2,703.30.
+- name: Case 54, Seventeen-year-old with a parent (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, employment_income: 24084, person_id: 1}
+      child:
+        age: 17
+        parent_1_id: 1
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      adult_unit: {members: [adult]}
+      child_unit: {members: [child]}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3000
+    households:
+      home:
+        members: [adult, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: 296.70
+    tn_ccap: 2703.30
+
+# The recipient cannot serve as their own caretaker.
+- name: Case 55, Lone eighteen-year-old (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 18
+        employment_income: 24000
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    spm_units:
+      unit:
+        members: [child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_max_weekly_benefit: 0
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# Only the second family has a possible guardian. Its fee is 3 x $98.90.
+- name: Case 56, Spouse and guardian in unrelated families (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult1: {age: 18, employment_income: 24000}
+      child1:
+        age: 18
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+      adult2: {age: 18, employment_income: 24000}
+      child2:
+        age: 18
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      couple1: {members: [adult1, child1]}
+      adult_unit2: {members: [adult2]}
+      child_unit2: {members: [child2]}
+    spm_units:
+      unit1:
+        members: [adult1, child1]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+      unit2:
+        members: [adult2, child2]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home1:
+        members: [adult1, child1]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+      home2:
+        members: [adult2, child2]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: [0, 296.70]
+    tn_ccap: [0, 3303.30]
+
+# Hours establish care independently. No waiver, $3,600 - 12 x $98.90.
+- name: Case 57, Lone eighteen-year-old with scheduled care (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      child:
+        age: 18
+        employment_income: 24000
+        is_disabled: true
+        is_in_k12_school: false
+        childcare_hours_per_week: 35
+        shares_childcare_bill: true
+    spm_units:
+      unit:
+        members: [child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: 1186.80
+    tn_ccap: 2413.20
+
+# Before modeled coverage, no fee even with an assigned bill.
+- name: Case 58, Assigned preschool care (2023).
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: 40, employment_income: 36000}
+      child:
+        age: 4
+        shares_childcare_bill: true
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 9000
+    households:
+      home:
+        members: [adult, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# Last month before the reimbursement schedule starts.
+- name: Case 59, Assigned preschool care (2024-09).
+  period: 2024-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: {"2024": 40}, employment_income: {"2024": 36000}}
+      child:
+        age: {"2024": 4}
+        shares_childcare_bill: {"2024": true}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: {"2024": true}
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2024": 9000}
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2024": TN}
+        county_str: {"2024": DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# floor($3,000 x 5% / 4.3) x 4.3 = $146.20. $750 - $146.20 = $603.80.
+- name: Case 60, Assigned preschool care (2024-10).
+  period: 2024-10
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: {age: {"2024": 40}, employment_income: {"2024": 36000}}
+      child:
+        age: {"2024": 4}
+        shares_childcare_bill: {"2024": true}
+    spm_units:
+      unit:
+        members: [adult, child]
+        meets_ccdf_activity_test: {"2024": true}
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: {"2024": 9000}
+    households:
+      home:
+        members: [adult, child]
+        state_code: {"2024": TN}
+        county_str: {"2024": DAVIDSON_COUNTY_TN}
+  output:
+    tn_ccap_copay: 146.20
+    tn_ccap: 603.80
+
+# The linked parent counts. $3,600 less 3 months at $23 x 4.3 leaves $3,303.30.
+- name: Case 61, Linked parent and teen listed as unmarried partner without a head (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 24000}
+      teen:
+        age: 17
+        parent_1_id: 1
+        is_unmarried_partner_of_household_head: true
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      parent_unit: {members: [parent]}
+      teen_unit: {members: [teen]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, teen]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: 296.70
+    tn_ccap: 3303.30
+
+# The linked parent counts. $3,600 less 3 months at $23 x 4.3 leaves $3,303.30.
+- name: Case 62, Linked parent and married teen without a head (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 24000}
+      spouse: {age: 18}
+      teen:
+        age: 18
+        parent_2_id: 1
+        is_household_spouse: true
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      parent_unit: {members: [parent]}
+      teen_unit: {members: [spouse, teen]}
+    spm_units:
+      unit:
+        members: [parent, spouse, teen]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, spouse, teen]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: 296.70
+    tn_ccap: 3303.30
+
+# A spouse alone cannot qualify the teen for care.
+- name: Case 63, Married teen with only a spouse without a head (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse: {age: 18, employment_income: 24000}
+      teen:
+        age: 18
+        is_household_spouse: true
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      teen_unit: {members: [spouse, teen]}
+    spm_units:
+      unit:
+        members: [spouse, teen]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [spouse, teen]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: 0
+    tn_ccap: 0
+
+# The linked parent counts. $3,600 less 3 months at $23 x 4.3 leaves $3,303.30.
+# The unrelated family keeps $3,303.30 after the same three monthly copays.
+- name: Case 64, Linked parent and teen listed as unmarried partner without a head, beside another family (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 24000}
+      teen:
+        age: 17
+        parent_1_id: 1
+        is_unmarried_partner_of_household_head: true
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+      head: {age: 40, person_id: 2, employment_income: 24000, is_household_head: true}
+      child:
+        age: 17
+        parent_1_id: 2
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      parent_unit: {members: [parent]}
+      teen_unit: {members: [teen]}
+      head_unit: {members: [head]}
+      child_unit: {members: [child]}
+    spm_units:
+      unit:
+        members: [parent, teen]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+      other_unit:
+        members: [head, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, teen]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+      other_home:
+        members: [head, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: [296.70, 296.70]
+    tn_ccap: [3303.30, 3303.30]
+
+# The linked parent counts. $3,600 less 3 months at $23 x 4.3 leaves $3,303.30.
+# The unrelated family keeps $3,303.30 after the same three monthly copays.
+- name: Case 65, Linked parent and married teen without a head, beside another family (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, person_id: 1, employment_income: 24000}
+      spouse: {age: 18}
+      teen:
+        age: 18
+        parent_2_id: 1
+        is_household_spouse: true
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+      head: {age: 40, person_id: 2, employment_income: 24000, is_household_head: true}
+      child:
+        age: 17
+        parent_1_id: 2
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      parent_unit: {members: [parent]}
+      teen_unit: {members: [spouse, teen]}
+      head_unit: {members: [head]}
+      child_unit: {members: [child]}
+    spm_units:
+      unit:
+        members: [parent, spouse, teen]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+      other_unit:
+        members: [head, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [parent, spouse, teen]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+      other_home:
+        members: [head, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: [296.70, 296.70]
+    tn_ccap: [3303.30, 3303.30]
+
+# A spouse alone cannot qualify the teen for care.
+# The unrelated family keeps $3,303.30 after the same three monthly copays.
+- name: Case 66, Married teen with only a spouse without a head, beside another family (2025).
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse: {age: 18, employment_income: 24000}
+      teen:
+        age: 18
+        is_household_spouse: true
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+      head: {age: 40, person_id: 2, employment_income: 24000, is_household_head: true}
+      child:
+        age: 17
+        parent_1_id: 2
+        is_disabled: true
+        is_in_k12_school: false
+        shares_childcare_bill: true
+    marital_units:
+      teen_unit: {members: [spouse, teen]}
+      head_unit: {members: [head]}
+      child_unit: {members: [child]}
+    spm_units:
+      unit:
+        members: [spouse, teen]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+      other_unit:
+        members: [head, child]
+        meets_ccdf_activity_test: true
+        is_tanf_enrolled: false
+        spm_unit_pre_subsidy_childcare_expenses: 3600
+    households:
+      home:
+        members: [spouse, teen]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+      other_home:
+        members: [head, child]
+        state_code: TN
+        county_str: DAVIDSON_COUNTY_TN
+  output:
+    tn_ccap_copay: [0, 296.70]
+    tn_ccap: [0, 3303.30]

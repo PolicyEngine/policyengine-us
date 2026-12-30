@@ -5,15 +5,23 @@ class me_ccap_countable_income(Variable):
     value_type = float
     entity = SPMUnit
     label = "Maine CCAP countable income"
+    documentation = (
+        "Above $131,072, float32 annual inputs initially advance in steps of "
+        "1/64 dollar. When neighboring cents share one stored value, the "
+        "lower cent is used, so only one of the two can be right. Examples "
+        "are $140,000.04 and $140,000.05, and $150,650.93 and $150,650.94. "
+        "Children without resident parents in one SPM unit share one fee, "
+        "although each is a family of one under the chart. In 2026 two "
+        "such children with $1,500 each per month pay $1,040 a year in "
+        "the model instead of $0 separately."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = StateCode.ME
     reference = "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=13"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # The exact limit and the next whole cent can share a float32 value.
-        self.dtype = np.float64
+    # The exact limit and the next whole cent can share a float32 value.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         sources = parameters(
@@ -47,4 +55,7 @@ class me_ccap_countable_income(Variable):
             else:
                 monthly_total += amounts
         # Divide once per family so splitting wages cannot lower a floored fee.
-        return spm_unit.sum(annual_total) / MONTHS_IN_YEAR + spm_unit.sum(monthly_total)
+        member = spm_unit.members("me_ccap_family_member", period)
+        return spm_unit.sum(annual_total * member) / MONTHS_IN_YEAR + spm_unit.sum(
+            monthly_total * member
+        )

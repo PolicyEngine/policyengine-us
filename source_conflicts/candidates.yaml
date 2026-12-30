@@ -4334,6 +4334,65 @@ candidates:
   state: ruled
   note: Historical question resolved by D.C. Law 26-189 §§ 7112(i) and 7113. The permanent text now
     gives 100% for 2025, matching OTR's FAQ and the 2025 D-40 booklet. See PR 12059.
+- id: us-dc:gac-child-gross-earnings
+  program: gac
+  years:
+    from: 1999
+    type: calendar
+  question: Does the GAC gross income screen count a child's earnings before the student disregards?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-205.05a(c), (e), and (f)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a
+  - kind: statute
+    citation: D.C. Code § 4-205.05(3) and (4)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05
+  - kind: statute
+    citation: D.C. Code § 4-205.10(a) and (b)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.10
+  - kind: manual
+    citation: D.C. DHS ESA Policy Manual, PDF pages 259, 299, 320, 323, and 328
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=323
+  readings:
+    statute: Section 4-205.05a(c) could import the TANF gross test in § 4-205.10(a) before the student disregards.
+    other: The agency applies the student disregards to eligibility and payment alike, testing countable income only.
+  example: In January 2026 an unmarried full-time pupil earning $505 a month with no other income receives $504 under the manual and $0 under the gross test.
+  note: The order is ambiguous. Section 4-205.05a(e) disregards student earnings without a limit. A prior gross test would rarely let (f) help a single child, since even 130 hours at $4 yields $520.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_income_eligible.py
+    - policyengine_us/variables/gov/states/dc/dhs/gac/income/dc_gac_earned_income_after_disregard_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11421
+  state: ruled
+- id: us-dc:gac-recurring-workers-compensation
+  program: gac
+  years:
+    from: 1999
+    type: calendar
+  question: Does GAC count recurring workers' compensation as income?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-205.05(4)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05
+  - kind: statute
+    citation: D.C. Code § 4-205.05a(c) and (g)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a
+  - kind: manual
+    citation: D.C. DHS ESA Policy Manual, section 4.57, PDF page 279
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=279
+  readings:
+    statute: Count recurring workers' compensation as income. A nonrecurring lump sum is a resource.
+    other: The ESA manual lists GAC as inapplicable in its workers' compensation guidance.
+  example: A child whose only income is $100 of recurring compensation in January 2026 has $100 countable income and a $404 grant under the statute and the model's zero optional disregard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/gac/income/dc_gac_countable_unearned_income_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11421
+  state: ruled
 - id: us-dc:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -4465,6 +4524,49 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12121
   state: ruled
   note: The code follows § 51-107(h), the reading DOES's published threshold reflects, and the weekly benefit file cites (h) at the rounding line. The eligibility file caps high-quarter wages for the 1.5 × test at 26 × the maximum weekly benefit ($11,544 at the $444 maximum), the amount needed for the maximum when rounding down. Reading the 2016 re-enactment of (b)(1) as controlling over the older (h) would round up instead. The code computes benefits from 2017, the first calendar year after the maximum weekly benefit parameter starts on October 1, 2016.
+- id: us-dc:gac-higher-resource-limit-fy2027
+  program: gac
+  years:
+    from: 2026
+    to: 2027
+    type: federal-fiscal
+  question: Does the DC SNAP manual raise the GAC disability limit a year before the federal adjustment?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4–217.05(a)(2)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)
+  - kind: regulation
+    citation: 29 DCMR § 5815.1, page 1
+    url: https://dcregs.dc.gov/Common/DCMR/SectionList.aspx?SectionNumber=29-5815
+  - kind: regulation
+    citation: 7 CFR § 273.8(b)
+    url: https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.8#p-273.8(b)
+  - kind: guidance
+    citation: USDA SNAP FY 2026 Cost-of-Living Adjustments, PDF page 7
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fns.snap-cola-fy26memo.pdf#page=7
+  - kind: guidance
+    citation: USDA SNAP FY 2027 Cost-of-Living Adjustments, PDF page 7
+    url: https://www.usda.gov/sites/default/files/guidance-documents/fna.snap-cola2027.pdf#page=7
+  - kind: plan
+    citation: DC TANF State Plan effective October 1, 2026, PDF page 40
+    url: https://dhs.dc.gov/sites/default/files/2026-09/DC%20TANF%20State%20Plan_October%202026_Final.pdf#page=40
+  - kind: manual
+    citation: DC ESA SNAP Policy Manual, Table 25.3.g, printed page 359 (PDF page 376)
+    url: https://dhs.dc.gov/sites/default/files/2026-09/ESA%20SNAP%20Policy%20Manual_FY2026-9.24.26%20%281%29.pdf#page=376
+  readings:
+    statute: The District statute and regulation adopt the federal SNAP limit.
+      USDA sets the higher limit at $4,500 through September 2026 and $4,750 starting in October 2026.
+    other: The District SNAP manual gives a
+      $4,750 limit with an October 1, 2025 effective date in Table 25.3.g.
+  example: A disabled GAC child with $4,750 in own savings and zero income
+    exceeds the September 2026 federal limit and receives $0. The manual would pay $504.
+    In October 2026 the federal limit permits the $504 grant.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_resources_eligible.py
+    prs: []
+  state: ruled
 - id: us-dc:tanf-resource-limit-equality
   program: tanf
   years:
@@ -5838,6 +5940,38 @@ candidates:
   note: Read the 2010 amendment to reach claimable filers whom nobody claims; a claimed filer nearly always already
     could be claimed. DOR's 2025 IT-511 supports this reading. PE-US excludes the claimable filer and gives $0;
     the literal disjunction gives $26.
+- id: us-ga:low-income-credit-food-stamp-recipients
+  program: income-tax
+  years:
+    from: 2025
+    to: 2025
+    type: tax
+  question: Can a filer who received food stamps during the year claim Georgia's low-income credit?
+  sources:
+  - kind: statute
+    citation: O.C.G.A. 48-7A-3(e)
+    url: https://law.justia.com/codes/georgia/title-48/chapter-7a/section-48-7a-3/
+  - kind: instructions
+    citation: 2025 IT-511, line 17 eligibility, page 17
+    url: https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download#page=17
+  - kind: guidance
+    citation: Georgia Department of Revenue, Low Income Tax Credit
+    url: https://dor.georgia.gov/low-income-tax-credit
+  readings:
+    statute: Anyone who receives a food stamp allotment for all or any part of the year cannot claim the credit.
+    other: The booklet and the DOR page list who cannot claim the credit, including inmates, and do not mention
+      food stamps, so a recipient who follows them claims it.
+  example: A single filer with $18,000 of federal AGI in 2025 who received food stamps in March gets $0 under the
+    statute versus $5 under the booklet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ga/tax/income/credits/ga_low_income_credit_potential.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12415
+  state: ruled
+  note: PE-US bars the credit when it pays the household SNAP in any month of the year or the household reports
+    receipt (`receives_snap`).
 - id: us-ga:child-credit-dependent-filer-child
   program: income-tax
   years:
@@ -6040,6 +6174,48 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12661
   state: ruled
   note: "Ruled. PolicyEngine applies a state's net test to BBCE households only where a state text makes net income a condition of becoming BBCE: its BBCE definition or conferral rule, a statute on the BBCE policy, or a test the state applies at certification before it confers BBCE. A net test on households already BBCE yields to 7 CFR 273.9(a), under which categorically eligible households do not have to meet the net standard. TCOS units are categorically eligible with no net condition (3210), and the 3210 and 3610 closures of units of three or more over the net limit bind units already categorically eligible, so PolicyEngine applies no net test. Those units get the formula benefit, which can be zero."
+- id: us-ga:snap-energy-assistance-sua-implementation-date
+  program: snap
+  years:
+    from: 2025
+    to: 2026
+    type: calendar
+  question: Does a Georgia SNAP household without an elderly or disabled member stop getting the heating and cooling
+    allowance for energy assistance alone from July 4, 2025, or from Georgia's November 1, 2025 manual date?
+  sources:
+  - kind: statute
+    citation: P.L. 119-21, section 10103(a), amending 7 U.S.C. 2014(e)(6)(C)(iv)(I)
+    url: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+  - kind: guidance
+    citation: USDA FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Treatment of Energy Assistance
+      Payments, August 29, 2025 (archived February 21, 2026)
+    url: https://web.archive.org/web/20260221193826/https://www.fns.usda.gov/snap/admin/energy-assistance-payments
+  - kind: manual
+    citation: Georgia SNAP Policy Manual, section 3617 (MT-84, October 2025)
+    url: https://gitlab.com/gadhs/pamms-sources/dfcs-snap/-/blob/173b090e838b39825b134ae7b83342618b824938/modules/snap/pages/3617.adoc#L181
+  - kind: manual
+    citation: Georgia SNAP Manual Transmittal 85, effective November 1, 2025 (PDF page 3)
+    url: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-85.pdf#page=3
+  readings:
+    statute: 'Section 10103(a) inserts "with an elderly or disabled member" after "households" and has no later effective
+      date, so it applies from enactment on July 4, 2025. FNS: "State agencies must apply these policies to new applicants
+      at initial certification immediately", and to an ongoing household at its next recertification at the latest.'
+    other: 'Until November 1, 2025, Georgia''s manual gives the allowance to any household that "received a low-income
+      energy assistance payment (LIHEAP) in the last 12 months at the current address". MT-85 adds the elderly or disabled
+      member from that date.'
+  example: A Georgia renter of 40 without a disability, with heat in the rent, telephone and water bills, and LIHEAP in
+    the last 12 months, applies in September 2025. In October 2025 the household gets the $358 limited allowance under
+    the statute, which PE-US follows, and the $405 heating and cooling allowance under Georgia's manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/heat_and_eat_until_recertification.yaml
+    - policyengine_us/parameters/gov/usda/snap/income/deductions/utility/heat_and_eat_requires_elderly_disabled.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12418
+  state: ruled
+  note: PolicyEngine ruled on 2026-12-28 to follow the statute. Georgia households certified before July 4, 2025 keep
+    the allowance until their next recertification, through June 2026 at the latest under Georgia's 12-month periods.
 - id: us-ga:ui-duration-at-ten-percent
   program: unemployment-insurance
   years:
@@ -7014,7 +7190,7 @@ candidates:
 - id: us-hi:tdi-wage-base-rounded-average
   program: hi-tdi
   years:
-    from: 2004
+    from: 2000
     type: calendar
   question: Does Hawaii's temporary disability insurance maximum weekly wage base start from the State's average annual
     wage rounded to the nearest hundred dollars, as HRS 383-61(b) computes it, or from the average before rounding, as
@@ -7028,15 +7204,20 @@ candidates:
     citation: HRS 383-61(b), which computes the average annual wage and rounds it to the nearest hundred dollars
     url: https://data.capitol.hawaii.gov/hrscurrent/Vol07_Ch0346-0398/HRS0383/HRS_0383-0061.htm
   - kind: agency-practice
-    citation: Hawaii DLIR Disability Compensation Division, 2026 maximum weekly wage base notice (and each notice from
-      2003 to 2025), dividing the unrounded average by 52
+    citation: Hawaii DLIR Disability Compensation Division, 2003 maximum weekly wage base notice, p. 1 (original URL unavailable)
+    url: null
+  - kind: agency-practice
+    citation: Hawaii DLIR Disability Compensation Division, 2026 maximum weekly wage base notice, dividing the unrounded average by 52
     url: https://labor.hawaii.gov/dcd/files/2025/12/2026-Maximum-Weekly-Wage-Base.pdf
   - kind: agency-practice
-    citation: Hawaii DLIR Unemployment Insurance Division, taxable wage bases for 2003 to 2026 (this page from 2020, the
-      December 2019 trust fund evaluation before), each the same average rounded to the nearest hundred dollars, except
+    citation: Hawaii DLIR Unemployment Insurance Division, taxable wage bases for 2000 to 2026 (this page from 2020,
+      Appendix B, file page 29, of the December 2019 trust fund evaluation before), each the same average rounded to the nearest hundred dollars, except
       2010 and 2011, at 90% of the average rounded again to $100, which fits either reading, and the fixed $13,000 of 2008
       and 2009
     url: https://labor.hawaii.gov/ui/tax-rate-schedule-and-weekly-benefit-amount/
+  - kind: agency-practice
+    citation: Hawaii DLIR, December 2019 evaluation of the Unemployment Compensation Trust Fund, Appendix B, file p. 29
+    url: https://labor.hawaii.gov/wp-content/uploads/2020/01/UI-Fund-Evaluation-2020.pdf#page=29
   readings:
     statute: HRS 383-61(b) sets out how to compute the average annual wage, and the computation ends by rounding to the
       nearest hundred dollars. HRS 392-43(b)(2) takes the average as that subsection determines it, so the base is the
@@ -7053,15 +7234,18 @@ candidates:
     - policyengine_us/parameters/gov/states/hi/tax/payroll/temporary_disability_insurance/maximum_weekly_wage_base.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10677
+    - https://github.com/PolicyEngine/policyengine-us/pull/10771
   state: ruled
   note: Definitions control, and the text settles the reading, so the agency-breaks-ties principle doesn't reach it. The
     same reading of HRS 383-61(b) decides us-hi:ui-taxable-wage-base-2010-rounding (PolicyEngine/policyengine-us#10770).
-    Within the formula the parameter rounds once to the cent, because HRS 392-43(b)(2) sets no intermediate rounding.
+    Within the formula the parameter rounds once to the cent, because HRS 392-43(b)(2) sets no intermediate rounding. For 2000 to 2002 the rounded averages come from the UI
+    taxable wage bases in Appendix B, which also establishes the 2003 rounded average of $30,200. The 2003 notice
+    reportedly gives an unrounded average of $30,184.73, a $702.38 base, and a $3.51 maximum deduction.
     Short excerpts are in source_conflicts/sources/us-hi/.
 - id: us-hi:tdi-wages-salary-reductions
   program: hi-tdi
   years:
-    from: 2004
+    from: 2000
     type: calendar
   question: Do amounts an employer pays into a retirement or medical plan out of an employee's salary count as wages for
     Hawaii's temporary disability insurance contribution, and do dependent care benefits?
@@ -7101,6 +7285,7 @@ candidates:
     - policyengine_us/variables/gov/states/hi/tax/payroll/temporary_disability_insurance/hi_temporary_disability_insurance_wages.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10677
+    - https://github.com/PolicyEngine/policyengine-us/pull/10771
   state: ruled
   note: The code follows the statute's text because we found no agency reading of salary reductions in the temporary
     disability rules, the unemployment insurance rules (HAR 12-5) or the employer handbook. A published agency reading
@@ -7518,6 +7703,39 @@ candidates:
     tax enters 44.3% and gets $20,002.90; the exact share gives $20,000. The statute and the rule's copy of the form
     leave the rounding open, and the rule requires the form, so the model follows the 2018 form. The form gives no tie
     rule, so the model rounds a half up, and a 93.25% share enters as 93.3%.
+- id: us-ia:hawki-premium-tier-boundaries
+  program: chip
+  years:
+    from: 2026
+    type: calendar
+  question: Which Hawki premium tier does Iowa charge a family whose countable income is exactly 181% or exactly 243% of the federal poverty level?
+  sources:
+  - kind: statute
+    citation: Iowa Code 514I.10(2) and (3), Cost sharing
+    url: https://www.legis.iowa.gov/docs/code/514I.10.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-86.8(2), Premium amount, as published February 5, 2025
+    url: https://www.legis.iowa.gov/docs/iac/rule/02-05-2025.441.86.8.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-86.8(2), Premium amount, as last amended by ARC 9952C, effective March 1, 2026
+    url: https://www.legis.iowa.gov/docs/iac/rule/441.86.8.pdf
+  - kind: guidance
+    citation: Iowa HHS, 2026 Hawki Income Guidelines, Medical table (PDF page 1)
+    url: https://hhs.iowa.gov/media/10189/download?inline=
+  readings:
+    statute: The higher tier at both. Section 514I.10 allows premiums and sets no tier at 181% or 243%. Rule 441-86.8(2) sets the tiers. It charges no premium when income "is less than 181 percent of the federal poverty level", $10 per child per month with a $20 family maximum when income "is equal to or exceeds 181 percent", and $20 per child per month with a $40 family maximum when income "is equal to or exceeds 243 percent".
+    other: The lower tier at both. For a family of four the table lists "$55,111 to $59,730" for free coverage, "$59,731 to $80,190" for $10 per child per month and "$80,191 to $99,660" for $20 per child per month. The 2026 guideline for four is $33,000, so $59,730 is exactly 181% and $80,190 is exactly 243%.
+  example: In 2026 a family of four has two children in Hawki. At $59,730 of countable income the rule charges 2 × $10 = $20 a month, or $240 a year, and the table charges nothing. At $80,190 the rule charges 2 × $20 = $40 a month, or $480 a year, and the table charges 2 × $10 = $20 a month, or $240 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ia/hhs/chip/premium/per_child.yaml
+    - policyengine_us/parameters/gov/states/ia/hhs/chip/premium/family_cap.yaml
+    - policyengine_us/variables/gov/states/ia/hhs/chip/ia_chip_premium.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12155
+  state: unreviewed
+  note: The model follows the rule, because a regulation binds over the agency's table. The table rounds 181% and 243% of the 2026 guideline to the nearest dollar and leaves that dollar in the lower tier. In whole dollars the two sources differ at 181% for one person ($28,888), four ($59,730), five ($70,011) and six ($80,292), and at 243% for one person ($38,783), three ($66,388), four ($80,190), six ($107,795) and eight ($135,400). For the other sizes up to eight the rounded amount is below the exact percentage, so they agree. The rule names no tier for income above 242% and below 243%. The model charges $10 per child there, as the table does. The entry starts in 2026 because no earlier year's table was read. The cases at 1.81 and 2.43 in ia_chip_premium.yaml pin the rule's reading.
 - id: us-ia:low-income-exemption-claimant-income
   program: income-tax
   years:
@@ -8348,13 +8566,13 @@ candidates:
     statute: No statute is supplied; the regulation's table prints 79 for earned income 1251-1500 and unearned
       income 501-750, in the text effective February 1, 2009 (33 Ill. Reg. 1681) and unchanged by the amendment
       effective March 25, 2022 (46 Ill. Reg. 5705).
-    other: The HFS premium chart (June 2009) and the HFS 3792 brochure print 69 for the same cell, which PE-US
-      gives (31 + 38).
+    other: The HFS premium chart (June 2009) and the HFS 3792 brochure print 69 for the same cell (31 + 38).
   example: Countable earned income of $1,300 and gross unearned income of $600 a month give a $79 premium under the
-    regulation and a $69 premium under the chart and in PE-US.
+    regulation and in PE-US, compared with $69 under the chart.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
+    - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/exceptional_amount.yaml
     - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/earned.yaml
     - policyengine_us/parameters/gov/states/il/hfs/hbwd/premium/unearned.yaml
     - policyengine_us/variables/gov/states/il/hfs/hbwd/il_hbwd_premium.py
@@ -8364,10 +8582,8 @@ candidates:
   note: 'Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
     https://github.com/PolicyEngine/policyengine-us/pull/10372#issuecomment-6451385205. Under "Regulations are law" the
     regulation binds, and the written canons have no exception for an apparent typesetting error, so the 69 in the
-    HFS chart and the HFS 3792 brochure does not override it. PE-US gives 69 because its premium adds an earned
-    component (31) and an unearned component (38), which cannot represent a cell that departs from that sum. Issue
-    10471, which encodes the full 21 x 21 table, will make PE-US follow the ruling. The other 440 cells of the
-    regulation and the chart agree.'
+    HFS chart and the HFS 3792 brochure does not override it. From April 2022 PE-US applies the printed 79 at
+    this intersection only, retaining the earned and unearned components for the other cells.'
 - id: us-il:ipass-assist-2023-guideline-year
   program: ipass-assist
   years:
@@ -9579,6 +9795,37 @@ candidates:
     equal the SNAP limit in KEESM 5120 for a household with no elderly or disabled member. The four texts are captured
     in source_conflicts/sources/us-ks/ (kar-30-4-107.txt, keesm-5110-2024-07.txt, keesm-5110-2025-10.txt and
     tanf-state-plan-2024-2026-p28.txt).'
+- id: us-ks:tanf-shared-living-payment-standard
+  program: tanf
+  years:
+    from: 2024
+    to: 2026
+    type: federal-fiscal
+  question: How does Kansas calculate the shared-living TANF payment standard for assistance units with five or more people?
+  sources:
+  - kind: regulation
+    citation: K.A.R. 30-4-100(b)(2) and 30-4-101, PDF pages 29 and 30
+    url: https://www.sos.ks.gov/publications/KAR/2022/2022_KAR_Volumes_Book_3.pdf#page=29
+  - kind: manual
+    citation: KEESM Appendix F-5, Table II
+    url: https://content.dcf.ks.gov/ees/KEESM/Appendix/F-5_TABLEII-TAFSharedLiving.htm
+  - kind: plan
+    citation: Kansas TANF State Plan FFY 2024-2026, page 29
+    url: https://www.dcf.ks.gov/services/ees/Documents/Reports/TANF%20State%20Plan%20FFY%202024%20-%202026.pdf#page=29
+  readings:
+    statute: K.A.R. 30-4-100(b)(2) reduces the shelter allowance by 30% for five people and 20% for six or more.
+      Table II gives whole-dollar standards through size eight and adds $61 per person thereafter.
+    other: The state plan's shared-living summary adds $61 per person to the four-person standard.
+  example: Table II gives an eight-person shared-living unit in Johnson County a monthly standard of $714.
+    Adding $61 per person to the four-person standard gives $693.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ks/dcf/tanf/payment_standard/shared.yaml
+    - policyengine_us/variables/gov/states/ks/dcf/tanf/ks_tanf_maximum_benefit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11534
+  state: ruled
 - id: us-ks:ui-waiting-week-payment
   program: unemployment-insurance
   years:
@@ -9831,12 +10078,12 @@ candidates:
     other: 23 Ill. Adm. Code 2060.235 says that a family is income eligible at or below the listed amounts. The list gives $9,077 for four and calls it 85% of SMI.
   example: An enrolled family of four with two wages of $99,923.84 and $9,000.16 has $108,924 a year, or $9,077 a month, in July 2026. It passes the income test under the Illinois list and is $5 a year, or 42 cents a month, above the exact federal ceiling. With $1,800 a month of infant care in Cook County, the list gives it $820 a month, or $4,920 in 2026, and the exact ceiling gives it nothing.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11598
-  state: unreviewed
+  state: ruled
 - id: us-ky:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -11326,7 +11573,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/8942
   state: unreviewed
-  note: 'PE-US follows the manual and regulation: the scale is keyed to assistance unit size, proxied by SPM unit
+  note: 'PE-US follows the manual and regulation: the scale is keyed to assistance unit size, based on benefit group
     size and capped at seven, and the parameter''s comment records the web app''s Number of Children label (benefit/payment_maximum.yaml,
     ky_ktap_payment_maximum.py). The KY FACES page is written for kinship caregivers, whose child-only cases count
     only the children, so the label may describe that audience; confirm which count the agency applies.'
@@ -14426,6 +14673,109 @@ candidates:
   note: The difference arises only when earned income plus the additional amount exceeds the clause (3) amount and the
     filer or spouse is aged or blind. A qualifying relative's gross income limit rules out most aged cases, which
     leaves blind qualifying children.
+- id: us-mn:dependent-standard-deduction-aged-blind-amount-2018
+  program: income-tax
+  years:
+    from: 2018
+    to: 2018
+    type: tax
+  question: Does an aged or blind filer whom another taxpayer can claim as a dependent add the aged and blind amounts to
+    the limited standard deduction in 2018, as 26 U.S.C. 63(c) did in the version that Minnesota applied?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.993, paragraph (a), clause (2) (2019 edition)
+    url: https://www.revisor.mn.gov/statutes/2019/cite/290.993
+  - kind: statute
+    citation: 26 U.S.C. 63(c)(1), (3) and (5) (2016 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2016-title26/html/USCODE-2016-title26-subtitleA-chap1-subchapB-partI-sec63.htm
+  - kind: instructions
+    citation: 2018 Form M1 instructions, Line 4, Dependents, page 10
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1_inst_18.pdf#page=10
+  readings:
+    statute: Section 290.993 computes the 2018 tax under the Internal Revenue Code as amended through December 16, 2016.
+      Section 63(c)(5) of that Code limits only "the basic standard deduction", to the greater of $1,050 or earned income
+      plus $350. The additional amount for age or blindness, $1,600 for a single filer in 2018, comes on top.
+    other: The instructions give a dependent the greater of $1,050 or earned income plus $350, up to the standard deduction
+      for the filing status and situation. They do not add the amount for age or blindness.
+  example: In 2018, a blind single filer whom a parent can claim, with $3,000 of earned income, deducts $3,350 + $1,600,
+    or $4,950, under the statute, and $3,350 under the instructions.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_standard_deduction.py
+    prs: []
+  state: open
+  note: The two agree once earned income plus $350 reaches the full standard deduction with the added amounts. The entry
+    for 2021 and later covers section 290.0123, which replaced this rule in 2019.
+- id: us-mn:federal-changes-for-2017
+  program: income-tax
+  years:
+    from: 2017
+    to: 2017
+    type: tax
+  question: Do Minnesota's 2017 itemized deductions follow the federal changes that Congress made after the 2017 forms
+    were written, as mortgage insurance premiums and the 7.5% medical expense floor?
+  sources:
+  - kind: statute
+    citation: Laws 2019, 1st Spec. Sess., ch. 6, art. 1, sec. 10 (Minn. Stat. 290.01, subd. 19, paragraph (f), and its
+      effective date)
+    url: https://www.revisor.mn.gov/laws/2019/1/Session+Law/Chapter/6/
+  - kind: statute
+    citation: 26 U.S.C. 163(h)(3)(E)(iv) (2018 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleA-chap1-subchapB-partVI-sec163.htm
+  - kind: statute
+    citation: 26 U.S.C. 213(f)(2) (2018 edition)
+    url: https://www.govinfo.gov/content/pkg/USCODE-2018-title26/html/USCODE-2018-title26-subtitleA-chap1-subchapB-partVII-sec213.htm
+  - kind: form
+    citation: 2017 Schedule M1NC, line 12
+    url: https://web.archive.org/web/20181123182519/http://www.revenue.state.mn.us/Forms_and_Instructions/m1nc_17.pdf#page=1
+  readings:
+    statute: Paragraph (f) puts the Internal Revenue Code as amended through December 31, 2018 in effect for tax years
+      after 1996, back to the federal effective dates, except for 2018 under section 290.993. Congress allowed mortgage
+      insurance premiums paid in 2017 and set the medical floor at 7.5% for 2017.
+    other: The 2017 forms came out before the 2019 law. They follow the Code as of December 16, 2016, and the schedule
+      adds the premiums back.
+  example: A single homeowner with $85,000 of wages, $9,000 of mortgage interest, $6,000 of property taxes and $1,200 of
+    premiums in 2017 deducts $16,200 under the statute and $15,000 under the original schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_itemized_deductions.py
+    - policyengine_us/variables/gov/states/mn/tax/income/deductions/mn_medical_expense_deduction.py
+    prs: []
+  state: open
+  note: The entry covers tax year 2017 alone.
+- id: us-mn:amt-employee-expenses-2019-2020
+  program: income-tax
+  years:
+    from: 2019
+    to: 2020
+    type: tax
+  question: Does Minnesota's alternative minimum tax subtract all unreimbursed employee expenses, or only those above 2%
+    of adjusted gross income?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(a)(vi) (2019 edition)
+    url: https://www.revisor.mn.gov/statutes/2019/cite/290.091#stat.290.091.2
+  - kind: form
+    citation: 2019 Schedule M1MT, line 14
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1mt_19.pdf#page=1
+  - kind: form
+    citation: 2020 Schedule M1MT, line 14
+    url: https://www.revenue.state.mn.us/sites/default/files/2023-02/m1mt_20.pdf#page=1
+  readings:
+    statute: The statute subtracts "the amount allowable as a Minnesota itemized deduction under section 290.0122,
+      subdivision 7", which is the amount above 2% of adjusted gross income.
+    other: The 2019 and 2020 schedules take line 20 of Schedule M1SA, the expenses before the 2% reduction. The 2021
+      schedule takes line 23, after it.
+  example: A filer with $100,000 of adjusted gross income and $5,000 of job expenses in 2019 subtracts $3,000 under the
+    statute and $5,000 under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt_taxable_income.py
+    prs: []
+  state: open
 - id: us-mn:marriage-credit-earned-income-state-subtractions
   program: income-tax
   years:
@@ -15787,7 +16137,7 @@ candidates:
 - id: us-mo:snap-student-child-care-claim-cap
   program: snap
   years:
-    from: 2025
+    from: 2010
     type: program
     note: program year as the program defines it
   question: May two student parents claim the child-under-six exemption, or does Missouri's one-adult-per-household
@@ -15802,7 +16152,7 @@ candidates:
   readings:
     statute: The federal regulation does not specify a household claim cap.
     other: Only one adult per household may claim responsibility.
-  example: Two student parents with one toddler may make only one claim under Missouri's manual from 2025.
+  example: Two student parents with one toddler may make only one claim under Missouri's May 2010 manual.
   pe_us:
     follows: gap-fill
     code:
@@ -15813,8 +16163,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9380
     - https://github.com/PolicyEngine/policyengine-us/pull/13072
   state: unreviewed
-  note: PE-US applies Missouri's one-adult-per-household cap from 2025, a start date the parameter's comment calls
-    a modeling choice. The same question applies to the other states whose texts limit the claim to one per household
+  note: The oldest Missouri text found dates to May 27, 2010. The model first applies the cap in June 2010.
+    The same question applies to the other states whose texts limit the claim to one per household
     (child_care_claim_cap/per_household.yaml) or one per child (child_care_claim_cap/per_child.yaml). States with
     no limit in either file keep the uncapped federal reading (meets_snap_parent_exception.py). Arkansas's manual
     doesn't say whether a second parent could claim a second young child; the model allows one claim per household
@@ -20382,6 +20732,33 @@ candidates:
   note: 'Statute governs (2026-10-19 rule): PE-US follows the regulation. The guides and the FFY2026 ISD 017 card apply
     110%, and 8.150.620.10 C lets the secretary adjust point values, not the cutoff. Code not yet on main: nm_liheap,
     gov.states.nm.hca.liheap.payment.income_points.low_income_fpg_rate.'
+- id: us-nm:low-income-rebate-separate-return-exemptions
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Do spouses filing separately add or subtract the other spouse's exemptions for the low-income rebate?
+  sources:
+  - kind: statute
+    citation: NMSA 1978, Section 7-2-14(A)
+    url: https://law.justia.com/codes/new-mexico/chapter-7/article-2/section-7-2-14/
+  - kind: form
+    citation: 2022 New Mexico PIT-RC, lines 3 and 14
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/1afc56af-ea90-4d48-82e5-1f9aeb43255a/PITbook2022.pdf#page=58
+  - kind: form
+    citation: 2025 New Mexico PIT-RC, line 3
+    url: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf
+  readings:
+    statute: Each eligible spouse receives half the joint rebate. The 2022 form adds lines 2g and 2h on line 3 and halves the rebate on line 14.
+    form: Line 3 of the 2025 form subtracts the spouse's exemptions.
+  example: In 2025, two spouses aged 65 with $13,500 combined have six exemptions and each receives half of $448.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/nm/tax/income/rebates/low_income_comprehensive/nm_low_income_comprehensive_tax_rebate.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13749
+  state: open
 - id: us-nm:medical-care-credit-mixed-age-spouses
   program: income-tax
   years:
@@ -21220,6 +21597,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/states/ny/tax/income/taxable_income/deductions/itemized/ny_mortgage_interest_deduction.py
+    - policyengine_us/variables/gov/states/wi/tax/income/credits/itemized_deduction/wi_itemized_deduction_credit_excess_mortgage_interest.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10596
   state: ruled
@@ -21227,7 +21605,7 @@ candidates:
     ny_mortgage_interest_deduction.yaml pin it: "The second home''s value limits its own non-acquisition debt" and "The
     main home''s value limits its own non-acquisition debt" give $22,500 home by home and $25,000 with Pub. 936''s total.
     The readings differ only when one home''s home equity debt exceeds its own room while the other home has room to
-    spare. Ruled in November 2026 to follow the statute.'
+    spare. Ruled in November 2026 to follow the statute. Wisconsin uses the same per-home calculation from 2026.'
 - id: us-ny:itemized-deduction-adjustment-college-tuition-base
   program: income-tax
   years:
@@ -21694,16 +22072,16 @@ candidates:
     other: 'The Guidelines and the 2023-2024 application print 175% of the poverty guideline at every size: $81,602.50
       at size 8 in 2022-2023 and $88,480 in 2023-2024.'
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/maximum_fpg_household_size.yaml
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/fpg_rate.yaml
     - policyengine_us/variables/gov/states/oh/odjfs/liheap/eligibility/oh_liheap_income_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9975
-  state: unreviewed
-  note: PE-US keeps the printed limits for these seasons, and the comment records that from size 8 they exceed the
-    federal ceiling (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml, oh_liheap_income_limit.py).
+  state: ruled
+  note: 42 U.S.C. 8624(b)(2)(B) limits Ohio's printed amounts to the greater of 150% of poverty and 60% of
+    size-adjusted state median income in both seasons.
     The statute-first rule requires capping these seasons at the federal ceiling; verify the ceiling amounts for
     each season.
 - id: us-md:eitc-federal-claim
@@ -22842,7 +23220,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9970
   state: unreviewed
   note: 'PE-US follows the statute: Oklahoma LIHEAP uses SNAP''s immigration eligibility, whose status list drops
-    refugees and asylees from July 2025, and the comment records that the eCFR text of 7 CFR 273.4(a)(6) still lists
+    refugees and asylees from August 2025, and the comment records that the eCFR text of 7 CFR 273.4(a)(6) still lists
     them (ok_liheap_immigration_eligible.py, is_snap_immigration_status_eligible.py, eligibility/eligible_immigration_statuses.yaml).
     Verify statutory effective dates and Oklahoma LIHEAP''s incorporation of SNAP categories.'
 - id: us-ok:liheap-medicare-premium-income-test
@@ -23354,6 +23732,33 @@ candidates:
     the statute, and the code follows ORS 316.685(1)(b). The formula subtracts every federal refundable credit except
     the EITC, and gov.irs.credits.refundable lists the section 1341 credit, so that credit reduces the subtraction.
     The worksheet's list conflicts with the statute.
+- id: us-or:erdc-payable-billed-hours
+  program: erdc
+  years:
+    from: 2024
+    type: calendar
+  question: Does Oregon ERDC cap ordinary payable billed hours at 125 percent or 100 percent of authorized hours?
+  sources:
+  - kind: regulation
+    citation: OAR 414-175-0075(6)(b) and (8)(a)(A)
+    url: https://secure.sos.state.or.us/oard/view.action?ruleNumber=414-175-0075
+  - kind: instructions
+    citation: DELC Calculating Payments for ERDC, PTA-1070, pages 1 and 2
+    url: https://www.oregon.gov/delc/providers/CCLD_Library/PTA-1070-Calculating-Payments-for-ERDC-EN.pdf
+  readings:
+    statute: OAR 414-175-0075(8)(a)(A) limits ordinary payable billed hours to 125 percent of the hours authorized.
+    other: DELC instructs providers to report all billed hours and limits payment to 100 percent of authorized hours.
+  example: A certified center in Area A bills 129 hours for a preschooler with 108 authorized hours. At $11 an hour, the rule gives a $1,419 ceiling and the DELC instructions give $1,188.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/or/delc/erdc/hours/or_erdc_payable_hours.py
+    - policyengine_us/parameters/gov/states/or/delc/erdc/hours/payable_limit_rate.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11496
+    - https://github.com/PolicyEngine/policyengine-us/pull/13771
+  state: unreviewed
+  note: 'The rule applies the payable-hours limit to authorized hours. The travel allowance under OAR 414-175-0023(5)(c) is part of the upstream calculation of authorized hours. The 125 percent comes on top of it: the rule takes 125 percent of the authorized hours. Order DELC 11-2025 (page 7) has this text from January 2026, and the version in force from January 2024 has the same words. The DELC provider guide with the 2024 rates gives the 100 percent instruction.'
 - id: us-or:federal-tax-subtraction-niit
   program: income-tax
   years:
@@ -23787,6 +24192,42 @@ candidates:
   note: The model uses SSA's dated payments from January 2015. pa_ssp.yaml tests the December 2022 and January 2023
     rates and the January 2026 domiciliary rate (Case 3). The individual and couple parameter references link
     Handbook 387 Appendix A over HTTP.
+- id: us-pa:ssp-personal-care-home-couple-level
+  program: ssi-state-supplement
+  years:
+    from: 2015
+    type: calendar
+  question: Does a couple in a Pennsylvania personal care home keep the couple level after the month of the move,
+    or is each spouse an individual recipient from the next month?
+  sources:
+  - kind: regulation
+    citation: 55 Pa. Code §§299.36(a)(2)(iv) and 299.37
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.37.html
+  - kind: manual
+    citation: SSA POMS SI 01415.058 K.2.b, note
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2b
+  - kind: manual
+    citation: SSA POMS SI PHI01415.010, Appendix I, note 2
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415010PHI
+  readings:
+    statute: No statute supplied; §299.37 lists a couple level for residing in a personal care home and gives no
+      time limit. §299.36 compares the countable income of the eligible individual or couple.
+    other: POMS applies the couple level "only in the month they move into the PCBH" and regards the spouses "as
+      individual recipients in the month following the month of move".
+  example: Spouses with pensions of $1,700 and $1,100 a month in 2026 are both below the couple standard of $2,848.40.
+    As individuals only the second spouse is below $1,633.30.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_pa_ssp_payable_for_medicaid.py
+    - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_spouse_is_individual.py
+    - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_personal_care_separation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11645
+    - https://github.com/PolicyEngine/policyengine-us/pull/11414
+  state: unreviewed
+  note: SSA administers the personal care home supplement under 55 Pa. Code §299.1(c)(2), so the Medicaid test and the
+    amounts in pa_ssp and ssi follow POMS.
 - id: us-pa:ssp-supplement-for-personal-needs
   program: ssi-state-supplement
   years:
@@ -26292,6 +26733,48 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-tx:tanf-applicant-one-third-screen
+  program: tanf
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must Texas TANF applicants also pass a separate one-third earnings screen?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.408(a)(2)
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.409
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409
+  - kind: manual
+    citation: Texas Works Handbook A-1341 and A-1341.1
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - kind: manual
+    citation: Texas Works Handbook A-1425.2 and A-1425.3, revision 15-4, effective October 1, 2015
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: form
+    citation: Texas HHSC Form H1101, TANF Worksheet, page 3, Step 4
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3
+  readings:
+    statute: Section 372.408(a)(2) allows income at or below the recognizable needs amount after
+      section 372.409 deductions. Neither regulation imposes a separate one-third screen.
+    other: The handbook and worksheet require applicants to show unmet need after a one-third
+      earnings deduction in Part A before testing available deductions in Part B.
+  example: In 2026 a couple with one child earning $5,149 annually fails Part A because $3,709 / 18
+    exceeds $206. The model pays $0. Under the regulation alone, $3,709 / 120 is about $30.91
+    with the 90% deduction. For a January application with four unused deductions, dropping cents
+    under A-1341.1 gives four payments of $418 less $30, totaling $1,552.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
+    - policyengine_us/variables/gov/states/tx/tanf/income/earned/tx_tanf_part_a_earned_income_after_disregard_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10971
+  state: unreviewed
+  note: The regulation has higher authority than the handbook and form. The model retains the
+    extra applicant screen from October 2015 pending resolution. Grant amounts and duration
+    remain under issue 12900, separate from the wider limit question in issue 11346.
 - id: us-tx:tanf-recognizable-needs-equality
   program: tanf
   years:
@@ -26365,6 +26848,35 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11554
   state: unreviewed
   note: The model keeps the published Table 4 endpoint as a table value. The copayment lookup starts group 16 above the group 15 upper bound of $11,935. The income screen applies the 85% ceiling separately.
+- id: us-ut:fep-gross-income-limit-cents
+  program: tanf
+  years:
+    from: 2012
+    type: calendar
+  question: Does Utah FEP use the exact 185% gross income ceiling or the whole-dollar limit displayed in DWS Table 1?
+  sources:
+  - kind: regulation
+    citation: Utah Admin. Code R986-200-239(1), September 15, 2022 Utah State Bulletin, printed page 120
+    url: https://rules.utah.gov/wp-content/uploads/b20220915.pdf#page=126
+  - kind: manual
+    citation: Utah DWS current Table 1, effective October 1, 2022, two-person row
+    url: https://jobs.utah.gov/Infosource/eligibilitymanual/Tables,_Appendicies,_and_Charts/Tables,_Appendicies,_and_Charts/Table_1_-_Financial_Monthly_Income_Limits_and_Assistance_Amounts.htm
+  - kind: manual
+    citation: Utah DWS obsolete Table 1, May 2012 through September 2022, two-person row
+    capture: source_conflicts/sources/us-ut/dws-fep-obsolete-table-1-two-person.txt
+    url: https://jobs.utah.gov/infosource/eligibilitymanual/Obsolete_Policy/Obsolete_Tables%2c_Appendices%2c_and_Charts/Table_1/Obsolete_Table_1_(05_01_12_to_09_30_22).htm
+  readings:
+    statute: The regulation uses an inclusive limit of 185% of the Standard Needs Budget. DWS manual section 610-2 also uses this formula.
+    other: Both tables show a two-person gross income limit of $843 on a $456 Standard Needs Budget.
+  example: A two-person household with $843.60 gross countable income passes the test under the formula and exceeds the displayed limit.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ut/dwf/fep/eligibility/ut_fep_gross_income_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11382
+  state: unreviewed
+  note: PolicyEngine US applies the regulation. The threshold is $456 times 1.85, or $843.60.
 - id: us-ut:ctc-modified-agi-other-state-bond-interest
   program: income-tax
   years:
@@ -27325,6 +27837,29 @@ candidates:
   note: The model uses the schedule effective January 2025. Its $175.45 increment also yields both published 2025 partial maxima.
     The full-care rows are captured in source_conflicts/sources/us-vt/aabd-ep-bulletin-25-04-p3.txt and
     source_conflicts/sources/us-vt/aabd-ep-bulletin-25-26-p12.txt.
+- id: us-vt:ccfap-dependent-earnings-age
+  program: child-care-assistance
+  years:
+    from: 2026
+    type: calendar
+  question: Which earnings of CCFAP household members who are not primary caretakers does Vermont exclude, and does the exclusion depend on age or tax dependency?
+  sources:
+  - kind: regulation
+    citation: Vermont Child Care Financial Assistance Program Regulations, section II B 2(7), PDF page 10
+    url: https://outside.vermont.gov/dept/DCF/Shared%20Documents/CDD/CCFAP/CCFAP-Regulations.pdf#page=10
+  - kind: manual
+    citation: Vermont CDD.1110 Income Eligibility and Household Size, sections A.1(e) and B.3(g), PDF pages 3-4
+    url: https://outside.vermont.gov/dept/DCF/Policies%20Procedures%20Guidance/CDD.1110-Income-Eligibility-and-Household-Size.pdf#page=3
+  readings:
+    statute: The regulation excludes wages, salary and other earned income of non-caretakers under age 18 regardless of tax dependency.
+    other: From February 2, 2026, the manual applies its exclusion to wages and salary of non-caretaker dependents. The household definition allows tax dependents under age 19 and some older dependents.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/vt/dcf/ccfap/vt_ccfap_countable_income.py
+    prs: []
+  state: unreviewed
+  note: The model uses the regulation's under-18 cutoff and its broader earned-income rule, including self-employment. The official excerpts are in source_conflicts/sources/us-vt/ccfap-regulations-2009-earnings.txt and source_conflicts/sources/us-vt/cdd-1110-2026-earnings.txt.
 - id: us-va:ui-new-employer-rate-2018-pool-charge
   program: unemployment-insurance
   years:
@@ -31652,8 +32187,10 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_to_nearest.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_down.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_pa_spouse_eligible_for_healthy_horizons.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11890
+    - https://github.com/PolicyEngine/policyengine-us/pull/13571
   state: ruled
   note: 'PE-US keeps these states false in rounds_monthly_limit_up.yaml and rounds_monthly_limit_to_nearest.yaml, so
     their limit is the share of the annual guideline to the cent. Ruled 2026-12-09: the exact cap is the default where a
@@ -32335,11 +32872,13 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10121
   state: unreviewed
-  note: 'The code follows Form 7206: the Schedule C business takes Schedule 1 line 15 in proportion to its share of
-    the positive net profits of Schedule C, Schedule F and K-1 box 14 code A, through form_7206_line_7, the helper the
-    self-employed health insurance limit uses for the same earned income. Code not yet on main:
-    self_employed_pension_earned_income. Its texts for the register are captured in
-    source_conflicts/sources/us/p560-2025-p39.txt (step 2) and f7206-2023-p1.txt (lines 5 to 8).'
+  note: >-
+    The code follows Form 7206 and splits Schedule 1 line 15 in proportion to the selected plan businesses' share
+    of the positive net profits of Schedule C, Schedule F and K-1 box 14 code A through form_7206_line_7. With all
+    profitable businesses selected, they take the whole deduction unless other profits, such as owners' draw
+    profits subject to SECA, also enter the split. The cited example assumes a plan under Schedule C only.
+    Its texts for the register are captured in source_conflicts/sources/us/p560-2025-p39.txt (step 2) and
+    f7206-2023-p1.txt (lines 5 to 8).
 - id: us:separate-filer-zero-income-threshold
   program: income-tax
   years:
@@ -32457,9 +32996,51 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9661
   state: unreviewed
   note: 'PE-US follows the regulation: conditional entrants are on the five-year clock from April 2003, the list''s
-    comment records the FNS memo''s conflicting label, and battered aliens have no immigration status value (waiting_period/subject_immigration_statuses.yaml,
-    meets_snap_qualified_alien_waiting_period.py). Verify battered-alien scope and the competing page anchors; the
+    comment records the FNS memo''s conflicting label, and qualified battered noncitizens also face the five-year wait
+    (waiting_period/subject_immigration_statuses.yaml, meets_snap_qualified_alien_waiting_period.py).
+    Certified trafficking survivors are exempt. Verify the competing page anchors; the
     supplied period is 2003-04-01 through 2025-07-03, and conditional entry ended in 1980.'
+- id: us:snap-cofa-resident-eligibility
+  program: snap
+  years:
+    from: 2024
+    type: calendar
+  question: Does SNAP admit lawful residents under a Compact of Free Association even though 7 CFR 273.4(a) omits them?
+  sources:
+  - kind: statute
+    citation: 8 USC 1612(a)(2)(N), added by P.L. 118-42, div. G, section 209(f)(1)
+    url: https://uscode.house.gov/us/usc/t8/s1612/
+  - kind: statute
+    citation: 8 USC 1613(b)(3), amended by P.L. 118-42, div. G, section 209(f)(2)
+    url: https://uscode.house.gov/us/usc/t8/s1613/
+  - kind: statute
+    citation: 7 USC 2015(f)(2)(D), enacted by P.L. 119-21, section 10108
+    url: https://uscode.house.gov/us/usc/t7/s2015/
+  - kind: regulation
+    citation: 7 CFR 273.4(a)(6), SNAP eligibility requirements for qualified aliens
+    url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-4.pdf
+  - kind: guidance
+    citation: FNS, Consolidated Appropriations Act, 2024 (P.L. 118-42), COFA eligibility, July 12, 2024
+    url: https://usda.azureedge.us/sites/default/files/guidance-documents/FNS.consolidated-appropriations-act-cofa-memo.pdf
+  - kind: guidance
+    citation: FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Alien SNAP Eligibility, October 31, 2025, revised November 19, 2026
+    url: https://usda.azureedge.us/sites/default/files/guidance-documents/fna.snap-obbbAlienEligibility.pdf
+  readings:
+    statute: Lawful COFA residents are eligible beginning March 9, 2024 without a five-year waiting period. The July 4, 2025 amendment retains their eligibility.
+    other: The unamended 7 CFR 273.4(a) does not list lawful COFA residents as a basis for SNAP eligibility.
+  example: A 30-year-old newly arrived lawful COFA resident in Texas satisfies the immigration requirement in April 2024 and January 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/eligibility/eligible_immigration_statuses.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11964
+  state: ruled
+  note: PolicyEngine follows the statute. The USDA memos of July 12, 2024 and October 31, 2025
+    (file pages 6, 7 and 11 of the latter) agree that citizens of the Freely Associated States
+    lawfully residing under a compact qualify immediately without a five-year wait.
+    Only the older list in 7 CFR 273.4(a) omits them. The July 2024 memo's text is in
+    source_conflicts/sources/us/fns-caa-2024-cofa-memo.txt.
 - id: us:snap-large-household-cap-effective-date
   program: snap
   years:
@@ -33477,12 +34058,15 @@ candidates:
   - kind: regulation
     citation: 7 CFR 273.24(c)(10), 89 FR 102362, effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/pdf/2024-29072.pdf#page=21
+  - kind: rulemaking
+    citation: 89 FR 102342, 102362 (December 17, 2024), amends 7 CFR 273.24(c)(1) and adds (c)(10)
+    url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
   readings:
     statute: Read age in completed years. The over-50 exception starts at age 51, consistent with the same section's over-15 work requirement starting at 16. A fractional age from 50 inclusive to 51 exclusive remains completed age 50.
     other: The CFR exempts people age 50 or older, making the 50th birthday sufficient. 7 CFR 273.24(c)(10) restates that age limit for the reversion on October 1, 2030.
-  example: A pre-FRA person aged 50 or 50.99 with no other exemption is not age-exempt under the adopted statutory reading, while the CFR reading exempts that person. At age 51 both readings exempt the person. Veteran or homeless status alone supplies no pre-FRA exemption.
+  example: A pre-FRA person aged 50 or 50.99 with no other exemption is exempt under the CFR reading, which PolicyEngine follows. Completed years would keep that person subject until age 51. Veteran or homeless status alone supplies no pre-FRA exemption.
   pe_us:
-    follows: statute
+    follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/age_threshold/pre_fra_common_exempted.yaml
     - policyengine_us/parameters/gov/usda/snap/work_requirements/abawd/fra_exemptions_apply.yaml
@@ -33491,7 +34075,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
     - https://github.com/PolicyEngine/policyengine-us/pull/11697
   state: ruled
-  note: PolicyEngine reads age in completed years from January 2015 through August 2023. We found the same age wording in the cited provisions in the 2015, 2016 and 2017 editions. People under 18 or aged 51 and older qualify by age. People aged at least 50 and under 51 do not qualify by age. Veteran, homeless or former-foster status alone supplies no pre-FRA exemption. USDA OIG favored consistent treatment of the two age clauses in finding 2. FNS defended its existing CFR interpretation and agreed to review it. PolicyEngine follows the statute for this pre-FRA ruling. The FRA changes cease to have effect on October 1, 2030 (P.L. 118-5 section 311(b)(2)), so a counterfactual without HR1 returns to the same pre-FRA reading from October 2030.
+  note: PolicyEngine follows the CFR from January 2015 through August 2023. People under 18 or aged 50 and older qualify by age. The statute's words, over 50, allow both readings, and USDA OIG favored completed years in finding 2 of its 2016 audit. Congress kept the words when it raised the age in 2023 and 2025, and the committee report on the House bill of 2025 (H. Rept. 119-106) describes over 65 as an age limit of 64, up from 54. The final rule of December 2024 gives 50 years of age or older as the limit before the FRA and again from October 2030. Where the text leaves a tie, the agency that runs the program decides, so this row and us:snap-abawd-upper-age-wording follow one reading. Veteran, homeless or former-foster status alone supplies no pre-FRA exemption. The FRA changes cease to have effect on October 1, 2030 (P.L. 118-5 section 311(b)(2)), so a counterfactual without HR1 returns to 50 or older from October 2030.
 - id: us:snap-abawd-upper-age-wording
   program: snap
   years:
@@ -33507,9 +34091,18 @@ candidates:
   - kind: rulemaking
     citation: 89 FR 102342, age-based exception discussion and amendment to 7 CFR 273.24(c)(1), effective January 16, 2025
     url: https://www.govinfo.gov/content/pkg/FR-2024-12-17/html/2024-29072.htm
+  - kind: statute
+    citation: Public Law 119-21 section 10102(a), 139 Stat. 81
+    url: https://www.congress.gov/119/plaws/publ21/PLAW-119publ21.pdf#page=11
+  - kind: guidance
+    citation: H. Rept. 119-106, part 1, on the House bill of 2025, "64 (up from 54 currently)"
+    url: https://www.govinfo.gov/content/pkg/CRPT-119hrpt106/html/CRPT-119hrpt106-pt1.htm
+  - kind: rulemaking
+    citation: 91 FR 72439 (November 10, 2026), proposed 7 CFR 273.24(c)(1), 65 years of age or older
+    url: https://www.govinfo.gov/content/pkg/FR-2026-11-10/html/2026-22944.htm
   readings:
-    statute: FRA uses over 51, over 53 and over 55 by fiscal year. A completed-years reading gives exemption at 52, 54 and 56 respectively.
-    other: USDA describes the FRA phases as 51, 53 and 55 or older, treating the numbered birthday as sufficient.
+    statute: FRA uses over 51, over 53 and over 55 by fiscal year. HR1 uses over 65. A completed-years reading gives exemption at 52, 54, 56 and 66 respectively.
+    other: USDA describes the FRA phases as 51, 53 and 55 or older and the HR1 age as 65 or older, treating the numbered birthday as sufficient.
   example: In June 2025 an otherwise nonexempt person with completed age 55 is exempt under the inherited agency boundary, while a completed-years statutory reading would keep that person subject through age 55.
   pe_us:
     follows: conflicting-source
@@ -33518,8 +34111,8 @@ candidates:
     - policyengine_us/variables/gov/usda/snap/eligibility/work_requirements/is_snap_abawd_exempt.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10858
-  state: open
-  note: PolicyEngine uses the dated FNS age thresholds for the FRA phases and keeps the final threshold until each state adopts HR1. California uses the pre-HR1 branch through May 2026. The statute-versus-agency question for the FRA-era threshold remains open.
+  state: ruled
+  note: PolicyEngine follows FNS, 51 from September 2023, 53 from October 2023, 55 from October 2024 and 65 under HR1. It keeps 55 until each state adopts HR1, in California through May 2026. The statute's word over allows both readings. Congress used it again in 2023 and 2025 while FNS published or older for the same words, and the committee report on the House bill of 2025 describes the change as 64, up from 54. Where the text leaves a tie, the agency that runs the program decides.
 - id: us-sd:cca-initial-income-limit-equality
   program: ccdf
   years:
@@ -33674,6 +34267,156 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11098
   state: ruled
   note: After the December 10, 2018 repeal, the DSS chart and state plan section 4.6.2(c) still support $5.00 until the July 2020 update. The monthly lookup moves from $4.75 in June 2018 to $5.00 in July, using the schedule in force on the first day. The YAML case "The June 16, 2018 center and special-needs ceilings first apply in the July monthly lookup." pins the result. The official text captures are under source_conflicts/sources/us-sd/.
+- id: us-wv:heptc-federal-amt-disqualification
+  program: wv_homestead_excess_property_tax_credit
+  years:
+    from: 2025
+    to: 2026
+    type: calendar
+  question: Are homeowners required to pay federal alternative minimum income tax disqualified from HEPTC,
+    although the Tax Division overview presents an AMT-paying qualification branch?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §11-21-23(e)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: guidance
+    citation: West Virginia Tax Division Senior Citizens Tax Credit overview, HEPTC section
+    url: https://tax.wv.gov/Individuals/SeniorCitizens/Pages/SeniorCitizensTaxCredit.aspx
+  - kind: form
+    citation: 2025 HEPTC-1 Part I, IT-140 booklet physical page 11
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  readings:
+    statute: Section 11-21-23(e) disqualifies any person required to pay federal alternative minimum income
+      tax in the current tax year. A poverty threshold does not remove that bar.
+    other: The overview describes AMT-paying homeowners as qualifying under its 300-percent income thresholds.
+      The dedicated 2025 form instead branches on whether a federal return is required.
+  example: With confirmed AMT liability of $1, otherwise qualifying income and positive excess property taxes,
+    the statutory reading disallows HEPTC. The overview AMT branch would permit qualification.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_homestead_excess_property_tax_credit_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: ruled
+  note: Applies the repository statute-first rule. The dated implementation preserves earlier formulas and
+    does not resolve other HEPTC household-income, all-owner or refund-settlement requirements. Relevant official
+    source excerpts are captured under source_conflicts/sources/us-wv-heptc-amt.txt.
+- id: us-wv:heptc-current-year-income
+  program: wv_homestead_excess_property_tax_credit
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: For property taxes paid in 2025, does HEPTC use income for the same 2025 tax year or the overview's previous-year 2024 income?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §11-21-23(a), (d)(1), and (h)(2)-(3)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: guidance
+    citation: West Virginia Tax Division Senior Citizens Tax Credit overview, Homestead Excess Property Tax Credit timing paragraph
+    url: https://tax.wv.gov/Individuals/SeniorCitizens/Pages/SeniorCitizensTaxCredit.aspx
+  - kind: form
+    citation: 2025 HEPTC-1 Parts I-II, IT-140 booklet physical page 11, especially lines 1, 4, and 4c
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  readings:
+    statute: Section 23(a) pairs property taxes paid for the tax year with gross household income for the tax year. Section 23(d)(1) defines that income from federal adjusted gross income plus listed additions; section 23(h)(2)-(3) uses federal adjusted gross income for the tax year and poverty guidelines for the year property tax was paid. Thus the 2025 calculation uses current 2025 income, without a one-year lag. The 2025 form uses 2025 tax payments and current return income.
+    other: The overview expressly says property taxes paid in 2025 must exceed four percent of income in 2024, applying a one-year income lag to its four-percent calculation.
+  example: Holding SCTC at a known zero and all other HEPTC requirements fixed, property taxes paid of $1,000, 2025 gross household income of $15,000, and 2024 income of $20,000 give a $400 preliminary credit under the current-year reading versus $200 under the overview's lagged-income reading. This is a constructed arithmetic comparison, not a measured claim or model-run result.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_homestead_excess_property_tax_credit.py
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_homestead_excess_property_tax_credit_eligible.py
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_gross_household_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: ruled
+  note: Records the statute-first current-period reading already in the code; this candidate proposes no formula change. Its years are limited to the explicit retained 2025-versus-2024 conflict. The first two code files read current-period income directly; the gross-income variable aggregates its configured income sources for the requested period. The conflicting overview is captured in source_conflicts/sources/us-wv-heptc-current-year-income.txt; pin it through the normal post-merge registration process. Do not add a source-conflict marker in the initial ruling PR. Negative gross income, household composition, income-source lists, and combined-cap interpretations remain outside this registration.
+- id: us-wv:heptc-family-unit-size
+  program: wv_homestead_excess_property_tax_credit
+  years:
+    from: 2025
+    to: 2025
+    type: calendar
+  question: Does the HEPTC income limit count family members or all residents of the homestead?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §11-21-23(h)(2)-(3)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: form
+    citation: 2025 HEPTC-1 Part I, IT-140 booklet physical page 11
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=11
+  - kind: instructions
+    citation: 2025 IT-140 booklet, general instructions, physical page 21
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=21
+  readings:
+    statute: The income threshold uses the number of individuals in the family unit residing in the homestead.
+      The booklet's general instructions also describe the number of family members.
+    other: Part I of HEPTC-1 describes limits based on the number of people living in the home.
+  example: A one-person family with a separate roommate and $55,000 AGI exceeds the one-person limit
+    of $46,950, despite falling below the two-person limit of $63,450.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/heptc/wv_homestead_excess_property_tax_credit_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: ruled
+  note: Use declared family size when supplied. Otherwise count the modeled family, or the people on the
+    return when that is larger or the household lists no family groups. The modeled family is an
+    approximation of the family unit residing in the homestead. The 2025 form and instructions are captured
+    in source_conflicts/sources/us-wv-heptc-family-unit-size.txt.
+- id: us-wv:property-tax-credit-refund-minimum
+  program: wv_property_tax_credits_applied
+  years:
+    from: 2025
+    to: 2026
+    type: calendar
+  question: Does the $10 refund minimum for the Senior Citizens Tax Credit and the Homestead Excess Property
+    Tax Credit look at the part of the credit left after it offsets income tax, or at the credit itself?
+  sources:
+  - kind: statute
+    citation: W. Va. Code §11-21-21(a)(2)-(3) and (e)
+    url: https://code.wvlegislature.gov/11-21-21/
+  - kind: statute
+    citation: W. Va. Code §11-21-23(a)-(b)
+    url: https://code.wvlegislature.gov/11-21-23/
+  - kind: statute
+    citation: Enrolled S.B. 2001 (2006, second special session), title
+    url: https://www.wvlegislature.gov/Bill_Text_HTML/2006_SESSIONS/2X/BILLS/SB2001%20ENR.htm
+  - kind: form
+    citation: 2025 IT-140 booklet, lines 23, 25 and 28, physical page 27
+    url: https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf#page=27
+  - kind: guidance
+    citation: West Virginia State Tax Department, Publication TSD-411 (Rev. December 2010)
+    url: https://www.lincolninst.edu/sites/default/files/gwipp/upload/sources/West%20Virginia/2011/WV_Senior_Citizens_Tax_Credit_by_West_Virginia_State_Tax_Department_docpub_2010_Dec.pdf
+  readings:
+    statute: Each section says the refundable credit "may not be refunded if less than $10." The model tests
+      the part that would be refunded. The title of S.B. 2001, which added the bar to the senior credit, speaks
+      of "the amount of the refund". The literal subject of both sections is the credit, so the text leaves
+      room for the other reading.
+    other: TSD-411 (Rev. December 2010) says "this credit will not be refunded if the credit is less than
+      ten dollars." The IT-140 adds both credits to payments at line 23 and subtracts the tax once at line
+      25, with no $10 test, so a credit of $10 or more is paid in full.
+  example: A $109 credit against $100 of tax leaves $9. The model uses $100 of the credit and refunds $0.
+    Testing the credit itself, or following the form, refunds $9.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/wv/tax/income/credits/wv_property_tax_credits_applied.py
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/sctc/refund_minimum.yaml
+    - policyengine_us/parameters/gov/states/wv/tax/income/credits/heptc/refund_minimum.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10927
+  state: open
+  note: The model takes the leftover reading until this is decided. If the credit test wins, a credit of $10
+    or more is paid in full and a smaller one only reduces tax. No source says which credit pays the tax first.
+    Section 11-21-21(e) only orders the calculation, 110 CSR 21B is silent, and the IT-140 pools the credits,
+    so the model splits the tax in the way that uses the most credit. The S.B. 2001 title covers only the senior
+    credit. The TSD-411 sentence is absent from the January 2023 and July 2026 revisions. The bar has been
+    law since 2007 for the senior credit and 2008 for the homestead excess credit, but the model applies it
+    from 2025. Excerpts are captured in source_conflicts/sources/us-wv-property-tax-credit-refund-minimum.txt.
 - id: us:medicaid-parental-child-allocation-ssi-floor
   program: medicaid
   years:
@@ -35714,6 +36457,30 @@ candidates:
     - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_dependent_child.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11505
+  state: ruled
+- id: us-az:tanf-child-only-shelter-costs
+  program: tanf
+  years:
+    from: 2010
+    type: calendar
+  question: Whose shelter costs determine the standard when only a child receives aid?
+  sources:
+  - kind: statute
+    citation: A.R.S. section 46-207(D)
+    url: https://www.azleg.gov/ars/46/00207.htm
+  - kind: regulation
+    citation: A.A.C. R6-12-705(A)(4)-(5)
+    url: https://apps.azsos.gov/public_services/Title_06/6-12.pdf#page=33
+  readings:
+    statute: The reduction applies if the person does not pay or owe shelter costs, without identifying that person for child-only grants.
+    other: The department gives the full standard to a child applying through a nonparent relative and to child-only cases.
+  example: A niece applying alone through an aunt who pays no rent gets the full standard from July 2010.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/az/hhs/tanf/eligibility/az_tanf_payment_standard.py
+    - policyengine_us/parameters/gov/states/az/hhs/tanf/payment_standard/full_child_only.yaml
+    prs: []
   state: ruled
 - id: us-tn:medicaid-ltss-declined-csrma-initial-resources
   program: medicaid-ltss
@@ -43748,11 +44515,99 @@ candidates:
   readings:
     statute: Each earner has a separate exemption of up to $400 a month.
     form: The monthly net income limit is $775 for two recipients.
-  example: Each spouse earns $559 a month and can exempt $391.80. Together they have $334.40 of countable income, leaving $40.60 of the $375 grant. The form excludes them at $1,016.59 net.
+  example: Each spouse earns $559 a month and can exempt $391.80. Before deductions, $375 - ($1,118 - 2 × $391.80) = $40.60. After deductions, $375 - ($1,016.59 - $783.60) = $142.01. The form still excludes them at $1,016.59 net.
   pe_us:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/local/ca/la/general_relief/eligibility/limit/income/recipient_married.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12179
+  state: unreviewed
+- id: us-me:tanf-secondary-student-age-limit
+  program: tanf
+  years:
+    from: 1997
+    type: calendar
+  question: Does Maine's TANF extension for full-time secondary students include a student who is already 21, or end on the 21st birthday?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3762(3)(B)(4) (PDF page 3)
+    url: https://legislature.maine.gov/statutes/22/title22sec3762.pdf#page=3
+  - kind: regulation
+    citation: 10-144 C.M.R. chapter 331, Chapter II, section A(2)(c) (PDF page 2)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2025-07/TANF%20124A%20Rule%20Pages%20%28Clean%29_0.pdf#page=2
+  readings:
+    statute: Covers "needy children, 19 to 21 years of age, who are in full-time attendance in secondary school", which could take in a student aged 21.
+    other: Such a student may receive assistance "until they graduate or become 21 years old, whichever comes first".
+  example: In October 2026 a caretaker on SSI lives with a child aged 8 and a full-time secondary student aged 21, with no other income. The maximum grant is $705 if the student is an adult in the unit and $509 on the child-only chart if the student is a child.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/dependent_child_age_limit/student.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11104
+  state: unreviewed
+  note: >-
+    Maine's student age parameter treats the statute's age range as inclusive.
+    It covers full-time secondary students through age 21 and stops at 22.
+    Chapter II ends the extension on the 21st birthday or at graduation, if earlier.
+    Both quotations come from reviews of pull request 11104.
+    The sources still need capturing and checking.
+- id: us-me:tanf-standard-of-need-fixed-differential
+  program: tanf
+  years:
+    from: 2017
+    to: 2020
+    type: calendar
+  question: Which standard of need applies in the months when Maine's printed TANF charts don't keep the difference between the standard of need and the maximum payment that the statute fixes?
+  sources:
+  - kind: statute
+    citation: 22 M.R.S. section 3769-C(1)(C) and (D), enacted by 2017 Public Law, chapter 284, section NNNNNNN-11 (PDF page 424)
+    url: https://lldc.mainelegislature.org/Open/Laws/2017/2017_PL_c284.pdf#page=424
+  - kind: regulation
+    citation: 10-144 C.M.R. chapter 331, Appendix, Maximum Benefit and Standard of Need chart, Rule 118A (PDF page 128)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/rule-2024-06/TANF%20118A%20Rule%20Pages%20%28Clean%29.pdf#page=128
+  - kind: plan
+    citation: Maine TANF State Plan 2021, Attachment A (PDF page 29)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/Maine%20TANF%20State%20Plan%202021.pdf#page=29
+  - kind: plan
+    citation: Maine TANF State Plan of October 31, 2017, Attachment A, "Max. Gap" column (PDF pages 29-30)
+    url: https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/documents/ofi/reports/2017/TANF-State-Plan-10-31-17.pdf#page=29
+  readings:
+    statute: From October 1, 2017, and again each October, the department "shall increase the standard of need to maintain the same differential between the maximum payment and the standard of need that was in effect on January 1, 2017". For four children with no adult that was $141 ($649 less $508), so the need is $762 from October 2018 and $779 from October 2019. For each person past eight it was $35 ($159 less $124), so the need grows by $183 from October 2017.
+    other: The 2021 plan prints a need of $891 for four children from October 2018. The plan and Rule 118A print $908 from October 2019 to May 2020 and $779 from June 2020. The maximums are $621, $638 and $638. The 2021 plan prints $184 for each person past eight from October 2017, with a maximum of $148.
+  example: In October 2019 a caretaker on SSI lives with four children, one of whom gets $270 a month in Social Security. The grant is $638 with a need of $908 and $509 with a need of $779.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/standard_of_need/child_only_amount.yaml
+    - policyengine_us/parameters/gov/states/me/dhhs/tanf/standard_of_need/additional_person.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11104
+  state: unreviewed
+  note: The code uses the printed amounts until this is ruled on. They look like misprints. $891 is $750 plus the $141 difference, where the maximum rose by $12, and $908 is $891 plus the next year's $17 rise. The 2017 plan prints $189 for each person past eight, and $184 once. In every other cell of both charts from November 2013 to October 2026 the difference stays the same. The sources still need capturing.
+- id: us-al:ssp-1995-couple-ceiling-captions
+  program: ssp
+  years:
+    from: 1995
+    to: 1995
+    type: calendar
+  question: Which January 1995 couple ceiling applies at the full federal rate?
+  sources:
+  - kind: regulation
+    citation: Alabama Administrative Code 660-2-4-.26a, January 1995 chart, page 26
+    url: https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=26
+  - kind: manual
+    citation: Alabama DHR Public Assistance Payment Manual, Appendix I, January 2021 chart, page 24
+    url: https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-4-Public-Assistance-Payment-Manual.pdf#page=24
+  readings:
+    statute: The attachment repeats the reduced-rate caption for both couple rows.
+    other: The federal rates and the distinct 2021 labels identify $2,748 as full and $1,832.04 as reduced in 1995.
+  example: A full-rate couple with $2,000 gross passes the $2,748 screen and fails the $1,832.04 screen.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/al/dhr/ssp/al_ssp_gross_income_limit.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
