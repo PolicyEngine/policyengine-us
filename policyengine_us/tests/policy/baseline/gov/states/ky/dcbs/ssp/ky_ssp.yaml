@@ -327,7 +327,7 @@
     ky_ssp_payment_standard: 1_303
     ky_ssp: 520
 
-- name: Kentucky passes the 2022 through 2025 federal increases through for family care.
+- name: Kentucky family care payments follow the published standards from January 2022.
   period: 2022
   absolute_error_margin: 0.01
   input:
@@ -335,11 +335,11 @@
     state_code: {2022: KY, 2023: KY, 2024: KY, 2025: KY}
     ky_ssp_category: {2022-01: FCH, 2023-01: FCH, 2024-01: FCH, 2025-01: FCH}
   output:
-    # 921 KAR 2:015 §9(1)(b). Add the SSI increase since 2021 to $965.
-    # After subtracting actual SSI this leaves $965 - $794 = $171.
+    # OMTL-593 and MS 1200(A)(3) give the family care standards.
+    # Subtract SSI of $841, $914, $943 and $967 for a $172 supplement.
     ky_ssp_payment_standard:
-      2022-01: 1_012
-      2023-01: 1_085
-      2024-01: 1_114
-      2025-01: 1_138
-    ky_ssp: {2022-01: 171, 2023-01: 171, 2024-01: 171, 2025-01: 171}
+      2022-01: 1_013
+      2023-01: 1_086
+      2024-01: 1_115
+      2025-01: 1_139
+    ky_ssp: {2022-01: 172, 2023-01: 172, 2024-01: 172, 2025-01: 172}

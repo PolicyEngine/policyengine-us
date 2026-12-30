@@ -19,21 +19,35 @@ metadata:
       href: https://apps.legislature.ky.gov/law/kar/registers/44Ky_R_2017-18/08_February.pdf#page=11
     - title: "Kentucky Administrative Register, February 2019, 921 KAR 2:015E Section 9 #page 34-35"
       href: https://apps.legislature.ky.gov/law/kar/registers/45Ky_R_2018-19/08_Feb.pdf#page=34
-    - title: "Kentucky Administrative Register, February 2020, 921 KAR 2:015E, SSI cost-of-living adjustments #page 26,28"
+    - title: "Kentucky Administrative Register, February 2020, 921 KAR 2:015E, effective January 1, 2020, PDF pages 26 and 28"
       href: https://apps.legislature.ky.gov/law/kar/registers/46Ky_R_2019-20/08_Feb.pdf#page=26
     - title: "Kentucky Administrative Register, August 2021, 921 KAR 2:015E, Section 9 and personal care home increase #page 45,47,50"
       href: https://apps.legislature.ky.gov/law/kar/registers/48Ky_R_2021-22/02_Aug.pdf#page=45
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-561, revised February 1, 2020
+      href: https://web.archive.org/web/20200702034725id_/https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=4
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-573, January 2021 state supplementation standards
+      href: https://web.archive.org/web/20210702041602id_/https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=4
+    - title: Kentucky CHFS Volume IX, OMTL-573, January 2021 MS 1200 standards
+      href: https://web.archive.org/web/20220628084722id_/https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIX.pdf#page=51
+    - title: Kentucky CHFS Volume IX, OMTL-593, April 15, 2022 revision effective January 1, 2022
+      href: https://web.archive.org/web/20220628084722id_/https://chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIX.pdf#page=20
+    - title: Kentucky CHFS Volume IX, OMTL-615, comparison of 2022 and 2023 state supplementation standards
+      href: https://web.archive.org/web/20230713063815id_/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIX.pdf#page=35
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-615, 2023 state supplementation standards
+      href: https://web.archive.org/web/20230713063757id_/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-641, 2024 state supplementation standards
+      href: https://web.archive.org/web/20240624153814id_/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
+    - title: Kentucky CHFS Volume V, MS 1200(A), OMTL-663, 2025 state supplementation standards
+      href: https://web.archive.org/web/20250623030047id_/https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=5
     - title: SSA, SSI federal payment amounts, individual and couple
       href: https://www.ssa.gov/oact/cola/SSIamts.html
     - title: CHFS Division of Family Support Operation Manual, Volume V, MS 1200 — State Supplementation Standards (OMTL-690, R. 3/9/26)
       href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLV.pdf#page=6
 
-# Section 9 passes through the dollar increase in SSI. Apply the increase
-# since 2019 for 2020. The 2021 emergency rule restates the standards and
-# adds $96 for personal care homes only on July 1 (HB 192).
-# For 2022–25 add each cumulative federal increase since 2021 ($794 single,
-# $1,191 couple) to the published 2021 bases. The 2026 manual gives totals
-# $1 higher than this calculation and supplies the 2026 amounts directly.
+# The July 2021 emergency rule adds $96 to the personal care home
+# standard. OMTL-593 revises all six MS 1200 standards from January 2022.
+# The archived Volume V still shows the prior schedule for that year.
+# The couple standards below store half the published household total.
 PCH:
   INDIVIDUAL: &pch_individual
     ONE: &pch_standard
@@ -44,10 +58,10 @@ PCH:
       2020-01-01: 1_303
       2021-01-01: 1_313
       2021-07-01: 1_409
-      2022-01-01: 1_456
-      2023-01-01: 1_529
-      2024-01-01: 1_558
-      2025-01-01: 1_582
+      2022-01-01: 1_457
+      2023-01-01: 1_530
+      2024-01-01: 1_559
+      2025-01-01: 1_583
       2026-01-01: 1_610
     BOTH: *pch_standard
   COUPLE_BOTH_ELIGIBLE: *pch_individual
@@ -61,10 +75,10 @@ CIS:
       2019-01-01: 1_291
       2020-01-01: 1_303
       2021-01-01: 1_313
-      2022-01-01: 1_360
-      2023-01-01: 1_433
-      2024-01-01: 1_462
-      2025-01-01: 1_486
+      2022-01-01: 1_361
+      2023-01-01: 1_434
+      2024-01-01: 1_463
+      2025-01-01: 1_487
       2026-01-01: 1_514
     BOTH: *cis_standard
   COUPLE_BOTH_ELIGIBLE: *cis_individual
@@ -78,10 +92,10 @@ FCH:
       2019-01-01: 943
       2020-01-01: 955
       2021-01-01: 965
-      2022-01-01: 1_012
-      2023-01-01: 1_085
-      2024-01-01: 1_114
-      2025-01-01: 1_138
+      2022-01-01: 1_013
+      2023-01-01: 1_086
+      2024-01-01: 1_115
+      2025-01-01: 1_139
       2026-01-01: 1_166
     BOTH: *fch_standard
   COUPLE_BOTH_ELIGIBLE: *fch_individual
@@ -95,10 +109,10 @@ CARETAKER:
       2019-01-01: 833
       2020-01-01: 845
       2021-01-01: 855
-      2022-01-01: 902
-      2023-01-01: 975
-      2024-01-01: 1_004
-      2025-01-01: 1_028
+      2022-01-01: 903
+      2023-01-01: 976
+      2024-01-01: 1_005
+      2025-01-01: 1_029
       2026-01-01: 1_056
     BOTH: *caretaker_standard
   # Section 9(1)(c) and (2) specify a joint budget, split equally.
@@ -110,10 +124,10 @@ CARETAKER:
       2019-01-01: 609
       2020-01-01: 618
       2021-01-01: 625.5
-      2022-01-01: 660.5
-      2023-01-01: 715.5
-      2024-01-01: 737.5
-      2025-01-01: 755
+      2022-01-01: 661
+      2023-01-01: 716
+      2024-01-01: 738
+      2025-01-01: 755.5
       2026-01-01: 776
     BOTH:
       2000-01-01: 0
@@ -122,10 +136,10 @@ CARETAKER:
       2019-01-01: 636
       2020-01-01: 645
       2021-01-01: 652.5
-      2022-01-01: 687.5
-      2023-01-01: 742.5
-      2024-01-01: 764.5
-      2025-01-01: 782
+      2022-01-01: 688
+      2023-01-01: 743
+      2024-01-01: 765
+      2025-01-01: 782.5
       2026-01-01: 803
   COUPLE_ONE_ELIGIBLE: *caretaker_individual
 NONE:

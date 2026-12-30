@@ -204,3 +204,37 @@
     ky_ssp_payment_standard:
       2021-06: [1_313, 1_313, 965]
       2021-07: [1_409, 1_313, 965]
+
+- name: Case 17, Kentucky publishes all six standards for January 2022 through January 2025.
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        ky_ssp_category: {2022-01: PCH, 2023-01: PCH, 2024-01: PCH, 2025-01: PCH}
+      person2:
+        ky_ssp_category: {2022-01: FCH, 2023-01: FCH, 2024-01: FCH, 2025-01: FCH}
+      person3:
+        ky_ssp_category: {2022-01: CIS, 2023-01: CIS, 2024-01: CIS, 2025-01: CIS}
+      person4:
+        ky_ssp_category: &care_2023 {2022-01: CARETAKER, 2023-01: CARETAKER, 2024-01: CARETAKER, 2025-01: CARETAKER}
+      person5:
+        ky_ssp_category: *care_2023
+        ky_ssp_claim_type: &joint_2023 {2022-01: COUPLE_BOTH_ELIGIBLE, 2023-01: COUPLE_BOTH_ELIGIBLE, 2024-01: COUPLE_BOTH_ELIGIBLE, 2025-01: COUPLE_BOTH_ELIGIBLE}
+      person6:
+        ky_ssp_category: *care_2023
+        ky_ssp_claim_type: *joint_2023
+        ky_ssp_care_receivers: {2022-01: BOTH, 2023-01: BOTH, 2024-01: BOTH, 2025-01: BOTH}
+    households:
+      home:
+        members: [person1, person2, person3, person4, person5, person6]
+        state_code: {2022: KY, 2023: KY, 2024: KY, 2025: KY}
+  output:
+    # MS 1200(A), OMTL-593, OMTL-615, OMTL-641 and OMTL-663.
+    # Divide the last two couple totals by two. In 2025 the manual
+    # gives $1,511 for one care recipient and $1,565 for two.
+    ky_ssp_payment_standard:
+      2022-01: [1_457, 1_013, 1_361, 903, 661, 688]
+      2023-01: [1_530, 1_086, 1_434, 976, 716, 743]
+      2024-01: [1_559, 1_115, 1_463, 1_005, 738, 765]
+      2025-01: [1_583, 1_139, 1_487, 1_029, 755.5, 782.5]
