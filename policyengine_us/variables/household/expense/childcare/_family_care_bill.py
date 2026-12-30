@@ -47,7 +47,7 @@ KEEPS_FAMILY_BILL = (
     "VA",
     "WA",
 )
-# Until 2024 the programs of these two read only the charges by child.
+# The rules of these two changed during 2024. The model starts in 2025.
 KEEPS_FAMILY_BILL_FROM_2025 = ("MO", "NV")
 
 
