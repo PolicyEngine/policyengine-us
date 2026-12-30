@@ -15,14 +15,36 @@ class ny_real_property_tax_credit_property_market_value(Variable):
         "rental property, garages, and land. Include the full property values "
         "before ownership-share proration or debt deductions. Callers must "
         "supply this total for an audited IT-214 eligibility result; an "
-        "unspecified total adds the claimant’s and joint spouse’s home shares, "
-        "using assessed value for each missing or nonpositive share. If both "
-        "filers entered the whole home value, enter the total once to avoid "
-        "double counting. Claimants who own no real "
-        "property may explicitly enter zero."
+        "entered total counts once and cannot fall below either claimant's "
+        "reported home share. Enter zero for no property. With no total (-1), "
+        "the credit adds the claimant's and joint spouse's shares, using each "
+        "filer's assessment for a missing or nonpositive share. "
+        "Confirm ny_real_property_tax_credit_same_home_shares to include other "
+        "members' positive shares in that home. Without confirmation, only "
+        "filers' shares count. Supply the full total for mixed properties "
+        "or shares held outside the return."
     )
     reference = (
-        "https://www.nysenate.gov/legislation/laws/TAX/606",  # (e)(7)
+        "https://www.nysenate.gov/legislation/laws/TAX/606",  # (e)(7)(C)
+        "https://www.tax.ny.gov/pdf/2024/inc/it214i_2024.pdf#page=1",
+        "https://www.tax.ny.gov/pdf/2025/inc/it214i_2025.pdf#page=1",
+    )
+
+
+class ny_real_property_tax_credit_same_home_shares(Variable):
+    value_type = bool
+    entity = TaxUnit
+    label = "New York real property tax credit shares are in the same home"
+    definition_period = YEAR
+    default_value = False
+    documentation = (
+        "When the full property total is missing, enter true only "
+        "if all primary residence shares on this return are in the claimants' "
+        "home. A shared address or dependent status alone does not establish "
+        "shared ownership. False leaves ownership unconfirmed."
+    )
+    reference = (
+        "https://www.nysenate.gov/legislation/laws/TAX/606",  # (e)(7)(C)
         "https://www.tax.ny.gov/pdf/2024/inc/it214i_2024.pdf#page=1",
         "https://www.tax.ny.gov/pdf/2025/inc/it214i_2025.pdf#page=1",
     )

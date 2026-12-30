@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.va.dss.ccsp.eligibility._va_ccsp_named_parents import (
+    additional_activity_parents,
     named_parents,
 )
 
@@ -13,6 +14,7 @@ class va_ccsp_activity_eligible(Variable):
     reference = (
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section20/",
         "https://law.lis.virginia.gov/admincode/title8/agency20/chapter790/section30/",
+        # PDF pages 30, 52
         "https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=30",
     )
 
@@ -31,6 +33,10 @@ class va_ccsp_activity_eligible(Variable):
         tested = is_head_or_spouse | (adult & entered) | named
         # When the tax head is outside the family, there may be no identified adult.
         tested = tested | (adult & member & ~person.spm_unit.any(tested))
+        # Guidance Manual p. 52. Keep the adult fallback independent of
+        # whether a minor or an additional parent can be identified.
+        if (period.start.year, period.start.month) >= (2023, 5):
+            tested = tested | additional_activity_parents(spm_unit, period, member)
         hours_worked = person("weekly_hours_worked", period.this_year)
         is_in_school = person("is_full_time_student", period.this_year)
         is_disabled = person("is_disabled", period.this_year)

@@ -6,6 +6,10 @@ WATCA_REFERENCES = [
         "title": "Working Americans' Tax Cut Act",
         "href": "https://www.vanhollen.senate.gov/imo/media/doc/working_americans_tax_cut_act_bill_text.pdf",
     },
+    {
+        "title": "S. 4083 (119th Congress), Working Americans' Tax Cut Act, as introduced",
+        "href": "https://www.govinfo.gov/content/pkg/BILLS-119s4083is/html/BILLS-119s4083is.htm",
+    },
 ]
 
 
@@ -17,7 +21,11 @@ def create_watca() -> Reform:
         definition_period = YEAR
         unit = USD
         reference = WATCA_REFERENCES
-        documentation = "Section 1A(d): AGI + foreign income exclusions (sec 911, 931, 933) + non-taxable Social Security."
+        documentation = (
+            "Section 1A(d): AGI + foreign income exclusions (sec 911, 931, 933) "
+            "+ the filers' non-taxable Social Security. A tax unit dependent's "
+            "benefits are the dependent's own and stay out."
+        )
 
         def formula(tax_unit, period, parameters):
             exclusions = above_the_line(
@@ -32,7 +40,10 @@ def create_watca() -> Reform:
                     "adjusted_gross_income",
                     "foreign_earned_income_exclusion",
                     *exclusions,
-                    "tax_exempt_social_security",
+                    # Section 1A(d)(2): "the portion of the taxpayer's social
+                    # security benefits (as defined in section 86(d)) which is
+                    # not included in gross income under section 86".
+                    "filer_social_security_excluded_from_agi",
                 ],
             )
 

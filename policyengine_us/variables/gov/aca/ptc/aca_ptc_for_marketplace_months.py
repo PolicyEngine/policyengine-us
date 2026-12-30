@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    uses_coverage_month_credit,
+)
 
 
 class aca_ptc_for_marketplace_months(Variable):
@@ -20,7 +23,11 @@ class aca_ptc_for_marketplace_months(Variable):
 
 
 def matched_monthly_credits(tax_unit, period, annual, share):
-    """Return the matching units and uncapped credits for entered plan months."""
+    """Return the matching units and the credits for entered plan months.
+
+    The credits stand before the premium cap, except in California from 2027,
+    where each month's award already includes it.
+    """
     candidate = (annual > 0) & (share < 1)
     sim = tax_unit.simulation
     if not candidate.any() or has_input_for_period(sim, "aca_ptc", period):
@@ -44,9 +51,17 @@ def matched_monthly_credits(tax_unit, period, annual, share):
     income = max_(0, tax_unit("aca_magi", period))
     rate = tax_unit("aca_required_contribution_percentage", period)
     contribution = income * rate / MONTHS_IN_YEAR
+    by_month = period.start.year >= 2027 and uses_coverage_month_credit(
+        tax_unit, period
+    )
     credits = {}
     for month, on_plan in covered.items():
         if (matches & on_plan).any():
             benchmark = tax_unit("aca_ptc_slcsp", month)
-            credits[month] = where(on_plan, max_(0, benchmark - contribution), 0)
+            available = max_(0, benchmark - contribution)
+            if np.any(by_month):
+                # Each month's award already stops at that month's premium.
+                award = tax_unit("aca_ptc_before_filing_gate_by_month", month)
+                available = where(by_month, award, available)
+            credits[month] = where(on_plan, available, 0)
     return matches, credits

@@ -578,3 +578,27 @@
     is_aca_ptc_eligible: false
     nm_puente_health_member_eligible: true
     nm_puente_health_eligible: true
+
+- name: In 2027 an adult asylum applicant with employment authorization can receive Puente Health.
+  period: 2027
+  input:
+    age: 40
+    state_code: NM
+    immigration_status: ASYLUM_APPLICANT
+    has_asylum_application_employment_authorization: true
+    aca_magi: 39_900
+    aca_fpg: 15_960
+  output:
+    nm_puente_health_member_eligible: true
+
+- name: In 2027 an adult asylum applicant without employment authorization fails the Puente Health lawful presence test.
+  period: 2027
+  input:
+    age: 40
+    state_code: NM
+    immigration_status: ASYLUM_APPLICANT
+    asylum_application_pending_days: 240
+    aca_magi: 39_900
+    aca_fpg: 15_960
+  output:
+    nm_puente_health_member_eligible: false

@@ -108,3 +108,39 @@
     # From May the limit is $5,439 and the top share is $167.
     # Four months at $0 and eight at $750 - $167 = $583 total $4,664.
     ks_child_care_subsidies: 4664
+
+- name: The annual subsidy sums the May plan's eight months of care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income_before_lsr: 24_000  # $2,000/month
+        weekly_hours_worked_before_lsr: 40
+      person2:
+        age: 1  # center Toddler
+        is_tax_unit_dependent: true
+        immigration_status: CITIZEN
+        ks_ccap_provider_type: CENTER
+        childcare_hours_per_week: 40
+        ks_ccap_monthly_hours: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0}
+        pre_subsidy_childcare_expenses: 9_000  # $750/month
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+        spm_unit_pre_subsidy_childcare_expenses: 9_000
+    households:
+      household:
+        members: [person1, person2]
+        state_code: KS
+        county: FINNEY_COUNTY_KS  # Group 3
+  output:
+    # January through April have no authorized care. From May, the $60
+    # share on $2,000/month reduces $750 of eligible care to $690.
+    # Annual benefit = 4 x $0 + 8 x $690 = $5,520.
+    ks_ccap: {2026-01: 0, 2026-05: 690, 2026-12: 690}
+    ks_child_care_subsidies: 5_520

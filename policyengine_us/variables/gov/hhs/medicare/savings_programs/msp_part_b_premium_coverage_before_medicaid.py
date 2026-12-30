@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    federal_medicaid_immigration_status_eligible,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
     msp_tier_limits,
 )
@@ -13,11 +16,15 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/1396a#a_10_E",
         "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
+        "https://www.law.cornell.edu/uscode/text/42/1396b#v",
+        "https://www.law.cornell.edu/uscode/text/8/1613#a",
     )
     documentation = """
-    Count state QMB and SLMB payments and federal MSP coverage when
-    determining the premium expense for Medicaid. A state QI expansion
-    depends on the outcome of that determination.
+    Provisional standard Part B coverage for the Medicaid expense test.
+    Count state QMB and SLMB payments and federal MSP coverage before
+    checking other Medicaid eligibility, so spenddown cannot depend on its
+    own result. A state QI expansion depends on the outcome of that
+    determination.
     """
 
     def formula(person, period, parameters):
@@ -25,11 +32,14 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
         monthly_standard_premium = (
             person("base_part_b_premium", period) / MONTHS_IN_YEAR
         )
-        immigration_eligible = person(
-            "is_federal_medicaid_immigration_status_eligible", period
-        )
+        # MSP coverage is a federal Medicaid benefit, so the federal Medicaid
+        # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
+        # applies. State-funded Medicaid coverage does not open it.
         monthly_coverage = 0
         for month in period.get_subperiods(MONTH):
+            immigration_eligible = federal_medicaid_immigration_status_eligible(
+                person, month, parameters
+            )
             qmb, slmb, federal_qi = msp_tier_limits(
                 person, month, parameters, before_medicaid=True
             )

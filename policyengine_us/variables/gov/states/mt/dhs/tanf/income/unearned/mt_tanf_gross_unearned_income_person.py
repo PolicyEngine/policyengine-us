@@ -14,6 +14,8 @@ class mt_tanf_gross_unearned_income_person(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
+        "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501.12.23.pdf#page=2",
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF501-1Jan012018.pdf#page=1",
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF603.1.pdf#page=1",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.406",

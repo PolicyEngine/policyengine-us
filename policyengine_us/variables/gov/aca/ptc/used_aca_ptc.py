@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.aca.ptc.aca_ptc_before_filing_gate_by_month import (
+    used_coverage_month_credit,
+)
 from policyengine_us.variables.gov.aca.ptc.aca_ptc_coverage_family_premium import (
     coverage_family_selected_plan_premium,
 )
@@ -12,7 +15,10 @@ def used_credit_for_marketplace_months(
 ):
     """Apply the enrollment premium cap after assignment, once per plan month."""
     available = tax_unit("aca_ptc_for_marketplace_months", period)
-    premium = tax_unit("aca_ptc_coverage_family_premium", period)
+    # The credit cannot exceed the enrollment premiums of the coverage
+    # family (26 CFR 1.36B-3(d)(1)(i)); an enrollee outside the tax family
+    # pays their own share of the policy.
+    premium = max_(0, tax_unit("aca_ptc_coverage_family_premium", period))
     share = tax_unit("marketplace_share_of_year_outside_family_medicaid", period)
     minimum = 0
     if annual_minimum is not None:
@@ -48,11 +54,17 @@ class used_aca_ptc(Variable):
     entity = TaxUnit
     label = "Used ACA premium tax credit for Marketplace months"
     documentation = (
-        "When positive entered plan months match the months left after family "
+        "Matching part-year family Medicaid counts reduce the credit to the remaining months. "
+        "California from 2027 sums monthly credits capped by the family's "
+        "premium. A negative price means missing and permits an estimate. "
+        "Zero is a free month. Stored non-enrollment excludes estimated "
+        "prices but allows supplied premiums. Elsewhere, "
+        "when positive entered plan months match the months left after family "
         "Medicaid, sum the lesser of each month's coverage-family premium and "
         "benchmark less one twelfth of the required contribution, floored at zero "
         "(26 USC 36B(b)(1)-(2), 26 CFR 1.36B-3(d)(1)). Otherwise, or without "
-        "a monthly split, cap the available credit at the annual family premium. "
+        "a monthly split, cap the available credit at the annual family premium "
+        "(aca_ptc_coverage_family_premium), where a missing premium counts as zero. "
         "The calculated "
         "selected premium is zero without modeled Marketplace enrollment. "
         "A supplied enrollment premium can still apply. Household net income "
@@ -62,7 +74,12 @@ class used_aca_ptc(Variable):
     )
     unit = USD
     definition_period = YEAR
-    reference = "https://www.law.cornell.edu/cfr/text/26/1.36B-3#d_1"
+    reference = "https://www.ecfr.gov/current/title-26/section-1.36B-3#p-1.36B-3(d)(1)"
 
     def formula(tax_unit, period, parameters):
         return used_credit_for_marketplace_months(tax_unit, period, parameters)
+
+    def formula_2027(tax_unit, period, parameters):
+        return used_coverage_month_credit(
+            tax_unit, period, parameters, used_credit_for_marketplace_months
+        )

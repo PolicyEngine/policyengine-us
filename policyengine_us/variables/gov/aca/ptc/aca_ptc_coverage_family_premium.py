@@ -10,6 +10,43 @@ from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import (
 )
 
 
+def coverage_family_share(
+    tax_unit, month, parameters, member, enrolled, *, monthly_quote=False
+):
+    sim = tax_unit.simulation
+    # Both benchmarks price Marketplace enrollees, so they split the same
+    # policy; in Vermont aca_ptc_slcsp can count supplied premium payers
+    # instead, as slcsp does. A supplied aca_ptc_slcsp is the tax family's
+    # applicable benchmark. It is compared with the other enrollees'
+    # benchmark only if the age-zero price behind that one is supplied
+    # too. Otherwise the model's own prices give both sides, so that a
+    # supplied price is never set against a default one.
+    coverage_family_benchmark = benchmark_premium(
+        tax_unit, month, parameters, member, enrolled
+    )
+    if has_input_for_period(sim, "aca_ptc_slcsp", month):
+        supplied = tax_unit("aca_ptc_slcsp", month)
+        if has_input_for_period(sim, "slcsp_age_0", month) or (
+            monthly_quote
+            and has_input_for_period(
+                sim, "slcsp_age_curve_amount_person_uncapped", month
+            )
+        ):
+            coverage_family_benchmark = supplied
+        else:
+            coverage_family_benchmark = where(
+                coverage_family_benchmark > 0, coverage_family_benchmark, supplied
+            )
+    other_benchmark = benchmark_premium(tax_unit, month, parameters, ~member, enrolled)
+    total = coverage_family_benchmark + other_benchmark
+    return np.divide(
+        coverage_family_benchmark,
+        total,
+        out=np.zeros_like(total),
+        where=total > 0,
+    )
+
+
 def coverage_family_selected_plan_premium(
     tax_unit,
     period,
@@ -66,7 +103,7 @@ def coverage_family_selected_plan_premium(
         pays_marketplace_premium = tax_unit.any(person("pays_aca_premium", period))
         fallback_mask = takes_up & pays_marketplace_premium
         monthly_premiums = [
-            tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
+            max_(0, tax_unit("monthly_selected_marketplace_plan_premium_proxy", month))
             if is_supplied
             else where(
                 fallback_mask,
@@ -80,9 +117,10 @@ def coverage_family_selected_plan_premium(
         premium = (
             tax_unit("selected_marketplace_plan_premium_proxy", period)
             if annual_supplied
-            else sum(monthly_premiums)
+            else np.sum(monthly_premiums, axis=0)
         )
 
+    premium = max_(0, premium)
     # A premium supplied without enrollment: the supplied premium shows
     # that someone enrolled, so when the model finds no enrollee it is
     # the tax family's.
@@ -104,7 +142,8 @@ def coverage_family_selected_plan_premium(
             tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
             for month in months
         ]
-    annual_proxy = sum(monthly_premiums)
+    monthly_premiums = max_(0, np.stack(monthly_premiums))
+    annual_proxy = monthly_premiums.sum(axis=0)
     allocated_share = 0
     allocated_months = {}
     for month, monthly_premium in zip(months, monthly_premiums):
@@ -124,34 +163,7 @@ def coverage_family_selected_plan_premium(
                     any_enrollee_covered | no_enrollee_found, price, 0
                 )
                 continue
-        # Both benchmarks price Marketplace enrollees, so they split the same
-        # policy; in Vermont aca_ptc_slcsp can count supplied premium payers
-        # instead, as slcsp does. A supplied aca_ptc_slcsp is the tax family's
-        # applicable benchmark. It is compared with the other enrollees'
-        # benchmark only if the age-zero price behind that one is supplied
-        # too. Otherwise the model's own prices give both sides, so that a
-        # supplied price is never set against a default one.
-        coverage_family_benchmark = benchmark_premium(
-            tax_unit, month, parameters, member, enrolled
-        )
-        if has_input_for_period(sim, "aca_ptc_slcsp", month):
-            supplied = tax_unit("aca_ptc_slcsp", month)
-            if has_input_for_period(sim, "slcsp_age_0", month):
-                coverage_family_benchmark = supplied
-            else:
-                coverage_family_benchmark = where(
-                    coverage_family_benchmark > 0, coverage_family_benchmark, supplied
-                )
-        other_benchmark = benchmark_premium(
-            tax_unit, month, parameters, ~member, enrolled
-        )
-        total = coverage_family_benchmark + other_benchmark
-        share = np.divide(
-            coverage_family_benchmark,
-            total,
-            out=np.zeros_like(total),
-            where=total > 0,
-        )
+        share = coverage_family_share(tax_unit, month, parameters, member, enrolled)
         if monthly:
             allocated_months[month] = where(
                 any_enrollee_covered,
@@ -171,12 +183,15 @@ def coverage_family_selected_plan_premium(
 
 class aca_ptc_coverage_family_premium(Variable):
     value_type = float
+    default_value = -1.0
     entity = TaxUnit
     label = "Selected Marketplace plan premium allocated to the coverage family"
     unit = USD
     definition_period = YEAR
     reference = "https://www.law.cornell.edu/cfr/text/26/1.36B-3#d_1"
     documentation = (
+        "Zero is a free policy. A missing input (-1) counts as zero in the "
+        "annual cap. California from 2027 estimates missing prices by month. "
         "The enrollment premiums for the premium tax credit's lesser-of test "
         "(26 CFR 1.36B-3(d)(1)(i)). The model prices one policy per tax unit. "
         "When it also covers enrollees outside the coverage family (someone "

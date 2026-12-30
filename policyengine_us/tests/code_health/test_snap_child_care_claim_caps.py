@@ -3,8 +3,7 @@
 `per_household.yaml` lists the states that allow one claim per household, and
 `per_child.yaml` those that allow one claim per child under six.
 `meets_snap_parent_exception` reads both. If a state were true in both on the
-same date, the household limit would win and the child limit would do nothing,
-with no test failing.
+same date, the household limit would win and the child limit would do nothing.
 
 Checked: on every date in either file, no state is true in both. Both files
 must also list the same states, so a missing state cannot hide from the check.
@@ -72,3 +71,16 @@ def test_no_state_has_both_limits():
     assert any(True in values.values() for values in household.values())
     assert any(True in values.values() for values in child.values())
     assert overlaps(household, child) == []
+
+
+def test_main_caregiver_follows_state_limit():
+    household = state_values(CAPS / "per_household.yaml")
+    child = state_values(CAPS / "per_child.yaml")
+    caregiver = state_values(CAPS / "main_caregiver.yaml")
+    assert set(caregiver) == set(child) == set(household)
+    for state, values in caregiver.items():
+        for date in set(values) | set(household[state]) | set(child[state]):
+            limited = value_on(household[state], date) or value_on(child[state], date)
+            assert value_on(values, date) == (
+                state in {"CA", "IL", "KS", "WA"} and limited
+            ), (state, date)

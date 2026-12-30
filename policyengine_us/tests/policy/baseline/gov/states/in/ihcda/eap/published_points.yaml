@@ -1,0 +1,634 @@
+# The points and electric payments that the manuals for program years 2021 to 2025 publish
+# in Sections 8.3 to 8.7. One point is $25. Program year 2024 ends in September 2024, and
+# period 2024 stands for it.
+
+- name: Case 1, PY2024 points and the $150 electric payment.
+  # PY2024 manual, pages 64 to 67: 8, 6 or 4 points for income, 2 for a single-family home
+  # or a mobile home, 3 for gas, 12 for bulk fuels, 4 for a member at risk.
+  # Household 1: the foster child does not count (Section 3.3), so one adult has $29,000,
+  # within $29,755. $7,250 for three months is above $5,579:
+  # (4 + 2 + 3) x $25 + $150 = $375.
+  # Household 2: an own child of the same age counts. $7,250 is within $7,295 for two:
+  # (6 + 2 + 3) x $25 + $150 = $425.
+  # Household 3: heat is in the rent. $2,500 for three months is within $3,719. Section 4.7
+  # (page 30) uses the matrix as for everyone else: 8 x $25 + $150 = $350.
+  # Household 4: all utilities are in the rent, and $6,250 is above $5,579:
+  # 4 x $25 + $150 = $250, the minimum in Section 8.11 (page 71).
+  # Household 5: Section 1.1 (page 9) bars EAP funds for kerosene: $150 for electricity.
+  # Household 6: no income, a mobile home, propane and an adult aged 62:
+  # (8 + 2 + 12 + 4) x $25 + $150 = $800, the maximum in Section 8.11.
+  # Household 7: $29,800 is above $29,755.
+  period: 2024
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 29_000
+      foster_child:
+        age: 9
+        is_in_foster_care: true
+      adult2:
+        age: 45
+        employment_income: 29_000
+      child:
+        age: 9
+      adult3:
+        age: 45
+        employment_income: 10_000
+        rent: 6_000
+      adult4:
+        age: 45
+        employment_income: 25_000
+        rent: 6_000
+      adult5:
+        age: 45
+        employment_income: 10_000
+      adult6:
+        age: 62
+      adult7:
+        age: 45
+        employment_income: 29_800
+    spm_units:
+      unit1:
+        members: [adult1, foster_child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [adult2, child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit3:
+        members: [adult3]
+        heat_expense_included_in_rent: true
+        pre_subsidy_electricity_expense: 1_000
+      unit4:
+        members: [adult4]
+      unit5:
+        members: [adult5]
+        heating_type: KEROSENE
+        fuel_oil_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit6:
+        members: [adult6]
+        heating_type: PROPANE
+        in_eap_dwelling_type: MOBILE_HOME
+        bottled_gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit7:
+        members: [adult7]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [adult1, foster_child]
+        state_code: IN
+      household2:
+        members: [adult2, child]
+        state_code: IN
+      household3:
+        members: [adult3]
+        state_code: IN
+      household4:
+        members: [adult4]
+        state_code: IN
+        tenant_pays_utilities: false
+      household5:
+        members: [adult5]
+        state_code: IN
+      household6:
+        members: [adult6]
+        state_code: IN
+      household7:
+        members: [adult7]
+        state_code: IN
+  output:
+    in_eap_household_size: [1, 2, 1, 1, 1, 1, 1]
+    in_eap: [375, 425, 350, 250, 150, 800, 0]
+
+- name: Case 2, PY2023 counts kerosene as a bulk fuel.
+  # PY2023 manual, pages 62 to 65: the points and the $150 of PY2024, and kerosene is on the
+  # list of bulk fuels.
+  # Household 1: $6,250 for three months is above $5,217: (4 + 2 + 3) x $25 + $150 = $375.
+  # Household 2: $2,500 is within $3,477: (8 + 2 + 12) x $25 + $150 = $700.
+  # Household 3, an apartment with electric heat: $4,500 is between the two limits:
+  # (6 + 1 + 3) x $25 + $150 = $400.
+  period: 2023
+  input:
+    state_code: [IN, IN, IN]
+    age: [45, 45, 45]
+    employment_income: [25_000, 10_000, 18_000]
+    heating_type: [NATURAL_GAS, KEROSENE, ELECTRICITY]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY, MULTI_UNIT]
+    gas_expense: [1_000, 0, 0]
+    fuel_oil_expense: [0, 1_000, 0]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000]
+  output:
+    in_eap: [375, 700, 400]
+
+- name: Case 3, PY2022 points and the $125 electric payment.
+  # PY2022 manual, pages 59 to 63: 2 points for gas and 11 for bulk fuels.
+  # Household 1: $6,000 for three months is above $5,064: (4 + 2 + 2) x $25 + $125 = $325.
+  # Household 2: no income, propane and an adult aged 62: (8 + 2 + 11 + 4) x $25 + $125 =
+  # $750, the maximum in Section 8.11 (page 65).
+  period: 2022
+  input:
+    state_code: [IN, IN]
+    age: [45, 62]
+    employment_income: [24_000, 0]
+    heating_type: [NATURAL_GAS, PROPANE]
+    gas_expense: [1_000, 0]
+    bottled_gas_expense: [0, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000]
+  output:
+    in_eap: [325, 750]
+
+- name: Case 4, PY2021 points and the $125 electric payment.
+  # PY2021 manual, pages 58 to 61: the points of PY2022.
+  # Household 1: the foster child does not count. $6,000 for three months is above $4,866:
+  # (4 + 2 + 2) x $25 + $125 = $325.
+  # Household 2, kerosene: $2,500 is within $3,243: (8 + 2 + 11) x $25 + $125 = $650.
+  # Household 3, an apartment with gas: $3,750 is between the two limits:
+  # (6 + 1 + 2) x $25 + $125 = $350.
+  period: 2021
+  input:
+    people:
+      adult1:
+        age: 45
+        employment_income: 24_000
+      foster_child:
+        age: 9
+        is_in_foster_care: true
+      adult2:
+        age: 45
+        employment_income: 10_000
+      adult3:
+        age: 45
+        employment_income: 15_000
+    spm_units:
+      unit1:
+        members: [adult1, foster_child]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [adult2]
+        heating_type: KEROSENE
+        fuel_oil_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit3:
+        members: [adult3]
+        heating_type: NATURAL_GAS
+        in_eap_dwelling_type: MULTI_UNIT
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      household1:
+        members: [adult1, foster_child]
+        state_code: IN
+      household2:
+        members: [adult2]
+        state_code: IN
+      household3:
+        members: [adult3]
+        state_code: IN
+  output:
+    in_eap: [325, 650, 350]
+
+- name: Case 5, PY2025 keeps its own points and payments.
+  # PY2025 manual, pages 62 to 65: 6 points for the lowest income, 3 for a single-family
+  # home, 2 for a mobile home, 6 for bulk fuels, 2 for a vulnerable member, and $100, $75 or
+  # $50 for electricity.
+  # Household 1: no income, a mobile home, propane and an adult aged 62:
+  # (6 + 2 + 6 + 2) x $25 + $100 = $500.
+  # Household 2: the same in a single-family home: $525.
+  # Household 3: heat in the rent fixes the income points at 2 (Section 8.3, page 62):
+  # 2 x $25 + $100 = $150.
+  # Household 4, kerosene: $100 for electricity.
+  # Household 5, gas: $7,250 for three months is above $6,044: (2 + 3 + 0) x $25 + $50 =
+  # $175.
+  period: 2025
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    age: [62, 62, 45, 45, 45]
+    employment_income: [0, 0, 10_000, 10_000, 29_000]
+    rent: [0, 0, 6_000, 0, 0]
+    heating_type: [PROPANE, PROPANE, UNSPECIFIED, KEROSENE, NATURAL_GAS]
+    in_eap_dwelling_type: [MOBILE_HOME, SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY]
+    heat_expense_included_in_rent: [false, false, true, false, false]
+    gas_expense: [0, 0, 0, 0, 1_000]
+    fuel_oil_expense: [0, 0, 0, 1_000, 0]
+    bottled_gas_expense: [1_000, 1_000, 0, 0, 0]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000, 1_000, 1_000]
+  output:
+    in_eap: [500, 525, 150, 100, 175]
+
+- name: Case 6, PY2021 gives fuel points when heat is in the rent.
+  # PY2021 manual, pages 59 to 63: Section 8.4 takes the dwelling points away when heat is
+  # in the rent. Section 8.5 has no such line for fuel, and Section 8.11 gives every home at
+  # least 2 fuel points.
+  # Household 1, gas: $2,500 for three months is within $3,243: (8 + 2) x $25 + $125 = $375.
+  # Household 2, propane: (8 + 11) x $25 + $125 = $600.
+  # Household 3: all utilities are in the rent and no fuel is entered. $6,250 is above
+  # $4,866: (4 + 2) x $25 + $125 = $275, the minimum in Section 8.11.
+  # Household 4 pays a gas bill: (8 + 2 + 2) x $25 + $125 = $425.
+  # Household 5 has bills but no fuel entered, so only electricity counts: $125.
+  period: 2021
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    age: [45, 45, 45, 45, 45]
+    employment_income: [10_000, 10_000, 25_000, 10_000, 10_000]
+    rent: [6_000, 6_000, 6_000, 0, 0]
+    tenant_pays_utilities: [true, true, false, true, true]
+    heat_expense_included_in_rent: [true, true, false, false, false]
+    heating_type: [NATURAL_GAS, PROPANE, UNSPECIFIED, NATURAL_GAS, UNSPECIFIED]
+    gas_expense: [0, 0, 0, 1_000, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 0, 1_000, 1_000]
+  output:
+    in_eap: [375, 600, 275, 425, 125]
+
+- name: Case 7, PY2022 gives no fuel points when heat is in the rent.
+  # PY2022 manual, pages 60 to 65: Section 8.5 gives 0 fuel points for heat in the rent.
+  # Household 1, gas: $2,500 for three months is within $3,375: 8 x $25 + $125 = $325.
+  # Household 2, propane: the same, $325.
+  # Household 3: all utilities are in the rent, and $6,250 is above $5,064:
+  # 4 x $25 + $125 = $225, the minimum in Section 8.11.
+  period: 2022
+  input:
+    state_code: [IN, IN, IN]
+    age: [45, 45, 45]
+    employment_income: [10_000, 10_000, 25_000]
+    rent: [6_000, 6_000, 6_000]
+    tenant_pays_utilities: [true, true, false]
+    heat_expense_included_in_rent: [true, true, false]
+    heating_type: [NATURAL_GAS, PROPANE, UNSPECIFIED]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 0]
+  output:
+    in_eap: [325, 325, 225]
+
+- name: Case 8, PY2020 uses the verified vulnerability points only.
+  # The PY2020 plan (Section 2.3, page 8) awards four vulnerability
+  # points from October 1, 2019. Keep the other estimates of case 9.
+  # The mobile home gets (6 + 2 + 6 + 4) x $25 + $100 = $550.
+  # Gas pays (6 + 3) x $25 + $100 = $325, kerosene electricity only.
+  # Rent pays 2 x $25 plus $50 or $100. The apartment gets
+  # (4 + 1) x $25 + $75 = $200 and higher-income gas gets
+  # (2 + 3) x $25 + $50 = $175. These are estimates, not plan bounds.
+  period: 2020
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN, IN]
+    age: [45, 45, 62, 45, 45, 45, 45]
+    employment_income: [10_000, 10_000, 0, 22_000, 10_000, 15_000, 22_000]
+    rent: [0, 0, 0, 6_000, 6_000, 0, 0]
+    tenant_pays_utilities: [true, true, true, false, true, true, true]
+    heat_expense_included_in_rent: [false, false, false, false, true, false, false]
+    heating_type: [NATURAL_GAS, KEROSENE, PROPANE, UNSPECIFIED, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY, MOBILE_HOME, SINGLE_FAMILY, SINGLE_FAMILY, MULTI_UNIT, SINGLE_FAMILY]
+    gas_expense: [1_000, 0, 0, 0, 0, 1_000, 1_000]
+    fuel_oil_expense: [0, 1_000, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 1_000, 0, 0, 0, 0]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000, 0, 1_000, 1_000, 1_000]
+  output:
+    in_eap: [325, 100, 550, 100, 150, 200, 175]
+
+- name: Case 9, PY2019 keeps the PY2025 points and payments.
+  # The households of case 8 a year earlier. The rules before October 1, 2019, have not been
+  # checked, so these amounts are estimates with the PY2025 points of case 5.
+  # State median income for four people is $76,063, so $39,552 for one. For three months the
+  # lowest band ends at $2,966 and the middle one at $4,449. The limit is $23,731 a year.
+  # Household 1, gas: (6 + 3 + 0) x $25 + $100 = $325.
+  # Household 2, kerosene: $100 for electricity.
+  # Household 3: (6 + 2 + 6 + 2) x $25 + $100 = $500.
+  # Household 4: 2 x $25 + $50 = $100.
+  # Household 5: 2 x $25 + $100 = $150.
+  # Household 6: (4 + 1 + 0) x $25 + $75 = $200.
+  # Household 7: (2 + 3 + 0) x $25 + $50 = $175.
+  period: 2019
+  input:
+    state_code: [IN, IN, IN, IN, IN, IN, IN]
+    age: [45, 45, 62, 45, 45, 45, 45]
+    employment_income: [10_000, 10_000, 0, 22_000, 10_000, 15_000, 22_000]
+    rent: [0, 0, 0, 6_000, 6_000, 0, 0]
+    tenant_pays_utilities: [true, true, true, false, true, true, true]
+    heat_expense_included_in_rent: [false, false, false, false, true, false, false]
+    heating_type: [NATURAL_GAS, KEROSENE, PROPANE, UNSPECIFIED, NATURAL_GAS, NATURAL_GAS, NATURAL_GAS]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY, MOBILE_HOME, SINGLE_FAMILY, SINGLE_FAMILY, MULTI_UNIT, SINGLE_FAMILY]
+    gas_expense: [1_000, 0, 0, 0, 0, 1_000, 1_000]
+    fuel_oil_expense: [0, 1_000, 0, 0, 0, 0, 0]
+    bottled_gas_expense: [0, 0, 1_000, 0, 0, 0, 0]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000, 0, 1_000, 1_000, 1_000]
+  output:
+    in_eap: [325, 100, 500, 100, 150, 200, 175]
+
+- name: Case 10, PY2021 roommates share one kerosene award.
+  # $24,000 / 4 = $6,000 is in the two-person middle band.
+  # (6 + 2 + 11) x $25 + $125 = $600, paid once.
+  period: 2021
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 12_000
+      b:
+        age: 41
+        employment_income: 12_000
+        in_eap_resident_type: MEMBER
+    spm_units:
+      first:
+        members: [a]
+        heating_type: KEROSENE
+        fuel_oil_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      second:
+        members: [b]
+        heating_type: KEROSENE
+        fuel_oil_expense: 500
+        pre_subsidy_electricity_expense: 500
+    households:
+      home:
+        members: [a, b]
+        state_code: IN
+  output:
+    in_eap: [600, 0]
+
+- name: Case 11, PY2023 a roommate, a boarder and an unstated resident in separate homes.
+  # $42,000 exceeds 60% of $60,651. A boarder is excluded, leaving
+  # $12,000 / 4 = $3,000 for the host. (8 + 2 + 12) x $25 + $150 = $700.
+  # For two unstated adults retain the shared $150 electric payment.
+  period: 2023
+  input:
+    people:
+      a:
+        age: 40
+        employment_income: 21_000
+      b:
+        age: 41
+        employment_income: 21_000
+        in_eap_resident_type: MEMBER
+      c:
+        age: 40
+        employment_income: 12_000
+      d:
+        age: 41
+        employment_income: 12_000
+        in_eap_resident_type: BOARDER
+      e:
+        age: 40
+        employment_income: 21_000
+      f:
+        age: 41
+        employment_income: 21_000
+    spm_units:
+      first:
+        members: [a]
+        heating_type: KEROSENE
+        fuel_oil_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      second:
+        members: [b]
+        heating_type: KEROSENE
+        fuel_oil_expense: 500
+        pre_subsidy_electricity_expense: 500
+      third:
+        members: [c]
+        heating_type: KEROSENE
+        fuel_oil_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      fourth:
+        members: [d]
+        heating_type: KEROSENE
+        fuel_oil_expense: 500
+        pre_subsidy_electricity_expense: 500
+      fifth:
+        members: [e]
+        heating_type: KEROSENE
+        fuel_oil_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      sixth:
+        members: [f]
+        heating_type: KEROSENE
+        fuel_oil_expense: 500
+        pre_subsidy_electricity_expense: 500
+    households:
+      roommates:
+        members: [a, b]
+        state_code: IN
+      boarding:
+        members: [c, d]
+        state_code: IN
+      unstated:
+        members: [e, f]
+        state_code: IN
+  output:
+    in_eap: [0, 0, 700, 0, 150, 0]
+
+- name: Case 12, PY2023 recent wages affect only the reporting household.
+  # $9,000 x 4 = $36,000 exceeds the single-person ceiling for either fuel.
+  # The other home earns $12,000 / 4 = $3,000 per quarter.
+  # (8 + 2 + 12) x $25 + $150 = $700.
+  period: 2023
+  input:
+    state_code: [IN, IN, IN]
+    age: [40, 40, 40]
+    employment_income: [12_000, 12_000, 12_000]
+    in_eap_income_last_three_months: [9_000, 9_000, -1]
+    heating_type: [KEROSENE, NATURAL_GAS, KEROSENE]
+    heating_expense: [1_000, 1_000, 1_000]
+    pre_subsidy_electricity_expense: [500, 500, 500]
+  output:
+    in_eap: [0, 0, 700]
+
+- name: Case 13, PY2021 three months at $2,000 each put gas in the highest band.
+  # $6,000 exceeds $4,866. (4 + 2 + 2) x $25 + $125 = $325.
+  period: 2021
+  input:
+    state_code: IN
+    age: 40
+    employment_income: 12_000
+    in_eap_income_last_three_months: 6_000
+    heating_type: NATURAL_GAS
+    gas_expense: 1_000
+    pre_subsidy_electricity_expense: 500
+  output:
+    in_eap: 325
+
+- name: Case 14, PY2023 a live-in caregiver receives waiver pay.
+  # Section 3.2 counts $24,000 - $12,000 = $12,000.
+  # (8 + 2 + 3 + 4) x $25 + $150 = $575 for the residence.
+  period: 2023
+  input:
+    people:
+      recipient:
+        age: 60
+        employment_income: 12_000
+      carer:
+        age: 41
+        in_eap_resident_type: MEMBER
+        employment_income: 12_000
+        qualified_medicaid_waiver_payments: 12_000
+    spm_units:
+      first:
+        members: [recipient]
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      second:
+        members: [carer]
+        heating_type: NATURAL_GAS
+        gas_expense: 500
+        pre_subsidy_electricity_expense: 500
+    households:
+      home:
+        members: [recipient, carer]
+        state_code: IN
+  output:
+    in_eap_income: [12_000, 12_000]
+    in_eap: [575, 0]
+
+- name: Case 15, PY2021 heat included in rent at the minimum rent.
+  # At $12 / 12 = $1 monthly, (8 + 11) x $25 + $125 = $600
+  # for kerosene and (8 + 2) x $25 + $125 = $375 for the minimum.
+  # Below $12 only the separate electric bill qualifies.
+  period: 2021
+  input:
+    state_code: [IN, IN, IN, IN]
+    age: [40, 40, 40, 40]
+    rent: [12, 12, 12, 11]
+    heating_type: [KEROSENE, SOLAR, UNSPECIFIED, KEROSENE]
+    heat_expense_included_in_rent: [true, true, true, true]
+    pre_subsidy_electricity_expense: [500, 500, 500, 500]
+  output:
+    in_eap: [600, 375, 375, 125]
+
+- name: Case 16, PY2022 kerosene earns points only when billed separately.
+  # (8 + 2 + 11) x $25 + $125 = $650. Rent gives 8 x $25 + $125 = $325.
+  period: 2022
+  input:
+    state_code: [IN, IN]
+    age: [40, 40]
+    rent: [0, 12]
+    heating_type: [KEROSENE, KEROSENE]
+    heat_expense_included_in_rent: [false, true]
+    fuel_oil_expense: [500, 0]
+    pre_subsidy_electricity_expense: [500, 500]
+  output:
+    in_eap: [650, 325]
+
+- name: Case 17, PY2023 kerosene at the inclusive one-person annual limit.
+  # Section 8.3 annual column, $53,515 x 0.52 truncated to $27,827.
+  # (4 + 2 + 12) x $25 + $150 = $600 through the last eligible cent.
+  period: 2023
+  input:
+    state_code: [IN, IN, IN, IN, IN]
+    age: [40, 40, 40, 40, 40]
+    immigration_status: [CITIZEN, CITIZEN, CITIZEN, CITIZEN, CITIZEN]
+    employment_income: [27_826.99, 27_827, 27_827.01, 27_828, 27_828.01]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY, SINGLE_FAMILY]
+    heating_type: [KEROSENE, KEROSENE, KEROSENE, KEROSENE, KEROSENE]
+    fuel_oil_expense: [1_000, 1_000, 1_000, 1_000, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000, 1_000, 1_000, 1_000]
+  output:
+    in_eap_eligible: [true, true, false, false, false]
+    in_eap: [600, 600, 0, 0, 0]
+
+- name: Case 18, PY2023 only the first kerosene home reports three months of income.
+  # Section 6 annualizes $6,956.75 x 4 = $27,827. The second keeps its wages.
+  period: 2023
+  input:
+    state_code: [IN, IN]
+    age: [40, 40]
+    immigration_status: [CITIZEN, CITIZEN]
+    employment_income: [27_828, 27_828]
+    in_eap_income_last_three_months: [6_956.75, -1]
+    in_eap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY]
+    heating_type: [KEROSENE, KEROSENE]
+    fuel_oil_expense: [1_000, 1_000]
+    pre_subsidy_electricity_expense: [1_000, 1_000]
+  output:
+    in_eap_income: [27_827, 27_828]
+    in_eap_eligible: [true, false]
+    in_eap: [600, 0]
+
+- name: Case 19, PY2023 natural gas at the inclusive three-person annual limit.
+  # Section 8.3 annual column, $53,515 x 0.84 truncated to $44,952.
+  # (4 + 2 + 3) x $25 + $150 = $375 at or below the limit.
+  period: 2023
+  input:
+    people:
+      parent1: {age: 40, immigration_status: CITIZEN, employment_income: 44_951.99}
+      younger1: {age: 8, immigration_status: CITIZEN}
+      older1: {age: 10, immigration_status: CITIZEN}
+      parent2: {age: 40, immigration_status: CITIZEN, employment_income: 44_952}
+      younger2: {age: 8, immigration_status: CITIZEN}
+      older2: {age: 10, immigration_status: CITIZEN}
+      parent3: {age: 40, immigration_status: CITIZEN, employment_income: 44_952.01}
+      younger3: {age: 8, immigration_status: CITIZEN}
+      older3: {age: 10, immigration_status: CITIZEN}
+      parent4: {age: 40, immigration_status: CITIZEN, employment_income: 44_953}
+      younger4: {age: 8, immigration_status: CITIZEN}
+      older4: {age: 10, immigration_status: CITIZEN}
+    spm_units:
+      unit1:
+        members: [parent1, younger1, older1]
+        in_eap_dwelling_type: SINGLE_FAMILY
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit2:
+        members: [parent2, younger2, older2]
+        in_eap_dwelling_type: SINGLE_FAMILY
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit3:
+        members: [parent3, younger3, older3]
+        in_eap_dwelling_type: SINGLE_FAMILY
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+      unit4:
+        members: [parent4, younger4, older4]
+        in_eap_dwelling_type: SINGLE_FAMILY
+        heating_type: NATURAL_GAS
+        gas_expense: 1_000
+        pre_subsidy_electricity_expense: 1_000
+    households:
+      home1: {members: [parent1, younger1, older1], state_code: IN}
+      home2: {members: [parent2, younger2, older2], state_code: IN}
+      home3: {members: [parent3, younger3, older3], state_code: IN}
+      home4: {members: [parent4, younger4, older4], state_code: IN}
+  output:
+    in_eap_eligible: [true, true, false, false]
+    in_eap: [375, 375, 0, 0]
+
+- name: Case 20, PY2022 kerosene above $27,012 receives no award.
+  period: 2022
+  input:
+    state_code: IN
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 27_828
+    in_eap_dwelling_type: SINGLE_FAMILY
+    heating_type: KEROSENE
+    fuel_oil_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_eligible: false
+    in_eap: 0
+
+- name: Case 21, PY2024 kerosene below $29,755 qualifies only for electricity.
+  period: 2024
+  input:
+    state_code: IN
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 27_828
+    in_eap_dwelling_type: SINGLE_FAMILY
+    heating_type: KEROSENE
+    fuel_oil_expense: 1_000
+    pre_subsidy_electricity_expense: 1_000
+  output:
+    in_eap_eligible: true
+    in_eap: 150
