@@ -36,7 +36,7 @@ class oh_ui(Variable):
     Ohio.
     - The earlier year must be over. A new benefit year begins only "after the
       termination of the individual's last preceding benefit year" (ORC
-      4141.01(R)(1)), which lasts 52 weeks. The model has no claim dates, so
+      4141.01(R)(1)), which lasts 52 weeks. The model lacks the prior start, so
       it assumes this. Work done during that year counts toward the test, but
       meeting the test does not end the year early.
     - Which earlier year: the latest one Ohio set up before this claim, however
@@ -164,27 +164,10 @@ class oh_ui(Variable):
     Amounts fixed when a claim is filed. The law sets the minimum average
     weekly wage and the maximum weekly benefits by filing date (ORC
     4141.01(R)(3) and 4141.30(B)(3)). New amounts start on the Sunday of the
-    week that includes January 1. The model uses the parameters in force on
-    January 1 of the simulated year as a proxy for those on the filing date;
-    within-year filing dates are not modeled. The six weeks and the three times
-    do not change by year.
-    - Claims filed December 28, 2025 to December 26, 2026, for weeks in 2027:
-      the model wrongly refuses average weekly wages of $352 to $365. It also
-      uses maximums of $648, $786 and $874 instead of $624, $757 and $842 for
-      no, one or two, and three or more dependents. So the weekly benefit
-      amount can be up to $24, $29 or $32 too high, from average weekly wages
-      of $1,250, $1,516 or $1,686.
-    - Claims filed December 29, 2024 to December 27, 2025, for weeks in 2026:
-      the model wrongly refuses average weekly wages of $339 to $351. It uses
-      the $624, $757 and $842 maximums instead of $600, $728 and $810. So the
-      weekly benefit amount can be too high by up to the same amounts, from
-      average weekly wages of $1,202, $1,458 or $1,622.
-    - In a week with earnings the payment can be too high by more than that. A
-      higher weekly benefit amount also raises the earnings that are
-      disregarded, and it allows a payment for earnings that would otherwise
-      be too high for any.
-    - Describe a claim filed December 28 to 31, 2025 as a 2026 claim, and one
-      filed December 27 to 31, 2026 as a 2027 claim.
+    week that includes January 1. Enter unemployment_insurance_benefit_year_start_day
+    for each year of a claim. Negative values count back from January 1.
+    The start stands in for the filing week, which can differ for a backdated
+    claim. A blank uses January 1. The earliest schedule is December 29, 2024.
 
     Not modeled: alternate and extended base periods, non-monetary eligibility
     (including separation, availability and work search), disqualifications,

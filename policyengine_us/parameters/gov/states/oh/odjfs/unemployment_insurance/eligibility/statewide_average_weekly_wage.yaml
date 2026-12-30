@@ -1,6 +1,8 @@
 description: Ohio sets the statewide average weekly wage at this amount to determine monetary eligibility under the Unemployment Insurance program.
 
 values:
+  # 27.5% of $1,230 is $338.25, requiring a whole-dollar wage of $339.
+  2024-12-29: 1_230
   # The June 2025 twelve-month covered wage total of $362,303,073,000,
   # divided by 5,440,643.25 average monthly employment and then 52, gives
   # $1,280.61, rounded down per ORC 4141.01(R)(3). ODJFS publishes
@@ -22,6 +24,8 @@ metadata:
   period: week
   label: Ohio UI statewide average weekly wage
   reference:
+    - title: Ohio Legislative Service Commission FY 2026-27 ODJFS Greenbook, 2025 qualifying wage
+      href: https://www.lsc.ohio.gov/assets/legislation/136/hb96/en0/files/hb96-jfs-greenbook-as-enacted-136th-general-assembly.pdf#page=26
     - title: Ohio Revised Code 4141.01(R)(3)
       href: https://codes.ohio.gov/ohio-revised-code/section-4141.01
     - title: Ohio Revised Code 4141.30(B)(3)
