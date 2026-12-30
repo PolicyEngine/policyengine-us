@@ -11,8 +11,11 @@ class in_withheld_income_tax(Variable):
     documentation = (
         "The estimate assumes no Indiana tax is withheld from Social Security "
         "or the deductible portions of civil service pensions and military "
-        "retired pay. If any was withheld, enter the person’s total Indiana "
-        "income tax withheld."
+        "retired pay. If any was withheld, enter only the person’s Indiana "
+        "state income tax withheld. Include box 17 of Form W-2 and the state "
+        "portion of withholding requested on Form WH-4P. Leave out county tax "
+        "withheld on wages and taxable pensions (box 19 of Form W-2 and the "
+        "county portion on Form WH-4P) because the model calculates county tax."
     )
     reference = (
         "https://forms.in.gov/download.aspx?id=2464",
