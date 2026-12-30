@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_dependent_allowance import parent_id_links
 
 
 class ri_ui_dependent_allowance(Variable):
@@ -18,9 +19,22 @@ class ri_ui_dependent_allowance(Variable):
         p = ui.dependents
         wba = person("ri_ui_weekly_benefit_amount", period)
         tax_unit = person.tax_unit
-        age = tax_unit.members("age", period.this_year)
-        dependent = tax_unit.members("is_tax_unit_dependent", period)
-        count_in_unit = tax_unit.sum(dependent & (age < p.child_age_limit))
+        # § 28-44-6(b)(1) includes minor children and court-appointed wards.
+        # Keep a possible child when the parent links are inconclusive.
+        person_age = person("age", period.this_year)
+        dependent = person("is_tax_unit_dependent", period)
+        names_filer, names_others = parent_id_links(
+            person, period, count_open_links=True
+        )
+        ward = person("ri_ui_court_appointed_ward", period)
+        minor = person_age < p.child_age_limit
+        own_minor = dependent & minor & (~names_others | ward)
+        # § 28-44-6(b)(2) covers adult children incapable of earning wages.
+        incapable = person("is_permanently_and_totally_disabled", period) & (
+            person("employment_income_before_lsr", period) <= 0
+        )
+        own_adult = dependent & ~minor & names_filer & incapable
+        count_in_unit = tax_unit.sum(own_minor | own_adult)
         # § 28-44-6(b)(1) pays the allowance to an individual to whom benefits
         # are payable, for that individual's own children, and (b)(5) lets
         # only one claimant take each dependent. A person claims when

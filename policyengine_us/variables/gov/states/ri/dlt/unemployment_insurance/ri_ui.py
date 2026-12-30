@@ -189,12 +189,12 @@ class ri_ui(Variable):
     Not modeled: alternate and extended base periods; non-monetary eligibility;
     disqualifications; pension, severance, and workers' compensation offsets;
     Extended Benefits and training extensions; work sharing; lag-day benefits;
-    dependents age 18 or older who cannot work because of incapacity;
-    dependency/custody adjudication, including a dependent who is not the
-    receiving claimant's own child; the § 28-44-7 rounding of partial-week
+    dependency/custody adjudication; the § 28-44-7 rounding of partial-week
     wages up to the next dollar for weeks after June 30, 2029 (whole-dollar
     earnings are unaffected); and the natural-disaster or state-of-emergency
-    waiting-week waiver.
+    waiting-week waiver. Parent IDs and ri_ui_court_appointed_ward identify
+    dependent minor children and wards, while adult children need a parent
+    link, permanent and total disability, and no wages.
 
     Years before 2025: the minimum wage and the lowest weekly amount start in
     2025, the highest weekly amount starts in July 2024, and the rules for
