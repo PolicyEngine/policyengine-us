@@ -1,0 +1,309 @@
+# Form 8880 lines 3-10. Subtract distributions before the $2,000 cap.
+- name: Private employer pension exceeds Roth savings
+  period: 2026
+  input: &private
+    state_code: TX
+    age: 60
+    employment_income: 14_000
+    roth_ira_contributions_desired: 2_000
+    taxable_private_pension_income: 9_000
+  # max(2,000 - 9,000, 0) = 0. No credit against (23,000 - 16,100) * 10% = 690.
+  output: &zero
+    savers_credit_qualified_contributions: 0
+    savers_credit_potential: 0
+    savers_credit: 0
+
+- name: Public employer pension exceeds Roth savings
+  period: 2026
+  input:
+    state_code: TX
+    age: 60
+    employment_income: 14_000
+    roth_ira_contributions_desired: 2_000
+    taxable_public_pension_income: 9_000
+  # 2,000 - 9,000 floors at zero, so all 690 of tax remains.
+  output: *zero
+
+- name: Joint filer's public pension reduces the other spouse's savings
+  period: 2026
+  input:
+    people:
+      retiree: &retiree
+        age: 62
+        taxable_public_pension_income: 24_000
+      worker: &worker
+        age: 61
+        employment_income: 20_000
+        roth_ira_contributions_desired: 2_000
+    tax_units:
+      joint: {members: [retiree, worker]}
+    households:
+      home: {members: [retiree, worker], state_code: TX}
+  # Both columns subtract 24,000. The 1,000 credit against 1,180 tax falls to 0.
+  output: &joint_zero
+    savers_credit_qualified_contributions: [0, 0]
+    savers_credit_potential: 0
+    savers_credit: 0
+
+- name: Joint pension offset in the ten percent credit band
+  period: 2026
+  input:
+    people:
+      retiree: {age: 62, taxable_public_pension_income: 40_000}
+      worker: {age: 61, employment_income: 35_000, roth_ira_contributions_desired: 2_000}
+    tax_units:
+      joint: {members: [retiree, worker]}
+    households:
+      home: {members: [retiree, worker], state_code: TX}
+  # At 75,000 AGI, 10% * max(2,000 - 40,000, 0) = 0 instead of 200.
+  output: *joint_zero
+
+- name: Pension leaves exactly the credit cap
+  period: 2026
+  input: &boundary
+    state_code: TX
+    age: 60
+    employment_income: 20_000
+    roth_ira_contributions_desired: 5_000
+    taxable_private_pension_income: 3_000
+  # 5,000 - 3,000 = 2,000. Half is 1,000, limited to 690 of tax.
+  output: &full
+    savers_credit_qualified_contributions: 2_000
+    savers_credit_potential: 1_000
+    savers_credit: 690
+
+- name: Pension leaves less than the credit cap
+  period: 2026
+  input:
+    <<: *boundary
+    taxable_private_pension_income: 3_100
+  # Half of 5,000 - 3,100 is 950, limited to (23,100 - 16,100) * 10%.
+  output:
+    savers_credit_qualified_contributions: 1_900
+    savers_credit_potential: 950
+    savers_credit: 700
+
+- name: Pension one dollar below savings
+  period: 2026
+  input:
+    <<: *boundary
+    taxable_private_pension_income: 4_999
+  # AGI 24,999 gives 20% * (5,000 - 4,999) = 0.20, below tax.
+  output:
+    savers_credit_qualified_contributions: 1
+    savers_credit_potential: 0.20
+    savers_credit: 0.20
+
+- name: Pension equals savings
+  period: 2026
+  input:
+    <<: *boundary
+    taxable_private_pension_income: 5_000
+  # 5,000 - 5,000 = 0, so 20% gives zero credit.
+  output: *zero
+
+- name: Pension one dollar above savings
+  period: 2026
+  input:
+    <<: *boundary
+    taxable_private_pension_income: 5_001
+  # max(5,000 - 5,001, 0) = 0, so 20% gives zero credit.
+  output: *zero
+
+- name: Military retirement pay is excluded
+  period: 2026
+  input:
+    state_code: TX
+    age: 60
+    employment_income: 14_000
+    roth_ira_contributions_desired: 2_000
+    military_retirement_pay: 9_000
+  # Line 4 excludes military pay. 2,000 * 50% = 1,000, limited to 690.
+  output: *full
+
+- name: All private pension income comes from an outside annuity
+  period: 2026
+  input:
+    <<: *private
+    savers_credit_other_annuity_income: 9_000
+  # 9,000 - 9,000 = 0 on line 4. Half of 2,000 is limited to 690.
+  output: *full
+
+- name: Only the qualified part of a mixed pension counts
+  period: 2026
+  input:
+    <<: *private
+    savers_credit_other_annuity_income: 7_500
+  # 2,000 - (9,000 - 7,500) = 500. Half is 250, below 690.
+  output:
+    savers_credit_qualified_contributions: 500
+    savers_credit_potential: 250
+    savers_credit: 250
+
+- name: Excess annuity exclusion cannot increase savings
+  period: 2026
+  input:
+    <<: *private
+    savers_credit_other_annuity_income: 20_000
+  # max(9,000 - 20,000, 0) = 0. Half of 2,000 is limited to 690.
+  output: *full
+
+- name: Explicit zero annuity exclusion
+  period: 2026
+  input:
+    <<: *private
+    savers_credit_other_annuity_income: 0
+  # 2,000 - (9,000 - 0) floors at zero, leaving no credit.
+  output: *zero
+
+- name: Tax exempt private pension may be a rollover
+  period: 2026
+  input:
+    state_code: TX
+    age: 60
+    employment_income: 23_000
+    roth_ira_contributions_desired: 2_000
+    tax_exempt_private_pension_income: 9_000
+  # No taxable pension. 2,000 * 50% = 1,000, limited to 690.
+  output: *full
+
+- name: Aggregate taxable pension gives no plan source
+  period: 2026
+  input:
+    state_code: TX
+    age: 60
+    employment_income: 14_000
+    roth_ira_contributions_desired: 2_000
+    taxable_pension_income: 9_000
+  # No identified employer distribution. 2,000 * 50% is limited to 690.
+  output: *full
+
+- name: Dependent mother's pension leaves the filer's contributions intact
+  period: 2026
+  input:
+    people:
+      filer:
+        age: 45
+        employment_income: 22_000
+        roth_ira_contributions_desired: 2_000
+        is_tax_unit_dependent: false
+      mother:
+        age: 75
+        taxable_private_pension_income: 4_000
+        is_tax_unit_dependent: true
+    tax_units:
+      unit: {members: [filer, mother]}
+    households:
+      home: {members: [filer, mother], state_code: TX}
+  # Only the filer's 2,000 counts. Half is 1,000, with no tax after the HOH deduction.
+  output:
+    savers_credit_qualified_contributions: [2_000, 0]
+    savers_credit_potential: 1_000
+    savers_credit: 0
+
+- name: Married separate returns keep pensions separate
+  period: 2026
+  input:
+    people:
+      saver: {age: 60, employment_income: 14_000, roth_ira_contributions_desired: 2_000}
+      pensioner: {age: 61, taxable_private_pension_income: 9_000}
+    marital_units:
+      couple: {members: [saver, pensioner]}
+    tax_units:
+      first: {members: [saver], filing_status: SEPARATE}
+      second: {members: [pensioner], filing_status: SEPARATE}
+    households:
+      home: {members: [saver, pensioner], state_code: TX}
+  # 2,000 * 50% = 1,000 for the saver alone. Both incomes are below 16,100.
+  output:
+    savers_credit_qualified_contributions: [2_000, 0]
+    savers_credit_potential: [1_000, 0]
+    savers_credit: [0, 0]
+
+- name: Private pension in 2025
+  period: 2025
+  input: *private
+  # 2,000 - 9,000 floors at zero. No credit against (23,000 - 15,750) * 10% = 725.
+  output: *zero
+
+- name: Single widow with a private survivor pension in 2017
+  period: 2017
+  input:
+    state_code: TX
+    age: 62
+    employment_income: 23_000
+    taxable_private_pension_income: 6_500
+    roth_ira_contributions_desired: 1_500
+  # At 29,500 AGI, 10% * max(1,500 - 6,500, 0) = 0 instead of 150.
+  output: *zero
+
+- name: ABLE savings after retirement plans leave the credit
+  period: 2027
+  input: &able
+    state_code: TX
+    age: 60
+    able_contributions_person: 800
+    taxable_private_pension_income: 9_000
+  # Only ABLE distributions count. 800 * 50% = 400, with no tax at 9,000.
+  output:
+    savers_credit_qualified_contributions: 800
+    savers_credit_potential: 400
+    savers_credit: 0
+
+- name: Pension reduces ABLE savings through 2026
+  period: 2026
+  input: *able
+  # Line 3 includes ABLE savings. max(800 - 9,000, 0) = 0, so no credit.
+  output: *zero
+
+- name: Private pension, joint pension and military pay in separate households
+  period: 2026
+  input:
+    people:
+      single: &single
+        age: 60
+        employment_income: 14_000
+        taxable_private_pension_income: 9_000
+        roth_ira_contributions_desired: 2_000
+      retiree: *retiree
+      worker: *worker
+      veteran: &veteran
+        age: 60
+        employment_income: 14_000
+        military_retirement_pay: 9_000
+        roth_ira_contributions_desired: 2_000
+    tax_units:
+      first: {members: [single]}
+      second: {members: [retiree, worker]}
+      third: {members: [veteran]}
+    households:
+      a: {members: [single], state_code: TX}
+      b: {members: [retiree, worker], state_code: TX}
+      c: {members: [veteran], state_code: TX}
+  # 9,000 and 24,000 each exhaust 2,000. Only the veteran keeps 50% * 2,000, limited to 690.
+  output:
+    savers_credit_qualified_contributions: [0, 0, 0, 2_000]
+    savers_credit_potential: [0, 0, 1_000]
+    savers_credit: [0, 0, 690]
+
+- name: Military pay, joint pension and private pension in reverse order
+  period: 2026
+  input:
+    people:
+      veteran: *veteran
+      retiree: *retiree
+      worker: *worker
+      single: *single
+    tax_units:
+      first: {members: [veteran]}
+      second: {members: [retiree, worker]}
+      third: {members: [single]}
+    households:
+      a: {members: [veteran], state_code: TX}
+      b: {members: [retiree, worker], state_code: TX}
+      c: {members: [single], state_code: TX}
+  # Veteran keeps 2,000 * 50%, limited to 690. Both pensions exceed the other savers' 2,000.
+  output:
+    savers_credit_qualified_contributions: [2_000, 0, 0, 0]
+    savers_credit_potential: [1_000, 0, 0]
+    savers_credit: [690, 0, 0]
