@@ -1,1 +1,0 @@
-Extend Lifeline’s extra $25 a month to eligible homes on non-rural Tribal lands. In Texas, these homes must meet the federal income or program test. Through 2024, ACP and EBB cover the remaining broadband bill, so their payments and reported net income can fall by as much as Lifeline rises, up to $300 a year.
