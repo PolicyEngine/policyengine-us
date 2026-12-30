@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ca.chhs.wdp.eligibility._ca_wdp_annual_spousal_deeming import (
-    ca_wdp_income_tests,
+from policyengine_us.variables.gov.states.ca.chhs.wdp.eligibility.ca_wdp_passed_income_tests import (
+    PASSES_SSI_SSP,
 )
 
 
@@ -52,5 +52,4 @@ class ca_wdp_ssi_ssp_income_eligible(Variable):
     defined_for = StateCode.CA
 
     def formula(person, period, parameters):
-        _, passes_ssi_ssp = ca_wdp_income_tests(person, period, parameters)
-        return passes_ssi_ssp
+        return person("ca_wdp_passed_income_tests", period) >= PASSES_SSI_SSP
