@@ -911,6 +911,7 @@ FEDERAL_GAPS = {
     # aca_magi reads the federal gross income sources itself for a tax family
     # without everybody on the return, so R5 finds what takes it.
     "aca_ptc": "Premium tax credit: state premium help takes ACA MAGI",
+    "aca_ptc_before_filing_gate": "Credit before the return: WA premium help",
     "aca_required_contribution_percentage": "ACA share of income: state premium help",
     "files_return_for_aca_ptc": "Return filed for the credit: state premium help",
     # These take ACA MAGI, or Medicare eligibility through ACA's list of
