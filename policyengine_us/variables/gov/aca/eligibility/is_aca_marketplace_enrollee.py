@@ -1,11 +1,18 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.basic_health_program.is_basic_health_program_eligible import (
+    eligible_for_bhp_except_medicaid,
+)
+from policyengine_us.variables.gov.hhs.chip.is_chip_eligible_child import (
+    eligible_for_child_chip_except_medicaid,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.meets_medicaid_medically_needy_limits import (
     meets_limits,
 )
 
 
 def medicaid_requires_spend_down(person, period, parameters):
-    # State medically needy income and resource limits begin in 2018.
+    # The model's state income and resource limits are dated from 2018.
+    # Earlier years keep their previous treatment.
     if period.start.year < 2018:
         return False
     eligible = person("is_medicaid_eligible", period)
@@ -33,10 +40,17 @@ def medicaid_requires_spend_down(person, period, parameters):
     # spend-down can be minimum essential coverage. Compare the same
     # annual household budget with and without deductible expenses.
     expenses = person("medicaid_medically_needy_medical_expenses", period)
+    # 42 CFR 600.305(a)(3)(i) disregards non-MEC Medicaid for BHP.
+    # Keep the ordinary coverage test, including any Exchange finding,
+    # for these adults and children otherwise eligible for CHIP.
     return (
         needy
         & person("is_medically_needy_for_medicaid", period)
         & ~other_coverage
+        & ~eligible_for_bhp_except_medicaid(person, period, parameters)
+        & ~eligible_for_child_chip_except_medicaid(
+            person, period, parameters, ignore_inferred_enrollment=True
+        )
         & meets_limits(person, period, parameters, expenses)
         & ~meets_limits(person, period, parameters, np.zeros_like(expenses))
     )

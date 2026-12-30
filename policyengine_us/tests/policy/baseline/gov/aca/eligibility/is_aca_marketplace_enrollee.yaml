@@ -366,3 +366,172 @@
   output:
     is_aca_marketplace_enrollee: [true, false]
     aca_ptc: [19_569.06, 0]
+
+- name: Case 10, a spend-down leaves the Basic Health Program bar in place only in participating states.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ny: &pensioner
+        age: 54
+        is_tax_unit_head: true
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        bank_account_assets: 500
+        taxable_private_pension_income: 30_000
+        other_medical_expenses: 27_500
+        is_medicare_eligible: false
+        medicare_enrolled: false
+      mn: *pensioner
+      dc: *pensioner
+      ct: *pensioner
+      younger: {<<: *pensioner, age: 52, other_medical_expenses: 22_000}
+    tax_units: &single_returns
+      a: {members: [ny]}
+      b: {members: [mn]}
+      c: {members: [dc]}
+      d: {members: [ct]}
+      e: {members: [younger]}
+    marital_units: *single_returns
+    households:
+      a: {members: [ny], state_code: NY}
+      b: {members: [mn], state_code: MN}
+      c: {members: [dc], state_code: DC}
+      d: {members: [ct], state_code: CT}
+      e: {members: [younger], state_code: CT}
+  output:
+    # 42 CFR 600.305(a)(3)(i) disregards Medicaid that is not minimum
+    # essential coverage. This repair leaves program eligibility itself alone.
+    is_medicaid_eligible: [true, true, true, true, true]
+    is_basic_health_program_eligible: [false, false, false, false, false]
+    is_aca_marketplace_enrollee: [false, false, false, true, true]
+    # Connecticut benchmarks less $30,000 x 6.17%.
+    aca_ptc: [0, 0, 0, 16_836.20, 15_234.51]
+
+- name: Case 11, the Basic Health Program includes its upper income limit.
+  period: 2026
+  input:
+    # The model uses the 2026 HHS guideline of $15,960. New York
+    # covers through 250% ($39,900) and DC through 200% ($31,920).
+    people:
+      ny_below: {<<: *pensioner, taxable_private_pension_income: 39_899.99, other_medical_expenses: 37_399.99}
+      ny_at: {<<: *pensioner, taxable_private_pension_income: 39_900, other_medical_expenses: 37_400}
+      ny_above: {<<: *pensioner, taxable_private_pension_income: 39_900.01, other_medical_expenses: 37_400.01}
+      dc_below: {<<: *pensioner, taxable_private_pension_income: 31_919.99, other_medical_expenses: 29_419.99}
+      dc_at: {<<: *pensioner, taxable_private_pension_income: 31_920, other_medical_expenses: 29_420}
+      dc_above: {<<: *pensioner, taxable_private_pension_income: 31_920.01, other_medical_expenses: 29_420.01}
+      mn_above: {<<: *pensioner, taxable_private_pension_income: 36_000, other_medical_expenses: 33_500}
+    tax_units: &boundary_returns
+      a: {members: [ny_below]}
+      b: {members: [ny_at]}
+      c: {members: [ny_above]}
+      d: {members: [dc_below]}
+      e: {members: [dc_at]}
+      f: {members: [dc_above]}
+      g: {members: [mn_above]}
+    marital_units: *boundary_returns
+    households:
+      a: {members: [ny_below], state_code: NY}
+      b: {members: [ny_at], state_code: NY}
+      c: {members: [ny_above], state_code: NY}
+      d: {members: [dc_below], state_code: DC}
+      e: {members: [dc_at], state_code: DC}
+      f: {members: [dc_above], state_code: DC}
+      g: {members: [mn_above], state_code: MN}
+  output:
+    is_aca_marketplace_enrollee: [false, false, true, false, false, true, true]
+
+- name: Case 12, a Connecticut child within the CHIP limit does not add a Marketplace premium.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        is_tax_unit_head: true
+        own_children_in_household: 1
+        employment_income: 68_000
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_medicare_eligible: false
+        other_medical_expenses: 50_000
+    tax_units:
+      unit: {members: [parent, child]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+    households:
+      home: {members: [parent, child], state_code: CT}
+  output:
+    is_medicaid_eligible: [false, true]
+    is_chip_eligible_child: [false, false]
+    is_aca_marketplace_enrollee: [true, false]
+    # Parent's benchmark of $11,186.34 less $68,000 x 9.96%.
+    aca_ptc: 4_413.54
+
+- name: Case 13, only months outside family Medicaid count toward the blind parent's credit.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p0: &parent
+        age: 38
+        is_tax_unit_head: true
+        is_blind: true
+        is_medicare_eligible: false
+        employment_income: 36_000
+        other_medical_expenses: 14_000
+        medicaid_transitional_coverage_months: 0
+      c0: &child
+        age: 4
+        is_tax_unit_dependent: true
+        medicaid_transitional_coverage_months: 0
+      p1: {<<: *parent, medicaid_transitional_coverage_months: 1}
+      c1: {<<: *child, medicaid_transitional_coverage_months: 1}
+      p6: {<<: *parent, medicaid_transitional_coverage_months: 6}
+      c6: {<<: *child, medicaid_transitional_coverage_months: 6}
+      p7: {<<: *parent, medicaid_transitional_coverage_months: 7}
+      c7: {<<: *child, medicaid_transitional_coverage_months: 7}
+      p9: {<<: *parent, medicaid_transitional_coverage_months: 9}
+      c9: {<<: *child, medicaid_transitional_coverage_months: 9}
+      p11: {<<: *parent, medicaid_transitional_coverage_months: 11}
+      c11: {<<: *child, medicaid_transitional_coverage_months: 11}
+      p12: {<<: *parent, medicaid_transitional_coverage_months: 12}
+      c12: {<<: *child, medicaid_transitional_coverage_months: 12}
+    tax_units:
+      a: {members: [p0, c0]}
+      b: {members: [p1, c1]}
+      c: {members: [p6, c6]}
+      d: {members: [p7, c7]}
+      e: {members: [p9, c9]}
+      f: {members: [p11, c11]}
+      g: {members: [p12, c12]}
+    marital_units:
+      a: {members: [p0]}
+      b: {members: [c0]}
+      c: {members: [p1]}
+      d: {members: [c1]}
+      e: {members: [p6]}
+      f: {members: [c6]}
+      g: {members: [p7]}
+      h: {members: [c7]}
+      i: {members: [p9]}
+      j: {members: [c9]}
+      k: {members: [p11]}
+      l: {members: [c11]}
+      m: {members: [p12]}
+      n: {members: [c12]}
+    households:
+      a: {members: [p0, c0], state_code: CT}
+      b: {members: [p1, c1], state_code: CT}
+      c: {members: [p6, c6], state_code: CT}
+      d: {members: [p7, c7], state_code: CT}
+      e: {members: [p9, c9], state_code: CT}
+      f: {members: [p11, c11], state_code: CT}
+      g: {members: [p12, c12], state_code: CT}
+  output:
+    # 26 USC 36B(b): ($10,906.4453125 - $36,000 x 5.15%) x uncovered months / 12.
+    aca_ptc_for_marketplace_months: [9_052.45, 8_298.07, 4_526.22, 3_771.85, 2_263.11, 754.37, 0]
