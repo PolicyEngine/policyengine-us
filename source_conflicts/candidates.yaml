@@ -44965,7 +44965,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_premium.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12601
-  state: ruled
+  state: open
   note: Current IDAPA 16.03.18.215 refers to a percentage. The earlier regulatory minimum is absent. Apply
     the statutory formula above the threshold.
 - id: us-nc:medicaid-worker-financial-rules
@@ -45014,7 +45014,7 @@ candidates:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/worker_buy_in/_worker_premium.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12601
-  state: ruled
+  state: open
   note: Retain the monthly agency bands between the statutory endpoints. Project current countable
     income over a year and round the level monthly cap down to cents. Apply the separate indexed AGI
     test to the worker alone. Supply a verified premium for irregular budgets or state subsidies.
