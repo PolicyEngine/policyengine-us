@@ -1,0 +1,201 @@
+- name: Only the uncle who entered false rules out parenthood
+  period: 2026
+  input:
+    people:
+      uncle1: &uncle {age: 32, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, is_parent: false}
+      child1: &child {age: 8, immigration_status_str: CITIZEN, is_tax_unit_dependent: true}
+      uncle2: {<<: *uncle, employment_income_before_lsr: 4900}
+      child2: *child
+      uncle3: {<<: *uncle, employment_income_before_lsr: 18000}
+      child3: *child
+      parent: {age: 32, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, employment_income_before_lsr: 4900}
+      child4: *child
+    tax_units: &returns
+      a: {members: [uncle1, child1]}
+      b: {members: [uncle2, child2]}
+      c: {members: [uncle3, child3]}
+      d: {members: [parent, child4]}
+    spm_units: *returns
+    households:
+      a: &allen {members: [uncle1, child1], state_code: KS, county: ALLEN_COUNTY_KS}
+      b: {<<: *allen, members: [uncle2, child2]}
+      c: {<<: *allen, members: [uncle3, child3]}
+      d: {<<: *allen, members: [parent, child4]}
+  output:
+    ks_tanf_nonmember_without_status: [true, false, true, false, true, false, false, false]
+    # Table II for one pays 12 x $168. Only the parent's wages count.
+    ks_tanf: [2016, 2016, 2016, 0]
+
+- name: A grandmother can claim both generations or file separately
+  period: 2026
+  input:
+    people:
+      g1: &grandma {age: 55, person_id: 1, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true}
+      m1: &daughter {age: 25, person_id: 2, parent_1_id: 1, immigration_status_str: CITIZEN, is_tax_unit_dependent: true}
+      c1: &linked {<<: *child, person_id: 3, parent_1_id: 2}
+      g2: &paid {<<: *grandma, employment_income_before_lsr: 4800}
+      m2: *daughter
+      c2: *linked
+      g3: &high {<<: *grandma, employment_income_before_lsr: 30000}
+      m3: *daughter
+      c3: *linked
+      g4: *grandma
+      m4: &mother {<<: *daughter, is_tax_unit_dependent: false, is_tax_unit_head: true}
+      c4: *linked
+      g5: *paid
+      m5: *mother
+      c5: *linked
+      g6: *high
+      m6: *mother
+      c6: *linked
+      g7: *paid
+      m7: {<<: *daughter, parent_1_id: 0}
+      c7: *linked
+      plain: {age: 32, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, person_id: 0, parent_1_id: 0, parent_2_id: 0, is_unmarried_partner_of_household_head: false, employment_income_before_lsr: 4900}
+      small: *child
+    tax_units:
+      a: {members: [g1, m1, c1]}
+      b: {members: [g2, m2, c2]}
+      c: {members: [g3, m3, c3]}
+      d: {members: [m4, c4]}
+      e: {members: [m5, c5]}
+      f: {members: [m6, c6]}
+      g: {members: [g7, m7, c7]}
+      h: {members: [plain, small]}
+      separate4: {members: [g4]}
+      separate5: {members: [g5]}
+      separate6: {members: [g6]}
+    spm_units:
+      a: {members: [g1, m1, c1]}
+      b: {members: [g2, m2, c2]}
+      c: {members: [g3, m3, c3]}
+      d: {members: [g4, m4, c4]}
+      e: {members: [g5, m5, c5]}
+      f: {members: [g6, m6, c6]}
+      g: {members: [g7, m7, c7]}
+      h: {members: [plain, small]}
+    households:
+      a: {<<: *allen, members: [g1, m1, c1]}
+      b: {<<: *allen, members: [g2, m2, c2]}
+      c: {<<: *allen, members: [g3, m3, c3]}
+      d: {<<: *allen, members: [g4, m4, c4]}
+      e: {<<: *allen, members: [g5, m5, c5]}
+      f: {<<: *allen, members: [g6, m6, c6]}
+      g: {<<: *allen, members: [g7, m7, c7]}
+      h: {<<: *allen, members: [plain, small]}
+  output:
+    # 12 x $263 for two. Without the second link, keep member deductions.
+    ks_tanf: [3156, 3156, 3156, 3156, 3156, 3156, 3144, 0]
+
+- name: A shared parent identifies the mother's brother even with savings
+  period: 2026
+  input:
+    people:
+      m1: &sister {<<: *mother, parent_1_id: 9}
+      c1: *linked
+      b1: &brother {age: 32, person_id: 1, parent_2_id: 9, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, employment_income_before_lsr: 4800}
+      m2: {<<: *mother, parent_1_id: 0, person_id: 0}
+      c2: *child
+      b2: {<<: *brother, person_id: 0, parent_2_id: 0, employment_income_before_lsr: 0, bank_account_assets: 3500}
+      m3: *sister
+      c3: *linked
+      b3: {<<: *brother, employment_income_before_lsr: 0, bank_account_assets: 3500}
+    tax_units: &split
+      a: {members: [m1, c1]}
+      b: {members: [m2, c2]}
+      c: {members: [m3, c3]}
+      first: {members: [b1]}
+      second: {members: [b2]}
+      third: {members: [b3]}
+    spm_units: &units
+      a: {members: [m1, c1, b1]}
+      b: {members: [m2, c2, b2]}
+      c: {members: [m3, c3, b3]}
+    households: &homes
+      a: {<<: *allen, members: [m1, c1, b1]}
+      b: {<<: *allen, members: [m2, c2, b2]}
+      c: {<<: *allen, members: [m3, c3, b3]}
+  output:
+    # Only the unidentified adult's $3,500 exceeds the $3,000 limit.
+    ks_tanf: [3156, 0, 3156]
+
+- name: A partner on another return contributes full wages in either direction
+  period: 2026
+  input:
+    people:
+      m1: &head {<<: *mother, parent_1_id: 0, is_household_head: true}
+      c1: *linked
+      b1: &partner {age: 32, person_id: 1, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, is_unmarried_partner_of_household_head: true}
+      m2: *head
+      c2: *linked
+      b2: {<<: *partner, employment_income_before_lsr: 1200}
+      m3: *head
+      c3: *linked
+      b3: {<<: *partner, employment_income_before_lsr: 4800}
+    tax_units: *split
+    spm_units: *units
+    households: *homes
+  output:
+    # 12 x max(0, $263 less $0, $100 or $400).
+    ks_tanf: [3156, 1956, 0]
+
+- name: The head can be the partner and a joint spouse cannot opt out
+  period: 2026
+  input:
+    people:
+      mother: {<<: *mother, parent_1_id: 0, is_unmarried_partner_of_household_head: true}
+      child: *linked
+      head: {<<: *partner, is_unmarried_partner_of_household_head: false, is_household_head: true, employment_income_before_lsr: 1200}
+      wife: *head
+      minor: *linked
+      husband: {age: 32, person_id: 1, immigration_status_str: UNDOCUMENTED, is_tax_unit_spouse: true, is_parent: false, employment_income_before_lsr: 4800}
+    tax_units:
+      a: {members: [mother, child]}
+      separate: {members: [head]}
+      b: {members: [wife, minor, husband], filing_status: JOINT}
+    spm_units:
+      a: {members: [mother, child, head]}
+      b: {members: [wife, minor, husband]}
+    households:
+      a: {<<: *allen, members: [mother, child, head]}
+      b: {<<: *allen, members: [wife, minor, husband]}
+  output:
+    ks_tanf: [1956, 0]
+
+- name: A grandmother before federal filing status is modeled
+  period: 2012-01
+  input:
+    people:
+      grandmother: {age: {2012: 55}, person_id: {2012: 1}, immigration_status_str: {2012: UNDOCUMENTED}, is_tax_unit_head: {2012: true}, ssi: {2012-01: 0}}
+      daughter: {age: {2012: 25}, person_id: {2012: 2}, parent_1_id: {2012: 1}, immigration_status_str: {2012: CITIZEN}, is_tax_unit_dependent: {2012: true}, ssi: {2012-01: 0}}
+      child: {age: {2012: 8}, person_id: {2012: 3}, parent_1_id: {2012: 2}, immigration_status_str: {2012: CITIZEN}, is_tax_unit_dependent: {2012: true}, ssi: {2012-01: 0}}
+    tax_units:
+      a: {members: [grandmother, daughter, child]}
+    spm_units:
+      a: {members: [grandmother, daughter, child], childcare_expenses: {2012: 0}}
+    households:
+      a: {members: [grandmother, daughter, child], state_code: {2012: KS}, county: {2012: ALLEN_COUNTY_KS}}
+  output:
+    # January 2012, Appendix F-5 Table II, Group I for two less $0 = $263.
+    ks_tanf_monthly_assistance_unit_size: 2
+    ks_tanf: 263
+
+- name: One partner entry does not identify adults in other homes and losses cannot hide wages
+  period: 2026
+  input:
+    people:
+      m1: *head
+      c1: *linked
+      b1: {<<: *partner, employment_income_before_lsr: 4800}
+      m2: *head
+      c2: *linked
+      b2: &unknown {age: 32, person_id: 1, immigration_status_str: UNDOCUMENTED, is_tax_unit_head: true, employment_income_before_lsr: 4800}
+      m3: *head
+      c3: *linked
+      b3: {<<: *unknown, self_employment_income_before_lsr: -4800}
+    tax_units: *split
+    spm_units: *units
+    households: *homes
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, false, true, false, false, false, false, false, false]
+    ks_tanf_nonmember_without_status: [false, false, false, false, false, false, false, false, false]

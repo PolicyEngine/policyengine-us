@@ -587,7 +587,7 @@
     ks_tanf_excluded_for_immigration_status: [false, false, true, false, false, true, false, false, true]
     ks_tanf: [3156, 1956, 3156]
 
-- name: The mother’s brother files separately and retains the member deductions
+- name: The mother’s brother files separately and keeps member deductions when paid
   period: 2026
   input:
     people:
@@ -646,7 +646,9 @@
       family3: {members: [parent3, adult3, child23], state_code: KS, county: ALLEN_COUNTY_KS}
   output:
     ks_tanf_excluded_for_immigration_status: [false, false, false, false, false, false, false, false, false]
-    ks_tanf: [4632, 3144, 0]
+    # KEESM 4113 leaves the unpaid adult out. Table II pays 12 x $263.
+    # Without relationship entries, keep member deductions for the paid adults.
+    ks_tanf: [3156, 3144, 0]
 
 - name: An unmarried father on another return needs a parent entry
   period: 2026
@@ -804,7 +806,7 @@
     ks_tanf_excluded_for_immigration_status: [true, false, false, false, false, false]
     ks_tanf: [0, 3144]
 
-- name: An ID naming a parent outside the home keeps the uncle in the grant
+- name: An ID naming a parent outside the home leaves the uncle and his pay out
   period: 2026
   input:
     people:
@@ -840,7 +842,8 @@
       family2: {members: [uncle2, child12], state_code: KS, county: ALLEN_COUNTY_KS}
   output:
     ks_tanf_excluded_for_immigration_status: [true, false, false, false]
-    ks_tanf: [0, 2220]
+    # KEESM 6510 leaves the uncle's wages out. Table II pays 12 x $168.
+    ks_tanf: [0, 2016]
 
 - name: The child age limit is 18 or 19 in secondary school
   period: 2026
@@ -947,4 +950,6 @@
       family6: {members: [parent6, child16, child26], state_code: KS, county: ALLEN_COUNTY_KS}
   output:
     ks_tanf_excluded_for_immigration_status: [false, false, true, false, false, false, false, false, false, false, false, true, false, false, false, false, false, false]
-    ks_tanf: [3156, 4632, 4632, 3156, 4632, 4632]
+    # KEESM 4113 leaves both minors and unpaid adults without status
+    # outside the size. Table II for two pays 12 x $263 in every case.
+    ks_tanf: [3156, 3156, 3156, 3156, 3156, 3156]
