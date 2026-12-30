@@ -73,7 +73,10 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         own_deductions = add_with_amounts(person, period, deduction_variables, own)
         is_dependent = person("is_tax_unit_dependent", period)
         dependent_income = is_dependent * (
-            own["dependent_gross_income"] - own_deductions
+            # Schedule E stays net for this credit (MCA 15-30-2337).
+            own["dependent_gross_income"]
+            - person("dependent_gross_income_expense_add_back", period)
+            - own_deductions
         )
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people
