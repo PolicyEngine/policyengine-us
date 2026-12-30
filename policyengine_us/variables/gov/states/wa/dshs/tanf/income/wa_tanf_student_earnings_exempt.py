@@ -65,18 +65,24 @@ def _is_unit_caretaker(person, period):
 
 
 def _is_minor_for_pupil_wages(person, period, parameters):
-    """Keep the yearly child test and include the month of the 18th birthday."""
+    """Use the age on the first day when the 18th birthday is known."""
     year = period.this_year
     minor = person("is_child", year)
     if period.start < instant("2010-07-01"):
         return minor
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     # DSHS Income - Special Types uses age on the first day of the month.
+    birthday_on_first = (
+        person("social_security_birth_month", year) == period.start.month
+    ) & (person("social_security_birth_day", year) == 1)
     return minor | (
         (person("age", year) == p.non_student)
         & (
             (person("age_in_month", period) < p.non_student)
-            | (person("age_in_month", period.last_month) < p.non_student)
+            | (
+                ~birthday_on_first
+                & (person("age_in_month", period.last_month) < p.non_student)
+            )
         )
     )
 
@@ -186,7 +192,9 @@ class wa_tanf_student_earnings_exempt(Variable):
     entity = Person
     label = "Washington TANF student earnings exemption"
     documentation = (
-        "A pupil's wages stay out through the month of the 18th birthday. "
+        "A pupil's wages stay out through the month of the 18th birthday unless "
+        "social_security_birth_month and social_security_birth_day show a "
+        "birthday on the first. "
         "Enter monthly_age for that month and the month before to show it. "
         "The wages of a student of 19 or 20 stay out next to a younger sibling. "
         "They count when a child in the family could be the student's own: one who "
