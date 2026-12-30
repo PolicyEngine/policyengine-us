@@ -19,13 +19,8 @@ class medicaid_cost(Variable):
         category = person("medicaid_category", period)
         ecf = category == category.possible_values.TN_ECF_CHOICES_WORKING_DISABLED
         if ecf.any():
-            # The monthly coverage test already checks ECF service receipt
-            # and honors reported gaps and changes to another category.
-            # An annual-only model has only verified service months for ECF.
-            variables = person.simulation.tax_benefit_system.variables
-            if "medicaid_covered_in_month_if_enrolled" in variables:
-                months = person("medicaid_coverage_months_if_enrolled", period)
-            else:
-                months = person("tn_ecf_choices_worker_eligible_months", period)
-            share = where(ecf, months / MONTHS_IN_YEAR, share)
+            # A verified service month cannot reinstate a gap in coverage.
+            # The standalone annual model has a full-year share here.
+            months = person("tn_ecf_choices_worker_eligible_months", period)
+            share = where(ecf, min_(share, months / MONTHS_IN_YEAR), share)
         return person("medicaid_cost_if_enrolled", period) * share
