@@ -1,11 +1,6 @@
-# Historical baseline for New Mexico's residential care supplement.
-# These cases preserve the model's $100 x 12 = $1,200 annual payment.
-# The 2011 SSA profile and current 8.106.500.10 NMAC do not establish
-# the July 2004 start date or verify each of the 2017-2019 rates.
-# https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/nm.html
-# https://srca.nm.gov/parts/title08/08.106.0500.html
-# Follow up with New Mexico rules in force for each year. The federal
-# tables in POMS SI 01415.049-.051 omit New Mexico.
+# NMAC 8.106.500.10(C)(2) specifies $100 per month, subject to funding.
+# The archived regulation dates this provision to July 2004.
+# https://web.archive.org/web/20220803174317id_/https://www.srca.nm.gov/parts/title08/08.106.0500.html
 
 - name: 2017 New Mexico SSI state supplement is $1,200/year.
   period: 2017
@@ -60,3 +55,96 @@
     people:
       person1:
         nm_ssi_state_supplement: 1_200
+
+- name: New Mexico 2020 adult in licensed care.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 70
+    is_in_adult_residential_care: true
+  output:
+    # SSI receipt, age and licensed placement determine the flat payment.
+    ssi: 783
+    nm_ssi_state_supplement_eligible: true
+    nm_ssi_state_supplement: 100
+
+- name: New Mexico 2021 resident without SSI.
+  period: 2021-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 40
+    is_in_adult_residential_care: true
+  output:
+    # SSI receipt, age and licensed placement determine the flat payment.
+    ssi: 0
+    nm_ssi_state_supplement_eligible: false
+    nm_ssi_state_supplement: 0
+
+- name: New Mexico 2022 SSI recipient living independently.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 70
+  output:
+    # SSI receipt, age and licensed placement determine the flat payment.
+    ssi: 841
+    nm_ssi_state_supplement_eligible: false
+    nm_ssi_state_supplement: 0
+
+- name: New Mexico 2023 disabled child in care.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 17
+    is_in_adult_residential_care: true
+    meets_ssi_disability_criteria: true
+  output:
+    # SSI receipt, age and licensed placement determine the flat payment.
+    ssi: 914
+    nm_ssi_state_supplement_eligible: false
+    nm_ssi_state_supplement: 0
+
+- name: New Mexico 2024 disabled resident at age 18.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 18
+    is_in_adult_residential_care: true
+    meets_ssi_disability_criteria: true
+  output:
+    # SSI receipt, age and licensed placement determine the flat payment.
+    ssi: 943
+    nm_ssi_state_supplement_eligible: true
+    nm_ssi_state_supplement: 100
+
+- name: New Mexico 2025 resident receiving partial SSI.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 70
+    is_in_adult_residential_care: true
+    social_security_retirement: {2025: 6_000}
+  output:
+    # SSI receipt, age and licensed placement determine the flat payment.
+    ssi: 487
+    nm_ssi_state_supplement_eligible: true
+    nm_ssi_state_supplement: 100
+
+- name: New Mexico 2026 adult in licensed care.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: NM
+    age: 70
+    is_in_adult_residential_care: true
+  output:
+    # SSI receipt, age and licensed placement determine the flat payment.
+    ssi: 994
+    nm_ssi_state_supplement_eligible: true
+    nm_ssi_state_supplement: 100

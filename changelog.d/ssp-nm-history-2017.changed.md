@@ -1,1 +1,1 @@
-Test New Mexico's residential care supplement for both spouses in 2021.
+Document and test New Mexico's residential SSI payment rules since 2017.
