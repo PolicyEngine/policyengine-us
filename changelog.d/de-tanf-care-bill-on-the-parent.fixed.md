@@ -1,0 +1,1 @@
+Delaware cash aid now deducts a care bill entered on the parent even when a grown child or a child on SSI is outside the assistance unit. A parent earning $500 a month with a seven-year-old and a $175 monthly care bill gets $3,402 for 2026 instead of $0. If the care is for a child on SSI, enter the bill on that child or the family may receive up to $3,402 too much.
