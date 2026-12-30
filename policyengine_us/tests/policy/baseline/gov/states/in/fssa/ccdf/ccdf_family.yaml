@@ -306,10 +306,10 @@
   input:
     people:
       mother: &earner {<<: *mother, person_id: 11, employment_income: 14_400, own_children_in_household: 1}
-      child: {<<: &toddler {<<: *infant, age: 1, person_id: 12, parent_1_id: 11}, parent_2_id: 99}
+      child: {<<: *infant, age: 1, person_id: 12, parent_1_id: 11, parent_2_id: 99}
       adult: &dependent {age: 52, person_id: 13, is_tax_unit_dependent: true, own_children_in_household: 1}
       other_mother: {<<: *earner, person_id: 21}
-      other_child: {<<: *toddler, person_id: 22, parent_1_id: 21, parent_2_id: 23}
+      other_child: {<<: *infant, age: 1, person_id: 22, parent_1_id: 21, parent_2_id: 23}
       father: {<<: *dependent, person_id: 23}
     marital_units:
       mother: &single_mother {members: [mother]}
@@ -334,7 +334,10 @@
   period: 2024
   absolute_error_margin: 0.01
   input: &grandmother_home
-    people: &unlinked {mother: *earner, child: *toddler, adult: *dependent}
+    people: &unlinked
+      mother: *earner
+      child: {<<: *infant, age: 1, person_id: 12, parent_1_id: 11}
+      adult: *dependent
     marital_units: {mother: *single_mother, child: *single_child, adult: *single_adult}
     tax_units: {family: *return}
     spm_units: {family: *bill}
