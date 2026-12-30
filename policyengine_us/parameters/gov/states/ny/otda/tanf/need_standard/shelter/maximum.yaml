@@ -14,14 +14,8 @@ metadata:
       href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-352.3
 
 # NYC shelter allowance with children, 18 NYCRR 352.3(a) Schedule SA-2.
-# Values reflect the New York City schedule, the most populous local agency
-# district and the cross-state research convention used by CBPP and the
-# Urban Welfare Rules Database. This implementation uses the NYC schedule
-# as the model default since:
-#   (1) NYC accounts for the majority of New York's TANF caseload
-#   (2) CBPP and Urban WRD report the NYC figure as the NY benchmark
-# County-specific shelter allowances ($259-$447 range outside NYC) can be
-# layered on as a future enhancement when county data is available.
+# New York City's amounts also apply when no county is entered and serve
+# as the benchmark for comparisons between states.
 # Effective date reflects the latest confirmed amendment to the NYC
 # schedule; historical values pre-2003 may have been lower and would
 # need to be added separately to support pre-2003 microsimulation.
