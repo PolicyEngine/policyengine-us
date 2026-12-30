@@ -24,6 +24,10 @@ class or_wfhdc_qualifying_individual(Variable):
         # either spouse can be the other's qualifying individual.
         age = person("age", period)
         disabled = person("is_disabled", period)
+        # Schedule OR-WFHDC, "Disability": incapable of self-care is the test.
+        # is_disabled alone keeps counting, because a blank can't tell.
+        if period.start.year >= 2016:
+            disabled = disabled | person("is_incapable_of_self_care", period)
         dependent = person("is_tax_unit_dependent", period)
         filer = person("is_tax_unit_head_or_spouse", period)
         married = person.tax_unit("tax_unit_married", period)

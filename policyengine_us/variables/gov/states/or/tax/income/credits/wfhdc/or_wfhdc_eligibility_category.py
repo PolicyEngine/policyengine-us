@@ -49,6 +49,22 @@ class or_wfhdc_eligibility_category(Variable):
 
         # This will be true if any child with the lowest age is disabled.
         youngest_is_disabled = tax_unit.sum(youngest_and_disabled) > 0
+        if period.start.year >= 2016:
+            # ORS 315.264(2), for tax years from 2016: the column follows the
+            # youngest qualifying individual, not the youngest person on the
+            # return. From 13 on that is only somebody with a disability. A child
+            # of 13 may have been 12 on January 1 and still sets it, as before.
+            limit = p_wfhdc.child_age_limit
+            own_age = person("age", period)
+            maybe_twelve = (
+                person("is_tax_unit_dependent", period)
+                & (own_age > limit)
+                & (own_age < limit + 2)
+            )
+            qualifies = person("or_wfhdc_qualifying_individual", period)
+            column_person = qualifies | maybe_twelve
+            min_age = tax_unit.min(where(column_person, age, np.inf))
+            youngest_is_disabled = min_age < np.inf
         conditions = [
             min_age < p.youngest,
             min_age < p.young,
