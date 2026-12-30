@@ -498,3 +498,173 @@
       home_2: {members: [c2, spouse], state_code: CO, slcsp_age_0: 0}
   output:
     co_omnisalud: [0, 7_667.52]
+
+- name: Prior guideline excludes a 2026 adult between the two limits
+  period: 2026
+  input:
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 23_700
+    state_code: CO
+    slcsp_age_0: 4_800
+  output:
+    # $23,700 exceeds 150% of $15,650 = $23,475.
+    co_omnisalud: 0.0000
+
+- name: Prior guideline sets the strict 2026 cutoff
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_474.99}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_475}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_475.01}
+    tax_units: &single_returns
+      first: {members: [below]}
+      second: {members: [equal]}
+      third: {members: [above]}
+    households: &single_homes
+      first: {members: [below], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [equal], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [above], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Only income below 1.5 × $15,650 = $23,475 gets $4,800 × 1.6706.
+    co_omnisalud: [8_018.8800, 0.0000, 0.0000]
+
+- name: Prior guideline sets the strict 2025 cutoff
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 22_589.99}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 22_590}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 22_590.01}
+    tax_units: *single_returns
+    households: *single_homes
+  output:
+    # Only income below 1.5 × $15,060 = $22,590 gets $4,800 × 1.6706.
+    co_omnisalud: [8_018.8800, 0.0000, 0.0000]
+
+- name: Prior guideline sets the strict 2024 cutoff
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 21_869.99}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 21_870}
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 21_870.01}
+    tax_units: *single_returns
+    households: *single_homes
+  output:
+    # Only income below 1.5 × $14,580 = $21,870 gets $4,800 × 1.6706.
+    co_omnisalud: [8_018.8800, 0.0000, 0.0000]
+
+- name: Prior guideline counts the citizen child in the 2023 family limit
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      below: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 34_544.99}
+      spouse1: &spouse_35 {age: 35, immigration_status: UNDOCUMENTED}
+      child1: &child_6 {age: 6, immigration_status: CITIZEN}
+      equal: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 34_545}
+      spouse2: *spouse_35
+      child2: *child_6
+      above: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 34_545.01}
+      spouse3: *spouse_35
+      child3: *child_6
+      band: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 34_601}
+      spouse4: *spouse_35
+      child4: *child_6
+    marital_units:
+      first: {members: [below, spouse1]}
+      second: {members: [equal, spouse2]}
+      third: {members: [above, spouse3]}
+      fourth: {members: [band, spouse4]}
+    tax_units:
+      first: {members: [below, spouse1, child1]}
+      second: {members: [equal, spouse2, child2]}
+      third: {members: [above, spouse3, child3]}
+      fourth: {members: [band, spouse4, child4]}
+    households:
+      first: {members: [below, spouse1, child1], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [equal, spouse2, child2], state_code: CO, slcsp_age_0: 4_800}
+      third: {members: [above, spouse3, child3], state_code: CO, slcsp_age_0: 4_800}
+      fourth: {members: [band, spouse4, child4], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Below 1.5 × ($13,590 + 2 × $4,720) = $34,545, only the adults
+    # receive assistance of $4,800 × (1.6706 + 1.5974) = $15,686.40.
+    co_omnisalud: [15_686.4000, 0.0000, 0.0000, 0.0000]
+
+- name: Prior guideline also applies to an entered 2026 benchmark
+  period: 2026
+  input:
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 23_700
+    state_code: CO
+    slcsp_age_0: 4_800
+    slcsp: 8_000
+  output:
+    # $23,700 exceeds 1.5 × $15,650 = $23,475 even with an $8,000 quote.
+    co_omnisalud: 0.0000
+
+- name: Prior guideline does not apply in 2022
+  period: 2022
+  absolute_error_margin: 0.001
+  input:
+    age: 40
+    immigration_status: UNDOCUMENTED
+    employment_income: 20_000
+    state_code: CO
+    slcsp_age_0: 4_800
+    slcsp: 8_000
+  output:
+    # $20,000 is below 1.5 × $13,590 = $20,385, so the full $8,000 is paid.
+    co_omnisalud: 8_000.0000
+
+- name: Prior guideline leaves the 2026 citizen ineligible
+  period: 2026
+  input:
+    age: 40
+    immigration_status: CITIZEN
+    employment_income: 23_700
+    state_code: CO
+    slcsp_age_0: 4_800
+  output:
+    # The citizen fails the status test and $23,700 exceeds 1.5 × $15,650.
+    co_omnisalud: 0.0000
+
+- name: Prior guideline excludes only the first unrelated return in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      high: &high_income {age: 40, immigration_status: UNDOCUMENTED, employment_income: 23_700}
+      low: &low_income {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+    tax_units:
+      first: {members: [high]}
+      second: {members: [low]}
+    households:
+      first: {members: [high], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [low], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Only $20,000 is below 1.5 × $15,650, so the second gets $4,800 × 1.6706.
+    co_omnisalud: [0.0000, 8_018.8800]
+
+- name: Prior guideline excludes only the second unrelated return in 2026
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      low: *low_income
+      high: *high_income
+    tax_units:
+      first: {members: [low]}
+      second: {members: [high]}
+    households:
+      first: {members: [low], state_code: CO, slcsp_age_0: 4_800}
+      second: {members: [high], state_code: CO, slcsp_age_0: 4_800}
+  output:
+    # Only $20,000 is below 1.5 × $15,650, so the first gets $4,800 × 1.6706.
+    co_omnisalud: [8_018.8800, 0.0000]
