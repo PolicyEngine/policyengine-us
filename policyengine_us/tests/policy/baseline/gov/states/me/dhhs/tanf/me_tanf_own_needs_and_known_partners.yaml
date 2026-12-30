@@ -1,0 +1,346 @@
+# Whom each parent must support, who counts as a pupil's relative, and the last dollar.
+
+- name: Each parent of a shared child pays for their own spouse and children only.
+  period: 2026
+  input:
+    people:
+      apart_first: {age: 35, person_id: 1, employment_income_before_lsr: 3_696}
+      apart_spouse: {age: 36, ssi: 7_200}
+      apart_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      apart_shared: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      apart_own: {age: 10, parent_1_id: 1, parent_2_id: 99, ssi: 7_200}
+      claimed_first: {age: 35, person_id: 1, employment_income_before_lsr: 3_696}
+      claimed_spouse: {age: 36, ssi: 7_200}
+      claimed_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      claimed_shared: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      claimed_own: {age: 10, parent_1_id: 1, parent_2_id: 99, ssi: 7_200}
+      blank_first: {age: 35, person_id: 1, employment_income_before_lsr: 3_696}
+      blank_spouse: {age: 36, ssi: 7_200}
+      blank_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      blank_shared: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      blank_own: {age: 10, parent_1_id: 1, ssi: 7_200}
+      open_first: {age: 35, person_id: 1, employment_income_before_lsr: 3_696}
+      open_spouse: {age: 36, ssi: 7_200}
+      open_second: {age: 34, person_id: 3, employment_income_before_lsr: 16_800}
+      open_shared: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      open_own: {age: 10, parent_1_id: 1, ssi: 7_200}
+      limit_first: {age: 35, person_id: 1, employment_income_before_lsr: 3_696}
+      limit_spouse: {age: 36, ssi: 7_200}
+      limit_second: {age: 34, person_id: 3, employment_income_before_lsr: 10_800}
+      limit_shared: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      limit_own: {age: 10, parent_1_id: 1, parent_2_id: 99, ssi: 7_200}
+      above_first: {age: 35, person_id: 1, employment_income_before_lsr: 3_696}
+      above_spouse: {age: 36, ssi: 7_200}
+      above_second: {age: 34, person_id: 3, employment_income_before_lsr: 10_824}
+      above_shared: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      above_own: {age: 10, parent_1_id: 1, parent_2_id: 99, ssi: 7_200}
+      reverse_first: {age: 35, person_id: 1, employment_income_before_lsr: 32_496}
+      reverse_spouse: {age: 36, ssi: 7_200}
+      reverse_second: {age: 34, person_id: 3, employment_income_before_lsr: 0}
+      reverse_shared: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+      reverse_own: {age: 10, parent_1_id: 99, parent_2_id: 3, ssi: 7_200}
+      step_first: {age: 35, person_id: 1}
+      step_spouse: {age: 36, ssi: 7_200}
+      step_second: {age: 34, person_id: 3, employment_income_before_lsr: 8_400}
+      step_husband: {age: 37, employment_income_before_lsr: 8_400}
+      step_shared: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+    marital_units:
+      apart_couple: {members: [apart_first, apart_spouse]}
+      apart_second: {members: [apart_second]}
+      apart_shared: {members: [apart_shared]}
+      apart_own: {members: [apart_own]}
+      claimed_couple: {members: [claimed_first, claimed_spouse]}
+      claimed_second: {members: [claimed_second]}
+      claimed_shared: {members: [claimed_shared]}
+      claimed_own: {members: [claimed_own]}
+      blank_couple: {members: [blank_first, blank_spouse]}
+      blank_second: {members: [blank_second]}
+      blank_shared: {members: [blank_shared]}
+      blank_own: {members: [blank_own]}
+      open_couple: {members: [open_first, open_spouse]}
+      open_second: {members: [open_second]}
+      open_shared: {members: [open_shared]}
+      open_own: {members: [open_own]}
+      limit_couple: {members: [limit_first, limit_spouse]}
+      limit_second: {members: [limit_second]}
+      limit_shared: {members: [limit_shared]}
+      limit_own: {members: [limit_own]}
+      above_couple: {members: [above_first, above_spouse]}
+      above_second: {members: [above_second]}
+      above_shared: {members: [above_shared]}
+      above_own: {members: [above_own]}
+      reverse_couple: {members: [reverse_first, reverse_spouse]}
+      reverse_second: {members: [reverse_second]}
+      reverse_shared: {members: [reverse_shared]}
+      reverse_own: {members: [reverse_own]}
+      step_couple: {members: [step_first, step_spouse]}
+      step_couple1: {members: [step_second, step_husband]}
+      step_shared: {members: [step_shared]}
+    tax_units:
+      apart_0: {members: [apart_first, apart_own]}
+      apart_1: {members: [apart_spouse]}
+      apart_2: {members: [apart_second, apart_shared]}
+      claimed_0: {members: [claimed_first]}
+      claimed_1: {members: [claimed_spouse]}
+      claimed_2: {members: [claimed_second, claimed_shared, claimed_own]}
+      blank_0: {members: [blank_first, blank_own]}
+      blank_1: {members: [blank_spouse]}
+      blank_2: {members: [blank_second, blank_shared]}
+      open_0: {members: [open_first]}
+      open_1: {members: [open_spouse]}
+      open_2: {members: [open_second, open_shared, open_own]}
+      limit_0: {members: [limit_first, limit_own]}
+      limit_1: {members: [limit_spouse]}
+      limit_2: {members: [limit_second, limit_shared]}
+      above_0: {members: [above_first, above_own]}
+      above_1: {members: [above_spouse]}
+      above_2: {members: [above_second, above_shared]}
+      reverse_0: {members: [reverse_first]}
+      reverse_1: {members: [reverse_spouse]}
+      reverse_2: {members: [reverse_second, reverse_shared, reverse_own]}
+      step_0: {members: [step_first]}
+      step_1: {members: [step_spouse]}
+      step_2: {members: [step_second, step_husband, step_shared]}
+    spm_units:
+      apart: {members: [apart_first, apart_spouse, apart_second, apart_shared, apart_own]}
+      claimed: {members: [claimed_first, claimed_spouse, claimed_second, claimed_shared, claimed_own]}
+      blank: {members: [blank_first, blank_spouse, blank_second, blank_shared, blank_own]}
+      open: {members: [open_first, open_spouse, open_second, open_shared, open_own]}
+      limit: {members: [limit_first, limit_spouse, limit_second, limit_shared, limit_own]}
+      above: {members: [above_first, above_spouse, above_second, above_shared, above_own]}
+      reverse: {members: [reverse_first, reverse_spouse, reverse_second, reverse_shared, reverse_own]}
+      step: {members: [step_first, step_spouse, step_second, step_husband, step_shared]}
+    households:
+      apart: {members: [apart_first, apart_spouse, apart_second, apart_shared, apart_own], state_code: ME}
+      claimed: {members: [claimed_first, claimed_spouse, claimed_second, claimed_shared, claimed_own], state_code: ME}
+      blank: {members: [blank_first, blank_spouse, blank_second, blank_shared, blank_own], state_code: ME}
+      open: {members: [open_first, open_spouse, open_second, open_shared, open_own], state_code: ME}
+      limit: {members: [limit_first, limit_spouse, limit_second, limit_shared, limit_own], state_code: ME}
+      above: {members: [above_first, above_spouse, above_second, above_shared, above_own], state_code: ME}
+      reverse: {members: [reverse_first, reverse_spouse, reverse_second, reverse_shared, reverse_own], state_code: ME}
+      step: {members: [step_first, step_spouse, step_second, step_husband, step_shared], state_code: ME}
+  output:
+    # The first parent has (308 - 108) / 2 = 100 for the spouse and both children. The second has
+    # (1,400 - 108) / 2 = 646 and must support only the shared child, 296 and from October 303.
+    # 350 and 343 count: 9 * (786 - 350) + 3 * (805 - 343) = 5,310, whoever claims the older child.
+    # With a blank second ID that is the same, unless the second parent claims the older child too.
+    # Then 565 and 579 for two children leave 81 and 67, below the 100 that lower the grant:
+    # 9 * 686 + 3 * 705 = 8,289.
+    # With 900 of pay, (900 - 108) / 2 = 396 leaves 100 and 93, and 786 - 100 = 686: 8,289.
+    # With 902, 397 leaves 101 and 94: 9 * 685 + 3 * 705 = 8,280.
+    # In the next home the older child is the second parent's. The first parent has
+    # (2,708 - 108) / 2 = 1,300 and must support two, 786 and 805. 514 and 495 count:
+    # 9 * 272 + 3 * 310 = 3,378.
+    # In the last home the second parent and their husband have 296 each. The shared child's need
+    # counts once, so 296 and 289 count for three: 9 * (1,052 - 296) + 3 * (1,078 - 289) = 9,171.
+    me_tanf: {2026-01: [436, 436, 436, 686, 686, 685, 272, 756], 2026-10: [462, 462, 462, 705, 705, 705, 310, 789], 2026: [5_310, 5_310, 5_310, 8_289, 8_289, 8_280, 3_378, 9_171]}
+
+- name: A pregnant pupil's husband isn't taken for a parent.
+  period: 2026
+  input:
+    people:
+      at35_husband: {age: 35}
+      at35_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_in_k12_school: true}
+    marital_units:
+      at35_couple: {members: [at35_husband, at35_pupil]}
+    tax_units:
+      at35_0: {members: [at35_husband, at35_pupil]}
+    spm_units:
+      at35: {members: [at35_husband, at35_pupil]}
+    households:
+      at35: {members: [at35_husband, at35_pupil], state_code: ME}
+  output:
+    # Rule 118A II E(1). The pregnancy alone pays January to April, 4 * 436 = 1,744.
+    me_tanf: 1_744
+
+- name: A pregnant pupil's husband isn't taken for a parent beside a family that enters attendance.
+  period: 2026
+  input:
+    people:
+      at35_husband: {age: 35}
+      at35_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_in_k12_school: true}
+      at32_husband: {age: 32}
+      at32_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_in_k12_school: true}
+      at31_husband: {age: 31}
+      at31_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_in_k12_school: true}
+      part_husband: {age: 35}
+      part_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: false}
+      mother_parent: {age: 45}
+      mother_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01"}
+      other_parent: {age: 45}
+      other_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+    marital_units:
+      at35_couple: {members: [at35_husband, at35_pupil]}
+      at32_couple: {members: [at32_husband, at32_pupil]}
+      at31_couple: {members: [at31_husband, at31_pupil]}
+      part_couple: {members: [part_husband, part_pupil]}
+      mother_parent: {members: [mother_parent]}
+      mother_pupil: {members: [mother_pupil]}
+      other_parent: {members: [other_parent]}
+      other_pupil: {members: [other_pupil]}
+    tax_units:
+      at35_0: {members: [at35_husband, at35_pupil]}
+      at32_0: {members: [at32_husband, at32_pupil]}
+      at31_0: {members: [at31_husband, at31_pupil]}
+      part_0: {members: [part_husband, part_pupil]}
+      mother_0: {members: [mother_parent, mother_pupil]}
+      other_0: {members: [other_parent, other_pupil]}
+    spm_units:
+      at35: {members: [at35_husband, at35_pupil]}
+      at32: {members: [at32_husband, at32_pupil]}
+      at31: {members: [at31_husband, at31_pupil]}
+      part: {members: [part_husband, part_pupil]}
+      mother: {members: [mother_parent, mother_pupil]}
+      other: {members: [other_parent, other_pupil]}
+    households:
+      at35: {members: [at35_husband, at35_pupil], state_code: ME}
+      at32: {members: [at32_husband, at32_pupil], state_code: ME}
+      at31: {members: [at31_husband, at31_pupil], state_code: ME}
+      part: {members: [part_husband, part_pupil], state_code: ME}
+      mother: {members: [mother_parent, mother_pupil], state_code: ME}
+      other: {members: [other_parent, other_pupil], state_code: ME}
+  output:
+    # Rule 118A II E(1). A husband who is 11, 12 or 15 years older isn't one of the relatives a pupil
+    # must live with. The pregnancy alone pays January to April, 4 * 436 = 1,744, also for an entered false.
+    # A parent may be one: 9 * 686 + 3 * 705 = 8,289, with or without the pregnancy.
+    me_tanf: [1_744, 1_744, 1_744, 1_744, 8_289, 8_289]
+
+- name: A pregnant pupil's husband isn't taken for a parent in the other order.
+  period: 2026
+  input:
+    people:
+      other_parent: {age: 45}
+      other_pupil: {age: 20, is_in_secondary_school: true, is_full_time_student: true}
+      mother_parent: {age: 45}
+      mother_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01"}
+      part_husband: {age: 35}
+      part_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_full_time_student: false}
+      at31_husband: {age: 31}
+      at31_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_in_k12_school: true}
+      at32_husband: {age: 32}
+      at32_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_in_k12_school: true}
+      at35_husband: {age: 35}
+      at35_pupil: {age: 20, is_in_secondary_school: true, is_pregnant: true, me_tanf_expected_delivery_date: "2026-04-01", is_in_k12_school: true}
+    marital_units:
+      other_parent: {members: [other_parent]}
+      other_pupil: {members: [other_pupil]}
+      mother_parent: {members: [mother_parent]}
+      mother_pupil: {members: [mother_pupil]}
+      part_couple: {members: [part_husband, part_pupil]}
+      at31_couple: {members: [at31_husband, at31_pupil]}
+      at32_couple: {members: [at32_husband, at32_pupil]}
+      at35_couple: {members: [at35_husband, at35_pupil]}
+    tax_units:
+      other_0: {members: [other_parent, other_pupil]}
+      mother_0: {members: [mother_parent, mother_pupil]}
+      part_0: {members: [part_husband, part_pupil]}
+      at31_0: {members: [at31_husband, at31_pupil]}
+      at32_0: {members: [at32_husband, at32_pupil]}
+      at35_0: {members: [at35_husband, at35_pupil]}
+    spm_units:
+      other: {members: [other_parent, other_pupil]}
+      mother: {members: [mother_parent, mother_pupil]}
+      part: {members: [part_husband, part_pupil]}
+      at31: {members: [at31_husband, at31_pupil]}
+      at32: {members: [at32_husband, at32_pupil]}
+      at35: {members: [at35_husband, at35_pupil]}
+    households:
+      other: {members: [other_parent, other_pupil], state_code: ME}
+      mother: {members: [mother_parent, mother_pupil], state_code: ME}
+      part: {members: [part_husband, part_pupil], state_code: ME}
+      at31: {members: [at31_husband, at31_pupil], state_code: ME}
+      at32: {members: [at32_husband, at32_pupil], state_code: ME}
+      at35: {members: [at35_husband, at35_pupil], state_code: ME}
+  output:
+    # The same six families as above.
+    me_tanf: [8_289, 8_289, 1_744, 1_744, 1_744, 1_744]
+
+- name: A due date of last year still goes before this year's month of pregnancy.
+  period: 2026
+  input:
+    people:
+      old_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2025-01: "2025-03-01"}, current_pregnancy_month: {2026-10: 6}}
+      month_adult: {age: 32, is_pregnant: true, current_pregnancy_month: {2026-10: 6}}
+      new_adult: {age: 32, is_pregnant: true, me_tanf_expected_delivery_date: {2025-01: "2025-03-01", 2026-10: "2027-01-15"}, current_pregnancy_month: {2026-10: 6}}
+    marital_units:
+      old_adult: {members: [old_adult]}
+      month_adult: {members: [month_adult]}
+      new_adult: {members: [new_adult]}
+    tax_units:
+      old_0: {members: [old_adult]}
+      month_0: {members: [month_adult]}
+      new_0: {members: [new_adult]}
+    spm_units:
+      old: {members: [old_adult]}
+      month: {members: [month_adult]}
+      new: {members: [new_adult]}
+    households:
+      old: {members: [old_adult], state_code: ME}
+      month: {members: [month_adult], state_code: ME}
+      new: {members: [new_adult], state_code: ME}
+  output:
+    # With the old date alone nothing is due. Month 6 in October alone makes November and December
+    # months 7 and 8, 2 * 448 = 896. So does the new date: November 1 is 75 days before January 15,
+    # and October 1 is 106 days before it.
+    me_tanf: [0, 896, 896]
+
+- name: A fraction of a cent over the limit costs a dollar.
+  period: 2026
+  input:
+    people:
+      below_parent: {age: 35, employment_income_before_lsr: 9_599.99}
+      below_child: {age: 8}
+      at_parent: {age: 35, employment_income_before_lsr: 9_600}
+      at_child: {age: 8}
+      over_parent: {age: 35, employment_income_before_lsr: 9_600.01}
+      over_child: {age: 8}
+    marital_units:
+      below_parent: {members: [below_parent]}
+      below_child: {members: [below_child]}
+      at_parent: {members: [at_parent]}
+      at_child: {members: [at_child]}
+      over_parent: {members: [over_parent]}
+      over_child: {members: [over_child]}
+    tax_units:
+      below_0: {members: [below_parent, below_child]}
+      at_0: {members: [at_parent, at_child]}
+      over_0: {members: [over_parent, over_child]}
+    spm_units:
+      below: {members: [below_parent, below_child]}
+      at: {members: [at_parent, at_child]}
+      over: {members: [over_parent, over_child]}
+    households:
+      below: {members: [below_parent, below_child], state_code: ME}
+      at: {members: [at_parent, at_child], state_code: ME}
+      over: {members: [over_parent, over_child], state_code: ME}
+  output:
+    # Rule 120A IV G(4)-(6): the payment is rounded down. (800 - 108) / 2 = 346 counts.
+    # 786 - 346 = 440 and 805 - 346 = 459: 9 * 440 + 3 * 459 = 5,337, also at a cent less.
+    # At 9,600.01 a year 346.0004 counts. 439.9996 and 458.9996 pay 439 and 458: 5,325.
+    me_tanf: [5_337, 5_337, 5_325]
+
+- name: Unearned income in cents that is set aside doesn't cost a dollar.
+  period: 2026
+  input:
+    people:
+      cents_first: {age: 35, person_id: 1, employment_income_before_lsr: 7_296, social_security: 120.96}
+      cents_spouse: {age: 36, immigration_status: UNDOCUMENTED}
+      cents_second: {age: 34, person_id: 3, employment_income_before_lsr: 15_600}
+      cents_child: {age: 8, parent_1_id: 1, parent_2_id: 3, ssi: 7_200}
+    marital_units:
+      cents_couple: {members: [cents_first, cents_spouse]}
+      cents_second: {members: [cents_second]}
+      cents_child: {members: [cents_child]}
+    tax_units:
+      cents_0: {members: [cents_first]}
+      cents_1: {members: [cents_spouse]}
+      cents_2: {members: [cents_second, cents_child]}
+    spm_units:
+      cents: {members: [cents_first, cents_spouse, cents_second, cents_child]}
+    households:
+      cents: {members: [cents_first, cents_spouse, cents_second, cents_child], state_code: ME}
+  output:
+    # The first parent has (608 - 108) / 2 + 10.08 = 260.08, all for the spouse.
+    # The second has (1,300 - 108) / 2 = 596, less 296 and from October 303 for the child.
+    # 300 and 293 count: 9 * (786 - 300) + 3 * (805 - 293) = 5,910.
+    me_tanf: {2026-01: 486, 2026-10: 512, 2026: 5_910}

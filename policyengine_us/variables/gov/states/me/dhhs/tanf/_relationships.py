@@ -103,7 +103,19 @@ def support_groups(person, period, group, member, supported, adult, moves):
         | (payer & filer & spouse[group])
     )
     children = np.bincount(child_group[child_group >= 0], minlength=spouse.size)
-    return responsible, children, spouse, married
+    # Named parents, and whoever files with them, support the child. A child
+    # without IDs counts for each parent here, and one with a blank ID also for
+    # whoever claims the child.
+    returns = person.tax_unit.reference_entity.members_entity_id
+    complete = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    own_children = np.zeros(person.count, dtype=int)
+    for other in group_member_indices(person.spm_unit):
+        claims = returns[other] == returns
+        own = ~named[other] | (~complete[other] & claims)
+        for parent in (first[other], second[other]):
+            own |= (parent >= 0) & (returns[parent] == returns)
+        own_children += (other >= 0) & (child_group[other] == group) & own
+    return responsible, children, spouse, own_children, married
 
 
 def annual_child_support(spm_unit, period):

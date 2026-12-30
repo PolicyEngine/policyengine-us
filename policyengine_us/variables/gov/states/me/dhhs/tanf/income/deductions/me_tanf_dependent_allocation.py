@@ -73,19 +73,23 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     # July is the first full month after Rule 118A took effect June 4. Before it,
     # a spouse on SSI keeps the need on their own return.
     current = period.start.date >= date(2024, 6, 4)
-    responsible, children, spouse, married = support_groups(
+    responsible, children, spouse, own_children, married = support_groups(
         person, period, group, member, supported, adult, excluded_status | current
     )
     need = chart_amount(tanf, tanf.standard_of_need, children + spouse, ~spouse)
 
     # Floor losses before adding earnings. Apply only the unused balance to
     # ordinary or Step earnings, before subtracting household care costs.
-    income = person("me_tanf_unearned_income_person", period)
+    income = person("me_tanf_unearned_income_person", period).astype(float)
     if earned is not None:
         income = income + earned
-    available = np.bincount(group, weights=where(responsible, income, 0))
-    # IV B(4)(a). A parent of a shared child can't cover the other parent's spouse.
-    own = np.bincount(group, weights=where(married, income, 0))
+    # IV B(4)(a). Beside a supported spouse, each parent of a shared child
+    # covers only their own spouse and children.
+    size = own_children + married
+    own_need = chart_amount(tanf, tanf.standard_of_need, size, ~married)
+    covered = where(spouse[group], min_(income, own_need), income)
+    available = np.bincount(group, weights=where(responsible, covered, 0))
+    own = np.bincount(group, weights=where(married, covered, 0))
     child_need = chart_amount(tanf, tanf.standard_of_need, children, True)
     need = min_(need, child_need + own)
     by_return = np.bincount(

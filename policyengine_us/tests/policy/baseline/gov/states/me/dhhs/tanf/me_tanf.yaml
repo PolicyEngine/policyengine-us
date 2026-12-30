@@ -745,8 +745,10 @@
     households:
       worker: {members: [worker_adult], state_code: ME}
   output:
-    # ($13,296 / 12 − $108) × 50% = $500. October to December pay 3 × min($448, $512 − $500).
-    me_tanf: [36]
+    # An entered due date goes before the month of pregnancy, last year's date too.
+    # With only the months, October to December would pay
+    # 3 × min($448, $512 − ($13,296 / 12 − $108) × 50%) = $36.
+    me_tanf: [0]
 
 - name: Pregnancy estimate and date priority for sixth.
   period: 2026
@@ -758,8 +760,9 @@
     households:
       sixth: {members: [sixth_adult], state_code: ME}
   output:
-    # February month 6 implies months 7–9 in March through May, 3 × $436.
-    me_tanf: [1308]
+    # Last year's date goes before the month. With only the month, months 7–9
+    # in March through May would pay 3 × $436 = $1,308.
+    me_tanf: [0]
 
 - name: Pregnancy estimate and date priority for seventh.
   period: 2026
@@ -771,8 +774,9 @@
     households:
       seventh: {members: [seventh_adult], state_code: ME}
   output:
-    # September through November pay $436 + 2 × $448.
-    me_tanf: [1332]
+    # Last year's date goes before the month. With only the month, September
+    # through November would pay $436 + 2 × $448 = $1,332.
+    me_tanf: [0]
 
 - name: Pregnancy estimate and date priority for missing.
   period: 2026
@@ -898,9 +902,9 @@
       repeat: {members: [repeat_adult], state_code: ME}
       same: {members: [same_adult], state_code: ME}
   output:
-    # Repeating January’s date leaves January plus October–December, $436 + 3 × $448.
-    # A tenth month just after April may be the same pregnancy. Defaults establish nothing.
-    me_tanf: [36, 1308, 1332, 0, 0, 36, 1744, 1308, 1744, 1744, 0, 1780, 1744]
+    # An entered date goes before the month of pregnancy. Three dates of last year pay
+    # nothing, and January’s date pays January alone, $436. Defaults establish nothing.
+    me_tanf: [0, 0, 0, 0, 0, 36, 1744, 1308, 1744, 1744, 0, 436, 1744]
 
 - name: Other homes entering every month preserve sparse reports in reverse order.
   period: 2026
@@ -948,6 +952,6 @@
       sixth: {members: [sixth_adult], state_code: ME}
       worker: {members: [worker_adult], state_code: ME}
   output:
-    # Repeating January’s date leaves January plus October–December, $436 + 3 × $448.
-    # A tenth month just after April may be the same pregnancy. Defaults establish nothing.
-    me_tanf: [1744, 1780, 0, 1744, 1744, 1308, 1744, 36, 0, 0, 1332, 1308, 36]
+    # An entered date goes before the month of pregnancy. Three dates of last year pay
+    # nothing, and January’s date pays January alone, $436. Defaults establish nothing.
+    me_tanf: [1744, 436, 0, 1744, 1744, 1308, 1744, 36, 0, 0, 0, 0, 0]

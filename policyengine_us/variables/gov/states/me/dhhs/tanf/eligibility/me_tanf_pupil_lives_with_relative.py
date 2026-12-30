@@ -75,6 +75,8 @@ def pupil_links(person, period):
     known_parent = possible_parent(person, period) & (young_enough <= unnamed_children)
     # Pregnancy alone cannot establish a link to an ineligible adult.
     is_pregnant = person("is_pregnant", period)
+    # A couple that the model paired by age alone may be a parent and a child.
+    guessed = person.marital_unit("is_couple_inferred_from_ages", period)
     for member in group_member_indices(person.spm_unit):
         other = (member >= 0) & (member != rows) & (home[member] == home)
         same_return = tax_unit[member] == tax_unit
@@ -84,7 +86,11 @@ def pupil_links(person, period):
         named = (member == parent_1) | (member == parent_2)
         old_enough = age[member] - age >= PARENT_AGE_GAP
         presumed = (
-            without_ids & related & old_enough & (known_parent[member] | is_pregnant)
+            without_ids
+            & related
+            & old_enough
+            & (guessed | (couple != couple[member]))
+            & (known_parent[member] | is_pregnant)
         )
         previous = (
             other
