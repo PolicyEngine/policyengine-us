@@ -18,6 +18,11 @@ class MonthlyAccount(NamedTuple):
     applied_credit: np.ndarray
 
 
+def covers(available, required):
+    """Compare money at cent precision after combining monthly amounts."""
+    return np.round(available.astype(float), 2) >= np.round(required.astype(float), 2)
+
+
 def inside_election(person, period, max_months, *, include_automatic=True):
     """Exclude overlaps with declared periods and automatic full awards."""
     continuing = np.zeros(person.count, dtype=bool)
@@ -120,11 +125,11 @@ def monthly_account(person, period, parameters):
                 excess
                 for _, excess, _ in budget_months(person, month, p.full_coverage_months)
             )
-            award = candidate & (liability > 0) & (submitted >= liability)
+            award = candidate & (liability > 0) & covers(submitted, liability)
             automatic = where(award, p.full_coverage_months, automatic)
         # Only necessary expenses Medicaid cannot pay reduce a required
         # deposit. Ordinary bills can satisfy the separate expense test.
-        satisfied = (bills >= due) | (advance >= due)
+        satisfied = covers(bills, due) | covers(advance, due)
         continuous = satisfied & person("ny_medicaid_excess_income_category", month)
         # A credit is district money. Only draw the shortfall, preserving
         # money for later if the bills or cash already suffice.
@@ -147,7 +152,7 @@ def monthly_account(person, period, parameters):
             closing = pooled & (term == 1)
             gap = max_(pooled_due - max_(pooled_bills, pooled_deposits), 0)
             funds = reconciled + provisional
-            draw = where(gap <= funds, gap, provisional)
+            draw = where(covers(funds, gap), min_(gap, funds), provisional)
             reconciled = where(closing, funds - draw, reconciled)
             applied_credit = where(pooled, where(closing, draw, 0), used)
             pooled = pooled & ~closing
