@@ -11,7 +11,7 @@ class is_american_indian_or_alaska_native_for_chip(Variable):
         "or group, an Alaska Native enrolled under the Alaska Native Claims "
         "Settlement Act, or a person the Secretary of the Interior considers "
         "an Indian for any purpose. 42 CFR 457.535 bars CHIP cost sharing for "
-        "these children in every state, but only Georgia's PeachCare for Kids "
-        "premium reads this input so far."
+        "these children in every state. Georgia's PeachCare for Kids and "
+        "Iowa's Hawki use this input to exempt them from premiums."
     )
     reference = "https://www.ecfr.gov/current/title-42/section-457.10"
