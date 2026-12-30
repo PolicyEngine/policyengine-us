@@ -1,16 +1,20 @@
-description: Nebraska caps the subtraction for 529 education savings plan contributions at this amount.
+description: Nebraska caps the combined subtraction for contributions to the Nebraska Educational Savings Plan Trust, achieving a better life experience accounts and the Give to Enable Support Cash Fund at this amount.
 metadata:
   propagate_metadata_to_children: true
-  label: Nebraska 529 plan contribution subtraction cap
+  label: Nebraska college savings, ABLE and Give to Enable contribution subtraction cap
   period: year
   unit: currency-USD
   breakdown:
   - filing_status
   reference:
-  - title: Nebraska Revised Statute § 77-2716(20)
+  # One cap for all contributions together under § 77-2716(8)(b); the 2026
+  # booklet prints the same maximum on each of Schedule I lines 22, 24 and 25.
+  - title: Nebraska Revised Statute § 77-2716(8)(b)
     href: https://www.nebraskalegislature.gov/laws/statutes.php?statute=77-2716
-  - title: 2025 Nebraska Individual Income Tax Booklet
-    href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=26
+  - title: 2025 Nebraska Individual Income Tax Booklet, Lines 20 and 22
+    href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=25
+  - title: "2026 Nebraska Individual Income Tax Booklet, Lines 22, 24 and 25 #page 23-24"
+    href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=23
 
 JOINT:
   2021-01-01: 10_000

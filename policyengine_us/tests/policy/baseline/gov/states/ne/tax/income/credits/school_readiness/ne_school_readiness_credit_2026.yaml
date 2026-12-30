@@ -1,16 +1,11 @@
-# Supply the published 2025 amounts as a fixture for 2026 lookup coverage.
+# 2026 amounts from the DOR School Readiness Tax Credit for Staff Member page:
+# level 1 $2,436; level 2 $2,754; level 3 $3,072; level 4 $3,389; level 5 $3,707.
 # https://revenue.nebraska.gov/school-readiness-tax-credit-staff-member
-# DOR does not list 2026 amounts on the cited page.
 # Set unrelated benefits, health costs and Nebraska child credit to $0.
-# Tax = 0 - 2,992; net income = 0 - (-2,992).
-- name: A level 3 worker lives with a child in 2026 with a 2025 amount fixture
+# Tax = 0 - 3,072; net income = 0 - (-3,072).
+- name: A level 3 worker lives with a child in 2026
   period: 2026
   input:
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.1: 2_373
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.2: 2_683
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.3: 2_992
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.4: 3_302
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.5: 3_611
     people:
       worker:
         age: 30
@@ -40,19 +35,14 @@
       child_unit:
         members: [child]
   output:
-    ne_school_readiness_credit: [2_992, 0]
-    ne_income_tax: -2_992
-    household_net_income: 2_992
+    ne_school_readiness_credit: [3_072, 0]
+    ne_income_tax: -3_072
+    household_net_income: 3_072
 
-# The worker receives $2,992; the spouse has no level and receives $0.
-- name: A level 3 worker lives with a spouse in 2026 with a 2025 amount fixture
+# The worker receives $3,072; the spouse has no level and receives $0.
+- name: A level 3 worker lives with a spouse in 2026
   period: 2026
   input:
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.1: 2_373
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.2: 2_683
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.3: 2_992
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.4: 3_302
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.5: 3_611
     people:
       worker:
         age: 30
@@ -77,18 +67,13 @@
       couple:
         members: [worker, spouse]
   output:
-    ne_school_readiness_credit: [2_992, 0]
+    ne_school_readiness_credit: [3_072, 0]
 
-# Each worker uses their own level: level 3 = $2,992; level 5 = $3,611.
-# Combined credit = 2,992 + 3,611 = 6,603.
-- name: Two workers receive their own level amounts in 2026 with a 2025 amount fixture
+# Each worker uses their own level: level 3 = $3,072; level 5 = $3,707.
+# Combined credit = 3,072 + 3,707 = 6,779.
+- name: Two workers receive their own level amounts in 2026
   period: 2026
   input:
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.1: 2_373
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.2: 2_683
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.3: 2_992
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.4: 3_302
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.5: 3_611
     people:
       level_3_worker:
         age: 30
@@ -115,35 +100,46 @@
       couple:
         members: [level_3_worker, level_5_worker]
   output:
-    ne_school_readiness_credit: [2_992, 3_611]
+    ne_school_readiness_credit: [3_072, 3_707]
 
 # An omitted level defaults to 0, below the first classification; credit = $0.
-- name: An eligible worker has no level in 2026 with a 2025 amount fixture
+- name: An eligible worker has no level in 2026
   period: 2026
   input:
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.1: 2_373
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.2: 2_683
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.3: 2_992
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.4: 3_302
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.5: 3_611
     ne_school_readiness_credit_eligible_worker: true
     state_code: NE
   output:
     ne_school_readiness_credit: 0
 
-# Levels -1 and 0 receive $0; level 1 receives $2,373.
-# Level 4 receives $3,302. Cap level 6: min(6, 5) = 5, worth $3,611.
+# Levels -1 and 0 receive $0; level 1 receives $2,436.
+# Level 4 receives $3,389. Cap level 6: min(6, 5) = 5, worth $3,707.
 # The last person has level 3 but lacks worker eligibility, so receives $0.
-- name: Workers cross the level bounds in 2026 with a 2025 amount fixture
+- name: Workers cross the level bounds in 2026
   period: 2026
   input:
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.1: 2_373
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.2: 2_683
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.3: 2_992
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.4: 3_302
-    gov.states.ne.tax.income.credits.school_readiness.amount.refundable.5: 3_611
     ne_school_readiness_credit_eligible_worker: [true, true, true, true, true, true, false]
     ne_school_readiness_credit_child_care_worker_rating: [-1, 0, 1, 4, 5, 6, 3]
     state_code: [NE, NE, NE, NE, NE, NE, NE]
   output:
-    ne_school_readiness_credit: [0, 0, 2_373, 3_302, 3_611, 3_611, 0]
+    ne_school_readiness_credit: [0, 0, 2_436, 3_389, 3_707, 3_707, 0]
+
+# One eligible worker at each level, 1 through 5, receives that level's 2026
+# amount from the DOR page: $2,436, $2,754, $3,072, $3,389 and $3,707.
+- name: Each level receives its 2026 amount
+  period: 2026
+  input:
+    ne_school_readiness_credit_eligible_worker: [true, true, true, true, true]
+    ne_school_readiness_credit_child_care_worker_rating: [1, 2, 3, 4, 5]
+    state_code: [NE, NE, NE, NE, NE]
+  output:
+    ne_school_readiness_credit: [2_436, 2_754, 3_072, 3_389, 3_707]
+
+# The 2025 amounts still apply to 2025: $2,373, $2,683, $2,992, $3,302, $3,611.
+- name: Each level keeps its 2025 amount in 2025
+  period: 2025
+  input:
+    ne_school_readiness_credit_eligible_worker: [true, true, true, true, true]
+    ne_school_readiness_credit_child_care_worker_rating: [1, 2, 3, 4, 5]
+    state_code: [NE, NE, NE, NE, NE]
+  output:
+    ne_school_readiness_credit: [2_373, 2_683, 2_992, 3_302, 3_611]

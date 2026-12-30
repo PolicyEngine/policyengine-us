@@ -1,0 +1,30 @@
+description: Nebraska subtracts these contributions from federal adjusted gross income, up to one combined cap. Person-level amounts count for the head and spouse only.
+values:
+  # The model carries the first entry back to 2015, its first modeled year.
+  # Enable contributions have been in § 77-2716(8)(b) since 2015, and college
+  # savings contributions since before then.
+  2021-01-01:
+    - investment_in_529_plan_indv
+    - able_contributions_person
+  2026-01-01:
+    - investment_in_529_plan_indv
+    - able_contributions_person
+    - ne_give_to_enable_contributions
+
+metadata:
+  unit: list
+  period: year
+  label: Nebraska capped contribution subtraction sources
+  reference:
+    - title: Neb. Rev. Stat. § 77-2716(8)(b)
+      href: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716
+    # Achieving a better life experience accounts entered (8)(b) in LB 591
+    # (2015), which took effect on passage, in its current wording from LB 776.
+    - title: Nebraska LB 591 (2015), § 13, amending § 77-2716(8)(b)
+      href: https://nebraskalegislature.gov/FloorDocs/104/PDF/Slip/LB591.pdf#page=6
+    - title: "Nebraska LB 776 (2016), § 3, amending § 77-2716(8)(b) #page 2-3"
+      href: https://nebraskalegislature.gov/FloorDocs/104/PDF/Slip/LB776.pdf#page=2
+    - title: "Nebraska LB 391 (2025), § 6, amending § 77-2716(8)(b) #page 2-3"
+      href: https://nebraskalegislature.gov/FloorDocs/109/PDF/Slip/LB391.pdf#page=2
+    - title: "2026 Nebraska Individual Income Tax Booklet, What's New and Schedule I Lines 22, 24 and 25 #page 2-3,23-24"
+      href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=2

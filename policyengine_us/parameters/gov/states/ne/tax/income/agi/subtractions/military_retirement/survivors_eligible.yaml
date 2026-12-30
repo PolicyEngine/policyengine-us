@@ -8,9 +8,13 @@ metadata:
   unit: bool
   period: year
   reference:
-    - title: Neb. Rev. Stat. § 77-2716(15)
+    - title: Neb. Rev. Stat. § 77-2716(15)(b)-(c)
       href: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716
-    - title: Form 1040N-MIL
+    # Supports the pre-2022 false: the election excluded annuities paid to a
+    # spouse, former spouse or child based on another person's service.
+    - title: Form 1040N-MIL (Rev. 9-2020), Military Retirement Benefit, for the 2015-2021 election
       href: https://revenue.nebraska.gov/sites/default/files/doc/f_1040n_mil.pdf#page=2
-    - title: Nebraska Information Guide 8-364
+    # Supports the 2022 true: the exclusion includes annuities to a spouse,
+    # former spouse or child based on another person's service.
+    - title: Nebraska Information Guide 8-364 (Rev. 3-2023), Military Retirement Benefit
       href: https://revenue.nebraska.gov/sites/default/files/doc/info/8-364.pdf#page=2

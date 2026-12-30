@@ -8,8 +8,11 @@ class ne_income_tax(Variable):
     unit = USD
     definition_period = YEAR
     reference = (
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2021/511-Pkt-2021.pdf",
-        "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        # Neb. Rev. Stat. 77-2715(1) and 77-2715.07
+        "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2715",
+        "https://nebraskalegislature.gov/laws/statutes.php?statute=77-2715.07",
+        # 2026 booklet, line 35 and the Federal Tax Liability Worksheet
+        "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=15",
     )
     defined_for = StateCode.NE
     adds = ["ne_income_tax_before_refundable_credits"]

@@ -469,3 +469,102 @@
   output:
     # 0; 8,850 + 1,700 = 10,550; 8,850 + 2,050 = 10,900
     ne_standard_deduction: [0, 10_550, 10_900]
+
+# Neb. Rev. Stat. § 77-2716.01(3)(a), Reg-22-002.08D(2) and the 2026 booklet
+# line 6 (p. 11): the smaller of the federal standard deduction (Form 1040
+# line 12e, basic plus additional) or the Nebraska chart amount (base plus
+# Nebraska additional amounts). 2026 federal amounts: the dependent basic
+# minimum is $1,350; the additional amount is $1,650 married and $2,050
+# unmarried.
+- name: 2026 claimable couple, both 65, no earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+      spouse:
+        age: 65
+        is_tax_unit_spouse: true
+    tax_units:
+      tax_unit:
+        members: [head, spouse]
+        filing_status: JOINT
+    spm_units:
+      spm_unit:
+        members: [head, spouse]
+    households:
+      household:
+        members: [head, spouse]
+        state_code: NE
+  output:
+    # Federal: 1,350 + 1,650 x 2 = 4,650. Nebraska: 17,700 + 1,700 x 2 = 21,100.
+    # min(4,650, 21,100) = 4,650.
+    standard_deduction: 4_650
+    ne_standard_deduction: 4_650
+
+- name: 2026 claimable single filer, 65, no earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        is_tax_unit_head: true
+        claimable_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # Federal: 1,350 + 2,050 = 3,400. Nebraska: 8,850 + 2,050 = 10,900.
+    # min(3,400, 10,900) = 3,400.
+    standard_deduction: 3_400
+    ne_standard_deduction: 3_400
+
+- name: 2026 single filer no one can claim, 65, no earnings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 65
+        is_tax_unit_head: true
+    tax_units:
+      tax_unit:
+        members: [head]
+        filing_status: SINGLE
+    spm_units:
+      spm_unit:
+        members: [head]
+    households:
+      household:
+        members: [head]
+        state_code: NE
+  output:
+    # Federal: 16,100 + 2,050 = 18,150. Nebraska: 8,850 + 2,050 = 10,900.
+    # min(18,150, 10,900) = 10,900.
+    standard_deduction: 18_150
+    ne_standard_deduction: 10_900
+
+- name: 2026 separate filer whose spouse itemizes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    filing_status: SEPARATE
+    separate_filer_itemizes: true
+    state_code: NE
+  output:
+    # 26 U.S.C. 63(c)(6)(A) makes the federal standard deduction 0.
+    # min(0, 8,850) = 0.
+    standard_deduction: 0
+    ne_standard_deduction: 0

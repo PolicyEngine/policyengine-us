@@ -3,18 +3,23 @@ description: Nebraska provides the following refundable School Readiness credit 
 1:
   2024-01-01: 2_300
   2025-01-01: 2_373
+  2026-01-01: 2_436
 2:
   2024-01-01: 2_600
   2025-01-01: 2_683
+  2026-01-01: 2_754
 3:
-  2024-10-01: 2_900
+  2024-01-01: 2_900
   2025-01-01: 2_992
+  2026-01-01: 3_072
 4:
-  2024-10-01: 3_200
+  2024-01-01: 3_200
   2025-01-01: 3_302
+  2026-01-01: 3_389
 5:
-  2024-10-01: 3_500
+  2024-01-01: 3_500
   2025-01-01: 3_611
+  2026-01-01: 3_707
 
 
 metadata:
@@ -27,11 +32,17 @@ metadata:
   breakdown_labels:
     - ECP Record System level
   reference:
-    - title: Nebraska Revised Statute 77-3605
+    - title: Nebraska Revised Statute 77-3605(1), (5) and (6)
       href: https://nebraskalegislature.gov/laws/statutes.php?statute=77-3605
-    - title: Nebraska Department of Revenue - School Readiness Tax Credit for Staff Member, 2025 amounts
+    # The live page lists only the current tax year's amounts (2026 when
+    # retrieved in December 2026); the archived copy holds the 2025 amounts.
+    - title: Nebraska Department of Revenue - School Readiness Tax Credit for Staff Member, Credit for Staff Member or Self-Employed Individual of an Eligible Program, current tax year amounts
       href: https://revenue.nebraska.gov/school-readiness-tax-credit-staff-member
+    - title: Nebraska Department of Revenue - School Readiness Tax Credit for Staff Member, Credit for Staff Member or Self-Employed Individual of an Eligible Program, 2025 amounts (page as of November 16, 2025)
+      href: https://web.archive.org/web/20251116124220/https://revenue.nebraska.gov/school-readiness-tax-credit-staff-member
     - title: 2024 Nebraska Individual Income Tax Booklet
       href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/f_Individual_Income_Tax_Booklet.pdf#page=2
     - title: 2025 Nebraska Individual Income Tax Booklet, Line 49
       href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=19
+    - title: 2026 Nebraska Individual Income Tax Booklet, Line 49
+      href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=17

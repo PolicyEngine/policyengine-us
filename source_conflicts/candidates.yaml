@@ -45104,3 +45104,89 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11509
   state: unreviewed
+- id: us-ne:savings-contributions-combined-cap
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: Does one $10,000 ($5,000 married filing separately) cap cover contributions to the Nebraska educational savings plan trust, the Enable (ABLE) program and, from 2026, the Give to Enable Support Cash Fund together, or does each have its own cap?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. 77-2716(8)(b)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716
+  - kind: instructions
+    citation: 2026 Nebraska Individual Income Tax Booklet, Schedule I lines 22, 24 and 25 (PDF pages 23-24)
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=23
+  - kind: instructions
+    citation: 2025 Nebraska Individual Income Tax Booklet, Schedule I lines 20 and 22 (PDF page 25)
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=25
+  readings:
+    statute: 'Federal AGI is reduced by "any contributions as a participant in the Nebraska educational savings plan trust, any contributions to an account established under the achieving a better life experience program ..., or any contributions to the Give to Enable Support Cash Fund ..., but not to exceed five thousand dollars per married filing separate return or ten thousand dollars for any other return", one limit for all of them together.'
+    other: The 2026 booklet gives each of Schedule I lines 22 (college savings), 24 (Enable) and 25 (Give to Enable) its own "maximum of $10,000 ($5,000 if married, filing separately)". The 2025 booklet does the same for lines 20 (college savings) and 22 (Enable).
+  example: A joint return with $8,000 of college savings contributions and $4,000 of Give to Enable contributions in 2026 subtracts $10,000 under the statute and $12,000 under the booklet. With $6,000 of Enable contributions in place of the Give to Enable amount, it is $10,000 and $14,000.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/agi/subtractions/plan_529_contributions/ne_529_deduction.py
+    - policyengine_us/parameters/gov/states/ne/tax/income/agi/subtractions/plan_529_contributions/contributions.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13883
+  state: unreviewed
+  note: Follows the statute under the statute-first rule in CONTRIBUTING.md. Enable contributions have been in subdivision (8)(b) since tax year 2015 (LB 591, 2015, section 13) and Give to Enable contributions join it from 2026 (LB 391, 2025). The model's contribution list starts in 2021, but the model carries a parameter's first entry back to 2015, its first modeled year, so it counts Enable contributions under the combined cap from 2015, as the statute does. Only the 2025 and 2026 booklets were checked for separate caps.
+- id: us-ne:standard-deduction-federal-comparison
+  program: income-tax
+  years:
+    from: 2018
+    type: tax
+  question: When the federal standard deduction actually allowed is the smaller amount, is it compared with the Nebraska base amount before the age or blindness increase is added, or with the Nebraska standard deduction including that increase?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. 77-2716.01(3)(a)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716.01
+  - kind: regulation
+    citation: 316 Neb. Admin. Code ch. 22, Reg-22-002.08D(2)
+    url: https://revenue.nebraska.gov/about/legal-information/regulations/chapter-22-individual-income-tax
+  - kind: instructions
+    citation: 2026 Nebraska Individual Income Tax Booklet, Form 1040N line 6 (PDF page 11)
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=11
+  readings:
+    statute: The standard deduction "shall be the smaller of the federal standard deduction actually allowed or" the Nebraska base amount, and taxpayers allowed federal additional amounts for age or blindness "shall be allowed an increase in the Nebraska standard deduction for each additional amount allowed on the federal return". Read in that order, the increase is added after the comparison.
+    other: The regulation says "The standard deduction is the smaller of the federal standard deduction actually allowed or the Nebraska standard deduction", and the 2026 booklet compares Form 1040 line 12e, which already includes the federal additional amounts, with the Nebraska chart amount, which includes Nebraska's increase.
+  example: A married couple filing jointly, both 65, whom another taxpayer can claim, with no earnings, has a 2026 federal standard deduction of $4,650 ($1,350 plus two $1,650 additional amounts). Adding Nebraska's two $1,700 increases after the comparison gives $8,050; the regulation and booklet give $4,650.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/deductions/ne_standard_deduction.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13883
+  state: unreviewed
+  note: The statute's order leaves a tie, and reading it as base-then-increase counts the age or blindness amount twice, so the model follows the department's regulation and booklet, as the agency-tie rule and the canon against a double deduction without a clear statement in CONTRIBUTING.md both direct. Before this change the model compared the federal basic amount with the Nebraska base and then added Nebraska's increase, which gave the couple $4,750. Under current law the comparison lowers the deduction for two groups. One is filers another taxpayer can claim. The other is a married individual filing separately whose spouse itemizes, whose federal standard deduction actually allowed is $0 under 26 U.S.C. 63(c)(6)(A), so the Nebraska standard deduction is $0 too. Booklet page 11 makes the comparison only for filers another taxpayer can claim, so it would give that separate filer the chart amount; the model makes it for everyone, as the statute does. For the other filers the model covers, the federal amount is the larger.
+- id: us-ne:federal-tax-liability-limit-net-adjustments
+  program: income-tax
+  years:
+    from: 2025
+    type: tax
+  question: Does the 77-2715(1) limit, under which Nebraska tax after nonrefundable credits can't exceed federal tax before credits, apply when additions to federal AGI are below $5,000, or when additions less subtractions are below $5,000?
+  sources:
+  - kind: statute
+    citation: Neb. Rev. Stat. 77-2715(1)
+    url: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2715
+  - kind: instructions
+    citation: 2026 Nebraska Individual Income Tax Booklet, Form 1040N line 35 and Federal Tax Liability Worksheet line 1 (PDF page 15)
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=15
+  - kind: instructions
+    citation: 2025 Nebraska Individual Income Tax Booklet, Form 1040N line 35 and Federal Tax Liability Worksheet line 1 (PDF page 17)
+    url: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=17
+  readings:
+    statute: '"any individual who has additions to adjusted gross income pursuant to section 77-2716 of less than five thousand dollars shall not have an individual income tax liability after nonrefundable credits under the Nebraska Revenue Act of 1967 that exceeds his or her individual income tax liability before credits under the Internal Revenue Code of 1986". The test is on additions alone.'
+    other: 'Line 35: "Do not complete the worksheet below if the result of line 12 minus line 13 is $5,000 or more." Worksheet line 1 is "Net adjustments to federal AGI (line 1a minus line 1b)", followed by "If the amount on line 1 is $5,000 or more Stop." The test is on additions less subtractions.'
+  example: In 2026 a single filer has $12,000 of wages, $3,000 of U.S. Treasury interest and $6,000 of interest on another state's municipal bonds. Federal AGI is $15,000 and federal tax before credits is $0. Nebraska adds the $6,000 and subtracts the $3,000, so Nebraska taxable income is $18,000 less $8,850, or $9,150, and the tax after the $176 personal exemption credit is $101.80. Additions are $6,000, so the statute doesn't limit the tax and line 35 is $101.80. Net adjustments are $3,000, so the booklet limits line 35 to the federal $0.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/ne/tax/income/ne_income_tax_before_refundable_credits.py
+    - policyengine_us/parameters/gov/states/ne/tax/income/credits/nonrefundable_adjust_limit.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/13883
+  state: unreviewed
+  note: Net adjustments are never more than additions, so the booklet's test is met whenever the statute's is, and also when subtractions bring additions of $5,000 or more below $5,000; the booklet applies the limit to more filers. Before PR 13883 the code followed the booklet and compared ne_additions less ne_subtractions with the limit. PR 13883 follows the statute's text, under the statute-first rule in CONTRIBUTING.md, and compares ne_additions alone. 316 Neb. Admin. Code chapter 22 does not restate the limit. Booklets before 2025 were not rechecked.
