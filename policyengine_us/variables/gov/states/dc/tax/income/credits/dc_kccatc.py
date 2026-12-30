@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     covered_children_charges,
 )
@@ -55,11 +58,14 @@ class dc_kccatc(Variable):
         kccatc_care_expenses = where(
             settled, tax_unit.sum(charges), total_care_expenses * ratio
         )
-        # DC Code § 47-1806.15: even an itemized charge can include amounts
-        # paid by a dependent. Count only what the filer and spouse paid.
-        kccatc_care_expenses = np.clip(
-            kccatc_care_expenses, 0, max_(total_care_expenses, 0)
+        # Only an entered payment can show that a dependent paid part of
+        # the bill. When one return enters a payment, Core stores zero for
+        # returns that omitted it.
+        kccatc_care_expenses = where(
+            reported(tax_unit, "tax_unit_childcare_expenses", period),
+            min_(kccatc_care_expenses, total_care_expenses),
+            kccatc_care_expenses,
         )
-        kccatc = min_(kccatc_care_expenses, max_kccatc)
+        kccatc = min_(max_(kccatc_care_expenses, 0), max_kccatc)
         # return calculated kccatc amount if income eligible
         return income_eligible * kccatc
