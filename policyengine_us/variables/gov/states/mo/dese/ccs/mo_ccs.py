@@ -28,7 +28,7 @@ class mo_ccs(Variable):
         eligible_child = person("mo_ccs_eligible_child", period)
         in_care = (is_child | eligible_child) & (days > 0)
         # A child entered as off the bill takes no share of it, as long as another
-        # child in care isn't entered as off. A blank entry keeps its share. Core
+        # child in care isn't entered as off. A blank entry stays on the bill. Core
         # fills blank entries with False once anybody enters one.
         entered = reported(person, "shares_childcare_bill", year)
         off_bill = in_care & entered & ~person("shares_childcare_bill", year)
