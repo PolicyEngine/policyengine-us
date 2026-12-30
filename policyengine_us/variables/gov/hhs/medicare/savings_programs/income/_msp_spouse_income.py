@@ -11,20 +11,30 @@ def msp_spouse_value(values: ArrayLike, spouse: ArrayLike) -> ArrayLike:
     return values[np.maximum(spouse, 0)] * (spouse >= 0)
 
 
+def msp_spouses_are_individuals(
+    person: Population, period: Period, spouse: ArrayLike
+) -> ArrayLike:
+    # From the month after a Pennsylvania couple stops living together because of
+    # a care home, Medicaid counts each spouse's income and resources alone (42
+    # CFR 435.602(a)(2)(iii)). The Medicare Savings Programs are Medicaid groups.
+    individual = person("pa_ssp_spouse_is_individual", period)
+    return individual | msp_spouse_value(individual, spouse)
+
+
 def msp_spouses_test_separately(
     person: Population, period: Period, spouse: ArrayLike
 ) -> ArrayLike:
-    # SSI separates a joint claim for computation in the affected months.
-    joint = person("ssi_claim_is_joint", period.this_year)
-    split = joint & ~person("ssi_couple_computation_applies", period)
-    # Two Medicare beneficiaries need not have a joint SSI claim. Apply
-    # 20 CFR 416.414(b)(2)-(3) to that pair using SSI's classification.
+    # Two Medicare beneficiaries are also tested alone in a month in which exactly
+    # one of them is in a medical treatment facility, as SSI pays them then (20
+    # CFR 416.414(b)(2)-(3)). Whether they claim SSI together doesn't matter, and
+    # SSI's other living arrangements, such as a public institution, don't
+    # separate them here.
     medicare = person("is_medicare_eligible", period.this_year)
     both = medicare & msp_spouse_value(medicare, spouse)
     arrangement = person("ssi_federal_living_arrangement", period)
     in_care = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
     one_in_care = in_care != msp_spouse_value(in_care, spouse)
-    return split | (~joint & both & one_in_care)
+    return msp_spouses_are_individuals(person, period, spouse) | (both & one_in_care)
 
 
 def msp_spouses_combine_income(
