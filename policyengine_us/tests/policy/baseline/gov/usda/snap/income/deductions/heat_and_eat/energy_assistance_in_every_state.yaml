@@ -104,7 +104,7 @@
   input:
     state_code: [TX, TX]
     age: [59, 60]
-    weekly_hours_worked_before_lsr: [0, 0]
+    weekly_hours_worked_before_lsr: [20, 20]
     heating_type: [NATURAL_GAS, NATURAL_GAS]
     heat_expense_included_in_rent: [true, true]
     has_snap_qualifying_energy_assistance: [true, true]
