@@ -1931,9 +1931,11 @@
         employment_income: {2022: 30000}
         ne_aabd_alternate_living_arrangement: {2022: ASSISTED_LIVING_FACILITY}
         takes_up_ssi_if_eligible: {2022: false}
+        # Prior 469 NAC 2-010.01B6c allows the June grant while SSI is pending.
+        ne_aabd_ssi_application_pending: {2022-06: true, 2022-07: false}
         ne_aabd_monthly_earnings: {2022-06: 0, 2022-07: 0}
-      below: {<<: *worker, ne_aabd_monthly_earnings: 1766.98}
-      equal: {<<: *worker, ne_aabd_monthly_earnings: 1767}
+      below: {<<: *worker, ne_aabd_ssi_application_pending: false, ne_aabd_monthly_earnings: 1766.98}
+      equal: {<<: *worker, ne_aabd_ssi_application_pending: false, ne_aabd_monthly_earnings: 1767}
     marital_units: &boundary_units
       zero: {members: [zero]}
       below: {members: [below]}
@@ -1946,9 +1948,10 @@
       equal: {members: [equal], state_code: {2022: NE}}
   output:
     # ($1,767 - $85) / 2 = $841. Two cents less leaves SSI payable.
+    # Title 477 proxy of $1,283 less $841 leaves $442.
     ne_aabd:
-      2022-06: [1236, 0, 0]
-      2022-07: [0, 0, 395]
+      2022-06: [1283, 0, 0]
+      2022-07: [0, 0, 442]
 
 - name: An explicit SSI decision controls even in a reported zero wage month
   period: 2026-07
@@ -1976,7 +1979,8 @@
     households:
       home: {members: [client, spouse], state_code: NE}
   output:
-    ne_aabd: {2020: [48, 0], 2020-01: [4, 0]}
+    # $1,225 less $783 SSI and $390 unused spouse income.
+    ne_aabd: {2020: [624, 0], 2020-01: [52, 0]}
 
 - name: Only a spouse included in the separate grant keeps the retirement income
   period: 2026
@@ -2069,7 +2073,8 @@
       c: {members: [prorated, child3], state_code: NE}
       d: {members: [unknown, child4], state_code: NE}
   output:
+    # At the shelter cap, $611 + $281 less $841 SSI leaves $51.
     ne_aabd:
-      2022: [0, 0, 48, 0, 0, 0, 48, 0]
-      2022-01: [0, 0, 4, 0, 0, 0, 4, 0]
-      2022-07: [0, 0, 4, 0, 0, 0, 4, 0]
+      2022: [0, 0, 612, 0, 0, 0, 612, 0]
+      2022-01: [0, 0, 51, 0, 0, 0, 51, 0]
+      2022-07: [0, 0, 51, 0, 0, 0, 51, 0]

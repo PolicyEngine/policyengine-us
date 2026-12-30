@@ -640,7 +640,8 @@
         members: [applicant, spouse]
         state_code: {2015: NE, 2016: NE, 2017: NE, 2018: NE, 2019: NE, 2020: NE}
   output:
-    # 469 NAC 3-006.01A(1)(d) and 3-006.01A1 cap shelter at $281.
+    # Keep the existing $281 shelter cap and apply the unused pension
+    # under 469 NAC 3-006.01A(1)(d) and 3-006.01A1.
     # 2019 and 2020 use the Title 477 referral amounts as estimates.
     # https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
     # Before the unused pension, ($520 + $281 - $771) x 12 = $360
