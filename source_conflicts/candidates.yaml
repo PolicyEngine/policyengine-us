@@ -12084,24 +12084,24 @@ candidates:
     citation: 2023 IT-540 instructions, Lines 6A through 6F, PDF page 3
     url: https://dam.ldr.la.gov/taxforms/IT540i%20WEB(2023)%20INSTRUCTIONS.pdf#page=3
   - kind: instructions
-    citation: 2021 Louisiana Tax Table, single and married-separate filers, PDF page 1
+    citation: 2021 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
     url: https://dam.ldr.la.gov/taxforms/IT540TT%20(2021).pdf#page=1
   - kind: instructions
-    citation: 2022 Louisiana Tax Table, single and married-separate filers, PDF page 1
+    citation: 2022 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
     url: https://dam.ldr.la.gov/taxforms/IT540(2022)%20Tax%20Table.pdf#page=1
   - kind: instructions
-    citation: 2023 Louisiana Tax Table, single and married-separate filers, PDF page 1
+    citation: 2023 Louisiana Tax Table, PDF pages 1 (single and separate), 3 (joint and surviving spouse) and 7 (head of household)
     url: https://dam.ldr.la.gov/taxforms/IT540(2023)%20TT.pdf#page=1
   - kind: instructions
-    citation: 2024 IT-540 instructions, Lines 6A through 6F and single-filer tax table, PDF pages 3 and 18
+    citation: 2024 IT-540 booklet, Lines 6A through 6F, tax tables and Form IT-540, PDF pages 3, 18, 20, 24 and 32
     url: https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf#page=3
   - kind: statute
     citation: Pre-2025 La. R.S. 47:295(A) and (B), tax tables; Act 11 of 2024 Third Extraordinary Session, page 8, and
       Acts 2021, No. 395, page 5
     url: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1235793#page=5
   - kind: statute
-    citation: Acts 2021, No. 378, section 1, pages 2 and 3, now R.S. 47:297.20(A)(2) and 297.21(A)(2), which Act 11 of
-      2024 repealed
+    citation: Acts 2021, No. 378, section 1, pages 2 and 3, enacting R.S. 47:297.16(A)(2) and 297.17(A)(2), later
+      numbered 297.20(A)(2) and 297.21(A)(2); Act 11 of 2024 repealed both paragraphs
     url: https://www.legis.la.gov/legis/ViewDocument.aspx?d=1231325#page=2
   - kind: guidance
     citation: IRS Publication 501 (2024), Dependent Taxpayer Test, PDF page 11
@@ -12138,26 +12138,29 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/10833
     - https://github.com/PolicyEngine/policyengine-us/pull/14343
   state: ruled
-  note: PolicyEngine ruled on 2026-12-30 to follow LDR and claim the $1,000 for the child. The words "those required
-    to qualify" leave the question open, because A sets its amount by filing status and names no exemption that a
-    return must have. Under this repository's rule that the administering agency breaks such ties, PE-US counts the
-    filer toward A, as LDR does on Line 6A and in its tables. Before 2025, legislators set the tax "from tax tables"
-    that the secretary of revenue promulgated under R.S. 47:295(A), and in 47:295(B) required those tables to deduct
-    the exemptions in 47:294. In Act 378 of 2021, legislators replaced "the dependency deduction authorized in R.S.
-    47:294" for certain adopted children, and LDR's 2022 instructions identify it as the $1,000 in the tax tables.
-    PE-US also gives this filer A's amount, which uses the same count. Under the other reading, the same filer with no
-    child would have no exemption to qualify for A. Kansas's food sales tax credit counts every exemption claimed on
-    the federal return, so us-ks:food-sales-credit-exemption-count gives a claimable filer none. Louisiana's B counts
-    only exemptions beyond those A requires, so the child's can count under B even when the filer has no federal
-    exemption of their own. The ruling covers every filing status except joint. LDR's head-of-household tables also
-    allow $1,000 for each exemption over one, and its tables for a surviving spouse, who marks a second exemption on
-    Line 6A, for each over two. PE-US treats a claimable joint spouse by analogy with the head; the cited Louisiana
-    instructions do not resolve that spouse's Line 6B exemption, and this ruling does not cover it. In Revenue Ruling
-    18-001, LDR distinguished exemption counts from amounts for 151(d)(5) without addressing 151(d)(2) or this class.
-    Searches on 2026-12-30 found no LDR rule or ruling and no court or Board of Tax Appeals decision on this class. The
-    cited instructions start in 2021, so this entry does not assess earlier years. In Act 11, legislators replaced the
-    exemptions with a larger standard deduction from 2025. Page captures are in source_conflicts/sources/us-la/;
-    Revenue Ruling 18-001 page 2 quotes the pre-2025 statute without Act 11's strikethrough extraction ambiguity.
+  note: PolicyEngine ruled on 2026-12-30 to follow LDR and allow $1,000 for each federal dependent, before any adoption
+    adjustment. The words "those required to qualify" leave the question open, because A combines the personal exemption
+    and standard deduction in one amount for each filing status and does not say which exemptions satisfy it. Under this
+    repository's rule that the administering agency breaks such ties, PE-US follows LDR, which counts the filer on Line
+    6A and builds $1,000 into its tables for each exemption over a set number. Before 2025, R.S. 47:295(A) set the tax
+    from the secretary's tables, and 47:295(B) required those tables to deduct the exemptions in 47:294. In Act 378 of
+    2021, legislators replaced "the dependency deduction authorized in R.S. 47:294" for certain adopted children, and
+    LDR's 2022 booklet calls it "the $1,000 dependency deduction which is built into the tax tables". The strongest
+    point for the other reading is the introductory paragraph's rule to claim the same exemptions as on the federal
+    return, which LDR restates in Revenue Ruling 18-001. If only the child counts federally, no exemption exceeds one.
+    That ruling addresses the zero amount in 151(d)(5), not 151(d)(2) or this class, and LDR's Line 6A instruction names
+    the filer whom someone else claimed. PE-US sets A's amount by filing status, whether or not another taxpayer can
+    claim the filer, and adds B's $1,000 for each dependent. Kansas's food sales tax credit counts "every exemption
+    claimed" on the federal return (K.S.A. 79-32,271(d)), so us-ks:food-sales-credit-exemption-count gives a claimable
+    filer none. Louisiana's B turns on which exemptions A requires, so the child's can count even when the filer has no
+    federal exemption of their own. The ruling covers every filing status except joint. LDR allows $1,000 for each
+    exemption over one to single, separate and head-of-household filers, and over two to a surviving spouse, who marks a
+    second box on Line 6A. PE-US treats both spouses on a joint return alike, but the instructions do not say whether a
+    claimable spouse counts on Line 6B. From 2022 to 2024, Line 6E removes a child in the adoption deduction from the
+    count, and PE-US does not model that deduction. Searches on 2026-12-30 found no LDR rule or ruling and no court or
+    Board of Tax Appeals decision on this class. The cited instructions start in 2021, so this entry does not assess
+    earlier years. In Act 11, legislators replaced the exemptions with a larger standard deduction from 2025. Page
+    captures are in source_conflicts/sources/us-la/; Revenue Ruling 18-001 page 2 quotes the pre-2025 statute.
 - id: us-la:liheap-plan-income-checklist
   program: liheap
   years:
