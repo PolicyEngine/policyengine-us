@@ -14,6 +14,7 @@ class de_ssp(Variable):
     reference = (
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415058",
         "https://secure.ssa.gov/poms.nsf/lnx/0501415008PHI",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320430",
     )
 
     def formula(person, period, parameters):
@@ -27,6 +28,15 @@ class de_ssp(Variable):
         uncapped_ssi = person("uncapped_ssi", period)
         reduction = max_(0, -uncapped_ssi)
         supplement = max_(0, per_person_amount - reduction)
+        # SI 01320.430 D compares state awards before applying the federal cap.
+        deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+        if deeming.any():
+            own_balance = person("uncapped_ssi_without_spousal_deeming", period)
+            individual = max_(0, p.individual - max_(0, -own_balance))
+            income = person("ssi_countable_income_monthly", period)
+            federal = person("ssi_amount_if_eligible", period)
+            couple = max_(0, p.couple - max_(0, income - federal))
+            supplement = where(deeming, min_(individual, couple), supplement)
         return where(
             is_couple,
             _ssi_couple_total(person, period.this_year, supplement) / 2,

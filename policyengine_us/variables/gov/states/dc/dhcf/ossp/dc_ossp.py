@@ -11,6 +11,7 @@ class dc_ossp(Variable):
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.49",
         "https://www.ssa.gov/pubs/EN-05-11162.pdf#page=2",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501320430",
     )
 
     def formula(person, period, parameters):
@@ -21,4 +22,17 @@ class dc_ossp(Variable):
         payment_standard = person("dc_ossp_payment_amount", period)
         uncapped_ssi = person("uncapped_ssi", period)
         income_excess = max_(0, -uncapped_ssi)
-        return max_(0, payment_standard - income_excess)
+        supplement = max_(0, payment_standard - income_excess)
+        deeming = person("is_ssi_spousal_deeming_applies_monthly", period)
+        if deeming.any():
+            # SI 01320.430 D uses the full couple rate for the claimant's
+            # arrangement, even when the spouse is outside the facility.
+            p = parameters(period).gov.states.dc.dhcf.ossp.payment
+            arrangement = person("dc_ossp_living_arrangement", period)
+            own_balance = person("uncapped_ssi_without_spousal_deeming", period)
+            individual = max_(0, payment_standard - max_(0, -own_balance))
+            income = person("ssi_countable_income_monthly", period)
+            federal = person("ssi_amount_if_eligible", period)
+            couple = max_(0, p.couple[arrangement] - max_(0, income - federal))
+            supplement = where(deeming, min_(individual, couple), supplement)
+        return supplement
