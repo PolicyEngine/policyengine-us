@@ -29,12 +29,16 @@ class additional_standard_deduction(Variable):
             boxes = (person("age", period) >= p.age_threshold).astype(int) + person(
                 "is_blind", period
             ).astype(int)
-            # The spouse is the other person of a marital unit of two and is on
-            # another return. A spouse on this return is in aged_blind_count.
+            # The spouse is the other person of a marital unit of two, is on
+            # another return and has no gross income (151(b)). A spouse on this
+            # return is in aged_blind_count.
             tax_unit_id = tax_unit.members_entity_id
             couple = person.marital_unit
-            spouse_elsewhere = (couple.nb_persons() == 2) & (
-                couple.max(tax_unit_id) != couple.min(tax_unit_id)
+            has_income = person("irs_gross_income", period) > 0
+            spouse_elsewhere = (
+                (couple.nb_persons() == 2)
+                & (couple.max(tax_unit_id) != couple.min(tax_unit_id))
+                & (couple.sum(has_income) == has_income)
             )
             spouse_boxes = where(spouse_elsewhere, couple.sum(boxes) - boxes, 0)
             head = person("is_tax_unit_head", period)

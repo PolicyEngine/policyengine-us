@@ -269,3 +269,37 @@
   output:
     # Default pair on distinct returns, 3 and 2 times $1,600.
     additional_standard_deduction: [4_800, 3_200]
+
+- name: Relative with pay beside a filer whose spouse lives elsewhere
+  period: 2025
+  input:
+    people:
+      filer: {age: 44, employment_income: 73_438}
+      relative: {age: 81, is_blind: true, employment_income: 30_000}
+    tax_units:
+      first: *eligible
+      second: {members: [relative], filing_status: SEPARATE}
+    households:
+      home: {members: [filer, relative], state_code: MD}
+  output:
+    # IRC 151(b) needs a spouse without gross income: none and two own boxes.
+    additional_standard_deduction: [0, 3_200]
+
+- name: Spouse with $1 of interest and spouse with untaxed benefits only
+  period: 2025
+  input:
+    <<: *two_couples
+    people:
+      filer: *filer
+      spouse: {<<: *spouse, taxable_interest_income: 1}
+      other: *filer
+      partner: {<<: *spouse, social_security_retirement: 6_000}
+    tax_units:
+      first: *eligible
+      second: *second
+      third: {<<: *third, separate_filer_spouse_exemption_eligible: true}
+      fourth: *fourth
+  output:
+    # The dollar is gross income, so 1 and 2 boxes. $6,000 of benefits is under
+    # the base amount of IRC 86(c)(1)(A), $25,000, so 3 and 2 boxes.
+    additional_standard_deduction: [1_600, 3_200, 4_800, 3_200]
