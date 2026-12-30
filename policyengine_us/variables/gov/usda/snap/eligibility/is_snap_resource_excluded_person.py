@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
+    excluded_for_long_custody,
+)
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     tanf_cash_this_month,
     tea_unit_is_known,
@@ -11,7 +14,9 @@ class is_snap_resource_excluded_person(Variable):
     label = "SNAP excludes this person's resources"
     documentation = (
         "Whether the person receives SSI or public assistance (including withheld TANF), "
-        "so 7 CFR 273.8(e)(17) excludes their resources."
+        "so 7 CFR 273.8(e)(17) excludes their resources. In an Arkansas family on TEA "
+        "also somebody in jail for two or more full months in a row, who is no member "
+        "of the household under 7 CFR 273.1(b)(7)(vi)."
     )
     definition_period = MONTH
     reference = "https://www.ecfr.gov/current/title-7/subtitle-B/chapter-II/subchapter-C/part-273/subpart-D/section-273.8#p-273.8(e)(17)"
@@ -39,4 +44,9 @@ class is_snap_resource_excluded_person(Variable):
             "ar_tea_other_caretaker_would_join", period
         )
         in_tanf_unit = everybody | person("ar_tea_unit_member", period)
-        return receives_ssi | (unit_receives_tanf & in_tanf_unit)
+        # 7 CFR 273.1(b)(7)(vi): a resident of an institution is no member of the
+        # household, so their resources aren't the household's. TEA leaves the same
+        # person out after two full months in jail.
+        p = parameters(period).gov.states.ar.dhs.tea.eligibility
+        in_long_custody = excluded_for_long_custody(person, period, p)
+        return receives_ssi | (unit_receives_tanf & (in_tanf_unit | in_long_custody))

@@ -356,3 +356,264 @@
       2026-01: [162, 162, 81]
       2026-03: [204, 162, 81]
       2026: [2_364, 1_944, 972]
+
+# A. TEA = 12 × $162. The jailed parent's $3,000 contributes $0 under
+# 7 CFR 273.1(b)(7)(vi). SNAP still counts three people, so the grant
+# below the standard deduction leaves 9 × $740 + 3 × $766.
+- name: Custody SNAP excludes savings at the TEA limit
+  period: 2023
+  input: &home_a
+    people: &parents
+      mother: &mother {age: 38, person_id: 1}
+      father: &father
+        age: 34
+        person_id: 2
+        bank_account_assets: 3_000
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: true
+      child: &child {age: 7, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      joint: {members: [mother, father, child]}
+    marital_units:
+      couple: {members: [mother, father]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {members: [mother, father, child]}
+    households:
+      home: {members: [mother, father, child], state_code: AR}
+  output:
+    ar_tea: 1_944
+    snap_countable_resources: {2023-03: 0}
+    snap: 8_958
+
+# B. Separate returns leave the same three-person maximum, 9 × $740 + 3 × $766.
+- name: Custody SNAP with only the resident parent named in 2023
+  period: 2023
+  input: &home_b
+    <<: *home_a
+    people:
+      mother: *mother
+      father: {<<: *father, bank_account_assets: 2_900}
+      child: {age: 7, person_id: 3, parent_1_id: 1}
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [father]}
+    marital_units:
+      first: {members: [mother]}
+      second: {members: [father]}
+      minor: {members: [child]}
+  output:
+    snap: 8_958
+
+# B. The October limit change has no effect, 9 × $766 + 3 × $768.
+- name: Custody SNAP with only the resident parent named in 2024
+  period: 2024
+  input: *home_b
+  output:
+    snap: 9_198
+
+# C. Excluded savings one cent below the limit leave 9 × $740 + 3 × $766.
+- name: Custody SNAP one cent below the 2023 asset limit
+  period: 2023
+  input:
+    <<: *home_a
+    people:
+      <<: *parents
+      father: {<<: *father, bank_account_assets: 2_749.99}
+  output:
+    snap: 8_958
+
+# C. Excluded savings at the limit leave 9 × $740 + 3 × $766.
+- name: Custody SNAP at the 2023 asset limit
+  period: 2023
+  input:
+    <<: *home_a
+    people:
+      <<: *parents
+      father: {<<: *father, bank_account_assets: 2_750}
+  output:
+    snap: 8_958
+
+# C. Excluded savings one cent above the limit leave 9 × $740 + 3 × $766.
+- name: Custody SNAP one cent above the 2023 asset limit
+  period: 2023
+  input:
+    <<: *home_a
+    people:
+      <<: *parents
+      father: {<<: *father, bank_account_assets: 2_750.01}
+  output:
+    snap: 8_958
+
+# D. Excluded savings leave TEA of 12 × $162 and SNAP of 9 × $785 + 3 × $808.
+- name: Custody SNAP one cent below the 2026 limits
+  period: 2026
+  input:
+    <<: *home_a
+    people:
+      <<: *parents
+      father: {<<: *father, bank_account_assets: 2_999.99}
+  output:
+    ar_tea: 1_944
+    snap: 9_489
+
+# D. At $3,000 TEA = 12 × $162 and SNAP = 9 × $785 + 3 × $808.
+- name: Custody SNAP at the 2026 limits
+  period: 2026
+  input: *home_a
+  output:
+    ar_tea: 1_944
+    snap: 9_489
+
+# D. Neither program counts these savings. TEA = 12 × $162 and
+# SNAP = 9 × $785 + 3 × $808.
+- name: Custody SNAP one cent above the 2026 limits
+  period: 2026
+  input:
+    <<: *home_a
+    people:
+      <<: *parents
+      father: {<<: *father, bank_account_assets: 3_000.01}
+  output:
+    ar_tea: 1_944
+    snap: 9_489
+
+# D. Even at $5,000 TEA = 12 × $162 and SNAP = 9 × $785 + 3 × $808.
+- name: Custody SNAP with five thousand dollars in the jailed father's account
+  period: 2026
+  input:
+    <<: *home_a
+    people:
+      <<: *parents
+      father: {<<: *father, bank_account_assets: 5_000}
+  output:
+    ar_tea: 1_944
+    snap: 9_489
+
+# E. Only June and July get the maximum, 7 × $736 + 2 × $740 + 3 × $764.
+- name: Custody SNAP for two full summer months
+  period: 2023
+  input:
+    <<: *home_a
+    people:
+      <<: *parents
+      father:
+        <<: *father
+        is_incarcerated: {2023-06: true, 2023-07: true}
+        ssi_in_public_institution_full_month: {2023-06: true, 2023-07: true}
+  output:
+    snap: 8_924
+
+# F. The grown child has no savings. Four people get 9 × $939 + 3 × $973.
+- name: Custody SNAP with an adult child outside TEA
+  period: 2023
+  input: &home_f
+    people: &four
+      mother: {age: 44, person_id: 1}
+      father: {<<: *father, age: 45}
+      child: *child
+      adult: &adult {age: 22, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+    tax_units:
+      joint: {members: [mother, father, child]}
+      separate: {members: [adult]}
+    marital_units:
+      couple: {members: [mother, father]}
+      minor: {members: [child]}
+      separate: {members: [adult]}
+    spm_units:
+      unit: {members: [mother, father, child, adult]}
+    households:
+      home: {members: [mother, father, child, adult], state_code: AR}
+  output:
+    snap: 11_370
+
+# G. The brother's savings contribute $0. TEA = 12 × $162 and
+# SNAP still counts three people, 9 × $740 + 3 × $766.
+- name: Custody SNAP excludes the jailed brother's savings
+  period: 2023
+  input:
+    people:
+      mother: {<<: *mother, parent_1_id: 98}
+      child: {<<: *child, parent_2_id: 99}
+      brother: {<<: *father, age: 30, parent_1_id: 98, bank_account_assets: 5_000}
+    tax_units:
+      first: {members: [mother, child]}
+      second: {members: [brother]}
+    marital_units:
+      first: {members: [mother]}
+      second: {members: [brother]}
+      minor: {members: [child]}
+    spm_units:
+      unit: {members: [mother, child, brother]}
+    households:
+      home: {members: [mother, child, brother], state_code: AR}
+  output:
+    ar_tea: 1_944
+    snap: 8_958
+
+# H. One month keeps the $204 grant, so SNAP = 9 × $736 + 3 × $764.
+- name: Custody SNAP with January alone in jail
+  period: 2023
+  input:
+    <<: *home_a
+    people:
+      <<: *parents
+      father:
+        <<: *father
+        is_incarcerated: {2023-01: true}
+        ssi_in_public_institution_full_month: {2023-01: true}
+  output:
+    snap: 8_916
+
+# I. The adult child's $5,000 exceeds $2,750, so all twelve months pay $0.
+- name: Custody SNAP still counts the adult child's savings
+  period: 2023
+  input:
+    <<: *home_f
+    people:
+      <<: *four
+      father: {<<: *father, age: 45, bank_account_assets: 0}
+      adult: {<<: *adult, bank_account_assets: 5_000}
+  output:
+    snap: 0
+
+# A gets 9 × $740 + 3 × $766. The other home gets 9 × $736 + 3 × $764.
+- name: Custody SNAP with the jailed parent in the first home
+  period: 2023
+  input: &two_homes
+    people:
+      <<: *parents
+      mom: {age: 38, person_id: 4}
+      dad: {age: 34, person_id: 5, bank_account_assets: 3_000}
+      kid: {age: 7, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+    tax_units:
+      first: {members: [mother, father, child]}
+      second: {members: [mom, dad, kid]}
+    marital_units:
+      couple: {members: [mother, father]}
+      minor: {members: [child]}
+      pair: {members: [mom, dad]}
+      dependent: {members: [kid]}
+    spm_units:
+      first: {members: [mother, father, child]}
+      second: {members: [mom, dad, kid]}
+    households:
+      first: {members: [mother, father, child], state_code: AR}
+      second: {members: [mom, dad, kid], state_code: AR}
+  output:
+    snap: [8_958, 8_916]
+
+# The first gets 9 × $736 + 3 × $764. A gets 9 × $740 + 3 × $766.
+- name: Custody SNAP with the jailed parent in the second home
+  period: 2023
+  input:
+    <<: *two_homes
+    people:
+      mother: *mother
+      father: {age: 34, person_id: 2, bank_account_assets: 3_000}
+      child: *child
+      mom: {age: 38, person_id: 4}
+      dad: {<<: *father, person_id: 5}
+      kid: {age: 7, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+  output:
+    snap: [8_916, 8_958]
