@@ -144,6 +144,8 @@ def _parent_claim(spm_unit, period, parameters, stepparent, care):
         return identified
     payment = spm_unit("nd_tanf_parent_paid_for_care", period)
     confirmed = payment == payment.possible_values.YES
+    if period.start.year == 2026 and period.start.month <= 3:
+        return identified & confirmed
     other = (
         (person("nd_tanf_gross_unearned_income", period) != 0)
         | (person("self_employment_income_before_lsr", year) != 0)
@@ -176,7 +178,8 @@ def _payer_of_child_care_is_open(spm_unit, period, parameters):
     person = spm_unit.members
     is_open = spm_unit.filled_array(False)
     for month in period.this_year.get_subperiods(MONTH):
-        if not np.any(spm_unit("nd_tanf_work_child_care_expenses", month) > 0):
+        cost = spm_unit("nd_tanf_work_child_care_expenses", month)
+        if not np.any(cost > 0):
             continue
         earns = person("tanf_gross_earned_income", month) > 0
         stepparent = is_stepparent_by_ids(person, month, parameters)
@@ -184,7 +187,12 @@ def _payer_of_child_care_is_open(spm_unit, period, parameters):
             continue
         outside = is_outside_by_ids(person, month)
         pays = stepparent_pays_child_care(person, month, stepparent, outside)
-        care = deductible_child_care(spm_unit, month)
+        # An unconfirmed early bill keeps the full budget all year, even
+        # when CCAP paid. The model cannot deduct those bills yet.
+        if month.start.year == 2026 and month.start.month <= 3:
+            care = cost
+        else:
+            care = deductible_child_care(spm_unit, month)
         unknown = (care > 0) & spm_unit.any(earns & stepparent) & ~spm_unit.any(pays)
         # An entry of the stepparent shows that the parent pays.
         unknown = unknown & ~spm_unit.any(entered_stepparent(person, month))
@@ -257,7 +265,9 @@ class nd_tanf_budgets_stepfamily(Variable):
         "stepparent and somebody else in the household have earnings, unless the "
         "payer is known or makes no difference. With one eligible child naming a "
         "resident and an absent parent and two working spouses, confirm the "
-        "parent's payment in nd_tanf_parent_paid_for_care. For wages alone with "
+        "parent's payment in nd_tanf_parent_paid_for_care. Each cost from January "
+        "through March 2026 requires confirmation even if CCAP paid. "
+        "From April 2026, for wages alone with "
         "no other deductions, confirmation is unnecessary when the stepparent's "
         "excess covers the cost and income passes the test before care. "
         "If the stepparent pays, enter what is left in "
@@ -268,8 +278,7 @@ class nd_tanf_budgets_stepfamily(Variable):
         "holds for the whole year, also if it is there in only one month: a mix of "
         "two rules could take the year's total further from the state's amount. So "
         "make an entry for every month of the year. Before April 2026 the model "
-        "lacks the historical CCAP cap and deducts nothing. In January through "
-        "March 2026 an identified parent's claim can still establish membership."
+        "lacks the historical CCAP cap and deducts nothing."
     )
     definition_period = MONTH
     defined_for = StateCode.ND
@@ -294,9 +303,7 @@ class nd_tanf_budgets_stepfamily(Variable):
             return can
         step = is_stepparent_by_ids(spm_unit.members, period, parameters)
         claim = _parent_claim(spm_unit, period, parameters, step, cost)
-        return can & (
-            (cost <= 0) | (claim & (deductible_child_care(spm_unit, period) > 0))
-        )
+        return can & ((cost <= 0) | claim)
 
     def formula_2026_04_01(spm_unit, period, parameters):
         return _can_leave_people_out_all_year(spm_unit, period, parameters)
