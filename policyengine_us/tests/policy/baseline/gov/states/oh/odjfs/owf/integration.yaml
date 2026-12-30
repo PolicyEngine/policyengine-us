@@ -432,3 +432,130 @@
     oh_owf_grant_withheld:
       2027-01: [false, true]
     tanf: [390, 0]
+
+- name: Annual Ohio grants for families of two to five without income in 2027
+  period: 2027
+  input: &owf_no_income
+    people:
+      p2: &owf_adult {age: 35}
+      p3: *owf_adult
+      p4: *owf_adult
+      p5: *owf_adult
+      a2: &owf_four {age: 4, is_tax_unit_dependent: true}
+      a3: *owf_four
+      a4: *owf_four
+      a5: *owf_four
+      b3: &owf_eight {age: 8, is_tax_unit_dependent: true}
+      b4: *owf_eight
+      b5: *owf_eight
+      c4: &owf_ten {age: 10, is_tax_unit_dependent: true}
+      c5: *owf_ten
+      d5: {age: 12, is_tax_unit_dependent: true}
+    spm_units:
+      two: {members: &owf_two [p2, a2], is_tanf_enrolled: true, takes_up_tanf_if_eligible: true}
+      three: {members: &owf_three [p3, a3, b3], is_tanf_enrolled: true, takes_up_tanf_if_eligible: true}
+      four: {members: &owf_four_members [p4, a4, b4, c4], is_tanf_enrolled: true, takes_up_tanf_if_eligible: true}
+      five: {members: &owf_five [p5, a5, b5, c5, d5], is_tanf_enrolled: true, takes_up_tanf_if_eligible: true}
+    tax_units:
+      two: {members: *owf_two}
+      three: {members: *owf_three}
+      four: {members: *owf_four_members}
+      five: {members: *owf_five}
+    households:
+      two: {members: *owf_two, state_code: OH}
+      three: {members: *owf_three, state_code: OH}
+      four: {members: *owf_four_members, state_code: OH}
+      five: {members: *owf_five, state_code: OH}
+  output:
+    # 12 x ($540, $663, $818, $957).
+    tanf: [6480.0000, 7956.0000, 9816.0000, 11484.0000]
+
+- name: Annual Ohio grants for families of two to five without income in 2026
+  period: 2026
+  input: *owf_no_income
+  output:
+    # ACT 297 gives 12 x ($521, $640, $790, $924).
+    tanf: [6252.0000, 7680.0000, 9480.0000, 11088.0000]
+
+- name: Annual Ohio grants estimated from wages without a confirmed county budget
+  period: 2027
+  input:
+    people:
+      parent: {age: 35, employment_income_before_lsr: 18_684}
+      older: *owf_eight
+      younger: &owf_young {age: 5, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: &owf_children [parent, older, younger], is_tanf_enrolled: true, takes_up_tanf_if_eligible: true}
+    tax_units:
+      family: {members: *owf_children}
+    households:
+      home: {members: *owf_children, state_code: OH}
+  output:
+    # 12 x ($663 - ($1,557 - $250) / 2) = 12 x $9.50 = $114.
+    tanf: 114.0000
+
+- name: Annual Ohio grants at the minimum after dropping cents from two checks
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income_before_lsr: 18_684
+        tanf_gross_earned_income:
+          2027-01: 1_556
+          2027-02: 1_556
+          2027-03: 1_556
+          2027-04: 1_556
+          2027-05: 1_556
+          2027-06: 1_556
+          2027-07: 1_556
+          2027-08: 1_556
+          2027-09: 1_556
+          2027-10: 1_556
+          2027-11: 1_556
+          2027-12: 1_556
+      older: *owf_eight
+      younger: *owf_young
+    spm_units:
+      family: {members: *owf_children, is_tanf_enrolled: true, takes_up_tanf_if_eligible: true, oh_owf_budget_confirmed: true}
+    tax_units:
+      family: {members: *owf_children}
+    households:
+      home: {members: *owf_children, state_code: OH}
+  output:
+    # Two $778.50 checks count as $1,556. 12 x ($663 - ($1,556 - $250) / 2) = $120.
+    tanf: 120.0000
+
+- name: Annual Ohio grants include a separate adult filer without parent links
+  period: 2027
+  input:
+    people:
+      parent: &owf_worker {age: 45, person_id: 1, employment_income_before_lsr: 6_000}
+      adult: {age: 20, person_id: 2}
+      child: {age: 8, person_id: 3, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: &owf_filers [parent, adult, child], is_tanf_enrolled: true, takes_up_tanf_if_eligible: true}
+    tax_units: &owf_returns
+      family: {members: [parent, child]}
+      separate: {members: [adult]}
+    households:
+      home: {members: *owf_filers, state_code: OH}
+  output:
+    # Without links the model includes three people. 12 x ($663 - $125) = $6,456.
+    tanf: 6456.0000
+
+- name: Annual Ohio grants exclude the adult sibling identified by parent links
+  period: 2027
+  input:
+    people:
+      parent: *owf_worker
+      adult: {age: 20, person_id: 2, parent_1_id: 1}
+      child: {age: 8, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true}
+    spm_units:
+      family: {members: *owf_filers, is_tanf_enrolled: true, takes_up_tanf_if_eligible: true}
+    tax_units: *owf_returns
+    households:
+      home: {members: *owf_filers, state_code: OH}
+  output:
+    # 12 x ($540 - ($500 - $250) / 2) = 12 x ($540 - $125) = $4,980.
+    tanf: 4980.0000
