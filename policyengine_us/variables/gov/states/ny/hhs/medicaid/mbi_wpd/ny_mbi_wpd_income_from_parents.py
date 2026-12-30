@@ -24,7 +24,9 @@ class ny_mbi_wpd_income_from_parents(Variable):
     )
 
     def formula(person, period, parameters):
-        child = person("age_in_month", period) < 18
+        gov = parameters(period).gov
+        p = gov.states.ny.hhs.medicaid.mbi_wpd
+        child = person("age_in_month", period) < p.child_age_limit
         related = ssi_related(person, period)
         recipient = child & related
         if not recipient.any():
@@ -59,8 +61,7 @@ class ny_mbi_wpd_income_from_parents(Variable):
         earned = earned + own_earned
         unearned = unearned + own_unearned
         # C-2. Deduct premiums and protect parents' own federal benefit rate.
-        p = parameters(period).gov
-        ssi = p.ssa.ssi
+        ssi = gov.ssa.ssi
         premiums = parent_total(
             included * person("medicaid_eligibility_health_insurance_premiums", period)
         )
@@ -83,7 +84,7 @@ class ny_mbi_wpd_income_from_parents(Variable):
         other_child = (
             np.bincount(pool, weights=(child & ~related).astype(float))[pool] > 0
         )
-        supplement = p.states.ny.otda.ssp.amount.individual.LIVING_WITH_OTHERS
+        supplement = gov.states.ny.otda.ssp.amount.individual.LIVING_WITH_OTHERS
         allowance = allowance + where(mixed & other_child, supplement, 0)
         children = np.bincount(pool, weights=recipient.astype(float))[pool]
         return where(recipient, max_(budget - allowance, 0) / max_(children, 1), 0)
