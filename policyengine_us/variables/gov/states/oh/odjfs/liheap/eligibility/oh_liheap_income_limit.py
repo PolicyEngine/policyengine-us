@@ -11,6 +11,7 @@ class oh_liheap_income_limit(Variable):
     label = "Ohio HEAP annual income limit"
     defined_for = StateCode.OH
     reference = (
+        "https://uscode.house.gov/us/usc/t42/s8624/#b-2-B",
         "https://irp.cdn-website.com/aa88b0b1/files/uploaded/2022-24%20ATTACHMENT%202022-2023%20EAP%20Guidelines%20%281%29.pdf#page=7",
         "https://clevelandohio.gov/sites/clevelandohio/files/aging/2024-2025_HEAP_application_B_W_1.pdf#page=1",
         "https://www.clevelandohio.gov/sites/clevelandohio/files/aging/Home%20repair%20Applications/2025-2026_HEAP_application_B_W.pdf#page=1",
@@ -38,11 +39,17 @@ class oh_liheap_income_limit(Variable):
             parameters,
             year_lag=p.fpg_year_lag,
         )
-        # FPG applies to all sizes in 2022-23, sizes 1-7 in 2024-25 and
-        # 2026-27, and sizes 1-8 in 2025-26. Flooring reproduces the printed
-        # whole-dollar limits; the 2022-23 cents do not change the outcome for
-        # whole-dollar income.
+        # Ohio prints 175% FPG for every size in 2022-23 and 2023-24.
         fpg_limit = np.floor(guideline * p.fpg_rate)
+        if period.start.year in (2023, 2024):
+            # 42 U.S.C. 8624(b)(2)(B) caps the printed limits at the
+            # greater of 150% FPG and 60% of the same fiscal year's SMI.
+            federal = parameters(period).gov.hhs.liheap
+            smi_limit = liheap_smi_limit(
+                size, state, federal.smi_limit, period, parameters
+            )
+            ceiling = max_(guideline * federal.fpg_limit, smi_limit)
+            return where(size > 0, min_(fpg_limit, ceiling), 0)
         # Larger units use 60% of SMI for the federal fiscal year that starts in
         # the program season (smi_year_lag of zero): printed in the 2026-27
         # Guidelines and inferred from the federal cap for 2024-25 and 2025-26.

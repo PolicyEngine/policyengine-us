@@ -879,3 +879,323 @@
   output:
     ms_ccpp_copay_waived: true
     ms_ccpp: 650
+
+- name: A dependent adult parent must meet the weekly activity threshold.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_hours0: {age: {2025: 31}, person_id: {2025: 1}, employment_income: {2025: 0}, parent_1_id: {2025: 2}, is_tax_unit_dependent: {2025: true}, weekly_hours_worked_before_lsr: {2025: 0}}
+      claimant_hours0: {age: {2025: 56}, person_id: {2025: 2}, military_retirement_pay: {2025: 36000}, is_full_time_student: {2025: true}, weekly_hours_worked_before_lsr: {2025: 40}}
+      child_hours0: {age: {2025: 3}, person_id: {2025: 3}, is_tax_unit_dependent: {2025: true}, parent_1_id: {2025: 1}, childcare_hours_per_day: {2025: 8}, childcare_hours_per_week: {2025: 40}, ms_ccpp_provider_type: {2025: CENTER}}
+      parent_hours24: {age: {2025: 31}, person_id: {2025: 1}, employment_income: {2025: 0}, parent_1_id: {2025: 2}, is_tax_unit_dependent: {2025: true}, weekly_hours_worked_before_lsr: {2025: 24}}
+      claimant_hours24: {age: {2025: 56}, person_id: {2025: 2}, military_retirement_pay: {2025: 36000}, is_full_time_student: {2025: true}, weekly_hours_worked_before_lsr: {2025: 40}}
+      child_hours24: {age: {2025: 3}, person_id: {2025: 3}, is_tax_unit_dependent: {2025: true}, parent_1_id: {2025: 1}, childcare_hours_per_day: {2025: 8}, childcare_hours_per_week: {2025: 40}, ms_ccpp_provider_type: {2025: CENTER}}
+      parent_hours25: {age: {2025: 31}, person_id: {2025: 1}, employment_income: {2025: 0}, parent_1_id: {2025: 2}, is_tax_unit_dependent: {2025: true}, weekly_hours_worked_before_lsr: {2025: 25}}
+      claimant_hours25: {age: {2025: 56}, person_id: {2025: 2}, military_retirement_pay: {2025: 36000}, is_full_time_student: {2025: true}, weekly_hours_worked_before_lsr: {2025: 40}}
+      child_hours25: {age: {2025: 3}, person_id: {2025: 3}, is_tax_unit_dependent: {2025: true}, parent_1_id: {2025: 1}, childcare_hours_per_day: {2025: 8}, childcare_hours_per_week: {2025: 40}, ms_ccpp_provider_type: {2025: CENTER}}
+      parent_hours26: {age: {2025: 31}, person_id: {2025: 1}, employment_income: {2025: 0}, parent_1_id: {2025: 2}, is_tax_unit_dependent: {2025: true}, weekly_hours_worked_before_lsr: {2025: 26}}
+      claimant_hours26: {age: {2025: 56}, person_id: {2025: 2}, military_retirement_pay: {2025: 36000}, is_full_time_student: {2025: true}, weekly_hours_worked_before_lsr: {2025: 40}}
+      child_hours26: {age: {2025: 3}, person_id: {2025: 3}, is_tax_unit_dependent: {2025: true}, parent_1_id: {2025: 1}, childcare_hours_per_day: {2025: 8}, childcare_hours_per_week: {2025: 40}, ms_ccpp_provider_type: {2025: CENTER}}
+    marital_units:
+      parent_hours0: {members: [parent_hours0]}
+      claimant_hours0: {members: [claimant_hours0]}
+      child_hours0: {members: [child_hours0]}
+      parent_hours24: {members: [parent_hours24]}
+      claimant_hours24: {members: [claimant_hours24]}
+      child_hours24: {members: [child_hours24]}
+      parent_hours25: {members: [parent_hours25]}
+      claimant_hours25: {members: [claimant_hours25]}
+      child_hours25: {members: [child_hours25]}
+      parent_hours26: {members: [parent_hours26]}
+      claimant_hours26: {members: [claimant_hours26]}
+      child_hours26: {members: [child_hours26]}
+    tax_units:
+      claimant_hours0: {members: [claimant_hours0, parent_hours0, child_hours0]}
+      claimant_hours24: {members: [claimant_hours24, parent_hours24, child_hours24]}
+      claimant_hours25: {members: [claimant_hours25, parent_hours25, child_hours25]}
+      claimant_hours26: {members: [claimant_hours26, parent_hours26, child_hours26]}
+    spm_units:
+      parent_hours0: {members: [parent_hours0, claimant_hours0, child_hours0], spm_unit_pre_subsidy_childcare_expenses: {2025: 4800}}
+      parent_hours24: {members: [parent_hours24, claimant_hours24, child_hours24], spm_unit_pre_subsidy_childcare_expenses: {2025: 4800}}
+      parent_hours25: {members: [parent_hours25, claimant_hours25, child_hours25], spm_unit_pre_subsidy_childcare_expenses: {2025: 4800}}
+      parent_hours26: {members: [parent_hours26, claimant_hours26, child_hours26], spm_unit_pre_subsidy_childcare_expenses: {2025: 4800}}
+    households:
+      parent_hours0: {members: [parent_hours0, claimant_hours0, child_hours0], state_code: {2025: MS}}
+      parent_hours24: {members: [parent_hours24, claimant_hours24, child_hours24], state_code: {2025: MS}}
+      parent_hours25: {members: [parent_hours25, claimant_hours25, child_hours25], state_code: {2025: MS}}
+      parent_hours26: {members: [parent_hours26, claimant_hours26, child_hours26], state_code: {2025: MS}}
+  output:
+    # The student grandfather is outside. At 25 hours the fee is waived and 12 x $400 remains.
+    ms_ccpp: [0, 0, 4800, 4800]
+
+- name: The separately filing parent and child form a family of two.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_inactive: {age: {2026: 27}, person_id: {2026: 1}, employment_income: {2026: 18000}, parent_1_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      claimant_inactive: {age: {2026: 56}, person_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 0}}
+      child_inactive: {age: {2026: 3}, person_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      parent_over: {age: {2026: 27}, person_id: {2026: 1}, employment_income: {2026: 52277.86}, parent_1_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      claimant_over: {age: {2026: 56}, person_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_over: {age: {2026: 3}, person_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      parent_october: {age: {2026: 27}, person_id: {2026: 1}, employment_income: {2026: 49539.33}, parent_1_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      claimant_october: {age: {2026: 56}, person_id: {2026: 2}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_october: {age: {2026: 3}, person_id: {2026: 3}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+    marital_units:
+      parent_inactive: {members: [parent_inactive]}
+      claimant_inactive: {members: [claimant_inactive]}
+      child_inactive: {members: [child_inactive]}
+      parent_over: {members: [parent_over]}
+      claimant_over: {members: [claimant_over]}
+      child_over: {members: [child_over]}
+      parent_october: {members: [parent_october]}
+      claimant_october: {members: [claimant_october]}
+      child_october: {members: [child_october]}
+    tax_units:
+      parent_inactive: {members: [parent_inactive]}
+      claimant_inactive: {members: [claimant_inactive, child_inactive]}
+      parent_over: {members: [parent_over]}
+      claimant_over: {members: [claimant_over, child_over]}
+      parent_october: {members: [parent_october]}
+      claimant_october: {members: [claimant_october, child_october]}
+    spm_units:
+      parent_inactive: {members: [parent_inactive, claimant_inactive, child_inactive], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      parent_over: {members: [parent_over, claimant_over, child_over], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      parent_october: {members: [parent_october, claimant_october, child_october], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+    households:
+      parent_inactive: {members: [parent_inactive, claimant_inactive, child_inactive], state_code: {2026: MS}}
+      parent_over: {members: [parent_over, claimant_over, child_over], state_code: {2026: MS}}
+      parent_october: {members: [parent_october, claimant_october, child_october], state_code: {2026: MS}}
+  output:
+    # Limits are $49,539.22 and $52,034.45. October pays 3 x ($400 - $49,000 x 6.5% / 12 rounded).
+    ms_ccpp: [4800, 0, 403.74]
+
+- name: Dependent student parents qualify alongside a separate working family in 2026.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      grandparent_age16: {person_id: {2026: 1}, age: {2026: 54}, employment_income: {2026: 17000}, is_full_time_student: {2026: true}, ms_ccpp_family_role: {2026: OUTSIDE}}
+      parent_age16: {person_id: {2026: 2}, age: {2026: 16}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, is_full_time_student: {2026: true}}
+      baby_age16: {person_id: {2026: 3}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      grandparent_age17: {person_id: {2026: 1}, age: {2026: 54}, employment_income: {2026: 17000}, is_full_time_student: {2026: true}, ms_ccpp_family_role: {2026: OUTSIDE}}
+      parent_age17: {person_id: {2026: 2}, age: {2026: 17}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, is_full_time_student: {2026: true}}
+      baby_age17: {person_id: {2026: 3}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      grandparent_age18: {person_id: {2026: 1}, age: {2026: 54}, employment_income: {2026: 17000}, is_full_time_student: {2026: true}, ms_ccpp_family_role: {2026: OUTSIDE}}
+      parent_age18: {person_id: {2026: 2}, age: {2026: 18}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, is_full_time_student: {2026: true}}
+      baby_age18: {person_id: {2026: 3}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      grandparent_member: {person_id: {2026: 1}, age: {2026: 54}, employment_income: {2026: 17000}, is_full_time_student: {2026: true}, ms_ccpp_family_role: {2026: MEMBER}}
+      parent_member: {person_id: {2026: 2}, age: {2026: 17}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, is_full_time_student: {2026: true}, ms_ccpp_family_role: {2026: RESPONSIBLE}}
+      baby_member: {person_id: {2026: 3}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 0}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      parent_worker: {person_id: {2026: 1}, age: {2026: 35}, employment_income: {2026: 36000}, weekly_hours_worked_before_lsr: {2026: 40}, ms_ccpp_family_role: {2026: RESPONSIBLE}, own_children_in_household: {2026: 1}}
+      baby_worker: {person_id: {2026: 2}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 1}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}, parent_2_id: {2026: 99}}
+    marital_units:
+      grandparent_age16: {members: [grandparent_age16]}
+      parent_age16: {members: [parent_age16]}
+      baby_age16: {members: [baby_age16]}
+      grandparent_age17: {members: [grandparent_age17]}
+      parent_age17: {members: [parent_age17]}
+      baby_age17: {members: [baby_age17]}
+      grandparent_age18: {members: [grandparent_age18]}
+      parent_age18: {members: [parent_age18]}
+      baby_age18: {members: [baby_age18]}
+      grandparent_member: {members: [grandparent_member]}
+      parent_member: {members: [parent_member]}
+      baby_member: {members: [baby_member]}
+      parent_worker: {members: [parent_worker]}
+      baby_worker: {members: [baby_worker]}
+    tax_units:
+      grandparent_age16: {members: [grandparent_age16, parent_age16, baby_age16]}
+      grandparent_age17: {members: [grandparent_age17, parent_age17, baby_age17]}
+      grandparent_age18: {members: [grandparent_age18, parent_age18, baby_age18]}
+      grandparent_member: {members: [grandparent_member, parent_member, baby_member]}
+      parent_worker: {members: [parent_worker, baby_worker]}
+    spm_units:
+      grandparent_age16: {members: [grandparent_age16, parent_age16, baby_age16], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+      grandparent_age17: {members: [grandparent_age17, parent_age17, baby_age17], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+      grandparent_age18: {members: [grandparent_age18, parent_age18, baby_age18], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+      grandparent_member: {members: [grandparent_member, parent_member, baby_member], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+      parent_worker: {members: [parent_worker, baby_worker], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+    households:
+      grandparent_age16: {members: [grandparent_age16, parent_age16, baby_age16], state_code: {2026: MS}}
+      grandparent_age17: {members: [grandparent_age17, parent_age17, baby_age17], state_code: {2026: MS}}
+      grandparent_age18: {members: [grandparent_age18, parent_age18, baby_age18], state_code: {2026: MS}}
+      grandparent_member: {members: [grandparent_member, parent_member, baby_member], state_code: {2026: MS}}
+      parent_worker: {members: [parent_worker, baby_worker], state_code: {2026: MS}}
+  output:
+    # Waived fees leave $4,200. The worker pays 6.5% of $36,000.
+    ms_ccpp: [4200, 4200, 4200, 4200, 1860]
+
+- name: Dependent students meet the activity test from November 2021 through 2025.
+  period: 2021-11
+  input:
+    people:
+      grandparent:
+        age: {2021: 54, 2022: 54, 2023: 54, 2024: 54, 2025: 54}
+        person_id: {2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1}
+        is_full_time_student: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true}
+        employment_income: {2021: 17000, 2022: 17000, 2023: 17000, 2024: 17000, 2025: 17000}
+        ms_ccpp_family_role: {2021: OUTSIDE, 2022: OUTSIDE, 2023: OUTSIDE, 2024: OUTSIDE, 2025: OUTSIDE}
+      parent:
+        age: {2021: 16, 2022: 17, 2023: 16, 2024: 17, 2025: 16}
+        person_id: {2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2}
+        parent_1_id: {2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1}
+        is_tax_unit_dependent: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true}
+        is_full_time_student: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true}
+      baby:
+        age: {2021: 1, 2022: 1, 2023: 1, 2024: 1, 2025: 1}
+        person_id: {2021: 3, 2022: 3, 2023: 3, 2024: 3, 2025: 3}
+        parent_1_id: {2021: 2, 2022: 2, 2023: 2, 2024: 2, 2025: 2}
+        is_tax_unit_dependent: {2021: true, 2022: true, 2023: true, 2024: true, 2025: true}
+    marital_units:
+      grandparent: {members: [grandparent]}
+      parent: {members: [parent]}
+      baby: {members: [baby]}
+    tax_units:
+      grandparent: {members: [grandparent, parent, baby]}
+    spm_units:
+      family: {members: [grandparent, parent, baby]}
+    households:
+      family: {members: [grandparent, parent, baby], state_code: {2021: MS, 2022: MS, 2023: MS, 2024: MS, 2025: MS}}
+  output:
+    ms_ccpp_activity_eligible:
+      2021-11: true
+      2022-11: true
+      2023-11: true
+      2024-11: true
+      2025-11: true
+
+- name: A disabled parent reports a baby across returns or alongside an unrelated child in 2026.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent_separate: {person_id: {2026: 1}, age: {2026: 18}, is_disabled: {2026: true}, is_ssi_disabled: {2026: true}, ssi: {2026: 0}, own_children_in_household: {2026: 1}, military_retirement_pay_survivors: {2026: 14400}}
+      worker_separate: {person_id: {2026: 2}, age: {2026: 35}, employment_income: {2026: 29000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      baby_separate: {person_id: {2026: 3}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      parent_teen: {person_id: {2026: 1}, age: {2026: 18}, is_disabled: {2026: true}, is_ssi_disabled: {2026: true}, ssi: {2026: 0}, own_children_in_household: {2026: 1}, military_retirement_pay_survivors: {2026: 22000}}
+      worker_teen: {person_id: {2026: 2}, age: {2026: 35}, employment_income: {2026: 25400}, weekly_hours_worked_before_lsr: {2026: 40}}
+      baby_teen: {person_id: {2026: 3}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      sibling_teen: {person_id: {2026: 4}, age: {2026: 15}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}}
+      parent_filled: {person_id: {2026: 1}, age: {2026: 18}, is_disabled: {2026: true}, is_ssi_disabled: {2026: true}, ssi: {2026: 0}, own_children_in_household: {2026: 1}, military_retirement_pay_survivors: {2026: 14400}}
+      worker_filled: {person_id: {2026: 2}, age: {2026: 35}, employment_income: {2026: 45000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      baby_filled: {person_id: {2026: 3}, age: {2026: 1}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      sibling_filled: {person_id: {2026: 4}, age: {2026: 4}, is_tax_unit_dependent: {2026: true}, parent_1_id: {2026: 2}, parent_2_id: {2026: 99}}
+    marital_units:
+      parent_separate: {members: [parent_separate]}
+      worker_separate: {members: [worker_separate]}
+      baby_separate: {members: [baby_separate]}
+      parent_teen: {members: [parent_teen]}
+      worker_teen: {members: [worker_teen]}
+      baby_teen: {members: [baby_teen]}
+      sibling_teen: {members: [sibling_teen]}
+      parent_filled: {members: [parent_filled]}
+      worker_filled: {members: [worker_filled]}
+      baby_filled: {members: [baby_filled]}
+      sibling_filled: {members: [sibling_filled]}
+    tax_units:
+      parent_separate: {members: [parent_separate]}
+      worker_separate: {members: [worker_separate, baby_separate]}
+      parent_teen: {members: [parent_teen, baby_teen]}
+      worker_teen: {members: [worker_teen, sibling_teen]}
+      parent_filled: {members: [parent_filled]}
+      worker_filled: {members: [worker_filled, baby_filled, sibling_filled]}
+    spm_units:
+      parent_separate: {members: [parent_separate, worker_separate, baby_separate], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+      parent_teen: {members: [parent_teen, worker_teen, baby_teen, sibling_teen], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+      parent_filled: {members: [parent_filled, worker_filled, baby_filled, sibling_filled], spm_unit_pre_subsidy_childcare_expenses: {2026: 4200}}
+    households:
+      parent_separate: {members: [parent_separate, worker_separate, baby_separate], state_code: {2026: MS}}
+      parent_teen: {members: [parent_teen, worker_teen, baby_teen, sibling_teen], state_code: {2026: MS}}
+      parent_filled: {members: [parent_filled, worker_filled, baby_filled, sibling_filled], state_code: {2026: MS}}
+  output:
+    # Subtract nine months at 6%, 5.5%, 5.5% on $43,400, $47,400, $59,400, then three rounded monthly fees on the $1,000 rows.
+    ms_ccpp: [1602, 1598.49, 938.49]
+
+- name: Parents on separate returns must both meet the activity test in 2026.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      first_idle: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      second_idle: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      child_idle: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_working: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      second_working: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      child_working: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_siblings: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 2}}
+      second_siblings: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      older_siblings: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      younger_siblings: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_married_idle: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      second_married_idle: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}}
+      child_married_idle: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_married_working: {age: {2026: 35}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      second_married_working: {age: {2026: 31}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_married_working: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      mother: {age: {2026: 27}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      grandmother: {age: {2026: 56}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      child_grandmother: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      mother_claimed: {age: {2026: 27}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      claimant: {age: {2026: 56}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}}
+      child_claimed: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+    marital_units:
+      idle_1: {members: [first_idle]}
+      idle_2: {members: [second_idle]}
+      idle_3: {members: [child_idle]}
+      working_1: {members: [first_working]}
+      working_2: {members: [second_working]}
+      working_3: {members: [child_working]}
+      siblings_1: {members: [first_siblings]}
+      siblings_2: {members: [second_siblings]}
+      siblings_3: {members: [older_siblings]}
+      siblings_4: {members: [younger_siblings]}
+      married_idle_1: {members: [first_married_idle, second_married_idle]}
+      married_idle_2: {members: [child_married_idle]}
+      married_working_1: {members: [first_married_working, second_married_working]}
+      married_working_2: {members: [child_married_working]}
+      grandmother_1: {members: [mother]}
+      grandmother_2: {members: [grandmother]}
+      grandmother_3: {members: [child_grandmother]}
+      claimed_1: {members: [mother_claimed]}
+      claimed_2: {members: [claimant]}
+      claimed_3: {members: [child_claimed]}
+    tax_units:
+      idle_1: {members: [first_idle, child_idle]}
+      idle_2: {members: [second_idle]}
+      working_1: {members: [first_working, child_working]}
+      working_2: {members: [second_working]}
+      siblings_1: {members: [first_siblings, older_siblings, younger_siblings]}
+      siblings_2: {members: [second_siblings]}
+      married_idle_1: {members: [first_married_idle, child_married_idle]}
+      married_idle_2: {members: [second_married_idle]}
+      married_working_1: {members: [first_married_working, child_married_working]}
+      married_working_2: {members: [second_married_working]}
+      grandmother_1: {members: [mother, child_grandmother]}
+      grandmother_2: {members: [grandmother]}
+      claimed_1: {members: [claimant, child_claimed]}
+      claimed_2: {members: [mother_claimed]}
+    spm_units:
+      idle: {members: [first_idle, second_idle, child_idle], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      working: {members: [first_working, second_working, child_working], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      siblings: {members: [first_siblings, second_siblings, older_siblings, younger_siblings], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      married_idle: {members: [first_married_idle, second_married_idle, child_married_idle], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      married_working: {members: [first_married_working, second_married_working, child_married_working], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      grandmother: {members: [mother, grandmother, child_grandmother], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      claimed: {members: [mother_claimed, claimant, child_claimed], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+    households:
+      idle: {members: [first_idle, second_idle, child_idle], state_code: {2026: MS}}
+      working: {members: [first_working, second_working, child_working], state_code: {2026: MS}}
+      siblings: {members: [first_siblings, second_siblings, older_siblings, younger_siblings], state_code: {2026: MS}}
+      married_idle: {members: [first_married_idle, second_married_idle, child_married_idle], state_code: {2026: MS}}
+      married_working: {members: [first_married_working, second_married_working, child_married_working], state_code: {2026: MS}}
+      grandmother: {members: [mother, grandmother, child_grandmother], state_code: {2026: MS}}
+      claimed: {members: [mother_claimed, claimant, child_claimed], state_code: {2026: MS}}
+  output:
+    # Rule 5.5: every parent works 25 hours, studies or gets SSI. The waived fee leaves 12 x $400.
+    # In order: the second parent doesn't work, works, is the parent of one of two children,
+    # is married and doesn't work, is married and works. Then a grandmother whose one child is the
+    # mother, and a mother without work whose own parent claims the baby.
+    ms_ccpp: [0, 4800, 0, 0, 4800, 4800, 0]

@@ -1,0 +1,17 @@
+description: Oregon uses this exclusive age limit for full-time secondary students for the Temporary Assistance for Needy Families child support disregard.
+
+values:
+  2011-07-01: 18
+  2014-01-10: 19
+
+metadata:
+  unit: year
+  period: year
+  label: Oregon TANF child support disregard age limit for full-time secondary students
+  reference:
+    - title: OAR 461-001-0000(23)(a) - Definitions for Chapter 461
+      href: https://ch461rules.odhs.oregon.gov/rules/461-001-0000.pdf#page=5
+    - title: "OAR 461-001-0000(23)(a) - Definitions for Chapter 461, January 2014 #page 348,352"
+      href: https://ch461rules.odhs.oregon.gov/historical/461-001-0000_history.pdf#page=348
+    - title: OAR 461-145-0080(2)(a) - Child Support and Cash Medical Support, January 2014
+      href: https://ch461rules.odhs.oregon.gov/historical/461-145-0080_history.pdf#page=32

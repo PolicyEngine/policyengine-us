@@ -54,8 +54,13 @@ def support_budget(spm_unit, period, p):
     if period.start >= (2017, 2, 1):
         qualified = person("nc_tanf_immigration_status_eligible", period)
         excluded = excluded | (is_child & ~qualified)
-    # WF-114 section I counts no income of a non-parent adult.
-    excluded = excluded | person("nc_tanf_excluded_non_parent_adult", period)
+    # WF-114 section I counts no income of a non-parent adult caretaker or
+    # of that person's spouse.
+    excluded = (
+        excluded
+        | person("nc_tanf_excluded_non_parent_adult", period)
+        | person("nc_tanf_non_parent_caretaker", period)
+    )
     gross_unearned = add(person, period, p.income.unearned)
     countable_unearned = spm_unit.sum(where(excluded, 0, gross_unearned))
     # WF-114 section XII: child support is unearned income of the
