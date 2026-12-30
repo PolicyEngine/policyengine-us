@@ -46,7 +46,10 @@ class mo_tanf_is_parent_of_dependent_child(Variable):
         "when a dependent child's parent ids are unknown, or this flag "
         "identifies them as a parent. This input alone cannot associate a "
         "parent filing a separate tax return with a child in another tax "
-        "unit: that takes the child's parent id."
+        "unit: that takes the child's parent id or, for an unmarried parent "
+        "of 19 or older from May 2016, own-child counts that cover everybody "
+        "at home who could be the parent's child. An explicit false here "
+        "doesn't rule out a parent found by those counts."
     )
     definition_period = YEAR
     reference = (
