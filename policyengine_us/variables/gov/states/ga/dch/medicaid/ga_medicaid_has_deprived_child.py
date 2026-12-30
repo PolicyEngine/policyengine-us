@@ -1,7 +1,9 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is_medicaid_caretaker_of_dependent_child import (
+    cares_for_medicaid_child,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
-    linked_child_count,
 )
 
 
@@ -20,7 +22,8 @@ class ga_medicaid_has_deprived_child(Variable):
         "parent with the higher earnings this year stands for the principal "
         "earner, whom the rule identifies from the 24 months before the "
         "application. A parent with no hours reported counts as working none. "
-        "A dependent caretaker qualifies only through their own linked child."
+        "The caretaker rule applies to these children, including when a "
+        "parent reports primary care for a child on another return."
     )
     definition_period = YEAR
     defined_for = StateCode.GA
@@ -94,10 +97,6 @@ class ga_medicaid_has_deprived_child(Variable):
             named_parents_meet_ground,
             is_single_parent | filers_meet_ground,
         )
-        # As in is_medicaid_caretaker_of_dependent_child, a dependent can
-        # qualify only through a child who names them, even across returns.
-        return where(
-            dependent,
-            linked_child_count(person, period, deprived) > 0,
-            tax_unit.any(deprived),
-        )
+        # Apply the same relationship test to the children who meet the
+        # deprivation rule so a caretaker cannot qualify through a sibling.
+        return cares_for_medicaid_child(person, period, deprived)

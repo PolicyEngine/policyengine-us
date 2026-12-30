@@ -427,3 +427,29 @@
   output:
     ga_medicaid_has_deprived_child: [false, true, true, false]
     is_parent_for_medicaid_nfc: [false, true, true, false]
+
+- name: Case 25, a parent who reports primary care and their resident spouse qualify through a child on another return.
+  period: 2026
+  input:
+    people:
+      filer: {age: 53, person_id: 1, employment_income: 7_200, tax_unit_role_input: HEAD}
+      parent: {age: 28, person_id: 2, tax_unit_role_input: HEAD, medicaid_primary_care_status: RESPONSIBLE}
+      spouse: {age: 29, person_id: 3, tax_unit_role_input: SPOUSE}
+      child: {age: 5, person_id: 4, parent_1_id: 2, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      claiming: {members: [filer, child]}
+      parents: {members: [parent, spouse]}
+    marital_units:
+      filer: {members: [filer]}
+      couple: {members: [parent, spouse]}
+      child: {members: [child]}
+    households:
+      household: {members: [filer, parent, spouse, child], state_code: GA}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, true, true, false]
+    ga_medicaid_has_deprived_child: [true, true, true, false]
+    is_parent_for_medicaid_nfc: [true, true, true, false]
+    people:
+      parent:
+        medicaid_category: PARENT
+        medicaid_enrolled: true
