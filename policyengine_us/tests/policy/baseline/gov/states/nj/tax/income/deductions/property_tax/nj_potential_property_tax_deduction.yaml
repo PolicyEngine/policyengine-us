@@ -113,3 +113,14 @@
     real_estate_taxes: -200
   output:
     nj_potential_property_tax_deduction: 180
+
+- name: Negative rent does not offset property taxes in 2018
+  period: 2018
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 50_000
+    rent: -1_000
+    real_estate_taxes: 2_000
+  output:
+    nj_potential_property_tax_deduction: 2_000

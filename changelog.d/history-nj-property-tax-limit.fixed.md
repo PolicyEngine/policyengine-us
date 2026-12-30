@@ -1,1 +1,4 @@
-Corrected New Jersey's property tax deduction cap to $10,000 for 2015–2017 and floored qualifying payments at zero. Prorated the child and dependent care credit by months of New Jersey residence, floored the federal credit used in the match at zero, and checked full-year taxable income for part-year residents from 2022. Let the 2018–2020 care credit limits use the number of people claimed on federal Form 2441, and removed the care credit from the 2015–2017 choice between the property tax deduction and credit.
+Corrected New Jersey's property tax deduction cap to $10,000 for 2015–2017.
+Negative rent and negative property taxes each count as zero.
+The child and dependent care credit uses `nj_cdcc_residency_months` for proration, `nj_cdcc_qualifying_individuals` for the 2018–2020 limit and `nj_cdcc_full_year_taxable_income` for eligibility from 2022.
+The choice between the property tax deduction and the $50 credit counts the care credit for the months entered.
