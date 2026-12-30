@@ -80,9 +80,9 @@ def caretaker_checks(person, period, child, adult, need):
     missing |= guardian_missing
 
     # Separate returns alone do not establish that children have different
-    # parents. First find adults responsible for a child attending care.
-    attending = child & person("vt_ccfap_has_care_schedule", period)
-    if not np.any(attending & missing):
+    # parents. Include every covered child, even one who stays home or
+    # has a reported bill without a care schedule.
+    if not np.any(child & missing):
         return identified, missing
     row = np.arange(person.count)
     tax = person.tax_unit.reference_entity.members_entity_id
@@ -95,7 +95,7 @@ def caretaker_checks(person, period, child, adult, need):
         named = (first[member] == row) | (second[member] == row)
         claims = filer & (tax == tax[member]) & dependent[member]
         caretaker = named | (claims & ~linked[member])
-        responsible |= resident & attending[member] & caretaker
+        responsible |= resident & child[member] & caretaker
         # Count all known minors, including siblings who stay home.
         known += resident & ~adult[member] & (named | (claims & unnamed[member]))
 
@@ -118,7 +118,7 @@ def caretaker_checks(person, period, child, adult, need):
         caretaker = (first == other) | (second == other) | claims
         spouse = pair[member] & (home[other] == home) & caretaker
         possible = ~both_named & ~accounted_for[member]
-        blocked = attending & resident & idle[member] & (possible | spouse)
+        blocked = child & resident & idle[member] & (possible | spouse)
         identified |= blocked
         missing |= blocked
     return identified, missing

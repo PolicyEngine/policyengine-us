@@ -173,3 +173,243 @@
   output:
     # $25,740 + $0, excluding $371 x 52 = $19,292.
     vt_child_care_subsidies: 25_740
+
+- name: Both parents report two children and the older child stays home
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &at_home
+    <<: *shared
+    people: &home_people
+      <<: *people
+      older: &home_older {<<: *older, childcare_hours_per_week: 0}
+  output:
+    # The idle parent lacks a service need, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Both parents report two children without links and only the infant attends
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *people
+      infant: *baby
+      older: &home_student {<<: *student, childcare_hours_per_week: 0}
+  output:
+    # Both counts include the infant, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: The child at home names both parents and each reports two children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *people
+      older: &both_parents {<<: *home_older, parent_2_id: 1}
+  output:
+    # The idle parent also counts the infant, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Both parents report primary status with one child at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *home_people
+      worker: {<<: *worker, vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER}
+      other: {<<: *other, vt_ccfap_primary_caretaker_status: PRIMARY_CARETAKER}
+  output:
+    # Two resident children and an unmet service need, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: The shared infant attends part time and the older child stays home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *home_people
+      infant: {<<: *infant, childcare_hours_per_week: 20}
+  output:
+    # No service need for the $271 x 52 = $14,092 rate, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: A bill for the shared infant with full-time hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *home_people
+      infant: {<<: *infant, pre_subsidy_childcare_expenses: 18_000}
+  output:
+    # The $18,000 bill cannot establish a service need, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: A bill for the shared infant without reported hours
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *home_people
+      infant: {age: 1, is_tax_unit_dependent: true, vt_ccfap_provider_type: LICENSED_CENTER, parent_1_id: 1, pre_subsidy_childcare_expenses: 18_000}
+  output:
+    # A bill alone still requires a service need, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Only the infant attends with no links or counts on two returns
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *unknown
+      older: *home_student
+  output:
+    # $0 + $0 as on main. Reporting one own child each gives $25,740.
+    vt_child_care_subsidies: 0
+
+- name: Each adult reports one linked child and only the infant attends
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate_home
+    <<: *shared
+    people: &separate_people
+      <<: *one_each
+      older: *home_older
+  output:
+    # $495 x 52 + $0 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: The worker's spouse stays home with a separate child
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &spouse_home
+    <<: *separate_home
+    marital_units:
+      couple: {members: [worker, other]}
+      baby: {members: [infant]}
+      student: {members: [older]}
+  output:
+    # CDD.1110 A.1.a.ii includes the spouse, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: The infant names an absent parent and the worker's spouse stays home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *spouse_home
+    people:
+      <<: *separate_people
+      infant: {<<: *infant, parent_2_id: 99}
+  output:
+    # Both slots filled still leaves the spouse's unmet need, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Only the child at home is shared
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *people
+      other: *one_other
+      older: *both_parents
+  output:
+    # The other parent's one child is accounted for, $495 x 52 + $0 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: The infant names an absent parent without counts and the older child stays home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *unknown
+      infant: {<<: *infant, parent_2_id: 99}
+      older: *home_older
+  output:
+    # Both infant parents are identified, $495 x 52 + $0 = $25,740.
+    vt_child_care_subsidies: 25_740
+
+- name: The shared twelve-year-old stays home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *shared
+    people:
+      <<: *people
+      older: {<<: *home_older, age: 12}
+  output:
+    # Age twelve is still covered, $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Two shared siblings stay home while the infant attends
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *home_people
+      worker: {<<: *worker, own_children_in_household: 3}
+      other: {<<: *other, own_children_in_household: 3}
+      third: {age: 3, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true, childcare_hours_per_week: 0}
+    tax_units:
+      <<: *returns
+      first: {members: [worker, infant, third]}
+    spm_units:
+      home: {members: [worker, infant, other, older, third], spm_unit_assets: 0}
+    households:
+      home: {members: [worker, infant, other, older, third], state_code: VT}
+  output:
+    # The idle parent counts all three, $0 + $0 + $0.
+    vt_child_care_subsidies: 0
+
+- name: Shared children before separate children with both older children home
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &two_homes
+    people:
+      <<: *home_people
+      w: *one_worker
+      i: *infant
+      o: *one_other
+      c: *home_older
+    tax_units:
+      <<: *returns
+      third: {members: [w, i]}
+      fourth: {members: [o, c]}
+    spm_units:
+      <<: *units
+      second: {members: [w, i, o, c], spm_unit_assets: 0}
+    households:
+      <<: *homes
+      second: {members: [w, i, o, c], state_code: VT}
+  output:
+    # $0 + $0 and $495 x 52 + $0.
+    vt_child_care_subsidies: [0, 25_740]
+
+- name: Separate children before shared children with both older children home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *two_homes
+    people:
+      <<: *separate_people
+      w: *worker
+      i: *infant
+      o: *other
+      c: *home_older
+  output:
+    # $495 x 52 + $0 and $0 + $0.
+    vt_child_care_subsidies: [25_740, 0]
+
+- name: The older shared child stays home in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input: *at_home
+  output:
+    # The same service need rule applies, $0 + $0.
+    vt_child_care_subsidies: 0
