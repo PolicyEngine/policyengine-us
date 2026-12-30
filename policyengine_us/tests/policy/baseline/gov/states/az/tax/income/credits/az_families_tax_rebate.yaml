@@ -474,3 +474,41 @@
         state_code: AZ
   output:
     az_families_tax_rebate: 250
+
+- name: An exempt parent cannot generate a rebate even just above the liability floor
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: &parent_household
+      filer: {age: 40, is_tax_unit_head: true, employment_income: 35_139}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      parent: &older_dependent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 6_000
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [filer, spouse, parent], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, parent], state_code: AZ}
+  output:
+    # (35,139 - 25,100 - 10,000) x 2.59% = 1.0101
+    az_income_tax_before_refundable_credits: 1.01
+    az_families_tax_rebate: 0
+    az_income_tax: 1.01
+
+- name: Only the credited child counts alongside an exempt parent
+  period: 2021
+  input:
+    people:
+      <<: *parent_household
+      filer: {age: 40, is_tax_unit_head: true, employment_income: 80_000}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [filer, spouse, parent, child], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, parent, child], state_code: AZ}
+  output:
+    # Laws 2023, ch. 147, sec. 3(A), (D) counts $250 + $0.
+    az_families_tax_rebate: 250
