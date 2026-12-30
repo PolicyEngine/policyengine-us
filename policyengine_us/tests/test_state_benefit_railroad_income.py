@@ -927,6 +927,8 @@ FEDERAL_GAPS = {
     # annuitant as disabled. The Medicare and SSI criteria for railroad
     # annuitants are in 7 CFR 271.2, under Elderly or disabled member.
     "is_usda_disabled": "SNAP disability test: NC, NV, NY and OK energy aid",
+    # The list behind that test names no railroad annuity either.
+    "gov.usda.disabled_programs": "SNAP disability list: DC GAC savings limit",
     # Under 42 U.S.C. 426(b)(2)(B), a person under 65 gets Medicare Part A
     # after 24 months as "a disabled qualified railroad retirement beneficiary".
     # is_medicare_eligible checks the age-65 and 24-month Social Security

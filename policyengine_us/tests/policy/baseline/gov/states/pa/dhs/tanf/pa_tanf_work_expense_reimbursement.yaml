@@ -1,0 +1,34 @@
+- name: A working child alone does not trigger a reimbursement.
+  period: 2019-01
+  input:
+    people:
+      parent: {age: {2019: 30}}
+      child: {age: {2019: 16}, tanf_gross_earned_income: 100}
+    spm_units:
+      family: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2019: PA}
+        county: {2019: PHILADELPHIA_COUNTY_PA}
+  output:
+    # Adult earnings are $0. The child earns $100. Zero working adults yield $0.
+    pa_tanf_eligible: true
+    pa_tanf_work_expense_reimbursement: 0
+
+- name: A business loss does not cancel another adult's reimbursement.
+  period: 2019-01
+  input:
+    people:
+      worker: {age: {2019: 30}, tanf_gross_earned_income: 100}
+      other: {age: {2019: 30}, tanf_gross_earned_income: -100}
+      child: {age: {2019: 4}}
+    spm_units:
+      family: {members: [worker, other, child], is_tanf_enrolled: true}
+    households:
+      home: {members: [worker, other, child], state_code: {2019: PA}}
+  output:
+    # One adult has $100 of positive earnings and qualifies for one $50
+    # reimbursement. The other adult's $100 loss does not cancel it.
+    pa_tanf_eligible: true
+    pa_tanf_work_expense_reimbursement: 50
