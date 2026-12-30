@@ -1667,3 +1667,49 @@
   output:
     # 7,735 + 7,735 = 15,470, equal to the couple limit.
     is_optional_senior_or_disabled_asset_eligible: [true, true]
+
+- name: Ohio individual and married resource limits in 2015
+  period: 2015
+  input: &oh_resource_boundaries
+    people:
+      a: {age: 70, ssi_countable_resources: 1_499}
+      b: {age: 70, ssi_countable_resources: 1_500}
+      c: {age: 70, ssi_countable_resources: 1_501}
+      d: {age: 70, ssi_countable_resources: 1_124}
+      e: {age: 70, ssi_countable_resources: 1_125}
+      f: {age: 70, ssi_countable_resources: 1_125}
+      g: {age: 70, ssi_countable_resources: 1_125}
+      h: {age: 70, ssi_countable_resources: 1_126}
+      i: {age: 70, ssi_countable_resources: 1_125}
+    marital_units: &oh_units
+      single_below: {members: [a]}
+      single_at: {members: [b]}
+      single_above: {members: [c]}
+      couple_below: {members: [d, e]}
+      couple_at: {members: [f, g]}
+      couple_above: {members: [h, i]}
+    tax_units: *oh_units
+    households:
+      single_below: {members: [a], state_code: OH}
+      single_at: {members: [b], state_code: OH}
+      single_above: {members: [c], state_code: OH}
+      couple_below: {members: [d, e], state_code: OH}
+      couple_at: {members: [f, g], state_code: OH}
+      couple_above: {members: [h, i], state_code: OH}
+  output:
+    # Strict comparison: only $1,499 and $1,124 + $1,125 = $2,249 pass.
+    is_optional_senior_or_disabled_asset_eligible: [true, false, false, true, true, false, false, false, false]
+
+- name: Ohio still uses the January limits for annual 2016 eligibility
+  period: 2016
+  input: *oh_resource_boundaries
+  output:
+    # As of January 1, resources must still be below $1,500 or $2,250.
+    is_optional_senior_or_disabled_asset_eligible: [true, false, false, true, true, false, false, false, false]
+
+- name: Ohio annual 2017 eligibility uses the August 2016 limits
+  period: 2017
+  input: *oh_resource_boundaries
+  output:
+    # $1,501 and $2,251 are below $2,000 and $3,000 respectively.
+    is_optional_senior_or_disabled_asset_eligible: [true, true, true, true, true, true, true, true, true]
