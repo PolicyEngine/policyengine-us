@@ -13,13 +13,14 @@ class il_ccap_family_assets(Variable):
     documentation = (
         "Supply the CCAP family's certified assets for each service month "
         "until redetermination if family membership or assets differ from "
-        "the annual SPM unit estimate."
+        "the annual SPM unit estimate. For example, a parent's partner who isn't "
+        "the child's parent is outside the family, but the estimate counts that "
+        "partner's assets. If they are over the limit, the family gets nothing "
+        "unless its own assets are entered here."
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents at the federal ceiling.
-        self.dtype = np.float64
+    # Preserve cents at the federal ceiling.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         determination = spm_unit("il_ccap_determination_date", period)

@@ -4,13 +4,14 @@ from policyengine_us.model_api import *
 def snap_farm_loss(person, period):
     """Each person's monthly farm loss, before asking whether it qualifies.
 
-    A pupil's farm income is excluded, and an ineligible student's income doesn't
-    count at all (7 CFR 273.11(d)), so their losses don't either.
+    A pupil's farm income is excluded, so their loss is too. An ineligible college
+    student's loss doesn't count either (7 CFR 273.11(d)), but who that is can depend
+    on earned income (meets_snap_parent_exception). So a student's loss needs
+    snap_farm_loss_status, like any other member's.
     """
     loss = max_(-person("snap_farm_operations_income", period), 0)
     excluded_child = person("snap_excluded_child_earner", period)
-    ineligible_student = person("is_snap_ineligible_student", period)
-    return loss * ~excluded_child * ~ineligible_student
+    return loss * ~excluded_child
 
 
 def qualifying_farm_loss(person, period):

@@ -125,7 +125,7 @@
       person1:
         age: 30
         weekly_hours_worked_before_lsr: 40
-        employment_income: 21_640
+        employment_income: 21_150
         immigration_status: CITIZEN
       person2:
         age: 4
@@ -145,7 +145,7 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # FPG fam of 2 = 21_640; FPL ratio = 21_640/21_640 = 1.0
+    # January uses the 2025 guideline: 21_150 for 2; FPL ratio = 21_150/21_150 = 1.0
     # 1.0 < 1.0001 -> still in 0% bracket -> copay waived
     nj_ccap_copay: 0
 
@@ -177,27 +177,27 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # FPL ratio = 21_700/21_640 = 1.00277
-    # 1.00277 >= 1.0001 -> 101-200% tier
+    # FPL ratio = 21_700/21_150 = 1.026 (2025 guideline)
+    # 1.026 >= 1.0001 -> 101-200% tier
     # 1 child FT -> 2%
     # monthly copay = 21_700 * 0.02 / 12 = 36.17
     nj_ccap_copay: 36.17
 
 - name: Case 7, copay at exactly 200% FPL stays in 101-200% tier.
-  period: 2026-01
+  period: 2026-03
   absolute_error_margin: 0.01
   input:
     people:
       person1:
-        age: 30
-        weekly_hours_worked_before_lsr: 40
-        employment_income: 43_280
-        immigration_status: CITIZEN
+        age: {2026: 30}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        employment_income: {2026: 43_280}
+        immigration_status: {2026: CITIZEN}
       person2:
-        age: 4
-        is_tax_unit_dependent: true
-        immigration_status: CITIZEN
-        childcare_hours_per_week: 35
+        age: {2026: 4}
+        is_tax_unit_dependent: {2026: true}
+        immigration_status: {2026: CITIZEN}
+        childcare_hours_per_week: {2026: 20}
         nj_ccap_provider_type: LICENSED_CENTER
         nj_ccap_grow_nj_kids_rating: NONE
     tax_units:
@@ -209,11 +209,11 @@
     households:
       household:
         members: [person1, person2]
-        state_code: NJ
+        state_code: {2026: NJ}
   output:
     # FPL ratio = 43_280/21_640 = 2.0
     # 2.0 < 2.0001 -> still in 101-200% tier
-    # 1 child FT -> 2%
+    # 1 child PT from March 2026 -> 2%
     # monthly copay = 43_280 * 0.02 / 12 = 72.13
     nj_ccap_copay: 72.13
 
@@ -246,8 +246,8 @@
         members: [person1, person2]
         state_code: NJ
   output:
-    # FPL ratio = 43_340/21_640 = 2.00277
-    # 2.00277 >= 2.0001 -> 201%+ tier
+    # FPL ratio = 43_340/21_150 = 2.049 (2025 guideline)
+    # 2.049 >= 2.0001 -> 201%+ tier
     # 1 child FT -> 3%
     # monthly copay = 43_340 * 0.03 / 12 = 108.35
     nj_ccap_copay: 108.35
@@ -710,7 +710,7 @@
         members: [person1, person2, person3, person4, person5]
         state_code: NJ
   output:
-    # FPG fam of 5: 38_680; FPL ratio = 50_000/38_680 = 1.293
+    # 2025 FPG fam of 5: 37_650; FPL ratio = 50_000/37_650 = 1.328
     # 3 children all FT at 101-200%:
     #   first child FT 2% + second child FT 1% + third child 0% = 3%
     # copay = 50_000 * 0.03 / 12 = 125
@@ -905,7 +905,7 @@
         members: [person1, person2, person3, person4]
         state_code: NJ
   output:
-    # FPG fam of 4: 33_000; FPL ratio = 75_000/33_000 = 2.273
+    # 2025 FPG fam of 4: 32_150; FPL ratio = 75_000/32_150 = 2.333
     # 1 FT + 1 PT at 201%+:
     #   n_ft = 1 (person3 only); first child rate = FT 3%
     #   n_ft = 1 < 2; second child rate = PT 1%
@@ -992,7 +992,7 @@
     # Parent (age 20 = 240 mo) -> SCHOOL_AGE; Newborn (0 mo) -> INFANT
     nj_ccap_age_group: [SCHOOL_AGE, INFANT]
 
-    # FPG fam of 2: 21_640; FPL ratio = 18_000/21_640 = 0.832
+    # 2025 FPG fam of 2: 21_150; FPL ratio = 18_000/21_150 = 0.851
     # Below 100% FPL -> copay waived
     nj_ccap_copay: 0
 

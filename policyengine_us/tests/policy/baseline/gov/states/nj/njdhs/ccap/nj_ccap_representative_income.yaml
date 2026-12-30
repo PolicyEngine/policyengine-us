@@ -41,3 +41,23 @@
     nj_ccap_reported_representative_income: 0
   output:
     nj_ccap_representative_income: 0
+
+- name: A month of pay between two entered zeros keeps its own income.
+  period: 2026-04
+  absolute_error_margin: 0
+  input:
+    people:
+      parent: {age: {2026: 34}}
+      infant: {age: {2026: 0}, is_tax_unit_dependent: {2026: true}}
+    households:
+      household: {members: [parent, infant], state_code: {2026: NJ}}
+    spm_units:
+      family:
+        members: [parent, infant]
+        nj_ccap_enrolled: {2026-03: true, 2026-04: true, 2026-05: true}
+        nj_ccap_countable_income: {2026-03: 0, 2026-04: 7300, 2026-05: 0}
+  output:
+    # The same three months fit regular pay every other month (7,300 / 2 = 3,650 a
+    # month) and a single payment (0 a month). The model can't tell which it is, so
+    # April counts as entered. nj_ccap_reported_representative_income settles it.
+    nj_ccap_representative_income: 7300

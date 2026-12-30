@@ -780,7 +780,7 @@
     snap_earned_income: 0
     snap: 546
 
-- name: An ineligible college student's open farm loss doesn't hold back the farmer's profit.
+- name: An ineligible college student's open farm loss holds back the farmer's profit too.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -794,6 +794,61 @@
         weekly_hours_worked_before_lsr: 10
         is_full_time_college_student: true
         farm_operations_income: -3_600
+    spm_units:
+      spm_unit:
+        members: [farmer, student]
+    households:
+      household:
+        members: [farmer, student]
+        state_code: KS
+  output:
+    # Whether a student is eligible can depend on earned income, so the model asks for
+    # snap_farm_loss_status here too. Until then no farm profit counts.
+    snap_earned_income: 0
+    snap: 298
+
+- name: An ineligible college student's farm loss that doesn't qualify leaves the farmer's profit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      student:
+        age: 21
+        weekly_hours_worked_before_lsr: 10
+        is_full_time_college_student: true
+        farm_operations_income: -3_600
+        snap_farm_loss_status: DOES_NOT_QUALIFY
+    spm_units:
+      spm_unit:
+        members: [farmer, student]
+    households:
+      household:
+        members: [farmer, student]
+        state_code: KS
+  output:
+    # 7 CFR 273.11(d): the student's income doesn't count, so neither does the loss.
+    snap_earned_income: 1_000
+    snap: 120
+
+- name: An ineligible college student's qualifying farm loss offsets nothing.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        weekly_hours_worked_before_lsr: 40
+        farm_operations_income: 12_000
+      student:
+        age: 21
+        weekly_hours_worked_before_lsr: 10
+        is_full_time_college_student: true
+        farm_operations_income: -3_600
+        snap_farm_loss_status: QUALIFIES
     spm_units:
       spm_unit:
         members: [farmer, student]

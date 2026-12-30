@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
+    dc_tanf_unrelated_child,
+)
 
 
 class dc_tanf_work_requirement_exempt(Variable):
@@ -21,7 +24,21 @@ class dc_tanf_work_requirement_exempt(Variable):
         joint = filing_status == filing_status.possible_values.JOINT
         has_infant = person.spm_unit.any(age < p.infant_age_threshold)
         is_head = person("is_tax_unit_head", period)
-        single_parent_exempt = ~joint & has_infant & is_head
+        # A parent whose spouse gets SSI is the only parent in the TANF unit.
+        is_parent = person("is_tax_unit_head_or_spouse", period)
+        member = person("dc_tanf_is_assistance_unit_member", period)
+        spouse_outside_unit = person.tax_unit.any(is_parent & ~member)
+        only_parent = is_parent & member & spouse_outside_unit
+        # Once the family is enrolled, that holds for its own infant, not an unrelated
+        # one. The Code asks an applicant for no hours of work (4-205.19b(a)(2)).
+        unrelated_child = dc_tanf_unrelated_child(person, period)
+        enrolled = person.spm_unit("is_tanf_enrolled", period)
+        has_own_infant = person.spm_unit.any(
+            (age < p.infant_age_threshold) & ~(unrelated_child & enrolled)
+        )
+        single_parent_exempt = (has_infant & ~joint & is_head) | (
+            has_own_infant & only_parent
+        )
         # (5) Person older than 60 can exempt
         elderly = age > p.elderly_age_threshold
         # (6) Individuals who are enrolled in post-secondary educational institutions

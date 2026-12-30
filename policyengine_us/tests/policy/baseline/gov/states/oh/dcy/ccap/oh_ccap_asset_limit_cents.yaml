@@ -1,0 +1,37 @@
+# 45 CFR 98.20(a)(2)(ii): a family's assets may not exceed $1,000,000.
+
+- name: Ohio pays a family with exactly $1,000,000 in the bank and nothing with a cent more.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent_1: &parent {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 12_000, bank_account_assets: 1_000_000}
+      child_1: &child {age: 4, immigration_status: CITIZEN, oh_ccap_provider_type: CENTER, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 7_200}
+      parent_2: {<<: *parent, bank_account_assets: 1_000_000.01}
+      child_2: *child
+      parent_3: {<<: *parent, bank_account_assets: 666_666.67}
+      child_3: {<<: *child, bank_account_assets: 333_333.33}
+      parent_4: {<<: *parent, bank_account_assets: 64_768.15}
+      child_4: {<<: *child, bank_account_assets: 10_230.65, pre_subsidy_childcare_expenses: 2_400}
+      child_5: {<<: *child, bank_account_assets: 606_391.06, pre_subsidy_childcare_expenses: 2_400}
+      child_6: {<<: *child, bank_account_assets: 318_610.14, pre_subsidy_childcare_expenses: 2_400}
+    tax_units:
+      return_1: {members: [parent_1, child_1]}
+      return_2: {members: [parent_2, child_2]}
+      return_3: {members: [parent_3, child_3]}
+      return_4: {members: [parent_4, child_4, child_5, child_6]}
+    spm_units:
+      at_limit: {members: [parent_1, child_1]}
+      cent_above: {members: [parent_2, child_2]}
+      two_accounts: {members: [parent_3, child_3]}
+      four_accounts: {members: [parent_4, child_4, child_5, child_6]}
+    households:
+      home_1: {members: [parent_1, child_1], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_2: {members: [parent_2, child_2], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_3: {members: [parent_3, child_3], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+      home_4: {members: [parent_4, child_4, child_5, child_6], state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  output:
+    # $12,000 is below the poverty guideline for two, so there is no copayment, and the
+    # care costs of $600 a month are below the county's rate. The four accounts of the
+    # last family make $1,000,000 too, and its three children cost $200 a month each.
+    oh_child_care_subsidies: [7_200, 0, 7_200, 7_200]

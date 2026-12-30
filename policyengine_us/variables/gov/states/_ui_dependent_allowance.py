@@ -16,19 +16,46 @@ def filers(person, period):
     return person("is_tax_unit_head", period) | person("is_tax_unit_spouse", period)
 
 
+def filers_share_marital_unit(person, period):
+    """Whether a marital unit holds two filers, who are then spouses.
+
+    Their children can stand in the same unit: some callers put the whole family
+    into one.
+    """
+    return person.marital_unit.sum(filers(person, period)) == 2
+
+
+def can_claim_shared_children(person, period):
+    """A spouse can be a stepparent. Otherwise one possible child suffices."""
+    dependent = person("is_tax_unit_dependent", period)
+    first = person("parent_1_id", period)
+    second = person("parent_2_id", period)
+    unknown_parent = (first == 0) | (second == 0) | (first == second)
+    named = np.zeros(person.count, dtype=bool)
+    for parent in tax_unit_parent_indices(person, period):
+        named[parent[dependent & (parent >= 0)]] = True
+    return (
+        filers_share_marital_unit(person, period)
+        | person.tax_unit.any(dependent & unknown_parent)
+        | named
+    )
+
+
 def both_start_days_entered(person, period):
     """Whether no filer in the tax unit left the benefit year start day blank."""
     blank = person("unemployment_insurance_benefit_year_start_day", period) == 0
     return person.tax_unit.sum(filers(person, period) & blank) == 0
 
 
-def weeks_without_other_filer(person, period, paid_weeks):
+def weeks_without_other_filer(person, period, paid_weeks, waiting_weeks=0):
     """Return each filer's paid weeks in which the other filer isn't paid.
 
-    If both filers entered a start day, their paid weeks run from those days. A
-    claim from last year begins with the week that is open on January 1.
-    Otherwise both claims are taken to start together, which gives the fewest
-    such weeks.
+    If both filers entered a start day, the days place both claims in the year. A
+    claim from last year goes on with the week that is open on January 1. The
+    paid weeks begin after the waiting weeks that aren't over by then. Otherwise
+    both claims are taken to start together, which gives the fewest such weeks.
+
+    ``waiting_weeks`` is the number of unpaid weeks at the start of a claim.
     """
     tax_unit = person.tax_unit
     filer = filers(person, period)
@@ -36,10 +63,12 @@ def weeks_without_other_filer(person, period, paid_weeks):
     days = person("unemployment_insurance_benefit_year_start_day", period)
     dated = both_start_days_entered(person, period)
     elapsed = benefit_year_start_dates(days, period) - np.datetime64(period.start.date)
-    # A claim from last year keeps its own weeks. The first one paid this year is the
+    # A claim from last year keeps its own weeks. The first one of this year is the
     # week that is open on January 1, which can have begun up to six days before.
     open_days = where(days < 0, -days % 7, 0)
-    begins = where(filer & dated, (elapsed.astype(int) - open_days) / 7, 0)
+    # Weeks of a claim that were over by January 1 count towards its waiting weeks.
+    waiting = max_(waiting_weeks - max_(-days, 0) // 7, 0)
+    begins = where(filer & dated, (elapsed.astype(int) - open_days) / 7 + waiting, 0)
     ends = begins + paid_weeks
     other_begins = tax_unit.sum(begins) - begins
     other_ends = tax_unit.sum(ends) - ends

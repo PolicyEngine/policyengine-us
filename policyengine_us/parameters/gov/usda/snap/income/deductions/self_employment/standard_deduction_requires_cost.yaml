@@ -26,8 +26,8 @@ DE:
 FL:
   2015-10-01: false
 GA:
-  2015-10-01: false
-  2021-10-01: true
+  # Georgia introduced the 40% deduction and the allowable cost requirement together.
+  2002-10-01: true
 GU:
   2015-10-01: false
 HI:
@@ -136,7 +136,11 @@ metadata:
   breakdown:
   - state_code
   reference:
-    # Georgia's MT-82 and MT-85 revised section 3425 without changing this condition. The model starts it with Georgia's 40% rate.
+    - title: Georgia DFCS Food Stamp Manual Transmittal 4, September 27, 2002, PDF pages 2 and 4
+      href: https://pamms.dhs.ga.gov/dfcs/snap/_attachments/cover-letter-mt-4.pdf#page=4
+    - title: Benefits Data Trust, Streamlining SNAP for the Gig Economy (October 2020), states that require verification of at least one expense
+      href: https://assets-global.website-files.com/63345e33f3c909d27d0e558b/634eb3c77156ee846ee68852_streamlining-snap-gig-economy.pdf#page=6
+    # Georgia's MT-82 and MT-85 revised section 3425 without changing this condition.
     - title: Georgia DFCS SNAP Policy Manual section 3425, 40% Standard Deduction for Business Expenses
       href: https://pamms.dhs.ga.gov/dfcs/snap/3425/
     - title: 7 CFR 273.11(b)(3), Self-employment income, cost of doing business

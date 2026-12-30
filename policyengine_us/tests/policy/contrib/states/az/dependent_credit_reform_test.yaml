@@ -112,3 +112,121 @@
     tax_units: {tax_unit: {members: [person_b, person_a, child], filing_status: JOINT, adjusted_gross_income: 10_000}}
     households: {household: {members: [person_b, person_a, child], state_name: AZ}}
   output: {az_dependent_tax_credit_potential: 0}
+
+- name: AZ dependent credit reform preserves the exclusion for an exempt parent
+  period: 2025
+  reforms: policyengine_us.reforms.states.az.dependent_credit.az_dependent_credit_reform.az_dependent_credit_reform
+  input:
+    gov.contrib.states.az.dependent_credit.in_effect: true
+    people:
+      filer: {age: 40, employment_income: 60_000, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      spouse: {age: 40, is_tax_unit_head: false, is_tax_unit_spouse: true}
+      parent:
+        age: 70
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_parent_of_filer_or_spouse: true
+        is_tax_unit_dependent: true
+        az_requires_daily_living_assistance: true
+        az_lived_with_filer_all_year: true
+        care_and_support_costs: 10_000
+        care_and_support_payments_from_tax_filer: 6_000
+    tax_units: {tax_unit: {members: [filer, spouse, parent], filing_status: JOINT}}
+    households: {household: {members: [filer, spouse, parent], state_code: AZ}}
+  output:
+    # $6,000 / $10,000 = 60%, so the $10,000 exemption displaces the $25 credit.
+    # ($60,000 - $31,500 - $10,000) * 2.5% = $462.50.
+    az_parents_grandparents_exemption: [0, 0, 10_000]
+    az_dependent_tax_credit_potential: 0
+    az_income_tax: 462.50
+
+- name: AZ dependent credit reform preserves the baseline start year
+  period: 2018
+  reforms: policyengine_us.reforms.states.az.dependent_credit.az_dependent_credit_reform.az_dependent_credit_reform
+  input:
+    gov.contrib.states.az.dependent_credit.in_effect: true
+    people:
+      filer: {age: 40, employment_income: 60_000}
+      child: {age: 5, is_tax_unit_dependent: true}
+    tax_units: {tax_unit: {members: [filer, child], filing_status: SINGLE}}
+    households: {household: {members: [filer, child], state_code: AZ}}
+  output:
+    # The credit began in 2019, so the child's credit is $0 in 2018.
+    az_dependent_tax_credit_potential: 0
+
+- name: Default exemption excludes a supported parent from the $600 reform credit
+  period: 2025
+  reforms: &parent_reform policyengine_us.reforms.states.az.dependent_credit.az_dependent_credit_reform.az_dependent_credit_reform
+  input: &parent_return
+    gov.contrib.states.az.dependent_credit.in_effect: true
+    gov.contrib.states.az.dependent_credit.amount: 600
+    people: &parent_household
+      filer: {age: 40, is_tax_unit_head: true, employment_income: 80_000}
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      parent: &older_dependent
+        age: 70
+        is_tax_unit_dependent: true
+        is_parent_of_filer_or_spouse: true
+        care_and_support_payments_from_tax_filer: 6_000
+        care_and_support_costs: 10_000
+    tax_units:
+      unit: {members: [filer, spouse, parent], filing_status: JOINT}
+    households:
+      home: {members: [filer, spouse, parent], state_code: AZ}
+  output:
+    az_dependent_tax_credit_potential: 0
+    # (80,000 - 31,500 - 10,000) x 2.5%
+    az_income_tax: 962.5
+
+- name: Waiving the exemption allows the $600 reform credit
+  period: 2025
+  reforms: *parent_reform
+  input:
+    <<: *parent_return
+    people:
+      <<: *parent_household
+      parent: {<<: *older_dependent, az_waives_parent_exemption: true}
+  output: &reform_credit
+    az_dependent_tax_credit_potential: 600
+    # (80,000 - 31,500) x 2.5% - 600
+    az_income_tax: 612.5
+
+- name: Reporting no need for care allows the $600 reform credit
+  period: 2025
+  reforms: *parent_reform
+  input:
+    <<: *parent_return
+    people:
+      <<: *parent_household
+      parent: {<<: *older_dependent, az_requires_daily_living_assistance: false}
+  output: *reform_credit
+
+- name: Failing federal full-year residence allows the $600 reform credit
+  period: 2025
+  reforms: *parent_reform
+  input:
+    <<: *parent_return
+    people:
+      <<: *parent_household
+      parent: {<<: *older_dependent, lived_with_tax_filer_all_year: false}
+  output: *reform_credit
+
+- name: Failing Arizona residence allows the $600 reform credit
+  period: 2025
+  reforms: *parent_reform
+  input:
+    <<: *parent_return
+    people:
+      <<: *parent_household
+      parent: {<<: *older_dependent, az_lived_with_filer_all_year: false}
+  output: *reform_credit
+
+- name: Failing federal half-year residence allows the $600 reform credit
+  period: 2025
+  reforms: *parent_reform
+  input:
+    <<: *parent_return
+    people:
+      <<: *parent_household
+      parent: {<<: *older_dependent, eitc_child_lived_with_taxpayer_more_than_half_year: false}
+  output: *reform_credit

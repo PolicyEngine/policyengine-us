@@ -17,5 +17,12 @@ class nd_tanf_countable_earned_income(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         earnings = person("nd_tanf_countable_earned_income_person", period)
-        ssi = person("nd_tanf_receives_ssi", period)
-        return spm_unit.sum(where(ssi, 0, earnings))
+        # A stepparent's wages count in nd_tanf_stepparent_income.
+        left_out = (
+            person("nd_tanf_receives_ssi", period)
+            | person("nd_tanf_is_left_out_child", period)
+            | person("nd_tanf_is_stepparent", period)
+            | person("nd_tanf_is_outside_household", period)
+            | person("nd_tanf_family_resources_ineligible", period)
+        )
+        return spm_unit.sum(where(left_out, 0, earnings))

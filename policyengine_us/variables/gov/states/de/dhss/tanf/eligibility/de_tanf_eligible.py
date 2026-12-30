@@ -41,6 +41,7 @@ class de_tanf_eligible(Variable):
 
         return (
             demographic_eligible
+            & ~spm_unit("de_tanf_earned_income_disregard_suspended", period)
             & immigration_eligible
             & gross_income_eligible
             & net_income_eligible

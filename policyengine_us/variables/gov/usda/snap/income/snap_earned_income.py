@@ -3,11 +3,13 @@ from policyengine_us.variables.gov.usda.snap.income.snap_counted_farm_profit imp
     qualifying_farm_loss,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_earned_income_person import (
-    FARM_PROFIT,
     counted_earned_sources,
 )
 from policyengine_us.variables.gov.usda.snap.income.snap_rounding_helpers import (
     KEEP_CENTS,
+    ROUND_TO_CENTS,
+    counted_part,
+    is_calculated,
     round_snap_amount,
     snap_rounding,
 )
@@ -17,35 +19,15 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
     """Monthly earned income at each member's counted `share`."""
     person = spm_unit.members
     person_total = person("snap_earned_income_person", period)
-    sources = counted_earned_sources(person, period, parameters)
-    # A total that was entered directly keeps its amount, so only an exact match
-    # with the sum of the sources is the model's own calculation. To the cent, an
-    # entered $1,000 would match sources of $500 and $499.996, which drop to $999.
-    total_is_calculated = person_total == sum(sources.values()).astype(np.float32)
-    counted = {source: amount * share for source, amount in sources.items()}
-    # Qualifying farm losses are offset first against other self-employment income
-    # (7 CFR 273.11(a)(2)(ii)(A)). The household's losses reduce each member's farm
-    # profit in proportion. Losses beyond the farm profit, and the offset against
-    # other income, aren't modeled yet (#9673).
-    farm_by_person = counted.get(FARM_PROFIT, np.zeros_like(person_total))
-    farm_profit = spm_unit.sum(farm_by_person)
-    farm_loss = spm_unit.sum(qualifying_farm_loss(person, period) * share)
-    profit_left = max_(farm_profit - farm_loss, 0) / where(
-        farm_profit > 0, farm_profit, 1
+    wages, farm_profit = counted_earned_sources(person, period, parameters)
+    # A total that was entered directly keeps its amount, so only an exact match with
+    # the sum of the two parts is the model's own calculation. To the cent, an entered
+    # $1,000 would match parts of $500 and $499.996, which drop to $999.
+    has_farm_part = (farm_profit != 0) & (
+        person_total == (wages + farm_profit).astype(np.float32)
     )
-    has_offset = (farm_profit > 0) & (farm_loss > 0)
-    counted[FARM_PROFIT] = where(
-        spm_unit.project(has_offset),
-        farm_by_person * spm_unit.project(profit_left),
-        farm_by_person,
-    )
-    # A total that was entered directly and isn't the sum of the sources stays as
-    # entered.
-    by_person = where(
-        spm_unit.project(has_offset) & total_is_calculated,
-        sum(counted.values()),
-        person_total * share,
-    )
+    employment = where(has_farm_part, wages, person_total)
+    farm_profit = where(has_farm_part, farm_profit, 0)
     # Self-employment income net of the expense deduction is computed
     # at the SPM unit level; attribute it to members in proportion to
     # their gross self-employment income. Gross amounts are floored at
@@ -53,7 +35,9 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
     # [0, 1]. Non-countable earners remain in the attribution base, so
     # their shares are dropped rather than reattributed to countable
     # earners.
-    countable = person("snap_countable_earner", period)
+    # Self-employment is never Federal Work-Study pay, so it counts for a
+    # participant too. Only a pupil's is excluded (7 CFR 273.9(c)(7)).
+    countable = ~person("snap_excluded_child_earner", period)
     gross_self_employment = person("snap_gross_self_employment_income_person", period)
     unit_gross = spm_unit.sum(gross_self_employment)
     unit_net = spm_unit("snap_self_employment_income_after_expense_deduction", period)
@@ -63,38 +47,60 @@ def counted_earned_income(spm_unit, period, parameters, share, rounding):
     )
     each_income = rounding.each_income
     person_each_income = spm_unit.project(each_income)
+    is_counted_whole = share == 1
+    is_only_self_employed = gross_self_employment == spm_unit.project(unit_gross)
     # Where each amount rounds, each member's part of self-employment income does.
-    counted_by_person = (
+    by_person = (
         spm_unit.project(unit_net / where(unit_gross > 0, unit_gross, 1))
         * gross_self_employment
-        * countable
-        * share
     )
+    # Where a share rounds to the cent, income without costs counts as it was entered.
+    # The ratio of net to gross, near one, would add its own storage error.
+    has_no_costs = spm_unit.project(is_calculated(unit_net, unit_gross))
+    by_person = where(
+        (person_each_income == ROUND_TO_CENTS) & has_no_costs,
+        gross_self_employment,
+        by_person,
+    )
+    counted_by_person = counted_part(by_person * countable, share, person_each_income)
     counted_self_employment = where(
         each_income == KEEP_CENTS,
         counted_self_employment,
-        spm_unit.sum(round_snap_amount(counted_by_person, person_each_income)),
-    )
-    if np.any(each_income != KEEP_CENTS):
-        # A person with income from more than one earned source has each source
-        # rounded by itself, and the rounded amounts add up. A total from one
-        # source, or one entered directly, rounds once, as one amount.
-        rounded_sources = 0
-        sources_with_income = 0
-        for amount in counted.values():
-            rounded_sources = rounded_sources + round_snap_amount(
-                amount, person_each_income
+        spm_unit.sum(
+            round_snap_amount(
+                counted_by_person,
+                person_each_income,
+                is_counted_whole & is_only_self_employed,
             )
-            sources_with_income = sources_with_income + (amount != 0)
-        rounds_each = (
-            (person_each_income != KEEP_CENTS)
-            & total_is_calculated
-            & (sources_with_income > 1)
+        ),
+    )
+    # Qualifying farm losses are offset first against other self-employment income
+    # (7 CFR 273.11(a)(2)(ii)(A)). The household's losses reduce each member's farm
+    # profit in proportion. Losses beyond the farm profit, and the offset against
+    # other income, aren't modeled yet (#9673).
+    counted_farm = counted_part(farm_profit, share, person_each_income)
+    loss = counted_part(qualifying_farm_loss(person, period), share, person_each_income)
+    unit_farm = spm_unit.sum(counted_farm)
+    unit_loss = spm_unit.sum(loss)
+    has_offset = spm_unit.project((unit_farm > 0) & (unit_loss > 0))
+    profit_left = max_(unit_farm - unit_loss, 0) / where(unit_farm > 0, unit_farm, 1)
+    counted_farm = where(
+        has_offset, counted_farm * spm_unit.project(profit_left), counted_farm
+    )
+    # Where each amount rounds, a person's wages and farm profit round apart.
+    total = (
+        spm_unit.sum(
+            round_snap_amount(
+                counted_part(employment, share, person_each_income),
+                person_each_income,
+                is_counted_whole,
+            )
+            + round_snap_amount(
+                counted_farm, person_each_income, is_counted_whole & ~has_offset
+            )
         )
-        by_person = round_snap_amount(
-            where(rounds_each, rounded_sources, by_person), person_each_income
-        )
-    total = spm_unit.sum(by_person) + counted_self_employment
+        + counted_self_employment
+    )
     return max_(round_snap_amount(total, rounding.amount), 0)
 
 

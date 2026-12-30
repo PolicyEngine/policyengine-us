@@ -320,9 +320,8 @@
 # 6 weeks in 2027 on claims of Sunday, November 8, 2026 (day -54). The first is a first
 # claim. The second is a repeat claim with the earlier amount of $370 entered. The third
 # leaves it out. The waiting week was in November, and six weeks were paid in 2026. By law
-# each gets 6 x $370 = $2,220 more in 2027. For the first two the model doesn't read the
-# amount already paid. It uses 2027's $406 and takes off a second waiting week: 5 x 406 =
-# 2,030. That older error is issue #12887.
+# all three keep $370 a week. The $2,220 paid leaves 20 of 26 weeks available,
+# so all six weeks are payable in 2027, 6 x $370 = $2,220 each.
 - name: 6 weeks in 2027 on claims of November 8, 2026
   period: 2027
   absolute_error_margin: 0
@@ -338,9 +337,9 @@
     unemployment_insurance_benefit_year_start_day: [-54, -54, -54]
     unemployment_insurance_benefits_already_paid: [2_220, 2_220, 2_220]
   output:
-    ak_ui_weekly_benefit_amount: [406, 406, 370]
+    ak_ui_weekly_benefit_amount: [370, 370, 370]
     ak_ui_max_weeks: [26, 26, 26]
-    ak_ui: [2_030, 2_030, 2_220]
+    ak_ui: [2_220, 2_220, 2_220]
 # Two repeat claims of November 8, 2026 with the same entries. The first claimant was out
 # of work for one week, the waiting week, and then again from January 3, 2027, so the law
 # pays 8 x $136 = $1,088 in 2027. The second worked full time until January 2, 2027. The
