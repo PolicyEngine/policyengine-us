@@ -272,3 +272,98 @@
     households: {unit: *dc3, home: *dc4}
   # 12 x $803 and 12 x $629, as when calculated separately.
   output: {dc_tanf: [9636, 7548]}
+
+- name: An 18-year-old out of school filing alone on SSI cannot bring in an entered parent
+  keywords: [entered_parent_child_age]
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate
+    <<: *four
+    people: &ssi_family
+      filer: {<<: *filer, age: 39}
+      friend: &parent30 {<<: *friend, age: 30, is_parent: true}
+      child: *child
+      older: &separate_filer
+        person_id: 14
+        age: 18
+        parent_1_id: 11
+        is_tax_unit_head: true
+        receives_ssi: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    tax_units:
+      home: &joint {members: [filer, friend, child]}
+      separate: &solo {members: [older]}
+  # Filer and seven-year-old only, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: Savings of the parent of only the separate SSI filer stay outside the unit
+  keywords: [entered_parent_child_age]
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      <<: *ssi_family
+      friend: {<<: *parent30, bank_account_assets: 4600}
+      older:
+        <<: *separate_filer
+        receives_ssi: {2025-01: true, 2025-02: true, 2025-03: true, 2025-04: true, 2025-05: true, 2025-06: true, 2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true}
+  # Two people below the resource limit, 9 x $612 + 3 x $629.
+  output: {dc_tanf: 7395}
+
+- name: A 17-year-old with one named parent can bring in the entered parent
+  keywords: [entered_parent_child_age]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *ssi_family, older: {<<: *older, age: 17}}
+  # Both parents and both children, 12 x $983.
+  output: {dc_tanf: 11796}
+
+- name: An 18-year-old secondary pupil can bring in the entered parent
+  keywords: [entered_parent_child_age]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *ssi_family, older: {<<: *older, is_in_secondary_school: true}}
+  # Both parents and both children, 12 x $983.
+  output: {dc_tanf: 11796}
+
+- name: The entered parent leaves the unit when the older child turns 18 out of school
+  keywords: [entered_parent_child_age]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people:
+      <<: *ssi_family
+      older:
+        <<: *older
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+  # Four people through June and two from July, 6 x $983 + 6 x $629.
+  output: {dc_tanf: 9672}
+
+- name: Only the second home's entered parent can be the parent of a minor
+  keywords: [entered_parent_child_age]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: [*ssi_family, *trio]}
+    tax_units: {home: *joint, separate: *solo, unit: *tax3}
+    spm_units: {home: *spm4, unit: *spm3}
+    households: {home: *dc4, unit: *dc3}
+  # Two people at 12 x $629 and three at 12 x $803.
+  output: {dc_tanf: [7548, 9636]}
+
+- name: Only the first home's entered parent can be the parent of a minor
+  keywords: [entered_parent_child_age]
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: [*trio, *ssi_family]}
+    tax_units: {unit: *tax3, home: *joint, separate: *solo}
+    spm_units: {unit: *spm3, home: *spm4}
+    households: {unit: *dc3, home: *dc4}
+  # Three people at 12 x $803 and two at 12 x $629.
+  output: {dc_tanf: [9636, 7548]}

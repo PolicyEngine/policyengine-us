@@ -21,6 +21,8 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 PARENT_AGE_GAP = 15
 # Above the highest age of a dependent child, a student of 18.
 CHILD_AGE_LIMIT = 19
+# Below this age a child needs no school attendance (§ 4-201.01(5A)(A)).
+MINOR_AGE_LIMIT = 18
 # D.C. Law 12-241's limit for students, which dc_pap_eligible_child reads.
 FIRST_STUDENT_LIMIT_YEAR = 1999
 
@@ -62,9 +64,16 @@ def dc_tanf_unrelated_dependent(person, period):
     # General Assistance for Children unit isn't taken for a parent this way.
     age = person("age", year)
     # At 18 only a full-time secondary student is a dependent child
-    # (§ 4-201.01(5A)). Nobody else of 18 shows who is a parent in the unit.
+    # (§ 4-201.01(5A)). So a dependent of 18 who has left school doesn't show
+    # who is a parent in the unit.
     grown = person("dc_tanf_excluded_student_age_dependent", period)
     child = ~claimed & (age < CHILD_AGE_LIMIT) & ~grown
+    # For an entered parent the same holds for everybody of 18, also on a return
+    # of their own, pregnant or without an accepted immigration status.
+    minor = child & (
+        (person("age_in_month", period) < MINOR_AGE_LIMIT)
+        | person("is_in_secondary_school", year)
+    )
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     own_related = np.zeros(person.count, dtype=bool)
     # A count can also describe an adopted child who is closer in age.
@@ -82,7 +91,7 @@ def dc_tanf_unrelated_dependent(person, period):
         possible_child |= (
             (member >= 0)
             & (gap >= LINKED_PARENT_AGE_GAP)
-            & child[member]
+            & minor[member]
             & open_slot[member]
         )
         other_child |= any_younger & claimed[member] & open_slot[member]
