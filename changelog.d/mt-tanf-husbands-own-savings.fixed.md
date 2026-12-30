@@ -1,0 +1,1 @@
+From July 2023 on, Montana TANF excludes savings owned solely by the husband or partner of a pregnant woman who is the only person in the case, so with $4,000 in his account and no other income or resources she receives $1,700 instead of $0 for the four months before birth in 2026.

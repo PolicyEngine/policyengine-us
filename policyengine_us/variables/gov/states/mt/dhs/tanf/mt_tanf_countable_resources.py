@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mt.dhs.tanf.assistance_unit._mt_tanf_case import (
+    _beside_expecting_woman,
+)
 
 
 class mt_tanf_countable_resources(Variable):
@@ -11,12 +14,27 @@ class mt_tanf_countable_resources(Variable):
     reference = (
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF4021May012021.pdf#page=1",
         "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF403-1Jan012018.pdf#page=1",
+        "https://dphhs.mt.gov/assets/hcsd/tanfmanual/TANF603.1.pdf#page=1",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.401",
     )
     defined_for = StateCode.MT
 
     def formula(spm_unit, period, parameters):
         cash_assets = spm_unit("spm_unit_cash_assets", period.this_year)
+        # Manual 603-1: "The resources owned exclusively by" the husband or the
+        # unborn child's father "are excluded" when the woman alone is the case.
+        person = spm_unit.members
+        beside = _beside_expecting_woman(person, period, parameters)
+        if beside.any():
+            own = add(
+                person,
+                period.this_year,
+                ["bank_account_assets", "stock_assets", "bond_assets"],
+            )
+            # A total entered for the unit doesn't say whose savings they are.
+            explained = np.abs(spm_unit.sum(own) - cash_assets) < 0.005
+            hers = spm_unit.sum(where(beside, 0, own))
+            cash_assets = where(spm_unit.any(beside) & explained, hers, cash_assets)
         vehicle_count = spm_unit.household("household_vehicles_owned", period.this_year)
         vehicle_value = spm_unit.household("household_vehicles_value", period.this_year)
 
