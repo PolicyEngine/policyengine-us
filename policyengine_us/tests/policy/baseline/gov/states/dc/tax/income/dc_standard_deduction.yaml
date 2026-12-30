@@ -278,7 +278,7 @@
     tax_units:
       separate: {members: [separate], filing_status: SEPARATE}
       survivor: {members: [survivor], filing_status: SURVIVING_SPOUSE}
-      couple: {members: [head, spouse]}
+      couple: {members: [head, spouse], filing_status: JOINT}
     households:
       separate: {members: [separate], state_code: DC}
       survivor: {members: [survivor], state_code: DC}
