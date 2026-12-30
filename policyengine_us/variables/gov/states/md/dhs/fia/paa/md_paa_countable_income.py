@@ -49,27 +49,6 @@ class md_paa_countable_income(Variable):
         )
 
         both_eligible = person("ssi_couple_computation_applies", period)
-        # COMAR 07.03.07.07 counts the individual's own income and has no
-        # spousal deeming, so people who fail SSI's citizen or
-        # qualified-noncitizen test count their own income alone, including
-        # those who report SSI receipt.
-        # NOTE: for citizens and qualified noncitizens the SSI deemed amount is
-        # still added, although their imputed SSI already reflects it. This
-        # predates the noncitizen change and is a known limitation.
-        immigration_status = person("immigration_status", period)
-        is_citizen = immigration_status == immigration_status.possible_values.CITIZEN
-        is_qualified_noncitizen = person("is_ssi_qualified_noncitizen", period)
-        meets_ssi_immigration_test = is_citizen | is_qualified_noncitizen
-        # The deemed amount comes from the same month as the income above:
-        # ssi_income_deemed_from_ineligible_spouse_monthly counts that month's
-        # in-kind support in the couple's budget and in the claimant's.
-        spousal_deemed = where(
-            meets_ssi_immigration_test,
-            person("ssi_income_deemed_from_ineligible_spouse_monthly", period),
-            0,
-        )
-        return where(
-            both_eligible,
-            personal_countable / 2,
-            personal_countable + spousal_deemed,
-        )
+        # COMAR 07.03.07.07 counts the individual's income. An ineligible
+        # spouse's deemed income affects federal SSI only.
+        return where(both_eligible, personal_countable / 2, personal_countable)

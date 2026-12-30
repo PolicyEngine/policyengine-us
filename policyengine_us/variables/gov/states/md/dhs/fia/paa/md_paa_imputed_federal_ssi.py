@@ -65,9 +65,12 @@ class md_paa_imputed_federal_ssi(Variable):
             person("is_ssi_spousal_deeming_applies_monthly", period)
             & ~in_medical_facility
         )
-        reported_ssi = max_(
-            where(deeming, min_(couple_ssi, individual_ssi), individual_ssi), 0
-        )
+        # The same federal cap applies to everyone under spouse deeming
+        # (20 CFR 416.1163(e)(2)). Keep the ordinary eligible-couple rate
+        # when both spouses qualify.
+        deemed_ssi = max_(min_(couple_ssi, individual_ssi), 0)
+        imputed_ssi = where(deeming, deemed_ssi, imputed_ssi)
+        reported_ssi = where(deeming, deemed_ssi, max_(individual_ssi, 0))
         reports_ssi = person("receives_ssi", period)
         # A qualifying railroad annuity can establish PAA eligibility before
         # the recipient meets SSI's age, blindness, or disability test.

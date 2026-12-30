@@ -461,3 +461,66 @@
     md_paa_imputed_federal_ssi: 30
     # PAA = the 102 personal needs allowance less 30 = 72.
     md_paa: 72
+
+- name: Case 17, citizens with ineligible spouses at the deeming and SSI payment boundaries.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input: &spouse_cases
+    people: &citizen_couples
+      a: &resident
+        age: 70
+        social_security_survivors: 6_000
+        md_paa_living_arrangement: CARE_HOME_LEVEL_D
+      b: {<<: *resident}
+      c: {<<: *resident}
+      d: {<<: *resident}
+      e: {<<: *resident}
+      spouse_a: {age: 60, employment_income: 5_796} # 483/month
+      spouse_b: {age: 60, employment_income: 5_808} # 484/month
+      spouse_c: {age: 60, employment_income: 12_000}
+      spouse_d: {age: 60, employment_income: 24_000}
+      spouse_e: {age: 60, employment_income: 24_060}
+    marital_units: &couples
+      pair_a: {members: [a, spouse_a]}
+      pair_b: {members: [b, spouse_b]}
+      pair_c: {members: [c, spouse_c]}
+      pair_d: {members: [d, spouse_d]}
+      pair_e: {members: [e, spouse_e]}
+    tax_units: {<<: *couples}
+    families: {<<: *couples}
+    spm_units: {<<: *couples}
+    households:
+      home_a: {members: [a, spouse_a], state_code: MD}
+      home_b: {members: [b, spouse_b], state_code: MD}
+      home_c: {members: [c, spouse_c], state_code: MD}
+      home_d: {members: [d, spouse_d], state_code: MD}
+      home_e: {members: [e, spouse_e], state_code: MD}
+  output: &spouse_results
+    # COMAR 07.03.07.07: each resident counts 500 - 20 = 480.
+    # Each worker counts (wages - 20 - 65) / 2.
+    md_paa_countable_income: [480, 480, 480, 480, 480, 199, 199.5, 457.5, 957.5, 960]
+    # 20 CFR 416.1163(d)-(e): no deeming at 1,450 - 967 = 483.
+    # Above it, cap 1,450 - 480 - (wages - 65) / 2 at 967 - 480 = 487.
+    # At 484 and 1,000 the cap binds. At 2,000 and 2,005 SSI is 2.50 and 0.
+    md_paa_imputed_federal_ssi: [487, 487, 487, 2.5, 0, 0, 0, 0, 0, 0]
+    # COMAR 07.03.07.09A: 1,376 + 102 - 480 - SSI.
+    md_paa: [511, 511, 511, 995.5, 998, 0, 0, 0, 0, 0]
+
+- name: Case 18, SSI-qualified permanent residents have the same individual budget and federal cap.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *spouse_cases
+    people:
+      <<: *citizen_couples
+      a: &qualified
+        <<: *resident
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 30
+        ssi_qualifying_quarters_earnings: 40
+      b: {<<: *qualified}
+      c: {<<: *qualified}
+      d: {<<: *qualified}
+      e: {<<: *qualified}
+  # As in Case 17, PAA = 1,478 - 480 - capped federal SSI.
+  output: *spouse_results

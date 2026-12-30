@@ -186,7 +186,7 @@
     # 11 * (943 / 3) + 0 = 3,457.666667 countable income.
     md_paa_countable_income: 3_457.666667
 
-- name: Maryland adds the month's income deemed from an ineligible spouse to that month's PAA income.
+- name: Maryland counts the claimant's July shelter support but excludes income deemed from an ineligible spouse.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -226,14 +226,9 @@
     ssi_income_deemed_from_ineligible_spouse_monthly:
       2026-01: [957.50, 0]
       2026-07: [967.50, 0]
-    # The claimant counts own income plus that month's deemed income:
-    # 0 + 957.50 = 957.50 in January and 238.50 + 967.50 = 1,206 in July.
-    # One-twelfth of the year's deemed income, (11 x 957.50 + 967.50) / 12 =
-    # 958.33, would give 958.33 in January and 1,196.83 in July.
-    # The spouse counts own wages: (2,000 - 20 - 65) / 2 = 957.50 a month.
-    # Year: claimant 11 x 957.50 + 1,206 = 11,738.50; spouse 12 x 957.50 =
-    # 11,490.
+    # COMAR 07.03.07.07: only July has own income, 258.50 - 20 = 238.50.
+    # The spouse counts (2,000 - 20 - 65) / 2 = 957.50 x 12 = 11,490.
     md_paa_countable_income:
-      2026-01: [957.50, 957.50]
-      2026-07: [1_206, 957.50]
-      2026: [11_738.50, 11_490]
+      2026-01: [0, 957.50]
+      2026-07: [238.50, 957.50]
+      2026: [238.50, 11_490]

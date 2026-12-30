@@ -1,0 +1,1 @@
+Maryland Public Assistance to Adults now excludes income deemed from an ineligible spouse and caps imputed federal SSI at the benefit payable without spousal deeming for citizens and SSI-qualified noncitizens.
