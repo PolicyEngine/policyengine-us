@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ks.dol.unemployment_insurance._benefit_year import (
+    claim_waiting_weeks,
     continues_last_years_claim,
     has_weeks_entered,
     leaves_out_last_years_weeks,
@@ -126,10 +127,11 @@ class ks_ui_weeks_already_paid(Variable):
             # paid weeks than weeks out of work after the waiting week.
             has_weeks = same_claim & has_weeks_entered(person, last_year)
             weeks_out = person("weeks_unemployed", last_year)
-            most_weeks = max_(weeks_out - p.waiting_weeks, full_weeks)
+            waiting = claim_waiting_weeks(person, last_year, parameters)
+            most_weeks = max_(weeks_out - waiting, full_weeks)
             weeks = where(has_weeks, min_(weeks, most_weeks), weeks)
         count = person("ks_ui_weeks_already_paid_reported", period)
         valid = valid_paid_weeks(person, period, already_paid)
         if np.any(same_claim):
-            valid = valid & (~has_weeks | (count <= weeks_out - p.waiting_weeks))
+            valid = valid & (~has_weeks | (count <= weeks_out - waiting))
         return where(valid, count, where(already_paid > 0, weeks, 0))

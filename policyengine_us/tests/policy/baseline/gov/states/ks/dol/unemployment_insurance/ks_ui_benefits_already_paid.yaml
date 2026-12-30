@@ -2093,7 +2093,7 @@
     ks_ui_weeks_already_paid: [10, 9, 4]
     ks_ui: [2_448, 2_856, 3_672]
 
-- name: June 7 2020 claim with reduced weeks and no prior weeks out of work
+- name: June 7 2020 claim with reduced weeks and the weeks out of work of 2020 left blank
   period: 2021
   input:
     people:

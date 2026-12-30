@@ -266,7 +266,10 @@ class ks_ui(Variable):
 
     Claims that continue past January 1, and later claims. The maximum benefit
     (44-704(g)), the maximum weeks (44-704(j)) and the one waiting week
-    (44-705(d)(1)) are for a whole benefit year. For a claim that began the year
+    (44-705(d)(1)) are for a whole benefit year. A new claim filed from April 5
+    through December 26, 2020 needed no waiting week (44-705(d)(2)(A)(ii)).
+    Enter its start day, because a blank one keeps the week.
+    For a claim that began the year
     before, enter unemployment_insurance_benefit_year_start_day as a negative
     number. The next part explains. The model then counts what the claim used
     before January 1:
@@ -400,7 +403,9 @@ class ks_ui(Variable):
 
     Not modeled: alternative base periods, including a claim after a qualifying
     injury (44-705(g)), which has no eight-times test of its own; waiting-week
-    waivers for specified closures; non-monetary eligibility;
+    waivers for specified closures; payment for the waiting week itself on claims
+    before April 1, 2021, after three more weeks out of work in a row
+    (44-705(d)(3)); non-monetary eligibility;
     disqualifications; pension, severance, separation-pay and workers'
     compensation offsets; Extended Benefits and training extensions; and shared
     work.

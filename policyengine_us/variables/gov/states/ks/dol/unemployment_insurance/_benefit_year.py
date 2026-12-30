@@ -3,11 +3,13 @@ import numpy as np
 from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_continuing_claims import (
+    claim_start_dates,
     has_new_history,
     has_weeks_entered,
     is_last_years_claim,
 )
 from policyengine_us.variables.gov.states.unemployment_insurance_benefit_year_start_day import (
+    read_at_dates,
     with_start_days,
 )
 
@@ -214,6 +216,25 @@ def remaining_benefit(weeks, max_weeks, weeks_paid, already_paid, maximum, payab
     weeks_left = np.maximum(max_weeks - weeks_paid, 0)
     left_to_pay = np.maximum(maximum - already_paid, 0)
     return np.minimum(np.minimum(weeks, weeks_left) * payable, left_to_pay)
+
+
+def claim_waiting_weeks(person, period, parameters):
+    """Return the waiting weeks that the law asks of each claim, by its start day.
+
+    New claims filed from April 5 through December 26, 2020 needed none (K.S.A.
+    44-705(d)(2)(A)(ii)). A blank start day reads January 1.
+    """
+    days = person("unemployment_insurance_benefit_year_start_day", period)
+    dates = claim_start_dates(days, period, LONGEST_BENEFIT_YEAR_DAYS)
+    # Parameters have no values before the first modeled year.
+    dates = np.maximum(dates, np.datetime64(f"{FIRST_MODELED_YEAR}-01-01"))
+
+    def weeks_at(tree):
+        return tree.gov.states.ks.dol.unemployment_insurance.waiting_weeks
+
+    if not dates.size:
+        return weeks_at(parameters(period))
+    return read_at_dates(dates, parameters, weeks_at)
 
 
 def read_last_year(person, period, parameters, name, same_claim):
