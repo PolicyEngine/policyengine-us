@@ -5,7 +5,6 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
-    _ssi_spouse_index,
 )
 
 
@@ -58,4 +57,6 @@ def state_couple_total(person, year, values):
 
 def state_is_married(person, year):
     """Declared spouses, including apart, or the identified default-group pair."""
-    return _state_retained_pair(person, year) | (_ssi_spouse_index(person, year) >= 0)
+    return _state_retained_pair(person, year) | (
+        person("ssi_co_resident_spouse_index", year) >= 0
+    )

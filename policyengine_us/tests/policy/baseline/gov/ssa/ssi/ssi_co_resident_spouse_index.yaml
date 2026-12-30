@@ -23,7 +23,9 @@
   output:
     # 12 x 994 each without a residence. Housed, 12 x (1491 - (2000 - 85)/2).
     is_ssi_married: [true, true, true, true, true, true]
-    ssi_co_resident_spouse_index: [-1, -1, -1, -1, 5, 4]
+    # Each pair shares a household and marital unit. SI 00835.060 B.7
+    # changes the SSI payment, leaving each spouse linked to the other.
+    ssi_co_resident_spouse_index: [1, 0, 3, 2, 5, 4]
     ssi: [11928, 0, 11928, 11928, 6402, 0]
 
 - name: A child without a residence has no parental income or resource deeming
