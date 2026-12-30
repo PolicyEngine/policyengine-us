@@ -1,0 +1,103 @@
+# 32 V.S.A. § 5828b(a) matches 100% with no EITC qualifying child
+# and 38% with at least one.
+- name: An adult qualifying relative and a minor in separate Vermont families
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 55, employment_income: 9_000}
+      son:
+        age: 30
+        is_tax_unit_dependent: true
+        is_full_time_student: false
+        is_permanently_and_totally_disabled: false
+      parent: {age: 55, employment_income: 9_000}
+      minor: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [filer, son]}
+      second: {members: [parent, minor]}
+    families:
+      first: {members: [filer, son]}
+      second: {members: [parent, minor]}
+    households:
+      first: {members: [filer, son], state_code: VT}
+      second: {members: [parent, minor], state_code: VT}
+  output:
+    tax_unit_child_dependents: [1, 1]
+    eitc_child_count: [0, 1]
+    eitc: [649, 3_060]
+    vt_eitc: [649, 1_162.80]  # 649 × 1 and 3,060 × 0.38
+
+- name: Permanent and total disability removes the qualifying child age limit
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 55, employment_income: 9_000}
+      son:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+    tax_units:
+      unit: {members: [filer, son]}
+    households:
+      home: {members: [filer, son], state_code: VT}
+  output:
+    eitc_child_count: 1
+    eitc: 3_060
+    vt_eitc: 1_162.80  # 3,060 × 0.38
+
+# IRC § 152(c)(3) requires age under 19, or under 24 for full-time students.
+- name: Nonstudents aged 18 and 19 and full-time students aged 19, 23 and 24
+  period: 2025
+  input:
+    people:
+      a: {age: 55}
+      b: {age: 55}
+      c: {age: 55}
+      d: {age: 55}
+      e: {age: 55}
+      child_a: {age: 18, is_tax_unit_dependent: true, is_full_time_student: false}
+      child_b: {age: 19, is_tax_unit_dependent: true, is_full_time_student: false}
+      child_c: {age: 19, is_tax_unit_dependent: true, is_full_time_student: true}
+      child_d: {age: 23, is_tax_unit_dependent: true, is_full_time_student: true}
+      child_e: {age: 24, is_tax_unit_dependent: true, is_full_time_student: true}
+    tax_units:
+      unit_a: {members: [a, child_a], eitc: 500}
+      unit_b: {members: [b, child_b], eitc: 500}
+      unit_c: {members: [c, child_c], eitc: 500}
+      unit_d: {members: [d, child_d], eitc: 500}
+      unit_e: {members: [e, child_e], eitc: 500}
+    households:
+      home_a: {members: [a, child_a], state_code: VT}
+      home_b: {members: [b, child_b], state_code: VT}
+      home_c: {members: [c, child_c], state_code: VT}
+      home_d: {members: [d, child_d], state_code: VT}
+      home_e: {members: [e, child_e], state_code: VT}
+  output:
+    eitc_child_count: [1, 0, 1, 1, 0]
+    vt_eitc: [190, 500, 190, 190, 500]  # 500 × 0.38 or 500 × 1
+
+- name: Before the enhancement the older son leaves the standard match
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer: {age: 55, employment_income: 9_000}
+      son: {age: 30, is_tax_unit_dependent: true}
+    tax_units:
+      unit: {members: [filer, son]}
+    households:
+      home: {members: [filer, son], state_code: VT}
+  output:
+    eitc: 632
+    vt_eitc: 240.16  # 632 × 0.38
+
+- name: No federal credit leaves no enhanced Vermont credit
+  period: 2025
+  input:
+    state_code: VT
+    eitc: 0
+    eitc_child_count: 0
+  output:
+    vt_eitc: 0  # 0 × 1
