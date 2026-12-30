@@ -111,9 +111,14 @@ class hi_ccap(Variable):
         waiver = spm_unit.sum(
             where(is_qualifying, min_(child_charge, float(p.waiver_amount)), 0.0)
         )
-        remaining_copay = max_(
-            spm_unit("hi_ccap_copay", period).astype(np.float64) - waiver, 0.0
-        )
+        exhibits = parameters(period).gov.states.hi.bessd.ccap.exhibits_before_2020
+        copay = spm_unit("hi_ccap_copay", period).astype(np.float64)
+        if exhibits.in_effect:
+            # Hawaii CCDF Plan FFY 2019–2021, p. 154, applies the share
+            # to each child's payment after limiting it to the actual bill.
+            share = spm_unit("hi_ccap_copay_rate", period)
+            copay = min_(copay, share * capped_expenses)
+        remaining_copay = max_(copay - waiver, 0.0)
 
         # HAR 17-798.3-16(b)(3): in a mixed-provider family, do not collect any
         # remaining copay beyond the computed payments for nonqualifying children.

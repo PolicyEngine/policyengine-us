@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.bessd.ccap._exhibits_before_2020 import (
+    within_exhibit_iii_limit,
+)
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
     family_members,
 )
@@ -38,6 +41,9 @@ class hi_ccap_income_eligible(Variable):
         has_protective_services = (
             add(spm_unit, period, ["receives_or_needs_protective_services"]) > 0
         )
+        exhibits = parameters(period).gov.states.hi.bessd.ccap.exhibits_before_2020
+        if exhibits.in_effect:
+            income_eligible = within_exhibit_iii_limit(spm_unit, period, exhibits)
         return income_eligible | has_protective_services
 
     def formula_2021_08_06(spm_unit, period, parameters):
