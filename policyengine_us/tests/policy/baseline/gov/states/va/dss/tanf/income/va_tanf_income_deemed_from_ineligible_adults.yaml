@@ -1,0 +1,284 @@
+# Virginia TANF Manual 305.4 F.2 and 502.1 A. Annual wages and payments.
+- name: Both parents are claimed by the grandmother
+  period: 2026
+  input: &couple
+    people: &claimed
+      grandmother: &grandmother {age: 50, person_id: 1}
+      mother: &mother {age: 24, person_id: 2, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true}
+      father: &father {age: 25, person_id: 3, immigration_status: UNDOCUMENTED, is_tax_unit_dependent: true, employment_income_before_lsr: 18_000}
+      toddler: &toddler {age: 2, person_id: 4, parent_1_id: 2, parent_2_id: 3}
+    tax_units: &four
+      unit: {members: [grandmother, mother, father, toddler]}
+    families: *four
+    spm_units: *four
+    households:
+      home: &arlington {members: [grandmother, mother, father, toddler], state_code: VA, county_str: ARLINGTON_COUNTY_VA}
+  # $1,500 - $90 - $489 = $921, more than the $489 grant.
+  output: {va_tanf: 0}
+
+- name: Claimed parents leave exactly the minimum payment
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *claimed
+      father: {<<: *father, employment_income_before_lsr: 12_696}
+  # $489 - ($1,058 - $90 - $489) = $10.
+  output: {va_tanf: 120}
+
+- name: One cent more leaves less than the minimum payment
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *claimed
+      father: {<<: *father, employment_income_before_lsr: 12_696.12}
+  output: {va_tanf: 0}
+
+- name: Parent IDs connect three generations
+  period: 2026
+  input: &three_generations
+    people: &generations
+      grandmother: *grandmother
+      mother: &daughter {<<: *mother, age: 22, parent_1_id: 1, employment_income_before_lsr: 8_400}
+      toddler: {<<: *toddler, parent_2_id: 0}
+    tax_units: &three
+      unit: {members: [grandmother, mother, toddler]}
+    families: *three
+    spm_units: *three
+    households:
+      home: {<<: *arlington, members: [grandmother, mother, toddler]}
+  # Grandmother still counts. 12 * ($489 - ($700 - $90 - $366)).
+  output: {va_tanf: 2_940}
+
+- name: A claimed mother identified only by her mother flag
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      grandmother: {age: 50}
+      mother: {<<: *daughter, person_id: 0, parent_1_id: 0, is_mother: true}
+      toddler: {age: 2}
+  output: {va_tanf: 2_940}
+
+- name: No evidence the claimed adult is a parent
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      grandmother: {age: 50}
+      mother: {<<: *daughter, person_id: 0, parent_1_id: 0}
+      toddler: {age: 2}
+  output: {va_tanf: 5_868}
+
+- name: The mother and her brother name the same parent
+  period: 2026
+  input: &siblings
+    people: &linked
+      mom: &mom {age: 34, person_id: 11, parent_1_id: 90}
+      adult: &adult {age: 32, person_id: 12, parent_2_id: 90, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 13_200}
+      a: &a {age: 4, person_id: 13, parent_1_id: 11}
+      b: &b {age: 7, person_id: 14, parent_1_id: 11}
+      c: &c {age: 10, person_id: 15, parent_1_id: 11}
+    tax_units: &returns
+      parent: {members: [mom, a, b, c]}
+      other: {members: [adult]}
+    families: &five
+      unit: &family {members: [mom, adult, a, b, c]}
+    spm_units: *five
+    households:
+      home: &home {<<: *arlington, members: [mom, adult, a, b, c]}
+  # 12 * $681 without the uncle's wages.
+  output: {va_tanf: 8_172}
+
+- name: The uncle earns $700 per month
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *linked
+      adult: {<<: *adult, employment_income_before_lsr: 8_400}
+  output: {va_tanf: 8_172}
+
+- name: The mother names her father
+  period: 2026
+  input: &grandfather
+    <<: *siblings
+    people: &with_grandfather
+      <<: *linked
+      mom: {<<: *mom, parent_1_id: 12}
+      adult: &older {<<: *adult, age: 60, parent_2_id: 0}
+  output: {va_tanf: 8_172}
+
+- name: The grandfather earns $700 per month
+  period: 2026
+  input:
+    <<: *grandfather
+    people:
+      <<: *with_grandfather
+      adult: {<<: *older, employment_income_before_lsr: 8_400}
+  output: {va_tanf: 8_172}
+
+- name: All children name two other parents
+  period: 2026
+  input: &absent
+    <<: *siblings
+    people:
+      mom: *mom
+      adult: &unrelated {<<: *adult, parent_2_id: 0}
+      a: {<<: *a, parent_2_id: 99}
+      b: {<<: *b, parent_2_id: 99}
+      c: {<<: *c, parent_2_id: 99}
+  output: {va_tanf: 8_172}
+
+- name: Open slots leave the other adult a possible father
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *linked
+      adult: *unrelated
+  # 12 * ($681 - ($1,100 - $90 - $366)).
+  output: {va_tanf: 444}
+
+- name: The children name the other adult as their father
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      mom: *mom
+      adult: *unrelated
+      a: {<<: *a, parent_2_id: 12}
+      b: {<<: *b, parent_2_id: 12}
+      c: {<<: *c, parent_2_id: 12}
+  output: {va_tanf: 444}
+
+- name: A joint return protects the stepfather when both slots are filled
+  period: 2026
+  input:
+    <<: *absent
+    tax_units: *five
+  output: {va_tanf: 444}
+
+- name: Excluded child claimed elsewhere names the same mother
+  period: 2026
+  input: &split
+    people: &children
+      parent: {age: 34, person_id: 21, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 10_800}
+      child: {age: 8, person_id: 22, parent_1_id: 21}
+      sibling: &sibling {age: 10, person_id: 23, parent_2_id: 21, immigration_status: UNDOCUMENTED, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [sibling]}
+    families: &trio
+      unit: {members: [parent, child, sibling]}
+    spm_units: *trio
+    households:
+      home: {<<: *arlington, members: [parent, child, sibling]}
+  # 12 * ($366 - ($900 - $90 - $489)).
+  output: {va_tanf: 540}
+
+- name: No link to the excluded child on another return
+  period: 2026
+  input:
+    <<: *split
+    people:
+      <<: *children
+      sibling: {<<: *sibling, parent_2_id: 0}
+  output: {va_tanf: 0}
+
+- name: Linked family followed by a family without IDs
+  period: 2026
+  input: &mixed
+    people:
+      <<: *linked
+      m: &m {age: 34}
+      man: &man {age: 32, immigration_status: UNDOCUMENTED, employment_income_before_lsr: 13_200}
+      x: &x {age: 4}
+      y: &y {age: 7}
+      z: &z {age: 10}
+    tax_units: &both
+      <<: *returns
+      plain: &plain {members: [m, x, y, z]}
+      single: &single {members: [man]}
+    families: &units
+      linked: *family
+      plain: &unlinked {members: [m, man, x, y, z]}
+    spm_units: *units
+    households:
+      linked: *home
+      plain: &plain_home {<<: *arlington, members: [m, man, x, y, z]}
+  output: {va_tanf: [8_172, 444]}
+
+- name: Family without IDs followed by the linked family
+  period: 2026
+  input:
+    people:
+      m: *m
+      man: *man
+      x: *x
+      y: *y
+      z: *z
+      mom: *mom
+      adult: *adult
+      a: *a
+      b: *b
+      c: *c
+    tax_units:
+      plain: *plain
+      single: *single
+      parent: {members: [mom, a, b, c]}
+      other: {members: [adult]}
+    families: &reverse
+      plain: *unlinked
+      linked: *family
+    spm_units: *reverse
+    households:
+      plain: *plain_home
+      linked: *home
+  output: {va_tanf: [444, 8_172]}
+
+- name: One child without IDs keeps the uncle a possible parent
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *linked
+      c: {<<: *c, parent_1_id: 0}
+  output: {va_tanf: 444}
+
+- name: An entered marriage protects a separately filing stepfather
+  period: 2026
+  input:
+    <<: *absent
+    marital_units:
+      couple: {members: [mom, adult]}
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+  output: {va_tanf: 444}
+
+- name: A claimed father identified only by his father flag
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 50}
+      father: {<<: *father, age: 22, person_id: 0, employment_income_before_lsr: 8_400, is_father: true}
+      toddler: {age: 2}
+    tax_units: &with_father
+      unit: {members: [grandmother, father, toddler]}
+    families: *with_father
+    spm_units: *with_father
+    households:
+      home: {<<: *arlington, members: [grandmother, father, toddler]}
+  output: {va_tanf: 2_940}
+
+- name: A claimed parent identified only by the count of own children
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      grandmother: {age: 50}
+      mother: {<<: *daughter, person_id: 0, parent_1_id: 0, own_children_in_household: 1}
+      toddler: {age: 2}
+  output: {va_tanf: 2_940}
