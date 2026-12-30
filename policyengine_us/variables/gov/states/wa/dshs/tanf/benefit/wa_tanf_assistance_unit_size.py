@@ -206,6 +206,15 @@ def _part_time_student_counts(person, student, period, parameters):
     without_status = ~person("wa_tanf_immigration_status_eligible", period) & ~person(
         "wa_sfa_immigration_status_eligible", period
     )
+    # The status exclusion itself depends on school attendance. Here a
+    # nonstudent with status can establish it without that circular call.
+    status = person("immigration_status", year)
+    excluded = (
+        without_status
+        & (status == status.possible_values.UNDOCUMENTED)
+        & spm_unit.any(~student & ~without_status & ~get_wa_on_ssi(person, period))
+        & ~spm_unit("wa_show_all_cash_assistance_programs", period)
+    )
     has_income = has_wages | (person("tanf_gross_unearned_income", period) > 0)
     may_not_belong = without_status | ~(
         _is_child_in_unit(person, period, parameters)
@@ -214,10 +223,10 @@ def _part_time_student_counts(person, student, period, parameters):
         | (get_wa_on_ssi(person, period) & ~has_income)
     )
     makes_up_for_others = spm_unit.any(student & has_income) & spm_unit.any(
-        may_not_belong & ~student
+        may_not_belong & ~student & ~excluded
     )
     wages_may_count = spm_unit.any(older_student & has_wages) & (
-        spm_unit.any(without_status & ~student)
+        spm_unit.any(without_status & ~student & ~excluded)
         | (spm_unit.any(get_wa_on_ssi(person, period)) & spm_unit.any(support_is_open))
     )
     # Before August 2024 the model can understate a couple's deduction
