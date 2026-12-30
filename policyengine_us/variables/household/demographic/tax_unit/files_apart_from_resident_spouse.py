@@ -14,11 +14,11 @@ class files_apart_from_resident_spouse(Variable):
     label = "Filer lives with a spouse who files another return"
     documentation = """
     The tax unit head and spouse share a household and a two-person marital
-    unit, file in different tax units and neither reports separation or a
-    decree. If the spouses lived apart all year, set marital_unit_lived_apart
-    on their marital unit to true. If the spouse moved out and lived elsewhere
-    throughout the last six months, set
-    eitc_spouses_lived_apart_last_six_months on this return to true.
+    unit, file in different tax units and neither reports separation, a
+    decree or living apart. If the spouses lived apart all year, set
+    marital_unit_lived_apart on their marital unit to true. If one of them
+    moved out and lived elsewhere throughout the last six months, set
+    eitc_spouses_lived_apart_last_six_months to true on either return.
     """
     reference = (
         "https://www.law.cornell.edu/uscode/text/26/2",
@@ -34,6 +34,10 @@ class files_apart_from_resident_spouse(Variable):
             person("is_separated", period)
             | person("is_separated_under_decree", period)
             | person.marital_unit("marital_unit_lived_apart", period)
+            | (
+                person("is_tax_unit_head_or_spouse", period)
+                & person.tax_unit("eitc_spouses_lived_apart_last_six_months", period)
+            )
         )
         resident_spouse = np.zeros(person.count, dtype=bool)
         for other in group_member_indices(person.marital_unit):
@@ -50,5 +54,4 @@ class files_apart_from_resident_spouse(Variable):
             & resident_spouse
             & ~apart
         )
-        lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
-        return tax_unit.any(married_head) & ~lived_apart
+        return tax_unit.any(married_head)

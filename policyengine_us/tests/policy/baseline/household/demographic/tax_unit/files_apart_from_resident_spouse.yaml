@@ -115,9 +115,9 @@
     tax_units:
       first: {members: [a, child], eitc_spouses_lived_apart_last_six_months: true}
       second: {members: [b]}
-  output:
-    <<: *ordinary
-    files_apart_from_resident_spouse: [false, true]
+  # Under IRC 7703(b)(3), one answer covers both returns. Neither spouse
+  # lived with the other in the last six months. B still claims nobody.
+  output: *ordinary
 
 - name: Only A reports the decree.
   period: 2026
@@ -416,6 +416,151 @@
       little: {members: [other]}
       parents: {members: [a, b], marital_unit_lived_apart: false}
       kid: {members: [child]}
+    families: {two: *others, one: *one}
+    spm_units: {two: *others, one: *one}
+    households: {two: *other_home, one: *tx1}
+  output:
+    files_apart_from_resident_spouse: [false, false, true, true]
+    head_of_household_eligible: [true, false, false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE, SEPARATE, SINGLE]
+    eitc: [3_450.6220, 0, 0, 0]
+    income_tax: [-5_065.6220, 1_420, -780, 1_420]
+
+- name: Six months apart reported only by B keeps A eligible.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &b_reports
+    <<: *home
+    tax_units:
+      first: *first
+      second: &b_apart {<<: *second, eitc_spouses_lived_apart_last_six_months: true}
+  # A gets 4,427 - 15.98% of (30,000 - 23,890) = 3,450.622.
+  # A owes 10% of (30,000 - 24,150) - 2,200 - 3,450.622 = -5,065.622.
+  # B owes 1,240 + 12% of (30,000 - 16,100 - 12,400) = 1,420.
+  output: *ordinary
+
+- name: Six months apart reported by B applies even when A answers false.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    tax_units:
+      first: {<<: *first, eitc_spouses_lived_apart_last_six_months: false}
+      second: *b_apart
+  output: *ordinary
+
+- name: Six months apart reported by B preserves A's smaller credit at 50,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *b_reports
+    people: {<<: *people, a: {<<: *a, employment_income: 50_000}}
+  output:
+    <<: *ordinary
+    # 4,427 - 15.98% of (50,000 - 23,890).
+    eitc: [254.6220, 0]
+    # 1,770 + 12% of (50,000 - 24,150 - 17,700) - 2,200 - 254.622.
+    income_tax: [293.3780, 1_420]
+
+- name: Six months apart reported by B preserves A's rates at 135,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *b_reports
+    people: {<<: *people, a: {<<: *a, employment_income: 135_000}}
+  output:
+    <<: *ordinary
+    eitc: [0, 0]
+    # Taxable income is 135,000 - 24,150 = 110,850.
+    # 1,770 + 5,970 + 8,415 + 24% of 5,150 - 2,200.
+    income_tax: [15_191, 1_420]
+
+- name: Six months apart reported only by A lets both parents claim head of household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: *people, other: {<<: *child, person_id: 4, parent_1_id: 2}}
+    tax_units:
+      first: {<<: *first, eitc_spouses_lived_apart_last_six_months: true}
+      second: {members: [b, other]}
+    marital_units:
+      parents: *couple
+      one: *kid
+      two: {members: [other]}
+    families: {family: &four {members: [a, b, child, other]}}
+    spm_units: {unit: *four}
+    households: {home: {<<: *four, state_name: TX}}
+  output:
+    files_apart_from_resident_spouse: [false, false]
+    head_of_household_eligible: [true, true]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD]
+    # Each gets 4,427 - 15.98% of 6,110 and owes 585 - 2,200 - 3,450.622.
+    eitc: [3_450.6220, 3_450.6220]
+    income_tax: [-5_065.6220, -5_065.6220]
+
+- name: Six months apart reported by B's mother concerns her own marriage.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: *a
+      b: {person_id: 2, age: 38, employment_income: 0, parent_1_id: 4, is_tax_unit_dependent: true}
+      child: *child
+      mother: {person_id: 4, age: 65, is_tax_unit_head: true}
+    tax_units:
+      first: *first
+      second: {members: [mother, b], eitc_spouses_lived_apart_last_six_months: true}
+    marital_units:
+      parents: *couple
+      kid: *kid
+      mother: {members: [mother]}
+    families: {family: &extended {members: [a, b, child, mother]}}
+    spm_units: {unit: *extended}
+    households: {home: {<<: *extended, state_name: TX}}
+  output:
+    tax_units:
+      first:
+        files_apart_from_resident_spouse: true
+        head_of_household_eligible: false
+        # A single tax unit's status is returned as the enum index.
+        filing_status: 2  # FilingStatus.SEPARATE
+        eitc: 0
+        # 30,000 - 16,100 = 13,900 taxable. 1,240 + 12% of 1,500 - 2,200.
+        income_tax: -780
+
+- name: Six months apart reported by D affects only the second family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: *people, c: *c, d: *d, other: *other}
+    tax_units:
+      first: *first
+      second: *second
+      third: *c_return
+      fourth: &d_apart {<<: *d_return, eitc_spouses_lived_apart_last_six_months: true}
+    marital_units:
+      parents: *couple
+      kid: *kid
+      others: &cd {members: [c, d]}
+      little: &other_kid {members: [other]}
+    families: {one: *one, two: *others}
+    spm_units: {one: *one, two: *others}
+    households: {one: *tx1, two: *other_home}
+  output:
+    files_apart_from_resident_spouse: [true, true, false, false]
+    head_of_household_eligible: [false, false, true, false]
+    filing_status: [SEPARATE, SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    # A owes 1,420 - 2,200. C owes 585 - 2,200 - (4,427 - 15.98% of 6,110).
+    eitc: [0, 0, 3_450.6220, 0]
+    income_tax: [-780, 1_420, -5_065.6220, 1_420]
+
+- name: Six months apart reported by D follows that family when listed first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {c: *c, d: *d, other: *other, a: *a, b: *b, child: *child}
+    tax_units: {third: *c_return, fourth: *d_apart, first: *first, second: *second}
+    marital_units: {others: *cd, little: *other_kid, parents: *couple, kid: *kid}
     families: {two: *others, one: *one}
     spm_units: {two: *others, one: *one}
     households: {two: *other_home, one: *tx1}
