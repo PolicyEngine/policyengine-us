@@ -422,6 +422,7 @@ HOUSING_TEST = (
     "child support included, to test for a housing allowance"
 )
 FORMULA_READS = {
+    "ak_atap": COUNTS,
     "ak_ssp": SPLITS,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
