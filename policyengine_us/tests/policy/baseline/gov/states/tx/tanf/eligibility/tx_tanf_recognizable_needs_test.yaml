@@ -640,11 +640,12 @@
       april: {members: *case3_april, state_code: TX}
       neither: {members: *case3_neither, state_code: TX}
   output:
-    # No uses entered. $308 × 2/3 < $206, so the grant is $418 - $308 × 0.67 = $211.64.
+    # $308 × 2/3 < $206. Partial enrollment preserves $418 - $308 × 0.67.
+    # With no receipt, September is the first wage month, $418 - floor($30.80).
     tx_tanf_recognizable_needs_test:
       2026-09: [true, true, true]
     tx_regular_tanf:
-      2026-09: [211.64, 211.64, 211.64]
+      2026-09: [211.64, 211.64, 388]
 
 - name: September enrollment without reported uses leaves January on Part A.
   period: 2026
@@ -661,11 +662,11 @@
     households:
       prior: {members: *case4_prior, state_code: TX}
   output:
-    # No uses entered. $308 × 2/3 < $206, so the grant is $418 - $308 × 0.67 = $211.64.
+    # $308 × 2/3 < $206. January starts a new year, $418 - floor($30.80) = $388.
     tx_tanf_recognizable_needs_test:
       2026-01: true
     tx_regular_tanf:
-      2026-01: 211.64
+      2026-01: 388
 
 - name: Only the worker’s own bar or fourth paid use removes the deduction.
   period: 2026
@@ -729,7 +730,9 @@
       2026-09: [false, false, false, true, true, true, true, false]
       2026-10: [false, false, false, true, true, true, true, false]
     tx_regular_tanf:
-      2026: [0, 0, 0, 2561.35, 2561.35, 2561.35, 2561.35, 0]
+      # Three reported uses preserve $5,037 - 0.67 × $3,695.
+      # With no positive count, 4 × ($418 - $30), then $307.92 > $206.
+      2026: [0, 0, 0, 2561.35, 1552, 1552, 1552, 0]
 
 - name: Part B applies the bar per worker and allows equality to the cent.
   period: 2026
@@ -774,7 +777,8 @@
     tx_tanf_recognizable_needs_test:
       2026-09: [true, false, true, true, false]
     tx_regular_tanf:
-      2026-09: [217, 0, 279.99, 279.98, 0]
+      # Subtract $180 + $12, $205 and $206 from $418 for the three passing units.
+      2026-09: [226, 0, 213, 212, 0]
 
 - name: A sole caretaker with sixteen children faces a printed limit of $675.
   period: 2026
@@ -830,7 +834,8 @@
       2026-09: [false, true]
       2026-10: [false, true]
     tx_regular_tanf:
-      2026: [0, 8396.17]
+      # 4 × ($1,373 - floor($12,149 / 120)), then $1,012.42 > $675.
+      2026: [0, 5088]
 
 - name: Annual cents survive the exact third at the size seventeen ceiling.
   period: 2026

@@ -41,7 +41,8 @@
         members: [person1, person2]
         state_code: TX
   output:
-    tx_regular_tanf: 232.90
+    # A-1425.3, first paid month. 320 - (3,000 / 12 - 120) × 10% = 307.
+    tx_regular_tanf: 307
 
 - name: Case 3, minimum grant applied.
   period: 2025-01
@@ -64,7 +65,8 @@
         members: [person1, person2]
         state_code: TX
   output:
-    tx_regular_tanf: 192.70
+    # A-1425.3, first paid month. 320 - (3,720 / 12 - 120) × 10% = 301.
+    tx_regular_tanf: 301
 
 - name: Case 4, ineligible household receives zero.
   period: 2025-01

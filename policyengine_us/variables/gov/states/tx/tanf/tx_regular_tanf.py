@@ -23,4 +23,11 @@ class tx_regular_tanf(Variable):
         capped_benefit = min_(calculated_benefit, payment_standard)
 
         # Apply minimum grant rule
-        return max_(capped_benefit, p.minimum_grant)
+        grant = max_(capped_benefit, p.minimum_grant)
+
+        # Without reported months, A-1425.3's four months start in January.
+        return where(
+            spm_unit("tx_tanf_four_month_deduction_applies", period),
+            spm_unit("tx_tanf_four_month_grant", period),
+            grant,
+        )

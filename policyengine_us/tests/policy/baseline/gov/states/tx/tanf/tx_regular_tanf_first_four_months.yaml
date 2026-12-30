@@ -1,0 +1,470 @@
+# Texas Works Handbook A-1425.2-.3 and A-1341.1. Test income before
+# dropping cents, then subtract whole dollars from the payment standard.
+- name: A couple receives four grants before full net wages exceed $206.
+  period: 2026
+  input: &couple
+    people:
+      a: &worker {age: 30, is_tax_unit_head_or_spouse: true, employment_income: 5_087}
+      b: &spouse {age: 28, is_tax_unit_head_or_spouse: true}
+      k: &child {age: 5}
+    spm_units: {unit: {members: &three [a, b, k]}}
+    tax_units: {unit: {members: *three}}
+    households: {unit: {members: *three, state_code: TX}}
+  output:
+    # (5,087 / 12 - 120) × 10% = 30.39. From May 303.92 > 206.
+    tx_regular_tanf:
+      2026: 1552
+      2026-01: 388
+      2026-04: 388
+      2026-05: 0
+      2026-10: 0
+
+- name: A couple passes Part A below the annual wage limit.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *worker, employment_income: 5_125}
+      b: *spouse
+      k: *child
+  output:
+    # 307.08 > 206 after four months at 418 - floor(30.708).
+    tx_regular_tanf: 1552
+
+- name: One cent below the Part A limit leaves unmet need.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *worker, employment_income: 5_147.99}
+      b: *spouse
+      k: *child
+  output:
+    # 3,707.99 / 18 < 206. Four grants of 418 - floor(3,707.99 / 120).
+    tx_regular_tanf: 1552
+
+- name: Equality leaves no unmet need in Part A.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *worker, employment_income: 5_148}
+      b: *spouse
+      k: *child
+  output:
+    # (5,148 - 1,440) / 18 = 206.
+    tx_regular_tanf: 0
+
+- name: A dollar above the Part A limit fails.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *worker, employment_income: 5_149}
+      b: *spouse
+      k: *child
+  output:
+    # 3,709 / 18 > 206.
+    tx_regular_tanf: 0
+
+- name: Enrollment all year allows only four paid deductions.
+  period: 2026
+  input: &enrolled
+    people:
+      a: &high {<<: *worker, employment_income: 15_840}
+      k: *child
+    spm_units: {unit: {members: &two [a, k], is_tanf_enrolled: true}}
+    tax_units: {unit: {members: *two}}
+    households: {unit: {members: *two, state_code: TX}}
+  output:
+    # 1,320 - 120 = 1,200 > 163. Four grants of 331 - 120.
+    tx_regular_tanf: 844
+
+- name: Reported receipt all year gives the same four grants.
+  period: 2026
+  input:
+    <<: *enrolled
+    spm_units: {unit: {members: *two, receives_tanf: true}}
+  output:
+    # 4 × (331 - 10% × 1,200), then 1,200 > 163.
+    tx_regular_tanf: 844
+
+- name: Low wages leave a grant after April.
+  period: 2026
+  input: &parent
+    <<: *enrolled
+    people:
+      a: &low {<<: *worker, employment_income: 3_000}
+      k: *child
+    spm_units: {unit: {members: *two}}
+  output:
+    # Count 13 then 130. 4 × 318 + 5 × 201 + 3 × 206.
+    tx_regular_tanf: 2895
+
+- name: A dollar below the yearly equivalent of the Part B limit.
+  period: 2026
+  input:
+    <<: *parent
+    people: {a: {<<: *worker, employment_income: 3_395}, k: *child}
+  output:
+    # 162.9167 drops to 162. 4 × 315 + 5 × 169 + 3 × 174.
+    tx_regular_tanf: 2627
+
+- name: Equality at $163 passes Part B.
+  period: 2026
+  input:
+    <<: *parent
+    people: {a: {<<: *worker, employment_income: 3_396}, k: *child}
+  output:
+    # 3,396 / 12 - 120 = 163. 4 × 315 + 5 × 168 + 3 × 173.
+    tx_regular_tanf: 2619
+
+- name: An extra annual cent fails Part B after April.
+  period: 2026
+  input:
+    <<: *parent
+    people: {a: {<<: *worker, employment_income: 3_396.01}, k: *child}
+  output:
+    # 163 + 0.01 / 12 > 163 before dropping cents. 4 × (331 - 16).
+    tx_regular_tanf: 1260
+
+- name: Each worker gets a work expense and four deductions.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *worker, employment_income: 3_600}
+      b: {<<: *spouse, employment_income: 2_400}
+      k: *child
+  output:
+    # 180 + 80 > 206 after 4 × (418 - 18 - 8).
+    tx_regular_tanf: 1568
+
+- name: Paid months without wages leave four deductions for June through September.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        tx_tanf_gross_earned_income: &june
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 428
+          2026-07: 428
+          2026-08: 428
+          2026-09: 428
+          2026-10: 428
+          2026-11: 428
+          2026-12: 428
+      b: *spouse
+      k: *child
+  output:
+    # 5 × 418 + 4 × (418 - 30), then 308 > 206.
+    tx_regular_tanf: 3642
+
+- name: Unpaid months leave four deductions for June through September.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a:
+        age: 30
+        is_tax_unit_head_or_spouse: true
+        tx_tanf_gross_earned_income:
+          <<: *june
+          2026-01: 2000
+          2026-02: 2000
+          2026-03: 2000
+          2026-04: 2000
+          2026-05: 2000
+      b: *spouse
+      k: *child
+  output:
+    # 1,880 × 2/3 fails Part A, then 4 × (418 - 30), then 308 > 206.
+    tx_regular_tanf: 1552
+
+- name: The work expense covers the entire wage.
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: {<<: *worker, employment_income: 1_440}, b: *spouse, k: *child}
+  output:
+    # 1,440 / 12 = 120. 9 × 418 + 3 × 425.
+    tx_regular_tanf: 5037
+
+- name: One extra dollar a year leaves no whole dollar to subtract.
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: {<<: *worker, employment_income: 1_441}, b: *spouse, k: *child}
+  output:
+    # Both 1/120 and 1/12 drop to zero. 9 × 418 + 3 × 425.
+    tx_regular_tanf: 5037
+
+- name: Infant care leaves income above the May limit.
+  period: 2026
+  input: &care
+    <<: *parent
+    people: {a: {<<: *worker, employment_income: 6_000}, k: {age: 1}}
+    spm_units: {unit: {members: *two, childcare_expenses: 2_400}}
+  output:
+    # Care covers 38 for four grants of 331. Then 380 - 200 > 163.
+    tx_regular_tanf: 1324
+
+- name: Infant care leaves income below the May limit.
+  period: 2026
+  input:
+    <<: *care
+    people: {a: {<<: *worker, employment_income: 5_700}, k: {age: 1}}
+  output:
+    # 355 - 200 = 155. 4 × 331 + 5 × 176 + 3 × 181.
+    tx_regular_tanf: 2747
+
+- name: Veterans benefits count after the wage deduction.
+  period: 2026
+  input:
+    <<: *parent
+    people: {a: {<<: *low, veterans_benefits: 600}, k: *child}
+  output:
+    # 4 × (331 - 13 - 50), then 130 + 50 > 163.
+    tx_regular_tanf: 1072
+
+- name: A worker who declines the deduction has only the work expense.
+  period: 2026
+  input:
+    <<: *parent
+    people: {a: {<<: *low, tx_tanf_disregard_unavailable: true}, k: *child}
+  output:
+    # Count 250 - 120 throughout. 9 × 201 + 3 × 206.
+    tx_regular_tanf: 2427
+
+- name: The year before the first full handbook year keeps its grant.
+  period: 2015
+  input: *couple
+  output:
+    # 12 × 317 - 0.67 × (5,087 - 1,440).
+    tx_regular_tanf: 1360.5100
+
+- name: The first full handbook year starts in January 2016.
+  period: 2016
+  input: *couple
+  output:
+    # 4 × (317 - 30), then 303.92 > 206.
+    tx_regular_tanf: 1148
+
+- name: The 2024 grant uses the January standard for four months.
+  period: 2024
+  input: *couple
+  output:
+    # 4 × (386 - 30), then 303.92 > 206.
+    tx_regular_tanf: 1424
+
+- name: The 2025 grant uses the January standard for four months.
+  period: 2025
+  input: *couple
+  output:
+    # 4 × (405 - 30), then 303.92 > 206.
+    tx_regular_tanf: 1500
+
+- name: April alone includes the fourth deduction.
+  period: 2026-04
+  input: &monthly
+    <<: *couple
+    people:
+      a: {age: {2026: 30}, is_tax_unit_head_or_spouse: {2026: true}, employment_income: {2026: 5_087}}
+      b: {age: {2026: 28}, is_tax_unit_head_or_spouse: {2026: true}}
+      k: {age: {2026: 5}}
+    households: {unit: {members: *three, state_code: {2026: TX}}}
+  output:
+    # 418 - floor(3,647 / 120).
+    tx_regular_tanf: 388
+
+- name: May alone follows four paid deductions.
+  period: 2026-05
+  input: *monthly
+  output:
+    # 3,647 / 12 > 206.
+    tx_regular_tanf: 0
+
+- name: December alone still follows four paid deductions.
+  period: 2026-12
+  input: *monthly
+  output:
+    # 3,647 / 12 > 206 even after the grant rises to 425.
+    tx_regular_tanf: 0
+
+- name: Explicit website defaults give the same four paid months.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *worker, tx_tanf_disregard_months_used: 0, tx_tanf_disregard_unavailable: false}
+      b: {<<: *spouse, tx_tanf_disregard_months_used: 0, tx_tanf_disregard_unavailable: false}
+      k: {age: 5, tx_tanf_disregard_months_used: 0, tx_tanf_disregard_unavailable: false}
+    spm_units: {unit: {members: *three, receives_tanf: false}}
+  output:
+    # 4 × (418 - 30), then 303.92 > 206.
+    tx_regular_tanf: 1552
+
+- name: A couple without wages keeps the maximum.
+  period: 2026
+  input:
+    <<: *couple
+    people: {a: &idle {age: 30, is_tax_unit_head_or_spouse: true}, b: *spouse, k: *child}
+  output:
+    # 9 × 418 + 3 × 425.
+    tx_regular_tanf: 5037
+
+- name: A parent without wages keeps the maximum.
+  period: 2026
+  input:
+    <<: *parent
+    people: {a: *idle, k: *child}
+  output:
+    # 9 × 331 + 3 × 336.
+    tx_regular_tanf: 3987
+
+- name: Reported months keep the existing grant.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: &reported
+        <<: *worker
+        employment_income: 5_135
+        tx_tanf_disregard_months_used:
+          2026-01: 0
+          2026-02: 1
+          2026-03: 2
+          2026-04: 3
+          2026-05: 4
+          2026-06: 4
+          2026-07: 4
+          2026-08: 4
+          2026-09: 4
+          2026-10: 4
+          2026-11: 4
+          2026-12: 4
+      b: *spouse
+      k: *child
+  output:
+    # 4 × (418 - 0.67 × 3,695 / 12).
+    tx_regular_tanf: 846.7833
+
+- name: Part-year enrollment keeps the existing grant.
+  period: 2026
+  input:
+    <<: *parent
+    spm_units:
+      unit:
+        members: *two
+        is_tanf_enrolled: &september
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output:
+    # 3,987 - 8 × 87.10 - 4 × 13.
+    tx_regular_tanf: 3238.2000
+
+- name: An undocumented parent outside the certified group keeps the existing grant.
+  period: 2026
+  input:
+    <<: *parent
+    people:
+      a: {<<: *worker, immigration_status: UNDOCUMENTED, employment_income: 2_000}
+      k: *child
+  output:
+    # Child-only standard less earnings, 1,566 - 0.67 × 560.
+    tx_regular_tanf: 1190.8000
+
+- name: A grown child working outside the certified group preserves the existing grant.
+  period: 2026
+  input:
+    people:
+      a: {<<: *low, age: 45}
+      b: {<<: *spouse, age: 43}
+      k: *child
+      g: {age: 20, employment_income: 2_400}
+    spm_units: {unit: {members: &four [a, b, k, g]}}
+    tax_units: {unit: {members: *four}}
+    households: {unit: {members: *four, state_code: TX}}
+  output:
+    # 0.67 × (130 + 80) = 140.70. 9 × 277.30 + 3 × 284.30.
+    tx_regular_tanf: 3348.6000
+
+- name: Reported uses and partial enrollment affect only their own units.
+  period: 2026
+  input:
+    people:
+      a1: *worker
+      b1: *spouse
+      k1: *child
+      a2: *idle
+      b2: *spouse
+      k2: *child
+      a3: *high
+      k3: *child
+      a4: *reported
+      b4: *spouse
+      k4: *child
+      a5: *low
+      k5: *child
+    spm_units:
+      one: &s1 {members: &m1 [a1, b1, k1]}
+      two: &s2 {members: &m2 [a2, b2, k2]}
+      three: &s3 {members: &m3 [a3, k3], is_tanf_enrolled: true}
+      four: &s4 {members: &m4 [a4, b4, k4]}
+      five: &s5 {members: &m5 [a5, k5], is_tanf_enrolled: *september}
+    tax_units:
+      one: *s1
+      two: *s2
+      three: &t3 {members: *m3}
+      four: *s4
+      five: &t5 {members: *m5}
+    households:
+      one: &h1 {members: *m1, state_code: TX}
+      two: &h2 {members: *m2, state_code: TX}
+      three: &h3 {members: *m3, state_code: TX}
+      four: &h4 {members: *m4, state_code: TX}
+      five: &h5 {members: *m5, state_code: TX}
+  output:
+    # 4 × 388, full standard, 4 × 211, 4 × (418 - 0.67 × 3,695 / 12), 3,987 - 748.80.
+    tx_regular_tanf: [1552, 5037, 844, 846.7833, 3238.2000]
+
+- name: Reversing the units preserves each grant.
+  period: 2026
+  input:
+    people:
+      a5: *low
+      k5: *child
+      a4: *reported
+      b4: *spouse
+      k4: *child
+      a3: *high
+      k3: *child
+      a2: *idle
+      b2: *spouse
+      k2: *child
+      a1: *worker
+      b1: *spouse
+      k1: *child
+    spm_units: {five: *s5, four: *s4, three: *s3, two: *s2, one: *s1}
+    tax_units: {five: *t5, four: *s4, three: *t3, two: *s2, one: *s1}
+    households: {five: *h5, four: *h4, three: *h3, two: *h2, one: *h1}
+  output:
+    # 3,987 - 748.80, 4 × (418 - 0.67 × 3,695 / 12), 4 × 211, full standard, 4 × 388.
+    tx_regular_tanf: [3238.2000, 846.7833, 844, 5037, 1552]

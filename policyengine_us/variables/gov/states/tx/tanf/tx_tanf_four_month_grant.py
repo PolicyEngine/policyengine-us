@@ -1,0 +1,81 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.tx.tanf.eligibility.tx_tanf_recognizable_needs_test import (
+    annual_deduction,
+    cents,
+    gross_annual_cents,
+    unearned_annual_cents,
+)
+
+
+def printed_limit(spm_unit, month, parameters):
+    """The recognizable needs amount of C-111, a quarter of budgetary needs
+    in whole dollars, plus $43 for each person beyond 15."""
+    p = parameters(month).gov.states.tx.tanf.needs_standard
+    extra = max_(spm_unit("tx_tanf_assistance_unit_size", month) - 15, 0)
+    needs = spm_unit("tx_tanf_budgetary_needs", month).astype(float)
+    table = needs - extra * p.budgetary_needs.additional_person
+    printed = np.floor(table * p.recognizable_needs.rate + 0.5)
+    return printed + extra * p.recognizable_needs.additional_person
+
+
+def part_b(spm_unit, month, parameters, used):
+    """Part B of the recognizable needs test (Form H1101, step 4).
+
+    `used` counts each worker's earlier paid months with the 90% deduction.
+    Returns who has the deduction this month and the unit's adjusted income
+    in dollars. The amounts are added in annual cents, as in Part A.
+    """
+    p = parameters(month).gov.states.tx.tanf.income
+    person = spm_unit.members
+    scale = MONTHS_IN_YEAR * 100
+    gross = gross_annual_cents(
+        person, month, "tx_tanf_gross_earned_income", p.sources.earned
+    )
+    net = max_(gross - p.deductions.work_expense * scale, 0)
+    d = p.disregards
+    barred = person("tx_tanf_disregard_unavailable", month)
+    deducts = (net > 0) & ~barred & (used < d.continuing_recipient_months)
+    deduction = min_(
+        net * d.continuing_recipient_rate, d.continuing_recipient_cap * scale
+    )
+    earned = spm_unit.sum(net - where(deducts, deduction, 0))
+    care = annual_deduction(
+        spm_unit("tx_tanf_dependent_care_deduction", month),
+        spm_unit("childcare_expenses", month) + spm_unit("care_expenses", month),
+        cents(spm_unit("childcare_expenses", month.this_year))
+        + spm_unit.sum(cents(person("care_expenses", month.this_year))),
+    )
+    other = unearned_annual_cents(spm_unit, month, p)
+    income = (max_(earned - care, 0) + other) / scale
+    return deducts, np.round(income, 6)
+
+
+class tx_tanf_four_month_grant(Variable):
+    value_type = float
+    entity = SPMUnit
+    label = "Texas TANF grant with the 90% deduction in the first four paid months of the year"
+    unit = USD
+    definition_period = MONTH
+    defined_for = StateCode.TX
+    reference = (
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409",
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-1505",
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions",
+        "https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits",
+        "https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3",
+    )
+
+    def formula_2016_01_01(spm_unit, period, parameters):
+        # One loop from January to this month. A formula that asks itself
+        # about the month before can go too deep for the engine.
+        used = np.zeros(spm_unit.members.count)
+        months = period.this_year.get_subperiods(MONTH)
+        for month in months[: period.start.month]:
+            deducts, income = part_b(spm_unit, month, parameters, used)
+            limit = printed_limit(spm_unit, month, parameters)
+            paid = spm_unit("tx_tanf_eligible", month) & (income <= limit)
+            used = used + (deducts & spm_unit.project(paid))
+        # The last turn of the loop was this month.
+        grant = spm_unit("tx_tanf_payment_standard", period) - np.floor(income)
+        minimum = parameters(period).gov.states.tx.tanf.minimum_grant
+        return where(paid, max_(grant, minimum), 0)
