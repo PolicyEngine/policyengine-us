@@ -1,1 +1,0 @@
-Tennessee Families First now uses the published gross income limits through group size 20 and preserves grants at the $10 monthly minimum despite small income storage errors. For a parent and child with $5,000.10 in annual wages and $14,319.90 in annual pension income, the modeled annual grant rises from $0 to $120.

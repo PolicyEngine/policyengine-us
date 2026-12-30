@@ -1,1 +1,0 @@
-Nevada now assigns pooled child care bills by attendance and tests foster and protective placements separately for income and activity. In 2026, a family earning $18,000 with a toddler in care and a 15-year-old sibling outside care receives $7,200 a year instead of $3,600 on a $7,200 bill.
