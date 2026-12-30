@@ -429,3 +429,76 @@
     or_erdc_income_eligible:
       2025-03: [true, true, true]
       2025-04: [false, false, false]
+
+# February $9,306. March ceil($123,027 x 85% / 12) = $8,715.
+# $20,400 + $84,179.99 < $104,580. At equality and above only Jan-Feb qualify.
+# 12 or 2 x ($800 - $120) = $8,160 or $1,360.
+- name: Enrolled families one annual cent below, at and above the March limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below_worker: &example_below_worker_1
+        age: {2026: 35}
+        employment_income: {2026: 20400}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 2}
+        is_enrolled_in_ccdf: {2026: true}
+      below_second:
+        age: {2026: 37}
+        employment_income: {2026: 84179.99}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 2}
+      below_child: &example_below_child_3
+        age: {2026: 4}
+        pre_subsidy_childcare_expenses: {2026: 9600}
+        or_erdc_provider_area: {2026: AREA_A}
+        or_erdc_provider_type: {2026: CERTIFIED_CENTER}
+      below_older: &example_below_older_4
+        age: {2026: 10}
+      equal_worker: *example_below_worker_1
+      equal_second:
+        age: {2026: 37}
+        employment_income: {2026: 84180}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 2}
+      equal_child: *example_below_child_3
+      equal_older: *example_below_older_4
+      above_worker: *example_below_worker_1
+      above_second:
+        age: {2026: 37}
+        employment_income: {2026: 84180.01}
+        weekly_hours_worked_before_lsr: {2026: 40}
+        own_children_in_household: {2026: 2}
+      above_child: *example_below_child_3
+      above_older: *example_below_older_4
+    tax_units:
+      below: {members: [below_worker, below_second, below_child, below_older]}
+      equal: {members: [equal_worker, equal_second, equal_child, equal_older]}
+      above: {members: [above_worker, above_second, above_child, above_older]}
+    marital_units:
+      below_worker: {members: [below_worker]}
+      below_second: {members: [below_second]}
+      below_child: {members: [below_child]}
+      below_older: {members: [below_older]}
+      equal_worker: {members: [equal_worker]}
+      equal_second: {members: [equal_second]}
+      equal_child: {members: [equal_child]}
+      equal_older: {members: [equal_older]}
+      above_worker: {members: [above_worker]}
+      above_second: {members: [above_second]}
+      above_child: {members: [above_child]}
+      above_older: {members: [above_older]}
+    spm_units:
+      below: {members: [below_worker, below_second, below_child, below_older]}
+      equal: {members: [equal_worker, equal_second, equal_child, equal_older]}
+      above: {members: [above_worker, above_second, above_child, above_older]}
+    households:
+      below: {members: [below_worker, below_second, below_child, below_older], state_code: {2026: OR}}
+      equal: {members: [equal_worker, equal_second, equal_child, equal_older], state_code: {2026: OR}}
+      above: {members: [above_worker, above_second, above_child, above_older], state_code: {2026: OR}}
+  output:
+    or_erdc_income_eligible:
+      2026-02: [true, true, true]
+      2026-03: [true, false, false]
+    or_erdc: [8160, 1360, 1360]
