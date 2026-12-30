@@ -51,14 +51,15 @@ def signed_magi_household_income(
     total = total - tax_unit.sum(~person("is_tax_unit_dependent", period) * relief)
 
     if family is not None:
-        # Where roles disagree, remove only amounts added above AGI.
+        # Where roles disagree, take out the interest only if the additions
+        # list has it, and the benefits if the list has any Social Security.
         # The return's untaxed addition includes dependents' gross benefits.
         # Leave taxable benefits and supplied AGI in the starting total.
         outside = ~person("is_aca_filer", period) & ~family & ~dependent
         excluded = 0
         if "tax_exempt_interest_income" in additions:
             excluded = person("tax_exempt_interest_income", period)
-        if "tax_exempt_social_security" in additions:
+        if any("social_security" in name for name in additions):
             excluded = excluded + person("social_security", period)
         total = total - tax_unit.sum(outside * excluded)
 

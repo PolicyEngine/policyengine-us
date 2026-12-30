@@ -1087,3 +1087,35 @@
   output:
     # $20,000 + $7,000 - $7,000. No foreign income.
     aca_magi: 20_000
+
+- name: Household income excludes a child's gross Social Security under a reform.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: [section_911_excluded_income, tax_exempt_interest_income, social_security]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, tax_exempt_interest_income: 900, social_security: 4_800}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 18_600}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # The child is outside the ACA family. $18,600 + $900 + $4,800 - $5,700.
+    aca_magi: 18_600.0000
+
+- name: Household income excludes a child's Social Security survivor benefits under a reform.
+  period: 2025
+  input:
+    gov.hhs.medicaid.income.modification: [section_911_excluded_income, tax_exempt_interest_income, social_security_survivors]
+    people:
+      older: {age: 17, claimable_as_dependent_on_another_return: true}
+      younger: {age: 16}
+      child: {age: 1, social_security_survivors_reported: 3_600}
+    tax_units:
+      unit: {members: [older, younger, child], filing_status: JOINT, adjusted_gross_income: 17_000}
+    households:
+      home: {members: [older, younger, child], state_code: TX}
+  output:
+    # The child is outside the ACA family. $17,000 + $3,600 - $3,600.
+    aca_magi: 17_000.0000
