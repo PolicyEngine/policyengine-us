@@ -47,4 +47,7 @@ class pa_property_tax_or_rent_rebate_countable_rent(Variable):
         )
         # Either qualifying spouse may claim under section 1305(d)(2).
         can_claim = claimant_eligible & (months < MONTHS_IN_YEAR)
-        return tax_unit.max(where(can_claim, countable_rent, 0))
+        p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
+        income = tax_unit("pa_property_tax_or_rent_rebate_income", period)
+        claimed_rent = tax_unit.max(where(can_claim, countable_rent, 0))
+        return where(income <= p.rent_income_limit, claimed_rent, 0)
