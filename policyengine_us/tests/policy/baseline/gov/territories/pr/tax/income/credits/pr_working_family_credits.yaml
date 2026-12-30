@@ -947,3 +947,95 @@
     # 15% x (taxable earnings - $3,000). $20,000 less $20,000, $0.01 or $5 exempt.
     # A blank entry in Puerto Rico means local pay. Texas: 15% x $17,000 = $2,550.
     ctc_phase_in_relevant_earnings: [0, 2_549.9985, 2_549.25, 0, 2_550]
+
+- name: Entered taxable earnings of a federal employee count beside a family with local pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      federal_parent: {age: 40, employment_income: 12_000}
+      federal_child: {age: 8}
+      local_parent: {age: 40, employment_income: 12_000}
+      local_child: {age: 8}
+    tax_units:
+      federal: {members: [federal_parent, federal_child], actc_earned_income: 12_000, puerto_rico_income: 0}
+      local: {members: [local_parent, local_child]}
+    households:
+      federal: {members: [federal_parent, federal_child], state_code: PR}
+      local: {members: [local_parent, local_child], state_code: PR}
+  output:
+    # Federal pay is taxable (26 U.S.C. 933(1)): 15% x ($12,000 - $2,500) = $1,425.
+    # Local pay is exempt, so the payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [1_425, 0]
+    refundable_ctc: [1_425, 918]
+
+- name: Entered taxable earnings of a federal employee count after a family with local pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      local_parent: {age: 40, employment_income: 12_000}
+      local_child: {age: 8}
+      federal_parent: {age: 40, employment_income: 12_000}
+      federal_child: {age: 8}
+    tax_units:
+      local: {members: [local_parent, local_child]}
+      federal: {members: [federal_parent, federal_child], actc_earned_income: 12_000, puerto_rico_income: 0}
+    households:
+      local: {members: [local_parent, local_child], state_code: PR}
+      federal: {members: [federal_parent, federal_child], state_code: PR}
+  output:
+    # Federal pay is taxable (26 U.S.C. 933(1)): 15% x ($12,000 - $2,500) = $1,425.
+    # Local pay is exempt, so the payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: [0, 1_425]
+    refundable_ctc: [918, 1_425]
+
+- name: Entered taxable earnings start to count above 2,500 dollars
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent_at: {age: 40, employment_income: 12_000}
+      child_at: {age: 8}
+      parent_above: {age: 40, employment_income: 12_000}
+      child_above: {age: 8}
+    tax_units:
+      at: {members: [parent_at, child_at], actc_earned_income: 2_500}
+      above: {members: [parent_above, child_above], actc_earned_income: 2_510}
+    households:
+      at: {members: [parent_at, child_at], state_code: PR}
+      above: {members: [parent_above, child_above], state_code: PR}
+  output:
+    # 15% x $0 and 15% x $10.
+    ctc_phase_in_relevant_earnings: [0, 1.50]
+
+- name: With no taxable earnings entered, interest doesn't count as earnings
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 12_000, taxable_interest_income: 10_000}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], actc_earned_income: 0, puerto_rico_income: 12_000}
+    households:
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # All pay is exempt, so only the payroll tax counts: 7.65% x $12,000 = $918.
+    ctc_phase_in_relevant_earnings: 0
+    refundable_ctc: 918
+
+- name: In 2014 exempt rent doesn't lower entered taxable earnings
+  period: 2014
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, employment_income: 8_000}
+      child: {age: 8}
+    tax_units:
+      unit: {members: [parent, child], actc_earned_income: 8_000, puerto_rico_income: 4_000}
+    households:
+      home: {members: [parent, child], state_code: PR}
+  output:
+    # 15% x ($8,000 - $3,000) = $750. The $4,000 of rent isn't earned.
+    ctc_phase_in_relevant_earnings: 750

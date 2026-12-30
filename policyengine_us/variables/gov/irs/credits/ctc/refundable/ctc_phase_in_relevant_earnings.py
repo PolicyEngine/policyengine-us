@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class ctc_phase_in_relevant_earnings(Variable):
@@ -29,6 +32,8 @@ class ctc_phase_in_relevant_earnings(Variable):
         # income. Without a positive section 933 amount, assume local pay.
         in_pr = tax_unit("has_home_in_puerto_rico_for_federal_credits", period)
         if in_pr.any():
+            # An entered line 18a amount already leaves exempt pay out.
+            in_pr = in_pr & ~reported(tax_unit, "actc_earned_income", period)
             exempt = tax_unit("puerto_rico_income", period)
             taxable = np.zeros_like(earnings)
             if (in_pr & (exempt > 0)).any():
