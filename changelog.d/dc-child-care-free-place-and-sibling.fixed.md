@@ -1,0 +1,1 @@
+From October 2024 on, a child with a reported free place no longer raises D.C.'s child care payment for a brother or sister (from $6,000 to $4,408.80 a year for two pupils in 2026, one free and one billed $6,000).

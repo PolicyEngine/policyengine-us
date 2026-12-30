@@ -13,7 +13,10 @@ class dc_ccsp(Variable):
     unit = USD
     label = "DC Child Care Subsidy Program (CCSP) benefit amount"
     definition_period = MONTH
-    reference = "https://osse.dc.gov/subsidy"
+    reference = (
+        "https://osse.dc.gov/subsidy",
+        "https://osse.dc.gov/sites/default/files/dc/sites/osse/publication/attachments/DC%20Child%20Care%20Subsidy%20Program%20Policy%20Manual.pdf#page=39",
+    )
     defined_for = "dc_ccsp_eligible"
 
     def formula(spm_unit, period, parameters):
@@ -55,5 +58,12 @@ class dc_ccsp(Variable):
             covered = spm_unit.sum(where(payable, charges, 0)) / 100 / 12
             capped_expense = where(
                 partial & complete, min_(capped_expense, covered), capped_expense
+            )
+            # Manual section 12: the District pays each child's own rate. A free
+            # place leaves its rate unused and can't pay for a sibling's care.
+            billed = payable & (charges > 0)
+            billed_maximum = spm_unit.sum(where(billed, maximum, 0))
+            capped_expense = where(
+                complete, min_(capped_expense, billed_maximum), capped_expense
             )
         return max_(capped_expense - copay, 0)
