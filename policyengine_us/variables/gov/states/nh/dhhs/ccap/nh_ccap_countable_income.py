@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.nh.dhhs.ccap.eligibility.nh_ccap_activity_eligible import (
     children_in_care,
+    married_step_parent,
     reliable_ids,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -23,6 +24,9 @@ def excluded_relatives(person, period):
     care = children_in_care(person, period)
     parents = linked_child_count(person, year, care) > 0
     grandparents = linked_child_count(person, year, parents) > 0
+    # He-C 6910.03(al): a stepparent of a child in care is a parent too.
+    step = married_step_parent(person, year)
+    parents[step[care & (step >= 0)]] = True
     status = person("nh_ccap_caretaker_relative_status", year)
     caretaker = status == status.possible_values.EXCLUDED
     raising = person("is_grandparent_raising_grandchild", year)

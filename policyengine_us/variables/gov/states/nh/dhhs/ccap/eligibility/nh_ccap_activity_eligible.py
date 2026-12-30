@@ -33,6 +33,25 @@ def reliable_ids(person, year):
     return ~person.household.any(invalid)
 
 
+def married_step_parent(person, year):
+    """Row of the spouse of the one resident parent someone names, or -1.
+
+    A two-person marital unit shows the marriage on any return. Ages alone
+    don't, and spouses who lived apart aren't both parents at home.
+    """
+    first, second = co_resident_parent_indices(person, year)
+    named = np.where(first >= 0, first, second)
+    spouse = person("ssi_co_resident_spouse_index", year)[named]
+    couple = person.marital_unit
+    unproven = couple("is_couple_inferred_from_ages", year) | couple(
+        "marital_unit_lived_apart", year
+    )
+    units = person.spm_unit.reference_entity.members_entity_id
+    one_parent = (first >= 0) != (second >= 0)
+    found = one_parent & (spouse >= 0) & ~unproven[named] & (units[spouse] == units)
+    return np.where(found, spouse, -1)
+
+
 def activity_parents(spm_unit, period):
     """He-C 6910.07(q) uses the same parents for activity and hours."""
     person = spm_unit.members
@@ -47,6 +66,7 @@ def activity_parents(spm_unit, period):
     # He-C 6910.03(al) counts a resident stepparent even when the
     # child names an absent natural parent in the other slot.
     step = medicaid_step_parent_index(person, year)
+    step = np.where(step < 0, married_step_parent(person, year), step)
     has_step = care & (step >= 0)
     parents[step[has_step]] = True
     n_parents += has_step

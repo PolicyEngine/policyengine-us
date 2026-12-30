@@ -1134,3 +1134,235 @@
       married: *married_home
   output:
     nh_ccap: [11757.84, 0]
+
+# He-C 6910.03(al), 6910.07(i) and (q). A resident stepparent must
+# qualify even on a separate return. F = 7% x 52 / 51.96.
+- name: Separate returns with an idle husband in 2026
+  period: 2026
+  input: &split_couple
+    <<: *step_home
+    tax_units: &split_returns
+      parent: &mother_child {members: [mother, child]}
+      spouse: &partner_only {members: [partner]}
+  output:
+    nh_ccap: 0
+
+- name: Separate returns with an idle husband in 2024
+  period: 2024
+  input: *split_couple
+  output:
+    nh_ccap: 0
+
+- name: Separate returns with an idle husband in 2025
+  period: 2025
+  input: *split_couple
+  output:
+    nh_ccap: 0
+
+- name: Separate returns with a husband working 12 hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *split_couple
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: *short_week
+  output:
+    # Form 2533. $108.39 x 52 - $48,000 x F.
+    nh_ccap: 2273.6934
+
+- name: Separate returns with a husband working 40 hours
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *split_couple
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: *full_week
+  output:
+    # $14,560 - $48,000 x F.
+    nh_ccap: 11197.4134
+
+- name: Separate returns when the spouses lived apart
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *split_couple
+    marital_units:
+      couple: {<<: *married, marital_unit_lived_apart: true}
+      minor: *minor
+  output:
+    # Only the mother sets hours. $14,560 - $40,000 x F.
+    nh_ccap: 11757.8445
+
+- name: Separate returns without an entered marriage
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: *idle34
+    tax_units: *split_returns
+    spm_units: *joint_step
+    households:
+      home: *married_home
+  output:
+    # Ages alone do not establish a marriage. $14,560 - $40,000 x F.
+    nh_ccap: 11757.8445
+
+- name: Separate returns with a grown son in the mother's marital unit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *split_couple
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: {<<: *idle34, age: 19, parent_1_id: 1}
+  output:
+    # A son is not a spouse. $14,560 - $40,000 x F.
+    nh_ccap: 11757.8445
+
+- name: Stepparent raising a grandchild on a joint return
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &raising_home
+    people:
+      mother: {<<: *mother40, employment_income: 26000}
+      child: *absent_father
+      partner: {<<: *full_week, age: 55, employment_income: 69000, is_grandparent_raising_grandchild: true}
+      grandchild: {age: 10, person_id: 4}
+    marital_units:
+      couple: *married
+      minor: *minor
+      grandchild: &grandchild_only {members: [grandchild]}
+    tax_units: &raising_return
+      family: &four_people {members: [mother, child, partner, grandchild]}
+    spm_units: *raising_return
+    households:
+      home: {<<: *four_people, state_code: NH}
+  output:
+    # He-C 6910.06(c)(5). Both parents count. $14,560 - $95,000 x F.
+    nh_ccap: 7904.8807
+
+- name: Stepparent raising a grandchild on separate returns
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &raising_split
+    <<: *raising_home
+    tax_units:
+      parent: *mother_child
+      spouse: {members: [partner, grandchild]}
+  output:
+    # $14,560 - ($26,000 + $69,000) x F.
+    nh_ccap: 7904.8807
+
+- name: Unmarried partner raising a grandchild on separate returns
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *raising_split
+    marital_units:
+      mother: &mother_only {members: [mother]}
+      minor: *minor
+      partner: *partner_only
+      grandchild: *grandchild_only
+  output:
+    # $26,000 is below the guideline for four. No fee.
+    nh_ccap: 14560.0000
+
+- name: Grandmother on a joint return with separate marital units
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *step_home
+    people: &grandmother_people
+      mother: {<<: *mother40, age: 30, employment_income: 20000}
+      child: *absent_father
+      partner: {<<: *full_week, age: 60, employment_income: 86000, is_grandparent_raising_grandchild: true}
+    marital_units:
+      mother: *mother_only
+      minor: *minor
+      partner: *partner_only
+  output:
+    # $20,000 is below the guideline for three. No fee.
+    nh_ccap: 14560.0000
+
+- name: Grandmother on a joint return without entered marital units
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: *grandmother_people
+    tax_units: *joint_step
+    spm_units: *joint_step
+    households:
+      home: *married_home
+  output:
+    # An inferred marriage leaves only $20,000 counted. No fee.
+    nh_ccap: 14560.0000
+
+- name: Separate returns with the married family first
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: *mother40
+      child: *absent_father
+      partner: *idle34
+      other_mother: *other_mother
+      other_child: *other_child
+      other_partner: *other_partner
+    marital_units:
+      couple: *married
+      minor: *minor
+      single: *single
+      other_minor: *other_minor
+      partner: *single_partner
+    tax_units:
+      <<: *split_returns
+      single: *single_family
+      partner: *single_partner
+    spm_units:
+      married: *joint_family
+      unmarried: *unmarried_family
+    households:
+      married: *married_home
+      unmarried: *unmarried_home
+  output:
+    # Only the husband must work. The other award is $14,560 - $40,000 x F.
+    nh_ccap: [0, 11757.8445]
+
+- name: Separate returns with the married family last
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      other_mother: *other_mother
+      other_child: *other_child
+      other_partner: *other_partner
+      mother: *mother40
+      child: *absent_father
+      partner: *idle34
+    marital_units:
+      single: *single
+      other_minor: *other_minor
+      partner: *single_partner
+      couple: *married
+      minor: *minor
+    tax_units:
+      single: *single_family
+      partner: *single_partner
+      parent: *mother_child
+      spouse: *partner_only
+    spm_units:
+      unmarried: *unmarried_family
+      married: *joint_family
+    households:
+      unmarried: *unmarried_home
+      married: *married_home
+  output:
+    # $14,560 - $40,000 x F for the unmarried family. The husband fails activity.
+    nh_ccap: [11757.8445, 0]
