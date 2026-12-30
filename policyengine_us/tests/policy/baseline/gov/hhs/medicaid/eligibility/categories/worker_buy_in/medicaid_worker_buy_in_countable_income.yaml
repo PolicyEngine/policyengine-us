@@ -27,10 +27,11 @@
     meets_ssi_disability_criteria: true
     employment_income: 128_820
   output:
-    # $5,325 before the exclusion. Ten months of $2,000 exhaust $20,000.
-    oh_medicaid_worker_earnings_exclusion: {2026-01: 2000, 2026-10: 2000, 2026-11: 0}
-    medicaid_worker_buy_in_countable_income: {2026-10: 3325, 2026-11: 5325}
-    medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+    # $5,325 before the exclusion. Two draws of $2,064 and seven of
+    # $2,000 leave $1,872 in October.
+    oh_medicaid_worker_earnings_exclusion: {2026-01: 2064, 2026-02: 2064, 2026-03: 2000, 2026-10: 1872, 2026-11: 0}
+    medicaid_worker_buy_in_countable_income: {2026-02: 3261, 2026-03: 3325, 2026-10: 3453, 2026-11: 5325}
+    medicaid_worker_buy_in_eligible: {2026-02: true, 2026-09: true, 2026-10: false, 2026-11: false}
 
 - name: Arizona applies the student exclusion before regular disregards.
   period: 2026

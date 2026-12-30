@@ -141,6 +141,32 @@ def poverty(size, code, p, period, parameters):
     return fpg(size, group, period, parameters, year_lag=lag) / MONTHS_IN_YEAR
 
 
+def ohio_eligible_except_income(person, period, parameters, earned):
+    """Eligibility excluding income, shared with the annual earnings ledger."""
+    p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.OH
+    year = period.this_year
+    age = person("age_in_month", period)
+    disabled = (
+        person("meets_ssi_disability_criteria", year)
+        | person("is_blind", year)
+        | (person("social_security_disability", period) > 0)
+    )
+    approved = person("medicaid_worker_buy_in_work_extension", period)
+    improved = person("medicaid_worker_buy_in_medically_improved", period)
+    hours = worker_value(person, period, parameters, "medicaid_worker_buy_in_hours")
+    wage = parameters(period).gov.dol.minimum_wage
+    work = (hours >= p.improved_hours) & (earned >= hours * wage)
+    group = np.where(
+        improved,
+        (age < p.senior_age) & (work | approved),
+        disabled & ((earned > 0) | approved),
+    )
+    assets = worker_value(
+        person, period, parameters, "medicaid_worker_buy_in_resources"
+    )
+    return group & (age >= p.min_age) & (assets <= p.resources[0])
+
+
 def net_income(person, period, parameters, earned, unearned):
     blind = person("is_blind", period.this_year)
     irwe = person("medicaid_ltss_impairment_related_work_expenses", period)
@@ -353,7 +379,7 @@ def eligible(person, period, parameters):
         qualifies = mask & disabled & (working | extension)
         # Some states require an earnings equivalent. Others separately
         # test hours actually worked and the hourly wage.
-        if code in ("AZ", "CT", "KS", "MO", "NC", "NE", "OH", "PA", "WA"):
+        if code in ("AZ", "CT", "KS", "MO", "NC", "NE", "PA", "WA"):
             if code in ("AZ", "CT", "NC"):
                 hours_required = (
                     p.improved_hours_at_min_wage
@@ -370,10 +396,13 @@ def eligible(person, period, parameters):
                 minimum = p.minimum_wage if code == "WA" else wage
                 meets_work = enough_hours & (earned >= hours * minimum)
             improved_test = meets_work | extension
-            if code in ("WA", "CT", "OH"):
-                limit = p.senior_age if code == "OH" else p.improved_age_limit
-                improved_test = improved_test & (age < limit)
+            if code in ("WA", "CT"):
+                improved_test = improved_test & (age < p.improved_age_limit)
             qualifies = np.where(improved, mask & improved_test, qualifies)
+        if code == "OH":
+            qualifies = mask & ohio_eligible_except_income(
+                person, period, parameters, earned
+            )
         if code == "IN":
             # MADI follows verified prior participation in MADW. Both
             # groups must still pass the minimum-earnings test below.
@@ -401,7 +430,7 @@ def eligible(person, period, parameters):
         if not qualifies.any():
             continue
         poverty_line = poverty(size, code, p, period, parameters)
-        if "resources" in p or code == "RI":
+        if ("resources" in p and code != "OH") or code == "RI":
             one, two = p.senior_assets if code == "RI" else p.resources
             cap = np.where(married, two, one)
             if code in ("GA", "ND"):
@@ -421,7 +450,9 @@ def eligible(person, period, parameters):
                 # Count co-resident parents at entry for a young worker.
                 parental = parent_amount(person, year, own_assets)
                 initial = np.where(
-                    age < p.parent_resource_age_limit, own_assets + parental, assets
+                    (age < p.parent_resource_age_limit) & ~married,
+                    own_assets + parental,
+                    assets,
                 )
                 tested = np.where(ongoing, own_assets, initial)
                 cap = np.where(ongoing, one, cap)
@@ -443,7 +474,7 @@ def eligible(person, period, parameters):
             qualifies = qualifies & meets_assets
         if "income_fpl" in p:
             limit = poverty_line * p.income_fpl
-            if code in ("IN", "ND", "UT"):
+            if code in ("IN", "ND", "OH", "UT"):
                 limit = np.ceil(np.round(limit, 6))
             test = (
                 (income < limit)
