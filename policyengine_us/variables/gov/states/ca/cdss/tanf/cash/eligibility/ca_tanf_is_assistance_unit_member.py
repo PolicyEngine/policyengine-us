@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.railroad_benefits import without_railroad_lump_sums
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    outside_family,
+    parent_roles,
+)
 
 
 def receives_ssi_or_ssp(person, period):
@@ -36,8 +40,11 @@ class ca_tanf_is_assistance_unit_member(Variable):
     )
 
     def formula(person, period, parameters):
-        # A nonparent caretaker relative is optional (MPP 82-828.21).
+        child, parent, _, _ = parent_roles(person, period, parameters)
+        # MPP 82-820.3 leaves out an adult who is neither a parent nor a parent's
+        # spouse. A nonparent caretaker relative is optional (MPP 82-828.21).
         return ~(
             receives_ssi_or_ssp(person, period)
+            | outside_family(person, period, child, parent)
             | person("ca_tanf_unaided_nonparent_caretaker", period)
         )

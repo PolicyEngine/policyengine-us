@@ -650,3 +650,85 @@
     # $10,000 is below $10,820, half the guideline for two.
     il_pfae: [0, 8_500]
     il_pfa: [0, 3_900]
+
+- name: A dependent parent counts alone
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true, employment_income: 15_000}
+      daughter: {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 28_000, own_children_in_household: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    households:
+      home: {members: [head, daughter, child], state_code: IL}
+    spm_units:
+      family: {members: [head, daughter, child], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, daughter, child], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # $15,000 + $28,000 exceeds the $27,320 guideline.
+    il_pfae_countable_income: 43_000
+    il_pfae: [0, 0, 0]
+    il_pfa: [0, 0, 0]
+
+- name: A separate household's answer cannot erase the dependent parent
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true, employment_income: 15_000}
+      daughter: {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 28_000, own_children_in_household: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+      other: {age: 40, person_id: 9, is_parent: false}
+    households:
+      home: {members: [head, daughter, child], state_code: IL}
+      separate: {members: [other], state_code: IL}
+    spm_units:
+      family: {members: [head, daughter, child], il_tanf: 0}
+      separate_unit: {members: [other], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, daughter, child], filing_status: HEAD_OF_HOUSEHOLD}
+      separate_return: {members: [other], filing_status: SINGLE}
+  output:
+    # $15,000 + $28,000 exceeds the $27,320 guideline.
+    il_pfae_countable_income: [43_000, 0]
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
+
+- name: An explicit exclusion overrides the dependent parent's link
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true, employment_income: 15_000}
+      daughter: {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 28_000, own_children_in_household: 1, il_pfae_parent_or_guardian_status: NEITHER}
+      child: {age: 3, person_id: 3, parent_1_id: 2}
+    households:
+      home: {members: [head, daughter, child], state_code: IL}
+    spm_units:
+      family: {members: [head, daughter, child], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, daughter, child], filing_status: HEAD_OF_HOUSEHOLD}
+  output:
+    # Only the head counts under the explicit guardian roles.
+    il_pfae_countable_income: 15_000
+
+- name: The dependent parent also shares a parent with the preschooler
+  period: 2026
+  input:
+    people:
+      head: {age: 40, person_id: 1, is_tax_unit_head: true, employment_income: 15_000}
+      daughter: {age: 18, person_id: 2, is_tax_unit_dependent: true, employment_income: 28_000, parent_1_id: 1}
+      child: {age: 3, person_id: 3, parent_1_id: 2, parent_2_id: 1}
+      other: {age: 40, person_id: 9, is_parent: false}
+    households:
+      home: {members: [head, daughter, child], state_code: IL}
+      separate: {members: [other], state_code: IL}
+    spm_units:
+      family: {members: [head, daughter, child], il_tanf: 0}
+      separate_unit: {members: [other], il_tanf: 0}
+    tax_units:
+      family_return: {members: [head, daughter, child], filing_status: HEAD_OF_HOUSEHOLD}
+      separate_return: {members: [other], filing_status: SINGLE}
+  output:
+    # $15,000 + $28,000 exceeds the $27,320 guideline.
+    il_pfae_countable_income: [43_000, 0]
+    il_pfae: [0, 0, 0, 0]
+    il_pfa: [0, 0, 0, 0]
