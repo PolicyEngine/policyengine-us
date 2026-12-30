@@ -783,16 +783,17 @@ def _january_pay(person, period, months, stored, estimate):
     sim = person.simulation
     name = "ssi_earned_income"
     holder = sim.get_holder(name)
-    # A direct replacement supersedes the original rows, including for zero.
+    fallback = where((stored == 0) & (estimate > 0.5), estimate, stored)
+    # Pay set after the build isn't in the original rows, so they no longer
+    # tell which month is missing.
     replacements = getattr(holder, "_ltss_set_inputs", ())
     if any(
         (branch, date) in replacements
         for branch in sim._get_visible_branch_names()
         for date in (period.first_month, period)
     ):
-        return stored, None
+        return fallback, None
 
-    fallback = where((stored == 0) & (estimate > 0.5), estimate, stored)
     situation = getattr(sim, "situation_input", None) or getattr(
         sim, "_ltss_builder_input", None
     )
