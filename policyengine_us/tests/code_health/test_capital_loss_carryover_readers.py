@@ -6,13 +6,15 @@ have inputs of their own, so a formula that reads one of the three misses the
 other two. The same holds for the two short-term inputs.
 
 The check looks for a string constant equal to an input's name in the
-package's Python files, and for a list entry with that name in its parameters.
-It reads text and syntax trees without importing the model.
+package's Python files, and for a value with that name in its parameters. It
+doesn't see a name that a formula puts together, as an f-string does. It reads
+syntax trees and YAML without importing the model.
 """
 
 import ast
-import re
 from pathlib import Path
+
+import yaml
 
 PACKAGE = Path(__file__).resolve().parents[2]
 TESTS = PACKAGE / "tests"
@@ -29,7 +31,6 @@ PARTS = {
     },
 }
 INPUTS = set().union(*PARTS.values())
-YAML_ENTRY = re.compile(r"(?:^\s*-|[\[,])\s*(\w+)\s*(?=$|[\],])", re.MULTILINE)
 
 
 def python_reads(source: str) -> set[str]:
@@ -41,8 +42,14 @@ def python_reads(source: str) -> set[str]:
 
 
 def yaml_reads(text: str) -> set[str]:
-    code = "\n".join(line.split("#", 1)[0].rstrip() for line in text.splitlines())
-    return INPUTS.intersection(YAML_ENTRY.findall(code))
+    def values(node):
+        if isinstance(node, (dict, list)):
+            for child in node.values() if isinstance(node, dict) else node:
+                yield from values(child)
+        elif isinstance(node, str):
+            yield node
+
+    return INPUTS.intersection(values(yaml.safe_load(text)))
 
 
 def test_the_scan_finds_reads_and_passes_other_mentions():
@@ -58,8 +65,14 @@ def test_the_scan_finds_reads_and_passes_other_mentions():
     assert yaml_reads(
         "2025-01-01:\n  - long_term_capital_loss_carryover  # a comment\n"
         "2026-01-01: [ssi, own_long_term_capital_loss_carryover]\n"
-    ) == {"long_term_capital_loss_carryover", "own_long_term_capital_loss_carryover"}
+        "2027-01-01:\n  - 'own_short_term_capital_loss_carryover'\n"
+    ) == {
+        "long_term_capital_loss_carryover",
+        "own_long_term_capital_loss_carryover",
+        "own_short_term_capital_loss_carryover",
+    }
     assert not yaml_reads(
+        "description: Not long_term_capital_loss_carryover.\n"
         "2025-01-01:\n  - total_long_term_capital_loss_carryover\n"
         "  # - long_term_capital_loss_carryover\n"
     )

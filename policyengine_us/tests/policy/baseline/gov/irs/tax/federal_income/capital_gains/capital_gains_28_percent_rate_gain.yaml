@@ -117,11 +117,15 @@
       head:
         age: 45
         is_tax_unit_head: true
+        # 30,000 of the year's gains, less the 1,000 carryover.
+        long_term_capital_gains: 29_000
         collectibles_gain_or_loss: 10_000
         own_long_term_capital_loss_carryover: 1_000
       spouse:
         age: 45
         is_tax_unit_spouse: true
+        # 5,000 of the year's gains, less the 2,000 carryover.
+        long_term_capital_gains: 3_000
         estate_or_trust_long_term_capital_loss_carryover: 2_000
     tax_units:
       tax_unit:

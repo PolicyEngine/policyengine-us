@@ -13,7 +13,8 @@ class own_short_term_capital_loss_carryover(Variable):
         "Worksheet. A carryover from a terminated estate or trust goes in "
         "estate_or_trust_short_term_capital_loss_carryover instead. Memo item: "
         "short_term_capital_gains already includes it as a loss, as Schedule D "
-        "line 7 does. Zero, no carryover, unless entered."
+        "line 7 does. An amount entered for one year is projected to later "
+        "years that have no entry, so enter 0 once the loss is used up."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.short_term_capital_gains"

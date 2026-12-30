@@ -21,8 +21,9 @@ class long_term_capital_loss_carryover(Variable):
         "as a loss, as Schedule D line 15 does, so it does not change gross "
         "income. It reduces collectibles_gain_or_loss and section_1202_gain "
         "in the 28-percent rate gain, and what they do not absorb reduces "
-        "unrecaptured_section_1250_gain_before_losses. Zero, no carryover, "
-        "unless entered."
+        "unrecaptured_section_1250_gain_before_losses. An amount entered for "
+        "one year is projected to later years that have no entry, so enter 0 "
+        "once the loss is used up."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.long_term_capital_gains"
