@@ -117,11 +117,13 @@
         is_tax_unit_dependent: true
         is_tax_unit_spouse: false
         is_separated: true
+        dependent_marital_status: UNMARRIED
       father:
         age: 72
         is_tax_unit_dependent: true
         is_tax_unit_spouse: false
         is_separated: true
+        dependent_marital_status: UNMARRIED
     marital_units:
       head_marital_unit:
         members: [head]
