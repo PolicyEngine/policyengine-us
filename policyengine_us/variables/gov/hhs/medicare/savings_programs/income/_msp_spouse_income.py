@@ -11,6 +11,16 @@ def msp_spouse_value(values: ArrayLike, spouse: ArrayLike) -> ArrayLike:
     return values[np.maximum(spouse, 0)] * (spouse >= 0)
 
 
+def msp_spouses_are_individuals(
+    person: Population, period: Period, spouse: ArrayLike
+) -> ArrayLike:
+    # From the month after a Pennsylvania couple stops living together because of
+    # a care home, Medicaid counts each spouse's income and resources alone (42
+    # CFR 435.602(a)(2)(iii)). The Medicare Savings Programs are Medicaid groups.
+    individual = person("pa_ssp_spouse_is_individual", period)
+    return individual | msp_spouse_value(individual, spouse)
+
+
 def msp_spouses_combine_income(
     person: Population, period: Period, spouse: ArrayLike
 ) -> ArrayLike:
@@ -20,7 +30,11 @@ def msp_spouses_combine_income(
     # if both members of a couple were eligible, as a couple", so a couple with
     # one spouse on Medicare is not tested together, even an eligible SSI couple.
     is_medicare_eligible = person("is_medicare_eligible", period.this_year)
-    return is_medicare_eligible & msp_spouse_value(is_medicare_eligible, spouse)
+    return (
+        is_medicare_eligible
+        & msp_spouse_value(is_medicare_eligible, spouse)
+        & ~msp_spouses_are_individuals(person, period, spouse)
+    )
 
 
 def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> tuple:
