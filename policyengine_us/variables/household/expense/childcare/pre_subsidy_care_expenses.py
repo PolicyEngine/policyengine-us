@@ -14,4 +14,7 @@ class pre_subsidy_care_expenses(Variable):
     subsidy program's benefit formula should read this directly (mirroring
     how CCAP/CCDF programs read pre_subsidy_childcare_expenses); other
     consumers of this expense should read care_expenses instead.
+
+    Georgia TANF counts an adult's bill only when is_incapable_of_self_care
+    is true for that person. is_disabled alone is insufficient.
     """

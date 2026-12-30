@@ -24,3 +24,374 @@
     state_code: IL
   output:
     il_aabd_non_financial_eligible_person: false
+
+- name: A person in a correctional facility is ineligible for AABD cash.
+  period: 2026-01
+  input:
+    age: 70
+    immigration_status: CITIZEN
+    ssi: 0
+    il_aabd_institutional_status: D
+    il_aabd_incarcerated_full_month: true
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+  output:
+    # PM 03-10-01 excludes the resident, so the cash payment is zero.
+    il_aabd_non_financial_eligible_person: false
+    il_aabd: 0
+
+- name: Another household's custody flag leaves a singleton's correctional status intact
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first:
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 0
+        il_aabd_incarcerated_full_month: true
+      second:
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 0
+        is_incarcerated: false
+    spm_units:
+      first_unit: {members: [first], il_aabd_institutional_status: D}
+      second_unit: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: IL, county_str: COOK_COUNTY_IL}
+      second_home: {members: [second], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Section 113.70(d) excludes only the first person. 816.90 + 62.43 = 879.33.
+    il_aabd_non_financial_eligible_person: [false, true]
+    il_aabd: [0, 879.33]
+
+- name: Person-level incarceration excludes only the resident
+  period: 2026-01
+  input: &mixed_custody
+    people:
+      first: &resident
+        age: 70
+        immigration_status: CITIZEN
+        ssi: 0
+        il_aabd_countable_income: 0
+        il_aabd_need_standard_person: 655
+        is_incarcerated: true
+        il_aabd_incarcerated_full_month: true
+      second: &nonresident
+        <<: *resident
+        il_aabd_incarcerated_full_month: false
+        is_incarcerated: false
+    spm_units:
+      unit:
+        members: [first, second]
+    households:
+      home:
+        members: [first, second]
+        state_code: IL
+        county_str: COOK_COUNTY_IL
+  output:
+    # PM 03-10-01. The resident gets 0. The other person gets 655 - 0.
+    il_aabd_non_financial_eligible_person: [false, true]
+    il_aabd_person: [0, 655]
+
+- name: Unit status D does not exclude the nonresident
+  period: 2026-01
+  input:
+    <<: *mixed_custody
+    people:
+      first: {<<: *resident, il_aabd_countable_income: 675}
+      second: {<<: *nonresident, il_aabd_countable_income: 634.50}
+    spm_units:
+      unit:
+        members: [first, second]
+        il_aabd_institutional_status: D
+  output:
+    # The unit's report cannot identify the resident. Only the person
+    # marked in custody for the full month is excluded. The other gets 655 - 634.50 = 20.50.
+    il_aabd_non_financial_eligible_person: [false, true]
+    il_aabd_person: [0, 20.50]
+
+- name: January 2020 correctional residents are ineligible
+  period: 2020-01
+  input:
+    age: 70
+    immigration_status: CITIZEN
+    ssi: 0
+    il_aabd_countable_income: 0
+    il_aabd_need_standard_person: 655
+    il_aabd_institutional_status: D
+    il_aabd_incarcerated_full_month: true
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+  output:
+    # WAG 03 indexes the rule in 1997. Cash is 0 despite 655 - 0 of need.
+    il_aabd_non_financial_eligible_person: false
+    il_aabd_person: 0
+
+- name: Full-month correctional resident in February 1997 is ineligible
+  period: 1997-02
+  input: &singleton
+    state_code: {1988: IL, 1997: IL, 2026: IL}
+    is_ssi_eligible: true
+    il_aabd_immigration_status_eligible_person: true
+    il_aabd_financial_eligible_person: true
+    il_aabd_need_standard_person: 655
+    il_aabd_countable_income: 0
+    il_aabd_institutional_status: D
+    il_aabd_incarcerated_full_month: true
+    ssi: 0
+  output:
+    il_aabd_non_financial_eligible_person: false
+    il_aabd_person: 0
+
+- name: Admission on fiscal day 15 preserves the eligible month
+  period: 2026-01
+  input:
+    <<: *singleton
+    # Status D records the placement. The person was not in custody the full month.
+    il_aabd_incarcerated_full_month: false
+  output:
+    il_aabd_non_financial_eligible_person: true
+    # PM 03-23-01 preserves the first-day entitlement of 655 - 0.
+    il_aabd_person: 655
+
+- name: May 1988 precedes the first full month under the May 13 amendment
+  period: 1988-05
+  input: *singleton
+  output:
+    # Without the exclusion, the supplied need less income is 655 - 0.
+    il_aabd_non_financial_eligible_person: true
+    il_aabd_person: 655
+
+- name: June 1988 is the first full month under section 113.70(d)
+  period: 1988-06
+  input: *singleton
+  output:
+    # Full-month custody excludes all 655 of otherwise payable need.
+    il_aabd_non_financial_eligible_person: false
+    il_aabd_person: 0
+
+- name: A partial fiscal month overrides a current custody report
+  period: 2026-01
+  input:
+    <<: *singleton
+    is_incarcerated: true
+    il_aabd_incarcerated_full_month: false
+  output:
+    # PM 03-23-01. Eligible on day one, so 655 - 0 remains payable.
+    il_aabd_non_financial_eligible_person: true
+    il_aabd_person: 655
+
+- name: A full month in custody in one household leaves the other grant intact
+  period: 2025-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      first:
+        age: 67
+        immigration_status: CITIZEN
+        ssi: 500
+        il_aabd_incarcerated_full_month: true
+      second: {age: 67, immigration_status: CITIZEN, ssi: 500}
+    spm_units:
+      first: {members: [first]}
+      second: {members: [second], il_aabd_institutional_status: D}
+    households:
+      first: {members: [first], state_code: IL, county_str: COOK_COUNTY_IL}
+      second: {members: [second], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # PM 03-23-01. Only the first loses 788.90 + 62.43 - (500 - 25).
+    il_aabd_person: [0, 376.33]
+
+- name: Shared G without a named resident
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input: &shared
+    people:
+      older: &older
+        age: 70
+        il_aabd_countable_income: 760.28
+      partner: &partner
+        age: 72
+        il_aabd_countable_income: 760.28
+      # Enter countable income for everyone in this vector ($500 - $25).
+      single: &single {age: 70, ssi: 500, il_aabd_countable_income: 475}
+    marital_units:
+      spouses: {members: [older, partner]}
+      alone: {members: [single]}
+    tax_units:
+      joint: {members: [older, partner]}
+      individual: {members: [single]}
+    spm_units:
+      couple: {members: [older, partner], il_aabd_institutional_status: G}
+      alone: {members: [single], il_aabd_institutional_status: NONE}
+    households:
+      couple: {members: [older, partner], state_code: IL, county_str: COOK_COUNTY_IL}
+      alone: {members: [single], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Each spouse gets $851.90 + $57.25 - $760.28. The single gets
+    # $851.90 + $62.43 - ($500 - $25), independent of their placement.
+    il_aabd_person: [148.87, 148.87, 439.33]
+    il_aabd: [297.74, 439.33]
+
+- name: Shared G with two negative confirmations
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared
+    people:
+      older: {<<: *older, il_aabd_institutional_resident: false}
+      partner: {<<: *partner, il_aabd_institutional_resident: false}
+      single: *single
+  output:
+    il_aabd_person: [148.87, 148.87, 439.33]
+    il_aabd: [297.74, 439.33]
+
+- name: Only one spouse has a life care contract
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared
+    people:
+      older: {<<: *older, il_aabd_institutional_resident: true}
+      partner: {<<: *partner, il_aabd_institutional_resident: false}
+      single: *single
+  output:
+    il_aabd_person: [0, 148.87, 439.33]
+    il_aabd: [148.87, 439.33]
+
+- name: Both spouses have life care contracts
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared
+    people: &residents
+      older: {<<: *older, il_aabd_institutional_resident: true}
+      partner: {<<: *partner, il_aabd_institutional_resident: true}
+      single: *single
+  output:
+    il_aabd_person: [0, 0, 439.33]
+    il_aabd: [0, 439.33]
+
+- name: Both spouses meet public institution residence conditions
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared
+    people: *residents
+    spm_units:
+      couple: {members: [older, partner], il_aabd_institutional_status: A}
+      alone: {members: [single]}
+  output:
+    il_aabd_person: [0, 0, 439.33]
+    il_aabd: [0, 439.33]
+
+- name: Both spouses qualify only for medical assistance
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared
+    people: *residents
+    spm_units:
+      couple: {members: [older, partner], il_aabd_institutional_status: C}
+      alone: {members: [single]}
+  output:
+    il_aabd_person: [0, 0, 439.33]
+    il_aabd: [0, 439.33]
+
+- name: Both spouses have prepaid care remaining
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared
+    people: *residents
+    spm_units:
+      couple: {members: [older, partner], il_aabd_institutional_status: H}
+      alone: {members: [single]}
+  output:
+    il_aabd_person: [0, 0, 439.33]
+    il_aabd: [0, 439.33]
+
+- name: Both spouses reside in a noncompliant facility
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input:
+    <<: *shared
+    people: *residents
+    spm_units:
+      couple: {members: [older, partner], il_aabd_institutional_status: I}
+      alone: {members: [single]}
+  output:
+    il_aabd_person: [0, 0, 439.33]
+    il_aabd: [0, 439.33]
+
+- name: A single resident's life care contract ends after January
+  period: 2027
+  absolute_error_margin: 0.005
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    ssi: 6_000
+    il_aabd_institutional_status: {2027-01: G, 2027-02: NONE}
+    il_aabd_institutional_resident: {2027-01: true}
+  output:
+    # $851.90 + $62.43 - ($500 - $25) resumes after discharge.
+    il_aabd_person: {2027-01: 0, 2027-02: 439.33}
+
+- name: A one-person unit identifies the holder of a life care contract
+  period: 2027-01
+  input:
+    age: 70
+    state_code: IL
+    county_str: COOK_COUNTY_IL
+    ssi: 500
+    il_aabd_institutional_status: G
+  output:
+    il_aabd_non_financial_eligible_person: false
+    il_aabd_person: 0
+
+- name: May 1988 precedes the first full month of the section 113.70 amendment
+  period: 1988-05
+  input: &contract
+    <<: *singleton
+    il_aabd_institutional_status: G
+    il_aabd_incarcerated_full_month: false
+  output:
+    il_aabd_person: 655
+
+- name: June 1988 applies the life care exclusion to the sole resident
+  period: 1988-06
+  input: *contract
+  output:
+    il_aabd_person: 0
+
+- name: Confirmation alone cannot exclude other institution codes or establish custody
+  period: 2027-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      b: &confirmed {age: 70, ssi: 500, il_aabd_institutional_resident: true}
+      d: *confirmed
+      e: *confirmed
+      f: *confirmed
+      none: *confirmed
+      public: {age: 70, ssi: 500}
+    spm_units:
+      b: {members: [b], il_aabd_institutional_status: B}
+      d: {members: [d], il_aabd_institutional_status: D}
+      e: {members: [e], il_aabd_institutional_status: E}
+      f: {members: [f], il_aabd_institutional_status: F}
+      none: {members: [none], il_aabd_institutional_status: NONE}
+      public: {members: [public], il_aabd_institutional_status: A}
+    households:
+      b: {members: [b], state_code: IL, county_str: COOK_COUNTY_IL}
+      d: {members: [d], state_code: IL, county_str: COOK_COUNTY_IL}
+      e: {members: [e], state_code: IL, county_str: COOK_COUNTY_IL}
+      f: {members: [f], state_code: IL, county_str: COOK_COUNTY_IL}
+      none: {members: [none], state_code: IL, county_str: COOK_COUNTY_IL}
+      public: {members: [public], state_code: IL, county_str: COOK_COUNTY_IL}
+  output:
+    # Public placement lacks duration. D lacks full-month custody.
+    il_aabd_person: [439.33, 439.33, 439.33, 439.33, 439.33, 439.33]

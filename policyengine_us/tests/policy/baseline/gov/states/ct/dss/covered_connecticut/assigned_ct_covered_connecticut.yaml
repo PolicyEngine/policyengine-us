@@ -1,6 +1,8 @@
-# assigned_ct_covered_connecticut = ct_covered_connecticut x effective_takes_up_aca.
-# C.G.S. 19a-754c(b)(1) covers people "receiving coverage under a qualified
-# health plan offered through the exchange".
+# assigned_ct_covered_connecticut = ct_covered_connecticut x effective_takes_up_aca
+# with a silver plan. C.G.S. 19a-754c(b)(1) covers people "receiving coverage
+# under a qualified health plan offered through the exchange in the individual
+# market at a silver level of coverage". A bronze plan keeps the amount in 2026
+# and 2027, when Temporary Premium Assistance pays nearly the same.
 
 - name: Take-up defaults to true, so the assigned amount equals the amount.
   period: 2026
@@ -87,3 +89,60 @@
     ct_covered_connecticut: 12_000
     assigned_ct_covered_connecticut: 0
     healthcare_benefit_value: 0
+
+- name: A bronze plan gets nothing in 2023.
+  # 175% of $13,590 is $23,782.50, and the federal credit leaves 1.00% of it,
+  # $237.83. A silver plan is required.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 40
+        employment_income: 23_782.50
+    tax_units:
+      tax_unit:
+        members: [person1]
+        selected_marketplace_plan_category: BRONZE
+    spm_units:
+      spm_unit:
+        members: [person1]
+    households:
+      household:
+        members: [person1]
+        state_code: CT
+  output:
+    ct_covered_connecticut: 237.83
+    assigned_ct_covered_connecticut: 0
+
+- name: A silver plan gets the amount in 2023.
+  period: 2023
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_covered_connecticut: 237.83
+    selected_marketplace_plan_category: SILVER
+  output:
+    assigned_ct_covered_connecticut: 237.83
+
+- name: A bronze plan keeps the amount in 2026.
+  # Temporary Premium Assistance would pay nearly the same.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_covered_connecticut: 1_000
+    selected_marketplace_plan_category: BRONZE
+  output:
+    assigned_ct_covered_connecticut: 1_000
+
+- name: A bronze plan gets nothing in 2028.
+  # Temporary Premium Assistance ends after 2027.
+  period: 2028
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    ct_covered_connecticut: 1_000
+    selected_marketplace_plan_category: BRONZE
+  output:
+    assigned_ct_covered_connecticut: 0

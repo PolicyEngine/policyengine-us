@@ -1,4 +1,16 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_benefit_amount import (
+    constant_step_amount,
+    continued_claim,
+    prior_schedule_date,
+)
+from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_dependent_allowance import (
+    dependent_count,
+)
+from policyengine_us.variables.gov.states.ak.dol.unemployment_insurance.ak_ui_weekly_payable import (
+    weekly_payment,
+)
 
 
 class ak_ui(Variable):
@@ -40,8 +52,11 @@ class ak_ui(Variable):
       year will be used" (8 AAC 85.255(a)), so the new claim's amount plays no
       part. Enter the full amount, before any cut for earnings and without the
       dependent allowance. If the state corrected it, entering the corrected
-      one is the model's choice. A claimant marked as paid whose prior amount
-      is left at zero gets no benefits.
+      one is the model's choice. If you leave the prior
+      amount at zero, the test uses the highest weekly maximum in force
+      before this calendar year. Enter the actual amount if pay falls short. A
+      claim that began last year then needs one more entry; see "Repeat claims
+      from last year".
     - First day: count work from the Sunday that began that year, normally the
       Sunday of the week the claim was filed (AS 23.20.520(4); 8 AAC
       85.100(c)).
@@ -135,8 +150,20 @@ class ak_ui(Variable):
       otherwise keeps the last number entered, and ak_ui_gross_weekly_earnings,
       which grows with incomes when carried over, so enter it even if it has
       not changed. ak_ui_quarters_with_wages keeps the last count.
-    - The model takes off a new waiting week and gives a new maximum benefit in
-      each calendar year, whatever the claim has already used.
+    - Enter unemployment_insurance_benefit_year_start_day and
+      unemployment_insurance_benefits_already_paid each year. Neither carries
+      over. For a claim from last year, enter a negative start day counting
+      back from January 1. Sunday, December 27, 2026 is day -5 in 2027.
+    - Enter payments including dependent allowances for weeks of this claim
+      that ended before January 1. Count weeks in the year they end because
+      they cannot be claimed before then (8 AAC 85.102(g)). A positive amount
+      with a negative start day reduces the maximum by the amount paid.
+    - A claim has one waiting week (AS 23.20.375(b) and 23.20.520(22)).
+      For days -6 through -1 it ends this year, so the model deducts it and
+      treats a missing payment as zero. For day -7 or earlier, a positive
+      payment shows that the waiting week is over. Otherwise the model
+      generally deducts a waiting week and uses a fresh maximum, subject
+      to the exceptions below.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false,
       and the earlier value is lost. That includes the claim history and
@@ -148,14 +175,30 @@ class ak_ui(Variable):
       inputs to false and zero only if no Alaska benefit year came before the
       claim or the most recent one paid nothing.
 
-    Amounts for 2027. A claim filed before January 3, 2027 keeps the amounts
-    set when it was made, but the model uses the calendar year's, and entering
-    the inputs again does not change that. For such a claim's weeks in 2027,
-    the model pays too much in two cases. If adjusted base-period wages are
-    $21,250 or more, the weekly benefit amount is up to $100 too high. If there
-    are dependents, the allowance is $48 a week too high for each, up to three.
-    The maximum benefit is then too high as well. None of this affects the test
-    for a later benefit year.
+    - In weeks_unemployed, count only weeks that end within 52 weeks of the start
+      day; later weeks belong to a new claim (AS 23.20.520(4); 8 AAC 85.100(f)).
+      The model does not check this. The benefit year has 53 weeks if a new claim
+      would otherwise share a quarter with this claim's base period.
+    Repeat claims from last year. If the earlier weekly amount is missing,
+    enter the benefits already paid, including zero if none. Without that
+    entry the model pays nothing. A positive payment without a start day
+    also prevents payment for these repeat claims. For day -7 or earlier
+    with zero paid, the model assumes the waiting week was served last year
+    if at least two weeks are entered. With just one week it pays nothing.
+
+    Amounts for 2009 and 2027. Claims filed before January 1, 2009 or
+    January 3, 2027 keep their original schedule in the transition year
+    (Alaska Labor release 08-87 and HB 302). The model uses the prior
+    weekly benefit, allowance and maximum for start days -6 through -1
+    and earlier starts with positive payments or a repeat claim with no
+    earlier amount entered. In 2027 only, days 1 and 2 also qualify.
+    A blank or zero start day gets the new amounts.
+
+    For other starts on day -7 or earlier with no payments entered, the
+    waiting week and remaining balance are uncertain. Weekly amounts and
+    the maximum use the new schedule. The annual estimate deducts a waiting
+    week at those rates and cannot exceed the original maximum or the
+    original payment after earnings for all weeks entered.
 
     The 2027 benefit table and dependent allowance take effect only if the U.S.
     Secretary of Labor approves them, or finds approval unnecessary, by July 1,
@@ -169,16 +212,36 @@ class ak_ui(Variable):
     before the standard base period; non-monetary eligibility and
     disqualifications, other than the test for a later benefit year; pension,
     severance, and workers' compensation offsets; Extended Benefits, training
-    extensions, work sharing; infirm adult dependents; custody and support
-    tests; mid-year dependent changes; the earlier benefit amounts that claims
-    filed before January 3, 2027 keep; and the yearly increase in the maximum
-    benefit after 2027 (HB 302, section 12).
+    extensions, work sharing; infirm adult dependents; independent checks of lawful custody
+    or more than half of support; mid-year dependent changes, including a later application for the
+    allowance, which the model pays for every payable week; the original
+    amounts for undated claims filed before January 3, 2027; and
+    the yearly increase in the maximum benefit after 2027 (HB 302, section 12).
 
-    Dependent approximation: the head and the spouse each count every
-    tax-unit dependent under 18. The law limits dependents to the claimant's
-    unmarried child, stepchild, legally adopted child, or legal ward, so the
-    model also counts dependent grandchildren, siblings, or other relatives
-    without a court-ordered guardianship, and does not test marital status.
+    Qualifying children. Give each person a unique nonzero person_id and
+    each child the parent_1_id and parent_2_id of their parents. An unmarried
+    child under 18 counts for each named parent in the home, even on another
+    return. Marriage is assessed for the child using marital units and
+    filing roles. Filing alone or being claimed on a joint return does
+    not show marriage. The head and spouse count eligible dependents on
+    their return. If the ids establish that neither filer is a parent
+    and a parent lives in the home, the child does not count for the filers.
+
+    Without parent ids, a positive own_children_in_household total can
+    cover children on another return when the household establishes how
+    many qualify. Children already counted are part of that total. If
+    grown or married children make it ambiguous, the estimate stays
+    unchanged. A parent missing from both the links and the count can
+    enter the qualifying total directly.
+
+    For a grandchild, sibling or other relative on the return, enter only
+    the qualifying children in ak_ui_qualifying_children, or 0 if none
+    qualify. Such relatives need court-ordered guardianship to count as
+    legal wards. Leave -1 to use the estimate. A nonnegative count
+    replaces it before the three-child cap. An entered ak_ui_dependent_allowance
+    replaces the weekly amount. Old claims keep $24 per child. For the
+    annual limit with uncertain payments, only a positive allowance
+    overrides that rate. Use a child count of 0 to specify none.
 
     Microsimulation limitation: wage, quarter, weekly-earnings, claimed-week
     and claim-history inputs default to zero or false and are not imputed, so
@@ -204,6 +267,7 @@ class ak_ui(Variable):
         "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.010",
         "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.075",
         "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.100",
+        "https://www.law.cornell.edu/regulations/alaska/8-AAC-85.102",
         # Benefit Policy Manual, Miscellaneous 60.05 C, 375.05 C and 375.5 A
         "https://labor.alaska.gov/unemployment/policy/Misc.html",
         "https://www.law.cornell.edu/cfr/text/20/616.8",
@@ -218,6 +282,42 @@ class ak_ui(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ak.dol.unemployment_insurance.mba
         weekly = person("ak_ui_weekly_payable", period)
-        weeks = max_(person("weeks_unemployed", period) - p.waiting_weeks, 0)
+        continued = continued_claim(person, period)
+        # Day -1 is December 31. A waiting week that ended by then is not taken off
+        # again.
+        start_day = person("unemployment_insurance_benefit_year_start_day", period)
+        first_week_over = continued & (start_day + 7 <= 0)
+        # What the claim has paid before this year is no longer available.
+        already_paid = person("unemployment_insurance_benefits_already_paid", period)
+        # No entry says whether the claimant was out of work in that first week. If
+        # not, the waiting week is still to come. Paying a single week in full would
+        # then end further from the law than paying nothing.
+        claimed_weeks = person("weeks_unemployed", period)
+        served = first_week_over & ((already_paid > 0) | (claimed_weeks >= 2))
+        waiting_weeks = where(served, 0, p.waiting_weeks)
+        weeks = max_(claimed_weeks - waiting_weeks, 0)
         maximum = person("ak_ui_maximum_benefit_amount", period)
-        return min_(weekly * weeks, maximum)
+        left = max_(maximum - where(continued, max_(already_paid, 0), 0), 0)
+        annual = min_(weekly * weeks, left)
+        prior_date = prior_schedule_date(period)
+        if prior_date is None:
+            return annual
+
+        # Without payment history, keep the calendar-year estimate up to
+        # both limits of the original claim, even if no waiting week remains.
+        uncertain = (start_day <= -7) & ~continued
+        prior = parameters(prior_date)
+        schedule = prior.gov.states.ak.dol.unemployment_insurance
+        wages = person("ak_ui_adjusted_base_period_wages", period)
+        base = constant_step_amount(wages, prior)
+        count = dependent_count(person, period, schedule.dependents)
+        allowance = count * schedule.dependents.amount
+        if has_input_for_period(person.simulation, "ak_ui_dependent_allowance", period):
+            entered = person("ak_ui_dependent_allowance", period)
+            # Core fills blanks with zero when another claimant enters an amount.
+            allowance = where(entered > 0, entered, allowance)
+        earnings = person("ak_ui_gross_weekly_earnings", period)
+        payable = weekly_payment(base, allowance, earnings, schedule.partial)
+        maximum_weeks = person("ak_ui_max_weeks", period)
+        ceiling = min_(payable * claimed_weeks, (base + allowance) * maximum_weeks)
+        return where(uncertain, min_(annual, ceiling), annual)

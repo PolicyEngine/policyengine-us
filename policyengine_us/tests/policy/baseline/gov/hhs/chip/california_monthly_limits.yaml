@@ -1,0 +1,346 @@
+# From 2022 California's charts round the monthly guideline up, take the
+# percentage of it and round up again. The 322% limit covers the Medi-Cal Access
+# Program (pregnancy) and the County Children's Health Initiative Program.
+
+# Covered California prints the state's monthly amounts for 2026.
+# https://www.coveredca.com/pdfs/FPL-chart.pdf#page=1
+- name: Families of 1 to 8 qualify at the published 322% monthly limits in 2026.
+  period: 2026
+  input:
+    people:
+      adult_1: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 51_396}
+      child_1: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 51_396}
+      adult_2: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69_708}
+      child_2: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69_708}
+      adult_3: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 3, medicaid_household_income: 87_984}
+      child_3: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 3, medicaid_household_income: 87_984}
+      adult_4: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 106_260}
+      child_4: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 106_260}
+      adult_5: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 5, medicaid_household_income: 124_584}
+      child_5: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 5, medicaid_household_income: 124_584}
+      adult_6: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 6, medicaid_household_income: 142_860}
+      child_6: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 6, medicaid_household_income: 142_860}
+      adult_7: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 7, medicaid_household_income: 161_136}
+      child_7: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 7, medicaid_household_income: 161_136}
+      adult_8: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 8, medicaid_household_income: 179_448}
+      child_8: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 8, medicaid_household_income: 179_448}
+    tax_units:
+      unit_1: {members: [adult_1, child_1]}
+      unit_2: {members: [adult_2, child_2]}
+      unit_3: {members: [adult_3, child_3]}
+      unit_4: {members: [adult_4, child_4]}
+      unit_5: {members: [adult_5, child_5]}
+      unit_6: {members: [adult_6, child_6]}
+      unit_7: {members: [adult_7, child_7]}
+      unit_8: {members: [adult_8, child_8]}
+    families:
+      family_1: {members: [adult_1, child_1]}
+      family_2: {members: [adult_2, child_2]}
+      family_3: {members: [adult_3, child_3]}
+      family_4: {members: [adult_4, child_4]}
+      family_5: {members: [adult_5, child_5]}
+      family_6: {members: [adult_6, child_6]}
+      family_7: {members: [adult_7, child_7]}
+      family_8: {members: [adult_8, child_8]}
+    households:
+      home_1: {members: [adult_1, child_1], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_2: {members: [adult_2, child_2], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_3: {members: [adult_3, child_3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_4: {members: [adult_4, child_4], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_5: {members: [adult_5, child_5], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_6: {members: [adult_6, child_6], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_7: {members: [adult_7, child_7], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_8: {members: [adult_8, child_8], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    is_chip_fcep_eligible_person: [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+    ca_cchip_eligible: [false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true]
+
+- name: Families of 1 to 8 a cent a month over the published 322% limits in 2026.
+  period: 2026
+  input:
+    people:
+      adult_1: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 51_396.12}
+      child_1: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 51_396.12}
+      adult_2: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69_708.12}
+      child_2: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69_708.12}
+      adult_3: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 3, medicaid_household_income: 87_984.12}
+      child_3: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 3, medicaid_household_income: 87_984.12}
+      adult_4: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 106_260.12}
+      child_4: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 106_260.12}
+      adult_5: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 5, medicaid_household_income: 124_584.12}
+      child_5: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 5, medicaid_household_income: 124_584.12}
+      adult_6: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 6, medicaid_household_income: 142_860.12}
+      child_6: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 6, medicaid_household_income: 142_860.12}
+      adult_7: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 7, medicaid_household_income: 161_136.12}
+      child_7: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 7, medicaid_household_income: 161_136.12}
+      adult_8: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 8, medicaid_household_income: 179_448.12}
+      child_8: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 8, medicaid_household_income: 179_448.12}
+    tax_units:
+      unit_1: {members: [adult_1, child_1]}
+      unit_2: {members: [adult_2, child_2]}
+      unit_3: {members: [adult_3, child_3]}
+      unit_4: {members: [adult_4, child_4]}
+      unit_5: {members: [adult_5, child_5]}
+      unit_6: {members: [adult_6, child_6]}
+      unit_7: {members: [adult_7, child_7]}
+      unit_8: {members: [adult_8, child_8]}
+    families:
+      family_1: {members: [adult_1, child_1]}
+      family_2: {members: [adult_2, child_2]}
+      family_3: {members: [adult_3, child_3]}
+      family_4: {members: [adult_4, child_4]}
+      family_5: {members: [adult_5, child_5]}
+      family_6: {members: [adult_6, child_6]}
+      family_7: {members: [adult_7, child_7]}
+      family_8: {members: [adult_8, child_8]}
+    households:
+      home_1: {members: [adult_1, child_1], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_2: {members: [adult_2, child_2], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_3: {members: [adult_3, child_3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_4: {members: [adult_4, child_4], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_5: {members: [adult_5, child_5], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_6: {members: [adult_6, child_6], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_7: {members: [adult_7, child_7], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_8: {members: [adult_8, child_8], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    is_chip_fcep_eligible_person: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+    ca_cchip_eligible: [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
+
+# ACWDL 22-03, the first chart with a rounded monthly guideline.
+# https://www.calsaws.org/wp-content/uploads/2022/03/CIT-0052-22-ACWDL-22-03_2022-FPL.pdf#page=4
+- name: Families of 1, 3 and 4 qualify at the published 322% monthly limits in 2022.
+  period: 2022
+  input:
+    people:
+      adult_1: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 43_788}
+      child_1: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 43_788}
+      adult_3: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 3, medicaid_household_income: 74_196}
+      child_3: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 3, medicaid_household_income: 74_196}
+      adult_4: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 89_376}
+      child_4: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 89_376}
+    tax_units:
+      unit_1: {members: [adult_1, child_1]}
+      unit_3: {members: [adult_3, child_3]}
+      unit_4: {members: [adult_4, child_4]}
+    families:
+      family_1: {members: [adult_1, child_1]}
+      family_3: {members: [adult_3, child_3]}
+      family_4: {members: [adult_4, child_4]}
+    households:
+      home_1: {members: [adult_1, child_1], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_3: {members: [adult_3, child_3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_4: {members: [adult_4, child_4], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    is_chip_fcep_eligible_person: [true, false, true, false, true, false]
+    ca_cchip_eligible: [false, true, false, true, false, true]
+
+- name: Families of 1, 3 and 4 a cent a month over the published 322% limits in 2022.
+  period: 2022
+  input:
+    people:
+      adult_1: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 43_788.12}
+      child_1: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 43_788.12}
+      adult_3: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 3, medicaid_household_income: 74_196.12}
+      child_3: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 3, medicaid_household_income: 74_196.12}
+      adult_4: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 89_376.12}
+      child_4: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 89_376.12}
+    tax_units:
+      unit_1: {members: [adult_1, child_1]}
+      unit_3: {members: [adult_3, child_3]}
+      unit_4: {members: [adult_4, child_4]}
+    families:
+      family_1: {members: [adult_1, child_1]}
+      family_3: {members: [adult_3, child_3]}
+      family_4: {members: [adult_4, child_4]}
+    households:
+      home_1: {members: [adult_1, child_1], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_3: {members: [adult_3, child_3], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_4: {members: [adult_4, child_4], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    is_chip_fcep_eligible_person: [false, false, false, false, false, false]
+    ca_cchip_eligible: [false, false, false, false, false, false]
+
+# The 2021 chart rounds once: 26,500 x 3.22 / 12 = 7,110.83, printed 7,111.
+# Rounding 2,208.33 up to 2,209 first would give 7,113.
+# https://healthconsumer.org/wp/wp-content/uploads/2021/01/HCA-FPL-Income-Chart-2021.pdf#page=1
+- name: Families of 1, 2 and 4 qualify at the published 322% monthly limits in 2021.
+  period: 2021
+  input:
+    people:
+      adult_1: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 41_484}
+      child_1: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 41_484}
+      adult_2: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 56_100}
+      child_2: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 56_100}
+      adult_4: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 85_332}
+      child_4: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 85_332}
+    tax_units:
+      unit_1: {members: [adult_1, child_1]}
+      unit_2: {members: [adult_2, child_2]}
+      unit_4: {members: [adult_4, child_4]}
+    families:
+      family_1: {members: [adult_1, child_1]}
+      family_2: {members: [adult_2, child_2]}
+      family_4: {members: [adult_4, child_4]}
+    households:
+      home_1: {members: [adult_1, child_1], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_2: {members: [adult_2, child_2], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_4: {members: [adult_4, child_4], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    is_chip_fcep_eligible_person: [true, false, true, false, true, false]
+    ca_cchip_eligible: [false, true, false, true, false, true]
+
+- name: Families of 1, 2 and 4 a cent a month over the published 322% limits in 2021.
+  period: 2021
+  input:
+    people:
+      adult_1: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 41_484.12}
+      child_1: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 1, medicaid_household_income: 41_484.12}
+      adult_2: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 56_100.12}
+      child_2: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 56_100.12}
+      adult_4: {age: 30, is_pregnant: true, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 85_332.12}
+      child_4: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 4, medicaid_household_income: 85_332.12}
+    tax_units:
+      unit_1: {members: [adult_1, child_1]}
+      unit_2: {members: [adult_2, child_2]}
+      unit_4: {members: [adult_4, child_4]}
+    families:
+      family_1: {members: [adult_1, child_1]}
+      family_2: {members: [adult_2, child_2]}
+      family_4: {members: [adult_4, child_4]}
+    households:
+      home_1: {members: [adult_1, child_1], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_2: {members: [adult_2, child_2], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      home_4: {members: [adult_4, child_4], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    is_chip_fcep_eligible_person: [false, false, false, false, false, false]
+    ca_cchip_eligible: [false, false, false, false, false, false]
+
+# 21,640 / 12 = 1,803.33, up to 1,804. 1,804 x 3.22 = 5,808.88, up to 5,809, or
+# 69,708 a year. Rounding once would stop at 5,807, or 69,684.
+- name: A child whose mother has 69,700 is covered by Santa Clara County's program.
+  period: 2026
+  input: &mother_and_child
+    people:
+      mother: &mother {age: 35, own_children_in_household: 1, employment_income: 69_700}
+      child: {age: 8}
+    tax_units: &unit
+      unit: {members: [mother, child]}
+    families:
+      family: {members: [mother, child]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+    households:
+      home: {members: [mother, child], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    medicaid_household_size: [2, 2]
+    medicaid_household_income: [69_700, 69_700]
+    is_medicaid_eligible: [false, false]
+    ca_cchip_eligible: [false, true]
+
+- name: The same child is over the limit when the mother has 69,708.12.
+  period: 2026
+  input:
+    <<: *mother_and_child
+    people:
+      mother: {<<: *mother, employment_income: 69_708.12}
+      child: {age: 8}
+  output:
+    is_medicaid_eligible: [false, false]
+    ca_cchip_eligible: [false, false]
+
+- name: The same child in Los Angeles County has no such program.
+  period: 2026
+  input:
+    <<: *mother_and_child
+    households:
+      home: {members: [mother, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    is_medicaid_eligible: [false, false]
+    ca_cchip_eligible: [false, false]
+
+# The expected child makes three (42 CFR 435.603(b)). 27,320 / 12 = 2,276.67, up
+# to 2,277. 2,277 x 3.22 = 7,331.94, up to 7,332, or 87,984 a year. Rounding once
+# would stop at 7,331, or 87,972.
+- name: A pregnant wife qualifies for the Medi-Cal Access Program with 87,980 of wages in the home.
+  period: 2026
+  input: &couple
+    people:
+      husband: &husband {age: 33, employment_income: 87_980}
+      wife: {age: 31, is_pregnant: true}
+    tax_units:
+      unit: {members: [husband, wife]}
+    families:
+      family: {members: [husband, wife]}
+    marital_units:
+      couple: {members: [husband, wife]}
+    households:
+      home: {members: [husband, wife], state_code: CA}
+  output:
+    chip_household_size: [3, 3]
+    is_medicaid_eligible: [false, false]
+    is_chip_fcep_eligible_person: [false, true]
+
+- name: The same wife is over the limit with 87,984.12 of wages in the home.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      husband: {<<: *husband, employment_income: 87_984.12}
+      wife: {age: 31, is_pregnant: true}
+  output:
+    is_medicaid_eligible: [false, false]
+    is_chip_fcep_eligible_person: [false, false]
+
+# 322% of the rounded monthly guideline is $5,808.88, rounded up to
+# $5,809. The inclusive annual ceiling is 12 × $5,809 = $69,708.
+
+- name: Santa Clara child with income of 69707.99
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69707.99}
+  output: {ca_cchip_eligible: true}
+
+- name: Santa Clara child with income of 69708
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708}
+  output: {ca_cchip_eligible: true}
+
+- name: Santa Clara child with income of 69708.01
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708.01}
+  output: {ca_cchip_eligible: false}
+
+- name: Santa Clara child with income of 69708.01, chip_income_level of 3.0
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708.01, chip_income_level: 3.0}
+  output: {ca_cchip_eligible: true}
+
+- name: Santa Clara child with income of 69707.99, chip_income_level of 3.5
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69707.99, chip_income_level: 3.5}
+  output: {ca_cchip_eligible: false}
+
+- name: Santa Clara child with income of 69708.01, medicaid_income_level of 3.0
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708.01, medicaid_income_level: 3.0}
+  output: {ca_cchip_eligible: true}
+
+- name: Santa Clara child with income of 69707.99, medicaid_income_level of 3.5
+  period: 2026
+  input: {state_code: CA, county_str: SANTA_CLARA_COUNTY_CA, age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69707.99, medicaid_income_level: 3.5}
+  output: {ca_cchip_eligible: false}
+
+- name: A CHIP level in one family leaves the other family's over-limit level intact
+  period: 2026
+  input:
+    people:
+      first: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69708.01, chip_income_level: 3.0}
+      second: {age: 8, is_medicaid_eligible: false, medicaid_household_size: 2, medicaid_household_income: 69707.99, chip_income_level: 3.5}
+    families:
+      first_family: {members: [first]}
+      second_family: {members: [second]}
+    households:
+      first_home: {members: [first], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+      second_home: {members: [second], state_code: CA, county_str: SANTA_CLARA_COUNTY_CA}
+  output:
+    ca_cchip_eligible: [true, false]

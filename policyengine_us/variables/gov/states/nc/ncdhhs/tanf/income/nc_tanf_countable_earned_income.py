@@ -21,8 +21,13 @@ class nc_tanf_countable_earned_income(Variable):
         # State Plan Financial Rules 3: all income is counted except the
         # earnings of children and the income of SSI recipients.
         is_child = person("age", period) < p.eligibility.age_limit
-        is_ssi_recipient = (person("ssi", period) > 0) | person("receives_ssi", period)
-        counted = ~is_child & ~is_ssi_recipient
+        is_ssi_recipient = person("nc_tanf_ssi_recipient", period)
+        # WF-114 section I counts no income of a non-parent adult caretaker or
+        # of that person's spouse.
+        non_parent = person("nc_tanf_excluded_non_parent_adult", period) | person(
+            "nc_tanf_non_parent_caretaker", period
+        )
+        counted = ~is_child & ~is_ssi_recipient & ~non_parent
         countable_earned = spm_unit.sum(where(counted, gross_earned, 0))
         # State Plan Financial Rules 6: 27.5% of gross earned income is excluded.
         return countable_earned * (1 - p.income.earned_income_exclusion_rate)

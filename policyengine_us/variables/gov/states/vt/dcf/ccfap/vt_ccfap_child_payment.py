@@ -6,7 +6,7 @@ class vt_ccfap_child_payment(Variable):
     entity = Person
     unit = USD
     definition_period = MONTH
-    defined_for = "vt_ccfap_eligible_child"
+    defined_for = "vt_ccfap_payable_child"
     label = "Vermont CCFAP payment to the child's provider"
     reference = (
         # Question 1

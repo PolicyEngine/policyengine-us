@@ -1,0 +1,26 @@
+description: Maryland publishes this annual continuation income limit by family size under the Child Care Scholarship program.
+# Zero leaves the calculated median income limit in place.
+metadata:
+  type: single_amount
+  threshold_unit: person
+  amount_unit: currency-USD
+  period: year
+  label: Maryland CCS posted continuation income limit
+  reference:
+    - title: MSDE Child Care Scholarship Program, continuation income scale effective 2024-04-22
+      href: https://msde.maryland.gov/early-childhood/families-communities/child-care-scholarship/child-care-scholarship-program
+
+brackets:
+  - threshold:
+      2016-01-01: 0
+    amount:
+      2016-01-01: 0
+  - threshold:
+      2024-04-22: 2
+    amount:
+      2016-01-01: 0
+      2024-04-22: 86_266
+  - threshold:
+      2024-04-22: 3
+    amount:
+      2024-04-22: 0
