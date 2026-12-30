@@ -107,6 +107,8 @@
         medicaid_worker_buy_in_work_extension:
           2026-04: true
       il:
+        # Outside ordinary Medicaid even while on approved leave.
+        social_security_disability: 26_400
         age: 40
         meets_ssi_disability_criteria: true
         is_disabled: true
