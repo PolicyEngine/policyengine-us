@@ -13,9 +13,14 @@ class nv_tanf_eligible(Variable):
         demographic_eligible = spm_unit("nv_tanf_demographic_eligible", period)
 
         # The size-one table minimum cannot qualify an otherwise ineligible unit.
-        immigration_eligible = spm_unit.any(
-            spm_unit.members("nv_tanf_meets_immigration_requirement", period)
-        )
+        person = spm_unit.members
+        qualifies = person("nv_tanf_meets_immigration_requirement", period)
+        if period.start >= (2015, 5, 1):
+            # A-1010.2.1 allows benefits for the remaining eligible members.
+            member = person("nv_tanf_is_assistance_unit_member", period)
+            outside = person("nv_tanf_exclude_outside_earnings", period)
+            qualifies = qualifies & member & ~outside
+        immigration_eligible = spm_unit.any(qualifies)
 
         # Must meet income eligibility
         income_eligible = spm_unit("nv_tanf_income_eligible", period)

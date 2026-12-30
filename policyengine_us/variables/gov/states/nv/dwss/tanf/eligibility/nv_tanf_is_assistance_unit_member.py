@@ -11,6 +11,7 @@ class nv_tanf_is_assistance_unit_member(Variable):
     documentation = (
         "Membership for the student and dependent care rules. By default, "
         "use the SPM unit as the assistance unit. Supply false for anyone "
-        "who is not eligible to be included in the assistance unit."
+        "who is not eligible to be included in the assistance unit. From "
+        "May 2015, a person entered as false cannot make the case eligible."
     )
     default_value = True
