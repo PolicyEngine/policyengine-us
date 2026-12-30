@@ -1,0 +1,13 @@
+Source: https://www.law.cornell.edu/regulations/idaho/IDAPA-16.03.04.218
+Section 218 and its effective date, fetched 2026-12-24, text extracted with pandoc -f html -t plain --wrap=none.
+HTML SHA256: 24374b2142bccb7d439b2afaa77a357ca36ccf7715b21973adbb47b3e921b223
+
+Idaho Admin. Code r. 16.03.04.218 - PERSONS DISQUALIFIED AS FOOD STAMP HOUSEHOLD MEMBERS
+
+Persons disqualified as Food Stamp household members must not participate in the Food Stamp program. Disqualified household members include, but are not limited to, sanctioned individuals, fleeing felons, and ineligible non-citizens. Treatment of disqualified household members is described under 7 CFR 273.11(c).
+
+Notes
+
+Idaho Admin. Code r. 16.03.04.218
+
+Effective July 1, 2024

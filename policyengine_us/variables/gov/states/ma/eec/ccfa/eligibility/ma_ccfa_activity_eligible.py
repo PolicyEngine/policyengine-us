@@ -15,7 +15,7 @@ class ma_ccfa_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ma.eec.ccfa.activity_requirements
         person = spm_unit.members
-        parent = person("ma_ccfa_is_parent", period.this_year)
+        parent = person("ma_ccfa_is_parent_in_month", period)
         hours = person("weekly_hours_worked_before_lsr", period.this_year)
         student = person("is_full_time_student", period.this_year)
         disabled = person("is_disabled", period.this_year)

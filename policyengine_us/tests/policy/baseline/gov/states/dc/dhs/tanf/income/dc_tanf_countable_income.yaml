@@ -27,3 +27,256 @@
     dc_tanf_childcare_deduction: 1_000
   output:
     dc_tanf_countable_income: 0
+
+- name: TANF excludes an unrelated 18-year-old who is outside both assistance units
+  period: 2026-01
+  input: &tanf_input
+    people: &tanf_people
+      parent: {age: 40}
+      younger: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      older: &older
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        is_full_time_student: false
+        interest_income: 1_200
+    spm_units: {unit: {members: [parent, younger, older]}}
+    tax_units: {unit: {members: [parent, younger, older]}}
+    households: {unit: {members: [parent, younger, older], state_code: DC}}
+  output:
+    dc_tanf_demographic_eligible_person: [false, true, false]
+    dc_gac_eligible_child: [false, false, false]
+    # The older person's $1,200 / 12 = $100 belongs outside the unit.
+    dc_tanf_countable_income: 0
+
+- name: TANF excludes an older sibling who fails the student age rule
+  period: 2026-01
+  input:
+    <<: *tanf_input
+    people:
+      <<: *tanf_people
+      older: {<<: *older, is_related_to_head_or_spouse: true}
+  output:
+    dc_tanf_demographic_eligible_person: [false, true, false]
+    # The older sibling contributes $0 of their $100 monthly interest.
+    dc_tanf_countable_income: 0
+
+- name: TANF counts the interest of a sibling who meets the student age rule
+  period: 2026-01
+  input:
+    <<: *tanf_input
+    people:
+      <<: *tanf_people
+      older: {<<: *older, is_related_to_head_or_spouse: true, is_full_time_student: true}
+  output:
+    dc_tanf_demographic_eligible_person: [false, true, true]
+    # The sibling belongs to the unit, so $1,200 / 12 = $100 counts.
+    dc_tanf_countable_income: 100
+
+- name: TANF excludes wages of a dependent who fails the student age rule
+  period: 2026-01
+  input:
+    <<: *tanf_input
+    people:
+      <<: *tanf_people
+      parent: {age: 40, employment_income: 12_000}
+      older: {<<: *older, employment_income: 12_000}
+  output:
+    # The parent counts $12,000 / 12 - $160 = $840. The older person's wages and interest count for $0.
+    dc_tanf_countable_income: 840
+
+- name: TANF still counts income of the co-resident 18-year-old parent
+  period: 2026-01
+  input:
+    <<: *tanf_input
+    people:
+      parent: {age: 40}
+      younger: {age: 1, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      older: {<<: *older, is_parent: true, is_related_to_head_or_spouse: true}
+  output:
+    # The parent is in the unit through their child, so $1,200 / 12 = $100 counts.
+    dc_tanf_countable_income: 100
+
+- name: Excluded dependent child support cannot offset TANF member income
+  period: 2026-01
+  input:
+    <<: *tanf_input
+    people:
+      <<: *tanf_people
+      parent: {age: 40, interest_income: 1_200}
+      older: {<<: *older, interest_income: 0, child_support_received: 6_000}
+  output:
+    # Exclude $6,000 / 12 = $500 and its disregard. The parent's $1,200 / 12 = $100 remains.
+    dc_tanf_countable_income: 100
+
+- name: A younger child's entered age leaves the sibling's annual age of 18 intact
+  period: 2026-01
+  input:
+    <<: *tanf_input
+    people:
+      <<: *tanf_people
+      younger: {age: 10, monthly_age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      older: {<<: *older, is_related_to_head_or_spouse: true}
+  output:
+    # The excluded sibling's $1,200 / 12 = $100 contributes $0.
+    dc_tanf_countable_income: 0
+
+- name: A child identifies the 18-year-old parent by person ID
+  period: 2026-01
+  input:
+    <<: *tanf_input
+    people:
+      parent: {age: 40, person_id: 1}
+      younger: {age: 1, person_id: 2, parent_1_id: 3, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      older: {<<: *older, person_id: 3, is_related_to_head_or_spouse: true}
+  output:
+    # The parent's interest remains in the unit, $1,200 / 12 = $100.
+    dc_tanf_countable_income: 100
+
+- name: An SSI recipient outside the unit contributes neither wages nor interest
+  period: 2026-01
+  input:
+    <<: *tanf_input
+    people:
+      <<: *tanf_people
+      older: {<<: *older, age: 19, is_related_to_head_or_spouse: true, ssi: 1_200, employment_income: 12_000}
+  output:
+    # Exclude both $12,000 / 12 - $160 = $840 and $1,200 / 12 = $100.
+    dc_tanf_countable_income: 0
+
+- name: Only the younger child's support uses the 2024 disregard
+  period: 2024-01
+  input:
+    <<: *tanf_input
+    people:
+      <<: *tanf_people
+      parent: {age: 40, child_support_received: 3_600}
+      older: {<<: *older, is_related_to_head_or_spouse: true, child_support_received: 6_000}
+  output:
+    # Exclude the sibling's $500 support and $100 interest. $3,600 / 12 - $150 = $150.
+    dc_tanf_countable_income: 150
+
+- name: TANF keeps a sibling of 18 in secondary school without a full-time entry in the unit
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 40}
+      younger: {age: 10, is_tax_unit_dependent: true, is_related_to_head_or_spouse: true}
+      older:
+        age: 18
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: true
+        is_in_secondary_school: true
+        interest_income: 1_200
+    spm_units: {unit: {members: [parent, younger, older]}}
+    tax_units: {unit: {members: [parent, younger, older]}}
+    households: {unit: {members: [parent, younger, older], state_code: DC}}
+  output:
+    dc_tanf_demographic_eligible_person: [false, true, true]
+    # The sibling belongs to the unit, so $1,200 / 12 = $100 counts.
+    dc_tanf_countable_income: 100
+
+- name: GAC wages and workers' compensation do not change TANF countable income
+  period: 2026-01
+  input:
+    people:
+      caretaker:
+        age: 40
+        pension_income: 1_200
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        is_in_secondary_school: true
+        employment_income: 3_600
+        monthly_hours_worked: 160
+        workers_compensation: 1_200
+    spm_units:
+      unit:
+        members: [caretaker, child]
+    tax_units:
+      unit:
+        members: [caretaker, child]
+    households:
+      household:
+        members: [caretaker, child]
+        state_code: DC
+  output:
+    # The GAC child's wages and compensation are outside the TANF unit.
+    # The caretaker's pension is $1,200 / 12 = $100.
+    dc_tanf_countable_income: 100
+
+- name: Dependent care does not offset a TANF member's pension
+  period: 2026-01
+  input:
+    state_code: DC
+    pension_income: 1_200
+    dc_tanf_childcare_deduction: 100
+  output:
+    # max($0 earnings - $100 dependent care, $0) + $1,200 / 12 = $100.
+    dc_tanf_countable_income: 100
+
+- name: Only the TANF member's earnings cover care in a mixed household
+  period: 2026-01
+  input:
+    people:
+      adult:
+        age: 40
+        dc_tanf_earned_income_after_disregard_person: 100
+      related:
+        age: 5
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: true
+      unrelated:
+        age: 17
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: false
+        dc_tanf_earned_income_after_disregard_person: 50
+    spm_units:
+      unit:
+        members: [adult, related, unrelated]
+        dc_tanf_childcare_deduction: 80
+    tax_units:
+      unit:
+        members: [adult, related, unrelated]
+    households:
+      home:
+        members: [adult, related, unrelated]
+        state_code: DC
+  output:
+    # The $50 is already excluded. $100 - $80 leaves $20.
+    dc_tanf_countable_earned_income: 100
+    dc_tanf_countable_income: 20
+
+- name: Care costs stop at earnings and leave the pension intact
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40}
+      b: {age: 40}
+      c: {age: 40}
+    spm_units:
+      below:
+        members: [a]
+        dc_tanf_countable_earned_income: 100
+        dc_tanf_countable_unearned_income: 50
+        dc_tanf_childcare_deduction: 99.99
+      at_limit:
+        members: [b]
+        dc_tanf_countable_earned_income: 100
+        dc_tanf_countable_unearned_income: 50
+        dc_tanf_childcare_deduction: 100
+      above:
+        members: [c]
+        dc_tanf_countable_earned_income: 100
+        dc_tanf_countable_unearned_income: 50
+        dc_tanf_childcare_deduction: 100.01
+    households:
+      below: {members: [a], state_code: DC}
+      at_limit: {members: [b], state_code: DC}
+      above: {members: [c], state_code: DC}
+  output:
+    # $50 + max($100 - care, $0).
+    dc_tanf_countable_income: [50.01, 50, 50]

@@ -1,0 +1,77 @@
+# Maine TANF Unearned Income Per Person Tests
+# Source: 10-144 C.M.R. Chapter 331, Chapter IV, Sections D(7) and E(4)
+
+- name: Case 1, a loss stops at zero for each person.
+  period: 2025-01
+  input:
+    people:
+      parent: {age: 30, social_security: 3_600}  # $300/month
+      other_parent: {age: 32, rental_income: -4_800}  # -$400/month
+      # $200/month of Social Security less a $50/month loss
+      child: {age: 8, social_security: 2_400, rental_income: -600}
+      # Child support is counted separately.
+      grandparent: {age: 60, rental_income: -1_200, child_support_received: 2_400}
+      # Neither parent lives here, so no adult can allocate income for this child.
+      person_on_ssi:
+        age: 5
+        social_security: 1_200
+        receives_ssi: true
+        parent_1_id: 101
+        parent_2_id: 102
+    spm_units:
+      spm_unit:
+        members: [parent, other_parent, child, grandparent, person_on_ssi]
+    households:
+      household:
+        members: [parent, other_parent, child, grandparent, person_on_ssi]
+        state_code: ME
+  output:
+    me_tanf_unearned_income_person: [300, 0, 150, 0, 0]
+    # $300 + $150 + $200 of child support - $50 = $600
+    me_tanf_countable_unearned_income: 600
+
+- name: Case 2, an excluded gift reduces nobody else's income.
+  period: 2026-01
+  input:
+    people:
+      # A gift of $100 is within the $150 limit. The loss is $200/month.
+      parent: {age: 30, rental_income: -2_400, me_tanf_cash_gifts: {2026-01: 100}}
+      child: {age: 8, survivor_benefits: 3_600}  # $300/month
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: ME
+  output:
+    me_tanf_unearned_income_person: [0, 300]
+    me_tanf_countable_unearned_income: 300
+    # Rule 125A, PDF page 2, adult included, size 2: min($686, $786 - $300) = $486
+    me_tanf: 486
+
+- name: Case 3, an excluded gift isn't set aside for a child on SSI.
+  period: 2026
+  input:
+    people:
+      # $100/month and a gift of $200, of which $50 counts.
+      parent: {age: 30, is_tax_unit_head_or_spouse: true, social_security: 1_200, me_tanf_cash_gifts: {2026-10: 200}}
+      child_on_ssi: {age: 8, is_tax_unit_head_or_spouse: false, ssi: {2026-10: 600}}
+      # $300/month
+      younger_child: {age: 5, is_tax_unit_head_or_spouse: false, social_security: 3_600}
+    spm_units:
+      spm_unit:
+        members: [parent, child_on_ssi, younger_child]
+        spm_unit_cash_assets: 0
+    households:
+      household:
+        members: [parent, child_on_ssi, younger_child]
+        state_code: ME
+  output:
+    me_tanf_unearned_income_person: {2026-10: [150, 0, 300]}
+    # The parent sets aside all $150, below the need of $303 for one child.
+    me_tanf_dependent_allocation: {2026-10: 150}
+    me_tanf_countable_unearned_income: {2026-10: 300}
+    # Rule 127A, PDF page 4, adult included, size 2: min($705, $805 - $300) = $505
+    me_tanf: {2026-10: 505}

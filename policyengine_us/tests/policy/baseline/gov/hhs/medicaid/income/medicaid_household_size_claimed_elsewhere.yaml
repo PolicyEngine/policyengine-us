@@ -1,0 +1,247 @@
+# Ohio expansion, 2026: ceil(15,960 x 1.38 / 12) x 12 = 22,032.
+# With two people, ceil(21,640 x 1.38 / 12) x 12 = 29,868.
+# Under 42 CFR 435.603(f)(1)-(3), only the child counts both residents.
+- name: Ohio mother one cent below the one-person limit.
+  period: 2026
+  input: &oh
+    people: &pair
+      mother: &mother {age: 35, employment_income: 22031.99, own_children_in_household: 1}
+      child: &child {age: 8, claimed_as_dependent_on_another_return: true}
+    marital_units: &single
+      mother: {members: [mother]}
+      child: {members: [child]}
+    tax_units:
+      unit: &both {members: [mother, child]}
+    families:
+      family: *both
+    spm_units:
+      unit: *both
+    households:
+      home: &home {<<: *both, state_code: OH}
+  output: &covered
+    medicaid_household_size: [1, 2]
+    is_medicaid_eligible: [true, true]
+
+- name: Ohio mother at the inclusive one-person limit.
+  period: 2026
+  input:
+    <<: *oh
+    people:
+      <<: *pair
+      mother: {<<: *mother, employment_income: 22032}
+  output: *covered
+
+- name: Ohio mother one cent above the one-person limit.
+  period: 2026
+  input:
+    <<: *oh
+    people:
+      <<: *pair
+      mother: {<<: *mother, employment_income: 22032.01}
+  output: &child_only
+    medicaid_household_size: [1, 2]
+    is_medicaid_eligible: [false, true]
+
+- name: Ohio mother at $25,000 between the one- and two-person limits.
+  period: 2026
+  input:
+    <<: *oh
+    people: &oh_people
+      <<: *pair
+      mother: &worker {<<: *mother, employment_income: 25000}
+  output: *child_only
+
+- name: The non-custodial parent exception alone establishes the outside claim.
+  period: 2026
+  input:
+    <<: *oh
+    people:
+      mother: *worker
+      child: {age: 8, medicaid_tax_dependent_exception_non_custodial_parent: true}
+  output: *child_only
+
+- name: Only the father in the other home claims the child.
+  # Father plus child = 2. Child shares the known claimant's $30,000.
+  period: 2026
+  input: &homes
+    people: &parents
+      mother: {<<: *worker, person_id: 1}
+      child: &linked {<<: *child, parent_1_id: 1, parent_2_id: 2, medicaid_claiming_tax_unit_id: 20}
+      father: {age: 36, person_id: 2, employment_income: 30000}
+    marital_units:
+      <<: *single
+      father: &alone {members: [father]}
+    tax_units:
+      resident: {<<: *both, tax_unit_id: 10}
+      other: {<<: *alone, tax_unit_id: 20}
+    families:
+      first: *both
+      second: *alone
+    spm_units:
+      first: *both
+      second: *alone
+    households:
+      first: *home
+      second: {<<: *alone, state_code: OH}
+  output:
+    medicaid_household_size: [1, 2, 2]
+    medicaid_household_income: [25000, 30000, 30000]
+
+- name: The mother's own unit as claimant overrides the outside flag.
+  # Mother plus child = 2, father alone = 1.
+  period: 2026
+  input:
+    <<: *homes
+    people:
+      <<: *parents
+      child: {<<: *linked, medicaid_claiming_tax_unit_id: 10}
+  output:
+    medicaid_household_size: [2, 2, 1]
+    medicaid_household_income: [25000, 25000, 30000]
+
+- name: A claimed teen's filing wages stay outside the resident return.
+  # Mother and sibling count $25,000. Teen counts $25,000 + $18,000.
+  period: 2026
+  input: &teens
+    people: &siblings
+      mother: {<<: *worker, person_id: 1, own_children_in_household: 2}
+      teen: {age: 17, parent_1_id: 1, claimed_as_dependent_on_another_return: true, employment_income: 18000}
+      sibling: {age: 9, parent_1_id: 1}
+    marital_units:
+      mother: {members: [mother]}
+      teen: {members: [teen]}
+      sibling: {members: [sibling]}
+    tax_units:
+      unit: &three {members: [mother, teen, sibling]}
+    families:
+      family: *three
+    spm_units:
+      unit: *three
+    households:
+      home: {<<: *three, state_code: OH}
+  output:
+    medicaid_household_size: [2, 3, 2]
+    medicaid_household_income: [25000, 43000, 25000]
+
+- name: Only the teen counts her expected child.
+  # Teen counts three residents plus one expected child under (b).
+  period: 2026
+  input:
+    <<: *teens
+    people:
+      <<: *siblings
+      teen: {age: 17, parent_1_id: 1, claimed_as_dependent_on_another_return: true, current_pregnancies: 1}
+  output:
+    medicaid_household_pregnancies: [0, 1, 0]
+    medicaid_household_size: [2, 4, 2]
+
+- name: Two unmarried parents at home each claim one child.
+  # Each filer counts one child. Both children count both parents and each other.
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, employment_income: 25000}
+      father: {age: 36, person_id: 2, employment_income: 30000}
+      younger: {age: 5, parent_1_id: 1, parent_2_id: 2, medicaid_claiming_tax_unit_id: 20}
+      older: {age: 9, parent_1_id: 1, parent_2_id: 2}
+    marital_units:
+      mother: {members: [mother]}
+      father: *alone
+      younger: {members: [younger]}
+      older: {members: [older]}
+    tax_units:
+      resident: {members: [mother, younger, older], tax_unit_id: 10}
+      other: {<<: *alone, tax_unit_id: 20}
+    families:
+      family: &four {members: [mother, father, younger, older]}
+    spm_units:
+      unit: *four
+    households:
+      home: {<<: *four, state_code: OH}
+  output:
+    medicaid_household_size: [2, 2, 4, 4]
+    medicaid_household_income: [25000, 30000, 55000, 55000]
+
+- name: Married adult dependents on one return stay together.
+  # Under (f)(4), retain both spouses with the filer, 1 + 2 = 3.
+  period: 2026
+  input:
+    families:
+      family: &adults {members: [mother, in_law, adult_child]}
+    tax_units:
+      unit: *adults
+    spm_units:
+      unit: *adults
+    households:
+      home: {<<: *adults, state_code: OH}
+    people:
+      mother: {age: 49, person_id: 1, employment_income: 50000, tax_unit_role_input: HEAD}
+      in_law: {age: 20, tax_unit_role_input: DEPENDENT, claimed_as_dependent_on_another_return: true}
+      adult_child: {age: 21, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      mother: {members: [mother]}
+      couple: {members: [in_law, adult_child]}
+  output:
+    medicaid_household_size: [3, 2, 3]
+
+- name: An outside claim leaves the unrelated Ohio pair at the two-person limit schedule.
+  # Both earn $25,000, between the two limits. Only the first mother loses eligibility.
+  period: 2026
+  input:
+    people:
+      <<: *oh_people
+      neighbor: *worker
+      other_child: {age: 8}
+    marital_units:
+      <<: *single
+      neighbor: {members: [neighbor]}
+      other_child: {members: [other_child]}
+    tax_units:
+      first: *both
+      second: &neighbors {members: [neighbor, other_child]}
+    families:
+      first: *both
+      second: *neighbors
+    spm_units:
+      first: *both
+      second: *neighbors
+    households:
+      first: *home
+      second: {<<: *neighbors, state_code: OH}
+  output:
+    medicaid_household_size: [1, 2, 2, 2]
+    is_medicaid_eligible: [false, true, true, true]
+
+- name: Stored false flags and zero claimant ids preserve the $25,000 result.
+  period: 2026
+  input:
+    <<: *oh
+    people:
+      mother: {<<: *worker, claimed_as_dependent_on_another_return: false, medicaid_claiming_tax_unit_id: 0, medicaid_tax_dependent_exception_non_custodial_parent: false}
+      child: {<<: *child, medicaid_claiming_tax_unit_id: 0, medicaid_tax_dependent_exception_non_custodial_parent: false}
+  output: *child_only
+
+- name: Joint filers and two children keep both wages.
+  # Four members share $25,000 + $30,000 = $55,000.
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, employment_income: 25000}
+      father: {age: 36, employment_income: 30000}
+      younger: {age: 5}
+      older: {age: 9}
+    marital_units:
+      couple: {members: [mother, father]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+    tax_units:
+      joint: *four
+    families:
+      family: *four
+    spm_units:
+      unit: *four
+    households:
+      home: {<<: *four, state_code: OH}
+  output:
+    medicaid_household_size: [4, 4, 4, 4]
+    medicaid_household_income: [55000, 55000, 55000, 55000]
