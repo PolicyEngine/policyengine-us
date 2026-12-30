@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     is_parent_of_child_in_spm_unit,
+    possible_parent,
 )
 
 
@@ -9,13 +10,17 @@ def counts_earnings(person, period):
     # who is under the age of eighteen who is not the parent of a
     # child for whom assistance is requested" are excluded from
     # countable income. Parent IDs and own child counts say who the
-    # parent is. A tax role stands in for them on the return that
+    # parent is. An own child whom no ID names may be a child in care
+    # with a blank parent ID. A tax role stands in on the return that
     # claims the child, or where nobody is known as the parent.
     # `age` is YEAR-defined; use period.this_year to read the annual
     # value rather than age/12 in a monthly formula.
     year = period.this_year
     child = person("ct_c4k_eligible_child", period)
-    is_parent = is_parent_of_child_in_spm_unit(person, year, child)
+    blank_id = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    is_parent = is_parent_of_child_in_spm_unit(person, year, child) | (
+        possible_parent(person, year) & person.spm_unit.any(child & blank_id)
+    )
     is_filer = person("is_tax_unit_head_or_spouse", year) & (
         person.tax_unit.any(child) | ~person.spm_unit.any(is_parent)
     )

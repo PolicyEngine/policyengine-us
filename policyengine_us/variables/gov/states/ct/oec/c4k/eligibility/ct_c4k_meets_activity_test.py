@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.oec.c4k.ct_c4k_countable_income import (
+    counts_earnings,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
@@ -21,7 +24,10 @@ class ct_c4k_meets_activity_test(Variable):
             person, period.this_year
         )
         parent = is_parent_of_child_in_spm_unit(person, period.this_year, child)
-        applicant = person("ct_c4k_member", period) & (
+        # Care is granted "to allow parents to participate" in work
+        # (17b-749-04(e)(2)). The work of a family member under 18 who isn't a
+        # parent doesn't count, just as their earnings don't.
+        applicant = counts_earnings(person, period) & (
             person("is_tax_unit_head_or_spouse", period.this_year) | parent
         )
         # A loss in one business does not cancel work in another.

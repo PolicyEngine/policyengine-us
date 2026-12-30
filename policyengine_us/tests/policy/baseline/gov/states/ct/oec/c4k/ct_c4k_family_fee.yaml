@@ -3054,3 +3054,68 @@
     ct_c4k_countable_income: {"2024-01": [800, 1_300]}
     # $800 × 2% × 12 = $192 and $1,300 × 2% × 12 = $312.
     ct_c4k_family_fee: [192, 312]
+
+# An own child whom no parent ID names may be a child in care with a blank ID.
+- name: A father of seventeen files alone and the child in care names the mother
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother_a: {age: 19, person_id: 101, is_tax_unit_head: true, employment_income: 24_000}
+      child_a: {age: 1, is_tax_unit_dependent: true, parent_1_id: 101}
+      father_a: {age: 17, is_tax_unit_head: true, own_children_in_household: 1, employment_income: 6_000}
+      # The mother's ID stands in the second place.
+      mother_b: {age: 19, person_id: 201, is_tax_unit_head: true, employment_income: 24_000}
+      child_b: {age: 1, is_tax_unit_dependent: true, parent_2_id: 201}
+      father_b: {age: 17, is_tax_unit_head: true, own_children_in_household: 1, employment_income: 6_000}
+      # The child names two parents, and the second lives elsewhere.
+      mother_c: {age: 19, person_id: 301, is_tax_unit_head: true, employment_income: 24_000}
+      child_c: {age: 1, is_tax_unit_dependent: true, parent_1_id: 301, parent_2_id: 999}
+      other_c: {age: 17, is_tax_unit_head: true, own_children_in_household: 1, employment_income: 6_000}
+      # The person of 17 enters no child.
+      mother_d: {age: 19, person_id: 401, is_tax_unit_head: true, employment_income: 24_000}
+      child_d: {age: 1, is_tax_unit_dependent: true, parent_1_id: 401}
+      other_d: {age: 17, is_tax_unit_head: true, employment_income: 6_000}
+      # On either side of the income limit.
+      mother_e: {age: 19, person_id: 501, is_tax_unit_head: true, employment_income: 70_800}
+      child_e: {age: 1, is_tax_unit_dependent: true, parent_1_id: 501}
+      father_e: {age: 17, is_tax_unit_head: true, own_children_in_household: 1, employment_income: 6_000}
+      mother_f: {age: 19, person_id: 601, is_tax_unit_head: true, employment_income: 73_200}
+      child_f: {age: 1, is_tax_unit_dependent: true, parent_1_id: 601}
+      father_f: {age: 17, is_tax_unit_head: true, own_children_in_household: 1, employment_income: 6_000}
+    tax_units:
+      a: {members: [mother_a, child_a]}
+      a_alone: {members: [father_a]}
+      b: {members: [mother_b, child_b]}
+      b_alone: {members: [father_b]}
+      c: {members: [mother_c, child_c]}
+      c_alone: {members: [other_c]}
+      d: {members: [mother_d, child_d]}
+      d_alone: {members: [other_d]}
+      e: {members: [mother_e, child_e]}
+      e_alone: {members: [father_e]}
+      f: {members: [mother_f, child_f]}
+      f_alone: {members: [father_f]}
+    spm_units:
+      a: {members: [mother_a, child_a, father_a]}
+      b: {members: [mother_b, child_b, father_b]}
+      c: {members: [mother_c, child_c, other_c]}
+      d: {members: [mother_d, child_d, other_d]}
+      e: {members: [mother_e, child_e, father_e]}
+      f: {members: [mother_f, child_f, father_f]}
+    households:
+      a: {members: [mother_a, child_a, father_a], state_code: CT}
+      b: {members: [mother_b, child_b, father_b], state_code: CT}
+      c: {members: [mother_c, child_c, other_c], state_code: CT}
+      d: {members: [mother_d, child_d, other_d], state_code: CT}
+      e: {members: [mother_e, child_e, father_e], state_code: CT}
+      f: {members: [mother_f, child_f, father_f], state_code: CT}
+  output:
+    # ($24,000 + $6,000) / 12 in a and b, $24,000 / 12 in c and d,
+    # ($70,800 + $6,000) / 12 in e and ($73,200 + $6,000) / 12 in f.
+    ct_c4k_countable_income: {"2026-01": [2_500, 2_500, 2_000, 2_000, 6_400, 6_600]}
+    # The limit is 60% of the median for three, $6,429.80 a month.
+    ct_c4k_income_eligible: {"2026-01": [true, true, true, true, true, false]}
+    # 3% × $2,500 × 12 = $900. No fee below 20% of the median, $2,143.27.
+    # 5% × $6,400 × 12 = $3,840 and, above 60%, 7% × $6,600 × 12 = $5,544.
+    ct_c4k_family_fee: [900, 900, 0, 0, 3_840, 5_544]
