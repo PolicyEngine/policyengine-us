@@ -1,0 +1,387 @@
+# DFS §§507, 906(B)(1), 1101(F). Two people receive 6 x (847 + 882)
+# = 10,374 before income in 2026. Three receive 6 x (902 + 939) = 11,046.
+- name: September birthday with inferred school status, explicit school status and a parent link
+  period: 2026
+  input:
+    people:
+      parent: {age: 38, person_id: 1, employment_income_before_lsr: 12_456}
+      child: {age: 11, person_id: 2, parent_1_id: 1}
+      older:
+        age: 18
+        person_id: 3
+        monthly_age: &birthday {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 17, 2026-08: 17, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        employment_income_before_lsr: 6_000
+      adult: {age: 38, person_id: 4, employment_income_before_lsr: 12_456}
+      younger: {age: 11, person_id: 5, parent_1_id: 4}
+      student:
+        age: 18
+        person_id: 6
+        monthly_age: *birthday
+        employment_income_before_lsr: 6_000
+        is_in_secondary_school: true
+        is_full_time_student: true
+      linked_parent: {age: 38, person_id: 7, employment_income_before_lsr: 12_456}
+      linked_child: {age: 11, person_id: 8, parent_1_id: 7}
+      linked_pupil:
+        age: 18
+        person_id: 9
+        parent_1_id: 7
+        monthly_age: *birthday
+        employment_income_before_lsr: 6_000
+    tax_units:
+      a: {members: [parent, child]}
+      b: {members: [older]}
+      c: {members: [adult, younger]}
+      d: {members: [student]}
+      e: {members: [linked_parent, linked_child]}
+      f: {members: [linked_pupil]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [child]}
+      c: {members: [older]}
+      d: {members: [adult]}
+      e: {members: [younger]}
+      f: {members: [student]}
+      g: {members: [linked_parent]}
+      h: {members: [linked_child]}
+      i: {members: [linked_pupil]}
+    families:
+      a: {members: [parent, child, older]}
+      b: {members: [adult, younger, student]}
+      c: {members: [linked_parent, linked_child, linked_pupil]}
+    spm_units:
+      a: {members: [parent, child, older]}
+      b: {members: [adult, younger, student]}
+      c: {members: [linked_parent, linked_child, linked_pupil]}
+    households:
+      a: {members: [parent, child, older], state_code: WY}
+      b: {members: [adult, younger, student], state_code: WY}
+      c: {members: [linked_parent, linked_child, linked_pupil], state_code: WY}
+  output:
+    # Count 1,038 - 600 = 438 through August, then 1,538 - 600 = 938.
+    # 6 x 464 + 2 x 501 + 4 x 1 = 3,790.
+    wy_power: [3_790, 3_790, 3_790]
+
+- name: Parent and pupil share one allowance above, just above and at the limit
+  period: 2026
+  input:
+    people:
+      parent: &parent {age: 42, employment_income_before_lsr: 8_400}
+      pupil: &pupil {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 7_200}
+      low: {age: 42, employment_income_before_lsr: 3_600}
+      student: &student {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 6_000}
+      above: {age: 42, employment_income_before_lsr: 2_400}
+      teen: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 4_812}
+      at: {age: 42, employment_income_before_lsr: 2_400}
+      youth: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 4_800}
+      nonworker: {age: 42}
+      earner: *student
+    tax_units:
+      a: {members: [parent]}
+      b: {members: [pupil]}
+      c: {members: [low]}
+      d: {members: [student]}
+      e: {members: [above]}
+      f: {members: [teen]}
+      g: {members: [at]}
+      h: {members: [youth]}
+      i: {members: [nonworker]}
+      j: {members: [earner]}
+    spm_units:
+      b: {members: [parent, pupil]}
+      c: {members: [low, student]}
+      above: {members: [above, teen]}
+      at: {members: [at, youth]}
+      single: {members: [nonworker, earner]}
+    households:
+      b: {members: [parent, pupil], state_code: WY}
+      c: {members: [low, student], state_code: WY}
+      above: {members: [above, teen], state_code: WY}
+      at: {members: [at, youth], state_code: WY}
+      single: {members: [nonworker, earner], state_code: WY}
+  output:
+    # Subtract 12 x max(0, wages - 600) from 10,374.
+    # Monthly wages are 1,300, 800, 601, 600 and 500 respectively.
+    wy_power: [1_974, 7_974, 10_362, 10_374, 10_374]
+
+- name: Explicit links give the same shared allowance
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, person_id: 1, employment_income_before_lsr: 8_400}
+      pupil: {age: 18, person_id: 2, parent_1_id: 1, is_in_secondary_school: true, employment_income_before_lsr: 7_200}
+      adult: {age: 42, person_id: 3, employment_income_before_lsr: 3_600}
+      student: {age: 18, person_id: 4, parent_1_id: 3, is_in_secondary_school: true, employment_income_before_lsr: 6_000}
+    tax_units:
+      a: {members: [parent]}
+      b: {members: [pupil]}
+      c: {members: [adult]}
+      d: {members: [student]}
+    spm_units:
+      b: {members: [parent, pupil]}
+      c: {members: [adult, student]}
+    households:
+      b: {members: [parent, pupil], state_code: WY}
+      c: {members: [adult, student], state_code: WY}
+  output:
+    # 10,374 less 12 x (1,300 - 600) or 12 x (800 - 600).
+    wy_power: [1_974, 7_974]
+
+- name: A possible parent on the same return must be at least 13 years older
+  period: 2026
+  input:
+    people:
+      older: {age: 31, employment_income_before_lsr: 8_400}
+      pupil: *pupil
+      younger: {age: 30, employment_income_before_lsr: 8_400}
+      student: *pupil
+    tax_units:
+      a: {members: [older, pupil]}
+      b: {members: [younger, student]}
+    spm_units:
+      a: {members: [older, pupil]}
+      b: {members: [younger, student]}
+    households:
+      a: {members: [older, pupil], state_code: WY}
+      b: {members: [younger, student], state_code: WY}
+  output:
+    # At 13 years count 700 monthly. At 12 retain two deductions and count 100.
+    wy_power: [1_974, 9_174]
+
+- name: Only an unlinked child at least 13 years younger could be the pupil's child
+  period: 2026
+  input:
+    people:
+      adult: *parent
+      student: *pupil
+      six: {age: 6}
+      parent: *parent
+      pupil: *pupil
+      five: {age: 5}
+      linked: {age: 42, person_id: 1, employment_income_before_lsr: 8_400}
+      sibling: {age: 18, person_id: 2, is_in_secondary_school: true, employment_income_before_lsr: 7_200}
+      child: {age: 5, person_id: 3, parent_1_id: 1}
+    tax_units:
+      a: {members: [adult, six]}
+      b: {members: [student]}
+      c: {members: [parent, five]}
+      d: {members: [pupil]}
+      e: {members: [linked, child]}
+      f: {members: [sibling]}
+    spm_units:
+      a: {members: [adult, student, six]}
+      b: {members: [parent, pupil, five]}
+      c: {members: [linked, sibling, child]}
+    households:
+      a: {members: [adult, student, six], state_code: WY}
+      b: {members: [parent, pupil, five], state_code: WY}
+      c: {members: [linked, sibling, child], state_code: WY}
+  output:
+    # 11,046 less 12 x 700, except the ambiguous middle home retains 12 x 100.
+    wy_power: [2_646, 9_846, 2_646]
+
+- name: June 2015 shares the former allowance
+  period: 2015-06
+  input: &historical
+    people:
+      parent: {age: {2015: 42}, employment_income_before_lsr: {2015: 3_600}}
+      pupil: {age: {2015: 18}, is_in_secondary_school: {2015: true}, employment_income_before_lsr: {2015: 3_600}}
+    tax_units:
+      a: {members: [parent]}
+      b: {members: [pupil]}
+    spm_units:
+      home: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: {2015: WY}}
+  output:
+    # 597 - (300 + 300 - 200).
+    wy_power: 197
+
+- name: July 2015 covers both wages with one allowance
+  period: 2015-07
+  input: *historical
+  output:
+    # 613 - (300 + 300 - 600).
+    wy_power: 613
+
+- name: A pupil raising a baby retains an allowance with or without a link
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 12_000}
+      pupil: {age: 18, person_id: 2, is_in_secondary_school: true, employment_income_before_lsr: 7_200}
+      baby: {age: 1, person_id: 3, parent_1_id: 2}
+      worker: {age: 42, employment_income_before_lsr: 12_000}
+      student: *pupil
+      infant: {age: 1}
+    tax_units:
+      a: {members: [adult]}
+      b: {members: [pupil, baby]}
+      c: {members: [worker]}
+      d: {members: [student, infant]}
+    spm_units:
+      a: {members: [adult, pupil, baby]}
+      b: {members: [worker, student, infant]}
+    households:
+      a: {members: [adult, pupil, baby], state_code: WY}
+      b: {members: [worker, student, infant], state_code: WY}
+  output:
+    # 11,046 - 12 x (1,000 + 600 - 1,200).
+    wy_power: [6_246, 6_246]
+
+- name: Explicit worker eligibility controls for a pupil who is not a dependent
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 8_400, wy_power_individual_disregard_eligible: true}
+      pupil: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 7_200, wy_power_individual_disregard_eligible: true}
+    tax_units:
+      a: {members: [parent]}
+      b: {members: [pupil]}
+    spm_units:
+      home: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 x (1,300 - 1,200).
+    wy_power: 9_174
+
+- name: A parent receiving SSI is outside the unit
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, ssi: 2_400}
+      child: {age: 16}
+      pupil: *student
+    tax_units:
+      a: {members: [parent, child]}
+      b: {members: [pupil]}
+    spm_units:
+      home: {members: [parent, child, pupil]}
+    households:
+      home: {members: [parent, child, pupil], state_code: WY}
+  output:
+    # SSI puts the two remaining members on the lower shelter schedule.
+    # The allowance covers all 500 monthly, leaving 6 x (541 + 563).
+    wy_power: 6_624
+
+- name: Two unmarried adult workers retain their individual allowances
+  period: 2026
+  input:
+    people:
+      first: &first {age: 35, employment_income_before_lsr: 12_000}
+      second: &second {age: 32, employment_income_before_lsr: 6_000}
+      child: {age: 5}
+    tax_units:
+      a: {members: [first, child]}
+      b: {members: [second]}
+    spm_units:
+      workers: {members: [first, second, child]}
+    households:
+      workers: {members: [first, second, child], state_code: WY}
+  output:
+    # 11,046 - 12 x (1,000 - 600). The second worker deducts all 500.
+    wy_power: 6_246
+
+- name: A pupil before unrelated adult workers shares only the parent's allowance
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: *pupil
+      first: *first
+      second: *second
+      child: {age: 5}
+    tax_units:
+      a: {members: [parent]}
+      b: {members: [pupil]}
+      c: {members: [first, child]}
+      d: {members: [second]}
+    spm_units:
+      home: {members: [parent, pupil]}
+      workers: {members: [first, second, child]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+      workers: {members: [first, second, child], state_code: WY}
+  output:
+    # 10,374 - 12 x 700 and 11,046 - 12 x 400.
+    wy_power: [1_974, 6_246]
+
+- name: A pupil after unrelated adult workers gives the same grants in reverse
+  period: 2026
+  input:
+    people:
+      first: *first
+      second: *second
+      child: {age: 5}
+      parent: *parent
+      pupil: *pupil
+    tax_units:
+      a: {members: [first, child]}
+      b: {members: [second]}
+      c: {members: [parent]}
+      d: {members: [pupil]}
+    spm_units:
+      workers: {members: [first, second, child]}
+      home: {members: [parent, pupil]}
+    households:
+      workers: {members: [first, second, child], state_code: WY}
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 11,046 - 12 x 400 and 10,374 - 12 x 700.
+    wy_power: [6_246, 1_974]
+
+- name: Explicit zero IDs and child counts still mean no links
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 8_400, person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      pupil: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 7_200, person_id: 0, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+    tax_units:
+      a: {members: [parent]}
+      b: {members: [pupil]}
+    spm_units:
+      home: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 x (1,300 - 600).
+    wy_power: 1_974
+
+- name: An unmarried partner in school can be mistaken for a dependent pupil
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 8_400}
+      child: {age: 11, person_id: 2, parent_1_id: 1}
+      partner: {age: 18, person_id: 3, is_in_secondary_school: true, employment_income_before_lsr: 7_200}
+    tax_units:
+      a: {members: [adult, child]}
+      b: {members: [partner]}
+    spm_units:
+      home: {members: [adult, child, partner]}
+    households:
+      home: {members: [adult, child, partner], state_code: WY}
+  output:
+    # The inferred unit counts three people and 700 monthly, 11,046 - 8,400.
+    # This understates the lawful grant for a partner outside the unit.
+    wy_power: 2_646
+
+- name: Explicit membership excludes the unmarried partner and their wages
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 8_400, wy_power_unit_member: true}
+      child: {age: 11, person_id: 2, parent_1_id: 1, wy_power_unit_member: true}
+      partner: {age: 18, person_id: 3, is_in_secondary_school: true, employment_income_before_lsr: 7_200, wy_power_unit_member: false}
+    tax_units:
+      a: {members: [adult, child]}
+      b: {members: [partner]}
+    spm_units:
+      home: {members: [adult, child, partner]}
+    households:
+      home: {members: [adult, child, partner], state_code: WY}
+  output:
+    # Section 507 leaves two members and only the adult's 700 monthly.
+    # 10,374 - 12 x (700 - 600).
+    wy_power: 9_174
