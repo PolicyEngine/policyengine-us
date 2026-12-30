@@ -38,7 +38,8 @@ def income_limit(person, period, parameters, size):
 
 def family_budget(person, period, parameters):
     year = period.this_year
-    p = parameters(period).gov.states.ny.hhs.medicaid.medically_needy.income
+    ny = parameters(period).gov.states.ny.hhs.medicaid.medically_needy
+    p = ny.income
     medicaid = parameters(period).gov.hhs.medicaid.eligibility
     age = person("age_in_month", period)
     child = age < medicaid.categories.medically_needy.categories.child.age_limit.NY
@@ -50,14 +51,13 @@ def family_budget(person, period, parameters):
     spouse = np.full(person.count, -1, dtype=int)
     for member in household_member_indices(person):
         spouse = where((member >= 0) & is_spouse(member), member, spouse)
-    # MRG, Other Eligibility Requirements. Parental responsibility ends
-    # at 18 for certified blind or disabled applicants.
     certified = (
         person("is_blind", year)
         | person("meets_ssi_disability_criteria", year)
         | (person("social_security_disability", period) > 0)
     )
-    count_parents = child & ~pregnant & ~((age >= 18) & certified)
+    exclude_parents = certified & (age >= ny.parental_income_exclusion_age)
+    count_parents = child & ~pregnant & ~exclude_parents
     step = medicaid_step_parent_index(person, year, spouse=spouse)
     supported = person("ny_medicaid_excess_income_stepparent_provides_support", period)
     linked = has_parent_ids(person, year)
