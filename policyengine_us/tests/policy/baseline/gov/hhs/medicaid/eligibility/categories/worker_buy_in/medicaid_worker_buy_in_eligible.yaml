@@ -1878,3 +1878,41 @@
   output:
     medicaid_worker_buy_in_countable_income: {2026-09: [4457.5, 4457.5], 2026-10: [5447.5, 4457.5]}
     medicaid_worker_buy_in_eligible: {2026-09: [true, true], 2026-10: [false, true]}
+
+- name: Virginia starts on the later of the first full work month and the month following nonwork approval.
+  period: 2026
+  input:
+    people:
+      first_day:
+        age: 45
+        employment_income: 12000
+        meets_ssi_disability_criteria: true
+        va_medicaid_worker_nonwork_conditions_date: "2026-09-10"
+        va_medicaid_worker_job_start_date: "2026-10-01"
+        va_medicaid_worker_win_account: {2026-09: true, 2026-10: true, 2026-11: true}
+      mid_month:
+        age: 45
+        employment_income: 12000
+        meets_ssi_disability_criteria: true
+        va_medicaid_worker_nonwork_conditions_date: "2026-09-10"
+        va_medicaid_worker_job_start_date: "2026-10-15"
+        va_medicaid_worker_win_account: {2026-09: true, 2026-10: true, 2026-11: true}
+      already_working:
+        age: 45
+        employment_income: 12000
+        meets_ssi_disability_criteria: true
+        va_medicaid_worker_nonwork_conditions_date: "2026-10-01"
+        va_medicaid_worker_win_account: {2026-09: true, 2026-10: true, 2026-11: true}
+    households:
+      first: {members: [first_day], state_code: VA}
+      second: {members: [mid_month], state_code: VA}
+      third: {members: [already_working], state_code: VA}
+    tax_units:
+      first: {members: [first_day]}
+      second: {members: [mid_month]}
+      third: {members: [already_working]}
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-09: [false, false, false]
+      2026-10: [true, false, false]
+      2026-11: [true, true, true]

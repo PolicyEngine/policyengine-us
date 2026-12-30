@@ -13,11 +13,13 @@ class medicaid_worker_buy_in_working(Variable):
         "self-employment. "
         "In Minnesota report ongoing self-employment during a month "
         "without receipts. Wage employees need wages each month. "
+        "In Virginia report current work if a new job precedes the first paycheck. "
         "In Wisconsin include verified in-kind or contract employment, "
         "qualifying self-employment and Health and Employment Counseling. "
         "Enter false for a paycheck received after the job ends."
     )
     reference = (
+        "https://www.dmas.virginia.gov/media/4xfhxvvq/chapter-m03-covered-groups-requirements-10-1-26.pdf#page=107",
         "https://hcopub.dhs.state.mn.us/epm/2_3_5_1_3.htm",
         "https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.3.htm",
         "https://epm.azahcccs.gov/epmplus/Policy/Chapter_500_Non-Financial_Conditions_of_Eligibility/MA0510.htm",

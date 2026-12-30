@@ -3,6 +3,9 @@
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_is_married,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_relatives import (
     worker_relative_count,
 )
@@ -43,14 +46,27 @@ def student_disregard(person, period, parameters, earned, states):
         | ((states == "DE") & (age < policies.DE.minor_age))
         | ((states == "UT") & (age < policies.UT.minor_age))
     ) & person("is_full_time_student", period.this_year)
+    west_virginia = states == "WV"
+    if west_virginia.any():
+        # M-WIN §26.6.4.B uses the SSI monthly and annual student limits.
+        year = period.this_year
+        applies |= (
+            west_virginia
+            & (age < p.age_limit)
+            & ~_ssi_is_married(person, year)
+            & ~person("is_household_head", year)
+            & person("wv_medicaid_worker_student", period)
+        )
     if not applies.any():
         return 0
-    prior = sum(
-        np.clip(
-            person("medicaid_worker_buy_in_earnings", period.offset(-i)), 0, p.amount
-        )
-        for i in range(1, period.start.month)
-    )
+    prior = 0
+    for i in range(1, period.start.month):
+        month = period.offset(-i)
+        use = np.clip(person("medicaid_worker_buy_in_earnings", month), 0, p.amount)
+        if west_virginia.any():
+            studying = person("wv_medicaid_worker_student", month)
+            use = np.where(west_virginia & ~studying, 0, use)
+        prior = prior + use
     remaining = np.clip(p.cap - prior, 0, p.amount)
     return np.where(applies, np.minimum(earned, remaining), 0)
 
@@ -133,6 +149,28 @@ def michigan_ftw_unearned_income(person, period, unearned):
     return np.maximum(unearned - person("total_unemployment_compensation", period), 0)
 
 
+def kentucky_income(period, parameters, current, source, irregular):
+    """KY-25-0001 §B.2. Average actual receipts including zero months."""
+    if not irregular.any():
+        return current
+    p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.KY
+    months = p.irregular_income_months
+    receipts = sum(
+        np.maximum(source(period.offset(-i)), 0) for i in range(1, months + 1)
+    )
+    return np.where(irregular, receipts / months, current)
+
+
+def kentucky_unearned(person, period, parameters, other):
+    return kentucky_income(
+        period,
+        parameters,
+        other,
+        lambda month: person("medicaid_worker_buy_in_unearned_income", month),
+        person("ky_medicaid_worker_irregular_unearned_income", period),
+    )
+
+
 def countable(person, period, parameters):
     year = period.this_year
     state = person.household("state_code_str", year)
@@ -159,6 +197,16 @@ def countable(person, period, parameters):
             ia_other += np.where(included, other[member], 0)
         wages = np.where(state == "IA", ia_wages, wages)
         unearned = np.where(state == "IA", ia_other, unearned)
+    if (state == "KY").any():
+        # The employment check still uses this month's actual earnings.
+        wages = kentucky_income(
+            period,
+            parameters,
+            wages,
+            lambda month: person("medicaid_worker_buy_in_earnings", month),
+            person("ky_medicaid_worker_irregular_earnings", period),
+        )
+        unearned = kentucky_unearned(person, period, parameters, unearned)
     if (state == "UT").any():
         ut = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.UT
         minor = (state == "UT") & (person("monthly_age", period) < ut.minor_age)
@@ -262,7 +310,7 @@ def eligible(person, period, parameters):
     )
     improved = person("medicaid_worker_buy_in_medically_improved", period)
     working = np.where(
-        np.isin(states, ["AZ", "IN", "MN", "MT", "UT", "WI"]),
+        np.isin(states, ["AZ", "IN", "MN", "MT", "UT", "VA", "WI"]),
         person("medicaid_worker_buy_in_working", period),
         earned > 0,
     )
@@ -497,7 +545,13 @@ def eligible(person, period, parameters):
                     np.maximum(income - np.maximum(other - general, 0), 0)
                     <= p.ongoing_earned_dollars
                 )
-                test = np.where(ongoing, renewal, test) & person(
+                # M0320.400 G. No retroactive MEDICAID WORKS. A verified
+                # prospective start on day one can qualify that same month.
+                month_start = np.datetime64(period.start.date)
+                ready = person("va_medicaid_worker_nonwork_conditions_date", period)
+                job_start = person("va_medicaid_worker_job_start_date", period)
+                entry = test & (month_start > ready) & (month_start >= job_start)
+                test = np.where(ongoing, renewal, entry) & person(
                     "va_medicaid_worker_win_account", period
                 )
             qualifies = qualifies & test
@@ -615,7 +669,12 @@ def eligible(person, period, parameters):
             )
         if code in ("AR", "WV", "SD", "WY", "KY", "GA"):
             factor = p.unearned_ssi_rate if code in ("SD", "WY") else p.unearned_fbr
-            net = np.maximum(other - general, 0)
+            source = (
+                kentucky_unearned(person, period, parameters, other)
+                if code == "KY"
+                else other
+            )
+            net = np.maximum(source - general, 0)
             passes = (
                 (net < fbr * factor)
                 if "strict_unearned" in p and p.strict_unearned
