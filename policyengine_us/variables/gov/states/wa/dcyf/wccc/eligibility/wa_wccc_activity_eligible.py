@@ -11,20 +11,25 @@ class wa_wccc_activity_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     reference = (
+        "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0003",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0005",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0020",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0040",
+        "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0045",
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814",
     )
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
-        # Self-employment activity counts regardless of profitability, so any
-        # non-zero self-employment income qualifies (positive or a loss).
+        # Self-employment, including farming, counts regardless of profitability,
+        # so either a profit or a loss indicates work.
         employment_income = person("employment_income", period.this_year)
         self_employment_income = person("self_employment_income", period.this_year)
-        has_work_activity = (employment_income > 0) | (self_employment_income != 0)
+        farm_income = person("farm_operations_income", period.this_year)
+        has_work_activity = (
+            (employment_income > 0) | (self_employment_income != 0) | (farm_income != 0)
+        )
         is_student = person("is_full_time_student", period.this_year)
         # WAC 110-15-0040 and RCW 43.216.814(1) qualify K-12 attendance as an
         # approved activity for teen parents. WAC 110-15-0020(2)(b) waives the

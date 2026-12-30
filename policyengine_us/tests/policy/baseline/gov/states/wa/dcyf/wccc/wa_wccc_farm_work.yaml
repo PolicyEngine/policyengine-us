@@ -1,0 +1,197 @@
+- name: One parent earns wages and the other runs a farm
+  period: 2026
+  input: &farm
+    people: &four
+      worker: &worker {person_id: 1, age: 35, employment_income: 36_000}
+      farmer: &farmer {person_id: 2, age: 34, farm_operations_income: 900}
+      toddler: &toddler {person_id: 3, age: 2, parent_1_id: 1, parent_2_id: 2, wa_wccc_provider_type: CENTER}
+      older: &older {person_id: 4, age: 6, parent_1_id: 1, parent_2_id: 2}
+    spm_units:
+      family: &family {members: &members [worker, farmer, toddler, older], spm_unit_pre_subsidy_childcare_expenses: 7_200, spm_unit_assets: 0, snap: 0}
+    tax_units:
+      joint: &joint {members: *members}
+    marital_units: &married
+      couple: {members: [worker, farmer]}
+      toddler: {members: [toddler]}
+      older: {members: [older]}
+    households:
+      home: &king {members: *members, state_code: WA, county_str: KING_COUNTY_WA}
+  output:
+    wa_child_care_subsidies: 6_303  # $36,900 is 26.5% then 25.1% of SMI. 9 × (600 - 65) + 3 × (600 - 104).
+
+- name: Other self-employment qualifies on the same terms
+  period: 2026
+  input:
+    <<: *farm
+    people:
+      <<: *four
+      farmer: {person_id: 2, age: 34, self_employment_income: 900}
+  output:
+    wa_child_care_subsidies: 6_303  # Same $36,900 for four. 9 × 535 + 3 × 496.
+
+- name: No reported activity for the second parent
+  period: 2026
+  input:
+    <<: *farm
+    people:
+      <<: *four
+      farmer: &idle {person_id: 2, age: 34}
+  output:
+    wa_child_care_subsidies: 0  # Only one of two parents works.
+
+- name: Zero farm income gives no evidence of activity
+  period: 2026
+  input:
+    <<: *farm
+    people:
+      <<: *four
+      farmer: {<<: *idle, farm_operations_income: 0}
+  output:
+    wa_child_care_subsidies: 0  # Only one of two parents works.
+
+- name: A farm loss still shows work
+  period: 2026-06
+  input:
+    <<: *farm
+    people:
+      worker: {person_id: 1, age: {2026: 35}, employment_income: {2026: 36_000}}
+      farmer: {person_id: 2, age: {2026: 34}, farm_operations_income: {2026: -900}}
+      toddler: {<<: *toddler, age: {2026: 2}}
+      older: {<<: *older, age: {2026: 6}}
+    households:
+      home: {members: *members, state_code: {2026: WA}, county_str: {2026: KING_COUNTY_WA}}
+  output:
+    wa_wccc_activity_eligible: true  # Wages and a nonzero Schedule F loss qualify both parents.
+
+- name: Single parent with only farm income
+  period: 2026
+  input: &single
+    people: &two
+      mother: &mother {person_id: 9, age: 30, farm_operations_income: 33_000}
+      child: &child {person_id: 10, age: 2, parent_1_id: 9, wa_wccc_provider_type: CENTER}
+    spm_units:
+      pair: &pair {<<: *family, members: &both [mother, child]}
+    tax_units:
+      mother: &return {members: *both}
+    marital_units: &singles
+      mother: {members: [mother]}
+      child: {members: [child]}
+    households:
+      pair: &pair_home {<<: *king, members: *both}
+  output:
+    wa_child_care_subsidies: 6_303  # $33,000 for two. 9 × (600 - 65) + 3 × (600 - 104).
+
+- name: Single farmer above the income limit
+  period: 2026
+  input:
+    <<: *single
+    people:
+      <<: *two
+      mother: {<<: *mother, farm_operations_income: 60_000}
+  output:
+    wa_child_care_subsidies: 0  # $60,000 for two exceeds both income limits.
+
+- name: A grandmother outside the family cannot supply the mother's activity
+  period: 2026
+  input:
+    people:
+      mother: {person_id: 9, age: 30, parent_1_id: 3}
+      child: *child
+      grandmother: {person_id: 3, age: 55, farm_operations_income: 30_000}
+    spm_units:
+      family: {<<: *family, members: &three [mother, child, grandmother]}
+    tax_units:
+      mother: *return
+      grandmother: &separate {members: [grandmother]}
+    marital_units:
+      <<: *singles
+      grandmother: *separate
+    households:
+      home: {<<: *king, members: *three}
+  output:
+    wa_child_care_subsidies: 0  # The only parent in the WCCC family has no activity.
+
+- name: Farming qualified before the current WAC wording
+  period: 2019-06
+  input: &early
+    <<: *farm
+    people: &early_people
+      worker: {person_id: 1, age: {2019: 35}, employment_income: {2019: 36_000}}
+      farmer: {person_id: 2, age: {2019: 34}, farm_operations_income: {2019: 900}}
+      toddler: {<<: *toddler, age: {2019: 2}}
+      older: {<<: *older, age: {2019: 6}}
+    households:
+      home: {members: *members, state_code: {2019: WA}, county_str: {2019: KING_COUNTY_WA}}
+  output:
+    wa_wccc_activity_eligible: true  # Wages and $900 from farming give two working parents.
+
+- name: Two wage earners qualified in 2019
+  period: 2019-06
+  input:
+    <<: *early
+    people:
+      <<: *early_people
+      farmer: {person_id: 2, age: {2019: 34}, employment_income: {2019: 900}}
+  output:
+    wa_wccc_activity_eligible: true  # Both parents have positive wages.
+
+- name: Farm activity stays with each family
+  period: 2026
+  input:
+    people:
+      <<: *four
+      earner: &earner {<<: *worker, person_id: 5}
+      spouse: &spouse {<<: *idle, person_id: 6}
+      young: &young {<<: *toddler, person_id: 7, parent_1_id: 5, parent_2_id: 6}
+      sibling: &sibling {<<: *older, person_id: 8, parent_1_id: 5, parent_2_id: 6}
+      mother: *mother
+      child: *child
+    spm_units:
+      family: *family
+      inactive: &inactive {<<: *family, members: &others [earner, spouse, young, sibling]}
+      pair: *pair
+    tax_units:
+      joint: *joint
+      other: &other {members: *others}
+      mother: *return
+    marital_units: &unions
+      <<: [*married, *singles]
+      other: {members: [earner, spouse]}
+      young: {members: [young]}
+      sibling: {members: [sibling]}
+    households:
+      home: *king
+      other: &other_home {<<: *king, members: *others}
+      pair: *pair_home
+  output:
+    wa_child_care_subsidies: [6_303, 0, 6_303]  # Farmers get 9 × 535 + 3 × 496 each. The middle spouse has no activity.
+
+- name: Farm activity stays with each family in reverse order
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      child: *child
+      earner: *earner
+      spouse: *spouse
+      young: *young
+      sibling: *sibling
+      worker: *worker
+      farmer: *farmer
+      toddler: *toddler
+      older: *older
+    spm_units:
+      pair: *pair
+      inactive: *inactive
+      family: *family
+    tax_units:
+      mother: *return
+      other: *other
+      joint: *joint
+    marital_units: *unions
+    households:
+      pair: *pair_home
+      other: *other_home
+      home: *king
+  output:
+    wa_child_care_subsidies: [6_303, 0, 6_303]  # 9 × 535 + 3 × 496 for each farming family, zero for the inactive couple.
