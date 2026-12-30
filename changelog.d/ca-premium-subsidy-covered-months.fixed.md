@@ -1,0 +1,3 @@
+California now assigns $0 when families decline Marketplace coverage (`takes_up_aca_if_eligible: false`). Previously, a couple with two children earning $49,500 received $2,128.50 in 2027, a single adult earning $31,920 received $478.80 in 2027, and a single adult earning $23,475 received $983.60 in 2026.
+
+With six months of family Medicaid (`medicaid_transitional_coverage_months: 6`) and twelve priced months, the 2027 adult's assigned subsidy falls from $478.80 to $239.40, a parent with one child earning $40,000 goes from $601.44 to $300.72, and the 2026 adult goes from $983.60 to $491.80. The 2027 adult keeps $478.80 with full coverage.
