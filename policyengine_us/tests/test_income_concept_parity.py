@@ -513,6 +513,12 @@ RULED_READS = {
         "employment_income",
         "self_employment_income",
         "sstb_self_employment_income",
+        # These five come from the shared helper's input map. APA counts no capital gains.
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income_before_lsr",
+        "sstb_self_employment_income_before_lsr",
         "ssi",
         "ssi_if_takes_up",
     },
