@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
     person_schedule_d_gains,
 )
+from policyengine_us.variables.household.income.person.capital_gains._entered_cents import (
+    entered_amount,
+)
 
 
 class az_property_tax_credit_capital_gains(Variable):
@@ -47,18 +50,20 @@ class az_property_tax_credit_capital_gains(Variable):
         # Reg. 1.642(h)-1(a) transfers a terminating estate/trust's unused
         # capital loss as a carryover, so final Form 1041 K-1 box 11 code C and
         # D losses are in this addback.
-        carryover = max_(
-            0, person("total_long_term_capital_loss_carryover", period)
-        ) + max_(0, person("total_short_term_capital_loss_carryover", period))
+        long_term = entered_amount(
+            person("total_long_term_capital_loss_carryover", period)
+        )
+        short_term = entered_amount(
+            person("total_short_term_capital_loss_carryover", period)
+        )
+        carryover = max_(0, long_term) + max_(0, short_term)
+        distributions = entered_amount(person("non_sch_d_capital_gains", period))
         # person_schedule_d_gains reads short_term_capital_gains and
         # long_term_capital_gains where capital_gains is zero only because
         # another person entered it. The credit's schedules start and end at
-        # whole dollars, so line D is in whole cents, without the residue of
-        # single precision.
+        # whole dollars, so line D adds in double precision and is in whole
+        # cents.
         net_capital_gain = np.round(
-            person_schedule_d_gains(person, period)
-            + person("non_sch_d_capital_gains", period)
-            + carryover,
-            2,
+            person_schedule_d_gains(person, period) + distributions + carryover, 2
         )
         return max_(net_capital_gain, -p.capital_loss_limit)
