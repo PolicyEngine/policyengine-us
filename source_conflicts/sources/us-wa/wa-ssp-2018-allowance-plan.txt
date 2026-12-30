@@ -1,0 +1,26 @@
+Source: https://web.archive.org/web/20230331102934id_/https://www.hca.wa.gov/assets/program/17-0036-Personal-Needs-Allowance-Approval-Pkt-10-20-17.pdf#page=4
+Extracted selected lines with pdftotext -raw from PDF page 4.
+
+REVISION: CMS-PM-02-1 ATTACHMENT 2.6-A
+May 2002 Page 4a
+OMB No.: 0938-0673
+STATE PLAN UNDER TITLE XIX OF THE SOCIAL SECURITY ACT
+State WASHINGTON
+TN# 17-0036 Approval Date Effective Date: 01/01/18
+Supersedes
+TN# 08-025
+Citation Condition or Requirement
+1924 of the Act 2. The following monthly amounts for personal needs are deducted from total
+435.725 monthly income in the application of an institutionalized individual’s or
+435.733 couple's income to the cost of institutionalized care:
+435.832
+Personal Needs Allowance (PNA) of not less than $30 For Individuals and
+$60 For Couples For All Institutionalized Persons.
+a. Aged, blind, disabled:
+Individuals $57.28
+Couples $114.56
+Effective January 1, 2018, and each calendar year thereafter, the
+PNA described under a and b will be increased, subject to state
+legislative funding, by the percentage of the annual cost of living
+allowance adjustment under 215(i) of the Act, if there is such an
+adjustment that year.

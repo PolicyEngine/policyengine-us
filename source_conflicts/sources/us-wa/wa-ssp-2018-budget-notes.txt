@@ -1,0 +1,15 @@
+Source: https://fiscal.wa.gov/lbns/2018LBN.pdf#page=180
+Extracted selected lines with pdftotext -layout from PDF pages 180 and 181. Trimmed outer whitespace.
+
+Department of Social and Health Services                            C 299, L18, PV, Sec 207
+Economic Services Administration
+Dollars In Thousands
+NGF+Op+DMP         Other                Total
+5. Personal Needs Allowance Increase                                             58               0                    58
+
+5. Personal Needs Allowance Increase
+The Personal Needs Allowance (PNA) of State Supplemental Payment clients in institutional settings is increased to
+$70 per month effective January 1, 2019, pursuant to Substitute House Bill 2651 (personal needs allowance). The
+PNA for these clients will be adjusted annually in January, rather than in July, by the percentage cost-of-living
+adjustment for federal social security benefits. The PNA is the amount of a client's own income that he or she can
+keep to spend on personal items. (General Fund-State)

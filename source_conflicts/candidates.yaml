@@ -28599,6 +28599,21 @@ candidates:
   - kind: guidance
     citation: Washington DSHS final fiscal note for SHB 2651, section II.C.2, PDF page 3
     url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=3
+  - kind: plan
+    citation: Washington Medicaid State Plan Amendment 17-0036, attachment 2.6-A page 4a, effective January 1, 2018
+    url: https://web.archive.org/web/20230331102934id_/https://www.hca.wa.gov/assets/program/17-0036-Personal-Needs-Allowance-Approval-Pkt-10-20-17.pdf#page=4
+  - kind: statute
+    citation: Washington Laws of 2018 chapter 137, SHB 2651 section 1, approved March 21, 2018
+    url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/House/2651-S.SL.htm
+  - kind: statute
+    citation: Washington Laws of 2018 chapter 299, ESSB 6032 section 207(10) and (13), Economic Services Program
+    url: https://lawfilesext.leg.wa.gov/biennium/2017-18/Htm/Bills/Session%20Laws/Senate/6032-S.SL.htm
+  - kind: guidance
+    citation: 2018 Legislative Budget Notes, Economic Services Administration item 5, PDF pages 180 and 181
+    url: https://fiscal.wa.gov/lbns/2018LBN.pdf#page=180
+  - kind: worksheet
+    citation: Washington DSHS final fiscal note for SHB 2651, CY18 base and ESA institutional caseload, PDF page 5
+    url: https://fnspublic.ofm.wa.gov/FNSPublicSearch/GetPDF?packageID=53095#page=5
   readings:
     statute: SB 5118 conditions the allowance adjustment on funding. The Legislature funded adjustments for institutional SSP clients. The Apple Health chart gives $58.43 and the DSHS fiscal note identifies $28.43 as the SSP after subtracting $30 in federal SSI.
     other: The SSP rule in effect during 2018 gives $27.28. The 2019 amendment replaces that amount with $40. The 2018 ESA briefing book also prints $27.28.
@@ -28610,7 +28625,13 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/14163
   state: unreviewed
-  note: The model retains the published $27.28 SSP pending review. The statute requires a funded personal needs allowance adjustment but does not specify a separate SSP dollar amount. DSHS expressly linked the two amounts in WAC 388-478-0055(5) from 2021.
+  note: >-
+    The model retains the published $27.28 SSP pending review. The statute requires a funded personal needs allowance
+    adjustment but does not specify a separate SSP dollar amount. The approved Medicaid state plan dates the funded
+    adjustment to January 1, 2018. For the January 2019 increase to a $40 SSP, section 207(13) appropriated $58,000.
+    At the DSHS estimate of 841 institutional clients for six months, a $28.43 baseline implies $58,382.22 in added
+    costs, which rounds to the appropriation. A $27.28 baseline implies $64,185.12. This corroborates the budget
+    assumption without establishing actual 2018 payments. DSHS expressly linked the two amounts in WAC 388-478-0055(5) from 2021.
 - id: us-wa:ssp-institutional-allowance
   program: ssp
   years:
