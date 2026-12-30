@@ -18,3 +18,6 @@ class medicaid_child_buy_in_cost_share_remaining(Variable):
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-7900-cost-sharing",
     )
     default_value = -1
+
+    def formula(person, period, parameters):
+        return -1

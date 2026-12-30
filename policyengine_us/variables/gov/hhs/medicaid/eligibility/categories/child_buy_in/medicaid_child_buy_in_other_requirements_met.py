@@ -19,3 +19,6 @@ class medicaid_child_buy_in_other_requirements_met(Variable):
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-107",
     )
     default_value = True
+
+    def formula(person, period, parameters):
+        return True

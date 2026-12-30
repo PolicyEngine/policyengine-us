@@ -257,7 +257,7 @@ Several legacy variables and parameter files remain in the package for backward 
 
 ### Medicaid buy-ins for children with disabilities
 
-Starting in 2026, the model checks five [Family Opportunity Act](https://www.law.cornell.edu/uscode/text/42/1396a#cc) groups after existing Medicaid routes. A child needs an SSI disability finding but does not have to receive SSI, work or pass an SSI resource test. Enter the employer's share of an available family plan in `medicaid_child_buy_in_employer_share` and report enrollment in `medicaid_child_buy_in_insured`. The default assumes no employer offer. An offer covering at least half of premiums requires participation.
+Starting in 2026, the model checks five [Family Opportunity Act](https://www.law.cornell.edu/uscode/text/42/1396a#cc) groups after existing Medicaid routes. A child needs an SSI disability finding but does not have to receive SSI, work or pass an SSI resource test. Enter the employer's share of an available family plan in `medicaid_child_buy_in_employer_share` and report enrollment in `medicaid_child_buy_in_insured`. Report these facts in each applicable month. A missing month assumes no employer offer or private coverage. An offer covering at least half of premiums requires participation.
 
 | State | Monthly budget and premium |
 | --- | --- |

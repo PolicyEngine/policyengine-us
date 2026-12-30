@@ -15,3 +15,6 @@ class medicaid_child_buy_in_income_excluded(Variable):
         "https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=16",
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-6300-eligibility-income-budgeting",
     )
+
+    def formula(person, period, parameters):
+        return False

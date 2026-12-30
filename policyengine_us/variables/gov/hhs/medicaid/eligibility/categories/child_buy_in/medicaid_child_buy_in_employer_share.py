@@ -12,3 +12,6 @@ class medicaid_child_buy_in_employer_share(Variable):
         "available."
     )
     reference = "https://www.law.cornell.edu/uscode/text/42/1396a#cc"
+
+    def formula(person, period, parameters):
+        return 0

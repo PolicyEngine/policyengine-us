@@ -18,3 +18,6 @@ class medicaid_child_buy_in_premium_exempt(Variable):
         "https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=35",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-115",
     )
+
+    def formula(person, period, parameters):
+        return False

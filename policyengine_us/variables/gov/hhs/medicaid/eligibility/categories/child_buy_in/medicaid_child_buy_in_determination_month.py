@@ -16,3 +16,6 @@ class medicaid_child_buy_in_determination_month(Variable):
         "https://www.law.cornell.edu/regulations/louisiana/La-Admin-Code-tit-50-SS-III-2303",
         "https://fhb.hhs.texas.gov/handbooks/medicaid-elderly-people-disabilities-handbook/n-7300-premium-due-dates",
     )
+
+    def formula(person, period, parameters):
+        return 0

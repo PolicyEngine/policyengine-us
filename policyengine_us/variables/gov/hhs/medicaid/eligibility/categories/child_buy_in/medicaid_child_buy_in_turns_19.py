@@ -14,3 +14,6 @@ class medicaid_child_buy_in_turns_19(Variable):
         "https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=35",
         "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-107",
     )
+
+    def formula(person, period, parameters):
+        return False
