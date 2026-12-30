@@ -380,3 +380,38 @@
     medicaid_family_medically_needy_coverage_months: {2026: 1}
     medicaid_medically_needy_non_mec: {2026: true}
     is_aca_medicaid_mec_eligible: false
+
+- name: A reported zero prior pregnancy budget is direct only for the person who supplied it
+  period: 2026
+  input:
+    people:
+      reported:
+        age: {2025: 31, 2026: 32}
+        is_pregnant: {2025: true, 2026: false}
+        current_pregnancies: {2025: 1, 2026: 0}
+        medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+        medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+        medicaid_family_medically_needy_income: {2025-12: 0}
+        medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+      unknown:
+        age: {2025: 31, 2026: 32}
+        is_pregnant: {2025: true, 2026: false}
+        current_pregnancies: {2025: 1, 2026: 0}
+        medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+        medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+        medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    households:
+      first: {members: [reported], state_code: {2025: TN, 2026: TN}}
+      second: {members: [unknown], state_code: {2025: TN, 2026: TN}}
+    tax_units:
+      first: {members: [reported]}
+      second: {members: [unknown]}
+    families:
+      first: {members: [reported]}
+      second: {members: [unknown]}
+    marital_units:
+      first: {members: [reported]}
+      second: {members: [unknown]}
+  output:
+    medicaid_family_medically_needy_income_entered: {2025-12: [true, false]}
+    medicaid_medically_needy_non_mec: {2026: [false, true]}

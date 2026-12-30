@@ -138,7 +138,15 @@ def reported_budget(person, month, state):
         (~np.isin(state, ["TX", "NY"]), "medicaid_family_medically_needy_income"),
     ):
         if mask.any() and has_input_for_period(person.simulation, name, month):
-            reported = reported | (mask & person(f"{name}_entered", month))
+            # Flat situations supply the whole array directly. Only
+            # per-person situations have sparse input markers.
+            marker = f"{name}_entered"
+            supplied = (
+                person(marker, month)
+                if has_input_for_period(person.simulation, marker, month)
+                else True
+            )
+            reported = reported | (mask & supplied)
     return reported
 
 
