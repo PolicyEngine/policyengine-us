@@ -1,3 +1,0 @@
-Starting in tax year 2024, Idaho Form 39R counts only the medical part of the Form 7206 exclusion against health premiums and limits the overlap for a net Idaho total to the space left on Schedule A. This lowers 2025 tax by $53 for a single filer whose $4,000 subtotal is entirely long-term care and raises 2024 tax by $113.90 for a parent who previously deducted $2,000 twice.
-
-An undivided subtotal and a net Idaho total alone cannot show how much was claimed. Report `itemized_medical_expenses_long_term_care_premiums` and `other_medical_expenses`, less `tax_unit_dependent_paid_other_medical_expenses` for the bills, to limit the overlap. A filer's `health_insurance_premiums` can establish a smaller positive amount.
