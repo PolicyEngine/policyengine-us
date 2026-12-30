@@ -1,1 +1,1 @@
-Minnesota’s 529 credit and subtraction count contributions made by the filer and spouse and exclude contributions made by dependents. For 2026, a parent earning $61,000 whose dependent student contributes $1,250 owes $1,749.45 instead of $1,249.45.
+Minnesota’s 529 credit and subtraction count contributions made by the filer and spouse and exclude contributions made by dependents. For 2026, a parent earning $61,000 whose dependent student contributes $1,250 owes $1,749.45 instead of $1,682.58.
