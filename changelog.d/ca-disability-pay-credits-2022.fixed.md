@@ -1,0 +1,3 @@
+For 2022, 2023, 2024 and 2025, California now counts filers’ taxable employer disability pay entered as `disability_benefits_before_minimum_retirement_age` in earnings for CalEITC, the Young Child Tax Credit and the Foster Youth Tax Credit. In the 2025 examples, a parent of three gains $3,739 in CalEITC and a former foster youth gains $193 in CalEITC and $1,189 in foster youth credit. The young child credit stays at $1,189 for a parent of a three-year-old.
+
+Two loss cases remain open. Form 3514 line 23a still omits this pay from the young child credit wage limit when a large business loss offsets earnings. A loss leaving positive earnings below $1 can still trigger CalEITC and the foster youth credit even though the table starts at $1.

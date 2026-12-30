@@ -9,15 +9,17 @@ class ca_eitc_earned_income(Variable):
     definition_period = YEAR
     reference = (
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=RTC&sectionNum=17052",  # (c)(4)
-        "https://www.ftb.ca.gov/forms/2023/2023-3514-instructions.html",  # Lines 13-19, Worksheet 3
-        "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",
+        "https://www.ftb.ca.gov/forms/2022/2022-3514-instructions.html",  # Line 13
+        "https://www.ftb.ca.gov/forms/2023/2023-3514-booklet.html",  # Lines 13-19, Worksheet 3
+        "https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.html",  # Line 13
+        "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.html",  # Line 13
         "https://www.ftb.ca.gov/forms/2026/2026-3514-booklet.html",  # Line 13
         "https://edd.ca.gov/siteassets/files/pdf_pub_ctr/de231eb.pdf#page=3",  # HSA payroll contributions
         "https://www.ftb.ca.gov/file/personal/income-types/in-home-support-services.html",
     )
     defined_for = StateCode.CA
 
-    def formula_2026(tax_unit, period, parameters):
+    def formula_2022(tax_unit, period, parameters):
         disability_pay = tax_unit_non_dep_sum(
             "earned_disability_benefits", tax_unit, period
         )
