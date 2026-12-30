@@ -163,12 +163,12 @@ def assessed_family_fee(
     earnings = add(
         person,
         period,
-        [
-            "employment_income",
-            "self_employment_income",
-            "sstb_self_employment_income",
-            "farm_operations_income",
-        ],
+        ["employment_income", "self_employment_income", "farm_operations_income"],
     )
-    earned_income = spm_unit.sum(person("ct_c4k_member", period) * earnings)
-    return where(earned_income > 0, countable_income * fee_rate, 0)
+    member = person("ct_c4k_member", period)
+    # Specified service work counts too, but its loss doesn't cancel other pay.
+    specified_service = person("sstb_self_employment_income", period) > 0
+    has_earnings = (spm_unit.sum(member * earnings) > 0) | spm_unit.any(
+        member & specified_service
+    )
+    return where(has_earnings, countable_income * fee_rate, 0)

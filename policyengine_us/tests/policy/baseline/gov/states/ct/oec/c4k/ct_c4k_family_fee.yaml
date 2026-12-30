@@ -2755,3 +2755,35 @@
     # September assessment and undated renewal use $5,400 × 10%.
     # December reassessment is below half of $133,184, so $5,400 × 8%.
     ct_c4k_family_fee: {"2023-10": 540, "2023-11": 540, "2023-12": 432}
+
+- name: A specified service loss does not cancel wages in the fee
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, employment_income: 36_000, sstb_self_employment_income: -40_000, alimony_income: 60_000}
+      child: {age: 4}
+      sibling: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      home: {members: [parent, child, sibling], state_code: CT}
+  output:
+    # Countable: 36,000 - 40,000 + 60,000 = 56,000 a year, at 5%.
+    ct_c4k_family_fee: 2_800
+
+- name: Specified service work alone brings a fee
+  period: 2026
+  input:
+    people:
+      parent: {age: 36, sstb_self_employment_income: 56_000}
+      child: {age: 4}
+      sibling: {age: 7}
+    spm_units:
+      family:
+        members: [parent, child, sibling]
+    households:
+      home: {members: [parent, child, sibling], state_code: CT}
+  output:
+    # 56,000 a year at 5%.
+    ct_c4k_family_fee: 2_800
