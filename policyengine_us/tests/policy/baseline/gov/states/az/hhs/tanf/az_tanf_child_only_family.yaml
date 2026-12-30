@@ -1,0 +1,222 @@
+# A.R.S. § 46-292(P)(2): 130% of $21,640 for two or $27,320 for three.
+# One eligible child without rent gets floor($6,810 × 36% / 12) = $204.
+- name: Aunt above the two-person limit with a partner without income
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 30000}}
+      partner: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # $28,132 < $30,000 < $35,516.
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: Aunt exactly at the two-person limit
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 28132}}
+      partner: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # $28,132 = 130% × $21,640. Equality qualifies for $204.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: Aunt one dollar above the two-person limit
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 28133}}
+      partner: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # $28,133 = $28,132 + $1, below $35,516 for three.
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: Only the partner's wages put the family over the limit
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 10000}}
+      partner: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}, employment_income_before_lsr: {2026: 40000}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # $50,000 > $35,516 with the partner. The aunt alone earns $10,000 < $28,132.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: No partner relationship entered
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 10000}}
+      partner: {age: {2026: 46}, employment_income_before_lsr: {2026: 40000}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # Keep both adults. $10,000 + $40,000 > $35,516.
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: The aunt's husband counts toward family size
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 30000}}
+      husband: {age: {2026: 46}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {couple: {members: [aunt, husband]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, husband, niece]}}
+    spm_units: {unit: {members: [aunt, husband, niece]}}
+    households: {home: {members: [aunt, husband, niece], state_code: {2026: AZ}}}
+  output:
+    # Spouses count under § 46-101(16). $30,000 < $35,516 gives $204.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: The partner is the child's identified parent
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, person_id: {2026: 1}, employment_income_before_lsr: {2026: 30000}}
+      partner: {age: {2026: 46}, person_id: {2026: 2}, is_unmarried_partner_of_household_head: {2026: true}}
+      niece: {age: {2026: 8}, person_id: {2026: 3}, parent_1_id: {2026: 2}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # Parents count under § 46-101(16). $30,000 < $35,516 gives $204.
+    az_tanf_income_eligible: true
+    az_tanf: 204
+
+- name: The partner claims the applicant
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 10000}}
+      partner: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}, employment_income_before_lsr: {2026: 40000}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt]}, p: {members: [partner, niece]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # The partner may be the relative. $10,000 + $40,000 > $35,516.
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: Applicant entered as unrelated to the filer
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 10000}}
+      partner: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}, employment_income_before_lsr: {2026: 40000}}
+      niece: {age: {2026: 8}, is_related_to_head_or_spouse: {2026: false}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # Keep the possible relative. $10,000 + $40,000 > $35,516.
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: The aunt claims her unmarried partner as a dependent
+  period: 2026-07
+  input:
+    people:
+      aunt: {age: {2026: 45}, employment_income_before_lsr: {2026: 29000}}
+      partner: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}, employment_income_before_lsr: {2026: 4000}}
+      niece: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, partner, niece]}}
+    spm_units: {unit: {members: [aunt, partner, niece]}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2026: AZ}}}
+  output:
+    # $29,000 + $4,000 < $35,516, but $29,000 > $28,132 for two.
+    az_tanf_income_eligible: false
+    az_tanf: 0
+
+- name: First month of the nonparent caretaker rule
+  period: 2010-07
+  input:
+    people:
+      aunt: {age: {2010: 45}, tanf_gross_earned_income: {2010-07: 833.33}, tanf_gross_unearned_income: {2010-07: 0}}
+      partner: {age: {2010: 46}, is_unmarried_partner_of_household_head: {2010: true}, tanf_gross_earned_income: {2010-07: 3333.33}, tanf_gross_unearned_income: {2010-07: 0}}
+      niece: {age: {2010: 8}, az_tanf_child_only_applicant: {2010-07: true}, tanf_gross_earned_income: {2010-07: 0}, tanf_gross_unearned_income: {2010-07: 0}}
+    marital_units: {a: {members: [aunt]}, p: {members: [partner]}, n: {members: [niece]}}
+    tax_units: {a: {members: [aunt, niece]}, p: {members: [partner]}}
+    spm_units: {unit: {members: [aunt, partner, niece], childcare_expenses: {2010: 0}}}
+    households: {home: {members: [aunt, partner, niece], state_code: {2010: AZ}}}
+  output:
+    # 75 FR 45629: 130% × ($10,830 + $3,740) = $18,941 for two,
+    # 130% × ($10,830 + 2 × $3,740) = $23,803 for three.
+    # $4,166.66 × 12 > $23,803, but $833.33 × 12 < $18,941.
+    az_tanf_income_eligible: true
+
+- name: Partner entries affect only their own families
+  period: 2026-07
+  input:
+    people:
+      aunt1: {age: {2026: 45}, employment_income_before_lsr: {2026: 30000}}
+      partner1: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}}
+      niece1: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      aunt2: {age: {2026: 45}, employment_income_before_lsr: {2026: 10000}}
+      partner2: {age: {2026: 46}, is_unmarried_partner_of_household_head: {2026: true}, employment_income_before_lsr: {2026: 40000}}
+      niece2: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+      aunt3: {age: {2026: 45}, employment_income_before_lsr: {2026: 10000}}
+      partner3: {age: {2026: 46}, employment_income_before_lsr: {2026: 40000}}
+      niece3: {age: {2026: 8}, az_tanf_child_only_applicant: {2026-07: true}}
+    marital_units:
+      a1: {members: [aunt1]}
+      p1: {members: [partner1]}
+      n1: {members: [niece1]}
+      a2: {members: [aunt2]}
+      p2: {members: [partner2]}
+      n2: {members: [niece2]}
+      a3: {members: [aunt3]}
+      p3: {members: [partner3]}
+      n3: {members: [niece3]}
+    tax_units:
+      a1: {members: [aunt1, niece1]}
+      p1: {members: [partner1]}
+      a2: {members: [aunt2, niece2]}
+      p2: {members: [partner2]}
+      a3: {members: [aunt3, niece3]}
+      p3: {members: [partner3]}
+    spm_units:
+      first: {members: [aunt1, partner1, niece1]}
+      second: {members: [aunt2, partner2, niece2]}
+      third: {members: [aunt3, partner3, niece3]}
+    households:
+      first: {members: [aunt1, partner1, niece1], state_code: {2026: AZ}}
+      second: {members: [aunt2, partner2, niece2], state_code: {2026: AZ}}
+      third: {members: [aunt3, partner3, niece3], state_code: {2026: AZ}}
+  output:
+    # For three, $30,000 < $35,516 < $50,000. For two, $10,000 < $28,132 < $30,000.
+    # The third household still counts $50,000 against $35,516.
+    az_tanf_income_eligible: [false, true, false]
+    az_tanf: [0, 204, 0]
