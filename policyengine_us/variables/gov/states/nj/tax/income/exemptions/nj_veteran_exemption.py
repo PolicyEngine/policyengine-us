@@ -6,10 +6,13 @@ class nj_veteran_exemption(Variable):
     entity = TaxUnit
     label = "New Jersey veteran exemption"
     documentation = (
-        "Each qualifying taxpayer gets one exemption, including both spouses "
-        "on a joint return. Without an is_veteran answer, positive veterans "
-        "benefits or armed forces retired pay create a presumption of service. "
-        "An explicit no overrides both for that person and year only. Set "
+        "A joint return gets one exemption if either filer qualifies. An "
+        "is_veteran answer applies only to that person and year. Without an "
+        "answer, armed forces retired pay counts for either filer. Veterans "
+        "benefits count only for the first filer and only if nobody in the "
+        "household has answered. Set is_veteran to false for a veteran's "
+        "survivor or anyone whose discharge or release was neither honorable "
+        "nor under honorable circumstances. Set "
         "military_retirement_pay_is_armed_forces to false for NOAA or Public "
         "Health Service commissioned corps pay, including in datasets without "
         "individual situation entries."
@@ -37,17 +40,30 @@ class nj_veteran_exemption(Variable):
         # ending other than dishonorably, 38 U.S.C. 101(2)) proxies for it.
         veteran = person("is_veteran", period)
         entered = person("nj_veteran_status_entered", period)
-        # Another person's answer can suppress the benefits-based is_veteran
-        # formula. Check the same evidence directly for unanswered entries.
         benefits = person("veterans_benefits", period) > 0
         retiree = person("armed_forces_retirement_pay", period) > 0
-        qualifies = veteran | (~entered & (benefits | retiree))
+        retired_pay = retiree & (~entered | veteran)
 
-        # Each joint filer is a "taxpayer" under N.J.S.A. 54A:3-1(b)(7),
-        # consistent with NJ-1040 line 9, regardless of filing order.
         head = person("is_tax_unit_head", period)
         spouse = person("is_tax_unit_spouse", period)
         filing_status = tax_unit("filing_status", period)
         joint = filing_status == filing_status.possible_values.JOINT
         filer = head | (spouse & tax_unit.project(joint))
-        return tax_unit.sum(qualifies & filer) * p.amount
+
+        # Restore the head's benefits presumption when another household's
+        # answer suppressed it. A dataset's own column has no entry markers.
+        unanswered = benefits & ~person.household.any(entered) & entered.any()
+        # Age alone can put a grown child or unmarried partner in the spouse
+        # role. Benefits alone can be survivor payments.
+        marital = person.marital_unit
+        couple = marital.any(head) & ~marital("is_couple_inferred_from_ages", period)
+        settled = couple | tax_unit.project(tax_unit("tax_unit_roles_supplied", period))
+        spouse_veteran = veteran & (entered | ~benefits) & settled
+        qualifies = (
+            retired_pay | (head & (veteran | unanswered)) | (spouse & spouse_veteran)
+        )
+
+        # N.J.S.A. 54A:3-1(b) names the spouse separately in items 4 and 6.
+        # Item 7 names only the taxpayer. The couple chooses who files first,
+        # so either can qualify the return for its one exemption.
+        return tax_unit.any(qualifies & filer) * p.amount
