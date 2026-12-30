@@ -425,6 +425,7 @@ HOUSING_TEST = (
 )
 FORMULA_READS = {
     "used_aca_ptc": "a tax credit paid to the insurer",
+    "ak_atap": COUNTS,
     "ak_ssp": SPLITS,
     "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
