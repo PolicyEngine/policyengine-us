@@ -72,7 +72,12 @@ def masshealth(person, period, p, ratio):
     thresholds = np.asarray(p.premium_steps)
     start = np.maximum(np.searchsorted(thresholds, ratio, side="left") - 1, 0)
     fraction = (ratio - thresholds[start]) / p.premium_step_width
-    steps = np.maximum(np.ceil(np.round(fraction, 7)) - 1, 0)
+    # Compare the upper end of each step at the same precision as
+    # the stored FPL ratio. For example float32(3.2) is just above
+    # 3.2 but belongs in the tier ending at 320 percent.
+    rung = np.floor(fraction)
+    boundary = (thresholds[start] + rung * p.premium_step_width).astype(ratio.dtype)
+    steps = np.maximum(rung - (ratio <= boundary), 0)
     charge = (
         np.asarray(p.premium_base)[start]
         + steps * np.asarray(p.premium_increment)[start]
