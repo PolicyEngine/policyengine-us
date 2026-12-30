@@ -16,7 +16,17 @@ class la_oss(Variable):
         "https://web.archive.org/web/20170212004403id_/http://dhh.louisiana.gov/assets/medicaid/MedicaidEligibilityPolicy/H-800.pdf#page=4",
         # PDF pages 2-3
         "https://web.archive.org/web/20251009123359id_/https://www.ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/J-0000.pdf#page=2",
+        # PDF pages 24, 28-29
+        "https://ldh.la.gov/assets/medicaid/MedicaidEligibilityPolicy/I-1530.pdf#page=24",
         "https://www.ssa.gov/policy/docs/progdesc/ssi_st_asst/2011/la.html",
+    )
+    documentation = (
+        "Gross income spreads evenly over the year unless the month's amount is "
+        "entered in medicaid_ltss_reported_gross_earned_income or "
+        "medicaid_ltss_reported_gross_unearned_income; enter zero when it stops. "
+        "Without gross income, SSI countable income stands in for it. SSI's "
+        "exclusions make that figure lower than gross income, so the payment "
+        "can be too high."
     )
 
     def formula(person, period, parameters):
@@ -31,21 +41,33 @@ class la_oss(Variable):
         p = parameters(period).gov.states.la.hhs.oss
         # H-831.6 uses gross income before the separate patient-liability
         # deductions. The federal SSI payment is part of that income.
-        year = period.this_year
+        # I-1530 counts pensions and seasonal pay in the month received, so an
+        # amount entered for the month replaces a twelfth of the year.
+        month_earned = person("medicaid_ltss_reported_gross_earned_income", period)
+        month_unearned = person("medicaid_ltss_reported_gross_unearned_income", period)
+        earned_entered = month_earned >= 0
+        unearned_entered = month_unearned >= 0
+        earned = where(
+            earned_entered,
+            month_earned,
+            max_(person("ssi_earned_income", period), 0),
+        )
         sources = ssi_gross_unearned_sources(parameters, period)
-        earned = max_(person("ssi_earned_income", year), 0)
-        unearned = max_(add(person, year, sources), 0)
-        gross = (earned + unearned) / MONTHS_IN_YEAR
-        # H-830.2 and H-831.4 exclude VA Aid and Attendance from
-        # gross income. Apply that rule only to the amount included
-        # in the annual veterans benefits, never against other income.
+        annual_unearned = max_(add(person, period.this_year, sources), 0)
+        unearned = where(
+            unearned_entered, month_unearned, annual_unearned / MONTHS_IN_YEAR
+        )
+        gross = earned + unearned
+        # H-830.2 and H-831.4 exclude VA Aid and Attendance from gross
+        # income. Apply that rule only to the income that includes it, which
+        # is the month's unearned entry or else the annual veterans benefits.
         aid = person("medicaid_ltss_va_aid_and_attendance_income", period)
-        veterans = max_(person("veterans_benefits", year), 0) / MONTHS_IN_YEAR
-        excluded = clip(aid, 0, veterans)
+        veterans = max_(person("veterans_benefits", period), 0)
+        excluded = clip(aid, 0, where(unearned_entered, unearned, veterans))
         # Keep the available income estimate for records with only an
         # SSI countable-income budget and no underlying income sources.
         other = where(
-            gross > 0,
+            earned_entered | unearned_entered | (gross > 0),
             gross - excluded,
             person("ssi_countable_income_monthly", period),
         )

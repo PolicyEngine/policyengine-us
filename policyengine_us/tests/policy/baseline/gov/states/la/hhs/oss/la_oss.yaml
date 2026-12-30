@@ -334,3 +334,76 @@
     # $45 less $30 SSI and $5 or $15 of other income leaves $10 or $0.
     ssi: [30, 30]
     la_oss: [10, 0]
+
+- name: Case 20, wages or a pension received through March count only through March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        employment_income: 180
+        medicaid_ltss_reported_gross_earned_income: {2026-01: 60, 2026-04: 0}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 60
+        medicaid_ltss_reported_gross_unearned_income: {2026-01: 20, 2026-04: 0}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # I-1530 counts pensions and seasonal earnings in the month received.
+    # Through March, $45 - $30 SSI - $60 wages or $20 pension is below zero.
+    # From April, $45 - $30 = $15. A twelfth of the year's income would leave
+    # $0 for the wages and $10 for the pension in every month.
+    ssi: {2026-03: [30, 30], 2026-04: [30, 30]}
+    la_oss: {2026-03: [0, 0], 2026-04: [15, 15]}
+
+- name: Case 21, wages that ended before the facility stay leave no averaged income.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 70
+    employment_income: 3_600
+    medicaid_ltss_reported_gross_earned_income: {2026-01: 600, 2026-07: 0}
+    ssi: {2026-07: 30}
+    ssi_lives_in_medical_treatment_facility: {2026-07: true}
+    ssi_medicaid_pays_majority_of_care: {2026-07: true}
+  output:
+    # Wages of $600 a month stopped in June. SSI countable income still
+    # averages the year, ($300 - $20 - $65) / 2 = $107.50, and must not
+    # replace the zero entered for July. $45 - $30 SSI = $15.
+    ssi_countable_income_monthly: {2026-07: 107.5}
+    la_oss: {2026-07: 15}
+
+- name: Case 22, VA Aid and Attendance comes off the month's entered unearned income but not a pension.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        medicaid_ltss_reported_gross_unearned_income: 410
+        medicaid_ltss_va_aid_and_attendance_income: 400
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 84
+        medicaid_ltss_va_aid_and_attendance_income: 400
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # The first person's entry includes the aid that H-831.4 excludes, so
+    # $45 - $30 SSI - ($410 - $400) = $5. The second person's $7 pension does
+    # not include it, so $45 - $30 - $7 = $8.
+    ssi: [30, 30]
+    la_oss: [5, 8]
