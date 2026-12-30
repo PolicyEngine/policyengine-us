@@ -62,6 +62,9 @@ ALLOWED_PYTHON_FILES = {
     "variables/household/income/person/retirement/armed_forces_retirement_pay.py": (
         "armed_forces_retirement_pay keeps the retiree's own armed forces pay"
     ),
+    "variables/gov/states/pa/dhs/tanf/income/pa_tanf_gross_unearned_income.py": (
+        "reads both parts of the total only where the total reads zero, because another family's entry blanks it"
+    ),
     # Checks whether each part of the total is entered for last year.
     "variables/gov/states/va/dss/eap/va_eap_last_fall_known.py": (
         "prior-year income record check"
