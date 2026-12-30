@@ -38,7 +38,7 @@
       p6: {<<: *earner}
       c6: {<<: *referred}
       s6: {<<: *free}
-      d6: {<<: *disabled, age: 18, own_children_in_household: 1, is_ccdf_immigration_eligible_child: false}
+      d6: {<<: *disabled, age: 18, own_children_in_household: 1, immigration_status: UNDOCUMENTED}
     tax_units:
       a: {members: &a [p1, c1, s1, d1]}
       b: {members: &b [p2, c2, s2, d2]}
