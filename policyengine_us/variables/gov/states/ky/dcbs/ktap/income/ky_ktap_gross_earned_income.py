@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
@@ -11,7 +14,8 @@ class ky_ktap_gross_earned_income(Variable):
     unit = USD
     definition_period = MONTH
     reference = (
-        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=155",
+        # PDF pages 151, 155
+        "https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIII.pdf#page=151",
         # PDF pages 8, 13-14
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=8",
         # PDF pages 8, 13-14
@@ -40,6 +44,10 @@ class ky_ktap_gross_earned_income(Variable):
                 "sstb_self_employment_income_before_lsr",
             ),
         )
+        # MS 2770, revised September 1, 2021: farming is self-employment.
+        if period.start >= (2021, 9, 1):
+            profit = farm_and_partnership_profit(person, period.this_year)
+            earnings = earnings + profit / MONTHS_IN_YEAR
         # The TANF input is a monthly estimate. Round before adding members' earnings.
         return where(member & ~excluded, np.floor(earnings + 0.5), 0)
 

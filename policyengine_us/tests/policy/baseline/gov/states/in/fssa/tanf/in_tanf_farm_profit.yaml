@@ -1,0 +1,182 @@
+- name: Farm income gets the 75 percent disregard
+  period: 2026
+  input: &home
+    people: &people
+      p: {age: 35, farm_operations_income: 6_000}
+      a: {age: 8}
+      b: {age: 5}
+    tax_units: &unit {unit: {members: &members [p, a, b]}}
+    spm_units: *unit
+    households: {home: {members: *members, state_code: IN}}
+  output: &reduced {in_tanf: 4_656.0000}  # 12 × (513 - 500 / 4)
+
+- name: Schedule C gets the same disregard
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 6_000}}}
+  output: *reduced  # 12 × (513 - 125)
+
+- name: Farm profit leaves a dollar of need
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 7_224}}}
+  output: {in_tanf: 4_350.0000}  # 602 - 90 < 513. Pay 12 × (513 - 602 / 4).
+
+- name: Schedule C leaves a dollar of need
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 7_224}}}
+  output: {in_tanf: 4_350.0000}  # 12 × (513 - 150.50)
+
+- name: Farm profit reaches the applicant limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 7_236}}}
+  output: {in_tanf: 0.0000}  # 603 - 90 = 513
+
+- name: Schedule C reaches the applicant limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 7_236}}}
+  output: {in_tanf: 0.0000}  # 603 - 90 = 513
+
+- name: High farm profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 48_000}}}
+  output: {in_tanf: 0.0000}  # 4,000 - 90 > 513
+
+- name: High Schedule C profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 48_000}}}
+  output: {in_tanf: 0.0000}  # 4,000 - 90 > 513
+
+- name: Working partner
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, partnership_income: 6_000}}}
+  output: *reduced  # 6,000 / 12 = 500
+
+- name: Farm and partnership income combine
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, farm_operations_income: 3_000, partnership_income: 3_000}}
+  output: *reduced  # 250 + 250 = 500
+
+- name: No income
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35}}}
+  output: &full {in_tanf: 6_156.0000}  # 12 × 513
+
+- name: Website zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        farm_rent_income: 0
+  output: *full  # 12 × 513
+
+- name: Farm loss cannot reduce wages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income: 6_000, farm_operations_income: -10_000}}
+  output: *reduced  # 500 + 0 monthly
+
+- name: Partnership loss cannot reduce wages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income: 6_000, partnership_income: -10_000}}
+  output: *reduced  # 500 + 0 monthly
+
+- name: S corporation profit alone
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, s_corp_income: 24_000}}}
+  output: *full  # 12 × 513
+
+- name: Undivided partnership and S corporation total
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, partnership_s_corp_income: 24_000}}}
+  output: *full  # 12 × 513
+
+- name: Farm rent retains baseline treatment
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_rent_income: 6_000}}}
+  output: *full  # 12 × 513
+
+- name: Grandfather files separately
+  period: 2026
+  input:
+    <<: *home
+    people: &generations
+      p: {age: 55, farm_operations_income: 24_000}
+      a: {age: 25}
+      b: {age: 3}
+    tax_units: {filer: {members: [p]}, mother: {members: [a, b]}}
+  output: *full  # Preserve 12 × 513
+
+- name: Grandfather claims mother and child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *generations
+      a: {age: 25, is_tax_unit_dependent: true}
+      b: {age: 3, is_tax_unit_dependent: true}
+  output: *full  # Preserve 12 × 513
+
+- name: Grandmother raising a grandchild
+  period: 2026
+  input:
+    people:
+      g: {age: 60, farm_operations_income: 24_000, is_grandparent_raising_grandchild: true}
+      c: {age: 8}
+    tax_units: &pair {unit: {members: [g, c]}}
+    spm_units: *pair
+    households: {home: {members: [g, c], state_code: IN}}
+  output: {in_tanf: 4_908.0000}  # Preserve 12 × 409
+
+- name: Pupil farm earnings count like Schedule C
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p: {age: 35}
+      a: {age: 16, is_full_time_student: true, is_in_secondary_school: true, farm_operations_income: 6_000}
+  output: *reduced  # 12 × (513 - 500 / 4)
+
+- name: Pupil Schedule C comparison
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p: {age: 35}
+      a: {age: 16, is_full_time_student: true, is_in_secondary_school: true, self_employment_income: 6_000}
+  output: *reduced  # 12 × (513 - 125)
+
+- name: Only the first family has farm profit
+  period: 2026
+  input: &two
+    people: &both
+      <<: *people
+      p: &farm {age: 35, farm_operations_income: 48_000}
+      q: &none {age: 35}
+      c: {age: 8}
+      d: {age: 5}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &others [q, c, d]}
+    spm_units: *units
+    households:
+      first: {members: *members, state_code: IN}
+      second: {members: *others, state_code: IN}
+  output: {in_tanf: [0.0000, 6_156.0000]}  # 4,000 - 90 > 513 versus 12 × 513
+
+- name: Only the second family has farm profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *none, q: *farm}}
+  output: {in_tanf: [6_156.0000, 0.0000]}  # 12 × 513 versus zero

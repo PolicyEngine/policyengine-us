@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 
 
 class mo_tanf_gross_earned_income_person(Variable):
@@ -29,4 +32,5 @@ class mo_tanf_gross_earned_income_person(Variable):
         losses = np.zeros(person.count)
         for source in sources:
             losses += max_(-person(source, period), 0)
-        return max_(total + losses, 0)
+        profit = farm_and_partnership_profit(person, period.this_year) / MONTHS_IN_YEAR
+        return max_(total + losses, 0) + profit

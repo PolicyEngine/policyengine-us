@@ -1,0 +1,198 @@
+- name: Active farming gets the six-month disregard
+  period: 2026
+  input: &home
+    people: &people
+      p: {age: 35, farm_operations_income: 6_000}
+      a: {age: 8}
+      b: {age: 5}
+    tax_units: &unit {unit: {members: &members [p, a, b]}}
+    spm_units: *unit
+    households: {home: {members: *members, state_code: KY}}
+  # 500 - 175 = 325. Pay 6 × 55% × ((631 - 162.50) + (631 - 325)).
+  output: &reduced {ky_ktap: 2_555.8500}
+
+- name: Schedule C gets the same disregard
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 6_000}}}
+  output: *reduced  # 6 × 55% × (468.50 + 306)
+
+- name: Farm profit at the gross limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 14_028}}}
+  output: {ky_ktap: 442.2000}  # 6 × 55% × (631 - (1,169 - 175) / 2)
+
+- name: Schedule C at the gross limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 14_028}}}
+  output: {ky_ktap: 442.2000}  # 6 × 55% × 134
+
+- name: Farm profit above the gross limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 14_040}}}
+  output: {ky_ktap: 0.0000}  # 1,170 > 1,169
+
+- name: Schedule C above the gross limit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 14_040}}}
+  output: {ky_ktap: 0.0000}  # 1,170 > 1,169
+
+- name: High farm profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_operations_income: 48_000}}}
+  output: {ky_ktap: 0.0000}  # 4,000 > 1,169
+
+- name: High Schedule C profit
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, self_employment_income: 48_000}}}
+  output: {ky_ktap: 0.0000}  # 4,000 > 1,169
+
+- name: MS 2770 revision starts in September
+  period: 2021
+  input: *home
+  output:
+    ky_ktap:
+      2021-08: 262.0000  # Preserve the previous monthly maximum.
+      2021-09: 80.3000  # 55% × (526 - (500 - 120))
+
+- name: Working partner
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, partnership_income: 6_000}}}
+  output: *reduced  # 6,000 / 12 = 500
+
+- name: Two businesses share the disregard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, farm_operations_income: 3_000, partnership_income: 3_000}}
+  output: *reduced  # 250 + 250 = 500
+
+- name: Farm rent is unearned
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_rent_income: 3_600}}}
+  output: {ky_ktap: 2_184.6000}  # 12 × 55% × (631 - 300)
+
+- name: Ordinary rent has the same treatment
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, rental_income: 3_600}}}
+  output: {ky_ktap: 2_184.6000}  # 12 × 55% × (631 - 300)
+
+- name: Farm rent reaches the need standard
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, farm_rent_income: 7_572}}}
+  output: {ky_ktap: 0.0000}  # 631 - 7,572 / 12 = 0
+
+- name: No income
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35}}}
+  output: &full {ky_ktap: 4_092.0000}  # 12 × 341
+
+- name: Website zeros
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p:
+        age: 35
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        farm_rent_income: 0
+  output: *full  # 12 × 341
+
+- name: Farm loss cannot reduce wages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income: 6_000, farm_operations_income: -10_000}}
+  output: *reduced  # 500 + 0 monthly
+
+- name: Partnership loss cannot reduce wages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income: 6_000, partnership_income: -10_000}}
+  output: *reduced  # 500 + 0 monthly
+
+- name: Farm rent loss cannot reduce wages
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, p: {age: 35, employment_income: 6_000, farm_rent_income: -6_000}}
+  output: *reduced  # 500 + 0 monthly
+
+- name: S corporation profit alone
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, s_corp_income: 24_000}}}
+  output: *full  # 12 × 341
+
+- name: Undivided partnership and S corporation total
+  period: 2026
+  input: {<<: *home, people: {<<: *people, p: {age: 35, partnership_s_corp_income: 24_000}}}
+  output: *full  # 12 × 341
+
+- name: Grandfather files separately
+  period: 2026
+  input:
+    <<: *home
+    people: &generations
+      p: {age: 55, farm_operations_income: 24_000}
+      a: {age: 25}
+      b: {age: 3}
+    tax_units: {filer: {members: [p]}, mother: {members: [a, b]}}
+  output: *full  # Preserve 12 × 341
+
+- name: Grandfather claims mother and child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *generations
+      a: {age: 25, is_tax_unit_dependent: true}
+      b: {age: 3, is_tax_unit_dependent: true}
+  output: *full  # Preserve 12 × 341
+
+- name: Grandmother raising a grandchild
+  period: 2026
+  input:
+    people:
+      g: {age: 60, farm_operations_income: 24_000, is_grandparent_raising_grandchild: true}
+      c: {age: 8}
+    tax_units: &pair {unit: {members: [g, c]}}
+    spm_units: *pair
+    households: {home: {members: [g, c], state_code: KY}}
+  output: {ky_ktap: 3_516.0000}  # Preserve 12 × 293
+
+- name: Secondary pupil earnings excluded
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      p: {age: 35}
+      a: {age: 16, is_full_time_student: true, is_in_secondary_school: true, farm_operations_income: 6_000}
+  output: *full  # 12 × 341
+
+- name: Only the first family has farm profit
+  period: 2026
+  input: &two
+    people: &both
+      <<: *people
+      p: &farm {age: 35, farm_operations_income: 48_000}
+      q: &none {age: 35}
+      c: {age: 8}
+      d: {age: 5}
+    tax_units: &units
+      first: {members: *members}
+      second: {members: &others [q, c, d]}
+    spm_units: *units
+    households:
+      first: {members: *members, state_code: KY}
+      second: {members: *others, state_code: KY}
+  output: {ky_ktap: [0.0000, 4_092.0000]}  # 4,000 > 1,169 versus 12 × 341
+
+- name: Only the second family has farm profit
+  period: 2026
+  input: {<<: *two, people: {<<: *both, p: *none, q: *farm}}
+  output: {ky_ktap: [4_092.0000, 0.0000]}  # 12 × 341 versus zero

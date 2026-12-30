@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
+    farm_and_partnership_profit,
+)
 
 
 class in_tanf_countable_earned_income_for_eligibility(Variable):
@@ -10,6 +13,8 @@ class in_tanf_countable_earned_income_for_eligibility(Variable):
     reference = (
         "https://iar.iga.in.gov/code/2026/470/10.3#470-10.3-4-4",
         "https://iga.in.gov/laws/2025/ic/titles/12/#12-14-2-3",
+        # PDF pages 6, 11
+        "https://www.in.gov/fssa/dfr/files/2800.pdf#page=6",
         # PDF pages 38-40
         "https://www.in.gov/fssa/dfr/files/3400.pdf#page=38",
     )
@@ -23,8 +28,9 @@ class in_tanf_countable_earned_income_for_eligibility(Variable):
         flat = p.eligibility.flat_disregard
         person = spm_unit.members
         participating = person("in_tanf_is_participating_member", period)
+        profit = farm_and_partnership_profit(person, period.this_year) / MONTHS_IN_YEAR
         gross_earned = where(
-            participating, person("tanf_gross_earned_income", period), 0
+            participating, person("tanf_gross_earned_income", period) + profit, 0
         ).astype(np.float64)
 
         # (c)(1): $90 per earner
