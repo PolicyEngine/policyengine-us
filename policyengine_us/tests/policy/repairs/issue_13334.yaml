@@ -1,0 +1,79 @@
+- name: New Jersey split and entered pensions one cent above the 2024 exit limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 35857.02, taxable_pension_income: 91841.15, tax_exempt_pension_income: 4485.84}
+      b: {age: 4, childcare_hours_per_week: 35, nj_ccap_provider_type: LICENSED_CENTER}
+      c: {age: 7}
+      d: {age: 9}
+      e: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 35857.02, pension_income: 96326.99}
+      f: {age: 4, childcare_hours_per_week: 35, nj_ccap_provider_type: LICENSED_CENTER}
+      g: {age: 7}
+      h: {age: 9}
+    tax_units:
+      first: {members: [a, b, c, d]}
+      second: {members: [e, f, g, h]}
+    spm_units:
+      first: {members: [a, b, c, d], nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      second: {members: [e, f, g, h], nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      first: {members: [a, b, c, d], state_code: NJ}
+      second: {members: [e, f, g, h], state_code: NJ}
+  output:
+    # 35857.02 + 91841.15 + 4485.84 = 132184.01 > 132184.
+    nj_ccap_income_eligible:
+      2024-03: [false, false]
+    nj_ccap: [0, 0]
+
+- name: New Jersey split and entered pensions exactly at the March 2026 limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 34412.03, taxable_pension_income: 103577.70, tax_exempt_pension_income: 1254.27}
+      b: {age: 4, childcare_hours_per_week: 35, nj_ccap_provider_type: LICENSED_CENTER}
+      c: {age: 7}
+      d: {age: 9}
+      e: {age: 35, weekly_hours_worked_before_lsr: 40, employment_income: 34412.03, pension_income: 104831.97}
+      f: {age: 4, childcare_hours_per_week: 35, nj_ccap_provider_type: LICENSED_CENTER}
+      g: {age: 7}
+      h: {age: 9}
+    tax_units:
+      first: {members: [a, b, c, d]}
+      second: {members: [e, f, g, h]}
+    spm_units:
+      first: {members: [a, b, c, d], nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+      second: {members: [e, f, g, h], nj_ccap_enrolled: true, spm_unit_pre_subsidy_childcare_expenses: 12000}
+    households:
+      first: {members: [a, b, c, d], state_code: NJ}
+      second: {members: [e, f, g, h], state_code: NJ}
+  output:
+    # 34412.03 + 103577.70 + 1254.27 = 139244.
+    nj_ccap_income_eligible:
+      2026-02: [false, false]
+      2026-03: [true, true]
+    # March through December, 10 x (1000 - 5% x 139244 / 12).
+    nj_ccap: [4198.17, 4198.17]
+
+- name: Split pension cents and explicit totals at the March exit limits
+  period: 2026-03
+  input:
+    people:
+      a: {age: 35, employment_income: {2026: 34412.02}, taxable_pension_income: {2026: 103577.70}, tax_exempt_pension_income: {2026: 1254.27}}
+      b: {age: 35, employment_income: {2026: 34412.04}, taxable_pension_income: {2026: 103577.70}, tax_exempt_pension_income: {2026: 1254.27}}
+      c: {age: 35, pension_income: {2026: 0}, taxable_pension_income: {2026: 150000}}
+      d: {age: 35, pension_income: {2026: 139244}}
+    spm_units:
+      below: {members: [a], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true}
+      above: {members: [b], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true}
+      zero: {members: [c], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true}
+      ambiguous: {members: [d], spm_unit_size: {2026: 4}, nj_ccap_enrolled: true}
+    households:
+      first: {members: [a], state_code: {2026: NJ}}
+      second: {members: [b], state_code: {2026: NJ}}
+      third: {members: [c], state_code: {2026: NJ}}
+      fourth: {members: [d], state_code: {2026: NJ}}
+  output:
+    # 139243.99, 139244.01, entered zero and the stored monthly equivalent of 139244.
+    nj_ccap_income_eligible: [true, false, true, true]

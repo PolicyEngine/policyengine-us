@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 
 
 class nj_ccap_countable_income(Variable):
@@ -18,7 +19,7 @@ class nj_ccap_countable_income(Variable):
 
 
 def cents_range(amount, times=1):
-    # Recover the yearly cents per person and source before any addition. From
+    # Recover yearly cents from one stored amount at a time. From
     # $131,072, several whole cents can share one 32-bit number. So return the
     # lowest and the highest cent that the stored amount can stand for. A cent
     # exactly halfway to the next stored number counts on both sides.
@@ -46,6 +47,44 @@ def entered_income_cents(monthly):
     return where(lower_month == monthly, nearest - 1, nearest)
 
 
+def pension_amounts(person, year):
+    # Adding the two parts in float32 can shift the result by a cent.
+    # Keep an entered total instead, even if it explicitly says zero.
+    simulation = person.simulation
+    components = ("taxable_pension_income", "tax_exempt_pension_income")
+    if not has_input_for_period(simulation, "pension_income", year):
+        return [person(name, year) for name in components]
+
+    total = person("pension_income", year)
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    rows = situation.get("people", {})
+    supplied = []
+    for row in rows.values():
+        value = row.get("pension_income")
+        if isinstance(value, dict):
+            value = value.get(str(year), value.get(year.start.year))
+        supplied.append(value is not None)
+    for group in situation.get("axes") or []:
+        for axis in group:
+            if axis["name"] == "pension_income" and str(
+                axis.get("period", year)
+            ) == str(year):
+                index = axis.get("index", 0)
+                if 0 <= index < len(supplied):
+                    supplied[index] = True
+    if not any(supplied) or all(supplied) or person.count % len(rows):
+        # A direct array supplies all people.
+        return [total]
+    entered = np.tile(supplied, person.count // len(rows)) | (total != 0)
+    return [where(entered, total, 0)] + [
+        where(entered, 0, person(name, year)) for name in components
+    ]
+
+
 def annual_income(spm_unit, period, parameters):
     # Return the lowest and the highest sum of yearly cents that the stored
     # amounts can stand for, and the sum of the stored amounts in dollars.
@@ -68,7 +107,11 @@ def annual_income(spm_unit, period, parameters):
         (person(source, period.this_year) * is_adult, 1) for source in p.earned_sources
     ]
     for source in p.unearned_sources:
-        if spm_unit.entity.get_variable(source).definition_period == YEAR:
+        if source == "pension_income":
+            amounts.extend(
+                (part, 1) for part in pension_amounts(person, period.this_year)
+            )
+        elif spm_unit.entity.get_variable(source).definition_period == YEAR:
             amounts.append((person(source, period.this_year), 1))
         else:
             amounts.append((person(source, period), MONTHS_IN_YEAR))
