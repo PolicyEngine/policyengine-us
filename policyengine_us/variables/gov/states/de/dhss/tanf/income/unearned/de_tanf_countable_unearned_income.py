@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
     counted_child_support,
-    is_unit_member,
+    unearned_income_counts,
 )
 
 
@@ -22,7 +22,7 @@ class de_tanf_countable_unearned_income(Variable):
         p = parameters(period).gov.states.de.dhss.tanf.income
         gross_unearned = add(spm_unit, period, ["de_tanf_gross_unearned_income"])
         person = spm_unit.members
-        is_member = is_unit_member(person, period, parameters)
-        child_support = spm_unit.sum(counted_child_support(person, period, is_member))
+        counts = unearned_income_counts(person, period, parameters)
+        child_support = spm_unit.sum(counted_child_support(person, period, counts))
         child_support_disregard = min_(child_support, p.deductions.child_support)
         return max_(gross_unearned - child_support_disregard, 0)

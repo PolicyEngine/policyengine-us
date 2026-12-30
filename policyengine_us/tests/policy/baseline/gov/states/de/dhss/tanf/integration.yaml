@@ -2254,7 +2254,7 @@
     households:
       home_a: {members: [first_a, second_a, child_a], state_code: {2026: DE}}
   output:
-    # The first parent's September wages read as zero (PolicyEngine/policyengine-core#810).
-    # The months run on. Month 5: $1,500 - $90 - $30 = $1,380. ($1,708 - $1,380) / 2 = $164.
+    # The first parent's own September wages count, although the second parent enters a
+    # total for that month (PolicyEngine/policyengine-core#810). The months run on. Month 5: $1,500 - $90 - $30 = $1,380. ($1,708 - $1,380) / 2 = $164.
     de_tanf_countable_income: 1_380
     de_tanf: 164

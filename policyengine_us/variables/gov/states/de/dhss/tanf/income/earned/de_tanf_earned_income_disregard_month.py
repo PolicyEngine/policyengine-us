@@ -68,8 +68,8 @@ def advance_entered_month(person, month, value, parameters):
     # is eligible for four additional months.
     p = parameters(month).gov.states.de.dhss.tanf.income.deductions
     earnings = person("de_tanf_gross_earned_income", month)
-    # Zero can also mean that another household entered its earnings for that
-    # month. So only an entered zero shows a month without work.
+    # Without an entry, zero can also mean that nobody knows the wages. So only an
+    # entered zero shows a month without work.
     name = "tanf_gross_earned_income"
     no_work = _entry_masks(person, name, month)[0] & (person(name, month) == 0)
     # Round the gap, because amounts are stored in single precision.
@@ -108,9 +108,8 @@ class de_tanf_earned_income_disregard_month(Variable):
         "directly, that needs entries that settle who is in the assistance "
         "unit (see de_tanf_unit_is_unsettled). For a month without work, enter "
         "0 in tanf_gross_earned_income. A blank doesn't start them again there, "
-        "because earnings that one household enters for a month read as zero "
-        "for the others. A month in which the disregards are denied counts as "
-        "one of the first 4."
+        "because it doesn't show that there was no work. A month in which the "
+        "disregards are denied counts as one of the first 4."
     )
 
     def formula(person, period, parameters):

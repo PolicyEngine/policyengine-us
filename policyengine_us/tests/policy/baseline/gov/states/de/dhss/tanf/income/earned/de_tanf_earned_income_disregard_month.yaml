@@ -115,9 +115,10 @@
       home_a: {members: [parent_a], state_code: {2026: DE}}
       home_b: {members: [parent_b], state_code: {2026: DE}}
   output:
-    # The second household enters $75 for September. The first one's September wages then
-    # read as zero (PolicyEngine/policyengine-core#810), but its months run on.
-    de_tanf_gross_earned_income: {2026-09: [0, 75], 2026-10: [1_500, 1_500]}
+    # The second household enters $75 for September. Core then gives zero to the first one
+    # for that month (PolicyEngine/policyengine-core#810), but its own $1,500 counts, and
+    # its months run on.
+    de_tanf_gross_earned_income: {2026-09: [1_500, 75], 2026-10: [1_500, 1_500]}
     de_tanf_earned_income_disregard_month: [5, 1]
     de_tanf_countable_earned_income_person: [1_380, 920]
 

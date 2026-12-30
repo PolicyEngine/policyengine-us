@@ -92,6 +92,18 @@ def family_ties(person, period, age):
     return may_be_parent & ~counted_as_child, shown_as_child, paired_with_parent
 
 
+def on_ssi(person, period):
+    """Who gets SSI. Reported receipt counts too, for people whose SSI the model
+    puts at zero.
+    """
+    return (person("ssi", period) > 0) | person("receives_ssi", period)
+
+
+def child_on_ssi(person, period):
+    """A child whose own income never counts, whoever is in the unit (DSSM 4006(4))."""
+    return on_ssi(person, period) & person("de_tanf_is_dependent_child", period)
+
+
 def unit_places(person, period, parameters):
     """Who is outside the assistance unit, and whose place the entries leave open.
 
@@ -117,9 +129,8 @@ def unit_places(person, period, parameters):
     year = period.this_year
     unit = person.spm_unit
     # DSSM 3028.1: a member must be "otherwise eligible", and SSI recipients
-    # aren't. Reported receipt counts too, for people whose SSI the model
-    # puts at zero.
-    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    # aren't.
+    receives_ssi = on_ssi(person, period)
     # DSSM 3028.1 includes siblings under 18. DSSM 3027.1 adds a full-time
     # student of 18 who will graduate before 19.
     limit = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
@@ -186,23 +197,29 @@ def unit_places(person, period, parameters):
     return left_out, is_open, may_mislead, grown_child & ~receives_ssi
 
 
-def gross_unearned_income(person, period, parameters):
+def own_total(person, name, period, parameters):
     """Each person's own entered total, or the sum of the sources.
 
     Once one family enters a total, Core gives zero to everybody else
     (PolicyEngine/policyengine-core#810).
     """
-    name = "tanf_gross_unearned_income"
     total = person(name, period)
     if not has_input_for_period(person.simulation, name, period):
         return total
-    sources = parameters(period).gov.hhs.tanf.cash.income.sources.unearned
-    return where(reported(person, name, period), total, add(person, period, sources))
+    entered = reported(person, name, period)
+    # Before the first modeled grant, the totals stay as Core gives them. The
+    # lists of sources have no values before July 2010.
+    if entered.all() or period.start < (2011, 10, 1):
+        return total
+    p = parameters(period).gov.hhs.tanf.cash.income.sources
+    sources = p.earned if name == "tanf_gross_earned_income" else p.unearned
+    return where(entered, total, add(person, period, sources))
 
 
 def has_tanf_income(person, period, parameters):
-    earned = person("tanf_gross_earned_income", period)
-    return earned + gross_unearned_income(person, period, parameters) > 0
+    earned = own_total(person, "tanf_gross_earned_income", period, parameters)
+    unearned = own_total(person, "tanf_gross_unearned_income", period, parameters)
+    return earned + unearned > 0
 
 
 def calculated_member(person, period, parameters):
@@ -223,8 +240,13 @@ def calculated_member(person, period, parameters):
     # Without income of these people, a smaller unit can only bring the grant
     # closer to the manual's amount. With it, the result can also be farther
     # away than when everybody counts. So everybody counts until an entry
-    # settles the open place.
-    has_income = has_tanf_income(person, period, parameters) & (left_out | may_mislead)
+    # settles the open place. The income of a child on SSI never counts, so it
+    # doesn't matter here.
+    has_income = (
+        has_tanf_income(person, period, parameters)
+        & (left_out | may_mislead)
+        & ~child_on_ssi(person, period)
+    )
     # The months of the disregard don't start again in this family either. Month 1
     # says no more than a blank: everybody with recorded receipt has at least that.
     has_month = effective_month(person, period, parameters) > 1
@@ -278,6 +300,15 @@ def is_unit_member(person, period, parameters):
     )
 
 
+def unearned_income_counts(person, period, parameters):
+    """The members, without a child on SSI when everybody counts as a member."""
+    is_member = is_unit_member(person, period, parameters)
+    # Before the first modeled grant, everybody's income counts.
+    if period.start < (2011, 10, 1):
+        return is_member
+    return is_member & ~child_on_ssi(person, period)
+
+
 def counted_child_support(person, period, is_member):
     """Each person's child support that counts for the unit.
 
@@ -290,7 +321,7 @@ def counted_child_support(person, period, is_member):
     # Before the first modeled grant, everybody counts as a member.
     if period.start < (2011, 10, 1):
         return support * is_member
-    receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+    receives_ssi = on_ssi(person, period)
     is_child = person("de_tanf_is_dependent_child", period)
     has_child = person.spm_unit.any(is_child & is_member)
     return support * (is_member | (receives_ssi & ~is_child & has_child))
@@ -323,7 +354,8 @@ class de_tanf_is_assistance_unit_member(Variable):
         "grandparent or an aunt counts. Enter is_unmarried_partner_of_household_head "
         "for a partner on the same tax return. When the entries leave a place in "
         "the unit open (see de_tanf_unit_is_unsettled), everybody in the family "
-        "can count, also a person on SSI and a grown child."
+        "can count, also a person on SSI and a grown child. The income of a child "
+        "on SSI doesn't count even then."
     )
     definition_period = MONTH
     default_value = -1

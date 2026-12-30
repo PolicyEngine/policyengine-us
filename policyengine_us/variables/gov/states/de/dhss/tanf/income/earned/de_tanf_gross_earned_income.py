@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dhss.tanf.eligibility.de_tanf_is_assistance_unit_member import (
     is_unit_member,
+    own_total,
 )
 
 
@@ -28,4 +29,5 @@ class de_tanf_gross_earned_income(Variable):
         is_child = person("de_tanf_is_dependent_child", period)
         is_member = is_unit_member(person, period, parameters)
         counts = is_member & ~is_child
-        return where(counts, person("tanf_gross_earned_income", period), 0)
+        total = own_total(person, "tanf_gross_earned_income", period, parameters)
+        return where(counts, total, 0)
