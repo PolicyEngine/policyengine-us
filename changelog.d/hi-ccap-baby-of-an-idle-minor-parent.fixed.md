@@ -1,0 +1,1 @@
+From September 2021 on, Hawaii child care aid excludes a child whose only identified parent at home is under 18 and reported out of school without work or another activity ($7,200 instead of $14,400 a year in 2026 for a grandmother earning $24,000 with her four-year-old and her teenage daughter's baby in care).
