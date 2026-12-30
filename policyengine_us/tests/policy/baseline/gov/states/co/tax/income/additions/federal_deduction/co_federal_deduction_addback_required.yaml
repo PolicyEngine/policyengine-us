@@ -71,3 +71,33 @@
     tax_unit_itemizes: false
   output:
     co_federal_deduction_addback_required: true
+
+- name: A 2022 itemizer falls one dollar short of the AGI threshold
+  period: 2022
+  input:
+    state_code: CO
+    adjusted_gross_income: 399_999
+    tax_unit_itemizes: true
+  output:
+    # 399,999 < 400,000.
+    co_federal_deduction_addback_required: false
+
+- name: A 2022 itemizer meets the inclusive AGI threshold
+  period: 2022
+  input:
+    state_code: CO
+    adjusted_gross_income: 400_000
+    tax_unit_itemizes: true
+  output:
+    # 400,000 >= 400,000.
+    co_federal_deduction_addback_required: true
+
+- name: A 2025 itemizer falls one dollar short of the AGI threshold
+  period: 2025
+  input:
+    state_code: CO
+    adjusted_gross_income: 299_999
+    tax_unit_itemizes: true
+  output:
+    # 299,999 < 300,000.
+    co_federal_deduction_addback_required: false
