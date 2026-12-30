@@ -1,0 +1,288 @@
+- name: Separate filer with an SSI spouse holding $700
+  period: 2026
+  input: &couple
+    people:
+      a: &adult {age: 46, immigration_status: CITIZEN}
+      b:
+        age: 70
+        immigration_status: CITIZEN
+        bank_account_assets: 700
+        ssi: &ssi
+          2026-01: 275
+          2026-02: 275
+          2026-03: 275
+          2026-04: 275
+          2026-05: 275
+          2026-06: 275
+          2026-07: 275
+          2026-08: 275
+          2026-09: 275
+          2026-10: 275
+          2026-11: 275
+          2026-12: 275
+    households:
+      home: &home
+        members: [a, b]
+        county_str: MARIN_COUNTY_CA
+        state_code_str: CA
+        household_vehicles_owned: 0
+        household_vehicles_value: 0
+    tax_units: &returns
+      a: {members: [a]}
+      b: {members: [b]}
+    marital_units: &pair
+      couple: {members: [a, b]}
+    families: *pair
+    spm_units: *pair
+  # $700 <= $800. January through June pay $387 - $275 = $112 each.
+  output:
+    ca_marin_general_relief:
+      2026: 672.0000
+      2026-01: 112.0000
+      2026-07: 0.0000
+
+- name: SSI spouse holds exactly the single savings limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: &recipient {age: 70, immigration_status: CITIZEN, ssi: *ssi, bank_account_assets: 400}
+  # $400 <= $800, so ($387 - $275) x 6 = $672.
+  output: {ca_marin_general_relief: 672.0000}
+
+- name: SSI spouse holds a cent above the single limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: {<<: *recipient, bank_account_assets: 400.01}
+  # $400.01 <= $800, so ($387 - $275) x 6 = $672.
+  output: {ca_marin_general_relief: 672.0000}
+
+- name: SSI spouse holds exactly the couple savings limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: {<<: *recipient, bank_account_assets: 800}
+  # $800 <= $800, so ($387 - $275) x 6 = $672.
+  output: {ca_marin_general_relief: 672.0000}
+
+- name: SSI spouse holds a cent above the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *adult
+      b: {<<: *recipient, bank_account_assets: 800.01}
+  # $800.01 > $800 excludes the couple.
+  output: {ca_marin_general_relief: 0.0000}
+
+- name: Both separate filers apply and one holds $700
+  period: 2026
+  input: &both
+    <<: *couple
+    people:
+      a: &saver {<<: *adult, bank_account_assets: 700}
+      b: &other {age: 44, immigration_status: CITIZEN}
+  # $700 <= $800, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Each spouse holds $350
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, bank_account_assets: 350}
+      b: {<<: *other, bank_account_assets: 350}
+  # $350 + $350 <= $800, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Both apply with excess savings
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, bank_account_assets: 800.01}
+      b: *other
+  # $800.01 > $800 excludes both.
+  output: {ca_marin_general_relief: 0.0000}
+
+- name: Separate filers have $700 in personal property
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, personal_property: 700}
+      b: *other
+  # $700 <= $1,200, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Personal property at the single limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, personal_property: 600}
+      b: *other
+  # $600 <= $1,200, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Personal property at the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, personal_property: 1200}
+      b: *other
+  # $1,200 <= $1,200, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Personal property a cent above the couple limit
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *adult, personal_property: 1200.01}
+      b: *other
+  # $1,200.01 > $1,200 excludes both.
+  output: {ca_marin_general_relief: 0.0000}
+
+- name: Joint filers hold $700
+  period: 2026
+  input:
+    <<: *both
+    tax_units: *pair
+  # $700 <= $800, so $636 x 6 = $3,816.
+  output: {ca_marin_general_relief: 3816.0000}
+
+- name: Unmarried adults share a home with $700
+  period: 2026
+  input:
+    <<: *both
+    marital_units: *returns
+  # $700 > the shared model's $400 single limit.
+  output: {ca_marin_general_relief: 0.0000}
+
+- name: Spouses in different SPM units
+  period: 2026
+  input:
+    <<: *both
+    spm_units: *returns
+  # Each unit contains only one spouse, so each limit is $400.
+  output:
+    ca_marin_general_relief_liquid_asset_limit:
+      2026-01: [400.0000, 400.0000]
+
+- name: Son applies beside two parents on SSI
+  period: 2026
+  input: &parents
+    people:
+      mother: &mother {age: 70, immigration_status: CITIZEN, ssi: *ssi}
+      father: &father {age: 72, immigration_status: CITIZEN, ssi: *ssi}
+      son: &son {age: 30, immigration_status: CITIZEN, bank_account_assets: 700}
+    households:
+      parents: &parents_home {<<: *home, members: [mother, father, son]}
+    tax_units:
+      mother: {members: [mother]}
+      father: {members: [father]}
+      son: {members: [son]}
+    marital_units:
+      parents: {members: [mother, father]}
+      son: {members: [son]}
+    families: &family
+      parents: {members: [mother, father, son]}
+    spm_units: *family
+  # The only applicant is single and $700 > $400.
+  output: &single_limit
+    ca_marin_general_relief: 0.0000
+    ca_marin_general_relief_liquid_asset_limit: {2026-01: 400.0000}
+
+- name: Son and one parent both apply
+  period: 2026
+  input:
+    <<: *parents
+    people:
+      mother: {age: 60, immigration_status: CITIZEN}
+      father: *father
+      son: *son
+  # $700 > $400 for the son. One shared limit still blocks the
+  # parents' separate case of ($387 - $275) x 6 = $672.
+  output: *single_limit
+
+- name: Separate filers across the July 2025 savings increase
+  period: 2025
+  input: *both
+  # Couple limits are 2 x $200 in June and 2 x $400 in July.
+  # Personal property remains 2 x $600.
+  output:
+    ca_marin_general_relief_liquid_asset_limit:
+      2025-06: 400.0000
+      2025-07: 800.0000
+    ca_marin_general_relief_personal_property_limit:
+      2025-07: 1200.0000
+
+- name: SSI couple, two applicants, unmarried adults and parents in one calculation
+  period: 2026
+  input: &mixed
+    people:
+      a: *adult
+      b: {<<: *recipient, bank_account_assets: 700}
+      c: *saver
+      d: *other
+      e: *saver
+      f: *other
+      mother: *mother
+      father: *father
+      son: *son
+    households:
+      one: *home
+      three: {<<: *home, members: [c, d]}
+      six: {<<: *home, members: [e, f]}
+      parents: *parents_home
+    tax_units:
+      <<: *returns
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      mother: {members: [mother]}
+      father: {members: [father]}
+      son: {members: [son]}
+    marital_units:
+      one: {members: [a, b]}
+      three: {members: [c, d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      parents: {members: [mother, father]}
+      son: {members: [son]}
+    families: &homes
+      one: {members: [a, b]}
+      three: {members: [c, d]}
+      six: {members: [e, f]}
+      parents: {members: [mother, father, son]}
+    spm_units: *homes
+  # ($387 - $275) x 6, $636 x 6, then two homes above $400.
+  output:
+    ca_marin_general_relief: [672.0000, 3816.0000, 0.0000, 0.0000]
+
+- name: Same four cases in reverse order
+  period: 2026
+  input:
+    <<: *mixed
+    households:
+      parents: *parents_home
+      six: {<<: *home, members: [e, f]}
+      three: {<<: *home, members: [c, d]}
+      one: *home
+    spm_units:
+      parents: {members: [mother, father, son]}
+      six: {members: [e, f]}
+      three: {members: [c, d]}
+      one: {members: [a, b]}
+  # Two homes above $400, then $636 x 6 and ($387 - $275) x 6.
+  output:
+    ca_marin_general_relief: [0.0000, 0.0000, 3816.0000, 672.0000]
