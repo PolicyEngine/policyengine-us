@@ -14,8 +14,8 @@ class mi_ccap_activity_eligible(Variable):
     def formula(spm_unit, period, parameters):
         # BEM 703 p.4-14: each parent/substitute-parent (P/SP) must have a
         # valid need reason; in a two-parent household both must. We model
-        # employment/self-employment (hours worked), approved activity and
-        # high-school completion (full-time student), and family preservation
+        # employment/self-employment (hours worked), school and training
+        # (full-time status or approved hours), and family preservation
         # (protective services). We use hours before labor supply responses to
         # avoid a circular dependency with the labor supply model.
         person = spm_unit.members
@@ -23,6 +23,10 @@ class mi_ccap_activity_eligible(Variable):
         hours_worked = person("weekly_hours_worked_before_lsr", period.this_year)
         is_employed = hours_worked > 0
         is_student = person("is_full_time_student", period.this_year)
+        p = parameters(period).gov.states.mi.mdhhs.ccap
+        if p.authorized_hours.school_hours_count:
+            school_hours = person("mi_ccap_weekly_school_hours", period.this_year)
+            is_student = is_student | (school_hours > 0)
         needs_protective_services = person(
             "receives_or_needs_protective_services", period.this_year
         )

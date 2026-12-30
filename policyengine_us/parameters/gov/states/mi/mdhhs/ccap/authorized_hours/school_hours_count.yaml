@@ -1,0 +1,12 @@
+description: Michigan counts approved school and training hours toward the need for child care under the Child Development and Care program.
+values:
+  0000-01-01: false
+  2024-11-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Michigan CDC counts school and training hours
+  reference:
+    - title: BEM 710, Need Calculation
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/EXF/BP/Public/BEM/710.pdf#page=1
