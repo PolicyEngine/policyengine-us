@@ -1,0 +1,23 @@
+- name: Six covered months before or across the October restriction yield different match fractions.
+  period: 2026
+  input:
+    state_code: [CA, CA, CA]
+    age: [33, 33, 33]
+    immigration_status: [ASYLEE, ASYLEE, ASYLEE]
+    medicaid_category: [ADULT, ADULT, ADULT]
+    medicaid_enrolled: [true, true, true]
+    medicaid_expenditure_month:
+      2026-01: [true, false, false]
+      2026-02: [true, false, false]
+      2026-03: [true, false, false]
+      2026-04: [true, false, false]
+      2026-05: [true, false, false]
+      2026-06: [true, false, false]
+      2026-07: [false, true, false]
+      2026-08: [false, true, false]
+      2026-09: [false, true, false]
+      2026-10: [false, true, false]
+      2026-11: [false, true, false]
+      2026-12: [false, true, false]
+  output:
+    medicaid_federal_share: [0.90, 0.45, 0]

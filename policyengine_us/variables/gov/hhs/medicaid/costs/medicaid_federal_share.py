@@ -129,13 +129,16 @@ class medicaid_federal_share(Variable):
         if np.array_equal(statuses(months[0]), statuses(months[-1])):
             return match
         eligible = 0
+        covered = 0
         expenditures = 0
         matched = 0
         for month in months:
             allowed = person(
                 "is_federal_medicaid_immigration_status_eligible_monthly", month
             )
-            eligible = eligible + allowed.astype(int)
+            active = person("medicaid_expenditure_month", month)
+            covered = covered + active.astype(int)
+            eligible = eligible + (allowed & active).astype(int)
             # A claim in one month is not recurring monthly income.
             if has_input_for_period(
                 person.simulation, "medicaid_monthly_expenditure", month
@@ -143,12 +146,17 @@ class medicaid_federal_share(Variable):
                 amount = max_(person("medicaid_monthly_expenditure", month), 0)
                 expenditures = expenditures + amount
                 matched = matched + amount * allowed
+        # Coverage dates locate spending when claims have no dollar detail.
+        # Explicit claims remain authoritative, including late adjustments.
+        months_share = np.divide(
+            eligible, covered, out=np.zeros(person.count), where=covered > 0
+        )
         if np.isscalar(expenditures):
-            return match * (eligible / MONTHS_IN_YEAR)
+            return match * months_share
         fraction = np.divide(
             matched,
             expenditures,
-            out=eligible / MONTHS_IN_YEAR,
+            out=months_share,
             where=expenditures > 0,
         )
         return match * fraction

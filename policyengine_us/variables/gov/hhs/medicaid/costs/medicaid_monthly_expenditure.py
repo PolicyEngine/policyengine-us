@@ -11,4 +11,4 @@ class medicaid_monthly_expenditure(Variable):
         "https://uscode.house.gov/us/usc/t42/s1396b/#v",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=4",
     )
-    documentation = "Report the distribution of full-scope service expenditures by month when known. The annual cost remains the total to allocate. With no positive amounts, spread yearly spending evenly across months."
+    documentation = "Report the distribution of full-scope service expenditures by month when known. The annual cost remains the total to allocate. With no positive amounts, spread yearly spending evenly across covered months."
