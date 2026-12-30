@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.states.wy.dfs.power.eligibility.wy_power_unit
     _dependent_child,
     _linked_parents,
     _receives_ssi,
+    _separate_relatives,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -76,7 +77,11 @@ class wy_power_payment_standard(Variable):
             axis=0,
         )
         # Code S applies when the unit excludes an SSI recipient.
-        has_ssi = spm_unit.any(_receives_ssi(spm_unit.members, period))
+        ssi = _receives_ssi(spm_unit.members, period)
+        if np.any(ssi):
+            grandparents, _ = _separate_relatives(spm_unit.members, period, parameters)
+            ssi = ssi & ~grandparents
+        has_ssi = spm_unit.any(ssi)
         shelter_qualified = qualified & (mixed | ~in_subsidized_housing) & ~has_ssi
         # Code M applies to the §506 unit even with a qualifying rent entry.
         shelter_qualified = shelter_qualified & ~spm_unit.any(

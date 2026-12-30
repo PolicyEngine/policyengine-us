@@ -61,47 +61,66 @@ class wy_power_unit_member(Variable):
         "years older than the youngest dependent child. A positive "
         "own_children_in_household keeps a young second parent in the unit. "
         "Enter this count for each person because supplying it for one "
-        "sets missing entries to zero (false). Under §§506–507, an adult "
-        "parent and dependent child form their own unit even during secondary "
-        "school when both generations are linked and no other claim appears."
+        "sets missing entries to zero (false). Under §§506–507, each child "
+        "must name the adult or emancipated parent by parent_1_id or "
+        "parent_2_id, and that parent must name the grandparent(s). A named "
+        "grandparent's spouse also counts. Give two families that both have "
+        "dependent children a separate SPM unit each."
     )
 
     def formula(person, period, parameters):
         excluded = _grown_child_with_other_adult(person, period, parameters)
         member = ~_receives_ssi(person, period) & ~excluded
-        # Table II coverage starts in July 2014.
-        if period.start < (2014, 7, 1):
-            return member
-        # §§506–507: only separate a single, fully linked family of three.
-        # A student can still be a dependent at 18 but is an adult parent.
-        year = period.this_year
-        first, second = co_resident_parent_indices(person, year)
-        unit = person.spm_unit.reference_entity.members_entity_id
-        with_parent = ((first >= 0) & (unit[first] == unit)) | (
-            (second >= 0) & (unit[second] == unit)
+        grandparents, siblings = _separate_relatives(person, period, parameters)
+        return member & ~grandparents & ~siblings
+
+
+def _separate_relatives(person, period, parameters):
+    """Section 507 grandparents and emancipated siblings outside the unit."""
+    # Table II coverage starts in July 2014.
+    if period.start < (2014, 7, 1):
+        return person.filled_array(False), person.filled_array(False)
+    year = period.this_year
+    first, second = co_resident_parent_indices(person, year)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    spouse = person("ssi_co_resident_spouse_index", year)
+    married = (spouse >= 0) & (unit[spouse] == unit)
+
+    with_first = (first >= 0) & (unit[first] == unit)
+    with_second = (second >= 0) & (unit[second] == unit)
+
+    def names_parent(selected):
+        return (with_first & selected[first]) | (with_second & selected[second])
+
+    age = person("age_in_month", period)
+    emancipated = (age < 18) & person("wy_power_emancipated", period)
+    dependent = _dependent_child(person, period, parameters, age) & ~emancipated
+    parent = _linked_parents(person, first, second, dependent)
+    # An 18-year-old pupil can also be a parent.
+    adult_parent = parent & ((age >= 18) | emancipated) & (with_first | with_second)
+    named = _linked_parents(person, first, second, adult_parent)
+    grandparent = named | (married & named[spouse])
+    children = dependent & ~adult_parent
+    competing_claim = grandparent & (
+        dependent
+        | person("is_pregnant", year)
+        | (person("own_children_in_household", year) > 1)
+        | _linked_parents(person, first, second, children)
+    )
+    ssi = _receives_ssi(person, period)
+    separate = (
+        (person.spm_unit.sum(adult_parent) == 1)
+        & (person.spm_unit.sum(grandparent) <= 2)
+        & ~person.spm_unit.any(
+            competing_claim
+            | (~grandparent & (ssi | married))
+            | ~(grandparent | adult_parent | (children & names_parent(adult_parent)))
         )
-        age_now = person("age_in_month", period)
-        dependent = _dependent_child(person, period, parameters, age_now)
-        parent = _linked_parents(person, first, second, dependent)
-        adult_parent = parent & with_parent & (age_now >= 18)
-        grandparent = _linked_parents(person, first, second, adult_parent)
-        competing_claim = grandparent & (
-            dependent
-            | person("is_pregnant", year)
-            | (person("own_children_in_household", year) > 1)
-            | _linked_parents(person, first, second, dependent & ~adult_parent)
-        )
-        separate = (
-            (person.spm_unit.nb_persons() == 3)
-            & (person.spm_unit.sum(adult_parent) == 1)
-            & (person.spm_unit.sum(dependent & ~adult_parent) == 1)
-            & ~person.spm_unit.any(
-                competing_claim
-                | ~member
-                | (person("ssi_co_resident_spouse_index", year) >= 0)
-            )
-        )
-        return member & ~(grandparent & separate)
+    )
+    # Keep a minor with a baby in a mixed family until separate units are given.
+    staying_parent = _linked_parents(person, first, second, dependent & ~ssi)
+    sibling = emancipated & ~married & ~parent & names_parent(staying_parent & ~ssi)
+    return grandparent & separate, sibling
 
 
 def _grown_child_with_other_adult(person, period, parameters):
