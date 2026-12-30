@@ -42,12 +42,7 @@ class ga_tanf_is_deprivation_excluded(Variable):
             ~child
             & (
                 is_parent_of(person, year, not_deprived)
-                | (
-                    is_second_parent_of(
-                        person, year, not_deprived, include_blocked=True
-                    )
-                    & ~own_child
-                )
+                | (is_second_parent_of(person, year, not_deprived) & ~own_child)
             )
         )
         return (

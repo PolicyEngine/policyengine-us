@@ -56,13 +56,12 @@ def is_parent_of(person, year, children):
     )
 
 
-def _second_parent_candidates(person, year):
-    """Find the sole other adult and assess evidence about parentage.
+def unnamed_second_parent(person, year):
+    """Each child's second parent whom no entry names, as a row and a mask.
 
     The child is reported to live with both parents, but the ids, child counts
     and tax roles show only one, an adult. The only other adult in the SPM
-    unit may be the second. Return separate masks for a presumed parent
-    and an adult ruled out by evidence of a teenage parent.
+    unit is then the second. With two such adults it stays open who that is.
     """
     known = np.zeros(person.count, dtype=int)
     parent = np.full(person.count, -1)
@@ -79,7 +78,7 @@ def _second_parent_candidates(person, year):
     found = both_home & (known == 1) & adult[parent] & (others == 1)
     second = np.where(found, second, -1).astype(int)
     if not np.any(found):
-        return second, found, np.zeros(person.count, dtype=bool)
+        return second, found
     # With adults a generation apart, one may be a grandparent. Even
     # with closer ages, a teenager filing separately may be the parent.
     # A child count can raise doubt without identifying a specific child.
@@ -117,6 +116,8 @@ def _second_parent_candidates(person, year):
         complete[parent]
         & covers_child
         & (household[parent] == household)
+        # A third adult could be a grown child included in the count.
+        & (person.household.sum(adult) == 2)
         & (teen_reports == 0)
     )
 
@@ -140,59 +141,33 @@ def _second_parent_candidates(person, year):
             & ~named
             & ~sibling_of_child(row)
         )
-    blocked = np.zeros(person.count, dtype=bool)
     for row in group_member_indices(person.spm_unit):
-        candidate = (row >= 0) & teenager[row] & ~sibling_of_child(row)
-        # A separate filer's only remaining child can outweigh the age
-        # assumption. Do not resolve competing reports by age alone.
-        reported_parent = (
-            candidate
-            & separate_filer[row]
-            & (household[row] == household)
-            & (teen_reports == 1)
-            & (remaining[row] == 1)
-            & (candidates[row] == 1)
-            & available
-            & (age[row] - age >= PARENT_AGE_GAP)
-            & ~has_own_child[second]
+        possible_parent = (
+            (row >= 0)
+            & teenager[row]
+            & (age[row] - age >= YOUNGEST_PARENT_AGE)
+            & ~sibling_of_child(row)
         )
-        possible_parent = candidate & (age[row] - age >= YOUNGEST_PARENT_AGE)
         # The known parent's partner is no generation younger. If only the other
         # adult reports a child, the teenager does not raise a doubt.
         possible_partner = (age[parent] - age[row] < YOUNGEST_PARENT_AGE) & (
             has_own_child[row] | ~has_own_child[second]
         )
-        doubt = possible_parent & (
-            adults_apart
-            | (separate_filer[row] & (may_be_grandparent | possible_partner))
+        found &= ~(
+            possible_parent
+            & (
+                adults_apart
+                | (separate_filer[row] & (may_be_grandparent | possible_partner))
+            )
         )
-        # A grandparent reporting only one child cannot account for both
-        # the teenager on that return and the baby. A larger incomplete
-        # count leaves the other adult's membership unresolved.
-        blocked |= reported_parent | (
-            doubt
-            & separate_filer[row]
-            & may_be_grandparent
-            & (remaining[parent] == 1)
-            & ~has_own_child[second]
-        )
-        found &= ~(doubt | reported_parent)
     # Someone whose own ids name a parent in the home is a child here too.
     own_parent = (first_id >= 0) | (second_id >= 0)
-    eligible = (second >= 0) & ~own_parent[second]
-    return second, found & eligible, blocked & eligible
+    return second, found & ~own_parent[second]
 
 
-def unnamed_second_parent(person, year):
-    second, found, _ = _second_parent_candidates(person, year)
-    return second, found
-
-
-def is_second_parent_of(person, year, children, *, include_blocked=False):
-    """Select presumed parents, optionally including blocked adults for exclusion."""
-    second, found, blocked = _second_parent_candidates(person, year)
-    if include_blocked:
-        found |= blocked
+def is_second_parent_of(person, year, children):
+    """Whether each person is a selected child's unnamed second parent."""
+    second, found = unnamed_second_parent(person, year)
     result = np.zeros(person.count, dtype=bool)
     result[second[found & children]] = True
     return result

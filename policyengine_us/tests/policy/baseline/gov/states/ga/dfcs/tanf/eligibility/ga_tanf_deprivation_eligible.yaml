@@ -978,7 +978,7 @@
       child: {<<: *student, age: 19}
   output: *aged_out
 
-- name: Case 45, the grandmother's partner and his earnings leave with the ineligible baby.
+- name: Case 45, the grandmother's partner cannot supply the baby's workforce connection.
   period: 2026
   input: &grandmother_home
     people: &grandmother_people
@@ -1002,15 +1002,14 @@
     households:
       home: {members: [grandmother, daughter, baby, father, partner], state_code: GA}
   output:
-    # Chart 1205.1 excludes the partner. The unnamed father still counts,
-    # so three get 12 × $280 = $3,360 instead of 12 × $235 = $2,820.
+    # Main counts the partner. The entries leave parentage open.
+    # Set the baby's parent_1_id and parent_2_id. Four get
+    # 12 × min($330, $500 - ($400 - $250)) = $3,960.
     ga_tanf_assistance_unit_size:
-      2026-01: 3
-    ga_tanf: 3_360
+      2026-01: 4
+    ga_tanf: 3_960
 
-# Sections 1315 and 1319. Both parents report the only child. Neither
-# works, so the unrelated worker's $400 cannot qualify them. 12 × $0 = $0.
-- name: Case 46, a 17-year-old father reports his five-year-old despite the 12-year gap.
+- name: Case 46, a teenage father's count leaves the working sister in the four-person unit.
   period: 2026
   input:
     <<: *young_family
@@ -1019,9 +1018,12 @@
       sister: {<<: *worker22, age: 31}
       baby: {<<: *mother_named, age: 5}
   output:
-    ga_tanf: 0
+    # Main counts the worker. The entries leave the second parent open.
+    # Set the child's parent_1_id and parent_2_id. Sections 1615 and Appendix A
+    # give four people 12 × min($330, $500 - $150) = $3,960.
+    ga_tanf: 3_960
 
-- name: Case 47, the working sister of 33 cannot qualify the child of parents aged 20 and 17.
+- name: Case 47, the working sister of 33 still counts beside parents aged 20 and 17.
   period: 2026
   input:
     <<: *young_family
@@ -1030,7 +1032,10 @@
       mother: {<<: *mother, age: 20}
       sister: {<<: *worker22, age: 33}
   output:
-    ga_tanf: 0
+    # Main counts the worker. The entries leave the second parent open.
+    # Set the child's parent_1_id and parent_2_id. Four get
+    # 12 × min($330, $500 - $150) = $3,960.
+    ga_tanf: 3_960
 
 - name: Case 48, a count of three identifies both teenagers as siblings across returns.
   period: 2026
@@ -1084,24 +1089,33 @@
       2026-01: 4
     ga_tanf: 3_960
 
-- name: Case 51, the grandmother's partner stays out without earnings.
+- name: Case 51, the grandmother's partner counts even without earnings.
   period: 2026
   input:
     <<: *grandmother_home
     people:
       <<: *grandmother_people
       partner: {<<: *partner48, age: 47, employment_income_before_lsr: 0}
-  output: *three_maximum
+  output:
+    # Main leaves parentage open. Set the baby's parent_1_id and parent_2_id.
+    # Four with no earnings get 12 × $330 = $3,960.
+    ga_tanf_assistance_unit_size:
+      2026-01: 4
+    ga_tanf: 3_960
 
-- name: Case 52, the grandmother's partner stays out with $600 monthly earnings.
+- name: Case 52, the grandmother's partner counts with $600 monthly earnings.
   period: 2026
   input:
     <<: *grandmother_home
     people:
       <<: *grandmother_people
       partner: {<<: *partner48, age: 47, employment_income_before_lsr: 7_200}
-  # Excluding $600 - $250 = $350 replaces 12 × ($500 - $350) = $1,800.
-  output: *three_maximum
+  output:
+    # Main leaves parentage open. Set the baby's parent_1_id and parent_2_id.
+    # Four get 12 × ($500 - ($600 - $250)) = $1,800.
+    ga_tanf_assistance_unit_size:
+      2026-01: 4
+    ga_tanf: 1_800
 
 - name: Case 53, a teenage father's report and parent ID do not affect a separate sibling household.
   period: 2026
@@ -1131,5 +1145,247 @@
       first: {members: [mother, father, sister, baby], state_code: GA}
       second: *four_ga
   output:
-    # Cases 46 and 34 retain their separate grants.
-    ga_tanf: [0, 3_960]
+    # Main leaves the first child's second parent open. Set parent_1_id
+    # and parent_2_id for that child. Each home gets the four-person
+    # amount of 12 × min($330, $500 - $150) = $3,960 as in Cases 46 and 34.
+    ga_tanf: [3_960, 3_960]
+
+- name: Case 54, a teenage father's $100 monthly pay leaves the four-person grant unchanged.
+  period: 2026
+  input:
+    <<: *young_family
+    people:
+      <<: *five_year_old
+      mother: {<<: *mother, age: 21}
+      sister: &worker34 {<<: *worker22, age: 34}
+      father: {<<: *teen_parent, employment_income_before_lsr: 1_200}
+  output:
+    # Main leaves parentage open. Set the child's parent_1_id and parent_2_id.
+    # The father's $100 is disregarded. Four get 12 × min($330, $500 - $150).
+    ga_tanf: 3_960
+
+- name: Case 55, the grandmother's partner earns $515 a month and counts with his pay.
+  period: 2026
+  input:
+    <<: *grandmother_home
+    people:
+      <<: *grandmother_people
+      partner: {<<: *partner48, age: 47, employment_income_before_lsr: 6_180}
+  output:
+    # Main leaves parentage open. Set the baby's parent_1_id and parent_2_id.
+    # Four get 12 × ($500 - ($515 - $250)) = $2,820.
+    ga_tanf_assistance_unit_size:
+      2026-01: 4
+    ga_tanf: 2_820
+
+- name: Case 56, the worker's return includes a ten-year-old and all five count.
+  period: 2026
+  input: &extra_child_home
+    people: &extra_child_people
+      <<: *five_year_old
+      mother: {<<: *mother, age: 20}
+      sister: *worker34
+      extra: {<<: *sibling, age: 10}
+    tax_units:
+      first: *mother_return
+      second: *father_return
+      third: {members: [sister, extra]}
+    marital_units:
+      a: *mother_only
+      b: *father_return
+      c: *sister_return
+      d: *baby_only
+      e: {members: [extra]}
+    spm_units:
+      unit: {<<: *enrolled, members: [mother, father, sister, baby, extra]}
+    households:
+      home: {members: [mother, father, sister, baby, extra], state_code: GA}
+  output:
+    # Main leaves parentage open. Set the five-year-old's parent_1_id and parent_2_id.
+    # Five get 12 × min($378, $573 - $150) = $4,536.
+    ga_tanf: 4_536
+
+- name: Case 57, the mother has another child with an absent parent and all five count.
+  period: 2026
+  input:
+    <<: *extra_child_home
+    people:
+      <<: *extra_child_people
+      mother: {<<: *mother, age: 21, own_children_in_household: 2}
+      extra: {<<: *sibling, age: 3, parent_1_id: 1, parent_2_id: 99}
+    tax_units:
+      first: {members: [mother, baby, extra]}
+      second: *father_return
+      third: *sister_return
+  output:
+    # Main leaves parentage open. Set the five-year-old's parent_1_id and parent_2_id.
+    # Five get 12 × min($378, $573 - $150) = $4,536.
+    ga_tanf: 4_536
+
+- name: Case 58, two grown children in other units can be part of the grandmother's count.
+  period: 2026
+  input:
+    people:
+      <<: *grandmother_people
+      grandmother: {age: 45, tax_unit_role_input: HEAD, own_children_in_household: 3}
+      older: {age: 22, tax_unit_role_input: HEAD}
+      younger: {age: 20, tax_unit_role_input: HEAD}
+    tax_units:
+      first: {members: [grandmother, daughter, baby]}
+      second: *father_return
+      third: *partner_return
+      fourth: &older_only {members: [older]}
+      fifth: &younger_only {members: [younger]}
+    marital_units:
+      a: {members: [grandmother]}
+      b: {members: [daughter]}
+      c: *baby_only
+      d: *father_return
+      e: *partner_return
+      f: *older_only
+      g: *younger_only
+    spm_units:
+      unit: {<<: *enrolled, members: [grandmother, daughter, baby, father, partner]}
+      older_unit: *older_only
+      younger_unit: *younger_only
+    households:
+      home: {members: [grandmother, daughter, baby, father, partner, older, younger], state_code: GA}
+  output:
+    # Main leaves parentage open. Set the baby's parent_1_id and parent_2_id.
+    # Four get 12 × min($330, $500 - $150). Neither grown child has dependents.
+    ga_tanf: [3_960, 0, 0]
+
+- name: Case 59, two siblings and their parents count with $400 monthly earnings.
+  period: 2026
+  input:
+    <<: *siblings
+    people: &two_siblings
+      <<: *gap12
+      parent: {<<: *parent35, age: 36}
+      partner: &father49 {<<: *partner48, age: 49}
+      child: {<<: *shared, age: 4}
+  output:
+    ga_tanf: 3_960  # 12 × min($330, $500 - $150).
+
+- name: Case 60, the father earns $515 a month.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *two_siblings
+      partner: {<<: *father49, employment_income_before_lsr: 6_180}
+  output:
+    ga_tanf: 2_820  # 12 × ($500 - $265).
+
+- name: Case 61, the father earns $600 a month.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *two_siblings
+      partner: {<<: *father49, employment_income_before_lsr: 7_200}
+  output:
+    ga_tanf: 1_800  # 12 × ($500 - $350).
+
+- name: Case 62, without work the younger child and father leave the unit.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *two_siblings
+      partner: {<<: *father49, employment_income_before_lsr: 0}
+  output:
+    ga_tanf_assistance_unit_size:
+      2026-01: 2
+    ga_tanf: 2_820  # 12 × $235.
+
+- name: Case 63, a 12-year gap lets the mother's count cover the teenager.
+  period: 2026
+  input:
+    <<: *siblings
+    people: &at_limit
+      parent: &mother28 {<<: *parent35, age: 28}
+      partner: {<<: *partner48, age: 44}
+      child: {<<: *shared, age: 2}
+      sibling: {<<: *sibling, age: 16}
+  output:
+    ga_tanf: 3_960
+
+- name: Case 64, an 11-year gap leaves the teenager outside the count.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *at_limit
+      parent: {<<: *mother28, age: 27}
+  output:
+    ga_tanf: 3_288  # Main counts three at 12 × ($424 - $150).
+
+- name: Case 65, a 13-year gap lets the count cover both children.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *at_limit
+      parent: {<<: *mother28, age: 29}
+  output:
+    ga_tanf: 3_960
+
+- name: Case 66, a count of one cannot cover both children.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *at_limit
+      parent: {<<: *mother28, own_children_in_household: 1}
+  output:
+    ga_tanf: 3_288
+
+- name: Case 67, a count of three exceeds the possible children.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *at_limit
+      parent: {<<: *mother28, own_children_in_household: 3}
+  output:
+    ga_tanf: 3_288
+
+- name: Case 68, no count leaves the second parent unresolved.
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      <<: *at_limit
+      parent: &no_count {age: 28, tax_unit_role_input: HEAD}
+  output:
+    ga_tanf: 3_288
+
+- name: Case 69, the count in one home does not affect a second home without a count.
+  period: 2026
+  input:
+    people:
+      <<: *at_limit
+      other_parent: *no_count
+      other_partner: {<<: *partner48, age: 44}
+      other_child: {<<: *shared, age: 2}
+      other_sibling: {<<: *sibling, age: 16}
+    tax_units:
+      first: *first_return
+      second: *partner_return
+      third: {members: [other_parent, other_child, other_sibling]}
+      fourth: {members: [other_partner]}
+    marital_units:
+      <<: *four_single
+      e: {members: [other_parent]}
+      f: {members: [other_partner]}
+      g: {members: [other_child]}
+      h: {members: [other_sibling]}
+    spm_units:
+      first: *enrolled
+      second: {<<: *enrolled, members: [other_parent, other_partner, other_child, other_sibling]}
+    households:
+      first: *four_ga
+      second: {members: [other_parent, other_partner, other_child, other_sibling], state_code: GA}
+  output:
+    ga_tanf: [3_960, 3_288]  # Cases 63 and 68 separately.
