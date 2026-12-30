@@ -1,0 +1,301 @@
+# MPP 82-820.3 excludes a grandparent who is not also a parent.
+# Region 1 rates from ACL 24-55 and ACL 26-66, page 7 of each.
+- name: Case 1, the SSI parent names the filer and only the child receives aid.
+  period: 2025
+  input: &claimed
+    people: &dependents
+      grandparent: &filer {age: 58, person_id: 1, tax_unit_role_input: HEAD, own_children_in_household: 1, pension_income: 2400}
+      parent: &dependent {age: 30, person_id: 2, tax_unit_role_input: DEPENDENT, parent_1_id: 1, own_children_in_household: 1, receives_ssi: true}
+      child: {age: 7, person_id: 3, tax_unit_role_input: DEPENDENT}
+    spm_units:
+      unit: {members: &three [grandparent, parent, child], is_tanf_enrolled: true}
+    tax_units:
+      return: {members: *three}
+    marital_units: &separate
+      grandparent: {members: [grandparent]}
+      parent: {members: [parent]}
+      child: {members: [child]}
+    households:
+      home: &home {members: *three, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_assistance_unit_size: 1
+    ca_tanf_has_other_adult: false
+    # MPP 89-110.21, exempt rate, 12 x $809. The filer's pension is outside the unit.
+    ca_tanf: 9_708
+
+- name: Case 2, the child receives the October increase.
+  period: 2026
+  input: *claimed
+  output: &one
+    ca_tanf_assistance_unit_size: 1
+    ca_tanf_has_other_adult: false
+    ca_tanf: 9_753  # 9 x $809 + 3 x $824
+
+- name: Case 3, the parent's unused child count identifies the parent.
+  period: 2026
+  input:
+    <<: *claimed
+    people:
+      <<: *dependents
+      grandparent: {<<: *filer, pension_income: 0}
+      parent: {<<: *dependent, receives_ssi: false}
+  output: &two
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf_has_other_adult: false
+    ca_tanf: 11_211  # 9 x $930 + 3 x $947
+
+# The same entries can hide a grandparent who is also the child's second
+# parent. Both parents should then count (9 x $1,175 + 3 x $1,196 = $14,163).
+# A count of two as in case 13 prevents the exclusion.
+- name: Case 4, the parent files with the child and names the grandparent.
+  period: 2026
+  input: &returns
+    <<: *claimed
+    people: &family
+      grandparent: &g {age: 58, person_id: 1}
+      parent: &p {age: 30, person_id: 2, parent_1_id: 1}
+      child: &c {age: 7, person_id: 3}
+    tax_units: &tax
+      parent: {members: [parent, child]}
+      grandparent: {members: [grandparent]}
+  output: *two
+
+- name: Case 5, the grandparent's wages are outside the unit.
+  period: 2026
+  input:
+    <<: *returns
+    people:
+      <<: *family
+      grandparent: {<<: *g, employment_income: 20000}
+  output: *two
+
+- name: Case 6, the parent's wages reduce the grant.
+  period: 2026
+  input:
+    <<: *returns
+    people:
+      <<: *family
+      parent: {<<: *p, employment_income: 12000}
+  output:
+    <<: *two
+    # ($12,000 - $7,200) / 24 = $200 a month. 9 x $730 + 3 x $747.
+    ca_tanf: 8_811
+
+- name: Case 7, the parent's countable wages exceed even October's maximum.
+  period: 2026
+  input:
+    <<: *returns
+    people:
+      <<: *family
+      parent: {<<: *p, employment_income: 33600}
+  output:
+    <<: *two
+    ca_tanf: 0  # ($33,600 - $7,200) / 24 = $1,100 > $947
+
+- name: Case 8, the child names just one parent.
+  period: 2026
+  input:
+    <<: *returns
+    people:
+      <<: *family
+      child: {<<: *c, parent_1_id: 2}
+  output: *two
+
+- name: Case 9, both of the parent's parents are named.
+  period: 2026
+  input: &couple
+    people:
+      <<: *family
+      parent: {<<: *p, parent_2_id: 4}
+      second: &second {age: 60, person_id: 4}
+    spm_units:
+      unit: {members: &four [grandparent, parent, child, second], is_tanf_enrolled: true}
+    tax_units:
+      <<: *tax
+      grandparent: &pair {members: [grandparent, second]}
+    marital_units:
+      <<: *separate
+      grandparent: *pair
+    households:
+      home: {<<: *home, members: *four}
+  output: *two
+
+- name: Case 10, the unnamed second grandparent still counts.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      second: *second
+  output: &extra
+    ca_tanf_assistance_unit_size: 3
+    ca_tanf_has_other_adult: true
+    ca_tanf: 14_100  # 12 x $1,175, January's rate all year
+
+- name: Case 11, the link holds even with a zero count for the filer.
+  period: 2026
+  input: &zero
+    <<: *claimed
+    people: &zero_people
+      <<: *dependents
+      grandparent: &empty {<<: *filer, pension_income: 0, own_children_in_household: 0}
+  output: *one
+
+- name: Case 12, no link to the other adult.
+  period: 2026
+  input:
+    <<: *returns
+    people: &unlinked
+      <<: *family
+      parent: {age: 30, person_id: 2}
+  output: *extra
+
+- name: Case 13, a spare count could refer to the seven-year-old.
+  period: 2026
+  input:
+    <<: *returns
+    people:
+      <<: *family
+      grandparent: {<<: *g, own_children_in_household: 2}
+  output: *extra
+
+- name: Case 14, the adult parent uses up the only count.
+  period: 2026
+  input:
+    <<: *returns
+    people:
+      <<: *family
+      grandparent: {<<: *g, own_children_in_household: 1}
+  output: *two
+
+- name: Case 15, an unlinked filer with zero count remains in the unit.
+  period: 2026
+  input:
+    <<: *zero
+    people:
+      <<: *zero_people
+      parent: &unknown {age: 30, person_id: 2, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, receives_ssi: true}
+  output: &higher
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf_has_other_adult: true
+    ca_tanf: 12_468  # 12 x $1,039 exempt
+
+- name: Case 16, two unused counts leave the filer as presumed parent.
+  period: 2026
+  input:
+    <<: *claimed
+    people:
+      <<: *dependents
+      parent: *unknown
+      grandparent: {<<: *filer, pension_income: 0}
+  output: *two
+
+- name: Case 17, another child names the grandparent as a parent.
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      <<: *family
+      second: {age: 10, person_id: 4, parent_1_id: 1}
+    marital_units:
+      <<: *separate
+      second: {members: [second]}
+  output:
+    ca_tanf_assistance_unit_size: 4
+    ca_tanf_has_other_adult: true
+    ca_tanf: 16_992  # 12 x $1,416, the unlinked child's parent remains an extra adult
+
+- name: Case 18, the baby's parent is also a minor child.
+  period: 2026
+  input:
+    <<: *claimed
+    people:
+      grandparent: {age: 42, person_id: 1}
+      parent: {age: 17, person_id: 2, parent_1_id: 1}
+      child: {age: 0, person_id: 3, parent_1_id: 2}
+  output:
+    ca_tanf_assistance_unit_size: 3
+    ca_tanf_has_other_adult: false
+    ca_tanf: 14_163  # 9 x $1,175 + 3 x $1,196
+
+- name: Case 19, the grown sibling is still an extra adult.
+  period: 2026
+  input:
+    <<: *claimed
+    people:
+      grandparent: {age: 45, person_id: 1}
+      parent: {age: 20, person_id: 2, parent_1_id: 1}
+      child: {age: 8, person_id: 3, parent_1_id: 1}
+  output: *extra
+
+- name: Case 20, a grandparent raising the child alone stays in the unit.
+  period: 2026
+  input:
+    people:
+      grandparent: {<<: *g, is_grandparent_raising_grandchild: true}
+      child: {age: 8, person_id: 3}
+    spm_units:
+      unit: {members: &both [grandparent, child], is_tanf_enrolled: true}
+    tax_units:
+      return: {members: *both}
+    marital_units:
+      grandparent: {members: [grandparent]}
+      child: {members: [child]}
+    households:
+      home: {<<: *home, members: *both}
+  output:
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf_has_other_adult: true
+    ca_tanf: 11_160  # 12 x $930
+
+- name: Case 21, only the first family has a link.
+  period: 2026
+  input: &mixed
+    people:
+      <<: *family
+      other: &other {age: 58, person_id: 4}
+      adult: {age: 30, person_id: 5}
+      minor: &minor {age: 7, person_id: 6}
+    spm_units:
+      first: {members: *three, is_tanf_enrolled: true}
+      next: {members: &next [other, adult, minor], is_tanf_enrolled: true}
+    tax_units:
+      <<: *tax
+      adult: {members: [adult, minor]}
+      other: {members: [other]}
+    marital_units:
+      <<: *separate
+      other: {members: [other]}
+      adult: {members: [adult]}
+      minor: {members: [minor]}
+    households:
+      first: *home
+      next: {<<: *home, members: *next}
+  output:
+    ca_tanf_assistance_unit_size: [2, 3]
+    ca_tanf_has_other_adult: [false, true]
+    ca_tanf: [11_211, 14_100]
+
+- name: Case 22, only the second family has a link.
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      <<: *unlinked
+      other: *other
+      adult: {age: 30, person_id: 5, parent_1_id: 4}
+      minor: *minor
+  output:
+    ca_tanf_assistance_unit_size: [3, 2]
+    ca_tanf_has_other_adult: [true, false]
+    ca_tanf: [14_100, 11_211]
+
+- name: Case 23, explicit zeros have the same effect as omitted links and counts.
+  period: 2026
+  input:
+    <<: *returns
+    people:
+      grandparent: {age: 58, person_id: 1, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      parent: {age: 30, person_id: 2, parent_1_id: 1, parent_2_id: 0, own_children_in_household: 0}
+      child: {age: 7, person_id: 3, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+  output: *two
