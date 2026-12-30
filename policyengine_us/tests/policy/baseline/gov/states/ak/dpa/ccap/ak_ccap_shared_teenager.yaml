@@ -1,0 +1,408 @@
+# 7 AAC 41.013(3) and manual §§4070-3 D, 4070-4 A.
+# Annual care is 12 × $700. Both parents must work or study.
+- name: Omitted count leaves shared parenthood possible.
+  period: 2025
+  input: &home
+    people: &people
+      parent: &parent {age: 32, person_id: 1, is_full_time_student: true}
+      child: &child {age: 4, person_id: 2, parent_1_id: 1, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_CENTER, ak_ccap_care_schedule: FT_MONTH}
+      other: &other {age: 28, person_id: 3, own_children_in_household: 1}
+      teen: &teen {age: 14, person_id: 4, parent_1_id: 3}
+    tax_units: &returns
+      first: {members: [parent, child]}
+      second: {members: [other, teen]}
+    spm_units:
+      unit: &unit
+        members: [parent, child, other, teen]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        ak_ccap_certification_start_date: "2025-01-01"
+        meets_ccdf_activity_test: false
+    households:
+      home: &house {members: [parent, child, other, teen], state_code: AK, county_str: ANCHORAGE_MUNICIPALITY_AK}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: Inferred shared teenager with wages of 0 and 0.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: Both parents named with wages of 0 and 0.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2}
+      teen: {<<: *teen, parent_2_id: 1}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: Aunt with wages of 0 and 0.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 1}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, false, false]}
+    ak_child_care_subsidies: 8400
+
+- name: Inferred shared teenager with wages of 0 and 24000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2}
+      other: {<<: *other, employment_income: 24000}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 7680
+
+- name: Both parents named with wages of 0 and 24000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2}
+      other: {<<: *other, employment_income: 24000}
+      teen: {<<: *teen, parent_2_id: 1}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 7680
+
+- name: Aunt with wages of 0 and 24000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 1}
+      other: {<<: *other, employment_income: 24000}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, false, false]}
+    ak_child_care_subsidies: 8400
+
+- name: Inferred shared teenager with wages of 30000 and 12000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2, is_full_time_student: false, employment_income: 30000}
+      other: {<<: *other, employment_income: 12000}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 6300
+
+- name: Both parents named with wages of 30000 and 12000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2, is_full_time_student: false, employment_income: 30000}
+      other: {<<: *other, employment_income: 12000}
+      teen: {<<: *teen, parent_2_id: 1}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 6300
+
+- name: Aunt with wages of 30000 and 12000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 1, is_full_time_student: false, employment_income: 30000}
+      other: {<<: *other, employment_income: 12000}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, false, false]}
+    ak_child_care_subsidies: 6900
+
+- name: Inferred shared teenager with wages of 36000 and 60000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2, is_full_time_student: false, employment_income: 36000}
+      other: {<<: *other, employment_income: 60000}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: Both parents named with wages of 36000 and 60000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2, is_full_time_student: false, employment_income: 36000}
+      other: {<<: *other, employment_income: 60000}
+      teen: {<<: *teen, parent_2_id: 1}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: Aunt with wages of 36000 and 60000.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 1, is_full_time_student: false, employment_income: 36000}
+      other: {<<: *other, employment_income: 60000}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, false, false]}
+    ak_child_care_subsidies: 6240
+
+- name: Inferred shared teenager with wages of 48000 and 1200.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2, is_full_time_student: false, employment_income: 48000}
+      other: {<<: *other, employment_income: 1200}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 5448
+
+- name: Both parents named with wages of 48000 and 1200.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2, is_full_time_student: false, employment_income: 48000}
+      other: {<<: *other, employment_income: 1200}
+      teen: {<<: *teen, parent_2_id: 1}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 5448
+
+- name: Aunt with wages of 48000 and 1200.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 1, is_full_time_student: false, employment_income: 48000}
+      other: {<<: *other, employment_income: 1200}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, false, false]}
+    ak_child_care_subsidies: 4560
+
+- name: Omitted count with working second adult.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      other: {<<: *other, employment_income: 24000}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 7680
+
+- name: A second nonzero ID rules out sharing despite omitted count.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      teen: {<<: *teen, parent_2_id: 99}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, false, false]}
+    ak_child_care_subsidies: 8400
+
+- name: Both adults aged 32.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2}
+      other: {<<: *other, age: 32}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: Only the teenager has a missing parent ID.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2}
+      child: {<<: *child, parent_2_id: 98}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: One return without spouses.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 33, person_id: 1, own_children_in_household: 2, employment_income: 24000, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      child: {<<: *child, age: 5, is_tax_unit_head: false, is_tax_unit_spouse: false}
+      other: {<<: *other, is_tax_unit_head: false, is_tax_unit_spouse: false}
+      teen: {<<: *teen, is_tax_unit_head: false, is_tax_unit_spouse: false}
+    tax_units: {one: {members: [parent, child, other, teen]}}
+    spm_units:
+      unit: {<<: *unit, spm_unit_pre_subsidy_childcare_expenses: 7800}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: No parent IDs or counts.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent}
+      child: {age: 4, person_id: 2, immigration_status: CITIZEN, ak_ccap_provider_type: LICENSED_CENTER, ak_ccap_care_schedule: FT_MONTH}
+      other: {age: 28, person_id: 3}
+      teen: {age: 14, person_id: 4}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: Explicit zero parent IDs and counts.
+  period: 2025
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      child: {<<: *child, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      other: {age: 28, person_id: 3, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+      teen: {age: 14, person_id: 4, parent_1_id: 0, parent_2_id: 0, own_children_in_household: 0}
+  output:
+    ak_ccap_family_member: {2025-01: [true, true, true, true]}
+    ak_child_care_subsidies: 0
+
+- name: Count of 1 in one home and an omitted count in another.
+  period: 2025
+  input:
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 1}
+      parent2: {<<: *parent, person_id: 5}
+      child2: {<<: *child, person_id: 6, parent_1_id: 5}
+      other2: {<<: *other, person_id: 7}
+      teen2: {<<: *teen, person_id: 8, parent_1_id: 7}
+    tax_units:
+      <<: *returns
+      third: {members: [parent2, child2]}
+      fourth: {members: [other2, teen2]}
+    spm_units:
+      first: *unit
+      second: {<<: *unit, members: [parent2, child2, other2, teen2]}
+    households:
+      first: *house
+      second: {<<: *house, members: [parent2, child2, other2, teen2]}
+  output:
+    ak_child_care_subsidies: [8400, 0]
+
+- name: Count of 2 in one home and an omitted count in another.
+  period: 2025
+  input:
+    people:
+      <<: *people
+      parent: {<<: *parent, own_children_in_household: 2}
+      parent2: {<<: *parent, person_id: 5}
+      child2: {<<: *child, person_id: 6, parent_1_id: 5}
+      other2: {<<: *other, person_id: 7}
+      teen2: {<<: *teen, person_id: 8, parent_1_id: 7}
+    tax_units:
+      <<: *returns
+      third: {members: [parent2, child2]}
+      fourth: {members: [other2, teen2]}
+    spm_units:
+      first: *unit
+      second: {<<: *unit, members: [parent2, child2, other2, teen2]}
+    households:
+      first: *house
+      second: {<<: *house, members: [parent2, child2, other2, teen2]}
+  output:
+    ak_child_care_subsidies: [0, 0]
+
+- name: Entered parent role accounts for the only younger person.
+  period: 2024-01
+  input: &role
+    people: &role_people
+      parent: {age: 40, person_id: 1, employment_income: 32400}
+      child: {<<: *child, ak_ccap_provider_type: LICENSED_HOME}
+      other: &role_adult {age: 40, person_id: 3, employment_income: 48000, is_parent: true}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other]}
+    spm_units:
+      unit:
+        members: [parent, child, other]
+        spm_unit_pre_subsidy_childcare_expenses: 8400
+        meets_ccdf_activity_test: false
+    households:
+      home: {<<: *house, members: [parent, child, other]}
+  output:
+    ak_ccap_family_member: [true, true, true]
+    ak_ccap: 0
+
+- name: Parent role with a 14 year gap to the first adult.
+  period: 2024-01
+  input:
+    <<: *role
+    people:
+      <<: *role_people
+      other: {<<: *role_adult, age: 54}
+  output:
+    ak_ccap_family_member: [true, true, true]
+    ak_ccap: 0
+
+- name: Parent role with a 15 year gap to the first adult.
+  period: 2024-01
+  input:
+    <<: *role
+    people:
+      <<: *role_people
+      other: {<<: *role_adult, age: 55}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    ak_ccap: 538
+
+- name: Parent role with a 16 year gap to the first adult.
+  period: 2024-01
+  input:
+    <<: *role
+    people:
+      <<: *role_people
+      other: {<<: *role_adult, age: 56}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    ak_ccap: 538
+
+- name: Parent role with a 20 year gap to the first adult.
+  period: 2024-01
+  input:
+    <<: *role
+    people:
+      <<: *role_people
+      other: {<<: *role_adult, age: 60}
+  output:
+    ak_ccap_family_member: [true, true, false]
+    ak_ccap: 538

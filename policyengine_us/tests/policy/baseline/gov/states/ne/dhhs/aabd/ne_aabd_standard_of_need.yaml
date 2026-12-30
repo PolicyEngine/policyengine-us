@@ -640,16 +640,26 @@
         members: [applicant, spouse]
         state_code: {2015: NE, 2016: NE, 2017: NE, 2018: NE, 2019: NE, 2020: NE}
   output:
+    # 469 NAC 3-006.01A(1)(d) and 3-006.01A1 cap shelter at $281.
     # 2019 and 2020 use the Title 477 referral amounts as estimates.
-    # ($520 + $281 - $771) x 12 and ($541 + $281 - $783) x 12.
     # https://web.archive.org/web/20201019052936id_/http://dhhs.ne.gov/Documents/477-000-044.pdf#page=1
+    # Before the unused pension, ($520 + $281 - $771) x 12 = $360
+    # and ($541 + $281 - $783) x 12 = $468. Subtracting $940 in
+    # unused retirement income reduces every grant to zero.
+    ne_aabd_standard_of_need:
+      2015: [9264, 0]
+      2016: [9264, 0]
+      2017: [9432, 0]
+      2018: [9432, 0]
+      2019: [9612, 0]
+      2020: [9864, 0]
     ne_aabd:
-      2015: [468, 0]
-      2016: [468, 0]
-      2017: [612, 0]
-      2018: [432, 0]
-      2019: [360, 0]
-      2020: [468, 0]
+      2015: [0, 0]
+      2016: [0, 0]
+      2017: [0, 0]
+      2018: [0, 0]
+      2019: [0, 0]
+      2020: [0, 0]
 
 - name: Only the applicant's rent or verified share enters a shared state budget
   period: 2026-01

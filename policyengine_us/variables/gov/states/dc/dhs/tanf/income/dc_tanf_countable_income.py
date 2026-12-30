@@ -3,6 +3,7 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_parent_entries,
     dc_tanf_receives_ssi,
+    dc_tanf_unrelated_child,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
@@ -21,9 +22,8 @@ def deemed_parent_wages(person, period, parameters):
     home = person.spm_unit
     member = person("dc_tanf_is_assistance_unit_member", period)
     adult = person("is_tax_unit_head_or_spouse", period)
-    child = person("dc_pap_eligible_child", period) & ~person(
-        "dc_gac_eligible_child", period
-    )
+    unrelated_child = dc_tanf_unrelated_child(person, period)
+    child = person("dc_pap_eligible_child", period) & ~unrelated_child
     year = period.this_year
     _, parent, others_named, _ = dc_tanf_parent_entries(person, period, child)
     # Another family's explicit is_parent can suppress the inferred value.
@@ -49,10 +49,7 @@ def deemed_parent_wages(person, period, parameters):
     # Removing a separate filer must not replace that person's income
     # with a full grant when the SSI parent has wages to deem.
     separate_filer = home.any(
-        adult
-        & ~member
-        & ~may_be_parent
-        & person.tax_unit.any(person("dc_gac_eligible_child", period))
+        adult & ~member & ~may_be_parent & person.tax_unit.any(unrelated_child)
     )
     must_work = home.any(
         member & adult & ~person("dc_tanf_work_requirement_exempt", period)
@@ -95,25 +92,17 @@ class dc_tanf_countable_income(Variable):
     label = "DC Temporary Assistance for Needy Families (TANF) countable income"
     unit = USD
     definition_period = MONTH
+    reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11",
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.15",
+    )
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        income_sources = add(
-            spm_unit,
-            period,
-            [
-                "dc_tanf_countable_earned_income",
-                "dc_tanf_countable_unearned_income",
-            ],
-        )
-        # The earned income is the TANF unit's own. The unearned income still
-        # holds that of unrelated children, who get General Assistance for
-        # Children, so take theirs off.
-        gac_unearned_income = add(
-            spm_unit, period, ["dc_gac_countable_unearned_income_person"]
-        )
+        # Both totals already exclude GAC children. Care offsets only earnings.
+        earned_income = spm_unit("dc_tanf_countable_earned_income", period)
+        unearned_income = spm_unit("dc_tanf_countable_unearned_income", period)
         childcare_deduction = spm_unit("dc_tanf_childcare_deduction", period)
+        # Pay that an SSI parent outside the unit deems to it isn't the unit's earnings.
         deemed = spm_unit.sum(deemed_parent_wages(spm_unit.members, period, parameters))
-        return max_(
-            income_sources + deemed - gac_unearned_income - childcare_deduction, 0
-        )
+        return max_(earned_income - childcare_deduction, 0) + unearned_income + deemed

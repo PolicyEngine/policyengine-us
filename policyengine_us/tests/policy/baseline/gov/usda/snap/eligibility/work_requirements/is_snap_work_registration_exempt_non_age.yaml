@@ -324,3 +324,29 @@
     # The receipt block (Feb-Apr) excludes January, but the applicant prong
     # of 7 CFR 273.7(b)(1)(v) still applies.
     is_snap_work_registration_exempt_non_age: true
+
+- name: Wisconsin secondary pupil at the SNAP time limit with attendance assumed or reported
+  period: 2027
+  input:
+    people:
+      parent: {age: 40}
+      pupil: {age: 18, is_tax_unit_dependent: true, is_in_secondary_school: true, snap_abawd_countable_months_used: 3}
+      other_parent: {age: 40}
+      part_time: {age: 18, is_tax_unit_dependent: true, is_in_secondary_school: true, is_full_time_student: false, snap_abawd_countable_months_used: 3}
+    tax_units:
+      first: {members: [parent, pupil]}
+      second: {members: [other_parent, part_time]}
+    spm_units:
+      first: {members: [parent, pupil], tanf: 7_836}
+      second: {members: [other_parent, part_time], tanf: 7_836}
+    households:
+      first: {members: [parent, pupil], state_code: WI}
+      second: {members: [other_parent, part_time], state_code: WI}
+  output:
+    is_snap_higher_ed_student: [false, false, false, false]
+    is_snap_work_registration_exempt_non_age:
+      2027-01: [false, true, false, false]
+    # $653 less $217 ($223 projected from October), times 30% rounded up,
+    # gives $131 ($129). 9 x ($562 - $131) + 3 x ($576 - $129) = $5,220.
+    # One member gets 9 x ($306 - $131) + 3 x ($313 - $129) = $2,127.
+    snap: [5_220, 2_127]
