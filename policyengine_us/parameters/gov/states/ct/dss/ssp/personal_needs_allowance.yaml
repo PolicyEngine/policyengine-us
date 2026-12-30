@@ -8,6 +8,10 @@ metadata:
   breakdown:
     - ct_ssp_living_arrangement
   reference:
+    - title: Connecticut State Plan Amendment CT-14-034
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-14-034.pdf#page=4
+    - title: "Connecticut State Plan Amendment CT-20-0003 #page 49-50"
+      href: https://www.medicaid.gov/medicaid/spa/downloads/CT-20-0003.pdf#page=49
     - title: DSS Program Standards Chart (October 2025)
       href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart.pdf
     - title: DSS Program Standards Chart (July 2022)
@@ -23,11 +27,17 @@ metadata:
 
 COMMUNITY_ALONE:
   2011-01-01: 164
+  2014-07-01: 170.06
+  # Existing assumption for July 2021 through June 2022, unverified.
+  2021-07-01: 164
   2022-07-01: 180.55
   2025-10-01: 197.35
 
 COMMUNITY_SHARED:
   2011-01-01: 164
+  2014-07-01: 170.06
+  # Existing assumption for July 2021 through June 2022, unverified.
+  2021-07-01: 164
   2022-07-01: 180.55
   2025-10-01: 197.35
 
