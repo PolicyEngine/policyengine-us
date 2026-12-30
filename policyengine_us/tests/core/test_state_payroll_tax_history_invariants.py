@@ -17,6 +17,8 @@ Two tests read the stored parameters without a simulation:
 2. Dates: every stored value of a parameter that an annual rate averages
    by quarter begins a calendar quarter. Those rates read only the four quarter
    starts, so this keeps them equal to the average of all twelve months.
+   Vermont reads all twelve months for both child care contribution rates
+   and the covered wage fraction, so rates can change in any month.
 
 Hypothesis draws batches of workers, each with wages, a raise, a state, an
 employer headcount and a share of the permitted employee premium that the
@@ -338,8 +340,6 @@ def test_quarter_averaged_parameters_change_only_at_quarter_starts():
         ma.family_employee_share,
         ma.medical_employee_share,
         ma.employer_headcount_threshold,
-        P.vt.tax.payroll.child_care.employee_rate,
-        P.vt.tax.payroll.child_care.employer_rate,
     ]
     for parameter in averaged:
         for entry in parameter.values_list:
@@ -731,3 +731,97 @@ def test_ma_active_months(year, stop, covered, employee, employer):
         assert amounts[0] == pytest.approx(expected)
         if year == 2019:
             assert amounts[1] == 0
+
+
+@pytest.mark.parametrize("container", [list, tuple])
+@pytest.mark.parametrize(
+    "state, year, axis_name, maximum, reported, tax, expected",
+    [
+        # ORS 320.550 applies 0.1% to each worker's covered wages.
+        (
+            "OR",
+            2019,
+            "or_statewide_transit_taxable_wages",
+            10_000,
+            13_436,
+            "or_employee_statewide_transit_tax",
+            [0, 13.436, 10, 13.436],
+        ),
+        # At 25 workers, full deductions leave 60% of the 0.7% medical rate.
+        (
+            "MA",
+            2026,
+            "employer_total_ma_paid_leave_taxable_wages",
+            100_000,
+            1_000_000,
+            "employer_total_additional_state_payroll_tax",
+            [0, 4_200, 420, 4_200],
+        ),
+        # Ordinary wages still drive the estimate when covered wages are absent.
+        (
+            "OR",
+            2019,
+            "employment_income",
+            10_000,
+            13_436,
+            "or_employee_statewide_transit_tax",
+            [0, 13.436, 10, 13.436],
+        ),
+    ],
+)
+def test_payroll_axis_preserves_other_household(
+    container, state, year, axis_name, maximum, reported, tax, expected
+):
+    from copy import deepcopy
+
+    people = {
+        key: (
+            {"employment_income": {year: 13_436}}
+            if state == "OR"
+            else {
+                "employer_headcount": {year: 25},
+                "employer_state_payroll_premium_deduction_share": {year: 1},
+            }
+        )
+        for key in ("first", "second")
+    }
+    people["second"][axis_name] = {year: reported}
+    axis = {
+        "name": axis_name,
+        "period": str(year),
+        "index": 0,
+        "min": 0,
+        "max": maximum,
+        "count": 2,
+    }
+    axes = container([container([axis])])
+    original = deepcopy(axes)
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "households": {
+                key: {"members": [key], "state_code": {year: state}} for key in people
+            },
+            "axes": axes,
+        }
+    )
+    assert simulation.calculate(tax, year) == pytest.approx(expected)
+    assert axes == original
+
+
+def test_payroll_routing_copies_mixed_axes():
+    from copy import deepcopy
+
+    from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
+
+    covered = {"name": "or_statewide_transit_taxable_wages", "index": 1}
+    ordinary = {"name": "employment_income", "index": 0}
+    axes = [(covered, ordinary)]
+    original = deepcopy(axes)
+    situation = {"axes": axes}
+    route_payroll_overrides(situation)
+    assert axes == original
+    assert list(situation["axes"][0]) == [
+        {**covered, "name": "_or_statewide_transit_taxable_wages_override"},
+        ordinary,
+    ]

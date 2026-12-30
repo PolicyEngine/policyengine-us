@@ -14,7 +14,7 @@ def filer_social_security_addition(tax_unit, period, dependent):
     return where(tax_unit.any(dependent), max_(0, amount - benefits), amount)
 
 
-def household_energy_relief(tax_unit, period, parameters, family):
+def household_energy_relief(tax_unit, period, parameters, family, outside):
     """The energy relief that magi_household_income leaves out for a tax family.
 
     It covers the people whose income is in that total: the filers, and each
@@ -24,13 +24,13 @@ def household_energy_relief(tax_unit, period, parameters, family):
     relief = one_time_energy_relief(person, period, parameters)
     # The ACA's own filer test completes a joint return whose spouses have no
     # entered roles, whatever their ages. Adjusted gross income also counts
-    # everyone who isn't a dependent, so their relief comes back too.
+    # nondependents. Keep that fallback unless the entry rules them out.
     counted = person("is_aca_filer", period) | ~person("is_tax_unit_dependent", period)
     dependent = magi_dependents(person, period)
     if (dependent & (relief > 0)).any():
         required = person("medicaid_person_is_required_to_file", period)
         counted = counted | (dependent & required & family)
-    return tax_unit.sum(counted * relief)
+    return tax_unit.sum((counted & ~outside) * relief)
 
 
 def signed_magi_household_income(
