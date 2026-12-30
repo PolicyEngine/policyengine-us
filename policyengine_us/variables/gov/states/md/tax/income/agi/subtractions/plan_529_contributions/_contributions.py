@@ -9,7 +9,7 @@ def cents(amount):
 def contributor(
     tax_unit, role, amounts, counts, shared, gifts, limit, sole_filer_total=0
 ):
-    """Return one filer's total, capped gifts and number of beneficiaries.
+    """Return total, deduction, beneficiary count, listed gifts and excess.
 
     A filer without a count of their own takes `shared`, the count that
     another member of the return entered.
@@ -29,6 +29,9 @@ def contributor(
     # Estimate the balance for beneficiaries without itemized gifts.
     # If the split cannot explain the total, use the total and count alone.
     unlisted = np.maximum(count - recipients, 0)
+    # Each entry covers all accounts for its beneficiary, so any balance
+    # must cover at least one other beneficiary.
+    unlisted = np.where((count == 0) & (recipients > 0), 1, unlisted)
     use_balance = (reported == 0) & (recipients > 0) & (unlisted > 0)
     total = np.where(use_balance, np.maximum(total, sole_filer_total), total)
     remainder = total - itemized
@@ -39,7 +42,7 @@ def contributor(
         np.minimum(total, np.maximum(count, 1) * limit),
     )
     listed = np.where(use_gifts, np.maximum(own_count, recipients), own_count)
-    return total, deduction, listed
+    return total, deduction, listed, itemized, itemized - capped
 
 
 def matches_breakdown(tax_unit, total, eligible, amounts, filers, others, inclusive):

@@ -9,7 +9,8 @@ class md_529_contribution_from_spouse(Variable):
         "On a joint return, enter the annual amount the spouse contributed "
         "for this beneficiary across all eligible accounts. Report each "
         "beneficiary separately. These amounts break down the spouse's "
-        "own 529 contribution."
+        "own 529 contribution. Unlisted gifts count toward one more "
+        "beneficiary unless you enter a count."
     )
     unit = USD
     definition_period = YEAR

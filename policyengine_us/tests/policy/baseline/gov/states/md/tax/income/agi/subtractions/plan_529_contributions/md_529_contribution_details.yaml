@@ -617,3 +617,201 @@
   output:
     # min($1,000, $2,500) = $1,000.
     md_529_deduction: 1_000
+
+- name: A partial list leaves one more limit unless a count was entered
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 4_999.99}
+      a1: {age: 12, md_529_contribution_from_head: 2_500}
+      a2: {age: 9}
+      b: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000}
+      b1: {age: 12, md_529_contribution_from_head: 2_500}
+      b2: {age: 9}
+      c: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000.01}
+      c1: {age: 12, md_529_contribution_from_head: 2_500}
+      c2: {age: 9}
+      d: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000}
+      d1: {age: 12, md_529_contribution_from_head: 3_500}
+      d2: {age: 9}
+      e: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000, count_529_contribution_beneficiaries: 1}
+      e1: {age: 12, md_529_contribution_from_head: 2_500}
+      e2: {age: 9}
+      f: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 5_000, count_529_contribution_beneficiaries: 2}
+      f1: {age: 12, md_529_contribution_from_head: 2_500}
+      f2: {age: 9}
+    tax_units:
+      below: {members: [a, a1, a2], filing_status: HEAD_OF_HOUSEHOLD}
+      exact: {members: [b, b1, b2], filing_status: HEAD_OF_HOUSEHOLD}
+      above: {members: [c, c1, c2], filing_status: HEAD_OF_HOUSEHOLD}
+      excess: {members: [d, d1, d2], filing_status: HEAD_OF_HOUSEHOLD}
+      one: {members: [e, e1, e2], filing_status: HEAD_OF_HOUSEHOLD}
+      two: {members: [f, f1, f2], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      ha: {members: [a, a1, a2], state_code: MD}
+      hb: {members: [b, b1, b2], state_code: MD}
+      hc: {members: [c, c1, c2], state_code: MD}
+      hd: {members: [d, d1, d2], state_code: MD}
+      he: {members: [e, e1, e2], state_code: MD}
+      hf: {members: [f, f1, f2], state_code: MD}
+  output:
+    # Cap each listed gift and the remaining balance separately at $2,500.
+    # A $3,500 gift leaves $1,500. Explicit counts allow one or two caps.
+    md_529_deduction: [4_999.99, 5_000, 5_000, 4_000, 2_500, 5_000]
+
+- name: Two listed gifts on a joint return leave a third beneficiary
+  period: 2026
+  input:
+    people:
+      head: {age: 40, is_tax_unit_head: true, investment_in_529_plan_indv: 6_000}
+      spouse: {age: 38, is_tax_unit_spouse: true}
+      older: {age: 12, md_529_contribution_from_head: 2_500}
+      younger: {age: 9, md_529_contribution_from_head: 2_500}
+    tax_units:
+      couple: {members: [head, spouse, older, younger], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, older, younger], state_code: MD}
+  output:
+    # $2,500 + $2,500 + $1,000.
+    md_529_deduction: 6_000
+
+- name: A surviving spouse reports only a return total and one gift
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, is_tax_unit_head: true}
+      older: {age: 12, md_529_contribution_from_head: 2_500}
+      younger: {age: 9}
+    tax_units:
+      family:
+        members: [parent, older, younger]
+        filing_status: SURVIVING_SPOUSE
+        investment_in_529_plan: 5_000
+    households:
+      home: {members: [parent, older, younger], state_code: MD}
+  output:
+    # $2,500 listed and $2,500 unlisted.
+    md_529_deduction: 5_000
+
+- name: Only the filer fails the relative income test below the pension threshold
+  period: 2026
+  input:
+    people:
+      a: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      pa: {age: 70, investment_in_529_plan_indv: 1_200}
+      b: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      pb: {age: 70, taxable_private_pension_income: 5_299.99, investment_in_529_plan_indv: 1_200}
+      c: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      pc: {age: 70, taxable_private_pension_income: 5_300, investment_in_529_plan_indv: 1_200}
+      d: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      pd: {age: 70, taxable_private_pension_income: 5_300.01, investment_in_529_plan_indv: 1_200}
+      e: {age: 40, employment_income: 60_000}
+      pe: {age: 70, investment_in_529_plan_indv: 1_200}
+      f: {age: 40, investment_in_529_plan_indv: 2_500}
+      pf: {age: 70, investment_in_529_plan_indv: 1_200}
+    tax_units:
+      no_pension: {members: [a, pa], filing_status: HEAD_OF_HOUSEHOLD}
+      below: {members: [b, pb], filing_status: HEAD_OF_HOUSEHOLD}
+      exact: {members: [c, pc], filing_status: HEAD_OF_HOUSEHOLD}
+      above: {members: [d, pd], filing_status: HEAD_OF_HOUSEHOLD}
+      no_gift: {members: [e, pe], filing_status: HEAD_OF_HOUSEHOLD}
+      no_income: {members: [f, pf], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      ha: {members: [a, pa], state_code: MD}
+      hb: {members: [b, pb], state_code: MD}
+      hc: {members: [c, pc], state_code: MD}
+      hd: {members: [d, pd], state_code: MD}
+      he: {members: [e, pe], state_code: MD}
+      hf: {members: [f, pf], state_code: MD}
+  output:
+    # Only income below $5,300 passes. Keep the older adult when both
+    # pass or both fail. Otherwise use the earner's gift, including zero.
+    md_529_deduction: [2_500, 2_500, 1_200, 1_200, 0, 1_200]
+
+- name: An entered older head keeps the subtraction
+  period: 2026
+  input:
+    people:
+      earner: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      parent: {age: 70, is_tax_unit_head: true, investment_in_529_plan_indv: 1_200}
+    tax_units:
+      family: {members: [earner, parent], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [earner, parent], state_code: MD}
+  output:
+    md_529_deduction: 1_200
+
+- name: An entered younger head excludes the dependent parent's contribution
+  period: 2026
+  input:
+    people:
+      earner: {age: 40, is_tax_unit_head: true, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      parent: {age: 70, is_tax_unit_dependent: true, investment_in_529_plan_indv: 1_200}
+    tax_units:
+      family: {members: [earner, parent], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [earner, parent], state_code: MD}
+  output:
+    md_529_deduction: 2_500
+
+- name: An inferred filer before an unrelated entered head
+  period: 2026
+  input:
+    people:
+      earner: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      parent: {age: 70, investment_in_529_plan_indv: 1_200}
+      other: {age: 35, is_tax_unit_head: true, investment_in_529_plan_indv: 800}
+    tax_units:
+      family: {members: [earner, parent], filing_status: HEAD_OF_HOUSEHOLD}
+      single: {members: [other], filing_status: SINGLE}
+    households:
+      home: {members: [earner, parent], state_code: MD}
+      neighbor: {members: [other], state_code: MD}
+  output:
+    md_529_deduction: [2_500, 800]
+
+- name: An inferred filer after an unrelated entered head
+  period: 2026
+  input:
+    people:
+      other: {age: 35, is_tax_unit_head: true, investment_in_529_plan_indv: 800}
+      earner: {age: 40, employment_income: 60_000, investment_in_529_plan_indv: 2_500}
+      parent: {age: 70, investment_in_529_plan_indv: 1_200}
+    tax_units:
+      single: {members: [other], filing_status: SINGLE}
+      family: {members: [earner, parent], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      neighbor: {members: [other], state_code: MD}
+      home: {members: [earner, parent], state_code: MD}
+  output:
+    md_529_deduction: [800, 2_500]
+
+- name: A joint estimate excludes listed excess down to the cent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      a: {age: 40, is_tax_unit_head: true, count_529_contribution_beneficiaries: 2}
+      sa: {age: 38, is_tax_unit_spouse: true}
+      a1: {age: 12, is_tax_unit_dependent: true, md_529_contribution_from_head: 3_500}
+      a2: {age: 9, is_tax_unit_dependent: true}
+      b: {age: 40, is_tax_unit_head: true, count_529_contribution_beneficiaries: 2}
+      sb: {age: 38, is_tax_unit_spouse: true}
+      b1: {age: 12, is_tax_unit_dependent: true, md_529_contribution_from_head: 2_500}
+      b2: {age: 9, is_tax_unit_dependent: true}
+      c: {age: 40, is_tax_unit_head: true, count_529_contribution_beneficiaries: 2}
+      sc: {age: 38, is_tax_unit_spouse: true}
+      c1: {age: 12, is_tax_unit_dependent: true, md_529_contribution_from_head: 2_500.01}
+      c2: {age: 9, is_tax_unit_dependent: true}
+    tax_units:
+      excess: {members: [a, sa, a1, a2], filing_status: JOINT, investment_in_529_plan: 5_000}
+      exact: {members: [b, sb, b1, b2], filing_status: JOINT, investment_in_529_plan: 5_000}
+      cent: {members: [c, sc, c1, c2], filing_status: JOINT, investment_in_529_plan: 5_000}
+    households:
+      ha: {members: [a, sa, a1, a2], state_code: MD}
+      hb: {members: [b, sb, b1, b2], state_code: MD}
+      hc: {members: [c, sc, c1, c2], state_code: MD}
+  output:
+    # Subtract $1,000, $0 and $0.01 of known excess from $5,000.
+    md_529_deduction: [4_000, 5_000, 4_999.99]
