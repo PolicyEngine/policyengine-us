@@ -1,0 +1,1 @@
+For tax years 2015 through 2024, Kansas's food sales tax credit now recognizes a filer or spouse entered as permanently and totally disabled for the full year at any age. In 2022, a qualifying single filer aged 55 with $20,000 in wages gets $125 instead of $0, and a qualifying couple filing jointly with $30,000 in wages gets $250 instead of $0.
