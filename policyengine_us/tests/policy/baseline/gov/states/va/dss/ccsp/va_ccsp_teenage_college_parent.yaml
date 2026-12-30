@@ -1,0 +1,185 @@
+- name: Full-time college qualifies a teenage mother who left K-12
+  period: 2024
+  input: &home
+    people: &people
+      grandma: &worker {age: 50, person_id: 201, immigration_status: CITIZEN, employment_income: 20_000, weekly_hours_worked: 40}
+      daughter: &college {age: 17, person_id: 202, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_in_k12_school: false, is_full_time_college_student: true}
+      baby: &baby {age: 1, immigration_status: CITIZEN, is_tax_unit_dependent: true, parent_1_id: 202, childcare_attending_days_per_month: 20}
+    tax_units:
+      a: &members {members: [grandma, daughter, baby]}
+    spm_units:
+      a: &bill {<<: *members, spm_unit_pre_subsidy_childcare_expenses: 5_760}
+    households:
+      a: &county {<<: *members, state_code: VA, county: ACCOMACK_COUNTY_VA}
+  output:
+    va_ccsp: 5760.0000  # $20,000 for three is below poverty. 12 x ($480 - $0).
+
+- name: Leaving K-12 without a college entry
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: &left {age: 17, person_id: 202, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_in_k12_school: false}
+  output:
+    va_ccsp: 0.0000  # Inactive mother, 0 covered months x $480.
+
+- name: Neither K-12 nor full-time college
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *left, is_full_time_college_student: false}
+  output:
+    va_ccsp: 0.0000  # No education activity, 0 x $480.
+
+- name: A teenage mother defaults to attending school
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: &teen {age: 17, person_id: 202, immigration_status: CITIZEN, is_tax_unit_dependent: true}
+  output:
+    va_ccsp: 5760.0000  # Assumed in school, 12 x ($480 - $0).
+
+- name: K-12 alone qualifies
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *teen, is_in_k12_school: true}
+  output:
+    va_ccsp: 5760.0000  # School qualifies, 12 x ($480 - $0).
+
+- name: Full-time college alone qualifies
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *teen, is_full_time_college_student: true}
+  output:
+    va_ccsp: 5760.0000  # Education qualifies, 12 x ($480 - $0).
+
+- name: A personal full-time student denial overrides college
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *college, is_full_time_student: false}
+  output:
+    va_ccsp: 0.0000  # Inactive by her own answer, 0 x $480.
+
+- name: A student mother's entry leaves the teenage father's college activity intact
+  period: 2024
+  input:
+    people:
+      grandma: {age: 60, immigration_status: CITIZEN, va_ccsp_family_role: OUTSIDE_FAMILY}
+      mother: {age: 21, immigration_status: CITIZEN, is_tax_unit_dependent: true, is_full_time_student: true, person_id: 101}
+      father: {<<: *college, person_id: 102}
+      infant: {<<: *baby, parent_1_id: 101, parent_2_id: 102}
+    tax_units:
+      students: &students {members: [grandma, mother, father, infant]}
+    spm_units:
+      students: {<<: [*students, *bill]}
+    households:
+      students: {<<: [*students, *county]}
+  output:
+    va_ccsp: 5760.0000  # Both parents study, 12 x ($480 - $0).
+
+- name: Full-time college at age 18 uses the adult rule
+  period: 2024
+  input:
+    <<: *home
+    people:
+      <<: *people
+      daughter: {<<: *college, age: 18}
+  output:
+    va_ccsp: 5760.0000  # Adult student, 12 x ($480 - $0).
+
+- name: April 2023 uses the earlier activity test
+  period: 2023-04
+  input: &spring
+    people:
+      grandma:
+        age: {2023: 50}
+        person_id: {2023: 201}
+        immigration_status: {2023: CITIZEN}
+        employment_income: {2023: 20_000}
+        weekly_hours_worked: {2023: 40}
+      daughter:
+        age: {2023: 17}
+        person_id: {2023: 202}
+        immigration_status: {2023: CITIZEN}
+        is_tax_unit_dependent: {2023: true}
+        is_in_k12_school: {2023: false}
+        is_full_time_college_student: {2023: true}
+      baby:
+        age: {2023: 1}
+        immigration_status: {2023: CITIZEN}
+        is_tax_unit_dependent: {2023: true}
+        parent_1_id: {2023: 202}
+        childcare_attending_days_per_month: {2023: 20}
+    tax_units:
+      a: *members
+    spm_units:
+      a: {<<: *members, spm_unit_pre_subsidy_childcare_expenses: {2023: 5_760}}
+    households:
+      a: {<<: *members, state_code: {2023: VA}, county: {2023: ACCOMACK_COUNTY_VA}}
+  output:
+    va_ccsp_activity_eligible: true  # The working grandmother meets the activity test.
+
+- name: May 2023 counts the teenage mother's college attendance
+  period: 2023-05
+  input: *spring
+  output:
+    va_ccsp_activity_eligible: true  # Both work and college qualify under 3.3 H.
+
+- name: College, no school and default school in separate households
+  period: 2024
+  input:
+    people:
+      <<: *people
+      worker_b: &wb {<<: *worker, person_id: 211}
+      teen_b: &tb {<<: *left, person_id: 212}
+      baby_b: &bb {<<: *baby, parent_1_id: 212}
+      worker_c: &wc {<<: *worker, person_id: 221}
+      teen_c: &tc {<<: *teen, person_id: 222}
+      baby_c: &bc {<<: *baby, parent_1_id: 222}
+    tax_units:
+      a: *members
+      b: &b {members: [worker_b, teen_b, baby_b]}
+      c: &c {members: [worker_c, teen_c, baby_c]}
+    spm_units:
+      a: *bill
+      b: &bill_b {<<: [*b, *bill]}
+      c: &bill_c {<<: [*c, *bill]}
+    households:
+      a: *county
+      b: &county_b {<<: [*b, *county]}
+      c: &county_c {<<: [*c, *county]}
+  output:
+    va_ccsp: [5760.0000, 0.0000, 5760.0000]  # [12, 0, 12] covered months x $480.
+
+- name: Default school, no school and college in reverse household order
+  period: 2024
+  input:
+    people:
+      worker_c: *wc
+      teen_c: *tc
+      baby_c: *bc
+      worker_b: *wb
+      teen_b: *tb
+      baby_b: *bb
+      grandma: *worker
+      daughter: *college
+      baby: *baby
+    tax_units: {c: *c, b: *b, a: *members}
+    spm_units: {c: *bill_c, b: *bill_b, a: *bill}
+    households: {c: *county_c, b: *county_b, a: *county}
+  output:
+    va_ccsp: [5760.0000, 0.0000, 5760.0000]  # [12, 0, 12] covered months x $480.

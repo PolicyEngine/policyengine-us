@@ -47,7 +47,12 @@ def parent_activity(person, period, parameters):
         in_school = True
         if has_input_for_period(person.simulation, "is_in_k12_school", year):
             entered = entered_by_person(person, "is_in_k12_school", year)
-            in_school = ~entered | person("is_in_k12_school", year)
+            # A false answer on K-12 school leaves college open.
+            in_school = (
+                ~entered
+                | person("is_in_k12_school", year)
+                | person("is_full_time_college_student", year)
+            )
         student = np.where(missing, in_school, student)
     active = (person("weekly_hours_worked", year) >= p.min_hours_per_week) | student
     return active, active | person("is_disabled", year)
