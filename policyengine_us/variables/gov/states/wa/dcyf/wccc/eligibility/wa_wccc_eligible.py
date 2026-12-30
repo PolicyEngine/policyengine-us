@@ -24,8 +24,9 @@ def _has_idle_second_parent(spm_unit, period):
         pair = pair & asked[other]
         named[own[pair]] = True
     second_parent = named & ~asked & ~person("is_child", year)
-    # Any entry of work, training, study or a condition that rules out care keeps
-    # the aid, and so does a home that reports the activity test as met.
+    # The entries of work, training, study or a condition that rules out care
+    # that are read here keep the aid, and so does a home that reports the
+    # activity test as met.
     may_qualify = (
         (person("employment_income", year) > 0)
         | (person("self_employment_income", year) != 0)
