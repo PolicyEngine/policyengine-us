@@ -103,4 +103,17 @@ class dc_tanf_work_sanction_rate(Variable):
         # the sanction proxy to enrolled recipients, where we at least observe TANF
         # participation and can use work-requirement status as a continuing-case proxy.
         sanctioned = enrolled & ~meets_work_requirements
-        return where(sanctioned, rate, 0)
+        inferred = where(sanctioned, rate, 0)
+        # An entry settles it. A sanction can also stay on a family that applies again
+        # (§ 4-205.19f(f)(2)). If the model may count an adult who isn't in the unit by
+        # law, the inferred cut takes off a part of that, so it stays there.
+        sanction = spm_unit("dc_tanf_work_sanction", period)
+        statuses = sanction.possible_values
+        ruled_out = (sanction == statuses.NONE) & ~spm_unit(
+            "dc_tanf_unit_is_open", period
+        )
+        return select(
+            [sanction == statuses.IMPOSED, ruled_out],
+            [rate, 0],
+            default=inferred,
+        )

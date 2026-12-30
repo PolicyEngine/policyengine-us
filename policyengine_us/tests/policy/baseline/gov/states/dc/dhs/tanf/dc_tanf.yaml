@@ -16,7 +16,8 @@
     dc_tanf_standard_payment: 100
     dc_tanf_countable_income: 0
   output:
-    dc_tanf: 100
+    # 100 / 12 = 8.33 a month, and D.C. pays no grant below $10 (4-205.51).
+    dc_tanf: 0
 
 - name: If eligible but countable income exceeds grant standard, they get 0.
   period: 2023
