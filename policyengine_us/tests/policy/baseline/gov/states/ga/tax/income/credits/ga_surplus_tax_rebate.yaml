@@ -726,3 +726,125 @@
         state_code: GA
   output:
     ga_surplus_tax_rebate: 0
+
+- name: HB 162 refund excludes a single nonresident alien
+  period: 2021
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 65_000
+        is_nonresident_alien: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ga_income_tax_before_non_refundable_credits: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_surplus_tax_rebate: 0
+
+- name: HB 112 refund excludes a single nonresident alien
+  period: 2023
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 65_000
+        is_nonresident_alien: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ga_income_tax_before_non_refundable_credits: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_surplus_tax_rebate: 0
+
+- name: HB 1000 refund excludes a single nonresident alien
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 65_000
+        is_nonresident_alien: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ga_income_tax_before_non_refundable_credits: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_surplus_tax_rebate: 0
+
+- name: HB 1000 refund goes to the same single filer who is not a nonresident alien
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 30
+        employment_income: 65_000
+        is_nonresident_alien: false
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ga_income_tax_before_non_refundable_credits: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    ga_surplus_tax_rebate: 250
+
+- name: Earned income does not qualify a nonresident alien claimed as a dependent
+  period: 2024
+  input:
+    people:
+      person1:
+        age: 20
+        employment_income: 30_000
+        is_nonresident_alien: true
+        claimed_as_dependent_on_another_return: true
+    tax_units:
+      tax_unit:
+        members: [person1]
+        ga_income_tax_before_non_refundable_credits: 1_000
+    households:
+      household:
+        members: [person1]
+        state_code: GA
+  output:
+    # The earned income rule helps only an individual excluded solely as a
+    # dependent.
+    ga_surplus_tax_rebate: 0
+
+- name: Nonresident alien dependent does not stop the parent's HB 112 refund
+  period: 2023
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 65_000
+        is_tax_unit_head: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        is_nonresident_alien: true
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+        ga_income_tax_before_non_refundable_credits: 1_000
+        filing_status: HEAD_OF_HOUSEHOLD
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    ga_surplus_tax_rebate: 375
