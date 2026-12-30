@@ -1,1 +1,0 @@
-Corrected Kansas’s food sales tax credit for 2022–24. Filers who turned 55 during the year no longer qualify by age alone, reducing the potential credit by $125 per eligible exemption. For 2022, being 55 all year requires birth before January 1, 1967, or a year-end age of at least 56. A dependent child under 18 can still qualify the family regardless of the filers’ ages.
