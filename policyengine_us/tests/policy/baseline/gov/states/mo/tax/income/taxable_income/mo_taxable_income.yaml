@@ -114,7 +114,7 @@
     # + 4.7% x (96,354.94502 - 9,191) = 4,352.74.
     mo_income_tax_before_credits: 4_352.74
 
-- name: Missouri taxable income before the business deduction parameter starts
+- name: Missouri taxable income takes an entered Missouri AGI as it stands
   period: 2021
   input:
     age: 40
@@ -201,3 +201,33 @@
     # First column: 100,000 - 7,064.775 - 20,000. No profit in the second.
     mo_business_income_deduction_person: [20_000, 0]
     mo_adjusted_gross_income: [72_935.225, -20_000]
+
+- name: Missouri line 17 reduces 2021 taxable income and tax on Schedule C profit
+  period: 2021
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # Half of SE tax = 100,000 x 92.35% x 15.3% / 2 = 7,064.775.
+    # Missouri AGI = 100,000 - 7,064.775 - 10% x 100,000.
+    mo_adjusted_gross_income: 82_935.2250
+    # Federal taxable income = (92,935.225 - 12,550) x 80% = 64,308.18.
+    # Line 12 = 15% x (995 + 3,669 + 22% x (64,308.18 - 40,525)).
+    mo_federal_income_tax_deduction: 1_484.4449
+    # 82,935.225 - 12,550 - 1,484.44494.
+    mo_taxable_income: 68_900.7801
+    # 1,088 x 26% + 5.4% x (68,900.78006 - 8,704).
+    mo_income_tax_before_credits: 3_533.5061
+
+- name: Missouri line 17 reduces 2020 AGI by ten percent of Schedule C profit
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # 100,000 - (100,000 x 92.35% x 15.3% / 2) - 10% x 100,000.
+    mo_adjusted_gross_income: 82_935.2250

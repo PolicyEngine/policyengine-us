@@ -313,3 +313,126 @@
         state_code: MO
   output:
     mo_business_income_deduction: [0.20, 0.20, 0.202]
+
+- name: Missouri line 17 applies ten percent to 2021 Schedule C profit
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # 10% x 100,000 = 10,000.
+    mo_business_income_deduction: 10_000.0000
+
+- name: Missouri line 17 applies ten percent to 2020 Schedule C profit
+  period: 2020
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # 10% x 100,000 = 10,000.
+    mo_business_income_deduction: 10_000.0000
+
+- name: Missouri line 17 applies fifteen percent to 2022 Schedule C profit
+  period: 2022
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 100_000
+  output:
+    # 15% x 100,000 = 15,000.
+    mo_business_income_deduction: 15_000.0000
+
+- name: Missouri line 17 nets an S corporation loss against Schedule C profit
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    self_employment_income: 10_000
+    s_corp_income: -4_000
+  output:
+    # 10% x (10,000 - 4,000) = 600.
+    mo_business_income_deduction: 600.0000
+
+- name: Missouri line 17 uses qualified business income when no schedule is entered
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    qualified_business_income: 10_000
+  output:
+    # 10% x 10,000 of presumed eligible profit = 1,000.
+    mo_business_income_deduction: 1_000.0000
+
+- name: Missouri line 17 excludes Schedule F profit in 2021
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    farm_operations_income: 10_000
+  output:
+    # The worksheet omits Schedule F, leaving 10% x 0 = 0.
+    mo_business_income_deduction: 0.0000
+
+- name: Missouri line 17 excludes ordinary rent in 2021
+  period: 2021
+  input:
+    age: 40
+    state_code: MO
+    rental_income: 10_000
+  output:
+    # Only Schedule E Part II counts, leaving 10% x 0 = 0.
+    mo_business_income_deduction: 0.0000
+
+- name: Missouri line 17 keeps Schedule C profit separate from another household's rent
+  period: 2021
+  input:
+    people:
+      owner:
+        age: 40
+        self_employment_income: 100_000
+      landlord:
+        age: 40
+        rental_income: 10_000
+    tax_units:
+      first:
+        members: [owner]
+      second:
+        members: [landlord]
+    households:
+      first:
+        members: [owner]
+        state_code: MO
+      second:
+        members: [landlord]
+        state_code: MO
+  output:
+    # 10% x [100,000, 0] because ordinary rent is excluded.
+    mo_business_income_deduction: [10_000.0000, 0.0000]
+
+- name: Missouri line 17 excludes rent when the landlord comes first
+  period: 2021
+  input:
+    people:
+      landlord:
+        age: 40
+        rental_income: 10_000
+      owner:
+        age: 40
+        self_employment_income: 100_000
+    tax_units:
+      first:
+        members: [landlord]
+      second:
+        members: [owner]
+    households:
+      first:
+        members: [landlord]
+        state_code: MO
+      second:
+        members: [owner]
+        state_code: MO
+  output:
+    # 10% x [0, 100,000] because only the second filer has profit.
+    mo_business_income_deduction: [0.0000, 10_000.0000]

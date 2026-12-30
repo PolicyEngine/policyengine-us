@@ -15,7 +15,7 @@ class mo_business_income_deduction(Variable):
     )
     defined_for = StateCode.MO
 
-    def formula_2022(tax_unit, period, parameters):
+    def formula_2020(tax_unit, period, parameters):
         # Each spouse already subtracts their own Form MO-A amount in AGI.
         return tax_unit.sum(
             tax_unit.members("mo_business_income_deduction_person", period)

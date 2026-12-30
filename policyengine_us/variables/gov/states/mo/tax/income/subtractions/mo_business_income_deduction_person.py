@@ -54,7 +54,7 @@ class mo_business_income_deduction_person(Variable):
     )
     defined_for = StateCode.MO
 
-    def formula_2022(person, period, parameters):
+    def formula_2020(person, period, parameters):
         return business_deduction(person, period, parameters, include_farms=False)
 
     def formula_2023(person, period, parameters):
