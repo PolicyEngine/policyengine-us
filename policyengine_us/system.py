@@ -1367,7 +1367,11 @@ _install_ltci_multidim_hook()
 
 
 def _mark_mt_rebate_unmarried_filers(situation, default_period):
-    """Keep supplied singleton memberships distinct from Core's defaults."""
+    """Keep supplied singleton memberships distinct from Core's defaults.
+
+    A married SPM unit counts for a return only if neither another entered
+    couple nor a family entered as unmarried explains the marriage entry.
+    """
     if not situation.get("marital_units") or not situation.get("tax_units"):
         return situation
 
@@ -1404,19 +1408,46 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
             for key, group in situation["marital_units"].items()
             if len(members(group)) == 1
         }
+        families = situation.get("families", {}).values()
         married = {
             name
-            for plural, flag in (
-                ("families", "is_married"),
-                ("spm_units", "spm_unit_is_married"),
-            )
-            for group in situation.get(plural, {}).values()
-            if _is_true(entered(group, flag))
+            for group in families
+            if _is_true(entered(group, "is_married"))
             for name in members(group)
         }
+        unmarried_families = [
+            set(members(group))
+            for group in families
+            if entered(group, "is_married") is not None
+            and not _is_true(entered(group, "is_married"))
+        ]
+        married_spm_units = [
+            set(members(group))
+            for group in situation.get("spm_units", {}).values()
+            if _is_true(entered(group, "spm_unit_is_married"))
+        ]
+        couples = [
+            set(members(group))
+            for group in situation["marital_units"].values()
+            if len(members(group)) == 2
+        ]
     except (_LeaveToCore, KeyError, TypeError, AttributeError):
         # Leave malformed groups to Core's situation validation.
         return situation
+
+    def married_by_spm_unit(adults, on_return):
+        # The entry says that the SPM unit has a couple, not which adults
+        # it is. It counts unless another entry shows that it's not these two.
+        for home in married_spm_units:
+            if not home & adults:
+                continue
+            another_couple = any(couple <= home - on_return for couple in couples)
+            outside_family = any(
+                adults <= family and home - family for family in unmarried_families
+            )
+            if not (another_couple or outside_family):
+                return True
+        return False
 
     for key, unit in units.items():
         try:
@@ -1445,6 +1476,8 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
                     continue
                 first, second = adults
                 if not homes[first] or homes[first] != homes[second]:
+                    continue
+                if married_by_spm_unit(set(adults), set(members(unit))):
                     continue
                 if any(
                     pairs[name] not in singles
