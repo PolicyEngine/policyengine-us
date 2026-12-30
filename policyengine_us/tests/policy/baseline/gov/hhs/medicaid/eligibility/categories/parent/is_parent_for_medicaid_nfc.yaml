@@ -1781,3 +1781,264 @@
   output:
     is_parent_for_medicaid_nfc: [false, false, true, false, true, false, true, false]
     medicaid_enrolled: [false, false, true, true, true, false, true, true]
+
+# Joint parents each work 101 hours monthly and earn $9,000.
+# $18,000 < 67% of $27,320 ($18,304.40). Each $10,000 cost
+# splits $5,000/$5,000 at 50% or $9,000/$1,000 at 90%.
+# The idle partner works zero hours at all three boundaries. The annual
+# hours proxy does not establish decisions. Only decision and supported
+# supply actual determinations for this unmarried couple.
+
+- name: NH monthly parental support decisions for joint and unmarried parents
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      joint_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      joint_parent: {age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      joint_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: &full {2026-01: NOT_DEPRIVED,
+        2026-02: NOT_DEPRIVED, 2026-03: NOT_DEPRIVED, 2026-04: NOT_DEPRIVED, 2026-05: NOT_DEPRIVED,
+        2026-06: NOT_DEPRIVED, 2026-07: NOT_DEPRIVED, 2026-08: NOT_DEPRIVED, 2026-09: NOT_DEPRIVED,
+        2026-10: NOT_DEPRIVED, 2026-11: NOT_DEPRIVED, 2026-12: NOT_DEPRIVED}}
+      blank_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      blank_parent: {age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      blank_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true}
+      deprived_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      deprived_parent: {age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      deprived_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: &deprived {2026-01: DEPRIVED,
+        2026-02: DEPRIVED, 2026-03: DEPRIVED, 2026-04: DEPRIVED, 2026-05: DEPRIVED, 2026-06: DEPRIVED,
+        2026-07: DEPRIVED, 2026-08: DEPRIVED, 2026-09: DEPRIVED, 2026-10: DEPRIVED, 2026-11: DEPRIVED,
+        2026-12: DEPRIVED}}
+      missing_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      missing_parent: {age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      missing_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: &missing {2026-01: NOT_DEPRIVED,
+        2026-02: NOT_DEPRIVED, 2026-03: NOT_DEPRIVED, 2026-04: NOT_DEPRIVED, 2026-05: NOT_DEPRIVED,
+        2026-07: NOT_DEPRIVED, 2026-08: NOT_DEPRIVED, 2026-09: NOT_DEPRIVED, 2026-10: NOT_DEPRIVED,
+        2026-11: NOT_DEPRIVED, 2026-12: NOT_DEPRIVED}}
+      mixed_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      mixed_parent: {age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      mixed_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: &mixed {2026-01: NOT_DEPRIVED,
+        2026-02: NOT_DEPRIVED, 2026-03: NOT_DEPRIVED, 2026-04: NOT_DEPRIVED, 2026-05: NOT_DEPRIVED,
+        2026-06: DEPRIVED, 2026-07: NOT_DEPRIVED, 2026-08: NOT_DEPRIVED, 2026-09: NOT_DEPRIVED,
+        2026-10: NOT_DEPRIVED, 2026-11: NOT_DEPRIVED, 2026-12: NOT_DEPRIVED}}
+      saved_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      saved_parent: {age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      saved_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: &saved {2026-01: NOT_STATED,
+        2026-02: NOT_STATED, 2026-03: NOT_STATED, 2026-04: NOT_STATED, 2026-05: NOT_STATED, 2026-06: NOT_STATED,
+        2026-07: NOT_STATED, 2026-08: NOT_STATED, 2026-09: NOT_STATED, 2026-10: NOT_STATED, 2026-11: NOT_STATED,
+        2026-12: NOT_STATED}}
+      absent_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      absent_parent: {age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      absent_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 99,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: *full}
+      sibling_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      sibling_parent: {age: 30, person_id: 2, tax_unit_role_input: SPOUSE, employment_income: 9000,
+        monthly_hours_worked: 101, medicaid_enrolled: true, medicaid_cost: 10000}
+      sibling_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: *full}
+      sibling_second: {age: 5, medicaid_enrolled: true, person_id: 4, tax_unit_role_input: DEPENDENT, parent_1_id: 1,
+        parent_2_id: 2, nh_medicaid_parental_support_status: *deprived}
+      idle99_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 24000, monthly_hours_worked: 99}
+      idle99_parent: {age: 30, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        monthly_hours_worked: 0, medicaid_enrolled: true, medicaid_cost: 10000,
+        medicaid_primary_care_status: RESPONSIBLE}
+      idle99_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true}
+      idle100_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 24000, monthly_hours_worked: 100}
+      idle100_parent: {age: 30, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        monthly_hours_worked: 0, medicaid_enrolled: true, medicaid_cost: 10000,
+        medicaid_primary_care_status: RESPONSIBLE}
+      idle100_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true}
+      idle101_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 24000, monthly_hours_worked: 101}
+      idle101_parent: {age: 30, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        monthly_hours_worked: 0, medicaid_enrolled: true, medicaid_cost: 10000,
+        medicaid_primary_care_status: RESPONSIBLE}
+      idle101_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true}
+      decision_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 24000, monthly_hours_worked: 101}
+      decision_parent: {age: 30, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        monthly_hours_worked: 0, medicaid_enrolled: true, medicaid_cost: 10000,
+        medicaid_primary_care_status: RESPONSIBLE}
+      decision_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: *full}
+      supported_filer: {age: 35, person_id: 1, tax_unit_role_input: HEAD, employment_income: 24000,
+        monthly_hours_worked: 101}
+      supported_parent: {age: 30, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 0,
+        monthly_hours_worked: 0, medicaid_enrolled: true, medicaid_cost: 10000,
+        medicaid_primary_care_status: RESPONSIBLE}
+      supported_child: {age: 2, person_id: 3, tax_unit_role_input: DEPENDENT, parent_2_id: 2, parent_1_id: 1,
+        medicaid_enrolled: true, nh_medicaid_parental_support_status: *deprived}
+    tax_units:
+      joint: {members: [joint_filer, joint_parent, joint_child], filing_status: JOINT}
+      blank: {members: [blank_filer, blank_parent, blank_child], filing_status: JOINT}
+      deprived: {members: [deprived_filer, deprived_parent, deprived_child], filing_status: JOINT}
+      missing: {members: [missing_filer, missing_parent, missing_child], filing_status: JOINT}
+      mixed: {members: [mixed_filer, mixed_parent, mixed_child], filing_status: JOINT}
+      saved: {members: [saved_filer, saved_parent, saved_child], filing_status: JOINT}
+      absent: {members: [absent_filer, absent_parent, absent_child], filing_status: JOINT}
+      sibling: {members: [sibling_filer, sibling_parent, sibling_child, sibling_second], filing_status: JOINT}
+      idle99: {members: [idle99_filer, idle99_parent, idle99_child]}
+      idle100: {members: [idle100_filer, idle100_parent, idle100_child]}
+      idle101: {members: [idle101_filer, idle101_parent, idle101_child]}
+      decision: {members: [decision_filer, decision_parent, decision_child]}
+      supported: {members: [supported_filer, supported_parent, supported_child]}
+    marital_units:
+      joint_filer: {members: [joint_filer, joint_parent]}
+      joint_child: {members: [joint_child]}
+      blank_filer: {members: [blank_filer, blank_parent]}
+      blank_child: {members: [blank_child]}
+      deprived_filer: {members: [deprived_filer, deprived_parent]}
+      deprived_child: {members: [deprived_child]}
+      missing_filer: {members: [missing_filer, missing_parent]}
+      missing_child: {members: [missing_child]}
+      mixed_filer: {members: [mixed_filer, mixed_parent]}
+      mixed_child: {members: [mixed_child]}
+      saved_filer: {members: [saved_filer, saved_parent]}
+      saved_child: {members: [saved_child]}
+      absent_filer: {members: [absent_filer, absent_parent]}
+      absent_child: {members: [absent_child]}
+      sibling_filer: {members: [sibling_filer, sibling_parent]}
+      sibling_child: {members: [sibling_child]}
+      sibling_second: {members: [sibling_second]}
+      idle99_filer: {members: [idle99_filer]}
+      idle99_parent: {members: [idle99_parent]}
+      idle99_child: {members: [idle99_child]}
+      idle100_filer: {members: [idle100_filer]}
+      idle100_parent: {members: [idle100_parent]}
+      idle100_child: {members: [idle100_child]}
+      idle101_filer: {members: [idle101_filer]}
+      idle101_parent: {members: [idle101_parent]}
+      idle101_child: {members: [idle101_child]}
+      decision_filer: {members: [decision_filer]}
+      decision_parent: {members: [decision_parent]}
+      decision_child: {members: [decision_child]}
+      supported_filer: {members: [supported_filer]}
+      supported_parent: {members: [supported_parent]}
+      supported_child: {members: [supported_child]}
+    households:
+      joint: {members: [joint_filer, joint_parent, joint_child], state_code: NH}
+      blank: {members: [blank_filer, blank_parent, blank_child], state_code: NH}
+      deprived: {members: [deprived_filer, deprived_parent, deprived_child], state_code: NH}
+      missing: {members: [missing_filer, missing_parent, missing_child], state_code: NH}
+      mixed: {members: [mixed_filer, mixed_parent, mixed_child], state_code: NH}
+      saved: {members: [saved_filer, saved_parent, saved_child], state_code: NH}
+      absent: {members: [absent_filer, absent_parent, absent_child], state_code: NH}
+      sibling: {members: [sibling_filer, sibling_parent, sibling_child, sibling_second], state_code: NH}
+      idle99: {members: [idle99_filer, idle99_parent, idle99_child], state_code: NH}
+      idle100: {members: [idle100_filer, idle100_parent, idle100_child], state_code: NH}
+      idle101: {members: [idle101_filer, idle101_parent, idle101_child], state_code: NH}
+      decision: {members: [decision_filer, decision_parent, decision_child], state_code: NH}
+      supported: {members: [supported_filer, supported_parent, supported_child], state_code: NH}
+  output:
+    medicaid_category: [ADULT, ADULT, YOUNG_CHILD, PARENT, PARENT, YOUNG_CHILD, PARENT, PARENT, YOUNG_CHILD, PARENT,
+      PARENT, YOUNG_CHILD, PARENT, PARENT, YOUNG_CHILD, PARENT, PARENT, YOUNG_CHILD, PARENT, PARENT, YOUNG_CHILD,
+      PARENT, PARENT, YOUNG_CHILD, YOUNG_CHILD, ADULT, PARENT, YOUNG_CHILD, ADULT, PARENT, YOUNG_CHILD, ADULT,
+      PARENT, YOUNG_CHILD, ADULT, ADULT, YOUNG_CHILD, ADULT, PARENT, YOUNG_CHILD]
+    people:
+      joint_filer: {medicaid_federal_cost: 9000, medicaid_state_cost: 1000}
+      joint_parent: {medicaid_federal_cost: 9000, medicaid_state_cost: 1000}
+      blank_filer: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      blank_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      deprived_filer: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      deprived_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      missing_filer: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      missing_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      mixed_filer: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      mixed_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      saved_filer: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      saved_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      absent_filer: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      absent_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      sibling_filer: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      sibling_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      idle99_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      idle100_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      idle101_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+      decision_parent: {medicaid_federal_cost: 9000, medicaid_state_cost: 1000}
+      supported_parent: {medicaid_federal_cost: 5000, medicaid_state_cost: 5000}
+
+- name: A repeated parent ID leaves support unresolved even with twelve negative decisions
+  period: 2014
+  input:
+    people:
+      parent: {age: 35, person_id: 1, is_tax_unit_head: true}
+      child:
+        age: 8
+        person_id: 2
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 1
+        nh_medicaid_parental_support_status:
+          2014-01: NOT_DEPRIVED
+          2014-02: NOT_DEPRIVED
+          2014-03: NOT_DEPRIVED
+          2014-04: NOT_DEPRIVED
+          2014-05: NOT_DEPRIVED
+          2014-06: NOT_DEPRIVED
+          2014-07: NOT_DEPRIVED
+          2014-08: NOT_DEPRIVED
+          2014-09: NOT_DEPRIVED
+          2014-10: NOT_DEPRIVED
+          2014-11: NOT_DEPRIVED
+          2014-12: NOT_DEPRIVED
+    tax_units:
+      unit: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: NH}
+  output:
+    is_parent_for_medicaid_nfc: [true, false]
+
+- name: New Hampshire follows children across returns without combining two families sharing a home
+  period: 2026
+  input:
+    people:
+      first: {age: 30, person_id: 1, tax_unit_role_input: HEAD, medicaid_primary_care_status: RESPONSIBLE}
+      second: {age: 32, person_id: 2, tax_unit_role_input: HEAD}
+      child:
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        tax_unit_role_input: DEPENDENT
+        nh_medicaid_parental_support_status: *full
+      third: {age: 31, person_id: 4, tax_unit_role_input: HEAD}
+      fourth: {age: 33, person_id: 5, tax_unit_role_input: DEPENDENT}
+      other: {age: 2, person_id: 6, parent_1_id: 4, parent_2_id: 5, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      alone: {members: [first]}
+      claiming: {members: [second, child]}
+      unrelated: {members: [third, fourth, other]}
+    marital_units:
+      first: {members: [first]}
+      second: {members: [second]}
+      child: {members: [child]}
+      third: {members: [third]}
+      fourth: {members: [fourth]}
+      other: {members: [other]}
+    households:
+      shared: {members: [first, second, child, third, fourth, other], state_code: NH}
+  output:
+    is_medicaid_caretaker_of_dependent_child: [true, true, false, true, true, false]
+    is_parent_for_medicaid_nfc: [false, false, false, true, true, false]
