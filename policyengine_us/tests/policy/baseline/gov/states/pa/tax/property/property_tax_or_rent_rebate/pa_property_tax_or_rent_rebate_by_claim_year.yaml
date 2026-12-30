@@ -184,3 +184,85 @@
   output:
     # $5,100 exceeds 15% of both incomes. Only $33,390 gets $380 + $190.
     pa_property_tax_or_rent_rebate: [570, 380]
+
+- name: PA claim year check - the 2021 bonus includes the supplement and follows the tax cap.
+  period: 2021
+  input:
+    people:
+      renter: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 8_000, rent: 9_700}
+      retired: {age: 70, ssi: 0, pa_ssp: 0, social_security_retirement: 14_400, rent: 9_600}
+      above_rent: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 16_000, rent: 9_600}
+      high: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 12_000, real_estate_taxes: 3_000}
+      owner: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 2_500}
+      capped: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 12_000, real_estate_taxes: 400}
+      above_tax: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 36_000, real_estate_taxes: 2_500}
+    tax_units:
+      renter: {members: [renter]}
+      retired: {members: [retired]}
+      above_rent: {members: [above_rent]}
+      high: {members: [high]}
+      owner: {members: [owner]}
+      capped: {members: [capped]}
+      above_tax: {members: [above_tax]}
+    households:
+      renter: {members: [renter], state_code: PA}
+      retired: {members: [retired], state_code: PA}
+      above_rent: {members: [above_rent], state_code: PA}
+      high: {members: [high], state_code: PA}
+      owner: {members: [owner], state_code: PA}
+      capped: {members: [capped], state_code: PA}
+      above_tax: {members: [above_tax], state_code: PA}
+  output:
+    # Act 54 multiplies the paid rebate by 1.7. Both $8,000 and half of
+    # $14,400 qualify for $650. $16,000 exceeds the $15,000 renter limit.
+    # $3,000 > $1,800 gives $500 + $250. $2,500 < $3,000 gives only $250.
+    # $400 caps the base before the bonus. $36,000 exceeds $35,000.
+    pa_property_tax_or_rent_rebate: [1_105.0000, 1_105.0000, 0.0000, 1_275.0000, 425.0000, 680.0000, 0.0000]
+
+- name: PA claim year check - no bonus in 2020.
+  period: 2020
+  input:
+    people:
+      renter: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 8_000, rent: 9_700}
+      owner: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 12_000, real_estate_taxes: 3_000}
+    tax_units:
+      renter: {members: [renter]}
+      owner: {members: [owner]}
+    households:
+      renter: {members: [renter], state_code: PA}
+      owner: {members: [owner], state_code: PA}
+  output:
+    # Rent covers $650. The owner gets $500 + $250.
+    pa_property_tax_or_rent_rebate: [650.0000, 750.0000]
+
+- name: PA claim year check - no bonus in 2022.
+  period: 2022
+  input:
+    people:
+      renter: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 8_000, rent: 9_700}
+      owner: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 12_000, real_estate_taxes: 3_000}
+    tax_units:
+      renter: {members: [renter]}
+      owner: {members: [owner]}
+    households:
+      renter: {members: [renter], state_code: PA}
+      owner: {members: [owner], state_code: PA}
+  output:
+    # Rent covers $650. The owner gets $500 + $250.
+    pa_property_tax_or_rent_rebate: [650.0000, 750.0000]
+
+- name: PA claim year check - the 2021 bonus enters household benefits once.
+  period: 2021
+  input:
+    state_code: PA
+    # The renter does not participate in SNAP, isolating the rebate.
+    takes_up_snap_if_eligible: false
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 8_000
+    rent: 9_700
+  output:
+    # $650 x 1.7, with no other benefits.
+    state_property_tax_refunds: 1_105.0000
+    household_benefits: 1_105.0000

@@ -1,0 +1,12 @@
+description: Pennsylvania pays this share of the Property Tax/Rent Rebate as a one-time bonus.
+values:
+  2006-01-01: 0
+  2021-01-01: 0.7
+  2022-01-01: 0
+metadata:
+  unit: /1
+  period: year
+  label: Pennsylvania Property Tax/Rent Rebate one-time bonus rate
+  reference:
+    - title: Pennsylvania Department of Revenue, 2023 Property Tax/Rent Rebate statistical report, Act 54 of 2022
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/news-and-statistics/reportsstats/ptrr/stats/documents/2023_ptrr_stats.pdf#page=6

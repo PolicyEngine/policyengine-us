@@ -41,4 +41,4 @@ class pa_property_tax_or_rent_rebate(Variable):
             & (in_city | high_tax)
         )
         extra = min_(base * supplement.rate, max_(property_tax - rebate, 0))
-        return rebate + where(qualifies, extra, 0)
+        return (rebate + where(qualifies, extra, 0)) * (1 + p.bonus_rate)
