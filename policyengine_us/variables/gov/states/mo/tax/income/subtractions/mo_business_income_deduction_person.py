@@ -48,13 +48,15 @@ class mo_business_income_deduction_person(Variable):
     definition_period = YEAR
     reference = (
         "https://revisor.mo.gov/main/OneSection.aspx?section=143.022",
+        "https://dor.mo.gov/forms/MO-1040%20Instructions_2018.pdf#page=42",
+        "https://dor.mo.gov/forms/MO-1040%20Instructions_2019.pdf#page=16",
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2022.pdf#page=16",
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2023.pdf#page=16",
         "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf#page=16",
     )
     defined_for = StateCode.MO
 
-    def formula_2020(person, period, parameters):
+    def formula_2018(person, period, parameters):
         return business_deduction(person, period, parameters, include_farms=False)
 
     def formula_2023(person, period, parameters):

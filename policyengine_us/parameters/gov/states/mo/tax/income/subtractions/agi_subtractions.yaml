@@ -7,7 +7,7 @@ values:
     - salt_refund_income # 143.121 RSMo / Form MO-A Line 9
     - military_retirement_pay # 143.121.3(12) RSMo / Form MO-A Line 10
     - mo_other_subtractions
-  2020-01-01:
+  2018-01-01:
     - mo_qualified_health_insurance_premiums
     - us_govt_interest_person
     - mo_529_deduction
@@ -33,6 +33,10 @@ metadata:
   reference:
     - title: RSMo 143.022, Business income subtraction
       href: https://revisor.mo.gov/main/OneSection.aspx?section=143.022
+    - title: 2018 MO-1040 Book - Business Income Deduction, Line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2018.pdf#page=42
+    - title: 2019 MO-1040 Book - Business Income Deduction, Line 17
+      href: https://dor.mo.gov/forms/MO-1040%20Instructions_2019.pdf#page=16
     - title: 2020 Form MO-A, Part 1, line 17
       href: https://dor.mo.gov/forms/MO-1040%20Instructions_2020.pdf#page=16
     - title: 2022 Form MO-A, Part 1, line 17

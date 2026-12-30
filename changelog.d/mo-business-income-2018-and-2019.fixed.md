@@ -1,0 +1,1 @@
+Missouri's business income subtraction now covers 2018 (5%) and 2019 (10%). A single owner with $100,000 of Missouri Schedule C profit pays $540 less Missouri income tax for 2019. The 2017 form had no line for this subtraction.
