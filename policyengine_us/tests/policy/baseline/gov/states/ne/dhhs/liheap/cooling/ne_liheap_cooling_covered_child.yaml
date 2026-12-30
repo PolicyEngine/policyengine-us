@@ -1,0 +1,339 @@
+# 476 NAC 2-003(A), (D) and 468 NAC 2-003(B), 2-007.01.
+# FY2026 cooling table, single-family $700 and multi-family $385 through
+# 70% of the guideline ($18,655 for three, $10,955 for one).
+
+# $897 x 55% = $493.35, paid as $493/month for the parent and older child.
+# $5,916 < $18,655, but the only child under six is still waiting. Pay $0.
+- name: A paid grant for two excludes the young permanent resident.
+  period: 2026
+  input: &home
+    people: &people
+      parent: &parent {age: 30, ssi: 0}
+      older: &older {age: 9, immigration_status: CITIZEN, ssi: 0}
+      young: &waiting
+        age: 4
+        ssi: 0
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 2
+        snap_alien_qualifying_quarters: 0
+    spm_units:
+      unit: &unit
+        members: &members [parent, older, young]
+        ne_liheap_dwelling_type: SINGLE_FAMILY
+        has_cooling_expense: true
+    households:
+      home: &house {members: *members, state_code: NE}
+  output: &none
+    ne_liheap_cooling_eligible: false
+    ne_liheap_cooling: 0.0000
+
+# The same uncovered child cannot open the $385 apartment tier. Pay $0.
+- name: A waiting child in a multi-family dwelling.
+  period: 2026
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, ne_liheap_dwelling_type: MULTI_FAMILY}
+  output: *none
+
+# Prior admission waives the wait. $1,067 x 55% pays $586 x 12 = $7,032
+# for three, below $18,655, so the covered child qualifies for $700.
+- name: Former refugee or asylee covered before five years.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      young: &exempt {<<: *waiting, ne_adc_lpr_former_refugee_or_asylee: true}
+  output: &full
+    ne_liheap_cooling_eligible: true
+    ne_liheap_cooling: 700.0000
+
+# 39 < 40 and 2 < 5, so only two receive ADC and cooling pays $0.
+- name: One quarter short of the work exception.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      young: {<<: *waiting, snap_alien_qualifying_quarters: 39}
+  output: *none
+
+# 40 quarters cover all three. $7,032 < $18,655 gives $700.
+- name: Exactly forty credited quarters.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      young: {<<: *waiting, snap_alien_qualifying_quarters: 40}
+  output: *full
+
+# 4 < 5 with zero quarters leaves the child off ADC, so $0.
+- name: Four years since entry.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      young: {<<: *waiting, years_since_us_entry: 4}
+  output: *none
+
+# Five years cover all three. $7,032 < $18,655 gives $700.
+- name: Five years since entry.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      young: {<<: *waiting, years_since_us_entry: 5}
+  output: *full
+
+# The military exception covers all three. $7,032 < $18,655 gives $700.
+- name: A confirmed military connection waives the wait.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      young: {<<: *waiting, is_snap_alien_military_connected: true}
+  output: *full
+
+# The covered two-year-old qualifies the home. $7,032 is below even
+# the three-person $18,655 cutoff, so the four-person home gets $700.
+- name: One covered young sibling suffices.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      toddler: {age: 2, immigration_status: CITIZEN, ssi: 0}
+    spm_units:
+      unit: {<<: *unit, members: &four [parent, older, young, toddler]}
+    households:
+      home: {<<: *house, members: *four}
+  output: *full
+
+# $493 x 12 + $6,000 = $11,916 < $18,655. SSI excludes the only
+# young child from the grant under 2-007.01(B), so cooling pays $0.
+- name: Citizen child receiving SSI.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      young: &on_ssi {age: 4, immigration_status: CITIZEN, ssi: 6_000}
+  output: *none
+
+# All three receive ADC without SSI. $7,032 < $18,655 gives $700.
+- name: Citizen child without SSI.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      young: {<<: *on_ssi, ssi: 0}
+  output: *full
+
+# June 26, 2022 falls within this season. Keep the prior family test
+# and the backfilled first tier for the paid grant ($407 x 12 = $4,884).
+- name: Last season using household receipt.
+  period: 2022
+  input: *home
+  output: *full
+
+# First full season under 476 NAC 2. Zero covered young children give $0.
+- name: First season requiring child coverage.
+  period: 2023
+  input: *home
+  output: *none
+
+# Two years of residence and zero quarters leave no covered child, so $0.
+- name: Waiting child in 2024.
+  period: 2024
+  input: *home
+  output: *none
+
+# Only the nine-year-old receives ADC among the children. 9 >= 6 gives $0.
+- name: Waiting child in 2025.
+  period: 2025
+  input: *home
+  output: *none
+
+# The two-person grant still covers no child under six, so $0.
+- name: Waiting child in 2027.
+  period: 2027
+  input: *home
+  output: *none
+
+# $9,000 < $10,955, but no qualifying member gives $0.
+- name: No air conditioner entry.
+  period: 2026
+  input: &single
+    state_code: NE
+    age: 45
+    ssi: 0
+    interest_income: 9_000
+    tanf: 0
+    ne_aabd: 0
+    general_assistance: 0
+    has_cooling_expense: true
+    ne_liheap_dwelling_type: SINGLE_FAMILY
+  output: *none
+
+# Route D qualifies the member. $9,000 < $10,955 pays $700.
+- name: Department air conditioner within four years.
+  period: 2026
+  input: &received
+    <<: *single
+    ne_liheap_air_conditioner_within_four_years: true
+  output: *full
+
+# Route D with $9,000 < $10,955 in an apartment pays $385.
+- name: Department air conditioner in a multi-family dwelling.
+  period: 2026
+  input: {<<: *received, ne_liheap_dwelling_type: MULTI_FAMILY}
+  output:
+    ne_liheap_cooling_eligible: true
+    ne_liheap_cooling: 385.0000
+
+# False leaves zero qualifying members, so $0.
+- name: Explicitly no recent Department air conditioner.
+  period: 2026
+  input: {<<: *single, ne_liheap_air_conditioner_within_four_years: false}
+  output: *none
+
+# 150% x $15,960 = $23,940 pays the FY2027 130-150% tier of $478.
+# One dollar more fails the income test even with the equipment.
+- name: Air conditioner at and above the income ceiling.
+  period: 2027
+  input:
+    state_code: [NE, NE]
+    age: [40, 40]
+    social_security_disability: [23_940, 23_941]
+    ssi: [0, 0]
+    tanf: [0, 0]
+    ne_aabd: [0, 0]
+    general_assistance: [0, 0]
+    has_cooling_expense: [true, true]
+    ne_liheap_dwelling_type: [SINGLE_FAMILY, SINGLE_FAMILY]
+    ne_liheap_air_conditioner_within_four_years: [true, true]
+  output:
+    ne_liheap_cooling_eligible: [true, false]
+    ne_liheap_cooling: [478.0000, 0.0000]
+
+# Route D independently qualifies the parent. $5,916 < $18,655 gives $700.
+- name: Parent received equipment while the young child waits.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, ne_liheap_air_conditioner_within_four_years: true}
+  output: *full
+
+# $493.35 - $5,820 / 12 = $8.35 withheld for two. No covered young child, $0.
+- name: Withheld grant without equipment.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: &withheld {<<: *parent, social_security: 5_820}
+  output: *none
+
+# The $8.35 remains withheld. Route D and $5,820 < $18,655 give $700.
+- name: Withheld grant with equipment.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *withheld, ne_liheap_air_conditioner_within_four_years: true}
+  output: *full
+
+# 476 NAC 2-002.02 excludes the recipient. $9,000 < $10,955 alone pays $0.
+- name: Only the excluded member received equipment.
+  period: 2026
+  input:
+    people:
+      adult: &adult {age: 45, interest_income: 9_000, ssi: 0, ne_aabd: 0, general_assistance: 0}
+      other:
+        age: 40
+        immigration_status: UNDOCUMENTED
+        ssi: 0
+        ne_liheap_air_conditioner_within_four_years: true
+    spm_units:
+      unit: {<<: *unit, members: [adult, other], tanf: 0}
+    households:
+      home: {<<: *house, members: [adult, other]}
+  output: *none
+
+# Enter each grant because the adult supplies zero. $493 x 12 for two,
+# $586 x 12 for three. Only the former refugee opens the $700 tier.
+- name: Waiting, exempt, SSI and single adult together.
+  period: 2026
+  input:
+    people:
+      <<: *people
+      p2: *parent
+      o2: *older
+      y2: *exempt
+      p3: *parent
+      o3: *older
+      y3: *on_ssi
+      adult: *adult
+    families: &groups
+      one: {members: *members}
+      two: {members: &second [p2, o2, y2]}
+      three: {members: &third [p3, o3, y3]}
+      four: {members: [adult]}
+    tax_units: *groups
+    spm_units:
+      one: &first_unit {<<: *unit, tanf: 5_916}
+      two: &second_unit {<<: *unit, members: *second, tanf: 7_032}
+      three: &third_unit {<<: *unit, members: *third, tanf: 5_916}
+      four: &adult_unit {<<: *unit, members: [adult], tanf: 0}
+    households:
+      one: *house
+      two: &second_home {<<: *house, members: *second}
+      three: &third_home {<<: *house, members: *third}
+      four: &adult_home {<<: *house, members: [adult]}
+  output:
+    ne_liheap_cooling_eligible: [false, true, false, false]
+    ne_liheap_cooling: [0.0000, 700.0000, 0.0000, 0.0000]
+
+# Reverse both members' household order and unit order. Only the third
+# home has a covered child under six and $7,032 < $18,655, paying $700.
+- name: Single adult, SSI, exempt and waiting together.
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      p3: *parent
+      o3: *older
+      y3: *on_ssi
+      p2: *parent
+      o2: *older
+      y2: *exempt
+      parent: *parent
+      older: *older
+      young: *waiting
+    families: &reverse
+      four: {members: [adult]}
+      three: {members: *third}
+      two: {members: *second}
+      one: {members: *members}
+    tax_units: *reverse
+    spm_units:
+      four: *adult_unit
+      three: *third_unit
+      two: *second_unit
+      one: *first_unit
+    households:
+      four: *adult_home
+      three: *third_home
+      two: *second_home
+      one: *house
+  output:
+    ne_liheap_cooling_eligible: [false, false, true, false]
+    ne_liheap_cooling: [0.0000, 0.0000, 700.0000, 0.0000]

@@ -4,6 +4,10 @@ from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_me
 )
 
 
+# First full cooling season under 476 NAC 2 effective June 26, 2022.
+COVERED_CHILD_FIRST_YEAR = 2023
+
+
 class ne_liheap_cooling_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -32,29 +36,33 @@ class ne_liheap_cooling_eligible(Variable):
         # 476 NAC 2-002.02 excludes members who fail the citizenship and
         # residency rules, so they cannot be the qualifying member.
         included = person("is_snap_immigration_status_eligible", period.first_month)
-        # 2-003(A) requires a child under 6 who receives ADC. Receipt of a
-        # paid grant is known only for the unit, so a child under 6 qualifies
-        # even if that child is outside the grant.
+        # 2-003(A) requires a child under 6 who receives ADC. Annual TANF
+        # records payment to the unit. Check child coverage month by month.
         receives_adc = spm_unit("tanf", period) > 0
-        # 476 NAC 2-003(A) and (B). Route (D), an air conditioner from the
-        # Department within four years, has no existing input, so households
-        # qualifying only through it are not paid. Disability is not one of
-        # the 2-003 routes.
         is_young_child = included & (age < p.adc_child_age_limit)
+        months = period.get_subperiods(MONTH)
+        covers_child = [
+            spm_unit.any(
+                is_young_child
+                & person("ne_adc_unit_member", month)
+                & monthly_qualification(person, month, parameters, grant=True)
+            )
+            for month in months
+        ]
         # A grant withheld under $10 counts as receipt (45 CFR
         # 233.20(a)(3)(viii)(D)) only for children the grant covers.
         withheld_for_child = np.logical_or.reduce(
             [
-                spm_unit("ne_adc_has_unissued_grant", month)
-                & spm_unit.any(
-                    is_young_child
-                    & person("ne_adc_unit_member", month)
-                    & monthly_qualification(person, month, parameters, grant=True)
-                )
-                for month in period.get_subperiods(MONTH)
+                spm_unit("ne_adc_has_unissued_grant", month) & covered
+                for month, covered in zip(months, covers_child)
             ]
         )
-        adc_child = (spm_unit.any(is_young_child) & receives_adc) | withheld_for_child
+        # One month of coverage suffices for an annual paid grant.
+        if period.start.year >= COVERED_CHILD_FIRST_YEAR:
+            paid_for_child = receives_adc & np.logical_or.reduce(covers_child)
+        else:
+            paid_for_child = receives_adc & spm_unit.any(is_young_child)
+        adc_child = paid_for_child | withheld_for_child
         elderly_member = spm_unit.any(included & (age >= p.elderly_age))
         # 476 NAC 2-003(C): a member with "a severe illness or condition which
         # is aggravated by extreme heat as verified by a medical statement
@@ -64,6 +72,10 @@ class ne_liheap_cooling_eligible(Variable):
         # carries the provider-verified condition.
         medical_member = spm_unit.any(
             included & person("has_medical_need_for_cooling", period)
+        )
+        # 476 NAC 2-003(D)
+        air_conditioner = spm_unit.any(
+            included & person("ne_liheap_air_conditioner_within_four_years", period)
         )
         # FY2026 plan section 3.3 requires subsidized households and renters
         # with utilities in rent to be "responsible for a portion of the
@@ -81,8 +93,8 @@ class ne_liheap_cooling_eligible(Variable):
             add(spm_unit, period, ["rent"]) > 0
         )
         # A cooling cost apart from rent (has_cooling_expense) is a PolicyEngine
-        # convention of the all-state cooling work; 476 NAC 2-003 names no air
-        # conditioner or separate cooling cost.
+        # convention of the all-state cooling work. 476 NAC 2-003 does not
+        # specify a separate cooling cost.
         responsible = spm_unit("has_cooling_expense", period) | (
             utilities_in_rent & ~subsidized
         )
@@ -90,5 +102,5 @@ class ne_liheap_cooling_eligible(Variable):
         return (
             spm_unit("ne_liheap_income_eligible", period)
             & responsible
-            & (adc_child | elderly_member | medical_member)
+            & (adc_child | elderly_member | medical_member | air_conditioner)
         )
