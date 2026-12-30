@@ -30,4 +30,11 @@ class mn_amt(Variable):
         net_taxinc = max_(0, taxinc - taxinc_amount)
         amt_gross = net_taxinc * p.amt.rate
         # calculate net AMT amount
-        return max_(0, amt_gross - tax_unit("mn_basic_tax", period))
+        # Candidate: us-mn:amt-regular-tax-after-credits
+        # Minn. Stat. 290.091, subd. 2(d): the regular tax is "reduced by the
+        # sum of the nonrefundable credits allowed under this chapter".
+        # Schedule M1MT, line 28, takes the tax before those credits.
+        basic_tax = tax_unit("mn_basic_tax", period)
+        nonrefundable_credits = tax_unit("mn_non_refundable_credits", period)
+        regular_tax = max_(0, basic_tax - nonrefundable_credits)
+        return max_(0, amt_gross - regular_tax)

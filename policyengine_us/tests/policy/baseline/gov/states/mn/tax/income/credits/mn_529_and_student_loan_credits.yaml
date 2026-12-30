@@ -248,3 +248,101 @@
     mn_529_contribution_credit: [0, 0, 0, 500]
     mn_student_loan_credit: [0, 500, 0, 0]
     mn_income_tax_before_refundable_credits: [1_428.45, 848.20, 5_100.55, 928.45]
+
+- name: Minnesota net credits for single filers crossing the minimum tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35]
+    employment_income: [97_000, 97_000, 97_000, 97_000, 97_000]
+    mn_other_subtractions: [55_000, 48_000, 43_530, 43_500, 73_000]
+    investment_in_529_plan: [1_200, 1_200, 1_200, 1_200, 1_200]
+  output:
+    # Minimum = 6.75% * (97,000 - 73,100) = 1,613.25. Subtract 500
+    # from 1,428.45, 1,808.61, 2,112.57 and 2,114.61. Only the last
+    # exceeds the minimum. With 465.45 of tax, regular tax floors at
+    # zero and the total is 465.45 + 1,613.25 - 500.
+    mn_income_tax_before_refundable_credits: [1613.2500, 1613.2500, 1613.2500, 1614.6050, 1578.7000]
+
+- name: Minnesota net credits for two borrowers with a 529 credit and twelve children
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, employment_income: 75_000, own_student_loan_payments: 8_000, own_student_loan_amount_borrowed: 20_000}
+      spouse: {age: 42, employment_income: 75_000, own_student_loan_payments: 8_000, own_student_loan_amount_borrowed: 18_000}
+      c2: {age: 2}
+      c3: {age: 3}
+      c4: {age: 4}
+      c5: {age: 5}
+      c6: {age: 6}
+      c7: {age: 7}
+      c8: {age: 8}
+      c9: {age: 9}
+      c10: {age: 10}
+      c11: {age: 11}
+      c12: {age: 12}
+      c13: {age: 13}
+    tax_units:
+      couple:
+        members: &twelve [head, spouse, c2, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13]
+        mn_529_benefit_choice: CREDIT
+        investment_in_529_plan: 2_500
+    households:
+      home: {members: *twelve, state_code: MN}
+  output:
+    # 3,088.25 - 250 - 1,000 < 6.75% * (150,000 - 97,470).
+    mn_income_tax_before_refundable_credits: 3545.7750
+
+- name: Minnesota net credits for married parents of eleven below the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, employment_income: 100_000}
+      spouse: {age: 42, employment_income: 50_000}
+      c3: {age: 3}
+      c4: {age: 4}
+      c5: {age: 5}
+      c6: {age: 6}
+      c7: {age: 7}
+      c8: {age: 8}
+      c9: {age: 9}
+      c10: {age: 10}
+      c11: {age: 11}
+      c12: {age: 12}
+      c13: {age: 13}
+    tax_units:
+      couple: {members: &eleven [head, spouse, c3, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13]}
+    households:
+      home: {members: *eleven, state_code: MN}
+  output:
+    # 3,448.65 - 159.65 < 6.75% * (150,000 - 97,470).
+    mn_income_tax_before_refundable_credits: 3545.7750
+
+- name: Minnesota net credits for married parents of ten above the minimum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 42, employment_income: 100_000}
+      spouse: {age: 42, employment_income: 50_000}
+      c4: {age: 4}
+      c5: {age: 5}
+      c6: {age: 6}
+      c7: {age: 7}
+      c8: {age: 8}
+      c9: {age: 9}
+      c10: {age: 10}
+      c11: {age: 11}
+      c12: {age: 12}
+      c13: {age: 13}
+    tax_units:
+      couple: {members: &ten [head, spouse, c4, c5, c6, c7, c8, c9, c10, c11, c12, c13]}
+    households:
+      home: {members: *ten, state_code: MN}
+  output:
+    # 3,809.05 less the marriage credit leaves the single taxes on
+    # 34,700 and 31,700: 65,010 * 5.35% + 1,390 * 6.8% > 3,545.775.
+    mn_income_tax_before_refundable_credits: 3572.5550
