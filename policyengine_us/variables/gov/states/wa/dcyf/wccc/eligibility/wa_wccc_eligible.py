@@ -26,6 +26,7 @@ def _has_idle_second_parent(spm_unit, period):
     second_parent = named & ~asked & ~person("is_child", year)
     # Any entry of work, training, study or a condition that rules out care keeps
     # the aid, and so does a home that reports the activity test as met.
+    # A program in any month leaves activity in the other months open.
     may_qualify = (
         (person("employment_income", year) > 0)
         | (person("self_employment_income", year) != 0)
@@ -36,7 +37,18 @@ def _has_idle_second_parent(spm_unit, period):
         | (person("hours_worked_last_week", year) > 0)
         | (person("monthly_hours_worked", year) > 0)
         | (person("weekly_snap_work_program_hours", year) > 0)
-        | person("is_in_work_program", period)
+        | (person("weeks_worked", year) > 0)
+        | (person("medicaid_community_engagement_work_program_hours", year) > 0)
+        | (
+            add(
+                person, year, ["is_in_work_program", "is_snap_work_program_participant"]
+            )
+            > 0
+        )
+        | person("is_snap_employment_training_student", year)
+        | person("is_snap_employment_training_or_work_incentive_student", year)
+        | person("is_federal_work_study_participant", year)
+        | person("is_severely_disabled", year)
         | person("is_full_time_student", year)
         | person("is_full_time_college_student", year)
         | person("is_part_time_college_student", year)

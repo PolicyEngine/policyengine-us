@@ -1,0 +1,1 @@
+Washington child care aid continues when a family reports that a claimed second parent participated in a work program in any month, took part in work-study, worked for some weeks or has a severe disability. For a family earning $33,000 and paying $10,800 for care in 2026, annual aid can rise from $0 to $9,903.

@@ -1,0 +1,250 @@
+# Adams County center limit = $53.18 x 23 = $1,223.14 > $10,800 / 12.
+# $33,000 is 28.2% of $117,022.92 through September and 26.8% of
+# $146,816 x 0.84 = $123,325.44 from October. Copays are $65 and $104.
+- name: Claimed second parent without activity
+  period: 2026
+  input: &home
+    people: &people
+      worker: &worker {age: 35, person_id: 1, employment_income: 33_000, tax_unit_role_input: HEAD}
+      parent: &parent {age: 34, person_id: 2, tax_unit_role_input: DEPENDENT}
+      child: &child {age: 4, person_id: 3, parent_1_id: 1, parent_2_id: 2, tax_unit_role_input: DEPENDENT, wa_wccc_provider_type: CENTER}
+    tax_units:
+      unit: &tax {members: &members [worker, parent, child]}
+    spm_units:
+      unit: &spm {members: *members, spm_unit_pre_subsidy_childcare_expenses: 10_800, spm_unit_assets: 0, snap: 0}
+    households:
+      unit: &house {members: *members, state_code: WA, county_str: ADAMS_COUNTY_WA}
+  # Available for care all year, so 12 x $0.
+  output: &denied {wa_wccc: 0.0000}
+
+- name: Claimed parent in SNAP employment and training
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_employment_training_student: true}}
+  # 9 x ($900 - $65) + 3 x ($900 - $104) = $9,903.
+  output: &paid {wa_wccc: 9903.0000}
+
+- name: Claimed parent in SNAP training or work incentive program
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_employment_training_or_work_incentive_student: true}}
+  # 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: Claimed parent in federal work-study
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_federal_work_study_participant: true}}
+  # 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: Severe disability may prevent the claimed parent from providing care
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_severely_disabled: true}}
+  # 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: Claimed parent reports Medicaid work program hours
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, medicaid_community_engagement_work_program_hours: 80}}
+  # 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: Claimed parent reports weeks of work
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &worked {<<: *parent, weeks_worked: 10}}
+  # 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: Claimed parent reports a work program from September
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        is_in_work_program: &fall
+          2026-01: false
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  # Other activity remains possible before September. 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: Claimed parent reports a SNAP work program from September
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {<<: *parent, is_snap_work_program_participant: *fall}}
+  # 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: Claimed parent participates in all twelve months
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        is_in_work_program:
+          <<: *fall
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+  # 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: Claimed parent participates in no month
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        is_in_work_program: &never
+          <<: *fall
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  # No activity in any month, so 12 x $0.
+  output: *denied
+
+- name: Website defaults for all three people leave the claimed parent available
+  period: 2026
+  input:
+    <<: *home
+    people:
+      worker:
+        <<:
+          - *worker
+          - &defaults
+            is_in_work_program: *never
+            is_snap_work_program_participant: *never
+            is_snap_employment_training_student: false
+            is_snap_employment_training_or_work_incentive_student: false
+            is_federal_work_study_participant: false
+            is_severely_disabled: false
+            medicaid_community_engagement_work_program_hours: 0
+            weeks_worked: 0
+      parent: {<<: [*parent, *defaults]}
+      child: {<<: [*child, *defaults]}
+  # Explicit defaults provide no evidence of activity, so 12 x $0.
+  output: *denied
+
+- name: A December program alone preserves aid with a smaller bill
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, employment_income: 32_000}
+      parent: {<<: *parent, is_in_work_program: {<<: *never, 2026-12: true}}
+    spm_units:
+      unit: {<<: *spm, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+  # $7,200 / 12 = $600. Same tiers, 9 x ($600 - $65) + 3 x ($600 - $104) = $6,303.
+  output: {wa_wccc: 6303.0000}
+
+- name: Weekly hours still show work
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: &hours {<<: *parent, weekly_hours_worked_before_lsr: 20}}
+  # 9 x $835 + 3 x $796 = $9,903.
+  output: *paid
+
+- name: April precedes the first whole month of the second-parent rule
+  period: 2019-04
+  input: &old_home
+    <<: *home
+    people: &old_people
+      worker: {age: {2019: 35}, person_id: {2019: 1}, employment_income: {2019: 33_000}, tax_unit_role_input: {2019: HEAD}}
+      parent: &old_parent {age: {2019: 34}, person_id: {2019: 2}, tax_unit_role_input: {2019: DEPENDENT}}
+      child:
+        age: {2019: 4}
+        person_id: {2019: 3}
+        parent_1_id: {2019: 1}
+        parent_2_id: {2019: 2}
+        tax_unit_role_input: {2019: DEPENDENT}
+        wa_wccc_provider_type: CENTER
+    spm_units:
+      unit: {members: *members, spm_unit_pre_subsidy_childcare_expenses: {2019: 10_800}, spm_unit_assets: {2019: 0}, snap: 0}
+    households:
+      unit: {members: *members, state_code: {2019: WA}, county_str: {2019: ADAMS_COUNTY_WA}}
+  # WAC 110-15-0020 took effect April 26. The worker alone qualifies in April.
+  output: {wa_wccc_eligible: true}
+
+- name: May applies the second-parent rule
+  period: 2019-05
+  input: *old_home
+  # First whole month with an available parent, so no eligibility.
+  output: {wa_wccc_eligible: false}
+
+- name: Weeks of work preserve eligibility in May
+  period: 2019-05
+  input:
+    <<: *old_home
+    people: {<<: *old_people, parent: {<<: *old_parent, weeks_worked: {2019: 10}}}
+  # Work leaves availability unresolved in the first whole month.
+  output: {wa_wccc_eligible: true}
+
+- name: Weeks and weekly hours affect only the reporting families
+  period: 2026
+  input:
+    people: &three
+      <<: *people
+      worker_b: {<<: *worker, person_id: 4}
+      parent_b: {<<: *worked, person_id: 5}
+      child_b: {<<: *child, person_id: 6, parent_1_id: 4, parent_2_id: 5}
+      worker_c: {<<: *worker, person_id: 7}
+      parent_c: {<<: *hours, person_id: 8}
+      child_c: {<<: *child, person_id: 9, parent_1_id: 7, parent_2_id: 8}
+    tax_units:
+      a: *tax
+      b: &tax_b {members: &b [worker_b, parent_b, child_b]}
+      c: &tax_c {members: &c [worker_c, parent_c, child_c]}
+    spm_units:
+      a: *spm
+      b: &spm_b {<<: *spm, members: *b}
+      c: &spm_c {<<: *spm, members: *c}
+    households:
+      a: *house
+      b: &house_b {<<: *house, members: *b}
+      c: &house_c {<<: *house, members: *c}
+  # A gets $0. B and C each get 9 x $835 + 3 x $796 = $9,903.
+  output: {wa_wccc: [0.0000, 9903.0000, 9903.0000]}
+
+- name: Reversing families preserves weeks and weekly hours results
+  period: 2026
+  input:
+    people: *three
+    tax_units: {c: *tax_c, b: *tax_b, a: *tax}
+    spm_units: {c: *spm_c, b: *spm_b, a: *spm}
+    households: {c: *house_c, b: *house_b, a: *house}
+  # C and B each get 9 x $835 + 3 x $796 = $9,903. A gets $0.
+  output: {wa_wccc: [9903.0000, 9903.0000, 0.0000]}
