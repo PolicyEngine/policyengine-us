@@ -14,8 +14,10 @@ is deliberately bounded:
   for everyone when a situation omits marital units.
 - From 2014 a count can fill a blank slot for a unique child or an entire
   unambiguous set. Named children, stepchildren and a reported filer or
-  spouse use the count first. The age gap estimates missing relationships,
-  and is not a legal requirement.
+  spouse use the count first. Fill several slots only if younger adults
+  in the family at home cannot explain the remaining count. Parent IDs
+  resolve ambiguity. The age gap estimates missing links, not eligibility.
+  Nevada child care uses these same links to identify parents to check.
 - An absent parent's id can rule out a match and settle another child's
   blank slot. Use ids to distinguish an aunt or grandmother from a parent
   when the counts cannot.
@@ -169,7 +171,20 @@ def medicaid_parent_indices(person, period):
 
         parents = []
         children = []
+        younger_adults = np.zeros(person.count, dtype=int)
+        removed_filer = np.zeros(person.count, dtype=bool)
         for member in household_member_indices(person):
+            reserved_filer = reserved & filer[member] & (unit[member] == unit)
+            # Even a small age difference is possible for an adopted child.
+            # Count other adults before applying the matching age assumption.
+            younger_adults += (
+                (member >= 0)
+                & adult[member]
+                & (age[member] < age)
+                & (family == family[member])
+                & possible[member]
+                & ~reserved_filer
+            )
             match = (
                 (remaining > 0)
                 & adult
@@ -181,11 +196,11 @@ def medicaid_parent_indices(person, period):
                 & (first[member] != own)
                 & (second[member] != own)
                 & (step[member] != own)
-                # With two possible filers the flag cannot distinguish
-                # which adult uses the count or rule out the other.
-                & ~(reserved & ((grown > 1) | (filer[member] & (unit[member] == unit))))
                 & ~is_in_law(own, member)
             )
+            removed_filer |= match & reserved_filer
+            # With two possible filers the flag cannot distinguish them.
+            match &= ~reserved_filer & ~(reserved & (grown > 1))
             parents.append(own[match])
             children.append(member[match])
 
@@ -195,8 +210,11 @@ def medicaid_parent_indices(person, period):
         eligible = missing & child
         # Keep the single-child inference. For siblings every possible
         # child must have a fillable slot and need the same unique adult.
-        single = count == 1
-        complete = (count > 1) & (count == remaining)
+        # Preserve an existing single match. A match made unique by
+        # reserving the filer needs the same evidence as a sibling set.
+        needs_child = remaining > younger_adults
+        single = (count == 1) & (~removed_filer | needs_child)
+        complete = (count > 1) & (count == remaining) & needs_child
         complete[parent[~eligible[target]]] = False
         claims = np.bincount(target[single[parent]], minlength=person.count)
         alternatives = np.bincount(target, minlength=person.count)

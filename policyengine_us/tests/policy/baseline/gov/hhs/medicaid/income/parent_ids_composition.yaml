@@ -2914,3 +2914,52 @@
     people:
       adopted: {medicaid_claimed_by_parent_in_tax_unit: true, medicaid_household_size: 2, is_medicaid_eligible: false, medicaid: 0}
       mother: {medicaid_claimed_by_parent_in_tax_unit: false, medicaid_household_income: 0, is_medicaid_eligible: true}
+
+# Both younger adults can explain the count of two. Under 42 CFR
+# 435.603(f)(2), $47,000 is below Ohio's $57,648 limit for three.
+# In the other home the filer uses one count and the aunt could use
+# the other. Under (f)(3), $50,000 exceeds $45,672 for mother and child.
+- name: Younger adults can explain all remaining children even at short age gaps
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {person_id: 1, age: 33, employment_income: 47000, own_children_in_household: 2, is_tax_unit_head: true}
+      relative: {person_id: 2, age: 44, employment_income: 32000, own_children_in_household: 2, is_tax_unit_head: true}
+      sibling: {person_id: 3, age: 34, employment_income: 19000, is_tax_unit_head: true}
+      younger: {person_id: 4, age: 4, parent_1_id: 1, is_tax_unit_dependent: true, has_esi: false}
+      older: {person_id: 5, age: 6, parent_1_id: 1, is_tax_unit_dependent: true, has_esi: false}
+      mother: {person_id: 6, age: 30, employment_income: 50000, own_children_in_household: 1, is_tax_unit_head: true}
+      grandmother: {person_id: 7, age: 44, own_children_in_household: 2, is_parent_of_filer_or_spouse: true, is_tax_unit_spouse: false, is_tax_unit_dependent: true}
+      aunt: {person_id: 8, age: 34, is_tax_unit_head: true}
+      child: {person_id: 9, age: 5, parent_1_id: 6, is_tax_unit_dependent: true, has_esi: false, medicaid_tax_dependent_exception_non_custodial_parent: true, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      first: {members: [parent, younger, older], medicaid_expects_to_file: true}
+      relative: {members: [relative]}
+      sibling: {members: [sibling]}
+      second: {members: [mother, grandmother, child], medicaid_expects_to_file: true}
+      aunt: {members: [aunt]}
+    marital_units:
+      parent: {members: [parent]}
+      relative: {members: [relative]}
+      sibling: {members: [sibling]}
+      younger: {members: [younger]}
+      older: {members: [older]}
+      mother: {members: [mother]}
+      grandmother: {members: [grandmother]}
+      aunt: {members: [aunt]}
+      child: {members: [child]}
+    families:
+      first: {members: [parent, relative, sibling, younger, older]}
+      second: {members: [mother, grandmother, aunt, child]}
+    spm_units:
+      first: {members: [parent, relative, sibling, younger, older]}
+      second: {members: [mother, grandmother, aunt, child]}
+    households:
+      first: {members: [parent, relative, sibling, younger, older], state_code: OH}
+      second: {members: [mother, grandmother, aunt, child], state_code: OH}
+  output:
+    people:
+      younger: {medicaid_household_size: 3, medicaid_household_income: 47000, medicaid: 5340.08}
+      older: {medicaid_household_size: 3, medicaid_household_income: 47000, medicaid: 5340.08}
+      child: {medicaid_household_size: 2, medicaid_household_income: 50000, medicaid: 0}

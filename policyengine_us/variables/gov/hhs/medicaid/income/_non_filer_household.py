@@ -257,6 +257,8 @@ def medicaid_non_filer_member_sum(person, period, values):
     435.603(b) counts step relatives. Remaining child counts can identify
     a second parent for one child or a complete set of children with blank
     slots after accounting for a reported parent of the filer or spouse.
+    Several slots are filled only if younger adults in the same family
+    at home cannot explain the remaining count. Parent IDs settle doubts.
     Siblings share a nonzero parent id,
     including an absent parent's, or a co-resident parent, including an
     inferred step parent. A child-age person without ids is unlinked.
