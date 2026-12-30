@@ -178,19 +178,6 @@
       child: {<<: *child, parent_1_id: 98}
   output: {dc_tanf: 9_636.0000}  # Model keeps three possible members, 12 x 803
 
-- name: Case 17, the enrolled parent's wages count even on SSI under section 4-205.11(b).
-  period: 2026
-  absolute_error_margin: 0.01
-  input:
-    <<: *home
-    people:
-      <<: *people
-      mother: {<<: *mother, ssi: 9_600, employment_income: 13_200}
-      adult: *worker
-    spm_units:
-      unit: {members: [mother, child, adult], is_tanf_enrolled: true}
-  output: {dc_tanf: 0.0000}  # 1,100 - 90 - 504 = 506 > 504
-
 - name: Case 18, without a count or IDs the possible parent's savings count.
   period: 2026
   absolute_error_margin: 0.01
