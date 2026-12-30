@@ -12,7 +12,8 @@ def ms_wd_marital_income(person, period):
     - The manual's exclusion table excludes, under liberalized and SSI
       budgeting alike, "Income used by an ineligible spouse or parent used
       to make court-ordered support payments" (page 48). The spouse's child
-      support and alimony expenses are treated as such payments.
+      support is legally mandated. Alimony counts as court-ordered
+      unless the payer reports that it rests only on an agreement.
     - For "a WD eligible with an ineligible spouse", "allocations to
       ineligible children rules apply" (400.06, page 33). Each ineligible
       child's allocation comes off the ineligible spouse's income
@@ -36,7 +37,13 @@ def ms_wd_marital_income(person, period):
         "ms_wd_work_eligible", period
     )
     ineligible_spouse = has_spouse & ~can_join_couple
-    support = max_(add(person, period, ["child_support_expense", "alimony_expense"]), 0)
+    child_support = person("child_support_expense", period, options=[DIVIDE])
+    alimony = where(
+        person("alimony_is_court_ordered", period.this_year),
+        person("alimony_expense", period, options=[DIVIDE]),
+        0,
+    )
+    support = max_(child_support + alimony, 0)
     allocation = person.marital_unit.sum(
         where(
             can_join_couple,
