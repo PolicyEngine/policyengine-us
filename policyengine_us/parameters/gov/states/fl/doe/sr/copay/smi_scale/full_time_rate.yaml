@@ -3,8 +3,8 @@ description: Florida sets this full-time copay share of family income by state m
 # income for families up through 55% SMI and 6.0% from above 55% SMI up to the
 # 85% SMI eligibility ceiling. The lowest bracket charges 4.0% (the schedule shows
 # no zero-copay bracket; its "$0" cells are the income floor of the first bracket,
-# not a copay amount). The 6.0% bracket begins above 55% SMI, so its threshold is
-# set just above 0.55.
+# not a copay amount). The 6.0% bracket begins above 55% SMI: income at the
+# threshold still pays 4.0%.
 metadata:
   type: single_amount
   threshold_unit: /1
@@ -21,6 +21,6 @@ brackets:
     amount:
       2025-10-01: 0.04
   - threshold:
-      2025-10-01: 0.5501
+      2025-10-01: 0.55
     amount:
       2025-10-01: 0.06

@@ -1,0 +1,134 @@
+# 9 CCR 2503-5, 3.520.61(B) and 3.532(B). Each eligible month pays $1,032.
+# A person in custody all year who reports only January supplies the same
+# facts as the first case. Enter the year as in the full-year case for $0.
+- name: January custody alone leaves eleven eligible months.
+  period: 2026
+  input:
+    state_code: CO
+    age: 62
+    is_incarcerated:
+      2026-01: true
+  output:
+    co_oap: 11_352
+
+- name: January custody beside a household with no custody entry.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 62
+        is_incarcerated:
+          2026-01: true
+      second:
+        age: 69
+    families:
+      first_families: {members: [first]}
+      second_families: {members: [second]}
+    tax_units:
+      first_tax_units: {members: [first]}
+      second_tax_units: {members: [second]}
+    marital_units:
+      first_marital_units: {members: [first]}
+      second_marital_units: {members: [second]}
+    spm_units:
+      first_spm_units: {members: [first]}
+      second_spm_units: {members: [second]}
+    households:
+      first_households: {members: [first], state_code: CO}
+      second_households: {members: [second], state_code: CO}
+  output:
+    people:
+      first:
+        co_oap: 11_352
+
+- name: January custody beside a household with a false February entry.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 62
+        is_incarcerated:
+          2026-01: true
+      second:
+        age: 69
+        is_incarcerated:
+          2026-02: false
+    families:
+      first_families: {members: [first]}
+      second_families: {members: [second]}
+    tax_units:
+      first_tax_units: {members: [first]}
+      second_tax_units: {members: [second]}
+    marital_units:
+      first_marital_units: {members: [first]}
+      second_marital_units: {members: [second]}
+    spm_units:
+      first_spm_units: {members: [first]}
+      second_spm_units: {members: [second]}
+    households:
+      first_households: {members: [first], state_code: CO}
+      second_households: {members: [second], state_code: CO}
+  output:
+    people:
+      first:
+        co_oap: 11_352
+
+- name: January custody beside a household with a true February entry.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 62
+        is_incarcerated:
+          2026-01: true
+      second:
+        age: 69
+        is_incarcerated:
+          2026-02: true
+    families:
+      first_families: {members: [first]}
+      second_families: {members: [second]}
+    tax_units:
+      first_tax_units: {members: [first]}
+      second_tax_units: {members: [second]}
+    marital_units:
+      first_marital_units: {members: [first]}
+      second_marital_units: {members: [second]}
+    spm_units:
+      first_spm_units: {members: [first]}
+      second_spm_units: {members: [second]}
+    households:
+      first_households: {members: [first], state_code: CO}
+      second_households: {members: [second], state_code: CO}
+  output:
+    people:
+      first:
+        co_oap: 11_352
+
+- name: January and March custody leave ten eligible months.
+  period: 2026
+  input:
+    state_code: CO
+    age: 62
+    is_incarcerated:
+      2026-01: true
+      2026-03: true
+  output:
+    co_oap: 10_320
+
+- name: Full-year custody excludes all twelve months.
+  period: 2026
+  input:
+    state_code: CO
+    age: 62
+    is_incarcerated: true
+  output:
+    co_oap: 0
+
+- name: No custody entry leaves twelve eligible months.
+  period: 2026
+  input:
+    state_code: CO
+    age: 62
+  output:
+    co_oap: 12_384

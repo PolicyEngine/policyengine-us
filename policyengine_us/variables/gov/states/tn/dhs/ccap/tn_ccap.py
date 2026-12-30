@@ -1,4 +1,76 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    itemizes_childcare_charges,
+    reports_childcare_charge,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    group_member_indices,
+    has_parent_ids,
+)
+from policyengine_us.variables.household.expense.childcare.shares_childcare_bill import (
+    older_child_shares_bill,
+)
+
+
+def assigned_paid_care(person, period, parameters):
+    """Whether an explicit yes establishes paid care without a schedule."""
+    year = period.this_year
+    sharing = "shares_childcare_bill"
+    entered = reported(person, sharing, year)
+    if not entered.any():
+        return entered
+    free = reports_childcare_charge(person, year) & (
+        person("pre_subsidy_childcare_expenses", year) == 0
+    )
+    assigned = entered & person(sharing, year) & ~free
+    p = parameters(period).gov.states.tn.dhs.ccap.eligibility
+    age = person("age", year)
+    special = (age >= p.child_age_limit) & (age <= p.special_needs_age_limit)
+    if not (assigned & special).any():
+        return assigned
+    return assigned & (~special | has_possible_caretaker(person, year))
+
+
+def has_possible_caretaker(person, year):
+    # 45 CFR 98.20(a)(1), (3) and 98.2, TN State Plan 2.2.1(b)-(d).
+    # Use the relationship evidence from older_child_shares_bill, comparing
+    # each candidate to the child because both can be eighteen.
+    unit = person.spm_unit
+    marital = person.marital_unit
+    marital_id = marital.reference_entity.members_entity_id
+    couple = marital.nb_persons() == 2
+    adult = person("age", year) >= 18
+    reports_spouse = (
+        adult
+        & (marital.nb_persons() == 1)
+        & person.tax_unit("cohabitating_spouses", year)
+    )
+    tax_id = person.tax_unit.reference_entity.members_entity_id
+    filing_apart = reports_spouse & (unit.sum(reports_spouse) == 2)
+    head = person("is_household_head", year)
+    possible_head = head | ~person.household.any(head)
+    partner = person("is_household_spouse", year) | person(
+        "is_unmarried_partner_of_household_head", year
+    )
+
+    first, second = co_resident_parent_indices(person, year)
+    unknown_parent = ~has_parent_ids(person, year)
+    capable = ~person("is_incapable_of_self_care", year)
+    own = np.arange(person.count)
+    found = np.zeros(person.count, dtype=bool)
+    for member in group_member_indices(unit):
+        other = (member >= 0) & (member != own)
+        spouse = couple & (marital_id == marital_id[member])
+        spouse |= filing_apart & reports_spouse[member] & (tax_id != tax_id[member])
+        spouse |= (possible_head & partner[member]) | (partner & possible_head[member])
+        parent = (member == first) | (member == second)
+        caretaker = adult[member] & (capable[member] | unknown_parent)
+        found |= other & (parent | (~spouse & caretaker))
+    return found
 
 
 class tn_ccap(Variable):
@@ -8,7 +80,32 @@ class tn_ccap(Variable):
     label = "Tennessee CCAP benefit amount"
     definition_period = MONTH
     defined_for = "tn_ccap_eligible"
-    reference = "https://www.tn.gov/content/dam/tn/human-services/documents/Reimbursement_Rate_Chart_1.1.26.pdf"
+    documentation = (
+        "Each child's pre_subsidy_childcare_expenses takes priority. For a "
+        "shared bill, shares_childcare_bill answers decide who takes a share. "
+        "Children without an answer share equally if they have hours or days "
+        "of care. A yes also means care, at the full-time rate if hours are "
+        "blank. Without a yes, blank hours and days mean no care. Do not "
+        "enter a yes for a child staying home. At ages 13 through 18, a yes "
+        "without hours or days requires a possible parent or caretaker in "
+        "the same SPM unit. Another 18-year-old can qualify, but the child's "
+        "spouse or partner cannot. With a schedule, the spouse exclusion at "
+        "18 applies only when someone aged 19 or older is present. A lone "
+        "18-year-old with scheduled care can still qualify. "
+        "A $0 charge or a no "
+        "marks free care. If the answers leave nobody, use the care schedules "
+        "again, still excluding children with a $0 charge. Enter each child's "
+        "own pre_subsidy_childcare_expenses when prices differ or a child in "
+        "care is too old for the program."
+    )
+    reference = (
+        "https://www.ecfr.gov/current/title-45/section-98.20",
+        "https://www.ecfr.gov/current/title-45/section-98.2",
+        # PDF pages 23-24
+        "https://www.tn.gov/content/dam/tn/human-services/documents/CCDF%20State%20Plan%20FFY%202025-2027%20Tennessee.pdf#page=23",
+        "https://publications.tnsosfiles.com/rules/1240/1240-01/1240-01-54.20170308.pdf#page=1",
+        "https://www.tn.gov/content/dam/tn/human-services/documents/Reimbursement_Rate_Chart_1.1.26.pdf",
+    )
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.tn.dhs.ccap
@@ -24,10 +121,54 @@ class tn_ccap(Variable):
         person = spm_unit.members
         max_weekly_benefit = person("tn_ccap_max_weekly_benefit", period)
         max_monthly_benefit = max_weekly_benefit * (WEEKS_IN_YEAR / MONTHS_IN_YEAR)
-        # Per-child share of the family's childcare expenses. Ineligible
-        # children draw a zero rate through tn_ccap_max_weekly_benefit's
-        # defined_for, so they contribute nothing.
-        child_expenses = person("pre_subsidy_childcare_expenses", period)
+        year = period.this_year
+        # Children can qualify through age 18 under the special eligibility rules.
+        is_child = person("is_child", year) | person("tn_ccap_eligible_child", period)
+        in_care = is_child & (
+            (person("childcare_hours_per_week", year) > 0)
+            | (person("childcare_hours_per_day", year) > 0)
+            | (person("childcare_attending_days_per_month", year) > 0)
+            | (person("childcare_days_per_week", year) > 0)
+        )
+
+        # 45 CFR 98.20(a)(3) requires a parent or caretaker at home.
+        # A spouse alone does not qualify. Explicit assignments below stand.
+        at_eighteen = in_care & (person("age", year) == 18)
+        if at_eighteen.any():
+            in_care = in_care & (
+                ~at_eighteen | older_child_shares_bill(person, year, parameters)
+            )
+
+        # Itemized provider charges take precedence over a family total.
+        # A reported zero means free care and takes no share of a pooled bill.
+        itemized = itemizes_childcare_charges(spm_unit, year)
+        unpriced = ~reports_childcare_charge(person, year)
+        shares_bill = in_care & unpriced
+        sharing = "shares_childcare_bill"
+        entered = reported(person, sharing, year)
+        if entered.any():
+            # Core fills omitted answers with False. Keep each person's
+            # schedule unless they answered, and fall back by family if
+            # the answers leave nobody to pay for.
+            assigned = where(entered, person(sharing, year), in_care) & unpriced
+            shares_bill = where(
+                spm_unit.project(spm_unit.any(assigned)), assigned, shares_bill
+            )
+        count = spm_unit.sum(shares_bill)
+        bill = spm_unit("spm_unit_pre_subsidy_childcare_expenses", year)
+        # Split the original bill directly so eligible 18-year-olds share
+        # equally with minors. Without a schedule, keep the usual charges.
+        split_bill = (bill > 0) & ~itemized & (count > 0)
+        per_child = bill / max_(count, 1)
+        child_expenses = (
+            where(
+                spm_unit.project(split_bill),
+                spm_unit.project(per_child) * shares_bill,
+                person("pre_subsidy_childcare_expenses", year),
+            )
+            / MONTHS_IN_YEAR
+        )
+
         # Reimbursement is the lesser of the provider charge and the state rate,
         # less the parent copay.
         capped_expenses = spm_unit.sum(min_(child_expenses, max_monthly_benefit))

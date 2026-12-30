@@ -1,0 +1,11 @@
+Source: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05
+Retrieved: 2026-12-01
+SHA256 of source: 9c223f27bbf1475ea2c4e877fb710e911cdf22de5b4a26404a528371779ece79
+Extraction: D.C. Law Library HTML text
+
+(3)
+“Gross income” means total earned income before any deductions required by law.
+
+(4)
+worker’s compensation;
+a non-recurring lump-sum payment (which shall be considered a resource);

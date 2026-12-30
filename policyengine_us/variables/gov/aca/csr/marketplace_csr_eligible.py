@@ -33,7 +33,7 @@ class marketplace_csr_eligible(Variable):
         every_enrollee_eligible = ~tax_unit.any(enrollee & ~ptc_eligible)
         category = tax_unit("selected_marketplace_plan_category", period)
         silver_selected = category == category.possible_values.SILVER
-        magi = csr_income(tax_unit, period)
+        magi = csr_income(tax_unit, period, parameters)
         guideline = tax_unit("aca_fpg", period).astype(np.float64)
         # Zero represents an undefined guideline. Compare against the
         # inclusive dollar ceiling in float64 to avoid rounding onto it.

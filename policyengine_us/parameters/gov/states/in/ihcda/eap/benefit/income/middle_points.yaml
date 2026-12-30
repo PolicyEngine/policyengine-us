@@ -1,5 +1,9 @@
 description: Indiana provides these income points in the middle income band under the Energy Assistance Program.
 values:
+  2019-10-01: 4
+  2020-10-01: 6
+  2022-10-01: 6
+  2023-10-01: 6
   2024-10-01: 4
   2025-10-01: 5
 metadata:
@@ -7,6 +11,14 @@ metadata:
   period: year
   label: Indiana EAP middle income points
   reference:
+    - title: Indiana PY2021 EAP Intake and Operations Manual, Section 8.3
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2021.pdf
+    - title: "Indiana PY2022 EAP Intake and Operations Manual, Section 8.3 #page 59-61"
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2022.pdf#page=59
+    - title: Indiana PY2023 EAP Intake and Operations Manual, Section 8.3
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2023-version-1.0-no-cover.pdf
+    - title: Indiana PY2024 EAP Intake and Operations Manual, Section 8.3
+      href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2024-version-1.0.pdf
     - title: Indiana PY2026 EAP Intake and Operations Manual, Section 8.3, page 70
       href: https://www.in.gov/ihcda/files/Indiana-LIHEAP-Intake-and-Operations-Program-Manual-PY2026.pdf#page=70
     - title: Indiana PY2027 EAP Intake and Operations Manual, Section 8.3

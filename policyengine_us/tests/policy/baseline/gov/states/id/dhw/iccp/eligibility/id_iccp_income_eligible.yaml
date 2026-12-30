@@ -1,4 +1,6 @@
-- name: Case 1, initial eligibility uses 175 percent of the federal poverty guideline.
+# Limits for new applicants come from the department's Apply for Child Care page
+# (effective October 2025): 130% of the 2025 guideline, rounded up to a dollar.
+- name: Case 1, initial eligibility uses 130 percent of the guideline from January 2025.
   period: 2026-01
   input:
     people:
@@ -11,13 +13,13 @@
     spm_units:
       spm_unit:
         members: [person1]
-        id_iccp_countable_income: 3_500
+        id_iccp_countable_income: 2_600
         id_iccp_enrolled: false
-        spm_unit_fpg: 24_000
+        id_iccp_fpg: 2_000
   output:
     id_iccp_income_eligible: true
 
-- name: Case 2, initial eligibility fails above 175 percent of the federal poverty guideline.
+- name: Case 2, initial eligibility fails above 130 percent of the guideline.
   period: 2026-01
   input:
     people:
@@ -30,11 +32,106 @@
     spm_units:
       spm_unit:
         members: [person1]
-        id_iccp_countable_income: 3_501
+        id_iccp_countable_income: 2_601
         id_iccp_enrolled: false
-        spm_unit_fpg: 24_000
+        id_iccp_fpg: 2_000
   output:
     id_iccp_income_eligible: false
+
+- name: The October 2026 state median income update restores continuing eligibility.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 61_200  # 61,200 / 12 = 5,100 per month.
+      child:
+        age: 3
+        childcare_hours_per_day: 8
+        childcare_days_per_week: 5
+        id_iccp_maximum_monthly_benefit:
+          2026-09: 500
+          2026-10: 500
+    households:
+      household:
+        members: [parent, child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        id_iccp_enrolled:
+          2026-09: true
+          2026-10: true
+        id_iccp_copay:
+          2026-09: 75
+          2026-10: 75
+        spm_unit_pre_subsidy_childcare_expenses: 12_000  # 12,000 / 12 = 1,000 per month.
+  output:
+    id_iccp_income_eligible:
+      # September limit: 105,243 x 0.68 x 0.85 / 12 = 5,069.20.
+      2026-09: false
+      # October limit: 109,072 x 0.68 x 0.85 / 12 = 5,253.63.
+      2026-10: true
+    id_iccp:
+      2026-09: 0
+      2026-10: 425  # min(1,000, 500) - 75 = 425.
+
+- name: FY 2027 stays in effect across January at the two-person cutoff.
+  period: 2027
+  input:
+    state_code: ID
+    spm_unit_size: 2
+    id_iccp_enrolled: {2027-01: true, 2027-09: true}
+    # 109,072 x 0.68 x 0.85 / 12 = 5,253.6347, between these two incomes.
+    id_iccp_countable_income: {2027-01: 5_253.63, 2027-09: 5_253.64}
+  output:
+    id_iccp_income_eligible: {2027-01: true, 2027-09: false}
+
+- name: A twelve-person enrolled family at exactly 85 percent remains eligible.
+  period: 2026
+  input:
+    state_code: ID
+    spm_unit_size: 12
+    id_iccp_enrolled: {2026-10: true}
+    # 1.32 + 6 x 0.03 = 1.50. 109,072 x 1.50 x 0.85 / 12 = 11,588.90.
+    id_iccp_countable_income: {2026-10: 11_588.90}
+  output:
+    id_iccp_income_eligible: {2026-10: true}
+
+- name: A twelve-person enrolled family one cent over the cap is ineligible.
+  period: 2026
+  input:
+    state_code: ID
+    spm_unit_size: 12
+    id_iccp_enrolled: {2026-10: true}
+    # 109,072 x 1.50 x 0.85 / 12 + 0.01 = 11,588.91.
+    id_iccp_countable_income: {2026-10: 11_588.91}
+  output:
+    id_iccp_income_eligible: {2026-10: false}
+
+- name: The October SMI switch leaves the applicant calculation intact.
+  period: 2026
+  input:
+    state_code: ID
+    spm_unit_size: 2
+    id_iccp_enrolled: {2026-10: false}
+    id_iccp_fpg: {2026-10: 2_000}
+    # 2,000 x 1.30 = 2,600.00.
+    id_iccp_countable_income: {2026-10: 2_600.01}
+  output:
+    id_iccp_income_eligible: {2026-10: false}
+
+- name: Both zero and negative countable inputs are below the continuing limit.
+  period: 2026
+  input:
+    state_code: ID
+    spm_unit_size: 2
+    id_iccp_enrolled: {2026-10: true, 2026-11: true}
+    # Both inputs are below 109,072 x 0.68 x 0.85 / 12 = 5,253.6347.
+    id_iccp_countable_income: {2026-10: 0, 2026-11: -1}
+  output:
+    id_iccp_income_eligible: {2026-10: true, 2026-11: true}
 
 - name: Case 3, continuing eligibility uses 85 percent of state median income.
   period: 2026-01
@@ -73,3 +170,658 @@
         hhs_smi: 60_000
   output:
     id_iccp_income_eligible: false
+
+- name: Case 5, a family of three at the posted limit of 2,888 dollars qualifies as a new applicant.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        id_iccp_countable_income: 2_888
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: true
+
+- name: Case 6, a family of three one dollar above the posted limit doesn't qualify as a new applicant.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        id_iccp_countable_income: 2_889
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: false
+
+- name: Case 7, the old 175 percent rate still applies in January 2025, before the department's change takes hold.
+  period: 2025-01
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # 175% of the 2025 guideline for three: 26,650 x 1.75 / 12 = 3,886.46, so 3,887.
+        id_iccp_countable_income: 3_887
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: true
+
+- name: Case 8, new applicants from February 2025 face 130 percent of the 2024 guideline.
+  period: 2025-02
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2025: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        # 25,820 x 1.3 / 12 = 2,797.17, so 2,798 (33,566 a year, as reported in November 2024).
+        id_iccp_countable_income: 2_798
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: true
+
+- name: Case 9, one dollar above 130 percent of the 2024 guideline fails in February 2025.
+  period: 2025-02
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2025: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        id_iccp_countable_income: 2_799
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: false
+
+- name: Case 10, an enrolled family keeps the 85 percent of state median income limit after the change.
+  period: 2026-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2026: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        id_iccp_countable_income: 2_889
+        id_iccp_enrolled: true
+  output:
+    id_iccp_income_eligible: true
+
+# IDAPA 16.06.12.070 set 130% before April 6, 2023 and 175% from then.
+# 130% x 23,030 / 12 = 2,494.92, rounded up to 2,495 (June 2022).
+# 175% x 24,860 / 12 = 3,625.42, rounded up to 3,626 (June 2023).
+
+- name: Case 11, in June 2022 a family of three at 130 percent of the 2022 guideline qualifies as a new applicant.
+  period: 2022-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2022: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        id_iccp_countable_income: 2_495
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: true
+
+- name: Case 12, in June 2022 a family of three one dollar above 130 percent of the 2022 guideline doesn't qualify.
+  period: 2022-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2022: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        id_iccp_countable_income: 2_496
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: false
+
+- name: Case 13, in June 2023 a family of three at 175 percent of the 2023 guideline qualifies as a new applicant.
+  period: 2023-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2023: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        id_iccp_countable_income: 3_626
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: true
+
+- name: Case 14, in June 2023 a family of three one dollar above 175 percent of the 2023 guideline doesn't qualify.
+  period: 2023-06
+  input:
+    people:
+      person1:
+        age: 30
+      person2:
+        age: 30
+      person3:
+        age: 4
+    households:
+      household:
+        members: [person1, person2, person3]
+        state_code:
+          2023: ID
+    spm_units:
+      spm_unit:
+        members: [person1, person2, person3]
+        id_iccp_countable_income: 3_627
+        id_iccp_enrolled: false
+  output:
+    id_iccp_income_eligible: false
+
+# Posted charts: each printed family size at its top passes and a dollar more
+# fails. Each case sets the unit's size directly and lists the outcomes in size
+# order, the top first.
+
+- name: The department's table effective October 2025 holds at every family size in January 2026.
+  period: 2026-01
+  input:
+    people:
+      p1:
+        age:
+          2026: 30
+      p2:
+        age:
+          2026: 30
+      p3:
+        age:
+          2026: 30
+      p4:
+        age:
+          2026: 30
+      p5:
+        age:
+          2026: 30
+      p6:
+        age:
+          2026: 30
+      p7:
+        age:
+          2026: 30
+      p8:
+        age:
+          2026: 30
+      p9:
+        age:
+          2026: 30
+      p10:
+        age:
+          2026: 30
+      p11:
+        age:
+          2026: 30
+      p12:
+        age:
+          2026: 30
+      p13:
+        age:
+          2026: 30
+      p14:
+        age:
+          2026: 30
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size:
+          2026: 2
+        id_iccp_countable_income: 2_292
+        id_iccp_enrolled: false
+      u2:
+        members: [p2]
+        spm_unit_size:
+          2026: 2
+        id_iccp_countable_income: 2_293
+        id_iccp_enrolled: false
+      u3:
+        members: [p3]
+        spm_unit_size:
+          2026: 3
+        id_iccp_countable_income: 2_888
+        id_iccp_enrolled: false
+      u4:
+        members: [p4]
+        spm_unit_size:
+          2026: 3
+        id_iccp_countable_income: 2_889
+        id_iccp_enrolled: false
+      u5:
+        members: [p5]
+        spm_unit_size:
+          2026: 4
+        id_iccp_countable_income: 3_483
+        id_iccp_enrolled: false
+      u6:
+        members: [p6]
+        spm_unit_size:
+          2026: 4
+        id_iccp_countable_income: 3_484
+        id_iccp_enrolled: false
+      u7:
+        members: [p7]
+        spm_unit_size:
+          2026: 5
+        id_iccp_countable_income: 4_079
+        id_iccp_enrolled: false
+      u8:
+        members: [p8]
+        spm_unit_size:
+          2026: 5
+        id_iccp_countable_income: 4_080
+        id_iccp_enrolled: false
+      u9:
+        members: [p9]
+        spm_unit_size:
+          2026: 6
+        id_iccp_countable_income: 4_675
+        id_iccp_enrolled: false
+      u10:
+        members: [p10]
+        spm_unit_size:
+          2026: 6
+        id_iccp_countable_income: 4_676
+        id_iccp_enrolled: false
+      u11:
+        members: [p11]
+        spm_unit_size:
+          2026: 7
+        id_iccp_countable_income: 5_271
+        id_iccp_enrolled: false
+      u12:
+        members: [p12]
+        spm_unit_size:
+          2026: 7
+        id_iccp_countable_income: 5_272
+        id_iccp_enrolled: false
+      u13:
+        members: [p13]
+        spm_unit_size:
+          2026: 8
+        id_iccp_countable_income: 5_867
+        id_iccp_enrolled: false
+      u14:
+        members: [p14]
+        spm_unit_size:
+          2026: 8
+        id_iccp_countable_income: 5_868
+        id_iccp_enrolled: false
+    households:
+      h1:
+        members: [p1]
+        state_code:
+          2026: ID
+      h2:
+        members: [p2]
+        state_code:
+          2026: ID
+      h3:
+        members: [p3]
+        state_code:
+          2026: ID
+      h4:
+        members: [p4]
+        state_code:
+          2026: ID
+      h5:
+        members: [p5]
+        state_code:
+          2026: ID
+      h6:
+        members: [p6]
+        state_code:
+          2026: ID
+      h7:
+        members: [p7]
+        state_code:
+          2026: ID
+      h8:
+        members: [p8]
+        state_code:
+          2026: ID
+      h9:
+        members: [p9]
+        state_code:
+          2026: ID
+      h10:
+        members: [p10]
+        state_code:
+          2026: ID
+      h11:
+        members: [p11]
+        state_code:
+          2026: ID
+      h12:
+        members: [p12]
+        state_code:
+          2026: ID
+      h13:
+        members: [p13]
+        state_code:
+          2026: ID
+      h14:
+        members: [p14]
+        state_code:
+          2026: ID
+  output:
+    # Apply for Child Care, 130% of the 2025 guideline, sizes 2 to 8.
+    id_iccp_income_eligible: [true, false, true, false, true, false, true, false, true, false, true, false, true, false]
+
+# Until March 2, 2017 income had to be less than 130% of the guideline. From that date
+# it must not exceed 130%, and the model reads the change in April 2017.
+
+- name: Case 15, in November 2016 a new applicant of three fails at 130 percent of the guideline and passes a dollar below.
+  period: 2016-11
+  input:
+    people:
+      p1: {age: {2016: 30}}
+      p2: {age: {2016: 30}}
+    spm_units:
+      u1: {members: [p1], spm_unit_size: {2016: 3}, id_iccp_countable_income: 2_184, id_iccp_enrolled: false}
+      u2: {members: [p2], spm_unit_size: {2016: 3}, id_iccp_countable_income: 2_183, id_iccp_enrolled: false}
+    households:
+      h1: {members: [p1], state_code: {2016: ID}}
+      h2: {members: [p2], state_code: {2016: ID}}
+  output:
+    # 1.3 * 20,160 / 12 = 2,184.
+    id_iccp_income_eligible: [false, true]
+
+- name: Case 16, in February 2017 a new applicant of four fails at 130 percent of the guideline and passes a dollar below.
+  period: 2017-02
+  input:
+    people:
+      p1: {age: {2017: 30}}
+      p2: {age: {2017: 30}}
+    spm_units:
+      u1: {members: [p1], spm_unit_size: {2017: 4}, id_iccp_countable_income: 2_665, id_iccp_enrolled: false}
+      u2: {members: [p2], spm_unit_size: {2017: 4}, id_iccp_countable_income: 2_664, id_iccp_enrolled: false}
+    households:
+      h1: {members: [p1], state_code: {2017: ID}}
+      h2: {members: [p2], state_code: {2017: ID}}
+  output:
+    # 1.3 * 24,600 / 12 = 2,665.
+    id_iccp_income_eligible: [false, true]
+
+- name: Case 17, in April 2017 a new applicant of three passes at the limit and fails a dollar above.
+  period: 2017-04
+  input:
+    people:
+      p1: {age: {2017: 30}}
+      p2: {age: {2017: 30}}
+    spm_units:
+      u1: {members: [p1], spm_unit_size: {2017: 3}, id_iccp_countable_income: 2_213, id_iccp_enrolled: false}
+      u2: {members: [p2], spm_unit_size: {2017: 3}, id_iccp_countable_income: 2_214, id_iccp_enrolled: false}
+    households:
+      h1: {members: [p1], state_code: {2017: ID}}
+      h2: {members: [p2], state_code: {2017: ID}}
+  output:
+    # 1.3 * 20,420 / 12 = 2,212.17, rounded up to 2,213.
+    id_iccp_income_eligible: [true, false]
+
+# 85% of $109,072 is $92,711.20. Only October to December pay $1,674 each.
+
+- name: Continuing families within one cent of the October median limit
+  period: 2026
+  input:
+    people:
+      low_parent: {age: 46, person_id: 1, employment_income: 92711.19}
+      low_young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      low_older: {age: 9, childcare_hours_per_week: 20, parent_2_id: 1}
+      low_teen: {age: 18, is_disabled: true}
+      equal_parent: {age: 46, person_id: 1, employment_income: 92711.20}
+      equal_young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      equal_older: {age: 9, childcare_hours_per_week: 20, parent_2_id: 1}
+      equal_teen: {age: 18, is_disabled: true}
+      high_parent: {age: 46, person_id: 1, employment_income: 92711.21}
+      high_young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      high_older: {age: 9, childcare_hours_per_week: 20, parent_2_id: 1}
+      high_teen: {age: 18, is_disabled: true}
+      split_parent: {age: 46, person_id: 1, employment_income: 90000, pension_income: 2711.20}
+      split_young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      split_older: {age: 9, childcare_hours_per_week: 20, parent_2_id: 1}
+      split_teen: {age: 18, is_disabled: true}
+    households:
+      low:
+        members: [low_parent, low_young, low_older, low_teen]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      equal:
+        members: [equal_parent, equal_young, equal_older, equal_teen]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      high:
+        members: [high_parent, high_young, high_older, high_teen]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      split:
+        members: [split_parent, split_young, split_older, split_teen]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    tax_units:
+      low_parent: {members: [low_parent, low_young, low_older, low_teen]}
+      equal_parent: {members: [equal_parent, equal_young, equal_older, equal_teen]}
+      high_parent: {members: [high_parent, high_young, high_older, high_teen]}
+      split_parent: {members: [split_parent, split_young, split_older, split_teen]}
+    spm_units:
+      low:
+        members: [low_parent, low_young, low_older, low_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      equal:
+        members: [equal_parent, equal_young, equal_older, equal_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      high:
+        members: [high_parent, high_young, high_older, high_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      split:
+        members: [split_parent, split_young, split_older, split_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp: [5022, 5022, 0, 5022]
+
+# $2,292 x 12 = $27,504. Eligible applicants receive $1,000 less $75 monthly.
+
+- name: Annual wages within one cent of the application limit
+  period: 2026
+  input:
+    people:
+      low_parent: {age: 40, employment_income: 27503.99}
+      low_child: {age: 3, childcare_hours_per_week: 40}
+      equal_parent: {age: 40, employment_income: 27504}
+      equal_child: {age: 3, childcare_hours_per_week: 40}
+      high_parent: {age: 40, employment_income: 27504.01}
+      high_child: {age: 3, childcare_hours_per_week: 40}
+    households:
+      low:
+        members: [low_parent, low_child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      equal:
+        members: [equal_parent, equal_child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      high:
+        members: [high_parent, high_child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    tax_units:
+      low_parent: {members: [low_parent, low_child]}
+      equal_parent: {members: [equal_parent, equal_child]}
+      high_parent: {members: [high_parent, high_child]}
+    spm_units:
+      low:
+        members: [low_parent, low_child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+      equal:
+        members: [equal_parent, equal_child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+      high:
+        members: [high_parent, high_child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+  output:
+    id_iccp: [11100, 11100, 0]
+
+- name: Direct monthly income within one cent of the application limit
+  period: 2026-10
+  input:
+    people:
+      low_parent: {age: {2026: 40}, employment_income: {2026: 24000}}
+      low_child: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+      equal_parent: {age: {2026: 40}, employment_income: {2026: 24000}}
+      equal_child: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+      high_parent: {age: {2026: 40}, employment_income: {2026: 24000}}
+      high_child: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+    households:
+      low:
+        members: [low_parent, low_child]
+        state_code: {2026: ID}
+        county_str: {2026: ADA_COUNTY_ID}
+      equal:
+        members: [equal_parent, equal_child]
+        state_code: {2026: ID}
+        county_str: {2026: ADA_COUNTY_ID}
+      high:
+        members: [high_parent, high_child]
+        state_code: {2026: ID}
+        county_str: {2026: ADA_COUNTY_ID}
+    tax_units:
+      low_parent: {members: [low_parent, low_child]}
+      equal_parent: {members: [equal_parent, equal_child]}
+      high_parent: {members: [high_parent, high_child]}
+    spm_units:
+      low:
+        members: [low_parent, low_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+        id_iccp_countable_income: 2291.99
+      equal:
+        members: [equal_parent, equal_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+        id_iccp_countable_income: 2292
+      high:
+        members: [high_parent, high_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+        id_iccp_countable_income: 2292.01
+  output:
+    id_iccp: [925, 925, 0]
+
+- name: A zero income entry leaves another applicant's wages in place
+  period: 2026-01
+  input:
+    people:
+      first: {age: {2026: 40}, employment_income: {2026: 30000}}
+      second: {age: {2026: 40}, employment_income: {2026: 30000}}
+    households:
+      first: {members: [first], state_code: {2026: ID}}
+      second: {members: [second], state_code: {2026: ID}}
+    spm_units:
+      first: {members: [first], spm_unit_size: {2026: 2}, id_iccp_countable_income: 0}
+      second: {members: [second], spm_unit_size: {2026: 2}}
+  output:
+    # Only the second applicant counts $2,500 per month, above $2,292.
+    id_iccp_income_eligible: [true, false]

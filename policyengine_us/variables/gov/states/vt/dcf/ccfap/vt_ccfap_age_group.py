@@ -20,6 +20,6 @@ class vt_ccfap_age_group(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.vt.dcf.ccfap.age_group
-        age = person("age", period.this_year)
+        age = person("age_in_month", period)
         age_months = age * MONTHS_IN_YEAR
         return p.months.calc(age_months)

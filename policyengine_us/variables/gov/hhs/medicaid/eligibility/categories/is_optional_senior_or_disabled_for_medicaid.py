@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.pa.dhs.ssp._pa_ssp_spouse_is_individual_all_year import (
+    pa_ssp_spouse_is_individual_all_year,
+)
 
 
 class is_optional_senior_or_disabled_for_medicaid(Variable):
@@ -13,6 +16,7 @@ class is_optional_senior_or_disabled_for_medicaid(Variable):
         "https://www.ecfr.gov/current/title-42/section-435.406#p-435.406(b)",
         "https://www.ecfr.gov/current/title-42/section-440.255#p-440.255(c)",
         "https://www.ecfr.gov/current/title-42/section-435.121",
+        "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(iii)",
         "https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=1",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0810-000-00/0810-010-00/",
         "https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0810-000-00/0810-010-00/0810-010-15/",
@@ -79,6 +83,11 @@ class is_optional_senior_or_disabled_for_medicaid(Variable):
             )
         )
         asset_eligible = person("is_optional_senior_or_disabled_asset_eligible", period)
-        return (
-            in_covered_group & is_senior_or_disabled & income_eligible & asset_eligible
-        )
+        # From the month after a Pennsylvania couple stops living together
+        # because of a care home, each spouse is tested as one person (42 CFR
+        # 435.602(a)(2)(iii)). The couple test stays for the months before.
+        individual_all_year = pa_ssp_spouse_is_individual_all_year(person, period)
+        within_limits = (
+            income_eligible & asset_eligible & ~individual_all_year
+        ) | any_month(person, period, ["is_pa_spouse_eligible_for_healthy_horizons"])
+        return in_covered_group & is_senior_or_disabled & within_limits
