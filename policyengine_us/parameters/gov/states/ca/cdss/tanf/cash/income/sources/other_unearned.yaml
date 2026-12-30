@@ -7,6 +7,12 @@ metadata:
   reference:
     - title: 'CDSS Manual of Policies and Procedures, Eligibility and Assistance Standards, Sections 44-101(f)-(g) and (l), 44-103.121, 44-113.217 and 44-113.31 #page 11-13,17,39,41'
       href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=11
+    - title: CDSS Manual of Policies and Procedures Section 44-101(g)
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=12
+    - title: CDSS Manual of Policies and Procedures Section 44-113.1
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=35
+    - title: CDSS Manual of Policies and Procedures Section 44-113.1 (continued)
+      href: https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=36
     - title: California Welfare and Institutions Code Section 11451.5(b)
       href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11451.5
 
@@ -25,3 +31,4 @@ values:
     # disability-based. Unemployment insurance is not on the
     # disability-based list, so it counts here with no disregard.
     - total_unemployment_compensation
+    - ca_tanf_farm_rent
