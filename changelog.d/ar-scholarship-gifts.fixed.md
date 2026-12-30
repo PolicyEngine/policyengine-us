@@ -1,1 +1,0 @@
-From 2027, Arkansas joint and separate itemized deductions include gifts that earn the federal scholarship credit because Arkansas adopted IRC § 170 as of January 1, 2019. For a $26,000 gift below the state ceiling, this restores a $1,700 deduction before proration, saving $62.90 at an illustrative 3.7% marginal rate. The federal $1,700 exclusion still applies.
