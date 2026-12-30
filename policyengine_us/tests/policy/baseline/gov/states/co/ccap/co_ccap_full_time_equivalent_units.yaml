@@ -13,6 +13,7 @@
     people:
       parent:
         age: 35
+        is_full_time_college_student: true
       four_hours:
         age: 3
         is_tax_unit_dependent: true
@@ -102,6 +103,7 @@
     people:
       parent:
         age: 35
+        is_full_time_college_student: true
       twelve_hours:
         age: 3
         is_tax_unit_dependent: true
@@ -143,6 +145,7 @@
     people:
       parent:
         age: 35
+        is_full_time_college_student: true
       child:
         age: 3
         is_tax_unit_dependent: true

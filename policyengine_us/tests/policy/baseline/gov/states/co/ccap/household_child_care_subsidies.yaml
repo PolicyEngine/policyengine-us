@@ -2,7 +2,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 40}
+      parent: {age: 40, is_full_time_college_student: true}
       teen:
         age: 18
         is_tax_unit_dependent: true
@@ -60,7 +60,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 40}
+      parent: {age: 40, is_full_time_college_student: true}
       teen:
         age: 18
         is_tax_unit_dependent: true
@@ -83,7 +83,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 40}
+      parent: {age: 40, is_full_time_college_student: true}
       teen:
         age: 19
         is_tax_unit_dependent: true
@@ -110,7 +110,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 40}
+      parent: {age: 40, is_full_time_college_student: true}
       teen:
         age: 19
         is_tax_unit_dependent: true
@@ -133,7 +133,7 @@
   period: 2026
   input:
     people:
-      parent: {age: 40}
+      parent: {age: 40, is_full_time_college_student: true}
       child: {age: 3}
     spm_units:
       family:

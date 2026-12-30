@@ -1,0 +1,10 @@
+description: Colorado counts qualifying substance use disorder treatment as a Child Care Assistance Program activity when this is true.
+values:
+  2015-01-01: false
+  2026-07-01: true
+metadata:
+  unit: bool
+  label: Colorado CCCAP substance use disorder treatment activity
+  reference:
+    - title: 8 CCR 1403-1 Section 3.111(G)(4)(a)(3)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?ruleVersionId=12277&fileName=8%20CCR%201403-1#page=21

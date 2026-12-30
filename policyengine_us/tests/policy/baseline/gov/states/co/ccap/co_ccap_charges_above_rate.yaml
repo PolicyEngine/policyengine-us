@@ -12,6 +12,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       infant:
         age: 0
         is_tax_unit_dependent: true
@@ -42,6 +43,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       infant:
         age: 0
         is_tax_unit_dependent: true
@@ -74,6 +76,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       infant:
         age: 0
         is_tax_unit_dependent: true
@@ -104,6 +107,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       infant:
         age: 0
         is_tax_unit_dependent: true
@@ -128,6 +132,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 8
         is_tax_unit_dependent: true
@@ -161,6 +166,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       child:
         age: 8
         is_tax_unit_dependent: true
@@ -352,6 +358,7 @@
     people:
       parent:
         age: 30
+        is_full_time_college_student: true
       younger:
         age: 3
         is_tax_unit_dependent: true
@@ -384,6 +391,7 @@
     people:
       co_parent:
         age: 30
+        is_full_time_college_student: true
       co_preschooler:
         age: 3
         is_tax_unit_dependent: true
@@ -394,6 +402,7 @@
         after_school_expenses: 6_000
       vt_parent:
         age: 30
+        is_full_time_college_student: true
       vt_infant:
         age: 0
         is_tax_unit_dependent: true

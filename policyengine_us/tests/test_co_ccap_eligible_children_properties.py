@@ -45,9 +45,12 @@ PART_TIME_UNIT = Decimal("0.55")
 
 
 def colorado(children, monthly_fee):
-    """January payment for an SPM unit of one parent and these children."""
+    """January payment for an SPM unit of one parent in college and these children."""
     members = ["parent", *children]
-    people = {"parent": {"age": {YEAR: 30}}}
+    # College meets the activity requirement in 3.111(G)(4).
+    people = {
+        "parent": {"age": {YEAR: 30}, "is_full_time_college_student": {YEAR: True}}
+    }
     for name, child in children.items():
         people[name] = {
             "age": {YEAR: child["age"]},

@@ -10,6 +10,7 @@
     people:
       parent:
         age: 35
+        is_full_time_college_student: true
         is_in_k12_school: false
       short_days:
         age: 3
@@ -126,6 +127,7 @@
     people:
       parent:
         age: 35
+        is_full_time_college_student: true
       five_days_a_week:
         age: 8
         is_tax_unit_dependent: true
@@ -155,6 +157,7 @@
     people:
       parent:
         age: 35
+        is_full_time_college_student: true
       thirteen_units:
         age: 3
         is_tax_unit_dependent: true
@@ -176,7 +179,7 @@
   period: 2026-01
   input:
     people:
-      parent: {age: 40}
+      parent: {age: 40, is_full_time_college_student: true}
       teen:
         age: 18
         is_tax_unit_dependent: true
