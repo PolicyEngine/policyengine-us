@@ -1,5 +1,22 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.states.md.msde.ccs.md_ccs_countable_income import (
+    reported_amount,
+)
+from policyengine_us.variables.gov.states.id.dhw.iccp.income.id_iccp_countable_income import (
+    iccp_income,
+    stored_dollars,
+)
+
+
+def with_override(unit, name, period, default, applicable=True, multiplier=1):
+    if not has_input_for_period(unit.simulation, name, period):
+        return default
+    # A supplied array can contain both explicit zeros and omitted units.
+    _, supplied = reported_amount(unit, name, period)
+    amount = stored_dollars(unit(name, period))
+    return where(applicable & supplied, amount * multiplier, default)
 
 
 class id_iccp_income_eligible(Variable):
@@ -51,3 +68,44 @@ class id_iccp_income_eligible(Variable):
         return where(
             enrolled, countable_income <= continuing_limit, meets_initial_limit
         )
+
+    def formula_2025_07_01(spm_unit, period, parameters):
+        p = parameters(period).gov.states.id.dhw.iccp.income
+        year = period.this_year
+        size = spm_unit("id_iccp_family_size", period)
+        unchanged = size == spm_unit("spm_unit_size", year)
+        income = with_override(
+            spm_unit,
+            "id_iccp_countable_income",
+            period,
+            iccp_income(spm_unit, period, parameters),
+            multiplier=MONTHS_IN_YEAR,
+        )
+
+        state_group = spm_unit.household("state_group_str", year)
+        guideline = fpg(size, state_group, period, parameters, year_lag=p.fpg_year_lag)
+        if p.fpg_year_lag == 0:
+            guideline = with_override(
+                spm_unit, "spm_unit_fpg", year, guideline, unchanged
+            )
+        monthly_guideline = with_override(
+            spm_unit, "id_iccp_fpg", period, guideline / MONTHS_IN_YEAR
+        )
+        initial = np.ceil(
+            np.round(monthly_guideline * p.fpl_rate.initial_eligibility, 2)
+        )
+
+        state = spm_unit.household("state_code_str", year)
+        if p.use_benefit_month_smi:
+            median = smi(size, state, period, parameters)
+        else:
+            median = with_override(
+                spm_unit, "hhs_smi", year, smi(size, state, year, parameters), unchanged
+            )
+        continuing = median * p.smi_rate.continuing
+        limit = where(
+            spm_unit("id_iccp_enrolled", period), continuing, initial * MONTHS_IN_YEAR
+        )
+        # Two percentage factors on whole dollars can yield ten-thousandths
+        # of a dollar. Keep those fractions through the inclusive comparison.
+        return np.rint(income * 10_000) <= np.rint(limit * 10_000)
