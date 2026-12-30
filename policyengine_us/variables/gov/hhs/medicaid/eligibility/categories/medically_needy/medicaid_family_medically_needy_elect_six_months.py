@@ -12,5 +12,7 @@ class medicaid_family_medically_needy_elect_six_months(Variable):
     )
     documentation = (
         "Report an approved election. In New Hampshire, switching an open "
-        "one-month case to six months requires reapplication."
+        "one-month case to six months requires reapplication. The model "
+        "treats each month's projected income and limits as known when "
+        "the six-month case opens under He-W 878.01(k)(1)."
     )
