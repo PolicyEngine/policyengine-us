@@ -1,0 +1,11 @@
+description: Connecticut sets the medically needy Medicaid income limit at this share of the Temporary Family Assistance payment for a household with no income.
+values:
+  2018-01-01: 0
+  2027-03-01: 1.59
+metadata:
+  unit: /1
+  period: month
+  label: Connecticut medically needy income limit share of Temporary Family Assistance
+  reference:
+    - title: Connecticut General Statutes § 17b-261(a)
+      href: https://www.cga.ct.gov/current/pub/chap_319v.htm#sec_17b-261

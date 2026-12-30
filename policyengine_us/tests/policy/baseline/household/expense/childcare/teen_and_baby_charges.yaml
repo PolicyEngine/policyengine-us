@@ -1,0 +1,245 @@
+# IRC 21(b): care for a healthy 17-year-old earns no credit. A charge on a teen
+# parent is the baby's bill only if the baby has no charge of its own.
+- name: A teen parent's charge beside her baby's own charge
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filera: {age: 48, employment_income: 60000, person_id: 1, is_tax_unit_head: true}
+      teena: {age: 17, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2500}
+      babya: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2, pre_subsidy_childcare_expenses: 500}
+      filerb: {age: 48, employment_income: 60000, person_id: 11, is_tax_unit_head: true}
+      teenb: {age: 17, person_id: 12, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2500, is_parent: true}
+      babyb: {age: 1, person_id: 13, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500}
+    tax_units:
+      unit0: {members: [filera, teena, babya]}
+      unit1: {members: [filerb, teenb, babyb]}
+    spm_units:
+      unit0: {members: [filera, teena, babya], child_care_subsidies: 0}
+      unit1: {members: [filerb, teenb, babyb], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filera, teena, babya], state_code: FL}
+      unit1: {members: [filerb, teenb, babyb], state_code: FL}
+  output:
+    # By parent ID and by flag, 20 percent of the baby's $500.
+    cdcc: [100, 100]
+
+- name: A teen parent's charge beside free care for her baby
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filera: {age: 48, employment_income: 60000, person_id: 1, is_tax_unit_head: true}
+      teena: {age: 17, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      babya: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2, pre_subsidy_childcare_expenses: 0}
+      filerb: {age: 48, employment_income: 60000, person_id: 11, is_tax_unit_head: true}
+      teenb: {age: 17, person_id: 12, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000, is_parent: true}
+      babyb: {age: 1, person_id: 13, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 0}
+    tax_units:
+      unit0: {members: [filera, teena, babya]}
+      unit1: {members: [filerb, teenb, babyb]}
+    spm_units:
+      unit0: {members: [filera, teena, babya], child_care_subsidies: 0}
+      unit1: {members: [filerb, teenb, babyb], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filera, teena, babya], state_code: FL}
+      unit1: {members: [filerb, teenb, babyb], state_code: FL}
+  output:
+    # The baby's care costs nothing.
+    cdcc: [0, 0]
+
+- name: A teen parent's charge and a baby without an entry
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filera: {age: 48, employment_income: 60000, person_id: 1, is_tax_unit_head: true}
+      teena: {age: 17, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      babya: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2}
+      filerb: {age: 48, employment_income: 60000, person_id: 11, is_tax_unit_head: true}
+      teenb: {age: 17, person_id: 12, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000, is_parent: true}
+      babyb: {age: 1, person_id: 13, is_tax_unit_dependent: true}
+    tax_units:
+      unit0: {members: [filera, teena, babya]}
+      unit1: {members: [filerb, teenb, babyb]}
+    spm_units:
+      unit0: {members: [filera, teena, babya], child_care_subsidies: 0}
+      unit1: {members: [filerb, teenb, babyb], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filera, teena, babya], state_code: FL}
+      unit1: {members: [filerb, teenb, babyb], state_code: FL}
+  output:
+    # 20 percent of $3,000, the limit for one.
+    cdcc: [600, 600]
+
+# IRC 21(b)(2) excludes the healthy 14-year-old's $2,000. At $60,000,
+# $500 earns 20% in 2025 and 35% in 2026, subject to the filer's payment.
+- name: Only the teen's bill qualifies by ID or flag in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer0: {age: 48, employment_income: 60000, person_id: 1, is_tax_unit_head: true}
+      teen0: {age: 17, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500}
+      baby0: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2}
+      sibling0: {age: 14, person_id: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+      filer1: {age: 48, employment_income: 60000, person_id: 11, is_tax_unit_head: true}
+      teen1: {age: 17, person_id: 12, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, is_parent: true}
+      baby1: {age: 1, person_id: 13, is_tax_unit_dependent: true}
+      sibling1: {age: 14, person_id: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+    tax_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], cdcc_credit_limit: 1500}
+      unit1: {members: [filer1, teen1, baby1, sibling1], cdcc_credit_limit: 1500}
+    spm_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], child_care_subsidies: 0}
+      unit1: {members: [filer1, teen1, baby1, sibling1], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filer0, teen0, baby0, sibling0], state_code: FL}
+      unit1: {members: [filer1, teen1, baby1, sibling1], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [500, 500]
+    cdcc: [100, 100]
+
+- name: Only the teen's bill qualifies by ID or flag in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer0: {age: 48, employment_income: 60000, person_id: 1, is_tax_unit_head: true}
+      teen0: {age: 17, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500}
+      baby0: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2}
+      sibling0: {age: 14, person_id: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+      filer1: {age: 48, employment_income: 60000, person_id: 11, is_tax_unit_head: true}
+      teen1: {age: 17, person_id: 12, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, is_parent: true}
+      baby1: {age: 1, person_id: 13, is_tax_unit_dependent: true}
+      sibling1: {age: 14, person_id: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+    tax_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], cdcc_credit_limit: 1500}
+      unit1: {members: [filer1, teen1, baby1, sibling1], cdcc_credit_limit: 1500}
+    spm_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], child_care_subsidies: 0}
+      unit1: {members: [filer1, teen1, baby1, sibling1], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filer0, teen0, baby0, sibling0], state_code: FL}
+      unit1: {members: [filer1, teen1, baby1, sibling1], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [500, 500]
+    cdcc: [175, 175]
+
+- name: Neither parent signal proves the filer paid
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer0: {age: 48, employment_income: 60000, person_id: 1, is_tax_unit_head: true}
+      teen0: {age: 17, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500}
+      baby0: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2}
+      sibling0: {age: 14, person_id: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+      filer1: {age: 48, employment_income: 60000, person_id: 11, is_tax_unit_head: true}
+      teen1: {age: 17, person_id: 12, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, is_parent: true}
+      baby1: {age: 1, person_id: 13, is_tax_unit_dependent: true}
+      sibling1: {age: 14, person_id: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 2000}
+    tax_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], cdcc_credit_limit: 1500, tax_unit_childcare_expenses: 0}
+      unit1: {members: [filer1, teen1, baby1, sibling1], cdcc_credit_limit: 1500, tax_unit_childcare_expenses: 0}
+    spm_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], child_care_subsidies: 0}
+      unit1: {members: [filer1, teen1, baby1, sibling1], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filer0, teen0, baby0, sibling0], state_code: FL}
+      unit1: {members: [filer1, teen1, baby1, sibling1], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [0, 0]
+    cdcc: [0, 0]
+
+# At $40,000, 35% less ceil(25,000 / 2,000) points gives 22%.
+# Both $3,500 and $500 are below the $6,000 two-child cap.
+- name: Linked siblings with baby care missing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer0: {age: 48, employment_income: 40000, person_id: 1, is_tax_unit_head: true}
+      teen0: {age: 16, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby0: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2}
+      sibling0: {age: 4, person_id: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, parent_1_id: 2}
+    tax_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], cdcc_credit_limit: 1500, adjusted_gross_income: 40000}
+    spm_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filer0, teen0, baby0, sibling0], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [3500]
+    cdcc: [770]
+
+- name: Linked siblings with baby care free
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer0: {age: 48, employment_income: 40000, person_id: 1, is_tax_unit_head: true}
+      teen0: {age: 16, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby0: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_2_id: 2, pre_subsidy_childcare_expenses: 0}
+      sibling0: {age: 4, person_id: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, parent_2_id: 2}
+    tax_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], cdcc_credit_limit: 1500, adjusted_gross_income: 40000}
+    spm_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filer0, teen0, baby0, sibling0], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [500]
+    cdcc: [110]
+
+- name: Linked siblings with baby care missing then free
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer0: {age: 48, employment_income: 40000, person_id: 1, is_tax_unit_head: true}
+      teen0: {age: 16, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby0: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_1_id: 2}
+      sibling0: {age: 4, person_id: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, parent_1_id: 2}
+      filer1: {age: 48, employment_income: 40000, person_id: 11, is_tax_unit_head: true}
+      teen1: {age: 16, person_id: 12, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby1: {age: 1, person_id: 13, is_tax_unit_dependent: true, parent_2_id: 12, pre_subsidy_childcare_expenses: 0}
+      sibling1: {age: 4, person_id: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, parent_2_id: 12}
+    tax_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], cdcc_credit_limit: 1500, adjusted_gross_income: 40000}
+      unit1: {members: [filer1, teen1, baby1, sibling1], cdcc_credit_limit: 1500, adjusted_gross_income: 40000}
+    spm_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], child_care_subsidies: 0}
+      unit1: {members: [filer1, teen1, baby1, sibling1], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filer0, teen0, baby0, sibling0], state_code: FL}
+      unit1: {members: [filer1, teen1, baby1, sibling1], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [3500, 500]
+    cdcc: [770, 110]
+
+- name: Linked siblings with baby care free then missing
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer0: {age: 48, employment_income: 40000, person_id: 1, is_tax_unit_head: true}
+      teen0: {age: 16, person_id: 2, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby0: {age: 1, person_id: 3, is_tax_unit_dependent: true, parent_2_id: 2, pre_subsidy_childcare_expenses: 0}
+      sibling0: {age: 4, person_id: 4, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, parent_2_id: 2}
+      filer1: {age: 48, employment_income: 40000, person_id: 11, is_tax_unit_head: true}
+      teen1: {age: 16, person_id: 12, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 3000}
+      baby1: {age: 1, person_id: 13, is_tax_unit_dependent: true, parent_1_id: 12}
+      sibling1: {age: 4, person_id: 14, is_tax_unit_dependent: true, pre_subsidy_childcare_expenses: 500, parent_1_id: 12}
+    tax_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], cdcc_credit_limit: 1500, adjusted_gross_income: 40000}
+      unit1: {members: [filer1, teen1, baby1, sibling1], cdcc_credit_limit: 1500, adjusted_gross_income: 40000}
+    spm_units:
+      unit0: {members: [filer0, teen0, baby0, sibling0], child_care_subsidies: 0}
+      unit1: {members: [filer1, teen1, baby1, sibling1], child_care_subsidies: 0}
+    households:
+      unit0: {members: [filer0, teen0, baby0, sibling0], state_code: FL}
+      unit1: {members: [filer1, teen1, baby1, sibling1], state_code: FL}
+  output:
+    cdcc_qualifying_childcare_expenses: [500, 3500]
+    cdcc: [110, 770]

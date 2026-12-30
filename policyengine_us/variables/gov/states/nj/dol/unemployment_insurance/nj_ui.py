@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_continuing_claims import has_weeks_entered
 
 
 class nj_ui(Variable):
@@ -154,13 +155,18 @@ class nj_ui(Variable):
       earlier year.
 
     Claims that continue past January 1, and later claims. Each year's inputs
-    describe one claim whose benefit year the simulated calendar year covers. A
-    claim that spans two calendar years is computed in each year's run as if a
-    new benefit year began. No balance or prior payment carries across January
-    1, and dependency benefits are worked out again from each year's inputs.
-    The model gives a new maximum benefit in each calendar year, whatever the
-    claim has already used, so year-by-year runs can pay more than one benefit
-    year's maximum. There is no waiting week to charge again.
+    describe one claim. For a continuing claim enter the number of days
+    before January 1 as a negative unemployment_insurance_benefit_year_start_day.
+    Enter actual unemployment_insurance_benefits_already_paid for this claim
+    before January 1, including zero if nothing was paid. A blank or -1 uses
+    last year's nj_ui only when the starts and weeks match this claim.
+    Count full weeks from Sunday at last year's weekly payment as the limit.
+    After a full week, use a positive reported total in full if last year's
+    base weeks, wages and weekly payment are all zero.
+    Without a match nothing is deducted. In each year count only weeks on
+    this claim ending that year. For partial work enter each year's gross
+    weekly earnings, including zero when work stops. Enter actual payments
+    if a representative week would misstate the total.
     - The claim history does carry over: a later year without its own values
       keeps the last ones entered, in the same dollars. For a continuing claim,
       keep the history it was filed with, and do not mark the claim's own
@@ -169,8 +175,8 @@ class nj_ui(Variable):
       with incomes, which can change the weekly benefit rate and the base-year
       test. nj_ui_base_weeks and nj_ui_dependent_count keep the last number
       entered; for a continuing claim, leave them as they are.
-    - Also enter the new year's own weeks_unemployed, which otherwise keeps the
-      last number entered, and nj_ui_gross_weekly_earnings, which grows with
+    - Only weeks_unemployed entered for this year count toward this year's
+      payment. Also enter nj_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
     - For a different claim, enter that claim's own history. If the claim
       described before it set up a benefit year, that year is now the earlier
@@ -179,19 +185,11 @@ class nj_ui(Variable):
       entered. Set the history inputs to false and zero only if no New Jersey
       benefit year came before.
 
-    Parameters are read on January 1 of the simulated year. NJDOL changes the
-    maximum weekly benefit rate, base-week amount and alternative earnings
-    amount only for claims beginning on or after January 1 (2026: $905, $310
-    and $15,500; 2027: $937, $319 and $16,000). So the model gets some claims
-    that continue into a new year wrong. None of this affects the test for a
-    later benefit year.
-    - A claim begun in 2026, for weeks in 2027, is wrongly refused if its
-      base-period wages are $310.00 to $318.99 for each base week, or if it has
-      fewer than 20 base weeks and wages of $15,500.00 to $15,999.99. A weekly
-      benefit rate held to $905 can come out up to $32 too high.
-    - A claim begun in 2025, for weeks in 2026, has the same errors at $303.00
-      to $309.99 for each base week, at wages of $15,200.00 to $15,499.99, and
-      at a rate held to $875, which can come out up to $30 too high.
+    The weekly maximum follows the year the claim begins (N.J.A.C.
+    12:15-1.2(a)). A 2013 claim keeps its $624 maximum in 2014, including
+    dependency benefits. Earlier starts use a fallback maximum.
+    A 2014 claim keeps its $145 base-week and $7,300 alternative earnings
+    tests in 2015. Starts before 2014 use fallback earnings tests.
 
     P.L.2026, c.47, approved and effective July 22, 2026, changed the
     § 43:21-19(m)(2) exclusion of county board of elections pay mid-year; no
@@ -265,14 +263,21 @@ class nj_ui(Variable):
         # § 43:21-4(d): no waiting week for benefit years from January 1, 2002.
         # § 43:21-19(d): the 364-day benefit year holds at most 52 weeks.
         # Candidate: us-nj:ui-benefit-year-364-days
-        weeks = min_(
-            max_(person("weeks_unemployed", period), 0),
-            p.duration.benefit_year_weeks,
+        start = person("unemployment_insurance_benefit_year_start_day", period)
+        # A week straddling January 1 ends in this year.
+        elapsed = -np.minimum(start.astype(np.int64), 0) // 7
+        remaining = max_(p.duration.benefit_year_weeks - elapsed, 0)
+        weeks = where(
+            has_weeks_entered(person, period),
+            min_(person("weeks_unemployed", period), remaining),
+            0,
         )
+        paid = person("nj_ui_benefits_already_paid", period)
+        balance = max_(maximum_benefit_amount - paid, 0)
         # § 43:21-3(d)(2) limits the dollar total, not the count of weeks.
         # § 43:21-6(b)(1) lets the division reduce a determination "to avoid
         # payment of benefits for a number of weeks in excess of the maximum
         # specified in subsection (d) of R.S.43:21-3", which points back to
         # that dollar limit and adds no separate week count.
         # Candidate: us-nj:ui-maximum-benefits-26-weeks
-        return min_(weekly_payable * weeks, maximum_benefit_amount)
+        return min_(weekly_payable * weeks, balance)

@@ -1,0 +1,576 @@
+# Indiana counts a spouse's savings, and allows $3,000, only "if the couple is
+# living together" (405 IAC 2-3-14(c)(2)); alone a resident may have $2,000
+# (c)(1). The income ceiling looks at the month (IC 12-10-6-2.1(g)).
+# Licensed: $49.35 x 365 / 12 = $1,501.0625 a month. County home: $37 x 365 / 12
+# = $1,125.4167.
+- name: A spouse at home doesn't bring savings into the resident's test
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 1_234.56}
+        ssi: {2026-01: 0}
+        employment_income: {2026: 1_020}
+      home1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: false}
+        in_ssp_rcap_countable_resources: {2026-01: 1_765.45}
+        ssi: {2026-01: 0}
+      resident2:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 1_234.56}
+        ssi: {2026-01: 0}
+        employment_income: {2026: 1_020}
+      spouse2:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 1_765.45}
+        ssi: {2026-01: 0}
+      resident3:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 1_234.56}
+        ssi: {2026-01: 0}
+        employment_income: {2026: 1_020}
+      spouse3:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 1_765.44}
+        ssi: {2026-01: 0}
+    tax_units:
+      tax_unit1:
+        members: [resident1, home1]
+      tax_unit2:
+        members: [resident2, spouse2]
+      tax_unit3:
+        members: [resident3, spouse3]
+    marital_units:
+      marital_unit1:
+        members: [resident1, home1]
+      marital_unit2:
+        members: [resident2, spouse2]
+      marital_unit3:
+        members: [resident3, spouse3]
+    spm_units:
+      spm_unit1:
+        members: [resident1, home1]
+      spm_unit2:
+        members: [resident2, spouse2]
+      spm_unit3:
+        members: [resident3, spouse3]
+    households:
+      household1:
+        members: [resident1, home1]
+        state_code: {2026: IN}
+      household2:
+        members: [resident2, spouse2]
+        state_code: {2026: IN}
+      household3:
+        members: [resident3, spouse3]
+        state_code: {2026: IN}
+  output:
+    # The first resident's own $1,234.56 is below $2,000. Wages of $85 a month leave
+    # no countable income, so $1,501.0625 is paid, $18,012.75 in twelve months.
+    # The second couple lives in the facility together: $1,234.56 + $1,765.45 =
+    # $3,000.01, a cent above $3,000. The third has $3,000 exactly.
+    in_ssp_rcap: [1_501.06, 0, 0, 0, 1_501.06, 1_501.06]
+
+- name: Spouses in two kinds of facility each count their own savings
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      licensed:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 1_234.56}
+        ssi: {2026-01: 0}
+      county:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 1_765.45}
+        ssi: {2026-01: 0}
+    tax_units:
+      tax_unit1:
+        members: [licensed, county]
+    marital_units:
+      marital_unit1:
+        members: [licensed, county]
+    spm_units:
+      spm_unit1:
+        members: [licensed, county]
+    households:
+      household1:
+        members: [licensed, county]
+        state_code: {2026: IN}
+  output:
+    # They don't live together, and each is below $2,000.
+    in_ssp_rcap: [1_501.06, 1_125.42]
+
+- name: A county home resident with a spouse at home
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_unlicensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 500}
+        ssi: {2026-01: 0}
+      home1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: false}
+        in_ssp_rcap_countable_resources: {2026-01: 4_000}
+        ssi: {2026-01: 0}
+    tax_units:
+      tax_unit1:
+        members: [resident1, home1]
+    marital_units:
+      marital_unit1:
+        members: [resident1, home1]
+    spm_units:
+      spm_unit1:
+        members: [resident1, home1]
+    households:
+      household1:
+        members: [resident1, home1]
+        state_code: {2026: IN}
+  output:
+    # The resident's own $500 counts, not the $4,000 at home.
+    in_ssp_rcap: [1_125.42, 0]
+
+- name: A resident's own savings are tested against $2,000 when the spouse is at home
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 2_000.01}
+        ssi: {2026-01: 0}
+      home1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: false}
+        in_ssp_rcap_countable_resources: {2026-01: 0}
+        ssi: {2026-01: 0}
+      resident2:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        in_ssp_rcap_countable_resources: {2026-01: 2_000}
+        ssi: {2026-01: 0}
+      home2:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: false}
+        in_ssp_rcap_countable_resources: {2026-01: 0}
+        ssi: {2026-01: 0}
+    tax_units:
+      tax_unit1:
+        members: [resident1, home1]
+      tax_unit2:
+        members: [resident2, home2]
+    marital_units:
+      marital_unit1:
+        members: [resident1, home1]
+      marital_unit2:
+        members: [resident2, home2]
+    spm_units:
+      spm_unit1:
+        members: [resident1, home1]
+      spm_unit2:
+        members: [resident2, home2]
+    households:
+      household1:
+        members: [resident1, home1]
+        state_code: {2026: IN}
+      household2:
+        members: [resident2, home2]
+        state_code: {2026: IN}
+  output:
+    # A cent above $2,000 ends the assistance, although $3,000 would allow it.
+    in_ssp_rcap: [0, 0, 1_501.06, 0]
+
+- name: A pension that rises in July
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        pension_income: 19_200
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+          2026-07: 2_000
+          2026-08: 2_000
+          2026-09: 2_000
+          2026-10: 2_000
+          2026-11: 2_000
+          2026-12: 2_000
+    tax_units:
+      tax_unit1:
+        members: [resident1]
+    marital_units:
+      marital_unit1:
+        members: [resident1]
+    spm_units:
+      spm_unit1:
+        members: [resident1]
+    households:
+      household1:
+        members: [resident1]
+        state_code: {2026: IN}
+  output:
+    # To June $1,200 - $52 = $1,148 is below $1,501.06, and $1,501.0625 - ($1,200 -
+    # $20) = $321.0625 is paid. From July $1,948 is above. 6 x $321.0625 = $1,926.38.
+    in_ssp_rcap:
+      2026-06: 321.06
+      2026-07: 0
+      2026: 1_926.38
+
+- name: Wages that rise in July
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        employment_income: 38_400
+        ssi_marital_earned_income:
+          2026-01: 2_400
+          2026-02: 2_400
+          2026-03: 2_400
+          2026-04: 2_400
+          2026-05: 2_400
+          2026-06: 2_400
+          2026-07: 4_000
+          2026-08: 4_000
+          2026-09: 4_000
+          2026-10: 4_000
+          2026-11: 4_000
+          2026-12: 4_000
+    tax_units:
+      tax_unit1:
+        members: [resident1]
+    marital_units:
+      marital_unit1:
+        members: [resident1]
+    spm_units:
+      spm_unit1:
+        members: [resident1]
+    households:
+      household1:
+        members: [resident1]
+        state_code: {2026: IN}
+  output:
+    # To June $2,400 - $52 - ($2,400 - $16) / 2 = $1,156, and $1,501.0625 -
+    # ($2,400 - $85) / 2 = $343.5625 is paid. From July $4,000 - $52 - $1,992 =
+    # $1,956 is above. 6 x $343.5625 = $2,061.38.
+    in_ssp_rcap:
+      2026-06: 343.56
+      2026-07: 0
+      2026: 2_061.38
+
+- name: Wages that change every month, with work expenses
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        employment_income: 20_400
+        in_ssp_rcap_work_expenses: 17_400
+        ssi: 0
+        ssi_marital_earned_income:
+          2026-01: 1_500
+          2026-02: 1_900
+          2026-03: 1_500
+          2026-04: 1_900
+          2026-05: 1_500
+          2026-06: 1_900
+          2026-07: 1_500
+          2026-08: 1_900
+          2026-09: 1_500
+          2026-10: 1_900
+          2026-11: 1_500
+          2026-12: 1_900
+    tax_units:
+      tax_unit1:
+        members: [resident1]
+    marital_units:
+      marital_unit1:
+        members: [resident1]
+    spm_units:
+      spm_unit1:
+        members: [resident1]
+    households:
+      household1:
+        members: [resident1]
+        state_code: {2026: IN}
+  output:
+    # $1,500 - $52 - ($1,500 - $16 - $1,450) / 2 = $1,431, and $1,501.0625 -
+    # ($1,500 - $85) / 2 = $793.5625 is paid. $1,900 - $52 - $217 = $1,631 is above.
+    # 6 x $793.5625 = $4,761.38.
+    in_ssp_rcap:
+      2026-01: 793.56
+      2026-02: 0
+      2026: 4_761.38
+
+- name: Without entries that differ by the month, a twelfth of the year's income counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pension:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        pension_income: 19_200
+        ssi: 0
+      wages:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        employment_income: 38_400
+        ssi: 0
+      expenses:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        employment_income: 20_400
+        in_ssp_rcap_work_expenses: 17_400
+        ssi: 0
+    tax_units:
+      tax_unit1:
+        members: [pension]
+      tax_unit2:
+        members: [wages]
+      tax_unit3:
+        members: [expenses]
+    marital_units:
+      marital_unit1:
+        members: [pension]
+      marital_unit2:
+        members: [wages]
+      marital_unit3:
+        members: [expenses]
+    spm_units:
+      spm_unit1:
+        members: [pension]
+      spm_unit2:
+        members: [wages]
+      spm_unit3:
+        members: [expenses]
+    households:
+      household1:
+        members: [pension]
+        state_code: {2026: IN}
+      household2:
+        members: [wages]
+        state_code: {2026: IN}
+      household3:
+        members: [expenses]
+        state_code: {2026: IN}
+  output:
+    # $1,600 - $52 = $1,548, $3,200 - $52 - $1,592 = $1,556 and $1,700 - $52 - $117 =
+    # $1,531 are all above $1,501.06.
+    in_ssp_rcap:
+      2026: [0, 0, 0]
+
+- name: The same wages entered for every month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        employment_income: 38_400
+        ssi_marital_earned_income:
+          2026-01: 3_200
+          2026-02: 3_200
+          2026-03: 3_200
+          2026-04: 3_200
+          2026-05: 3_200
+          2026-06: 3_200
+          2026-07: 3_200
+          2026-08: 3_200
+          2026-09: 3_200
+          2026-10: 3_200
+          2026-11: 3_200
+          2026-12: 3_200
+    tax_units:
+      tax_unit1:
+        members: [resident1]
+    marital_units:
+      marital_unit1:
+        members: [resident1]
+    spm_units:
+      spm_unit1:
+        members: [resident1]
+    households:
+      household1:
+        members: [resident1]
+        state_code: {2026: IN}
+  output:
+    # $3,200 - $52 - ($3,200 - $16) / 2 = $1,556 is above $1,501.06 every month.
+    in_ssp_rcap:
+      2026: 0
+
+- name: One resident's monthly entries don't change another resident's test
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        pension_income: 19_200
+        ssi_marital_unearned_income:
+          2026-01: 1_200
+          2026-02: 1_200
+          2026-03: 1_200
+          2026-04: 1_200
+          2026-05: 1_200
+          2026-06: 1_200
+          2026-07: 2_000
+          2026-08: 2_000
+          2026-09: 2_000
+          2026-10: 2_000
+          2026-11: 2_000
+          2026-12: 2_000
+      resident2:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        pension_income: 19_200
+    tax_units:
+      tax_unit1:
+        members: [resident1]
+      tax_unit2:
+        members: [resident2]
+    marital_units:
+      marital_unit1:
+        members: [resident1]
+      marital_unit2:
+        members: [resident2]
+    spm_units:
+      spm_unit1:
+        members: [resident1]
+      spm_unit2:
+        members: [resident2]
+    households:
+      household1:
+        members: [resident1]
+        state_code: {2026: IN}
+      household2:
+        members: [resident2]
+        state_code: {2026: IN}
+  output:
+    # The second resident has no monthly entries, so the months read as zero and don't
+    # add up to $19,200. A twelfth of the year counts: $1,548 is above $1,501.06.
+    in_ssp_rcap:
+      2026: [1_926.38, 0]
+
+- name: A couple's combined monthly income isn't taken for the resident's own
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        pension_income: {2026: 19_200}
+        ssi: {2026-01: 0}
+        ssi_marital_unearned_income:
+          2026-01: 1_700
+          2026-02: 1_700
+          2026-03: 1_700
+          2026-04: 1_700
+          2026-05: 1_700
+          2026-06: 1_700
+          2026-07: 2_500
+          2026-08: 2_500
+          2026-09: 2_500
+          2026-10: 2_500
+          2026-11: 2_500
+          2026-12: 2_500
+      spouse1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        pension_income: {2026: 6_000}
+        ssi: {2026-01: 0}
+    tax_units:
+      tax_unit1:
+        members: [resident1, spouse1]
+    marital_units:
+      marital_unit1:
+        members: [resident1, spouse1]
+    spm_units:
+      spm_unit1:
+        members: [resident1, spouse1]
+    households:
+      household1:
+        members: [resident1, spouse1]
+        state_code: {2026: IN}
+  output:
+    # The months add up to $25,200, the couple's income, not to the resident's $19,200.
+    # $1,600 - $52 = $1,548 is above $1,501.06. The spouse has $500 - $52 = $448.
+    in_ssp_rcap_eligible: [false, true]
+
+- name: A single resident with steady Social Security
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      resident1:
+        age: {2026: 70}
+        medicaid_enrolled: {2026: true}
+        in_resides_in_licensed_residential_facility: true
+        social_security: 13_200
+        in_ssp_rcap_countable_resources: {2026-01: 1_000}
+    tax_units:
+      tax_unit1:
+        members: [resident1]
+    marital_units:
+      marital_unit1:
+        members: [resident1]
+    spm_units:
+      spm_unit1:
+        members: [resident1]
+    households:
+      household1:
+        members: [resident1]
+        state_code: {2026: IN}
+  output:
+    # 12 x ($1,501.0625 - ($1,100 - $20)) = $5,052.75.
+    in_ssp_rcap:
+      2026: 5_052.75

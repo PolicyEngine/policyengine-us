@@ -1,0 +1,89 @@
+- name: Idaho Schedule A worksheet distinguishes who paid a dependent's bills
+  # 2025 Schedule A instructions, file p. 2, and Idaho Form 39R, file p. 49.
+  # The patient inputs match. The portion the dependent paid is excluded
+  # from the filer's Schedule A. The AGI floor is $30,000 * 7.5% = $2,250.
+  # Parent pays: line 6 is $2,000 + $4,000 - $2,250 = $3,750. Itemized
+  # deductions are $20,000 + $3,750 = $23,750. Line 8 is min($2,000,
+  # $3,750), so the subtraction is $2,000 - $2,000 = $0.
+  # Dependent pays: line 6 is max(0, $2,000 - $2,250) = $0. Itemized
+  # deductions are $20,000 + $0 = $20,000. The subtraction is $2,000 - $0.
+  # Both itemized paths exceed the $15,750 standard deduction plus $2,000.
+  period: 2025
+  input:
+    people:
+      a_parent: &parent
+        age: 40
+        is_tax_unit_head: true
+        health_insurance_premiums: 2_000
+      a_dependent: &dependent
+        age: 20
+        is_tax_unit_dependent: true
+        other_medical_expenses: 4_000
+      b_parent: {<<: *parent}
+      b_dependent: {<<: *dependent}
+    tax_units:
+      parent_paid: &tax_unit
+        members: [a_parent, a_dependent]
+        adjusted_gross_income: 30_000
+        standard_deduction: 15_750
+        interest_deduction: 20_000
+        salt_deduction: 0
+        id_salt_deduction: 0
+      dependent_paid:
+        <<: *tax_unit
+        members: [b_parent, b_dependent]
+        tax_unit_dependent_paid_other_medical_expenses: 4_000
+    households:
+      parent_paid: {members: [a_parent, a_dependent], state_code: ID}
+      dependent_paid: {members: [b_parent, b_dependent], state_code: ID}
+  output:
+    itemized_medical_expenses: [6_000, 2_000]
+    medical_expense_deduction: [3_750, 0]
+    id_health_insurance_premiums_medical_deduction: [3_750, 0]
+    id_itemized_deductions: [23_750, 20_000]
+    id_health_insurance_premiums_subtraction: [0, 2_000]
+
+- name: Idaho dependent bills at the federal floor and full overlap
+  # https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49
+  # With $2,000 in filer premiums and a $30,000 x 7.5% = $2,250 floor,
+  # line 6 is max(0, child bills - $250). The filers pay all the bills.
+  # The $20,000 itemized deduction exceeds the $15,750 standard deduction
+  # plus the maximum $2,000 overlap in every unit. Line 8 is the lesser
+  # of line 6 and $2,000, and the subtraction is $2,000 less line 8.
+  period: 2025
+  input:
+    people:
+      h0: &head {age: 40, is_tax_unit_head: true, health_insurance_premiums: 2_000}
+      c0: &child {age: 10, is_tax_unit_dependent: true, other_medical_expenses: 249}
+      h1: {<<: *head}
+      c1: {<<: *child, other_medical_expenses: 250}
+      h2: {<<: *head}
+      c2: {<<: *child, other_medical_expenses: 251}
+      h3: {<<: *head}
+      c3: {<<: *child, other_medical_expenses: 2_249}
+      h4: {<<: *head}
+      c4: {<<: *child, other_medical_expenses: 2_250}
+      h5: {<<: *head}
+      c5: {<<: *child, other_medical_expenses: 2_251}
+    tax_units:
+      u0: &unit
+        members: [h0, c0]
+        adjusted_gross_income: 30_000
+        standard_deduction: 15_750
+        id_itemized_deductions: 20_000
+      u1: {<<: *unit, members: [h1, c1]}
+      u2: {<<: *unit, members: [h2, c2]}
+      u3: {<<: *unit, members: [h3, c3]}
+      u4: {<<: *unit, members: [h4, c4]}
+      u5: {<<: *unit, members: [h5, c5]}
+    households:
+      u0: {members: [h0, c0], state_code: ID}
+      u1: {members: [h1, c1], state_code: ID}
+      u2: {members: [h2, c2], state_code: ID}
+      u3: {members: [h3, c3], state_code: ID}
+      u4: {members: [h4, c4], state_code: ID}
+      u5: {members: [h5, c5], state_code: ID}
+  output:
+    medical_expense_deduction: [0, 0, 1, 1_999, 2_000, 2_001]
+    id_health_insurance_premiums_medical_deduction: [0, 0, 1, 1_999, 2_000, 2_001]
+    id_health_insurance_premiums_subtraction: [2_000, 2_000, 1_999, 1, 0, 0]

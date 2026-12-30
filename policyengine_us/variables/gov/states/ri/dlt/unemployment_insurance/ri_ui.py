@@ -5,10 +5,18 @@ class ri_ui(Variable):
     documentation = """
     Annual Rhode Island regular unemployment insurance benefit.
 
-    Dependents' allowance: the model counts the tax unit's dependents under 18
-    and, assuming both spouses' claims start together, gives the allowance to
-    the head during the head's payable weeks and then to a claiming spouse for
-    the spouse's remaining payable weeks. The partial-week calculation
+    Enter ri_ui_second_high_quarter_wages directly, including zero for a
+    single paid quarter. A blank or negative uses the lowest feasible rate
+    unless exactly two quarters had wages and ri_ui_two_quarters_with_wages
+    confirms that the remaining wages form one valid quarter.
+
+    For shared dependents under 18, enter both Sunday starts in
+    unemployment_insurance_benefit_year_start_day. Confirm each spouse's
+    ri_ui_consecutive_claim_weeks if claimed weeks run without gaps from
+    that start. With different starts and both schedules wholly in the year,
+    the earlier claimant has priority only in common paid weeks. Otherwise
+    assume simultaneous claims with head priority. Repeat both confirmations
+    each year they apply. The partial-week calculation
     prorates the unrounded full allowance and rounds down once
     (§ 28-44-6(b)(1), (b)(4), (b)(5)).
 
@@ -140,7 +148,7 @@ class ri_ui(Variable):
       weeks_unemployed and ri_ui_gross_weekly_earnings too. The earnings also
       grow when carried over, which can lower the payments.
     - With several people in one simulation, once any of them has a value of an
-      input for the later year, a blank for another counts as zero or false,
+      input for the later year, a blank for another takes the default,
       and the earlier value is lost. That includes the claim history. So enter
       that input for all of them.
     - For a different claim, enter that claim's own history. If the claim
@@ -152,8 +160,8 @@ class ri_ui(Variable):
 
     Enter unemployment_insurance_benefit_year_start_day for the later
     benefit year, counting back from January 1 for a continuing claim.
-    Only the requalification test uses that date. Zero or a blank keeps
-    January 1. Payment still uses this year's weekly rate, which can be
+    For requalification, zero or a blank keeps January 1. Payment still uses
+    this year's weekly rate, which can be
     too high. Enter only the remaining weeks in weeks_unemployed, including
     any modeled waiting week. Enter zero if the claim is exhausted.
     If weekly earnings are at or above the claim's own weekly amount, the claim
@@ -196,10 +204,15 @@ class ri_ui(Variable):
     earnings are unaffected); and the natural-disaster or state-of-emergency
     waiting-week waiver.
 
-    Parameter values start in 2025, so periods before 2025 are not modeled.
+    Years before 2025: the minimum wage and the lowest weekly amount start in
+    2025, the highest weekly amount starts in July 2024, and the rules for
+    earnings in a claimed week start in May 2021. The model uses these first
+    values for earlier years too, so its results for 2015 to 2024 don't follow
+    the amounts of those years.
 
-    Microsimulation limitation: the wage, quarter and claim-history inputs
-    default to zero or false and are not imputed, so this program is inert in
+    Microsimulation limitation: second-highest quarter wages default to
+    unreported. Other wage and claim-history inputs default to zero or false
+    and are not imputed, so this program is inert in
     dataset runs unless its direct inputs are supplied through the household
     calculator.
     """

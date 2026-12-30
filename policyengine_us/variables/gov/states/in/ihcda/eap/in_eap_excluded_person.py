@@ -28,4 +28,11 @@ class in_eap_excluded_person(Variable):
         ) | person("in_out_of_home_care_facility", period)
         # It also leaves out foreign exchange students.
         exchange_student = person("in_eap_possible_exchange_student", period)
-        return (all_year | exchange_student) & p.exclusions_apply
+        resident = person("in_eap_resident_type", period)
+        types = resident.possible_values
+        boarder = (resident == types.BOARDER) & (not p.boarder_counted)
+        guest = resident == types.GUEST
+        foster_child = resident == types.FOSTER_CHILD
+        return boarder | (
+            (all_year | exchange_student | guest | foster_child) & p.exclusions_apply
+        )

@@ -1,0 +1,14 @@
+description: Wisconsin Works starts using the new federal poverty guideline on this day of the adoption month.
+values:
+  2008-02-01: 1
+  2024-02-01: 3
+  2025-02-01: 1
+metadata:
+  unit: day
+  reference:
+    - title: Wisconsin Works Manual Release 09-02, section 3.2.1
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease0902.pdf#page=16
+    - title: Wisconsin Works Manual Release 24-03, section 3.2.1
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease2403.pdf#page=140
+    - title: Wisconsin Works Manual Release 25-01, section 3.2.1
+      href: https://dcf.wisconsin.gov/manuals/w-2-manual/Production/assets/pdf/W2ManualRelease2501.pdf#page=123

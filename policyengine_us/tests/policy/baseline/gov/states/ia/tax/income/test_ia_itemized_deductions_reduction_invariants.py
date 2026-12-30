@@ -17,9 +17,12 @@ that line 18's rounding moves line 21 from the exact share.
 Hypothesis draws deduction inputs, Iowa income tax, sales tax and federal AGI
 relative to the applicable amount, so every filing status gets limited cases.
 Each draw becomes one simulation with four tax units per case: the drawn
-case; the case without miscellaneous expenses ("fixed"), whose Schedule A
-total does not depend on AGI; "fixed" with higher AGI; and "fixed" with more
-Iowa income tax. For every tax unit:
+case, the case without miscellaneous expenses ("fixed"), "fixed" with higher
+AGI, and "fixed" with more Iowa income tax. Higher AGI can reduce the excluded
+medical deduction because Iowa uses a 10% floor and the federal floor is 7.5%.
+More Iowa income tax changes the Schedule A total only by
+moving federal line 5a from sales tax to income tax, which empties line 4b.
+For every tax unit:
 
 1. Accounting: ia_itemized_deductions_unit is the pre-limitation total minus
    the reduction, because Schedule A line 26 takes IA 104 line 21.
@@ -32,7 +35,7 @@ Iowa income tax. For every tax unit:
    share of line 11.
 4. Threshold: no reduction when federal AGI is at most the applicable
    amount, because line 9 then stops the worksheet.
-5. Monotone in AGI: with the deductions fixed, higher AGI never lowers the
+5. Monotone in AGI: with reducible deductions fixed, higher AGI never lowers the
    reduction, because line 9 grows with line 7.
 6. Monotone in Iowa income tax: more Iowa income tax never raises the
    reduction, because lines 15 to 20 give the Iowa income tax its share of
@@ -101,6 +104,14 @@ def line_2(case, variant):
     return iowa_income_tax if iowa_income_tax >= case["sales_tax"] else 0
 
 
+def line_4b(case, variant, itemizes):
+    """Sales tax on Iowa Schedule A, for filers who deduct it federally."""
+    iowa_income_tax = case["iowa_income_tax"]
+    if variant == "more_iowa_tax":
+        iowa_income_tax += case["iowa_income_tax_increase"]
+    return case["sales_tax"] if itemizes and iowa_income_tax < case["sales_tax"] else 0
+
+
 def build_situation(cases):
     people, tax_units, households = {}, {}, {}
     for i, case in enumerate(cases):
@@ -148,6 +159,7 @@ def calculate(cases):
             "ia_itemized_deductions_pre_limitation",
             "ia_itemized_deductions_reduction",
             "ia_itemized_deductions_unit",
+            "tax_unit_itemizes",
         )
     }
 
@@ -165,14 +177,17 @@ def test_ia_itemized_deductions_reduction_invariants(cases):
     pre = values["ia_itemized_deductions_pre_limitation"]
     reduction = values["ia_itemized_deductions_reduction"]
     unit = values["ia_itemized_deductions_unit"]
+    itemizes = values["tax_unit_itemizes"]
     fixed, higher_agi, more_iowa_tax = (
         VARIANTS.index(variant) for variant in ("fixed", "higher_agi", "more_iowa_tax")
     )
     for i, case in enumerate(cases):
-        excluded = case["medical"] + case["investment_interest"]
+        # Schedule A line 3 subtracts the floor difference for each variant.
+        medical = np.maximum(0, case["medical"] - 0.025 * agi[i].astype(np.float64))
         applicable_amount = APPLICABLE_AMOUNT[case["filing_status"]]
         for j, variant in enumerate(VARIANTS):
             context = (variant, case)
+            excluded = medical[j] + case["investment_interest"]
             # Line 2 and the most that rounding moves the result.
             iowa_tax = line_2(case, variant)
             rounding = ROUNDING * iowa_tax
@@ -200,11 +215,15 @@ def test_ia_itemized_deductions_reduction_invariants(cases):
             assert reduction[i, j] == pytest.approx(exact, abs=rounding + TOLERANCE), (
                 context
             )
-        # The fixed variants share one Schedule A total.
-        assert pre[i, higher_agi] == pytest.approx(pre[i, fixed], abs=TOLERANCE), case
-        assert pre[i, more_iowa_tax] == pytest.approx(pre[i, fixed], abs=TOLERANCE), (
-            case
-        )
+        # Only medical expenses and line 4b can vary among the fixed cases.
+        other_lines = [
+            pre[i, j] - medical[j] - line_4b(case, variant, itemizes[i, j])
+            for j, variant in enumerate(VARIANTS)
+        ]
+        for j in (higher_agi, more_iowa_tax):
+            assert other_lines[j] == pytest.approx(other_lines[fixed], abs=TOLERANCE), (
+                case
+            )
         # 5. Monotone in AGI, apart from rounding at each of the two points.
         fixed_rounding = ROUNDING * line_2(case, "fixed")
         assert (

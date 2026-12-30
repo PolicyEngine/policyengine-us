@@ -177,8 +177,8 @@ DC:
   # limits (319% of the poverty level through age 18 and 216% at 19 and 20)
   # with local funds: the Immigrant Children's Program until September 30, 2025
   # and the DC Health Care Alliance since (D.C. Law 26-55).
-  # undocumented_immigrant.yaml reads true for every age, so this flag stays
-  # false.
+  # undocumented_immigrant.yaml covers every age through September 30, 2027.
+  # From October 1, 2027 child_age_limit.yaml covers residents under 21.
   2021-01-01: false
 DE:
   # No state-funded coverage found. Delaware Social Services Manual 14330.1

@@ -22,6 +22,31 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 MIN_YEARS_OLDER = 12
 
 
+def entered_for(person, name, year):
+    """Who has an entry of their own for a yearly variable.
+
+    An entry for one person fills in the rows of everybody else. The situation still
+    shows who has one. Data without such rows doesn't, so there an entry counts for
+    everybody.
+    """
+    sim = person.simulation
+    if not has_input_for_period(sim, name, year):
+        return person.filled_array(False)
+    situation = getattr(sim, "situation_input", None) or getattr(
+        sim, "_ltss_builder_input", None
+    )
+    people = (situation or {}).get("people", {})
+    if not people:
+        return person.filled_array(True)
+    entered = []
+    for row in people.values():
+        value = row.get(name)
+        if isinstance(value, dict):
+            value = value.get(str(year), value.get(year.start.year))
+        entered.append(value is not None)
+    return np.resize(entered, person.count)
+
+
 def yearly(amount, parts_of_a_cent=1):
     """Monthly amounts as 64-bit yearly amounts, rounded to the nearest cent.
 
@@ -221,15 +246,18 @@ def deeming_pairs(person, period):
     year = period.this_year
     unit = person.spm_unit.reference_entity.members_entity_id
     rows = np.arange(person.count)
-    ineligible = ~person("nj_wfnj_immigration_status_eligible", period)
+    settled = person.spm_unit("nj_wfnj_family_settled", period)
+    # A relative or partner outside the family is neither a deeming spouse
+    # nor a parent. Nonmembership alone would misclassify them as on SSI.
+    out = person("nj_wfnj_other_adult", period) & settled
+    ineligible = ~person("nj_wfnj_immigration_status_eligible", period) & ~out
     in_unit = person("nj_wfnj_unit_member", period)
-    on_ssi = ~ineligible & ~in_unit
+    on_ssi = ~ineligible & ~in_unit & ~out
     age = person("age", year)
     child = in_unit & (
         (age < 18) | ((age < 19) & person("is_in_secondary_school", year))
     )
     dependent = person("nj_wfnj_dependent_child", period)
-    settled = person.spm_unit("nj_wfnj_family_settled", period)
     minor = settled & in_unit & dependent & (person("age_in_month", period) < 18)
     parent_on_ssi = settled & on_ssi & ~dependent
     without_ids = ~has_parent_ids(person, year)

@@ -1,0 +1,53 @@
+# The California EITC Worksheet in the FTB 3514 instructions prints the income at
+# which the credit starts to phase out: $3,705, $5,564 and $7,811 for 2019 and
+# $3,757, $5,642 and $7,920 for 2020, with no, one, and two or more qualifying
+# children. Percentages: R&TC 17052(b)(1).
+- name: CalEITC 2019 phases out from the 2019 amounts
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [4_025, 6_025, 9_025, 9_025]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x 7.65% x (2 x 3,705 - 4,025) = 220.11; the table prints $220.
+    # 0.85 x 34% x (2 x 5,564 - 6,025) = 1,474.77; the table prints $1,475.
+    # 0.85 x 40% x (2 x 7,811 - 9,025) = 2,242.98; the table prints $2,243.
+    # 0.85 x 45% x (2 x 7,811 - 9,025) = 2,523.35; the table prints $2,523.
+    ca_eitc: [220.11, 1_474.77, 2_242.98, 2_523.35]
+
+- name: CalEITC 2020 phases out from the 2020 amounts
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    age: [35, 35, 35, 35]
+    state_code: [CA, CA, CA, CA]
+    employment_income: [4_025, 6_025, 9_025, 9_025]
+    ca_eitc_child_count: [0, 1, 2, 3]
+  output:
+    # 0.85 x 7.65% x (2 x 3,757 - 4,025) = 226.87; the table prints $227.
+    # 0.85 x 34% x (2 x 5,642 - 6,025) = 1,519.85; the table prints $1,520.
+    # 0.85 x 40% x (2 x 7,920 - 9,025) = 2,317.10; the table prints $2,317.
+    # 0.85 x 45% x (2 x 7,920 - 9,025) = 2,606.74; the table prints $2,607.
+    ca_eitc: [226.87, 1_519.85, 2_317.10, 2_606.74]
+
+# FTB 3514 instructions, Step 1: federal AGI must be less than $30,001 for 2019
+# through 2022, and less than $34,051 for 2026.
+- name: CalEITC 2022 income limit is $30,001
+  period: 2022
+  input:
+    age: [35, 35, 35]
+    state_code: [CA, CA, CA]
+    adjusted_gross_income: [30_000, 30_000.99, 30_001]
+  output:
+    ca_eitc_eligible: [true, true, false]
+
+- name: CalEITC 2026 income limit is $34,051
+  period: 2026
+  input:
+    age: [35, 35, 35]
+    state_code: [CA, CA, CA]
+    adjusted_gross_income: [32_901, 34_050.99, 34_051]
+  output:
+    ca_eitc_eligible: [true, true, false]

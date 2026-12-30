@@ -20,6 +20,9 @@ from hypothesis import strategies as st
 from policyengine_core.periods import period as make_period
 from policyengine_us import Simulation
 from policyengine_us.system import system
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_month import (
+    SSIInKindSupportMonth,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_in_kind_support_and_maintenance_monthly import (
     ssi_in_kind_support_and_maintenance_monthly,
 )
@@ -298,6 +301,8 @@ def results():
                 values[name] = sim.calculate(name, period)
             out[period] = values
         out[year] = sim.calculate("ssi_countable_income", year)
+    support_month = sim.calculate("ssi_in_kind_support_month", 2024).decode_to_str()
+    out["support_ends_ssi"] = support_month[:N] == "PAYMENT_MONTH"
     # Build the reference before caching any January 2026 state payments.
     out["independent_2026"] = _independent_reference_values(sim, reference_rows)
     out["actual_2026"] = _supplement_values(sim, reference_rows)
@@ -357,8 +362,10 @@ def test_2024_food_income_changes_payments_from_december(results):
         values = _months(out, 2024, name)
         others = values[:, ~food_only]
         _assert_constant(others)
-        early = _months(out, 2024, name, before)[:, food_only]
-        late = _months(out, 2024, name, after)[:, food_only]
+        # Food that ends SSI stops counting in October instead (next test).
+        changes = food_only & ~out["support_ends_ssi"]
+        early = _months(out, 2024, name, before)[:, changes]
+        late = _months(out, 2024, name, after)[:, changes]
         _assert_constant(early)
         _assert_constant(late)
     late_ism = _months(out, 2024, "ssi_in_kind_support_and_maintenance_monthly", after)
@@ -366,6 +373,20 @@ def test_2024_food_income_changes_payments_from_december(results):
     ssi_nov = _months(out, 2024, "ssi", [11])[0]
     ssi_dec = _months(out, 2024, "ssi", [12])[0]
     assert np.all(ssi_dec >= ssi_nov - 1e-6)
+
+
+def test_food_that_ends_ssi_stops_counting_in_october_2024(results):
+    # Two people have $600 of Social Security and $200 of wages a month.
+    # With food they count $600 + $334.33 - $20 + ($200 - $65) / 2 = $981.83,
+    # more than the $943 rate. Each month's own income decides eligibility
+    # (42 U.S.C. 1382(c)(1)), so SSI ends through September. October's food
+    # doesn't count, and from then on SSI pays $943 - $580 - $67.50 = $295.50.
+    out, food_only, _ = results
+    ended = food_only & out["support_ends_ssi"]
+    assert ended.sum() == 2
+    ssi = _months(out, 2024, "ssi")[:, ended]
+    np.testing.assert_allclose(ssi[:9], 0, atol=1e-6)
+    np.testing.assert_allclose(ssi[9:], 295.5, atol=0.01)
 
 
 def test_continuing_food_support_counts_eleven_income_months(results):
@@ -460,6 +481,8 @@ def test_pmv_reads_income_month_food_and_payment_month_shelter(
         person_reads[name] = str(period)
         if name == "ssi_federal_living_arrangement":
             return SSIFederalLivingArrangement.OWN_HOUSEHOLD
+        if name == "ssi_in_kind_support_month":
+            return SSIInKindSupportMonth.NOT_SHOWN
         if name == "ssi_food_from_others_only_on_or_after_food_exclusion":
             value = late_food and str(period) == "2024-09"
         elif name == "ssi_receives_food_from_others":
@@ -507,6 +530,7 @@ def test_pmv_reads_income_month_food_and_payment_month_shelter(
     # Other months must not cache irrelevant inputs before the model starts.
     assert flag_month == (str(income) if str(income) == "2024-09" else None)
     assert person_reads.pop("ssi_receives_food_from_others") == str(support)
+    assert person_reads.pop("ssi_in_kind_support_month") == str(year)
     assert set(person_reads.values()) == {str(payment)}
 
 
@@ -522,6 +546,7 @@ def test_couple_food_pmv_uses_payment_rate_and_splits_countable_income(month):
         "is_ssi_qualified_noncitizen": zero.astype(bool),
         "is_ssi_spousal_deeming_applies_monthly": np.array([False, False, True]),
         "ssi_federal_living_arrangement": SSIFederalLivingArrangement.OWN_HOUSEHOLD,
+        "ssi_in_kind_support_month": SSIInKindSupportMonth.NOT_SHOWN,
         "ssi_receives_food_from_others": np.ones(3, dtype=bool),
         "ssi_receives_outside_shelter_support": zero.astype(bool),
         "ssi_receives_shelter_from_others_in_household": zero.astype(bool),
@@ -644,3 +669,40 @@ def test_month_countable_income_is_that_months_ism_without_other_income(results,
     np.testing.assert_allclose(
         countable[checked], np.maximum(ism[checked] - 20, 0), atol=1e-4
     )
+
+
+def test_support_that_ends_ssi_turns_on_the_cent():
+    # 42 U.S.C. 1382(a) keeps income of 'not more than' the benefit rate
+    # eligible. In 2023 the presumed value less the $20 exclusion takes a third
+    # of the rate. That leaves $914 x 12 x 2 / 3 = $7,312 a year of other
+    # unearned income for one person and $1,371 x 12 x 2 / 3 = $10,968 for a
+    # couple. In wages, one person can have 2 x $7,312 + $780 = $15,404.
+    homes = [
+        ("social_security", [7_311.99], False),
+        ("social_security", [7_312], False),
+        ("social_security", [7_312.01], True),
+        ("social_security", [5_483.66, 5_484.33], False),
+        ("social_security", [5_483.67, 5_484.33], False),
+        ("social_security", [5_483.68, 5_484.33], True),
+        ("employment_income", [15_403.99], False),
+        ("employment_income", [15_404], False),
+        ("employment_income", [15_404.01], True),
+    ]
+    situation = {"people": {}, "households": {}, "tax_units": {}, "marital_units": {}}
+    expected = []
+    for i, (source, incomes, ends) in enumerate(homes):
+        members = [f"p{i}_{j}" for j in range(len(incomes))]
+        for name, income in zip(members, incomes):
+            situation["people"][name] = {
+                "age": {"2023": 70},
+                source: {"2023": income},
+                "ssi_receives_food_from_others": {"2023-01": True, "2023-02": False},
+            }
+            expected.append("PAYMENT_MONTH" if ends else "NOT_SHOWN")
+        for group in ("households", "tax_units", "marital_units"):
+            situation[group][f"{group}{i}"] = {"members": members}
+        situation["households"][f"households{i}"]["state_code"] = {"2023": "AL"}
+    months = Simulation(situation=situation).calculate(
+        "ssi_in_kind_support_month", 2023
+    )
+    assert list(months.decode_to_str()) == expected

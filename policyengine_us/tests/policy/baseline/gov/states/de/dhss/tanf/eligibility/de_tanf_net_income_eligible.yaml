@@ -316,3 +316,14 @@
     # The applicant test would fail: $500 - $90 = $410, above $270.
     de_tanf_net_income_eligible: [true, true]
     de_tanf: [270, 270]
+
+- name: Recipient countable income equals a 1000 dollar standard of need
+  period: 2026-01
+  input:
+    state_code: DE
+    is_tanf_enrolled: true
+    de_tanf_standard_of_need: 1_000
+    de_tanf_countable_income: 1_000
+  output:
+    # $1,000 = $1,000. Eligibility requires countable income below the standard.
+    de_tanf_net_income_eligible: false

@@ -25,10 +25,17 @@ class ok_federal_eitc_eligible(Variable):
     3. Filing status (separate filers generally not eligible in 2020)
     4. Identification (the filer and any spouse need a Social Security number)
 
-    Note: Uses 2020 federal eligibility rules regardless of current tax year.
+    Note: Uses 2020 federal eligibility rules from tax year 2022 (HB 2962,
+    section 2), and for 2020 itself. For 2021 and for years before 2020 it
+    is the federal eligibility for that year.
     """
 
     def formula(tax_unit, period, parameters):
+        p_ok = parameters(period).gov.states.ok.tax.income.credits.earned_income
+        # HB 2962 freezes the federal requirements at 2020 law from 2022.
+        # Before that, the credit is 5% of the federal credit as allowed.
+        if not p_ok.uses_2020_federal_law:
+            return tax_unit("eitc_eligible", period)
         # Use FROZEN 2020 parameters per Oklahoma statute
         eitc = parameters.gov.irs.credits.eitc("2020-01-01")
         # Check investment income eligibility

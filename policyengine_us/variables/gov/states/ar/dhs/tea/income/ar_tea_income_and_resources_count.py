@@ -28,7 +28,7 @@ class ar_tea_income_and_resources_count(Variable):
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ar.dhs.tea
         ssi = p.payment_standard.excludes_ssi_recipients & receives_ssi(person, period)
-        parent = parent_or_stepparent(person, period, p.eligibility.child_age_limit)
+        parent = parent_or_stepparent(person, period, p.eligibility)
         # 20 CAR § 502-510(a)(6): the income of a minor parent's own parents
         # doesn't count when they are left out of the application.
         outside = outside_minor_parent_application(person, period)

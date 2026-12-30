@@ -1,0 +1,17 @@
+description: California increases the infant supplement by this amount per child covered by a qualifying plan.
+values:
+  0001-01-01: 0
+  2006-01-01: 200
+metadata:
+  unit: currency-USD
+  period: month
+  label: California infant supplement plan increase per child
+  reference:
+    - title: California Welfare and Institutions Code Section 11465(d)(3) and (5)
+      href: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=11465.
+    - title: California Department of Social Services County Fiscal Letter 05/06-34
+      href: https://www.cdss.ca.gov/lettersnotices/entres/getinfo/cfl05/pdf/05-06_34.pdf#page=5
+    - title: California Department of Social Services All County Letter 12-43
+      href: https://cdss.ca.gov/lettersnotices/entres/getinfo/acl/2012/12-43.pdf#page=7
+    - title: California Department of Social Services All County Letter 16-50, questions 22 and 23
+      href: https://cdss.ca.gov/lettersnotices/EntRes/getinfo/acl/2016/16-50.pdf#page=7

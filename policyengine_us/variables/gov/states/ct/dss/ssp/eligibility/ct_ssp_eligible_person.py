@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ct.dss.ssp.eligibility._ssi_payable import (
+    ssi_payable,
+)
+from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
+    _ssi_spouse_index,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._ssi_gross_unearned_sources import (
     ssi_gross_unearned_sources,
 )
@@ -54,18 +60,35 @@ class ct_ssp_eligible_person(Variable):
         has_other_income = np.any(
             [person(source, period) > 0 for source in income], axis=0
         )
-        has_income_to_supplement = receives_ssi | (
-            over_income_for_ssi & has_other_income
-        )
-
-        # NOTE: These rules cover every living arrangement, but the model
-        # applies them only to facility residents
-        # (PolicyEngine/policyengine-us#11529 covers the others).
         arrangement = person("ct_ssp_living_arrangement", period)
         in_facility = arrangement == arrangement.possible_values.MEDICAID_FACILITY
-        return (
-            categorically_eligible
-            & resource_eligible
-            & income_eligible
-            & (~in_facility | has_income_to_supplement)
+        otherwise_eligible = (
+            categorically_eligible & resource_eligible & income_eligible
+        )
+
+        spouse = _ssi_spouse_index(person, period.this_year)
+        index = np.maximum(spouse, 0)
+        payable = ssi_payable(person, period, parameters, index, ~over_income_for_ssi)
+        # Keep the federal result for entered deemed income and monthly SSI
+        # below half a cent. The annual check also catches split earnings.
+        over_income_for_ssi = where(
+            in_facility, over_income_for_ssi, over_income_for_ssi | ~payable
+        )
+
+        # UPM 5020.70 C.2 and C.4 deem the applied income of an eligible
+        # spouse living at home after that spouse’s disregards.
+        has_deemed_income = (
+            (spouse >= 0)
+            & ~in_facility[index]
+            & otherwise_eligible[index]
+            & (person("ct_ssp_countable_income", period)[index] > 0)
+        )
+        for source in (
+            "ssi_earned_income_deemed_from_ineligible_spouse_monthly",
+            "ssi_unearned_income_deemed_from_ineligible_spouse_monthly",
+        ):
+            has_deemed_income |= person(source, period) > 0
+        has_other_income |= ~in_facility & has_deemed_income
+        return otherwise_eligible & (
+            receives_ssi | (over_income_for_ssi & has_other_income)
         )

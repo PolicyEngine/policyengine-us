@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.va.dss.tanf.va_tanf_grant_standard import (
+    standard_unit_size,
+)
 
 
 class va_tanf_up_grant_standard(Variable):
@@ -11,13 +14,13 @@ class va_tanf_up_grant_standard(Variable):
     reference = "https://www.dss.virginia.gov/media/vdss/benefit-programs/documents/tanfx2fview/tanf/Chapter-300---Need-and-Amount-of-Assistance.pdf#page=51"
 
     def formula(spm_unit, period, parameters):
-        unit_size = spm_unit("spm_unit_size", period.this_year)
+        unit_size = standard_unit_size(spm_unit, period)
         p = parameters(period).gov.states.va.dss.tanf
         # Access July 2020 base values
         p_up_grant_standard = (
             parameters.gov.states.va.dss.tanf.payment.up_grant_standard(f"2020-10-01")
         )
-        ceiling = min_(unit_size, p.max_unit_size)
+        ceiling = clip(unit_size, 1, p.max_unit_size)
         additional = unit_size - ceiling
 
         county = spm_unit.household("county_str", period)
@@ -36,4 +39,4 @@ class va_tanf_up_grant_standard(Variable):
         base_amount = main + additional * addition
         # Apply standard multiplier for increases since July 2020 base
 
-        return base_amount * p.standard_multiplier
+        return where(unit_size > 0, base_amount * p.standard_multiplier, 0)

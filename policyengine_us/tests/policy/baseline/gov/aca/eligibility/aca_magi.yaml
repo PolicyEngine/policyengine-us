@@ -706,3 +706,352 @@
     medicaid_person_is_required_to_file: [true, true, false, false]
     medicaid_magi: 66_000
     aca_magi: 66_000
+
+- name: The premium tax credit counts Alaska's energy relief, which Medicaid income leaves out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 40_000
+      child:
+        age: 10
+        taxable_interest_income: 150
+    tax_units:
+      tax_unit:
+        members: [parent, child]
+    households:
+      household:
+        members: [parent, child]
+        state_code: AK
+  output:
+    taxable_ak_energy_relief: [200, 200]
+    # IRC 36B(d)(2) uses the year's modified AGI: $40,000 + $1,200 for the
+    # parent and $1,200 + $150 for the child, who must file.
+    aca_magi: 42_550
+    # Medicaid leaves out the relief (42 CFR 435.603(e)(1)): 2 x $200 less.
+    medicaid_magi: 42_150
+
+- name: Household income counts the filers' Alaska energy relief and leaves out a child outside the tax family
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person_a:
+        age: 30
+        claimable_as_dependent_on_another_return: true
+        employment_income: 10_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+      person_b:
+        age: 30
+        employment_income: 10_000
+        is_tax_unit_head: false
+        is_tax_unit_spouse: true
+      child:
+        age: 10
+        taxable_interest_income: 150
+    tax_units:
+      tax_unit:
+        members: [person_a, person_b, child]
+        filing_status: JOINT
+    households:
+      household:
+        members: [person_a, person_b, child]
+        state_code: AK
+  output:
+    is_aca_tax_family_member: [false, true, false]
+    # The filers' $20,000 + 2 x $1,200. The child is not in the family (26 CFR
+    # 1.36B-1(e)(1)), though $1,350 of gross income means the child must file.
+    aca_magi: 22_400
+    # $20,000 + 2 x $1,000 for the filers and $1,150 for the child.
+    medicaid_magi: 23_150
+
+- name: A child's Alaska energy relief leaves an entered Medicaid income in place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # Each parent has a $40,000 Medicaid income entered for the tax unit and no
+    # wages entered. Each child gets a $1,000 dividend.
+    people:
+      parent_without_relief:
+        age: 40
+        ak_permanent_fund_dividend: 0
+        ak_energy_relief: 0
+      child_without_relief:
+        age: 10
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 0
+      parent_with_relief:
+        age: 40
+        ak_permanent_fund_dividend: 0
+        ak_energy_relief: 0
+      child_with_relief:
+        age: 10
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+      parent_of_filing_child:
+        age: 40
+        ak_permanent_fund_dividend: 0
+        ak_energy_relief: 0
+      filing_child:
+        age: 10
+        ak_permanent_fund_dividend: 1_000
+        ak_energy_relief: 200
+        taxable_interest_income: 150
+    tax_units:
+      without_relief:
+        members: [parent_without_relief, child_without_relief]
+        medicaid_magi: 40_000
+      with_relief:
+        members: [parent_with_relief, child_with_relief]
+        medicaid_magi: 40_000
+      filing:
+        members: [parent_of_filing_child, filing_child]
+        medicaid_magi: 40_000
+    households:
+      without_relief:
+        members: [parent_without_relief, child_without_relief]
+        state_code: WA
+      with_relief:
+        members: [parent_with_relief, child_with_relief]
+        state_code: WA
+      filing:
+        members: [parent_of_filing_child, filing_child]
+        state_code: WA
+  output:
+    # The children's gross income. The limited standard deduction for a dependent
+    # is $1,350 in 2026 (Rev. Proc. 2025-32), so only the third must file.
+    medicaid_irs_gross_income: [0, 1_000, 0, 1_200, 0, 1_350]
+    medicaid_person_is_required_to_file: [false, false, false, false, false, true]
+    # Modified AGI covers dependents who must file (26 CFR 1.36B-1(e)(1)). Only
+    # the third child's $200 joins the $40,000.
+    aca_magi: [40_000, 40_000, 40_200]
+
+- name: An Alaska filer's energy relief joins an entered Medicaid income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    age: 40
+    medicaid_magi: 40_000
+    state_code: AK
+  output:
+    taxable_ak_energy_relief: 200
+    aca_magi: 40_200
+
+- name: A loss absorbs Alaska's energy relief before household income reaches zero
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      small_loss:
+        age: 40
+        self_employment_income: -1_100
+      large_loss:
+        age: 40
+        self_employment_income: -5_000
+    tax_units:
+      small_loss:
+        members: [small_loss]
+      large_loss:
+        members: [large_loss]
+    households:
+      small_loss:
+        members: [small_loss]
+        state_code: AK
+      large_loss:
+        members: [large_loss]
+        state_code: AK
+  output:
+    ak_permanent_fund_dividend: [1_000, 1_000]
+    taxable_ak_energy_relief: [200, 200]
+    # $1,000 - $1,100 and $1,000 - $5,000 are below zero.
+    medicaid_magi: [0, 0]
+    # $1,000 + $200 - $1,100, and $1,000 + $200 - $5,000, which is below zero.
+    aca_magi: [100, 0]
+
+- name: Both joint filers' Alaska energy relief counts whatever their ages
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    # Each couple files jointly, enters no head or spouse, and has a $40,000
+    # Medicaid income entered. The third couple has a child who need not file.
+    people:
+      a_18: {age: 18}
+      a_17: {age: 17}
+      b_17: {age: 17}
+      b_16: {age: 16}
+      c_18: {age: 18}
+      c_17: {age: 17}
+      c_child: {age: 1}
+    tax_units:
+      a: {members: [a_18, a_17], filing_status: JOINT, medicaid_magi: 40_000}
+      b: {members: [b_17, b_16], filing_status: JOINT, medicaid_magi: 40_000}
+      c: {members: [c_18, c_17, c_child], filing_status: JOINT, medicaid_magi: 40_000}
+    households:
+      a: {members: [a_18, a_17], state_code: AK}
+      b: {members: [b_17, b_16], state_code: AK}
+      c: {members: [c_18, c_17, c_child], state_code: AK}
+  output:
+    taxable_ak_energy_relief: [200, 200, 200, 200, 200, 200, 200]
+    is_aca_filer: [true, true, true, true, true, true, false]
+    # A joint return counts both spouses' modified AGI (IRC 36B(d)(2)):
+    # $40,000 + 2 x $200. The child adds nothing.
+    aca_magi: [40_400, 40_400, 40_400]
+
+- name: Neither Alaska payment counts for an explicit nondependent outside the joint return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000, is_tax_unit_dependent: false}
+      spouse: {age: 38, is_tax_unit_dependent: false}
+      third: {age: 30, is_tax_unit_dependent: false}
+    tax_units:
+      unit: {members: [head, spouse, third], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, third], state_code: AK}
+  output:
+    is_aca_filer: [true, true, false]
+    # IRC 36B(d)(2) and 26 CFR 1.36B-1(d), (e) count the two filers
+    # and claimed dependents required to file. The third adult is neither.
+    # $40,000 + 2 x ($1,000 + $200) = $42,400.
+    aca_magi: 42_400
+
+- name: Only an explicit nondependent answer excludes an adult from the couple's Alaska income
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000, is_tax_unit_dependent: false}
+      spouse: {age: 38, is_tax_unit_dependent: false}
+      third: {age: 30}
+      other_head: {age: 40, employment_income: 40_000, is_tax_unit_dependent: false}
+      other_spouse: {age: 38, is_tax_unit_dependent: false}
+      other_third: {age: 30, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [head, spouse, third], filing_status: JOINT}
+      second: {members: [other_head, other_spouse, other_third], filing_status: JOINT}
+    households:
+      first: {members: [head, spouse, third], state_code: AK}
+      second: {members: [other_head, other_spouse, other_third], state_code: AK}
+  output:
+    is_tax_unit_dependent: [false, false, false, false, false, false]
+    aca_nondependent_entered: [true, true, false, true, true, true]
+    aca_magi: [43_600, 42_400]
+
+- name: A supplied Medicaid base belongs only to the return that entered it
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000, is_tax_unit_dependent: false}
+      spouse: {age: 38, is_tax_unit_dependent: false}
+      third: {age: 30, is_tax_unit_dependent: false}
+      other_head: {age: 40, employment_income: 40_000, is_tax_unit_dependent: false}
+      other_spouse: {age: 38, is_tax_unit_dependent: false}
+      other_third: {age: 30, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [head, spouse, third], filing_status: JOINT, medicaid_magi: 35_000}
+      second: {members: [other_head, other_spouse, other_third], filing_status: JOINT}
+    households:
+      first: {members: [head, spouse, third], state_code: AK}
+      second: {members: [other_head, other_spouse, other_third], state_code: AK}
+  output:
+    is_tax_unit_dependent: [false, false, false, false, false, false]
+    aca_base_income_entered: [true, false]
+    aca_magi: [35_400, 42_400]
+
+- name: Remove both outsider payments before applying the joint loss and zero floor
+  period: 2026
+  input:
+    people:
+      head: {age: 40, self_employment_income: -2_300, is_tax_unit_dependent: false}
+      spouse: {age: 38, is_tax_unit_dependent: false}
+      third: {age: 30, is_tax_unit_dependent: false}
+    tax_units:
+      joint: {members: [head, spouse, third], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse, third], state_code: AK}
+  output:
+    # Two $1,200 payments less a $2,300 loss.
+    aca_magi: 100
+
+- name: Count the claimed child's Alaska payments only when $150 interest requires filing
+  period: 2026
+  input:
+    people:
+      head: {age: 40, employment_income: 40_000}
+      spouse: {age: 38}
+      child: {age: 10, is_tax_unit_dependent: true, taxable_interest_income: 150}
+      other_head: {age: 40, employment_income: 40_000}
+      other_spouse: {age: 38}
+      other_child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [head, spouse, child], filing_status: JOINT}
+      second: {members: [other_head, other_spouse, other_child], filing_status: JOINT}
+    households:
+      first: {members: [head, spouse, child], state_code: AK}
+      second: {members: [other_head, other_spouse, other_child], state_code: AK}
+  output:
+    aca_magi: [43_750, 42_400]
+
+- name: A supported partner claimed as a dependent need not file on $1,200 alone
+  period: 2026
+  input:
+    people:
+      filer: {age: 40, employment_income: 57_000, tax_unit_role_input: HEAD}
+      partner: {age: 38, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [filer, partner]}
+    households:
+      home: {members: [filer, partner], state_code: AK}
+  output:
+    aca_magi: 58_200
+
+- name: An independent adult over the IRC 152(d) income limit files separately
+  period: 2026
+  input:
+    people:
+      head: {age: 50, employment_income: 40_000}
+      spouse: {age: 49, employment_income: 33_000}
+      adult: {age: 25, employment_income: 4_200, is_disabled: false}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+      independent: {members: [adult]}
+    households:
+      home: {members: [head, spouse, adult], state_code: AK}
+  output:
+    # $5,400 exceeds $5,300.
+    aca_magi: [75_400, 5_400]
+
+- name: A supplied zero needs an underlying loss to absorb Alaska relief in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      loss: {age: 40, self_employment_income: -2_000}
+      zero: {age: 40}
+    tax_units:
+      loss: {members: [loss], medicaid_magi: 0}
+      zero: {members: [zero], medicaid_magi: 0}
+    households:
+      loss: {members: [loss], state_code: AK}
+      zero: {members: [zero], state_code: AK}
+  output:
+    aca_magi: [0, 298.17]
+
+- name: A supplied zero needs an underlying loss to absorb Alaska relief in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      loss: {age: 40, self_employment_income: -2_000}
+      zero: {age: 40}
+    tax_units:
+      loss: {members: [loss], medicaid_magi: 0}
+      zero: {members: [zero], medicaid_magi: 0}
+    households:
+      loss: {members: [loss], state_code: AK}
+      zero: {members: [zero], state_code: AK}
+  output:
+    aca_magi: [0, 200]

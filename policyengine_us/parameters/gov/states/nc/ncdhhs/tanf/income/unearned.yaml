@@ -3,7 +3,6 @@ description: North Carolina counts these income sources as unearned income for t
 values:
   1997-01-01:
     - veterans_benefits
-    - rental_income
     - alimony_income
     - dividend_income
     - interest_income

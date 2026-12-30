@@ -1,10 +1,18 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states._ui_dependent_allowance import (
+    can_claim_shared_children,
+    filers,
     weeks_without_other_filer,
+)
+from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_benefits_already_paid import (
+    benefits_left,
+    possible_cut,
+    runs_out_as_shown,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_dependent_allowance import (
     allowance_passes_to_spouse,
     child_allowance,
+    claims_weeks,
 )
 from policyengine_us.variables.gov.states.me.dol.unemployment_insurance.me_ui_weekly_benefit_amount import (
     claim_rate,
@@ -22,12 +30,29 @@ class me_ui(Variable):
     benefits are paid on top for each week a regular benefit is paid.
 
     The head claims shared children first. The spouse claims them in paid
-    weeks in which the head isn't paid. The model works those weeks out from
+    weeks in which the head isn't paid.
+    The second filer can claim shared children in those weeks only if
+    the filers share a marital unit or at least one dependent's parent IDs
+    leave open that the second filer is a parent. Unmarried filers should
+    enter separate marital units and both parent IDs for each child.
+    The model works those weeks out from
     both filers' unemployment_insurance_benefit_year_start_day. If either is
-    blank, it takes both claims to start together. If the filing day of either
-    claim keeps the result of January 1 (me_ui_weekly_benefit_amount), nothing
-    passes to the spouse. Nothing passes either for a claim under the terms
-    before October 18, 2021 (me_ui_dependent_allowance).
+    blank, it takes both claims to start together. Nothing passes to the spouse
+    in these cases:
+    - The filing day of either claim keeps the result of January 1
+      (me_ui_weekly_benefit_amount), and the inputs don't show that a claim from
+      last year runs out of money this year. If they show it and the allowance
+      passes, a child who the parent ids show to be somebody else's counts for
+      neither of them. The same goes if the allowance could pass but has to wait,
+      because nothing shows what the other claim from last year was paid (the last
+      point in this list).
+    - The claim is under the terms before October 18, 2021
+      (me_ui_dependent_allowance).
+    - Nothing shows what a claim from last year was paid before January 1, its
+      last payment can fall in this year, and the allowance is under twice the
+      amount by which that payment can be cut. The model pays a full last week,
+      so the allowance could take the couple further from the law. To settle it,
+      enter what the claim was paid (me_ui_benefits_already_paid).
 
     Later benefit years. "[A]n individual may not receive benefits in a
     benefit year unless, subsequent to the beginning of the next preceding
@@ -160,9 +185,15 @@ class me_ui(Variable):
       me_ui_gross_weekly_earnings, which grows with incomes when carried over,
       so enter it even if it has not changed. The result still will not match a
       continuing claim: in each calendar year the model charges a new waiting
-      week and gives a new maximum benefit, whatever the claim has already
-      used, and it applies the new year's base-period minimums and, without a
-      start day, its maximum weekly benefit amount.
+      week. Without a start day it also applies the new year's base-period
+      minimums and maximum weekly benefit amount.
+    - The maximum benefit amount is for the whole benefit year (§ 1191(4)). A
+      claim with a negative start day gets what its payments before January 1
+      leave of it. Enter their regular part in
+      me_ui_benefits_already_paid_reported, or last year's inputs for the same
+      claim, with its start day (me_ui_benefits_already_paid). If neither shows
+      the payments, the model gives a new maximum benefit, whatever the claim
+      has already used.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them.
@@ -178,19 +209,23 @@ class me_ui(Variable):
     The maximum weekly benefit amount and the requalification test use that
     date. The children's allowance uses it for the weeks in which only one
     filer is paid and for the terms in 2021 (see me_ui_dependent_allowance).
-    Zero or a blank keeps January 1. Enter only the remaining weeks in
-    weeks_unemployed, including any modeled waiting week. Enter zero if the
-    claim is exhausted.
-    If the filing day of either filer's claim keeps the result of January 1, both
-    are paid at January 1's maximum. A continuing partial claim then keeps a
-    January 1 refusal if opening it at that maximum would more than double the
-    regular weekly benefit due after the earnings deduction.
+    Zero or a blank keeps January 1. For a continuing claim, me_ui_paid_weeks
+    deducts the modeled waiting week even if it was served last year. Enter
+    eleven weeks in weeks_unemployed for ten paid weeks remaining. This does
+    not require serving another waiting week. Enter zero if exhausted.
+    A claim whose filing day keeps the result of January 1 is paid at January 1's
+    maximum. The other filer's claim is paid at the maximum of its own day. A
+    continuing partial claim that is paid at January 1's maximum keeps a January 1
+    refusal if opening it at that maximum would more than double the regular
+    weekly benefit due after the earnings deduction.
 
     Claims filed June 1 to December 31. The law fixes the base-period wage
     minimums and the maximum weekly benefit amount when a claim is filed, and
     new amounts start each June 1 (§§ 1191(2) and 1192-A(2)(F)). The model
-    uses January 1 amounts for base-period tests all year, and for the maximum
-    of a claim without a start day. Such a claim filed on or after June 1
+    tests wages against the minimums of the possible filing days for the
+    entered start day. If the answers differ, January 1's answer stands.
+    A blank, zero or future start past year-end uses January 1's minimums
+    and maximum. Such a claim filed on or after June 1
     therefore uses the previous June's amounts. In 2026 it uses $7,193.04,
     $2,397.68 and $623, where a claim filed from June 1, 2026 has $7,494.72,
     $2,498.24 and $649. With a start day from June 1, 2026 it gets the $649.
@@ -205,7 +240,9 @@ class me_ui(Variable):
     where it matters the claim keeps the January 1 result. So do the claims
     with weekly earnings described above.
 
-    Not modeled: alternate and extended base periods; nonmonetary eligibility
+    Not modeled: the alternate base period (§ 1043(3-A)), which the model doesn't
+    try by itself, though entering the wages of its quarters gives the result
+    (me_ui_base_period_wages); extended base periods; nonmonetary eligibility
     and disqualifications; seasonal-employer limits; denials of benefits based
     on school wages between terms; offsets; prorating for days available; the
     dependents' allowance for incapacitated adult children; a dependent who
@@ -261,23 +298,48 @@ class me_ui(Variable):
         p = parameters(period).gov.states.me.dol.unemployment_insurance
         payable = person("me_ui_weekly_payable", period)
         regular = person("me_ui_weekly_regular_payable", period)
-        dependents_paid = payable - regular
-        mba = person("me_ui_maximum_benefit_amount", period)
+        # § 1191(4): the maximum is for the whole benefit year, so what the claim was
+        # paid before this year comes off it.
+        left = benefits_left(person, period)
         paid_weeks = person("me_ui_paid_weeks", period)
         spouse = person("is_tax_unit_spouse", period)
+        filer = filers(person, period)
         _, keeps_january = claim_rate(person, period, parameters)
+        shows_an_end = person.tax_unit.any(filer & runs_out_as_shown(person, period))
         later_weeks = where(
             spouse
             & allowance_passes_to_spouse(person, period, parameters)
-            & ~keeps_january,
+            & (~keeps_january | shows_an_end),
             weeks_without_other_filer(person, period, paid_weeks, p.waiting_weeks),
             0,
         )
         # Round the spouse's reduced benefit together with the allowance.
-        allowance = child_allowance(person, period, parameters)
-        later_payable = weekly_with_allowance(person, period, p.partial, allowance)
+        allowance = child_allowance(person, period, parameters, january_count=False)
+        own_payable = weekly_with_allowance(person, period, p.partial, allowance)
+        # January's result counts every dependent. If the allowance passes from the head
+        # to the spouse all the same, somebody else's child counts for neither of them.
+        head = person("is_tax_unit_head", period)
+        passes_on = (
+            keeps_january
+            & person.tax_unit.any(later_weeks > 0)
+            & person.tax_unit.any(head & claims_weeks(person, period, parameters))
+        )
+        payable = where(passes_on, min_(payable, own_payable), payable)
+        dependents_paid = payable - regular
+        later_allowance = max_(own_payable - payable, 0) * later_weeks
+        # Nothing shows whether these cuts fall in this year. If the allowance is at
+        # least twice their sum, the couple isn't further from the law with it than
+        # without it, whether the claim runs out this year or not. It can be if the
+        # money ran out before January 1 and weeks are still entered. Only the amount
+        # paid shows that.
+        cuts = where(filer, possible_cut(person, period, parameters), 0)
+        # Keep the January child exclusion above even when the second filer
+        # cannot claim the shared children.
+        passes = can_claim_shared_children(person, period) & (
+            later_allowance >= 2 * person.tax_unit.sum(cuts)
+        )
         return (
-            min_(regular * paid_weeks, mba)
+            min_(regular * paid_weeks, left)
             + dependents_paid * paid_weeks
-            + (later_payable - payable) * later_weeks
+            + where(passes, later_allowance, 0)
         )

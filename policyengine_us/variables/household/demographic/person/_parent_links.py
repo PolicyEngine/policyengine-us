@@ -41,6 +41,10 @@ people times the largest household or tax unit size.
 
 import numpy as np
 
+# Someone less than this many years younger is not taken for a person's child.
+# Not parameterized because this is an imputation rather than a policy rule.
+PARENT_AGE_GAP = 12
+
 
 def group_member_indices(group):
     """Yield each co-member's row index, projected to every member of a group.

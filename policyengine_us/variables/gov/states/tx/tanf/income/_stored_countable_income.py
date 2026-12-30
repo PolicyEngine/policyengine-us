@@ -4,6 +4,27 @@ from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_earned_i
 )
 
 
+def annual_cents(monthly):
+    """Twelve times a monthly amount, in cents.
+
+    The amounts keep 64-bit, so a yearly amount to the cent comes back as a whole
+    number, which can equal a limit.
+    """
+    return np.round(monthly.astype(np.float64) * MONTHS_IN_YEAR * 100, 6)
+
+
+def part_a_income(p, wages, care, unearned):
+    """Three times a new applicant's income for Part A of the recognizable needs test.
+
+    A-1425.2 and Form H1101, step 4: `wages` after the work expense, less 1/3, less
+    dependent `care`, plus `unearned` income, all in cents a year. Three times a third
+    of whole cents is whole.
+    """
+    fraction = p.disregards.part_a_applicant_fraction
+    kept = 2 if abs(fraction - 1 / 3) <= 0.000001 else 3 * (1 - fraction)
+    return max_(kept * wages - 3 * care, 0) + 3 * unearned
+
+
 def ordinary_countable_income(spm_unit, period, parameters, earned, other, support):
     """Countable income in 64-bit with the ordinary deductions, from each person's
     monthly wages, `other` unearned income and child `support`."""

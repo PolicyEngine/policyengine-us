@@ -1,4 +1,4 @@
-# Homeowner limit = 4-person AMI x HUD moderate income factor for the unit
+# Through 2024, modeled homeowner limit = 4-person AMI x HUD moderate income factor for the unit
 # size x 0.6. Denver County 4-person AMI: 125,500 (2023), 130,400 (2024).
 
 - name: Case 1, one person in 2023.
@@ -40,3 +40,23 @@
   output:
     # 130,400 x 0.7 x 0.6 = 54,768.
     co_denver_property_tax_relief_homeowner_income_limit: 54_768
+
+# Denver's published 2025 homeowner income limits (May 2026 application
+# cycle) are the dollar amounts in the city's 80% AMI table.
+- name: Case 5, one person in 2025 at the published 80% AMI limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 1
+    county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 72_950
+
+- name: Case 6, two people in 2025 at the published 80% AMI limit.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    spm_unit_size: 2
+    county_fips: "08031"
+  output:
+    co_denver_property_tax_relief_homeowner_income_limit: 83_400

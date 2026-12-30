@@ -1,0 +1,125 @@
+# A person has one Oregon Health Plan coverage: Healthier Oregon gives "full OHP
+# benefits ... no matter their immigration status", and ORS 414.231(2) and (4)
+# set up one program of medical assistance. medicaid_cost counts it for
+# undocumented residents, and or_healthier_oregon_cost prices the same coverage,
+# so household totals add only one of the two for each person.
+# 2024 prices for Oregon (MACStats Exhibit 22): child 5,077.27, new adult
+# 9,328.28, other adult 10,803.76, disabled 32,039.48 x 0.89 = 28,515.14.
+
+- name: An undocumented parent and child count their coverage once
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      child: {age: 11, immigration_status: UNDOCUMENTED}
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # The program's own cost doesn't change.
+    or_healthier_oregon_cost: [10_803.76, 5_077.27]
+    medicaid_cost: [10_803.76, 5_077.27]
+    or_healthier_oregon_cost_outside_medicaid: [0, 0]
+    # 10,803.76 + 5,077.27
+    healthcare_benefit_value: 15_881.03
+    # Health benefits stay out of household benefits unless they are switched on.
+    household_health_benefits: 0
+
+- name: The same family with other inputs entered at their defaults gets the same amount
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    people:
+      parent:
+        age: 39
+        immigration_status: UNDOCUMENTED
+        employment_income: 20_000
+        has_esi: false
+        is_pregnant: false
+        is_disabled: false
+        is_blind: false
+      child:
+        age: 11
+        immigration_status: UNDOCUMENTED
+        employment_income: 0
+        has_esi: false
+        is_pregnant: false
+        is_disabled: false
+        is_blind: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    or_healthier_oregon_cost_outside_medicaid: [0, 0]
+    # 10,803.76 + 5,077.27
+    healthcare_benefit_value: 15_881.03
+
+- name: The same family's coverage counts once in household benefits when health benefits are switched on
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    gov.simulation.include_health_benefits_in_net_income: true
+    people:
+      parent: {age: 39, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+      child: {age: 11, immigration_status: UNDOCUMENTED}
+    households:
+      household:
+        members: [parent, child]
+        state_code: OR
+  output:
+    # 10,803.76 + 5,077.27
+    household_health_benefits: 15_881.03
+
+- name: An undocumented adult with a disability counts one disability price
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person: {age: 33, immigration_status: UNDOCUMENTED, meets_ssi_disability_criteria: true}
+    households:
+      household:
+        members: [person]
+        state_code: OR
+  output:
+    or_healthier_oregon_cost: 28_515.14
+    # 32,039.48 x 0.89
+    healthcare_benefit_value: 28_515.14
+
+- name: An adult with DACA has only Healthier Oregon, which still counts
+  # Medicaid's list for Oregon names undocumented residents, not DACA.
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    people:
+      person: {age: 30, immigration_status: DACA, medicaid_income_level: 1}
+    tax_units:
+      tax_unit:
+        members: [person]
+        assigned_aca_ptc: 0
+    households:
+      household:
+        members: [person]
+        state_code: OR
+  output:
+    medicaid_cost: 0
+    or_healthier_oregon_cost: 9_328.28
+    or_healthier_oregon_cost_outside_medicaid: 9_328.28
+    healthcare_benefit_value: 9_328.28
+
+- name: Each person is judged alone, so a household can hold both kinds
+  # The first adult's coverage is in medicaid_cost, the second's isn't.
+  period: 2024
+  absolute_error_margin: 0.02
+  input:
+    people:
+      first: {age: 30, medicaid_cost: 2_000, or_healthier_oregon_cost: 9_000}
+      second: {age: 31, medicaid_cost: 0, or_healthier_oregon_cost: 9_000}
+    households:
+      household:
+        members: [first, second]
+        state_code: OR
+  output:
+    or_healthier_oregon_cost_outside_medicaid: [0, 9_000]

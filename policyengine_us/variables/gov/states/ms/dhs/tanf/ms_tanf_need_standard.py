@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ms.dhs.tanf._need_standard import (
+    need_standard,
+)
 
 
 class ms_tanf_need_standard(Variable):
@@ -15,9 +18,4 @@ class ms_tanf_need_standard(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.ms.dhs.tanf.need_standard
-        size = spm_unit("ms_tanf_assistance_unit_size", period)
-        table_size = min_(max_(size, 1), p.max_table_size)
-        additional_people = max_(size - p.max_table_size, 0)
-        return where(
-            size > 0, p.amount[table_size] + additional_people * p.additional_person, 0
-        )
+        return need_standard(spm_unit("ms_tanf_assistance_unit_size", period), p)

@@ -172,9 +172,8 @@ CT:
   # after a pregnancy (section 17b-257e) only.
   2021-01-01: false
 DC:
-  # The District covers undocumented adults through the DC Health Care
-  # Alliance, which undocumented_immigrant.yaml models as coverage at every
-  # age, so this flag stays false.
+  # undocumented_immigrant.yaml covers every age through September 30, 2027.
+  # From October 1, 2027 child_age_limit.yaml covers residents under 21.
   # Not modeled: from October 1, 2025 the Alliance has its own income limit for
   # adults aged 21 or older (133% of the poverty level before a 5% disregard)
   # and took no new enrollees aged 26 or older until September 30, 2026 (D.C.

@@ -1,4 +1,90 @@
+from copy import copy
+from functools import wraps
+
+from policyengine_core.simulations import SimulationBuilder
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+
+
+def _preserve_sparse_earnings(finalize):
+    """Keep the annual rows Core would otherwise fill with input zeros."""
+
+    @wraps(finalize)
+    def finalize_earnings(builder, population):
+        if population.entity.key == TaxUnit.key and population.simulation is not None:
+            entries = {}
+            for name in ("head_earned", "spouse_earned", "min_head_spouse_earned"):
+                for year, (values, rows) in (
+                    getattr(builder, "input_rows", {}).get(name, {}).items()
+                ):
+                    if (
+                        len(rows) == len(values)
+                        or builder.input_buffer.get(name, {}).get(year) is not values
+                    ):
+                        continue
+                    mask = np.zeros(len(values), dtype=bool)
+                    mask[list(rows)] = True
+                    repeats = builder.get_count("tax_units") // len(values)
+                    entries[name, year] = (
+                        np.tile(mask, repeats),
+                        np.tile(values, repeats),
+                    )
+            if entries:
+                population.simulation._cdcc_entries = entries
+                # A combined input bypasses the formula altogether. Keep sparse
+                # overrides for the formula, leaving complete arrays with Core.
+                name = "min_head_spouse_earned"
+                if name in builder.input_buffer:
+                    builder = copy(builder)
+                    builder.input_buffer = builder.input_buffer.copy()
+                    builder.input_buffer[name] = {
+                        year: values
+                        for year, values in builder.input_buffer[name].items()
+                        if (name, year) not in entries
+                    }
+        return finalize(builder, population)
+
+    finalize_earnings._preserves_cdcc_entries = True
+    return finalize_earnings
+
+
+if not getattr(
+    SimulationBuilder.finalize_variables_init, "_preserves_cdcc_entries", False
+):
+    SimulationBuilder.finalize_variables_init = _preserve_sparse_earnings(
+        SimulationBuilder.finalize_variables_init
+    )
+
+
+def earnings_entry(tax_unit, name, period):
+    """Return an annual mask and amounts, or None for a calculated variable."""
+    simulation = tax_unit.simulation
+    sparse = getattr(simulation, "_cdcc_entries", {}).get((name, str(period)))
+    if has_input_for_period(simulation, name, period):
+        values = tax_unit(name, period)
+        if (
+            sparse is None
+            or name == "min_head_spouse_earned"
+            or not np.array_equal(values, sparse[1])
+        ):
+            return np.ones_like(values, dtype=bool), values
+        return sparse[0], values
+    if name == "min_head_spouse_earned":
+        return sparse
+    return None
+
+
+def exclusion_earnings(tax_unit, period, role):
+    name = f"{role}_earned"
+    amount = tax_unit(name, period)
+    entry = earnings_entry(tax_unit, name, period)
+    if entry is None or entry[0].all():
+        return amount
+    person = tax_unit.members
+    calculated = tax_unit.sum(
+        person(f"is_tax_unit_{role}", period) * person("cdcc_earned_income", period)
+    )
+    return where(entry[0], amount, calculated)
 
 
 def lesser_head_spouse_earned(
@@ -54,10 +140,12 @@ class min_head_spouse_earned(Variable):
     reference = "https://uscode.house.gov/us/usc/t26/s21/#d"
 
     def formula(tax_unit, period, parameters):
-        return lesser_head_spouse_earned(
+        limit = lesser_head_spouse_earned(
             tax_unit,
             period,
             parameters,
-            tax_unit("head_earned", period),
-            tax_unit("spouse_earned", period),
+            exclusion_earnings(tax_unit, period, "head"),
+            exclusion_earnings(tax_unit, period, "spouse"),
         )
+        entry = earnings_entry(tax_unit, "min_head_spouse_earned", period)
+        return limit if entry is None else where(entry[0], entry[1], limit)

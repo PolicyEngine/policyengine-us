@@ -5,8 +5,8 @@ metadata:
   period: year
   label: Virginia CCSP Southwest Ready Region localities
   reference:
-    - title: VDOE Maximum Reimbursement Rates FY 2024
-      href: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=143
+    - title: "VDOE Guidance Manual, Appendix F #page 144-151"
+      href: https://ris.dls.virginia.gov/uploads/22VAC40/dibr/VDOE%20Child%20Care%20Program%20Guidance%20Manual%205.3.2023-20240822104447.pdf#page=144
 
 values:
   2023-08-01:
@@ -16,7 +16,7 @@ values:
     - CARROLL_COUNTY_VA
     - DICKENSON_COUNTY_VA
     - FLOYD_COUNTY_VA
-    # - GALAX_CITY_VA  # not in county_enum
+    - GALAX_CITY_VA
     - GILES_COUNTY_VA
     - GRAYSON_COUNTY_VA
     - LEE_COUNTY_VA

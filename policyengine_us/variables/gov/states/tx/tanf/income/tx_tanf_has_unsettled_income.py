@@ -12,7 +12,9 @@ from policyengine_us.variables.gov.states.tx.tanf.assistance_unit.tx_tanf_immigr
     shown_parent,
 )
 from policyengine_us.variables.gov.states.tx.tanf.income._stored_countable_income import (
+    annual_cents,
     ordinary_countable_income,
+    part_a_income,
 )
 from policyengine_us.variables.gov.states.tx.tanf.income.earned.tx_tanf_gross_earned_income import (
     monthly_income,
@@ -92,7 +94,19 @@ def would_raise_grant(spm_unit, period, parameters):
     counted = where(rounds_down, np.floor(without_ssi), without_ssi)
     needs = spm_unit("tx_tanf_budgetary_needs", period)
     limit = needs * p.needs_standard.recognizable_needs.rate
-    return (counted < everyone) | (everyone == limit)
+    at_limit = everyone == limit
+    if period.start.date >= date(2015, 10, 1):
+        # A new applicant is tested after a third comes off, not the grant's 33%.
+        expense = p.income.deductions.work_expense * MONTHS_IN_YEAR * 100
+        wages = spm_unit.sum(max_(annual_cents(earned) - expense, 0))
+        care = annual_cents(spm_unit("tx_tanf_dependent_care_deduction", period))
+        support_deduction = min_(
+            spm_unit.sum(support), p.income.deductions.child_support
+        )
+        unearned = max_(spm_unit.sum(other + support) - support_deduction, 0)
+        part_a = part_a_income(p.income, wages, care, annual_cents(unearned))
+        at_limit = where(rounds_down, at_limit, part_a == 3 * annual_cents(limit))
+    return (counted < everyone) | at_limit
 
 
 class tx_tanf_has_unsettled_income(Variable):
