@@ -29,6 +29,17 @@ def household_spouse_rule(person, period, first, second):
     return spouse
 
 
+def household_spouse_indices(person, period):
+    """Find the co-resident spouse even if the couple files separately."""
+    is_spouse = household_spouse_rule(
+        person, period, *medicaid_parent_indices(person, period)
+    )
+    spouse = np.full(person.count, -1, dtype=int)
+    for member in household_member_indices(person):
+        spouse = where((member >= 0) & is_spouse(member), member, spouse)
+    return spouse
+
+
 class medicaid_in_parent_household(Variable):
     value_type = bool
     entity = Person

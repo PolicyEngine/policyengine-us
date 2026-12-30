@@ -1,0 +1,546 @@
+- name: Kansas counts earnings at age 18 even though child coverage continues.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: KS
+    age: 18
+    employment_income: 48000
+    is_full_time_student: false
+  output:
+    medicaid_family_medically_needy_income: {2026-10: 4000}
+
+- name: New Jersey deducts 90 per worker and up to 50 in child support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    age: 33
+    employment_income: 102000
+    child_support_received: 1200
+  output:
+    medicaid_family_medically_needy_income: {2026-10: 8460}
+
+- name: Tennessee disregards the first 50 dollars of current child support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TN
+    age: 33
+    employment_income: 60000
+    child_support_received: 600
+  output:
+    medicaid_family_medically_needy_income: {2026-10: 4910}
+
+- name: Virginia includes active farm profit before its work deduction.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VA
+    age: 43
+    farm_operations_income: 60000
+  output:
+    medicaid_family_medically_needy_income: {2026-10: 4910}
+
+- name: Virginia excludes a student’s wages even for full-time work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 60000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 40
+        employment_income: 12000
+    households:
+      home: {members: [parent, child], state_code: VA}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [4910, 4910]}
+
+- name: Minnesota excludes part-time student earnings.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 84000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 20
+        employment_income: 12000
+    households:
+      home: {members: [parent, child], state_code: MN}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [6910, 6910]}
+
+- name: Minnesota counts school-year earnings at 37.5 hours.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 84000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 37.5
+        employment_income: 12000
+    households:
+      home: {members: [parent, child], state_code: MN}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [6910, 7820]}
+
+- name: Tennessee excludes a student’s part-time wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 60000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 20
+        employment_income: 12000
+    households:
+      home: {members: [parent, child], state_code: TN}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [4910, 4910]}
+
+- name: Tennessee counts verified full-time work by a student.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        employment_income: 60000
+        is_tax_unit_head: true
+      child:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        weekly_hours_worked: 20
+        employment_income: 12000
+        tn_medicaid_family_student_works_full_time: {2026-10: true}
+    households:
+      home: {members: [parent, child], state_code: TN}
+    families:
+      family: {members: [parent, child]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [4910, 5820]}
+
+- name: Tennessee excludes the parent from a married 20-year-old’s budget.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: 46
+        is_tax_unit_head: true
+        person_id: 101
+        employment_income: 36000
+      child:
+        age: 20
+        is_tax_unit_dependent: false
+        person_id: 102
+        parent_1_id: 101
+        medicaid_family_medically_needy_budget_start_month: 10
+        medicaid_family_medically_needy_expenses: {2026-10: 4652}
+        is_tax_unit_spouse: true
+      spouse:
+        age: 24
+        employment_income: 60000
+        is_tax_unit_head: true
+        person_id: 103
+    households:
+      hh: {members: [parent, child, spouse], state_code: TN}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child, spouse]}
+    tax_units:
+      parent: {members: [parent]}
+      couple: {members: [spouse, child], filing_status: JOINT}
+    families:
+      fam: {members: [parent, child, spouse]}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [2910, 4910, 4910]}
+
+- name: Washington applies one household deduction to both parents.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a:
+        age: 40
+        person_id: 1
+        employment_income: 60000
+        is_tax_unit_head: true
+      b:
+        age: 42
+        person_id: 2
+        employment_income: 60000
+        is_tax_unit_spouse: true
+      child: {age: 10, parent_1_id: 1, parent_2_id: 2, is_tax_unit_dependent: true}
+    households:
+      home: {members: [a, b, child], state_code: WA}
+    families:
+      family: {members: [a, b, child]}
+    marital_units:
+      pair: {members: [a, b]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: [a, b, child], filing_status: JOINT}
+  output:
+    medicaid_family_medically_needy_income: {2026-10: [4750, 4750, 4750]}
+
+- name: A Pennsylvania resident teen does not receive a nonresident claimant's income
+  period: 2026
+  input:
+    people:
+      claimant: {age: 42, is_tax_unit_head: true, employment_income_before_lsr: 72000}
+      teen:
+        age: 17
+        is_tax_unit_dependent: true
+        medicaid_tax_dependent_exception_non_custodial_parent: true
+        medicaid_claiming_tax_unit_id: 11
+        ssi_gross_unearned_income: 6000
+        medicaid_family_medically_needy_budget_size: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1,
+          2026-06: 1}
+        medicaid_family_medically_needy_expenses: {2026-02: 450}
+      guardian: {age: 63, is_tax_unit_head: true}
+    tax_units:
+      one:
+        members: [claimant, teen]
+        tax_unit_id: 11
+      two:
+        members: [guardian]
+        tax_unit_id: 22
+    households:
+      one:
+        members: [claimant]
+        state_code: PA
+      two:
+        members: [teen, guardian]
+        state_code: PA
+    families:
+      one:
+        members: [claimant]
+      two:
+        members: [teen, guardian]
+    spm_units:
+      one:
+        members: [claimant]
+      two:
+        members: [teen, guardian]
+    marital_units:
+      one:
+        members: [claimant]
+      two:
+        members: [teen]
+      three:
+        members: [guardian]
+  output:
+    people:
+      teen:
+        medicaid_family_medically_needy_income: {2026-01: 500}
+        medicaid_family_medically_needy_coverage_months: 5
+
+- name: A Pennsylvania 20-year-old receives no financial contribution from a co-resident parent
+  period: 2026
+  input:
+    people:
+      parent: {age: 43, is_tax_unit_head: true, person_id: 1, employment_income_before_lsr: 72000}
+      applicant:
+        age: 20
+        person_id: 2
+        parent_1_id: 1
+        is_tax_unit_head: true
+        ssi_gross_unearned_income: 6000
+        medicaid_family_medically_needy_budget_size: {2026-01: 1, 2026-02: 1, 2026-03: 1, 2026-04: 1, 2026-05: 1,
+          2026-06: 1}
+        medicaid_family_medically_needy_expenses: {2026-02: 450}
+    tax_units:
+      one:
+        members: [parent]
+      two:
+        members: [applicant]
+    households:
+      home:
+        members: [parent, applicant]
+        state_code: PA
+    families:
+      family:
+        members: [parent, applicant]
+    marital_units:
+      one:
+        members: [parent]
+      two:
+        members: [applicant]
+  output:
+    people:
+      applicant:
+        medicaid_family_medically_needy_income: {2026-01: 500}
+        medicaid_family_medically_needy_coverage_months: 5
+
+- name: A pregnant TennCare applicant counts a co-resident spouse filing separately when determining the April spenddown.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 30
+        person_id: 101
+        is_tax_unit_head: true
+        is_pregnant: true
+        current_pregnancies: 1
+        medicaid_family_medically_needy_expenses: {2026-04: 10_000}
+      spouse:
+        age: 32
+        person_id: 102
+        is_tax_unit_head: true
+        employment_income_before_lsr: 120_000
+      child:
+        age: 8
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        is_tax_unit_dependent: true
+    households:
+      home: {members: [applicant, spouse, child], state_code: TN}
+    families:
+      family: {members: [applicant, spouse, child]}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      minor: {members: [child]}
+    tax_units:
+      first: {members: [applicant, child], filing_status: SEPARATE, tax_unit_is_filer: true}
+      second: {members: [spouse], filing_status: SEPARATE, tax_unit_is_filer: true}
+  output:
+    people:
+      applicant:
+        medicaid_household_size: 4
+        medicaid_household_income: 120_000
+        medicaid_family_medically_needy_income: {2026-04: 9_910}
+        medicaid_family_medically_needy_income_limit: {2026-04: 325}
+        medicaid_family_medically_needy_coverage_months: 9
+    medicaid_category: [MEDICALLY_NEEDY, NONE, NONE]
+
+- name: Tennessee excludes spousal income equal to the one-person standard when setting the pregnancy spenddown.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 30
+        person_id: 101
+        is_tax_unit_head: true
+        is_pregnant: true
+        current_pregnancies: 1
+        medicaid_family_medically_needy_expenses: {2026-04: 9600}
+        employment_income_before_lsr: 120000
+      spouse: {age: 32, person_id: 102, is_tax_unit_head: true, employment_income_before_lsr: 3972}
+      child: {age: 8, person_id: 103, parent_1_id: 101, parent_2_id: 102, is_tax_unit_dependent: true}
+    households:
+      home:
+        members: [applicant, spouse, child]
+        state_code: TN
+    families:
+      family:
+        members: [applicant, spouse, child]
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+      minor:
+        members: [child]
+    tax_units:
+      first:
+        members: [applicant, child]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+  output:
+    people:
+      applicant:
+        medicaid_household_size: 4
+        medicaid_household_income: 123972
+        medicaid_family_medically_needy_income: {2026-04: 9910}
+        medicaid_family_medically_needy_income_limit: {2026-04: 317}
+        medicaid_family_medically_needy_coverage_months: 9
+    medicaid_category: [MEDICALLY_NEEDY, NONE, NONE]
+
+- name: Tennessee adds full spousal income and one person to the standard one dollar above the threshold.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 30
+        person_id: 101
+        is_tax_unit_head: true
+        is_pregnant: true
+        current_pregnancies: 1
+        medicaid_family_medically_needy_expenses: {2026-04: 9600}
+        employment_income_before_lsr: 120000
+      spouse: {age: 32, person_id: 102, is_tax_unit_head: true, employment_income_before_lsr: 3984}
+      child: {age: 8, person_id: 103, parent_1_id: 101, parent_2_id: 102, is_tax_unit_dependent: true}
+    households:
+      home:
+        members: [applicant, spouse, child]
+        state_code: TN
+    families:
+      family:
+        members: [applicant, spouse, child]
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+      minor:
+        members: [child]
+    tax_units:
+      first:
+        members: [applicant, child]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+  output:
+    people:
+      applicant:
+        medicaid_household_size: 4
+        medicaid_household_income: 123984
+        medicaid_family_medically_needy_income: {2026-04: 10152}
+        medicaid_family_medically_needy_income_limit: {2026-04: 325}
+        medicaid_family_medically_needy_coverage_months: 0
+
+- name: Pennsylvania keeps the move month and separates the family budget in the next month of care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 32
+        is_pregnant: true
+        current_pregnancies: 1
+        ssi_gross_unearned_income: 66_000
+        ssi_countable_resources: 1_000
+        medicaid_family_medically_needy_budget_size: {2026-04: 4}
+      spouse:
+        age: 42
+        ssi_gross_unearned_income: 36_000
+        ssi_countable_resources: 4_000
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE, 2026-04: PERSONAL_CARE}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse], filing_status: JOINT}
+    households:
+      home: {members: [applicant, spouse], state_code: PA}
+  output:
+    people:
+      applicant:
+        # The unborn child stays in the budget. The reported April size takes priority.
+        medicaid_family_medically_needy_budget_size: {2026-02: 3, 2026-03: 2, 2026-04: 4}
+        medicaid_family_medically_needy_income: {2026-02: 8_500, 2026-03: 5_500}
+        medicaid_family_medically_needy_resources: {2026-02: 5_000, 2026-03: 1_000}
+        medicaid_family_medically_needy_income_limit: {2026-02: 466.67, 2026-03: 441.67, 2026-04: 566.67}
+
+- name: A Pennsylvania separate filer keeps her expected child when her spouse moves into personal care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 32, is_pregnant: true, current_pregnancies: 1, is_tax_unit_head: true}
+      spouse:
+        age: 42
+        is_tax_unit_head: true
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE}
+      other: {age: 39, is_tax_unit_head: true}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      single: {members: [other]}
+    families:
+      family: {members: [applicant, spouse]}
+      separate: {members: [other]}
+    tax_units:
+      first: {members: [applicant], filing_status: SEPARATE, tax_unit_is_filer: true, cohabitating_spouses: false}
+      second: {members: [spouse], filing_status: SEPARATE, tax_unit_is_filer: true, cohabitating_spouses: false}
+      third: {members: [other]}
+    households:
+      home: {members: [applicant, spouse, other], state_code: PA}
+  output:
+    people:
+      applicant:
+        medicaid_household_size: 2
+        medicaid_family_medically_needy_budget_size: {2026-02: 3, 2026-03: 2}
+        medicaid_family_medically_needy_income_limit: {2026-02: 466.67, 2026-03: 441.67}
+
+- name: Pennsylvania dependent spouses claimed on different returns already include each other in their household sizes.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 46, employment_income: 28_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      a: {age: 18, employment_income: 15_727, tax_unit_role_input: DEPENDENT}
+      b:
+        age: 18
+        employment_income: 11_113
+        taxable_interest_income: 451
+        tax_unit_role_input: DEPENDENT
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE}
+      parent_b: {age: 48, employment_income: 36_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+    tax_units:
+      return_a: {members: [parent_a, a]}
+      return_b: {members: [parent_b, b]}
+    marital_units:
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+      parent_b_alone: {members: [parent_b]}
+    families:
+      family: {members: [parent_a, a, b, parent_b]}
+    spm_units:
+      spm_unit: {members: [parent_a, a, b, parent_b]}
+    households:
+      household: {members: [parent_a, a, b, parent_b], state_code: PA}
+  output:
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_family_medically_needy_budget_size:
+      2026-02: [2, 3, 3, 2]
+      2026-03: [2, 2, 2, 2]

@@ -1,0 +1,58 @@
+description: Maryland uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Maryland family Medicaid spenddown
+  reference:
+  - title: Maryland COMAR 10.09.24 and schedules MA-1 and MA-1A
+    href: https://health.maryland.gov/mmcp/Medicaid%20Manual/Appendix%20schedules%202026%20Eff%201_1_2026%20updates.docx.pdf#page=3
+  - title: Maryland COMAR 10.09.24 and schedules MA-1 and MA-1A
+    href: https://health.maryland.gov/mmcp/Medicaid%20Manual/Section%20900-%20Determining%20Finanicial%20Eligib.%20For%20Non-Institutionalized%20Persons.pdf#page=13
+  - title: Maryland COMAR 10.09.24 and schedules MA-1 and MA-1A
+    href: https://regs.maryland.gov/us/md/exec/comar/10.09.24.07
+months:
+  description: Maryland uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Maryland family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+standard:
+  description: Maryland sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Maryland family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 350
+    - 392
+    - 434
+    - 475
+    - 521
+    - 573
+    - 645
+    - 709
+    - 766
+    - 826
+    - 886
+    - 946
+    - 1004
+    - 1063
+    - 1124
+    - 1184
+increment:
+  description: Maryland adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Maryland family Medicaid spenddown increment
+  values:
+    2026-01-01: 61
+resources:
+  description: Maryland sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Maryland family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2500
+    - 3000
+    - 100

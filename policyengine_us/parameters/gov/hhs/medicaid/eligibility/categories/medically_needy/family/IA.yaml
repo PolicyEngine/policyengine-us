@@ -1,0 +1,57 @@
+description: Iowa uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Iowa family Medicaid spenddown
+  reference:
+  - title: 'Iowa manual 8-J, effective date of assistance'
+    href: https://hhs.iowa.gov/media/4016/download#page=200
+  - title: 'Iowa 441 IAC 75.8, family-related medically needy #page 20,22-25'
+    href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=20
+months:
+  description: Iowa uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Iowa family Medicaid spenddown months
+  values:
+    2026-01-01: 2
+standard:
+  description: Iowa sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Iowa family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 483
+    - 483
+    - 566
+    - 666
+    - 733
+    - 816
+    - 891
+    - 975
+    - 1058
+    - 1158
+increment:
+  description: Iowa adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Iowa family Medicaid spenddown increment
+  values:
+    2026-01-01: 116
+resources:
+  description: Iowa sets these countable resource limits for one person and two people, followed by the amount per
+    additional person.
+  metadata:
+    unit: currency-USD
+    label: Iowa family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 10000
+    - 10000
+    - 0
+earned_rate:
+  description: Iowa disregards this share of remaining earnings.
+  metadata:
+    unit: /1
+    label: Iowa family Medicaid spenddown earned rate
+  values:
+    2026-01-01: 0.2

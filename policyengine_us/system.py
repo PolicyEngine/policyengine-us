@@ -1832,6 +1832,9 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 "tx_mbi_gross_earned_income",
                 "tx_mbi_gross_earned_income_entered",
             )
+            for field in ("income", "income_limit", "resources", "budget_size"):
+                name = f"medicaid_family_medically_needy_{field}"
+                _mark_explicit_sparse_inputs(name, f"{name}_entered")
             _mark_explicit_sparse_inputs(
                 "medicaid_household_income_monthly",
                 "medicaid_household_income_monthly_entered",

@@ -1,0 +1,104 @@
+description: Minnesota uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Minnesota family Medicaid spenddown
+  reference:
+  - title: Minnesota MA-FCA medical spenddown and Minn. Stat. 256B.056
+    href: https://hcopub.dhs.state.mn.us/epm/2_2_3_6.htm
+  - title: Minnesota MA-FCA medical spenddown and Minn. Stat. 256B.056
+    href: https://hcopub.dhs.state.mn.us/epm/2_2_2_1_2.htm
+  - title: Minnesota MA-FCA medical spenddown and Minn. Stat. 256B.056
+    href: https://www.revisor.mn.gov/statutes/cite/256B.056
+months:
+  description: Minnesota uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Minnesota family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+resources:
+  description: Minnesota sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Minnesota family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 10000
+    - 20000
+    - 0
+earned_exclusion:
+  description: Minnesota excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Minnesota family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 90
+elected_months:
+  description: Minnesota allows an applicant to elect this many budget months.
+  metadata:
+    unit: month
+    label: Minnesota family Medicaid spenddown elected months
+  values:
+    2026-01-01: 6
+poverty_rate:
+  description: Minnesota uses this share of the poverty guideline for the family standard or the child standard
+    where group limits differ.
+  metadata:
+    unit: /1
+    label: Minnesota family Medicaid spenddown poverty rate
+  values:
+    2026-01-01: 1.33
+guideline_month:
+  description: Minnesota uses updated poverty guidelines beginning in this calendar month.
+  metadata:
+    unit: month
+    label: Minnesota family Medicaid spenddown guideline month
+  values:
+    2026-01-01: 7
+pregnancy_exclusion:
+  description: Minnesota uses these work expense deductions during pregnancy and infancy.
+  metadata:
+    unit: currency-USD
+    label: Minnesota family Medicaid spenddown pregnancy exclusion
+  values:
+    2026-01-01:
+    - 136
+    - 140
+    - 145
+    - 149
+    - 156
+    - 161
+    - 165
+    - 170
+    - 177
+    - 181
+work_increment:
+  description: Minnesota increases the work deduction by this amount for each extra person.
+  metadata:
+    unit: currency-USD
+    label: Minnesota family Medicaid spenddown work increment
+  values:
+    2026-01-01: 5
+infant_limit:
+  description: Minnesota ends the infant work deduction at this age.
+  metadata:
+    unit: year
+    label: Minnesota family Medicaid spenddown infant limit
+  values:
+    2026-01-01: 2
+
+student_age:
+  description: Minnesota exempts student wages below this age, extending through the following year for students expected to graduate before age nineteen.
+  metadata:
+    unit: year
+    label: MN student age
+  values:
+    2026-01-01: 18
+
+student_hours:
+  description: Minnesota disregards student earnings when weekly hours are below this amount.
+  metadata:
+    unit: hour
+    label: MN student hours
+  values:
+    2026-01-01: 37.5

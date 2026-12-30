@@ -1,0 +1,83 @@
+description: New Hampshire uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: New Hampshire family Medicaid spenddown
+  reference:
+  - title: "New Hampshire SPA 25-0019, medically needy income levels and TANF extension for larger groups #page 7,9"
+    href: https://www.medicaid.gov/medicaid/spa/downloads/NH-25-0019.pdf#page=7
+  - title: New Hampshire SPA 25-0012, previous medically needy income levels
+    href: https://www.medicaid.gov/medicaid/spa/downloads/NH-25-0012.pdf#page=7
+  - title: New Hampshire RSA 167:77-g, TANF financial assistance by household size
+    href: https://gc.nh.gov/rsa/html/xii/167/167-77-g.htm
+  - title: New Hampshire He-W 858.04(b) and (c), protected income levels and July adjustments
+    href: https://gc.nh.gov/rules/adoptions/adoptions/Effective%20Adopted%20Rules%20as%20Filed%20-%20Awaiting%20Certification/14567%20%28NN%202026-35%29%20Protected%20Income%20Level%20He-W%20858.04%20eff%204-24-26.pdf#page=1
+  - title: New Hampshire He-W 878.01(g) through (k), one-month and six-month spenddown elections
+    href: https://www.gc.nh.gov/rules/state_agencies/he-w800.html
+  - title: Social Security Administration, 2026 cost-of-living adjustment
+    href: https://www.ssa.gov/news/en/press/releases/2025-10-24.html
+  - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
+    href: https://dhhs.nh.gov/mamar_htm/html/601_table_g_medically_needy_medical_assistance_net_income_limits_and_percentages_of_poverty_guidelines_mam_a.htm
+  - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
+    href: https://dhhs.nh.gov/mam_htm/html/601_table_a_income_limits_mam.htm
+  - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
+    href: https://dhhs.nh.gov/mam_htm/html/625_in_and_out_medical_assistance_mam.htm
+  - title: New Hampshire Medical Assistance Manual Tables G and A and In and Out coverage
+    href: https://medicaid.gov/medicaid/spa/downloads/NH-24-0006.pdf#page=26
+months:
+  description: New Hampshire uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: New Hampshire family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: New Hampshire sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: New Hampshire family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 939
+    - 1093
+    - 1246
+    - 1387
+    - 1528
+    - 1705
+    - 1845
+    - 2057
+    - 2175
+    - 2351
+    - 2551
+    - 2715
+    # Each listed July amount matches a 2.8 percent adjustment rounded up.
+    # He-W 858.04(c) specifies the adjustment but does not prescribe rounding.
+    2026-07-01:
+    - 966
+    - 1124
+    - 1281
+    - 1426
+    - 1571
+    - 1753
+    - 1897
+    - 2115
+    - 2236
+    - 2417
+    - 2623
+    - 2792
+resources:
+  description: New Hampshire sets these countable resource limits for one person and two people, followed by the
+    amount per additional person.
+  metadata:
+    unit: currency-USD
+    label: New Hampshire family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2500
+    - 4000
+    - 100
+elected_months:
+  description: New Hampshire allows an applicant to elect this many budget months.
+  metadata:
+    unit: month
+    label: New Hampshire family Medicaid spenddown elected months
+  values:
+    2026-01-01: 6

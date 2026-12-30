@@ -1,0 +1,57 @@
+description: Wisconsin uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Wisconsin family Medicaid spenddown
+  reference:
+  - title: Wisconsin BadgerCare Plus handbook Chapters 17 and 39
+    href: https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.1.htm
+  - title: Wisconsin BadgerCare Plus handbook Chapters 17 and 39
+    href: https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.2.htm
+  - title: Wisconsin BadgerCare Plus handbook Chapters 17 and 39
+    href: https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.3.htm
+  - title: Wisconsin BadgerCare Plus handbook Chapters 17 and 39
+    href: https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.4.htm
+  - title: Wisconsin BadgerCare Plus handbook Chapters 17 and 39
+    href: https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/39/39.3.htm
+months:
+  description: Wisconsin uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Wisconsin family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+poverty_rate:
+  description: Wisconsin uses this share of the poverty guideline for the family standard or the child standard
+    where group limits differ.
+  metadata:
+    unit: /1
+    label: Wisconsin family Medicaid spenddown poverty rate
+  values:
+    2026-01-01: 1.5
+guideline_month:
+  description: Wisconsin uses updated poverty guidelines beginning in this calendar month.
+  metadata:
+    unit: month
+    label: Wisconsin family Medicaid spenddown guideline month
+  values:
+    2026-01-01: 2
+entry_rate:
+  description: Wisconsin allows a deductible for families over this share of the poverty level.
+  metadata:
+    unit: /1
+    label: Wisconsin family Medicaid spenddown entry rate
+  values:
+    2026-01-01: 3.06
+insured_child_rate:
+  description: Wisconsin allows an employer-insured child denied solely for this reason to use the lower entry threshold.
+  metadata:
+    unit: /1
+    label: Wisconsin family Medicaid spenddown insured child rate
+  values:
+    2026-01-01: 1.56
+pregnancy_rate:
+  description: Wisconsin uses this poverty guideline share for pregnancy.
+  metadata:
+    unit: /1
+    label: Wisconsin family Medicaid spenddown pregnancy rate
+  values:
+    2026-01-01: 3

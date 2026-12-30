@@ -1,0 +1,61 @@
+description: Nebraska uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Nebraska family Medicaid spenddown
+  reference:
+  - title: Nebraska Title 477 and appendix 477-000-012
+    href: https://dhhs.ne.gov/Documents/477%20NAC%2025.pdf
+  - title: Nebraska Title 477 and appendix 477-000-012
+    href: https://dhhs.ne.gov/Documents/477-000-012.pdf#page=2
+  - title: Nebraska Title 477 and appendix 477-000-012
+    href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-22-SS-005
+  - title: Nebraska Title 477 and appendix 477-000-012
+    href: https://www.law.cornell.edu/regulations/nebraska/477-Neb-Admin-Code-ch-24-SS-005
+months:
+  description: Nebraska uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Nebraska family Medicaid spenddown months
+  values:
+    2026-01-01: 1
+standard:
+  description: Nebraska sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Nebraska family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 392
+    - 392
+    - 492
+    - 584
+    - 675
+    - 775
+    - 867
+    - 967
+    - 1059
+    - 1150
+increment:
+  description: Nebraska adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Nebraska family Medicaid spenddown increment
+  values:
+    2026-01-01: 91
+resources:
+  description: Nebraska sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Nebraska family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 4000
+    - 6000
+    - 25
+earned_exclusion:
+  description: Nebraska excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Nebraska family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 100

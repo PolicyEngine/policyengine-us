@@ -1,0 +1,59 @@
+description: Rhode Island uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Rhode Island family Medicaid spenddown
+  reference:
+  - title: Rhode Island 210-RICR-40-05 and RI-26-0001
+    href: https://rules.sos.ri.gov/Regulations/part/210-40-05-2
+  - title: Rhode Island 210-RICR-40-05 and RI-26-0001
+    href: https://rules.sos.ri.gov/Regulations/part/210-40-05-1
+  - title: Rhode Island 210-RICR-40-05 and RI-26-0001
+    href: https://www.medicaid.gov/medicaid/spa/downloads/RI-26-0001.pdf#page=7
+  - title: Rhode Island 210-RICR-40-05 and RI-26-0001
+    href: https://eohhs.ri.gov/sites/g/files/xkgbur226/files/2026-07/MACPro%20Income%20and%20Resource%20Standards.pdf#page=12
+months:
+  description: Rhode Island uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Rhode Island family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+resources:
+  description: Rhode Island sets these countable resource limits for one person and two people, followed by the
+    amount per additional person.
+  metadata:
+    unit: currency-USD
+    label: Rhode Island family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 4000
+    - 6000
+    - 100
+poverty_rate:
+  description: Rhode Island uses this share of the poverty guideline for the family standard or the child standard
+    where group limits differ.
+  metadata:
+    unit: /1
+    label: Rhode Island family Medicaid spenddown poverty rate
+  values:
+    2026-01-01: 2.66
+guideline_month:
+  description: Rhode Island uses updated poverty guidelines beginning in this calendar month.
+  metadata:
+    unit: month
+    label: Rhode Island family Medicaid spenddown guideline month
+  values:
+    2026-01-01: 1
+parent_rate:
+  description: Rhode Island uses this poverty guideline share for caretakers.
+  metadata:
+    unit: /1
+    label: Rhode Island family Medicaid spenddown parent rate
+  values:
+    2026-01-01: 1.38
+pregnancy_rate:
+  description: Rhode Island uses this poverty guideline share for pregnancy.
+  metadata:
+    unit: /1
+    label: Rhode Island family Medicaid spenddown pregnancy rate
+  values:
+    2026-01-01: 2.58

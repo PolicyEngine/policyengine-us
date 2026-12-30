@@ -1,0 +1,41 @@
+description: Maine uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Maine family Medicaid spenddown
+  reference:
+  - title: Maine MaineCare manual Part 10 and Chart 5
+    href: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-App.-2025-101%20NSC_0.docx
+  - title: Maine MaineCare manual Part 10 and Chart 5
+    href: https://www.maine.gov/sos/sites/maine.gov.sos/files/inline-files/144c332-2026-208-AMD.docx
+  - title: Maine MaineCare manual Part 10 and Chart 5
+    href: https://www.medicaid.gov/medicaid/spa/downloads/ME-24-0029.pdf#page=9
+months:
+  description: Maine uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Maine family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+standard:
+  description: Maine sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Maine family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 315
+    - 341
+    - 458
+    - 575
+    - 691
+    - 808
+    - 925
+    - 1033
+    - 1150
+    - 1266
+increment:
+  description: Maine adds this amount for each person above the listed sizes.
+  metadata:
+    unit: currency-USD
+    label: Maine family Medicaid spenddown increment
+  values:
+    2026-01-01: 116

@@ -6,11 +6,10 @@ can include a child without making the child's income mandatory.
 
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
-    medicaid_parent_indices,
     medicaid_step_parent_index,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
-    household_spouse_rule,
+    household_spouse_indices,
 )
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.household.demographic.person._parent_links import (
@@ -45,12 +44,7 @@ def family_budget(person, period, parameters):
     child = age < medicaid.categories.medically_needy.categories.child.age_limit.NY
     pregnant = person("is_pregnant", year)
     first, second = co_resident_parent_indices(person, year)
-    is_spouse = household_spouse_rule(
-        person, year, *medicaid_parent_indices(person, year)
-    )
-    spouse = np.full(person.count, -1, dtype=int)
-    for member in household_member_indices(person):
-        spouse = where((member >= 0) & is_spouse(member), member, spouse)
+    spouse = household_spouse_indices(person, year)
     certified = (
         person("is_blind", year)
         | person("meets_ssi_disability_criteria", year)

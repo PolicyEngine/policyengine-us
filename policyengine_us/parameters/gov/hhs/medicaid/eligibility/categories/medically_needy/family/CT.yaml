@@ -1,0 +1,61 @@
+description: Connecticut uses these financial rules for family medically needy Medicaid.
+metadata:
+  label: Connecticut family Medicaid spenddown
+  reference:
+  - title: Connecticut DSS program standards and Uniform Policy Manual
+    href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-030126.pdf
+  - title: Connecticut DSS program standards and Uniform Policy Manual
+    href: https://portal.ct.gov/dss/lists/uniform-policy-manual?page=39
+  - title: Connecticut DSS program standards and Uniform Policy Manual
+    href: https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/DSS-RFPs/HBPO/Spend-DownExpenseSupportPPGuideV1-0.pdf#page=5
+  - title: Connecticut DSS program standards and Uniform Policy Manual
+    href: https://portal.ct.gov/dss/-/media/departments-and-agencies/dss/fact-sheets-and-issue-briefs/fact-sheets/dss-program-standards-chart-effective-010126.pdf#page=1
+months:
+  description: Connecticut uses this number of months for a standard family spenddown budget.
+  metadata:
+    unit: month
+    label: Connecticut family Medicaid spenddown months
+  values:
+    2026-01-01: 6
+standard:
+  description: Connecticut sets these monthly standards in ascending order of family size.
+  metadata:
+    unit: currency-USD
+    label: Connecticut family Medicaid spenddown standard
+  values:
+    2026-01-01:
+    - 835
+    - 1128
+    - 1420
+    - 1713
+    - 2004
+    - 2296
+    - 2591
+    - 2883
+    2026-03-01:
+    - 851
+    - 1153
+    - 1455
+    - 1757
+    - 2061
+    - 2362
+    - 2664
+    - 2967
+resources:
+  description: Connecticut sets these countable resource limits for one person and two people, followed by the amount
+    per additional person.
+  metadata:
+    unit: currency-USD
+    label: Connecticut family Medicaid spenddown resources
+  values:
+    2026-01-01:
+    - 2000
+    - 3000
+    - 100
+earned_exclusion:
+  description: Connecticut excludes up to this amount of monthly earnings per worker.
+  metadata:
+    unit: currency-USD
+    label: Connecticut family Medicaid spenddown earned exclusion
+  values:
+    2026-01-01: 90
