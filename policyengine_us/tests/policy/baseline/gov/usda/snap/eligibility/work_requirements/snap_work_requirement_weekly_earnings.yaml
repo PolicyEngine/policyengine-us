@@ -188,7 +188,7 @@
   output:
     snap_work_requirement_weekly_earnings: 230.77
 
-- name: Case 19, an open farm loss holds back the profit in an early year too.
+- name: Case 19, a farm loss doesn't lower another member's earnings in an early year.
   period: 2009
   absolute_error_margin: 0.01
   input:
@@ -203,4 +203,90 @@
       spm_unit:
         members: [person1, person2]
   output:
-    snap_work_requirement_weekly_earnings: [0, 0]
+    # 12,000 / 52 = 230.77
+    snap_work_requirement_weekly_earnings: [230.77, 0]
+
+- name: Case 20, earnings at the threshold exactly beside a partner's farm loss.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 11_310
+      partner:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -1_200
+    spm_units:
+      home:
+        members: [farmer, partner]
+  output:
+    # 11,310 / 52 = 217.50. The partner earns nothing and works 10 hours.
+    is_snap_work_registration_exempt_employed: [true, false]
+
+- name: Case 21, earnings one cent below the threshold beside a partner's farm loss.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      farmer:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: 11_309.99
+      partner:
+        age: 38
+        weekly_hours_worked_before_lsr: 10
+        farm_operations_income: -1_200
+    spm_units:
+      home:
+        members: [farmer, partner]
+  output:
+    # 11,309.99 / 52 = 217.4998
+    is_snap_work_registration_exempt_employed: [false, false]
+
+- name: Case 22, a farm couple beside another household before SNAP's pupil rule starts.
+  period: 1995
+  absolute_error_margin: 0.01
+  input:
+    people:
+      farmer:
+        age: 45
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        farm_operations_income: -1_200
+      worker:
+        age: 40
+        employment_income_before_lsr: 5_200
+    spm_units:
+      home:
+        members: [farmer, partner]
+      other_home:
+        members: [worker]
+  output:
+    # 12,000 / 52 = 230.77 and 5,200 / 52 = 100
+    snap_work_requirement_weekly_earnings: [230.77, 0, 100]
+
+- name: Case 23, the households of case 22 in the other order.
+  period: 1995
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 40
+        employment_income_before_lsr: 5_200
+      farmer:
+        age: 45
+        farm_operations_income: 12_000
+      partner:
+        age: 44
+        farm_operations_income: -1_200
+    spm_units:
+      other_home:
+        members: [worker]
+      home:
+        members: [farmer, partner]
+  output:
+    snap_work_requirement_weekly_earnings: [100, 230.77, 0]
