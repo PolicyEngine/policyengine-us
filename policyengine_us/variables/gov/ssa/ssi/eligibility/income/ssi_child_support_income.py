@@ -6,7 +6,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 )
 
 
-def allocate_support(person, period, support, eligible_holder=None):
+def allocate_support(
+    person, period, support, eligible_holder=None, mixed=None, in_group=None
+):
     """Move each validated annual share of a holder's receipts, including monthly components."""
     year = period.this_year
     requested = person("child_support_for_beneficiary", year).astype(np.float64)
@@ -47,6 +49,10 @@ def allocate_support(person, period, support, eligible_holder=None):
     if eligible_holder is not None:
         valid &= eligible_holder
         amount *= person("is_child", year)
+    if mixed is not None:
+        # Annual shares do not identify which type of support each child gets.
+        grouped = np.bincount(holder, weights=amount * in_group, minlength=person.count)
+        valid &= ~mixed | (np.round(grouped, 2) == np.round(receipts, 2))
     fraction = np.divide(
         amount, receipts[holder], out=np.zeros_like(amount), where=valid[holder]
     )

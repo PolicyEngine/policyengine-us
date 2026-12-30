@@ -33,22 +33,26 @@ class mi_fip_countable_unearned_income(Variable):
         p = parameters(period).gov.states.mi.mdhhs.fip.income
         person = spm_unit.members
         in_group = person("mi_fip_is_in_financial_group", period)
-        gross = _gross_unearned_income(spm_unit, period, parameters)
         support = max_(person("mi_fip_child_support", period), 0)
         direct = np.clip(person("mi_fip_direct_child_support", period), 0, support)
         voluntary = np.clip(
             person("mi_fip_voluntary_child_support", period), 0, support - direct
         )
-        direct = (
-            allocate_support(
-                person, period, direct, _excluded_for_ssi(person, period, in_group)
+        # Move mixed support only when all receipts are for children in the
+        # financial group. Use the same decision for the total and both parts.
+        mixed = (
+            np.count_nonzero(
+                [direct > 0, voluntary > 0, support - direct - voluntary > 0], axis=0
             )
-            * in_group
+            > 1
+        )
+        gross = _gross_unearned_income(spm_unit, period, parameters, mixed)
+        holder = _excluded_for_ssi(person, period, in_group)
+        direct = (
+            allocate_support(person, period, direct, holder, mixed, in_group) * in_group
         )
         voluntary = (
-            allocate_support(
-                person, period, voluntary, _excluded_for_ssi(person, period, in_group)
-            )
+            allocate_support(person, period, voluntary, holder, mixed, in_group)
             * in_group
         )
         # Lines C8 and D8, then one voluntary support disregard for the group
@@ -64,7 +68,7 @@ def _excluded_for_ssi(person, period, in_group):
     return ~in_group & ((person("ssi", period) > 0) | person("receives_ssi", period))
 
 
-def _gross_unearned_income(spm_unit, period, parameters):
+def _gross_unearned_income(spm_unit, period, parameters, mixed=None):
     p = parameters(period).gov.states.mi.mdhhs.fip.income
     person = spm_unit.members
 
@@ -95,7 +99,12 @@ def _gross_unearned_income(spm_unit, period, parameters):
     gross = (
         where(is_calculated, sources(kept, at_least_zero), baseline)
         + allocate_support(
-            person, period, support, _excluded_for_ssi(person, period, in_group)
+            person,
+            period,
+            support,
+            _excluded_for_ssi(person, period, in_group),
+            mixed,
+            in_group,
         )
         + sources(p.additional_unearned_sources, at_least_zero)
     )

@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ssi_child_support_
 )
 
 
-def _unearned_income(spm_unit, period, counted_support):
+def _unearned_income(spm_unit, period, counted_support, mixed=None):
     person = spm_unit.members
     gross = person("nd_tanf_gross_unearned_income", period)
     support = person("nd_tanf_child_support_received", period)
@@ -16,8 +16,19 @@ def _unearned_income(spm_unit, period, counted_support):
         | person("nd_tanf_is_stepparent", period)
         | person("nd_tanf_is_outside_household", period)
     )
-    own_income = where(outside, 0, gross - support + counted_support)
     failed = person("nd_tanf_family_resources_ineligible", period)
+    if mixed is not None:
+        # Move partly excluded support only if all receipts belong to children
+        # whose income counts in this grant.
+        counted_support = allocate_support(
+            person,
+            period,
+            counted_support,
+            person("nd_tanf_receives_ssi", period),
+            mixed,
+            ~outside & ~failed,
+        )
+    own_income = where(outside, 0, gross - support + counted_support)
     income = own_income + person("nd_tanf_stepparent_income", period)
     return spm_unit.sum(where(failed, 0, income))
 
@@ -47,7 +58,5 @@ class nd_tanf_countable_unearned_income(Variable):
         support = max_(person("nd_tanf_child_support_received", period), 0)
         excluded = max_(person("nd_tanf_excluded_child_support", period), 0)
         counted = max_(support - excluded, 0)
-        ssi = person("nd_tanf_receives_ssi", period)
-        return _unearned_income(
-            spm_unit, period, allocate_support(person, period, counted, ssi)
-        )
+        mixed = (excluded > 0) & (excluded < support)
+        return _unearned_income(spm_unit, period, counted, mixed)
