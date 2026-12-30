@@ -118,3 +118,77 @@
         is_in_secondary_school: true
   output:
     is_eitc_qualifying_child: [false, true]
+
+- name: A dependency release leaves the EITC with the custodial parent
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    people:
+      custodial: {age: 30, employment_income: 10000}
+      released:
+        age: 10
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: true
+      noncustodial: {age: 30, employment_income: 10000}
+      away:
+        age: 10
+        is_tax_unit_dependent: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      other: {age: 30, employment_income: 10000}
+      unclaimed: {age: 10, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [custodial, released]}
+      second: {members: [noncustodial, away]}
+      third: {members: [other, unclaimed]}
+  output:
+    # Continuous credit: 34% x $10,000 (IRS table $3,409).
+    # Without a child: $538 - 7.65% x ($10,000 - $8,790).
+    eitc_child_count: [1, 0, 0]
+    eitc: [3400, 445.44, 445.44]
+
+- name: Release preserves the relationship, residence, age and disability tests
+  period: 2021
+  input:
+    people:
+      head: {age: 55}
+      cousin: {age: 10, is_tax_unit_dependent: false, is_related_to_head_or_spouse: false, eitc_dependency_claim_released: true}
+      half:
+        age: 10
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: true
+        # Exactly half the year does not exceed half.
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+      adult: {age: 25, is_tax_unit_dependent: false, is_tax_unit_spouse: false, eitc_dependency_claim_released: true}
+      disabled:
+        age: 26
+        is_tax_unit_dependent: false
+        is_tax_unit_spouse: false
+        is_permanently_and_totally_disabled: true
+        eitc_dependency_claim_released: true
+    tax_units:
+      unit: {members: [head, cousin, half, adult, disabled]}
+  output:
+    # Only permanent and total disability waives the age limit.
+    is_eitc_qualifying_child: [false, false, false, false, true]
+
+- name: A separated spouse can meet the child test even without accepted child ID
+  period: 2021
+  input:
+    people:
+      head: {age: 35}
+      child:
+        age: 10
+        is_tax_unit_dependent: false
+        eitc_dependency_claim_released: true
+        eitc_identification_accepted: false
+    tax_units:
+      unit:
+        members: [head, child]
+        filing_status: SEPARATE
+        eitc_spouses_lived_apart_last_six_months: true
+  output:
+    # One resident qualifying child for IRC 32(d), zero with accepted ID.
+    is_eitc_qualifying_child: [false, true]
+    eitc_marital_eligible: true
+    eitc_child_count: 0
