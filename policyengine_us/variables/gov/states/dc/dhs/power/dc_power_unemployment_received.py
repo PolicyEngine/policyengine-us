@@ -10,6 +10,5 @@ class dc_power_unemployment_received(Variable):
     defined_for = StateCode.DC
 
     def formula(person, period, parameters):
-        report = person("dc_power_receives_unemployment_compensation", period)
-        estimated = person("total_unemployment_compensation", period) > 0
-        return where(report == 0, estimated, report == 1)
+        # A twelfth of the year's pay counts in every month, as in TANF.
+        return person("total_unemployment_compensation", period) > 0

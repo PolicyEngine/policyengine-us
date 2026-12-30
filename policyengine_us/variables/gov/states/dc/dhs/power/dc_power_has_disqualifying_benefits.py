@@ -23,8 +23,7 @@ class dc_power_has_disqualifying_benefits(Variable):
         sources = parameters(year).gov.states.dc.dhs.power.disqualifying_benefits
         return add(spm_unit, year, sources) != 0
 
-    # Apply the rule in the month that contains its April 20, 1999 effective date.
-    def formula_1999_04_01(spm_unit, period, parameters):
+    def formula_2016_10_01(spm_unit, period, parameters):
         receives_tanf = spm_unit("receives_tanf", period) | (
             (spm_unit("dc_tanf", period) > 0)
             & spm_unit("takes_up_tanf_if_eligible", period)

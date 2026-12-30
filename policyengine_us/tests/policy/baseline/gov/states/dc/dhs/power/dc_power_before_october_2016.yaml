@@ -1,0 +1,35 @@
+- name: A spouse with unemployment pay leaves the POWER unit from October 2016
+  # In September any unemployment pay in the home still stops POWER: $0 and $0.
+  # In October the spouse's $600 / 12 = $50 is below the $450 allowance and two people
+  # have a payment of $398. The child's $5,040 / 12 = $420 is above it: $0.
+  # $3,600 / 12 = $300 leaves $398 - $300 = $98.
+  # Without unemployment pay the unit has three people in both months:
+  # $508 - $300 = $208.
+  period: 2016-09
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent0: {age: {2016: 32}, is_parent: {2016: true}, is_incapable_of_self_care: {2016: true}, ssi: {2016: 0}}
+      spouse0: {age: {2016: 30}, is_parent: {2016: true}, is_tax_unit_spouse: {2016: true}, unemployment_compensation: {2016: 600}, ssi: {2016: 0}}
+      child0: {age: {2016: 8}, is_tax_unit_dependent: {2016: true}, pension_income: {2016: 5_040}, ssi: {2016: 0}}
+      parent1: {age: {2016: 32}, is_parent: {2016: true}, is_incapable_of_self_care: {2016: true}, ssi: {2016: 0}}
+      spouse1: {age: {2016: 30}, is_parent: {2016: true}, is_tax_unit_spouse: {2016: true}, unemployment_compensation: {2016: 600}, ssi: {2016: 0}}
+      child1: {age: {2016: 8}, is_tax_unit_dependent: {2016: true}, pension_income: {2016: 3_600}, ssi: {2016: 0}}
+      parent2: {age: {2016: 32}, is_parent: {2016: true}, is_incapable_of_self_care: {2016: true}, ssi: {2016: 0}}
+      spouse2: {age: {2016: 30}, is_parent: {2016: true}, is_tax_unit_spouse: {2016: true}, unemployment_compensation: {2016: 0}, ssi: {2016: 0}}
+      child2: {age: {2016: 8}, is_tax_unit_dependent: {2016: true}, pension_income: {2016: 3_600}, ssi: {2016: 0}}
+    spm_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+    tax_units:
+      family0: {members: [parent0, spouse0, child0]}
+      family1: {members: [parent1, spouse1, child1]}
+      family2: {members: [parent2, spouse2, child2]}
+    households:
+      family0: {members: [parent0, spouse0, child0], state_code: {2016: DC}}
+      family1: {members: [parent1, spouse1, child1], state_code: {2016: DC}}
+      family2: {members: [parent2, spouse2, child2], state_code: {2016: DC}}
+  output:
+    dc_power_assistance_unit_size: {2016-09: [3, 3, 3], 2016-10: [2, 2, 3]}
+    dc_power: {2016-09: [0, 0, 208], 2016-10: [0, 98, 208]}

@@ -61,9 +61,8 @@
   output:
     dc_tanf_countable_income: [0, 0, 0.01]
 
-- name: Deeming uses the standard of assistance before and after October 2016
-  # $5,412 / 12 - $450 = $1 for the parent in each month. § 4-205.52(c) sets the
-  # $450 from February 1998, before the payment table of October 2016.
+- name: A known parent's pension counts from October 2016
+  # $5,412 / 12 - $450 = $1 from October. September stays at $0.
   period: 2016
   input:
     people:
@@ -76,7 +75,8 @@
     households:
       unit: {members: [parent, child], state_code: DC}
   output:
-    dc_tanf_deemed_parent_income: {2016-09: [1, 0], 2016-10: [1, 0], 2016-11: [1, 0]}
+    dc_tanf_deemed_parent_income: {2016-09: [0, 0], 2016-10: [1, 0], 2016-11: [1, 0]}
+    dc_tanf_countable_income: {2016-09: 0, 2016-10: 1, 2016-11: 1}
 
 - name: An excluded sibling's earnings do not offset another unit's income
   # Each sibling earns $3,120 / 12 - $160 = $100 after the applicant deduction.
@@ -101,30 +101,6 @@
     dc_tanf_countable_earned_income: [0, 100]
     dc_tanf_countable_income: [0, 100]
 
-- name: One person's report of no unemployment pay does not remove another family's unemployment income
-  # Both parents work the 30 weekly hours that a child of 8 requires.
-  # The first has no report: $1,200 / 12 = $100 a month and $629 - $100 = $529.
-  # The second reports 2 (not received) and gets $629 - $0 = $629.
-  period: 2026-04
-  input:
-    people:
-      parent: {age: {2026: 30}, is_parent: {2026: true}, unemployment_compensation: {2026: 1200}, weekly_hours_worked: {2026: 30}}
-      child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
-      reporting_parent: {age: {2026: 30}, is_parent: {2026: true}, weekly_hours_worked: {2026: 30}, dc_power_receives_unemployment_compensation: 2}
-      reporting_child: {age: {2026: 8}, is_tax_unit_dependent: {2026: true}}
-    spm_units:
-      unit: {members: [parent, child], is_tanf_enrolled: false}
-      reporting_unit: {members: [reporting_parent, reporting_child], is_tanf_enrolled: false}
-    tax_units:
-      unit: {members: [parent, child]}
-      reporting_unit: {members: [reporting_parent, reporting_child]}
-    households:
-      unit: {members: [parent, child], state_code: {2026: DC}}
-      reporting_unit: {members: [reporting_parent, reporting_child], state_code: {2026: DC}}
-  output:
-    dc_tanf_countable_income: [100, 0]
-    dc_tanf: [529, 629]
-
 - name: An excluded SSI parent's earnings are deemed after $90 and an allowance that includes an excluded SSI child
   # Earnings are $9,600 / 12 = $800 a month, less $90 = $710.
   # The parent and the sibling, both outside the paid unit, get the
@@ -147,3 +123,22 @@
     dc_tanf_deemed_parent_income: [81, 0, 0]
     dc_tanf_countable_income: 81
     dc_tanf: 423
+
+- name: A twelfth of the year's unemployment pay counts in every month of TANF
+  # A parent with an infant gets $600 a month from January to June.
+  # $3,600 / 12 = $300 and $629 - $300 = $329 a month, 12 x $329 = $3,948. Month by
+  # month it is also 6 x ($629 - $600) + 6 x $629 = $3,948.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 30, is_parent: true, unemployment_compensation: 3_600}
+      infant: {age: 0, is_tax_unit_dependent: true}
+    spm_units:
+      unit: {members: [parent, infant]}
+    tax_units:
+      unit: {members: [parent, infant]}
+    households:
+      unit: {members: [parent, infant], state_code: DC}
+  output:
+    dc_tanf: {2026-01: 329, 2026-10: 329, 2026: 3_948}

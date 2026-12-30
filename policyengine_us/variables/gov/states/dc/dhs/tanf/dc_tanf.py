@@ -13,6 +13,7 @@ class dc_tanf(Variable):
     def formula(spm_unit, period, parameters):
         standard_payment = spm_unit("dc_tanf_standard_payment", period)
         countable_income = spm_unit("dc_tanf_countable_income", period)
-        benefit = max_(standard_payment - countable_income, 0)
+        disregard = spm_unit("dc_tanf_applicant_disregard", period)
+        benefit = max_(standard_payment - (countable_income - disregard), 0)
         sanction_rate = spm_unit("dc_tanf_work_sanction_rate", period)
         return benefit * (1 - sanction_rate)

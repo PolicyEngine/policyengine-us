@@ -157,18 +157,6 @@
     dc_power_eligible: true
     dc_power: 629
 
-- name: Monthly unemployment receipt can override the annual estimate.
-  # $1,200 / 12 = $100 per month by default. An explicit receipt history
-  # records April as the sole disqualifying month.
-  period: 2026
-  input:
-    state_code: DC
-    dc_tanf: 0
-    unemployment_compensation: 1200
-    dc_power_receives_unemployment_compensation: {2026: 2, 2026-04: 1}
-  output:
-    dc_power_has_disqualifying_benefits: {2026-01: false, 2026-04: true, 2026-12: false}
-
 - name: Annual unemployment compensation estimates receipt in each month.
   # $1,200 / 12 = $100 in January and April when no monthly receipt is supplied.
   period: 2026
@@ -189,17 +177,17 @@
   output:
     dc_power_has_disqualifying_benefits: {2026-04: true, 2026-06: true, 2026-12: false, 2026: 2}
 
-- name: POWER uses monthly receipt starting in the month of enactment.
-  # The legacy year total is $100 from February. April itself has $0.
-  period: 1999
+- name: POWER uses monthly receipt from October 2016 and the year's receipt before.
+  # The year's TANF is $100, paid in February. The three months themselves have $0.
+  period: 2016
   input:
     state_code: DC
-    dc_tanf: {1999: 100, 1999-02: 100, 1999-04: 0, 1999-05: 0}
+    dc_tanf: {2016: 100, 2016-02: 100, 2016-09: 0, 2016-10: 0, 2016-11: 0}
     ssi: 0
     receives_ssi: false
     unemployment_compensation: 0
   output:
-    dc_power_has_disqualifying_benefits: {1999-03: true, 1999-04: false, 1999-05: false}
+    dc_power_has_disqualifying_benefits: {2016-09: true, 2016-10: false, 2016-11: false}
 
 - name: Known TANF nonreceipt in January overrides the potential grant
   # Both months have $504 potential TANF. Only April has a payment.

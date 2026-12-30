@@ -14,7 +14,7 @@ class dc_power_assistance_unit_size(Variable):
     def formula(spm_unit, period, parameters):
         return spm_unit("dc_tanf_assistance_unit_size", period)
 
-    def formula_1999_04_01(spm_unit, period, parameters):
+    def formula_2016_10_01(spm_unit, period, parameters):
         excluded = unemployment_exclusions(spm_unit.members, period)
         return spm_unit("dc_tanf_assistance_unit_size", period) - spm_unit.sum(excluded)
 

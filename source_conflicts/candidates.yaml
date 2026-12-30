@@ -4677,7 +4677,8 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/13248
     - https://github.com/PolicyEngine/policyengine-us/pull/13449
   state: ruled
-  note: The Code controls. The model counts income and savings of an excluded SSI parent of a paid child.
+  note: The Code controls. From October 2016 the model counts income and savings of an excluded SSI parent of a
+    paid child. Someone whom the child's parent ids name counts as a parent, also a stepparent.
     A tax claim alone cannot establish parenthood. Where relationships are unclear, the existing applicant
     hours and wage checks remain. If a possible nonparent relative's savings already count, the model
     keeps the unit's existing savings calculation. In 2026 the Code counts nothing for a parent with one child up to
