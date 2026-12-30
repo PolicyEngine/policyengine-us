@@ -21,8 +21,10 @@ class ct_tfa_income_eligible(Variable):
     defined_for = StateCode.CT
 
     def formula(spm_unit, period, parameters):
-        # CGS § 17b-112(d)(2). Look back a full year for documented
-        # closures, but retain the shorter window for estimated earnings.
+        # CGS § 17b-112(d)(2). Count up to six months from last year.
+        # If aid began then, any member's gross earnings entry counts,
+        # including a yearly total. Carry a closure from anywhere in last
+        # year only while every earner reports pay by month.
         streak = np.zeros(spm_unit.count, dtype=int)
         documented_streak = np.zeros_like(streak)
         terminated = np.zeros(spm_unit.count, dtype=bool)
@@ -80,16 +82,20 @@ class ct_tfa_income_eligible(Variable):
                 # A month above the limit uses up the whole disregard.
                 used_up = recipient.disregard_months + 1
                 over_limit = enrolled & (gross > limit)
+                known = True
                 if offset < january:
                     known = documented_earnings(spm_unit, month, parameters, earned)
                     documented_streak = where(high & known, documented_streak + 1, 0)
                     closed = (over_limit & known) | (documented_streak >= used_up)
-                    # A yearly total can include pay before enrollment.
-                    high &= (offset >= january - months) & (~began | known)
+                    by_month = entered(
+                        spm_unit.members, "tanf_gross_earned_income", month
+                    )
+                    reported = by_month is not False and spm_unit.any(by_month)
+                    high &= (offset >= january - months) & (~began | reported)
                 streak = where(high, streak + 1, 0)
                 streak = where(high & over_limit, max_(streak, used_up), streak)
                 if offset >= january:
                     closed = streak >= used_up
-                terminated = (terminated & ~qualifies) | closed
+                terminated = (terminated & ~qualifies & known) | closed
                 continuing &= ~terminated
         return where(enrolled, continuing, qualifies)

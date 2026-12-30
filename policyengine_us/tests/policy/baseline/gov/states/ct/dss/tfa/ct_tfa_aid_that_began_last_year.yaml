@@ -101,7 +101,7 @@
     # The six months of 2025 used up the disregard.
     ct_tfa: 0
 
-- name: Annual gross earnings do not date pay after a September start
+- name: Annual gross earnings count for four months after a September start
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -134,10 +134,11 @@
     households:
       a: {members: [a0, a1, a2], state_code: {2025: CT, 2026: CT}}
   output:
-    # Six months remain in 2026, 2 x $893 + 4 x $915.
-    ct_tfa: 5_446
+    # $30,000 / 12 = $2,500 exceeds $2,221. The yearly gross entry
+    # counts for September through December, leaving 2 x $893 in 2026.
+    ct_tfa: 1_786
 
-- name: Only the earning member can document each month after a September start
+- name: Any member's gross earnings entry counts after a September start
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -199,48 +200,10 @@
           2026-12: 2500
       c1: {age: 5, tanf_gross_earned_income: {2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0}}
       c2: {age: 5}
-      d0:
-        age: 35
-        employment_income_before_lsr: {2025: 30_000}
-        tanf_gross_earned_income:
-          2026-01: 2500
-          2026-02: 2500
-          2026-03: 2500
-          2026-04: 2500
-          2026-05: 2500
-          2026-06: 2500
-          2026-07: 2500
-          2026-08: 2500
-          2026-09: 2500
-          2026-10: 2500
-          2026-11: 2500
-          2026-12: 2500
-      d1: {age: 5, tanf_gross_earned_income: {2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0}}
-      d2: {age: 5}
-      e0:
-        age: 35
-        self_employment_income_before_lsr: {2025: 30_000}
-        tanf_gross_earned_income:
-          2026-01: 2500
-          2026-02: 2500
-          2026-03: 2500
-          2026-04: 2500
-          2026-05: 2500
-          2026-06: 2500
-          2026-07: 2500
-          2026-08: 2500
-          2026-09: 2500
-          2026-10: 2500
-          2026-11: 2500
-          2026-12: 2500
-      e1: {age: 5, tanf_gross_earned_income: {2025-09: 0, 2025-10: 0, 2025-11: 0, 2025-12: 0}}
-      e2: {age: 5}
     tax_units:
       a: {members: [a0, a1, a2]}
       b: {members: [b0, b1, b2]}
       c: {members: [c0, c1, c2]}
-      d: {members: [d0, d1, d2]}
-      e: {members: [e0, e1, e2]}
     spm_units:
       a:
         members: [a0, a1, a2]
@@ -254,25 +217,14 @@
         members: [c0, c1, c2]
         is_tanf_enrolled: {2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026: true}
         receives_housing_assistance: false
-      d:
-        members: [d0, d1, d2]
-        is_tanf_enrolled: {2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026: true}
-        receives_housing_assistance: false
-      e:
-        members: [e0, e1, e2]
-        is_tanf_enrolled: {2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026: true}
-        receives_housing_assistance: false
     households:
       a: {members: [a0, a1, a2], state_code: {2025: CT, 2026: CT}}
       b: {members: [b0, b1, b2], state_code: {2025: CT, 2026: CT}}
       c: {members: [c0, c1, c2], state_code: {2025: CT, 2026: CT}}
-      d: {members: [d0, d1, d2], state_code: {2025: CT, 2026: CT}}
-      e: {members: [e0, e1, e2], state_code: {2025: CT, 2026: CT}}
   output:
-    # Only b used four months in 2025, leaving 2 x $893. A child's zeros
-    # cannot date annual gross pay, wages or profit. The other families
-    # retain six months, 2 x $893 + 4 x $915.
-    ct_tfa: [5_446, 1_786, 5_446, 5_446, 5_446]
+    # Any member's entry counts, including a yearly gross total. All three
+    # have $2,500 > $2,221 for four months in 2025, leaving 2 x $893.
+    ct_tfa: [1_786, 1_786, 1_786]
 
 - name: December closures persist until the application income test passes
   period: 2026
@@ -396,3 +348,301 @@
     # for 2 x $893 + 10 x $915. For d, $1,312 - $90 equals $1,222,
     # so the first passing application is in March, leaving 10 x $915.
     ct_tfa: [0, 10_936, 0, 9_150]
+
+- name: Prior-year earnings from either parent count toward the six months
+  period: 2026
+  input:
+    people:
+      a0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 2650
+          2025-08: 2650
+          2025-09: 2650
+          2025-10: 2650
+          2025-11: 2650
+          2025-12: 2650
+          2026-01: 2650
+          2026-02: 2650
+          2026-03: 2650
+          2026-04: 2650
+          2026-05: 2650
+          2026-06: 2650
+          2026-07: 2650
+          2026-08: 2650
+          2026-09: 2650
+          2026-10: 2650
+          2026-11: 2650
+          2026-12: 2650
+      a1: {age: 33, employment_income_before_lsr: {2025: 600, 2026: 0}}
+      a2: {age: 4}
+      b0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-01: 0
+          2025-02: 0
+          2025-03: 0
+          2025-04: 0
+          2025-05: 0
+          2025-06: 0
+          2025-07: 5600
+          2025-08: 5600
+          2025-09: 5600
+          2025-10: 5600
+          2025-11: 5600
+          2025-12: 5600
+          2026-01: 2650
+          2026-02: 2650
+          2026-03: 2650
+          2026-04: 2650
+          2026-05: 2650
+          2026-06: 2650
+          2026-07: 2650
+          2026-08: 2650
+          2026-09: 2650
+          2026-10: 2650
+          2026-11: 2650
+          2026-12: 2650
+      b1: {age: 33, employment_income_before_lsr: {2025: 600, 2026: 0}}
+      b2: {age: 4}
+      c0:
+        age: 35
+        tanf_gross_earned_income:
+          2025-01: 1200
+          2025-02: 1200
+          2025-03: 1200
+          2025-04: 1200
+          2025-05: 1200
+          2025-06: 1200
+          2025-07: 1200
+          2025-08: 1200
+          2025-09: 1200
+          2025-10: 1200
+          2025-11: 1200
+          2025-12: 1200
+          2026-01: 1300
+          2026-02: 1300
+          2026-03: 1300
+          2026-04: 1300
+          2026-05: 1300
+          2026-06: 1300
+          2026-07: 1300
+          2026-08: 1300
+          2026-09: 1300
+          2026-10: 1300
+          2026-11: 1300
+          2026-12: 1300
+      c1:
+        age: 33
+        employment_income_before_lsr: {2025: 18_000}
+        tanf_gross_earned_income:
+          2025-01: 1500
+          2025-02: 1500
+          2025-03: 1500
+          2025-04: 1500
+          2025-05: 1500
+          2025-06: 1500
+          2025-07: 1500
+          2025-08: 1500
+          2025-09: 1500
+          2025-10: 1500
+          2025-12: 1500
+          2026-01: 1300
+          2026-02: 1300
+          2026-03: 1300
+          2026-04: 1300
+          2026-05: 1300
+          2026-06: 1300
+          2026-07: 1300
+          2026-08: 1300
+          2026-09: 1300
+          2026-10: 1300
+          2026-11: 1300
+          2026-12: 1300
+      c2: {age: 4}
+      d0:
+        age: 36
+        tanf_gross_earned_income:
+          2025: 31_440
+          2026-01: 2620
+          2026-02: 2620
+          2026-03: 2620
+          2026-04: 2620
+          2026-05: 2620
+          2026-06: 2620
+          2026-07: 2620
+          2026-08: 2620
+          2026-09: 2620
+          2026-10: 2620
+          2026-11: 2620
+          2026-12: 2620
+      d1: {age: 4}
+      d2: {age: 9}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+      c: {members: [c0, c1, c2]}
+      d: {members: [d0, d1, d2]}
+    spm_units:
+      a: {members: [a0, a1, a2], is_tanf_enrolled: &july {2025-07: true, 2025-08: true, 2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026: true}, receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], is_tanf_enrolled: *july, receives_housing_assistance: false}
+      c: {members: [c0, c1, c2], is_tanf_enrolled: {2025-09: true, 2025-10: true, 2025-11: true, 2025-12: true, 2026: true}, receives_housing_assistance: false}
+      d: {members: [d0, d1, d2], is_tanf_enrolled: *july, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: &ct {2025: CT, 2026: CT}}
+      b: {members: [b0, b1, b2], state_code: *ct}
+      c: {members: [c0, c1, c2], state_code: *ct}
+      d: {members: [d0, d1, d2], state_code: *ct}
+  output:
+    # a and d used six months ($31,440 / 12 = $2,620). b exceeded $5,109.
+    # c's November pay is $1,200 + ($18,000 - 11 x $1,500). Four high
+    # months leave January and February, 2 x $893.
+    ct_tfa: [0, 0, 1_786, 0]
+
+- name: Prior-year closures require earnings strictly above the limits
+  period: 2026
+  input:
+    people:
+      a0:
+        age: 36
+        employment_income_before_lsr: {2026: 22_200}  # $1,850/month
+        tanf_gross_earned_income:
+          {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0,
+           2025-06: 2650, 2025-07: 2650, 2025-08: 2650, 2025-09: 2650,
+           2025-10: 2650, 2025-11: 2650, 2025-12: 2650}
+      a1: {age: 4}
+      a2: {age: 9}
+      b0:
+        age: 36
+        tanf_gross_earned_income:
+          {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0,
+           2025-06: 2650, 2025-07: 2650, 2025-08: 2650, 2025-09: 2650,
+           2025-10: 2650, 2025-11: 2650, 2025-12: 2650,
+           2026-01: 1950, 2026-02: 1950, 2026-03: 1950, 2026-04: 1950,
+           2026-05: 1950, 2026-06: 1950, 2026-07: 900, 2026-08: 900,
+           2026-09: 900, 2026-10: 900, 2026-11: 900, 2026-12: 900}
+      b1: {age: 4}
+      b2: {age: 9}
+      c0:
+        age: 36
+        employment_income_before_lsr: &pay {2026: 23_400}  # $1,950/month
+        tanf_gross_earned_income:
+          {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0,
+           2025-06: 2220.99, 2025-07: 2220.99, 2025-08: 2220.99, 2025-09: 2220.99,
+           2025-10: 2220.99, 2025-11: 2220.99, 2025-12: 2220.99}
+      c1: {age: 4}
+      c2: {age: 9}
+      d0:
+        age: 36
+        employment_income_before_lsr: *pay
+        tanf_gross_earned_income:
+          {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0,
+           2025-06: 2221, 2025-07: 2221, 2025-08: 2221, 2025-09: 2221,
+           2025-10: 2221, 2025-11: 2221, 2025-12: 2221}
+      d1: {age: 4}
+      d2: {age: 9}
+      e0:
+        age: 36
+        employment_income_before_lsr: *pay
+        tanf_gross_earned_income:
+          {2025-01: 0, 2025-02: 0, 2025-03: 0, 2025-04: 0, 2025-05: 0,
+           2025-06: 2221.01, 2025-07: 2221.01, 2025-08: 2221.01, 2025-09: 2221.01,
+           2025-10: 2221.01, 2025-11: 2221.01, 2025-12: 2221.01}
+      e1: {age: 4}
+      e2: {age: 9}
+      f0: {age: 36, employment_income_before_lsr: *pay, tanf_gross_earned_income: {2025-12: 5108.99}}
+      f1: {age: 4}
+      f2: {age: 9}
+      g0: {age: 36, employment_income_before_lsr: *pay, tanf_gross_earned_income: {2025-12: 5109}}
+      g1: {age: 4}
+      g2: {age: 9}
+      h0: {age: 36, employment_income_before_lsr: *pay, tanf_gross_earned_income: {2025-12: 5109.01}}
+      h1: {age: 4}
+      h2: {age: 9}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+      c: {members: [c0, c1, c2]}
+      d: {members: [d0, d1, d2]}
+      e: {members: [e0, e1, e2]}
+      f: {members: [f0, f1, f2]}
+      g: {members: [g0, g1, g2]}
+      h: {members: [h0, h1, h2]}
+    spm_units:
+      a: {members: [a0, a1, a2], is_tanf_enrolled: &all {2025: true, 2026: true}, receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      c: {members: [c0, c1, c2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      d: {members: [d0, d1, d2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      e: {members: [e0, e1, e2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      f: {members: [f0, f1, f2], is_tanf_enrolled: &dec {2025-12: true, 2026: true}, receives_housing_assistance: false}
+      g: {members: [g0, g1, g2], is_tanf_enrolled: *dec, receives_housing_assistance: false}
+      h: {members: [h0, h1, h2], is_tanf_enrolled: *dec, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: *ct}
+      b: {members: [b0, b1, b2], state_code: *ct}
+      c: {members: [c0, c1, c2], state_code: *ct}
+      d: {members: [d0, d1, d2], state_code: *ct}
+      e: {members: [e0, e1, e2], state_code: *ct}
+      f: {members: [f0, f1, f2], state_code: *ct}
+      g: {members: [g0, g1, g2], state_code: *ct}
+      h: {members: [h0, h1, h2], state_code: *ct}
+  output:
+    # Seven months above $2,221 or one above $5,109 close the claim.
+    # $1,850 - $90 and $1,950 - $90 exceed both need standards. Only b
+    # reopens ($900 - $90 < $1,253), for 6 x $915. Open all year pays
+    # 2 x $893 + 10 x $915.
+    ct_tfa: [0, 5_490, 10_936, 10_936, 0, 10_936, 10_936, 0]
+
+- name: Prior-year closures lapse with undated pay or a passing application
+  period: 2026
+  input:
+    people:
+      a0:
+        age: 35
+        employment_income_before_lsr: &wages {2025: 30_000, 2026: 22_800}
+        tanf_gross_earned_income:
+          {2025-01: 2650, 2025-02: 2650, 2025-03: 2650, 2025-04: 2650,
+           2025-05: 2650, 2025-06: 2650, 2025-07: 2650}
+      a1: {age: 5}
+      a2: {age: 5}
+      b0:
+        age: 35
+        employment_income_before_lsr: *wages
+        tanf_gross_earned_income:
+          {2025-01: 2650, 2025-02: 2650, 2025-03: 2650, 2025-04: 2650,
+           2025-05: 2650, 2025-06: 2650, 2025-07: 2650, 2025-08: 2000,
+           2025-09: 2000, 2025-10: 2000, 2025-11: 2000, 2025-12: 2000}
+      b1: {age: 5}
+      b2: {age: 5}
+      c0:
+        age: 35
+        employment_income_before_lsr: *wages
+        tanf_gross_earned_income:
+          {2025-01: 2650, 2025-02: 2650, 2025-03: 2650, 2025-04: 2650,
+           2025-05: 2650, 2025-06: 2650, 2025-07: 2650, 2025-08: 500,
+           2025-09: 2000, 2025-10: 2000, 2025-11: 2000, 2025-12: 2000}
+      c1: {age: 5}
+      c2: {age: 5}
+    tax_units:
+      a: {members: [a0, a1, a2]}
+      b: {members: [b0, b1, b2]}
+      c: {members: [c0, c1, c2]}
+    spm_units:
+      a: {members: [a0, a1, a2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      b: {members: [b0, b1, b2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+      c: {members: [c0, c1, c2], is_tanf_enrolled: *all, receives_housing_assistance: false}
+    households:
+      a: {members: [a0, a1, a2], state_code: *ct}
+      b: {members: [b0, b1, b2], state_code: *ct}
+      c: {members: [c0, c1, c2], state_code: *ct}
+  output:
+    # July closes all three. August is unknown for a and $500 - $90
+    # passes for c. Both get 2 x $893 + 10 x $915. Only b documents
+    # income above need through December and $22,800 / 12 - $90 fails.
+    ct_tfa: [10_936, 0, 10_936]
