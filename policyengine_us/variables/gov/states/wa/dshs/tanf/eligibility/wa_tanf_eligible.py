@@ -39,9 +39,9 @@ class wa_tanf_eligible(Variable):
             year = period.this_year
             p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
             student = person("is_in_secondary_school", year)
-            child = (person("age", year) < where(student, p.student, p.non_student)) & ~(
-                get_wa_too_old_for_part_time_school(person, period, parameters)
-            )
+            child = (
+                person("age", year) < where(student, p.student, p.non_student)
+            ) & ~(get_wa_too_old_for_part_time_school(person, period, parameters))
             sfa = person("wa_sfa_immigration_status_eligible", period)
             has_tanf_eligible_immigrant = has_tanf_eligible_immigrant & (
                 spm_unit.any(child & (sfa | tanf))

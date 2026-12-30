@@ -202,7 +202,10 @@ def _part_time_student_counts(person, student, period, parameters):
     )
     outside = ~named_parent & (
         _income_of_somebody_else(person, period, parameters, has_wages)
-        | ((person("is_parent", year) | could_be_parent) & ~_is_head_or_spouse(person, period))
+        | (
+            (person("is_parent", year) | could_be_parent)
+            & ~_is_head_or_spouse(person, period)
+        )
     )
     support_is_open = (person("child_support_received", year) > 0) & ~(
         spm_unit("wa_tanf_is_new_applicant", period)
