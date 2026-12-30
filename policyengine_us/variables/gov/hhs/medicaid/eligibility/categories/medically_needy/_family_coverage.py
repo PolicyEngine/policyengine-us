@@ -107,8 +107,6 @@ def spenddown_budgets(person, period, parameters):
                 )
                 for j in range(int(length.max()))
             )
-            # He-W 878.01(i) uses the monthly excess at the election.
-            projected = np.where((state == "NH") & elect, length * net[i], projected)
             due = np.where(start, np.maximum(np.round(projected, 2), 0), due)
         # Iowa eligibility begins on the first day of the met certification
         # period even when the last bill is incurred in its second month.
