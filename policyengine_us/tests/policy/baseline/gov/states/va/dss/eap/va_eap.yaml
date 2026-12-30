@@ -1247,7 +1247,8 @@
     va_eap_last_fall_known: [false, false]
     # Manual D, Appendix B (01/03). floor($11,670 x 1.3 / 12) x 12 = $15,168.
     # ($8,796 - $600) / $15,168 = 54.0%, so 9 + 15 + 16 + 13 + 43 = 96
-    # points at $4.226444. The second person's $40,000 exceeds the limit.
+    # points at $4.226444. For the second person the model counts the $40,000
+    # of 2015, which exceeds the limit, and not the income of fall 2014.
     va_eap: [405.738624, 0]
 
 - name: Case 27, an entered state for last year must be Virginia.
