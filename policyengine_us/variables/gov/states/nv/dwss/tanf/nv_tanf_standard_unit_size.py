@@ -63,6 +63,14 @@ class nv_tanf_standard_unit_size(Variable):
         meets_requirement = person("nv_tanf_meets_immigration_requirement", period)
         # A-630.1.2: the income of members who don't meet the citizenship
         # requirement counts in full, but their needs are not included.
-        size = spm_unit("spm_unit_size", year) - spm_unit.sum(~meets_requirement)
+        outside = person("nv_tanf_exclude_outside_earnings", period)
+        adult_age = parameters(
+            period
+        ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+        adult = person("age_in_month", period) >= adult_age
+        # Keep the sole caregiver until the C-140 relative rate is modeled.
+        other_adult = person.spm_unit.any(adult & ~outside)
+        excluded = ~meets_requirement | (outside & other_adult)
+        size = spm_unit("spm_unit_size", year) - spm_unit.sum(excluded)
         # The standards tables start at size one.
         return max_(size, 1)
