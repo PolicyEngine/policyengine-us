@@ -392,11 +392,11 @@
     mn_msa_payment_category: [COUPLE_LIVING_ALONE, COUPLE_LIVING_ALONE]
     mn_msa_assistance_standard: [1_582, 1_582]
     # Couple SSI track countable = $1,491 FBR + 0 unearned - $20 = $1,471.
-    # Supplement = max(0, $1,582 - $1,471) / 2 = $55.50 each.
-    # Only person1 receives $967 (July 2025 individual SSI rate) / 2.
-    # $55.50 + $483.50 = $539 for person1. $539 + $55.50 = $594.50 total.
+    # CM 0022.12.01, SSI steps 2 and 3. Only the first spouse qualifies
+    # for the allowance. Include it in the standard before dividing.
+    # ($1,582 + $483.50 - $1,471) / 2 = $297.25 for each spouse.
     mn_msa_housing_assistance: [483.50, 0]
-    mn_msa_person: [539, 55.50]
+    mn_msa_person: [297.25, 297.25]
     mn_msa: 594.50
 
 - name: Case 11, non-SSI track recipient with earned income, rep payee, and guardian fee.

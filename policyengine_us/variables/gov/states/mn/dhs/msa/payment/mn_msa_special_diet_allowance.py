@@ -43,7 +43,7 @@ class mn_msa_special_diet_allowance(Variable):
             pair, max_(0, person("mn_msa_additional_diet_allowance", period)), 0
         )
         category = person("mn_msa_payment_category", period)
-        excluded = person("mn_msa_diet_excluded_setting", period) | (
+        excluded = person("mn_msa_special_needs_excluded_setting", period) | (
             category == category.possible_values.MEDICAID_FACILITY
         )
         return where(excluded, 0, base * combined_rate + additional)

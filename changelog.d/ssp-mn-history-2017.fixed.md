@@ -1,1 +1,1 @@
-Correct Minnesota Supplemental Aid standards and eligibility since 2017, include prescribed diets and continue qualifying payments during temporary hospitalization.
+Correct Minnesota Supplemental Aid standards, housing and special needs since 2017, including diets, repairs, household items, restaurant meals and payments during temporary hospitalization.

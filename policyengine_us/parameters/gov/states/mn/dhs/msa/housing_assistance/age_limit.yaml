@@ -1,0 +1,13 @@
+description: Minnesota requires a first housing assistance award before this age under Minnesota Supplemental Aid.
+values:
+  2017-01-01: 65
+
+metadata:
+  unit: year
+  period: month
+  label: Minnesota Supplemental Aid housing assistance initial age limit
+  reference:
+    - title: Minnesota Statutes 2016, section 256D.44, subdivision 5(f)
+      href: https://www.revisor.mn.gov/statutes/2016/cite/256D.44#stat.256D.44.5
+    - title: Minnesota Statutes, section 256D.44, subdivision 5(g)
+      href: https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.5

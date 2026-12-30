@@ -1,0 +1,58 @@
+- name: Case 1, verified funding of the balance above the refrigerator cap.
+  period: 2017-01
+  input:
+    state_code: {2017: MN}
+    mn_msa_household_item: REFRIGERATOR
+    mn_msa_household_item_cost: 100
+    mn_msa_household_item_excess_funded: true
+  output:
+    mn_msa_household_item_payment: 93
+
+- name: Case 2, no assurance the client can cover the remainder.
+  period: 2017-01
+  input:
+    state_code: {2017: MN}
+    mn_msa_household_item: REFRIGERATOR
+    mn_msa_household_item_cost: 100
+  output:
+    mn_msa_household_item_payment: 0
+
+- name: Case 3, actual cost below the cap.
+  period: 2017-01
+  input:
+    state_code: {2017: MN}
+    mn_msa_household_item: TWIN_BED
+    mn_msa_household_item_cost: 70
+  output:
+    mn_msa_household_item_payment: 70
+
+- name: Case 4, second payment for the same bed after 35 months.
+  period: 2021-07
+  input:
+    state_code: {2021: MN}
+    mn_msa_household_item: TWIN_BED
+    mn_msa_household_item_cost: 72
+    mn_msa_household_item_months_since_payment: 35
+  output:
+    mn_msa_household_item_payment: 0
+
+- name: Case 5, three years between payments.
+  period: 2021-08
+  input:
+    state_code: {2021: MN}
+    mn_msa_household_item: TWIN_BED
+    mn_msa_household_item_cost: 72
+    mn_msa_household_item_months_since_payment: 36
+  output:
+    mn_msa_household_item_payment: 72
+
+- name: Case 6, replacement after loss within three years.
+  period: 2026-12
+  input:
+    state_code: {2026: MN}
+    mn_msa_household_item: FULL_BED
+    mn_msa_household_item_cost: 116
+    mn_msa_household_item_months_since_payment: 12
+    mn_msa_household_item_repeat_exception: true
+  output:
+    mn_msa_household_item_payment: 116

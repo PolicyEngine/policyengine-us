@@ -930,3 +930,31 @@
     mn_msa_temporary_absence_applies: [true, false]
     mn_msa_net_income_eligible: [true, false]
     mn_msa_person: [81, 0]
+
+- name: Minnesota divides a recurring meal allowance with the couple grant on both income tracks.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: &meals
+        age: 70
+        mn_msa_restaurant_meals_continuous: true
+        mn_msa_restaurant_meals_per_day: 2
+      b: {age: 70}
+      c:
+        <<: *meals
+        social_security_retirement: 18_840
+      d: {age: 70}
+    marital_units: &couples
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units: *couples
+    spm_units: *couples
+    households:
+      first: {members: [a, b], state_code: MN}
+      second: {members: [c, d], state_code: MN}
+  output:
+    # CM 0022.12.01. Add $68 to $1,582 before splitting the grant.
+    # With SSI, subtract $1,491 less $20. Without SSI, subtract $1,570 less $20.
+    mn_msa_special_needs_total: [68, 0, 68, 0]
+    mn_msa_person: [89.50, 89.50, 50, 50]

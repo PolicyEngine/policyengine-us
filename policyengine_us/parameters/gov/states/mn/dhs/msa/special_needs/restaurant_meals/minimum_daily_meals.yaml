@@ -1,0 +1,15 @@
+description: Minnesota requires at least this many restaurant meals each day for the continuing restaurant meal allowance under Minnesota Supplemental Aid.
+values:
+  2017-01-01: 2
+
+metadata:
+  unit: /1
+  period: month
+  label: Minnesota Supplemental Aid minimum daily restaurant meals
+  reference:
+    - title: Minnesota Statutes 2016, section 256D.44, subdivision 5(d)
+      href: https://www.revisor.mn.gov/statutes/2016/cite/256D.44#stat.256D.44.5
+    - title: Minnesota Statutes, section 256D.44, subdivision 5(e)
+      href: https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.5
+    - title: Minnesota DHS Combined Manual 0023.18, December 2014
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=129636

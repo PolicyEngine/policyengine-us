@@ -14851,6 +14851,68 @@ candidates:
   note: Ruled 2026-11-02 for the statute. Subd. 2 sends the person to subd. 3(b) with no arrangement test, and the
     manual's single-person lists do give the upgrade on arrangement B. mn_msa_payment_category reads the federal
     arrangement only for the facility test.
+- id: us-mn:msa-housing-personal-care-start
+  program: msa
+  years:
+    from: 2017
+    to: 2017
+    type: calendar
+  question: Did eligibility for personal care assistance alone open a path to MSA housing assistance in the first six months of 2017?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes 2016, section 256D.44, subdivision 5(f)
+    url: https://www.revisor.mn.gov/statutes/2016/cite/256D.44#stat.256D.44.5
+  - kind: statute
+    citation: Minnesota Laws 2017, First Special Session, chapter 6, article 2, section 20, effective date
+    url: https://www.revisor.mn.gov/laws/2017/1/6/#laws.2.20.0
+  - kind: manual
+    citation: DHS Combined Manual 0023.24, July 2015
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128757
+  - kind: manual
+    citation: DHS Combined Manual 0023.24, August 2017
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128758
+  readings:
+    statute: The earlier statute lists relocation and waiver receipt. The amendment adds personal care assistance eligibility on July 1, 2017.
+    other: The July 2015 manual includes people eligible for personal care who can manage their providers themselves or through a parent or guardian. The August 2017 manual drops the management condition.
+  example: A 40-year-old MSA recipient who manages personal care services, has $550 rent and meets all other conditions but has no other housing pathway gets no allowance in June 2017 under the statute and $194 under the earlier manual.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_housing_assistance_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14155
+  state: unreviewed
+- id: us-mn:msa-housing-subsidy-scope
+  program: msa
+  years:
+    from: 2017
+    type: calendar
+  question: Does any rental assistance preclude MSA housing assistance, or only a federal or state subsidy limiting cost to a share of gross income?
+  sources:
+  - kind: statute
+    citation: Minnesota Statutes 2016, section 256D.44, subdivision 5(f)(3)
+    url: https://www.revisor.mn.gov/statutes/2016/cite/256D.44#stat.256D.44.5
+  - kind: statute
+    citation: Minnesota Statutes, section 256D.44, subdivision 5(g)(3)
+    url: https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.5
+  - kind: manual
+    citation: DHS Combined Manual 0023.24, July 2015
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128757
+  - kind: manual
+    citation: DHS Combined Manual 0023.24, August 2026
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dDocName=cm_002324&RevisionSelectionMethod=LatestReleased
+  readings:
+    statute: Exclude a recipient whose federal or state subsidy limits shelter costs to a percentage of gross income.
+    other: The manual describes a general exclusion for rental assistance or subsidized housing.
+  example: In August 2026 an otherwise eligible single waiver recipient owing $550 after a flat grant with no percentage cap and with $994 income receives $497 under the statute. The broad manual reading yields zero.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_housing_subsidy.py
+    - policyengine_us/variables/gov/states/mn/dhs/msa/mn_msa_housing_assistance_eligible.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14155
+  state: unreviewed
 - id: us-mn:msa-housing-allowance-2020-rounding
   program: msa
   years:

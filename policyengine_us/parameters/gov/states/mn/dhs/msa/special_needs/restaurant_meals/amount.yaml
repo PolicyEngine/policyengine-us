@@ -1,0 +1,15 @@
+description: Minnesota continues this monthly restaurant meal allowance for qualifying recipients under Minnesota Supplemental Aid.
+values:
+  2017-01-01: 68
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Minnesota Supplemental Aid restaurant meal allowance
+  reference:
+    - title: Minnesota Statutes 2016, section 256D.44, subdivision 5(d)
+      href: https://www.revisor.mn.gov/statutes/2016/cite/256D.44#stat.256D.44.5
+    - title: Minnesota Statutes, section 256D.44, subdivision 5(e)
+      href: https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.5
+    - title: Minnesota DHS Combined Manual 0023.18, December 2014
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=129636

@@ -1,0 +1,49 @@
+- name: Case 1, one-time expenses supplement the regular $81 and $68 restaurant allowance.
+  period: 2017-01
+  input:
+    state_code: {2017: MN}
+    age: {2017: 70}
+    ssi: 735
+    mn_msa_restaurant_meals_continuous: true
+    mn_msa_restaurant_meals_per_day: 2
+    mn_msa_home_repair_type: OWNER_REPAIR
+    mn_msa_home_repair_cost: 520
+    mn_msa_home_repair_resources: 120
+    mn_msa_household_item: REFRIGERATOR
+    mn_msa_household_item_cost: 93
+  output:
+    mn_msa_special_needs_total: 68
+    mn_msa_nonrecurring_special_needs: 493
+    mn_msa_person: 642
+
+- name: Case 2, a nursing home excludes the restaurant and one-time payments.
+  period: 2017-01
+  input:
+    state_code: {2017: MN}
+    age: {2017: 70}
+    ssi: 735
+    mn_msa_restaurant_meals_continuous: true
+    mn_msa_restaurant_meals_per_day: 2
+    mn_msa_home_repair_type: OWNER_REPAIR
+    mn_msa_home_repair_cost: 520
+    mn_msa_home_repair_resources: 120
+    mn_msa_household_item: REFRIGERATOR
+    mn_msa_household_item_cost: 93
+    mn_msa_special_needs_excluded_setting: true
+  output:
+    mn_msa_special_needs_total: 0
+    mn_msa_nonrecurring_special_needs: 0
+    mn_msa_person: 81
+
+- name: Case 3, a one-time repair cannot establish eligibility with excess income.
+  period: 2017-01
+  input:
+    state_code: {2017: MN}
+    age: {2017: 70}
+    ssi: 0
+    ssi_unearned_income: {2017: 11160}
+    mn_msa_home_repair_type: OWNER_REPAIR
+    mn_msa_home_repair_cost: 520
+  output:
+    mn_msa_eligible_person: false
+    mn_msa_person: 0
