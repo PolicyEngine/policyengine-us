@@ -1,6 +1,6 @@
 description: Iowa gross income sources.
 values:
-  2021-01-01:
+  2015-01-01:
     - irs_employment_income
     - taxable_interest_income
     - dividend_income
@@ -26,6 +26,38 @@ values:
     - ia_other_additions
     # IA 1040 line 13, gambling winnings, of the head and spouse.
     - ia_gambling_winnings
+  2021-01-01:
+    - irs_employment_income
+    - taxable_interest_income
+    - dividend_income
+    # Line 4: "the same alimony as shown on your federal return"
+    - taxable_alimony_income
+    - self_employment_income
+    - sstb_self_employment_income
+    - capital_gains
+    # IA 1040 line 6 includes fund distributions on federal Form 1040 line 7.
+    - non_sch_d_capital_gains
+    # IA 1040 line 7 includes Form 4797 gains or losses on Schedule 1 line 4.
+    - other_net_gain_person
+    - taxable_pension_income
+    - taxable_retirement_distributions
+    - taxable_roth_conversions
+    - partnership_s_corp_income
+    - rental_income
+    # IA 1040 line 10 includes Form 4835 farm rent on Schedule E line 40.
+    - farm_rent_income
+    # Line 10: rents, royalties, partnerships, estates, etc. (federal Schedule E)
+    - estate_income
+    - farm_operations_income
+    - taxable_unemployment_compensation
+    - miscellaneous_income
+    # Line 14 takes "taxable income not reported on lines 1-13"; line 1 is
+    # W-2 income only. Strike benefits are federal Schedule 1 line 8 income
+    # in 2021 and Form 1040 line 1h income from 2022.
+    - taxable_strike_benefits
+    - ia_other_additions
+    # IA 1040 line 13, gambling winnings, of the head and spouse.
+    - ia_gambling_winnings
 
 metadata:
   unit: list
@@ -36,11 +68,11 @@ metadata:
   # Line 4, alimony received, is on page 17.
   # Line 10, rents, royalties, partnerships, estates, etc., is on page 19.
   # Line 14, other income, is on pages 21-22.
-  - title: "2021 IA1040 Income Tax Return instructions #page 12,17,19,21-22"
+  - title: "2021 IA1040 Income Tax Return instructions #page 12,17-19,21-22"
     href: https://revenue.iowa.gov/media/2650/download?inline#page=12
   - title: 2022 IA1040 Iowa Income Tax Return, Lines 1-14
     href: https://revenue.iowa.gov/sites/default/files/2023-01/2022IA1040%2841001%29.pdf#page=1
   # Line 4, alimony received, is on page 16.
   # Line 14, other income, is on pages 20-21.
-  - title: "2022 IA1040 Income Tax Return instructions #page 11,16,19-21"
+  - title: "2022 IA1040 Income Tax Return instructions #page 11,16-17,19-21"
     href: https://revenue.iowa.gov/media/2721/download?inline#page=11

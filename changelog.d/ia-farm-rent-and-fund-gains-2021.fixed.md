@@ -1,0 +1,1 @@
+Iowa filers with farm rent, fund capital gain distributions without Schedule D, or business asset gains can owe more in 2021 and 2022, while losses can lower tax. A single 60-year-old with only $40,000 of farm rent now owes $1,315.14 before refundable credits in 2022, and eligible farm land and herd gain deductions still require `ia_other_subtractions`.
