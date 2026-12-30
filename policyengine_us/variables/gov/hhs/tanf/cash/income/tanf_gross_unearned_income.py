@@ -16,6 +16,7 @@ class tanf_gross_unearned_income(Variable):
         return income_with_pay_by_month(
             person,
             period,
+            parameters,
             sources,
             "total_unemployment_compensation",
             "monthly_unemployment_compensation",

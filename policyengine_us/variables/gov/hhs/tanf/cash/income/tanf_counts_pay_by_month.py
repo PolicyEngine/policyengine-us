@@ -1,3 +1,4 @@
+from policyengine_core.parameters import get_parameter
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
@@ -5,14 +6,33 @@ from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month imp
 )
 
 
-def income_with_pay_by_month(person, period, sources, source, entry):
+def income_from_sources(person, period, parameters, sources):
+    """Preserve Core's adds behavior for reforms of the TANF income lists."""
+    total = 0
+    for name in sources:
+        if "." in name:
+            # A reform can include a parameter path, even a scale bracket.
+            amount = get_parameter(parameters, name)(period.start)
+        else:
+            population = person.simulation.get_variable_population(name)
+            amount = population(name, period)
+            if not population.entity.is_person:
+                # Each person receives the full value of their group's source.
+                amount = population.project(amount)
+        total = total + amount
+    return total
+
+
+def income_with_pay_by_month(person, period, parameters, sources, source, entry):
     """Add up a month's income, with entered pay in the month it comes."""
-    average = add(person, period, sources)
+    average = income_from_sources(person, period, parameters, sources)
     by_month = person("tanf_counts_pay_by_month", period.this_year)
     if source not in sources or not np.any(by_month):
         return average
     entered = by_month & entered_pay(person, period.this_year, entry)
-    others = add(person, period, [name for name in sources if name != source])
+    others = income_from_sources(
+        person, period, parameters, [name for name in sources if name != source]
+    )
     return where(entered, others + person(entry, period), average)
 
 

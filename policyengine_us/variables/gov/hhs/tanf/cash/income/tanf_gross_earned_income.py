@@ -16,6 +16,7 @@ class tanf_gross_earned_income(Variable):
         return income_with_pay_by_month(
             person,
             period,
+            parameters,
             sources,
             "employment_income_before_lsr",
             "monthly_employment_income",
