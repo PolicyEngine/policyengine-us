@@ -76,7 +76,7 @@ class ct_covered_connecticut(Variable):
         # C.G.S. 19a-754c(b)(1) fully subsidizes the silver plan in which the
         # members are enrolled. P.A. 22-118, Sec. 252, replaced "the benchmark
         # qualified health plan" with "a qualified health plan". The ratio is
-        # the chosen plan's price over the benchmark. Without enrollment or
+        # the chosen plan's price over the benchmark. Without take-up or
         # with a bronze plan the benchmark stays.
         plan = tax_unit("selected_marketplace_plan_category", period)
         chosen_silver = (plan == plan.possible_values.SILVER) & tax_unit(
