@@ -108,8 +108,8 @@
       e: {age: 40, employment_income: 124000, is_tax_unit_head: true}
       f: {age: 38}
       g: {age: 36}
-      h: {age: 40, employment_income: 124000, is_tax_unit_head: true}
-      i: {age: 38, is_tax_unit_spouse: true}
+      h: {age: 40, employment_income: 124000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      i: {age: 38, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
     tax_units:
       invalid: {members: [a, b], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
       claimable: {members: [c, d], filing_status: JOINT, rrc_absent_joint_filer_eligible: 'YES'}
@@ -131,8 +131,8 @@
     people:
       head: {age: 40, employment_income: 150000, is_tax_unit_head: true}
       partner: {age: 38}
-      other: {age: 42, employment_income: 124000, is_tax_unit_head: true}
-      spouse: {age: 41, is_tax_unit_spouse: true}
+      other: {age: 42, employment_income: 124000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      spouse: {age: 41, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
     tax_units:
       first: {members: [head, partner], filing_status: JOINT}
       second: {members: [other, spouse], filing_status: JOINT}
@@ -150,8 +150,8 @@
   period: 2020
   input:
     people:
-      other: {age: 42, employment_income: 124000, is_tax_unit_head: true}
-      spouse: {age: 41, is_tax_unit_spouse: true}
+      other: {age: 42, employment_income: 124000, is_tax_unit_head: true, is_tax_unit_spouse: false, is_tax_unit_dependent: false}
+      spouse: {age: 41, is_tax_unit_head: false, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
       head: {age: 40, employment_income: 150000, is_tax_unit_head: true}
       partner: {age: 38}
     tax_units:
