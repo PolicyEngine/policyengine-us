@@ -74,34 +74,41 @@ def read_wages_left(person, period, total, *others):
 
     A total left that is the full total means that no wages were lost, so no other
     figure can have changed. One that is zero is then taken as blank, and the full
-    record supplies it. If that happens, the total comes from the full record too, so
-    that all the figures are stored alike. Any other entry stays as it is, for
-    ui_wages_left_fit to check.
+    record supplies it. Any other entry stays as it is, the total left included, for
+    ui_wages_left_fit and the state's own tests to check.
     """
     full_total = person(total, period)
     total_left = person(f"{total}_after_removal", period)
     full_others = [person(name, period) for name in others]
     entered = [person(f"{name}_after_removal", period) for name in others]
-    # As in ui_wages_left_fit, any amount with a fraction of a cent shows growth.
-    grown = _any_grown((full_total, total_left, *full_others, *entered))
-    # A grown total can be one step of single precision off without showing a fraction of
-    # a cent. Two totals a cent apart are further apart than that up to $65,536. Above
-    # it, a total that is a cent short can pass as the full one.
+    nothing_lost = _is_full_total(
+        full_total,
+        total_left,
+        _any_grown((full_total, total_left, *full_others, *entered)),
+    )
+    others_left = [
+        np.where(nothing_lost & (left == 0), full, left)
+        for full, left in zip(full_others, entered, strict=True)
+    ]
+    return [total_left, *others_left]
+
+
+def _is_full_total(full_total, total_left, grown):
+    """Whether the total left is the full total, as the two inputs are stored.
+
+    Two equal totals are stored as the same single-precision amount. Up to $131,072 no
+    other whole-cent total is. Growth keeps them equal if both inputs are in single
+    precision. If the total left is in double precision, the full one can end up to two
+    steps of single precision away from it. A grown total that happens to be in whole
+    cents shows no growth, so it can miss the full one.
+    """
+    total_left = np.asarray(total_left)
     single = np.asarray(full_total, dtype=np.float32)
-    one_step = np.abs(np.asarray(total_left, dtype=np.float32) - single) <= np.spacing(
-        np.abs(single)
-    )
-    same_total = _stays_or_falls(full_total, total_left, grown) & _stays_or_falls(
-        total_left, full_total, grown
-    )
-    nothing_lost = (nearest_cents(total_left) > 0) & (one_step | same_total)
-    any_supplied = False
-    others_left = []
-    for full, left in zip(full_others, entered, strict=True):
-        supplied = nothing_lost & (left == 0) & (full > 0)
-        any_supplied = any_supplied | supplied
-        others_left.append(np.where(supplied, full, left))
-    return [np.where(any_supplied, full_total, total_left), *others_left]
+    same = total_left.astype(np.float32) == single
+    if total_left.dtype == np.float64:
+        distance = np.abs(total_left - single.astype(np.float64))
+        same = same | (grown & (distance <= 2 * np.spacing(np.abs(single))))
+    return (nearest_cents(total_left) > 0) & same
 
 
 def ui_wages_left_fit(

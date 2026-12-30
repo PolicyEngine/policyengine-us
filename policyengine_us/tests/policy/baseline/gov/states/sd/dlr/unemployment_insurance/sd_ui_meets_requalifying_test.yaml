@@ -10752,3 +10752,95 @@
     sd_ui_meets_requalifying_test: [false, false, false, false, false, false]
     sd_ui_monetarily_eligible: [true, true, true, false, false, false]
     sd_ui: [3_840, 3_840, 3_840, 0, 0, 0]
+
+- name: Case 46, a total left that is a cent short does not settle a blank figure.
+  period: 2026
+  input:
+    people:
+      all_entered:
+        sd_ui_high_quarter_wages: 78_940
+        sd_ui_base_period_wages: 90_000
+        sd_ui_high_quarter_wages_after_removal: 78_940
+        sd_ui_base_period_wages_after_removal: 89_999.99
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      only_the_total:
+        sd_ui_high_quarter_wages: 78_940
+        sd_ui_base_period_wages: 90_000
+        sd_ui_base_period_wages_after_removal: 89_999.99
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      lost_from_the_high_quarter:
+        sd_ui_high_quarter_wages: 78_940
+        sd_ui_base_period_wages: 90_000
+        sd_ui_high_quarter_wages_after_removal: 78_939.99
+        sd_ui_base_period_wages_after_removal: 89_999.99
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      nothing_lost_high_blank:
+        sd_ui_high_quarter_wages: 78_940
+        sd_ui_base_period_wages: 90_000
+        sd_ui_base_period_wages_after_removal: 90_000
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+    households:
+      household:
+        members:
+          - all_entered
+          - only_the_total
+          - lost_from_the_high_quarter
+          - nothing_lost_high_blank
+        state_code: SD
+  output:
+    # 78,940 / 26 is held to 553, so 20 x 553 = 11,060 is needed outside the highest
+    # quarter. The first has 11,059.99 left there, a cent short, so nothing. The second
+    # enters only the total, which does not say which quarter lost the cent. The third
+    # lost it from the highest quarter and still has 11,060: 10 x 553 = 5,530. The last
+    # lost nothing, so its highest quarter is that of the full record.
+    sd_ui_meets_requalifying_test: [false, false, false, false]
+    sd_ui_monetarily_eligible: [false, false, true, true]
+    sd_ui: [0, 0, 5_530, 5_530]
+
+- name: Case 47, a total left above $131,072 counts to the cent when a figure is blank.
+  period: 2026
+  input:
+    people:
+      all_entered:
+        sd_ui_high_quarter_wages: 288_940
+        sd_ui_base_period_wages: 299_999.99
+        sd_ui_high_quarter_wages_after_removal: 288_940
+        sd_ui_base_period_wages_after_removal: 299_999.99
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      high_blank:
+        sd_ui_high_quarter_wages: 288_940
+        sd_ui_base_period_wages: 299_999.99
+        sd_ui_base_period_wages_after_removal: 299_999.99
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+    households:
+      household:
+        members:
+          - all_entered
+          - high_blank
+        state_code: SD
+  output:
+    # A record above 131,072, where the full total is stored without its cents. Nothing
+    # was lost, but 299,999.99 - 288,940 = 11,059.99 is a cent short of 20 x 553 =
+    # 11,060. The total left is stored with its cents and is used as entered, also when
+    # the highest quarter comes from the full record.
+    sd_ui_meets_requalifying_test: [false, false]
+    sd_ui_monetarily_eligible: [false, false]
+    sd_ui: [0, 0]

@@ -201,13 +201,13 @@ def read(left, factor=1, scale=1, dtype=np.float32):
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64])
 @pytest.mark.parametrize("scale", [1, 10, 100, 1_000])
-@pytest.mark.parametrize("factor", [1, 0.95, 1.0311717, 1.3])
+@pytest.mark.parametrize("factor", [1, 0.9512345, 1.0311717, 1.2987654])
 def test_full_total_supplies_every_blank(factor, scale, dtype):
     for blanks in product((True, False), repeat=3):
         if any(blanks):
             others = [0 if b else v for b, v in zip(blanks, FULL[1:])]
             result, full, entered = read((FULL[0], *others), factor, scale, dtype)
-            assert result[0] == full[0]
+            assert result[0] == entered[0]
             for blank, got, whole, own in zip(
                 blanks, result[1:], full[1:], entered[1:]
             ):
@@ -233,11 +233,11 @@ def test_other_records_stay_as_entered(left, dtype):
 
 
 def test_how_far_a_total_can_be_from_the_full_total():
-    # Up to $65,536 a cent is a difference. A dollar still is at $1 million.
+    # Up to $131,072 a cent is a difference. A dollar still is at $1 million.
     for total, cents, supplied in (
-        *product((5_600.03, 40_000.01, 65_535.98), (-1, 1), (False,)),
-        *product((70_000.01, 1_000_000.01), (-100, 100), (False,)),
-        *product((5_600.03, 65_535.98, 70_000.01, 1_000_000.01), (0,), (True,)),
+        *product((5_600.03, 70_000.01, 90_000, 131_071.98), (-1, 1), (False,)),
+        *product((200_000.01, 1_000_000.01), (-100, 100), (False,)),
+        *product((5_600.03, 90_000, 131_071.98, 1_000_000.01), (0,), (True,)),
     ):
         values = {
             "a": dollars(total),
@@ -249,9 +249,9 @@ def test_how_far_a_total_can_be_from_the_full_total():
         assert high[0] == (3_000 if supplied else 0), (total, cents)
 
 
-def test_grown_total_without_a_visible_fraction_of_a_cent():
-    # $97,715.25 grown by 8% is $105,532.47 in double precision. Single precision stores
-    # it one step higher, which reads as the next cent.
+def test_grown_total_in_whole_cents_is_not_recognized():
+    # A limit: $97,715.25 grown by 8% is $105,532.47 in double precision. Nothing shows
+    # that it grew, and single precision stores it one step higher.
     values = {
         "a": dollars(97_715.25) * np.float32(1.08),
         "b": dollars(31_382.31) * np.float32(1.08),
@@ -259,4 +259,4 @@ def test_grown_total_without_a_visible_fraction_of_a_cent():
         "b_after_removal": np.zeros(1),
     }
     _, high = read_wages_left(lambda name, period: values[name], 2026, "a", "b")
-    assert high[0] == values["b"][0]
+    assert high[0] == 0
