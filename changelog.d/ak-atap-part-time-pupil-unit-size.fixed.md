@@ -1,0 +1,1 @@
+Alaska Temporary Assistance no longer counts an 18-year-old pupil without income in the family size when a younger child lives at home and the pupil’s own `is_full_time_student` entry is false. A parent without income with these two children receives $9,852 instead of $11,076 in 2026.
