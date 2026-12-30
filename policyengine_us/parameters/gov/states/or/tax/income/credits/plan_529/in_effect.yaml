@@ -1,0 +1,14 @@
+description: Oregon provides its 529 plan contribution tax credit when this is true.
+values:
+  2015-01-01: false
+  # The credit applies to tax years beginning on or after January 1, 2020,
+  # and before January 1, 2030.
+  2020-01-01: true
+  2030-01-01: false
+metadata:
+  unit: bool
+  period: year
+  label: Oregon 529 plan contribution credit in effect
+  reference:
+    - title: Oregon Laws 2019, chapter 579, section 5, amended by 2023 c.490 section 12 (note after ORS 315.650)
+      href: https://www.oregonlegislature.gov/bills_laws/ors/ors315.html

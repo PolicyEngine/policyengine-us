@@ -249,3 +249,36 @@
     investment_in_529_plan_indv: 0
   output:
     or_529_credit: 0
+
+- name: The credit has not started in 2019.
+  absolute_error_margin: 0.01
+  period: 2019
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+    investment_in_529_plan_indv: 100
+  output:
+    or_529_credit: 0
+
+- name: The credit is available in 2029, its last year.
+  absolute_error_margin: 0.01
+  period: 2029
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+    investment_in_529_plan_indv: 100
+  output:
+    or_529_credit: 100
+
+- name: The credit has ended in 2030.
+  absolute_error_margin: 0.01
+  period: 2030
+  input:
+    state_code: OR
+    filing_status: SINGLE
+    adjusted_gross_income: 20_000
+    investment_in_529_plan_indv: 100
+  output:
+    or_529_credit: 0

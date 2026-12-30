@@ -19,6 +19,8 @@ class or_529_credit(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states["or"].tax.income.credits.plan_529
+        if not p.in_effect:
+            return 0
         contributions = tax_unit("investment_in_529_plan", period)
         filing_status = tax_unit("filing_status", period)
         separate = filing_status == filing_status.possible_values.SEPARATE
