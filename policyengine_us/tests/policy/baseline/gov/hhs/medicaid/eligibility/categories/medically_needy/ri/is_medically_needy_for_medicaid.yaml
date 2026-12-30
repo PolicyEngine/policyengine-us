@@ -1,0 +1,17 @@
+- name: A qualifying spenddown cannot displace retained Rhode Island postpartum CHIP.
+  period: 2026
+  input:
+    state_code: [RI, RI, RI]
+    age: [28, 28, 28]
+    employment_income: [85000, 85000, 85000]
+    medicaid_family_medically_needy_coverage_months: [6, 6, 6]
+    medicaid_medically_needy_coverage_months: [6, 6, 6]
+    ri_pregnancy_coverage: [CHIP, NONE, CHIP]
+    ri_pregnancy_end_date: [2025-12-15, 2025-12-15, 2025-12-15]
+    takes_up_chip_if_eligible: [true, true, false]
+    medicaid_income_level: [4.5, 4.5, 4.5]
+  output:
+    ri_chip_postpartum_eligible:
+      2026-01: [true, false, true]
+    is_medically_needy_for_medicaid: [false, true, true]
+    medicaid_category: [NONE, MEDICALLY_NEEDY, MEDICALLY_NEEDY]
