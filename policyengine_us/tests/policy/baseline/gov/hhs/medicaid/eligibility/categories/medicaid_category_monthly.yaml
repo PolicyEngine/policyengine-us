@@ -58,3 +58,47 @@
     medicaid_category_monthly: {2026-04: PARENT, 2026-07: PARENT}
     medicaid_coverage_months_if_enrolled: 11
     medicaid_working_disabled_buy_in_premium_person: {2026-06: 100, 2026-07: 0}
+
+- name: Six reported Texas child months establish annual eligibility after income rises.
+  period: 2026
+  input:
+    state_code: TX
+    age: 10
+    medicaid_household_income: 160_000
+    medicaid_household_size: 2
+    medicaid_medically_needy_coverage_months: 0
+    medicaid_cost_if_enrolled: 12_000
+    takes_up_medicaid_if_eligible: true
+    medicaid_category_monthly:
+      2026-01: OLDER_CHILD
+      2026-02: OLDER_CHILD
+      2026-03: OLDER_CHILD
+      2026-04: OLDER_CHILD
+      2026-05: OLDER_CHILD
+      2026-06: OLDER_CHILD
+      2026-07: NONE
+      2026-08: NONE
+      2026-09: NONE
+      2026-10: NONE
+      2026-11: NONE
+      2026-12: NONE
+  output:
+    medicaid_category: OLDER_CHILD
+    is_medicaid_eligible: true
+    medicaid_enrolled: true
+    medicaid_coverage_months_if_enrolled: 6
+    medicaid_cost: 6_000
+
+- name: A single reported child decision does not extend into unreported months.
+  period: 2026
+  input:
+    state_code: TX
+    age: 4
+    medicaid_household_income: 160_000
+    medicaid_household_size: 2
+    medicaid_medically_needy_coverage_months: 0
+    medicaid_category_monthly: {2026-03: YOUNG_CHILD}
+  output:
+    medicaid_category: YOUNG_CHILD
+    medicaid_category_monthly: {2026-04: NONE}
+    medicaid_coverage_months_if_enrolled: 1

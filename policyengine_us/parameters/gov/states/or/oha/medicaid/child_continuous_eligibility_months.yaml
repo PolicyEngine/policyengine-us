@@ -1,0 +1,11 @@
+description: Oregon protects ordinary child Medicaid eligibility for at least this many months after a completed determination or renewal, unless an early termination applies.
+values:
+  2026-01-01: 24
+metadata:
+  label: Oregon minimum Medicaid child continuous eligibility period
+  unit: month
+  reference:
+    - title: Oregon Administrative Rule 410-200-0135(2)(c)-(d)
+      href: https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-410-200-0135
+    - title: Oregon Health Authority, Oregon Health Plan Continuous Eligibility
+      href: https://www.oregon.gov/oha/HSD/OHP/Pages/Continuous-Eligibility.aspx

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories._ordinary_child import (
+    additional_child_groups,
+)
 
 
 class MedicaidCategory(Enum):
@@ -99,8 +102,13 @@ class medicaid_category(Variable):
             MedicaidCategory.HEALTHIER_MISSISSIPPI_WAIVER
         )
 
-        return select(
-            [person(variable, period) for variable in variable_to_category.keys()],
-            list(variable_to_category.values()),
-            default=MedicaidCategory.NONE,
-        )
+        conditions = [person(variable, period) for variable in variable_to_category]
+        choices = list(variable_to_category.values())
+        # 42 CFR 435.926. A verified child month can establish eligibility
+        # without displacing another annual route in the remaining months.
+        for child_eligible, category in additional_child_groups(
+            person, period, MedicaidCategory, categories
+        ):
+            conditions.append(child_eligible)
+            choices.append(category)
+        return select(conditions, choices, default=MedicaidCategory.NONE)

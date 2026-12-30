@@ -255,6 +255,14 @@ Several legacy variables and parameter files remain in the package for backward 
 10. 42 CFR 435.119. [Coverage for individuals age 19 or older and under age 65 at or below 133 percent FPL](https://www.ecfr.gov/current/title-42/section-435.119).
 11. 42 U.S.C. 1396d. [Definitions (FMAP and expansion FMAP)](https://www.law.cornell.edu/uscode/text/42/1396d).
 
+### Ordinary child Medicaid decisions
+
+Report a confirmed infant, young child or older child determination for its exact months in `medicaid_category_monthly`. These decisions can establish annual eligibility even if the annual income test fails. The model counts the covered months once and leaves unreported months to their usual tests. Providing an annual category still establishes a full-year default. Immigration and take-up rules continue to apply.
+
+[Oregon](https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-410-200-0135) protects ordinary child Medicaid through the sixth birthday month or 24 months, whichever ends later. Enter `or_medicaid_child_certification_month` in the year of the approved request or the month after the renewal due date. Use a completed determination with no outstanding verification. For the birthday year, enter `or_medicaid_child_sixth_birthday_month`. The model also recognizes explicitly reported prior-year Oregon residence, ordinary child category and enrollment together as continuing coverage through the sixth birthday month. It assumes no interruption unless reported and does not start a new 24-month period from annual enrollment.
+
+Report the first month after an early closure in `or_medicaid_child_termination_month` for death, leaving the state, voluntary termination or an agency finding of erroneous approval. Income changes do not end protection. Use monthly category decisions for multiple periods in one year, unresolved verifications, assumed newborn eligibility and changes to a different program.
+
 ### Medicaid buy-ins for children with disabilities
 
 Starting in 2026, the model checks five [Family Opportunity Act](https://www.law.cornell.edu/uscode/text/42/1396a#cc) groups after existing Medicaid routes. A child needs an SSI disability finding but does not have to receive SSI, work or pass an SSI resource test. Enter the employer's share of an available family plan in `medicaid_child_buy_in_employer_share` and report enrollment in `medicaid_child_buy_in_insured`. Report these facts in each applicable month. A missing month assumes no employer offer or private coverage. An offer covering at least half of premiums requires participation.

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories._ordinary_child import (
+    ordinary_child_gap,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.child_buy_in._child_award import (
     award_in_effect,
 )
@@ -49,6 +52,8 @@ class medicaid_category_monthly(Variable):
         child_gap = person.filled_array(False)
         if child.any():
             child_gap = child & ~person("medicaid_child_buy_in_active", period)
+        covered = parameters(year).gov.hhs.medicaid.eligibility.categories.covered
+        child_gap |= ordinary_child_gap(person, period, annual, covered)
         if not (worker | needy | ecf_gap | child_gap).any():
             return annual
         # The annual buy-in indicator means eligible in at least one month.
@@ -56,7 +61,6 @@ class medicaid_category_monthly(Variable):
         active = worker & person(
             "is_working_disabled_buy_in_for_medicaid_monthly", period
         )
-        covered = parameters(year).gov.hhs.medicaid.eligibility.categories.covered
         fallback = worker & ~active & ("is_medically_needy_for_medicaid" in covered)
         candidate = needy | fallback
         gap = (worker & ~active) | needy | ecf_gap | child_gap

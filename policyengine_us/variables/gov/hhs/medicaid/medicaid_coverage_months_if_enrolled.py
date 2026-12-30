@@ -35,6 +35,9 @@ class medicaid_coverage_months_if_enrolled(Variable):
             )
             for m in months
         )
+        # Oregon protection can start or expire partway through the year.
+        protected = person("or_medicaid_child_continuous_months", period)
+        reported = reported or ((protected > 0) & (protected < MONTHS_IN_YEAR)).any()
         group = category.possible_values
         waiver = (
             hasattr(group, "TN_ECF_CHOICES_WORKING_DISABLED")
