@@ -56,9 +56,11 @@ class co_collegeinvest_subtraction(Variable):
         "dependent's count and payments are left out. An entered tax unit "
         "total replaces individual payments for that return only and must "
         "exclude dependent payments. On nonjoint returns, supplied roles or "
-        "an explicit head identify the filer. Otherwise, presume the sole "
-        "nondependent adult with positive annual earned income files. With "
-        "zero or multiple earners, retain the head and payer fallback."
+        "an explicit head identify the filer. Otherwise, the head or spouse "
+        "files if their gross income is the only positive gross income on "
+        "the return and reaches the federal exemption amount. In all other "
+        "cases, count the head's payments or, if the head paid nothing, "
+        "the other adult's payments."
     )
     definition_period = YEAR
     reference = (
@@ -82,13 +84,15 @@ class co_collegeinvest_subtraction(Variable):
         if has_input_for_period(tax_unit.simulation, "is_tax_unit_head", period):
             supplied = supplied | tax_unit.any(head)
 
-        # Age-based roles can mistake the filer for a partner or dependent.
-        # Only an entered dependency excludes an adult from this inference.
-        adult = ~members("is_child", period)
-        if has_input_for_period(tax_unit.simulation, "is_tax_unit_dependent", period):
-            adult = adult & filers
-        earner = adult & (members("earned_income", period) > 0)
-        identified = ~joint & (supplied | (tax_unit.sum(earner) == 1))
+        # Only a head or spouse whose gross income is the only one on the return,
+        # and reaches the exemption amount, can't be the other adult's dependent
+        # (26 U.S.C. 152(d)(1)(B)). Otherwise the entries don't say who files.
+        income = members("irs_gross_income", period).astype(float).round(2)
+        income = where(members("is_tax_unit_head_or_spouse", period), income, 0)
+        limit = parameters(period).gov.irs.income.exemption.amount
+        only = tax_unit.sum(income > 0) == 1
+        earner = tax_unit.project(only) & (income >= limit)
+        identified = ~joint & (supplied | tax_unit.any(earner))
         filer = where(tax_unit.project(supplied), head & filers, earner)
 
         # Ambiguous nonjoint returns keep the head unless only others paid.
