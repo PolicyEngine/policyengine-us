@@ -1,0 +1,1 @@
+A new yes-or-no entry for each person lets you rule them out of Oklahoma's property tax credit of up to $200 a year if, for example, they don't own the home or aren't totally disabled when under 65, and leaving it blank changes nothing.
