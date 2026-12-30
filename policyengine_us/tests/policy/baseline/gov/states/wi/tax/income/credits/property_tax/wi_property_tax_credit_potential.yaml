@@ -254,3 +254,26 @@
     real_estate_taxes: [2_500, 2_500, 2_500]
   output:
     wi_property_tax_credit_potential: [150, 300, 300]
+
+# Wis. Stat. 71.07(9)(a)4 and (b): negative owner taxes contribute $0.
+# Rent excluding heat still gives 12% × 25% × $1,000 = $30.
+- name: Negative owner taxes cannot reduce another qualifying expense.
+  period: 2025
+  input:
+    state_code: [WI, WI, WI]
+    filing_status: [SEPARATE, SINGLE, SINGLE]
+    real_estate_taxes: [-100, -100, 0]
+    wi_property_tax_credit_rent_without_heat: [0, 1_000, 0]
+  output:
+    wi_property_tax_credit_potential: [0, 30, 0]
+
+# Wis. Stat. 71.07(9)(b): 12% of the first $1,250 is $150 for separate
+# filers, while a single filer can claim 12% of $2,500 = $300.
+- name: Owner taxes at and above the separate ceiling retain the statutory caps.
+  period: 2025
+  input:
+    state_code: [WI, WI, WI]
+    filing_status: [SEPARATE, SEPARATE, SINGLE]
+    real_estate_taxes: [1_250, 1_251, 2_500]
+  output:
+    wi_property_tax_credit_potential: [150, 150, 300]
