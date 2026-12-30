@@ -2203,6 +2203,14 @@ finding = "Simulation._check_period_consistency"
 reason = "It refuses a variable that adds up households, because each part of a dataset has only some of them."
 until = "The function checks a part's result after it is calculated (https://github.com/PolicyEngine/policyengine-us/issues/13396)."
 
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/mo/dss/ssp/mo_snc_countable_income.py"
+function = "annual_snc_income_cents"
+finding = "simulation._get_visible_branch_names"
+reason = "It finds the months for which somebody entered whether unemployment compensation was paid, also after an input was replaced on a branch, so that a blank month doesn't read as a month without pay."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
 # Earnings entered for the child and dependent care credit.
 [[include.exception]]
 rule = "core.usage.swapped-functions"
