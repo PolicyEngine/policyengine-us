@@ -1,0 +1,63 @@
+# Utah Medicaid Policy Manual 314.A.2-3 and 503. The worker's income alone
+# cannot tell us whether a prior disability or protected-group decision exists.
+- name: Only established SSI or 100 percent poverty coverage excludes Utah MWI.
+  period: 2026
+  input:
+    state_code: [UT, UT, UT, UT]
+    age: [45, 45, 45, 45]
+    employment_income: [21600, 21600, 21600, 21600]
+    meets_ssi_disability_criteria: [true, true, true, true]
+    ssi_countable_resources: [0, 0, 0, 5000]
+    is_optional_senior_or_disabled_for_medicaid: [true, false, false, false]
+    is_ssi_recipient_for_medicaid: [false, true, false, false]
+  output:
+    ut_medicaid_worker_regular_coverage:
+      2026-10: [true, true, false, false]
+    medicaid_worker_buy_in_eligible:
+      2026-10: [false, false, true, true]
+    is_working_disabled_buy_in_for_medicaid_monthly:
+      2026-10: [false, false, true, true]
+
+- name: Utah respects a reported switch from ordinary disability Medicaid to MWI.
+  period: 2026
+  input:
+    state_code: UT
+    age: 45
+    employment_income: 21600
+    meets_ssi_disability_criteria: true
+    is_optional_senior_or_disabled_for_medicaid: true
+    medicaid_category_monthly:
+      2026-09: SENIOR_OR_DISABLED
+      2026-10: WORKING_DISABLED_BUY_IN
+  output:
+    ut_medicaid_worker_regular_coverage:
+      2026-09: true
+      2026-10: false
+    medicaid_worker_buy_in_eligible:
+      2026-09: false
+      2026-10: true
+
+- name: A Utah SSI-protected determination affects only the reported coverage month.
+  period: 2026
+  input:
+    state_code: UT
+    age: 45
+    employment_income: 26400
+    meets_ssi_disability_criteria: true
+    ut_medicaid_worker_regular_coverage: {2026-06: true}
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-06: false
+      2026-07: true
+
+- name: Low income alone does not disqualify a Utah worker without an established alternative.
+  period: 2026
+  input:
+    state_code: UT
+    age: 45
+    employment_income: 26400
+    meets_ssi_disability_criteria: true
+    ssi: 0
+  output:
+    ut_medicaid_worker_regular_coverage: {2026-10: false}
+    medicaid_worker_buy_in_eligible: {2026-10: true}

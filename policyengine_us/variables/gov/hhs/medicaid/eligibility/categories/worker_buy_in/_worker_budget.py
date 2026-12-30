@@ -353,6 +353,12 @@ def eligible(person, period, parameters):
                 birthday = person("ks_medicaid_worker_turns_65_while_enrolled", period)
                 in_age = in_age | (birthday & (np.floor(age) == p.max_age + 1))
             qualifies = qualifies & in_age
+        if code == "UT":
+            # Utah Medicaid Policy Manual §314.A.2–3. Neither a low wage
+            # nor the MWI-specific resource budget proves ordinary coverage.
+            qualifies = qualifies & ~person(
+                "ut_medicaid_worker_regular_coverage", period
+            )
         if code in ("KS", "MD", "MT"):
             qualifies = qualifies & ~person("is_in_medicaid_facility", period)
         if code == "MD":
