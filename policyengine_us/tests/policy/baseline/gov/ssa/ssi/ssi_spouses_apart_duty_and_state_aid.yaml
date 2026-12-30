@@ -306,3 +306,171 @@
   output:
     ssi: [0.0000, 0.0000, 8_700.0000, 8_700.0000, 11_604.0000, 11_604.0000]
     ny_ssp: [0.0000, 0.0000, 624.0000, 624.0000, 1_044.0000, 1_044.0000]
+
+- name: Both spouses report a decree while living apart.
+  period: 2025
+  # No deemed wages, so 12 x $967 = $11,604.
+  input: &decree
+    <<: *tx
+    people:
+      a: &decree_a {<<: *claimant, is_separated_under_decree: true}
+      b: &decree_b {<<: *soldier, is_separated_under_decree: true}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Only the claimant reports the decree.
+  period: 2025
+  # Either spouse's decree excludes the wages, leaving 12 x $967.
+  input:
+    <<: *tx
+    people: {a: *decree_a, b: *soldier}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Only the absent spouse reports the decree.
+  period: 2025
+  # Either spouse's decree excludes the wages, leaving 12 x $967.
+  input:
+    <<: *tx
+    people: {a: *claimant, b: *decree_b}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Both spouses report separation without a decree.
+  period: 2025
+  # No deemed wages, so 12 x $967 = $11,604.
+  input:
+    <<: *tx
+    people:
+      a: &separated_a {<<: *claimant, is_separated: true}
+      b: {<<: *soldier, is_separated: true}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Only the claimant reports separation without a decree.
+  period: 2025
+  # The claimant's entry excludes the wages, leaving 12 x $967.
+  input:
+    <<: *tx
+    people: {a: *separated_a, b: *soldier}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: Both spouses explicitly deny separation.
+  period: 2025
+  # ($3,000 - $85) / 2 = $1,457.50 exceeds $1,450.
+  input:
+    <<: *tx
+    people:
+      a: {<<: *claimant, is_separated: false, is_separated_under_decree: false}
+      b: {<<: *soldier, is_separated: false, is_separated_under_decree: false}
+  output:
+    ssi: [0.0000, 0.0000]
+
+- name: A decree excludes the absent spouse's savings.
+  period: 2025
+  # The $4,500 and wages stay out, leaving $0 resources and 12 x $967.
+  input:
+    <<: *tx
+    people:
+      a: *decree_a
+      b: {<<: *decree_b, employment_income: 18_000, bank_account_assets: 4_500}
+  output:
+    ssi: [11_604.0000, 0.0000]
+
+- name: A blind child's parents report a decree.
+  period: 2025
+  # The absent parent's $60,000 stays out, leaving the child 12 x $967.
+  input:
+    <<: *child
+    people:
+      a: {age: 35, person_id: 1, is_separated_under_decree: true}
+      b:
+        age: 36
+        person_id: 2
+        is_military: true
+        employment_income: 60_000
+        is_separated_under_decree: true
+      c: &blind_child {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_blind: true}
+  output:
+    ssi: [0.0000, 0.0000, 11_604.0000]
+
+- name: A blind child's parents report separation without a decree.
+  period: 2025
+  # No absent parent's wages are deemed, leaving the child 12 x $967.
+  input:
+    <<: *child
+    people:
+      a: {age: 35, person_id: 1, is_separated: true}
+      b: {age: 36, person_id: 2, is_military: true, employment_income: 60_000, is_separated: true}
+      c: *blind_child
+  output:
+    ssi: [0.0000, 0.0000, 11_604.0000]
+
+- name: A separated military spouse does not share the New York home.
+  period: 2025
+  # Living alone gives 12 x ($1,054 - $967) = $1,044.
+  input:
+    <<: *ny
+    people: &separated_pair
+      a: {age: 73, is_separated: true}
+      b: {age: 50, is_military: true, is_separated: true}
+  output:
+    ny_ssp: [1_044.0000, 0.0000]
+
+- name: A separated military spouse does not share the Minnesota home.
+  period: 2025
+  # 12 x ($1,028 - ($967 - $20)) = $972.
+  input:
+    <<: *mn
+    people: *separated_pair
+  output:
+    mn_msa: 972.0000
+
+- name: A decree alone does not establish a full year apart.
+  period: 2025
+  # ($3,000 - $85) / 2 = $1,457.50 exceeds $1,450.
+  input:
+    <<: *decree
+    marital_units: *together
+  output:
+    ssi: [0.0000, 0.0000]
+
+- name: A decree rebuts the duty presumption in 1994.
+  period: 1994
+  # No deemed wages, so 12 x $446 = $5,352.
+  input: *decree
+  output:
+    ssi: [5_352.0000, 0.0000]
+
+- name: Only the first of two military families reports a decree.
+  period: 2025
+  # First gets 12 x $967. Second counts ($3,000 - $85) / 2 > $1,450.
+  input: &two_families
+    people: {a: *decree_a, b: *decree_b, e: *claimant, f: *soldier}
+    tax_units: {one: *one, two: *two, five: *five, six: *six}
+    marital_units: {separated: *ab, duty: *ef}
+    spm_units:
+      separated: {members: [a, b]}
+      duty: {members: [e, f]}
+    households:
+      separated: {members: [a, b], state_code: TX}
+      duty: *home3
+  output:
+    ssi: [11_604.0000, 0.0000, 0.0000, 0.0000]
+
+- name: Only the second of two military families reports a decree.
+  period: 2025
+  # First counts ($3,000 - $85) / 2 > $1,450. Second gets 12 x $967.
+  input:
+    <<: *two_families
+    people: {a: *claimant, b: *soldier, e: *decree_a, f: *decree_b}
+    marital_units: {duty: *ab, separated: *ef}
+    spm_units:
+      duty: {members: [a, b]}
+      separated: {members: [e, f]}
+    households:
+      duty: {members: [a, b], state_code: TX}
+      separated: *home3
+  output:
+    ssi: [0.0000, 0.0000, 11_604.0000, 0.0000]

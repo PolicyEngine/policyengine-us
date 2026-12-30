@@ -10,16 +10,21 @@ def _ssi_lived_apart(person, period):
     """Whether the year's record says that a couple lived apart for SSI.
 
     42 USC 1382c(f)(4) treats a spouse or parent who is away only for a duty
-    assignment on active duty as living in the household. It dates from
-    August 10, 1993, so this applies from 1994. It covers deeming, so a
-    spouse of 65 or older, who can have a claim of their own, stays out.
+    assignment on active duty as living in the household, "in the absence of
+    evidence to the contrary". It dates from August 10, 1993, so this applies
+    from 1994. A separation entered for either spouse is such evidence. The
+    statute names no age. A spouse of 65 or older can have a claim of their
+    own, so their record stays as entered.
     """
     unit = person.marital_unit
     apart = (unit.nb_persons() == 2) & unit("marital_unit_lived_apart", period)
     if period.start.year < 1994 or not np.any(apart):
         return apart
     on_duty = person("is_military", period) & ~person("is_ssi_aged", period)
-    return apart & ~unit.any(on_duty)
+    separated = person("is_separated", period) | person(
+        "is_separated_under_decree", period
+    )
+    return apart & (unit.any(separated) | ~unit.any(on_duty))
 
 
 def _ssi_established_spouse_indices(person, period, first, second):
