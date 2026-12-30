@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
+)
 
 
 class mo_snc_countable_income(Variable):
@@ -23,6 +26,9 @@ class mo_snc_countable_income(Variable):
         "shares without a start or for survey data. Outside survey data, an "
         "incomplete calendar excludes unemployment pay in care only if "
         "every month in care is explicitly unpaid. "
+        "To count wages in the month received, enter monthly_employment_income "
+        "for all twelve months and ssi for the same months, including zeros. "
+        "Otherwise we use average wages because calculated SSI uses that average. "
         "The model omits other "
         "Missouri-specific exclusions, overhead expenses and supported employment "
         "disregards."
@@ -49,6 +55,15 @@ def annual_snc_income_cents(person, period):
         + cents(person("social_security", year))
         + 12 * cents(person("ssi", period))
     )
+    # Wages entered for all twelve months count in their month. SSI depends on
+    # the same wages, so an estimate of it from the year's average wouldn't fit.
+    by_month = entered_pay(person, year, "monthly_employment_income")
+    if by_month.any():
+        for month in year.get_subperiods(MONTH):
+            by_month &= reported(person, "ssi", month)
+        wages = 12 * cents(person("monthly_employment_income", period))
+        average = cents(person("employment_income", year))
+        income = income + where(by_month, wages - average, 0)
     # A recovery lowers railroad income only in the month the board withholds it,
     # and never below zero.
     railroad = cents(person("railroad_benefits_excluding_lump_sums", year))
