@@ -1,8 +1,9 @@
 """Basic amounts for the always-on ``ss_pia`` and ``ss_wep_reduction``.
 
 The formula and the yearly increases are the household calculator's own
-(``pia.compute_pia`` and ``cola.apply_colas``). This module only finds each
-worker's year of eligibility and groups workers who share an answer.
+(``pia.compute_pia`` and ``cola.apply_colas``). This module finds each worker's
+year of eligibility, cuts average earnings to the dollar, takes off the
+pension reduction and groups workers who share an answer.
 """
 
 from decimal import Decimal
@@ -16,6 +17,9 @@ from .pia import compute_pia
 # 1983. Earlier cohorts had other rounding rules, and those before 1979 had
 # another formula.
 FIRST_SUPPORTED_YEAR = 1983
+
+# The projected indexes end in 2100, so the formula and the increases do too.
+LAST_PROJECTED_YEAR = 2100
 
 
 def eligibility_years(parameters, birth_year, year):

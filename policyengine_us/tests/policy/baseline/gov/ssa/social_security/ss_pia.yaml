@@ -364,3 +364,23 @@
     # Unsupported cohorts keep 1984's 90% x 267 + 32% x 733 = 474.86.
     # 1983: 90% x 254 + 32% x 746 = 467.32, then 467.30 x 1.035 = 483.6555.
     ss_pia: [474.80, 474.80, 483.60]
+
+- name: After the last projected year the increases end and the calculation still answers
+  period: 2101
+  absolute_error_margin: 0.001
+  input:
+    people:
+      turned_62_in_2100:
+        age: 63
+        ss_aime: 500
+      turns_62_in_2101:
+        age: 62
+        ss_aime: 500
+    households:
+      home_1:
+        members: [turned_62_in_2100]
+      home_2:
+        members: [turns_62_in_2101]
+  output:
+    # 90% x 500, below the first bend point, with no increase after 2100.
+    ss_pia: [450, 450]

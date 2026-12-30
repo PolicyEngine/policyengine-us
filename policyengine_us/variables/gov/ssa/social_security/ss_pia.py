@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security.always_on import (
     FIRST_SUPPORTED_YEAR,
+    LAST_PROJECTED_YEAR,
     basic_amounts,
     eligibility_years,
     whole_dollar_aime,
@@ -23,7 +24,8 @@ class ss_pia(Variable):
         "62 before 1983 or a payment year before 1983 is unsupported. "
         "These cases retain the payment year scale without increases. "
         "Cost-of-living increases after "
-        "the published ones follow the projected price index."
+        "the published ones follow the projected price index, which ends in "
+        "2100, so later years get the amount of 2100."
     )
     unit = USD
     reference = (
@@ -51,6 +53,7 @@ class ss_pia(Variable):
             legacy = scale.calc(aime[~supported]) - reduction[~supported]
             result[~supported] = np.floor(legacy * 10) / 10
         if supported.any():
+            year = min(year, LAST_PROJECTED_YEAR)
             result[supported] = basic_amounts(
                 tree,
                 whole_dollar_aime(aime[supported]),
