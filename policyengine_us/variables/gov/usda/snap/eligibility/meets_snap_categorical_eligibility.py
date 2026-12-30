@@ -4,6 +4,12 @@ from policyengine_us.variables.gov.states.ar.dhs.tea._ar_tea_family import (
     marital_partner,
     under_age_limit,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility._idaho_left_out_student import (
+    left_out_as_student,
+)
+from policyengine_us.variables.gov.usda.snap.eligibility._idaho_tafi_family import (
+    outside_paid_tafi_family,
+)
 from policyengine_us.variables.gov.usda.snap.eligibility._tanf_cash_this_month import (
     savings_by_person,
     snap_savings_limit,
@@ -226,6 +232,19 @@ class meets_snap_categorical_eligibility(Variable):
                     without_cash = without_cash & ~(
                         in_doubt & passes(spm_unit, period, parameters, outside)
                     )
+        # IDAPA 16.03.04.178 asks for TAFI, AABD or SSI for everybody. Beside a paid TAFI
+        # grant, somebody outside the TAFI family has none of them, so the ordinary tests
+        # decide. Section .179 names an ineligible legal noncitizen, not an undocumented
+        # relative. A student whom SNAP leaves out isn't tested, because 7 CFR 273.11(d)
+        # leaves out the student's money too.
+        outside_tafi = (
+            outside_paid_tafi_family(person, period, parameters) & ~receives_ssi
+        )
+        if outside_tafi.any():
+            status = person("immigration_status", period.this_year)
+            undocumented = status == status.possible_values.UNDOCUMENTED
+            tested = outside_tafi & ~undocumented & ~left_out_as_student(person, period)
+            without_cash = without_cash | spm_unit.any(tested)
         # KEESM 2510(1): a paid or reported Kansas grant covers only its
         # monthly assistance unit. KEESM 2143.4 leaves excluded SNAP
         # members out of this non-financial test.
