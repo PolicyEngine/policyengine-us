@@ -743,10 +743,8 @@ programs:
     verified_start_year: 2006
     notes: >-
       Models automatic and application-based eligibility and enrollment in
-      the 50 states and the District of Columbia, including carryover from
-      July through December determinations. Values covered months using the
-      Medicare Trustees' average annual subsidy per enrollee, prorated for
-      a first application with a known start month.
+      all 50 states and DC. Includes carryover for people deemed eligible in
+      July through December and proration from a known application month.
 
   - id: medicare_savings_programs
     name: Medicare Savings Programs
@@ -758,9 +756,8 @@ programs:
     variable: msp
     parameter_prefix: gov.hhs.medicare.savings_programs
     notes: >-
-      Models monthly eligibility and premium assistance for QMB, SLMB and
-      QI. QMB cost sharing is estimated separately. Coverage of state income
-      and resource rules is partial and excludes the QDWI group.
+      Models monthly eligibility and premium assistance for QMB, SLMB and QI.
+      State income and resource rules are partly modeled, and QDWI is excluded.
 
   - id: tanf
     name: TANF
@@ -2262,15 +2259,9 @@ programs:
     parameter_prefix: gov.hhs.medicare
     verified_start_year: 2024
     notes: >-
-      Models eligibility at age 65, after 24 months of disability benefits,
-      with the ALS waiting period waiver, or through reported end-stage
-      renal disease entitlement. Includes Part A and B premiums, income-related
-      adjustments for Parts B and D, and average spending across Parts A
-      through D. Work history approximates entitlement on a worker's or
-      spouse's record. For gross Part B premium calibration, use
-      gross_medicare_part_b_premium_if_enrolled. After CMS's last announced
-      year, premiums and adjustments use Medicare Trustees' projections and
-      income thresholds follow statutory CPI-U indexing.
+      Models eligibility by age, disability, ALS and end-stage renal disease.
+      Covers Part A and B premiums, income-related adjustments for Parts B
+      and D, and average spending across Parts A through D.
 
   # --- HUD programs ---
   - id: section_8
