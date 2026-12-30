@@ -1,0 +1,181 @@
+# DFS §§507, 906(B)(1), 1101(F). In 2026, three members get 6 x (902 + 939)
+# = 11,046 before income and two get 6 x (847 + 882) = 10,374.
+- name: A pupil heading the household keeps an allowance beside an entered partner
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people:
+      pupil: &pupil {age: 18, person_id: 3, is_in_secondary_school: true, employment_income_before_lsr: 7_320}
+      adult: &partner {age: 41, person_id: 1, employment_income_before_lsr: 8_280, is_unmarried_partner_of_household_head: true}
+      baby: &baby {age: 1, person_id: 2, parent_1_id: 1}
+    tax_units:
+      a: {members: [pupil]}
+      b: {members: [adult, baby]}
+    marital_units:
+      a: {members: [pupil]}
+      b: {members: [adult]}
+      c: {members: [baby]}
+    spm_units:
+      home: &unit {members: [pupil, adult, baby]}
+    households:
+      home: &house {members: [pupil, adult, baby], state_code: WY}
+  output:
+    # 11,046 - 12 x ((690 - 600) + (610 - 600)) = 9,846.
+    wy_power: 9_846.0000
+
+- name: A missing partner entry leaves one shared allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      pupil: *pupil
+      adult: &adult {age: 41, person_id: 1, employment_income_before_lsr: 8_280}
+      baby: *baby
+  output:
+    # 11,046 - 12 x (1,300 - 600) = 2,646.
+    wy_power: 2_646.0000
+
+- name: A false partner entry leaves one shared allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      pupil: *pupil
+      adult: {<<: *adult, is_unmarried_partner_of_household_head: false}
+      baby: *baby
+  output:
+    # 11,046 - 12 x (1,300 - 600) = 2,646.
+    wy_power: 2_646.0000
+
+- name: A pupil entered as the partner keeps an allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      adult: *adult
+      pupil: {<<: *pupil, is_unmarried_partner_of_household_head: true}
+      baby: *baby
+    households:
+      home: {members: [adult, pupil, baby], state_code: WY}
+  output:
+    # 11,046 - 12 x ((690 - 600) + (610 - 600)) = 9,846.
+    wy_power: 9_846.0000
+
+- name: A parent still shares an allowance when their partner is outside the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &parent {age: 42, employment_income_before_lsr: 8_400, wy_power_unit_member: true}
+      student: &student {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 7_200, wy_power_unit_member: true}
+      other: &other {age: 40, employment_income_before_lsr: 0, is_unmarried_partner_of_household_head: true, wy_power_unit_member: false}
+    tax_units: &returns
+      a: {members: [parent]}
+      b: {members: [student]}
+      c: {members: [other]}
+    marital_units: *returns
+    spm_units:
+      home: &parent_unit {members: [parent, student, other]}
+    households:
+      home: &parent_house {members: [parent, student, other], state_code: WY}
+  output:
+    # 10,374 - 12 x (1,300 - 600) = 1,974.
+    wy_power: 1_974.0000
+
+- name: An explicit parent link takes precedence over the partner entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      pupil: {<<: *pupil, parent_1_id: 1}
+      adult: *partner
+      baby: *baby
+  output:
+    # 11,046 - 12 x (1,300 - 600) = 2,646.
+    wy_power: 2_646.0000
+
+- name: Both workers earn exactly the monthly allowance
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      pupil: {<<: *pupil, employment_income_before_lsr: 7_200}
+      adult: {<<: *partner, employment_income_before_lsr: 7_200}
+      baby: *baby
+  output:
+    # 11,046 - 12 x ((600 - 600) + (600 - 600)) = 11,046.
+    wy_power: 11_046.0000
+
+# Overriding membership in the parent's home requires entries for everyone.
+- name: Only the first home has an entered partner in the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      pupil: &head {<<: *pupil, wy_power_unit_member: true}
+      adult: &worker {<<: *partner, wy_power_unit_member: true}
+      baby: &infant {<<: *baby, wy_power_unit_member: true}
+      second_pupil: &p2 {<<: *pupil, person_id: 13, wy_power_unit_member: true}
+      second_adult: &a2 {<<: *adult, person_id: 11, wy_power_unit_member: true}
+      second_baby: &b2 {age: 1, person_id: 12, parent_1_id: 11, wy_power_unit_member: true}
+      parent: &p3 {<<: *parent, person_id: 24}
+      student: &s3 {<<: *student, person_id: 25}
+      other: &o3 {<<: *other, person_id: 26}
+    tax_units: &tax
+      a: {members: [pupil]}
+      b: {members: [adult, baby]}
+      c: {members: [second_pupil]}
+      d: {members: [second_adult, second_baby]}
+      e: {members: [parent]}
+      f: {members: [student]}
+      g: {members: [other]}
+    marital_units: &single
+      <<: *tax
+      b: {members: [adult]}
+      d: {members: [second_adult]}
+      h: {members: [baby]}
+      i: {members: [second_baby]}
+    spm_units:
+      entered: *unit
+      missing: &second_unit {members: [second_pupil, second_adult, second_baby]}
+      family: *parent_unit
+    households:
+      entered: *house
+      missing: &second_house {members: [second_pupil, second_adult, second_baby], state_code: WY}
+      family: *parent_house
+  output:
+    # 11,046 - 12 x (90 + 10), 11,046 - 12 x 700, 10,374 - 12 x 700.
+    wy_power: [9_846.0000, 2_646.0000, 1_974.0000]
+
+- name: Only the last home has an entered partner in the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: *p3
+      student: *s3
+      other: *o3
+      second_pupil: *p2
+      second_adult: *a2
+      second_baby: *b2
+      pupil: *head
+      adult: *worker
+      baby: *infant
+    tax_units: *tax
+    marital_units: *single
+    spm_units:
+      family: *parent_unit
+      missing: *second_unit
+      entered: *unit
+    households:
+      family: *parent_house
+      missing: *second_house
+      entered: *house
+  output:
+    # 10,374 - 12 x 700, 11,046 - 12 x 700, 11,046 - 12 x (90 + 10).
+    wy_power: [1_974.0000, 2_646.0000, 9_846.0000]
