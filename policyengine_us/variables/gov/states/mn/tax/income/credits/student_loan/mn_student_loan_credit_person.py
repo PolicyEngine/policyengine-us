@@ -44,7 +44,11 @@ class mn_student_loan_credit_person(Variable):
 def _credit(person, period, parameters, income, agi):
     p = parameters(period).gov.states.mn.tax.income.credits.student_loan
     payments = max_(0, person("own_student_loan_payments", period))
-    interest = min_(payments, max_(0, person("student_loan_interest", period)))
+    # Subd. 1(g): only loans for the person's own education count.
+    own_interest = person("student_loan_interest", period) - person(
+        "student_loan_interest_for_others", period
+    )
+    interest = min_(payments, max_(0, own_interest))
     borrowed = person("own_student_loan_amount_borrowed", period)
     # Even when the original balance is unknown, it covers principal repaid.
     principal = max_(borrowed, payments - interest)

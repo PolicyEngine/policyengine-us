@@ -415,3 +415,132 @@
   output:
     # No credit leaves 28,080 * 5.35% + 1,020 * 6.8%.
     mn_income_tax_before_refundable_credits: 1571.6400
+
+- name: Minnesota net credits with all interest for another student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      borrower:
+        <<: &borrower
+          age: 42
+          employment_income: 6000
+          own_student_loan_payments: 700
+          own_student_loan_amount_borrowed: 900
+          student_loan_interest: 420
+        student_loan_interest_for_others: 420
+      spouse: &earner {age: 33, employment_income: 60_000}
+    tax_units: &return
+      couple: {members: [borrower, spouse]}
+    households: &residence
+      home: {members: [borrower, spouse], state_code: MN}
+  output:
+    # (66,000 - 420 - 30,600) * 5.35% - 10% * 900.
+    mn_income_tax_before_refundable_credits: 1781.4300
+
+- name: Minnesota net credits with no other interest reported
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {borrower: *borrower, spouse: *earner}
+    tax_units: *return
+    households: *residence
+  output:
+    # 1,871.43 - min(420 + 90, 500).
+    mn_income_tax_before_refundable_credits: 1371.4300
+
+- name: Minnesota net credits with explicit zero interest for others
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      borrower: {<<: *borrower, student_loan_interest_for_others: 0}
+      spouse: *earner
+    tax_units: *return
+    households: *residence
+  output:
+    # 1,871.43 - min(420 + 90, 500).
+    mn_income_tax_before_refundable_credits: 1371.4300
+
+- name: Minnesota net credits with part of the interest for another student
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      borrower: {<<: *borrower, student_loan_interest_for_others: 200}
+      spouse: *earner
+    tax_units: *return
+    households: *residence
+  output:
+    # 1,871.43 - (220 + 90).
+    mn_income_tax_before_refundable_credits: 1561.4300
+
+- name: Minnesota net credits exactly at the borrower maximum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      borrower: {<<: *borrower, student_loan_interest_for_others: 10}
+      spouse: *earner
+    tax_units: *return
+    households: *residence
+  output:
+    # 1,871.43 - (410 + 90).
+    mn_income_tax_before_refundable_credits: 1371.4300
+
+- name: Minnesota net credits one dollar below the borrower maximum
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      borrower: {<<: *borrower, student_loan_interest_for_others: 11}
+      spouse: *earner
+    tax_units: *return
+    households: *residence
+  output:
+    # 1,871.43 - (409 + 90).
+    mn_income_tax_before_refundable_credits: 1372.4300
+
+- name: Minnesota net credits with more other interest than total interest
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      borrower: {<<: *borrower, student_loan_interest_for_others: 500}
+      spouse: *earner
+    tax_units: *return
+    households: *residence
+  output:
+    # 1,871.43 - (max(0, 420 - 500) + 90).
+    mn_income_tax_before_refundable_credits: 1781.4300
+
+- name: Minnesota net credits preserve the federal student loan deduction
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 35
+    employment_income: 30_000
+    own_student_loan_payments: 3000
+    own_student_loan_amount_borrowed: 3000
+    student_loan_interest: 900
+    student_loan_interest_for_others: 900
+  output:
+    # Federal AGI = 30,000 - 900. State tax = 13,800 * 5.35% - 300.
+    adjusted_gross_income: 29100.0000
+    mn_income_tax_before_refundable_credits: 438.3000
+
+- name: Minnesota net credits one cent around zero own interest and the loan credit cap
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35, 35]
+    employment_income: [6000, 6000, 6000, 6000, 6000, 6000]
+    own_student_loan_payments: [700, 700, 700, 700, 700, 700]
+    own_student_loan_amount_borrowed: [900, 900, 900, 900, 900, 900]
+    student_loan_interest: [420, 420, 420, 420, 420, 420]
+    student_loan_interest_for_others: [420.01, 420, 419.99, 10.01, 10, 9.99]
+  output:
+    # min(500, 90 + max(0, 420 - interest for others)).
+    mn_student_loan_credit: [90.0000, 90.0000, 90.0100, 499.9900, 500.0000, 500.0000]
