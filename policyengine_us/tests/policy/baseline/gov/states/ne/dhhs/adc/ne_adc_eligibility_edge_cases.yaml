@@ -46,24 +46,29 @@
     ne_adc_eligible: false
     ne_adc: 0
 
-- name: Pregnancy qualifies an adult-only ADC unit starting in month seven
+- name: Pregnancy qualifies an adult-only ADC unit starting in month six
   period: 2026-01
+  absolute_error_margin: 0.01
   input:
     people:
       adult:
         age: 30
+        is_tax_unit_head: true
         is_pregnant: true
         current_pregnancy_month:
           2026-01: 2
+          2026-04: 5
           2026-05: 6
           2026-06: 7
       other_adult:
         age: 32
+        is_tax_unit_spouse: true
     spm_units:
       unit:
         members: [adult, other_adult]
         is_tanf_enrolled:
           2026-01: true
+          2026-04: true
           2026-05: true
           2026-06: true
     households:
@@ -71,14 +76,18 @@
         members: [adult, other_adult]
         state_code: NE
   output:
-    # The last three months of a nine-month pregnancy start in month 7.
+    # Expected birth in month 9 minus three months makes month 6 eligible.
     ne_adc_eligible:
       2026-01: false
-      2026-05: false
+      2026-04: false
+      2026-05: true
       2026-06: true
+    # Two grant members receive $897 × 55% = $493.35, paid as $493, from May.
     ne_adc:
       2026-01: 0
-      2026-05: 0
+      2026-04: 0
+      2026-05: 493
+      2026-06: 493
 
 - name: ADC uses the countable assets available that month
   period: 2026-01
