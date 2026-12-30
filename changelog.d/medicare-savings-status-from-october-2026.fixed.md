@@ -1,1 +1,0 @@
-Apply the narrower federal Medicaid immigration status list to Medicare Savings Programs starting October 1, 2026, ending three months of excess premium assistance for affected enrollees ($608.70 for standard Part B coverage).
