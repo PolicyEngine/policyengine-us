@@ -1,4 +1,4 @@
-description: Utah counts positive net income from each of these businesses as earned income under the Child Care Assistance Program.
+description: Utah counts net income from each of these businesses as earned income under the Child Care Assistance Program.
 values:
   2020-01-01:
     - sstb_self_employment_income
