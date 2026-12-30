@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    federal_medicaid_immigration_status_eligible,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
     other_medicaid_buy_in,
 )
@@ -14,7 +17,7 @@ def covered_premium(person, period, parameters, excludes_qi=False):
     qi_is_closed = excludes_qi & ~person("pa_spouse_without_medicaid_as_couple", period)
     covered = (
         person("medicare_enrolled", year)
-        & person("is_federal_medicaid_immigration_status_eligible", year)
+        & federal_medicaid_immigration_status_eligible(person, period, parameters)
         & person("msp_income_eligible", period)
         & person("msp_asset_eligible", period)
         & ~(qi_is_closed & ~qmb & ~slmb)
