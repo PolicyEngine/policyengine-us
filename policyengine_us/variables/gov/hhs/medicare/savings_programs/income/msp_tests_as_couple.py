@@ -42,7 +42,8 @@ class msp_tests_as_couple(Variable):
     which gives the less generous of the two tiers. When exactly one of two Medicare
     spouses is in a medical treatment facility, each uses the one-person guideline
     for that month. With both in one, the couple guideline still applies
-    (416.414(b)(2)-(3)). Spouses whom a Pennsylvania care home separates are tested
+    (416.414(b)(2)-(3)). With one spouse on Medicare, months in which SSI computes a
+    joint claim for each spouse alone leave both tested alone. Spouses whom a Pennsylvania care home separates are tested
     alone from the next month (pa_ssp_spouse_is_individual). A person with no
     co-resident spouse (_ssi_spouse_index) is always tested alone.
     """
@@ -54,7 +55,12 @@ class msp_tests_as_couple(Variable):
         p = parameters(period).gov.ssa.ssi.amount
         rate_difference = (p.couple - p.individual) * MONTHS_IN_YEAR
         spouse_income_is_deemed = spouse_earned + spouse_unearned > rate_difference
-        split_by_facility = msp_spouses_test_separately(person, period, spouse)
+        # With one spouse on Medicare, months in which SSI computes a joint claim
+        # for each spouse alone aren't deemed either (20 CFR 416.414(b)).
+        split_by_facility = msp_spouses_test_separately(person, period, spouse) | (
+            person("ssi_claim_is_joint", year)
+            & ~person("ssi_couple_computation_applies", period)
+        )
         # 20 CFR 416.1163(e)(2): "Your SSI benefit under the deeming rules cannot
         # be higher than it would be if deeming did not apply." Each tier is a
         # share of the poverty guideline, so the stricter test is the one with the
