@@ -69,6 +69,13 @@ class FilingStatuses(np.ndarray):
 class Units:
     """Entity access and group aggregation, with no policy logic."""
 
+    # The proxies store no entries, so no value counts as entered.
+    simulation = SimpleNamespace(
+        get_holder=lambda name: SimpleNamespace(
+            variable=SimpleNamespace(definition_period="year", is_neutralized=True)
+        )
+    )
+
     def __init__(self, member_groups, person_values, values):
         self.member_groups = np.asarray(member_groups, dtype=int)
         self.count = int(self.member_groups.max()) + 1
