@@ -1,0 +1,13 @@
+description: New York continues Medicaid through the end of the month this many months after a qualifying pregnancy ends.
+values:
+  0000-01-01: 0
+  2023-03-01: 12
+metadata:
+  unit: month
+  period: month
+  label: New York postpartum Medicaid continuation months
+  reference:
+    - title: New York Social Services Law § 366(4)(b)(1)
+      href: https://www.nysenate.gov/legislation/laws/SOS/366
+    - title: New York Department of Health 23 OHIP/ADM-02, Postpartum Coverage Extension
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/publications/docs/adm/23adm02.pdf#page=2

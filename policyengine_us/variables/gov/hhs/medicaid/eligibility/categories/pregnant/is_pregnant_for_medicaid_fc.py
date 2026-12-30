@@ -57,4 +57,5 @@ class is_pregnant_for_medicaid_fc(Variable):
                 person, period, parameters, income_limit, florida_category="pregnant"
             )
             | ri_postpartum_eligible
+            | person("ny_medicaid_postpartum_eligible", period.first_month)
         )

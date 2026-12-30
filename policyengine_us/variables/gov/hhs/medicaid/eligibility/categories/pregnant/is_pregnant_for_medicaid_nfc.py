@@ -24,4 +24,5 @@ class is_pregnant_for_medicaid_nfc(Variable):
             is_pregnant
             | (days_postpartum < max_postpartum_days)
             | ri_postpartum_eligible
+            | person("ny_medicaid_postpartum_eligible", period.first_month)
         )

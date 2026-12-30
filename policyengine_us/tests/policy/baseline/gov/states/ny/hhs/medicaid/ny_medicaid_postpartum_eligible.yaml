@@ -1,0 +1,92 @@
+# $39,125 / $15,650 = 250% FPL. Only established pregnancy eligibility
+# protects against the higher income on day 100 (SSL 366(4)(b)(1)).
+- name: New York continuation applies only to the family reporting eligibility during pregnancy.
+  period: 2025
+  input:
+    people:
+      covered:
+        age: 30
+        employment_income: 39_125
+        count_days_postpartum: 100
+        ny_medicaid_eligible_during_pregnancy: true
+      unknown:
+        age: 30
+        employment_income: 39_125
+        count_days_postpartum: 100
+    families:
+      first:
+        members: [covered]
+      second:
+        members: [unknown]
+    tax_units:
+      first:
+        members: [covered]
+      second:
+        members: [unknown]
+    households:
+      first:
+        members: [covered]
+        state_code: NY
+      second:
+        members: [unknown]
+        state_code: NY
+  output:
+    is_pregnant_for_medicaid_nfc: [true, true]
+    is_pregnant_for_medicaid_fc: [true, false]
+    is_pregnant_for_medicaid: [true, false]
+
+# Screening alone leaves the ordinary income test in place at 250% FPL.
+- name: Presumptive eligibility alone does not protect higher postpartum income.
+  period: 2025
+  input:
+    state_code: NY
+    medicaid_income_level: 2.5
+    count_days_postpartum: 100
+    ny_medicaid_eligible_during_pregnancy: false
+  output:
+    is_pregnant_for_medicaid: false
+
+# A December 2022 end is within twelve months when the extension starts.
+- name: New York extended continuation starts in March 2023.
+  period: 2023
+  input:
+    state_code: NY
+    ny_medicaid_eligible_during_pregnancy: true
+    ri_pregnancy_end_date: "2022-12-01"
+  output:
+    ny_medicaid_postpartum_eligible:
+      2023-02: false
+      2023-03: true
+
+# February 29, 2024 + 12 months covers all of February 2025.
+- name: New York continuation for a leap day delivery ends before March.
+  period: 2025
+  input:
+    state_code: NY
+    ny_medicaid_eligible_during_pregnancy: true
+    ri_pregnancy_end_date: "2024-02-29"
+  output:
+    ny_medicaid_postpartum_eligible:
+      2025-02: true
+      2025-03: false
+
+# January 1, 2025 minus 366 days is January 1, 2024. One day earlier
+# puts the anniversary in December 2024, outside the coverage window.
+- name: Both New York pregnancy tests include the anniversary month only.
+  period: 2025
+  input:
+    people:
+      boundary:
+        count_days_postpartum: 366
+        ny_medicaid_eligible_during_pregnancy: true
+        medicaid_income_level: 2.5
+      expired:
+        count_days_postpartum: 367
+        ny_medicaid_eligible_during_pregnancy: true
+        medicaid_income_level: 2.5
+    households:
+      household:
+        members: [boundary, expired]
+        state_code: NY
+  output:
+    is_pregnant_for_medicaid: [true, false]
