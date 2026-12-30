@@ -75,8 +75,8 @@ def monthly_child_status(person, period, *, include_birthday=False, fallback=Non
             missing = (previous == 0) & ~person(
                 "medicaid_ltss_monthly_age_explicit_marker", period.last_month
             )
-            was_child = (previous == 17) | (missing & annual_child)
-        child = child | ((entered == 18) & was_child)
+            was_child = (np.floor(previous) == 17) | (missing & annual_child)
+        child = child | ((np.floor(entered) == 18) & was_child)
         # At yearly age 18 keep fallback for a missed parent on either return.
         changed = supplied & child & ~annual_child
         if np.any(changed):
