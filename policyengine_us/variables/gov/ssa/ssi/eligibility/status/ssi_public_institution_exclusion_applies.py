@@ -15,6 +15,17 @@ class ssi_public_institution_exclusion_applies(Variable):
         # A custody month can be partial at either end of a stay. Treat
         # all twelve reported months as a full calendar year in custody.
         full_year = person("is_incarcerated", period.this_year, options=[ADD]) == 12
+        # The twelve answers also fit a stay that begins in January and ends
+        # in December. Full months that somebody entered settle it.
+        entered_full = (
+            person(
+                "ssi_in_public_institution_full_month",
+                period.this_year,
+                options=[ADD],
+            )
+            > 0
+        )
+        full_year = full_year & ~entered_full
         between_months = person("is_incarcerated", period.offset(-1, "month")) & person(
             "is_incarcerated", period.offset(1, "month")
         )

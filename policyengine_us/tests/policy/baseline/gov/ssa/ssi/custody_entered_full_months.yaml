@@ -1,0 +1,219 @@
+# 20 CFR 416.211(a)(1)-(2). January 10 to December 20 leaves 2 x $994.
+- name: Entered full months leave both partial months payable.
+  period: 2026
+  input:
+    state_code: AZ
+    age: 72
+    is_incarcerated: true
+    ssi_in_public_institution_full_month: &interior
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+  output:
+    ssi: &both_ends
+      2026-01: 994.0000
+      2026-02: 0.0000
+      2026-11: 0.0000
+      2026-12: 994.0000
+      2026: 1_988.0000
+
+# With no full months entered, twelve reports exclude 12 x $994.
+- name: Twelve custody reports alone still imply a full year.
+  period: 2026
+  input: &custody
+    state_code: AZ
+    age: 72
+    is_incarcerated: true
+  output:
+    ssi: &none
+      2026-01: 0.0000
+      2026-12: 0.0000
+      2026: 0.0000
+
+# All false counts as blank, so 0 x $994 is payable.
+- name: Explicit false for every month preserves the full-year inference.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: false
+  output:
+    ssi: *none
+
+# Twelve entered full months leave 0 x $994.
+- name: All twelve months are explicitly full.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: true
+  output:
+    ssi: *none
+
+# January through November are full, leaving December alone at 1 x $994.
+- name: Only December is partial.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month:
+      <<: *interior
+      2026-01: true
+  output:
+    ssi: &december
+      2026-01: 0.0000
+      2026-11: 0.0000
+      2026-12: 994.0000
+      2026: 994.0000
+
+# February through December are full, leaving January alone at 1 x $994.
+- name: Only January is partial.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month:
+      <<: *interior
+      2026-12: true
+  output:
+    ssi:
+      2026-01: 994.0000
+      2026-02: 0.0000
+      2026-12: 0.0000
+      2026: 994.0000
+
+# Adjacent reports establish February through November, leaving 2 x $994.
+# For an actual full year with only June entered, these same inputs overpay $1,988.
+- name: June alone leaves the other interior months excluded.
+  period: 2026
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month: {2026-06: true}
+  output:
+    ssi:
+      <<: *both_ends
+      2026-06: 0.0000
+
+# December 2025 and February 2026 establish January, leaving 1 x $994.
+- name: Custody across the year boundary still excludes January.
+  period: 2026
+  input:
+    <<: *custody
+    is_incarcerated: {2025-12: true, 2026: true}
+    ssi_in_public_institution_full_month: *interior
+  output:
+    ssi: *december
+
+# January, February, November and December pay 4 x $994.
+- name: A shorter stay excludes only its eight interior months.
+  period: 2026
+  input: &short
+    state_code: AZ
+    age: 72
+    is_incarcerated: *interior
+  output:
+    ssi: &four_months
+      2026-01: 994.0000
+      2026-02: 994.0000
+      2026-03: 0.0000
+      2026-10: 0.0000
+      2026-11: 994.0000
+      2026-12: 994.0000
+      2026: 3_976.0000
+
+# Entering the same eight full months still leaves 4 x $994.
+- name: Explicit interior months preserve the shorter stay result.
+  period: 2026
+  input:
+    <<: *short
+    ssi_in_public_institution_full_month:
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+  output:
+    ssi: *four_months
+
+# Each household separately receives 2, 0 or 12 payments of $994.
+- name: Only the first household enters full months.
+  period: 2026
+  input:
+    people:
+      partial: &partial
+        age: 72
+        is_incarcerated: true
+        ssi_in_public_institution_full_month: *interior
+      whole: &whole {age: 72, is_incarcerated: true}
+      free: &free {age: 72}
+    families: &units
+      a: {members: [partial]}
+      b: {members: [whole]}
+      c: {members: [free]}
+    tax_units: *units
+    marital_units: *units
+    spm_units: *units
+    households:
+      a: {members: [partial], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+      c: {members: [free], state_code: AZ}
+  output:
+    ssi:
+      2026-01: [994.0000, 0.0000, 994.0000]
+      2026-12: [994.0000, 0.0000, 994.0000]
+      2026: [1_988.0000, 0.0000, 11_928.0000]
+
+# Reversing the order gives 12, 0 and 2 payments of $994.
+- name: Only the last household enters full months.
+  period: 2026
+  input:
+    people:
+      free: *free
+      whole: *whole
+      partial: *partial
+    families: &reverse
+      a: {members: [free]}
+      b: {members: [whole]}
+      c: {members: [partial]}
+    tax_units: *reverse
+    marital_units: *reverse
+    spm_units: *reverse
+    households:
+      a: {members: [free], state_code: AZ}
+      b: {members: [whole], state_code: AZ}
+      c: {members: [partial], state_code: AZ}
+  output:
+    ssi:
+      2026-01: [994.0000, 0.0000, 994.0000]
+      2026-12: [994.0000, 0.0000, 994.0000]
+      2026: [11_928.0000, 0.0000, 1_988.0000]
+
+# January and December pay 2 x $1,029 at the 2027 rate.
+- name: Partial months use the new year's rate.
+  period: 2027
+  input:
+    <<: *custody
+    ssi_in_public_institution_full_month:
+      2027-02: true
+      2027-03: true
+      2027-04: true
+      2027-05: true
+      2027-06: true
+      2027-07: true
+      2027-08: true
+      2027-09: true
+      2027-10: true
+      2027-11: true
+  output:
+    ssi:
+      2027-01: 1_029.0000
+      2027-02: 0.0000
+      2027-11: 0.0000
+      2027-12: 1_029.0000
+      2027: 2_058.0000
