@@ -1,1 +1,0 @@
-Count a dependent’s rents and business income before reported expenses, excluding cost of goods sold. In 2024, a single filer supporting a parent with $3,800 in net rents and $1,250 in expenses sees the annual standard deduction fall from $21,900 to $14,600.
