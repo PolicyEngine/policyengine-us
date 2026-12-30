@@ -29,7 +29,7 @@ BIRTH_YEARS = np.array([1954, 1960, 1962, 1963, 1980, 1910])
 
 def test_turning_62_fixes_the_year():
     years = eligibility_years(_tree(lambda instant: 62), BIRTH_YEARS, 2024)
-    assert years.tolist() == [2016, 2022, 2024, 2024, 2024, 1983]
+    assert years.tolist() == [2016, 2022, 2024, 2024, 2024, 1972]
 
 
 def test_a_later_change_leaves_eligible_workers_alone():

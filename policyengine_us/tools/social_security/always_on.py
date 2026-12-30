@@ -58,8 +58,7 @@ def eligibility_years(parameters, birth_year, year, entered=0):
 
     A worker who is still younger can only become eligible earlier through
     disability or death, so the year asked for stands in for that year. A
-    pre-1983 cohort shares the first bucket for grouping only. ss_pia
-    handles unsupported cohorts separately before computing increases.
+    worker who reached the age before 1983 gets that year, by the age of 1982.
     """
     birth_year = np.asarray(birth_year)
     minimum_age = parameters.gov.ssa.social_security.minimum_retirement_age
@@ -67,7 +66,20 @@ def eligibility_years(parameters, birth_year, year, entered=0):
     for candidate in range(year, FIRST_SUPPORTED_YEAR - 1, -1):
         reached = np.floor(birth_year + minimum_age(f"{candidate}-01-01"))
         result = np.where(reached <= candidate, candidate, result)
+    earlier = np.floor(birth_year + minimum_age(f"{FIRST_SUPPORTED_YEAR - 1}-01-01"))
+    earlier = np.minimum(earlier, year).astype(int)
+    result = np.where(earlier < FIRST_SUPPORTED_YEAR, earlier, result)
     return np.where(np.greater(entered, 0), np.minimum(entered, year), result)
+
+
+def worker_eligibility_years(person, period, parameters):
+    """The one year of eligibility that every basic amount formula uses."""
+    return eligibility_years(
+        parameters,
+        counted_birth_years(person, period),
+        period.start.year,
+        entered_eligibility_years(person, period),
+    )
 
 
 def whole_dollar_aime(aime):

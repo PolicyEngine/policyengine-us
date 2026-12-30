@@ -3,10 +3,8 @@ from policyengine_us.tools.social_security.always_on import (
     FIRST_SUPPORTED_YEAR,
     LAST_PROJECTED_YEAR,
     basic_amounts,
-    counted_birth_years,
-    eligibility_years,
-    entered_eligibility_years,
     whole_dollar_aime,
+    worker_eligibility_years,
 )
 
 
@@ -39,18 +37,12 @@ class ss_pia(Variable):
     )
 
     def formula(person, period, parameters):
-        year = period.start.year
+        year = min(period.start.year, LAST_PROJECTED_YEAR)
         aime = person("ss_aime", period)
         reduction = person("ss_wep_reduction", period)
         tree = person.simulation.tax_benefit_system.parameters
-        supported = np.zeros(len(aime), dtype=bool)
-        if year >= FIRST_SUPPORTED_YEAR:
-            birth_year = counted_birth_years(person, period)
-            entered = entered_eligibility_years(person, period)
-            minimum_age = tree.gov.ssa.social_security.minimum_retirement_age
-            age_before = minimum_age(f"{FIRST_SUPPORTED_YEAR - 1}-01-01")
-            first_year = where(entered > 0, entered, birth_year + age_before)
-            supported = first_year >= FIRST_SUPPORTED_YEAR
+        eligibility_year = worker_eligibility_years(person, period, tree)
+        supported = eligibility_year >= FIRST_SUPPORTED_YEAR
 
         result = np.empty(len(aime))
         if not supported.all():
@@ -59,14 +51,11 @@ class ss_pia(Variable):
             legacy = scale.calc(aime[~supported]) - reduction[~supported]
             result[~supported] = np.floor(legacy * 10) / 10
         if supported.any():
-            year = min(year, LAST_PROJECTED_YEAR)
             result[supported] = basic_amounts(
                 tree,
                 whole_dollar_aime(aime[supported]),
                 reduction[supported],
-                eligibility_years(
-                    tree, birth_year[supported], year, entered[supported]
-                ),
+                np.minimum(eligibility_year[supported], year),
                 year,
             )
         return result
