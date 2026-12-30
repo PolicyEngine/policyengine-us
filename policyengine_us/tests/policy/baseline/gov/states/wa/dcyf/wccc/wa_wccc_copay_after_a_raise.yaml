@@ -434,7 +434,7 @@
     # 47% is in the current 45% to 55% tier.
     wa_wccc_copay: 225
 
-- name: Monthly entries for September alone leave later copays at $165.
+- name: Monthly entries for September alone carry the protected $65 fee through December in isolation.
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -453,8 +453,9 @@
     households:
       september: &county {members: *first, state_code: WA, county_str: ADAMS_COUNTY_WA}
   output:
-    # Nine months at $900 - $65 and three at $900 - $165.
-    wa_child_care_subsidies: 9720.0000
+    # Nine months at $835, then the protected $65 fee carries forward
+    # for three more months at $835 under WAC 110-15-0085(4).
+    wa_child_care_subsidies: 10020.0000
 
 - name: Monthly entries through December protect only the family reporting them.
   period: 2026
