@@ -2,7 +2,13 @@ from policyengine_us.model_api import *
 
 
 def owner_share_of_tax_unit_amount(
-    person, period, tax_unit_variable, person_variable, business_earnings
+    person,
+    period,
+    tax_unit_variable,
+    person_variable,
+    business_earnings,
+    plan_business,
+    unnamed,
 ):
     """Each spouse's part of a deduction that only a business owner has.
 
@@ -23,9 +29,11 @@ def owner_share_of_tax_unit_amount(
     has_own = tax_unit.sum(own * on_federal_return(person, period)) > 0
     filer = person("is_tax_unit_head_or_spouse", period)
     earns = person(business_earnings, period) > 0
-    # Partnership or S corporation income without earnings from the
-    # business leaves open whether this spouse is an owner with a plan.
-    may_own = earns | (person("partnership_s_corp_income", period) != 0)
+    # A spouse who names the plan's business may own it even when the
+    # earnings entries show only wages, as for an S corporation shareholder.
+    business = person(plan_business, period)
+    names_plan = business != business.possible_values[unnamed]
+    may_own = earns | names_plan | (person("partnership_s_corp_income", period) != 0)
     one_owner = tax_unit.sum(filer & may_own) == 1
     owner = filer & earns & one_owner
     settled = tax_unit.any(owner) & ~has_own

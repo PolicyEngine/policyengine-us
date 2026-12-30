@@ -30,4 +30,6 @@ class ms_self_employed_health_insurance_adjustment(Variable):
             "self_employed_health_insurance_ald",
             "self_employed_health_insurance_ald_person",
             "self_employed_health_insurance_earned_income_limit",
+            "self_employed_health_insurance_plan_business",
+            "UNSPECIFIED",
         )

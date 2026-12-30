@@ -30,4 +30,6 @@ class ms_self_employed_retirement_adjustment(Variable):
             "self_employed_pension_contribution_ald",
             "self_employed_pension_contribution_ald_person",
             "self_employed_pension_earned_income",
+            "self_employed_pension_plan_business",
+            "ALL",
         )
