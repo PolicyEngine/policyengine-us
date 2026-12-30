@@ -466,8 +466,8 @@
     cdcc: 600
     nj_cdcc_qualifying_individuals: 1
     nj_eitc: 0
-    nj_taking_property_tax_deduction: false
   output:
+    nj_taking_property_tax_deduction: false
     nj_income_tax: -50
     nj_property_tax_deduction: 0
     nj_property_tax_credit: 50
@@ -485,3 +485,102 @@
     nj_cdcc: 0
     taxsim_state_cdcc: 0
     nj_income_tax: 280
+
+- name: New Jersey nonrefundable credits before the first modeled year
+  period: 2014
+  input:
+    state_code: NJ
+  output:
+    nj_non_refundable_credits: 0
+
+# $480 × 50% × 7/12 = $140. Deducting saves $122.50, more than $50.
+- name: Seven months of care credit leave enough tax to favor the deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 35, employment_income: 80_000, real_estate_taxes: 8_750}
+      child: {age: 8}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: 2_400}
+    tax_units:
+      filer:
+        members: [parent, child]
+        nj_taxable_income_before_property_tax_deduction: 20_000
+        nj_cdcc_residency_months: 7
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    nj_taking_property_tax_deduction: true
+    nj_cdcc: 140
+    nj_income_tax: 17.50
+
+- name: Crossing below the care credit threshold cannot help an ineligible part-year filer
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 152_600
+    nj_taxable_income_before_property_tax_deduction: 150_100
+    real_estate_taxes: 200
+    cdcc: 600
+    nj_eitc: 0
+    nj_cdcc_residency_months: 6
+    nj_cdcc_full_year_taxable_income: 160_000
+  output:
+    nj_taking_property_tax_deduction: false
+    nj_income_tax: 7_385.12
+
+# The deduction saves $3,000 × 1.75% = $52.50 in both years.
+- name: Negative care credit cannot reverse the 2020 property tax choice
+  period: 2020
+  input: &negative_care_match
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 32_600
+    nj_taxable_income_before_property_tax_deduction: 30_100
+    real_estate_taxes: 3_000
+    cdcc: -600
+    count_cdcc_eligible: 1
+    nj_eitc: 0
+  output: &deduct_without_match
+    nj_taking_property_tax_deduction: true
+    nj_income_tax: 404.25
+
+- name: Negative care credit cannot reverse the 2021 property tax choice
+  period: 2021
+  input: *negative_care_match
+  output: *deduct_without_match
+
+- name: No qualifying people and zero state care credit retain the deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: NJ
+    filing_status: SINGLE
+    nj_agi: 22_000
+    nj_taxable_income_before_property_tax_deduction: 19_500
+    rent: 30_000
+    cdcc: 600
+    nj_cdcc: 0
+    nj_eitc: 0
+  output:
+    nj_taking_property_tax_deduction: true
+    nj_income_tax: 197.40
+
+- name: Negative property tax does not reduce rent for a parent with care expenses
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 36, employment_income: 26_000, rent: 18_000, real_estate_taxes: -1_500}
+      child: {age: 7}
+    tax_units:
+      filer: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    spm_units:
+      family: {members: [parent, child], childcare_expenses: 3_000}
+    households:
+      home: {members: [parent, child], state_code: NJ}
+  output:
+    nj_income_tax: -875.34
