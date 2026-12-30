@@ -17,7 +17,10 @@ class ssi_child_support_exclusion(Variable):
         "One-third of the support that a child living with a parent or "
         "another caretaker receives from an absent parent. For a student "
         "aged 18 to 21, identify the absent payment or name both parents "
-        "with one outside the household. The year entered at 17 retains "
+        "with one outside the household. To show the student does not head "
+        "the home, link a parent at home by ID, show that someone at home "
+        "claims the student on their return, or name another household head. "
+        "The year entered at 17 retains "
         "the existing age transition. "
         "ssi_unearned_income still holds the full amount, because an "
         "ineligible child's income in a deeming computation keeps it (POMS "
@@ -55,9 +58,7 @@ class ssi_child_support_exclusion(Variable):
         )
         parent_1, parent_2 = co_resident_parent_indices(person, period)
         # For unspecified payments keep the parent-link evidence of absence.
-        received = max_(person("ssi_child_support_income", period), 0)
-        retained = max_(person("child_support_retained", period), 0)
-        support = max_(received - retained, 0)
+        support = max_(person("ssi_child_support_income", period), 0)
         resident = np.clip(
             person("child_support_from_resident_parent", period), 0, support
         )
@@ -84,9 +85,8 @@ class ssi_child_support_exclusion(Variable):
         )
         head = person("is_household_head", period)
         at_home = (parent_1 >= 0) | (parent_2 >= 0) | claimed_at_home
-        # An explicit absent payment can also identify support in another
-        # caretaker's home. Infer student headship only within that home.
-        caretaker = household.any(head) | (age < household.max(age))
+        # An older housemate alone establishes a caretaker only for a minor.
+        caretaker = household.any(head) | (minor & (age < household.max(age)))
         child = (minor | student) & ~_ssi_is_married(person, period) & ~head
         # POMS SI 00830.420 B.3.b: a parent in the same household isn't
         # absent, so support from that parent counts in full.

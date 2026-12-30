@@ -37,7 +37,12 @@ class child_support_retained(Variable):
     value_type = float
     entity = Person
     label = "Child support belonging to the holder"
-    documentation = "Part of the holder's annual receipts retained as own income, including payments for a deceased child."
+    documentation = (
+        "The part of the holder's receipts that is not for anyone else at home, "
+        "including support for a child who has died. It limits how much "
+        "child_support_for_beneficiary can move and does not change the "
+        "one-third exclusion."
+    )
     unit = USD
     definition_period = YEAR
     uprating = "gov.bls.cpi.cpi_u"
