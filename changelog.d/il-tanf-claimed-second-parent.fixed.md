@@ -1,0 +1,1 @@
+Illinois TANF now includes a parent claimed as a dependent by the child's other parent and counts that parent's income when parent IDs or both parents' own-child counts identify a shared child. In 2026, two parents with no income and one child receive $9,384 instead of $7,446.

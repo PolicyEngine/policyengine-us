@@ -1,9 +1,57 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
+    has_parent_ids,
     linked_child_count,
 )
+
+
+def _claimed_second_parent(person, period, child):
+    """Identify a dependent who shares an eligible child with a filer."""
+    dependent = person("is_tax_unit_dependent", period) & ~child
+    filer = person("is_tax_unit_head_or_spouse", period)
+    returns = person.tax_unit.reference_entity.members_entity_id
+    units = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, period)
+    linked = np.zeros(person.count, dtype=bool)
+    for parent, other in ((first, second), (second, first)):
+        shared = (
+            child
+            & (parent >= 0)
+            & (other >= 0)
+            & dependent[parent]
+            & filer[other]
+            & (returns[parent] == returns[other])
+            & (units[parent] == units)
+            & (units[other] == units)
+        )
+        linked[parent[shared]] = True
+
+    # Counts identify a shared child only if both adults cover every
+    # possible child at home and no eligible child has a parent ID.
+    candidate = dependent & ~person.spm_unit.any(child & has_parent_ids(person, period))
+    if not np.any(candidate):
+        return linked
+    age = person("age", period.this_year)
+    own = person("own_children_in_household", period.this_year)
+    possible = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.household):
+        possible += (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+    youngest = person.spm_unit.min(where(child, age, np.inf))
+    covers_child = (own > 0) & (own >= possible) & (age - youngest >= PARENT_AGE_GAP)
+    for other in group_member_indices(person.spm_unit):
+        linked |= (
+            candidate
+            & covers_child
+            & (other >= 0)
+            & filer[other]
+            & covers_child[other]
+            & (returns == returns[other])
+            & (np.abs(age - age[other]) < PARENT_AGE_GAP)
+        )
+    return linked
 
 
 class il_tanf_adult_in_filing_unit(Variable):
@@ -12,6 +60,10 @@ class il_tanf_adult_in_filing_unit(Variable):
     definition_period = MONTH
     label = "Adult in the Illinois TANF filing unit before payment exclusions"
     documentation = (
+        "Include both eligible parents living with a dependent child, even "
+        "when one claims the other on a tax return. Identify the second "
+        "parent from the child's parent IDs or, without IDs, from both "
+        "adults' counts of their own children and the household ages. "
         "Outside pregnancy-only cases, leave out a sibling past the child age "
         "limit when parent_1_id or parent_2_id links each eligible child to "
         "a parent shared with the sibling who meets payment requirements and "
@@ -23,6 +75,7 @@ class il_tanf_adult_in_filing_unit(Variable):
         "couple. Ages alone do not establish a marriage."
     )
     reference = (
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-112.300",  # (a), (b)(1)
         "https://www.dhs.state.il.us/page.aspx?item=13482",  # PM 04-01-02
         "https://www.dhs.state.il.us/page.aspx?item=13484",  # PM 04-01-02-a
         "https://www.dhs.state.il.us/page.aspx?item=13494",  # PM 04-01-04
@@ -46,7 +99,10 @@ class il_tanf_adult_in_filing_unit(Variable):
         )
         # Only the pregnant applicant and her co-resident spouse belong
         # in a pregnancy-only case, even if a parent claims her on a return.
-        adult = person("is_tax_unit_head_or_spouse", period) & ~excluded
+        adult = (
+            person("is_tax_unit_head_or_spouse", period)
+            | _claimed_second_parent(person, period, child)
+        ) & ~excluded
         limits = parameters(period).gov.states.il.dhs.tanf.age_threshold
         age = person("age_in_month", period)
         past_child_age = where(

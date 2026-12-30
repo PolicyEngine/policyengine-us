@@ -1,0 +1,243 @@
+# 89 Ill. Adm. Code 112.300(b)(1) and IDHS PM 04-01-02 include both parents.
+# MR 25.39 and MR 26.25: two people get 9 x 617 + 3 x 631 = 7,446,
+# three get 9 x 777 + 3 x 797 = 9,384.
+- name: A child names both the filer and the claimed parent
+  period: 2026
+  input: &home
+    people: &parents
+      filer: &filer
+        age: 30
+        person_id: 1
+        immigration_status: CITIZEN
+        is_tax_unit_head: true
+      partner: &partner
+        age: 28
+        person_id: 2
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+      child: &child
+        age: 3
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+        parent_1_id: 1
+        parent_2_id: 2
+    marital_units: &single
+      filer: {members: [filer]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    tax_units:
+      unit: &return
+        members: [filer, partner, child]
+    spm_units:
+      unit: &unit
+        members: [filer, partner, child]
+        is_tanf_enrolled: &months
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+    households:
+      home: &house
+        members: [filer, partner, child]
+        state_code: IL
+  output:
+    il_tanf: 9384
+
+- name: The filer earns 800 a month
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      filer: {<<: *filer, employment_income: 9600}
+  output:
+    il_tanf: 6984  # 9,384 - 9,600 / 4
+
+- name: The claimed parent's Social Security counts
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {<<: *partner, social_security: 7200}
+  output:
+    il_tanf: 2184  # 9,384 - 12 x 600
+
+- name: Both adults count the only possible child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: &one_filer {<<: *filer, own_children_in_household: 1}
+      partner: &one_partner {<<: *partner, own_children_in_household: 1}
+      child: &unlinked
+        age: 3
+        immigration_status: CITIZEN
+        is_tax_unit_dependent: true
+  output:
+    il_tanf: 9384
+
+- name: Only the filer counts a child
+  period: 2026
+  input:
+    <<: *home
+    people: {filer: *one_filer, partner: *partner, child: *unlinked}
+  output:
+    il_tanf: 7446
+
+- name: Only the partner counts a child
+  period: 2026
+  input:
+    <<: *home
+    people: {filer: *filer, partner: *one_partner, child: *unlinked}
+  output:
+    il_tanf: 7446
+
+- name: Both adults report zero children
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: {<<: *filer, own_children_in_household: 0}
+      partner: {<<: *partner, own_children_in_household: 0}
+      child: *unlinked
+  output:
+    il_tanf: 7446
+
+- name: A single parent ID prevents inference from counts
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: *one_filer
+      partner: *one_partner
+      child: {<<: *unlinked, parent_1_id: 1}
+  output:
+    il_tanf: 7446
+
+- name: The claimed parent receives SSI all year
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {<<: *partner, receives_ssi: *months}
+  output:
+    il_tanf: 7446
+
+- name: Parents eleven years apart both count the child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: &forty {<<: *one_filer, age: 40}
+      partner: {<<: *one_partner, age: 29}
+      child: *unlinked
+  output:
+    il_tanf: 9384
+
+- name: Adults twelve years apart could be parent and child
+  period: 2026
+  input:
+    <<: *home
+    people: {filer: *forty, partner: *one_partner, child: *unlinked}
+  output:
+    il_tanf: 7446
+
+- name: A grandfather claims his daughter and her child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: {<<: *filer, age: 48}
+      partner: {<<: *partner, age: 22, parent_1_id: 1}
+      child: {<<: *unlinked, parent_1_id: 2}
+  output:
+    il_tanf: 7446
+
+- name: A claimed friend has no relationship entries
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: &older {<<: *filer, age: 45}
+      partner: &friend {<<: *partner, age: 40}
+      child: *unlinked
+  output:
+    il_tanf: 7446
+
+- name: Married parents file jointly
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {age: 28, person_id: 2, immigration_status: CITIZEN, is_tax_unit_spouse: true}
+    marital_units:
+      couple: {members: [filer, partner]}
+      child: {members: [child]}
+  output:
+    il_tanf: 9384
+
+- name: Unmarried parents file separately
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {age: 28, person_id: 2, immigration_status: CITIZEN, is_tax_unit_head: true}
+    tax_units:
+      first: {members: [filer, child]}
+      second: {members: [partner]}
+  output:
+    il_tanf: 9384
+
+- name: A linked family followed by a family with a friend
+  period: 2026
+  input:
+    people:
+      <<: *parents
+      other: *older
+      friend: *friend
+      kid: *unlinked
+    marital_units: &singles
+      <<: *single
+      other: {members: [other]}
+      friend: {members: [friend]}
+      kid: {members: [kid]}
+    tax_units:
+      first: *return
+      second: &other_return {members: [other, friend, kid]}
+    spm_units:
+      first: *unit
+      second: &other_unit {members: [other, friend, kid], is_tanf_enrolled: *months}
+    households:
+      first: *house
+      second: &other_house {members: [other, friend, kid], state_code: IL}
+  output:
+    il_tanf: [9384, 7446]
+
+- name: A family with a friend followed by a linked family
+  period: 2026
+  input:
+    people:
+      other: *older
+      friend: *friend
+      kid: *unlinked
+      filer: *filer
+      partner: *partner
+      child: *child
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [7446, 9384]
