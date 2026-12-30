@@ -69,7 +69,10 @@ class tx_ccs_copay(Variable):
         # (40 TAC §809.52, 51 TexReg 6563). A year of care then holds at most
         # three free months, and the yearly is_homeless can't say which ones.
         if period.start.year >= 2027:
-            waived = waived | spm_unit("tx_ccs_homeless_fee_waived", period)
+            # A previous month's waiver must not carry forward.
+            waiver = "tx_ccs_homeless_fee_waived"
+            if has_input_for_period(spm_unit.simulation, waiver, period):
+                waived = waived | spm_unit(waiver, period)
         elif period.start.year >= 2021:
             waived = waived | spm_unit.household("is_homeless", period.this_year)
         return where(waived, 0, share)

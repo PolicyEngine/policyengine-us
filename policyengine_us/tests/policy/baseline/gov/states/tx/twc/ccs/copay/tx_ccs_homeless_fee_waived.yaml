@@ -50,7 +50,10 @@
     spm_units:
       unit: &initial
         <<: *unit
-        tx_ccs_homeless_fee_waived: {2027-01: true, 2027-04: false}
+        tx_ccs_homeless_fee_waived: &winter
+          2027-01: true
+          2027-02: true
+          2027-03: true
   output:
     # March = 500, April = 500 - F. Annual aid = 6,000 - 9F.
     tx_ccs: {2027-03: 500.0000, 2027-04: 386.7358, 2027: 4_980.6225}
@@ -62,7 +65,13 @@
     spm_units:
       unit: &protected
         <<: *unit
-        tx_ccs_homeless_fee_waived: {2027-01: true, 2027-09: false}
+        tx_ccs_homeless_fee_waived: &through_august
+          <<: *winter
+          2027-04: true
+          2027-05: true
+          2027-06: true
+          2027-07: true
+          2027-08: true
   output:
     # Section 809.19(a)(2)(B) keeps the fee at zero through August. 6,000 - 4F.
     tx_ccs: 5_546.9434
@@ -168,3 +177,53 @@
   output:
     # Subtract zero, 12F, 12F and 9F from each 6,000 bill.
     tx_ccs: [6_000.0000, 4_640.8301, 4_640.8301, 4_980.6225]
+
+- name: Fees resume in April and September for two different families.
+  period: 2027
+  input:
+    people: &two_families
+      <<: *people
+      p2: *parent
+      c2: *child
+      s2: *sibling
+    spm_units:
+      first: *initial
+      second: &extended {<<: *second, tx_ccs_homeless_fee_waived: *through_august}
+    households:
+      a: *home
+      b: *b
+  output:
+    # Three and eight free months leave 6,000 - 9F and 6,000 - 4F.
+    tx_ccs: [4_980.6225, 5_546.9434]
+
+- name: Fees resume in September and April when the two families are reversed.
+  period: 2027
+  input:
+    people: *two_families
+    spm_units:
+      second: *extended
+      first: *initial
+    households:
+      b: *b
+      a: *home
+  output:
+    # Eight and three free months leave 6,000 - 4F and 6,000 - 9F.
+    tx_ccs: [5_546.9434, 4_980.6225]
+
+- name: All care falls within the first 90 days and the whole bill is free.
+  period: 2027
+  input:
+    <<: *base
+    spm_units:
+      unit:
+        <<: *unit
+        spm_unit_pre_subsidy_childcare_expenses: 1_500
+        tx_ccs_homeless_fee_waived:
+          <<: *through_august
+          2027-09: true
+          2027-10: true
+          2027-11: true
+          2027-12: true
+  output:
+    # The annual bill is spread over all months. 12 × (1,500 / 12 - 0).
+    tx_ccs: 1_500.0000
