@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states._ui_wage_records import (
+    reaches_multiple,
+    whole_cents,
+)
 
 
 class ca_ui_monetarily_eligible(Variable):
@@ -23,14 +27,17 @@ class ca_ui_monetarily_eligible(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.ca.edd.unemployment_insurance.eligibility
-        high_quarter_wages = person("ca_ui_high_quarter_wages", period)
-        base_period_wages = person("ca_ui_base_period_wages", period)
+        # Compare whole cents: float32 dollars can land on the wrong side of a limit.
+        high_quarter_cents = whole_cents(person("ca_ui_high_quarter_wages", period))
+        base_period_cents = whole_cents(person("ca_ui_base_period_wages", period))
         # CUIC § 1281(a): either high-quarter wages alone or the alternative
         # combination of high-quarter and total base-period wages.
-        high_quarter_test = high_quarter_wages >= p.high_quarter_minimum
+        high_quarter_test = high_quarter_cents >= p.high_quarter_minimum * 100
         alternative_test = (
-            high_quarter_wages >= p.alternative_high_quarter_minimum
-        ) & (base_period_wages >= p.base_period_wages_multiplier * high_quarter_wages)
+            high_quarter_cents >= p.alternative_high_quarter_minimum * 100
+        ) & reaches_multiple(
+            base_period_cents, p.base_period_wages_multiplier, high_quarter_cents
+        )
         # CUIC §§ 1277 and 1277.1: pay and work since an earlier claim began.
         meets_requalifying_test = person("ca_ui_meets_requalifying_test", period)
         return (high_quarter_test | alternative_test) & meets_requalifying_test

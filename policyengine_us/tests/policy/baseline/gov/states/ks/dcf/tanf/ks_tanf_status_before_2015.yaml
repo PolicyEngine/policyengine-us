@@ -1,0 +1,208 @@
+# A calculation for a year before 2015 has no federal filing status, so the
+# marriage on the return decides who is a spouse.
+- name: In 1996 a parent without status still has countable savings
+  period: 1996-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {1996: 32}, is_tax_unit_head: {1996: true}, bank_account_assets: {1996: 1_500}, ssi: {1996-09: 0}}
+      child: {age: {1996: 8}, is_tax_unit_dependent: {1996: true}, ssi: {1996-09: 0}}
+      other_parent:
+        age: {1996: 32}
+        immigration_status_str: {1996: UNDOCUMENTED}
+        is_tax_unit_head: {1996: true}
+        employment_income_before_lsr: {1996: 18_000}
+        bank_account_assets: {1996: 1_500}
+        ssi: {1996-09: 0}
+      other_child: {age: {1996: 8}, is_tax_unit_dependent: {1996: true}, ssi: {1996-09: 0}}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first:
+        members: [parent, child]
+        state_code: {1996: KS}
+        county: {1996: ALLEN_COUNTY_KS}
+      second:
+        members: [other_parent, other_child]
+        state_code: {1996: KS}
+        county: {1996: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_countable_resources: [1_500, 1_500]
+
+- name: In 1999 a parent without status leaves the plan and another family keeps its standard
+  period: 1999-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {1999: 32}, is_tax_unit_head: {1999: true}, bank_account_assets: {1999: 1_500}, ssi: {1999-09: 0}}
+      child: {age: {1999: 8}, is_tax_unit_dependent: {1999: true}, ssi: {1999-09: 0}}
+      other_parent:
+        age: {1999: 32}
+        immigration_status_str: {1999: UNDOCUMENTED}
+        is_tax_unit_head: {1999: true}
+        employment_income_before_lsr: {1999: 18_000}
+        bank_account_assets: {1999: 1_500}
+        ssi: {1999-09: 0}
+      other_child: {age: {1999: 8}, is_tax_unit_dependent: {1999: true}, ssi: {1999-09: 0}}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first:
+        members: [parent, child]
+        state_code: {1999: KS}
+        county: {1999: ALLEN_COUNTY_KS}
+      second:
+        members: [other_parent, other_child]
+        state_code: {1999: KS}
+        county: {1999: ALLEN_COUNTY_KS}
+  output:
+    # The standards for two people and for one child (Appendix F-5).
+    ks_tanf_maximum_benefit: [309, 168]
+    # KEESM 5110 counts an excluded parent's savings.
+    ks_tanf_countable_resources: [1_500, 1_500]
+
+- name: In 2010 a parent without status leaves the plan and another family keeps its standard
+  period: 2010-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2010: 32}, is_tax_unit_head: {2010: true}, bank_account_assets: {2010: 1_500}, ssi: {2010-09: 0}}
+      child: {age: {2010: 8}, is_tax_unit_dependent: {2010: true}, ssi: {2010-09: 0}}
+      other_parent:
+        age: {2010: 32}
+        immigration_status_str: {2010: UNDOCUMENTED}
+        is_tax_unit_head: {2010: true}
+        employment_income_before_lsr: {2010: 18_000}
+        bank_account_assets: {2010: 1_500}
+        ssi: {2010-09: 0}
+      other_child: {age: {2010: 8}, is_tax_unit_dependent: {2010: true}, ssi: {2010-09: 0}}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first:
+        members: [parent, child]
+        state_code: {2010: KS}
+        county: {2010: ALLEN_COUNTY_KS}
+      second:
+        members: [other_parent, other_child]
+        state_code: {2010: KS}
+        county: {2010: ALLEN_COUNTY_KS}
+  output:
+    # The standards for two people and for one child (Appendix F-5).
+    ks_tanf_maximum_benefit: [309, 168]
+    # KEESM 5110 counts an excluded parent's savings.
+    ks_tanf_countable_resources: [1_500, 1_500]
+
+- name: In 2012 a parent without status leaves the plan and another family keeps its standard
+  period: 2012-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2012: 32}, is_tax_unit_head: {2012: true}, bank_account_assets: {2012: 1_500}, ssi: {2012-09: 0}}
+      child: {age: {2012: 8}, is_tax_unit_dependent: {2012: true}, ssi: {2012-09: 0}}
+      other_parent:
+        age: {2012: 32}
+        immigration_status_str: {2012: UNDOCUMENTED}
+        is_tax_unit_head: {2012: true}
+        employment_income_before_lsr: {2012: 18_000}
+        bank_account_assets: {2012: 1_500}
+        ssi: {2012-09: 0}
+      other_child: {age: {2012: 8}, is_tax_unit_dependent: {2012: true}, ssi: {2012-09: 0}}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first:
+        members: [parent, child]
+        state_code: {2012: KS}
+        county: {2012: ALLEN_COUNTY_KS}
+      second:
+        members: [other_parent, other_child]
+        state_code: {2012: KS}
+        county: {2012: ALLEN_COUNTY_KS}
+  output:
+    # The standards for two people and for one child (Appendix F-5).
+    ks_tanf_maximum_benefit: [309, 168]
+    # KEESM 5110 counts an excluded parent's savings.
+    ks_tanf_countable_resources: [1_500, 1_500]
+
+- name: In 2014 a parent without status leaves the plan and another family keeps its standard
+  period: 2014-09
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: {2014: 32}, is_tax_unit_head: {2014: true}, bank_account_assets: {2014: 1_500}, ssi: {2014-09: 0}}
+      child: {age: {2014: 8}, is_tax_unit_dependent: {2014: true}, ssi: {2014-09: 0}}
+      other_parent:
+        age: {2014: 32}
+        immigration_status_str: {2014: UNDOCUMENTED}
+        is_tax_unit_head: {2014: true}
+        employment_income_before_lsr: {2014: 18_000}
+        bank_account_assets: {2014: 1_500}
+        ssi: {2014-09: 0}
+      other_child: {age: {2014: 8}, is_tax_unit_dependent: {2014: true}, ssi: {2014-09: 0}}
+    tax_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [other_parent, other_child]}
+    households:
+      first:
+        members: [parent, child]
+        state_code: {2014: KS}
+        county: {2014: ALLEN_COUNTY_KS}
+      second:
+        members: [other_parent, other_child]
+        state_code: {2014: KS}
+        county: {2014: ALLEN_COUNTY_KS}
+  output:
+    # The standards for two people and for one child (Appendix F-5).
+    ks_tanf_maximum_benefit: [309, 168]
+    # KEESM 5110 counts an excluded parent's savings.
+    ks_tanf_countable_resources: [1_500, 1_500]
+
+- name: In 1999 the husband of a pregnant woman is left out for his status
+  period: 1999
+  input:
+    people:
+      wife: {age: 30, is_tax_unit_head: true, is_pregnant: true}
+      husband: {age: 30, is_tax_unit_spouse: true, immigration_status_str: UNDOCUMENTED}
+    tax_units:
+      home: {members: [wife, husband]}
+    spm_units:
+      home: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, true]
+
+- name: In 2014 the husband of a pregnant woman is left out for his status
+  period: 2014
+  input:
+    people:
+      wife: {age: 30, is_tax_unit_head: true, is_pregnant: true}
+      husband: {age: 30, is_tax_unit_spouse: true, immigration_status_str: UNDOCUMENTED}
+    tax_units:
+      home: {members: [wife, husband]}
+    spm_units:
+      home: {members: [wife, husband]}
+    households:
+      home: {members: [wife, husband], state_code: KS, county: ALLEN_COUNTY_KS}
+  output:
+    ks_tanf_excluded_for_immigration_status: [false, true]

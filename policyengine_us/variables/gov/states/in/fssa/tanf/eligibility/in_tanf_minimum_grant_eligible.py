@@ -64,7 +64,7 @@ class in_tanf_minimum_grant_eligible(Variable):
         )
         barred = in_first_years & ~exempt
         participates = (
-            person("is_citizen_or_legal_immigrant", year)
+            person("in_tanf_is_participating_member", period)
             & ~barred
             & ~person("in_tanf_is_nonrecipient", period)
         )

@@ -10,11 +10,19 @@ class ny_drive_clean_rebate(Variable):
     reference = "https://www.nyserda.ny.gov/-/media/Project/Nyserda/Files/Programs/Drive-Clean-NY/implementation-manual.pdf#page=8"
     defined_for = StateCode.NY
 
-    def formula(tax_unit, period, parameters):
-        p = parameters(period).gov.states.ny.nyserda.drive_clean
+    def formula_2017(tax_unit, period, parameters):
+        schedule = "2017-03-21" if period.start.year == 2017 else period
+        p = parameters(schedule).gov.states.ny.nyserda.drive_clean
         purchased_qualifying_vehicle = tax_unit(
             "ny_drive_clean_purchased_qualifying_vehicle", period
         )
+        if period.start.year == 2017:
+            purchased_before_launch = tax_unit(
+                "ny_drive_clean_purchased_before_march_21_2017", period
+            )
+            purchased_qualifying_vehicle = (
+                purchased_qualifying_vehicle & ~purchased_before_launch
+            )
         # Calculate vehicle all-electric range
         vehicle_range = tax_unit("ny_drive_clean_vehicle_electric_range", period)
         # Calculate vehicle price

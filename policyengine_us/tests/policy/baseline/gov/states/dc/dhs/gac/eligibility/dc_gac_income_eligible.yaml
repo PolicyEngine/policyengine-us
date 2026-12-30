@@ -24,3 +24,52 @@
     dc_gac_countable_income: 2
   output:
     dc_gac_income_eligible: false
+
+- name: A pupil earning $600 still qualifies
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 7200}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+  output:
+    dc_gac_income_eligible: true
+    dc_gac: 504
+
+- name: A pupil earning $650 qualifies with a sibling
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, employment_income: 7800}
+      sibling: {age: 8, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    spm_units:
+      unit0: {members: [adult0, child0, sibling]}
+    tax_units:
+      unit0: {members: [adult0, child0, sibling]}
+    households:
+      unit0: {members: [adult0, child0, sibling], state_code: DC}
+  output:
+    dc_gac_income_eligible: true
+    dc_gac: 629
+
+- name: Caretaker wages are outside the child unit
+  period: 2026-01
+  input:
+    people:
+      adult0: {age: 40, dc_gac_monthly_wages: 500}
+      child0: {age: 17, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    spm_units:
+      unit0: {members: [adult0, child0]}
+    tax_units:
+      unit0: {members: [adult0, child0]}
+    households:
+      unit0: {members: [adult0, child0], state_code: DC}
+  output:
+    dc_gac_income_eligible: true
+    dc_gac: 504

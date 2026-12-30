@@ -8,8 +8,20 @@ class in_civil_service_annuity_deduction(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "Schedule 2 code 601. Only the survivor portion of the annuity is "
-        "exempt from the age requirement for a surviving spouse."
+        "Schedule 2 code 601. IC 6-3-2-3.7 requires the pension to be included "
+        "in the filers’ federal adjusted gross income. If you support older "
+        "adults, set tax_unit_role_input for everyone on the return: HEAD for "
+        "yourself, SPOUSE if filing jointly and DEPENDENT for each adult you "
+        "claim. Otherwise age ordering may treat an older adult as the filer. "
+        "For each person, enter total Indiana income tax withheld in "
+        "in_withheld_income_tax, including any withholding requested on WH-4P. "
+        "The estimate assumes no withholding on a deductible pension. "
+        "Only the inherited portion qualifies for the surviving spouse age "
+        "exception. Enter that portion in in_civil_service_survivor_annuity "
+        "for the pension year. If widowed and under 62, enter zero for a "
+        "pension entirely your own. A blank assumes the full pension was "
+        "inherited. The pension amount alone identifies neither inheritance "
+        "nor a withholding election."
     )
     reference = (
         "https://iga.in.gov/laws/2026/ic/titles/6#6-3-2-3.7",
