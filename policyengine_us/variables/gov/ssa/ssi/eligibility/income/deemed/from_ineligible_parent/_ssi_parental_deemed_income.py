@@ -150,12 +150,10 @@ def ssi_parental_deemed_income(
             usual = person("ssi_student_earned_income", month)
             if not np.any(wages >= 0):
                 return usual
-            return where(
-                wages >= 0,
-                ssi_student_earnings(person, month, parameters, _earned_for(month)),
-                usual,
-            )
-        return ssi_student_earnings(person, month, parameters, _earned_for(month))
+        counted = ssi_student_earnings(person, month, parameters, _earned_for(month))
+        if earned_income is None:
+            return where(wages >= 0, counted, usual)
+        return counted
 
     earned = _earned_for(period)
     if unearned is None:
