@@ -16,7 +16,10 @@ class il_ccap(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.il.dhs.ccap
         person = spm_unit.members
-        eligible_child = person("il_ccap_eligible_child", period)
+        role = person("il_ccap_resolved_family_role", period.this_year)
+        eligible_child = person("il_ccap_eligible_child", period) & (
+            role != role.possible_values.OUTSIDE
+        )
         provider_charge = person("pre_subsidy_childcare_expenses", period)
         maximum_reimbursement = person(
             "il_ccap_max_monthly_reimbursement",
