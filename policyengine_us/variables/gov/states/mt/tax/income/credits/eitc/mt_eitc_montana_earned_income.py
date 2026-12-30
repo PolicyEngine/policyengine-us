@@ -9,13 +9,17 @@ class mt_eitc_montana_earned_income(Variable):
     definition_period = YEAR
     default_value = -1
     documentation = (
-        "From 2024, enter the full Montana earned income on Worksheet A line 4. "
-        "Part-year residents enter earnings earned in Montana while resident. "
-        "Enrolled tribal members living on their tribe's reservation can also "
-        "enter line 4. Zero is a valid amount. A negative or missing entry "
-        "leaves the automatic credit calculation in place."
+        "From 2024, part-year residents enter income earned in Montana while "
+        "they were residents. Include active-duty pay earned there during "
+        "that time, even if Montana exempts it from tax. MCA 15-30-2318(3) "
+        "excludes only section 501(d) dividends from the credit. Leave those "
+        "dividends out of this amount. Zero is valid. A negative or missing "
+        "entry leaves the automatic credit calculation in place."
     )
-    reference = "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14"
+    reference = (
+        "https://mca.legmt.gov/bills/mca/title_0150/chapter_0300/part_0230/section_0180/0150-0300-0230-0180.html",
+        "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf#page=14",
+    )
 
     def formula(tax_unit, period, parameters):
         return tax_unit.filled_array(-1)

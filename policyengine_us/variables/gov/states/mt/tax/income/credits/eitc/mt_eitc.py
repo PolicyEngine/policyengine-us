@@ -24,10 +24,6 @@ class mt_eitc(Variable):
         disallowed_income = tax_unit_non_dep_sum(
             "mt_eitc_section_501d_income", person.tax_unit, period
         )
-        if period.start.year >= 2024:
-            disallowed_income = disallowed_income + tax_unit_non_dep_sum(
-                "mt_active_duty_pay_subtraction", person.tax_unit, period
-            )
         reduction = np.divide(
             max_(disallowed_income, 0),
             earned_income,
@@ -36,7 +32,7 @@ class mt_eitc(Variable):
         )
         share = max_(1 - reduction, 0)
         if period.start.year >= 2024:
-            # Worksheet A line 4 already excludes all nonqualifying earnings.
+            # The entry already leaves out section 501(d) dividends.
             entered = person.tax_unit("mt_eitc_montana_earned_income", period)
             share = np.divide(
                 min_(entered, earned_income),

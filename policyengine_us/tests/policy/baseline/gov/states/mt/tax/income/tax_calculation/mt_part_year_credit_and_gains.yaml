@@ -32,9 +32,10 @@
       ordinary: {members: [ordinary, g, h, i], state_name: MT}
       defaults: {members: [defaults, j, k, l], state_name: MT}
   output:
-    # 8,231 - 21.06% * (45,000 - 31,160). Shares are 1/4, 1/9, 1 and 1.
+    # 8,231 - 21.06% * (45,000 - 31,160). Shares are 1/4, 1, 1 and 1.
+    # MCA 15-30-2318(2)-(3): 5,316.30 * 20% = 1,063.26.
     eitc: [8_231, 5_316.30, 8_231, 8_231]
-    mt_eitc: [411.55, 0, 0, 0, 118.14, 0, 0, 0, 0, 1_646.20, 0, 0, 0, 1_646.20, 0, 0, 0]
+    mt_eitc: [411.55, 0, 0, 0, 1_063.26, 0, 0, 0, 0, 1_646.20, 0, 0, 0, 1_646.20, 0, 0, 0]
 
 - name: October mover at the 2025 ten percent match
   period: 2025
@@ -67,10 +68,11 @@
       family: {members: [parent, a, b], state_name: MT}
   output:
     # 7,316 - 21.06% * (32,000 - 23,890).
+    # MCA 15-30-2318(2)-(3): 5,608.03 * 20% = 1,121.61 to cents.
     eitc: 5_608.03
-    mt_eitc: [0, 0, 0]
+    mt_eitc: [1_121.61, 0, 0]
 
-- name: Worksheet A example 4 with the service member as spouse
+- name: A spouse's active-duty pay leaves the credit whole
   period: 2025
   absolute_error_margin: 0.005
   input:
@@ -82,8 +84,8 @@
     households:
       couple: {members: [head, spouse], state_name: MT}
   output:
-    # 400 * 5,000 / 45,000 without intermediate rounding.
-    mt_eitc: [44.44, 0]
+    # MCA 15-30-2318(2)-(3): 4,000 * 10% = 400.
+    mt_eitc: [400, 0]
 
 - name: Worksheet A line 4 boundaries for the October mover
   period: 2026
@@ -192,7 +194,7 @@
     mt_eitc: {2023: 60, 2024: 100, 2026: 200, 2027: 400}
     mt_income_tax_before_non_refundable_credits_joint: {2023: 510, 2024: 100, 2026: 100, 2027: 510}
 
-- name: Line 4 replaces both exclusions and a dependent's pay is ignored
+- name: Line 4 replaces the dividend exclusion and a dependent's pay is ignored
   period: 2024
   absolute_error_margin: 0.005
   input:
@@ -218,5 +220,126 @@
       family: {members: [parent, child], state_name: MT}
       none_earned: {members: [none_earned], state_name: MT}
   output:
-    # 200 times 15/30, 7.5/30, 1 and 1.
-    mt_eitc: [100, 50, 200, 0, 200]
+    # MCA 15-30-2318(3), (5): only 5,000 of dividends come off.
+    # 200 * 25,000 / 30,000 = 166.67. The other shares are 7.5/30, 1 and 1.
+    mt_eitc: [166.67, 50, 200, 0, 200]
+
+# MCA 15-30-2318(2)-(3). The two-child federal maximum is matched at
+# 10% in 2024 and 2025 and 20% from 2026, including active-duty earnings.
+- name: Resident military pay for a married couple in 2024
+  period: 2024
+  absolute_error_margin: 0.005
+  input: &military_couple
+    people:
+      head: {age: 39, employment_income: 8_000, military_service_income: 8_000, mt_qualifying_military_pay_share: 1}
+      spouse: {age: 35, employment_income: 12_000, military_service_income: 12_000, mt_qualifying_military_pay_share: 1}
+      a: {age: 3}
+      b: {age: 7}
+    tax_units:
+      couple: {members: [head, spouse, a, b]}
+    households:
+      home: {members: [head, spouse, a, b], state_name: MT}
+  output:
+    eitc: 6_960.0000
+    mt_eitc: [696.0000, 0, 0, 0]
+
+- name: Resident military pay for a married couple in 2025
+  period: 2025
+  absolute_error_margin: 0.005
+  input: *military_couple
+  output:
+    eitc: 7_152.0000
+    mt_eitc: [715.2000, 0, 0, 0]
+
+- name: Resident military pay for a married couple in 2026
+  period: 2026
+  absolute_error_margin: 0.005
+  input: *military_couple
+  output:
+    eitc: 7_316.0000
+    mt_eitc: [1_463.2000, 0, 0, 0]
+
+- name: Resident military pay for a married couple in 2027
+  period: 2027
+  absolute_error_margin: 0.005
+  input: *military_couple
+  output:
+    eitc: 7_552.0000
+    mt_eitc: [1_510.4000, 0, 0, 0]
+
+- name: Resident military pay of an unmarried partner with roles omitted
+  period: 2025
+  absolute_error_margin: 0.005
+  input: &partners
+    people: &partner_family
+      parent: {age: 38, employment_income: 19_000}
+      partner: &partner {age: 31, employment_income: 3_000, military_service_income: 3_000, mt_qualifying_military_pay_share: 1}
+      a: {age: 4}
+      b: {age: 9}
+    marital_units:
+      parent: {members: [parent]}
+      partner: {members: [partner]}
+    tax_units:
+      family: {members: [parent, partner, a, b]}
+    households:
+      home: {members: [parent, partner, a, b], state_name: MT}
+  output:
+    eitc: 7_152.0000
+    mt_eitc: [715.2000, 0, 0, 0]
+
+- name: Resident military pay of an unmarried partner entered as a dependent
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *partners
+    people:
+      <<: *partner_family
+      partner: {<<: *partner, is_tax_unit_dependent: true}
+  output:
+    eitc: 7_152.0000
+    mt_eitc: [715.2000, 0, 0, 0]
+
+- name: Resident military pay with missing, full and half-year earnings entries
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      automatic: &soldier {age: 35, employment_income: 18_000, military_service_income: 9_000, mt_qualifying_military_pay_share: 1}
+      a1: &four {age: 4}
+      a2: &eight {age: 8}
+      full: *soldier
+      b1: *four
+      b2: *eight
+      mover: *soldier
+      c1: *four
+      c2: *eight
+    tax_units:
+      automatic: {members: [automatic, a1, a2]}
+      full: {members: [full, b1, b2], mt_eitc_montana_earned_income: 18_000}
+      mover: {members: [mover, c1, c2], mt_eitc_montana_earned_income: 9_000}
+    households:
+      automatic: {members: [automatic, a1, a2], state_name: MT}
+      full: {members: [full, b1, b2], state_name: MT}
+      mover: {members: [mover, c1, c2], state_name: MT}
+  output:
+    # Only the mover earned 9,000 before moving. 715.20 * 9,000 / 18,000.
+    eitc: [7_152.0000, 7_152.0000, 7_152.0000]
+    mt_eitc: [715.2000, 0, 0, 715.2000, 0, 0, 357.6000, 0, 0]
+
+- name: Resident military pay counts in a moving couple's Montana earnings
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    people:
+      head: {age: 39, employment_income: 12_000}
+      spouse: {age: 35, employment_income: 8_000, military_service_income: 8_000, mt_qualifying_military_pay_share: 1}
+      a: {age: 4}
+      b: {age: 9}
+    tax_units:
+      couple: {members: [head, spouse, a, b], mt_eitc_montana_earned_income: 14_000}
+    households:
+      home: {members: [head, spouse, a, b], state_name: MT}
+  output:
+    # 715.20 * (6,000 of wages + 8,000 of active-duty pay) / 20,000.
+    eitc: 7_152.0000
+    mt_eitc: [500.6400, 0, 0, 0]
