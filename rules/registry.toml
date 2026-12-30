@@ -2212,6 +2212,14 @@ until = "Core records for which people or groups a value was supplied and calcul
 
 [[include.exception]]
 rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/sc/dss/ccap/eligibility/sc_ccap_income_eligible.py"
+function = "family_annual_cents"
+finding = "simulation._get_recorded_input_array"
+reason = "It reads the income that was entered for the month, so that a family's own entry decides to the cent. Where the request shows that another family left it blank, that family's income is added up from its members' amounts instead of reading as zero."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
 path = "policyengine_us/variables/gov/states/ma/eec/ccfa/ma_ccfa_is_parent.py"
 function = "own_entry"
 finding = "holder._branch_storing"
@@ -2241,6 +2249,14 @@ path = "policyengine_us/variables/gov/states/mo/dss/ssp/mo_snc_countable_income.
 function = "annual_snc_income_cents"
 finding = "simulation._get_visible_branch_names"
 reason = "It finds the months for which somebody entered whether unemployment compensation was paid, also after an input was replaced on a branch, so that a blank month doesn't read as a month without pay."
+until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
+
+[[include.exception]]
+rule = "core.usage.private-names"
+path = "policyengine_us/variables/gov/states/ut/dwf/ccap/eligibility/ut_ccap_activity_eligible.py"
+function = "_monthly_entry"
+finding = "holder._branch_storing"
+reason = "It finds the branch that holds a month's pay, also after an input was replaced on a branch, to see for which people that month was entered. So an entered zero counts as a month without pay, and a blank month doesn't."
 until = "Core records for which people or groups a value was supplied and calculates the others, and formulas read that record (https://github.com/PolicyEngine/policyengine-us/issues/13884)."
 
 # Earnings entered for the child and dependent care credit.
