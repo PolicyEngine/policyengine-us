@@ -1,0 +1,85 @@
+Source: https://secure.ssa.gov/poms.nsf/lnx/0500835901
+Source SHA-256: 76848abe5ec967d59a9cc58066379911c94bf2bc2c6c675b6c5ad3b9f5023ecb
+Extraction: SSA POMS SI 00835.901, exhibits I through R. Pandoc plain text from HTML, retaining each exhibit header, individual and eligible couple rows for households of another, with table padding removed.
+
+SI 00835.901 Values for In-Kind Support and Maintenance for 2006 and Later
+
+I. Exhibit of values for CY 2017
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $735.00 | N/A | $245.00
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,103.00 | N/A | $367.66
+¹ See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+J. Exhibit of values for CY 2018
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $750.00 | N/A | $250.00
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,125.00 | N/A | $375.00
+¹ See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+K. Exhibit of values for CY 2019
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $771.00 | N/A | $257.00
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,157.00 | N/A | $385.66
+¹ See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+L. Exhibit of values for CY 2020
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $783.00 | N/A | $261.00
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,175.00 | N/A | $391.66
+¹ See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+M. Exhibit of values for CY 2021
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $794.00 | N/A | $264.66
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,191.00 | N/A | $397.00
+¹ See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+N. Exhibit of values for CY 2022
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $841.00 | N/A | $280.33
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,261.00 | N/A | $420.33
+¹ See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+O. Exhibit of values for CY 2023
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $914.00 | N/A | $304.66
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,371.00 | N/A | $457.00
+¹ See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+P. Exhibit of values for CY 2024
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $943.00 | N/A | 314.33
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,415.00 | N/A | $471.66
+¹See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+Q. Exhibit of values for CY 2025
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $967.00 | N/A | 322.33
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,450.00 | N/A | $483.33
+¹See SI 00835.200 for a full discussion of the application of the phrase household of another.
+
+R. Exhibit of values for CY 2026
+Receiving In-Kind Support and Maintenance (ISM) | Federal Benefit Rate (FBR) | Presumed Maximum Value* (PMV) | Value of 1/3 Reduction (VTR)
+Eligible Individual
+In household of another¹ | $994.00 | N/A | $331.33
+Both Members of an Eligible Couple Living Together
+Both in household of another¹ | $1,491.00 | N/A | $497.00
+¹See SI 00835.200 for a full discussion of the application of the phrase household of another.

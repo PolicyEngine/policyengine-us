@@ -12,6 +12,8 @@ metadata:
       href: https://www.revisor.mn.gov/statutes/cite/256D.44
     - title: Minn. Stat. § 256D.44 Subd. 3 (Standards of assistance for basic needs)
       href: https://www.revisor.mn.gov/statutes/cite/256D.44
+    - title: SSA POMS SI 00835.901, exhibits I through R (Federal benefit rates and one-third reductions, 2017–2026)
+      href: https://secure.ssa.gov/poms.nsf/lnx/0500835901
     - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2017)
       href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128644
     - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2018)
@@ -71,15 +73,13 @@ metadata:
 # plus the SSI cost-of-living increase, $35 for one person ($1,029 - $994) and
 # $53 for a couple ($1,544 - $1,491). Replace them when DHS lists its own.
 #
-# A standard for people living with others gets two thirds of the increase, in
-# dollars and cents. This is an estimate until DHS lists its own amounts. It
-# takes the 2021 standards to the 2026 ones exactly:
-#   individual          $622 + ($994 - $794) x 2/3 = $755.33
-#   couple              $858 + ($1,491 - $1,191) x 2/3 = $1,058
-#   couple, pre-1994  $1,121 + ($1,491 - $1,191) x 2/3 = $1,321
-# DHS's own lists fit two thirds within a cent and aren't rounded to whole
-# dollars: $721.33 for one person and $1,007.34 for a couple in 2024, $737.33
-# and $1,030.67 in 2025. Use the cents from the Combined Manual.
+# The 2027 shared standards estimate two thirds of the SSI increase.
+# For 2017 through 2026 every DHS shared standard matches the federal
+# benefit rate less SSA's published one-third reduction (SI 00835.901),
+# plus $92.66 for an individual, $64 for a couple or $327 for a couple
+# receiving aid since before 1994. In 2024, $1,415 - $471.66 + $64
+# gives $1,007.34. These differences describe the published schedules.
+# The statutory requirement to round the increase up remains under review.
 # Candidate: us-mn:msa-shared-standard-increase
 #
 # The 2012 to 2016 ordinary standards use these estimates from SSI rates:
