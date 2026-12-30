@@ -1,0 +1,368 @@
+# Dallas, 2026. A $600 monthly bill is below the provider cap.
+# For three people use 84% of $108,284 for nine months and $112,239
+# for three. For four use 100%. Subtract the first-child copay
+# $3,000 × (2% + ($36,000 / SMI - 1%) × 4.93% / 74%) each month.
+- name: Dallas grandmothers on separate returns count only if parentage is unresolved
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      grandma: &grandma
+        age: 57
+        person_id: 3
+        tax_unit_role_input: HEAD
+        employment_income: 0
+        weekly_hours_worked: 0
+      mom: &mom
+        age: 30
+        person_id: 1
+        parent_1_id: 3
+        tax_unit_role_input: HEAD
+        employment_income: 36_000
+        weekly_hours_worked: 40
+      child: &child
+        age: 4
+        person_id: 4
+        parent_1_id: 1
+        tax_unit_role_input: DEPENDENT
+        is_citizen_or_legal_immigrant: true
+        childcare_attending_days_per_month: 21
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+      older: *grandma
+      adult: &unknown {<<: *mom, parent_1_id: 0}
+      kid: *child
+      g1: &earner {<<: *grandma, employment_income: 36_000, weekly_hours_worked: 40}
+      g2: &spouse {<<: *grandma, age: 55, person_id: 2, tax_unit_role_input: SPOUSE}
+      daughter: &daughter {<<: *mom, age: 22, tax_unit_role_input: DEPENDENT, employment_income: 0, weekly_hours_worked: 20}
+      baby: *child
+    marital_units:
+      a: {members: [grandma]}
+      b: {members: [mom]}
+      c: {members: [child]}
+      d: {members: [older]}
+      e: {members: [adult]}
+      f: {members: [kid]}
+      g: {members: [g1, g2]}
+      h: {members: [daughter]}
+      i: {members: [baby]}
+    tax_units:
+      a: {members: [grandma]}
+      b: {members: [mom, child]}
+      c: {members: [older]}
+      d: {members: [adult, kid]}
+      e: {members: &four [g1, g2, daughter, baby]}
+    spm_units:
+      a: {members: &three [grandma, mom, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      b: {members: &uncertain [older, adult, kid], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      c: {members: *four, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      a: &home {members: *three, state_code: TX, county: DALLAS_COUNTY_TX}
+      b: {<<: *home, members: *uncertain}
+      c: {<<: *home, members: *four}
+  output:
+    # 40 >= 25, 40 < 50, 20 < 25 even though grandparents work 40.
+    tx_ccs_work_requirement_eligible: {2026-01: [true, false, false]}
+    tx_ccs: [5_563.10, 0, 0]
+
+- name: Dallas mother below 25 hours with her mother
+  period: 2026
+  input: &single
+    people:
+      grandma: *grandma
+      mom: {<<: *mom, weekly_hours_worked: 24}
+      child: *child
+    marital_units:
+      a: {members: [grandma]}
+      b: {members: [mom]}
+      c: {members: [child]}
+    tax_units:
+      a: {members: [grandma]}
+      b: {members: [mom, child]}
+    spm_units:
+      a: {members: *three, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households: {a: *home}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: false}
+
+- name: Dallas mother at 25 hours despite inferred pairing with her own parent
+  period: 2026
+  input:
+    <<: *single
+    people: {grandma: *grandma, mom: {<<: *mom, weekly_hours_worked: 25}, child: *child}
+    marital_units:
+      adults: {members: [grandma, mom]}
+      minor: {members: [child]}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Dallas mother above 25 hours with her mother
+  period: 2026
+  input:
+    <<: *single
+    people: {grandma: *grandma, mom: {<<: *mom, weekly_hours_worked: 26}, child: *child}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Dallas absent second parent rules out another filer
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *single
+    people: {grandma: *grandma, mom: *unknown, child: &absent {<<: *child, parent_2_id: 99}}
+  output:
+    tx_ccs: 5_563.10
+
+- name: Dallas dependent mother at 24 hours cannot use her parents' hours
+  period: 2026
+  input: &extended
+    people:
+      g1: *earner
+      g2: *spouse
+      daughter: {<<: *daughter, weekly_hours_worked: 24}
+      baby: *child
+    marital_units:
+      a: {members: [g1, g2]}
+      b: {members: [daughter]}
+      c: {members: [baby]}
+    tax_units: {a: {members: *four}}
+    spm_units:
+      a: {members: *four, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households: {a: {<<: *home, members: *four}}
+  output:
+    tx_ccs: 0
+
+- name: Dallas dependent mother at 25 hours qualifies on her own
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *extended
+    people:
+      g1: *earner
+      g2: *spouse
+      daughter: {<<: *daughter, weekly_hours_worked: 25}
+      baby: *child
+  output:
+    tx_ccs: 5_713.65
+
+- name: Dallas high school mother is exempt and grandparent works for another child
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *extended
+    people:
+      g1: {<<: *earner, age: 45}
+      g2: {age: 8, person_id: 2, parent_1_id: 3, tax_unit_role_input: DEPENDENT, is_citizen_or_legal_immigrant: true}
+      daughter: {<<: *daughter, age: 18, is_in_secondary_school: true, weekly_hours_worked: 0}
+      baby: *child
+    marital_units:
+      a: {members: [g1]}
+      b: {members: [g2]}
+      c: {members: [daughter]}
+      d: {members: [baby]}
+  output:
+    tx_ccs: 5_535.70
+
+- name: Dallas stepfather counts even with an absent named father
+  period: 2026
+  input: &couple
+    people:
+      worker: &worker {<<: *unknown, age: 35}
+      other: &other {<<: *spouse, age: 35}
+      child: *absent
+    marital_units:
+      adults: {members: [worker, other]}
+      minor: {members: [child]}
+    tax_units: {a: {members: &members [worker, other, child]}}
+    spm_units:
+      a: {members: *members, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households: {a: {<<: *home, members: *members}}
+  output:
+    tx_ccs: 0
+
+- name: Dallas married parents with 40 hours and half-time study
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *couple
+    people:
+      worker: *worker
+      other: &student {<<: *other, is_part_time_college_student: true}
+      child: &both {<<: *child, parent_2_id: 2}
+  output:
+    # 40 + 6 × 3 = 58 >= 50 under 40 TAC 809.50(a)(2), (c)(1).
+    tx_ccs: 5_563.10
+
+- name: Dallas unmarried parents with 40 hours and half-time study
+  period: 2026
+  absolute_error_margin: 0.02
+  input: &unmarried
+    <<: *couple
+    people:
+      worker: *worker
+      other: &dependent {<<: *student, tax_unit_role_input: DEPENDENT}
+      child: *both
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [other]}
+      minor: {members: [child]}
+  output:
+    tx_ccs: 5_563.10
+
+- name: Married parents one hour below 50 with study
+  period: 2026
+  input:
+    <<: *couple
+    people: {worker: &low {<<: *worker, weekly_hours_worked: 31}, other: *student, child: *both}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: false}
+
+- name: Married parents at 50 with study
+  period: 2026
+  input:
+    <<: *couple
+    people: {worker: &equal {<<: *worker, weekly_hours_worked: 32}, other: *student, child: *both}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Married parents one hour above 50 with study
+  period: 2026
+  input:
+    <<: *couple
+    people: {worker: &high {<<: *worker, weekly_hours_worked: 33}, other: *student, child: *both}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Unmarried parents one hour below 50 with study
+  period: 2026
+  input:
+    <<: *unmarried
+    people: {worker: *low, other: *dependent, child: *both}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: false}
+
+- name: Unmarried parents at 50 with study
+  period: 2026
+  input:
+    <<: *unmarried
+    people: {worker: *equal, other: *dependent, child: *both}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Unmarried parents one hour above 50 with study
+  period: 2026
+  input:
+    <<: *unmarried
+    people: {worker: *high, other: *dependent, child: *both}
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Dallas married parents without a study entry
+  period: 2026
+  input:
+    <<: *couple
+    people: {worker: *worker, other: *other, child: *both}
+  output:
+    tx_ccs: 0
+
+- name: Dallas married parents with study explicitly false for everyone
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker: {<<: *worker, is_part_time_college_student: false}
+      other: {<<: *other, is_part_time_college_student: false}
+      child: {<<: *both, is_part_time_college_student: false}
+  output:
+    tx_ccs: 0
+
+- name: Full-time student is exempt beside a parent working 25 hours
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      worker: {<<: *worker, weekly_hours_worked: 25}
+      other: {<<: *other, is_full_time_student: true}
+      child: *both
+  output:
+    tx_ccs_work_requirement_eligible: {2026-01: true}
+
+- name: Single parents working six to eight hours with half-time study
+  period: 2026
+  input:
+    state_code: [TX, TX, TX]
+    age: [35, 35, 35]
+    is_part_time_college_student: [true, true, true]
+    weekly_hours_worked: [6, 7, 8]
+  output:
+    # 24, 25, 26 hours against 25.
+    tx_ccs_work_requirement_eligible: {2026-01: [false, true, true]}
+
+- name: Study starts counting in October 2022 only in the family reporting it
+  period: 2022
+  input:
+    state_code: [TX, TX]
+    age: [35, 35]
+    is_part_time_college_student: [true, false]
+    weekly_hours_worked: [7, 7]
+  output:
+    tx_ccs_work_requirement_eligible:
+      2022-09: [false, false]
+      2022-10: [true, false]
+
+- name: Dallas mother working 30 hours with a linked grandmother on a separate return
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *single
+    people: {grandma: *grandma, mom: {<<: *mom, weekly_hours_worked: 30}, child: *child}
+  output:
+    tx_ccs: 5_563.10
+
+- name: Dallas mother working 40 hours with her own mother identified
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    <<: *single
+    people: {grandma: *grandma, mom: *mom, child: *child}
+  output:
+    tx_ccs: 5_563.10
+
+- name: Dallas other filer could be the second parent
+  period: 2026
+  input:
+    <<: *single
+    people: {grandma: *grandma, mom: *unknown, child: *child}
+  output:
+    tx_ccs: 0
+
+- name: Dallas dependent mother working 20 hours with married grandparents
+  period: 2026
+  input:
+    <<: *extended
+    people: {g1: *earner, g2: *spouse, daughter: *daughter, baby: *child}
+  output:
+    tx_ccs: 0
+
+- name: Unmarried dependent parent reporting attendance alone gets no study hours
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      worker: *worker
+      other: {<<: *other, tax_unit_role_input: DEPENDENT, tx_ccs_school_attendance: OTHER}
+      child: *both
+  output:
+    tx_ccs: 0
+
+- name: Unmarried parents explicitly reporting no half-time study
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      worker: {<<: *worker, is_part_time_college_student: false}
+      other: {<<: *dependent, is_part_time_college_student: false}
+      child: {<<: *both, is_part_time_college_student: false}
+  output:
+    tx_ccs: 0

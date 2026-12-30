@@ -1,0 +1,17 @@
+description: Texas credits at least this many weekly hours of education for a parent enrolled at least half-time in college under Child Care Services.
+# Half of the 12-credit full-time minimum is 6 undergraduate credits.
+# Each counts as 3 hours per week, so 6 × 3 = 18. Use the amendment
+# date printed under §809.50. No earlier text was verified.
+values:
+  2010-01-01: 0
+  2022-10-01: 18
+
+metadata:
+  unit: hour
+  period: week
+  label: Texas CCS weekly education hours for half-time college study
+  reference:
+    - title: 40 TAC §809.50(c)(1) - Child Care during Participation in Education and Training
+      href: https://www.twc.texas.gov/sites/default/files/ogc/docs/rules-chapter-809-child-care-services-twc.pdf#page=33
+    - title: 34 CFR §668.2(b) - Full-time student and half-time student
+      href: https://www.ecfr.gov/current/title-34/subtitle-B/chapter-VI/part-668/subpart-A/section-668.2
