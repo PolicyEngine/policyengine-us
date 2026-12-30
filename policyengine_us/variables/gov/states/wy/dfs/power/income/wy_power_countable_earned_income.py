@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wy.dfs.power.income.wy_power_student_earnings_exempt import (
+    secondary_pupil,
+)
 
 
 class wy_power_countable_earned_income(Variable):
@@ -38,9 +41,7 @@ class wy_power_countable_earned_income(Variable):
         workers = spm_unit.sum(individual)
         # DFS §1101.F applies one allowance to parent and child wages together.
         age = person("age_in_month", period)
-        child = (age < 18) | (
-            (age == 18) & person("is_in_secondary_school", period.this_year)
-        )
+        child = (age < 18) | ((age == 18) & secondary_pupil(person, period))
         shared_wages = spm_unit.sum(where(eligible | child, included, 0))
         shared = where(spm_unit.any(eligible), min_(disregard, shared_wages), 0)
         deduction = where(couple, disregard, max_(workers, shared))

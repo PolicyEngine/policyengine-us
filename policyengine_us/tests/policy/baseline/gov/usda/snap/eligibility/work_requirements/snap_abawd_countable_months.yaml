@@ -500,15 +500,19 @@
     weeks_unemployed: 13
     unemployment_compensation_start_month: 1
   output:
-    # 13 weeks exempt January to March. April to June use all three months.
+    # $6,000 / 3 = $2,000 passes Texas's 165% gross test with no net test.
+    # 30% of ($2,000 - $209) rounds up to $538. The minimum is 8% of
+    # $298 rounded to $24. Three exempt months and three without income
+    # give 3 x $24 + 3 x $298 = $966.
     snap:
-      2026-01: 210
-      2026-02: 210
-      2026-03: 210
-      2026-04: 210
-      2026-05: 210
-      2026-06: 210
+      2026-01: 24
+      2026-02: 24
+      2026-03: 24
+      2026-04: 298
+      2026-05: 298
+      2026-06: 298
       2026-07: 0
+      2026: 966
     meets_snap_work_requirements_person:
       2026-01: true
       2026-02: true
@@ -693,3 +697,180 @@
       2026-03: 298
       2026-04: 298
       2026: 3600
+
+- name: Case 35, Three months of unemployment pay from January.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    unemployment_compensation: 2600
+    weeks_unemployed: 13
+    unemployment_compensation_start_month: 1
+  output:
+    # 13 x 12 / 52 = 3 exempt months. $2,600 / 3 - $209 rounds to $658.
+    # 30% is $197.40, rounded up to $198. 3 x ($298 - $198) + 3 x $298.
+    snap:
+      2026-01: 100
+      2026-02: 100
+      2026-03: 100
+      2026-04: 298
+      2026-05: 298
+      2026-06: 298
+      2026-07: 0
+      2026: 1194
+
+- name: Case 36, One household reports January and the other omits the start.
+  period: 2026
+  input:
+    people:
+      known:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        unemployment_compensation: 2600
+        weeks_unemployed: 13
+        unemployment_compensation_start_month: 1
+      unknown:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        unemployment_compensation: 2600
+        weeks_unemployed: 13
+    spm_units:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    families:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    tax_units:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    households:
+      first: {members: [known], state_code: TX}
+      second: {members: [unknown], state_code: TX}
+  output:
+    # Both first members are exempt in January. Only one reported the date.
+    is_receiving_unemployment_compensation:
+      2026-01: [true, true]
+      2026-04: [false, false]
+    # Unknown dates give $2,600 / 12 - $209 = $8 rounded, so 6 x ($298 - $3).
+    snap:
+      2026-01: [100, 295]
+      2026-04: [298, 295]
+      2026: [1194, 1770]
+
+- name: Case 37, One household reports January and the other enters zero.
+  period: 2026
+  input:
+    people:
+      known:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        unemployment_compensation: 2600
+        weeks_unemployed: 13
+        unemployment_compensation_start_month: 1
+      unknown:
+        age: 30
+        snap_abawd_countable_months_used: 0
+        unemployment_compensation: 2600
+        weeks_unemployed: 13
+        unemployment_compensation_start_month: 0
+    spm_units:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    families:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    tax_units:
+      first: {members: [known]}
+      second: {members: [unknown]}
+    households:
+      first: {members: [known], state_code: TX}
+      second: {members: [unknown], state_code: TX}
+  output:
+    # Both first members are exempt in January. Only one reported the date.
+    is_receiving_unemployment_compensation:
+      2026-01: [true, true]
+      2026-04: [false, false]
+    # Unknown dates give $2,600 / 12 - $209 = $8 rounded, so 6 x ($298 - $3).
+    snap:
+      2026-01: [100, 295]
+      2026-04: [298, 295]
+      2026: [1194, 1770]
+
+- name: Case 38, Three countable months before April unemployment pay.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    unemployment_compensation: 2600
+    weeks_unemployed: 13
+    unemployment_compensation_start_month: 4
+  output:
+    snap:
+      2026-01: 298
+      2026-02: 298
+      2026-03: 298
+      2026-04: 100
+      2026-05: 100
+      2026-06: 100
+      2026-07: 0
+      2026: 1194
+
+- name: Case 39, A stated start without duration keeps the annual average.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    snap_abawd_countable_months_used: 0
+    unemployment_compensation: 2600
+    unemployment_compensation_start_month: 1
+  output:
+    # October's $217 deduction leaves no net income. 9 x $295 + 3 x $306.
+    snap:
+      2026-09: 295
+      2026-10: 306
+      2026: 3573
+
+- name: Case 40, The stated paid months override longer job search.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    unemployment_compensation: 2400
+    unemployment_compensation_start_month: 10
+    weeks_unemployed: 26
+    unemployment_compensation_months: 3
+  output:
+    snap_unearned_income_person:
+      2026-09: 0
+      2026-10: 800
+      2026-12: 800
+
+- name: Case 41, A prior year's start cannot date this year's pay.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    unemployment_compensation: 2400
+    unemployment_compensation_start_month: {2025: 1}
+    weeks_unemployed: 13
+  output:
+    snap_unearned_income_person:
+      2026-01: 200
+      2026-04: 200
+
+- name: Case 42, A conflicting March receipt keeps the average all year.
+  period: 2026
+  input:
+    age: 30
+    state_code: TX
+    unemployment_compensation: 2400
+    unemployment_compensation_start_month: 1
+    weeks_unemployed: 13
+    is_receiving_unemployment_compensation: {2026-03: false}
+  output:
+    snap_unearned_income_person:
+      2026-01: 200
+      2026-03: 200
+      2026-04: 200
