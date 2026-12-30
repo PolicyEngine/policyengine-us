@@ -45,7 +45,11 @@ class mn_homestead_credit_refund(Variable):
         household_income = max_(
             0, tax_unit("mn_homestead_credit_refund_household_income", period)
         )
-        property_tax = add(tax_unit, period, ["real_estate_taxes"])
+        property_tax = (
+            tax_unit("mn_homestead_credit_refund_property_taxes", period)
+            if period.start.year >= 2023
+            else add(tax_unit, period, ["real_estate_taxes"])
+        )
         excess_property_tax = max_(
             0,
             property_tax
