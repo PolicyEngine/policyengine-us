@@ -1578,3 +1578,83 @@
     al_ssp_payment_category: IHC_LEVEL_A
     al_ssp_eligible: true
     al_ssp: 60
+
+- name: Alabama denies specialized home care provided by a prohibited relative in 2017.
+  period: 2017-01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    al_ssp_disqualified_care_provider: true
+  output:
+    # Rule 660-2-4-.29 bars a sibling even with the waiver and SNF approval.
+    ssi: 735
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Late payment for June care breaks Alabama continuing foster home eligibility.
+  period: 2021-06
+  input:
+    state_code: {2021: AL}
+    age: {2021: 80}
+    al_ssp_care_setting: FOSTER_HOME
+    al_ssp_september_1986_recipient: 1
+    al_ssp_home_care_payment_late: true
+  output:
+    # Section 12010(D) treats a July bill paid in August as late for June.
+    ssi: 794
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Alabama applies provider and timely payment rules to the March 1986 cohort.
+  period: 2026-01
+  input:
+    people:
+      disqualified:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        al_ssp_disqualified_care_provider: true
+        social_security_retirement: 12_168
+      late:
+        age: 80
+        al_ssp_living_arrangement: FOSTER_CARE
+        al_ssp_grandfathered: true
+        al_ssp_home_care_payment_late: true
+        social_security_retirement: 12_168
+      paid:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12_168
+    marital_units:
+      a: {members: [disqualified]}
+      b: {members: [late]}
+      c: {members: [paid]}
+    households:
+      a: {members: [disqualified], state_code: AL}
+      b: {members: [late], state_code: AL}
+      c: {members: [paid], state_code: AL}
+  output:
+    # Each has $1,014 - $20 = $994 countable, exactly the federal rate.
+    # Only the third satisfies the home care conditions of rule .26(1).
+    ssi: [0, 0, 0]
+    al_ssp_non_ssi: [false, false, true]
+    al_ssp_eligible: [false, false, true]
+    al_ssp: [0, 0, 60]
+
+- name: Alabama home care requirements do not apply to the cerebral palsy center cohort.
+  period: 2026-01
+  input:
+    state_code: AL
+    age: 80
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+    al_ssp_disqualified_care_provider: true
+    al_ssp_home_care_payment_late: true
+  output:
+    # Section 12011 allows a June 1981 member to return to the center.
+    al_ssp_eligible: true
+    al_ssp: 196

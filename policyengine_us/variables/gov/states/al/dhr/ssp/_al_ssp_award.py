@@ -5,7 +5,10 @@ from policyengine_us.variables.gov.ssa.ssi._ssi_living_arrangement_amount import
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
-from policyengine_us.variables.gov.states.al.dhr.ssp.al_ssp_non_ssi import receives_ssi
+from policyengine_us.variables.gov.states.al.dhr.ssp.al_ssp_non_ssi import (
+    qualifying_home_care,
+    receives_ssi,
+)
 
 
 def _annual_cents(amount):
@@ -135,9 +138,7 @@ def al_ssp_award(person, period, parameters, category, standard):
         | (category == values.NURSING_CARE)
     )
     level_b = category == values.IHC_LEVEL_B
-    home_care = (
-        (category == values.IHC_LEVEL_A) | level_b | (category == values.FOSTER_CARE)
-    )
+    home_care = qualifying_home_care(person, period, category)
     cerebral_palsy = category == values.CEREBRAL_PALSY
     grandfathered = person("al_ssp_grandfathered", period)
     september = person("al_ssp_september_1986_recipient", period)

@@ -30,7 +30,10 @@ class al_ssp_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.AL
     reference = (
-        "https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=9",
+        "https://admincode.alaleg.gov/api/chapter/660-2-4#page=9",
+        "https://admincode.alaleg.gov/api/chapter/660-2-4#page=19",
+        "https://admincode.alaleg.gov/api/chapter/660-2-4#page=20",
+        "https://dhr.alabama.gov/wp-content/uploads/2022/04/Appendix-N-Sec-2-Public-Assistance-Payment-Manual.pdf#page=103",
         "https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=10",
         "https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=11",
         "https://admincode.legislature.state.al.us/api/chapter/660-2-4#page=13",
