@@ -91,7 +91,6 @@ def unit_size(person, period, state, married):
             "DE",
             "FL",
             "ID",
-            "KS",
             "LA",
             "MD",
             "ME",
@@ -110,8 +109,25 @@ def unit_size(person, period, state, married):
     )
 
 
+def kansas_plan(person, period, parameters, married):
+    # KEESM 2664.1 and 4311. An unmarried minor ordinarily shares a
+    # plan with resident parents. LTC and HCBS recipients have separate plans.
+    year = period.this_year
+    p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.KS
+    minor = (person("age_in_month", period) < p.minor_age) & ~married
+    separate = person("receives_medicaid_long_term_care_services", year) | person(
+        "is_in_medicaid_facility", period
+    )
+    return minor & ~separate, ~separate
+
+
 def worker_income_size(person, period, parameters, states, spouse, married):
     size = unit_size(person, period, states, married)
+    if (states == "KS").any():
+        minor, included = kansas_plan(person, period, parameters, married)
+        parents = parent_amount(person, period.this_year, included.astype(int))
+        partner = married & included[spouse]
+        size = np.where(states == "KS", 1 + np.where(minor, parents, partner), size)
     if (states == "VA").any():
         # M0320.400 D. Only include an ABD spouse with evidence of
         # coverage or a concurrent application. Renewals use one person.
@@ -209,6 +225,18 @@ def countable(person, period, parameters):
     disregard = student_disregard(person, period, parameters, earned, state)
     wages = earned - disregard + np.where(combine, spouse_wages, 0)
     unearned = other + np.where(combine, spouse_other, 0)
+    if (state == "KS").any():
+        minor, included = kansas_plan(person, period, parameters, married)
+        minor = minor & (state == "KS")
+        student = person("is_in_k12_school", year) | person(
+            "is_in_secondary_school", year
+        )
+        # KEESM 6100, 6410 and 7241. Pool income before taking the plan's
+        # exclusions. Do not deem a stepparent through a spouse link.
+        parental = parent_amount(person, year, included * earned)
+        wages = np.where(minor, np.where(student, 0, earned) + parental, wages)
+        parental_other = parent_amount(person, year, included * other)
+        unearned = unearned + np.where(minor, parental_other, 0)
     if (state == "UT").any():
         ut = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.UT
         minor = (state == "UT") & (person("age_in_month", period) < ut.minor_age)
