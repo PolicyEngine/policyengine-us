@@ -54,8 +54,9 @@ class medicaid_household_income(Variable):
         "are each counted only when positive. Without parent links, two "
         "listed dependents on different returns in a two-person marital unit "
         "share a household if they live together and are not separated. "
-        "Entering dependent_lives_with_spouse anywhere defaults missing "
-        "entries to false for the whole run (policyengine-core #810)."
+        "Each person's dependent_lives_with_spouse answer counts, including "
+        "false. For an omitted answer, use that person's marital unit and "
+        "separation status."
     )
     definition_period = YEAR
     reference = (

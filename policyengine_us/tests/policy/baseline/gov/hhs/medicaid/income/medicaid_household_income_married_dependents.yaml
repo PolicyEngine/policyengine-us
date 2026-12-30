@@ -487,3 +487,87 @@
       student:
         medicaid_household_size: 2
         medicaid_household_income: 28_000
+
+- name: A dependent counts a spouse filing separately when the mother is named.
+  # Ohio's 2026 adult limits put $35,000 above $29,880 for two
+  # and below $37,704 for three. Only the dependent adds the spouse.
+  period: 2026
+  input: &named_trio
+    people: &named_family
+      mother: {age: 49, person_id: 1, employment_income: 35_000, tax_unit_role_input: HEAD}
+      dependent: &adult {age: 21, parent_1_id: 1, tax_unit_role_input: DEPENDENT}
+      partner: {age: 20, tax_unit_role_input: HEAD}
+    tax_units: &separate_returns
+      mother: {members: [mother, dependent]}
+      partner: {members: [partner]}
+    marital_units: &young_marriage
+      mother: {members: [mother]}
+      young: {members: [dependent, partner]}
+    families: &young_family
+      young: &young_members {members: [mother, dependent, partner]}
+    spm_units: *young_family
+    households:
+      young: &young_ohio {<<: *young_members, state_code: OH}
+  output: &young_result
+    people:
+      mother: {medicaid_household_size: 2}
+      dependent: {medicaid_household_size: 3, medicaid_household_income: 35_000, is_medicaid_eligible: true}
+
+- name: Another couple answering false leaves the named mother's family unchanged.
+  period: 2026
+  input: &combined_homes
+    people:
+      <<: [*named_family, *people]
+      a: &apart_a {<<: *a, dependent_lives_with_spouse: false}
+      b: &apart_b {<<: *b, dependent_lives_with_spouse: false}
+    tax_units:
+      <<: *separate_returns
+      ta: &other_ta {members: [pa, a]}
+      tb: &other_tb {members: [pb, b]}
+    marital_units:
+      <<: [*young_marriage, *marriages]
+    families: &combined_families
+      young: *young_members
+      other: *four
+    spm_units: *combined_families
+    households:
+      young: *young_ohio
+      other: {<<: *four, state_code: OH}
+  output: *young_result
+
+- name: With only a child count the dependent adds the spouse claimed elsewhere.
+  period: 2026
+  input:
+    <<: *named_trio
+    people: &by_count
+      mother: {age: 49, own_children_in_household: 1, employment_income: 35_000, tax_unit_role_input: HEAD}
+      dependent: {age: 21, tax_unit_role_input: DEPENDENT}
+      partner: {age: 20, tax_unit_role_input: DEPENDENT, claimed_as_dependent_on_another_return: true}
+    tax_units:
+      mother: *young_members
+  output: *young_result
+
+- name: Another couple answering false leaves the child-count household unchanged.
+  period: 2026
+  input:
+    <<: *combined_homes
+    people:
+      <<: [*by_count, *people]
+      a: *apart_a
+      b: *apart_b
+    tax_units:
+      mother: *young_members
+      ta: *other_ta
+      tb: *other_tb
+  output: *young_result
+
+- name: The dependent's own false answer excludes the separately filing spouse.
+  period: 2026
+  input:
+    <<: *named_trio
+    people:
+      <<: *named_family
+      dependent: {<<: *adult, dependent_lives_with_spouse: false}
+  output:
+    people:
+      dependent: {medicaid_household_size: 2, medicaid_household_income: 35_000, is_medicaid_eligible: false}

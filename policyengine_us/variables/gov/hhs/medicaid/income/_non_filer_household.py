@@ -15,6 +15,27 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     household_member_indices,
     unlinked_parent,
 )
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    married_dependent,
+)
+
+
+def dependent_spouse_residence(person, period):
+    """Restore the ordinary marriage test only for omitted person-years."""
+    # Import locally because income eligibility itself uses household income.
+    from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
+        _entered,
+    )
+
+    name = "dependent_lives_with_spouse"
+    answer = person(name, period)
+    entered = _entered(person, name, period)
+    if entered is None or np.all(entered):
+        return answer
+    inferred = person("is_tax_unit_dependent", period) & married_dependent(
+        person, period
+    )
+    return np.where(entered, answer, inferred)
 
 
 def claimed_spouse_index(person, period):
@@ -27,7 +48,7 @@ def claimed_spouse_index(person, period):
     applies = (
         person("is_tax_unit_dependent", period)
         & ~person("medicaid_has_known_claiming_tax_unit", period)
-        & person("dependent_lives_with_spouse", period)
+        & dependent_spouse_residence(person, period)
     )
     if not np.any(applies):
         return spouse
@@ -384,7 +405,7 @@ def medicaid_tax_dependent_spouse_sum(person, period, values):
     # A default marital unit pairing a dependent with their own filer
     # does not establish a marriage. A claimed head can be a joint filer.
     listed = person("is_tax_unit_dependent", period)
-    lives_together = person("dependent_lives_with_spouse", period)
+    lives_together = dependent_spouse_residence(person, period)
     married = ~person("is_separated", period) & (~listed | lives_together)
     applies = dependent & tax_rules & married & (person.marital_unit.nb_persons() == 2)
     if not np.any(applies):
