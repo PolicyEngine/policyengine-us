@@ -430,3 +430,63 @@
   output:
     # 419,999.97 / 420 months = 999.9999 counts as 999: 90% x 999 = 899.10.
     ss_pia: [899.10, 900]
+
+- name: The shared computation year counts after the retirement entry and before the birthday
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      shared_2022: {age: 65, ss_aime: 7_750, social_security_worker_computation_year: 2022}
+      shared_2023: {age: 65, ss_aime: 7_750, social_security_worker_computation_year: 2023}
+      shared_2023_born_january_1: {age: 65, ss_aime: 7_750, social_security_worker_computation_year: 2023, social_security_birth_month: 1, social_security_birth_day: 1}
+      retirement_2022_shared_2023: {age: 65, ss_aime: 7_750, social_security_retirement_worker_eligibility_year: 2022, social_security_worker_computation_year: 2023}
+      defaults_entered: {age: 65, ss_aime: 7_750, social_security_retirement_worker_eligibility_year: 0, social_security_worker_computation_year: 0, social_security_birth_month: 0, social_security_birth_day: 0}
+      retirement_2027: {age: 61, ss_aime: 4_000, social_security_retirement_worker_eligibility_year: 2027}
+    households:
+      home_1: {members: [shared_2022]}
+      home_2: {members: [shared_2023]}
+      home_3: {members: [shared_2023_born_january_1]}
+      home_4: {members: [retirement_2022_shared_2023]}
+      home_5: {members: [defaults_entered]}
+      home_6: {members: [retirement_2027]}
+  output:
+    # 2022: 2,805.66 grows to 3,316.00. 2023: 2,951.77 grows to 3,209.60. Both
+    # are worked out in the case about birthdays on January 1.
+    # Eligible next year: 2026's formula, as for anybody still younger than 62.
+    # 90% x 1,286 + 32% x 2,714 = 2,025.88.
+    ss_pia: [3316.00, 3209.60, 3209.60, 3316.00, 3209.60, 2025.80]
+
+- name: A lower retirement age leaves an entered year of eligibility alone
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    gov.ssa.social_security.minimum_retirement_age: 60
+    people:
+      disabled_2024: {age: 55, ss_aime: 1_000, social_security_retirement_worker_eligibility_year: 2024}
+      shared_2024: {age: 55, ss_aime: 1_000, social_security_worker_computation_year: 2024}
+      sixty_two: {age: 62, ss_aime: 1_000}
+    households:
+      home_1: {members: [disabled_2024]}
+      home_2: {members: [shared_2024]}
+      home_3: {members: [sixty_two]}
+  output:
+    # 42 U.S.C. 415(a)(3)(B). Eligible in 2024: 90% x 1,000 = 900.
+    # Without an entry the reform decides: 60 in 2022, 90% x 1,000 = 900, then
+    # 8.7% 978.30, 3.2% 1,009.60.
+    ss_pia: [900, 900, 1009.60]
+
+- name: With a lower retirement age an entered 1983 still gets increases and 1982 doesn't
+  period: 1984
+  absolute_error_margin: 0.001
+  input:
+    gov.ssa.social_security.minimum_retirement_age: 60
+    people:
+      eligible_1982: {age: 64, ss_aime: 1_000, social_security_retirement_worker_eligibility_year: 1982}
+      eligible_1983: {age: 63, ss_aime: 1_000, social_security_retirement_worker_eligibility_year: 1983}
+    households:
+      home_1: {members: [eligible_1982]}
+      home_2: {members: [eligible_1983]}
+  output:
+    # 1982 keeps 1984's 90% x 267 + 32% x 733 = 474.86.
+    # 1983: 90% x 254 + 32% x 746 = 467.32, then 467.30 x 1.035 = 483.6555.
+    ss_pia: [474.80, 483.60]

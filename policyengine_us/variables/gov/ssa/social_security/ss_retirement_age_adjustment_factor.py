@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security.always_on import counted_birth_years
 
 
 class ss_retirement_age_adjustment_factor(Variable):
@@ -47,7 +48,7 @@ class ss_retirement_age_adjustment_factor(Variable):
         years_delayed = min_(years_delayed, p.max_delayed_years)
 
         # Get birth year for credit rate lookup
-        birth_year = person("birth_year", period)
+        birth_year = counted_birth_years(person, period)
 
         # Credit rate by birth year from scale parameter
         credit_rate = p.delayed_retirement.credit_rates.calc(birth_year)

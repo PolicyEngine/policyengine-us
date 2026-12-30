@@ -23,30 +23,38 @@ LAST_PROJECTED_YEAR = 2100
 
 
 def counted_birth_years(person, period):
-    """Birth year that sets each worker's year of turning 62.
+    """Birth year of each worker as the law counts it.
 
-    The law counts a birthday on January 1 in the year before (20 CFR
-    404.2(c)(4)). An entered year of eligibility comes first and stands for a
-    worker who turned 62 in it. Once anybody enters a birth year, the engine
-    stores 0 for whoever left it blank, so the age gives theirs.
+    A birthday on January 1 counts in the year before (20 CFR 404.2(c)(4)).
+    Once anybody enters a birth year, the engine stores 0 for whoever left it
+    blank, so the age gives theirs.
     """
     entered = person("birth_year", period)
     from_age = period.start.year - person("age", period)
     new_years_day = (person("social_security_birth_month", period) == 1) & (
         person("social_security_birth_day", period) == 1
     )
-    birth_year = np.where(entered > 0, entered, from_age).astype(int) - new_years_day
-    eligible = person("social_security_retirement_worker_eligibility_year", period)
-    return np.where(eligible > 0, eligible - 62, birth_year)
+    return np.where(entered > 0, entered, from_age).astype(int) - new_years_day
 
 
-def eligibility_years(parameters, birth_year, year):
+def entered_eligibility_years(person, period):
+    """Entered year of eligibility of each worker, 0 if there is none.
+
+    The entry for the retirement record comes before the shared one, as in
+    ``records.resolve_worker_basis``.
+    """
+    own = person("social_security_retirement_worker_eligibility_year", period)
+    shared = person("social_security_worker_computation_year", period)
+    return np.where(own > 0, own, shared)
+
+
+def eligibility_years(parameters, birth_year, year, entered=0):
     """Year of turning 62, for each worker (42 U.S.C. 415(a)(3)(B)).
 
     This is the first year in which the worker has reached the minimum
     retirement age of that same year, so a later change to the age doesn't
-    move workers who are already eligible. ``parameters`` is the parameter
-    tree.
+    move workers who are already eligible. An ``entered`` year above 0 stands
+    whatever the age is. ``parameters`` is the parameter tree.
 
     A worker who is still younger can only become eligible earlier through
     disability or death, so the year asked for stands in for that year. A
@@ -59,7 +67,7 @@ def eligibility_years(parameters, birth_year, year):
     for candidate in range(year, FIRST_SUPPORTED_YEAR - 1, -1):
         reached = np.floor(birth_year + minimum_age(f"{candidate}-01-01"))
         result = np.where(reached <= candidate, candidate, result)
-    return result
+    return np.where(np.greater(entered, 0), np.minimum(entered, year), result)
 
 
 def whole_dollar_aime(aime):

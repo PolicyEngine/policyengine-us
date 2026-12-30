@@ -55,3 +55,41 @@
     ss_pia: 2_283.80
     # $2,283.80 x 132% x 12
     ss_retirement_benefit_before_earnings_test: 36_175.39
+
+- name: A birth year entered in the second family leaves the first family's benefit alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      blank: {age: 62, ss_aime: 831}
+      entered: {birth_year: 1957, age: 69, ss_aime: 1_000}
+    households:
+      home_1: {members: [blank]}
+      home_2: {members: [entered]}
+  output:
+    # Blank: born in 1964, full retirement age 67, 60 months early: 70%.
+    # 90% x 831 = 747.90. 747.90 x 70% x 12 = 6,282.36.
+    # Entered: full retirement age 66 years 6 months, so 30 months later:
+    # 2.5 x 8% = 20% more. The basic amount of $1,103.70 is worked out in
+    # ss_aime.yaml. 1,103.70 x 120% x 12 = 15,893.28.
+    ss_full_retirement_age_months: [804, 798]
+    ss_retirement_age_adjustment_factor: [0.7, 1.2]
+    ss_pia: [747.90, 1103.70]
+    ss_retirement_benefit_before_earnings_test: [6282.36, 15893.28]
+
+- name: A birth year entered in the first family leaves the second family's benefit alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      entered: {birth_year: 1957, age: 69, ss_aime: 1_000}
+      blank: {age: 62, ss_aime: 831}
+    households:
+      home_1: {members: [entered]}
+      home_2: {members: [blank]}
+  output:
+    # Worked out in the case above.
+    ss_full_retirement_age_months: [798, 804]
+    ss_retirement_age_adjustment_factor: [1.2, 0.7]
+    ss_pia: [1103.70, 747.90]
+    ss_retirement_benefit_before_earnings_test: [15893.28, 6282.36]

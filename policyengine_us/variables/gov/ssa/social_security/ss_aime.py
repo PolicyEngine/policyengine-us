@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 import numpy as np
+from policyengine_us.tools.social_security.always_on import (
+    counted_birth_years,
+    entered_eligibility_years,
+)
 from policyengine_us.tools.social_security.earnings import (
     highest_earnings,
     index_covered_earnings,
@@ -15,7 +19,9 @@ class ss_aime(Variable):
     documentation = (
         "Average Indexed Monthly Earnings for Social Security "
         "benefit calculation. Uses ss_aime_input when provided, "
-        "otherwise computes from earnings history."
+        "otherwise computes from earnings history. Wages are indexed to the "
+        "year in which the worker turns 60, or two years before an entered "
+        "year of eligibility. A birthday on January 1 counts as in ss_pia."
     )
     unit = USD
     reference = (
@@ -40,7 +46,10 @@ def _compute_aime(person, period, parameters, additional_earnings_variable=None)
 
     p = parameters(period).gov.ssa.social_security.aime
 
-    birth_year = person("birth_year", period)
+    birth_year = counted_birth_years(person, period)
+    # An entered year of eligibility stands for a worker who turned 62 in it.
+    eligible = entered_eligibility_years(person, period)
+    birth_year = where(eligible > 0, eligible - 62, birth_year)
     indexing_year = birth_year + p.indexing_age
     all_indexed_earnings = []
 

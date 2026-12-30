@@ -340,3 +340,36 @@
     # 29 years: (100% - 85%) x 1,000 = 150, 850 x 1.087 = 923.95, cut to 923.90.
     ss_wep_reduction: [0, 150]
     ss_pia: [1087, 923.90]
+
+- name: The pension reduction follows an entered year of eligibility whatever the retirement age
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    gov.ssa.social_security.minimum_retirement_age: 60
+    people:
+      retirement_2023: {age: 55, ss_aime: 3_001, years_of_substantial_earnings: 20, noncovered_pension: 24_000, social_security_retirement_worker_eligibility_year: 2023}
+      shared_2019: {age: 67, ss_aime: 3_001, years_of_substantial_earnings: 20, noncovered_pension: 24_000, social_security_worker_computation_year: 2019}
+    households:
+      home_1: {members: [retirement_2023]}
+      home_2: {members: [shared_2019]}
+  output:
+    # 2023, bend point $1,115: (90% - 40%) x 1,115 = 557.50.
+    # 90% x 1,115 + 32% x 1,886 = 1,607.02, less 557.50 = 1,049.52.
+    # 2019: worked out in case 6.
+    ss_wep_reduction: [557.50, 463]
+    ss_pia: [1049.50, 1225.30]
+
+- name: A shared computation year of 1986 starts the pension reduction and 1985 doesn't
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      shared_1985: {age: 99, ss_aime: 1_000, years_of_substantial_earnings: 20, noncovered_pension: 24_000, social_security_worker_computation_year: 1985}
+      shared_1986: {age: 99, ss_aime: 1_000, years_of_substantial_earnings: 20, noncovered_pension: 24_000, social_security_worker_computation_year: 1986}
+    households:
+      home_1: {members: [shared_1985]}
+      home_2: {members: [shared_1986]}
+  output:
+    # 42 U.S.C. 415(a)(7)(A) starts with eligibility in 1986. There,
+    # (90% - 80%) x 297 = 29.70.
+    ss_wep_reduction: [0, 29.70]

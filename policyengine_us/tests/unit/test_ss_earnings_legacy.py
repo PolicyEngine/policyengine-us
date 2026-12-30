@@ -30,6 +30,9 @@ class AnnualPerson:
 
     def __call__(self, name, instant):
         year = instant.start.year
+        if name.startswith("social_security_"):
+            # Nobody entered a birthday or a year of eligibility.
+            return np.zeros(self.count, dtype=int)
         self.calls.append((name, year))
         if name == "age":
             return self.ages
@@ -150,9 +153,13 @@ def assert_exact_legacy_match(ages, dtype, lookback, additional=None, **policy):
     assert actual.dtype == expected.dtype
     np.testing.assert_array_equal(actual, expected)
     # Sharing helpers must not expand the legacy earnings-input window. The
-    # helper reads the birth_year variable instead of deriving it from age.
-    new_calls = [call for call in new_person.calls if call[0] != "birth_year"]
-    assert new_calls == old_person.calls
+    # helper takes the indexing year from the worker's year of eligibility, so
+    # it reads the birth year too, and the age a second time.
+    old_calls, new_calls = (
+        [call for call in p.calls if call[0] not in ("age", "birth_year")]
+        for p in (old_person, new_person)
+    )
+    assert new_calls == old_calls
 
 
 @pytest.mark.parametrize("dtype", [np.float32, np.float64, np.int32, np.int64])

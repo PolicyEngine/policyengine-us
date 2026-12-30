@@ -45,6 +45,18 @@ def test_a_later_change_leaves_eligible_workers_alone():
     ]
 
 
+def test_an_entered_year_stands_whatever_the_retirement_age():
+    lowered = _tree(lambda instant: 60 if instant >= "2022-01-01" else 62)
+    born = np.array([1962, 1962, 1962])
+    # 60 in 2022. An entered 2024 stays, and a year still to come counts as 2024.
+    entered = np.array([0, 2024, 2030])
+    assert eligibility_years(lowered, born, 2024, entered).tolist() == [
+        2022,
+        2024,
+        2024,
+    ]
+
+
 def test_whole_dollars_stay_and_fractions_are_cut():
     whole = np.arange(0, 14_001, dtype=np.float32)
     low = np.nextafter(whole, np.float32(0))

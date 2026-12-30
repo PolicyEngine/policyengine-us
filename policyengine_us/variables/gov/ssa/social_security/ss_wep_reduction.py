@@ -3,6 +3,7 @@ from policyengine_us.tools.social_security.always_on import (
     cohort_formula,
     counted_birth_years,
     eligibility_years,
+    entered_eligibility_years,
     whole_dollar_aime,
 )
 
@@ -37,7 +38,10 @@ class ss_wep_reduction(Variable):
         years = person("years_of_substantial_earnings", period)
         tree = person.simulation.tax_benefit_system.parameters
         eligibility_year = eligibility_years(
-            tree, counted_birth_years(person, period), period.start.year
+            tree,
+            counted_birth_years(person, period),
+            period.start.year,
+            entered_eligibility_years(person, period),
         )
         substantial_earnings_factor = p.wep.first_factor.calc(years)
         factor_reduction = np.zeros(len(aime))
