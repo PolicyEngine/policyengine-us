@@ -1,7 +1,7 @@
 # Except in the last case, the first couple reports a refund-only return. The second
 # omits the answer. At $31,000 the federal contribution is 3.94% = $1,221.40.
-# Both Covered Connecticut and ConnectorCare require the full advance
-# credit, which would require reconciliation under 26 CFR 1.6011-8(a).
+# Covered Connecticut and ConnectorCare's lowest premium require the full
+# advance credit, which requires reconciliation under 26 CFR 1.6011-8(a).
 - name: Covered Connecticut distinguishes two unrelated couples at $31,000
   period: 2026
   absolute_error_margin: 0.01
