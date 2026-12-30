@@ -1,0 +1,179 @@
+- name: Public housing and private rental with gas heat in rent
+  period: 2027
+  input:
+    people:
+      a: {age: 38, employment_income: 2500}
+      b: {age: 38, employment_income: 2500}
+    spm_units:
+      first: {members: [a], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 420}
+      second: {members: [b], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 420}
+    households:
+      public: {members: [a], state_code: MS, is_in_public_housing: true}
+      private: {members: [b], state_code: MS}
+  output:
+    # Rule 6.1 A admits both. Only the private renter adds one $100 intake.
+    ms_liheap_eligible: [true, true]
+    ms_liheap: [420, 520]
+
+- name: Private rental followed by public housing with gas heat in rent
+  period: 2027
+  input:
+    people:
+      a: {age: 38, employment_income: 2500}
+      b: {age: 38, employment_income: 2500}
+    spm_units:
+      first: {members: [a], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 420}
+      second: {members: [b], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 420}
+    households:
+      private: {members: [a], state_code: MS}
+      public: {members: [b], state_code: MS, is_in_public_housing: true}
+  output:
+    # Private renter gets 420 + 100, public renter gets the separate 420 only.
+    ms_liheap_eligible: [true, true]
+    ms_liheap: [520, 420]
+
+- name: Public housing electric cap, income boundary and separate bill requirement
+  period: 2027
+  input:
+    people:
+      a: {age: 38, employment_income: 2500}
+      b: {age: 38, employment_income: 2500}
+      c: {age: 38, employment_income: 2500}
+      d: {age: 38, employment_income: 3990}
+      e: {age: 38, employment_income: 3991}
+      f: {age: 38, employment_income: 2500}
+      g: {age: 38, employment_income: 2500}
+      h: {age: 38, employment_income: 2500}
+    spm_units:
+      u1: {members: [a], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 420, ms_liheap_rent_energy_charge: 900}
+      u2: {members: [b], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 700}
+      u3: {members: [c], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 701}
+      u4: {members: [d], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 700}
+      u5: {members: [e], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 700}
+      u6: {members: [f], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, ms_liheap_rent_energy_charge: 900}
+      u7: {members: [g], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true}
+      u8: {members: [h], heating_type: NATURAL_GAS, gas_expense: 420, pre_subsidy_electricity_expense: 360}
+    households:
+      h1: {members: [a], state_code: MS, is_in_public_housing: true}
+      h2: {members: [b], state_code: MS, is_in_public_housing: true}
+      h3: {members: [c], state_code: MS, is_in_public_housing: true}
+      h4: {members: [d], state_code: MS, is_in_public_housing: true}
+      h5: {members: [e], state_code: MS, is_in_public_housing: true}
+      h6: {members: [f], state_code: MS, is_in_public_housing: true}
+      h7: {members: [g], state_code: MS, is_in_public_housing: true}
+      h8: {members: [h], state_code: MS, is_in_public_housing: true}
+  output:
+    # Only separate bills count. The $900 in rent adds zero to $420.
+    # Bills of 700 and 701 cap at 700 through 3,990, then 700 - 50 = 650.
+    # No bill gives zero with or without the charge. Two bills give 420 + 360.
+    ms_liheap_eligible: [true, true, true, true, true, false, false, true]
+    ms_liheap: [420, 700, 700, 700, 650, 0, 0, 780]
+
+- name: Assisted family and public housing retiree in the first covered year
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, employment_income: 18000}
+      child1: {age: 8}
+      child2: {age: 6}
+      senior: {age: 70, social_security_retirement: 14400}
+    spm_units:
+      family:
+        members: [parent, child1, child2]
+        receives_housing_assistance: true
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        pre_subsidy_electricity_expense: 1200
+      retiree:
+        members: [senior]
+        heat_expense_included_in_rent: true
+        pre_subsidy_electricity_expense: 900
+    households:
+      assisted: {members: [parent, child1, child2], state_code: MS}
+      public: {members: [senior], state_code: MS, is_in_public_housing: true}
+  output:
+    # Family band 3 caps 1,200 at 700 - 100. Senior band 4 caps 900 at 700 - 150.
+    ms_liheap_eligible: [true, true]
+    ms_liheap: [600, 550]
+
+- name: Families with three members and either gas or electricity in rent
+  period: 2027
+  input:
+    people:
+      a: {age: 30, employment_income: 18000}
+      b: {age: 8}
+      c: {age: 6}
+      d: {age: 30, employment_income: 18000}
+      e: {age: 8}
+      f: {age: 6}
+    spm_units:
+      assisted:
+        members: [a, b, c]
+        receives_housing_assistance: true
+        heating_type: NATURAL_GAS
+        heat_expense_included_in_rent: true
+        pre_subsidy_electricity_expense: 1200
+      private:
+        members: [d, e, f]
+        heating_type: NATURAL_GAS
+        gas_expense: 900
+        ms_liheap_rent_energy_charge: 1200
+    households:
+      h1: {members: [a, b, c], state_code: MS}
+      h2: {members: [d, e, f], state_code: MS}
+  output:
+    # Band 3 caps each column at 700 - 2 * 50. Electricity alone pays 600.
+    # Gas and itemized electricity pay min(900, 600) + min(1,200, 600).
+    ms_liheap_eligible: [true, true]
+    ms_liheap: [600, 1200]
+
+- name: Itemized electricity with a separate fuel bill and exclusions
+  period: 2027
+  input:
+    people:
+      a: {age: 38, employment_income: 2500}
+      b: {age: 38, employment_income: 14000}
+      c: {age: 38, employment_income: 2500}
+      d: {age: 38, employment_income: 2500}
+      e: {age: 38, employment_income: 2500}
+      f: {age: 38, employment_income: 2500}
+      g: {age: 38, employment_income: 2500}
+    spm_units:
+      u1: {members: [a], heating_type: NATURAL_GAS, gas_expense: 420, ms_liheap_rent_energy_charge: 360}
+      u2: {members: [b], heating_type: PROPANE, bottled_gas_expense: 900, ms_liheap_rent_energy_charge: 900}
+      u3: {members: [c], heating_type: NATURAL_GAS, gas_expense: 420, pre_subsidy_electricity_expense: 300, ms_liheap_rent_energy_charge: 360}
+      u4: {members: [d], heating_type: NATURAL_GAS, ms_liheap_rent_energy_charge: 360}
+      u5: {members: [e], heating_type: NATURAL_GAS, gas_expense: 420}
+      u6: {members: [f], heating_type: NATURAL_GAS, gas_expense: 420, ms_liheap_rent_energy_charge: 360}
+      u7: {members: [g], heating_type: ELECTRICITY, pre_subsidy_electricity_expense: 1200, ms_liheap_rent_energy_charge: 360}
+    households:
+      h1: {members: [a], state_code: MS}
+      h2: {members: [b], state_code: MS}
+      h3: {members: [c], state_code: MS}
+      h4: {members: [d], state_code: MS}
+      h5: {members: [e], state_code: MS}
+      h6: {members: [f], state_code: MS, is_in_public_housing: true}
+      h7: {members: [g], state_code: MS}
+  output:
+    # Gas plus electricity gives 420 + 360. Band 4 propane gives (800 - 150)
+    # + (700 - 150). With both bills, pay 420 + 300. No bill gives zero.
+    # No charge or public housing gives 420 only. Total electric pays min(1200, 1500).
+    ms_liheap_eligible: [true, true, true, false, true, true, true]
+    ms_liheap: [780, 1200, 720, 0, 420, 420, 1200]
+
+- name: Both arrangements retain historical estimates before 2026
+  period: 2025
+  input:
+    people:
+      a: {age: 38, employment_income: 2500}
+      b: {age: 38, employment_income: 2500}
+    spm_units:
+      first: {members: [a], heating_type: NATURAL_GAS, heat_expense_included_in_rent: true, pre_subsidy_electricity_expense: 420}
+      second: {members: [b], heating_type: NATURAL_GAS, gas_expense: 420, ms_liheap_rent_energy_charge: 360}
+    households:
+      public: {members: [a], state_code: MS, is_in_public_housing: true}
+      private: {members: [b], state_code: MS}
+  output:
+    # Public housing with heat included gets zero. Only the 420 gas bill is paid.
+    ms_liheap_eligible: [false, true]
+    ms_liheap: [0, 420]

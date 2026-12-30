@@ -1,0 +1,1 @@
+From 2026 on, Mississippi energy assistance pays the separate electric bill of a subsidized household whose rent includes heat, for example $420 a year instead of $0. It also pays up to $700 a year for electricity itemized in the rent when an unsubsidized household pays its own heating fuel bill and has no separate electric bill.
