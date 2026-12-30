@@ -16,3 +16,7 @@ class medicaid_worker_buy_in_review_month(Variable):
         "https://app.leg.wa.gov/wac/default.aspx?cite=182-511-1250",
         "https://www.law.cornell.edu/regulations/massachusetts/130-CMR-506-011",
     )
+
+    def formula(person, period, parameters):
+        # A single approval or review does not repeat in later months.
+        return False
