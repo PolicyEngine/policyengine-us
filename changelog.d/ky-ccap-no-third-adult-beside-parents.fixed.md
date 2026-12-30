@@ -1,0 +1,1 @@
+Kentucky child care assistance no longer counts a third adult as a possible caregiver based only on a child count when two caregivers are known. Parents working 30 and 5 hours a week no longer qualify because a grandmother works another 10 hours. In the 2025 Jefferson County example, annual assistance falls from $9,120 to $0.
