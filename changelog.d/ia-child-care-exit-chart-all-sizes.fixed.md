@@ -1,0 +1,1 @@
+Iowa's Child Care Assistance program now uses the July 2022 and July 2023 CCA Exit fee charts for basic care for every family size. In October 2022, a family of four earning $69,000 a year with $600 in monthly care costs pays $360 a month instead of $198.
