@@ -418,11 +418,11 @@
     salt_deduction: 10000
 
 # Teen payer calculations (2024 head of household, Schedule A lines 5b and 11).
-# Gift = min(20,000, 60% x 260,000). Taxable = 260,000 - 28,000 = 232,000.
-# Tax = 37,417 + 32% x (232,000 - 191,950) = 50,233. The existing
-# dependent tax of 56,264.75 still brings the combined amount to 106,497.75.
-# With no payments, taxable = 260,000 - 21,900 - 1,950 = 236,150.
+# With omitted or unspecified roles the older filer paid neither expense.
+# Taxable = 260,000 - 21,900 - 1,950 = 236,150.
 # Tax = 37,417 + 32% x (236,150 - 191,950) = 51,561.
+# Including the teen's separate tax gives 51,561 + 56,264.75 = 107,825.75.
+# A declared teen head deducts 28,000, leaving 232,000 taxable and 50,233 tax.
 - name: Teen payer with wages
   period: 2024
   absolute_error_margin: 0.01
@@ -438,11 +438,11 @@
     households:
       home: {members: [teen, relative], state_name: TX}
   output:
-    salt: 8000
-    charitable_deduction: 20000
-    income_tax: 50233
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
     dependent_income_tax: [56264.75, 0]
-    spm_unit_federal_tax: 106497.75
+    spm_unit_federal_tax: 107825.75
 
 - name: Teen payer with AGI alone
   period: 2024
@@ -535,11 +535,11 @@
     households:
       home: {members: [teen, relative], state_name: TX}
   output:
-    salt: 8000
-    charitable_deduction: 20000
-    income_tax: 50233
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 51561
     dependent_income_tax: [56264.75, 0]
-    spm_unit_federal_tax: 106497.75
+    spm_unit_federal_tax: 107825.75
 
 - name: Teen payer with direct dependent
   period: 2024
@@ -560,8 +560,8 @@
     charitable_deduction: 0
     income_tax: 51561
 
-# Entered AGI matches the parent's wages. Line 5a is zero, so SALT is
-# the parent's 8,500 on line 5b. The old zero tax assumed no entered AGI.
+# Schedule A line 5a is zero. The couple owes none of the parent's
+# property tax under 26 CFR 1.164-1(a), so line 5b is also zero.
 - name: Parent pays property tax with omitted roles
   period: 2024
   absolute_error_margin: 0.01
@@ -578,7 +578,7 @@
     households:
       home: {members: [parent, adult, partner], state_name: TX}
   output:
-    salt: 8500
+    salt: 0
 
 - name: Parent pays property tax with unspecified roles
   period: 2024
@@ -596,7 +596,7 @@
     households:
       home: {members: [parent, adult, partner], state_name: TX}
   output:
-    salt: 8500
+    salt: 0
 
 # IRC 170(b)(1)(I) subtracts 0.5% x 150,000 = 750 in 2026.
 # 30,000 - 750 = 29,250, or 33,000 - 750 = 32,250 with a direct false.
@@ -900,7 +900,8 @@
   output:
     salt: 3610
 
-- name: Entered AGI matches the teen's wages and excludes a sibling's payment
+# Under 26 CFR 1.164-1(a) neither child's tax belongs to the adult.
+- name: Entered AGI matches the teen's wages but excludes both children's payments
   period: 2024
   input: &match
     people: &payers
@@ -908,41 +909,14 @@
       teen: {age: 17, employment_income: 60000, real_estate_taxes: 8000}
       sibling: {age: 9, real_estate_taxes: 700}
     tax_units:
-      unit: &return {members: [adult, teen, sibling], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 60000}
+      unit: {members: [adult, teen, sibling], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 0, adjusted_gross_income: 60000}
     households:
       home: {members: [adult, teen, sibling], state_name: TX}
   output:
-    salt: 8000
-
-- name: Entered AGI is one cent above the teen's wages
-  period: 2024
-  input:
-    <<: *match
-    tax_units:
-      unit: {<<: *return, adjusted_gross_income: 60000.01}
-  output:
     salt: 0
 
-- name: Entered AGI is one cent below the teen's wages
-  period: 2024
-  input:
-    <<: *match
-    tax_units:
-      unit: {<<: *return, adjusted_gross_income: 59999.99}
-  output:
-    salt: 0
-
-- name: Two earning dependents prevent a match
-  period: 2024
-  input:
-    <<: *match
-    people:
-      <<: *payers
-      sibling: {age: 9, employment_income: 500}
-  output:
-    salt: 0
-
-- name: Matching wages preserve the inferred filer's own payment
+# Only the adult's 900 goes on line 5b. Line 5a is zero.
+- name: Matching wages leave only the inferred filer's own payment
   period: 2024
   input:
     <<: *match
@@ -950,13 +924,13 @@
       <<: *payers
       adult: {age: 73, real_estate_taxes: 900}
   output:
-    salt: 8900
+    salt: 900
 
-# Taxable = 180,000 - 37,200. Tax = 15,469 + 24% x (142,800 - 100,500)
-# less the 500 credit for the inferred dependent.
+# The adult paid neither expense. Taxable = 180,000 - 21,900 - 1,950 = 156,150.
+# Tax = 15,469 + 24% x 55,650 - 500 for the dependent = 28,325.
 - name: Teen payer with matching income and a relative aged 73
   period: 2024
-  input: &teen_return
+  input:
     people:
       adult: {age: 73}
       teen: {age: 17, employment_income: 180000, real_estate_taxes: 6200, charitable_cash_donations: 31000}
@@ -965,21 +939,9 @@
     households:
       home: {members: [adult, teen], state_name: TX}
   output:
-    salt: 6200
-    charitable_deduction: 31000
-    income_tax: 25121
-
-- name: Teen payer deducts gifts with matching income in 2013
-  period: 2013
-  input: *teen_return
-  output:
-    charitable_deduction: 31000
-
-- name: Teen payer deducts gifts with matching income in 2014
-  period: 2014
-  input: *teen_return
-  output:
-    charitable_deduction: 31000
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 28325
 
 - name: Parent's payment stays out when calculated income excludes the parent's wages
   period: 2024
@@ -1134,3 +1096,88 @@
       relative: {age: 30, employment_income: 9000}
   output:
     ctc_adult_individual_maximum: [0, 0, 0, 0, 0]
+
+# The parents' 23,000 gift is below 29,200. Tax = 10% x 10,800 - 500.
+- name: Joint filers exclude a teen's tax when unemployment matches the teen's pay
+  period: 2024
+  input: &joint_payers
+    people:
+      first: {age: 46, unemployment_compensation: 20000, charitable_cash_donations: 23000}
+      second: {age: 42, unemployment_compensation: 20000}
+      teen: {age: 17, employment_income: 40000, real_estate_taxes: 9000}
+    marital_units:
+      parents: {members: [first, second]}
+      teen: {members: [teen]}
+    tax_units:
+      unit: &joint_income {members: [first, second, teen], filing_status: JOINT, adjusted_gross_income: 40000, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [first, second, teen], state_name: WA}
+  output:
+    salt: 0
+    charitable_deduction: 23000
+    income_tax: 580
+
+# Taxable = 80,000 - 29,200. Tax = 2,320 + 12% x 27,600 - 500.
+- name: Joint filers exclude a teen's tax and gifts despite equal income in 2024
+  period: 2024
+  input: &texas_joint
+    <<: *joint_payers
+    people:
+      first: {age: 46}
+      second: {age: 42}
+      teen: {age: 17, employment_income: 80000, real_estate_taxes: 7100, charitable_cash_donations: 36000}
+    tax_units:
+      unit: {<<: *joint_income, adjusted_gross_income: 80000}
+    households:
+      home: {members: [first, second, teen], state_name: TX}
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 5132
+
+# Taxable = 80,000 - 12,600 - 12,000. Tax = 1,845 + 15% x 36,950.
+- name: Joint filers exclude a teen's tax and gifts despite equal income in 2015
+  period: 2015
+  input: *texas_joint
+  output:
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 7387.50
+
+# Taxable = 80,000 - 21,900. Tax = 1,655 + 12% x 41,550 - 500.
+- name: With no roles the inferred parent excludes the teen's payments
+  period: 2024
+  input: &parent_return
+    people:
+      adult: &older_person {age: 64}
+      teen: &teen_payer {age: 17, employment_income: 80000, real_estate_taxes: 7100, charitable_cash_donations: 26000}
+    tax_units:
+      unit: {members: [adult, teen], filing_status: HEAD_OF_HOUSEHOLD, adjusted_gross_income: 80000, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [adult, teen], state_name: TX}
+  output: &parent_tax
+    salt: 0
+    charitable_deduction: 0
+    income_tax: 6141
+
+- name: The declared parent head excludes the teen's payments
+  period: 2024
+  input:
+    <<: *parent_return
+    people:
+      adult: {<<: *older_person, tax_unit_role_input: HEAD}
+      teen: {<<: *teen_payer, tax_unit_role_input: DEPENDENT}
+  output: *parent_tax
+
+# Taxable = 80,000 - 7,100 - 26,000. Tax = 1,655 + 12% x 30,350 - 500.
+- name: The declared teen head deducts the teen's payments
+  period: 2024
+  input:
+    <<: *parent_return
+    people:
+      adult: {<<: *older_person, tax_unit_role_input: DEPENDENT}
+      teen: {<<: *teen_payer, tax_unit_role_input: HEAD}
+  output:
+    salt: 7100
+    charitable_deduction: 26000
+    income_tax: 4797

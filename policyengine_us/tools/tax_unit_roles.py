@@ -72,7 +72,7 @@ def payment_role_entries(person, period, variable):
 
 
 def dependents_on_return(person, period):
-    """Return dependency and the marriage and input masks used by Schedule A."""
+    """Return masks for dependents and members of two-person marriages on this return."""
     tax_unit = person.tax_unit.reference_entity
     dependent = person("is_tax_unit_dependent", period)
     entered = payment_role_entries(person, period, "is_tax_unit_dependent")
@@ -90,7 +90,7 @@ def dependents_on_return(person, period):
     dependent = np.where(
         ~entered & tax_unit.project(couple | supplied), ~head & ~spouse, dependent
     )
-    return dependent, pair, entered, supplied
+    return dependent, pair
 
 
 def complete_missing_tax_unit_roles(situation, default_period=None):

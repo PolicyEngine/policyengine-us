@@ -27,7 +27,7 @@ class ctc_adult_individual_maximum(Variable):
 
     def formula(person, period, parameters):
         p = parameters(period).gov.irs.credits.ctc
-        dependent, _, _, _ = dependents_on_return(person, period)
+        dependent, _ = dependents_on_return(person, period)
         is_adult = person("ctc_child_individual_maximum", period) == 0
         dependent_has_tin = has_taxpayer_number(person, period)
         filer_meets_tin_requirement = person.tax_unit(
