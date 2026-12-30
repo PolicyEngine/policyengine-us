@@ -70,7 +70,7 @@ class ne_child_care_subsidy_authorization_continues(Variable):
                     reported = person(
                         "medicaid_ltss_monthly_age_explicit_marker", later
                     )
-                    younger = reported & (person("monthly_age", later) < p.base + 1)
+                    younger = reported & (person("age_in_month", later) < p.base + 1)
                     reviewed = reviewed & ~(uncertain & younger)
                     uncertain = uncertain & ~younger
             if month != period:
