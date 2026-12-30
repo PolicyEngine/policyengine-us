@@ -1,0 +1,42 @@
+description: Minnesota begins reducing the maximum 529 contribution credit above this adjusted gross income.
+values:
+  2017-01-01: 75_000
+  2018-01-01: 76_490
+  2019-01-01: 78_340
+  2020-01-01: 79_640
+  2021-01-01: 80_430
+  2022-01-01: 82_940
+  2023-01-01: 88_810
+  2024-01-01: 93_610
+  2025-01-01: 96_220
+  2026-01-01: 98_410
+metadata:
+  unit: currency-USD
+  period: year
+  label: Minnesota 529 credit reduction threshold
+  uprating:
+    parameter: gov.irs.uprating
+    rounding:
+      type: nearest
+      interval: 10
+  reference:
+    - title: 2018 Minnesota Statutes 290.0684, subd. 2
+      href: https://www.revisor.mn.gov/statutes/2018/cite/290.0684
+    - title: Minnesota Statutes 290.0684, subd. 2
+      href: https://www.revisor.mn.gov/statutes/cite/290.0684
+    - title: 2018 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2018-11/m1529_18.pdf#page=2
+    - title: 2020 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1529_20.pdf#page=3
+    - title: 2021 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1529_21.pdf#page=3
+    - title: 2022 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2023-01/m1529_22.pdf#page=3
+    - title: 2023 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2023-12/m1529-23.pdf#page=3
+    - title: 2024 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2024-12/m1529-24.pdf#page=3
+    - title: 2025 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2026-08/m1529-25.pdf#page=3
+    - title: 2026 Schedule M1529, line 5 worksheet
+      href: https://www.revenue.state.mn.us/sites/default/files/2026-12/m1529-26.pdf#page=3

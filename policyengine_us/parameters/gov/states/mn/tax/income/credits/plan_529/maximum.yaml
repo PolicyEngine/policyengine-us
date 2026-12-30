@@ -1,0 +1,10 @@
+description: Minnesota limits the 529 contribution credit to this amount before income reductions.
+values:
+  2017-01-01: 500
+metadata:
+  unit: currency-USD
+  period: year
+  label: Minnesota maximum 529 contribution credit
+  reference:
+    - title: Minnesota Statutes 290.0684, subd. 2
+      href: https://www.revisor.mn.gov/statutes/cite/290.0684#stat.290.0684.2

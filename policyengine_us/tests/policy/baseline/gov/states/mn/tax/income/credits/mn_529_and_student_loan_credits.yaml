@@ -1,0 +1,250 @@
+- name: Minnesota A takes the credit by default
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 35
+    employment_income: 42_000
+    investment_in_529_plan: 1_000
+  output:
+    # 26,700 * 5.35% - 50% * 1,000.
+    mn_529_contribution_credit: 500
+    mn_529_contribution_subtraction: 0
+    mn_income_tax_before_refundable_credits: 928.45
+
+- name: Minnesota B one-earner couple takes one credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 35, employment_income: 90_000}
+      spouse: {age: 35, employment_income: 0}
+    tax_units:
+      couple: {members: [head, spouse], investment_in_529_plan: 3_000}
+    households:
+      home: {members: [head, spouse], state_code: MN}
+  output:
+    # 48,700 * 5.35% + 10,700 * 6.8% - min(1,500, 500).
+    mn_529_contribution_credit: 500
+    mn_income_tax_before_refundable_credits: 2_833.05
+
+- name: Minnesota C through F at the threshold and with explicit elections
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN]
+    age: [35, 35, 35, 35]
+    employment_income: [98_410, 98_411, 98_411, 42_000]
+    investment_in_529_plan: [1_000, 1_000, 1_000, 1_000]
+    mn_529_benefit_choice: [NOT_STATED, NOT_STATED, CREDIT, SUBTRACTION]
+  output:
+    # C through E pay 33,310 * 5.35% plus 6.8% of 49,800, 48,801
+    # and 49,801 respectively, less 500, 0 and 500 - 2% * 1.
+    # F pays (42,000 - 15,300 - 1,000) * 5.35%.
+    mn_529_contribution_credit: [500, 0, 499.98, 0]
+    mn_529_contribution_subtraction: [0, 1_000, 0, 1_000]
+    mn_income_tax_before_refundable_credits: [4_668.49, 5_100.55, 4_668.57, 1_374.95]
+
+- name: Minnesota G takes the credit in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 35
+    employment_income: 42_000
+    investment_in_529_plan: 1_000
+  output:
+    # 28,080 * 5.35% + (42,000 - 12,900 - 28,080) * 6.8% - 500.
+    mn_529_contribution_credit: 500
+    mn_income_tax_before_refundable_credits: 1_071.64
+
+- name: Minnesota H takes the credit in its first year
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 35
+    employment_income: 42_000
+    investment_in_529_plan: 1_000
+  output:
+    # 42,000 - 6,350 - 4,050 = 31,600.
+    # 25,390 * 5.35% + 6,210 * 7.05% - 500.
+    mn_529_contribution_credit: 500
+    mn_income_tax_before_refundable_credits: 1_296.17
+
+- name: Minnesota I through L and interest alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35]
+    employment_income: [42_000, 48_000, 51_500, 42_000, 42_000]
+    investment_in_529_plan: [0, 0, 0, 1_000, 0]
+    student_loan_interest: [1_500, 1_500, 1_500, 1_500, 1_500]
+    own_student_loan_payments: [4_000, 4_000, 4_000, 4_000, 0]
+    own_student_loan_amount_borrowed: [25_000, 25_000, 25_000, 25_000, 0]
+  output:
+    # I, J, K have 4,000 less 3,050, 3,650 and 4,000, capped at 500.
+    # I and J pay 5.35% of 25,200 and 31,200 less their credits.
+    # K pays 33,310 * 5.35% + 1,390 * 6.8%.
+    # L pays 1,348.20 - 500 - 500. Interest alone leaves 1,348.20.
+    mn_student_loan_credit: [500, 350, 0, 500, 0]
+    mn_529_contribution_credit: [0, 0, 0, 500, 0]
+    mn_income_tax_before_refundable_credits: [848.20, 1_319.20, 1_876.61, 348.20, 1_348.20]
+
+- name: Minnesota M splits income between borrowers
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &borrowers
+    people:
+      head:
+        age: 35
+        employment_income: 50_000
+        student_loan_interest: 1_200
+        own_student_loan_payments: 4_500
+        own_student_loan_amount_borrowed: 30_000
+      spouse:
+        age: 35
+        employment_income: 30_000
+        student_loan_interest: 800
+        own_student_loan_payments: 3_000
+        own_student_loan_amount_borrowed: 20_000
+    tax_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: MN}
+  output:
+    # 78,000 split 5:3 gives 48,750 and 29,250. Both 4,500 - 3,875
+    # and 3,000 - 1,925 exceed 500. Tax is 47,400 * 5.35% - 1,000.
+    mn_student_loan_credit_person: [500, 500]
+    mn_student_loan_credit: 1_000
+    mn_income_tax_before_refundable_credits: 1_535.90
+
+- name: Minnesota M uses full joint income through 2020
+  period: 2020
+  input: *borrowers
+  output:
+    # Both payments fall short of (78,000 - 10,000) * 10%.
+    mn_student_loan_credit_person: [0, 0]
+    mn_student_loan_credit: 0
+
+- name: Minnesota M first splits joint income in 2021
+  period: 2021
+  input: *borrowers
+  output:
+    # The same 5:3 split as 2026 leaves 625 and 1,075 before caps.
+    mn_student_loan_credit_person: [500, 500]
+    mn_student_loan_credit: 1_000
+
+- name: Minnesota elected 529 credit at both reductions and the joint floor
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35, 35]
+    filing_status: [SINGLE, JOINT, JOINT, JOINT, JOINT, SURVIVING_SPOUSE]
+    employment_income: [110_000, 110_000, 150_000, 190_000, 202_140, 110_000]
+    investment_in_529_plan: [5_000, 5_000, 5_000, 5_000, 5_000, 5_000]
+    mn_529_benefit_choice: [CREDIT, CREDIT, CREDIT, CREDIT, CREDIT, CREDIT]
+  output:
+    # 500 less 2% or 1% of 11,590. Joint returns stop at 250,
+    # then lose 1% of 12,860 and 25,000 above 177,140.
+    mn_529_contribution_credit: [268.20, 384.10, 250, 121.40, 0, 268.20]
+
+- name: Minnesota loan credit payment and original principal limits
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35]
+    employment_income: [46_500, 46_510, 51_490, 30_000, 30_000]
+    student_loan_interest: [1_500, 1_500, 1_500, 0, 0]
+    own_student_loan_payments: [4_000, 4_000, 4_000, 4_000, 4_000]
+    own_student_loan_amount_borrowed: [0, 0, 0, 0, 5_000]
+  output:
+    # 4,000 less 10% of 35,000, 35,010 and 39,990.
+    # Without interest, 10% of 4,000 repaid or 5,000 borrowed binds.
+    mn_student_loan_credit: [500, 499, 1, 400, 500]
+
+- name: Minnesota dependent student keeps the subtraction even when electing credit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN]
+    age: [20, 20]
+    claimable_as_dependent_on_another_return: [true, true]
+    employment_income: [20_000, 20_000]
+    investment_in_529_plan: [1_000, 1_000]
+    mn_529_benefit_choice: [NOT_STATED, CREDIT]
+  output:
+    # (20,000 - 15,300 - 1,000) * 5.35%.
+    mn_529_contribution_credit: [0, 0]
+    mn_529_contribution_subtraction: [1_000, 1_000]
+    mn_income_tax_before_refundable_credits: [197.95, 197.95]
+
+- name: Minnesota A and I before either credit took effect
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN]
+    age: [35, 35]
+    employment_income: [42_000, 42_000]
+    investment_in_529_plan: [1_000, 0]
+    student_loan_interest: [0, 1_500]
+    own_student_loan_payments: [0, 4_000]
+    own_student_loan_amount_borrowed: [0, 25_000]
+  output:
+    # 25,180 * 5.35% plus 7.05% of 6,470 or 4,970 before either credit.
+    mn_529_contribution_credit: [0, 0]
+    mn_student_loan_credit: [0, 0]
+    mn_income_tax_before_refundable_credits: [1_803.265, 1_697.515]
+
+- name: Wisconsin A retains its baseline tax
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WI
+    age: 35
+    employment_income: 42_000
+    investment_in_529_plan: 1_000
+  output:
+    # Wisconsin baseline 1,183.834 less zero Minnesota credits.
+    mn_529_contribution_credit: 0
+    mn_student_loan_credit: 0
+    wi_income_tax_before_refundable_credits: 1_183.834
+
+- name: Minnesota unrelated A D I and wage-only homes
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN]
+    age: [35, 35, 35, 35]
+    employment_income: [42_000, 98_411, 42_000, 42_000]
+    investment_in_529_plan: [1_000, 1_000, 0, 0]
+    student_loan_interest: [0, 0, 1_500, 0]
+    own_student_loan_payments: [0, 0, 4_000, 0]
+    own_student_loan_amount_borrowed: [0, 0, 25_000, 0]
+  output:
+    # A and I each deduct 500 from tax, D keeps the subtraction,
+    # and wages alone give 26,700 * 5.35%.
+    mn_529_contribution_credit: [500, 0, 0, 0]
+    mn_student_loan_credit: [0, 0, 500, 0]
+    mn_income_tax_before_refundable_credits: [928.45, 5_100.55, 848.20, 1_428.45]
+
+- name: Minnesota unrelated homes reversed with every choice explicitly unstated
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN]
+    age: [35, 35, 35, 35]
+    employment_income: [42_000, 42_000, 98_411, 42_000]
+    investment_in_529_plan: [0, 0, 1_000, 1_000]
+    mn_529_benefit_choice: [NOT_STATED, NOT_STATED, NOT_STATED, NOT_STATED]
+    student_loan_interest: [0, 1_500, 0, 0]
+    own_student_loan_payments: [0, 4_000, 0, 0]
+    own_student_loan_amount_borrowed: [0, 25_000, 0, 0]
+  output:
+    # Same four calculations in reverse, with no change from NOT_STATED.
+    mn_529_contribution_credit: [0, 0, 0, 500]
+    mn_student_loan_credit: [0, 500, 0, 0]
+    mn_income_tax_before_refundable_credits: [1_428.45, 848.20, 5_100.55, 928.45]

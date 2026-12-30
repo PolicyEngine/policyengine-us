@@ -1,0 +1,1 @@
+From 2017, Minnesota filers can receive nonrefundable credits of up to $500 per return for 529 contributions and up to $500 per spouse for payments on their own student loans. For eligible filers with positive federal adjusted gross income up to $98,410 in 2026, the 529 credit replaces the subtraction by default.

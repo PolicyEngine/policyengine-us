@@ -21,4 +21,5 @@ class mn_529_contribution_subtraction(Variable):
         filing_status = tax_unit("filing_status", period)
         max_subtraction = p.cap[filing_status]
         # Subtraction is lesser of contributions or maximum
-        return min_(contributions, max_subtraction)
+        claims_credit = tax_unit("mn_claims_529_credit", period)
+        return where(claims_credit, 0, min_(contributions, max_subtraction))
