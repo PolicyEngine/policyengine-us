@@ -52,7 +52,9 @@ class me_tanf(Variable):
         grant = basic_grant + where(
             qualifies_for_allowance, p.special_need_housing.amount, 0
         )
-        return where(period.start.date >= date(2024, 10, 1), np.floor(grant), grant)
+        # Float32 noise below a tenth of a cent must not cost a dollar.
+        dollars = np.floor(np.round(grant.astype(float), 3))
+        return where(period.start.date >= date(2024, 10, 1), dollars, grant)
 
 
 def _basic_grant(spm_unit, period):

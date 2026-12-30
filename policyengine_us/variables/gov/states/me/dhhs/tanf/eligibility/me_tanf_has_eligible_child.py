@@ -45,6 +45,8 @@ class me_tanf_has_eligible_child(Variable):
             & ~home.any(age >= age_limit.non_student)
             & home.any(absent & (age < home.max(age)))
             & ~home.any(reported_caretaker(person, year))
+            # An own-child entry makes the older minor the parent.
+            & ~home.any(person("own_children_in_household", year) > 0)
         )
         return spm_unit.any(
             child

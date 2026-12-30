@@ -157,7 +157,9 @@ def support_groups(person, period, group, member, supported, adult):
     # separate returns. An unnamed child leaves the original cap intact.
     returns = person.tax_unit.reference_entity.members_entity_id
     shared = (duties == 2) & (returns[first] != returns[second])
-    single = (duties == 1) & ((first < 0) | (second < 0))
+    # A blank ID doesn't say that the other parent lives elsewhere.
+    complete = (person("parent_1_id", year) != 0) & (person("parent_2_id", year) != 0)
+    single = (duties == 1) & complete & ((first < 0) | (second < 0))
     split = (
         (children == 2)
         & ~spouse
