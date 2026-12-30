@@ -1,0 +1,22 @@
+# Minn. Stat. 256D.44 subd. 3(b). 12 x ($1,055 - $994 + $20) = $972.
+- name: Spouse in jail with full months reported.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true, ssi_in_public_institution_full_month: true}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: MN}
+  output:
+    mn_msa_person: [0, 972]
+
+- name: Spouse in jail with custody alone reported.
+  period: 2026
+  input:
+    people:
+      jailed: {age: 72, is_incarcerated: true}
+      home: {age: 70}
+    households:
+      household: {members: [jailed, home], state_code: MN}
+  output:
+    mn_msa_person: [0, 972]
