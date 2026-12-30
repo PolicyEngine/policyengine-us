@@ -38,6 +38,9 @@ def annual_income_range(spm_unit, period, parameters):
         )
         lowest = lowest + low
         highest = highest + high
+    outside = person("wa_wccc_is_outside_family", period)
+    lowest = where(outside, 0, lowest)
+    highest = where(outside, 0, highest)
     return spm_unit.sum(lowest) / 100, spm_unit.sum(highest) / 100
 
 
