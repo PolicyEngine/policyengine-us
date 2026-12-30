@@ -1,0 +1,1 @@
+Louisiana's cash aid (FITAP) now counts farm profit and profit from working in a partnership as earnings and treats farm rent like other rent. A parent with two children and $48,000 in annual farm profit now receives $0 instead of $5,808 a year.
