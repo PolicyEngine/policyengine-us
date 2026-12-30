@@ -3,7 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically
     meets_abd_budget,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.meets_medicaid_medically_needy_limits import (
-    income_before_bills,
+    meets_limits,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_coverage import (
     family_coverage,
@@ -57,9 +57,13 @@ class medicaid_medically_needy_non_mec(Variable):
                     )
                     direct = direct | (continued & prior_pregnancy & initial_direct)
         abd = meets_abd_budget(person, period, parameters)
-        direct_abd = abd & (
-            income_before_bills(person, period)
-            <= person("medicaid_medically_needy_income_limit", period)
-        )
+        # Use the same individual and couple budgets as the eligibility
+        # test, including a Pennsylvania spouse living in a care home.
+        if abd.any():
+            direct_abd = abd & meets_limits(
+                person, period, parameters, medical_expenses=None
+            )
+        else:
+            direct_abd = abd
         spenddown_only = ((months > 0) | abd) & ~(direct | direct_abd)
         return limited | (selected & spenddown_only)

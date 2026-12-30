@@ -415,3 +415,39 @@
   output:
     medicaid_family_medically_needy_income_entered: {2025-12: [true, false]}
     medicaid_medically_needy_non_mec: {2026: [false, true]}
+
+- name: Pennsylvania care-home spouses have MEC only when the individual budget passes before bills.
+  period: 2026
+  input:
+    people:
+      resident:
+        age: 70
+        taxable_private_pension_income: 4_800
+        bank_account_assets: 2_300
+        pa_ssp_care_home: PERSONAL_CARE
+      home:
+        age: 70
+        taxable_private_pension_income: 15_600
+      patient:
+        age: 70
+        taxable_private_pension_income: 21_000
+        other_medical_expenses: 18_000
+        pa_ssp_care_home: PERSONAL_CARE
+      spouse:
+        age: 70
+        taxable_private_pension_income: 12_000
+        pa_ssp_care_home: PERSONAL_CARE
+    marital_units:
+      m1: {members: [resident, home]}
+      m2: {members: [patient, spouse]}
+    tax_units:
+      t1: {members: [resident, home]}
+      t2: {members: [patient, spouse]}
+    households:
+      h1: {members: [resident, home], state_code: PA}
+      h2: {members: [patient, spouse], state_code: PA}
+  output:
+    # $380 is within the individual $425 standard without any bills.
+    # The patient reaches $230 only after subtracting $1,500 of monthly bills.
+    medicaid_category: [MEDICALLY_NEEDY, SENIOR_OR_DISABLED, MEDICALLY_NEEDY, SSI_RECIPIENT]
+    medicaid_medically_needy_non_mec: [false, false, true, false]

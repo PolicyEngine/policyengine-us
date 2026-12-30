@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_pa_ssp_only_for_medicaid import (
+    pa_ssp_only_gross_income_eligible,
+)
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.is_pa_spouse_within_medically_needy_limits import (
+    pa_spouse_within_medically_needy_limits,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income._couple_standard import (
     couple_budget_total,
     spouses_split_by_facility,
@@ -15,6 +21,9 @@ from policyengine_us.variables.gov.hhs.medicaid.income.deemed.from_ineligible_pa
     va_deeming_child_count,
     va_deeming_parent_rows,
     va_parent_total,
+)
+from policyengine_us.variables.gov.states.pa.dhs.ssp._pa_ssp_spouse_is_individual_all_year import (
+    pa_ssp_spouse_is_individual_all_year,
 )
 
 
@@ -35,8 +44,10 @@ class meets_medicaid_medically_needy_limits(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-C/part-435/subpart-D",
         "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(i)",
+        "https://www.ecfr.gov/current/title-42/section-435.602#p-435.602(a)(2)(iii)",
         "https://www.ecfr.gov/current/title-42/section-435.831#p-435.831(d)",
         "https://www.ecfr.gov/current/title-42/section-435.845#p-435.845(a)",
+        "http://services.dpw.state.pa.us/oimpolicymanuals/ma/361_MNO_Deductions/361_5_Medical_Expense_Deductions.htm",
         "https://www.ecfr.gov/current/title-20/section-416.1202#p-416.1202(b)",
         # Virginia M0530.300-301, PDF pages 83-85.
         "https://www.dmas.virginia.gov/media/mghpujpo/m05-1-1-26.pdf#page=83",
@@ -47,57 +58,67 @@ class meets_medicaid_medically_needy_limits(Variable):
         return meets_limits(person, period, parameters, expenses)
 
 
-def income_before_bills(person, period):
-    """Countable income of the medically needy individual or couple before spenddown."""
+def meets_limits(
+    person,
+    period,
+    parameters,
+    medical_expenses,
+    premium_removed=None,
+    couple_only=False,
+):
+    """Pass medical_expenses=None to test direct eligibility before any bills.
+    premium_removed is the Part B premium already taken out of medical_expenses.
+
+    couple_only leaves out the one-person tests of a Pennsylvania couple that a
+    care home separates.
+    """
+    in_category = person("is_in_medicaid_medically_needy_category", period)
+    is_aged_blind_or_disabled = person("is_ssi_aged_blind_disabled", period)
     # SSI countable income, with the interest and dividends SSI excludes
     # where the state counts them.
     personal_income = person(
         "medicaid_medically_needy_ssi_countable_income_monthly", period
     )
-    unit_income = personal_income + person(
-        "medicaid_medically_needy_income_from_spouse", period
-    )
-    uses_couple_standard = person(
-        "medicaid_medically_needy_uses_couple_standard", period
-    )
-    return where(
-        uses_couple_standard,
-        couple_budget_total(person, period, unit_income),
-        unit_income,
-    )
-
-
-def meets_limits(person, period, parameters, medical_expenses):
-    in_category = person("is_in_medicaid_medically_needy_category", period)
-    is_aged_blind_or_disabled = person("is_ssi_aged_blind_disabled", period)
     state = person.household("state_code_str", period)
     # SSI financial responsibility rules (42 CFR 435.602): the unit is
     # the individual or the married couple, plus parents for a child,
     # not the tax filing unit.
     marital_unit = person.marital_unit
-    parental_expense_share = person("medicaid_parental_medical_expense_share", period)
     uses_couple_standard = person(
         "medicaid_medically_needy_uses_couple_standard", period
     )
-    # 42 CFR 435.831(d) also deducts a spouse's expenses when the spouse's
-    # income is not counted, unless a facility splits the couple. A
-    # couple's totals leave out an unrelated member of a default marital
-    # unit, whose income ssi_countable_income also leaves out, and that
-    # member's own budget leaves out the couple.
-    expenses = where(
-        spouses_split_by_facility(person, period),
-        medical_expenses,
-        couple_budget_total(person, period, medical_expenses),
+    unit_income = personal_income + person(
+        "medicaid_medically_needy_income_from_spouse", period
     )
-    income = (
-        income_before_bills(person, period)
-        - expenses
-        - where(
-            uses_couple_standard,
-            couple_budget_total(person, period, parental_expense_share),
-            parental_expense_share,
+    income = where(
+        uses_couple_standard,
+        couple_budget_total(person, period, unit_income),
+        unit_income,
+    )
+    before_bills = medical_expenses is None
+    if not before_bills:
+        # 42 CFR 435.831(d) also deducts a spouse's expenses when the spouse's
+        # income is not counted, unless a facility splits the couple. A
+        # couple's totals leave out an unrelated member of a default marital
+        # unit, whose income ssi_countable_income also leaves out, and that
+        # member's own budget leaves out the couple.
+        expenses = where(
+            spouses_split_by_facility(person, period),
+            medical_expenses,
+            couple_budget_total(person, period, medical_expenses),
         )
-    )
+        parental_expense_share = person(
+            "medicaid_parental_medical_expense_share", period
+        )
+        income = (
+            income
+            - expenses
+            - where(
+                uses_couple_standard,
+                couple_budget_total(person, period, parental_expense_share),
+                parental_expense_share,
+            )
+        )
     ma = parameters(period).gov.hhs.medicaid
     mn = ma.eligibility.categories.medically_needy
     own_resources = person("ssi_countable_resources", period)
@@ -126,8 +147,81 @@ def meets_limits(person, period, parameters, medical_expenses):
         mn.limit.assets.couple[state],
         mn.limit.assets.individual[state],
     )
-    under_limits = (income <= income_limit) & (assets <= asset_limit)
+
+    couple_passes = (income <= income_limit) & (assets <= asset_limit)
+    if couple_only:
+        return is_aged_blind_or_disabled & in_category & couple_passes
+
+    # From the month after a Pennsylvania couple stops living together
+    # because of a care home, each spouse is tested as one person (42 CFR
+    # 435.602(a)(2)(iii)). The couple test stays for the months before. It
+    # also stays where only the other spouse's medical costs decide. A
+    # spouse who is "held legally responsible" for them may deduct them
+    # (MA Handbook 361.51), and no entry says who is, unless each spouse's
+    # deductible costs are entered in
+    # medicaid_medically_needy_medical_expenses. For that spouse a pass on
+    # the couple's income in the supplement group or Healthy Horizons
+    # stays too: those groups don't deduct costs, so only this one can say
+    # yes by law.
+    def one_person_test(spouse_costs):
+        return np.logical_or.reduce(
+            [
+                pa_spouse_within_medically_needy_limits(
+                    person,
+                    month,
+                    parameters,
+                    spouse_costs,
+                    premium_removed,
+                    before_bills=before_bills,
+                )
+                for month in period.get_subperiods(MONTH)
+            ]
+        )
+
+    # No spouse's bills can establish direct coverage for the Marketplace.
+    spouse_costs_decide = (
+        np.zeros_like(couple_passes)
+        if before_bills
+        else one_person_test(spouse_costs=True)
+    )
+    own_test = (
+        any_month(person, period, ["is_pa_spouse_within_medically_needy_limits"])
+        if premium_removed is None and not before_bills
+        else one_person_test(spouse_costs=False)
+    )
+    couple_test_counts = spouse_costs_decide | (
+        ~pa_ssp_spouse_is_individual_all_year(person, period)
+    )
+    if np.any(spouse_costs_decide):
+        couple_passes = couple_passes | (
+            spouse_costs_decide
+            & _pa_couple_passes_in_other_groups(person, period, parameters)
+        )
+    under_limits = (couple_passes & couple_test_counts) | own_test
     return is_aged_blind_or_disabled & in_category & under_limits
+
+
+def _pa_couple_passes_in_other_groups(person, period, parameters):
+    """Whether Pennsylvania's supplement-only group or Healthy Horizons takes a
+    spouse on the couple's combined income and resources.
+
+    After a move into a personal care home pa_ssp counts each spouse alone, so the
+    supplement group has a couple's result only for spouses split by a
+    domiciliary care home."""
+    # A float32 residual at the combined standard is not a payment.
+    supplement_payable = np.logical_or.reduce(
+        [
+            np.round(person("pa_ssp", month), 2) > 0
+            for month in period.get_subperiods(MONTH)
+        ]
+    )
+    supplement = supplement_payable & pa_ssp_only_gross_income_eligible(
+        person, period, parameters
+    )
+    healthy_horizons = person(
+        "is_optional_senior_or_disabled_income_eligible", period
+    ) & person("is_optional_senior_or_disabled_asset_eligible", period)
+    return supplement | healthy_horizons
 
 
 def _va_parental_resources(person, period, parameters, state, own_resources):
