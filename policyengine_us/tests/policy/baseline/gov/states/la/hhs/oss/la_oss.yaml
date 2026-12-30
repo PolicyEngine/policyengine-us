@@ -1,16 +1,7 @@
-# Unit tests for Louisiana Optional State Supplement (OSS) benefit amount.
-# Formula (monthly): la_oss = min(max(PNA - ssi - ssi_countable_income, 0), max_payment)
-# ssi is monthly. ssi_countable_income is annual; reading at MONTH yields annual / 12.
-#
-# Pre-July-2025: PNA = $38, max payment = $8. Federal SSI institutional FBR = $30.
-# From July 1, 2025: PNA = $45, max payment = $15.
-#
-# Test inputs pass ssi and ssi_countable_income directly so that the SSI formula
-# chain doesn't recompute them. SSI institutional rate is $30/mo; SSI =
-# max(FBR - countable, 0) when SSI is being received.
-#
-# Reference: LDH J-300, Z-700; SSA 2011 State Assistance Programs - Louisiana, Table 1.
-
+# Louisiana OSS uses gross income including SSI. Unit cases without
+# reported gross sources supply an SSI countable-income estimate instead.
+# H-831.6 and J-300 require at least $0.50 due and a $1 minimum payment.
+# The $38 allowance and $8 cap rise to $45 and $15 in July 2025.
 - name: Case 1, eligible individual receiving full institutional SSI with no other income (2024-01).
   period: 2024-01
   input:
@@ -239,3 +230,107 @@
     la_oss_eligible: true
     # LDH Z-700, $38 allowance less $30 federal SSI.
     la_oss: 8
+
+- name: Case 15, Louisiana raises the allowance and payment cap in July 2025.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 70
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # LDH Z-700 and SPA 25-0013. Subtract $30 from $38 then $45.
+    ssi: {2025-06: 30, 2025-07: 30}
+    la_oss: {2025-06: 8, 2025-07: 15}
+
+- name: Case 16, gross pension income exceeds both personal allowances.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: LA
+    age: 70
+    pension_income: 660
+    medicaid_enrolled: true
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output:
+    # The monthly pension is $55 before the SSI exclusion.
+    # H-831.6 and J-300 compare gross income against $38 and $45.
+    ssi: {2025-06: 0, 2025-07: 0}
+    la_oss: {2025-06: 0, 2025-07: 0}
+
+- name: Case 17, Louisiana pays one dollar when at least fifty cents remains.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        pension_income: 90
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 90.12
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # December 2016 H-831.6. $38 less $30 SSI and pensions of
+    # $7.50 or $7.51 leaves $0.50 or $0.49.
+    ssi: [30, 30]
+    la_oss: [1, 0]
+
+- name: Case 18, the July 2025 allowance increase moves the minimum payment boundary.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        pension_income: 174
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        pension_income: 174.12
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # J-300 and Z-700. $45 less $30 SSI and pensions of $14.50
+    # or $14.51 leaves $0.50 or $0.49 after the increase.
+    ssi: {2025-06: [30, 30], 2025-07: [30, 30]}
+    la_oss: {2025-06: [0, 0], 2025-07: [1, 0]}
+
+- name: Case 19, only VA Aid and Attendance included in gross veterans benefits is excluded.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      person1:
+        age: 70
+        veterans_benefits: 180
+        medicaid_ltss_va_aid_and_attendance_income: 10
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 70
+        veterans_benefits: 180
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+    households:
+      household1: {members: [person1], state_code: LA}
+      household2: {members: [person2], state_code: LA}
+  output:
+    # H-830.2 and H-831.4 exclude Aid and Attendance from gross income.
+    # Both receive $15 monthly from VA. In the first case $10 is aid.
+    # $45 less $30 SSI and $5 or $15 of other income leaves $10 or $0.
+    ssi: [30, 30]
+    la_oss: [10, 0]
