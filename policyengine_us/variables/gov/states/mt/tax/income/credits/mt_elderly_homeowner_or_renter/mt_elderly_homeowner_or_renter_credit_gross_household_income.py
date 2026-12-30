@@ -243,10 +243,11 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         )
         counted_by_a_path = ~(is_dependent & head_or_spouse)
         lost_capital_gains = counted_by_a_path * (gains_without_losses - counted_gains)
+        # Every term is in cents until the final conversion to dollars.
         return (
             sources
             + dependent_income
-            + unrelated_gross_income(person, period, parameters)
+            + income_cents(unrelated_gross_income(person, period, parameters))
             + untaxed_social_security
             + losses
             + excluded_foreign_income
