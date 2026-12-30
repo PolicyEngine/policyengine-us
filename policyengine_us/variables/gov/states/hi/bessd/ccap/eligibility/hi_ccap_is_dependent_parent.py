@@ -15,8 +15,8 @@ PARENT_AGE_GAP = 15
 def remaining_own_children(person, period, child):
     """Reported children beyond named children and possible grown children.
 
-    A grown person whose entries name both parents is no possible child of
-    anybody else.
+    A grown person whose entries name both parents counts only as the child
+    of those two, even beside a stepparent.
     """
     first, second = co_resident_parent_indices(person, period)
     open_slot = (person("parent_1_id", period) == 0) | (
