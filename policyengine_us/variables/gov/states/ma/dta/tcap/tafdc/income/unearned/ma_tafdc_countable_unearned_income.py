@@ -20,7 +20,11 @@ class ma_tafdc_countable_unearned_income(Variable):
         # the income of the teen parent's parents above 200% of the poverty level
         # is deemed to the teen parent's filing unit, as unearned income, instead
         # of their income being counted directly.
-        in_unit = ~person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        # An unrelated child isn't in the unit (106 CMR 704.305(A)(1)), nor are the
+        # people whom a teen parent's own unit leaves out (704.236).
+        in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
+            "ma_tafdc_excluded_from_teen_parent_unit", period
+        )
         total_unearned_income = spm_unit.sum(
             person("ma_tcap_gross_unearned_income", period) * in_unit
         )

@@ -17,5 +17,7 @@ class ma_tafdc_eligible_dependent(Variable):
         age_limit = person("ma_tafdc_age_limit", period)
         age_eligible = age < age_limit
 
+        if period.start.year < 2022:
+            return dependent & age_eligible
         related = person("is_tafdc_related_to_head_or_spouse", period)
         return dependent & age_eligible & related

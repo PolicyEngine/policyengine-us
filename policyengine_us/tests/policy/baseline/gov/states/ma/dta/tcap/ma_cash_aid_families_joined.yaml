@@ -1,0 +1,193 @@
+- name: A ward's survivor benefit does not reduce the parent's grant
+  period: 2025-05
+  input: &mixed
+    people: &mixed_people
+      parent: {age: {2025: 40}, rent: {2025: 12_000}}
+      child: {age: {2025: 6}}
+      ward: &ward
+        age: {2025: 7}
+        is_tafdc_related_to_head_or_spouse: {2025: false}
+        ma_tcap_gross_unearned_income: 800
+    tax_units: &returns
+      family: {members: &three [parent, child, ward]}
+    spm_units: &units
+      family: {members: *three, ma_eaedc_living_arrangement: A}
+    households: &homes
+      family: {members: *three, state_code: {2025: MA}}
+  output:
+    # Two people, $753 less $0. The ward's $800 is outside the unit.
+    ma_tafdc: 753.0000
+
+- name: A smaller survivor benefit also stays outside the unit
+  period: 2025-05
+  input:
+    <<: *mixed
+    people:
+      <<: *mixed_people
+      ward: {<<: *ward, ma_tcap_gross_unearned_income: 300}
+  output:
+    # $753 - $0, excluding the ward's $300.
+    ma_tafdc: 753.0000
+
+- name: May 2021 keeps the previous three-person calculation
+  period: 2021-05
+  input:
+    <<: *mixed
+    people:
+      parent: {age: {2021: 40}, rent: {2021: 12_000}}
+      child: {age: {2021: 6}}
+      ward: {<<: *ward, age: {2021: 7}, is_tafdc_related_to_head_or_spouse: {2021: false}}
+    households:
+      family: {members: *three, state_code: {2021: MA}}
+  output:
+    # Before January 2022, max(0, $692 - $800) = $0.
+    ma_tafdc: 0.0000
+
+- name: Guardian and ward with custody unspecified
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: &guardian
+    people:
+      adult: &adult {age: {2026: 40}, rent: {2026: 12_000}}
+      minor: &minor {age: {2026: 6}, is_tafdc_related_to_head_or_spouse: {2026: false}}
+    tax_units:
+      pair: {members: &pair [adult, minor]}
+    spm_units:
+      pair: {members: *pair, ma_eaedc_living_arrangement: A}
+    households:
+      pair: {members: *pair, state_code: {2026: MA}}
+  output:
+    # No related child. EAEDC arrangement A for two pays $573.90 - $0.
+    ma_tafdc: 0.0000
+    ma_eaedc: 573.9000
+
+- name: Guardian failed to verify custody after six months without good cause
+  period: 2026-05
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      minor: {<<: *minor, ma_eaedc_caretaker_custody_eligible: false}
+  output:
+    # Neither relationship nor custody qualifies, so both grants are zero.
+    ma_tafdc: 0.0000
+    ma_eaedc: 0.0000
+
+- name: Sisters on separate returns each receive the one-person grant
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input: &sisters
+    people:
+      first: &renter {age: {2026: 70}, rent: {2026: 12_000}, is_ssi_eligible: false}
+      second: {age: {2026: 70}, is_ssi_eligible: false}
+    tax_units: &single_returns
+      first: {members: [first]}
+      second: {members: [second]}
+    marital_units: *single_returns
+    spm_units:
+      home: {members: [first, second], ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: [first, second], state_code: {2026: MA}}
+  output:
+    # Two separate grants of $441.10 each.
+    ma_eaedc: 882.2000
+
+- name: An elderly applicant does not count a roommate's wages
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    <<: *sisters
+    people:
+      first: *renter
+      second: {age: {2026: 40}, employment_income: {2026: 40_000}}
+  output:
+    # $441.10 - $0 because the roommate is not a spouse.
+    ma_eaedc: 441.1000
+
+- name: Parent and own child retain the two-person grant
+  period: 2026-05
+  input:
+    <<: *guardian
+    people:
+      adult: *adult
+      minor: {age: {2026: 6}}
+  output:
+    # Two renters with no income receive $753 - $0.
+    ma_tafdc: 753.0000
+
+- name: Teen parent with an own child and the other parent
+  period: 2025-05
+  input:
+    people: &teen_people
+      other: {age: {2025: 20}, rent: {2025: 12_000}}
+      teen: {age: {2025: 17}, own_children_in_household: {2025: 1}, is_tafdc_related_to_head_or_spouse: {2025: false}}
+      baby: {age: {2025: 1}}
+    tax_units: &teen_returns
+      young: {members: &young [other, teen, baby]}
+    spm_units: &teen_units
+      young: {members: *young, ma_eaedc_living_arrangement: A}
+    households: &teen_homes
+      young: {members: *young, state_code: {2025: MA}}
+  output:
+    # Both parents and their child receive $901 - $0.
+    ma_tafdc: 901.0000
+
+- name: A parent flag elsewhere does not exclude the teen
+  period: 2025-05
+  input:
+    people:
+      <<: [*teen_people, *mixed_people]
+      third: &third {age: {2025: 40}, is_parent: {2025: true}}
+    tax_units:
+      <<: [*teen_returns, *returns]
+      third: &alone {members: [third]}
+    spm_units:
+      <<: [*teen_units, *units]
+      third: *alone
+    households:
+      <<: [*teen_homes, *homes]
+      third: &third_home {members: [third], state_code: {2025: MA}}
+  output:
+    # Two eligible members get $753, three get $901, no child gives $0.
+    ma_tafdc: [753.0000, 901.0000, 0.0000]
+
+- name: Reversing the homes preserves the teen's grant
+  period: 2025-05
+  input:
+    people:
+      <<: [*mixed_people, *teen_people, {third: *third}]
+    tax_units:
+      <<: [*returns, *teen_returns, {third: *alone}]
+    spm_units:
+      <<: [*units, *teen_units, {third: *alone}]
+    households:
+      <<: [*homes, *teen_homes, {third: *third_home}]
+  output:
+    # No child gives $0, three members get $901 and two get $753.
+    ma_tafdc: [0.0000, 901.0000, 753.0000]
+
+- name: A separately filing father without a parent link looks like a roommate
+  period: 2026-05
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {<<: *adult, person_id: {2026: 11}, is_disabled: {2026: false}, is_ssi_eligible: false}
+      child: {age: {2026: 6}, person_id: {2026: 12}, parent_1_id: {2026: 11}, social_security_survivors: {2026: 7_200}}
+      father: {age: {2026: 40}, person_id: {2026: 13}, is_disabled: {2026: true}, is_ssi_eligible: false}
+    tax_units:
+      mother: {members: [mother, child]}
+      father: {members: [father]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      father: {members: [father]}
+    spm_units:
+      home: {members: [mother, child, father], ma_eaedc_living_arrangement: A}
+    households:
+      home: {members: [mother, child, father], state_code: {2026: MA}}
+  output:
+    # 704.305 requires $901 - $7,200 / 12 = $301 for the three-person family.
+    # Without parent_2_id: 13 the model selects the larger $441.10 single grant.
+    ma_tafdc_if_claimed: 301.0000
+    ma_tafdc: 0.0000
+    ma_eaedc: 441.1000

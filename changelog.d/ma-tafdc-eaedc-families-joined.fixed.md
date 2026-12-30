@@ -1,0 +1,3 @@
+Massachusetts TAFDC now excludes an unrelated child and that child's income from a parent and child's grant, raising it from $101 to $753 a month when the unrelated child receives $800 in survivor benefits.
+EAEDC pays eligible guardians of unrelated children and gives each eligible elderly or disabled person and carer a separate grant, raising the total for two sisters aged 70 from $574.20 to $882.20 a month ($6,890.40 to $10,586.40 in 2026).
+The April 2025 payment tables are corrected, though an unlinked disabled father filing separately can still receive $5,293.20 in annual EAEDC instead of the family's $3,612 in regular TAFDC.

@@ -69,13 +69,20 @@
     # Both children are 17 < 18. Only one meets the relationship test.
     ma_tafdc_eligible_dependent: [false, true, false]
 
-- name: Unrelated child fails the relationship test in 2018
-  period: 2018
-  input:
+- name: Unrelated child fails the relationship test in 2022
+  period: 2022
+  input: &unrelated
     state_code: MA
     age: 6
     is_tax_unit_dependent: true
     is_tafdc_related_to_head_or_spouse: false
   output:
     # Age 6 < 18, but the caretaker relationship does not qualify.
-    ma_tafdc_eligible_dependent: {2018: false, 2018-05: false}
+    ma_tafdc_eligible_dependent: {2022: false, 2022-05: false}
+
+- name: Unrelated child before the January 2022 relationship rule
+  period: 2021
+  input: *unrelated
+  output:
+    # A dependent aged six meets the earlier age-only test.
+    ma_tafdc_eligible_dependent: {2021: true, 2021-05: true}

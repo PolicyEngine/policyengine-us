@@ -22,7 +22,11 @@ class ma_tafdc_earned_income_after_deductions(Variable):
         # parent's parents and their other dependents is not counted in the
         # months the teen parent has their own assistance unit.
         person = spm_unit.members
-        in_unit = ~person("ma_tafdc_excluded_from_teen_parent_unit", period)
+        # An unrelated child isn't in the unit (106 CMR 704.305(A)(1)), nor are the
+        # people whom a teen parent's own unit leaves out (704.236).
+        in_unit = person("ma_tafdc_assistance_unit_member", period) & ~person(
+            "ma_tafdc_excluded_from_teen_parent_unit", period
+        )
         gross_earned_income = person("ma_tcap_gross_earned_income", period)
         work_related_expense_deduction = person(
             "ma_tafdc_work_related_expense_deduction", period
