@@ -22,7 +22,7 @@ class ks_ui_weeks_already_paid(Variable):
     ks_ui_max_weeks. It is zero if ks_ui_benefits_already_paid is.
 
     Enter ks_ui_weeks_already_paid_reported this year with actual dollars
-    to count partial weeks directly. Exclude the waiting week. The count
+    to count partial weeks directly. Exclude an unpaid waiting week. The count
     must fit the claim limit, the weeks available after waiting when known,
     and the full weekly rate. Otherwise the model estimates the count.
 
