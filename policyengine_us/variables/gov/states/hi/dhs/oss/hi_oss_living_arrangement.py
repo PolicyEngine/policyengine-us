@@ -30,6 +30,12 @@ class hi_oss_living_arrangement(Variable):
         in_medical_facility = (
             federal_la == federal_la.possible_values.MEDICAL_TREATMENT_FACILITY
         )
+        # SI SF01415.210 E assigns code Z when a child's federal
+        # facility rate comes from private insurance. Medicaid itself
+        # must pay more than half for a code D supplement.
+        private_insurance = person(
+            "ssi_private_insurance_helps_pay_majority_of_care", period
+        ) & ~person("ssi_medicaid_pays_majority_of_care", period)
         care_type = person("hi_oss_care_facility_type", period)
         p = parameters(period).gov.states.hi.dhs.oss
         age = person("age_in_month", period)
@@ -38,12 +44,14 @@ class hi_oss_living_arrangement(Variable):
         CFT = HIOSSCareFacilityType
         return select(
             [
+                in_medical_facility & private_insurance,
                 in_medical_facility,
                 (care_type == CFT.COMMUNITY_CARE) & meets_community_care_age,
                 care_type == CFT.DOMICILIARY_CARE_I,
                 care_type == CFT.DOMICILIARY_CARE_II,
             ],
             [
+                LA.NONE,
                 LA.MEDICAID_INSTITUTION,
                 LA.COMMUNITY_CARE,
                 LA.DOMICILIARY_CARE_I,
