@@ -1,0 +1,1 @@
+Delaware cash aid counts a parent's or their spouse's farm profit as self-employment income. A farm loss leaves the grant unchanged. For a parent with two children and $48,000 in farm profit, the 2026 grant falls from $4,257 to $0.
