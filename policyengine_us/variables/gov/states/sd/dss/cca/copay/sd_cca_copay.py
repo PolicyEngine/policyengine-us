@@ -17,7 +17,9 @@ class sd_cca_copay(Variable):
     definition_period = MONTH
     defined_for = "sd_cca_eligible"
     reference = (
+        "https://dss.sd.gov/docs/childcare/state_plan/2025-2027/2025-2027_State_Plan_original.pdf#page=47",
         "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=42",
+        "https://dss.sd.gov/docs/childcare/assistance/BEES_CCA_Policy_Manual.pdf#page=43",
         "https://dss.sd.gov/docs/childcare/assistance/Sliding_Fee_Scale.pdf",
     )
 
@@ -65,12 +67,22 @@ class sd_cca_copay(Variable):
         receives_child_based_waiver = person("is_in_foster_care", period) | person(
             "receives_or_needs_protective_services", period.this_year
         )
-        has_waived_eligible_child = (
-            spm_unit.sum(is_eligible_child & receives_child_based_waiver) > 0
-        )
-        has_non_waived_eligible_child = (
-            spm_unit.sum(is_eligible_child & ~receives_child_based_waiver) > 0
-        )
-        child_based_waiver = has_waived_eligible_child & ~has_non_waived_eligible_child
+        waived_child = is_eligible_child & receives_child_based_waiver
+        ordinary_child = is_eligible_child & ~receives_child_based_waiver
+        # The state plan in force from October 2024 waives the fee for these
+        # children, and BEES 9.2 divides it among the children in care. So an
+        # ordinary child without care doesn't owe it beside a waived child
+        # who is in care.
+        if period.start >= (2024, 10, 1):
+            year = period.this_year
+            hours = person("childcare_hours_per_week", year)
+            schedule = person("childcare_days_per_week", year) * person(
+                "childcare_hours_per_day", year
+            )
+            waived_care = spm_unit.project(spm_unit.any(waived_child & (hours > 0)))
+            ordinary_child = ordinary_child & (
+                (hours > 0) | (schedule > 0) | ~waived_care
+            )
+        child_based_waiver = spm_unit.any(waived_child) & ~spm_unit.any(ordinary_child)
         waived = is_tanf_enrolled | child_based_waiver
         return where(waived, 0, copay)
