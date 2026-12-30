@@ -11,7 +11,9 @@ class liheap_recent_monthly_income(Variable):
     documentation = (
         "Enter the monthly equivalent of recent income after state exclusions "
         "and disregards for Arkansas, Georgia or Louisiana. Zero means no "
-        "countable income. Leave blank to estimate from annual income."
+        "countable income. One amount counts for the heating and the cooling "
+        "award of the year, so enter it only if it holds for every application "
+        "in that year. Otherwise leave it blank to estimate from annual income."
     )
     reference = (
         "https://liheapch.acf.gov/docs/2025/manuals/AR_Manual_2025.pdf#page=56",
