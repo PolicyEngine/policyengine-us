@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
-    income_is_in_case,
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.income._income_counts import (
+    income_counts,
 )
 
 
@@ -9,8 +9,9 @@ class ca_tanf_farm_rent(Variable):
     entity = Person
     label = "California CalWORKs net rent from farmland"
     documentation = (
-        "CalWORKs counts positive net farm rent as earnings only for "
-        "a parent or a parent's spouse when the entries identify the case."
+        "CalWORKs counts positive net farm rent as earnings for a parent whom "
+        "every child at home names, for a parent or a parent's spouse in a clear "
+        "case and for a pregnant person without a child."
     )
     unit = USD
     definition_period = YEAR
@@ -19,6 +20,7 @@ class ca_tanf_farm_rent(Variable):
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=11",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=35",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=36",
+        "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=16",
     )
 
     def formula(person, period, parameters):
@@ -26,5 +28,4 @@ class ca_tanf_farm_rent(Variable):
         if not np.any(rent > 0):
             return rent
         # MPP 82-820.3 excludes grown children, grandparents and family friends.
-        parent = person("ca_tanf_parent_or_spouse", period)
-        return where(income_is_in_case(person, period) & parent, rent, 0)
+        return where(income_counts(person, period, parameters), rent, 0)
