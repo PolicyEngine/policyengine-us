@@ -1,0 +1,1 @@
+A permanent resident married to a service member or veteran keeps Nebraska's ADC exemption from the five-year wait while the spouse lives elsewhere. In January 2026, a mother and child with no income in this situation receive $493 a month instead of $399.

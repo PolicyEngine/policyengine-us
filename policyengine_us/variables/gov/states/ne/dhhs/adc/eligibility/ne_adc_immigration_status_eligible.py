@@ -106,11 +106,11 @@ def _military_connection(person, period, parameters):
     if not np.any(served):
         return connected
     # The default marital unit can contain unrelated adults and children.
-    spouse = person("ssi_co_resident_spouse_index", period)
-    couple = (spouse >= 0) & (person.marital_unit.nb_persons() == 2)
+    couple = person("is_ssi_married", period) & (person.marital_unit.nb_persons() == 2)
     if situation:
         couple &= bool(situation.get("marital_units"))
-    spouse_served = couple & served[spouse]
+    # The exemption asks for the marriage and not for a shared home.
+    spouse_served = couple & (person.marital_unit.sum(served) > served)
 
     # SNAP's dependent route requires a serving filer on the return.
     # A default return may span homes. Only use a local parent in the
