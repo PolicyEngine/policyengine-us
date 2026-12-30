@@ -279,7 +279,14 @@
 
 - name: Case 25, September retains all members.
   period: 2024-09
-  input: *son_home
+  input: &boundary
+    people:
+      parent: {person_id: {2024: 1}, age: {2024: 40}, employment_income: {2024: 30_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      child: {person_id: {2024: 2}, age: {2024: 4}, is_tax_unit_dependent: {2024: true}}
+      other: {person_id: {2024: 3}, age: {2024: 19}, is_tax_unit_dependent: {2024: true}, parent_1_id: {2024: 1}, employment_income: {2024: 24_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+    tax_units: {unit: {members: [parent, child, other]}}
+    spm_units: {unit: {members: [parent, child, other]}}
+    households: {home: {members: [parent, child, other], state_code: {2024: WV}}}
   # 3 - 0 = 3 before the start date.
   output:
     wv_ccap_is_relative: [false, false, false]
@@ -288,7 +295,7 @@
 
 - name: Case 26, October excludes the linked adult son.
   period: 2024-10
-  input: *son_home
+  input: *boundary
   # 3 - 1 = 2 from October.
   output: {wv_ccap_family_size: 2}
 
@@ -350,18 +357,23 @@
 
 - name: Case 32, September counts minor earnings.
   period: 2024-09
-  input: *teen_home
+  input:
+    <<: *boundary
+    people:
+      parent: &earner_2024 {age: {2024: 40}, employment_income: {2024: 45_000}, weekly_hours_worked_before_lsr: {2024: 40}}
+      child: &child_2024 {age: {2024: 4}, is_tax_unit_dependent: {2024: true}}
+      other: &teen_2024 {age: {2024: 16}, is_tax_unit_dependent: {2024: true}, employment_income: {2024: 6_000}}
   # (45,000 + 6,000) / 12.
   output: {wv_ccap_countable_income: 4_250}
 
 - name: Case 33, October retains only the minor's unearned income.
   period: 2024-10
   input:
-    <<: *teen_home
+    <<: *boundary
     people:
-      parent: *higher
-      child: *care
-      other: {<<: *teen, farm_operations_income: 1_200, self_employment_income: 1_200, interest_income: 120}
+      parent: *earner_2024
+      child: *child_2024
+      other: {<<: *teen_2024, farm_operations_income: {2024: 1_200}, self_employment_income: {2024: 1_200}, interest_income: {2024: 120}}
   # (45,000 + 120) / 12, excluding all three sources of earned income.
   output: {wv_ccap_countable_income: 3_760}
 
