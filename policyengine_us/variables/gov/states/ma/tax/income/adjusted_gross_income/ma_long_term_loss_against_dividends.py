@@ -21,6 +21,9 @@ class ma_long_term_loss_against_dividends(Variable):
     defined_for = StateCode.MA
 
     def formula(tax_unit, period, parameters):
+        # Part B gross income starts from irs_gross_income, which leaves out
+        # tax unit dependents, whose interest, dividends and gains are on their
+        # own returns, so Parts A and C count only the head's and spouse's.
         part_a_net_gain = tax_unit("ma_part_a_net_capital_gains", period)
         # Massachusetts Schedule D, line 13 excludes collectible gains.
         long_term_capital_gains = tax_unit("ma_long_term_capital_gains", period)
@@ -29,7 +32,7 @@ class ma_long_term_loss_against_dividends(Variable):
         remaining_long_term_loss = max_(
             0, long_term_capital_loss - max_(0, part_a_net_gain)
         )
-        dividends = add(tax_unit, period, ["dividend_income"])
+        dividends = tax_unit_non_dep_add(tax_unit, period, ["dividend_income"])
         short_term_loss_applied = tax_unit(
             "ma_short_term_loss_against_dividends", period
         )
