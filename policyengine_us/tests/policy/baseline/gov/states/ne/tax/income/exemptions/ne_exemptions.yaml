@@ -465,6 +465,25 @@
     # (26 U.S.C. 151(d)(2), 152(b)(1)): $0. The other return: 1 × $142.
     ne_exemptions: [426, 0, 142]
 
+- name: Through 2017 a boarder who can't be claimed is no exemption beside a return that enters its size
+  period: 2017
+  input:
+    people:
+      parent: {age: 46, employment_income: 80_000, is_tax_unit_head: true, is_tax_unit_spouse: false}
+      child: *child
+      boarder: {age: 31, is_related_to_head_or_spouse: false, lived_with_tax_filer_all_year: false, is_tax_unit_dependent: false}
+      other: *other
+    tax_units:
+      family: {members: [parent, child, boarder]}
+      other_return: {members: [other], tax_unit_size: 1, exemptions_count: 1}
+    households:
+      family_home: {members: [parent, child, boarder], state_code: NE}
+      other_home: {members: [other], state_code: NE}
+  output:
+    # An unrelated person counts only after living with the filer all year
+    # (26 U.S.C. 152(d)(2)(H)): 2 × $142. The other return: 1 × $142.
+    ne_exemptions: [284, 142]
+
 - name: Joint filers under repeal alone in 2025
   period: 2025
   reforms: policyengine_us.reforms.state_dependent_exemptions.repeal_state_dependent_exemptions.repeal_state_dependent_exemptions

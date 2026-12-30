@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    unclaimable_unrelated_person,
+)
 
 
 def count_with_filer_roles(tax_unit, period, count):
@@ -101,7 +104,7 @@ def takes_federal_child_or_dependent_credit(tax_unit, period, parameters):
     return takes_credit | ((left_after_phase_out > 0) & (usable > 0))
 
 
-def federal_exemption_count(tax_unit, period):
+def federal_exemption_count(tax_unit, period, parameters):
     """The number of exemptions on the federal return."""
     exemptions_count = tax_unit("exemptions_count", period)
     # Once one return enters its count or its size, Core reads zero for every
@@ -113,7 +116,11 @@ def federal_exemption_count(tax_unit, period):
     no_dependents = tax_unit(
         "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
     )
-    people = tax_unit.sum(where(filer, ~claimable, ~tax_unit.project(no_dependents)))
+    # An unrelated member whom the filer can't claim has no exemption either.
+    excluded = unclaimable_unrelated_person(person, period, parameters)
+    people = tax_unit.sum(
+        where(filer, ~claimable, ~excluded & ~tax_unit.project(no_dependents))
+    )
     return where(exemptions_count > 0, exemptions_count, people)
 
 
@@ -130,7 +137,7 @@ def exemption_count_from_roles(tax_unit, period, parameters):
     if period.start.year < 2018:
         # Neb. Rev. Stat. 77-2716.01(1)(a): through tax year 2017, the number
         # of exemptions allowed on the federal return.
-        return federal_exemption_count(tax_unit, period)
+        return federal_exemption_count(tax_unit, period, parameters)
     person = tax_unit.members
     head = person("is_tax_unit_head", period)
     spouse = person("is_tax_unit_spouse", period)

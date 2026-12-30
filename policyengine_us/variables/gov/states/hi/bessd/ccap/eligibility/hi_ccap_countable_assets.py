@@ -18,10 +18,8 @@ class hi_ccap_countable_assets(Variable):
     # HAR 17-798.3-2 and -9(b)(2), PDF pages 11 and 19.
     reference = "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=11"
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve cents near the limit for both reported and computed stocks.
-        self.dtype = np.float64
+    # Preserve cents near the limit for both reported and computed stocks.
+    dtype = np.float64
 
     def formula(household, period, parameters):
         # Group aggregation apportions each unit across its members.

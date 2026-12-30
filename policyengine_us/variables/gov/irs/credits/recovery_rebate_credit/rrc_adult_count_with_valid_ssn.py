@@ -5,7 +5,7 @@ class rrc_adult_count_with_valid_ssn(Variable):
     value_type = int
     entity = TaxUnit
     definition_period = YEAR
-    label = "Count of tax unit head/spouse with valid SSN for RRC"
+    label = "Eligible filers with qualifying SSNs for the Recovery Rebate Credit"
     reference = (
         # Subsections (d)(2) and (g)(1)(A)-(B).
         "https://uscode.house.gov/us/usc/t26/s6428/#g-1",
@@ -28,4 +28,23 @@ class rrc_adult_count_with_valid_ssn(Variable):
         # taxpayer" (IRC 6428(d)(2), 6428A(d)(2)) or "who is a dependent of
         # another taxpayer" (IRC 6428B(c)(2)): a claimability test.
         claimable = person("claimable_as_dependent_on_another_return", period)
-        return tax_unit.sum(head_or_spouse & has_valid_ssn & ~claimable)
+        eligible = has_valid_ssn & ~claimable
+        count = tax_unit.sum(head_or_spouse & eligible)
+        if period.start.year != 2021:
+            return count
+
+        # Identify the two joint filers before testing either one's eligibility.
+        joint = tax_unit("tax_unit_is_joint", period)
+        identified = tax_unit.sum(head_or_spouse)
+        candidate = (
+            ~head_or_spouse
+            & ~person("is_tax_unit_dependent", period)
+            & person("is_related_to_head_or_spouse", period)
+        )
+        remaining = tax_unit.sum(candidate)
+        complete = identified + remaining == 2
+        additional = where(complete, tax_unit.sum(candidate & eligible), 0)
+        missing = (identified == 1) & (remaining == 0)
+        answer = tax_unit("rrc_absent_joint_filer_eligible", period)
+        absent = missing & (answer == answer.possible_values.YES)
+        return where(joint, min_(count + additional + absent, 2), count)

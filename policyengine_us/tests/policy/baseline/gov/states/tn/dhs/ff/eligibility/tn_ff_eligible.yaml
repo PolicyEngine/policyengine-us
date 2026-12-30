@@ -33,8 +33,8 @@
         members: [person1, person2]
         state_code: TN
   output:
-    # GIS size 2 = $1,370 * 1.85 = $2,534.50
-    # Gross: $2,000 < $2,534.50 - passes GIS test
+    # GIS size 2 = $2,535
+    # Gross: $2,000 < $2,535 - passes GIS test
     # Countable: $2,000 - $250 = $1,750 > CNS ($1,370) - fails
     tn_ff_eligible: false
 
