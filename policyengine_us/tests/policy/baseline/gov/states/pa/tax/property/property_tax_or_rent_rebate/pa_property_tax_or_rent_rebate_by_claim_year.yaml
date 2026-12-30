@@ -1,0 +1,186 @@
+- name: The 2022 renter ceiling applies only to rent.
+  period: 2022
+  input:
+    people:
+      retired: {age: 70, ssi: 0, pa_ssp: 0, social_security_retirement: 14_400, rent: 9_600}
+      above: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 16_000, rent: 9_600}
+      limit: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 15_000, rent: 9_600}
+      cent: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 15_000.01, rent: 9_600}
+      owner: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 2_500}
+      over: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 36_000, real_estate_taxes: 2_500}
+      high: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 12_000, real_estate_taxes: 3_000}
+    tax_units:
+      retired: {members: [retired]}
+      above: {members: [above]}
+      limit: {members: [limit]}
+      cent: {members: [cent]}
+      owner: {members: [owner]}
+      over: {members: [over]}
+      high: {members: [high]}
+    households:
+      retired: {members: [retired], state_code: PA}
+      above: {members: [above], state_code: PA}
+      limit: {members: [limit], state_code: PA}
+      cent: {members: [cent], state_code: PA}
+      owner: {members: [owner], state_code: PA}
+      over: {members: [over], state_code: PA}
+      high: {members: [high], state_code: PA}
+  output:
+    # Half of $14,400 is $7,200. min($650, 20% x $9,600) = $650.
+    # $15,000 gets min($500, $1,920), while $16,000 and $15,000.01 exceed the cap.
+    # $2,500 < $3,000 gives $250, $36,000 exceeds $35,000, and $3,000 > $1,800 gives $500 + $250.
+    pa_property_tax_or_rent_rebate: [650, 0, 500, 0, 250, 0, 750]
+
+- name: The 2022 homeowner refund enters household benefits at the owner income limit.
+  period: 2022
+  input:
+    state_code: PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 35_000
+    real_estate_taxes: 2_500
+  output:
+    # $35,000 exceeds the supplement limit. $250 refund + $0 other benefits.
+    state_property_tax_refunds: 250
+    household_benefits: 250
+
+- name: The 2023 rent rebate steps down at $8,001 and ends above $45,000.
+  period: 2023
+  input:
+    people:
+      second: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 8_300, rent: 9_600}
+      above: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 45_500, rent: 9_600}
+    tax_units:
+      second: {members: [second]}
+      above: {members: [above]}
+    households:
+      second: {members: [second], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    # min($770, $1,920) = $770. $45,500 > $45,000 gives $0.
+    pa_property_tax_or_rent_rebate: [770, 0]
+
+- name: The 2024 indexed limits apply to renters and homeowners.
+  period: 2024
+  input:
+    people:
+      second: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 8_300, rent: 9_600}
+      limit: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 46_520, rent: 9_600}
+      above: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 46_521, rent: 9_600}
+      owner: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 31_010, real_estate_taxes: 5_000}
+      cent: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 31_010.01, real_estate_taxes: 5_000}
+    tax_units:
+      second: {members: [second]}
+      limit: {members: [limit]}
+      above: {members: [above]}
+      owner: {members: [owner]}
+      cent: {members: [cent]}
+    households:
+      second: {members: [second], state_code: PA}
+      limit: {members: [limit], state_code: PA}
+      above: {members: [above], state_code: PA}
+      owner: {members: [owner], state_code: PA}
+      cent: {members: [cent], state_code: PA}
+  output:
+    # $1,920 covers $770 from $8,271 and $380 through $46,520, then $0.
+    # $5,000 > $4,651.50 gives $380 + $190 only through $31,010.
+    pa_property_tax_or_rent_rebate: [770, 380, 0, 570, 380]
+
+- name: The 2025 supplement depends on each home's tax, city and income.
+  period: 2025
+  input:
+    people:
+      second: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 12_000, real_estate_taxes: 3_000}
+      high: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600}
+      equal: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_000}
+      philly: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 1_500}
+      pittsburgh: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 1_500}
+      capped: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 8_000, real_estate_taxes: 1_300}
+      limit: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 32_070, real_estate_taxes: 5_000}
+      above: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 32_071, real_estate_taxes: 5_000}
+      cent: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_000.01}
+      mixed: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600, rent: 1_000}
+    tax_units:
+      second: {members: [second]}
+      high: {members: [high]}
+      equal: {members: [equal]}
+      philly: {members: [philly]}
+      pittsburgh: {members: [pittsburgh]}
+      capped: {members: [capped]}
+      limit: {members: [limit]}
+      above: {members: [above]}
+      cent: {members: [cent]}
+      mixed: {members: [mixed]}
+    households:
+      second: {members: [second], state_code: PA}
+      high: {members: [high], state_code: PA}
+      equal: {members: [equal], state_code: PA}
+      philly: {members: [philly], state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}
+      pittsburgh: {members: [pittsburgh], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: true}
+      capped: {members: [capped], state_code: PA}
+      limit: {members: [limit], state_code: PA}
+      above: {members: [above], state_code: PA}
+      cent: {members: [cent], state_code: PA}
+      mixed: {members: [mixed], state_code: PA}
+  output:
+    # $3,000 > $1,800 gives $770 + $385. $3,600 > $3,000 gives $380 + $190.
+    # Exactly $3,000 gives $380. Both cities get $380 + $190 even at $1,500.
+    # $1,000 + min($500, $300) = $1,300. $5,000 earns $190 extra only through $32,070.
+    # One cent over 15% gives $570. With rent, min($380, $3,600 + $200) = $380.
+    pa_property_tax_or_rent_rebate: [1_155, 570, 380, 570, 570, 1_300, 570, 380, 570, 380]
+
+- name: Stored false in 2025 preserves Philadelphia and the tax share test.
+  period: 2025
+  input:
+    people:
+      second: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 12_000, real_estate_taxes: 3_000}
+      high: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600}
+      equal: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_000}
+      philly: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 1_500}
+      outside: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 1_500}
+      capped: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 8_000, real_estate_taxes: 1_300}
+      limit: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 32_070, real_estate_taxes: 5_000}
+      above: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 32_071, real_estate_taxes: 5_000}
+      control: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 40_000, real_estate_taxes: 7_000}
+    tax_units:
+      second: {members: [second]}
+      high: {members: [high]}
+      equal: {members: [equal]}
+      philly: {members: [philly]}
+      outside: {members: [outside]}
+      capped: {members: [capped]}
+      limit: {members: [limit]}
+      above: {members: [above]}
+      control: {members: [control]}
+    households:
+      second: {members: [second], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+      high: {members: [high], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+      equal: {members: [equal], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+      philly: {members: [philly], state_code: PA, county_str: PHILADELPHIA_COUNTY_PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+      outside: {members: [outside], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+      capped: {members: [capped], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+      limit: {members: [limit], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+      above: {members: [above], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+      control: {members: [control], state_code: PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: false}
+  output:
+    # $770 + $385 and $380 + $190 above 15%, only $380 at equality.
+    # At $1,500 tax only Philadelphia gets $380 + $190. $1,300 caps $1,000 + $500.
+    # $380 + $190 at $32,070, only $380 above it even with $7,000 tax.
+    pa_property_tax_or_rent_rebate: [1_155, 570, 380, 570, 380, 1_300, 570, 380, 380]
+
+- name: The 2026 supplement ends above $33,390.
+  period: 2026
+  input:
+    people:
+      limit: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 33_390, real_estate_taxes: 5_100}
+      above: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 33_391, real_estate_taxes: 5_100}
+    tax_units:
+      limit: {members: [limit]}
+      above: {members: [above]}
+    households:
+      limit: {members: [limit], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    # $5,100 exceeds 15% of both incomes. Only $33,390 gets $380 + $190.
+    pa_property_tax_or_rent_rebate: [570, 380]
