@@ -1,0 +1,50 @@
+# 7 U.S.C. 2012(j)(3): "receives disability retirement benefits from a
+# governmental agency because of a disability considered permanent under section
+# 221(i) of the Social Security Act".
+
+- name: Case 1, a benefit from any government plan counts when the disability is permanent.
+  period: 2026
+  input:
+    disability_benefits: [9_000, 9_000, 9_000, 9_000]
+    disability_benefits_from_federal_plan: [9_000, 0, 0, 3_000]
+    disability_benefits_from_state_or_local_plan: [0, 9_000, 0, 3_000]
+    disability_benefits_from_military_plan: [0, 0, 9_000, 3_000]
+    is_permanently_and_totally_disabled: [true, true, true, true]
+  output:
+    receives_permanent_government_disability_retirement: [true, true, true, true]
+
+- name: Case 2, a government benefit without a permanent disability doesn't count.
+  period: 2026
+  input:
+    disability_benefits: 9_000
+    disability_benefits_from_federal_plan: 9_000
+    is_permanently_and_totally_disabled: false
+  output:
+    receives_permanent_government_disability_retirement: false
+
+- name: Case 3, a benefit from another payer doesn't count.
+  period: 2026
+  input:
+    disability_benefits: 9_000
+    is_permanently_and_totally_disabled: true
+  output:
+    receives_permanent_government_disability_retirement: false
+
+- name: Case 4, a permanent disability without a benefit doesn't count.
+  period: 2026
+  input:
+    is_permanently_and_totally_disabled: true
+  output:
+    receives_permanent_government_disability_retirement: false
+
+- name: Case 5, the payer parts don't add to disability benefits.
+  # They say who pays part of disability_benefits, so gross income stays 9,000.
+  period: 2026
+  input:
+    disability_benefits: 9_000
+    disability_benefits_from_federal_plan: 4_000
+    disability_benefits_from_military_plan: 5_000
+  output:
+    disability_benefits: 9_000
+    taxable_disability_benefits: 9_000
+    irs_gross_income: 9_000

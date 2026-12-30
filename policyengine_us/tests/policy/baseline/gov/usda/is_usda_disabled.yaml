@@ -85,3 +85,20 @@
     is_permanently_disabled_veteran: true
   output:
     is_usda_disabled: true
+
+- name: Case 11, government disability retirement for a permanent disability makes a person USDA disabled.
+  # Clause (5) of the definition in 7 CFR 271.2: "disability retirement benefits
+  # from a governmental agency because of a disability considered permanent".
+  period: 2026
+  # In order: a federal plan, a state or local plan, a military plan, a federal
+  # plan without a permanent disability, and a company plan with one.
+  input:
+    age: [40, 40, 40, 40, 40]
+    ssi: [0, 0, 0, 0, 0]
+    disability_benefits: [12_000, 12_000, 12_000, 12_000, 12_000]
+    disability_benefits_from_federal_plan: [12_000, 0, 0, 12_000, 0]
+    disability_benefits_from_state_or_local_plan: [0, 12_000, 0, 0, 0]
+    disability_benefits_from_military_plan: [0, 0, 12_000, 0, 0]
+    is_permanently_and_totally_disabled: [true, true, true, false, true]
+  output:
+    is_usda_disabled: [true, true, true, false, false]
