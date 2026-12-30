@@ -50,8 +50,11 @@ class la_ccap_household_role(Variable):
         "explain separately may be a partner, including a stepparent. This count "
         "alone does not identify a partner who shares a parent id with a head, is "
         "married to someone else or, if a parent can care for the child, is entered "
-        "as the partner of a household head who is neither the child's parent nor "
-        "that parent's spouse. Unless exempt, a dependent aged 18 or older "
+        "as the partner or spouse of a household head who is neither the child's "
+        "parent nor that parent's spouse. It also identifies nobody beside a "
+        "married couple whom every child in care names, unless another entry shows "
+        "a partner, and no parent of the head whom ids name. "
+        "Unless exempt, a dependent aged 18 or older "
         "must meet the activity rule if the child in care names both the dependent "
         "and the sole head on the same return, or if own_children_in_household "
         "exceeds what parent IDs, other children and a grown child can explain. "
@@ -200,12 +203,13 @@ class la_ccap_household_role(Variable):
         head_remaining = spm_unit.max(where(head & ~may_have_grown_child, remaining, 0))
         available = max_(spm_unit.sum(~grown & unlinked) - head_remaining, 0)
         # An unexplained count alone does not make a sibling or someone
-        # else's spouse a partner. The entered partner of another household head
+        # else's spouse a partner. The entered partner or spouse of another household head
         # counts as that person's spouse if a parent can care for the child.
         # Otherwise that household head may be the head here. Siblings can name
         # an absent parent in either slot. Compare only co-residents in the same
         # SPM unit.
         partner = person("is_unmarried_partner_of_household_head", year)
+        linked = household_spouse | partner
         parent_1 = person("parent_1_id", year)
         parent_2 = person("parent_2_id", year)
         marital_unit_id = person.marital_unit.reference_entity.members_entity_id
@@ -219,7 +223,7 @@ class la_ccap_household_role(Variable):
                 other & married & (marital_unit_id[row] == marital_unit_id) & ~head[row]
             )
             other_spouse |= (
-                other & partner & household_head[row] & ~head[row] & ~no_able_parent
+                other & linked & household_head[row] & ~head[row] & ~no_able_parent
             )
             for parent_id in (parent_1, parent_2):
                 shared = (parent_id == parent_1[row]) | (parent_id == parent_2[row])
@@ -231,7 +235,6 @@ class la_ccap_household_role(Variable):
         # A possible partner can be shown by a household relationship, a
         # cohabiting spouse on a return, or a shared child shown by ids or
         # counts, including a stepchild.
-        linked = household_spouse | partner
         may_be_household_head = household_head | ~person.household.any(household_head)
         both_parents_home = (parent_rows[0] >= 0) & (parent_rows[1] >= 0)
         shown_partner = (
@@ -243,7 +246,20 @@ class la_ccap_household_role(Variable):
             )
             | is_parent_of(both_parents_home & has_parent_in(head))
         )
-        may_be_partner = (shares_child | shown_partner) & ~(head | has_parent_in(head))
+        # The head and the spouse are known if they're married and every child
+        # in care names both. Then a count alone shows no other partner.
+        both_heads = both_parents_home & head[parent_rows[0]] & head[parent_rows[1]]
+        settled_couple = (
+            (spm_unit.sum(head) == 2)
+            & (spm_unit.sum(head & spouse) == 2)
+            & spm_unit.any(child)
+            & ~spm_unit.any(child & ~both_heads)
+        )
+        shares_child = shares_child & (~settled_couple | shown_partner)
+        # Nor is a parent of the head, as long as the head can care for the child.
+        may_be_partner = (shares_child | shown_partner) & ~(
+            head | has_parent_in(head) | (is_parent_of(head) & ~no_able_parent)
+        )
         # Another adult is not the spouse if the inputs show a parent of the
         # filer, of the head or of the spouse, or that both parents of every
         # child in care are other people. That holds only if a parent can care
