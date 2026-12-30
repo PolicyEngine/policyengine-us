@@ -148,7 +148,7 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
             couple_computation,
             _ssi_couple_total(person, period, own_premiums)
             + family_dependents_premiums,
-            own_premiums,
+            own_premiums + where(state == "CA", family_dependents_premiums, 0),
         )
         deducts_premiums = p.deducts_health_insurance_premiums[state].astype(bool)
         # MC 176 (ACWDL 00-57) lines 16-17 subtract the additional disregard
