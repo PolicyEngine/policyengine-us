@@ -127,7 +127,7 @@ def test_couple_budgets_apply_one_general_exclusion_each_month(incomes):
         + simulation.calculate("medicaid_medically_needy_income_from_spouse", YEAR)
     )[0::2]
     for budget in (optional, medically_needy):
-        np.testing.assert_allclose(budget, expected, atol=TOLERANCE)
+        np.testing.assert_allclose(budget, expected, rtol=0, atol=TOLERANCE)
 
         base = np.tile(budget[: len(rows)], 4)
         assert np.all((budget[len(rows) :] >= base - TOLERANCE) | crosses)
@@ -140,8 +140,17 @@ def test_support_changes_nothing_in_states_that_leave_it_out():
     states = [state for state in counts if len(state) == 2 and not counts[state]]
     assert states
     # Months of support, and the applicant's and spouse's wages and pensions. The
-    # spouse is below SSI's deeming threshold in the third.
-    incomes = [(0, 0, 0, 2_000), (100, 10, 2_000, 0), (0, 0, 0, 400), (0, 5, 900, 300)]
+    # spouse is below SSI's deeming threshold in the third. A month's share of the
+    # last three isn't a whole cent, so any rounding left by the support would show.
+    incomes = [
+        (0, 0, 0, 2_000),
+        (100, 10, 2_000, 0),
+        (0, 0, 0, 400),
+        (0, 5, 900, 300),
+        (0, 0, 0, 21_502 / 12),
+        (0, 239.95 / 12, 0, 2_000),
+        (557 / 12, 191 / 12, 5_225 / 12, 9_415 / 12),
+    ]
     rows = [
         (state, *income, months)
         for months in (0, 12, 5)
@@ -156,4 +165,4 @@ def test_support_changes_nothing_in_states_that_leave_it_out():
     ):
         without, *with_support = np.split(simulation.calculate(variable, YEAR)[0::2], 3)
         for amount in with_support:
-            np.testing.assert_allclose(amount, without, atol=TOLERANCE)
+            np.testing.assert_array_equal(amount, without)

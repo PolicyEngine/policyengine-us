@@ -16,9 +16,8 @@ from policyengine_us.variables.gov.hhs.medicaid.income._apply_medicaid_optional_
     _apply_medicaid_optional_senior_or_disabled_exclusions,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
+    change_from_in_kind_support,
     medicaid_senior_or_disabled_in_kind_support,
-    monthly_change,
-    own_income_with_in_kind_support,
 )
 
 
@@ -137,19 +136,16 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
         # second general exclusion. Only the change from the cash budgets is added,
         # so an amount that the support leaves alone stays exactly the same.
         support = medicaid_senior_or_disabled_in_kind_support(
-            person, period, parameters
+            person, period, parameters, optional_pathway=True
         )
         if np.any(support):
-            earned_with, unearned_with = own_income_with_in_kind_support(
-                person, period, support
+            change = change_from_in_kind_support(
+                person,
+                period,
+                support,
+                (individual_earned, individual_unearned),
+                spouse_adds,
             )
-            change = monthly_change(
-                spouse_adds(earned_with.astype(float), unearned_with.astype(float)),
-                spouse_adds(
-                    individual_earned.astype(float), individual_unearned.astype(float)
-                ),
-            )
-            change = where(support > 0, change, 0)
             deemed_amount = (deemed_amount + change).astype(deemed_amount.dtype)
         return where(
             person("is_ssi_aged_blind_disabled", period),

@@ -377,3 +377,31 @@
     ssi_income_deemed_from_ineligible_spouse: [24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0, 24_000, 0]
     medicaid_medically_needy_ssi_countable_income_monthly: [23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0, 23_760, 0]
     medicaid_medically_needy_income_from_spouse: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+
+- name: Shelter support that Florida leaves out doesn't move a couple off the exact medically needy limit.
+  period: 2026
+  input:
+    people:
+      half_applicant: {age: 70, takes_up_medicare_if_eligible: false, other_medical_expenses: 18_370, ssi_receives_outside_shelter_support: true}
+      half_spouse: {age: 50, taxable_pension_income: 21_502}
+      cents_applicant: {age: 70, takes_up_medicare_if_eligible: false, taxable_pension_income: 239.95, other_medical_expenses: 21_107.97, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 1_200}
+      cents_spouse: {age: 50, taxable_pension_income: 24_000}
+    tax_units:
+      half_couple: {members: [half_applicant, half_spouse]}
+      cents_couple: {members: [cents_applicant, cents_spouse]}
+    marital_units:
+      half_couple: {members: [half_applicant, half_spouse]}
+      cents_couple: {members: [cents_applicant, cents_spouse]}
+    spm_units:
+      half_couple: {members: [half_applicant, half_spouse]}
+      cents_couple: {members: [cents_applicant, cents_spouse]}
+    families:
+      half_couple: {members: [half_applicant, half_spouse]}
+      cents_couple: {members: [cents_applicant, cents_spouse]}
+    households:
+      half_couple: {members: [half_applicant, half_spouse], state_code: FL}
+      cents_couple: {members: [cents_applicant, cents_spouse], state_code: FL}
+  output:
+    # $21,502 - $240 = $21,262, less $18,370 = $2,892, the limit of $241 x 12.
+    # $239.95 + $24,000 - $240 = $23,999.95, less $21,107.97 = $2,891.98.
+    meets_medicaid_medically_needy_limits: [true, false, true, false]

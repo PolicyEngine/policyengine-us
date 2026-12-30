@@ -19,8 +19,8 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     ssi_parental_deeming_recipients,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
-    change_in_ssi_deemed_income,
     medicaid_senior_or_disabled_in_kind_support,
+    ssi_deemed_income_with_counted_support,
 )
 
 
@@ -158,15 +158,15 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                     ),
                     parent_deemed,
                 )
-        deemed = person("ssi_income_deemed_from_ineligible_spouse_monthly", period)
-        deemed_change = change_in_ssi_deemed_income(person, period, parameters)
         return ssi_countable_income(
             person,
             period,
             parameters,
             parent_deemed=parent_deemed,
             unearned_income=unearned_income,
-            spousal_deemed=(deemed + deemed_change).astype(deemed.dtype),
+            spousal_deemed=ssi_deemed_income_with_counted_support(
+                person, period, parameters
+            ),
             in_kind_support=medicaid_senior_or_disabled_in_kind_support(
                 person, period, parameters
             ),

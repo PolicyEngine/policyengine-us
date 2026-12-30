@@ -40,7 +40,7 @@ metadata:
       href: https://adminrules.idaho.gov/rules/current/16/160305.pdf#page=32
     - title: Illinois DHS Policy Manual 08-02-06-a - Income in kind
       href: https://www.dhs.state.il.us/page.aspx?item=15411
-    - title: "Indiana Health Coverage Program Policy Manual 2815.10.00 - In-kind support and maintenance #page 20"
+    - title: "Indiana Health Coverage Program Policy Manual 2815.10.00 - In-kind support and maintenance #page 20-21"
       href: https://www.in.gov/fssa/ompp/files/Medicaid_PM_2800.pdf#page=20
     - title: Kansas MKEESM 6410 - Exempt income
       href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/6000/6400-Exempt-Income.htm
@@ -52,13 +52,15 @@ metadata:
       href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-520-015
     - title: COMAR 10.09.24.07 J(16) and (17) (Maryland)
       href: https://dsd.maryland.gov/regulations/Pages/10.09.24.07.aspx
+    - title: "10-144 C.M.R. ch. 332 Part 17 - Income (Maine)"
+      href: https://www.law.cornell.edu/regulations/maine/department-10/division-144/chapter-332/part-17
     - title: "10-144 C.M.R. ch. 332 Part 17, 4.60 - Vendor payments (Maine)"
       href: https://www.law.cornell.edu/regulations/maine/10-144-C-M-R-ch-332-SS-17-4
     - title: "Michigan BEM 500 - Income overview #page 11,14"
       href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/500.pdf#page=11
     - title: Minnesota Eligibility Policy Manual 2.3.3.3.2.1 - MA-ABD countable income
       href: https://hcopub.dhs.state.mn.us/epm/2_3_3_3_2_1.htm
-    - title: "23 Miss. Admin. Code Pt. 104, R. 1.1 - Income rules #page 9"
+    - title: "23 Miss. Admin. Code Pt. 104, R. 1.1 and 10.4 - Income rules and in-kind income #page 9,88-89"
       href: https://www.sos.ms.gov/adminsearch/ACCode/00000278c.pdf#page=9
     - title: Missouri MHABD Manual 0805.015.30 - Unearned income
       href: https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0805-000-00/0805-015-00/0805-015-30/
@@ -78,12 +80,16 @@ metadata:
       href: https://www.law.cornell.edu/regulations/new-jersey/N-J-A-C-10-71-5-4
     - title: "New York Medicaid Reference Guide - In-kind income #page 52"
       href: https://www.health.ny.gov/health_care/medicaid/reference/mrg/income.pdf#page=52
+    - title: 18 NYCRR 360-4.3(e) - In-kind income (New York)
+      href: https://www.law.cornell.edu/regulations/new-york/18-NYCRR-360-4.3
     - title: OAC 5160:1-3-03.8 - In-kind support and maintenance (Ohio)
       href: https://codes.ohio.gov/ohio-administrative-code/rule-5160:1-3-03.8
     - title: OAC 317:35-5-42 - Determination of countable income (Oklahoma)
       href: https://oklahoma.gov/ohca/policies-and-rules/xpolicy/medical-assistance-for-adults-and-children-eligibility/eligibility-and-countable-income/countable-income-and-resources/determination-of-countable-income-for-individuals-categorically-.html
     - title: OAR 461-145-0470 - Shelter-in-kind income (Oregon)
       href: https://www.law.cornell.edu/regulations/oregon/Or-Admin-Code-SS-461-145-0470
+    - title: "Pennsylvania State Plan, Attachment 2.6-A Supplement 11 (B)(1) - Support and maintenance in-kind #page 100"
+      href: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=100
     - title: "55 Pa. Code 181.81 - Items that are not income"
       href: https://www.pacodeandbulletin.gov/Display/pacode?file=/secure/pacode/data/055/chapter181/chap181toc.html&d=reduce#181.81.
     - title: Medical Assistance Eligibility Handbook 350.63 - Excluded income, SSI-related (Pennsylvania)
@@ -104,12 +110,13 @@ metadata:
       href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/2-6a-supplement.pdf#page=27
     - title: "Wisconsin State Plan WI-25-0005 - Individuals eligible for but not receiving cash assistance"
       href: https://www.dhs.wisconsin.gov/mandatoryreports/mastateplan/macproforms.pdf#page=47
-    - title: West Virginia Income Maintenance Manual, chapter 4, chart 1, items 47 and 87
+    - title: "West Virginia Income Maintenance Manual, chapter 4, chart 1, items 47 and 87 #page 495,506"
       href: https://bfa.wv.gov/media/40020/download?inline#page=495
 
 # 42 CFR 435.601(b) applies SSI's method, which counts this support, unless the
 # state's own rule leaves it out. The states with a comment have a rule we read;
-# the others keep SSI's method.
+# the others keep SSI's method. In a state that covers only SSI recipients, SSI's
+# method applies to the optional pathway for noncitizens, whatever this says.
 AK:
   # 7 AAC 100.400(a)(18) applies 7 AAC 40.320(a)(4), which excludes the value of
   # any support and maintenance furnished in kind.
@@ -140,7 +147,8 @@ CT:
   2015-01-01: false
 DC:
   # ESA Policy Manual 4.21 excludes in-kind benefits, which include shelter, for
-  # every program. 29 DCMR 9511.6 (l) excludes non-cash benefits.
+  # every program. 29 DCMR 9511.6 (l) excludes non-cash benefits "in the form of a
+  # voucher, commodity, or service".
   2015-01-01: false
 DE:
   2015-01-01: true
@@ -195,8 +203,8 @@ MD:
   # payments for shelter if they aren't "reimbursement for services rendered".
   2015-01-01: false
 ME:
-  # MaineCare Part 17 4.60 excludes vendor payments for the SSI-related categories,
-  # and Part 17 3 defines unearned income as cash.
+  # MaineCare Part 17 defines unearned income as cash income, and 4.60 excludes
+  # vendor payments for the SSI-related categories.
   2015-01-01: false
 MI:
   # BEM 500 excludes any gain or benefit in a form other than money, shelter
@@ -214,7 +222,8 @@ MO:
   2015-01-01: false
 MS:
   # 23 Miss. Admin. Code Pt. 104, R. 1.1 C excludes in-kind support for the Healthier
-  # Mississippi, Working Disabled and Medicare Savings groups.
+  # Mississippi, Working Disabled and Medicare Savings groups. R. 10.4 counts it for
+  # SSI-related groups.
   2015-01-01: false
 MT:
   # CMA 501-1 counts vendor payments and in-kind income in the form of food or shelter.
@@ -242,10 +251,10 @@ NM:
 NV:
   2015-01-01: true
 NY:
-  # The Medicaid Reference Guide (In-Kind Income) counts goods and services only
-  # from a legally responsible relative outside the household or for services.
-  # NOTE: Its disregard of money paid directly to a vendor leaves out shelter. The
-  # model leaves out rent paid to a landlord too.
+  # 18 NYCRR 360-4.3(e) counts in-kind income from anyone but a legally responsible
+  # relative only if it is earned. The Medicaid Reference Guide (In-Kind Income) agrees.
+  # NOTE: The guide's disregard of money paid directly to a vendor doesn't cover
+  # shelter. The model leaves out rent paid to a landlord too.
   2015-01-01: false
 OH:
   # OAC 5160:1-3-03.8 counts in-kind support up to one-third of the rate plus $20.
@@ -258,9 +267,10 @@ OR:
   # including payments to a third party for shelter.
   2015-01-01: false
 PA:
-  # 55 Pa. Code 181.81 (5) and Medical Assistance Eligibility Handbook 350.63 leave
-  # out a bill that a third party pays for the applicant or spouse.
-  # NOTE: The model also leaves out free housing, which the section doesn't name.
+  # The state plan doesn't count support and maintenance in-kind for SSI-related
+  # categorically needy and medically needy people. 55 Pa. Code 181.81 (5) and
+  # Medical Assistance Eligibility Handbook 350.63 leave out bills that a third party
+  # pays.
   2015-01-01: false
 RI:
   # 210-RICR-40-00-3 counts unearned in-kind income in the form of shelter.

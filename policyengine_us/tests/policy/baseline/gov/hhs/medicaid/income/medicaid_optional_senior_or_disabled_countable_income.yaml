@@ -1611,3 +1611,113 @@
     # ($1,265 - $20) x 12 = $14,940, under limits of $17,892 or more.
     medicaid_optional_senior_or_disabled_countable_income: [14_940, 0, 14_940, 0, 14_940, 0, 14_940, 0]
     is_optional_senior_or_disabled_for_medicaid: [true, false, true, false, true, false, true, false]
+
+# 42 CFR 435.601(d)(1) lets a state count less income than SSI does for optional
+# groups, medically needy people and 209(b) states, but not for SSI recipients'
+# group. These applicants fail the immigration test and stand in that group.
+- name: Emergency Medicaid counts shelter support by SSI's rule where the state covers only SSI recipients.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ks_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      ks_spouse: {age: 50, taxable_pension_income: 15_180}
+      ky_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      ky_spouse: {age: 50, taxable_pension_income: 15_180}
+      ms_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      ms_spouse: {age: 50, taxable_pension_income: 15_180}
+      tx_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      tx_spouse: {age: 50, taxable_pension_income: 15_180}
+      nd_applicant: {age: 70, takes_up_medicare_if_eligible: false, immigration_status: UNDOCUMENTED, has_emergency_medical_condition: true, ssi_receives_outside_shelter_support: true}
+      nd_spouse: {age: 50, taxable_pension_income: 15_180}
+    tax_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+      tx_couple: {members: [tx_applicant, tx_spouse]}
+      nd_couple: {members: [nd_applicant, nd_spouse]}
+    marital_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+      tx_couple: {members: [tx_applicant, tx_spouse]}
+      nd_couple: {members: [nd_applicant, nd_spouse]}
+    spm_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+      tx_couple: {members: [tx_applicant, tx_spouse]}
+      nd_couple: {members: [nd_applicant, nd_spouse]}
+    families:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+      tx_couple: {members: [tx_applicant, tx_spouse]}
+      nd_couple: {members: [nd_applicant, nd_spouse]}
+    households:
+      ks_couple: {members: [ks_applicant, ks_spouse], state_code: KS}
+      ky_couple: {members: [ky_applicant, ky_spouse], state_code: KY}
+      ms_couple: {members: [ms_applicant, ms_spouse], state_code: MS}
+      tx_couple: {members: [tx_applicant, tx_spouse], state_code: TX}
+      nd_couple: {members: [nd_applicant, nd_spouse], state_code: ND}
+  output:
+    # ($1,265 + $258.50 - $20) x 12 = $18,042, over SSI's couple rate of $17,892.
+    # North Dakota's 209(b) rule leaves the support out: ($1,265 - $20) x 12 = $14,940.
+    medicaid_optional_senior_or_disabled_countable_income: [18_042, 0, 18_042, 0, 18_042, 0, 18_042, 0, 14_940, 0]
+    is_optional_senior_or_disabled_for_medicaid: [false, false, false, false, false, false, false, false, true, false]
+
+# Healthier Mississippi reads this budget. None of the three covers these citizens in the pathway.
+- name: Kansas, Kentucky and Mississippi leave a citizen's shelter support out of the same budget.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      ks_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ks_spouse: {age: 50, taxable_pension_income: 15_180}
+      ky_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ky_spouse: {age: 50, taxable_pension_income: 15_180}
+      ms_applicant: {age: 70, takes_up_medicare_if_eligible: false, ssi_receives_outside_shelter_support: true}
+      ms_spouse: {age: 50, taxable_pension_income: 15_180}
+    tax_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+    marital_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+    spm_units:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+    families:
+      ks_couple: {members: [ks_applicant, ks_spouse]}
+      ky_couple: {members: [ky_applicant, ky_spouse]}
+      ms_couple: {members: [ms_applicant, ms_spouse]}
+    households:
+      ks_couple: {members: [ks_applicant, ks_spouse], state_code: KS}
+      ky_couple: {members: [ky_applicant, ky_spouse], state_code: KY}
+      ms_couple: {members: [ms_applicant, ms_spouse], state_code: MS}
+  output:
+    medicaid_optional_senior_or_disabled_countable_income: [14_940, 0, 14_940, 0, 14_940, 0]
+    is_optional_senior_or_disabled_for_medicaid: [false, false, false, false, false, false]
+
+- name: Arkansas applicant with parental income qualifies at the exact limit with shelter support.
+  period: 2026
+  input:
+    people:
+      ar_applicant: {age: 19, is_disabled: true, meets_ssi_disability_criteria: true, taxable_pension_income: 9_807.40, medicaid_optional_senior_or_disabled_unearned_income_deemed_from_ineligible_parent: 2_000, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 1_200.60}
+    tax_units:
+      ar_couple: {members: [ar_applicant]}
+    marital_units:
+      ar_couple: {members: [ar_applicant]}
+    spm_units:
+      ar_couple: {members: [ar_applicant]}
+    families:
+      ar_couple: {members: [ar_applicant]}
+    households:
+      ar_couple: {members: [ar_applicant], state_code: AR}
+  output:
+    # $9,807.40 + $2,000 + $1,200.60 - $240 = $12,768.
+    medicaid_optional_senior_or_disabled_income_limit: 12_768
+    is_optional_senior_or_disabled_income_eligible: true
