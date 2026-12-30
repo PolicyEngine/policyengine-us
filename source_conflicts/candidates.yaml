@@ -4,7 +4,7 @@
 # the register once its sources are captured and its excerpts verified; delete
 # it here in the same change. test_source_conflicts.py checks this file.
 #
-# pe_us.follows: gap-fill | conflicting-source (against the statute; the
+# pe_us.follows: statute | conflicting-source (against the statute; the
 # 2026-10-19 rule calls for a model change) | gap-fill (the statute is silent
 # or leaves a true tie and the code follows the administering agency's form,
 # instructions or guidance) | not-modelled | unknown.
