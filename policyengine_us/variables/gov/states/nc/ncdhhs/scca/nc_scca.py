@@ -23,7 +23,9 @@ class nc_scca(Variable):
     def formula(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
-        market_rate = person("nc_scca_market_rate", period)
+        market_rate = person("nc_scca_market_rate", period) * person(
+            "nc_scca_level_of_care", period
+        )
         covered = person("nc_scca_child_care_covered", period)
         # A bill entered for one child stays with that child. The rest of the
         # family's bill belongs to the other children whose care is covered, in

@@ -1,0 +1,36 @@
+description: North Carolina pays this share of the full-time Subsidized Child Care Assistance market rate based on weekly hours of care.
+metadata:
+  label: North Carolina SCCA level of care
+  type: single_amount
+  threshold_unit: hour
+  amount_unit: /1
+  reference:
+    - title: Subsidized Child Care Assistance Program Policy Manual, Chapter 5, Level of Care Chart
+      href: https://policies.ncdhhs.gov/wp-content/uploads/Chapter-5-CN-25-3-Establishing-Need-and-Plan-of-Care.pdf#page=23
+    - title: Subsidized Child Care Assistance Program Policy Manual, Chapter 16, Payment Policies
+      href: https://policies.ncdhhs.gov/wp-content/uploads/Chapter-16-BLACK-CN-26-05-Payment-Policies.pdf#page=3
+brackets:
+  - threshold:
+      2026-05-01: 0
+    amount:
+      2026-05-01: 0.5
+  - threshold:
+      2026-05-01: 17
+    amount:
+      2026-05-01: 0.75
+  - threshold:
+      2026-05-01: 31
+    amount:
+      2026-05-01: 1
+  - threshold:
+      2026-05-01: 55
+    amount:
+      2026-05-01: 1.5
+  - threshold:
+      2026-05-01: 72
+    amount:
+      2026-05-01: 1.75
+  - threshold:
+      2026-05-01: 86
+    amount:
+      2026-05-01: 2

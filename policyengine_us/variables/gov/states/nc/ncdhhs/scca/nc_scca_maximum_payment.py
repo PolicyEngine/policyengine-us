@@ -14,5 +14,8 @@ class nc_scca_maximum_payment(Variable):
     defined_for = "nc_scca_entry_eligible"
 
     def formula(spm_unit, period, parameters):
-        rate = spm_unit.members("nc_scca_market_rate", period)
+        person = spm_unit.members
+        rate = person("nc_scca_market_rate", period) * person(
+            "nc_scca_level_of_care", period
+        )
         return nc_scca_payment_after_fee(spm_unit, period, rate)
