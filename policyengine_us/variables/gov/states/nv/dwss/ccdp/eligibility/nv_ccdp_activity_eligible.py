@@ -54,29 +54,23 @@ def nv_ccdp_child_activity(spm_unit, period, parameters):
     if not np.any(placed):
         return ordinary | waiver
 
-    # MS 216.4.3: the license names a foster child's caretakers. If the home
-    # enters none, use the filers who claim the child.
+    # MS 216.4: verify the foster or CPS caretakers' purpose of care.
+    # The group is a child placed with a licensed family (MS 216.4.3), so the
+    # placement already implies the license. Use the parents entered as
+    # licensed. If the home enters none, use the filers who claim the child.
     active, covered = _activity_status(person, period, _minor_parents(person, period))
-    filer = person("is_tax_unit_head_or_spouse", year) & ~placed
     licensed = person("is_licensed_foster_parent", period) & ~placed
-    claimant = person.tax_unit.any(placed) & filer
-    has_license = spm_unit.project(spm_unit.any(licensed))
-    verified = _all_covered(
-        spm_unit, where(has_license, licensed, claimant), active, covered
+    claimant = (
+        person.tax_unit.any(placed)
+        & person("is_tax_unit_head_or_spouse", year)
+        & ~placed
     )
-    # MS 216.4.4: a child placed with related family. The relative who claims
-    # the child can show the activity beside somebody else's license.
-    relative = person.tax_unit.any(placed & ~foster) & filer
-    by_relative = ~foster & _all_covered(spm_unit, relative, active, covered)
-    approved = spm_unit.project(_unit_activity(spm_unit, period))
-    return where(placed, approved | verified | by_relative, ordinary) | waiver
-
-
-def _all_covered(spm_unit, caretaker, active, covered):
-    """One caretaker is active and every other one is active or disabled."""
-    return spm_unit.project(
-        spm_unit.any(caretaker & active) & ~spm_unit.any(caretaker & ~covered)
-    )
+    caretaker = where(spm_unit.project(spm_unit.any(licensed)), licensed, claimant)
+    verified = spm_unit.any(caretaker & active) & ~spm_unit.any(caretaker & ~covered)
+    verified |= spm_unit("meets_ccdf_activity_test", year)
+    # MS 440: a homeless household makes its own self-sufficiency plan.
+    verified |= spm_unit.household("is_homeless", year)
+    return where(placed, spm_unit.project(verified), ordinary) | waiver
 
 
 def _ordinary_activity(spm_unit, period, child):
