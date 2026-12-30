@@ -57,3 +57,37 @@
         wy_ui_weekly_benefit_amount: 671
         wy_ui_maximum_benefit_amount: 17_446
         wy_ui: 13_420
+
+- name: Wyoming June claim keeps its rate and remaining dollars in January
+  period: 2027
+  input:
+    people:
+      remaining: &claim
+        wy_ui_high_quarter_wages: 30_000
+        wy_ui_base_period_wages: 90_000
+        unemployment_insurance_benefit_year_start_day: -208
+        weeks_unemployed: 4
+        unemployment_insurance_benefits_already_paid: 15_624
+      exhausted: {<<: *claim, unemployment_insurance_benefits_already_paid: 16_926}
+      excess: {<<: *claim, unemployment_insurance_benefits_already_paid: 17_000}
+      unpaid: {<<: *claim, unemployment_insurance_benefits_already_paid: 0}
+      partial: {<<: *claim, wy_ui_gross_weekly_earnings: 600, weeks_unemployed: 1}
+      fresh: {<<: *claim, unemployment_insurance_benefit_year_start_day: 1}
+    households:
+      home: {members: [remaining, exhausted, excess, unpaid, partial, fresh], state_code: WY}
+  output:
+    # 26 * 651 - 15,624 = 1,302, floored at zero for exhausted claims.
+    # Four unpaid weeks pay 4 * 651. Partial = floor(651 - 600 + 325.5).
+    # The new claim pays 4 * 671 regardless of earlier payments.
+    wy_ui: [1_302, 0, 0, 2_604, 376, 2_684]
+
+- name: Wyoming negative day without a payment history retains the annual estimate
+  period: 2027
+  input:
+    state_code: WY
+    wy_ui_high_quarter_wages: 30_000
+    wy_ui_base_period_wages: 90_000
+    unemployment_insurance_benefit_year_start_day: -208
+    weeks_unemployed: 4
+  # 4 * 671 at January's rate.
+  output: {wy_ui: 2_684}

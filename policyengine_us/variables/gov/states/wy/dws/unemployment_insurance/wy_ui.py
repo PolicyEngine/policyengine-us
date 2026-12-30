@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.unemployment_insurance_benefits_already_paid import (
+    open_claim_payments,
+)
 
 
 class wy_ui(Variable):
@@ -21,11 +24,9 @@ class wy_ui(Variable):
     PolicyEngine-US's CountryTaxBenefitSystem copies each parameter's first
     value back to January 1, 2015, so a start from January 1, 2015 through
     July 1, 2023, in any period that reaches those dates, reads the July 2,
-    2023 amounts. Separately,
-    the input cannot yet give a benefit year that began before the period
-    starts: negative days are reserved for that and read the period's first
-    day for now. The W.S. 27-3-304 cap applies in full to each period,
-    without benefits paid earlier in the same benefit year.
+    2023 amounts. For a continuing claim enter the negative start day,
+    benefits already paid (including zero), and only the eligible weeks
+    remaining in this period. A missing balance retains the annual estimate.
 
     Not modeled: alternate and extended base periods, the workers' compensation
     base period, non-monetary eligibility, disqualifications, pension, severance,
@@ -49,9 +50,8 @@ class wy_ui(Variable):
         "which covers benefit years beginning within the modeled period and "
         "on or after July 2, 2023; a start from January 1, 2015 through "
         "July 1, 2023 reads the July 2, 2023 amounts. A benefit year that "
-        "began before the "
-        "period cannot be given yet, and the benefit-year maximum applies in "
-        "full to each period."
+        "began before the period uses the original limits less payments "
+        "entered in unemployment_insurance_benefits_already_paid."
     )
     unit = USD
     definition_period = YEAR
@@ -63,4 +63,5 @@ class wy_ui(Variable):
         weekly_payable = person("wy_ui_weekly_payable", period)
         weeks_paid = max_(person("weeks_unemployed", period), 0)
         maximum_benefit_amount = person("wy_ui_maximum_benefit_amount", period)
-        return min_(weekly_payable * weeks_paid, maximum_benefit_amount)
+        paid = max_(open_claim_payments(person, period), 0)
+        return min_(weekly_payable * weeks_paid, max_(maximum_benefit_amount - paid, 0))
