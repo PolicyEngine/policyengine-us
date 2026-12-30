@@ -620,10 +620,13 @@ RULED_READS = {
     "sc_ssi_state_supplement": {"ssi"},
     "sd_ssp_care": {"ssi"},
     "sd_ssp_independent": {"ssi"},
-    # South Dakota's grant is a payment standard less countable income. Child
-    # support and interest that isn't from a trust come off that income, and
-    # ssi only shows who gets SSI. The helper that asks whether somebody entered
-    # a month names the pre-response inputs. The grant adds none of them.
+    # South Dakota's grant is a payment standard less countable income. That
+    # income adds up the lists of cash aid income sources, which hold wages and
+    # self-employment income before a response, interest and child support, so
+    # they lower the grant. Child support and interest that isn't from a trust
+    # come off that income again, and ssi only shows who gets SSI. The other
+    # names stand only in the helper that asks whether somebody entered an
+    # amount. The grant adds none of them.
     "sd_tanf": {
         "child_support_received",
         "employment_income",
@@ -721,7 +724,7 @@ READS_BY_COMPUTED_NAME = {
     "mo_ssp",
     "reduced_price_school_meals",
     "sd_ssp_independent",
-    # It loops over the lists of cash aid income sources.
+    # It asks for the income amounts that somebody entered, by name.
     "sd_tanf",
     "social_security_dependents",
     "social_security_disability",

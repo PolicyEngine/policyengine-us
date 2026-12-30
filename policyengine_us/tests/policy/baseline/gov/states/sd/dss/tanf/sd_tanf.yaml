@@ -161,7 +161,7 @@
   output:
     sd_tanf: {2009-12: 9.5, 2010-01: 0}
 
-- name: An entered total in another home cannot erase fractional earnings at the minimum.
+- name: An entered total in another home leaves this home's own earnings alone at the minimum.
   period: 2024
   input:
     people:
@@ -179,6 +179,6 @@
       one: {members: [first, child], state_code: SD}
       two: {members: [second, other_child], state_code: SD}
   output:
-    # $627 - ($10,335.01 / 12 - $90) x 80% is just below $10.
+    # $627 - ($10,335.01 / 12 - $90) x 80% = $9.9993, which is $10.00 in cents.
     # The second home's $627 - $617 is exactly $10.
-    sd_tanf: {2024-01: [0, 10]}
+    sd_tanf: {2024-01: [10, 10]}

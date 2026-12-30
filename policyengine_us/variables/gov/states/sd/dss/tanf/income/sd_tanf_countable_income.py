@@ -9,6 +9,18 @@ def countable_earned_and_unearned_income(spm_unit, period):
     )
 
 
+def income_after_support_paid(spm_unit, period, countable_income):
+    is_member = spm_unit.members("sd_tanf_is_assistance_unit_member", period)
+    receives_ssi = spm_unit.members("receives_ssi", period) | (
+        spm_unit.members("ssi", period) > 0
+    )
+    support_paid = spm_unit.members("sd_tanf_child_support_paid", period)
+    deductible_support = spm_unit.sum(
+        where(is_member & ~receives_ssi, max_(support_paid, 0), 0)
+    )
+    return max_(countable_income - deductible_support, 0)
+
+
 class sd_tanf_countable_income(Variable):
     value_type = float
     entity = SPMUnit
@@ -27,12 +39,4 @@ class sd_tanf_countable_income(Variable):
 
     def formula_1997_08_31(spm_unit, period, parameters):
         countable_income = countable_earned_and_unearned_income(spm_unit, period)
-        is_member = spm_unit.members("sd_tanf_is_assistance_unit_member", period)
-        receives_ssi = spm_unit.members("receives_ssi", period) | (
-            spm_unit.members("ssi", period) > 0
-        )
-        support_paid = spm_unit.members("sd_tanf_child_support_paid", period)
-        deductible_support = spm_unit.sum(
-            where(is_member & ~receives_ssi, max_(support_paid, 0), 0)
-        )
-        return max_(countable_income - deductible_support, 0)
+        return income_after_support_paid(spm_unit, period, countable_income)

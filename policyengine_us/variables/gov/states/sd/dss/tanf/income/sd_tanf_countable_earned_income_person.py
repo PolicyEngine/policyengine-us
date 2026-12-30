@@ -4,13 +4,29 @@ from policyengine_us.variables.gov.states.sd.dss.tanf.eligibility.sd_tanf_school
 )
 
 
-def earned_income_after_disregard(person, period, parameters):
-    gross_earned = person("tanf_gross_earned_income", period)
+def earned_income_after_disregard(gross_earned, period, parameters):
     p = parameters(period).gov.states.sd.dss.tanf.income.earned_income_disregard
     # Per ARSD 67:10:03:05: Each employed member receives
     # $90 flat deduction + 20% of remaining gross earned income
     after_flat = max_(gross_earned - p.flat_deduction, 0)
     return after_flat * (1 - p.percentage)
+
+
+def countable_earned_income(person, period, parameters, gross_earned):
+    age = person("age_in_month", period)
+    attendance = person("sd_tanf_school_attendance", period)
+    full_time_secondary = attendance == SDTANFSchoolAttendance.FULL_TIME_SECONDARY
+    at_least_half_time = attendance != SDTANFSchoolAttendance.BELOW_HALF_TIME
+    student_of_eligible_age = ((age < 18) & at_least_half_time) | (
+        (age < 19) & full_time_secondary
+    )
+    meets_dependency_conditions = person(
+        "sd_tanf_meets_child_dependency_conditions", period
+    )
+    countable_earned = earned_income_after_disregard(gross_earned, period, parameters)
+    return where(
+        student_of_eligible_age & meets_dependency_conditions, 0, countable_earned
+    )
 
 
 class sd_tanf_countable_earned_income_person(Variable):
@@ -27,20 +43,9 @@ class sd_tanf_countable_earned_income_person(Variable):
     defined_for = StateCode.SD
 
     def formula(person, period, parameters):
-        return earned_income_after_disregard(person, period, parameters)
+        gross_earned = person("tanf_gross_earned_income", period)
+        return earned_income_after_disregard(gross_earned, period, parameters)
 
     def formula_2009_12_21(person, period, parameters):
-        age = person("age_in_month", period)
-        attendance = person("sd_tanf_school_attendance", period)
-        full_time_secondary = attendance == SDTANFSchoolAttendance.FULL_TIME_SECONDARY
-        at_least_half_time = attendance != SDTANFSchoolAttendance.BELOW_HALF_TIME
-        student_of_eligible_age = ((age < 18) & at_least_half_time) | (
-            (age < 19) & full_time_secondary
-        )
-        meets_dependency_conditions = person(
-            "sd_tanf_meets_child_dependency_conditions", period
-        )
-        countable_earned = earned_income_after_disregard(person, period, parameters)
-        return where(
-            student_of_eligible_age & meets_dependency_conditions, 0, countable_earned
-        )
+        gross_earned = person("tanf_gross_earned_income", period)
+        return countable_earned_income(person, period, parameters, gross_earned)
