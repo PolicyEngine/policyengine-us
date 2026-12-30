@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    group_member_indices,
+)
+from policyengine_us.variables.household.demographic.tax_unit.surviving_spouse_eligible import (
+    shares_marital_unit_with_spouse,
+)
 
 
 class self_employed_health_insurance_employer_plan_eligible(Variable):
@@ -38,11 +44,14 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         "represent every own-business plan for both calculations. "
         "The model assumes a subsidy when a filer has ESI or an employer "
         "offer, and assumes that each joint filer can join the other's plan. "
-        "The inputs identify neither the employer maintaining a plan nor its "
-        "subsidy, and the model does not read an offer's family coverage "
-        "(esi_family_coverage_offered) here. The model "
-        "cannot distinguish an unsubsidized plan, a spouse's plan the "
-        "taxpayer cannot join, or a parent's plan for a nondependent filer, "
+        "A spouse on another return bars the deduction when the spouse has "
+        "an employer plan with esi_family_coverage_offered set to true. "
+        "Setting esi_family_coverage_eligible to false for the self-employed "
+        "person or recording a decree of separation for either spouse "
+        "prevents this bar. The inputs identify neither the employer "
+        "maintaining a plan nor its subsidy. The model cannot distinguish "
+        "an unsubsidized plan, a joint filer's plan the other filer cannot "
+        "join, or a parent's plan for a nondependent filer, "
         "such as a 25-year-old. It counts an offer recorded in offered_esi "
         "whether or not the offer is affordable or provides minimum value, "
         "because section 162(l)(2)(B) turns on eligibility to participate. It "
@@ -51,8 +60,8 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         "this deduction. No input records a QSEHRA; the model counts "
         "one only through the contribution category. Congress bars premiums "
         "month by month; the model applies annual eligibility to the whole "
-        "year. The model cannot see a separately filing spouse in another tax "
-        "unit or establish the taxpayer's access to a dependent's or under-27 "
+        "year. The model cannot establish the taxpayer's access to a "
+        "dependent's or under-27 "
         "child's employer plan. The model would create a cycle if it read "
         "filing status here, because that status depends on dependents' "
         "incomes and this deduction. Congress applies separate eligibility "
@@ -98,4 +107,27 @@ class self_employed_health_insurance_employer_plan_eligible(Variable):
         # Either joint filer's eligibility bars both filers. A dependent's
         # employer contribution does not establish a parent's access.
         filer_own = own & filer
-        return own | (filer & person.tax_unit.any(filer_own))
+        # 26 U.S.C. 162(l)(2)(B) names the employer of the taxpayer's spouse
+        # and doesn't ask for a joint return. A spouse on another return
+        # counts if that spouse's own plan is open to family members.
+        married = shares_marital_unit_with_spouse(person, period) & ~person(
+            "is_separated_under_decree", period
+        )
+        family_plan = (
+            filer_own & married & person("esi_family_coverage_offered", period)
+        )
+        own_row = np.arange(person.count)
+        tax_units = person.tax_unit.reference_entity.members_entity_id
+        spouse_plan = np.zeros(person.count, dtype=bool)
+        for other in group_member_indices(person.marital_unit):
+            spouse_plan |= (
+                (other >= 0)
+                & (other != own_row)
+                & (tax_units[other] != tax_units)
+                & family_plan[other]
+            )
+        # Set this entry to false for a spouse whom the plan doesn't cover.
+        spouse_plan &= person("esi_family_coverage_eligible", period)
+        return own | (
+            filer & (person.tax_unit.any(filer_own) | (married & spouse_plan))
+        )

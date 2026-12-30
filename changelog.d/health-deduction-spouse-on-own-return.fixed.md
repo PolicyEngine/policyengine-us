@@ -1,0 +1,1 @@
+Self-employed people who file separately can no longer deduct health premiums when they can join a spouse's subsidized employer family plan. With $50,000 of profit and $6,000 of premiums in 2025, the deduction falls from $6,000 to $0, raising federal income tax by about $576.
