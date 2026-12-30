@@ -1,3 +1,4 @@
+from policyengine_core import periods
 from policyengine_core.periods import instant
 
 from policyengine_us.model_api import *
@@ -20,18 +21,34 @@ def _entry_masks(population, name, period):
         getattr(simulation, "_ltss_builder_default_period", None)
         or simulation.default_calculation_period
     )
-    monthly, annual = [], []
+    monthly, annual, starting = [], [], []
     for row in rows or [source]:
         values = row.get(name)
         if not isinstance(values, dict):
             values = {str(default): values}
-        monthly.append(values.get(str(period)) is not None)
-        year = period.start.year
-        annual.append(values.get(str(year), values.get(year)) is not None)
+        # Core reads 2026-01, month:2026-01 and month:2026-01:1 as one month.
+        entered = [
+            periods.period(key if isinstance(key, int) else str(key))
+            for key, value in values.items()
+            if value is not None
+        ]
+        entered = [p for p in entered if p.unit in (MONTH, YEAR)]
+        one_month = [p.unit == MONTH and p.size == 1 for p in entered]
+        monthly.append(
+            any(one and p.start == period.start for one, p in zip(one_month, entered))
+        )
+        annual.append(
+            any(
+                not one and p.start <= period.start <= p.stop
+                for one, p in zip(one_month, entered)
+            )
+        )
+        starting.append(any(p.start == period.start for p in entered))
     # Axes repeat the original block of households in input order.
     return (
         np.resize(monthly, population.count),
         np.resize(annual, population.count),
+        np.resize(starting, population.count),
         bool(rows) or name in source,
     )
 
@@ -39,18 +56,28 @@ def _entry_masks(population, name, period):
 def received_tanf(spm_unit, period):
     enrolled = spm_unit("is_tanf_enrolled", period)
     reported = spm_unit("receives_tanf", period)
-    monthly, annual, _ = _entry_masks(spm_unit, "is_tanf_enrolled", period)
+    monthly, annual, _, _ = _entry_masks(spm_unit, "is_tanf_enrolled", period)
     # Without row provenance a stored false may be another family's padding.
     return enrolled | (reported & ~(monthly | annual))
 
 
 def _record(person, month):
-    monthly, annual, has_entries = _entry_masks(person, CYCLE, month)
+    monthly, annual, starting, has_entries = _entry_masks(person, CYCLE, month)
     value = person(CYCLE, month)
     if not has_entries:
         return value
-    # Core gives monthly inputs priority over annual values in the same month.
-    return where(monthly | (annual & (month.start.month == 1)), value, 0)
+    if np.any(monthly | annual):
+        # An entry for a longer period counts once, in its first month.
+        return where(starting, value, 0)
+    # Nobody's row covers this month, so nothing here is another worker's
+    # padding: a program or a chart axis stored these values. A record
+    # stored for the whole year repeats in each month and counts once.
+    simulation = person.simulation
+    stored = simulation.get_holder(CYCLE).get_input_periods(simulation.branch_name)
+    before = month.offset(-1, MONTH)
+    if month.start.month != 1 and before in stored:
+        return where(person(CYCLE, before) == value, 0, value)
+    return value
 
 
 class de_tanf_earned_income_disregard_month(Variable):

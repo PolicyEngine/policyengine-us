@@ -1,0 +1,1 @@
+Delaware TANF now reads a worker's month of earnings deductions in every spelling of the period and when a program adds the record later. For a parent with one child earning $1,220 a month who has used up both deductions, the 2026 grant falls from $2,088 to $1,332.
