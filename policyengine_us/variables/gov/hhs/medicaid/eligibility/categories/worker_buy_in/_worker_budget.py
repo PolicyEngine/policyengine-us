@@ -213,7 +213,7 @@ def countable(person, period, parameters):
     )
 
 
-def eligible(person, period, parameters):
+def eligible(person, period, parameters, candidates=None):
     year = period.this_year
     states = person.household("state_code_str", year)
     result = np.zeros(person.count, dtype=bool)
@@ -286,6 +286,11 @@ def eligible(person, period, parameters):
     )
     ongoing = person("medicaid_worker_buy_in_continuing", period)
     for code, mask, p in schedules(person, period, parameters):
+        # Part B needs only the states with a qualifying worker group.
+        # Unrelated programs (e.g. Massachusetts CommonHealth) can depend
+        # on filing status, which can depend on net Part B payments.
+        if candidates is not None and not (candidates & mask).any():
+            continue
         qualifies = mask & disabled & (working | extension)
         # Some states require an earnings equivalent. Others separately
         # test hours actually worked and the hourly wage.

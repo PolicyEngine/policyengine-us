@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_budget import (
+    eligible as worker_eligible,
+)
 
 
 class medicaid_part_b_buy_in_premium_coverage(Variable):
@@ -87,8 +90,16 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
                         group == group.possible_values.WORKING_DISABLED_BUY_IN
                     )
                 if participating.any():
-                    covered |= participating & person(
-                        "medicaid_worker_buy_in_eligible", month
-                    )
+                    if has_input_for_period(
+                        person.simulation, "medicaid_worker_buy_in_eligible", month
+                    ):
+                        eligible_worker = person(
+                            "medicaid_worker_buy_in_eligible", month
+                        )
+                    else:
+                        eligible_worker = worker_eligible(
+                            person, month, parameters, candidates=participating
+                        )
+                    covered |= participating & eligible_worker
             coverage += where(covered, monthly_premium, 0)
         return coverage
