@@ -1,0 +1,1 @@
+Corrected the Ohio child care notes to distinguish the April 2024 launch of the Child Care Choice Voucher Program from the November 2025 start of modeled monthly payments under Procedure Letter 36. The voucher and Publicly Funded Child Care share the same child eligibility test, which generally excludes children aged 13 and 14. Modeled payments are unchanged.
