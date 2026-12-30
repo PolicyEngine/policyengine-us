@@ -636,7 +636,7 @@
     ssi: 30
     md_paa: 0
 
-- name: A parent's high earnings end the California supplement as they would without the $30 limit
+- name: A parent's high earnings leave the California supplement of a child on the $30 rate alone
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -658,11 +658,11 @@
     households:
       home: {members: [parent, child], state_code: {2026: CA}}
   output:
-    # The federal $30 ignores the parent's income (20 CFR 416.1165(g)(6)).
-    # Without the limit the child would have ($5,000 - $85) / 2 - $994 - $20 =
-    # $1,443.50 countable, $449.50 over $994 and more than the $324.32.
+    # 20 CFR 416.1165(g)(6) leaves out the parent's income, and 416.2025(b)
+    # counts income for the supplement as for SSI: $0 of the $994, so the
+    # whole blind share is due.
     ssi: [0, 30]
-    ca_state_supplement: 0
+    ca_state_supplement: 324.32
 
 - name: Wisconsin continuation requires federal payment
   period: 2026-03
@@ -816,7 +816,7 @@
     ssi: 0
     mt_ssp: 52.75
 
-- name: A parent's earnings count in Idaho as they would without the $30 limit
+- name: A parent's earnings don't count in Idaho for a child on the $30 rate
   period: 2026-03
   absolute_error_margin: 0.01
   input:
@@ -837,10 +837,10 @@
     households:
       home: {members: [parent, child], state_code: {2026: ID}}
   output:
-    # Without the limit, ($4,000 - $85) / 2 - $994 - $20 = $943.50 is countable,
-    # more than the $545 allowance.
+    # 20 CFR 416.1165(g)(6) leaves out the parent's income. $545 allowance - $0,
+    # capped at the $53 maximum.
     ssi: [0, 30]
-    id_aabd: [0, 0]
+    id_aabd: [0, 53]
 
 - name: Wyoming counts actual SSI and excludes the parent's earnings
   period: 2026-03
@@ -1306,8 +1306,10 @@
     households:
       home: {members: [child], state_code: {2026: CA}}
   output:
-    # The $30 limit is SSI's own. $1,091.27 - ($351.33 - $20) = $759.94.
-    ca_capi_person: 759.94
+    # The $30 limit is SSI's own. In a private facility the state share is code
+    # A's $239.94 (SI SF01415.110 A), not the $97.27 of a child who lives with
+    # a parent or relative: $1,233.94 - ($351.33 - $20) = $902.61.
+    ca_capi_person: 902.61
 
 - name: Wisconsin pays no caretaker supplement for a child on the $30 rate
   period: 2026-03
@@ -1408,10 +1410,9 @@
     households:
       home: {members: [parent, facility_child, home_child], state_code: {2026: CA}}
   output:
-    # ($5,000 - $85) / 2 - $994 = $1,463.50. Without the limit each gets
-    # $994 - ($1,463.50 / 2 - $20) = $282.25 plus the blind rate of $324.32.
-    # The facility child keeps that supplement and gets $30 federal SSI.
-    # At home $1,443.50 exceeds $994 + $324.32, exhausting both payments.
+    # ($5,000 - $85) / 2 - $994 = $1,463.50, all deemed to the child at home.
+    # There $1,443.50 exceeds $994 + $324.32, exhausting both payments. The
+    # facility child counts none of it and gets $30 plus the blind rate.
     ssi: [0, 30, 0]
     ca_state_supplement_person: [0, 324.32, 0]
 
@@ -1441,9 +1442,11 @@
   output:
     ssi: [30, 30]
     # SI 00520.011 F.4 works out the supplement without the $30 limit for
-    # private facilities only.
+    # private facilities only. California has no rate for these children in a
+    # public one: code J needs Medicaid to pay over 50% (SI SF01415.170 A).
     ssi_state_supplement_living_arrangement: [OWN_HOUSEHOLD, MEDICAL_TREATMENT_FACILITY]
     ssi_before_combined_limit: [994, 30]
+    ca_state_supplement_person: [324.32, 0]
 
 - name: Nebraska's personal needs standard is filled for Medicaid but not for private insurance
   period: 2026-03

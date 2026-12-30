@@ -11,8 +11,9 @@ class ssi_unearned_income_deemed_from_ineligible_parent_monthly_before_combined_
     entity = Person
     label = "Monthly SSI income deemed from ineligible parents before the combined coverage limit"
     documentation = (
-        "ssi_unearned_income_deemed_from_ineligible_parent_monthly as it would be without the $30 limit that depends on private "
-        "insurance. State supplements read it. It equals ssi_unearned_income_deemed_from_ineligible_parent_monthly for everyone else."
+        "Parents' income that a state supplement counts. A child on the $30 rate "
+        "counts none, with or without the limit (20 CFR 416.1165(g)(6)), so it "
+        "equals ssi_unearned_income_deemed_from_ineligible_parent_monthly."
     )
     unit = USD
     definition_period = MONTH

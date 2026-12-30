@@ -9,6 +9,7 @@ from policyengine_us.model_api import *
 from policyengine_us.tools.period_branch import temporary_override_branch
 
 COMBINED_COVERAGE = "ssi_medical_facility_rate_due_to_combined_coverage"
+PARENTS_INCOME = "ssi_unearned_income_deemed_from_ineligible_parent_monthly"
 
 
 def supplement_ignores_limit(person, period):
@@ -26,9 +27,12 @@ def supplement_ignores_limit(person, period):
 def before_combined_limit(person, period, name):
     """A monthly SSI variable as it would be without the $30 limit.
 
-    A branch without the limit gives these children's values, so their rate,
-    in-kind support and parents' income all follow the usual rules. Everyone
-    else keeps their own value.
+    A branch without the limit gives these children's values, so their rate
+    and in-kind support follow the usual rules. Their parents' income stays
+    out: 20 CFR 416.1165(g)(6) doesn't deem it in these months, 416.2025(b)
+    counts income for the supplement as for SSI, and F.4 codes the child as in
+    an own household (FLA-A), not a parent's. Everyone else keeps their own
+    value.
     """
     value = person(name, period)
     exempt = supplement_ignores_limit(person, period)
@@ -39,6 +43,9 @@ def before_combined_limit(person, period, name):
         person.simulation,
         f"ssi_before_combined_limit_{period}",
         period,
-        {COMBINED_COVERAGE: person(COMBINED_COVERAGE, period) & ~exempt},
+        {
+            COMBINED_COVERAGE: person(COMBINED_COVERAGE, period) & ~exempt,
+            PARENTS_INCOME: person(PARENTS_INCOME, period),
+        },
     ) as branch:
         return where(exempt, branch.person(name, period), value)

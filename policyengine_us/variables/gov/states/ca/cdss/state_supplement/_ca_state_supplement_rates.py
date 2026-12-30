@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    COMBINED_COVERAGE,
+    supplement_ignores_limit,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_couple_total,
 )
@@ -31,6 +35,11 @@ def ca_state_supplement_rates(person, period, parameters, joint):
       (WIC 12200(a)), and a disabled child under 18 the disabled minor share
       (WIC 12200(f)). The no-cooking allowance goes only with the aged or
       disabled share (WIC 12200(e)), not the blind or disabled minor shares.
+    - Child on SSI's $30 rate because of private insurance: in a private
+      facility the blind or disabled share without the no-cooking allowance
+      (POMS SI SF01415.110 A, code A). In a public one no share: SI 00520.011
+      F.4 needs a state rate for these children, and the facility share needs
+      Medicaid to pay most of the cost (SI SF01415.170 A, code J).
     The couple rate is for the whole couple. In a joint computation the
     category counts cover the person and the spouse SSI's spouse test
     identifies, whatever their tax roles.
@@ -44,8 +53,12 @@ def ca_state_supplement_rates(person, period, parameters, joint):
     p = parameters(period).gov.states.ca.cdss.state_supplement.payment_standard
     fbr = parameters(period).gov.ssa.ssi.amount
     age = person("age_in_month", period)
-    child = person("is_tax_unit_dependent", period.this_year) & (
-        age < p.dependent.age_limit
+    private_insurance = person(COMBINED_COVERAGE, period)
+    private_facility = supplement_ignores_limit(person, period)
+    child = (
+        person("is_tax_unit_dependent", period.this_year)
+        & (age < p.dependent.age_limit)
+        & ~private_facility
     )
     blind = person("is_blind", period.this_year)
     aged_or_disabled = (age >= p.aged_or_disabled.age_threshold) | person(
@@ -55,7 +68,7 @@ def ca_state_supplement_rates(person, period, parameters, joint):
     # and the microdata do not set it, so the no-cooking allowance (+$128.87
     # a month in 2026, +$257.74 for a couple) applies only when the input is
     # set to false (issue 10296).
-    no_cooking = ~person.household(
+    no_cooking = ~private_facility & ~person.household(
         "living_arrangements_allow_for_food_preparation", period.this_year
     )
     medical_facility = ca_in_title_xix_facility(person, period)
@@ -71,8 +84,8 @@ def ca_state_supplement_rates(person, period, parameters, joint):
         ),
     )
     individual = select(
-        [medical_facility, out_of_home_care],
-        [p.allowance.medical_care_facility, p.allowance.out_of_home_care],
+        [private_insurance & ~private_facility, medical_facility, out_of_home_care],
+        [0, p.allowance.medical_care_facility, p.allowance.out_of_home_care],
         default=community_individual,
     )
 
