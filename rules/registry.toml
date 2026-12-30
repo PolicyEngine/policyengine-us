@@ -1388,54 +1388,6 @@ finding = "amount.values_list"
 reason = "It reads only the date on which Maine's allowance for a child changes. The amounts themselves come from the formula's own parameters argument."
 until = "Core lets a formula ask on which dates a parameter changes, or this row says why the read must stay."
 
-[[include.exception]]
-rule = "core.formulas.population-calls"
-path = "policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py"
-function = "count_with_filer_roles"
-finding = "branch.calculate(role, period)"
-reason = "Another return's role entry hides this return's roles (policyengine-core#810). The temporary branch only counts Nebraska's exemptions."
-until = "Core distinguishes a missing role from an entered false value for each return."
-
-[[include.exception]]
-rule = "core.formulas.branches"
-path = "policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py"
-function = "count_with_filer_roles"
-finding = "simulation.temporary_branch('ne_exemption_roles')"
-reason = "Another return's role entry hides this return's roles (policyengine-core#810). The temporary branch only counts Nebraska's exemptions."
-until = "Core distinguishes a missing role from an entered false value for each return."
-
-[[include.exception]]
-rule = "core.formulas.stores-values"
-path = "policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py"
-function = "count_with_filer_roles"
-finding = "branch.delete_arrays(role, period)"
-reason = "Another return's role entry hides this return's roles (policyengine-core#810). The temporary branch only counts Nebraska's exemptions."
-until = "Core distinguishes a missing role from an entered false value for each return."
-
-[[include.exception]]
-rule = "core.formulas.stores-values"
-path = "policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py"
-function = "count_with_filer_roles"
-finding = "branch.drop_computed_arrays()"
-reason = "Another return's role entry hides this return's roles (policyengine-core#810). The temporary branch only counts Nebraska's exemptions."
-until = "Core distinguishes a missing role from an entered false value for each return."
-
-[[include.exception]]
-rule = "core.formulas.stores-values"
-path = "policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py"
-function = "count_with_filer_roles"
-finding = "branch.set_input('is_tax_unit_head_or_spouse', period, filers)"
-reason = "Another return's role entry hides this return's roles (policyengine-core#810). The temporary branch only counts Nebraska's exemptions."
-until = "Core distinguishes a missing role from an entered false value for each return."
-
-[[include.exception]]
-rule = "core.formulas.stores-values"
-path = "policyengine_us/variables/gov/states/ne/tax/income/exemptions/ne_exemptions.py"
-function = "count_with_filer_roles"
-finding = "branch.set_input(role, period, where(tax_unit.project(missing), inferred, person(role, period)))"
-reason = "Another return's role entry hides this return's roles (policyengine-core#810). The temporary branch only counts Nebraska's exemptions."
-until = "Core distinguishes a missing role from an entered false value for each return."
-
 # --- Core's shared usage rules ---------------------------------------------------
 
 [[include]]

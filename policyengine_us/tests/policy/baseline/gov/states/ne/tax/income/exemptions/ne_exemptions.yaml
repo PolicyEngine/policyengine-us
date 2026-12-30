@@ -212,7 +212,7 @@
   output:
     ne_exemptions: [342, 0, 171]
 
-- name: Beside a return that enters its federal credit, a phased-out credit still adds no exemption
+- name: Beside a return that enters its federal credit, every dependent counts
   period: 2025
   input:
     people:
@@ -230,9 +230,11 @@
       idle_home: {members: [idle, toddler], state_code: NE}
       other_home: {members: [other], state_code: NE}
   output:
-    # Family: $2,200 - 100 × $50 < $0. Idle parent: no tax and no earnings, so
-    # nothing of the $2,200 is taken. One filer × $171 in each home.
-    ne_exemptions: [171, 171, 171]
+    # As on main, everybody in the families counts, 2 × $171 each: Core stores a
+    # credit of 0 for both (policyengine-core#810).
+    # By law $171 each. Family: $2,200 - 100 × $50 < $0. Idle parent: no tax and
+    # no earnings, so nothing of the $2,200 is taken.
+    ne_exemptions: [342, 342, 171]
 
 - name: A head role that another return's entry hides takes nobody's exemption away
   period: 2025
@@ -432,15 +434,17 @@
     # On a joint return $500 - 9 × $50 = $50 is left: 3 × $171.
     ne_exemptions: [513, 171]
 
-- name: A return on its own that enters that it takes no federal credit has the filer's exemption
+- name: A return on its own that enters a federal credit of 0 counts its dependent
   period: 2025
   input:
     people: {parent: *parent, child: *child}
     tax_units: {family: {members: [parent, child], ctc_value: 0}}
     households: {home: {members: [parent, child], state_code: NE}}
   output:
-    # Its own entry: 1 filer + no credit taken.
-    ne_exemptions: 171
+    # As on main, everybody on the return counts, 2 × $171: the model can't tell
+    # an entered 0 from one that Core stores because of another return's entry
+    # (policyengine-core#810). By law $171: 1 filer + no credit taken.
+    ne_exemptions: 342
 
 - name: Through 2017 another return that enters its size or its exemptions changes nobody else's
   period: 2017
@@ -899,10 +903,11 @@
       home: {members: [parent, child], state_code: NE}
       other_home: {members: [neighbor], state_code: NE}
   output:
-    # $10,000 less $4,000 leaves no taxable income after deductions.
-    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
-    # The single neighbor gets one credit of $171.
-    ne_exemptions: [171, 171]
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [342, 171]
 
 - name: Section 911 exclusion with no tax liability after a return entering ctc
   period: 2025
@@ -918,10 +923,11 @@
       other_home: {members: [neighbor], state_code: NE}
       home: {members: [parent, child], state_code: NE}
   output:
-    # $10,000 less $4,000 leaves no taxable income after deductions.
-    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
-    # The single neighbor gets one credit of $171.
-    ne_exemptions: [171, 171]
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [171, 342]
 
 - name: Section 911 exclusion with no tax liability before a return entering ctc_value
   period: 2025
@@ -937,10 +943,11 @@
       home: {members: [parent, child], state_code: NE}
       other_home: {members: [neighbor], state_code: NE}
   output:
-    # $10,000 less $4,000 leaves no taxable income after deductions.
-    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
-    # The single neighbor gets one credit of $171.
-    ne_exemptions: [171, 171]
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [342, 171]
 
 - name: Section 911 exclusion with no tax liability after a return entering ctc_value
   period: 2025
@@ -956,10 +963,11 @@
       other_home: {members: [neighbor], state_code: NE}
       home: {members: [parent, child], state_code: NE}
   output:
-    # $10,000 less $4,000 leaves no taxable income after deductions.
-    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
-    # The single neighbor gets one credit of $171.
-    ne_exemptions: [171, 171]
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [171, 342]
 
 - name: Section 911 exclusion with no tax liability before a return entering refundable_ctc
   period: 2025
@@ -975,10 +983,11 @@
       home: {members: [parent, child], state_code: NE}
       other_home: {members: [neighbor], state_code: NE}
   output:
-    # $10,000 less $4,000 leaves no taxable income after deductions.
-    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
-    # The single neighbor gets one credit of $171.
-    ne_exemptions: [171, 171]
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [342, 171]
 
 - name: Section 911 exclusion with no tax liability after a return entering refundable_ctc
   period: 2025
@@ -994,10 +1003,11 @@
       other_home: {members: [neighbor], state_code: NE}
       home: {members: [parent, child], state_code: NE}
   output:
-    # $10,000 less $4,000 leaves no taxable income after deductions.
-    # Section 24(d)(3) bars the refund. Only the parent counts, 1 × $171.
-    # The single neighbor gets one credit of $171.
-    ne_exemptions: [171, 171]
+    # As on main, the child counts too, 2 × $171: Core stores a credit of 0 for
+    # the family (policyengine-core#810).
+    # By law $171: $10,000 less $4,000 leaves no taxable income after deductions,
+    # and section 24(d)(3) bars the refund. The single neighbor gets $171.
+    ne_exemptions: [171, 342]
 
 - name: Joint filer listing a child and omitting the spouse alone
   period: 2025

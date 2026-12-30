@@ -28,13 +28,16 @@ class ma_income_tax_exemption_threshold(Variable):
         hidden_marriage = (
             tax_unit.any(tax_unit.members("is_tax_unit_spouse", period)) & ~married
         )
+        tax = parameters(period).gov.states.ma.tax.income
+        exempt_status = tax.exempt_status.limit
+        base = exempt_status.base[filing_status]
+        # Before 2021 the model has no base amount. Keep the dependent addition
+        # then, so that a limit without its base doesn't fall further.
         dependents = where(
-            filer_is_dependent & ~hidden_marriage,
+            filer_is_dependent & ~hidden_marriage & (base > 0),
             0,
             tax_unit("tax_unit_dependents", period),
         )
-        tax = parameters(period).gov.states.ma.tax.income
-        exempt_status = tax.exempt_status.limit
         personal_exemptions_added = (
             exempt_status.personal_exemption_added[filing_status]
             * tax.exemptions.personal[filing_status]
@@ -46,8 +49,4 @@ class ma_income_tax_exemption_threshold(Variable):
             * dependents
             * tax.exemptions.dependent
         )
-        return (
-            exempt_status.base[filing_status]
-            + dependent_exemptions_added
-            + personal_exemptions_added
-        )
+        return base + dependent_exemptions_added + personal_exemptions_added

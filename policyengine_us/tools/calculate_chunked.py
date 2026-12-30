@@ -47,30 +47,12 @@ POPULATION_AGGREGATE_VARIABLES = STATE_AGGREGATE_VARIABLES | frozenset(
     )
 )
 _POPULATION_AGGREGATES = POPULATION_AGGREGATE_VARIABLES
-# Two formulas take a zero or false entered for these inputs as an answer only
-# when the simulation holds one tax unit: wa_pte_tax_exempt_social_security.py for
-# the first two and ne_exemptions.py for the others.
+# wa_pte_tax_exempt_social_security.py takes a zero entered for these amounts as
+# an answer only when the simulation holds one tax unit.
 _SINGLE_TAX_UNIT_INPUTS = (
     "filer_tax_exempt_social_security",
     "tax_exempt_social_security",
 )
-_NE_EXEMPTION_INPUTS = (
-    "ctc",
-    "ctc_value",
-    "refundable_ctc",
-    "is_tax_unit_head",
-    "is_tax_unit_spouse",
-    "is_tax_unit_head_or_spouse",
-)
-
-
-def _reject_single_tax_unit(stored):
-    raise ValueError(
-        "A chunk holding exactly one tax unit can read a stored zero of "
-        f"{' or '.join(stored)} differently from the whole file "
-        "(wa_pte_tax_exempt_social_security.py, ne_exemptions.py); use fewer chunks or "
-        "different household_chunks."
-    )
 
 
 class _HouseholdLocalCalculations:
@@ -84,19 +66,6 @@ class _HouseholdLocalCalculations:
     """
 
     def _check_period_consistency(self, period, variable):
-        if variable.name == "ne_exemptions" and self._ne_exemption_inputs:
-            # Core checks the period before applying the state mask. Outside
-            # Nebraska it returns the default without running the formula.
-            if variable.get_formula(period) is not None and (
-                variable.defined_for is None
-                or np.any(
-                    self.calculate(
-                        variable.defined_for, period, map_to=variable.entity.key
-                    )
-                    > 0
-                )
-            ):
-                _reject_single_tax_unit(self._ne_exemption_inputs)
         if variable.name in _POPULATION_AGGREGATES:
             raise ValueError(
                 f"Cannot calculate {variable.name} in household chunks: "
@@ -116,7 +85,7 @@ def _guarded_class(simulation_class):
     )
 
 
-def _guard(simulation, seen=None, ne_inputs=()):
+def _guard(simulation, seen=None):
     seen = set() if seen is None else seen
     if id(simulation) in seen:
         return
@@ -131,12 +100,11 @@ def _guard(simulation, seen=None, ne_inputs=()):
         simulation.macro_cache_write = False
     if not isinstance(simulation, _HouseholdLocalCalculations):
         simulation.__class__ = _guarded_class(type(simulation))
-    simulation._ne_exemption_inputs = ne_inputs
     for branch in simulation.branches.values():
-        _guard(branch, seen, ne_inputs)
+        _guard(branch, seen)
     baseline = getattr(simulation, "baseline", None)
     if baseline is not None:
-        _guard(baseline, seen, ne_inputs)
+        _guard(baseline, seen)
 
 
 def _detach_simulation_links(root):
@@ -527,10 +495,8 @@ def calculate_chunked(
     links, and a chunk holding exactly one of several marital units (which
     can pair SSI spouses differently), are rejected before any chunk is built.
     So is a chunk holding exactly one of several tax units when the file stores
-    ``filer_tax_exempt_social_security`` or ``tax_exempt_social_security``, which
-    the Washington property tax exemption can read differently. For stored
-    federal child credits or filer roles, reject such a chunk only when the
-    Nebraska personal exemption formula would run.
+    ``filer_tax_exempt_social_security`` or ``tax_exempt_social_security``: the
+    Washington property tax exemption can read a stored zero differently.
     Custom reform formulas must also be household-local: population
     reductions, ranking and random draws depending on population order are
     not supported.
@@ -581,8 +547,12 @@ def calculate_chunked(
     stored = [name for name in _SINGLE_TAX_UNIT_INPUTS if source.stores(name)]
     _, tax_units = np.unique(assignments[positions["tax_unit"]], return_counts=True)
     if stored and len(positions["tax_unit"]) > 1 and (tax_units == 1).any():
-        _reject_single_tax_unit(stored)
-    ne_inputs = tuple(name for name in _NE_EXEMPTION_INPUTS if source.stores(name))
+        raise ValueError(
+            "A chunk holding exactly one tax unit can read a stored zero of "
+            f"{' or '.join(stored)} differently from the whole file "
+            "(wa_pte_tax_exempt_social_security.py); use fewer chunks or "
+            "different household_chunks."
+        )
     tables = {}
     variable_entities = {}
     for chunk in np.unique(assignments):
@@ -594,8 +564,7 @@ def calculate_chunked(
         try:
             chunk_dataset = source.chunk(masks)
             simulation = sim_factory(chunk_dataset)
-            isolated = len(positions["tax_unit"]) > 1 and masks["tax_unit"].sum() == 1
-            _guard(simulation, ne_inputs=ne_inputs if isolated else ())
+            _guard(simulation)
             dropped = (
                 sorted(
                     set(source.unmatched) & set(simulation.tax_benefit_system.variables)

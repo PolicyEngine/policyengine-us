@@ -704,8 +704,6 @@ _CHUNK_SAFE_POPULATION_READERS = {
     # units when the file stores either amount this applies to.
     "gov/states/wa/dor/property_tax_exemption/senior_disabled/income/"
     "wa_pte_tax_exempt_social_security.py": "chunk guard",
-    # The same for an entered federal child tax credit or filer role.
-    "gov/states/ne/tax/income/exemptions/ne_exemptions.py": "chunk guard",
 }
 _POPULATION_SIGNAL = re.compile(
     r"MicroSeries|[\"'](?:"
@@ -902,45 +900,26 @@ def test_rejects_stored_names_only_the_factory_system_defines(tmp_path, dataset)
 
 
 @pytest.mark.parametrize(
-    "name",
-    [
-        "filer_tax_exempt_social_security",
-        "tax_exempt_social_security",
-        "refundable_ctc",
-        "is_tax_unit_spouse",
-    ],
+    "name", ["filer_tax_exempt_social_security", "tax_exempt_social_security"]
 )
 @pytest.mark.parametrize("layout", ["single_year", "multi_year", "variable_centric"])
-def test_rejects_one_tax_unit_chunk_if_an_answer_is_stored(
+def test_rejects_one_tax_unit_chunk_if_untaxed_benefits_are_stored(
     tmp_path, dataset, layout, name
 ):
-    def store(data):
-        if name == "is_tax_unit_spouse":
-            data.person[name] = False
-        else:
-            data.tax_unit[name] = [0.0, 0.0]
-
     # Each default chunk holds one of the file's two tax units.
-    nebraska = name in ("refundable_ctc", "is_tax_unit_spouse")
-    if nebraska:
-        dataset.household["state_fips"] = 31
-        dataset.person["age"] = [36, 7, 47, 9]
     source = dataset
     if layout == "multi_year":
         # Only the second year stores the amount.
         later = dataset.copy()
         later.time_period = str(YEAR + 1)
-        store(later)
+        later.tax_unit[name] = [0.0, 0.0]
         source = USMultiYearDataset(datasets=[dataset, later])
     else:
-        store(dataset)
+        dataset.tax_unit[name] = [0.0, 0.0]
     if layout == "variable_centric":
         source = str(write_variable_centric(tmp_path / "population.h5", dataset))
     with pytest.raises(ValueError, match=f"exactly one tax unit.* {name} differently"):
-        if nebraska:
-            _calculate_two_homes(source, "ne_income_tax")
-        else:
-            calculate(source)
+        calculate(source)
 
 
 def _washington_homes(count):
@@ -995,39 +974,3 @@ def test_one_tax_unit_alone_reads_a_stored_zero_differently():
     # Each home in a chunk of its own would get the first answer.
     with pytest.raises(ValueError, match="exactly one tax unit"):
         untaxed(2, [0, 1])
-
-
-def _calculate_two_homes(source, variable):
-    from policyengine_us import Microsimulation
-
-    def factory(chunk):
-        if isinstance(chunk, USSingleYearDataset):
-            chunk = USMultiYearDataset(datasets=[chunk])
-        return Microsimulation(dataset=chunk)
-
-    return calculate_chunked(factory, [variable], YEAR, 2, dataset=source)
-
-
-def test_washington_ages_with_stored_refundable_ctc(dataset):
-    dataset.household["state_fips"] = 53
-    dataset.person["age"] = [36, 7, 47, 9]
-    dataset.tax_unit["refundable_ctc"] = 0.0
-    result = _calculate_two_homes(dataset, "age")
-    assert result.entities["person"]["age"].tolist() == [36, 7, 47, 9]
-
-
-def test_nebraska_tax_with_stored_ctc_value(dataset):
-    dataset.household["state_fips"] = 31
-    dataset.person["age"] = [36, 7, 47, 9]
-    dataset.tax_unit["ctc_value"] = 0.0
-    with pytest.raises(
-        ValueError, match="exactly one tax unit.* ctc_value differently"
-    ):
-        _calculate_two_homes(dataset, "ne_income_tax")
-
-
-def test_nebraska_exemption_formula_is_inactive_outside_nebraska(dataset):
-    dataset.household["state_fips"] = 53
-    dataset.tax_unit["refundable_ctc"] = 0.0
-    result = _calculate_two_homes(dataset, "ne_exemptions")
-    assert result.entities["tax_unit"]["ne_exemptions"].tolist() == [0, 0]
