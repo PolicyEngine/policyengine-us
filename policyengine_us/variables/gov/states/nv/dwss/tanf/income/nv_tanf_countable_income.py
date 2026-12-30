@@ -24,5 +24,11 @@ class nv_tanf_countable_income(Variable):
     def formula_2020_12_31(spm_unit, period, parameters):
         care = spm_unit("nv_tanf_dependent_care_deduction", period)
         earnings = spm_unit("nv_tanf_countable_earned_income", period)
-        unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+        unearned = nv_tanf_included_unearned_income(spm_unit, period)
         return max_(earnings - care, 0) + unearned
+
+
+def nv_tanf_included_unearned_income(spm_unit, period):
+    person = spm_unit.members
+    outside = person("nv_tanf_exclude_outside_earnings", period)
+    return spm_unit.sum(~outside * person("tanf_gross_unearned_income", period))
