@@ -137,7 +137,8 @@
       child: *child
   output: *profit
 
-- name: A farm loss cannot reduce wages.
+# The manual doesn't settle a loss. The model counts it as zero.
+- name: The model doesn't take a farm loss off wages.
   period: 2026-01
   absolute_error_margin: 0.001
   input:
