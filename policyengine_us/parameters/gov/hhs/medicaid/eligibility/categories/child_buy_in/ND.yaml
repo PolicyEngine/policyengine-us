@@ -1,0 +1,29 @@
+description: North Dakota sets these standards for Children with Disabilities coverage.
+metadata:
+  label: North Dakota Children with Disabilities coverage
+  reference:
+    - title: NDAC 75-02-02.1-24.3(1)–(9), pp. 35–36
+      href: https://ndlegis.gov/information/acdata/pdf/75-02-02.1.pdf#page=35
+    - title: North Dakota HHS, Children with disabilities, effective April 2026
+      href: https://www.hhs.nd.gov/healthcare/medicaid/eligibility
+income_limit:
+  description: North Dakota limits countable family income to this multiple of the federal poverty guideline.
+  metadata:
+    label: North Dakota Children with Disabilities coverage income limit
+    unit: /1
+  values:
+    2026-01-01: 2.5
+fpl_month:
+  description: North Dakota adopts the new poverty guidelines in this month.
+  metadata:
+    label: North Dakota Children with Disabilities coverage fpl month
+    unit: month
+  values:
+    2026-01-01: 4
+premium_rate:
+  description: North Dakota charges this fraction of gross countable income before insurance offsets.
+  metadata:
+    label: North Dakota Children with Disabilities coverage premium rate
+    unit: /1
+  values:
+    2026-01-01: 0.05

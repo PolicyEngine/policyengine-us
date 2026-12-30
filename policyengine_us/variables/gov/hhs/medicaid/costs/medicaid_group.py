@@ -40,6 +40,7 @@ class medicaid_group(Variable):
             (cat == cats.SSI_RECIPIENT)
             | (cat == cats.SENIOR_OR_DISABLED)
             | (cat == cats.MA_COMMONHEALTH_CHILD)
+            | (cat == cats.CHILD_DISABILITY_BUY_IN)
             | (cat == cats.MEDICALLY_NEEDY)
             | (cat == cats.WORKING_DISABLED_BUY_IN)
             | (cat == cats.HEALTHIER_MISSISSIPPI_WAIVER)

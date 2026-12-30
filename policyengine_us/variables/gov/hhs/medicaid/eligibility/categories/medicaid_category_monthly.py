@@ -38,7 +38,11 @@ class medicaid_category_monthly(Variable):
             ecf = annual == group.TN_ECF_CHOICES_WORKING_DISABLED
             if ecf.any():
                 ecf_gap = ecf & ~person("tn_ecf_choices_worker_eligible", period)
-        if not (worker | needy | ecf_gap).any():
+        child = annual == group.CHILD_DISABILITY_BUY_IN
+        child_gap = person.filled_array(False)
+        if child.any():
+            child_gap = child & ~person("medicaid_child_buy_in_eligible", period)
+        if not (worker | needy | ecf_gap | child_gap).any():
             return annual
         # The annual buy-in indicator means eligible in at least one month.
         # Set it aside only in months when the person cannot buy coverage.
@@ -48,7 +52,7 @@ class medicaid_category_monthly(Variable):
         covered = parameters(year).gov.hhs.medicaid.eligibility.categories.covered
         fallback = worker & ~active & ("is_medically_needy_for_medicaid" in covered)
         candidate = needy | fallback
-        gap = (worker & ~active) | needy | ecf_gap
+        gap = (worker & ~active) | needy | ecf_gap | child_gap
         if not gap.any():
             return annual
         months = (

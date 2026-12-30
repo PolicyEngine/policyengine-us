@@ -1,0 +1,28 @@
+- name: Case 1, Texas subtracts the single-person sibling allowance before combining incomes.
+  period: 2026
+  input:
+    people:
+      parent:
+        person_id: 1
+        age: 40
+        employment_income: 48_000
+      child:
+        parent_1_id: 1
+        age: 10
+        is_ssi_disabled: true
+      sibling:
+        parent_1_id: 1
+        age: 16
+        ssi_unearned_income: 49_200
+    households:
+      unit:
+        state_code: TX
+        members: [parent, child, sibling]
+  output:
+    people:
+      child:
+        # $4,000 + ($4,100 - $4,075) before $85 and half the remainder.
+        medicaid_child_buy_in_family_size: {2026-06: 3}
+        medicaid_child_buy_in_gross_income: {2026-06: 4_025}
+        medicaid_child_buy_in_income: {2026-06: 1_970}
+        medicaid_child_buy_in_premium: {2026-06: 115}
