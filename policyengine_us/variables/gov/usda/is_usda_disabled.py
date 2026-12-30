@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 class is_usda_disabled(Variable):
@@ -21,6 +22,10 @@ class is_usda_disabled(Variable):
         # positive over the period.
         received = [add(person, period, [program]) > 0 for program in programs]
         qualifies = np.logical_or.reduce(received)
+        # The state supplements are modeled from the first modeled year on.
+        if period.start.year < FIRST_MODELED_YEAR:
+            return qualifies
+
         blind_or_disabled = person("is_blind", period) | person(
             "is_ssi_disabled", period
         )

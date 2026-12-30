@@ -219,6 +219,28 @@
     ssi: 0
     is_usda_disabled: true
 
+- name: Before the first modeled year only the federal benefits count
+  period: 2010
+  input:
+    state_code: CA
+    age: 45
+    is_blind: true
+    ssi: 0
+    social_security_disability: 0
+  output:
+    is_usda_disabled: false
+
+- name: Federal disability benefits before the first modeled year
+  period: 2010
+  input:
+    state_code: CA
+    age: 45
+    is_blind: true
+    ssi: 0
+    social_security_disability: 9_000
+  output:
+    is_usda_disabled: true
+
 - name: A supplement based on age alone does not establish disability
   period: 2026
   absolute_error_margin: 0.01
