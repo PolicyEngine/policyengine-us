@@ -61,6 +61,12 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
     own_size = np.ones_like(parent)
     other_size = np.ones_like(parent)
     relatives = np.zeros_like(parent)
+    balances = (
+        cents(person("bank_account_assets", year))
+        + cents(person("stock_assets", year))
+        + cents(person("bond_assets", year))
+    )
+    child_savings = np.zeros(len(parent))
     # Count each child once even if both parents have custody. The other
     # unit's children are already in size, but their income is still missing.
     # W-2 Manual 3.2.7 and 3.2.8.1 exclude child earnings and support.
@@ -90,6 +96,7 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
         other_size += dependent & there
         size += dependent & ~here & ~there
         outside_income += where(dependent & ~here, child_income[child], 0)
+        child_savings += where(dependent & ~here & ~there, balances[child], 0)
 
     # Keep the unit fallback for unidentified relatives and unlinked children.
     other_known = other_size == unit_size[other]
@@ -104,14 +111,12 @@ def family_eligible(person, period, parameters, children, candidates, pairs):
     state = person.household("state_group_str", year)[parent]
     limit = np.rint(fpg(size, state, year, parameters) * p.income_limit.rate * 100)
     # Only the applicant's resources include the home's vehicle allowance.
-    accounts = (
-        cents(person("bank_account_assets", year)[other])
-        + cents(person("stock_assets", year)[other])
-        + cents(person("bond_assets", year)[other])
-    )
+    accounts = balances[other]
     cash = cents(person.spm_unit("spm_unit_cash_assets", year)[other])
     resources = cents(person.spm_unit("wi_works_countable_resources", year)[parent])
     resources += where(other_known, max_(cash, accounts), accounts)
+    equity = max_(person("wi_works_available_other_real_estate_equity", year), 0)
+    resources += child_savings + cents(equity[other])
     eligible = candidates.copy()
     over_limit = (income > limit) | (resources > np.rint(p.asset.limit * 100))
     eligible[parent[over_limit]] = False
