@@ -632,7 +632,7 @@
     mt_elderly_homeowner_or_renter_credit_gross_household_income: [34_200, 600, 34_399.99, 600, 34_400, 600, 33_999.99, 1_000]
     mt_elderly_homeowner_or_renter_credit: [1_150, 0, 1_150, 0, 460, 0, 1_150, 0]
 
-# In the next eight cases the second family enters one calculated amount. The
+# In the next nine cases the second family enters one calculated amount. The
 # first household comes before it, the last two come after it. The last two are
 # one cent below $35,000 and at $35,000. The entry sets the same amount to zero
 # for the other dependents, so their taxable benefits stay out. Every credit is

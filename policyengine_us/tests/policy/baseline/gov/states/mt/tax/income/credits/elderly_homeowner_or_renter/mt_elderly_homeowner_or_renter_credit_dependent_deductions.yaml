@@ -196,7 +196,7 @@
 # Adjusted Gross Income of each member of the household". A dependent's federal
 # AGI holds their taxable dependent care benefits (Form 1040 line 1e). The
 # credit counts them and the IRA deduction they support once the taxable amount
-# is settled. If anybody enters an amount that the model calculates, such as
+# is settled. If anybody enters one of 18 calculated amounts, such as
 # traditional_ira_contributions, both stay out for everybody. Where the law
 # gives another amount, the case names it.
 - name: A dependent's taxable care benefits and the IRA deduction that takes them out both stay out
