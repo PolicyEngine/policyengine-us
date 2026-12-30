@@ -85,11 +85,11 @@ def dependents_on_return(person, period):
     # inferred dependents only with identified filers, preserving direct answers.
     head = person("is_tax_unit_head", period)
     spouse = person("is_tax_unit_spouse", period)
-    # Somebody who files as head of household files without a spouse (26 USC
-    # 2(b)(1)), so a couple on such a return are not its filers.
+    # Two spouses are the filers of a joint return only (26 USC 6013(a)). With
+    # another status entered, the entries don't tell who files.
     status = tax_unit("filing_status", period)
     couple = tax_unit.any(pair & head & marriage.any(spouse)) & (
-        status != status.possible_values.HEAD_OF_HOUSEHOLD
+        status == status.possible_values.JOINT
     )
     supplied = tax_unit("tax_unit_roles_supplied", period)
     dependent = np.where(
