@@ -276,3 +276,65 @@
     mt_tanf_eligible_child: {2025-10: true, 2026-10: false}
     # School attendance excludes the eligible child's wages only in 2025.
     mt_tanf_gross_earned_income_person: {2025-10: 0, 2026-10: 800}
+
+- name: Case 16, full-time college is not training, but a month entered as training counts.
+  period: 2026
+  input:
+    people:
+      parent1: {person_id: 11, age: 41, alimony_income: 0}
+      student1: &college
+        <<: &trainee
+          age: 18
+          is_related_to_head_or_spouse: true
+          is_tax_unit_dependent: true
+          is_in_secondary_school: true
+          is_full_time_student: true
+          mt_tanf_school_attendance: ATTENDING
+        is_full_time_college_student: true
+        person_id: 12
+        parent_1_id: 11
+      parent2: {person_id: 21, age: 41, alimony_income: 0}
+      student2: {<<: *college, person_id: 22, parent_1_id: 21, mt_tanf_full_time_equivalent_training: {2026-01: false, 2026-02: false, 2026-03: false, 2026-04: false, 2026-05: false, 2026-06: false, 2026-07: false, 2026-08: false, 2026-09: false, 2026-10: false, 2026-11: false, 2026-12: false}}
+      parent3: {person_id: 31, age: 41, alimony_income: 0}
+      student3: {<<: *college, person_id: 32, parent_1_id: 31, mt_tanf_full_time_equivalent_training: {2026-10: true}}
+      parent4: {person_id: 41, age: 41, alimony_income: 12}
+      student4: {<<: *college, person_id: 42, parent_1_id: 41, parent_2_id: 43}
+      other4: {person_id: 43, age: 39}
+      parent5: {person_id: 51, age: 41, alimony_income: 900}
+      student5: {<<: *college, person_id: 52, parent_1_id: 51}
+      child5: {person_id: 53, parent_1_id: 51, age: 4, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true}
+      parent6: {person_id: 61, age: 41, alimony_income: 0}
+      student6: {<<: *college, person_id: 62, parent_1_id: 61, mt_tanf_full_time_equivalent_training: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}}
+      parent7: {person_id: 71, age: 41, alimony_income: 0}
+      student7: {<<: *trainee, person_id: 72, parent_1_id: 71}
+    tax_units:
+      t1: {members: [parent1, student1]}
+      t2: {members: [parent2, student2]}
+      t3: {members: [parent3, student3]}
+      t4: {members: [parent4, student4]}
+      t5: {members: [parent5, student5, child5]}
+      t6: {members: [parent6, student6]}
+      t7: {members: [parent7, student7]}
+      t4b: {members: [other4]}
+    spm_units:
+      s1: {members: [parent1, student1]}
+      s2: {members: [parent2, student2]}
+      s3: {members: [parent3, student3]}
+      s4: {members: [parent4, student4, other4]}
+      s5: {members: [parent5, student5, child5]}
+      s6: {members: [parent6, student6]}
+      s7: {members: [parent7, student7]}
+    households:
+      h1: {members: [parent1, student1], state_code: MT}
+      h2: {members: [parent2, student2], state_code: MT}
+      h3: {members: [parent3, student3], state_code: MT}
+      h4: {members: [parent4, student4, other4], state_code: MT}
+      h5: {members: [parent5, student5, child5], state_code: MT}
+      h6: {members: [parent6, student6], state_code: MT}
+      h7: {members: [parent7, student7], state_code: MT}
+  output:
+    # 1 and 2: no training, the second with false entered for every month.
+    # 3: October only, $575. 4: two parents on two returns, no training.
+    # 5: the child of 4 alone counts, 12 x ($575 - $900 / 12).
+    # 6: training in all twelve months, 12 x $575. 7: no college entry.
+    mt_tanf: [0, 0, 575, 0, 6_000, 6_900, 6_900]

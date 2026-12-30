@@ -17,7 +17,8 @@ class mt_tanf_full_time_equivalent_training(Variable):
         "school. False supplies no extra evidence. ATTENDING describes school "
         "only. With is_in_secondary_school true and is_in_k12_school false, "
         "an explicit true for is_full_time_student also establishes training "
-        "alongside part-time school. An inferred true does not. Training alone "
+        "alongside part-time school, unless is_full_time_college_student is "
+        "true. An inferred true does not. Training alone "
         "does not exclude wages because that requires school attendance."
         " In 2026 a qualifying parent and 18-year-old with $75 monthly "
         "countable income receive $6,000 for twelve eligible months."
@@ -77,7 +78,10 @@ class mt_tanf_eligible_child(Variable):
         in_k12 = person("is_in_k12_school", year)
         # Secondary enrollment can impute full-time study. In a supplied
         # array, only pupils explicitly marked true have a true value.
-        supplied = has_input_for_period(person.simulation, "is_full_time_student", year)
+        # Full-time college study is not training equivalent to high school.
+        supplied = has_input_for_period(
+            person.simulation, "is_full_time_student", year
+        ) & ~person("is_full_time_college_student", year)
         full_time_training = person("mt_tanf_full_time_equivalent_training", period) | (
             full_time_secondary
             & ~in_k12
