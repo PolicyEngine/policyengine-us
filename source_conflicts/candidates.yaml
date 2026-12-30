@@ -44559,8 +44559,8 @@ candidates:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/support_disregard.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12596
-  state: ruled
-  note: Use the dated Medicaid budgeting instructions. OTDA raised this amount effective October 2008 and expressly
+  state: open
+  note: The model uses the Medicaid budgeting instructions. OTDA raised this amount effective October 2008 and expressly
     kept one household disregard when the cash assistance rule changed again. The later DOH budgeting steps
     agree. The older regulatory amount remains a textual discrepancy.
 - id: us-ny:medicaid-family-part-time-care-maximum
@@ -44568,8 +44568,7 @@ candidates:
   years:
     from: 2023
     type: calendar
-  question: Do New York's maximum monthly work-related care deductions apply inclusively to workers employed
-    for only part of the month?
+  question: Which care limits apply to a payer working part time or for only part of the month?
   sources:
   - kind: regulation
     citation: 18 NYCRR 360-4.6(a)(3)(iv)
@@ -44580,23 +44579,27 @@ candidates:
   - kind: regulation
     citation: 45 CFR 233.20(a)(11)(i)(D), part-time and partial-month care expenses
     url: https://www.law.cornell.edu/cfr/text/45/233.20#a_11_i_D
+  - kind: guidance
+    citation: New York 91 ADM-8, section IV.A.2, part-time and partial-month maximums
+    url: https://otda.ny.gov/policy/directives/1991/ADM/91_ADM-08.pdf#page=7
   readings:
-    statute: Section 360-4.6(a)(3)(iv) uses less-than wording for workers who work part time or part of the
-      month, without a proration or alternate maximum.
-    other: The department directs districts to verify either full-time or part-time employment and use actual
-      costs up to the same maximum.
-  example: An employed parent paying $200 for a one-year-old's care in a month of part-time employment receives
-    the full $200 deduction under the manual.
+    statute: Section 360-4.6(a)(3)(iv) requires less than the full caps for part-time or partial-month
+      work. Directive 91 ADM-8 specifies $199.99 under age two and $174.99 otherwise.
+    other: The budgeting guide lists general maximums of $200 and $175 and asks districts to verify
+      both full-time and part-time work. Applying the general maximums to all schedules gives a higher deduction.
+  example: A part-time worker paying $200 for an infant may deduct $199.99 under the specific directive,
+    compared with $200 under the general schedule.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit.yaml
+    - policyengine_us/parameters/gov/states/ny/hhs/medicaid/medically_needy/income/care_limit_reduction.yaml
+    - policyengine_us/variables/gov/states/ny/hhs/medicaid/medically_needy/_family_budget.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12596
-  state: ruled
-  note: The federal AFDC rule allows the full caps unless the state establishes smaller limits. The New York
-    text gives no smaller amounts or proration. Use the DOH budget instructions for both schedules, including
-    exact costs at the maximum. The different wording in 18 NYCRR remains recorded.
+  state: open
+  note: Federal rules permit lower limits. The model uses the specific New York limits in 91 ADM-8,
+    which the later guide cites. The general caps apply when the payer's monthly schedule is unknown.
 - id: us-ar:medicaid-family-financial-rules
   program: medicaid
   years:
