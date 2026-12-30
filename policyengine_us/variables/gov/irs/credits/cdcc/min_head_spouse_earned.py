@@ -13,21 +13,24 @@ def _preserve_sparse_earnings(finalize):
     def finalize_earnings(builder, population):
         if population.entity.key == TaxUnit.key and population.simulation is not None:
             entries = {}
+            # Core records supplied rows before expanding the situation.
+            # Axis values themselves may already cover every cell.
+            stride = builder.entity_counts["tax_units"]
+            count = builder.get_count("tax_units")
             for name in ("head_earned", "spouse_earned", "min_head_spouse_earned"):
                 for year, (values, rows) in (
                     getattr(builder, "input_rows", {}).get(name, {}).items()
                 ):
                     if (
-                        len(rows) == len(values)
+                        len(rows) == stride
                         or builder.input_buffer.get(name, {}).get(year) is not values
                     ):
                         continue
-                    mask = np.zeros(len(values), dtype=bool)
+                    mask = np.zeros(stride, dtype=bool)
                     mask[list(rows)] = True
-                    repeats = builder.get_count("tax_units") // len(values)
                     entries[name, year] = (
-                        np.tile(mask, repeats),
-                        np.tile(values, repeats),
+                        np.tile(mask, count // stride),
+                        np.tile(values, count // len(values)),
                     )
             if entries:
                 population.simulation._cdcc_entries = entries

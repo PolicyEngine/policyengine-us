@@ -1,0 +1,65 @@
+- name: Head earnings at every point
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 50000}
+      child: {age: 4}
+    tax_units:
+      family: {members: [parent, child], tax_unit_childcare_expenses: 3000}
+    axes:
+      - - {name: head_earned, period: 2025, min: 1000, max: 3000, count: 3}
+  output:
+    # 20% of the smaller of 3000 and each point's earnings.
+    min_head_spouse_earned: [1000, 2000, 3000]
+    cdcc: [200, 400, 600]
+
+- name: Spouse earnings at every point
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 50000}
+      spouse: {age: 33, employment_income: 20000}
+      child: {age: 4}
+    tax_units:
+      family: {members: [parent, spouse, child], filing_status: JOINT, tax_unit_childcare_expenses: 3000}
+    axes:
+      - - {name: spouse_earned, period: 2025, min: 1000, max: 3000, count: 3}
+  output:
+    # Each spouse amount is below the head's 50000 and caps the 20% credit.
+    min_head_spouse_earned: [1000, 2000, 3000]
+    cdcc: [200, 400, 600]
+
+- name: Combined earnings at every point
+  period: 2025
+  input:
+    people:
+      parent: {age: 35, employment_income: 50000}
+      child: {age: 4}
+    tax_units:
+      family: {members: [parent, child], tax_unit_childcare_expenses: 3000}
+    axes:
+      - - {name: min_head_spouse_earned, period: 2025, min: 1000, max: 3000, count: 3}
+  output:
+    # 20% of each entered limit, all at or below expenses.
+    min_head_spouse_earned: [1000, 2000, 3000]
+    cdcc: [200, 400, 600]
+
+- name: Sparse combined amounts and parallel head earnings on a grid
+  period: 2025
+  input:
+    people:
+      a: {age: 35, employment_income: 50000}
+      b: {age: 35, employment_income: 40000}
+      c: {age: 35, employment_income: 30000}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+      third: {members: [c]}
+    axes:
+      - - {name: head_earned, period: 2025, index: 0, min: 0, max: 1000, count: 2}
+        - {name: min_head_spouse_earned, period: 2025, index: 1, min: 2000, max: 3000, count: 2}
+      - - {name: employment_income, period: 2025, index: 2, min: 30000, max: 31000, count: 2}
+  output:
+    # First uses the explicit head amount including zero, second its combined
+    # limit and third its wages in each row of the grid.
+    min_head_spouse_earned: [0, 2000, 30000, 1000, 3000, 30000, 0, 2000, 31000, 1000, 3000, 31000]
