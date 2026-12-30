@@ -7,8 +7,8 @@ class meets_medicare_disability_entitlement(Variable):
     label = "Meets the annual Medicare disability waiting period screen"
     definition_period = YEAR
     documentation = (
-        "Annual eligibility counts a completed waiting period. Monthly coverage "
-        "starts in the following month, or the first SSDI month with ALS."
+        "The reported SSDI duration has no as-of date, so the model applies "
+        "the annual disability eligibility result to the whole year."
     )
     reference = (
         "https://www.law.cornell.edu/uscode/text/42/426#b",

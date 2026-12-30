@@ -30,15 +30,12 @@ def covered_premium(person, period, parameters, excludes_qi=False):
         )
         eligible_for_coverage = (
             enrolled
-            & ~person("is_before_medicare_disability_entitlement", month)
             & person("msp_income_eligible", month)
             & asset_eligible
             & immigration_eligible
             & ~(qi_is_closed & in_qi_band)
         )
-        monthly_coverage = monthly_coverage + where(
-            eligible_for_coverage, monthly_standard_premium, 0
-        )
+        monthly_coverage += where(eligible_for_coverage, monthly_standard_premium, 0)
     return monthly_coverage
 
 

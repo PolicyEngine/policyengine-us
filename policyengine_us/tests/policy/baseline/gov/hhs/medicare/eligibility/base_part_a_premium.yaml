@@ -232,8 +232,13 @@
     social_security_disability: 18_000
     months_receiving_social_security_disability: 30
     medicare_quarters_of_coverage: 0
+    state_code: TX
+  absolute_error_margin: 0.01
   output:
     base_part_a_premium: 0
+    msp: {2026-01: 202.90, 2026-12: 202.90}
+    gross_medicare_part_b_premium: 2_434.80
+    msp_part_b_premium_coverage: 2_434.80
 
 - name: 2026 Part A premium is zero on the disability route with 35 quarters.
   period: 2026
