@@ -10002,12 +10002,12 @@ candidates:
     other: 23 Ill. Adm. Code 2060.235 says that a family is income eligible at or below the listed amounts. The list gives $9,077 for four and calls it 85% of SMI.
   example: An enrolled family of four with two wages of $99,923.84 and $9,000.16 has $108,924 a year, or $9,077 a month, in July 2026. It passes the income test under the Illinois list and is $5 a year, or 42 cents a month, above the exact federal ceiling. With $1,800 a month of infant care in Cook County, the list gives it $820 a month, or $4,920 in 2026, and the exact ceiling gives it nothing.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11598
-  state: unreviewed
+  state: ruled
 - id: us-ky:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -21996,16 +21996,16 @@ candidates:
     other: 'The Guidelines and the 2023-2024 application print 175% of the poverty guideline at every size: $81,602.50
       at size 8 in 2022-2023 and $88,480 in 2023-2024.'
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/maximum_fpg_household_size.yaml
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/fpg_rate.yaml
     - policyengine_us/variables/gov/states/oh/odjfs/liheap/eligibility/oh_liheap_income_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9975
-  state: unreviewed
-  note: PE-US keeps the printed limits for these seasons, and the comment records that from size 8 they exceed the
-    federal ceiling (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml, oh_liheap_income_limit.py).
+  state: ruled
+  note: 42 U.S.C. 8624(b)(2)(B) limits Ohio's printed amounts to the greater of 150% of poverty and 60% of
+    size-adjusted state median income in both seasons.
     The statute-first rule requires capping these seasons at the federal ceiling; verify the ceiling amounts for
     each season.
 - id: us-md:eitc-federal-claim
@@ -23680,6 +23680,7 @@ candidates:
     - policyengine_us/parameters/gov/states/or/delc/erdc/hours/payable_limit_rate.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11496
+    - https://github.com/PolicyEngine/policyengine-us/pull/13771
   state: unreviewed
   note: 'The rule applies the payable-hours limit to authorized hours. The travel allowance under OAR 414-175-0023(5)(c) is part of the upstream calculation of authorized hours. The 125 percent comes on top of it: the rule takes 125 percent of the authorized hours. Order DELC 11-2025 (page 7) has this text from January 2026, and the version in force from January 2024 has the same words. The DELC provider guide with the 2024 rates gives the 100 percent instruction.'
 - id: us-or:federal-tax-subtraction-niit
@@ -24115,6 +24116,42 @@ candidates:
   note: The model uses SSA's dated payments from January 2015. pa_ssp.yaml tests the December 2022 and January 2023
     rates and the January 2026 domiciliary rate (Case 3). The individual and couple parameter references link
     Handbook 387 Appendix A over HTTP.
+- id: us-pa:ssp-personal-care-home-couple-level
+  program: ssi-state-supplement
+  years:
+    from: 2015
+    type: calendar
+  question: Does a couple in a Pennsylvania personal care home keep the couple level after the month of the move,
+    or is each spouse an individual recipient from the next month?
+  sources:
+  - kind: regulation
+    citation: 55 Pa. Code §§299.36(a)(2)(iv) and 299.37
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.37.html
+  - kind: manual
+    citation: SSA POMS SI 01415.058 K.2.b, note
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2b
+  - kind: manual
+    citation: SSA POMS SI PHI01415.010, Appendix I, note 2
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415010PHI
+  readings:
+    statute: No statute supplied; §299.37 lists a couple level for residing in a personal care home and gives no
+      time limit. §299.36 compares the countable income of the eligible individual or couple.
+    other: POMS applies the couple level "only in the month they move into the PCBH" and regards the spouses "as
+      individual recipients in the month following the month of move".
+  example: Spouses with pensions of $1,700 and $1,100 a month in 2026 are both below the couple standard of $2,848.40.
+    As individuals only the second spouse is below $1,633.30.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_pa_ssp_payable_for_medicaid.py
+    - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_spouse_is_individual.py
+    - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_personal_care_separation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11645
+    - https://github.com/PolicyEngine/policyengine-us/pull/11414
+  state: unreviewed
+  note: SSA administers the personal care home supplement under 55 Pa. Code §299.1(c)(2), so the Medicaid test and the
+    amounts in pa_ssp and ssi follow POMS.
 - id: us-pa:ssp-supplement-for-personal-needs
   program: ssi-state-supplement
   years:
@@ -32074,8 +32111,10 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_to_nearest.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_down.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_pa_spouse_eligible_for_healthy_horizons.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11890
+    - https://github.com/PolicyEngine/policyengine-us/pull/13571
   state: ruled
   note: 'PE-US keeps these states false in rounds_monthly_limit_up.yaml and rounds_monthly_limit_to_nearest.yaml, so
     their limit is the share of the annual guideline to the cent. Ruled 2026-12-09: the exact cap is the default where a

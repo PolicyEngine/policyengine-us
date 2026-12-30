@@ -26,13 +26,16 @@ class hi_ccap_is_family_unit_member(Variable):
         "parents settles which children belong to each adult. "
         "If no parent information is entered for a single filer's child, "
         "another adult filing alone stays in the family as a possible second "
-        "parent. Everyone counts in homes without minors. To override the "
+        "parent. From September 2021 this presumption excludes adults who "
+        "name a caretaker in the unit as their parent. Everyone counts in "
+        "homes without minors. To override the "
         "result, enter a value for each person in the home. A lone false "
         "or all false leaves the calculated family in place. To exclude an "
         "aunt from activity and hours, mark the parent and child true and "
-        "the aunt false. From September 2021, if only one parent is marked "
-        "true and a child in care names two distinct parents in the unit, "
-        "both parents and the child count."
+        "the aunt false. From September 2021, with exactly one person listed, "
+        "if an unlisted minor in care names that person and another parent "
+        "in the unit, both parents and all minors in the unit naming either "
+        "parent count, even without care hours."
     )
     reference = (
         "https://humanservices.hawaii.gov/bessd/files/2021/09/CHAPTER-17-798.3-Child-Care-Payments.pdf#page=9",
@@ -70,8 +73,20 @@ def calculated_family(person, period, parameters):
     # Any other filer may be the second parent, unless the entries name
     # the parents or the home already has two caretakers.
     settled = spm_unit.any(linked) | (spm_unit.sum(caretaker & ~child) >= 2)
+    possible_parent = filer & ~settled
+    if period.start.year >= 2021:
+        possible_parent &= ~names_parent_in_unit(person, period, caretaker)
     # A home without a child has no family unit to narrow.
-    return child | caretaker | (filer & ~settled) | ~spm_unit.any(child)
+    return child | caretaker | possible_parent | ~spm_unit.any(child)
+
+
+def names_parent_in_unit(person, year, candidates):
+    """Whether either parent is among the candidates in this SPM unit."""
+    unit = person.spm_unit.reference_entity.members_entity_id
+    first, second = co_resident_parent_indices(person, year)
+    return ((first >= 0) & (unit[first] == unit) & candidates[first]) | (
+        (second >= 0) & (unit[second] == unit) & candidates[second]
+    )
 
 
 def family_entered(person, year):
@@ -114,4 +129,9 @@ def family_members(person, year, parameters):
         & (unit[second] == unit)
         & (member[first] | member[second])
     )
-    return family | omitted | (linked_child_count(person, year, omitted) > 0)
+    # Only the children triggering the correction establish parent pairs.
+    parents = linked_child_count(person, year, omitted) > 0
+    children = (person("age", year) < limit) & names_parent_in_unit(
+        person, year, parents
+    )
+    return family | parents | children
