@@ -49,6 +49,7 @@ def make_small_system(parameters):
         "co_resident_parent_1_index",
         "co_resident_parent_2_index",
         "ssi_co_resident_spouse_index",
+        "is_homeless",
         "age",
         "is_full_time_student",
         "is_full_time_college_student",
