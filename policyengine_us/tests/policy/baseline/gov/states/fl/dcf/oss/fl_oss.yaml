@@ -417,3 +417,30 @@
     ssi: 994
     fl_oss_eligible: true
     fl_oss: 184.4
+
+- name: Florida includes October 5 in the placement month and pays the full November amount.
+  period: 2017
+  absolute_error_margin: 0.001
+  input:
+    state_code: FL
+    fl_oss_eligible: {2017-10: true, 2017-11: true}
+    fl_oss_program_track: {2017-10: REDESIGN, 2017-11: REDESIGN}
+    fl_oss_countable_income: {2017-10: 755, 2017-11: 755}
+    fl_oss_partial_month_days: {2017-10: 27}
+  output:
+    # DCF 2640.0313, using a 2017 rate and income each $204 higher.
+    # $759.40 + $54 - $755 = $58.40. $1.88 per day x 27 = $50.76.
+    fl_oss: {2017-10: 50.76, 2017-11: 58.40}
+
+- name: Florida applies the Protected cap before prorating a leap-day admission.
+  period: 2024-02
+  absolute_error_margin: 0.001
+  input:
+    state_code: {2024: FL}
+    fl_oss_eligible: true
+    fl_oss_program_track: PROTECTED
+    fl_oss_countable_income: 900
+    fl_oss_partial_month_days: 1
+  output:
+    # $1,128 + $54 - $900 = $282. The $239 cap gives $239 / 29 = $8.24.
+    fl_oss: 8.24

@@ -167,7 +167,7 @@
         state_code: {2024: FL}
   output:
     fl_oss_couple_rate_applies: [true, true]
-    # Pre-July rate (Appendix A-12, January 2024 column): $156.80 / 2 = $78.40 each.
+    # Pre-July rate carried forward from the January 2023 Appendix A-12: $156.80 / 2 = $78.40 each.
     fl_oss_max_oss: [78.40, 78.40]
 
 - name: Case 7, Redesign couple max OSS Jul 2024.

@@ -848,8 +848,8 @@
     fl_oss: [0]
 
 # ──────────────────────────────────────────────────────────────
-# Protected track in effect Jan 2023 through Jun 2024 (pre-Jul-2024 rates)
-# 2024-06 Appendix A-12: provider rate $1,128(I), max OSS $239(I), PNA $54.
+# Protected track before the July 2024 allowance increase.
+# 65A-2.036(7) applies the $29 federal increase to the January 2023 rate.
 # ──────────────────────────────────────────────────────────────
 
 - name: Case 28, Protected individual Jan 2024, pre-Jul-2024 rates apply.
@@ -871,7 +871,7 @@
         members: [person1]
         state_code: FL
   output:
-    # Protected in effect from Jan 2023 (per 2024-06 Appendix A-12).
+    # The pre-July allowance is confirmed in ch. 2024-231, items 364 and 365.
     fl_oss_eligible: [true]
     # Provider rate = FBR 2024 $943 + $185 offset = $1,128.
     fl_oss_provider_rate: [1_128]

@@ -1,1 +1,1 @@
-Backdate Florida's Protected supplement and correct income and age rules.
+Backdate Florida's Protected supplement, correct income and age rules, and prorate admission-month payments.
