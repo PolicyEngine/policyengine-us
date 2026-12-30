@@ -1,0 +1,13 @@
+description: Florida allows this amount for each qualifying child in the community under the Optional State Supplementation program.
+values:
+  2017-01-01: 65
+
+metadata:
+  unit: currency-USD
+  period: month
+  label: Florida OSS dependent child allowance
+  reference:
+    - title: Florida DCF ESS Manual, section 2640.0131.02, Diversion of Income to OSS Dependents (2015)
+      href: https://web.archive.org/web/20151223225959id_/http://www.dcf.state.fl.us/programs/access/docs/esspolicymanual/2600.pdf#page=57
+    - title: Florida DCF ESS Manual, sections 2640.0131.02 and 2640.0131.05
+      href: https://ffic.myflfamilies.com/manual/2600.pdf#page=57

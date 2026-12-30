@@ -1,0 +1,82 @@
+# Florida DCF ESS Manual 2640.0131.01, .02 and .05.
+- name: Florida uses community income after disregards and tests eligibility before diversion.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      spouse_only: &resident
+        age: 70
+        fl_oss_community_care_type: ALF
+        fl_oss_program_track: REDESIGN
+        fl_oss_has_dependent_spouse: true
+        fl_oss_dependent_countable_income: 120
+        ssi_unearned_income: {2017: 9_300}
+      mixed:
+        <<: *resident
+        fl_oss_dependent_children: 1
+        fl_oss_dependent_countable_income: 180
+      sufficient:
+        <<: *resident
+        fl_oss_dependent_countable_income: 146
+      capped:
+        <<: *resident
+        fl_oss_dependent_countable_income: 0
+      over_limit:
+        <<: *resident
+        fl_oss_dependent_countable_income: 0
+        ssi_unearned_income: {2017: 9_768}
+    households:
+      a: {members: [spouse_only], state_code: FL}
+      b: {members: [mixed], state_code: FL}
+      c: {members: [sufficient], state_code: FL}
+      d: {members: [capped], state_code: FL}
+      e: {members: [over_limit], state_code: FL}
+  output:
+    fl_oss_countable_income: [775, 775, 775, 775, 814]
+    fl_oss_eligible: [true, true, true, true, false]
+    # $146 - $120 = $26. $146 + $65 - $180 = $31.
+    fl_oss_dependent_allocation: [26, 31, 0, 146, 0]
+    # Before allocation $759.40 + $54 - $775 = $38.40. Cap at $78.40.
+    fl_oss: [64.40, 69.40, 38.40, 78.40, 0]
+
+- name: Florida allocates for children before prorating a partial placement month.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: FL}
+    age: {2026: 70}
+    fl_oss_community_care_type: ALF
+    fl_oss_program_track: REDESIGN
+    ssi_unearned_income: {2026: 12_720}
+    fl_oss_dependent_children: 2
+    fl_oss_dependent_countable_income: 90
+    fl_oss_partial_month_days: 10
+  output:
+    fl_oss_dependent_allocation: 40
+    # $1,018.40 + $160 - ($1,060 - $40) = $158.40.
+    # Round $158.40 / 31 to $5.11 and multiply by 10.
+    fl_oss: 51.10
+
+- name: Florida preserves personal needs and uses the individual allocation only for individual budgets.
+  period: 2024-07
+  input:
+    people:
+      low_income:
+        fl_oss_eligible: true
+        fl_oss_countable_income: 180
+        fl_oss_dependent_children: 1
+      no_excess:
+        fl_oss_eligible: true
+        fl_oss_countable_income: 150
+        fl_oss_dependent_children: 1
+      joint_budget:
+        fl_oss_eligible: true
+        fl_oss_countable_income: 800
+        fl_oss_dependent_children: 1
+        fl_oss_couple_rate_applies: true
+    households:
+      a: {members: [low_income], state_code: {2024: FL}}
+      b: {members: [no_excess], state_code: {2024: FL}}
+      c: {members: [joint_budget], state_code: {2024: FL}}
+  output:
+    fl_oss_dependent_allocation: [20, 0, 0]
