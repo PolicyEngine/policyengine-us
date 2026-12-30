@@ -8,38 +8,54 @@ metadata:
   reference:
     - title: 2025 Utah TC-90CB Renter Refund Application
       href: https://files.tax.utah.gov/tax/forms/current/tc-90cb.pdf#page=4
-    - title: Utah Code Section 59-2a-205
+    - title: Utah Code Section 59-2a-205(1)(a)
       href: https://le.utah.gov/xcode/Title59/Chapter2A/C59-2a_2026010120250507.pdf#page=11
 brackets:
   - threshold:
+      2024-01-01: 0
       2025-01-01: 0
     amount:
+      2024-01-01: 0.095
       2025-01-01: 0.095
   - threshold:
+      2024-01-01: 13_885
       2025-01-01: 15_034
     amount:
+      2024-01-01: 0.085
       2025-01-01: 0.085
   - threshold:
+      2024-01-01: 18_516
       2025-01-01: 20_049
     amount:
+      2024-01-01: 0.07
       2025-01-01: 0.07
   - threshold:
+      2024-01-01: 23_142
       2025-01-01: 25_058
     amount:
+      2024-01-01: 0.055
       2025-01-01: 0.055
   - threshold:
+      2024-01-01: 27_771
       2025-01-01: 30_070
     amount:
+      2024-01-01: 0.04
       2025-01-01: 0.04
   - threshold:
+      2024-01-01: 32_402
       2025-01-01: 35_084
     amount:
+      2024-01-01: 0.03
       2025-01-01: 0.03
   - threshold:
+      2024-01-01: 36_755
       2025-01-01: 39_797
     amount:
+      2024-01-01: 0.025
       2025-01-01: 0.025
   - threshold:
+      2024-01-01: 40_841
       2025-01-01: 44_222
     amount:
+      2024-01-01: 0
       2025-01-01: 0

@@ -8,38 +8,56 @@ metadata:
   reference:
     - title: Utah State Tax Commission Homeowner's or Renter's Relief 2025 Household Income Schedule
       href: https://tax.utah.gov/relief/homeowner-renter-relief/
-    - title: Utah Code Section 59-2a-305
+    - title: Utah Code Section 59-2a-205(6)
+      href: https://le.utah.gov/xcode/Title59/Chapter2A/C59-2a_2026010120250507.pdf#page=12
+    - title: Utah Code Section 59-2a-305(1)(a)
       href: https://le.utah.gov/xcode/Title59/Chapter2A/C59-2a_2026010120250507.pdf#page=14
 brackets:
   - threshold:
+      2024-01-01: 0
       2025-01-01: 0
     amount:
+      2024-01-01: 1_259
       2025-01-01: 1_412
   - threshold:
+      2024-01-01: 13_885
       2025-01-01: 15_034
     amount:
+      2024-01-01: 1_105
       2025-01-01: 1_245
   - threshold:
+      2024-01-01: 18_516
       2025-01-01: 20_049
     amount:
+      2024-01-01: 954
       2025-01-01: 1_082
   - threshold:
+      2024-01-01: 23_142
       2025-01-01: 25_058
     amount:
+      2024-01-01: 726
       2025-01-01: 835
   - threshold:
+      2024-01-01: 27_771
       2025-01-01: 30_070
     amount:
+      2024-01-01: 577
       2025-01-01: 674
   - threshold:
+      2024-01-01: 32_402
       2025-01-01: 35_084
     amount:
+      2024-01-01: 351
       2025-01-01: 429
   - threshold:
+      2024-01-01: 36_755
       2025-01-01: 39_797
     amount:
+      2024-01-01: 197
       2025-01-01: 262
   - threshold:
+      2024-01-01: 40_841
       2025-01-01: 44_222
     amount:
+      2024-01-01: 0
       2025-01-01: 0
