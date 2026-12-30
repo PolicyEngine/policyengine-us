@@ -1,0 +1,336 @@
+# HAR 17-798.3-2 and Exhibit II. The mother and child pay 7% of $3,200.
+# 12 x ($600 - $224) = $4,512. A brother claiming his sister with the
+# same blank parent entries is indistinguishable from this household.
+- name: Mother names the idle grandmother filing alone
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      mother: &mother
+        age: 25
+        person_id: 11
+        parent_1_id: 12
+        tax_unit_role_input: HEAD
+        employment_income_before_lsr: 38_400
+        weekly_hours_worked_before_lsr: 40
+      grandmother: &grandmother
+        age: 52
+        person_id: 12
+        tax_unit_role_input: HEAD
+      child: &child
+        age: 4
+        person_id: 13
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+    tax_units: &returns
+      family: {members: [mother, child]}
+      separate: {members: [grandmother]}
+    spm_units:
+      unit: &unit
+        members: [mother, grandmother, child]
+        spm_unit_pre_subsidy_childcare_expenses: 7_200
+        takes_up_tanf_if_eligible: false
+    households:
+      household: &household
+        members: [mother, grandmother, child]
+        state_code: HI
+  output: &two
+    hi_child_care_subsidies: 4512
+    hi_ccap_family_size: 2
+
+# Either parent slot gives 12 x ($600 - 7% x $3,200) = $4,512.
+- name: Mother names the grandmother in the second slot
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, parent_1_id: 0, parent_2_id: 12}
+  output: *two
+
+# Exclude $2,000 monthly wages. 12 x ($600 - 7% x $3,200) = $4,512.
+- name: Grandmother works on her own return
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandmother: {<<: *grandmother, employment_income_before_lsr: 24_000,
+        weekly_hours_worked_before_lsr: 40}
+  output: *two
+
+# Two pay $224 instead of three paying $128. 12 x ($600 - $224) = $4,512.
+- name: Disabled grandmother has no income
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandmother: {<<: *grandmother, is_disabled: true, ssi: 0}
+  output: *two
+
+# Inclusive limit for two. 12 x ($600 - 9% x $4,749) = $2,071.08.
+- name: Mother at the two-person income limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income_before_lsr: 56_988}
+  output:
+    hi_child_care_subsidies: 2071.08
+
+# $56,988.01 exceeds 12 x $4,749, so the payment is zero.
+- name: Mother one cent over the two-person limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: &over {<<: *mother, employment_income_before_lsr: 56_988.01}
+  output:
+    hi_child_care_subsidies: 0
+    hi_ccap_family_size: 2
+
+# Only the mother's $56,988.01 counts, still over 12 x $4,749.
+- name: Mother over the limit with working grandmother
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: *over
+      grandmother: {<<: *grandmother, employment_income_before_lsr: 12_000,
+        weekly_hours_worked_before_lsr: 40}
+  output: {hi_child_care_subsidies: 0}
+
+# A 14-year gap does not restore the activity test. 12 x ($600 - $224).
+- name: Mother names her stepmother aged 39
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandmother: {<<: *grandmother, age: 39}
+  output: *two
+
+# At a 15-year gap the same two pay $224 monthly. 12 x $376 = $4,512.
+- name: Mother names her stepmother aged 40
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandmother: {<<: *grandmother, age: 40}
+  output: *two
+
+# Three people, $3,200 + $1,600. 12 x ($600 - 9% x $4,800) = $2,016.
+- name: Unnamed father remains a possible parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      father: {age: 27, person_id: 14, tax_unit_role_input: HEAD,
+        employment_income_before_lsr: 19_200, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      <<: *returns
+      paternal: {members: [father]}
+    spm_units:
+      unit: {<<: *unit, members: [mother, grandmother, child, father]}
+    households:
+      household: {<<: *household, members: [mother, grandmother, child, father]}
+  output:
+    hi_child_care_subsidies: 2016
+    hi_ccap_family_size: 3
+
+# Only the brother identifies their mother. The model pays 12 x $376,
+# although the idle parent's activity would make the lawful amount zero.
+- name: Brother claims sister with blank parent entries
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &siblings
+    people:
+      brother: *mother
+      parent: *grandmother
+      sister: *child
+    tax_units:
+      family: {members: [brother, sister]}
+      separate: {members: [parent]}
+    spm_units:
+      unit: {<<: *unit, members: [brother, parent, sister]}
+    households:
+      household: {<<: *household, members: [brother, parent, sister]}
+  output: *two
+
+# The sister identifies her idle parent, so no month qualifies.
+- name: Brother claims sister who names their mother
+  period: 2026
+  input:
+    <<: *siblings
+    people:
+      brother: *mother
+      parent: *grandmother
+      sister: {<<: *child, parent_1_id: 12}
+  output: {hi_child_care_subsidies: 0}
+
+# September through December only. 4 x ($600 - 7% x $3,200) = $1,504.
+- name: First four months under the new rule
+  period: 2021
+  absolute_error_margin: 0.01
+  input: *home
+  output: {hi_child_care_subsidies: 1504}
+
+# Before the rule the idle filer fails activity all twelve months.
+- name: Grandmother still tested in 2020
+  period: 2020
+  input: *home
+  output: {hi_child_care_subsidies: 0}
+
+# The idle filer could be a parent, so zero months qualify.
+- name: Nobody names a parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, parent_1_id: 0}
+  output: {hi_child_care_subsidies: 0}
+
+# A known mother and child pay 7% of $3,200. 12 x $376 = $4,512.
+- name: Child names the working mother
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      child: {<<: *child, parent_1_id: 11}
+  output: *two
+
+# Two reported children minus one grown child leaves one. Idle parent, $0.
+- name: Grandmother reports two children
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      grandmother: {<<: *grandmother, own_children_in_household: 2}
+  output: {hi_child_care_subsidies: 0}
+
+# The idle head claims the child, so no month passes activity.
+- name: Grandmother claims both mother and child
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [grandmother, mother, child]}
+  output: {hi_child_care_subsidies: 0}
+
+# Exclude the grown son. 12 x ($600 - 7% x $3,200) = $4,512.
+- name: Separate adult son names his working mother
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {<<: *mother, age: 36, parent_1_id: 0}
+      son: {<<: *grandmother, age: 22, parent_1_id: 11, is_disabled: true, ssi: 0}
+      child: *child
+    tax_units:
+      family: {members: [mother, child]}
+      separate: {members: [son]}
+    spm_units:
+      unit: {<<: *unit, members: [mother, son, child]}
+    households:
+      household: {<<: *household, members: [mother, son, child]}
+  output: *two
+
+# Explicitly listing mother and child gives 12 x ($600 - $224) = $4,512.
+- name: Family entered without parent links
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      mother: {<<: *mother, parent_1_id: 0, hi_ccap_is_family_unit_member: true}
+      grandmother: {<<: *grandmother, hi_ccap_is_family_unit_member: false}
+      child: {<<: *child, hi_ccap_is_family_unit_member: true}
+  output: *two
+
+# Linked and entered homes get 12 x $376 each. The unlinked idle filer
+# blocks all twelve payments only in the middle home.
+- name: Named grandmother before unlinked and entered families
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      m2: &m2 {<<: *mother, person_id: 21, parent_1_id: 0}
+      g2: &g2 {<<: *grandmother, person_id: 22}
+      c2: &c2 {<<: *child, person_id: 23}
+      m3: &m3 {<<: *m2, person_id: 31, hi_ccap_is_family_unit_member: true}
+      g3: &g3 {<<: *grandmother, person_id: 32, hi_ccap_is_family_unit_member: false}
+      c3: &c3 {<<: *child, person_id: 33, hi_ccap_is_family_unit_member: true}
+    tax_units:
+      <<: *returns
+      family2: {members: [m2, c2]}
+      separate2: {members: [g2]}
+      family3: {members: [m3, c3]}
+      separate3: {members: [g3]}
+    spm_units:
+      unit: *unit
+      unit2: &unit2 {<<: *unit, members: [m2, g2, c2]}
+      unit3: &unit3 {<<: *unit, members: [m3, g3, c3]}
+    households:
+      household: *household
+      home2: &home2 {<<: *household, members: [m2, g2, c2]}
+      home3: &home3 {<<: *household, members: [m3, g3, c3]}
+  output:
+    hi_child_care_subsidies: [4512, 0, 4512]
+    hi_ccap_family_size: [2, 3, 2]
+
+# Reverse the homes. Only the middle home fails activity, others get 12 x $376.
+- name: Named grandmother after entered and unlinked families
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      m3: *m3
+      g3: *g3
+      c3: *c3
+      m2: *m2
+      g2: *g2
+      c2: *c2
+      mother: *mother
+      grandmother: *grandmother
+      child: *child
+    tax_units:
+      family3: {members: [m3, c3]}
+      separate3: {members: [g3]}
+      family2: {members: [m2, c2]}
+      separate2: {members: [g2]}
+      family: {members: [mother, child]}
+      separate: {members: [grandmother]}
+    spm_units:
+      unit3: *unit3
+      unit2: *unit2
+      unit: *unit
+    households:
+      home3: *home3
+      home2: *home2
+      household: *household
+  output:
+    hi_child_care_subsidies: [4512, 0, 4512]
+    hi_ccap_family_size: [2, 3, 2]
