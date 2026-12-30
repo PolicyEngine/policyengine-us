@@ -1,0 +1,1 @@
+Rhode Island's child care aid no longer pays a home with a retired grandparent if the parent claims a partner without work whose count of own children can only mean the child in care ($0 instead of $9,600 a year with $32,000 of wages and $9,600 of care costs).

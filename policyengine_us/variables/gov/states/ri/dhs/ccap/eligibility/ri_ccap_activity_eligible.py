@@ -1,6 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
+    household_member_indices,
+    linked_child_count,
 )
 
 
@@ -64,6 +67,35 @@ def _may_be_active(person, period, hours_worked):
     return unsettled | (has_work & (hours_worked == 0))
 
 
+def _counts_child_in_care(person, year, child, named, filer):
+    """Claimed adults whose own child count has to include a child in care.
+
+    The count is higher than the children whose ids name the adult and the
+    other children at home who could be meant. A child whose two ids are
+    both entered isn't open to a third parent.
+    """
+    index = np.arange(person.count)
+    age = person("age", year)
+    first, second = co_resident_parent_indices(person, year)
+    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    others = np.zeros(person.count, dtype=int)
+    in_care = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        possible = (
+            (member >= 0)
+            & (member != index)
+            & open_slot[member]
+            & (age - age[member] >= PARENT_AGE_GAP)
+            & (first[member] != index)
+            & (second[member] != index)
+        )
+        others += possible & ~child[member]
+        in_care |= possible & child[member]
+    left = person("own_children_in_household", year) - linked_child_count(person, year)
+    adult = ~person("is_child", year) & ~named & ~filer
+    return adult & in_care & (left > others)
+
+
 class ri_ccap_activity_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -94,6 +126,12 @@ class ri_ccap_activity_eligible(Variable):
         # A grandparent isn't a parent. If one is left out, every parent whom
         # the children in care name is asked.
         released = grandparent & ~active
+        inactive_parent = (
+            _counts_child_in_care(person, year, child, named, filer)
+            & ~active
+            & ~_may_be_active(person, period, hours_worked)
+        )
+        released = released & ~spm_unit.project(spm_unit.any(inactive_parent))
         any_released = spm_unit.project(spm_unit.any(released))
         asked = (
             (filer & ~released)

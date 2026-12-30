@@ -1,0 +1,327 @@
+# Under 4.6.2(A)(1)(a) both parents need 20 hours. The only child
+# explains the partner's count, so none of the $9,600 / 12 bill is paid.
+- &base
+  name: Claimed partner counts the only child and has no activity
+  period: 2026-01
+  input: &home
+    people: &people
+      g: &grandparent
+        person_id: 1
+        age: 62
+        tax_unit_role_input: HEAD
+        weekly_hours_worked_before_lsr: 0
+        employment_income: 0
+      p: &parent
+        person_id: 2
+        parent_1_id: 1
+        age: 35
+        tax_unit_role_input: HEAD
+        weekly_hours_worked_before_lsr: 40
+        employment_income: 32_000
+      a: &partner
+        <<: &adult
+          person_id: 3
+          age: 30
+          tax_unit_role_input: DEPENDENT
+          weekly_hours_worked_before_lsr: 0
+        own_children_in_household: 1
+      c: &child
+        person_id: 4
+        parent_1_id: 2
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        is_in_k12_school: false
+        childcare_hours_per_week: 35
+        ri_ccap_provider_type: LICENSED_CENTER
+        ri_ccap_star_rating: STAR_3
+    marital_units: &singles
+      mg: {members: [g]}
+      mp: {members: [p]}
+      ma: {members: [a]}
+      mc: {members: [c]}
+    tax_units: &returns
+      tg: {members: [g]}
+      tp: {members: [p, a, c]}
+    spm_units:
+      family: &family
+        members: [g, p, a, c]
+        spm_unit_pre_subsidy_childcare_expenses: 9_600
+    households:
+      house: &house {members: [g, p, a, c], state_code: RI}
+  output: {ri_ccap_activity_eligible: false, ri_ccap: 0.0000}
+
+# Exactly 20 hours meets the weekly minimum.
+- <<: *base
+  name: Partner works 20 hours
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *partner, weekly_hours_worked_before_lsr: 20}}
+  output: &yes {ri_ccap_activity_eligible: true}
+
+# One hour short leaves the second parent inactive.
+- <<: *base
+  name: Partner works 19 hours
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *partner, weekly_hours_worked_before_lsr: 19}}
+  output: &no {ri_ccap_activity_eligible: false}
+
+# College attendance leaves a qualifying activity possible.
+- <<: *base
+  name: Partner studies full time
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *partner, is_full_time_college_student: true}}
+  output: *yes
+
+# The family reports meeting the activity test.
+- <<: *base
+  name: Family meets the CCDF activity test
+  input:
+    <<: *home
+    spm_units:
+      family: {<<: *family, meets_ccdf_activity_test: true}
+  output: *yes
+
+# With no count the claimed adult could be the parent's sibling.
+- <<: *base
+  name: No count entered
+  input:
+    <<: *home
+    people: {<<: *people, a: *adult}
+  output: *yes
+
+# Zero gives no evidence of a second parent either.
+- <<: *base
+  name: Explicit zero count
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *adult, own_children_in_household: 0}}
+  output: *yes
+
+# The teenager outside care can explain the sister's count.
+- <<: *base
+  name: Sister counts one child and a teenager has no parent IDs
+  input: &extended
+    <<: *home
+    people: &five
+      <<: *people
+      a: &sister {<<: *partner, age: 38}
+      t: &teen {person_id: 5, age: 14, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      <<: *singles
+      mt: {members: [t]}
+    tax_units:
+      <<: *returns
+      tp: {members: [p, a, c, t]}
+    spm_units:
+      family: {<<: *family, members: [g, p, a, c, t]}
+    households:
+      house: {<<: *house, members: [g, p, a, c, t]}
+  output: *yes
+
+# The named link accounts for the sister's entire count.
+- <<: *base
+  name: Teenager names the sister
+  input:
+    <<: *extended
+    people: {<<: *five, t: {<<: *teen, parent_1_id: 3}}
+  output: *yes
+
+# One teenager cannot account for two children.
+- <<: *base
+  name: Sister counts two children
+  input:
+    <<: *extended
+    people: {<<: *five, a: {<<: *sister, own_children_in_household: 2}}
+  output: *no
+
+# An unnamed child under 13 already keeps the grandparent in the test.
+- <<: *base
+  name: Sister has an eight-year-old without parent IDs
+  input:
+    <<: *extended
+    people: {<<: *five, t: {<<: *teen, age: 8}}
+  output: *no
+
+# Whichever child the partner counts is in care.
+- <<: *base
+  name: Two young siblings name only the working parent
+  input:
+    <<: *extended
+    people: {<<: *five, a: *partner, t: {<<: *teen, age: 8, parent_1_id: 2}}
+  output: *no
+
+# A second ID outside the home still fills the second parent slot.
+- <<: *base
+  name: Second parent lives elsewhere
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *child, parent_2_id: 99}}
+  output: *yes
+
+# The count only affects whether an inactive grandparent is released.
+- <<: *base
+  name: No grandparent at home
+  input:
+    people: {p: *parent, a: *partner, c: *child}
+    marital_units:
+      mp: {members: [p]}
+      ma: {members: [a]}
+      mc: {members: [c]}
+    tax_units:
+      tp: {members: [p, a, c]}
+    spm_units:
+      family: {<<: *family, members: [p, a, c]}
+    households:
+      house: {<<: *house, members: [p, a, c]}
+  output: *yes
+
+# A working grandparent passes without a release.
+- <<: *base
+  name: Grandparent works 20 hours
+  input:
+    <<: *home
+    people: {<<: *people, g: {<<: *grandparent, weekly_hours_worked_before_lsr: 20}}
+  output: *yes
+
+# Filers already have to meet the test.
+- <<: *base
+  name: Partner files separately
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *partner, tax_unit_role_input: HEAD}}
+    tax_units:
+      <<: *returns
+      tp: {members: [p, c]}
+      ta: {members: [a]}
+  output: *no
+
+# Two resident parent IDs already identify the inactive partner.
+- <<: *base
+  name: Child names both parents
+  input:
+    <<: *home
+    people: {<<: *people, c: {<<: *child, parent_2_id: 3}}
+  output: *no
+
+# July still tests all filers, including the retired grandparent.
+- <<: *base
+  name: Last month under the earlier filer test
+  period: 2024-07
+  input: &home_2024
+    <<: *home
+    households:
+      house: {<<: *house, state_code: {2024: RI}}
+    spm_units:
+      family: {<<: *family, spm_unit_pre_subsidy_childcare_expenses: {2024: 9_600}}
+    people:
+      g:
+        person_id: {2024: 1}
+        age: {2024: 62}
+        tax_unit_role_input: {2024: HEAD}
+        employment_income: {2024: 0}
+        weekly_hours_worked_before_lsr: {2024: 0}
+      p:
+        person_id: {2024: 2}
+        parent_1_id: {2024: 1}
+        age: {2024: 35}
+        tax_unit_role_input: {2024: HEAD}
+        employment_income: {2024: 32_000}
+        weekly_hours_worked_before_lsr: {2024: 40}
+      a:
+        person_id: {2024: 3}
+        age: {2024: 30}
+        tax_unit_role_input: {2024: DEPENDENT}
+        weekly_hours_worked_before_lsr: {2024: 0}
+        own_children_in_household: {2024: 1}
+      c:
+        <<: *child
+        person_id: {2024: 4}
+        parent_1_id: {2024: 2}
+        age: {2024: 4}
+        tax_unit_role_input: {2024: DEPENDENT}
+        is_in_k12_school: {2024: false}
+        childcare_hours_per_week: {2024: 35}
+  output: *no
+
+# From August the count keeps the inactive grandparent in the test.
+- <<: *base
+  name: First month under the parent test
+  period: 2024-08
+  input: *home_2024
+  output: *no
+
+# A working single parent satisfies the test alone.
+- <<: *base
+  name: Single parent alone
+  input:
+    people: {p: *parent, c: *child}
+    marital_units:
+      mp: {members: [p]}
+      mc: {members: [c]}
+    tax_units:
+      tp: {members: [p, c]}
+    spm_units:
+      family: {<<: *family, members: [p, c]}
+    households:
+      house: {<<: *house, members: [p, c]}
+  output: *yes
+
+# Reused IDs and counts in other homes must not affect the single parent.
+- <<: *base
+  name: Partner then sister then single parent
+  input: &mixed
+    people:
+      <<: *people
+      g2: *grandparent
+      p2: *parent
+      a2: *sister
+      c2: *child
+      t2: *teen
+      p3: *parent
+      c3: *child
+    marital_units:
+      <<: *singles
+      mg2: {members: [g2]}
+      mp2: {members: [p2]}
+      ma2: {members: [a2]}
+      mc2: {members: [c2]}
+      mt2: {members: [t2]}
+      mp3: {members: [p3]}
+      mc3: {members: [c3]}
+    tax_units:
+      <<: *returns
+      tg2: {members: [g2]}
+      tp2: {members: [p2, a2, c2, t2]}
+      tp3: {members: [p3, c3]}
+    spm_units:
+      first: *family
+      second: &second {<<: *family, members: [g2, p2, a2, c2, t2]}
+      third: &third {<<: *family, members: [p3, c3]}
+    households:
+      first: *house
+      second: &house2 {<<: *house, members: [g2, p2, a2, c2, t2]}
+      third: &house3 {<<: *house, members: [p3, c3]}
+  output: {ri_ccap_activity_eligible: [false, true, true]}
+
+# Reversing the homes must reverse only the order of their results.
+- <<: *base
+  name: Single parent then sister then partner
+  input:
+    <<: *mixed
+    people:
+      p3: *parent
+      c3: *child
+      g2: *grandparent
+      p2: *parent
+      a2: *sister
+      c2: *child
+      t2: *teen
+      g: *grandparent
+      p: *parent
+      a: *partner
+      c: *child
+    spm_units: {third: *third, second: *second, first: *family}
+    households: {third: *house3, second: *house2, first: *house}
+  output: {ri_ccap_activity_eligible: [true, true, false]}
