@@ -1,0 +1,218 @@
+# Florida Statutes 414.095(2)(a)4 and 414.0252(11). Rent of $8,400 / 12
+# puts each family in the highest shelter tier. Countable income is $0.
+- name: A friend cares for an unrelated child
+  period: 2026-04
+  input: &friends
+    people:
+      adult: &adult
+        age: {2015: 30, 2020: 30, 2026: 30}
+        pre_subsidy_rent: {2015: 8_400, 2020: 8_400, 2026: 8_400}
+      child: &friend
+        age: {2015: 8, 2020: 8, 2026: 8}
+        is_tax_unit_dependent: {2015: true, 2020: true, 2026: true}
+        is_full_time_student: {2015: false, 2020: false, 2026: false}
+        is_related_to_head_or_spouse: {2015: false, 2020: false, 2026: false}
+    marital_units: &single
+      a: {members: [adult]}
+      c: {members: [child]}
+    tax_units: &pair {unit: {members: [adult, child]}}
+    spm_units: *pair
+    households:
+      home: {members: [adult, child], state_code: {2015: FL, 2020: FL, 2026: FL}}
+  output:
+    fl_tca: 0  # No parent or relative caretaker, $0.
+
+- name: No relationship entry for the child
+  period: 2026-04
+  input:
+    <<: *friends
+    people:
+      adult: *adult
+      child: &child
+        age: {2026: 8}
+        is_tax_unit_dependent: {2026: true}
+        is_full_time_student: {2026: false}
+  output:
+    fl_tca: 241  # Default related, two people at $241 - $0.
+
+- name: An 18-year-old pupil cares for an unrelated child
+  period: 2026-04
+  input:
+    <<: *friends
+    people:
+      adult: &pupil
+        <<: *adult
+        age: {2026: 18}
+        is_full_time_student: {2026: true}
+        is_in_secondary_school: {2026: true}
+      child: *friend
+  output:
+    fl_tca: 0  # The pupil cannot be this child's relative caretaker, $0.
+
+- name: An 18-year-old pupil cares for a younger sibling
+  period: 2026-04
+  input:
+    <<: *friends
+    people: {adult: *pupil, child: *child}
+  output:
+    fl_tca: 241  # Adult sibling and child, $241 - $0.
+
+- name: Both children are unrelated to the adult
+  period: 2026-04
+  input: &three
+    people:
+      adult: *adult
+      child: *friend
+      other: {<<: *friend, age: {2026: 10}}
+    marital_units:
+      <<: *single
+      o: {members: [other]}
+    tax_units: &trio {unit: {members: [adult, child, other]}}
+    spm_units: *trio
+    households:
+      home: &home {members: [adult, child, other], state_code: {2026: FL}}
+  output:
+    fl_tca: 0  # Neither child lives with a relative, $0.
+
+- name: One related child qualifies the family
+  period: 2026-04
+  input:
+    <<: *three
+    people:
+      adult: *adult
+      child: *friend
+      other: {<<: *child, age: {2026: 5}}
+  output:
+    fl_tca: 303  # Still counts three ($303 - $0) instead of two ($241 - $0).
+
+- name: A second adult files separately and could be a relative
+  period: 2026-04
+  input:
+    <<: *three
+    people:
+      adult: *adult
+      child: *friend
+      other: &older {age: {2026: 60}}
+    tax_units:
+      <<: *pair
+      separate: {members: [other]}
+  output:
+    fl_tca: 303  # Possible caretaker outside the return, $303 - $0.
+
+- name: The child names the adult as a parent
+  period: 2026-04
+  input:
+    <<: *friends
+    people:
+      adult: {<<: *adult, person_id: {2026: 1}}
+      child: {<<: *friend, parent_1_id: {2026: 1}}
+  output:
+    fl_tca: 241  # Parent and child, $241 - $0.
+
+- name: The adult reports an own child
+  period: 2026-04
+  input:
+    <<: *friends
+    people:
+      adult: {<<: *adult, own_children_in_household: {2026: 1}}
+      child: *friend
+  output:
+    fl_tca: 241  # Child count contradicts the entry, $241 - $0.
+
+- name: A 17-year-old could be the baby's parent
+  period: 2026-04
+  input:
+    <<: *three
+    people:
+      adult: *adult
+      child: &teen {<<: *friend, age: {2026: 17}, is_female: {2026: true}}
+      other: &baby {<<: *friend, age: {2026: 1}}
+  output:
+    fl_tca: 303  # 17 - 1 >= 13, three people at $303 - $0.
+
+- name: A 14-year-old is exactly 13 years older than the baby
+  period: 2026-04
+  input:
+    <<: *three
+    people:
+      adult: *adult
+      child: {<<: *teen, age: {2026: 14}}
+      other: *baby
+  output:
+    fl_tca: 303  # 14 - 1 = 13, possible parent, $303 - $0.
+
+- name: A 13-year-old is only 12 years older than the baby
+  period: 2026-04
+  input:
+    <<: *three
+    people:
+      adult: *adult
+      child: {<<: *teen, age: {2026: 13}}
+      other: *baby
+  output:
+    fl_tca: 0  # 13 - 1 < 13, no possible parent or relative caretaker, $0.
+
+- name: An unrelated child in 2015
+  period: 2015-04
+  input: *friends
+  output:
+    fl_tca: 0  # Same residence requirement, no relative, $0.
+
+- name: An unrelated child in 2020
+  period: 2020-04
+  input: *friends
+  output:
+    fl_tca: 0  # Same residence requirement, no relative, $0.
+
+- name: Ninth month of pregnancy with an unrelated child
+  period: 2026-04
+  input:
+    <<: *friends
+    people:
+      adult: {<<: *adult, is_pregnant: {2026: true}, current_pregnancy_month: 9}
+      child: *friend
+  output:
+    fl_tca: 241  # Section 414.095(5) independently qualifies the unit, $241 - $0.
+
+- name: Separate homes with an unrelated child, a default entry and another adult
+  period: 2026-04
+  input: &batch
+    people:
+      a1: *adult
+      c1: *friend
+      a2: *adult
+      c2: *child
+      a7: *adult
+      c7: *friend
+      o7: *older
+    marital_units:
+      ma1: {members: [a1]}
+      mc1: {members: [c1]}
+      ma2: {members: [a2]}
+      mc2: {members: [c2]}
+      ma7: {members: [a7]}
+      mc7: {members: [c7]}
+      mo7: {members: [o7]}
+    tax_units:
+      t1: &one {members: [a1, c1]}
+      t2: &two {members: [a2, c2]}
+      t7: &seven {members: [a7, c7]}
+      separate: &separate {members: [o7]}
+    spm_units: {s1: *one, s2: *two, s7: &all {members: [a7, c7, o7]}}
+    households:
+      h1: &h1 {<<: *one, state_code: {2026: FL}}
+      h2: &h2 {<<: *two, state_code: {2026: FL}}
+      h7: &h7 {<<: *all, state_code: {2026: FL}}
+  output:
+    fl_tca: [0, 241, 303]  # No caretaker, two people, three people, each minus $0.
+
+- name: The same three homes in reverse order
+  period: 2026-04
+  input:
+    <<: *batch
+    people: {a7: *adult, c7: *friend, o7: *older, a2: *adult, c2: *child, a1: *adult, c1: *friend}
+    tax_units: {t7: *seven, separate: *separate, t2: *two, t1: *one}
+    spm_units: {s7: *all, s2: *two, s1: *one}
+    households: {h7: *h7, h2: *h2, h1: *h1}
+  output:
+    fl_tca: [303, 241, 0]  # Three people, two people, no caretaker, each minus $0.

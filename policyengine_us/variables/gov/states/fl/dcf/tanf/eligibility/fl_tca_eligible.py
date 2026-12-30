@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
+    YOUNGEST_PARENT_AGE,
     can_be_parent,
     is_child_in_own_unit,
     people_in_unit,
@@ -8,13 +9,56 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
+    household_member_indices,
 )
+
+
+def lives_with_no_relative(person, period, minor_child):
+    """Minor children whom the entries show living with nobody who is a relative.
+
+    is_related_to_head_or_spouse speaks of the filers of the child's own return.
+    So it settles the home only if nobody else there can be the child's relative
+    or parent. Everybody whom the entries leave open keeps the child eligible.
+    """
+    year = period.this_year
+    filer = person("is_tax_unit_head_or_spouse", year)
+    first, second = co_resident_parent_indices(person, period)
+    has_own_children = person("own_children_in_household", year) > 0
+    unrelated = (
+        minor_child
+        & ~filer
+        & ~person("is_related_to_head_or_spouse", year)
+        & (first < 0)
+        & (second < 0)
+        # A count of own children on the return contradicts the entry.
+        & ~person.tax_unit.any(filer & has_own_children)
+    )
+    if not unrelated.any():
+        return unrelated
+    age = person("age", year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    own = np.arange(person.count)
+    beside_filer = np.zeros(person.count, dtype=bool)
+    possible_relative = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        other = (member >= 0) & (member != own)
+        on_return = other & filer[member] & (tax_unit[member] == tax_unit)
+        grown = (age[member] >= 18) | (age[member] - age >= YOUNGEST_PARENT_AGE)
+        beside_filer |= on_return
+        possible_relative |= other & grown & ~on_return
+    return unrelated & beside_filer & ~possible_relative
 
 
 class fl_tca_eligible(Variable):
     value_type = bool
     entity = SPMUnit
     label = "Florida TCA eligible"
+    documentation = """
+    A child with is_related_to_head_or_spouse set to false does not qualify
+    if nobody else at home could be a parent or relative caretaker. For Florida
+    cash assistance, leave this value true for a first cousin, niece, nephew
+    or stepsibling.
+    """
     definition_period = MONTH
     reference = (
         "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0400-0499/0414/Sections/0414.095.html",
@@ -35,6 +79,7 @@ class fl_tca_eligible(Variable):
         members = spm_unit.members
         in_unit = members("fl_tca_is_in_filing_unit", period)
         minor_child = members("fl_tca_minor_child", period)
+        unrelated = lives_with_no_relative(members, period, minor_child)
         # Two minor children alone need a named or possible parent among them.
         unit = spm_unit.members_entity_id
         named = np.zeros(members.count, dtype=bool)
@@ -50,7 +95,9 @@ class fl_tca_eligible(Variable):
             period
         ).gov.hhs.tanf.cash.eligibility.age_limit.non_student
         of_age = members("age_in_month", period) >= adult_age
-        adult_relative = of_age & members.spm_unit.any(minor_child & ~of_age)
+        adult_relative = of_age & members.spm_unit.any(
+            minor_child & ~of_age & ~unrelated
+        )
         caretaker = (
             ~minor_child
             | named
@@ -65,9 +112,9 @@ class fl_tca_eligible(Variable):
         # Section 414.0252(8): a minor child isn't married. The model never pairs
         # anybody under 18 because of their age, so an entry shows such a marriage.
         married = (members.marital_unit.nb_persons() == 2) & ~split
-        has_child = (shares_home & spm_unit.any(minor_child & ~married)) | spm_unit.any(
-            is_child_in_own_unit(members, period, parameters)
-        )
+        has_child = (
+            shares_home & spm_unit.any(minor_child & ~married & ~unrelated)
+        ) | spm_unit.any(is_child_in_own_unit(members, period, parameters) & ~unrelated)
         pregnant = spm_unit.any(members("fl_tca_pregnancy_eligible", period) & in_unit)
         demographic_eligible = (has_child & spm_unit.any(in_unit)) | pregnant
 
