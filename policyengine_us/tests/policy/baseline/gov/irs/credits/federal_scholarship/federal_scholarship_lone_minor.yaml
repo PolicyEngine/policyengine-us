@@ -1,0 +1,288 @@
+# IRC 25F and proposed 1.25F-2(c)-(f). In 2027 the single standard
+# deduction is $16,600. The first $12,800 is taxed at 10%, then 12%.
+- name: A lone minor uses the gift against their own tax.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 30_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    # 1,280 + 600 * 12% = 1,352.
+    income_tax_before_credits: 0
+    dependent_income_tax_before_credits: 1_352
+    federal_scholarship_tax_credit_credit_limit: 1_352
+    federal_scholarship_tax_credit: 1_000
+    federal_scholarship_tax_credit_carryforward_remaining_0: 0
+    federal_scholarship_charitable_cash_donations: 0
+    dependent_income_tax: 352
+    spm_unit_federal_tax: 352
+
+- name: Only the gift above the donor cap remains available for deduction.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 48_000
+    charitable_cash_donations: 2_600
+    federal_scholarship_qualified_contributions: 2_600
+  output:
+    # 1,280 + 18,600 * 12% = 3,512.
+    dependent_income_tax_before_credits: 3_512
+    federal_scholarship_tax_credit: 1_700
+    federal_scholarship_tax_credit_carryforward_remaining_0: 0
+    dependent_income_tax: 1_812
+    federal_scholarship_charitable_cash_donations: 900
+
+- name: A minor with $340 of tax carries the remaining $660.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 20_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    dependent_income_tax_before_credits: 340
+    federal_scholarship_tax_credit: 340
+    federal_scholarship_tax_credit_carryforward_remaining_0: 660
+    dependent_income_tax: 0
+
+- name: Wages equal to the standard deduction leave no liability.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 16_600
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    dependent_income_tax_before_credits: 0
+    federal_scholarship_tax_credit: 0
+    federal_scholarship_tax_credit_carryforward_remaining_0: 1_000
+    dependent_income_tax: 0
+
+- name: Ten dollars of taxable wages allow one dollar of credit.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 16_610
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    dependent_income_tax_before_credits: 1
+    federal_scholarship_tax_credit: 1
+    federal_scholarship_tax_credit_carryforward_remaining_0: 999
+    dependent_income_tax: 0
+
+- name: Gifts one cent below, at and one cent above the tax and donor limits.
+  period: 2027
+  input:
+    people:
+      below_tax:
+        age: 17
+        employment_income: 26_600
+        charitable_cash_donations: 999.99
+        federal_scholarship_qualified_contributions: 999.99
+      at_tax:
+        age: 17
+        employment_income: 26_600
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+      above_tax:
+        age: 17
+        employment_income: 26_600
+        charitable_cash_donations: 1_000.01
+        federal_scholarship_qualified_contributions: 1_000.01
+      below_cap:
+        age: 17
+        employment_income: 48_000
+        charitable_cash_donations: 1_699.99
+        federal_scholarship_qualified_contributions: 1_699.99
+      at_cap:
+        age: 17
+        employment_income: 48_000
+        charitable_cash_donations: 1_700
+        federal_scholarship_qualified_contributions: 1_700
+      above_cap:
+        age: 17
+        employment_income: 48_000
+        charitable_cash_donations: 1_700.01
+        federal_scholarship_qualified_contributions: 1_700.01
+    tax_units:
+      t1: {members: [below_tax]}
+      t2: {members: [at_tax]}
+      t3: {members: [above_tax]}
+      t4: {members: [below_cap]}
+      t5: {members: [at_cap]}
+      t6: {members: [above_cap]}
+    households:
+      h1: {members: [below_tax], state_code: TX}
+      h2: {members: [at_tax], state_code: TX}
+      h3: {members: [above_tax], state_code: TX}
+      h4: {members: [below_cap], state_code: TX}
+      h5: {members: [at_cap], state_code: TX}
+      h6: {members: [above_cap], state_code: TX}
+  output:
+    federal_scholarship_tax_credit_credit_limit: [1_000, 1_000, 1_000, 3_512, 3_512, 3_512]
+    federal_scholarship_tax_credit: [999.99, 1_000, 1_000, 1_699.99, 1_700, 1_700]
+    federal_scholarship_tax_credit_carryforward_remaining_0: [0, 0, 0.01, 0, 0, 0]
+
+- name: A minor without wages carries the full credit.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 0
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    federal_scholarship_tax_credit: 0
+    federal_scholarship_tax_credit_carryforward_remaining_0: 1_000
+
+- name: A minor explicitly entered as a nondependent uses the return tax.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    is_tax_unit_dependent: false
+    employment_income: 30_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    federal_scholarship_tax_credit: 1_000
+    income_tax: 352
+    dependent_income_tax: 0
+
+- name: A minor entered as head uses the return tax.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    tax_unit_role_input: HEAD
+    employment_income: 30_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    federal_scholarship_tax_credit: 1_000
+    income_tax: 352
+    dependent_income_tax: 0
+
+- name: An adult aged 18 uses the return tax.
+  period: 2027
+  input:
+    age: 18
+    state_code: TX
+    employment_income: 30_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    federal_scholarship_tax_credit: 1_000
+    income_tax: 352
+    dependent_income_tax: 0
+
+- name: A child's gift cannot offset tax on a parent's return.
+  period: 2027
+  input:
+    people:
+      parent:
+        age: 40
+        employment_income: 60_000
+      child:
+        age: 17
+        employment_income: 30_000
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: TX}
+  output:
+    federal_scholarship_tax_credit_person: [0, 0]
+    federal_scholarship_tax_credit: 0
+    dependent_income_tax: [0, 1_352]
+
+- name: A state credit that covers the gift leaves no federal credit.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 30_000
+    charitable_cash_donations: 400
+    federal_scholarship_qualified_contributions: 400
+    federal_scholarship_state_tax_credit: 400
+  output:
+    federal_scholarship_tax_credit: 0
+    federal_scholarship_tax_credit_carryforward_remaining_0: 0
+    dependent_income_tax: 1_352
+
+- name: The same gift without a state credit earns $400.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 30_000
+    charitable_cash_donations: 400
+    federal_scholarship_qualified_contributions: 400
+  output:
+    federal_scholarship_tax_credit: 400
+    dependent_income_tax: 952
+
+- name: The scholarship credit does not apply in 2026.
+  period: 2026
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 30_000
+    charitable_cash_donations: 1_000
+    federal_scholarship_qualified_contributions: 1_000
+  output:
+    # 1,240 + (30,000 - 16,100 - 12,400) * 12% = 1,420.
+    federal_scholarship_tax_credit: 0
+    federal_scholarship_tax_credit_carryforward_remaining_0: 0
+    dependent_income_tax: 1_420
+
+- name: A lone minor and a child on a parent's return keep separate liabilities.
+  period: 2027
+  input:
+    people:
+      lone:
+        age: 17
+        employment_income: 30_000
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+      parent:
+        age: 40
+        employment_income: 60_000
+      child:
+        age: 17
+        employment_income: 30_000
+        charitable_cash_donations: 1_000
+        federal_scholarship_qualified_contributions: 1_000
+    tax_units:
+      single: {members: [lone]}
+      family: {members: [parent, child]}
+    households:
+      single_home: {members: [lone], state_code: TX}
+      family_home: {members: [parent, child], state_code: TX}
+  output:
+    federal_scholarship_tax_credit: [1_000, 0]
+    dependent_income_tax: [352, 0, 1_352]
+
+- name: Only credit above the return's $200 reduces the minor's own tax.
+  period: 2027
+  input:
+    age: 17
+    state_code: TX
+    employment_income: 30_000
+    charitable_cash_donations: 1_700
+    federal_scholarship_qualified_contributions: 1_700
+    income_tax_before_credits: 200
+  output:
+    # 200 + 1,352 = 1,552 available. 1,352 - (1,552 - 200) = 0.
+    federal_scholarship_tax_credit_credit_limit: 1_552
+    federal_scholarship_tax_credit: 1_552
+    federal_scholarship_tax_credit_carryforward_remaining_0: 148
+    dependent_income_tax: 0
