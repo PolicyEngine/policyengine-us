@@ -1445,3 +1445,102 @@
   output:
     head_of_household_eligible: true
     filing_status: HEAD_OF_HOUSEHOLD
+
+- name: A dependent adult daughter meets IRC 7703(b) while her child qualifies the grandmother under IRC 2(b)
+  period: 2026
+  input: &three_generations
+    people: &generations
+      grandmother: {person_id: 1, age: 50, is_separated: true, employment_income: 30_000}
+      parent: &daughter {person_id: 2, parent_1_id: 1, age: 22}
+      grandchild: {person_id: 3, parent_1_id: 2, age: 2}
+    marital_units: &individuals
+      grandmother: {members: [grandmother]}
+      parent: {members: [parent]}
+      grandchild: {members: [grandchild]}
+    tax_units:
+      grandmother: {members: [grandmother, parent, grandchild]}
+    households:
+      home: {members: [grandmother, parent, grandchild], state_code: WI}
+  output: &head_result
+    head_of_household_eligible: true
+    filing_status: HEAD_OF_HOUSEHOLD
+    # (30,000 - 24,150) x 10%
+    income_tax_before_credits: 585
+
+- name: A grandchild alone on the grandmother's return cannot meet IRC 7703(b)
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      parent: {<<: *daughter, employment_income: 30_000}
+    tax_units:
+      grandmother: {members: [grandmother, grandchild]}
+      parent: {members: [parent]}
+  output:
+    filing_status: [SEPARATE, SINGLE]
+    tax_units:
+      grandmother:
+        head_of_household_eligible: false
+        # 12,400 x 10% + (30,000 - 16,100 - 12,400) x 12%
+        income_tax_before_credits: 1_420
+
+- name: A decree lets a sibling qualify the filer under IRC 7703(a)(2) and 2(b)
+  period: 2026
+  input: &decree_home
+    people: &decree_people
+      filer: &decree_filer {person_id: 4, parent_1_id: 98, age: 35, is_separated: true, is_separated_under_decree: true, employment_income: 30_000}
+      sibling: {person_id: 5, parent_1_id: 98, age: 8}
+    marital_units: &decree_units
+      filer: {members: [filer]}
+      sibling: {members: [sibling]}
+    tax_units:
+      filer: {members: [filer, sibling]}
+    households:
+      home: {members: [filer, sibling], state_code: WI}
+  output: *head_result
+
+- name: A shared parent alone does not meet IRC 7703(b) without a decree
+  period: 2026
+  input:
+    <<: *decree_home
+    people:
+      <<: *decree_people
+      filer: {<<: *decree_filer, is_separated_under_decree: false}
+  output:
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+    income_tax_before_credits: 1_420
+
+- name: A dependent daughter and a decree each affect only their own household
+  period: 2026
+  input:
+    people:
+      <<: [*generations, *decree_people]
+      other: {person_id: 6, parent_1_id: 97, age: 35, is_separated: true, employment_income: 30_000}
+      brother: {person_id: 7, parent_1_id: 97, age: 8}
+    marital_units:
+      <<: [*individuals, *decree_units]
+      other: {members: [other]}
+      brother: {members: [brother]}
+    tax_units:
+      grandmother: {members: [grandmother, parent, grandchild]}
+      filer: {members: [filer, sibling]}
+      other: {members: [other, brother]}
+    households:
+      grandmother: {members: [grandmother, parent, grandchild], state_code: WI}
+      filer: {members: [filer, sibling], state_code: WI}
+      other: {members: [other, brother], state_code: WI}
+  output:
+    head_of_household_eligible: [true, true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, HEAD_OF_HOUSEHOLD, SEPARATE]
+    income_tax_before_credits: [585, 585, 1_420]
+
+- name: A permanently and totally disabled adult son meets IRC 7703(b) with his child on the return
+  period: 2026
+  input:
+    <<: *three_generations
+    people:
+      <<: *generations
+      parent: {person_id: 2, parent_1_id: 1, age: 30, is_permanently_and_totally_disabled: true}
+  output: *head_result

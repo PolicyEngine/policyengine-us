@@ -72,11 +72,25 @@ class head_of_household_eligible(Variable):
             & person("is_qualifying_child_dependent", period)
             & lived_with_filer
         )
-        # IRC 152(c)(2) includes siblings, but 7703(b) requires a child
-        # under 152(f)(1). Unknown links leave the existing inference intact.
         if is_separated.any():
-            _, other_relative = relationship_to_head(person, period)
-            resident_child &= ~other_relative
+            # A dependent child of any age can satisfy IRC 7703(b)(1)
+            # while another relative qualifies the filer under IRC 2(b).
+            own_child, other_relative = relationship_to_head(person, period)
+            has_dependent_child = tax_unit.any(
+                own_child
+                & lived_with_filer
+                & (
+                    is_qualifying_child
+                    | person("is_qualifying_relative_dependent", period)
+                )
+            )
+            # IRC 7703(a)(2) treats a filer under a decree as unmarried.
+            under_decree = tax_unit.any(
+                is_head_or_spouse & person("is_separated_under_decree", period)
+            )
+            resident_child &= ~other_relative | tax_unit.project(
+                has_dependent_child | under_decree
+            )
         treated_unmarried_qualifies = tax_unit.sum(resident_child) > 0
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         surviving_spouse = tax_unit("surviving_spouse_eligible", period)
