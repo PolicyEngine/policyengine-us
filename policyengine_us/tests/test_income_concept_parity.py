@@ -572,6 +572,9 @@ RULED_READS = {
     "in_ssp_sapn": {"ssi"},
     "ks_tanf": {"child_support_received", "ssi"},
     "la_oss": {"ssi"},
+    # The shared SSI spouse helper reads VA benefits only to decide whether
+    # to exclude the spouse's income for need-based aid.
+    "ma_state_supplement": {"veterans_benefits"},
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
