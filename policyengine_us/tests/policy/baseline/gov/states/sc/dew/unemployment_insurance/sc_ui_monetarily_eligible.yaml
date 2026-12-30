@@ -64,3 +64,84 @@
     sc_ui_base_period_wages: 6_000
   output:
     sc_ui_monetarily_eligible: true
+
+# Both dollar minimums met. 1.5 * $2,970.02 = $4,455.03, so $4,455.02 is one cent short.
+# Dollars stored in single precision refused the first claimant.
+- name: Base period wages with cents exactly at 1.5 times high quarter wages and one cent less
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [2_970.02, 2_970.02]
+    sc_ui_base_period_wages: [4_455.03, 4_455.02]
+  output:
+    sc_ui_monetarily_eligible: [true, false]
+
+# Wages carried to a later year can hold a fraction of a cent. They count as their
+# nearest cent: $4,454.996 as $4,455.00 and $4,454.994 as $4,454.99; $1,091.996 as
+# $1,092.00 and $1,091.994 as $1,091.99. The last two are synthetic inputs, as above.
+- name: Wages with a fraction of a cent at the two dollar minimums
+  period: 2026
+  input:
+    state_code: [SC, SC, SC, SC]
+    sc_ui_high_quarter_wages: [2_000, 2_000, 1_091.996, 1_091.994]
+    sc_ui_base_period_wages: [4_454.996, 4_454.994, 4_455, 4_455]
+  output:
+    sc_ui_monetarily_eligible: [true, false, true, false]
+
+# 1.5 * $43,690.70 = $65,536.05. In single precision, 100 times that is 6,553,604.
+- name: Base period wages that single precision turns into a cent less, exactly at 1.5 times
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [43_690.70, 43_690.70]
+    sc_ui_base_period_wages: [65_536.05, 65_536.04]
+  output:
+    sc_ui_monetarily_eligible: [true, false]
+
+# 1.5 * $65,537.23 = $98,305.845: $98,305.84 is half a cent short, though not if the line
+# is rounded to a cent, and $98,305.85 reaches it. 1.5 * $83,886.33 = $125,829.495, so
+# $125,829.49 is short too. The ratio of the two is exactly 1.5 in single precision.
+- name: Base period wages half a cent either side of 1.5 times high quarter wages
+  period: 2026
+  input:
+    state_code: [SC, SC, SC]
+    sc_ui_high_quarter_wages: [65_537.23, 65_537.23, 83_886.33]
+    sc_ui_base_period_wages: [98_305.84, 98_305.85, 125_829.49]
+  output:
+    sc_ui_monetarily_eligible: [false, true, false]
+
+# 1.5 * $2,971.82 = $4,457.73 and 1.5 * $65,537.34 = $98,306.01, both exact. In whole-cent
+# dollars, even in double precision, the first product comes out a hair above the wages.
+# In single precision, 100 times $65,537.34 ends in exactly half a cent, which must not
+# go up.
+- name: Base period wages with cents exactly at 1.5 times a low and a high quarter's wages
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [2_971.82, 65_537.34]
+    sc_ui_base_period_wages: [4_457.73, 98_306.01]
+  output:
+    sc_ui_monetarily_eligible: [true, true]
+
+# $5,059.23 and $7,588.84 of 2026 wages grow to about these amounts. They count as $5,216.93
+# and $7,825.40, and 1.5 * $5,216.93 = $7,825.395. Rounding to a tenth of a cent first would
+# read the high quarter as $5,216.94.
+- name: 2026 wages carried to 2027 that just reach 1.5 times high quarter wages
+  period: 2027
+  input:
+    state_code: SC
+    sc_ui_high_quarter_wages: 5_216.9346
+    sc_ui_base_period_wages: 7_825.3965
+  output:
+    sc_ui_monetarily_eligible: true
+
+# 1.5 * $67,372.13 = $101,058.195, below the first wages. 1.5 * $43,889.90 = $65,834.85, a
+# cent above the second.
+- name: Base period wages above $65,536 with cents, just above and below 1.5 times
+  period: 2026
+  input:
+    state_code: [SC, SC]
+    sc_ui_high_quarter_wages: [67_372.13, 43_889.90]
+    sc_ui_base_period_wages: [101_058.20, 65_834.84]
+  output:
+    sc_ui_monetarily_eligible: [true, false]

@@ -309,3 +309,110 @@
     excess_advance_ptc_repayment: 300
   output:
     household_net_income: 30_000 + 1_000 + 300 - 2_300
+
+# One Lifeline award per SPM unit. ACP covers the remaining $289,
+# below its annual limit of 12 * $30.
+- name: Two people in Wyoming share one Lifeline discount and ACP covers the balance.
+  period: 2023
+  absolute_error_margin: 0.01
+  input: &wy_lifeline
+    people:
+      adult: &lifeline_adult
+        age: 35
+        social_security: 0
+        ssi: 0
+        wic: 0
+        total_unemployment_compensation: 0
+        child_support_received: 0
+        workers_compensation: 0
+        educational_assistance: 0
+        financial_assistance: 0
+        survivor_benefits: 0
+        ak_energy_relief: 0
+        trump_dividend: 0
+        commodity_supplemental_food_program: 0
+      spouse:
+        <<: *lifeline_adult
+        age: 36
+    tax_units:
+      unit:
+        members: [adult, spouse]
+        high_efficiency_electric_home_rebate: 0
+        residential_efficiency_electrification_rebate: 0
+        basic_income: 0
+    spm_units:
+      unit: &lifeline_unit
+        members: [adult, spouse]
+        broadband_cost: 400
+        phone_cost: 0
+        is_lifeline_eligible: true
+        is_acp_eligible: true
+        ebb: 0
+        snap: 0
+        free_school_meals: 0
+        reduced_price_school_meals: 0
+        tanf: 0
+        housing_assistance: 0
+    households:
+      home: &lifeline_home
+        members: [adult, spouse]
+        state_code: WY
+        is_on_tribal_land: false
+        household_market_income: 12_000
+        household_tax_before_refundable_credits: 0
+        household_refundable_tax_credits: 0
+        household_health_costs: 0
+        household_head_start_benefits: 0
+        ny_drive_clean_rebate: 0
+        household_state_benefits: 0
+        household_local_benefits: 0
+        household_health_benefits: 0
+  output:
+    lifeline: 12 * 9.25
+    acp: 400 - 111
+    household_benefits: 400
+    household_net_income: 12_400
+
+- name: Wyoming counts Lifeline after ACP ends.
+  period: 2025
+  input: *wy_lifeline
+  output:
+    lifeline: 12 * 9.25
+    acp: 0
+    household_benefits: 111
+    household_net_income: 12_111
+
+# California's $19 a month is for phone service.
+- name: California counts the state-specific Lifeline award once.
+  period: 2025
+  input:
+    <<: *wy_lifeline
+    spm_units:
+      unit:
+        <<: *lifeline_unit
+        broadband_cost: 0
+        phone_cost: 400
+    households:
+      home:
+        <<: *lifeline_home
+        state_code: CA
+  output:
+    lifeline: 12 * 19
+    acp: 0
+    household_benefits: 228
+    household_net_income: 12_228
+
+- name: An ineligible Wyoming household receives no discount.
+  period: 2025
+  input:
+    <<: *wy_lifeline
+    spm_units:
+      unit:
+        <<: *lifeline_unit
+        is_lifeline_eligible: false
+        is_acp_eligible: false
+  output:
+    lifeline: 0
+    acp: 0
+    household_benefits: 0
+    household_net_income: 12_000
