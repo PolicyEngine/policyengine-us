@@ -14,6 +14,9 @@ class medicaid_coverage_months_if_enrolled(Variable):
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.831",
+        "https://www.law.cornell.edu/cfr/text/42/435.926",
+        # 441 IAC 75.19, PDF pages 43-44.
+        "https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=43",
         "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
         "https://medicaid.ms.gov/wp-content/uploads/2025/12/Title-23-Part-105-FCC-Budgeting-Chapters-Effective-12.01.25.pdf#page=12",
     )
@@ -42,11 +45,16 @@ class medicaid_coverage_months_if_enrolled(Variable):
             needy = category == category.possible_values.MEDICALLY_NEEDY
             if not needy.any():
                 return MONTHS_IN_YEAR
-            return where(
-                needy,
-                person("medicaid_medically_needy_coverage_months", period),
-                MONTHS_IN_YEAR,
-            )
+            # A separate child award can fill months outside spenddown.
+            # Use monthly categories for the union so overlap counts once.
+            if not (
+                needy & person("is_child_disability_buy_in_for_medicaid", period)
+            ).any():
+                return where(
+                    needy,
+                    person("medicaid_medically_needy_coverage_months", period),
+                    MONTHS_IN_YEAR,
+                )
         return sum(
             person("medicaid_covered_in_month_if_enrolled", month) for month in months
         )

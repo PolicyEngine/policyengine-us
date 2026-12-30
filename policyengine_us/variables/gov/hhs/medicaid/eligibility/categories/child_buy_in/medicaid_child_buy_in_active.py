@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.child_buy_in._child_award import (
+    award_in_effect,
+)
 
 
 class medicaid_child_buy_in_active(Variable):
@@ -31,14 +34,9 @@ class medicaid_child_buy_in_active(Variable):
             return False
         start = person("medicaid_child_buy_in_effective_month", year)
         end = person("medicaid_child_buy_in_termination_month", year)
-        prior = person("medicaid_child_buy_in_effective_month", year.last_year)
-        previous_end = person("medicaid_child_buy_in_termination_month", year.last_year)
-        # A July award protects through June of the following year. An
-        # award after a termination starts a new period of eligibility.
-        carry = (prior > month) & (prior <= MONTHS_IN_YEAR) & (previous_end < prior)
         current = (start > 0) & (start <= month)
         terminated = (end > 0) & (end <= month) & ~(current & (start > end))
-        protected = carry | current
+        protected = award_in_effect(person, period)
         if protected.any():
             p = parameters(period).gov.hhs.medicaid.eligibility.categories.child_buy_in
             age = person("monthly_age", period)

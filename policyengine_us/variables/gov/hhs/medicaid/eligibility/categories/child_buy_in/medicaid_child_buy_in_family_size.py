@@ -11,8 +11,9 @@ class medicaid_child_buy_in_family_size(Variable):
     label = "Family size for the child disability Medicaid buy-in"
     documentation = (
         "Enter the agency unit when household links do not establish it, "
-        "especially for Iowa married applicants and North Dakota caretaker "
-        "relatives. Supply consecutive monthly ages for Texas birthdays. Defaults to the "
+        "including North Dakota caretaker relatives. Iowa includes linked "
+        "spouses and children of either spouse. Supply consecutive monthly "
+        "ages for Texas birthdays. Defaults to the "
         "MAGI household in Colorado and the family in North Dakota."
     )
     reference = (

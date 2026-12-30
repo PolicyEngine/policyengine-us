@@ -1,0 +1,82 @@
+- name: Case 1, Iowa counts an applicant's own child as well as the applicant's parent.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 43
+        person_id: 1
+        own_children_in_household: 1
+      applicant:
+        age: 17
+        person_id: 2
+        parent_1_id: 1
+        own_children_in_household: 1
+        is_ssi_disabled: true
+        medicaid_child_buy_in_income: {2026-06: 6_000}
+      child:
+        age: 1
+        person_id: 3
+        parent_1_id: 2
+    families:
+      unit:
+        members: [parent, applicant, child]
+    tax_units:
+      unit:
+        members: [parent, applicant, child]
+    marital_units:
+      parent:
+        members: [parent]
+      applicant:
+        members: [applicant]
+      child:
+        members: [child]
+    households:
+      home:
+        members: [parent, applicant, child]
+        state_code: IA
+  output:
+    medicaid_child_buy_in_family_size: {2026-06: [2, 3, 2]}
+    medicaid_child_buy_in_eligible: {2026-06: [false, true, false]}
+
+- name: Case 2, Iowa counts a shared child once and excludes a stepchild on a separate case.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 18
+        person_id: 1
+      spouse:
+        age: 19
+        person_id: 2
+      child:
+        age: 1
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+      stepchild:
+        age: 2
+        person_id: 4
+        parent_1_id: 2
+        medicaid_child_buy_in_income_excluded: {2026-07: true}
+    families:
+      unit:
+        members: [applicant, spouse, child, stepchild]
+    tax_units:
+      unit:
+        members: [applicant, spouse, child, stepchild]
+        cohabitating_spouses: true
+    marital_units:
+      couple:
+        members: [applicant, spouse]
+      child:
+        members: [child]
+      stepchild:
+        members: [stepchild]
+    households:
+      home:
+        members: [applicant, spouse, child, stepchild]
+        state_code: IA
+  output:
+    medicaid_child_buy_in_family_size:
+      2026-06: [4, 4, 4, 4]
+      2026-07: [3, 3, 3, 4]

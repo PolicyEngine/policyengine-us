@@ -55,7 +55,7 @@ def family_budget(person, period, parameters, *, count_members):
     id2 = person("parent_2_id", year)
     natural = co_resident_parent_indices(person, year)
     step = medicaid_parent_indices(person, year)
-    married = medicaid_established_spouse_indices(person, year) >= 0
+    spouse = medicaid_established_spouse_indices(person, year)
     for code in ("LA", "TX", "IA"):
         if not np.any(states == code):
             continue
@@ -78,7 +78,7 @@ def family_budget(person, period, parameters, *, count_members):
                 )
                 sibling_income = np.maximum(amount - disregard, 0)
         if code == "IA":
-            sibling_age = sibling_age & ~married
+            sibling_age &= spouse < 0
         total = np.ones(person.count, dtype=int) if count_members else amount.copy()
         for member in household_member_indices(person):
             other = (member >= 0) & (member != row)
@@ -106,6 +106,14 @@ def family_budget(person, period, parameters, *, count_members):
                 )
             )
             relative = other & (parent | sibling)
+            if code == "IA":
+                # 441 IAC 75.6(7)(d)(1) also counts the applicant's spouse
+                # and either spouse's children. Count each relative once.
+                child = (first[member] == row) | (second[member] == row)
+                spouses_child = (spouse >= 0) & (
+                    (first[member] == spouse) | (second[member] == spouse)
+                )
+                relative |= other & ((member == spouse) | child | spouses_child)
             if code == "IA" or (code == "TX" and not count_members):
                 relative &= ~excluded[member]
             if count_members:

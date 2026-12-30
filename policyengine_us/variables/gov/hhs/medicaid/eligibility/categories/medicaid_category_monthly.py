@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.child_buy_in._child_award import (
+    award_in_effect,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medicaid_category import (
     MedicaidCategory,
 )
@@ -17,14 +20,16 @@ class medicaid_category_monthly(Variable):
     documentation = (
         "Apply the worker buy-in and medically needy budgets in their own "
         "months. Other categories follow the annual determination unless a "
-        "specific monthly category is reported. A declined purchase does "
-        "not change which category the person qualifies for."
+        "specific monthly category is reported. Declining worker coverage "
+        "preserves an existing protected child buy-in award."
     )
     reference = (
         "https://www.law.cornell.edu/cfr/text/42/435.301",
         "https://www.law.cornell.edu/cfr/text/42/435.831",
         "https://www.law.cornell.edu/cfr/text/42/435.916",
         "https://www.law.cornell.edu/cfr/text/42/435.926",
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-361-107",
+        "https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-360-107",
         "https://www.law.cornell.edu/regulations/colorado/10-CCR-2505-10-8.100",
     )
 
@@ -55,7 +60,13 @@ class medicaid_category_monthly(Variable):
         fallback = worker & ~active & ("is_medically_needy_for_medicaid" in covered)
         candidate = needy | fallback
         gap = (worker & ~active) | needy | ecf_gap | child_gap
-        if not gap.any():
+        # Declining a worker purchase does not voluntarily terminate
+        # a protected child award (42 CFR 435.926(d)). A fresh financial
+        # screen alone cannot establish this protection.
+        retained = active & ~person("takes_up_medicaid_buy_in", period)
+        if retained.any():
+            retained &= award_in_effect(person, period)
+        if not (gap | retained).any():
             return annual
         months = (
             person("medicaid_medically_needy_coverage_months", year)
@@ -72,7 +83,7 @@ class medicaid_category_monthly(Variable):
             qualifies = qualifies | (partial & current)
         # Colorado directs working teenagers to the worker program.
         # Preserve the child route in months without higher-priority coverage.
-        child_fallback = (worker | needy) & gap
+        child_fallback = ((worker | needy) & gap) | retained
         if child_fallback.any():
             child_fallback &= person("medicaid_child_buy_in_active", period)
         return select(
