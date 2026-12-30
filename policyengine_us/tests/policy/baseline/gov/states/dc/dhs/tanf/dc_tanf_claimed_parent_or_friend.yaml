@@ -1,0 +1,274 @@
+# D.C. Code §§ 4-205.15(a), (d) and 4-201.01(5A). A dependent child
+# brings their parents into the unit. An 18-year-old out of school does not.
+- name: A friend's savings stay out when only the grown child has a missing parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &four
+    people: &family
+      filer: &filer {person_id: 11, age: 35, is_tax_unit_head: true, is_full_time_college_student: true}
+      friend: &saver {person_id: 12, age: 35, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true, bank_account_assets: 3500}
+      child: &child {person_id: 13, age: 7, is_tax_unit_dependent: true, parent_1_id: 11, parent_2_id: 99}
+      older: &older {person_id: 14, age: 18, is_tax_unit_dependent: true, parent_1_id: 11}
+    tax_units:
+      home: &tax4 {members: [filer, friend, child, older]}
+    spm_units:
+      home: &spm4 {<<: *tax4, is_tanf_enrolled: true}
+    households:
+      home: &dc4 {<<: *tax4, state_code: DC}
+  # Filer and seven-year-old only, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: A friend without savings adds no person to the unit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: &no_savings
+      <<: *family
+      friend: &friend {<<: *saver, bank_account_assets: 0}
+  # Two people, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: The other parent of only the grown child also stays out
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people:
+      <<: *no_savings
+      older: {<<: *older, parent_2_id: 12}
+  # Two people, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: A friend's savings stay out across the October 2019 payment increase
+  period: 2019
+  absolute_error_margin: 0.01
+  input: *four
+  # Two people, 9 x $503 + 3 x $515.
+  output: {dc_tanf: 6072}
+
+- name: An entered parent aged 20 belongs with the only possible child
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &three
+    people: &trio
+      head: &head {<<: *filer, person_id: 21}
+      adult: &parent {person_id: 22, age: 20, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false, is_full_time_college_student: true, is_parent: true}
+      young: &young {person_id: 23, age: 7, is_tax_unit_dependent: true, parent_1_id: 21}
+    tax_units:
+      unit: &tax3 {members: [head, adult, young]}
+    spm_units:
+      unit: &spm3 {<<: *tax3, is_tanf_enrolled: true}
+    households:
+      unit: &dc3 {<<: *tax3, state_code: DC}
+  # Both parents and their child, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: The entered parent's savings equal the resource limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *parent, bank_account_assets: 3000}}
+  # $3,000 passes, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: The entered parent's savings exceed the resource limit by one cent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *parent, bank_account_assets: 3000.01}}
+  # $3,000.01 > $3,000.
+  output: {dc_tanf: 0}
+
+- name: The entered parent's savings of four thousand dollars count
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *parent, bank_account_assets: 4000}}
+  # $4,000 > $3,000.
+  output: {dc_tanf: 0}
+
+- name: An entered parent exactly twelve years older than the child counts
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *parent, age: 19}}
+  # Three people, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: A child of 17 can still have a second parent at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *no_savings, older: &teen {<<: *older, age: 17}}
+  # Four people, 12 x $983.
+  output: {dc_tanf: 11796}
+
+- name: The possible parent of a child of 17 has excess savings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *family, older: *teen}
+  # $3,500 > $3,000.
+  output: {dc_tanf: 0}
+
+- name: A secondary student of 18 can still have a second parent at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *no_savings, older: &student {<<: *older, is_in_secondary_school: true}}
+  # Four people, 12 x $983.
+  output: {dc_tanf: 11796}
+
+- name: The possible parent of a secondary student of 18 has excess savings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *family, older: *student}
+  # $3,500 > $3,000.
+  output: {dc_tanf: 0}
+
+- name: The younger child can still have a second parent at home
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *no_savings, child: &open {person_id: 13, age: 7, is_tax_unit_dependent: true, parent_1_id: 11}}
+  # Three people, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: The possible parent of the younger child has excess savings
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *family, child: *open}
+  # $3,500 > $3,000.
+  output: {dc_tanf: 0}
+
+- name: A dependent of 19 leaves the existing work sanction in place
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *four
+    people: {<<: *no_savings, older: {<<: *older, age: 19}}
+  # Three people with a 6% sanction, 12 x $803 x 0.94.
+  output: {dc_tanf: 9057.84}
+
+- name: A thirteen-year gap alone does not establish parenthood
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: &unlinked {<<: *friend, person_id: 22, age: 20}}
+  # Two people, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: Savings stay out with a thirteen-year gap and no parent entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *unlinked, bank_account_assets: 4000}}
+  # Two people, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: Two named parents leave no place for an entered third parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, young: {<<: *young, parent_2_id: 99}}
+  # Two people, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: An eleven-year gap is too small for an entered parent
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *parent, age: 18}}
+  # Two people, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: A fifteen-year gap suffices without a parent entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *unlinked, age: 22}}
+  # Three people, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: A fifteen-year gap also works with a parent entry
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *parent, age: 22}}
+  # Three people, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: A child count still establishes parenthood across a fourteen-year gap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *three
+    people: {<<: *trio, adult: {<<: *unlinked, age: 21, own_children_in_household: 1}}
+  # Three people, 12 x $803.
+  output: {dc_tanf: 9636}
+
+- name: The parent entry could refer to an unrelated baby
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &ambiguous
+    people: &with_baby
+      <<: *trio
+      other: &baby {person_id: 24, age: 1, is_tax_unit_dependent: true, is_related_to_head_or_spouse: false}
+    tax_units:
+      unit: &extra {members: [head, adult, young, other]}
+    spm_units:
+      unit: {<<: *extra, is_tanf_enrolled: true}
+    households:
+      unit: {<<: *extra, state_code: DC}
+  # Only the filer and their child, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: The parent entry could refer to another seven-year-old
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ambiguous
+    people: {<<: *with_baby, other: {<<: *baby, age: 7}}
+  # Only the filer and their child, 12 x $629.
+  output: {dc_tanf: 7548}
+
+- name: A parent entry in the second home leaves the first home's friend outside
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: [*family, *trio]}
+    tax_units: {home: *tax4, unit: *tax3}
+    spm_units: {home: *spm4, unit: *spm3}
+    households: {home: *dc4, unit: *dc3}
+  # 12 x $629 and 12 x $803, as when calculated separately.
+  output: {dc_tanf: [7548, 9636]}
+
+- name: A parent entry in the first home leaves the second home's friend outside
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {<<: [*trio, *family]}
+    tax_units: {unit: *tax3, home: *tax4}
+    spm_units: {unit: *spm3, home: *spm4}
+    households: {unit: *dc3, home: *dc4}
+  # 12 x $803 and 12 x $629, as when calculated separately.
+  output: {dc_tanf: [9636, 7548]}

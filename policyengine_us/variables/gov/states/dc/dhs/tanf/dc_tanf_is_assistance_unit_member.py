@@ -8,6 +8,7 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_excluded_st
     outside_unit_by_student_age,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP as LINKED_PARENT_AGE_GAP,
     group_member_indices,
     has_parent_ids,
     linked_child_count,
@@ -60,12 +61,17 @@ def dc_tanf_unrelated_dependent(person, period):
     # stays in the unit: the other parent's count doesn't tell. A child in the
     # General Assistance for Children unit isn't taken for a parent this way.
     age = person("age", year)
-    child = ~claimed & (age < CHILD_AGE_LIMIT)
+    # At 18 only a full-time secondary student is a dependent child
+    # (§ 4-201.01(5A)). Nobody else of 18 shows who is a parent in the unit.
+    grown = person("dc_tanf_excluded_student_age_dependent", period)
+    child = ~claimed & (age < CHILD_AGE_LIMIT) & ~grown
     open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
     own_related = np.zeros(person.count, dtype=bool)
     # A count can also describe an adopted child who is closer in age.
     reported_related = np.zeros(person.count, dtype=bool)
     unrelated_children = np.zeros(person.count)
+    possible_child = np.zeros(person.count, dtype=bool)
+    other_child = np.zeros(person.count, dtype=bool)
     for member in group_member_indices(person.spm_unit):
         gap = age - age[member]
         younger = (member >= 0) & (gap >= PARENT_AGE_GAP)
@@ -73,14 +79,32 @@ def dc_tanf_unrelated_dependent(person, period):
         own_related |= younger & child[member] & open_slot[member]
         reported_related |= any_younger & child[member] & open_slot[member]
         unrelated_children += younger & claimed[member] & open_slot[member]
+        possible_child |= (
+            (member >= 0)
+            & (gap >= LINKED_PARENT_AGE_GAP)
+            & child[member]
+            & open_slot[member]
+        )
+        other_child |= any_younger & claimed[member] & open_slot[member]
     # A child whose two parents are other people explains no count.
     unrelated_children += linked_child_count(person, year, claimed & ~open_slot)
     count = person("own_children_in_household", year)
+    # is_parent means a child at home. Without a count or a linked child it is an
+    # entry. It counts only if no unrelated child at home can be meant.
+    entered_parent = (
+        person("is_parent", year)
+        & (count == 0)
+        & (linked_child_count(person, year) == 0)
+        & ~person("dc_pap_eligible_child", period)
+        & possible_child
+        & ~other_child
+    )
     left_open = (unrelated_children == 0) & ~person("dc_pap_eligible_child", period)
     parent = (
         (linked_child_count(person, year, child) > 0)
         | (reported_related & (count > unrelated_children))
         | (own_related & left_open)
+        | entered_parent
     )
     return claimed & ~parent
 
