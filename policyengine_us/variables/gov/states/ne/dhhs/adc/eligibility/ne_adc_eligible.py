@@ -4,6 +4,33 @@ from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_unit_me
 )
 
 
+def _only_early_pregnancies(spm_unit, period, parameters):
+    """Whether entered months show that nobody qualifies the unit yet."""
+    members = spm_unit.members
+    year = period.this_year
+    p = parameters(period).gov
+    months = year.get_subperiods(MONTH)
+    entries = [members("current_pregnancy_month", month) for month in months]
+    entered = np.any([entry > 0 for entry in entries], axis=0)
+    # A month without a number takes it from the next month that has one.
+    current = period.start.month - 1
+    number = np.zeros(members.count)
+    for ahead in range(len(months) - 1 - current, -1, -1):
+        entry = entries[current + ahead]
+        number = where(entry > 0, entry - ahead, number)
+    first = p.states.ne.dhhs.adc.eligibility.first_pregnancy_month
+    early = entered & (number < first)
+    # The same age test as in is_person_demographic_tanf_eligible.
+    limits = p.hhs.tanf.cash.eligibility.age_limit
+    child = members("age", year) < where(
+        members("is_in_secondary_school", period),
+        limits.student,
+        limits.non_student,
+    )
+    counted = members("is_person_demographic_tanf_eligible", period)
+    return spm_unit.any(counted) & ~spm_unit.any(counted & (child | ~early))
+
+
 class ne_adc_eligible(Variable):
     value_type = bool
     entity = SPMUnit
@@ -29,6 +56,7 @@ class ne_adc_eligible(Variable):
         resources_eligible = spm_unit("ne_adc_resources_eligible", period)
         return (
             demographic_eligible
+            & ~_only_early_pregnancies(spm_unit, period, parameters)
             & immigration_eligible
             & income_eligible
             & resources_eligible

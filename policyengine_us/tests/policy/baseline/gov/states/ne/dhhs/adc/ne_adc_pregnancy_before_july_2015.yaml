@@ -1,0 +1,287 @@
+# Neb. Rev. Stat. 43-504(2) and 468 NAC 1-004 (July 8, 2014) count
+# the expected birth month and the preceding three months.
+# The model pays 55% of $541 ($297.55) or $667 ($366.85) for one or two
+# grant members, rounding down to $297 or $366 from July 2015.
+- name: A - April pregnancy starts qualifying in September
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &single
+    people:
+      woman: &april
+        <<: &adult
+          age: {2015: 30}
+          immigration_status: {2015: CITIZEN}
+          is_pregnant: {2015: true}
+        current_pregnancy_month:
+          2015-01: 0
+          2015-02: 0
+          2015-03: 0
+          2015-04: 1
+          2015-05: 2
+          2015-06: 3
+          2015-07: 4
+          2015-08: 5
+          2015-09: 6
+          2015-10: 7
+          2015-11: 8
+          2015-12: 9
+    spm_units:
+      unit: {members: [woman]}
+    households:
+      home: {members: [woman], state_code: {2015: NE}}
+  output:
+    ne_adc_eligible: &september {2015-01: false, 2015-06: false, 2015-08: false, 2015-09: true}
+    ne_adc: {2015: 1_188}  # 4 × $297
+
+- name: B - July pregnancy starts qualifying in December
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman:
+        <<: *adult
+        current_pregnancy_month:
+          2015-01: 0
+          2015-02: 0
+          2015-03: 0
+          2015-04: 0
+          2015-05: 0
+          2015-06: 0
+          2015-07: 1
+          2015-08: 2
+          2015-09: 3
+          2015-10: 4
+          2015-11: 5
+          2015-12: 6
+  output:
+    ne_adc_eligible: {2015-06: false, 2015-11: false, 2015-12: true}
+    ne_adc: {2015: 297}  # December only
+
+- name: C - March is month six and June is the birth month
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman:
+        <<: *adult
+        current_pregnancy_month: &june_birth
+          2015-01: 4
+          2015-02: 5
+          2015-03: 6
+          2015-04: 7
+          2015-05: 8
+          2015-06: 9
+          2015-07: 0
+          2015-08: 0
+          2015-09: 0
+          2015-10: 0
+          2015-11: 0
+          2015-12: 0
+  output:
+    ne_adc_eligible: {2015-02: false, 2015-03: true, 2015-06: true, 2015-07: false}
+    ne_adc: {2015: 1_190.20}  # 4 × $297.55
+
+- name: D - Month eight in July implies month six in May
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman:
+        <<: *adult
+        current_pregnancy_month:
+          2015-07: 8
+          2015-08: 9
+          2015-09: 0
+          2015-10: 0
+          2015-11: 0
+          2015-12: 0
+  output:
+    ne_adc_eligible: {2015-04: false, 2015-05: true, 2015-08: true, 2015-09: false}
+    ne_adc: {2015: 1_189.10}  # 2 × $297.55 + 2 × $297
+
+- name: E - Married adults qualify from September
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    people:
+      woman: *april
+      other: {age: {2015: 32}, immigration_status: {2015: CITIZEN}}
+    marital_units:
+      married: {members: [woman, other]}
+    spm_units:
+      unit: {members: [woman, other]}
+    households:
+      home: {members: [woman, other], state_code: {2015: NE}}
+  output:
+    ne_adc_eligible: *september
+    ne_adc: {2015: 1_464}  # 4 × $366
+
+- name: No pregnancy month supplied
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people: {woman: *adult}
+  output: &unknown
+    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: false}
+    ne_adc: {2015: 1_785.30}  # 6 × $297.55
+
+- name: Zero in every month gives no timing information
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman:
+        <<: *adult
+        current_pregnancy_month:
+          <<: *june_birth
+          2015-01: 0
+          2015-02: 0
+          2015-03: 0
+          2015-04: 0
+          2015-05: 0
+          2015-06: 0
+  output: *unknown
+
+- name: Month six repeated throughout the year
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman:
+        <<: *adult
+        current_pregnancy_month:
+          2015-01: 6
+          2015-02: 6
+          2015-03: 6
+          2015-04: 6
+          2015-05: 6
+          2015-06: 6
+          2015-07: 6
+          2015-08: 6
+          2015-09: 6
+          2015-10: 6
+          2015-11: 6
+          2015-12: 6
+  output: &one_all_year
+    ne_adc_eligible: {2015-01: true, 2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true}
+    ne_adc: {2015: 3_567.30}  # 6 × $297.55 + 6 × $297
+
+- name: A four-year-old qualifies the unit independently
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &parent_child
+    people:
+      woman: *april
+      other: {age: {2015: 4}, immigration_status: {2015: CITIZEN}}
+    spm_units:
+      unit: {members: [woman, other]}
+    households:
+      home: {members: [woman, other], state_code: {2015: NE}}
+  output: &two_all_year
+    ne_adc_eligible: {2015-06: true, 2015-07: true, 2015-08: true, 2015-09: true}
+    ne_adc: {2015: 4_397.10}  # 6 × $366.85 + 6 × $366
+
+- name: An 18-year-old secondary school pupil qualifies the unit
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *parent_child
+    people:
+      woman: *april
+      other:
+        age: {2015: 18}
+        immigration_status: {2015: CITIZEN}
+        is_in_secondary_school: true
+  output: *two_all_year
+
+- name: A pregnant 17-year-old qualifies as a child
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman: {<<: *april, age: {2015: 17}}
+  output: *one_all_year
+
+- name: April pregnancy in 2016 still qualifies from September
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    people:
+      woman:
+        age: {2016: 30}
+        immigration_status: {2016: CITIZEN}
+        is_pregnant: {2016: true}
+        current_pregnancy_month:
+          2016-01: 0
+          2016-02: 0
+          2016-03: 0
+          2016-04: 1
+          2016-05: 2
+          2016-06: 3
+          2016-07: 4
+          2016-08: 5
+          2016-09: 6
+          2016-10: 7
+          2016-11: 8
+          2016-12: 9
+    spm_units:
+      unit: {members: [woman]}
+    households:
+      home: {members: [woman], state_code: {2016: NE}}
+  output:
+    ne_adc_eligible: {2016-08: false, 2016-09: true}
+    ne_adc: {2016: 1_188}  # 4 × $297
+
+- name: April pregnancy beside an undated pregnancy
+  period: 2015
+  absolute_error_margin: 0.01
+  input: &neighbors
+    people: {first: *april, second: *adult}
+    tax_units: &units
+      one: {members: [first]}
+      two: {members: [second]}
+    spm_units: *units
+    households:
+      one: {members: [first], state_code: {2015: NE}}
+      two: {members: [second], state_code: {2015: NE}}
+  output:
+    ne_adc_eligible: {2015-06: [false, true], 2015-08: [false, false], 2015-09: [true, false]}
+    ne_adc: {2015: [1_188, 1_785.30]}  # 4 × $297 and 6 × $297.55
+
+- name: Undated pregnancy first and April pregnancy second
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {first: *adult, second: *april}
+  output:
+    ne_adc_eligible: {2015-06: [true, false], 2015-08: [false, false], 2015-09: [false, true]}
+    ne_adc: {2015: [1_785.30, 1_188]}  # 6 × $297.55 and 4 × $297
+
+- name: Neighbors reach month six in September and March respectively
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      first: *april
+      second:
+        <<: *adult
+        current_pregnancy_month:
+          <<: *june_birth
+          2015-01: 0
+          2015-02: 0
+  output:
+    ne_adc_eligible:
+      2015-02: [false, false]
+      2015-03: [false, true]
+      2015-08: [false, false]
+      2015-09: [true, false]
+    ne_adc: {2015: [1_188, 1_190.20]}  # 4 × $297 and 4 × $297.55
