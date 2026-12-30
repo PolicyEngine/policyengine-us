@@ -9,7 +9,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_couple_larger,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income.ism.ssi_pmv_applies import (
-    individual_support,
+    ssi_own_support_counts,
 )
 from policyengine_us.model_api import *
 
@@ -44,23 +44,13 @@ class ssi_in_kind_support_and_maintenance_monthly(Variable):
         # Only share amounts covered by the presumed value rule (416.1140(a)(1),
         # 416.1147(c)). By convention each entry represents the whole amount,
         # so use the larger entry when the spouses report different values.
-        actual = _support_value(person, period)
+        actual = ssi_own_shelter_support_value(person, period)
         actual_value = _ssi_couple_larger(person, period, where(pmv_applies, actual, 0))
         return _capped_support(pmv_applies, pmv_amount, actual_value)
 
 
-def individual_ism(person, period, parameters):
-    """Individual PMV when a state separates spouses SSI computes jointly."""
-    _, applies = individual_support(person, period, parameters)
-    p = parameters(period).gov.ssa.ssi
-    cap = (
-        p.amount.individual * p.income.ism.pmv_fbr_fraction
-        + p.income.exclusions.general
-    )
-    return _capped_support(applies, cap, _support_value(person, period))
-
-
-def _support_value(person, period):
+def ssi_own_shelter_support_value(person, period):
+    """The shelter value entered for the person, without a spouse's entry."""
     actual = person("ssi_shelter_support_value", period)
     # The value comes from the month whose shelter ssi_pmv_applies counts.
     second_month = (
@@ -71,6 +61,17 @@ def _support_value(person, period):
         for month, selected in _support_periods(person, period, second_month):
             actual = where(selected, person("ssi_shelter_support_value", month), actual)
     return actual
+
+
+def individual_ism(person, period, parameters):
+    """Individual PMV when a state separates spouses SSI computes jointly."""
+    applies = ssi_own_support_counts(person, period, parameters)
+    p = parameters(period).gov.ssa.ssi
+    cap = (
+        p.amount.individual * p.income.ism.pmv_fbr_fraction
+        + p.income.exclusions.general
+    )
+    return _capped_support(applies, cap, ssi_own_shelter_support_value(person, period))
 
 
 def _capped_support(applies, cap, actual):

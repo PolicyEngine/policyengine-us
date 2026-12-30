@@ -26,16 +26,20 @@ class ssi_pmv_applies(Variable):
     )
 
     def formula(person, period, parameters):
-        is_own_household, receives_support = individual_support(
-            person, period, parameters
-        )
+        arrangement = person("ssi_federal_living_arrangement", period)
+        is_own_household = arrangement == SSIFederalLivingArrangement.OWN_HOUSEHOLD
         # Under 416.1147(c), support entered for either spouse counts for
-        # both when both are in their own household.
+        # both when both are in their own household. The one-third reduction
+        # excludes a spouse from the presumed value rule (416.1140(a)(1)).
+        receives_support = ssi_own_support_counts(person, period, parameters)
         return is_own_household & _ssi_couple_larger(person, period, receives_support)
 
 
-def individual_support(person, period, parameters):
-    """Return household status and counted support before sharing between spouses."""
+def ssi_own_support_counts(person, period, parameters):
+    """Whether the presumed value rule covers help entered for the person.
+
+    ssi_pmv_applies also counts the help entered for an eligible spouse.
+    """
     arrangement = person("ssi_federal_living_arrangement", period)
     is_own_household = arrangement == SSIFederalLivingArrangement.OWN_HOUSEHOLD
     receives_shelter = person("ssi_receives_outside_shelter_support", period) | person(
@@ -89,6 +93,4 @@ def individual_support(person, period, parameters):
                 | person("ssi_receives_shelter_from_others_in_household", month),
                 receives_shelter,
             )
-    # The one-third reduction excludes a spouse from the presumed value rule.
-    receives_support = is_own_household & (receives_shelter | receives_counted_food)
-    return is_own_household, receives_support
+    return is_own_household & (receives_shelter | receives_counted_food)
