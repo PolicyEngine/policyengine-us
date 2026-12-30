@@ -1,0 +1,1 @@
+Louisiana's Child Care Assistance Program now uses an income limit of 65 percent of state median income for new families from February 2021 through January 2022. A parent earning $38,400 a year with one 4-year-old receives $0 instead of $627 a month, a difference of $7,524 over those 12 months.
