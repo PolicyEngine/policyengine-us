@@ -59,3 +59,67 @@
   output:
     # The gate gives 1 in 2017. Applying 1 - 20,000 / 100,000 would give 0.8.
     itemized_taxable_income_deductions_allowed_share: 1
+
+- name: Kentucky and federal deductions agree when the section 68 bases agree
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    age: 40
+    employment_income: 5_000_000
+    filing_status: SINGLE
+    state_code: KY
+    tax_unit_itemizes: true
+    charitable_deduction: 2_499_902
+    salt_deduction: 0
+  output:
+    # Both bases are below 5,000,000 - 640,600. Each retains 2,499,902 × 35/37.
+    itemized_taxable_income_deductions: 2_364_772.162162162
+    ky_itemized_deductions_unit: 2_364_772.162162162
+
+- name: A supplied reduction sets the allowed share only on positive totals
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    total_itemized_taxable_income_deductions: [-0.01, 0, 0.01, 100]
+    itemized_taxable_income_deductions_reduction: [0, 0, 0.01, 25]
+  output:
+    # No positive base gives 1. Otherwise 1 - 0.01/0.01 = 0 and 1 - 25/100 = 0.75.
+    itemized_taxable_income_deductions_allowed_share: [1, 1, 0, 0.75]
+
+- name: The year before the new section 68 share applies
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    total_itemized_taxable_income_deductions: 100
+    itemized_taxable_income_deductions_reduction: 25
+  output:
+    # No 2026 limitation yet, so all 100 of 100 remains.
+    itemized_taxable_income_deductions_allowed_share: 1
+
+- name: Oregon respects explicit sales tax elections and each return's share
+  period: 2026
+  absolute_error_margin: 0
+  input:
+    people:
+      first: {age: 40, employment_income: 900_000}
+      second: {age: 41, employment_income: 900_000}
+    households:
+      home1: {members: [first], state_code: OR}
+      home2: {members: [second], state_code: OR}
+    tax_units:
+      entered:
+        members: [first]
+        state_and_local_tax_election: SALES_TAX
+        local_income_tax: 1_000
+        itemized_deductions_less_salt: 37_000
+        total_itemized_taxable_income_deductions: 37_000
+        itemized_taxable_income_deductions_allowed_share: 0.75
+      derived:
+        members: [second]
+        state_and_local_tax_election: SALES_TAX
+        local_income_tax: 1_000
+        itemized_deductions_less_salt: 37_000
+        total_itemized_taxable_income_deductions: 37_000
+  output:
+    # Neither includes local income tax. 37,000 × 0.75 and 37,000 × 35/37.
+    or_itemized_deductions: [27_750, 35_000]

@@ -1,4 +1,11 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
+    itemized_amounts,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions_reduction import (
+    itemized_input_mask,
+    section_68_reduction_given_itemized_deductions,
+)
 
 
 class id_itemized_deductions(Variable):
@@ -21,10 +28,10 @@ class id_itemized_deductions(Variable):
         # Supplied Schedule A totals already represent the claimant's
         # actual deductions, even if component expenses are incomplete.
         # Check their provenance before calculating either aggregate.
-        supplied_itemized = has_input_for_period(
-            tax_unit.simulation, "itemized_taxable_income_deductions", period
-        ) or has_input_for_period(
-            tax_unit.simulation, "total_itemized_taxable_income_deductions", period
+        itemized = "itemized_taxable_income_deductions"
+        entered_final = itemized_input_mask(tax_unit, period, itemized)
+        entered_total = itemized_input_mask(
+            tax_unit, period, "total_itemized_taxable_income_deductions"
         )
         # Idaho reduces the federal itemized deductions by the SALT deduction.
         # When foreign tax is claimed as a federal itemized deduction, it is
@@ -33,40 +40,53 @@ class id_itemized_deductions(Variable):
         # there is nothing to add back. Idaho Form 39R instructions
         # ("Do not include foreign taxes as a subtraction, since they're
         # claimed as part of the Idaho itemized deduction, if allowable")
-        # are consistent with no unconditional addback here.
+        # are consistent with no unconditional addback here. The contrary
+        # Form 40 line 14 instruction is recorded in source_conflicts.
         id_salt_ded = tax_unit("id_salt_deduction", period)
-        itemized_ded = tax_unit("itemized_taxable_income_deductions", period)
-        if supplied_itemized:
+        itemized_ded = tax_unit(itemized, period)
+        if entered_final.all():
             return max_(0, itemized_ded - id_salt_ded)
         federal_medical = tax_unit("medical_expense_deduction", period)
         claimant_medical = tax_unit(
             "id_health_insurance_premiums_medical_deduction", period
         )
-        medical_adjustment = federal_medical - claimant_medical
+        medical_adjustment = where(
+            entered_final | entered_total, 0, federal_medical - claimant_medical
+        )
 
         # In a derived total, an explicit Idaho medical deduction can replace
         # the Schedule A amount used by default.
-        limitation_adjustment = 0
         p = parameters(period).gov.irs.deductions.itemized.limitation
         if p.applies and p.obbb.applies:
-            # IRC 68 applies after the medical deduction is limited. Removing
-            # invalid medical costs can also reduce the 2/37 limitation.
-            total = tax_unit("total_itemized_taxable_income_deductions", period)
-            corrected_total = max_(0, total - medical_adjustment)
-            filing_status = tax_unit("filing_status", period)
-            threshold = parameters(period).gov.irs.income.bracket.thresholds["6"][
-                filing_status
-            ]
-            taxable_income = tax_unit(
-                "taxable_income_before_itemized_deductions", period
+            total, reduction = itemized_amounts(tax_unit, period, parameters)
+            # Carry cents past federal storage only for the ordinary deduction.
+            # A different reform result (including repeal) stands as computed.
+            ordinary = max_(0, total - reduction).astype(itemized_ded.dtype)
+            derived = ~entered_final & (
+                (itemized_ded == ordinary) | entered_final.any()
             )
-            excess = max_(0, taxable_income - threshold)
-            limitation_adjustment = p.obbb.rate * (
-                min_(total, excess) - min_(corrected_total, excess)
+            corrected = max_(0, total.astype(np.float64) - medical_adjustment)
+            if (medical_adjustment != 0).any():
+                # Only the statutory reduction changes with the medical base.
+                statutory = section_68_reduction_given_itemized_deductions(
+                    tax_unit, period, parameters, total
+                )
+                entered = itemized_input_mask(
+                    tax_unit, period, "itemized_taxable_income_deductions_reduction"
+                )
+                reduction = where(
+                    ~entered & (reduction == statutory) & (reduction > 0),
+                    section_68_reduction_given_itemized_deductions(
+                        tax_unit, period, parameters, corrected
+                    ),
+                    reduction,
+                )
+            return max_(
+                0, where(derived, corrected - reduction, itemized_ded) - id_salt_ded
             )
         # The legacy Pease ceiling excludes medical deductions, so its
         # reduction does not change when this medical component is corrected.
         return max_(
             0,
-            itemized_ded - medical_adjustment + limitation_adjustment - id_salt_ded,
+            itemized_ded - medical_adjustment - id_salt_ded,
         )

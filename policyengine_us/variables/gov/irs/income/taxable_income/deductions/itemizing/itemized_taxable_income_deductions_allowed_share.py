@@ -1,8 +1,18 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
+    itemized_amounts,
+)
+
+
+def section_68_allowed_share(total, reduction):
+    fraction = np.zeros_like(total, dtype=np.float64)
+    np.divide(reduction, total, out=fraction, where=total > 0, dtype=np.float64)
+    return max_(0, 1 - fraction)
 
 
 class itemized_taxable_income_deductions_allowed_share(Variable):
     value_type = float
+    dtype = np.float64
     entity = TaxUnit
     label = "Share of itemized deductions allowed after the section 68 reduction"
     unit = "/1"
@@ -16,9 +26,5 @@ class itemized_taxable_income_deductions_allowed_share(Variable):
         if not parameters(period).gov.irs.deductions.itemized.limitation.obbb.applies:
             return 1
 
-        total = tax_unit("total_itemized_taxable_income_deductions", period)
-        reduction = tax_unit("itemized_taxable_income_deductions_reduction", period)
-        allowed_share = np.ones_like(total)
-        mask = total > 0
-        allowed_share[mask] = 1 - reduction[mask] / total[mask]
-        return allowed_share
+        total, reduction = itemized_amounts(tax_unit, period, parameters)
+        return section_68_allowed_share(total, reduction)

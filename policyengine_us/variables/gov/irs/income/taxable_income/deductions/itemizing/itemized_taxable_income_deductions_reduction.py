@@ -1,6 +1,46 @@
 from policyengine_us.model_api import *
 
 
+def itemized_input_mask(tax_unit, period, name):
+    """Distinguish an entered zero from Core's zero for an omitted return."""
+    simulation = tax_unit.simulation
+    if not has_input_for_period(simulation, name, period):
+        return np.zeros(tax_unit.count, dtype=bool)
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    rows = situation.get("tax_units", {})
+    entered = []
+    for row in rows.values():
+        value = row.get(name)
+        if isinstance(value, dict):
+            value = next(
+                (amount for key, amount in value.items() if str(key) == str(period)),
+                None,
+            )
+        entered.append(value is not None)
+    # Flat inputs and arrays set directly apply to the entire population.
+    if not any(entered):
+        return np.ones(tax_unit.count, dtype=bool)
+    points = 1
+    for group in situation.get("axes") or ():
+        points *= group[0]["count"]
+    missing = tax_unit.count // points - len(entered)
+    return np.tile(entered + [False] * missing, points)
+
+
+def itemized_total(tax_unit, period, parameters):
+    name = "total_itemized_taxable_income_deductions"
+    total = tax_unit(name, period)
+    entered = itemized_input_mask(tax_unit, period, name)
+    if entered.any() and not entered.all():
+        components = parameters(period).gov.irs.deductions.itemized_deductions
+        return where(entered, total, add(tax_unit, period, components))
+    return total
+
+
 class itemized_taxable_income_deductions_reduction(Variable):
     value_type = float
     dtype = np.float64
@@ -25,13 +65,16 @@ class itemized_taxable_income_deductions_reduction(Variable):
             agi_threshold = p.applicable_amount[filing_status]
             agi_excess = max_(0, agi - agi_threshold)
             agi_excess_reduction = agi_excess * p.agi_rate
+            if p.obbb.applies:
+                return section_68_reduction_given_itemized_deductions(
+                    tax_unit,
+                    period,
+                    parameters,
+                    itemized_total(tax_unit, period, parameters),
+                )
             maximum_deductions = tax_unit(
                 "total_itemized_taxable_income_deductions", period
             )
-            if p.obbb.applies:
-                return section_68_reduction_given_itemized_deductions(
-                    tax_unit, period, parameters, maximum_deductions
-                )
             # Section 68(c) excludes medical expenses, investment interest,
             # and casualty, theft and wagering losses from the itemized
             # deductions the 80 percent ceiling applies to.

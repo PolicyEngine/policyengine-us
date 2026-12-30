@@ -1,0 +1,1 @@
+Starting in 2026, the federal itemized deduction limit uses the full 2/37 rate and cannot fall below zero. On a $2,500,000 base, the annual reduction rises from $135,135.125 to approximately $135,135.135135. Federal, state and alternative minimum tax calculations retain more precision before rounding.

@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions import (
+    itemized_amounts,
+)
+from policyengine_us.variables.gov.irs.income.taxable_income.deductions.itemizing.itemized_taxable_income_deductions_reduction import (
+    itemized_input_mask,
+)
 
 
 class amt_income_before_separate_addition(Variable):
@@ -59,11 +65,41 @@ class amt_income_before_separate_addition(Variable):
         # Section 68 does not apply to AMTI (26 U.S.C. 56(b)(1)(E), formerly
         # (F)), so the itemized deduction reduction in line 1 comes back out
         # (2017 line 6).
-        section_68_reduction = where(
-            tax_unit("tax_unit_itemizes", period),
-            tax_unit("itemized_taxable_income_deductions_reduction", period),
-            0,
-        )
+        itemizes = tax_unit("tax_unit_itemizes", period)
+        rules = parameters(period).gov.irs.deductions
+        limitation = rules.itemized.limitation
+        name = "itemized_taxable_income_deductions"
+        reduction = tax_unit("itemized_taxable_income_deductions_reduction", period)
+        if (
+            limitation.applies
+            and limitation.obbb.applies
+            and name in rules.deductions_if_itemizing
+        ):
+            total, reduction = itemized_amounts(tax_unit, period, parameters)
+            allowed = tax_unit(name, period)
+            entered = itemized_input_mask(tax_unit, period, name)
+            ordinary = max_(0, total - reduction).astype(allowed.dtype)
+            derived = ~entered & ((allowed == ordinary) | entered.any())
+            # An abolished deduction has no section 68 adjustment to undo.
+            reduction = where(~derived & (allowed == 0) & (ordinary > 0), 0, reduction)
+            # Match the regular return at its storage precision and zero floor.
+            # A distinct taxable income or deduction override keeps line 1.
+            regular = max_(0, agi - exemptions - deductions)
+            matches = taxable_income == regular
+            supplied = itemized_input_mask(tax_unit, period, "taxable_income")
+            if supplied.any():
+                matches |= ~supplied
+            other = [d for d in rules.deductions_if_itemizing if d != name]
+            other_amount = add(tax_unit, period, other)
+            matches &= deductions == (allowed + other_amount).astype(deductions.dtype)
+            restore = itemizes & derived & matches & (total > 0)
+            # Form 6251 retains a negative result. Subtract the pre-limit
+            # deductions once, before rounding any regular-tax intermediate.
+            line_1 = where(
+                restore, agi.astype(np.float64) - other_amount - total, line_1
+            )
+            reduction = where(restore, 0, reduction)
+        section_68_reduction = where(itemizes, reduction, 0)
         return (
             line_1
             + deductions_add_back
