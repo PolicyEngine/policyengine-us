@@ -46,7 +46,7 @@ class is_snap_resource_excluded_person(Variable):
         in_tanf_unit = everybody | person("ar_tea_unit_member", period)
         # 7 CFR 273.1(b)(7)(vi): a resident of an institution is no member of the
         # household, so their resources aren't the household's. TEA leaves the same
-        # person out after two full months in jail.
+        # person out for a stay of two full months in jail.
         p = parameters(period).gov.states.ar.dhs.tea.eligibility
         in_long_custody = excluded_for_long_custody(person, period, p)
         return receives_ssi | (unit_receives_tanf & (in_tanf_unit | in_long_custody))
