@@ -56,6 +56,10 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         spouse_unearned = person(
             "ssi_unearned_income_deemed_from_ineligible_spouse", period
         ) + spouse_unearned_income_ssi_excludes(person, period, unearned)
+        # The applicant's in-kind support uses the general exclusion in both
+        # budgets. Keep it out of the spouse's interest and dividend adjustment
+        # above (POMS SI 01320.150 A.1 and B.1).
+        unearned = unearned + person("ssi_in_kind_support_and_maintenance", period)
         alone = _apply_ssi_exclusions(earned, unearned, parameters, period)
         combined = _apply_ssi_exclusions(
             earned + spouse_earned, unearned + spouse_unearned, parameters, period

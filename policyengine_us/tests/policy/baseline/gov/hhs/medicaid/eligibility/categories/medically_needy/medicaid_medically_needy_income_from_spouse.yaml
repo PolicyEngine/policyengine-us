@@ -1,0 +1,90 @@
+- name: Case 1, Massachusetts couples share one general exclusion with or without shelter support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      no_cash:
+        age: 70
+        is_tax_unit_head: true
+        ssi_receives_outside_shelter_support: true
+        other_medical_expenses: 18_900
+        takes_up_medicare_if_eligible: false
+      spouse1: {age: 50, is_tax_unit_spouse: true, pension_income: 24_000}
+      partial:
+        age: 70
+        is_tax_unit_head: true
+        ssi_receives_outside_shelter_support: true
+        pension_income: 120
+        other_medical_expenses: 19_100
+        takes_up_medicare_if_eligible: false
+      spouse2: {age: 50, is_tax_unit_spouse: true, pension_income: 24_000}
+      at_exclusion:
+        age: 70
+        is_tax_unit_head: true
+        ssi_receives_outside_shelter_support: true
+        pension_income: 240
+      spouse3: {age: 50, is_tax_unit_spouse: true, pension_income: 24_000}
+      above_exclusion:
+        age: 70
+        is_tax_unit_head: true
+        ssi_receives_outside_shelter_support: true
+        pension_income: 600
+      spouse4: {age: 50, is_tax_unit_spouse: true, pension_income: 24_000}
+      cash_only: {age: 70, is_tax_unit_head: true}
+      spouse5: {age: 50, is_tax_unit_spouse: true, pension_income: 24_000}
+      below_threshold:
+        age: 70
+        is_tax_unit_head: true
+        ssi_receives_outside_shelter_support: true
+      spouse6: {age: 50, is_tax_unit_spouse: true, pension_income: 4_800}
+    marital_units:
+      m1: {members: [no_cash, spouse1]}
+      m2: {members: [partial, spouse2]}
+      m3: {members: [at_exclusion, spouse3]}
+      m4: {members: [above_exclusion, spouse4]}
+      m5: {members: [cash_only, spouse5]}
+      m6: {members: [below_threshold, spouse6]}
+    tax_units:
+      t1: {members: [no_cash, spouse1]}
+      t2: {members: [partial, spouse2]}
+      t3: {members: [at_exclusion, spouse3]}
+      t4: {members: [above_exclusion, spouse4]}
+      t5: {members: [cash_only, spouse5]}
+      t6: {members: [below_threshold, spouse6]}
+    households:
+      h1: {members: [no_cash, spouse1], state_code: MA}
+      h2: {members: [partial, spouse2], state_code: MA}
+      h3: {members: [at_exclusion, spouse3], state_code: MA}
+      h4: {members: [above_exclusion, spouse4], state_code: MA}
+      h5: {members: [cash_only, spouse5], state_code: MA}
+      h6: {members: [below_threshold, spouse6], state_code: MA}
+  output:
+    # POMS SI 01320.150 B.1.a: (1,491 / 6 + 10) x 12 = 3,102.
+    # SSI already counts 24,000 + 3,102 - 240 + the applicant's pension.
+    # Medicaid should add zero for each couple above the deeming threshold.
+    people:
+      no_cash:
+        ssi_countable_income: 26_862
+        medicaid_medically_needy_income_from_spouse: 0
+        # 26,862 - 18,900 = 7,962 > 7,800.
+        is_medically_needy_for_medicaid: false
+      partial:
+        ssi_countable_income: 26_982
+        medicaid_medically_needy_income_from_spouse: 0
+        # 26,982 - 19,100 = 7,882 > 7,800.
+        is_medically_needy_for_medicaid: false
+      at_exclusion:
+        ssi_countable_income: 27_102
+        medicaid_medically_needy_income_from_spouse: 0
+      above_exclusion:
+        ssi_countable_income: 27_462
+        medicaid_medically_needy_income_from_spouse: 0
+      cash_only:
+        # 24,000 - 240 = 23,760.
+        ssi_countable_income: 23_760
+        medicaid_medically_needy_income_from_spouse: 0
+      below_threshold:
+        # B.1.b: (994 / 3 + 20) x 12 - 240 = 3,976.
+        # Medicaid adds the full 4,800 pension for a total of 8,776.
+        ssi_countable_income: 3_976
+        medicaid_medically_needy_income_from_spouse: 4_800
