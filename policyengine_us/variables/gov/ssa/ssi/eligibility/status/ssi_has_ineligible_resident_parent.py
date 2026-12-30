@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
+    linked_child_count,
 )
 
 
@@ -33,9 +34,19 @@ class ssi_has_ineligible_resident_parent(Variable):
             (second >= 0) & qualifying[np.maximum(second, 0)]
         )
 
-        # 0 means unknown, so a single ID leaves the other parent open. Then an
-        # ineligible parent anywhere on the return still counts, as before.
+        # 0 means unknown, so one ID leaves the other parent open.
+        # The test for the whole return then decides.
         one = person("parent_1_id", period)
         two = person("parent_2_id", period)
-        both_named = (one != 0) & (two != 0) & (one != two)
-        return resident | (fallback & ~both_named)
+        # The IDs may name an absent parent and that parent's spouse, while the
+        # other parent lives at home. So the child counts have to agree too: each
+        # adult on the return reports own children, and as many children at home
+        # name that adult. A count left out reads as 0 and settles nothing.
+        counts = person("own_children_in_household", period)
+        open_count = ~person("is_child", period) & (
+            (counts == 0) | (counts != linked_child_count(person, period))
+        )
+        settled = (
+            (one != 0) & (two != 0) & (one != two) & ~person.tax_unit.any(open_count)
+        )
+        return resident | (fallback & ~settled)
