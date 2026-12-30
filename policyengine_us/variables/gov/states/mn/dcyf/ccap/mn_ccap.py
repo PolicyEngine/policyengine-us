@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    itemizes_childcare_charges,
+)
 
 
 def _with_registration_fee(spm_unit, subsidy, period):
@@ -49,6 +52,12 @@ class mn_ccap(Variable):
         # Itemized bills are part of the annual expense. Preserve the
         # monthly split where possible. Where a bill exceeds its month's
         # share, reduce the other months' unused shares proportionally.
+        # The annual expense also holds the cost of a sibling's care
+        # elsewhere. Yearly costs entered by child show it. With only a
+        # total, a sibling with hours of care can have a part of it.
+        costs = person("pre_subsidy_childcare_expenses", period.this_year)
+        itemizes = itemizes_childcare_charges(spm_unit, period.this_year)
+        has_hours = person("childcare_hours_per_week", period.this_year) > 0
         total_charges = 0
         total_unused = 0
         unused = 0
@@ -72,9 +81,18 @@ class mn_ccap(Variable):
             # need explicit bills to settle the month. A zero bill counts.
             needs_bill = eligible & ~outside_care
             missing_bill = bills < 0
+            pays_elsewhere = where(
+                itemizes,
+                annual_expenses - spm_unit.sum(needs_bill * costs) > 0.5,
+                spm_unit.any(eligible & outside_care & has_hours),
+            )
             fully_billed = (
                 spm_unit.any(eligible) & ~spm_unit.any(eligible & missing_bill)
-            ) | (spm_unit.any(needs_bill) & ~spm_unit.any(needs_bill & missing_bill))
+            ) | (
+                spm_unit.any(needs_bill)
+                & ~spm_unit.any(needs_bill & missing_bill)
+                & ~pays_elsewhere
+            )
             share = where(fully_billed, 0, max_(monthly_budget - charges, 0))
             total_unused += share
             if month == period:
