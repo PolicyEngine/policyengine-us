@@ -13,6 +13,7 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
     reference = (
         "https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-206-30",  # (1)(p)
         "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2022/BOOK_MI-1040.pdf#page=16",
+        "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf#page=17",
     )
     defined_for = "mi_interest_dividends_capital_gains_deduction_eligible"
 
@@ -36,24 +37,18 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
             income = income + tax_unit.sum(
                 filer * max_(0, -person("capital_gains", period))
             )
-        # The maximum amount of the deduction must be reduced by any deduction for
-        # Military (including Michigan National Guard) retirement benefits
-        # Public and private retirement and pension benefits
-        # Amount used for the federal credit for the elderly and totally and permanently disabled
-        reductions_pay = add(
-            person,
-            period,
-            [
-                "mi_military_retirement_subtraction",
-                "taxable_pension_income",
-            ],
-        )
+        # Schedule 1 line 28 worksheet, line 3, subtracts the full line 27
+        # retirement deduction. Military retirement is deducted separately.
+        pension = tax_unit("mi_pension_benefit", period)
+        military = person("mi_military_retirement_subtraction", period)
         elderly_disabled_credit = tax_unit("elderly_disabled_credit", period)
 
         is_head_or_spouse = person("is_tax_unit_head_or_spouse", period)
 
         reductions = (
-            tax_unit.sum(reductions_pay * is_head_or_spouse) + elderly_disabled_credit
+            pension
+            + tax_unit.sum(military * is_head_or_spouse)
+            + elderly_disabled_credit
         )
         reduced_amount = max_(0, p.amount[filing_status] - reductions)
 
