@@ -1,0 +1,1 @@
+Maine cash aid now counts farm profit and profit from working in a partnership as earnings, and farm rent and disability pay from work as unearned income. In 2026, a parent with two children and $48,000 in annual farm profit receives $0 in place of $11,082.

@@ -37,7 +37,7 @@ def _compare_step_income(
     if not np.any(disregard > 0):
         return ordinary_income
 
-    gross_income = spm_unit.members("tanf_gross_earned_income", period)
+    gross_income = spm_unit.members("me_tanf_gross_earned_income", period)
     ordinary_person_income = spm_unit.members(
         "me_tanf_earned_income_after_disregard_person", period
     )
