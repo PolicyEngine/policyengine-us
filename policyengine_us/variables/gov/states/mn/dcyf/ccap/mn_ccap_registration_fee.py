@@ -13,7 +13,9 @@ class mn_ccap_registration_fee(Variable):
         # section 9.3.6; Minn. Stat. 142E.17 subd. 1(i).
         "https://www.revisor.mn.gov/statutes/cite/142E.17",
     )
-    # Optional input: the registration fee the program pays the provider on the
-    # family's behalf. We don't track whether a provider charges a registration
-    # fee, so this defaults to $0. The county/city maximum cap and the limit of
-    # two fees per child per 12-month period are not modeled at the moment.
+    documentation = (
+        "Enter the registration fee in the month the provider charges it. "
+        "A yearly entry is split over twelve months. From February 2025, "
+        "the model pays up to two maximum fees per child per year based on "
+        "the home's county and pays nothing to legal nonlicensed providers."
+    )
