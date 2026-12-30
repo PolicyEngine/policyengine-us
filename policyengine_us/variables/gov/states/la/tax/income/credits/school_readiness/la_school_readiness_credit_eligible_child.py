@@ -10,7 +10,8 @@ class la_school_readiness_credit_eligible_child(Variable):
     label = "Eligible child for the Louisiana school readiness tax credit"
     documentation = (
         "Dependents under six qualify unless each has an explicit zero charge "
-        "and either a dependent aged six or older has a positive charge "
+        "and no separate after-school bill, and either a dependent aged six "
+        "or older has a positive charge "
         "or the return has no childcare expenses."
     )
     definition_period = YEAR
@@ -26,7 +27,10 @@ class la_school_readiness_credit_eligible_child(Variable):
         young = dependent & age_eligible
         charge = person("pre_subsidy_childcare_expenses", period)
         reported = reports_childcare_charge(person, period)
-        all_free = ~person.tax_unit.any(young & ~(reported & (charge == 0)))
+        # A separate after-school bill is a care expense beside a charge of 0.
+        after_school = person("after_school_expenses", period) > 0
+        free = reported & (charge == 0) & ~after_school
+        all_free = ~person.tax_unit.any(young & ~free)
         paid_for_older = person.tax_unit.any(
             dependent & ~age_eligible & reported & (charge > 0)
         )

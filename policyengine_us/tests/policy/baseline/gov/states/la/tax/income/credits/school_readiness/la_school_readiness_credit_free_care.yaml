@@ -226,3 +226,117 @@
   output:
     la_refundable_cdcc: [480.0000, 350.0000, 350.0000]
     la_refundable_school_readiness_credit: [0.0000, 700.0000, 0.0000]
+
+- name: Separate after-school bill for the five-year-old in five-star care
+  period: 2024
+  input: &after_school
+    <<: *older_paid
+    people:
+      parent: &worker {age: 35, employment_income: 12_000}
+      older: &eight {<<: *older, pre_subsidy_childcare_expenses: 6_000}
+      young: &five {<<: *free, age: 5, after_school_expenses: 2_000}
+  output: &five_star
+    # The older child's regular bill reaches the cap. $6,000 * 35% * 50% * 200%.
+    la_refundable_school_readiness_credit: 2_100.0000
+
+- name: Separate after-school bill for the five-year-old in 2026
+  period: 2026
+  input: *after_school
+  output:
+    # $6,000 * 50% * 50% * 200%.
+    la_refundable_school_readiness_credit: 3_000.0000
+
+- name: Zero after-school bill leaves the five-year-old in free care
+  period: 2024
+  input:
+    <<: *after_school
+    people:
+      parent: *worker
+      older: *eight
+      young: &no_bill {<<: *five, after_school_expenses: 0}
+  output: &no_credit
+    la_refundable_school_readiness_credit: 0.0000
+
+- name: One cent of after-school care is a positive expense
+  period: 2024
+  input:
+    <<: *after_school
+    people:
+      parent: *worker
+      older: *eight
+      young: {<<: *five, after_school_expenses: 0.01}
+  output: *five_star
+
+- name: Only the eight-year-old has an after-school bill
+  period: 2024
+  input:
+    <<: *after_school
+    people:
+      parent: *worker
+      older: {<<: *eight, after_school_expenses: 2_000}
+      young: {<<: *free, age: 5}
+  output: *no_credit
+
+- name: Separate after-school bill qualifies for the nonrefundable credit
+  period: 2024
+  input:
+    <<: *after_school
+    people:
+      parent: {<<: *worker, employment_income: 65_000}
+      older: *eight
+      young: *five
+  output:
+    # Above $60,000, the Louisiana CDCC is $25. $25 * 200% = $50.
+    la_non_refundable_school_readiness_credit_potential: 50.0000
+
+- name: One after-school bill preserves both young children's ratings
+  period: 2024
+  input:
+    people:
+      parent: *worker
+      older: {<<: *eight, pre_subsidy_childcare_expenses: 2_400}
+      young: *five
+      third: {<<: *free, age: 3, la_quality_rating_of_child_care_facility: 4}
+    tax_units:
+      unit: {members: [parent, older, young, third], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, older, young, third], state_code: LA}
+  output:
+    # Preserve the worksheet calculation: $2,400 * 35% * 50% * (200% + 150%).
+    la_refundable_school_readiness_credit: 1_470.0000
+
+- name: Only the first return has a positive after-school bill
+  period: 2024
+  input: &two_returns
+    people: {a: *worker, a8: *eight, a5: *five, b: *worker, b8: *eight, b5: *no_bill}
+    tax_units:
+      paid: &paid_unit {members: [a, a8, a5], filing_status: HEAD_OF_HOUSEHOLD}
+      free: &free_unit {members: [b, b8, b5], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      paid: &paid_home {members: [a, a8, a5], state_code: LA}
+      free: &free_home {members: [b, b8, b5], state_code: LA}
+    families: &both
+      paid: &paid_group {members: [a, a8, a5]}
+      free: &free_group {members: [b, b8, b5]}
+    spm_units: *both
+    marital_units:
+      a: {members: [a]}
+      a8: {members: [a8]}
+      a5: {members: [a5]}
+      b: {members: [b]}
+      b8: {members: [b8]}
+      b5: {members: [b5]}
+  output:
+    la_refundable_school_readiness_credit: [2_100.0000, 0.0000]
+
+- name: Only the second return has a positive after-school bill
+  period: 2024
+  input:
+    <<: *two_returns
+    people: {b: *worker, b8: *eight, b5: *no_bill, a: *worker, a8: *eight, a5: *five}
+    tax_units: {free: *free_unit, paid: *paid_unit}
+    households: {free: *free_home, paid: *paid_home}
+    families: &both_reversed {free: *free_group, paid: *paid_group}
+    spm_units: *both_reversed
+  output:
+    la_refundable_school_readiness_credit: [0.0000, 2_100.0000]
