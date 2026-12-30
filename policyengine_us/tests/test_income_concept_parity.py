@@ -422,7 +422,9 @@ HOUSING_TEST = (
     "child support included, to test for a housing allowance"
 )
 FORMULA_READS = {
+    "used_aca_ptc": "a tax credit paid to the insurer",
     "ak_ssp": SPLITS,
+    "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
     "ca_la_infant_supplement": COUNTS,
@@ -450,7 +452,7 @@ FORMULA_READS = {
     ),
     "in_ssp_rcap": OFFSET,
     "in_ssp_sapn": OFFSET,
-    "ks_tanf": INCOME_TEST,
+    "ks_tanf": f"{INCOME_TEST}; {RECEIPT}",
     "la_oss": OFFSET,
     "ma_state_supplement": f"{SPLITS} and {INCOME_TEST}",
     "md_paa": OFFSET,
@@ -470,6 +472,10 @@ FORMULA_READS = {
     "oh_rss": INCOME_TEST,
     "ok_ssp": COUNTS,
     "or_ssp": RECEIPT,
+    "or_tanf": (
+        "takes the counted child support that the state keeps back out of the "
+        "income that lowers a one-caretaker family's grant"
+    ),
     "pa_ssp": RECEIPT,
     "pa_tanf": INCOME_TEST,
     "reduced_price_school_meals": REDUCED_PRICE_SCHOOL_MEAL_SHARE,
@@ -511,6 +517,7 @@ RULED_READS = {
         "ssi",
         "ssi_if_takes_up",
     },
+    "al_ssp": {"employment_income", "ssi"},
     "ca_capi_person": {"ca_state_supplement_person", "ssi"},
     "ca_state_supplement_person": {"ssi"},
     # The formula scales long-term gains before the response. Its measurement
@@ -564,12 +571,24 @@ RULED_READS = {
     "ia_ssa_federal": {"ssi"},
     "in_ssp_rcap": {"ssi"},
     "in_ssp_sapn": {"ssi"},
-    "ks_tanf": {"child_support_received"},
+    "ks_tanf": {"child_support_received", "ssi"},
     "la_oss": {"ssi"},
     "me_tanf": {"child_support_received", "housing_assistance"},
     "mn_mfip": {"child_support_received"},
     "mn_msa_person": {"ssi"},
-    "mo_ssp": {"social_security", "ssi", "total_unemployment_compensation"},
+    "mo_ssp": {
+        "employment_income",
+        "employment_income_before_lsr",
+        "long_term_capital_gains",
+        "long_term_capital_gains_before_response",
+        "self_employment_income",
+        "self_employment_income_before_lsr",
+        "social_security",
+        "ssi",
+        "sstb_self_employment_income",
+        "sstb_self_employment_income_before_lsr",
+        "total_unemployment_compensation",
+    },
     # Nebraska's grant is a standard of need less the income available to meet
     # it. Wages, self-employment, pensions and Social Security are read for that
     # income. A spouse's earnings, partnership income included, pick the shelter
@@ -592,6 +611,7 @@ RULED_READS = {
     "ny_safety_net_assistance_for_benefits": {"ny_ssp", "ssi"},
     "ny_ssp": {"ssi"},
     "or_ssp": {"ssi", "veterans_benefits"},
+    "or_tanf": {"child_support_received"},
     "pa_ssp": {"ssi"},
     # Reduced-price meals calculate free meals first, so that a branch that
     # supplies them drops the value, and test whether a caller supplied them.
@@ -653,6 +673,8 @@ RULED_READS = {
 # ma_state_supplement reads a couple's SSI earned and unearned income, the
 # support they pay, their student exclusions and the deemed amounts through
 # SSI's helpers, to test whether income uses up the payment standard.
+# mo_ssp reads each month of is_receiving_unemployment_compensation, to find the
+# months in which unemployment pay counts.
 # The scan cannot see which variables these reads reach, so a formula that
 # starts to read by a computed name needs a reading first.
 # ne_aabd loops over its own list of earnings and SSI's unearned income sources
@@ -662,6 +684,8 @@ RULED_READS = {
 # first.
 READS_BY_COMPUTED_NAME = {
     "ak_ssp",
+    # Alabama tests gross income by reading each SSI source in annual cents.
+    "al_ssp",
     "capital_gains_behavioral_response",
     # The names are the monthly support reports and the renewal month.
     "co_tanf",
@@ -671,18 +695,21 @@ READS_BY_COMPUTED_NAME = {
     "free_school_meals",
     "hi_oss",
     "ia_ssa",
+    "ks_tanf",
     "ma_state_supplement",
     "id_tafi",
     # It asks whether rent and housing_assistance are inputs, by a name that
     # has_input_for_period takes as an argument.
     "me_tanf",
     "ne_aabd",
+    "mo_ssp",
     "reduced_price_school_meals",
     "sd_ssp_independent",
     "social_security_dependents",
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    "used_aca_ptc",
     # It reads each income source on TANF's federal lists to the cent, only to
     # test income and lower the grant.
     "ut_fep",
