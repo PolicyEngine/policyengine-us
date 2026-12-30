@@ -573,7 +573,7 @@
   output:
     lifeline: [0, 228]
 
-- name: Seven months of service at $15 or $50 per month
+- name: Yearly bills of $180 and $600 count for seven eligible months
   period: 2025
   input:
     people:
