@@ -1846,7 +1846,7 @@
         age: 40
         meets_ssi_disability_criteria: true
         employment_income: 128820
-        oh_medicaid_worker_earnings_exclusion: {2026-10: 0}
+        oh_medicaid_worker_earnings_exclusion: {2026-09: 0}
     households:
       one:
         members: [first]
@@ -1871,9 +1871,9 @@
         members: [second]
   output:
     medicaid_worker_buy_in_countable_income:
-      2026-10: [3325, 5325]
+      2026-09: [3325, 5325]
     medicaid_worker_buy_in_eligible:
-      2026-10: [true, false]
+      2026-09: [true, false]
 
 - name: Virginia applies the couple income limit at application with a covered disabled spouse.
   period: 2026
@@ -2006,3 +2006,59 @@
         medicaid_worker_buy_in_eligible: {2026-05: true, 2026-06: false}
       worker:
         medicaid_worker_buy_in_eligible: {2026-05: true, 2026-06: false}
+
+- name: An initially applying married Virginia worker under age 21 lives with a spouse and no parents.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 20
+        is_parent: false
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 24_000
+        ssi_countable_resources: 1_000
+        va_medicaid_worker_win_account: {2026-05: true, 2026-06: true}
+        medicaid_worker_buy_in_continuing: {2026-05: false, 2026-06: true}
+      spouse:
+        age: 22
+        is_parent: false
+        is_tax_unit_spouse: true
+        ssi_countable_resources: 3_000
+    households:
+      home: {members: [worker, spouse], state_code: VA}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_eligible: {2026-05: false, 2026-06: true}
+
+- name: Ohio starts the annual earnings exclusion only after the worker meets the resource test.
+  period: 2026
+  input:
+    state_code: OH
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 0
+    ssi_countable_resources: 0
+    medicaid_worker_buy_in_resources: {2026-04: 30_000}
+    medicaid_worker_buy_in_earnings:
+      2026-04: 11_735
+      2026-05: 11_735
+      2026-06: 11_735
+      2026-07: 11_735
+      2026-08: 11_735
+      2026-09: 11_735
+      2026-10: 11_735
+      2026-11: 11_735
+      2026-12: 11_735
+  output:
+    # ($11,735 - $85) / 2 = $5,825. Eight $2,500 draws cover May through December.
+    oh_medicaid_worker_earnings_exclusion: {2026-04: 0, 2026-05: 2500, 2026-12: 2500}
+    medicaid_worker_buy_in_countable_income: {2026-05: 3325, 2026-12: 3325}
+    medicaid_worker_buy_in_eligible: {2026-04: false, 2026-05: true, 2026-12: true}
