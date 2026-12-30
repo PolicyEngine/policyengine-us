@@ -1562,8 +1562,12 @@
   input:
     people:
       january:
-        age: 80
-        al_ssp_care_setting: NURSING_FACILITY
+        age: {"2026": 80}
+        al_ssp_care_setting: &four_months_in_care
+          2026-01: NURSING_FACILITY
+          2026-02: NURSING_FACILITY
+          2026-03: NURSING_FACILITY
+          2026-04: NURSING_FACILITY
         al_ssp_temporary_nursing_stay_amount: &four_months
           2025-12: 0
           2026-01: 60
@@ -1572,27 +1576,27 @@
           2026-04: 60
         al_ssp_temporary_nursing_stay_start: {2026-01: 202601}
       omitted:
-        age: 80
-        al_ssp_care_setting: NURSING_FACILITY
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
         al_ssp_temporary_nursing_stay_amount: *four_months
       unknown:
-        age: 80
-        al_ssp_care_setting: NURSING_FACILITY
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
         al_ssp_temporary_nursing_stay_amount: *four_months
         al_ssp_temporary_nursing_stay_start: {"2026": -1}
       invalid:
-        age: 80
-        al_ssp_care_setting: NURSING_FACILITY
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
         al_ssp_temporary_nursing_stay_amount: *four_months
         al_ssp_temporary_nursing_stay_start: 202613
       future:
-        age: 80
-        al_ssp_care_setting: NURSING_FACILITY
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
         al_ssp_temporary_nursing_stay_amount: *four_months
         al_ssp_temporary_nursing_stay_start: 202605
       new_stay:
-        age: 80
-        al_ssp_care_setting: NURSING_FACILITY
+        age: {"2026": 80}
+        al_ssp_care_setting: *four_months_in_care
         al_ssp_temporary_nursing_stay_amount: *four_months
         al_ssp_temporary_nursing_stay_start: 202604
     marital_units:
@@ -1610,12 +1614,12 @@
       e: {members: [future]}
       f: {members: [new_stay]}
     households:
-      a: {members: [january], state_code: AL}
-      b: {members: [omitted], state_code: AL}
-      c: {members: [unknown], state_code: AL}
-      d: {members: [invalid], state_code: AL}
-      e: {members: [future], state_code: AL}
-      f: {members: [new_stay], state_code: AL}
+      a: {members: [january], state_code: {"2026": AL}}
+      b: {members: [omitted], state_code: {"2026": AL}}
+      c: {members: [unknown], state_code: {"2026": AL}}
+      d: {members: [invalid], state_code: {"2026": AL}}
+      e: {members: [future], state_code: {"2026": AL}}
+      f: {members: [new_stay], state_code: {"2026": AL}}
   output:
     al_ssp: [0, 0, 0, 0, 0, 60]
 
