@@ -38,8 +38,8 @@ LAST_YEAR = 2036
 SOI_SS = "calibration.gov.irs.soi.social_security"
 CBO_AGI = "calibration.gov.cbo.income_by_source.adjusted_gross_income"
 SSA_UPRATING = "gov.ssa.uprating"
-# A series that only inputs follow. Core refuses a zero in an index that an
-# amount in the law grows from.
+# A series that only inputs follow. Core refuses a zero in an index on a date
+# that an amount in the law grows on from.
 OUT_OF_POCKET = "calibration.gov.hhs.cms.moop_per_capita"
 OUT_OF_POCKET_ZERO_2026 = {OUT_OF_POCKET: {"2026-01-01.2026-12-31": 0}}
 POPULATION = "calibration.gov.census.populations.total"
@@ -587,8 +587,8 @@ def _assert_recovery_social_security(sim, base_person):
 
 
 def test_a_zero_in_an_index_that_amounts_grow_from_stops_the_build():
-    """An amount can't grow on from a zero index, so the reform is refused
-    rather than calculated with amounts that ignore it."""
+    """Amounts that are last stated in 2026 can't grow on from an index of
+    zero in 2026, so core refuses the reform."""
     with pytest.raises(ValueError, match="index"):
         system.derive_reform_system({SSA_UPRATING: {"2026-01-01.2026-12-31": 0}})
 
