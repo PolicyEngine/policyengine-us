@@ -1769,13 +1769,14 @@
 
 - name: Ohio claimant lives apart from an uninsured child claimed on the return.
   # 42 CFR 435.119(c)(1) reaches only the resident parent. The child's
-  # $52,400 exceeds $45,672, a child's limit for two, while the claimant earns $17,800.
+  # $52,400 exceeds $45,672, a child's limit for two. The claimant's $17,800 is
+  # below poverty, so 435.603(i) lets the child enroll, but nobody enrolled them.
   period: 2026
   input: &away
     people: &split_people
       resident: {age: 40, person_id: 1, employment_income: 52_400, tax_unit_role_input: HEAD}
       claimant: &claimant {age: 41, person_id: 2, employment_income: 17_800, tax_unit_role_input: HEAD}
-      teen: &teen {age: 18, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_full_time_student: false, tax_unit_role_input: DEPENDENT}
+      teen: &teen {age: 18, person_id: 3, parent_1_id: 1, parent_2_id: 2, is_full_time_student: false, tax_unit_role_input: DEPENDENT, takes_up_medicaid_if_eligible: false}
     tax_units: &split_returns
       first: &first {members: [resident]}
       second: &second {members: [claimant, teen]}
@@ -1942,3 +1943,49 @@
       <<: [*split_homes, *other_home]
   output:
     meets_medicaid_adult_group_child_coverage_requirement: [false, true, false, true, true]
+
+- name: Ohio child with the claimant below poverty enrolls, which also meets the resident's requirement.
+  # 42 CFR 435.603(i): $52,400 at home exceeds $45,672, but $17,800 < $21,640.
+  period: 2026
+  input:
+    <<: *away
+    people:
+      <<: *split_people
+      teen: {<<: *teen, takes_up_medicaid_if_eligible: true}
+  output:
+    meets_medicaid_adult_group_child_coverage_requirement: [true, true, true]
+    # Child, FY 2024: $4,767.07 x 16,486 / 15,474 x 13,082 / 12,442 = 5_340.0851.
+    medicaid: [0.0000, 9_799.7357, 5_340.0851]
+
+- name: Ohio claimant's uninsured student alone in a household is away at school.
+  # Nobody else lives there, so the claim rests on living with the claimant
+  # (26 U.S.C. 152(c)(1)(B)). $22,032 < $25,000 <= $29,880.
+  period: 2026
+  input: &campus
+    people: &campus_people
+      claimant: {<<: *claimant, employment_income: 25_000}
+      student: &student {age: 18, person_id: 3, parent_1_id: 2, is_full_time_student: true, tax_unit_role_input: DEPENDENT, takes_up_medicaid_if_eligible: false}
+    tax_units:
+      return: {members: [claimant, student]}
+    marital_units: &campus_homes
+      claimant: *alone
+      student: &dorm {members: [student]}
+    families: *campus_homes
+    spm_units: *campus_homes
+    households:
+      claimant: *away_home
+      student: {<<: *dorm, state_code: OH}
+  output:
+    people:
+      claimant: {meets_medicaid_adult_group_child_coverage_requirement: false, is_medicaid_eligible: false}
+
+- name: Ohio claimant whose student at school has Medicaid qualifies.
+  period: 2026
+  input:
+    <<: *campus
+    people:
+      <<: *campus_people
+      student: {<<: *student, takes_up_medicaid_if_eligible: true}
+  output:
+    people:
+      claimant: {meets_medicaid_adult_group_child_coverage_requirement: true, is_medicaid_eligible: true}

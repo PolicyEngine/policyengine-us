@@ -16,7 +16,8 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         "Program, Marketplace or other minimum essential coverage. The "
         "parents are the people a co-resident child's parent ids name, "
         "whoever claims the child; the head and spouse of a tax unit also "
-        "count as the caretakers of its dependents in their home. People "
+        "count as the caretakers of its dependents in their home, and of one "
+        "entered alone in a household, such as a student at school. People "
         "who are not a parent or caretaker of such a child meet the requirement."
     )
     definition_period = YEAR
@@ -58,13 +59,18 @@ class meets_medicaid_adult_group_child_coverage_requirement(Variable):
         is_filer = person("is_tax_unit_head_or_spouse", period) & ~is_dependent
 
         home = person.household.reference_entity.members_entity_id
+        # A dependent entered alone in a household is away at school. With no
+        # other parent there, the claim rests on living with the filer (26
+        # U.S.C. 152(c)(1)(B)), absences at school included (IRS Pub. 501).
+        alone = person.household.nb_persons() == 1
 
         def lives_with_any(children):
             # A dependent on the return can live in another home.
             claimed_child = in_care & children
             claims = np.zeros(person.count, dtype=bool)
             for member in group_member_indices(person.tax_unit):
-                claims |= (member >= 0) & claimed_child[member] & (home[member] == home)
+                at_home = (home[member] == home) | alone[member]
+                claims |= (member >= 0) & claimed_child[member] & at_home
             is_named = linked_child_count(person, period, children) > 0
             return (is_filer & claims) | is_named
 

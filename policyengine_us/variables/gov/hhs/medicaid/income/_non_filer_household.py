@@ -3,6 +3,7 @@
 import numpy as np
 
 from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    medicaid_claimed_by_absent_parent,
     medicaid_in_current_tax_household,
 )
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
@@ -13,6 +14,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     group_member_indices,
     household_has_parent_ids,
     household_member_indices,
+    linked_child_count,
     unlinked_parent,
 )
 from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
@@ -300,7 +302,15 @@ def medicaid_non_filer_member_sum(person, period, values):
 
     child = person("medicaid_non_filer_child_age_eligible", period)
     unlinked_child = child & ~has_parent_ids(person, period)
-    unlinked_parents = unlinked_parent(person, period)
+    # The parent at home of a child whom the absent parent claims may list a
+    # younger child without ids. A count of zero is then a blank, not a count.
+    claimed = medicaid_claimed_by_absent_parent(person, period)
+    unlinked_parents = unlinked_parent(person, period) | (
+        person("is_tax_unit_head_or_spouse", period)
+        & (person("own_children_in_household", period) == 0)
+        & (linked_child_count(person, period, claimed) > 0)
+        & person.tax_unit.any(unlinked_child & person("is_tax_unit_dependent", period))
+    )
     first, second = medicaid_parent_indices(person, period)
     family = person.family.reference_entity.members_entity_id
 
