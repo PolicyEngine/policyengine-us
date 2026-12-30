@@ -1,7 +1,11 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
     is_parent_of_child_in_spm_unit,
+    linked_child_count,
 )
 
 
@@ -22,7 +26,9 @@ class nv_tanf_support_status(Variable):
     documentation = (
         "Use OUTSIDE_NO_DUTY or OBLIGATED_PARENT when parent IDs are incomplete. "
         "A linked parent retains the duty. UNSPECIFIED preserves the ordinary "
-        "wage treatment when the relationship is unclear."
+        "wage treatment when the relationship is unclear. Do not use "
+        "OUTSIDE_NO_DUTY for a stepparent whose income A-640.7 deems to "
+        "the case or for a parent of a minor parent."
     )
 
 
@@ -36,12 +42,45 @@ class nv_tanf_is_obligated_parent(Variable):
 
     def formula_2025_08_01(person, period, parameters):
         child = person("nv_tanf_is_dependent_child", period)
-        # Only named parents establish a link. Do not impute from a tax return.
+        # A named parent retains the duty even if the determination differs.
         linked = is_parent_of_child_in_spm_unit(
             person, period, child & has_parent_ids(person, period.this_year)
         )
         status = person("nv_tanf_support_status", period)
-        return linked | (status == NVTANFSupportStatus.OBLIGATED_PARENT)
+        determined = status == NVTANFSupportStatus.OBLIGATED_PARENT
+        unspecified = status == NVTANFSupportStatus.UNSPECIFIED
+        inferred = _parent_by_count(person, period, parameters, child)
+        return linked | determined | (unspecified & inferred)
+
+
+def _parent_by_count(person, period, parameters, child):
+    year = period.this_year
+    count = person("own_children_in_household", year)
+    if not (count > 0).any():
+        return np.zeros(person.count, dtype=bool)
+    remaining = count - linked_child_count(person, period)
+    # A named absent parent is not a blank slot.
+    blank = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    first, second = co_resident_parent_indices(person, period)
+    index = np.arange(person.count)
+    unit = person.spm_unit.reference_entity.members_entity_id
+    marriage = person.marital_unit.reference_entity.members_entity_id
+    couple = person.marital_unit.nb_persons() == 2
+    age = person("age", year)
+    open_child = np.zeros(person.count, dtype=bool)
+    alternatives = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        named = (first[member] == index) | (second[member] == index)
+        unlinked = (member >= 0) & ~named
+        dependent = child[member] & (unit[member] == unit)
+        open_child |= unlinked & dependent & blank[member]
+        # A grown child or a child in another case can explain the count.
+        younger = age - age[member] >= PARENT_AGE_GAP
+        spouse = couple & (marriage[member] == marriage)
+        alternatives += unlinked & younger & ~dependent & ~spouse
+    adult_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
+    adult = person("age_in_month", period) >= adult_age
+    return adult & ~child & open_child & (remaining > alternatives)
 
 
 class nv_tanf_exclude_outside_earnings(Variable):

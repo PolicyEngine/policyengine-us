@@ -13,8 +13,9 @@ class nv_tanf_earned_income_after_disregard(Variable):
     )
     documentation = (
         "Under A-650.4, from the August 2025 edition, a nonqualifying parent "
-        "identified by a child's parent ID or a support determination receives "
-        "no work expense deduction. Student exclusions still apply."
+        "identified by a child's parent ID, an unambiguous own-child count "
+        "or a support determination receives no work expense deduction. "
+        "Student exclusions still apply."
     )
     defined_for = StateCode.NV
 
