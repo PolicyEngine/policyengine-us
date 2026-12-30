@@ -1,0 +1,1 @@
+Correct Maine income tax rates and deductions for 2015 through 2017. Estimated taxes rise for nearly every Maine filer in 2015, with smaller increases in 2016 and 2017. For a single 40-year-old earning $50,000 in wages, tax before credits rises from $2,095.03 to $2,515.10 in 2015, from $2,091.65 to $2,118.65 in 2016, and from $2,091.65 to $2,118.65 in 2017.

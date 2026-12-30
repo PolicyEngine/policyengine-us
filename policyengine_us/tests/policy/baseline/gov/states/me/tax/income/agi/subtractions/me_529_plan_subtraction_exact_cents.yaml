@@ -128,8 +128,10 @@
       home1: {members: [head1, spouse1], state_code: ME}
   output:
     me_529_plan_subtraction: 1000
-    # The 1,000 subtraction lowers tax by 82.94.
-    me_income_tax: 11815.51
+    # 200,000 - 1,000 - 12,600 - 2 x 4,000 = 178,400.
+    # Under § 5111(3-D), 2,041 + 7.95% x (178,400 - 41,850) = 12,896.73.
+    # The 1,000 subtraction lowers tax by 79.50.
+    me_income_tax: 12896.73
 
 - name: 2025 ambiguous wages retain the federal AGI fallback
   period: 2025

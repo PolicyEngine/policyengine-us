@@ -6,7 +6,7 @@ metadata:
   rate_unit: /1
   label: Maine State income tax rates for head-of-household filers
   reference:
-    - title: Maine §5111. Imposition and rate of tax 2-F
+    - title: Maine §5111. Imposition and rate of tax 2-D, 2-E and 2-F
       href: https://www.mainelegislature.org/legis/statutes/36/title36sec5111.html
     - title: §5403. Annual adjustments for inflation 1(A)
       href: https://legislature.maine.gov/statutes/36/title36sec5403.html
@@ -27,11 +27,17 @@ metadata:
 
 brackets:
   - threshold:
+      2015-01-01: 0
+      2016-01-01: 0
       2017-01-01: 0
     rate:
+      2015-01-01: 0
+      2016-01-01: 0.058
       2017-01-01: 0.058
   - threshold:
       values:
+        2015-01-01: 7_850
+        2016-01-01: 31_550
         2017-01-01: 31_550
         2021-01-01: 33_650
         2022-01-01: 34_500
@@ -46,9 +52,13 @@ brackets:
             type: downwards
             interval: 50
     rate:
+      2015-01-01: 0.065
+      2016-01-01: 0.0675
       2017-01-01: 0.0675
   - threshold:
       values:
+        2015-01-01: 31_350
+        2016-01-01: 56_250
         2017-01-01: 75_000
         2021-01-01: 79_750
         2022-01-01: 81_700
@@ -63,4 +73,6 @@ brackets:
             type: downwards
             interval: 50
     rate:
+      2015-01-01: 0.0795
+      2016-01-01: 0.0715
       2017-01-01: 0.0715

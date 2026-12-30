@@ -12,6 +12,8 @@ metadata:
   breakdown:
   - filing_status
   reference:
+  - title: 36 M.R.S. § 5124-B (2016 and 2017 additional standard deduction under IRC § 63(c)(3))
+    href: https://legislature.maine.gov/statutes/36/title36sec5124-B.html
   - title: 36 M.R.S. Sec. 111(1-A) (Maine IRC conformity as amended through December 31, 2025)
     href: https://www.mainelegislature.org/legis/statutes/36/title36sec111.html
   - title: 36 MRSA § 5124-C (Maine standard deduction)
@@ -23,6 +25,7 @@ metadata:
   - title: IRS Rev. Proc. 2026-35, Section 3.15(3) (2027 federal additional standard deduction for the aged or the blind)
     href: https://www.irs.gov/pub/irs-drop/rp-26-35.pdf#page=13
 SINGLE:
+  2016-01-01: 1_550
   2018-01-01: 1_600
   2019-01-01: 1_650
   2021-01-01: 1_700
@@ -33,6 +36,7 @@ SINGLE:
   2026-01-01: 2_050
   2027-01-01: 2_100
 JOINT:
+  2016-01-01: 1_250
   2018-01-01: 1_300
   2019-01-01: 1_300
   2021-01-01: 1_350
@@ -43,6 +47,7 @@ JOINT:
   2026-01-01: 1_650
   2027-01-01: 1_700
 SEPARATE:
+  2016-01-01: 1_250
   2018-01-01: 1_300
   2019-01-01: 1_300
   2021-01-01: 1_350
@@ -53,6 +58,7 @@ SEPARATE:
   2026-01-01: 1_650
   2027-01-01: 1_700
 HEAD_OF_HOUSEHOLD:
+  2016-01-01: 1_550
   2018-01-01: 1_600
   2019-01-01: 1_650
   2021-01-01: 1_700
@@ -63,6 +69,7 @@ HEAD_OF_HOUSEHOLD:
   2026-01-01: 2_050
   2027-01-01: 2_100
 SURVIVING_SPOUSE:
+  2016-01-01: 1_250
   2018-01-01: 1_300
   2019-01-01: 1_300
   2021-01-01: 1_350
