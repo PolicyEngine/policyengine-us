@@ -3,7 +3,7 @@ from policyengine_us.model_api import *
 
 class dc_ui_base_period_wages_after_removal(Variable):
     documentation = """
-    Total base-period wages left after D.C. Code § 51-107(c)(2) takes some
+    Total base-period wages left after D.C. Code § 51-107(c)(2) takes any
     away. Enter the amount left, not the amount taken out. The "Wages left"
     part of dc_ui says which wages to take out.
 

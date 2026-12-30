@@ -15,7 +15,7 @@ class dc_ui_monetarily_eligible(Variable):
     highest quarter, or up to $70 less. Wages in that quarter above the amount
     needed for the maximum weekly benefit are left out of the last test.
 
-    A claimant who falls short of dc_ui_meets_requalifying_test loses some
+    A claimant who falls short of dc_ui_meets_requalifying_test can lose
     wages under the same section. Every test then uses the wages left, entered
     in the three inputs whose names end in "after_removal". As the model reads
     the law, the full record need not meet the tests. A claimant who meets the
@@ -37,9 +37,11 @@ class dc_ui_monetarily_eligible(Variable):
     into a later year. The checks allow for the most that this can put the
     amounts off. So a real claim passes, unless incomes fell and some quarters
     held only a cent or a few. In exchange, entries that are a cent off can
-    pass once the full total is about $16,384 or more. After growth, they can
-    pass from about $8,192 if one quarter disappears, and at any size if two
-    do. Larger amounts can be further off.
+    pass once the full total is about $16,000 or more, or a little less after
+    growth. After growth, they can also pass from about $7,000 if one quarter
+    disappears, and at any size if two do. Larger amounts can be further off.
+    The checks compare the wages left with the full record. They do not check
+    whether the full record itself is possible.
     These checks catch entry errors. They are not in the law, and they do not
     catch every record that could not happen.
     """

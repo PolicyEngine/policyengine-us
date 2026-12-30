@@ -17,8 +17,8 @@ class dc_ui(Variable):
     times the weekly benefit amount for which he qualifies in such last benefit
     year" (D.C. Code § 51-107(c)(2)). So a claimant with an earlier benefit
     year who has since received ten times that year's weekly benefit amount for
-    covered work keeps all the wages. One who falls short loses some, and the
-    claim rests on the wages left.
+    covered work keeps all the wages. One who falls short loses any that the
+    section takes away, and the claim rests on the wages left.
 
     The model follows those words. D.C. may refuse some claims that the model
     pays on the wages left. The Department of Employment Services' booklet for
@@ -133,7 +133,9 @@ class dc_ui(Variable):
       contributions only (§ 51-103).
     - Also count pay for vacation or sick leave taken in a job held since,
       which 7 DCMR 321.8 has employers report as wages, if the claimant has
-      done some work since. Vacation pay alone does not show work: see "Work
+      done some covered work since. That is the model's reading. Self-employment
+      and work covered only by another state's law are not enough. Vacation pay
+      alone does not show work: see "Work
       since an earlier year that paid benefits" below.
     - Count pay from a job that never stopped. The law asks for services since
       the year began, not for a new job. The 2009 decision speaks of "new
@@ -194,7 +196,8 @@ class dc_ui(Variable):
       earlier year has performed no services for pay since it began, enter zero
       in unemployment_insurance_insured_wages_since_prior_benefit_year, even if
       vacation pay, sick pay, severance, back pay or a late commission came in.
-      The model then pays nothing, which is its choice. Pay of those kinds that
+      The model then pays nothing, which is its choice. It also shows the ten
+      times as missed. Pay of those kinds that
       counts as wages still goes in the base-period inputs, by payday.
     - A cent is enough only because no D.C. source gives another amount below
       the ten times. The court's reasoning speaks of the ten times, so it does
@@ -215,9 +218,10 @@ class dc_ui(Variable):
       dc_ui_quarters_with_wages_after_removal. The four in dollars grow with
       incomes when carried over. That does not change whether the ten times is
       met, but it can change the wage tests and the weekly benefit amount. The
-      1.5-times test reads grown wages to the nearest cent, so a total of
-      exactly 1.5 times the highest quarter can come out just short, and the
-      weekly benefit amount $1 lower. If only some are entered again, the wages
+      1.5-times test reads grown wages to the nearest cent. So a total close to
+      1.5 times the highest quarter, or to $35 or $70 less, can land on the
+      other side of that line. That can cost $1 a week, or at the $70 the whole
+      claim. Entering the wages again avoids it. If only some are entered again, the wages
       left can grow past the full ones, and the model then refuses the claim.
       dc_ui_second_high_quarter_wages grows too, but no formula reads it.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
@@ -244,10 +248,10 @@ class dc_ui(Variable):
     expired dependent allowances; weeks or benefits already used before January
     1; and within-year changes in weekly earnings.
 
-    Microsimulation limitation: wage, quarter, weekly-earnings,
-    weeks-unemployed and claim-history inputs default to zero or false and are
-    not imputed, so this program is inert in dataset runs unless the inputs are
-    supplied.
+    Microsimulation limitation: wage, quarter, weekly-earnings and
+    claim-history inputs default to zero or false and are not imputed, so this
+    program is inert in dataset runs unless the inputs are supplied. A dataset
+    can impute weeks_unemployed, but weeks without wages pay nothing.
     """
 
     value_type = float

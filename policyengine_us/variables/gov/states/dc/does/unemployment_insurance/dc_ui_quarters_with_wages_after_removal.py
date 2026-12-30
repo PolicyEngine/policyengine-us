@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class dc_ui_quarters_with_wages_after_removal(Variable):
     documentation = """
     Number of base-period quarters that still hold wages after D.C. Code
-    § 51-107(c)(2) takes some away. The "Wages left" part of dc_ui says which
+    § 51-107(c)(2) takes any away. The "Wages left" part of dc_ui says which
     wages to take out.
 
     Used only for a claimant who falls short of dc_ui_meets_requalifying_test.

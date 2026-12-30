@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class dc_ui_high_quarter_wages_after_removal(Variable):
     documentation = """
     Highest total wages received in one base-period quarter, counting only the
-    wages left after D.C. Code § 51-107(c)(2) takes some away. This can be a
+    wages left after D.C. Code § 51-107(c)(2) takes any away. This can be a
     different quarter from the one in dc_ui_high_quarter_wages. The "Wages
     left" part of dc_ui says which wages to take out.
 

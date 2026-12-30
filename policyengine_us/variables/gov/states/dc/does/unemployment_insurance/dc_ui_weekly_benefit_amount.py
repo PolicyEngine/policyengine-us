@@ -11,7 +11,7 @@ class dc_ui_weekly_benefit_amount(Variable):
     that comparison, wages in the highest quarter above the amount needed for
     the maximum are left out.
 
-    A claimant who falls short of dc_ui_meets_requalifying_test loses some
+    A claimant who falls short of dc_ui_meets_requalifying_test can lose
     wages under the same section, so that claim uses the wages left, from
     dc_ui_high_quarter_wages_after_removal and
     dc_ui_base_period_wages_after_removal.
