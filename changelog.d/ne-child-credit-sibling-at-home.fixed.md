@@ -1,0 +1,1 @@
+Nebraska's refundable child tax credit no longer covers a young child at home solely because the Child Care Subsidy pays part of a sibling's bill. From 2024 on, a parent earning $36,000 with an eight-year-old in care and a three-year-old at home gets $0 instead of $2,000 a year.
