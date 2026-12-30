@@ -1,0 +1,1 @@
+Apply D.C.'s wage test for a later unemployment insurance benefit year: a claimant who has not received ten times the earlier weekly benefit amount for covered work since that year began loses the wages the law names, and is paid on the wages left if they still qualify. The model also asks a claimant who was paid in the earlier year for some covered pay since it began.
