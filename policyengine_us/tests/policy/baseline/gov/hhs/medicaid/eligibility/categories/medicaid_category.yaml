@@ -725,13 +725,20 @@
     is_medicaid_eligible: true
 
 # $2,000/month < $2,489/month. Annual income = $2,000 x 12 = $24,000.
-# $1,000 x 90% = $900 federal and $100 state.
+# The caretaker's $2,000 less the $90 work allowance is below $2,489
+# for two. The parent receives regular FMAP and the child receives 90%.
 - name: NY 20-year-old living with a parent qualifies for both groups
   absolute_error_margin: 0.0001
   period: 2026
   input:
     people:
-      parent: {age: 45, person_id: 101, employment_income: 24_000, is_tax_unit_head: true}
+      parent:
+        age: 45
+        person_id: 101
+        employment_income: 24_000
+        is_tax_unit_head: true
+        takes_up_medicaid_if_eligible: true
+        medicaid_cost: 1_000
       child:
         age: 20
         person_id: 102
@@ -747,13 +754,13 @@
     medicaid_household_income: [24_000, 24_000]
     is_adult_for_medicaid: [false, true]
     is_young_adult_for_medicaid: [false, true]
-    is_medicaid_eligible: [false, true]
-    medicaid_category: [NONE, ADULT]
-    medicaid_group: [NONE, EXPANSION_ADULT]
+    is_medicaid_eligible: [true, true]
+    medicaid_category: [MEDICALLY_NEEDY, ADULT]
+    medicaid_group: [AGED_DISABLED, EXPANSION_ADULT]
     medicaid_cost_group: [ADULT_PARENT_OR_PREGNANT, ADULT_OTHER]
-    medicaid_federal_share: [0, 0.90]
-    medicaid_federal_cost: [0, 900]
-    medicaid_state_cost: [0, 100]
+    medicaid_federal_share: [0.50, 0.90]
+    medicaid_federal_cost: [500, 900]
+    medicaid_state_cost: [500, 100]
 
 # $2,489 < $2,600 < $2,796 per month. Annual income = $2,600 x 12 = $31,200.
 # $1,000 x 50% = $500 federal and $500 state.
