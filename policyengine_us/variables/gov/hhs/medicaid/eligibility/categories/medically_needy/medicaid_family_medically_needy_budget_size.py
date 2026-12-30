@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    household_has_parent_ids,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
     household_spouse_indices,
 )
@@ -19,9 +22,19 @@ class medicaid_family_medically_needy_budget_size(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         size = person("medicaid_household_size", year)
-        apart = person("pa_ssp_spouse_is_individual", period)
-        if apart.any():
-            # Only remove a spouse included in the annual household.
+        pa = person.household("state_code_str", year) == "PA"
+        if pa.any():
+            # The MAGI default can omit a separately filing spouse when
+            # there are no parent links and no cohabiting-spouse flag.
+            # Count that spouse once until the month after separation.
             spouse = household_spouse_indices(person, year)
-            size = size - (apart & (spouse >= 0))
+            unit = person.tax_unit.reference_entity.members_entity_id
+            counted = (
+                (unit == unit[spouse])
+                | person.tax_unit("cohabitating_spouses", year)
+                | household_has_parent_ids(person, year)
+            )
+            apart = person("pa_ssp_spouse_is_individual", period)
+            married = pa & (spouse >= 0)
+            size = size + (married & ~counted & ~apart) - (married & counted & apart)
         return max_(size, 1)
