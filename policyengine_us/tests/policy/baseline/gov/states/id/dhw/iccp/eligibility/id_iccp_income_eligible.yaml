@@ -652,3 +652,176 @@
   output:
     # 1.3 * 20,420 / 12 = 2,212.17, rounded up to 2,213.
     id_iccp_income_eligible: [true, false]
+
+# 85% of $109,072 is $92,711.20. Only October to December pay $1,674 each.
+
+- name: Continuing families within one cent of the October median limit
+  period: 2026
+  input:
+    people:
+      low_parent: {age: 46, person_id: 1, employment_income: 92711.19}
+      low_young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      low_older: {age: 9, childcare_hours_per_week: 20, parent_2_id: 1}
+      low_teen: {age: 18, is_disabled: true}
+      equal_parent: {age: 46, person_id: 1, employment_income: 92711.20}
+      equal_young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      equal_older: {age: 9, childcare_hours_per_week: 20, parent_2_id: 1}
+      equal_teen: {age: 18, is_disabled: true}
+      high_parent: {age: 46, person_id: 1, employment_income: 92711.21}
+      high_young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      high_older: {age: 9, childcare_hours_per_week: 20, parent_2_id: 1}
+      high_teen: {age: 18, is_disabled: true}
+      split_parent: {age: 46, person_id: 1, employment_income: 90000, pension_income: 2711.20}
+      split_young: {age: 4, childcare_hours_per_week: 40, parent_1_id: 1}
+      split_older: {age: 9, childcare_hours_per_week: 20, parent_2_id: 1}
+      split_teen: {age: 18, is_disabled: true}
+    households:
+      low:
+        members: [low_parent, low_young, low_older, low_teen]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      equal:
+        members: [equal_parent, equal_young, equal_older, equal_teen]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      high:
+        members: [high_parent, high_young, high_older, high_teen]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      split:
+        members: [split_parent, split_young, split_older, split_teen]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    tax_units:
+      low_parent: {members: [low_parent, low_young, low_older, low_teen]}
+      equal_parent: {members: [equal_parent, equal_young, equal_older, equal_teen]}
+      high_parent: {members: [high_parent, high_young, high_older, high_teen]}
+      split_parent: {members: [split_parent, split_young, split_older, split_teen]}
+    spm_units:
+      low:
+        members: [low_parent, low_young, low_older, low_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      equal:
+        members: [equal_parent, equal_young, equal_older, equal_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      high:
+        members: [high_parent, high_young, high_older, high_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+      split:
+        members: [split_parent, split_young, split_older, split_teen]
+        spm_unit_pre_subsidy_childcare_expenses: 24000
+        id_iccp_enrolled: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true,
+          2026-05: true, 2026-06: true, 2026-07: true, 2026-08: true,
+          2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+  output:
+    id_iccp: [5022, 5022, 0, 5022]
+
+# $2,292 x 12 = $27,504. Eligible applicants receive $1,000 less $75 monthly.
+
+- name: Annual wages within one cent of the application limit
+  period: 2026
+  input:
+    people:
+      low_parent: {age: 40, employment_income: 27503.99}
+      low_child: {age: 3, childcare_hours_per_week: 40}
+      equal_parent: {age: 40, employment_income: 27504}
+      equal_child: {age: 3, childcare_hours_per_week: 40}
+      high_parent: {age: 40, employment_income: 27504.01}
+      high_child: {age: 3, childcare_hours_per_week: 40}
+    households:
+      low:
+        members: [low_parent, low_child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      equal:
+        members: [equal_parent, equal_child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+      high:
+        members: [high_parent, high_child]
+        state_code: ID
+        county_str: ADA_COUNTY_ID
+    tax_units:
+      low_parent: {members: [low_parent, low_child]}
+      equal_parent: {members: [equal_parent, equal_child]}
+      high_parent: {members: [high_parent, high_child]}
+    spm_units:
+      low:
+        members: [low_parent, low_child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+      equal:
+        members: [equal_parent, equal_child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+      high:
+        members: [high_parent, high_child]
+        spm_unit_pre_subsidy_childcare_expenses: 12000
+  output:
+    id_iccp: [11100, 11100, 0]
+
+- name: Direct monthly income within one cent of the application limit
+  period: 2026-10
+  input:
+    people:
+      low_parent: {age: {2026: 40}, employment_income: {2026: 24000}}
+      low_child: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+      equal_parent: {age: {2026: 40}, employment_income: {2026: 24000}}
+      equal_child: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+      high_parent: {age: {2026: 40}, employment_income: {2026: 24000}}
+      high_child: {age: {2026: 3}, childcare_hours_per_week: {2026: 40}}
+    households:
+      low:
+        members: [low_parent, low_child]
+        state_code: {2026: ID}
+        county_str: {2026: ADA_COUNTY_ID}
+      equal:
+        members: [equal_parent, equal_child]
+        state_code: {2026: ID}
+        county_str: {2026: ADA_COUNTY_ID}
+      high:
+        members: [high_parent, high_child]
+        state_code: {2026: ID}
+        county_str: {2026: ADA_COUNTY_ID}
+    tax_units:
+      low_parent: {members: [low_parent, low_child]}
+      equal_parent: {members: [equal_parent, equal_child]}
+      high_parent: {members: [high_parent, high_child]}
+    spm_units:
+      low:
+        members: [low_parent, low_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+        id_iccp_countable_income: 2291.99
+      equal:
+        members: [equal_parent, equal_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+        id_iccp_countable_income: 2292
+      high:
+        members: [high_parent, high_child]
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12000}
+        id_iccp_countable_income: 2292.01
+  output:
+    id_iccp: [925, 925, 0]
+
+- name: A zero income entry leaves another applicant's wages in place
+  period: 2026-01
+  input:
+    people:
+      first: {age: {2026: 40}, employment_income: {2026: 30000}}
+      second: {age: {2026: 40}, employment_income: {2026: 30000}}
+    households:
+      first: {members: [first], state_code: {2026: ID}}
+      second: {members: [second], state_code: {2026: ID}}
+    spm_units:
+      first: {members: [first], spm_unit_size: {2026: 2}, id_iccp_countable_income: 0}
+      second: {members: [second], spm_unit_size: {2026: 2}}
+  output:
+    # Only the second applicant counts $2,500 per month, above $2,292.
+    id_iccp_income_eligible: [true, false]

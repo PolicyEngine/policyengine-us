@@ -1,0 +1,98 @@
+- name: Case 1, the September 2026 schedule replaces the January 2026 schedule.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    ga_dca_payment_standard:
+      2026-01: 970
+      2026-08: 970
+      2026-09: 873
+    pha_payment_standard: 970 * 8 + 873 * 4
+
+- name: Case 2, January 2025 schedule.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 910 * 12
+
+- name: Case 3, January 2027 schedule.
+  period: 2027
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    pha_payment_standard: 900 * 12
+
+- name: Case 4, no DCA rate before the first schedule in January 2025.
+  period: 2024
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 2
+  output:
+    zip_code_payment_standard: 0
+
+- name: Case 5, Fulton County is outside the DCA service area.
+  period: 2026
+  input:
+    state_code: GA
+    county_fips: "13121"
+    zip_code: "30315"
+    bedrooms: 2
+  output:
+    zip_code_payment_standard: 0
+
+- name: Case 6, a single room uses three quarters of the zero-bedroom rate.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31555"
+    bedrooms: 1
+    is_sro: true
+  output:
+    # $910 for zero bedrooms, against $920 for one.
+    pha_payment_standard: 910 * 0.75 * 12
+
+- name: Case 7, an eight-bedroom home uses the largest published size.
+  period: 2025
+  input:
+    state_code: GA
+    county_fips: "13001"
+    zip_code: "31513"
+    bedrooms: 8
+  output:
+    pha_payment_standard: 2_204 * 12
+
+- name: Case 8, county and ZIP codes entered as numbers find the same rate.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: GA
+    county_fips: 13001
+    zip_code: 31513
+    bedrooms: 2
+  output:
+    pha_payment_standard: 910 * 12
+
+- name: Case 9, a home in Texas keeps its own published standard.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TX
+    county_fips: "48013"
+    zip_code: "78002"
+    bedrooms: 2
+  output:
+    ga_dca_payment_standard: 0
+    pha_payment_standard: 1_360 * 12
