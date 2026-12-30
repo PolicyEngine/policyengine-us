@@ -276,13 +276,16 @@ def get_wa_missing_deduction(spm_unit, period, parameters):
     support_off, care_off, from_losses = _support_and_care_off(
         spm_unit, period, parameters
     )
+    # The verified bill replaces the general expense. Neither the part
+    # above a cap nor an amount above available earnings is still due.
+    resolved = comes_off & (verified_approval_care(spm_unit, period, parameters) > 0)
     # With another adult in the home, the rules may have a smaller unit and a
     # higher grant. Next to support paid, a grant below $10 stays there.
     unit_is_open = (support > 0) & ~_unit_is_clear(spm_unit, period, parameters)
     minimum_payment = parameters(period).gov.states.wa.dshs.sfa.minimum_payment
     return (
-        (care > 0) | ((support > 0) & ~comes_off),
-        where(comes_off, care - care_off, support + care)
+        ((care > 0) & ~resolved) | ((support > 0) & ~comes_off),
+        where(resolved, 0, where(comes_off, care - care_off, support + care))
         + where(unit_is_open, minimum_payment, 0),
         max_(support_off + care_off - from_losses, 0),
     )

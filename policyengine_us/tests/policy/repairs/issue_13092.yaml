@@ -1,0 +1,68 @@
+- name: Washington issues whole grants only once approval costs are resolved
+  period: 2026-10
+  input:
+    people:
+      worker: &worker {age: {2026: 30}, employment_income_before_lsr: {2026: 19_452}}
+      child: &child {age: {2026: 1}, is_tax_unit_dependent: {2026: true}, pre_subsidy_childcare_expenses: {2026: 2_400}, wa_cash_verified_care: 200}
+      exact: *worker
+      second: {<<: *child, wa_cash_verified_care: 0.50}
+      below: *worker
+      third: {<<: *child, wa_cash_verified_care: 0.49}
+      unknown: *worker
+      fourth: *child
+      loss: {<<: *worker, self_employment_income_before_lsr: {2026: -1_200}}
+      fifth: *child
+      ssi_parent: {age: {2026: 30}, receives_ssi: true, ssi: {2026: 11_928}}
+      sixth: *child
+    spm_units:
+      first: &approved
+        members: [worker, child]
+        wa_cash_approval_month: true
+        wa_cash_care_work_hours: 121
+        wa_cash_care_after_approval: {2026-11: true}
+      exact: {<<: *approved, members: [exact, second]}
+      below: {<<: *approved, members: [below, third]}
+      unknown: {members: [unknown, fourth]}
+      loss: {<<: *approved, members: [loss, fifth]}
+      ssi: {<<: *approved, members: [ssi_parent, sixth]}
+    households:
+      first: {members: [worker, child], state_code: {2026: WA}}
+      exact: {members: [exact, second], state_code: {2026: WA}}
+      below: {members: [below, third], state_code: {2026: WA}}
+      unknown: {members: [unknown, fourth], state_code: {2026: WA}}
+      loss: {members: [loss, fifth], state_code: {2026: WA}}
+      ssi: {members: [ssi_parent, sixth], state_code: {2026: WA}}
+  output:
+    # $570 - ($1,621 - $500) / 2 = $9.50. Adding $200, $0.50 or
+    # $0.49 yields $209.50, $10 or $9.99 before issuance. A business
+    # loss gives no second deduction. Only the child of the SSI parent
+    # receives the $450 standard. Unknown timing keeps the prior result.
+    wa_tanf:
+      2026-10: [209, 10, 0, 9.5, 209, 450]
+      2026-11: [0, 0, 0, 9.5, 0, 450]
+
+- name: RCA rounds after verified approval care for an incapacitated spouse
+  period: 2026-10
+  input:
+    people:
+      worker: &refugee
+        age: {2026: 40}
+        immigration_status: {2026: REFUGEE}
+        years_since_us_entry: {2026: 0}
+        employment_income_before_lsr: {2026: 19_452}
+      spouse:
+        <<: *refugee
+        employment_income_before_lsr: {2026: 0}
+        is_disabled: {2026: true}
+        ssi: {2026: 0}
+        pre_subsidy_childcare_expenses: {2026: 2_400}
+        wa_cash_verified_care: 200
+    marital_units:
+      couple: {members: [worker, spouse]}
+    spm_units:
+      couple: {members: [worker, spouse], wa_cash_approval_month: true, wa_cash_care_work_hours: 121}
+    households:
+      home: {members: [worker, spouse], state_code: {2026: WA}}
+  output:
+    # The adult cap is $175. $570 - ($560.50 - $175) issues as $184.
+    wa_rca: 184
