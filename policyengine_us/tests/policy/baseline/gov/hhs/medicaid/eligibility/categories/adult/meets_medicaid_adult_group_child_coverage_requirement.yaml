@@ -1769,7 +1769,7 @@
 
 - name: Ohio claimant lives apart from an uninsured child claimed on the return.
   # 42 CFR 435.119(c)(1) reaches only the resident parent. The child's
-  # $52,400 exceeds $29,880 for two, while the claimant earns $17,800.
+  # $52,400 exceeds $45,672, a child's limit for two, while the claimant earns $17,800.
   period: 2026
   input: &away
     people: &split_people
