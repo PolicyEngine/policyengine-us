@@ -1,0 +1,1 @@
+Alameda County General Assistance now counts Cash Assistance Program for Immigrants (CAPI) payments as income for the recipient and their spouse. A 70-year-old immigrant receiving full CAPI no longer gets an extra $4,032 a year, and a couple with one such spouse no longer gets an extra $6,576.
