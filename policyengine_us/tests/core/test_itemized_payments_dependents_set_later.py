@@ -15,7 +15,13 @@ def _simulation(family):
                 for name, facts in people.items()
             },
             "marital_units": {name: {"members": [name]} for name in people},
-            "tax_units": {key: {"members": names} for key, names in groups.items()},
+            "tax_units": {
+                "other": {"members": groups["other"]},
+                "family": {
+                    "members": groups["family"],
+                    "state_and_local_sales_or_income_tax": {"2026": 1_600},
+                },
+            },
             "households": {
                 key: {"members": names, "state_name": {"2026": "TX"}}
                 for key, names in groups.items()
