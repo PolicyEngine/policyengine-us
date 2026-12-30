@@ -547,3 +547,155 @@
       home_a: {members: [a], state_code: KS}
   output:
     ks_fstc_potential: [125.0000, 0.0000]  # Only b qualifies, 1 x $125.
+
+- name: Medicare lookback - enrollee alone
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enrollee: {age: 70, taxable_interest_income: 190_000}
+    tax_units:
+      e: {members: [enrollee]}
+    families:
+      e: {members: [enrollee]}
+    marital_units:
+      e: {members: [enrollee]}
+    spm_units:
+      e: {members: [enrollee]}
+    households:
+      e: {members: [enrollee], state_code: KS}
+  output:
+    # $190,000 carried back to 2022 gives $172,219.25.
+    gross_medicare_part_b_premium: 5_450.4000  # 12 x ($174.70 + $279.50)
+    income_adjusted_part_d_premium_surcharge: 645.6000  # 12 x $53.80
+
+- name: Medicare lookback - unrelated filer answers no for 2022
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enrollee: {age: 70, taxable_interest_income: 190_000}
+      filer:
+        age: 35
+        taxable_interest_income: 20_000
+        is_permanently_and_totally_disabled: true
+        ks_fstc_disability_lasted_all_year: {2022: false}
+    tax_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    families:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    marital_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    spm_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    households:
+      e: {members: [enrollee], state_code: KS}
+      f: {members: [filer], state_code: KS}
+  output:
+    # $190,000 carried back to 2022 gives $172,219.25.
+    gross_medicare_part_b_premium: [5_450.4000, 0.0000]  # 12 x ($174.70 + $279.50)
+    income_adjusted_part_d_premium_surcharge: [645.6000, 0.0000]  # 12 x $53.80
+    # The no applies only to 2022. The filer has one exemption in 2024.
+    ks_fstc_potential: [0.0000, 125.0000]  # 1 x $125
+
+- name: Medicare lookback - unrelated filer listed first answers no for 2022
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      filer:
+        age: 35
+        taxable_interest_income: 20_000
+        is_permanently_and_totally_disabled: true
+        ks_fstc_disability_lasted_all_year: {2022: false}
+      enrollee: {age: 70, taxable_interest_income: 190_000}
+    tax_units:
+      f: {members: [filer]}
+      e: {members: [enrollee]}
+    families:
+      f: {members: [filer]}
+      e: {members: [enrollee]}
+    marital_units:
+      f: {members: [filer]}
+      e: {members: [enrollee]}
+    spm_units:
+      f: {members: [filer]}
+      e: {members: [enrollee]}
+    households:
+      f: {members: [filer], state_code: KS}
+      e: {members: [enrollee], state_code: KS}
+  output:
+    # $190,000 carried back to 2022 gives $172,219.25 in either order.
+    gross_medicare_part_b_premium: [0.0000, 5_450.4000]  # 12 x ($174.70 + $279.50)
+    income_adjusted_part_d_premium_surcharge: [0.0000, 645.6000]  # 12 x $53.80
+    ks_fstc_potential: [125.0000, 0.0000]  # 1 x $125 since the no was for 2022
+
+- name: Medicare lookback - high 2022 income entered alongside the Kansas answer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enrollee:
+        age: {2022: 68, 2024: 70}
+        taxable_interest_income: {2022: 180_000, 2024: 190_000}
+      filer:
+        age: 35
+        taxable_interest_income: 20_000
+        is_permanently_and_totally_disabled: true
+        ks_fstc_disability_lasted_all_year: {2022: false}
+    tax_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    families:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    marital_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    spm_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    households:
+      e: {members: [enrollee], state_code: KS}
+      f: {members: [filer], state_code: KS}
+  output:
+    # Entered 2022 income of $180,000 puts the enrollee in the same bracket.
+    gross_medicare_part_b_premium: [5_450.4000, 0.0000]  # 12 x ($174.70 + $279.50)
+    income_adjusted_part_d_premium_surcharge: [645.6000, 0.0000]  # 12 x $53.80
+
+- name: Medicare lookback - low 2022 income entered alongside the Kansas answer
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      enrollee:
+        age: {2022: 68, 2024: 70}
+        taxable_interest_income: {2022: 30_000, 2024: 190_000}
+      filer:
+        age: 35
+        taxable_interest_income: 20_000
+        is_permanently_and_totally_disabled: true
+        ks_fstc_disability_lasted_all_year: {2022: false}
+    tax_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    families:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    marital_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    spm_units:
+      e: {members: [enrollee]}
+      f: {members: [filer]}
+    households:
+      e: {members: [enrollee], state_code: KS}
+      f: {members: [filer], state_code: KS}
+  output:
+    # Entered 2022 income of $30,000 leaves only the standard premium.
+    gross_medicare_part_b_premium: [2_096.4000, 0.0000]  # 12 x $174.70
+    income_adjusted_part_d_premium_surcharge: [0.0000, 0.0000]  # 12 x $0
