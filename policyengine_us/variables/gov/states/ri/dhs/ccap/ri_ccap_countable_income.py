@@ -79,7 +79,7 @@ def family_roles(spm_unit, year, p):
     child = dependent & (age <= limit)
     adult = dependent & ~child
     resolved = spm_unit.any(filer) & ~spm_unit.any(filer == dependent) & (limit > 0)
-    if limit == 0 or not adult.any():
+    if limit == 0 or (not adult.any() and not (spm_unit.sum(filer) > 1).any()):
         return filer, child, resolved
 
     first = person("parent_1_id", year)
@@ -87,6 +87,7 @@ def family_roles(spm_unit, year, p):
     both_known = (first != 0) & (second != 0) & (first != second)
     parent1, parent2 = co_resident_parent_indices(person, year)
     rows = np.arange(person.count)
+    has_filer_parent = np.zeros(person.count, dtype=bool)
     named = np.zeros(person.count, dtype=bool)
     possible = np.zeros(person.count, dtype=bool)
     older_relative = person("is_parent_of_filer_or_spouse", year) | person(
@@ -100,6 +101,9 @@ def family_roles(spm_unit, year, p):
         names_me = (parent1[index] == rows) | (parent2[index] == rows)
         named |= present & child[index] & names_me
         other_filer = present & filer[index]
+        has_filer_parent |= (
+            other_filer & (index != rows) & ((parent1 == index) | (parent2 == index))
+        )
         older_relative |= other_filer & names_me
         presumed_relative &= ~other_filer | (age >= age[index] + FILER_PARENT_AGE_GAP)
         sibling = (
@@ -115,6 +119,10 @@ def family_roles(spm_unit, year, p):
 
     # A direct link takes precedence over age and relationship assumptions.
     unknown = adult & ~named & possible & ~older_relative & ~presumed_relative
+    sole_filer = filer & (person.tax_unit.sum(filer) == 1)
+    filing_child = sole_filer & has_filer_parent & ~named & ~possible
+    filer = filer & ~filing_child
+    child = child | (filing_child & (age <= limit))
     return filer | (adult & named), child, resolved & ~spm_unit.any(unknown)
 
 
@@ -186,7 +194,9 @@ class ri_ccap_countable_income(Variable):
     label = "Rhode Island CCAP countable income"
     documentation = (
         "Name a parent claimed as a dependent in the child's parent_1_id or "
-        "parent_2_id. Give everyone in the home a nonzero person_id and use "
+        "parent_2_id. A grown child filing a separate return also needs a "
+        "parent entry naming the applicant. Give everyone in the home a "
+        "nonzero person_id and use "
         "a different number for a parent who lives elsewhere. If the entries "
         "leave open whether an adult dependent is a parent, the whole SPM "
         "unit counts."

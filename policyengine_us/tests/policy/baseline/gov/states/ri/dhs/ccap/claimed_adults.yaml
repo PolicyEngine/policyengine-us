@@ -440,3 +440,149 @@
       <<: *younger
       earner: {<<: *earner, employment_income: 38000, parent_2_id: 2}
   output: {ri_ccap: 9040}
+
+- name: Licensed worker with an adult child filing separately
+  period: 2024
+  input: &separate
+    people:
+      earner: {<<: *earner, age: 45, is_full_time_student: false, employment_income: 62000, ri_ccap_works_in_child_care: true}
+      student: &summer {age: 20, person_id: 2, parent_1_id: 1, parent_2_id: 99, claimed_as_dependent_on_another_return: true, is_full_time_student: true, employment_income: 1500, weekly_hours_worked_before_lsr: 2}
+      child: &sibling {<<: *child, parent_2_id: 99}
+    marital_units: *single
+    tax_units: &returns
+      return: {members: [earner, child]}
+      separate: {members: [student]}
+    spm_units: &care
+      family: {members: *members, spm_unit_pre_subsidy_childcare_expenses: 9000}
+    households: *home
+  # Two people. 62,000 exceeds 300% of 20,440.
+  output: {ri_ccap: 0}
+
+- name: Student filing separately names the younger child's parent
+  period: 2023
+  absolute_error_margin: 0.005
+  input: &collegeReturn
+    <<: *separate
+    people: &filingSiblings
+      earner: &workingParent {<<: *earner, age: 45, is_full_time_student: false, employment_income: 35798.40}
+      student: &filingStudent {<<: *summer, employment_income: 13921.60, weekly_hours_worked_before_lsr: 19}
+      child: *sibling
+  # Two people. 9,000 less 7% of 35,798.40.
+  output: {ri_ccap: 6494.11}
+
+- name: Working teenager and an adult sibling filing separately
+  period: 2023
+  input:
+    people:
+      earner: {<<: *workingParent, employment_income: 50000}
+      student: *summer
+      child: *sibling
+      teen: {age: 17, person_id: 4, parent_1_id: 1, parent_2_id: 99, is_tax_unit_dependent: true, employment_income: 15000, weekly_hours_worked_before_lsr: 15}
+    marital_units:
+      <<: *single
+      fourth: {members: [teen]}
+    tax_units:
+      <<: *returns
+      return: {members: [earner, child, teen]}
+    spm_units:
+      family: {members: &withTeen [earner, student, child, teen], spm_unit_pre_subsidy_childcare_expenses: 9000}
+    households:
+      home: {members: *withTeen, state_code: RI}
+  # Three people. Even excluding the teenager's wages, 50,000 exceeds 49,720.
+  output: {ri_ccap: 0}
+
+- name: A 17-year-old filing separately counts as a child without earnings
+  period: 2023
+  absolute_error_margin: 0.005
+  input: &teenReturn
+    <<: *separate
+    people: &teenFilers
+      # A minor's head role must be supplied explicitly.
+      earner: {<<: *workingParent, employment_income: 45000, is_tax_unit_head: true}
+      student: &teenFiler {<<: *summer, age: 17, is_tax_unit_head: true, employment_income: 6000, weekly_hours_worked_before_lsr: 6}
+      child: *sibling
+  # Three people. 9,000 less 7% of 45,000.
+  output: {ri_ccap: 5850}
+
+- name: A separate filer at the inclusive child age limit
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    <<: *teenReturn
+    people:
+      <<: *teenFilers
+      student: {<<: *teenFiler, age: 18}
+  output: {ri_ccap: 5850}
+
+- name: A separate filer above the child age limit leaves two people
+  period: 2023
+  input:
+    <<: *teenReturn
+    people:
+      <<: *teenFilers
+      student: {<<: *teenFiler, age: 19}
+  # 45,000 exceeds 200% of 19,720.
+  output: {ri_ccap: 0}
+
+- name: A separate filer named by the child remains a parent
+  period: 2023
+  input:
+    <<: *collegeReturn
+    people:
+      <<: *filingSiblings
+      child: *child
+  # The named parent relies on study. Combined pay equals the strict 49,720 limit.
+  output: {ri_ccap: 0}
+
+- name: A separate filer could be the parent when the child's links are missing
+  period: 2023
+  input:
+    <<: *collegeReturn
+    people:
+      <<: *filingSiblings
+      child: *unlinked
+  # The 16-year gap permits parenthood, so the same strict limit applies.
+  output: {ri_ccap: 0}
+
+- name: A partner filing separately names no parent and remains a parent
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people: &partners
+      worker: &partnerWorker {<<: *earner, person_id: 101}
+      partner: &partnerFiler {age: 32, person_id: 102, is_full_time_student: true}
+      toddler: &theirChild {<<: *child, person_id: 103, parent_1_id: 101, parent_2_id: 102}
+    marital_units: &partnerUnits
+      fourth: {members: [worker]}
+      fifth: {members: [partner]}
+      sixth: {members: [toddler]}
+    tax_units: &partnerReturns
+      other: {members: [worker, toddler]}
+      partner: {members: [partner]}
+    spm_units: &partnerCare
+      other: {members: *others, spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &partnerHome
+      other: {members: *others, state_code: RI}
+  output: {ri_ccap: 7650}
+
+- name: Student filing separately beside a partner filing separately
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people: {<<: *filingSiblings, worker: *partnerWorker, partner: *partnerFiler, toddler: *theirChild}
+    marital_units: {<<: [*partnerUnits, *single]}
+    tax_units: {<<: [*partnerReturns, *returns]}
+    spm_units: {<<: [*partnerCare, *care]}
+    households: {<<: [*partnerHome, *home]}
+  output: {ri_ccap: [6494.11, 7650]}
+
+- name: Partner filing separately beside a student filing separately
+  period: 2023
+  absolute_error_margin: 0.005
+  input:
+    people: {<<: *partners, earner: *workingParent, student: *filingStudent, child: *sibling}
+    marital_units: {<<: [*single, *partnerUnits]}
+    tax_units: {<<: [*returns, *partnerReturns]}
+    spm_units: {<<: [*care, *partnerCare]}
+    households: {<<: [*home, *partnerHome]}
+  output: {ri_ccap: [7650, 6494.11]}
