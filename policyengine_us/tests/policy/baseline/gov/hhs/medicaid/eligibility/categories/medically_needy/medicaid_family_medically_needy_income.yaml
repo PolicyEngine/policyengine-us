@@ -450,3 +450,35 @@
         medicaid_family_medically_needy_income: {2026-04: 10152}
         medicaid_family_medically_needy_income_limit: {2026-04: 325}
         medicaid_family_medically_needy_coverage_months: 0
+
+- name: Pennsylvania keeps the move month and separates the family budget in the next month of care.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant:
+        age: 32
+        is_pregnant: true
+        current_pregnancies: 1
+        ssi_gross_unearned_income: 66_000
+        ssi_countable_resources: 1_000
+        medicaid_family_medically_needy_budget_size: {2026-04: 4}
+      spouse:
+        age: 42
+        ssi_gross_unearned_income: 36_000
+        ssi_countable_resources: 4_000
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE, 2026-04: PERSONAL_CARE}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    tax_units:
+      joint: {members: [applicant, spouse], filing_status: JOINT}
+    households:
+      home: {members: [applicant, spouse], state_code: PA}
+  output:
+    people:
+      applicant:
+        # The unborn child stays in the budget. The reported April size takes priority.
+        medicaid_family_medically_needy_budget_size: {2026-02: 3, 2026-03: 2, 2026-04: 4}
+        medicaid_family_medically_needy_income: {2026-02: 8_500, 2026-03: 5_500}
+        medicaid_family_medically_needy_resources: {2026-02: 5_000, 2026-03: 1_000}
+        medicaid_family_medically_needy_income_limit: {2026-02: 466.67, 2026-03: 441.67, 2026-04: 566.67}
