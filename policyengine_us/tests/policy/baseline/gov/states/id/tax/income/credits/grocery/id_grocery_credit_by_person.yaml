@@ -147,7 +147,7 @@
     id_grocery_credit_qualified_months: [12, 12, 6, 6]
     id_grocery_credit: 465
 
-- name: Undocumented couple before the modeled exclusion
+- name: Undocumented couple in 2021
   period: 2021
   input: &undocumented
     <<: *couple
@@ -155,10 +155,10 @@
       head: {age: 40, tax_unit_role_input: HEAD, immigration_status: UNDOCUMENTED}
       spouse: *spouse
   output:
-    # Preserve the earlier credit. 2 x $100 = $200.
-    id_grocery_credit: 200
+    # Section 63-3024A has excluded both since 2008. 0 x $100 = $0.
+    id_grocery_credit: 0
 
-- name: Undocumented couple in the first documented exclusion year
+- name: Undocumented couple in 2022
   period: 2022
   input: *undocumented
   output:
@@ -366,3 +366,51 @@
   output:
     # Both waiting parents keep 2 x $155 = $310. 2 x $155 x 0/12 = $0.
     id_grocery_credit: [310, 0]
+
+- name: Undocumented couple in 2015
+  keywords: [historical_eligibility]
+  period: 2015
+  input: *undocumented
+  output:
+    # Both excluded since 2008. 0 x $100 = $0.
+    id_grocery_credit: 0
+
+- name: Undocumented parents with two citizen children in 2021
+  keywords: [historical_eligibility]
+  period: 2021
+  input: *mixed
+  output:
+    # Only the children qualify. 2 x $100 = $200.
+    id_grocery_credit: 200
+
+- name: Undocumented parent with a citizen child on SNAP in 2021
+  keywords: [historical_eligibility]
+  period: 2021
+  input:
+    people: {head: *worker, child1: *older}
+    tax_units: {family: {members: &parent_child [head, child1]}}
+    spm_units: {family: {members: *parent_child, snap: 0, receives_snap: true}}
+    households: {family: {members: *parent_child, state_code: ID}}
+  output:
+    # Status excludes the parent and SNAP excludes the child. 0 x $100 = $0.
+    id_grocery_credit: 0
+
+- name: DACA recipient without SNAP in 2021
+  keywords: [historical_eligibility]
+  period: 2021
+  input: *single
+  output:
+    # DACA is outside the exclusion. 1 x $100 = $100.
+    id_grocery_credit: 100
+
+- name: Citizen couple without SNAP in 2021
+  keywords: [historical_eligibility]
+  period: 2021
+  input:
+    <<: *couple
+    people:
+      head: *citizen
+      spouse: {<<: *spouse, immigration_status: CITIZEN}
+  output:
+    # Both citizens qualify. 2 x $100 = $200.
+    id_grocery_credit: 200
