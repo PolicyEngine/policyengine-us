@@ -37,7 +37,9 @@ class medicaid_coverage_months_if_enrolled(Variable):
             hasattr(group, "TN_ECF_CHOICES_WORKING_DISABLED")
             and (category == group.TN_ECF_CHOICES_WORKING_DISABLED).any()
         )
-        child = category == group.CHILD_DISABILITY_BUY_IN
+        child = (category == group.CHILD_DISABILITY_BUY_IN) | (
+            category == group.CHILD_HOME_CARE
+        )
         if not buy_in.any() and not child.any() and not waiver and not reported:
             needy = category == category.possible_values.MEDICALLY_NEEDY
             if not needy.any():

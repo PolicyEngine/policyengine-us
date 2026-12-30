@@ -44,6 +44,9 @@ class medicaid_category_monthly(Variable):
         child_gap = person.filled_array(False)
         if child.any():
             child_gap = child & ~person("medicaid_child_buy_in_active", period)
+        home = annual == group.CHILD_HOME_CARE
+        if home.any():
+            child_gap |= home & ~person("medicaid_child_home_care_active", period)
         if not (worker | needy | ecf_gap | child_gap).any():
             return annual
         # The annual buy-in indicator means eligible in at least one month.

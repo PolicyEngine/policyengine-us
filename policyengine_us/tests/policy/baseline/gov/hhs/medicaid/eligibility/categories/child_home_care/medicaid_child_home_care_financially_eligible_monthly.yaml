@@ -1,0 +1,49 @@
+- name: A new Minnesota applicant at $1,320 without a spenddown first qualifies in July.
+  period: 2026
+  input:
+    state_code: MN
+    age: 9
+    medicaid_household_income: 200_000
+    medicaid_household_size: 2
+    is_ssi_recipient_for_medicaid: false
+    is_optional_senior_or_disabled_for_medicaid: false
+    is_working_disabled_buy_in_for_medicaid: false
+    medicaid_medically_needy_coverage_months: 0
+    takes_up_medicaid_if_eligible: true
+    medicaid_cost_if_enrolled: 12_000
+    is_ssi_disabled: true
+    medicaid_child_home_care_level_of_care_met: true
+    medicaid_child_home_care_safe_at_home: true
+    medicaid_child_home_care_cost_effective: true
+    medicaid_child_home_care_state_review_met: true
+    medicaid_child_home_care_monthly_income: 1_320
+  output:
+    medicaid_child_home_care_financially_eligible_monthly:
+      2026-06: false
+      2026-07: true
+    medicaid_category_monthly:
+      2026-06: NONE
+      2026-07: CHILD_HOME_CARE
+    medicaid_coverage_months_if_enrolled: 6
+    medicaid_cost: 6_000
+
+- name: Minnesota applies the inclusive monthly ceilings of $1,305 through June and $1,330 from July.
+  period: 2026
+  input:
+    people:
+      june:
+        medicaid_child_home_care_monthly_income: 1_305
+      above_june:
+        medicaid_child_home_care_monthly_income: 1_306
+      july:
+        medicaid_child_home_care_monthly_income: 1_330
+      above_july:
+        medicaid_child_home_care_monthly_income: 1_331
+    households:
+      home:
+        members: [june, above_june, july, above_july]
+        state_code: MN
+  output:
+    medicaid_child_home_care_financially_eligible_monthly:
+      2026-06: [true, false, false, false]
+      2026-07: [true, true, true, false]
