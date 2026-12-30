@@ -1,0 +1,1 @@
+Starting in 2024, Texas energy aid counts military retirement pay, survivor benefits and survivor pensions as income in homes with one tax return. In 2026, a single retiree aged 62 with $24,000 in military retirement pay gets $0 a year instead of $1,800. A widow aged 62 with a $9,600 survivor pension gets $1,500 instead of $1,800.
