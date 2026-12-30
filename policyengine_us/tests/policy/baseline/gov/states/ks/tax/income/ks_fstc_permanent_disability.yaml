@@ -119,7 +119,7 @@
   output:
     ks_fstc_potential: 0  # 55 < 56, no other route.
 
-- name: Midyear onset is entered as false for the first year
+- name: A filer of 55 entered as not disabled gets no credit
   period: 2022
   input: {state_code: KS, age: 55, employment_income: 20_000, is_permanently_and_totally_disabled: false}
   output:

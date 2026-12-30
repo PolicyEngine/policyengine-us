@@ -10,7 +10,7 @@ class ks_fstc_disability_lasted_all_year(Variable):
     documentation = (
         "Whether this filer's or spouse's disability lasted the whole tax "
         "year, as Kansas's food sales tax credit asks. The default is yes. "
-        "Enter false for a year in which the disability began or ended. "
+        "Enter false for a year with days without the disability. "
         "That counts only for the year it is entered for. It applies to "
         "is_permanently_and_totally_disabled and is_disabled. It doesn't "
         "change the credit for blindness, age or a dependent child, and no "
