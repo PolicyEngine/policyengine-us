@@ -74,7 +74,8 @@ class de_ui(Variable):
       it began: nothing is payable, whichever wages the claim rests on.
     - If a claimant falls short and the wages left are blank, the model takes
       it that none are left and pays nothing. If the law takes nothing away,
-      enter the same three figures again.
+      enter the same three figures again. If you enter the same total and leave
+      any of the others blank, the model takes those from the full record.
 
     Wages left. Start with the wages in the three base-period inputs, and go by
     payday, not by when the work was done:
@@ -276,15 +277,21 @@ class de_ui(Variable):
 
     Maximum weekly benefit amount. The law fixes it by when the benefit year
     begins: $330 from January 1, 2004, $400 from June 30, 2019 and $450 from
-    April 2, 2023, unchanged since. Annual variables read parameters on January
-    1, so one amount applies to a whole calendar year. The model uses the one
-    in force for most of its days: $400 for all of 2019 and $450 for all of
-    2023. So claims whose benefit year began before those dates get the later
-    maximum when run for that year. They can be paid too much. Their 10-times
-    test is also too high: at the maximum, new-job wages of $4,000.00 to
-    $4,499.99 in a 2023 run, or $3,300.00 to $3,999.99 in a 2019 run, wrongly
-    fall short. No other amount has changed during a year since the model's
-    start in 2004.
+    April 2, 2023, unchanged since. The model uses the one in force on the day
+    in unemployment_insurance_benefit_year_start_day, for the whole benefit year.
+    - If the benefit year began in the year modeled, count January 1 as day 1.
+      April 2, 2023 is day 92.
+    - If it began the year before, count back from January 1 and enter a
+      negative number. For 2024, March 26, 2023 is -281. The day does not carry
+      over, so enter it again for each year.
+    - If no day is entered, the model uses the maximum of December 31, which
+      covered most of the year in both: $400 for 2019 and $450 for 2023. For a
+      benefit year that began before the change, that can pay too much. It also
+      makes the 10-times test too high: at the maximum, new-job wages of
+      $4,000.00 to $4,499.99 in a 2023 run, or $3,300.00 to $3,999.99 in a 2019
+      run, wrongly fall short. The same goes for a claim that runs on into 2020
+      or 2024. In all other years the day changes nothing.
+    No other amount has changed during a year since the model's start in 2004.
 
     weeks_unemployed counts only weeks of unemployment as § 3302(26) defines
     them: a week in which the claimant "performs no services and with respect

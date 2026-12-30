@@ -59,7 +59,8 @@ class sd_ui(Variable):
       it began: nothing is payable, whichever wages the claim rests on.
     - If a claimant falls short and the wages left are blank, the model takes
       it that none are left and pays nothing. If the law takes nothing away,
-      enter the same two figures again.
+      enter the same two figures again. If you enter the same total and leave
+      the other blank, the model takes it from the full record.
     - Enter the wages left even if the claim would fail the 20-times test with
       all wages in. Only the wages left have to meet it. A claimant who meets
       the four-times test does not fall back on them, so that claimant can get
@@ -105,10 +106,11 @@ class sd_ui(Variable):
       wages since the earlier claim.
     - Then enter the highest quarter and the total that are left. The highest
       quarter may be a different one.
-    - Large amounts: when a total is above $131,072, single precision does not
-      hold every cent. A claimant within a few cents of a limit can then land
+    - Large amounts: the wages left keep every cent. The full record is stored
+      in single precision, which does not hold every cent above $131,072. With
+      all the wages in, a claimant within a few cents of a limit can then land
       on either side of it: a cent or two just above $131,072, and about 12
-      cents at $2 million. The same is true of the full record.
+      cents at $2 million.
     - Example: a claim filed Monday, March 24, 2025 has a benefit year that
       began on Sunday, March 23, and a base period of October 2023 to September
       2024. For the next claim, take out pay for work from October 1, 2024 to

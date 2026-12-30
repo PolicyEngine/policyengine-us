@@ -38,8 +38,10 @@ class dc_ui(Variable):
       since. Set it to true even if the benefits were later repaid, which is
       the model's choice.
     - unemployment_insurance_prior_weekly_benefit_amount: that year's full
-      weekly benefit amount. Left at zero, the claimant does not meet the test.
-      That does not end the claim: it rests on the wages left.
+      weekly benefit amount. Left at zero, the test uses the highest weekly
+      maximum in force before this calendar year, $444 for 2026. Enter the
+      actual amount if pay is less than ten times that. Without it the claim
+      rests on the wages left.
     - unemployment_insurance_insured_wages_since_prior_benefit_year: covered
       pay since that year began, as described below. Enter zero for a claimant
       who was paid in that year and has performed no services for pay since it
@@ -56,7 +58,8 @@ class dc_ui(Variable):
       dc_ui_base_period_wages_after_removal and
       dc_ui_quarters_with_wages_after_removal. Left blank, they mean that
       nothing is left, and the model pays nothing. If the law takes nothing
-      away, enter the same three figures again.
+      away, enter the same three figures again. If you enter the same total and
+      leave either of the others blank, the model takes it from the full record.
     - Example, with 2026 amounts: the earlier weekly benefit amount was $444,
       so the test is $4,440. The claimant received $10,000 between the end of
       the earlier base period and the start of the earlier year, and since then
@@ -271,7 +274,8 @@ class dc_ui(Variable):
         "https://code.dccouncil.gov/us/dc/council/code/sections/51-103",
         # 7 DCMR 321, what employers report as wages
         "https://dcregs.dc.gov/Common/DCMR/RuleList.aspx?ChapterNum=7-3",
-        # Claimant's Rights and Responsibilities, January 2020
+        # Claimant's Rights and Responsibilities, file dated January 3, 2020 and
+        # revised May 2019
         "https://does.dc.gov/sites/default/files/dc/sites/does/publication/attachments/01_03_20_UI%20Claimant%27s%20Rights%20and%20Responsibilities.pdf#page=4",
         # 980 A.2d 1066 (D.C. 2009), No. 07-AA-156
         "https://caselaw.findlaw.com/court/dc-court-of-appeals/1263185.html",

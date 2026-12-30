@@ -57,9 +57,10 @@ class nd_ui_monetarily_eligible(Variable):
     once the full total is about $12,000 or more, or about $5,000 after growth
     if a quarter disappears. Larger wages can be further off.
 
-    The 1.5-times test has no allowance. When a total is above $131,072, a
-    claimant within a few cents of the line can land on either side of it: a
-    cent or two just above $131,072, about 20 cents at $2 million. Wages of any
+    The 1.5-times test has no allowance. The wages left keep every cent. The
+    full record does not when a total is above $131,072, so a claimant with all
+    the wages in, within a few cents of the line, can land on either side of
+    it: a cent or two just above $131,072, about 20 cents at $2 million. Wages of any
     size that carry into a later year can also land on either side if they are
     within about a cent of the line, because the test reads each grown amount
     to its nearest cent. So enter them again for that year.

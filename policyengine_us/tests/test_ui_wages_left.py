@@ -3,7 +3,10 @@ from itertools import product
 import numpy as np
 import pytest
 
-from policyengine_us.variables.gov.states._ui_wages_left import ui_wages_left_fit
+from policyengine_us.variables.gov.states._ui_wages_left import (
+    read_wages_left,
+    ui_wages_left_fit,
+)
 
 AMOUNTS = (0, 0.01, 0.02, 700, 1_500.25)
 
@@ -126,6 +129,42 @@ def test_how_far_the_other_quarters_can_rise():
             ), (total, cents)
 
 
+@pytest.mark.parametrize("factor", [0.97, 1.0024, 1.0311716632, 1.08])
+def test_unchanged_wages_fit_when_only_the_wages_left_keep_every_cent(factor):
+    # North and South Dakota store the wages left in double precision. Core grows them
+    # in it too, so an amount that did not change can come out a little higher than in
+    # the full record, and read as the next cent.
+    high = np.round(np.linspace(2_000, 2_000_000, 200_001), 2)
+    second = np.round(high / 2, 2)
+    single = [a.astype(np.float32) * np.float32(factor) for a in (high + second, high)]
+    double = [a * factor for a in (high + second, high)]
+    assert ui_wages_left_fit(single[0], double[0], single[1:], double[1:]).all()
+
+
+def test_how_far_one_amount_can_rise():
+    # A cent is a wrong entry while the amount holds its cents and the record did not
+    # grow. After growth, three storage roundings of both amounts can explain a cent
+    # from $32,768.
+    for amount, grown, most in (
+        (1_000, 0, 0),
+        (32_000, 0, 0),
+        (33_000, 0, 0),
+        (131_000, 0, 0),
+        (32_000, 0.004, 0),
+        (33_000, 0.004, 1),
+    ):
+        for cents, expected in ((most, True), (most + 1, False)):
+            assert (
+                ui_wages_left_fit(
+                    dollars(4 * amount),
+                    dollars(2 * amount),
+                    (dollars(amount), dollars(1_000 + grown)),
+                    (dollars(amount + cents / 100), dollars(1_000 + grown)),
+                )[0]
+                == expected
+            ), (amount, grown, cents)
+
+
 def test_storage_rounding_does_not_excuse_a_real_rise():
     # The other quarters rise by $1,000, far more than storage can explain.
     assert not ui_wages_left_fit(
@@ -136,3 +175,88 @@ def test_storage_rounding_does_not_excuse_a_real_rise():
         np.array([2]),
         np.array([2]),
     )[0]
+
+
+# The full record: the total, the two highest quarters and the number of quarters.
+FULL = (5_600.03, 3_600.01, 1_500.01, 3)
+
+
+def read(left, factor=1, scale=1, dtype=np.float32):
+    """read_wages_left of FULL and the record left, stored and grown as Core does."""
+    values = {}
+    for name, full_value, value in zip("abcd", FULL, left, strict=True):
+        if name == "d":
+            values[name] = np.array([full_value])
+            values["d_after_removal"] = np.array([value])
+        else:
+            values[name] = dollars(full_value * scale) * np.float32(factor)
+            values[f"{name}_after_removal"] = np.array(
+                [value * scale], dtype=dtype
+            ) * dtype(factor)
+    result = read_wages_left(lambda name, period: values[name], 2026, *"abcd")
+    full = [values[name][0] for name in "abcd"]
+    entered = [values[f"{name}_after_removal"][0] for name in "abcd"]
+    return [value[0] for value in result], full, entered
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+@pytest.mark.parametrize("scale", [1, 10, 100, 1_000])
+@pytest.mark.parametrize("factor", [1, 0.95, 1.0311717, 1.3])
+def test_full_total_supplies_every_blank(factor, scale, dtype):
+    for blanks in product((True, False), repeat=3):
+        if any(blanks):
+            others = [0 if b else v for b, v in zip(blanks, FULL[1:])]
+            result, full, entered = read((FULL[0], *others), factor, scale, dtype)
+            assert result[0] == full[0]
+            for blank, got, whole, own in zip(
+                blanks, result[1:], full[1:], entered[1:]
+            ):
+                assert got == (whole if blank else own), (blanks, got)
+
+
+@pytest.mark.parametrize("dtype", [np.float32, np.float64])
+@pytest.mark.parametrize(
+    "left",
+    [
+        FULL,  # Nothing is blank.
+        (0, 0, 0, 0),
+        (0, 3_600.01, 1_500.01, 3),
+        (5_600.02, 0, 1_500.01, 3),  # A cent was lost.
+        (5_600.04, 0, 1_500.01, 3),  # A cent too much.
+        (5_599.03, 0, 0, 0),
+        (5_600.03, 3_500, 1_500.01, 3),  # Not blank, though it can't be right.
+    ],
+)
+def test_other_records_stay_as_entered(left, dtype):
+    result, _, entered = read(left, dtype=dtype)
+    assert result == entered
+
+
+def test_how_far_a_total_can_be_from_the_full_total():
+    # Up to $65,536 a cent is a difference. A dollar still is at $1 million.
+    for total, cents, supplied in (
+        *product((5_600.03, 40_000.01, 65_535.98), (-1, 1), (False,)),
+        *product((70_000.01, 1_000_000.01), (-100, 100), (False,)),
+        *product((5_600.03, 65_535.98, 70_000.01, 1_000_000.01), (0,), (True,)),
+    ):
+        values = {
+            "a": dollars(total),
+            "b": dollars(3_000),
+            "a_after_removal": np.array([total + cents / 100]),
+            "b_after_removal": np.zeros(1),
+        }
+        _, high = read_wages_left(lambda name, period: values[name], 2026, "a", "b")
+        assert high[0] == (3_000 if supplied else 0), (total, cents)
+
+
+def test_grown_total_without_a_visible_fraction_of_a_cent():
+    # $97,715.25 grown by 8% is $105,532.47 in double precision. Single precision stores
+    # it one step higher, which reads as the next cent.
+    values = {
+        "a": dollars(97_715.25) * np.float32(1.08),
+        "b": dollars(31_382.31) * np.float32(1.08),
+        "a_after_removal": np.array([97_715.25]) * 1.08,
+        "b_after_removal": np.zeros(1),
+    }
+    _, high = read_wages_left(lambda name, period: values[name], 2026, "a", "b")
+    assert high[0] == values["b"][0]

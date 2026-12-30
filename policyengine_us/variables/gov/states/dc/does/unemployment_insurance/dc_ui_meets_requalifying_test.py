@@ -1,7 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states._ui_wage_records import (
-    reaches_multiple,
-    whole_cents,
+from policyengine_us.variables.gov.states._ui_prior_weekly_amount import (
+    meets_prior_amount_test,
 )
 
 
@@ -17,8 +16,9 @@ class dc_ui_meets_requalifying_test(Variable):
     claimant with no earlier benefit year, the default, meets it whatever the
     other inputs say. The amount multiplied is the earlier year's, from
     unemployment_insurance_prior_weekly_benefit_amount, and not the new
-    claim's. If it is left at zero, a claimant with an earlier year does not
-    meet the test. The pay is
+    claim's. If it is left at zero, the test uses the highest weekly maximum in
+    force before this calendar year, because pay of ten times that is enough
+    whatever the earlier amount was. The pay is
     unemployment_insurance_insured_wages_since_prior_benefit_year. Pay from
     work that is not covered does not count. Amounts are compared in whole
     cents.
@@ -48,8 +48,14 @@ class dc_ui_meets_requalifying_test(Variable):
         wages = person(
             "unemployment_insurance_insured_wages_since_prior_benefit_year", period
         )
-        prior_wba_cents = whole_cents(prior_wba)
-        has_requalified = (prior_wba_cents > 0) & reaches_multiple(
-            whole_cents(wages), p.requalifying_wba_multiple, prior_wba_cents
+        maximum = parameters.gov.states.dc.does.unemployment_insurance.wba.max_amount
+        # The test only decides which wages count, so a claim that began last year
+        # needs no rule of its own when the earlier amount is missing.
+        has_requalified = meets_prior_amount_test(
+            wages,
+            p.requalifying_wba_multiple,
+            prior_wba,
+            maximum,
+            period.start.year,
         )
         return ~has_prior_benefit_year | has_requalified

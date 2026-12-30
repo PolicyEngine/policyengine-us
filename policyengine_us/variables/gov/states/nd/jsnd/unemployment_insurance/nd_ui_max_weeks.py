@@ -37,6 +37,10 @@ class nd_ui_max_weeks(Variable):
         high_quarter, base_wages = nd_ui_wages_used(
             person, period, "nd_ui_high_quarter_wages", "nd_ui_base_period_wages"
         )
+        # In single precision, as the full record is stored, so that the millionth
+        # below works the same on either record.
+        high_quarter = high_quarter.astype(np.float32)
+        base_wages = base_wages.astype(np.float32)
         ratio = np.divide(
             base_wages,
             high_quarter,

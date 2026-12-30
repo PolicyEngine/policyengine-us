@@ -52,7 +52,8 @@ class nd_ui(Variable):
       it began: nothing is payable, whichever wages the claim rests on.
     - If a claimant falls short and the wages left are blank, the model takes
       it that none are left and pays nothing. If the law takes nothing away,
-      enter the same five figures again.
+      enter the same five figures again. If you enter the same total and leave
+      any of the others blank, the model takes those from the full record.
     - Enter the wages left even if the claim would fail the 1.5-times test with
       all wages in. Only the wages left have to meet it. A claimant who meets
       the ten-times test does not fall back on them, so that claimant can get
@@ -86,12 +87,12 @@ class nd_ui(Variable):
       year also needs pay for work done since it began. Pay at irregular
       intervals, such as a late commission, may belong in the quarters worked
       instead; nd_ui_base_period_wages explains.
-    - Very large amounts: the model stores dollars in single precision, which
-      does not hold every cent above $131,072. So when a total is above that, a
-      claimant within a few cents of 1.5 times the highest quarter can land on
-      either side of it: within a cent or two just above $131,072, and about 20
-      cents at $2 million. This goes for all the wages and for the wages left.
-      nd_ui_monetarily_eligible lists the entries that the model refuses.
+    - Very large amounts: the model stores the full record in single precision,
+      which does not hold every cent above $131,072. So when its total is above
+      that, a claimant with all the wages in, within a few cents of 1.5 times
+      the highest quarter, can land on either side of it: within a cent or two
+      just above $131,072, and about 20 cents at $2 million. The wages left keep
+      every cent. nd_ui_monetarily_eligible lists the entries that the model refuses.
     - Severance, vacation pay and bonuses: the law does not say when they are
       earned. The model's choice is to treat severance as earned on the day the
       job ended, and the others when the work that they reward was done.
