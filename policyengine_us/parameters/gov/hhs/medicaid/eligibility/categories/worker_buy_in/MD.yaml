@@ -72,3 +72,13 @@ premium_rates:
     - 0.04
     - 0.05
     - 0.075
+work_extension_months:
+  description: Maryland permits this many months of approved worker Medicaid continuation in a rolling twelve-month period.
+  metadata:
+    unit: month
+    label: Maryland Medicaid worker interruption limit
+    reference:
+      - title: "Maryland COMAR 10.09.41.07A(6)"
+        href: https://regs.maryland.gov/us/md/exec/comar/10.09.41/index.full.html
+  values:
+    2026-01-01: 6

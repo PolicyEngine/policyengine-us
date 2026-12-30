@@ -10,12 +10,14 @@ class medicaid_worker_buy_in_work_extension_applies(Variable):
     definition_period = MONTH
     label = "An approved Medicaid worker buy-in interruption covers this month"
     documentation = (
-        "An approved month waives the work test only where the program "
-        "allows continued coverage. In Indiana, Iowa and Michigan, count "
-        "elapsed calendar months from the reported first approved month. "
-        "Gaps in reported approvals do not restart or pause the period."
+        "Only a state-approved month can waive work. Report the actual months "
+        "authorized under day-based rules and any renewal in New Hampshire. "
+        "Washington and West Virginia cannot extend past the current award."
     )
     reference = (
+        "https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.3.htm",
+        "https://health.wyo.gov/wp-content/uploads/2024/04/DOH-Medicaid-Chapter-18.pdf#page=16",
+        "https://www.law.cornell.edu/regulations/illinois/Ill-Admin-Code-tit-89-SS-120.510",
         "https://codes.findlaw.com/in/title-12-human-services/in-code-sect-12-15-41-6/",
         "https://www.law.cornell.edu/regulations/indiana/405-IAC-2-9-5",
         "https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=16",
@@ -25,18 +27,33 @@ class medicaid_worker_buy_in_work_extension_applies(Variable):
 
     def formula(person, period, parameters):
         states = person.household("state_code_str", period.this_year)
-        allowed = np.isin(
-            states, ["IA", "IN", "KS", "MD", "MI", "MN", "NC", "NV", "OH", "RI", "WA"]
-        )
+        # The remaining states use the duration in their own schedules.
+        # Illinois measures days. Wisconsin has several approved exceptions,
+        # and Wyoming requires evidence of a temporary medical absence.
+        allowed = np.isin(states, ["IL", "WI", "WY", "MN"])
         start = person("medicaid_worker_buy_in_work_extension_start_date", period)
         reported = start != np.datetime64(date.min)
-        if not reported.any():
-            return allowed
-
-        first_month = start.astype("datetime64[M]")
-        elapsed = (np.datetime64(period.start.date, "M") - first_month).astype(int)
-        for _, mask, p in schedules(person, period, parameters):
-            if "work_extension_months" in p:
-                within_limit = (elapsed >= 0) & (elapsed < p.work_extension_months)
-                allowed = where(mask & reported, within_limit, allowed)
-        return allowed
+        current = np.datetime64(period.start.date, "M")
+        elapsed = (current - start.astype("datetime64[M]")).astype(int)
+        for code, mask, p in schedules(person, period, parameters):
+            if "work_extension_months" not in p:
+                continue
+            within = ~reported | (elapsed < p.work_extension_months)
+            if code == "MD":
+                # COMAR 10.09.41.07A(6) counts months used across spells.
+                # The current approval is the last of the twelve months.
+                prior = sum(
+                    person("medicaid_worker_buy_in_work_extension", period.offset(-i))
+                    for i in range(1, MONTHS_IN_YEAR)
+                )
+                within = prior < p.work_extension_months
+            if code in ("WV", "WA"):
+                end = person("medicaid_worker_buy_in_certification_end_date", period)
+                within &= (end == np.datetime64(date.min)) | (
+                    current <= end.astype("datetime64[M]")
+                )
+            if code in ("NH", "OH"):
+                # MEAD and MBIWD only. MOAD and WorkAbility require work.
+                within &= person("monthly_age", period) < p.senior_age
+            allowed |= mask & within
+        return allowed & (~reported | (elapsed >= 0))

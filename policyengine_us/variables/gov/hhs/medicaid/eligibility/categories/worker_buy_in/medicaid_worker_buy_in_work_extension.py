@@ -11,10 +11,10 @@ class medicaid_worker_buy_in_work_extension(Variable):
         "including required work connection and prior participation. For "
         "Indiana basic and medically improved MEDWorks members, report "
         "involuntary job loss or temporary medical leave with a timely "
-        "request and quarterly verification. In Indiana, Iowa and Michigan "
+        "request and quarterly verification. For programs with an elapsed-month limit, "
         "supply medicaid_worker_buy_in_work_extension_start_date to apply "
         "the time limit to the reported months. "
-        "This does not waive premiums or financial requirements."
+        "Pennsylvania also waives the premium during approved good cause. Report only the months meeting state evidence and return-to-work requirements."
     )
     reference = (
         # PDF pages 116-118

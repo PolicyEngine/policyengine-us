@@ -27,3 +27,13 @@ unearned_fbr:
     label: Arkansas Workers with Disabilities unearned fbr
   values:
     2026-01-01: 1
+work_extension_months:
+  description: Arkansas permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Arkansas Medicaid worker interruption limit
+    reference:
+      - title: "Arkansas Medical Services Manual B-330 and Working definition"
+        href: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=465
+  values:
+    2026-01-01: 6

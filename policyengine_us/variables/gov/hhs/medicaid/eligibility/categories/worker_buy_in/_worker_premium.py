@@ -333,6 +333,10 @@ def quote(person, period, parameters, participants=None):
                 p.wjs_full_premium,
                 own * np.where(ratio > p.wjs_over_fpl, p.wjs_rate, p.premium_rate),
             )
+            # PA DHS PUB 476.1 VI, p. 2. An approved good-cause
+            # exception also excuses the premium for that month.
+            leave = person("medicaid_worker_buy_in_work_extension_applies", period)
+            charge = np.where(leave, 0, charge)
         elif code == "MN":
             # DHS's estimator truncates intermediate rates to five decimals.
             budget = minnesota_family(person, period, p, spouse, active)

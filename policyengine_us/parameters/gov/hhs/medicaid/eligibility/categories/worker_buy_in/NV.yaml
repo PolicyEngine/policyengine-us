@@ -88,3 +88,13 @@ premium_rates:
     2026-01-01:
     - 0.05
     - 0.075
+work_extension_months:
+  description: Nevada permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Nevada Medicaid worker interruption limit
+    reference:
+      - title: "Nevada B-345"
+        href: https://www.dss.nv.gov/siteassets/dwss.nv.gov/content/medical/B-300_MAABD_MEDICAL_CATEGORIES_Mar_17.pdf#page=15
+  values:
+    2026-01-01: 3

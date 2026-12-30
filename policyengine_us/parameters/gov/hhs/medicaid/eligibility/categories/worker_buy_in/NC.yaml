@@ -175,3 +175,13 @@ premium_amounts_couple:
     - 423
     - 476
     - 875
+work_extension_months:
+  description: North Carolina permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: North Carolina Medicaid worker interruption limit
+    reference:
+      - title: "North Carolina MA-2180 VII.A"
+        href: https://policies.ncdhhs.gov/wp-content/uploads/MA-2180-HCWD-ADA-Approval.pdf#page=15
+  values:
+    2026-01-01: 12

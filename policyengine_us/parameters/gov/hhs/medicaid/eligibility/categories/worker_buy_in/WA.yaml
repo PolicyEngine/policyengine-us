@@ -73,3 +73,13 @@ premium_earned_disregard:
     label: Washington Apple Health for Workers with Disabilities premium earned disregard
   values:
     2026-01-01: 65
+work_extension_months:
+  description: Washington permits this many months of approved worker Medicaid continuation within the original certification period.
+  metadata:
+    unit: month
+    label: Washington Medicaid worker interruption limit
+    reference:
+      - title: "Washington WAC 182-511-1050(3)"
+        href: https://app.leg.wa.gov/wac/default.aspx?cite=182-511-1050
+  values:
+    2026-01-01: 12

@@ -104,3 +104,13 @@ premium_amounts_couple:
     - 168
     - 186
     - 205
+work_extension_months:
+  description: Kansas permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Kansas Medicaid worker interruption limit
+    reference:
+      - title: "Kansas KEESM 2664.7"
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 4

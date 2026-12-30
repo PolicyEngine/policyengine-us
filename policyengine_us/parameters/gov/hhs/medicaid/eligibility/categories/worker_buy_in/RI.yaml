@@ -92,3 +92,13 @@ premium_amounts:
     - 330
     - 350
     - 370
+work_extension_months:
+  description: Rhode Island permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Rhode Island Medicaid worker interruption limit
+    reference:
+      - title: "Rhode Island 210-RICR-40-15-1 sections 1.9.4 and 1.10.4"
+        href: https://rules.sos.ri.gov/Regulations/Part/210-40-15-1
+  values:
+    2026-01-01: 4

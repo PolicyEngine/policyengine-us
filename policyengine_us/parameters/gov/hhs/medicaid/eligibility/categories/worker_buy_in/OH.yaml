@@ -55,3 +55,13 @@ improved_hours:
     label: OH improved hours
   values:
     2026-01-01: 40
+work_extension_months:
+  description: Ohio permits this many months of approved worker Medicaid continuation in a qualifying spell.
+  metadata:
+    unit: month
+    label: Ohio Medicaid worker interruption limit
+    reference:
+      - title: "Ohio Administrative Code 5160:1-5-03(C)(4)"
+        href: https://codes.ohio.gov/ohio-administrative-code/rule-5160%3A1-5-03
+  values:
+    2026-01-01: 6

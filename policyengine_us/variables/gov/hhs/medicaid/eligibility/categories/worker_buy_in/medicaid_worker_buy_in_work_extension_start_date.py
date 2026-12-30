@@ -9,7 +9,7 @@ class medicaid_worker_buy_in_work_extension_start_date(Variable):
     label = "First approved month of a Medicaid worker buy-in interruption"
     documentation = (
         "Enter a date in the first approved month of the current interruption "
-        "in Indiana, Iowa or Michigan, even when that month was in an earlier "
+        "even when that month was in an earlier "
         "year. In Iowa the period starts the month after the last month worked. "
         "Only the year and month matter. If omitted, each reported approval "
         "is assumed to be within the state time limit. The date does not "

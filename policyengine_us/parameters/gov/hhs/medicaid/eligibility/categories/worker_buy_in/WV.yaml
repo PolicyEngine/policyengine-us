@@ -107,3 +107,13 @@ premium_amounts:
     - 115.5
     - 122.5
     - 129.5
+work_extension_months:
+  description: West Virginia permits this many months of approved worker Medicaid continuation within the original certification period.
+  metadata:
+    unit: month
+    label: West Virginia Medicaid worker interruption limit
+    reference:
+      - title: "West Virginia Income Maintenance Manual 26.11.4"
+        href: https://bfa.wv.gov/media/40020/download?inline#page=2150
+  values:
+    2026-01-01: 12

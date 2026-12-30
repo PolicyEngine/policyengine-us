@@ -81,3 +81,395 @@
   output:
     medicaid_worker_buy_in_work_extension_applies: {2026-02: true, 2026-03: false, 2026-04: false}
     medicaid_worker_buy_in_eligible: {2026-02: true, 2026-03: false, 2026-04: true}
+
+- name: Approved first month without pay can preserve worker coverage. An unapproved month cannot.
+  period: 2026
+  input:
+    people:
+      ar:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      ct:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      il:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      nh:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      pa:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      wi:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      wv:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+      wy:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_continuing:
+          2026-04: true
+        medicaid_worker_buy_in_earnings:
+          2026-03: 2000
+        medicaid_worker_buy_in_work_extension:
+          2026-04: true
+    households:
+      arhome:
+        members:
+        - ar
+        state_code: AR
+      cthome:
+        members:
+        - ct
+        state_code: CT
+      ilhome:
+        members:
+        - il
+        state_code: IL
+      nhhome:
+        members:
+        - nh
+        state_code: NH
+      pahome:
+        members:
+        - pa
+        state_code: PA
+      wihome:
+        members:
+        - wi
+        state_code: WI
+      wvhome:
+        members:
+        - wv
+        state_code: WV
+      wyhome:
+        members:
+        - wy
+        state_code: WY
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-04:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      2026-05:
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+    is_working_disabled_buy_in_for_medicaid_monthly:
+      2026-04:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      2026-05:
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+- name: Last approved month and first month beyond the state limit, including NH renewal.
+  period: 2026
+  input:
+    people:
+      ar:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-05-01'
+      ct:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+      ks:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-07-01'
+      nc:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+      nh:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+      nv:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-08-01'
+      oh:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-05-01'
+      pa:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-09-01'
+      ri:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2026-07-01'
+      wa:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+      wv:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_work_extension:
+          2026-10: true
+          2026-11: true
+        medicaid_worker_buy_in_work_extension_start_date: '2025-11-01'
+    households:
+      arhome:
+        members:
+        - ar
+        state_code: AR
+      cthome:
+        members:
+        - ct
+        state_code: CT
+      kshome:
+        members:
+        - ks
+        state_code: KS
+      nchome:
+        members:
+        - nc
+        state_code: NC
+      nhhome:
+        members:
+        - nh
+        state_code: NH
+      nvhome:
+        members:
+        - nv
+        state_code: NV
+      ohhome:
+        members:
+        - oh
+        state_code: OH
+      pahome:
+        members:
+        - pa
+        state_code: PA
+      rihome:
+        members:
+        - ri
+        state_code: RI
+      wahome:
+        members:
+        - wa
+        state_code: WA
+      wvhome:
+        members:
+        - wv
+        state_code: WV
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-10:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      2026-11:
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+      - false
+- name: Maryland limits multiple unemployment spells to six months in twelve.
+  period: 2026
+  input:
+    state_code: MD
+    medicaid_worker_buy_in_work_extension:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-09: true
+      2026-10: false
+- name: Pennsylvania waives the MAWD premium during approved leave.
+  period: 2026
+  input:
+    state_code: PA
+    age: 36
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_work_extension:
+      2026-02: true
+    medicaid_worker_buy_in_unearned_income:
+      2026-02: 1200
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-02: true
+    medicaid_worker_buy_in_premium:
+      2026-02: 0
+- name: An original award ending in June takes precedence over a later approved month.
+  period: 2026
+  input:
+    people:
+      wa:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_certification_end_date:
+          2026-06: '2026-06-30'
+          2026-07: '2026-06-30'
+        medicaid_worker_buy_in_work_extension:
+          2026-06: true
+          2026-07: true
+      wv:
+        age: 40
+        meets_ssi_disability_criteria: true
+        is_disabled: true
+        medicaid_worker_buy_in_certification_end_date:
+          2026-06: '2026-06-30'
+          2026-07: '2026-06-30'
+        medicaid_worker_buy_in_work_extension:
+          2026-06: true
+          2026-07: true
+    households:
+      wahome:
+        members:
+        - wa
+        state_code: WA
+      wvhome:
+        members:
+        - wv
+        state_code: WV
+  output:
+    medicaid_worker_buy_in_work_extension_applies:
+      2026-06:
+      - true
+      - true
+      2026-07:
+      - false
+      - false
