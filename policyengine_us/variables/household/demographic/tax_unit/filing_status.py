@@ -28,7 +28,11 @@ class filing_status(Variable):
                 tax_unit("tax_unit_married", period),
                 tax_unit("surviving_spouse_eligible", period),
                 tax_unit("head_of_household_eligible", period),
-                is_separated,
+                is_separated
+                | (
+                    tax_unit("files_apart_from_resident_spouse", period)
+                    & (tax_unit("tax_unit_dependents", period) > 0)
+                ),
             ],
             [
                 FilingStatus.JOINT,
