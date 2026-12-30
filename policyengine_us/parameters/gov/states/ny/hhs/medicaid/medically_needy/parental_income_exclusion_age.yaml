@@ -1,0 +1,11 @@
+description: New York excludes parental income from the Medicaid Excess Income Program budget for certified blind or disabled applicants at or above this age.
+values:
+  1999-08-01: 18
+
+metadata:
+  unit: year
+  period: month
+  label: New York Medicaid excess income parental income exclusion age
+  reference:
+    - title: "New York Medicaid Reference Guide, Other Eligibility Requirements, Parents and Children #page 119-120"
+      href: https://healthweb-back.health.ny.gov/health_care/medicaid/reference/mrg/other-eligibility-requirements.pdf#page=119
