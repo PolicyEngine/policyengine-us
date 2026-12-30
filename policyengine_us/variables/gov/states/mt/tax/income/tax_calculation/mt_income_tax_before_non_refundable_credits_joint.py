@@ -47,14 +47,11 @@ class mt_income_tax_before_non_refundable_credits_joint(Variable):
             )
         )
 
-        # Assume all other ordinary income is from Montana. Remove the
-        # same net long-term gain as mt_regular_income_tax_joint.
+        # Assume all other ordinary income is from Montana. Both gross
+        # income and the gain removed by mt_regular_income_tax_joint
+        # cover only the head and spouse.
         gross = person("irs_gross_income", period).astype(np.float64)
-        long_term = add(tax_unit, period, ["long_term_capital_gains"]).astype(
-            np.float64
-        )
-        short_term = add(tax_unit, period, ["short_term_capital_gains"])
-        net_gain = max_(0, min_(long_term, long_term + short_term))
+        net_gain = tax_unit("mt_net_long_term_capital_gain", period)
         total = (
             tax_unit.sum(filer * gross)
             - tax_unit("loss_ald", period)
@@ -65,4 +62,6 @@ class mt_income_tax_before_non_refundable_credits_joint(Variable):
             total > 0, max_(0, total - excluded) / where(total > 0, total, 1), 1
         )
         ratio = where(entered >= 0, min_(entered, 1), inferred)
-        return ordinary * ratio + gains
+        gains_entry = tax_unit("mt_schedule_ii_capital_gains_ratio", period)
+        gains_ratio = where(gains_entry >= 0, min_(gains_entry, 1), 1)
+        return ordinary * ratio + gains * gains_ratio
