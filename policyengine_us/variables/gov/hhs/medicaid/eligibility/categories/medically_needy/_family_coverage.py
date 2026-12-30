@@ -1,7 +1,7 @@
 """Count months once, keeping a payment in its assigned budget."""
 
 import numpy as np
-from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR
+from policyengine_us.model_api import MONTH, MONTHS_IN_YEAR, has_input_for_period
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.transitional.medicaid_transitional_coverage_fraction import (
     transitional_months,
 )
@@ -129,6 +129,19 @@ def spenddown_budgets(person, period, parameters):
         yield active & (i + 1 >= first), due, np.round(paid, 2)
 
 
+def reported_budget(person, month, state):
+    """Require the applicant's own report for this month and state program."""
+    reported = np.zeros(person.count, dtype=bool)
+    for mask, name in (
+        (state == "TX", "tx_medicaid_family_medically_needy_income"),
+        (state == "NY", "ny_medicaid_family_medically_needy_income"),
+        (~np.isin(state, ["TX", "NY"]), "medicaid_family_medically_needy_income"),
+    ):
+        if mask.any() and has_input_for_period(person.simulation, name, month):
+            reported = reported | (mask & person(f"{name}_entered", month))
+    return reported
+
+
 def family_coverage(person, period, parameters, *, reported_only=False):
     """Count qualifying months and identify direct and carried-in coverage."""
     state = person.household("state_code_str", period)
@@ -199,9 +212,9 @@ def family_coverage(person, period, parameters, *, reported_only=False):
         if reported_only:
             # Missing income in a prior year must not create a zero-dollar
             # pregnancy budget for a verified continuation.
-            direct = direct & person(
-                "medicaid_family_medically_needy_income_entered", month
-            )
+            reported = reported_budget(person, month, state)
+            direct = direct & reported
+            qualifies = qualifies & reported
         any_direct = any_direct | (direct & after_transition & ~protected & ~earlier)
         protected = protected | (pregnant & qualifies)
         count = count + ((qualifies | protected | earlier) & after_transition)

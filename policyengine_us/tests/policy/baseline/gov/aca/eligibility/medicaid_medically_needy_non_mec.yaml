@@ -319,3 +319,64 @@
     medicaid_family_medically_needy_coverage_months: {2026: 1}
     medicaid_medically_needy_non_mec: {2026: true}
     is_aca_medicaid_mec_eligible: false
+
+- name: A verified Texas continuation retains a direct December pregnancy determination.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TX, 2026: TX}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2025: 60_000, 2026: 50_000}
+    tx_medicaid_family_medically_needy_income: {2025-12: 200}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+    medicaid_family_medically_needy_coverage_months: {2025: 1, 2026: 1}
+    medicaid_medically_needy_non_mec: {2025: false, 2026: false}
+    is_aca_medicaid_mec_eligible: true
+    has_aca_medicaid_mec: true
+    is_aca_ptc_eligible: false
+
+- name: A verified New York continuation retains a direct December pregnancy determination.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: NY, 2026: NY}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2025: 60_000, 2026: 50_000}
+    ny_medicaid_family_medically_needy_income: {2025-12: 200}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+    medicaid_family_medically_needy_coverage_months: {2025: 1, 2026: 1}
+    medicaid_medically_needy_non_mec: {2025: false, 2026: false}
+    is_aca_medicaid_mec_eligible: true
+    has_aca_medicaid_mec: true
+    is_aca_ptc_eligible: false
+
+- name: An earlier income report does not establish a direct December pregnancy determination.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TN, 2026: TN}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2026: 50_000}
+    medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+    medicaid_family_medically_needy_income: {2025-11: 5_000}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_family_medically_needy_coverage_months: {2026: 1}
+    medicaid_medically_needy_non_mec: {2026: true}
+    is_aca_medicaid_mec_eligible: false
