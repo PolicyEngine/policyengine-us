@@ -951,7 +951,11 @@
       2026-05: 17
     state_code: TX
   output:
-    # Five exempt months plus June to August = 8 x $298 = $2,384.
+    # The model counts from the month of the birthday: five exempt months plus
+    # June to August = 8 x $298 = $2,384. That is a limit of the model.
+    # 7 CFR 273.24(c)(1) exempts somebody under 18, and Texas starts the limit
+    # in the month after the birthday (Texas Works Handbook, glossary, ABAWD).
+    # September would then pay too: 9 x $298 = $2,682.
     snap:
       2026-01: 298
       2026-05: 298
@@ -1134,3 +1138,265 @@
       2026-03: 100
       2026-04: 0
       2026: 300
+
+# From October 2023 the limit covers ages 18 through 52, from October 2024
+# through 54 and from July 4, 2025, through 64 (7 U.S.C. 2015(o)(3)(A)).
+
+- name: Case 54, Ages 52 to 55 in 2024, where a 53rd birthday in January ends a time limit that covered the autumn.
+  period: 2024
+  input:
+    people:
+      age_52:
+        age: 52
+      age_53:
+        age: 53
+      age_54:
+        age: 54
+      age_55:
+        age: 55
+    spm_units:
+      age_52_unit:
+        members: [age_52]
+      age_53_unit:
+        members: [age_53]
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+    tax_units:
+      age_52_unit:
+        members: [age_52]
+      age_53_unit:
+        members: [age_53]
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+    families:
+      age_52_unit:
+        members: [age_52]
+      age_53_unit:
+        members: [age_53]
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+    households:
+      age_52_unit:
+        members: [age_52]
+        state_code: TX
+      age_53_unit:
+        members: [age_53]
+        state_code: TX
+      age_54_unit:
+        members: [age_54]
+        state_code: TX
+      age_55_unit:
+        members: [age_55]
+        state_code: TX
+  output:
+    # Age 52 is covered in January and keeps three used months, $0.
+    # Age 53 was 52 and covered from October to December 2023, so three months
+    # can be used: 9 x $291 = $2,619, then $0 when October covers age 53.
+    # Age 54 was 53 and outside the limit in October 2023. October to December
+    # 2024 are the three countable months: $2,619 + 3 x $292 = $3,495.
+    # Age 55 is outside all year: 9 x $291 + 3 x $292 = $3,495.
+    is_subject_to_snap_abawd:
+      2024-01: [true, false, false, false]
+      2024-10: [true, true, true, false]
+    snap:
+      2024-01: [0, 291, 291, 291]
+      2024-09: [0, 291, 291, 291]
+      2024-10: [0, 0, 292, 292]
+      2024-12: [0, 0, 292, 292]
+      2024: [0, 2619, 3495, 3495]
+
+- name: Case 55, Ages 54 to 58 in 2025, where a 55th birthday in January ends a time limit that covered the autumn.
+  period: 2025
+  input:
+    people:
+      age_54:
+        age: 54
+      age_55:
+        age: 55
+      age_56:
+        age: 56
+      age_58:
+        age: 58
+    spm_units:
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+      age_56_unit:
+        members: [age_56]
+      age_58_unit:
+        members: [age_58]
+    tax_units:
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+      age_56_unit:
+        members: [age_56]
+      age_58_unit:
+        members: [age_58]
+    families:
+      age_54_unit:
+        members: [age_54]
+      age_55_unit:
+        members: [age_55]
+      age_56_unit:
+        members: [age_56]
+      age_58_unit:
+        members: [age_58]
+    households:
+      age_54_unit:
+        members: [age_54]
+        state_code: TX
+      age_55_unit:
+        members: [age_55]
+        state_code: TX
+      age_56_unit:
+        members: [age_56]
+        state_code: TX
+      age_58_unit:
+        members: [age_58]
+        state_code: TX
+  output:
+    # Age 54 is covered in January and keeps three used months, $0.
+    # Age 55 was 54 and covered from October to December 2024, so three months
+    # can be used: 7 x $292 = $2,044, then $0 when August covers age 55.
+    # Ages 56 and 58 were outside the limit in October 2024. August to October
+    # 2025 are the three countable months: 9 x $292 + $298 = $2,926.
+    is_subject_to_snap_abawd:
+      2025-01: [true, false, false, false]
+      2025-08: [true, true, true, true]
+    snap:
+      2025-01: [0, 292, 292, 292]
+      2025-07: [0, 292, 292, 292]
+      2025-08: [0, 0, 292, 292]
+      2025-10: [0, 0, 298, 298]
+      2025-11: [0, 0, 0, 0]
+      2025: [0, 2044, 2926, 2926]
+
+- name: Case 56, Age 55 in January 2025 with another reason why the autumn didn't count.
+  period: 2025
+  input:
+    people:
+      parent:
+        age: 55
+      child:
+        age: 15
+      veteran:
+        age: 55
+        is_veteran: true
+      homeless:
+        age: 55
+      waived:
+        age: 55
+    spm_units:
+      parent_unit:
+        members: [parent, child]
+        tanf: 0
+      veteran_unit:
+        members: [veteran]
+      homeless_unit:
+        members: [homeless]
+      waived_unit:
+        members: [waived]
+    tax_units:
+      parent_unit:
+        members: [parent, child]
+      veteran_unit:
+        members: [veteran]
+      homeless_unit:
+        members: [homeless]
+      waived_unit:
+        members: [waived]
+    families:
+      parent_unit:
+        members: [parent, child]
+      veteran_unit:
+        members: [veteran]
+      homeless_unit:
+        members: [homeless]
+      waived_unit:
+        members: [waived]
+    households:
+      parent_unit:
+        members: [parent, child]
+        state_code: TX
+      veteran_unit:
+        members: [veteran]
+        state_code: TX
+      homeless_unit:
+        members: [homeless]
+        state_code: TX
+        is_homeless: true
+      waived_unit:
+        members: [waived]
+        state_code: VA
+        county_fips: "51590"
+  output:
+    # A child under 18, veteran status, homelessness and Danville's area waiver
+    # (July 2024 to June 2025) each kept the limit off in autumn 2024. So
+    # August to October 2025 are the first countable months.
+    # Parent and child: 9 x $536 + $546 + 2 x $298 for the child = $5,966.
+    # The others: 9 x $292 + $298 = $2,926.
+    snap:
+      2025-08: [536, 292, 292, 292]
+      2025-10: [546, 298, 298, 298]
+      2025-11: [298, 0, 0, 0]
+      2025: [5966, 2926, 2926, 2926]
+
+- name: Case 57, Age 53 with no entry between two homes that enter their count.
+  period: 2024
+  input:
+    people:
+      none_used:
+        age: 53
+        snap_abawd_countable_months_used: 0
+      blank:
+        age: 53
+      three_used:
+        age: 54
+        snap_abawd_countable_months_used: 3
+    spm_units:
+      none_used_unit:
+        members: [none_used]
+      blank_unit:
+        members: [blank]
+      three_used_unit:
+        members: [three_used]
+    tax_units:
+      none_used_unit:
+        members: [none_used]
+      blank_unit:
+        members: [blank]
+      three_used_unit:
+        members: [three_used]
+    families:
+      none_used_unit:
+        members: [none_used]
+      blank_unit:
+        members: [blank]
+      three_used_unit:
+        members: [three_used]
+    households:
+      none_used_unit:
+        members: [none_used]
+        state_code: TX
+      blank_unit:
+        members: [blank]
+        state_code: TX
+      three_used_unit:
+        members: [three_used]
+        state_code: TX
+  output:
+    # The entries decide for the first and the third home, not for the second.
+    # 9 x $291 + 3 x $292 = $3,495, and 9 x $291 = $2,619 as in Case 54.
+    snap:
+      2024-09: [291, 291, 291]
+      2024-10: [292, 0, 0]
+      2024: [3495, 2619, 2619]

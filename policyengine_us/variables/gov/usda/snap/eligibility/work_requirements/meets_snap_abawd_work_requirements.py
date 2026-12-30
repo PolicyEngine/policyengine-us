@@ -17,7 +17,10 @@ def months_used_without_an_entry(person, year, parameters):
     waiver ended in the last three months of the year before, at most the
     months since then are used.
 
-    Two exemptions in January settle nothing about the months before it:
+    Three exemptions in January settle nothing about the months before it:
+    - An age that the limit still covered in October, by the ages in force
+      then: through 52 from October 2023, through 54 from October 2024. So
+      somebody who turned 53 or 55 in the next January can have used three.
     - One from work registration (7 U.S.C. 2015(o)(3)(D)), such as unemployment
       pay, comes and goes.
     - Alaska's exemption window (7 U.S.C. 2015(o)(7)) opened after P.L. 119-21
@@ -26,10 +29,26 @@ def months_used_without_an_entry(person, year, parameters):
     january = year.first_month
     in_window = person("is_snap_abawd_in_good_faith_exemption_window", january)
     in_waived_area = person("is_in_snap_abawd_waived_area", january)
-    ages = parameters(january).gov.usda.snap.work_requirements.abawd.age_threshold
-    has_exempt_age = ages.exempted.calc(person("age_in_month", january)) > 0
+
+    def has_age_exemption(month, age):
+        p = parameters(month).gov.usda.snap.work_requirements.abawd
+        return p.age_threshold.exempted.calc(age) > 0
+
+    # One age holds for the year, so in October the person was a year younger.
+    age = person("age_in_month", january)
+    october = january.offset(-3, "month")
+    exempt_age = has_age_exemption(january, age)
+    has_exempt_age = exempt_age & has_age_exemption(october, age - 1)
+    # A child, veteran status and homelessness exempted the person then too.
+    only_age = exempt_age & ~(
+        person("has_snap_abawd_household_child", january)
+        | person("is_veteran", january)
+        | person.household("is_homeless", january)
+    )
     registration_exempt = person("is_snap_work_registration_exempt_non_age", january)
-    unsettled = (in_window | registration_exempt) & ~in_waived_area & ~has_exempt_age
+    unsettled = (
+        (in_window | registration_exempt | only_age) & ~in_waived_area & ~has_exempt_age
+    )
     is_subject = person("is_subject_to_snap_abawd", january)
     used = where(is_subject | unsettled, -1, 0)
     state_code = person.household("state_code_str", year)
