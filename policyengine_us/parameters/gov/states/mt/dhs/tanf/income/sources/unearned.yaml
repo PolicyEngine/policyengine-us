@@ -14,7 +14,7 @@ values:
     - social_security
     - veterans_benefits
     - workers_compensation
-    - disability_benefits
+    - mt_tanf_disability_pay
     # TANF 501-1 (Assistance Programs) and Mont. Admin. r. 37.78.402 count
     # Bureau of Indian Affairs General Assistance; general_assistance is a
     # proxy for BIA General Assistance since Montana has no broad state

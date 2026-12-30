@@ -1,4 +1,23 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
+    income_is_in_case,
+)
+
+
+def is_clear_member(person, year):
+    """Whether the entries show that a person is in the home's cash aid case."""
+    # ARM 37.78.208 includes minor children, their parents and stepparents.
+    # A student of 19 is outside the case under ARM 37.78.103(35).
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    # The model may classify a grown child on the return as a spouse.
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    maybe_grown_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    member = (age < 18) | head | spouse
+    return income_is_in_case(person, year) & member & ~home.any(maybe_grown_child)
 
 
 class mt_tanf_farm_and_partnership_profit(Variable):
@@ -8,13 +27,16 @@ class mt_tanf_farm_and_partnership_profit(Variable):
     unit = USD
     definition_period = YEAR
     documentation = (
-        "Each of the two counts with at least zero, so a loss lowers no other "
-        "income. The passive part of a partnership's profit isn't profit from "
-        "an activity in which the person is engaged. A total entered as "
-        "partnership_s_corp_income doesn't say what it is and stays out."
+        "Montana counts farm profit and active partnership profit as earnings, "
+        "treating each loss as zero. Only minor children, the tax head and the "
+        "spouse contribute this income, and only in a home with one return "
+        "where nobody else could be a child's parent. A spouse at least 12 "
+        "years younger than the head could be a grown child, so the whole "
+        "home's profit stays out."
     )
     reference = (
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.103",
+        "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.208",
         "https://www.law.cornell.edu/regulations/montana/Mont-Admin-r-37.78.402",
     )
     defined_for = StateCode.MT
@@ -25,4 +47,7 @@ class mt_tanf_farm_and_partnership_profit(Variable):
         passive = max_(person("passive_partnership_s_corp_income", period), 0)
         # Schedule K-1, box 14, for a partner whose share isn't entered.
         from_work = max_(person("partnership_self_employment_net_earnings", period), 0)
-        return farm + where(share == 0, from_work, max_(share - passive, 0))
+        profit = farm + where(share == 0, from_work, max_(share - passive, 0))
+        if not np.any(profit > 0):
+            return profit
+        return where(is_clear_member(person, period), profit, 0)
