@@ -2749,8 +2749,8 @@
       right_older: {medicaid_household_size: 4, medicaid_household_income: 72000, is_medicaid_eligible: false, medicaid: 0}
 
 # Under (f)(2)(i) and (3) the partner counts self and two children.
-# $42,000 exceeds 12 x ($3,028 + $114) = $37,704. Twelve years is
-# a modeling assumption for counts only. A named parent wins at eleven.
+# Under (f)(2), the count still indicates a parent at an eleven-year gap.
+# $42,000 exceeds 12 x ($3,028 + $114) = $37,704 for three, so coverage is $0.
 # Both adults report children. MACPAC Exhibit 22, Ohio FY 2024 parents,
 # with CMS NHE Tables 1 and 17 growth gives $7,153.12 x 16,486/15,474
 # x 13,082/12,442 = $8,012.94. The $8,748.18 anchor is for other adults.
@@ -2853,15 +2853,15 @@
       partner_filer: {medicaid_household_size: 3, medicaid_household_income: 42000}
       partner_adult: {medicaid_household_size: 3, medicaid_household_income: 0, is_medicaid_eligible: true, medicaid_claimed_by_parent_in_tax_unit: false, medicaid: 8012.94}
       gap_partner_adult: {medicaid_household_size: 3, medicaid_household_income: 0, is_medicaid_eligible: true, medicaid_claimed_by_parent_in_tax_unit: false, medicaid: 8012.94}
-      eleven_adult: {medicaid_household_size: 3, medicaid_household_income: 0, is_medicaid_eligible: true, medicaid_claimed_by_parent_in_tax_unit: false, medicaid: 8012.94}
+      eleven_adult: {medicaid_household_size: 3, medicaid_household_income: 42000, is_medicaid_eligible: false, medicaid_claimed_by_parent_in_tax_unit: true, medicaid: 0}
       twelve_adult: {medicaid_household_size: 3, medicaid_household_income: 42000, is_medicaid_eligible: false, medicaid_claimed_by_parent_in_tax_unit: true, medicaid: 0}
       thirteen_adult: {medicaid_household_size: 3, medicaid_household_income: 42000, is_medicaid_eligible: false, medicaid_claimed_by_parent_in_tax_unit: true, medicaid: 0}
       named_adult: {medicaid_household_size: 3, medicaid_household_income: 42000, is_medicaid_eligible: false, medicaid_claimed_by_parent_in_tax_unit: true, medicaid: 0}
       unrelated_adult: {medicaid_household_size: 3, medicaid_household_income: 0, is_medicaid_eligible: true, medicaid_claimed_by_parent_in_tax_unit: false, medicaid: 8012.94}
 
-# Only the younger spouse reports a child. The other spouse's age cannot
-# turn that report into evidence that the couple claims their own child.
-- name: The claimant supplying the count must also meet the age assumption
+# Under 42 CFR 435.603(b) and (f)(2), the younger spouse's one child
+# can only be the sole resident besides the couple, even at an 11-year gap.
+- name: One reported child identifies the only other person living with the couple
   period: 2026
   input:
     people:
@@ -2878,4 +2878,39 @@
   output:
     people:
       adult:
-        medicaid_claimed_by_parent_in_tax_unit: false
+        medicaid_claimed_by_parent_in_tax_unit: true
+
+# 42 CFR 435.603(f)(2). Ohio's two-person limit is 12 x ($2,399 + $91).
+# A claimed parent of a filer instead uses (f)(3) and has no income.
+- name: Ohio distinguishes a claimed adult child from a reported parent of a filer
+  period: 2026
+  input:
+    people:
+      adopter: {age: 36, employment_income: 29880.01, own_children_in_household: 1, is_tax_unit_head: true}
+      adopted: {age: 25, is_tax_unit_dependent: true, is_tax_unit_spouse: false}
+      filer: {age: 32, employment_income: 50000, own_children_in_household: 1, is_tax_unit_head: true}
+      spouse: {age: 31, is_tax_unit_spouse: true, own_children_in_household: 1}
+      mother: {age: 43, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, own_children_in_household: 1}
+      child: {age: 4, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [adopter, adopted], medicaid_expects_to_file: true}
+      joint: {members: [filer, spouse, mother, child], medicaid_expects_to_file: true}
+    marital_units:
+      adopter: {members: [adopter]}
+      adopted: {members: [adopted]}
+      couple: {members: [filer, spouse]}
+      mother: {members: [mother]}
+      child: {members: [child]}
+    families:
+      first: {members: [adopter, adopted]}
+      second: {members: [filer, spouse, mother, child]}
+    spm_units:
+      first: {members: [adopter, adopted]}
+      second: {members: [filer, spouse, mother, child]}
+    households:
+      first: {members: [adopter, adopted], state_code: OH}
+      second: {members: [filer, spouse, mother, child], state_code: OH}
+  output:
+    people:
+      adopted: {medicaid_claimed_by_parent_in_tax_unit: true, medicaid_household_size: 2, is_medicaid_eligible: false, medicaid: 0}
+      mother: {medicaid_claimed_by_parent_in_tax_unit: false, medicaid_household_income: 0, is_medicaid_eligible: true}

@@ -35,15 +35,15 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
         # filer's children are named by no parent id; without links this is
         # is_parent.
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
-        # Under (f)(2)(i) a claimed partner normally uses the non-filer
-        # household. Apply the age proxy to the same filer who reports
-        # children. It does not limit a named or established parent.
+        # Under (f)(2)(i), a reported relationship can rebut the presumption
+        # that the filer claims their child. Age alone cannot.
         parent_filer = unlinked_parent(person, period) & head_or_spouse
         age = person("age", period)
         partner = person("is_unmarried_partner_of_household_head", period)
         head = person("is_household_head", period)
         home = person.household.reference_entity.members_entity_id
         related = person("is_related_to_head_or_spouse", period)
+        parent_of_filer = person("is_parent_of_filer_or_spouse", period)
         has_parent_filer_in_tax_unit = np.zeros(person.count, dtype=bool)
         for filer in group_member_indices(person.tax_unit):
             claims_partner = partner & head[filer] & (home[filer] == home)
@@ -52,7 +52,7 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
                 & parent_filer[filer]
                 & related
                 & ~claims_partner
-                & (age[filer] >= age + PARENT_AGE_GAP)
+                & ~parent_of_filer
             )
         # When two returns each claim one spouse of a married couple, a filer at
         # least PARENT_AGE_GAP years older is the presumed parent of the spouse
