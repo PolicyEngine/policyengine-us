@@ -1,20 +1,23 @@
 description: Kansas uses this minimum year-end age for a filer or spouse to qualify for the food sales tax credit by age alone.
 values:
-  2015-01-01: 55
-  2022-01-01: 56
+  2015-01-01: 56
 
 metadata:
   period: year
   label: Kansas food sales tax credit minimum year-end age
   reference:
-  - title: 2021 Form K-40 instructions
-    href: https://www.ksrevenue.gov/pdf/ip21.pdf
+  - title: 2015 Kansas Form K-40, page 11, question B (born before January 1, 1960)
+    href: https://www.ksrevenue.gov/pdf/ip15.pdf#page=11
+  - title: 2020 Kansas Form K-40, page 11, question B (born before January 1, 1965)
+    href: https://www.ksrevenue.gov/pdf/ip20.pdf#page=11
+  - title: 2021 Kansas Form K-40, page 17, question B (born before January 1, 1966)
+    href: https://www.ksrevenue.gov/pdf/ip21.pdf#page=17
   - title: 2022 Kansas Form K-40, page 17, question B (born before January 1, 1967)
     href: https://www.ksrevenue.gov/pdf/ip22.pdf#page=17
   - title: 2023 Form K-40 instructions
     href: https://www.ksrevenue.gov/pdf/ip23.pdf#page=5
   - title: 2024 Form K-40 instructions
     href: https://www.ksrevenue.gov/pdf/ip24.pdf#page=5
-  - title: K.S.A. 79-32,271(c)
+  - title: K.S.A. 79-32,271(a) and (c)
     href: https://kslegislature.gov/b2023_24/laws/079_000_0000_chapter/079_032_0000_article/079_032_0271_section/079_032_0271_k/
  
