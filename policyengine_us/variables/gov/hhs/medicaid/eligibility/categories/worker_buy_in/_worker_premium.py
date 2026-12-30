@@ -62,6 +62,42 @@ def minnesota_family(person, period, p, spouse, active):
     return size
 
 
+def minnesota_charge(p, gross, other, guideline):
+    # DHS's estimator truncates intermediate rates to five decimals.
+    dollars = np.floor(gross)
+    position = np.maximum(dollars / guideline - p.sliding_floor, 0)
+    slope = (p.premium_high_rate - p.sliding_base) / (
+        p.premium_high_fpl - p.sliding_floor
+    )
+    rate = np.minimum(
+        p.premium_high_rate,
+        p.sliding_base + np.floor(np.round(position * slope * 1e5, 7)) / 1e5,
+    )
+    return np.maximum(p.premium_min, np.floor(np.round(dollars * rate, 6))) + np.floor(
+        other * p.premium_unearned_rate
+    )
+
+
+def minnesota_update(person, previous, parameters, p, active):
+    # Minn. Stat. 256B.057 subd. 9(d),(f). Reprice the previous income
+    # for the new guideline and Title II adjustment only. A simultaneous
+    # raise does not become billable until the next full review.
+    upcoming = previous.offset(1)
+    spouse, _ = spouse_info(person, previous.this_year)
+    size = minnesota_family(person, previous, p, spouse, active)
+    old = poverty(size, "MN", p, previous, parameters)
+    new = poverty(size, "MN", p, upcoming, parameters)
+    gross = gross_income(person, previous)
+    other = person("medicaid_worker_buy_in_unearned_income", previous)
+    cola = np.maximum(
+        person("medicaid_worker_buy_in_social_security_cola", upcoming), 0
+    )
+    minor = person("monthly_age", previous) < p.parent_income_age
+    gross = gross + np.where(minor, parent_amount(person, previous.this_year, gross), 0)
+    revised = minnesota_charge(p, gross + cola, other + cola, new)
+    return revised - minnesota_charge(p, gross, other, old)
+
+
 def band(value, levels, charges, strict=True):
     # A strict threshold means income equal to the threshold stays below.
     index = np.searchsorted(levels, value, side="left" if strict else "right")
@@ -163,6 +199,14 @@ def assessment(person, period, parameters, participants=None):
                 value = income
             if code in ("IA", "OR", "WV"):
                 value = gross
+            if (
+                code == "IA"
+                and p.cola_count_month <= period.start.month < p.premium_update_month
+            ):
+                # 441 IAC 75.6(6)(b)(1) retains the exclusion until the
+                # new premium schedule even after eligibility updates.
+                cola = person("medicaid_worker_buy_in_social_security_cola", period)
+                value = gross - np.clip(cola, 0, other)
             if code == "MT":
                 both = spouse_value(active, spouse) > 0
                 own = net_income(person, period, parameters, earned, other)
@@ -213,9 +257,19 @@ def assessment(person, period, parameters, participants=None):
                     value, p.premium_thresholds_couple, p.premium_amounts_couple, strict
                 )
                 pair = married
+                if code == "KS":
+                    pair = size == 2
                 if code == "IN":
                     pair = spouse_value(active, spouse) > 0
                 charge = np.where(pair, two, charge)
+            if code == "KS" and (mask & (size > 2)).any():
+                # KEESM 2664.5 sets a separate three-person threshold.
+                # Use the agency's F-8 amount above the exemption.
+                floor = line * p.three_person_premium_floor
+                reported = person("medicaid_worker_buy_in_agency_charge", period)
+                charge = np.where(
+                    size > 2, np.where(value > floor, reported, 0), charge
+                )
             if code == "NC":
                 charge = north_carolina(
                     person, year, parameters, p, income, line, pair, charge
@@ -333,23 +387,11 @@ def assessment(person, period, parameters, participants=None):
                 own * np.where(ratio > p.wjs_over_fpl, p.wjs_rate, p.premium_rate),
             )
         elif code == "MN":
-            # DHS's estimator truncates intermediate rates to five decimals.
             budget = minnesota_family(person, period, p, spouse, active)
             guideline = poverty(budget, code, p, period, parameters)
             minor = person("monthly_age", period) < p.parent_income_age
             parents = np.where(minor, parent_amount(person, year, gross), 0)
-            dollars = np.floor(gross + parents)
-            position = np.maximum(dollars / guideline - p.sliding_floor, 0)
-            slope = (p.premium_high_rate - p.sliding_base) / (
-                p.premium_high_fpl - p.sliding_floor
-            )
-            rate = np.minimum(
-                p.premium_high_rate,
-                p.sliding_base + np.floor(np.round(position * slope * 1e5, 7)) / 1e5,
-            )
-            charge = np.maximum(
-                p.premium_min, np.floor(np.round(dollars * rate, 6))
-            ) + np.floor(other * p.premium_unearned_rate)
+            charge = minnesota_charge(p, gross + parents, other, guideline)
         elif code == "AK":
             rate = (
                 ratio - p.premium_fpl_floor
@@ -430,6 +472,19 @@ def reviewed_charge(person, period, parameters, state, current, initial, active)
                 gross_income(person, upcoming) >= gross_income(person, month)
             )
         adjusted = np.where(fixed, carried, np.minimum(carried, next_basis))
+        # Treat the observed income change as reported that month.
+        # Kansas and Minnesota lower the charge the following month.
+        deferred = (state == "KS") | (state == "MN")
+        adjusted = np.where(deferred, np.minimum(carried, basis), adjusted)
+        if (use & (state == "MN")).any():
+            mn = parameters(
+                upcoming
+            ).gov.hhs.medicaid.eligibility.categories.worker_buy_in.MN
+            if upcoming.start.month == mn.fpl_month:
+                delta = minnesota_update(person, month, parameters, mn, active)
+                adjusted = np.where(
+                    state == "MN", np.maximum(adjusted + delta, 0), adjusted
+                )
         elapsed += use
         if (use & (state == "KS")).any():
             ks = parameters(

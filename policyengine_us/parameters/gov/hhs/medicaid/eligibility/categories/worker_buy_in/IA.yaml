@@ -133,3 +133,23 @@ premium_amounts:
     - 699
     - 908
     - 931
+cola_count_month:
+  description: Iowa begins counting Social Security cost-of-living increases for worker Medicaid eligibility in this month.
+  metadata:
+    label: Iowa worker Medicaid Social Security adjustment end month
+    unit: month
+    reference:
+      - title: 441 IAC 75.6(6)(a)(3)
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=14
+  values:
+    2026-01-01: 4
+premium_update_month:
+  description: Iowa first uses the new federal poverty guidelines for employed people with disabilities premiums in this month.
+  metadata:
+    label: Iowa worker Medicaid annual premium update month
+    unit: month
+    reference:
+      - title: 441 IAC 75.6(6)(b)(1)
+        href: https://www.legis.iowa.gov/docs/iac/chapter/441.75.pdf#page=14
+  values:
+    2026-01-01: 8

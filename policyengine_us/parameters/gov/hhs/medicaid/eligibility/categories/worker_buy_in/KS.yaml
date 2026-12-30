@@ -114,3 +114,23 @@ premium_amounts_couple:
     - 168
     - 186
     - 205
+minor_age:
+  description: Kansas uses a parent-inclusive Working Healthy premium plan below this age.
+  metadata:
+    label: Kansas Working Healthy premium plan child age limit
+    unit: year
+    reference:
+      - title: Kansas KEESM 2664.1 and 2664.5
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 18
+three_person_premium_floor:
+  description: Kansas charges three-person Working Healthy assistance plans above this share of the poverty guideline.
+  metadata:
+    label: Kansas Working Healthy three-person premium threshold
+    unit: /1
+    reference:
+      - title: Kansas KEESM 2664.5
+        href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/2000/2600/2664-Working-Healthy.htm
+  values:
+    2026-01-01: 1.78

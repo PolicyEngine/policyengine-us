@@ -68,13 +68,16 @@ def spouse_value(values, spouse):
 
 def unit_size(person, period, state, married):
     size = np.ones(person.count, dtype=int)
+    if (state == "KS").any():
+        # KEESM 7430(4) uses the same plan as 2664.5 for the income screen.
+        plan = person("ks_medicaid_worker_premium_plan_size", period)
+        size = np.where(state == "KS", plan, size)
     couple = np.isin(
         state,
         [
             "DE",
             "FL",
             "ID",
-            "KS",
             "LA",
             "MD",
             "ME",
