@@ -33,8 +33,11 @@ class in_chip_premium(Variable):
         person = tax_unit.members
         # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
         # children, whatever the family's income.
-        charged_child = person("is_chip_eligible_child", year) & ~person(
-            "is_american_indian_or_alaska_native_for_chip", year
+        # 42 CFR 457.10: premiums fall on enrollees, children who have the coverage.
+        charged_child = (
+            person("is_chip_eligible_child", year)
+            & person("chip_enrolled", year)
+            & ~person("is_american_indian_or_alaska_native_for_chip", year)
         )
         n_chip_children = tax_unit.sum(charged_child)
         income_level = tax_unit("tax_unit_medicaid_income_level", year)

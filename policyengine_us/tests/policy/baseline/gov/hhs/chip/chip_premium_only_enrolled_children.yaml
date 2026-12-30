@@ -1,0 +1,426 @@
+# 42 CFR 457.10 assigns premium charges to enrollees.
+- name: Wisconsin covers both children by default at 277 percent of poverty.
+  period: 2026
+  input: &wages
+    people: &family
+      parent: {age: 35, employment_income: 75676.40, immigration_status: CITIZEN}
+      a: &older {age: 10, immigration_status: CITIZEN}
+      b: &younger {age: 8, immigration_status: CITIZEN}
+    tax_units:
+      unit: {members: [parent, a, b]}
+    households:
+      home: {members: [parent, a, b], state_code: WI}
+  output:
+    chip_premium: 1320.0000  # $75,676.40 / $27,320 = 2.77, 2 × $55 × 12
+
+- name: Wisconsin charges for the one child who enrolls.
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      <<: *family
+      a: &older_out {<<: *older, takes_up_chip_if_eligible: false}
+  output:
+    chip_premium: 660.0000  # 1 × $55 × 12
+
+- name: Wisconsin charges nothing when neither child enrolls.
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      <<: *family
+      a: *older_out
+      b: {<<: *younger, takes_up_chip_if_eligible: false}
+  output:
+    chip_premium: 0.0000  # 0 × $55 × 12
+
+- name: Connecticut caps the premium for two enrollees.
+  period: 2026
+  input: &ct
+    people: &both
+      a: &child {is_chip_eligible: true, is_chip_eligible_child: true}
+      b: *child
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.80}
+    households:
+      home: {members: [a, b], state_code: CT}
+  output:
+    ct_chip_premium: 600.0000  # min(2 × $30, $50) × 12
+
+- name: Connecticut charges below the cap for one enrollee.
+  period: 2026
+  input:
+    <<: *ct
+    people: &one
+      a: &out {<<: *child, takes_up_chip_if_eligible: false}
+      b: *child
+  output:
+    ct_chip_premium: 360.0000  # min(1 × $30, $50) × 12
+
+- name: Connecticut has no enrollees.
+  period: 2026
+  input:
+    <<: *ct
+    people: &none {a: *out, b: *out}
+  output:
+    ct_chip_premium: 0.0000  # 0 × $30 × 12
+
+- name: Idaho has one enrollee.
+  period: 2026
+  input: &id
+    people: *one
+    tax_units: &income180
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 1.80}
+    households:
+      home: {members: [a, b], state_code: ID}
+  output:
+    id_chip_premium: 180.0000  # 1 × $15 × 12
+
+- name: Idaho has no enrollees.
+  period: 2026
+  input: {<<: *id, people: *none}
+  output:
+    id_chip_premium: 0.0000  # 0 × $15 × 12
+
+- name: Illinois has one enrollee.
+  period: 2022
+  input: &il
+    people: *one
+    tax_units: &income250
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.50}
+    households:
+      home: {members: [a, b], state_code: IL}
+  output:
+    il_chip_premium: 480.0000  # min(1 × $40, $80) × 12
+
+- name: Illinois has no enrollees.
+  period: 2022
+  input: {<<: *il, people: *none}
+  output:
+    il_chip_premium: 0.0000  # 0 × $40 × 12
+
+- name: Indiana switches from the two-child rate to the one-child rate.
+  period: 2026
+  input: &indiana
+    people: *one
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.10}
+    households:
+      home: {members: [a, b], state_code: IN}
+  output:
+    in_chip_premium: 504.0000  # $42 × 12 instead of $53 × 12
+
+- name: Indiana has no enrollees.
+  period: 2026
+  input: {<<: *indiana, people: *none}
+  output:
+    in_chip_premium: 0.0000  # $0 × 12
+
+- name: Massachusetts has one enrollee.
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &ma
+    people: *one
+    tax_units: &income275
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.75}
+    households:
+      home: {members: [a, b], state_code: MA}
+  output:
+    ma_chip_premium: 369.6000  # 1 × $30.80 × 12
+
+- name: Massachusetts has no enrollees.
+  period: 2026
+  input: {<<: *ma, people: *none}
+  output:
+    ma_chip_premium: 0.0000  # 0 × $30.80 × 12
+
+- name: Georgia caps the premium for two enrolled children.
+  period: 2026
+  input: &ga
+    people:
+      a: {<<: *child, age: 10}
+      b: &ga_younger {<<: *child, age: 8}
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.40}
+    households:
+      home: {members: [a, b], state_code: GA}
+  output:
+    ga_chip_premium:
+      2026-01: 72.0000  # min(2 × $36, $72)
+      2026: 864.0000  # $72 × 12
+
+- name: Georgia counts one enrollee each month.
+  period: 2026
+  input:
+    <<: *ga
+    people:
+      a: &ga_out {<<: *out, age: 10}
+      b: *ga_younger
+  output:
+    ga_chip_premium:
+      2026-01: 36.0000  # min(1 × $36, $72)
+      2026: 432.0000  # $36 × 12
+
+- name: Georgia has no enrollees.
+  period: 2026
+  input:
+    <<: *ga
+    people:
+      a: *ga_out
+      b: {<<: *out, age: 8}
+  output:
+    ga_chip_premium:
+      2026-01: 0.0000  # 0 × $36
+      2026: 0.0000  # $0 × 12
+
+- name: Iowa caps the premium for two enrollees.
+  period: 2026
+  input: &ia
+    people: *both
+    tax_units: *income250
+    households:
+      home: {members: [a, b], state_code: IA}
+  output:
+    ia_chip_premium: 480.0000  # min(2 × $20, $40) × 12
+
+- name: Iowa has one enrollee.
+  period: 2026
+  input: {<<: *ia, people: *one}
+  output:
+    ia_chip_premium: 240.0000  # min(1 × $20, $40) × 12
+
+- name: Iowa has no enrollees.
+  period: 2026
+  input: {<<: *ia, people: *none}
+  output:
+    ia_chip_premium: 0.0000  # 0 × $20 × 12
+
+- name: Florida keeps the family premium for one enrollee.
+  period: 2026
+  input: &fl
+    people: *one
+    tax_units: *income180
+    households:
+      home: {members: [a, b], state_code: FL}
+  output:
+    fl_chip_premium: 240.0000  # $20 × 12
+
+- name: Florida has no enrollees.
+  period: 2026
+  input: {<<: *fl, people: *none}
+  output:
+    fl_chip_premium: 0.0000  # 0 × $20 × 12
+
+- name: Kansas keeps the family premium for one enrollee.
+  period: 2026
+  input: &ks
+    people: *one
+    tax_units: &income230
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 2.30}
+    households:
+      home: {members: [a, b], state_code: KS}
+  output:
+    ks_chip_premium: 600.0000  # $50 × 12
+
+- name: Kansas has no enrollees.
+  period: 2026
+  input: {<<: *ks, people: *none}
+  output:
+    ks_chip_premium: 0.0000  # 0 × $50 × 12
+
+- name: Louisiana keeps the family premium for one enrollee.
+  period: 2026
+  input: &la
+    people: *one
+    tax_units: *income230
+    households:
+      home: {members: [a, b], state_code: LA}
+  output:
+    la_chip_premium: 600.0000  # $50 × 12
+
+- name: Louisiana has no enrollees.
+  period: 2026
+  input: {<<: *la, people: *none}
+  output:
+    la_chip_premium: 0.0000  # 0 × $50 × 12
+
+- name: Texas charges the lower annual fee for two enrollees.
+  period: 2026
+  input: &tx
+    people: *both
+    tax_units: &income170
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 1.70}
+    households:
+      home: {members: [a, b], state_code: TX}
+  output:
+    tx_chip_premium: 35.0000  # 1 family × $35
+
+- name: Texas keeps the lower annual fee for one enrollee.
+  period: 2026
+  input: {<<: *tx, people: *one}
+  output:
+    tx_chip_premium: 35.0000  # 1 family × $35
+
+- name: Texas waives the lower annual fee without enrollment.
+  period: 2026
+  input: {<<: *tx, people: *none}
+  output:
+    tx_chip_premium: 0.0000  # 0 × $35
+
+- name: Texas charges the higher annual fee for two enrollees.
+  period: 2026
+  input: &tx_high
+    <<: *tx
+    tax_units:
+      unit: {members: [a, b], tax_unit_medicaid_income_level: 1.90}
+  output:
+    tx_chip_premium: 50.0000  # 1 family × $50
+
+- name: Texas keeps the higher annual fee for one enrollee.
+  period: 2026
+  input: {<<: *tx_high, people: *one}
+  output:
+    tx_chip_premium: 50.0000  # 1 family × $50
+
+- name: Texas waives the higher annual fee without enrollment.
+  period: 2026
+  input: {<<: *tx_high, people: *none}
+  output:
+    tx_chip_premium: 0.0000  # 0 × $50
+
+- name: Michigan charges one premium for two enrollees in 2023.
+  period: 2023
+  input: &mi
+    people: *both
+    tax_units: *income170
+    households:
+      home: {members: [a, b], state_code: MI}
+  output:
+    mi_chip_premium: 120.0000  # $10 × 12
+
+- name: Michigan keeps the premium for one enrollee in 2023.
+  period: 2023
+  input: &mi_one {<<: *mi, people: *one}
+  output:
+    mi_chip_premium: 120.0000  # $10 × 12
+
+- name: Michigan has no enrollees in 2023.
+  period: 2023
+  input: &mi_none {<<: *mi, people: *none}
+  output:
+    mi_chip_premium: 0.0000  # 0 × $10 × 12
+
+- name: Michigan has no premium for two enrollees in 2026.
+  period: 2026
+  input: *mi
+  output:
+    mi_chip_premium: 0.0000  # $0 × 12
+
+- name: Michigan has no premium for one enrollee in 2026.
+  period: 2026
+  input: *mi_one
+  output:
+    mi_chip_premium: 0.0000  # $0 × 12
+
+- name: Michigan has no enrollees in 2026.
+  period: 2026
+  input: *mi_none
+  output:
+    mi_chip_premium: 0.0000  # 0 × $0 × 12
+
+- name: Wisconsin exempts the only enrolled child.
+  period: 2026
+  input: &wi
+    people:
+      a: &exempt {<<: *child, is_american_indian_or_alaska_native_for_chip: true}
+      b: *out
+    tax_units: *income275
+    households:
+      home: {members: [a, b], state_code: WI}
+  output:
+    wi_chip_premium: 0.0000  # 0 nonexempt enrollees × $55 × 12
+
+- name: Wisconsin charges the enrolled sibling when the exempt child opts out.
+  period: 2026
+  input:
+    <<: *wi
+    people:
+      a: {<<: *exempt, takes_up_chip_if_eligible: false}
+      b: *child
+  output:
+    wi_chip_premium: 660.0000  # 1 nonexempt enrollee × $55 × 12
+
+- name: Kansas charges for an enrolled adult.
+  period: 2026
+  input: &ks_adult
+    people:
+      adult: &adult {age: 25, is_chip_eligible: true, is_chip_eligible_child: false}
+    tax_units:
+      unit: {members: [adult], tax_unit_medicaid_income_level: 2.30}
+    households:
+      home: {members: [adult], state_code: KS}
+  output:
+    ks_chip_premium: 600.0000  # $50 × 12
+
+- name: Kansas charges nothing when the eligible adult opts out.
+  period: 2026
+  input:
+    <<: *ks_adult
+    people:
+      adult: {<<: *adult, takes_up_chip_if_eligible: false}
+  output:
+    ks_chip_premium: 0.0000  # 0 × $50 × 12
+
+- name: Enrollment affects only the child's own tax unit.
+  period: 2026
+  input:
+    people:
+      a: *out
+      b: *child
+      c: *child
+      d: *child
+      e: *out
+      f: *out
+      g: *child
+      h: *child
+    tax_units:
+      first: &first {members: [a, b], tax_unit_medicaid_income_level: 2.75}
+      second: &second {members: [c, d], tax_unit_medicaid_income_level: 2.75}
+      third: &third {members: [e, f], tax_unit_medicaid_income_level: 1.70}
+      fourth: &fourth {members: [g, h], tax_unit_medicaid_income_level: 2.50}
+    households:
+      first: &home1 {members: [a, b], state_code: WI}
+      second: &home2 {members: [c, d], state_code: WI}
+      third: &home3 {members: [e, f], state_code: TX}
+      fourth: &home4 {members: [g, h], state_code: AL}
+  output:
+    wi_chip_premium: [660.0000, 1320.0000, 0.0000, 0.0000]  # [1, 2, 0, 0] × $55 × 12
+    tx_chip_premium: [0.0000, 0.0000, 0.0000, 0.0000]  # 0 × $35
+    al_chip_premium: [0.0000, 0.0000, 0.0000, 208.0000]  # 2 × $104
+
+- name: Reversing family order preserves each premium.
+  period: 2026
+  input:
+    people:
+      g: *child
+      h: *child
+      e: *out
+      f: *out
+      c: *child
+      d: *child
+      a: *out
+      b: *child
+    tax_units:
+      fourth: *fourth
+      third: *third
+      second: *second
+      first: *first
+    households:
+      fourth: *home4
+      third: *home3
+      second: *home2
+      first: *home1
+  output:
+    wi_chip_premium: [0.0000, 0.0000, 1320.0000, 660.0000]  # [0, 0, 2, 1] × $55 × 12
+    tx_chip_premium: [0.0000, 0.0000, 0.0000, 0.0000]  # 0 × $35
+    al_chip_premium: [208.0000, 0.0000, 0.0000, 0.0000]  # 2 × $104

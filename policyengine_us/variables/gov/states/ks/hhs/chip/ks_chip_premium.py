@@ -27,7 +27,9 @@ class ks_chip_premium(Variable):
             "is_american_indian_or_alaska_native_for_chip", period
         )
         has_chip_member = tax_unit.any(
-            person("is_chip_eligible", period) & ~exempt_child
+            person("is_chip_eligible", period)
+            & person("chip_enrolled", period)
+            & ~exempt_child
         )
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.ks.hhs.chip

@@ -19,7 +19,7 @@ class tx_chip_premium(Variable):
     )
 
     def formula(tax_unit, period, parameters):
-        has_chip_member = add(tax_unit, period, ["is_chip_eligible"]) > 0
+        has_chip_member = tax_unit.any(tax_unit.members("chip_enrolled", period))
         income_level = tax_unit("tax_unit_medicaid_income_level", period)
         p = parameters(period).gov.states.tx.hhs.chip.enrollment_fee
         # D-1820 includes the upper boundary of each fee tier. Compare at

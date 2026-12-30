@@ -35,8 +35,10 @@ class ga_chip_premium(Variable):
         year = period.this_year
         person = tax_unit.members
         p = parameters(period).gov.states.ga.hhs.chip.premium
+        # 42 CFR 457.10: premiums fall on enrollees, children who have the coverage.
         charged_child = (
             person("is_chip_eligible_child", year)
+            & person("chip_enrolled", year)
             & (person("age", year) >= p.min_age)
             & ~person("is_in_foster_care", period)
             & ~person("is_american_indian_or_alaska_native_for_chip", year)
