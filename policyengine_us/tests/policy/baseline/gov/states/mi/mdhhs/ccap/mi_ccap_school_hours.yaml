@@ -117,7 +117,7 @@
   output: &fourth
     # 2 x 25.01 + 10 = 60.02 rounds to 61, tier 80, block 90.
     mi_ccap_authorized_hours: {2026-01: 80}
-    mi_child_care_subsidies: 22_464
+    mi_ccap: {2026-01: 1_872}  # $22,464 / 12 = $1,872
 
 - name: Fifteen hours of class and fifteen of study.
   period: 2026
@@ -139,7 +139,7 @@
   output: &maximum
     # 2 x 40 + 10 = 90, block 90.
     mi_ccap_authorized_hours: {2026-01: 90}
-    mi_child_care_subsidies: 22_464
+    mi_ccap: {2026-01: 1_872}  # $22,464 / 12 = $1,872
 
 - name: Work alone receives one travel allowance.
   period: 2026
