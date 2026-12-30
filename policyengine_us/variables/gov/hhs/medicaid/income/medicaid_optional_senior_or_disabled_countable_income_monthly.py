@@ -230,24 +230,21 @@ def _illinois_countable_income(person, period, parameters, couple_computation):
         for source in gov.ssa.ssi.income.sources.unearned
         if source not in il_aabd.sources.unearned
     ]
-    # Section 120.330(c) drops cents per payment. Assume one monthly
-    # pension check. Other sources, including wages, have unknown pay
-    # frequencies, so keep their prorated amounts.
-    pension = np.floor(max_(person("pension_income", period), 0))
-    il_unearned = pension + sum(
-        max_(add(person, period, [source]), 0)
+    # Section 120.330(c) drops cents from each unearned payment. Payment
+    # frequencies are unknown, so assume one payment a month from each source.
+    il_unearned = sum(
+        np.floor(max_(add(person, period, [source]), 0))
         for source in [*il_aabd.sources.unearned, *il_other_sources]
         if source
         not in (
             "ssi",
-            "pension_income",
             "farm_operations_income",
             "financial_assistance",
         )
     )
     # Section 120.335(a)(1) excludes outside contributions from the $25
     # exemption. Apply it once to other unearned income, then earnings.
-    contributions = max_(person("financial_assistance", period), 0)
+    contributions = np.floor(max_(person("financial_assistance", period), 0))
     il_flat = il_aabd.exemption.flat
     il_flat_on_earnings = max_(il_flat - il_unearned, 0)
     # Schedule F profit is earned under 120.372. Farm rent stays unearned.
@@ -255,12 +252,18 @@ def _illinois_countable_income(person, period, parameters, couple_computation):
         person("il_aabd_gross_earned_income", period) - person("rental_income", period),
         0,
     ) + max_(person("farm_operations_income", period), 0)
+    # Section 120.372(d) takes child care off profits before the exemption.
+    # Section 120.370(a) allows none against wages.
+    wages = person("employment_income", period)
+    il_earnings = il_earnings - min_(
+        max_(il_earnings - wages, 0),
+        person("il_aabd_child_care_expense_exemption", period),
+    )
     # Section 120.370(a) allows payroll withholding and Social Security
     # tax. Assume one Illinois allowance on wages if withholding is unknown.
     # Federal withholding and other unreported employment expenses are
-    # unavailable. Cash AABD's wage-based child care deduction is inapplicable.
+    # unavailable.
     tax = gov.states.il.tax.income
-    wages = person("employment_income", period)
     il_withholding = max_(wages - tax.exemption.personal / MONTHS_IN_YEAR, 0) * tax.rate
     withheld = annual_input(person, period, "il_withheld_income_tax")
     if withheld is not None:

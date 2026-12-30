@@ -108,10 +108,9 @@
       2026-01: true
     medicaid_premium: 828
 
-# Income of 27,000 is 169% of the guideline, above the adult limit. Countable
-# income for SSI is 1,250 - 20 + (1,000 - 65) / 2 = 1,697.50 a month, above the
-# 1,330 limit, and 5,000 of expenses bring it within that limit through
-# medically needy. 89 Ill. Adm. Code 120.510(c) lets this person choose the buy-in.
+# Income of 27,000 is 169% of the guideline, above the adult limit. The
+# disability count is 24,906.79, above the 15,960 limit, and 9,000 of expenses
+# bring it to 15,906.79, within that limit through medically needy. 89 Ill. Adm. Code 120.510(c) lets this person choose the buy-in.
 - name: Case 10, a person eligible only with a spenddown keeps the buy-in.
   period: 2026
   input:
@@ -121,7 +120,7 @@
     meets_ssi_disability_criteria: true
     employment_income: 12_000
     taxable_pension_income: 15_000
-    other_medical_expenses: 5_000
+    other_medical_expenses: 9_000
   output:
     medicaid_category: WORKING_DISABLED_BUY_IN
     il_hbwd_eligible:
