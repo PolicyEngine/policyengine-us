@@ -17,7 +17,9 @@ class nc_demographic_tanf_eligible(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nc.ncdhhs.tanf.eligibility
         person = spm_unit.members
-        is_child = person("age", period) < p.age_limit
+        is_child = (person("age", period) < p.age_limit) | person(
+            "nc_tanf_pupil_of_18", period
+        )
 
         household_size = spm_unit("nc_tanf_household_size", period)
         # 10A NCAC 71W .0404(a): children "must have one of the following

@@ -38,11 +38,8 @@ class nc_tanf_countable_resources(Variable):
         # payment. The excluded members' share is subtracted
         # from the unit aggregate, so households that supply only
         # spm_unit_cash_assets keep the aggregate behavior.
-        # .0407(b) does not list non-parent adults (for example a grandparent
-        # caretaker in a child-only case, an adult sibling or an unmarried
-        # partner). Limitation: their resources count here, as their income does
-        # in the NC TANF income variables, unless they have no qualifying status
-        # and the entries show that they are no parent.
+        # .0407(b) omits non-parent caretakers and their spouses. Exclude
+        # their savings alongside those of other excluded members below.
         person = spm_unit.members
         excluded = person("nc_tanf_ssi_recipient", period)
         # WF-115 I.C counts excluded parents' assets. WF-111 determines
@@ -63,6 +60,7 @@ class nc_tanf_countable_resources(Variable):
                 excluded
                 | (is_child & ~qualified & ~minor_parent)
                 | person("nc_tanf_excluded_non_parent_adult", period)
+                | person("nc_tanf_non_parent_caretaker", period)
             )
         # Read the components from spm_unit_cash_assets.adds, so the
         # subtraction removes exactly the excluded members' share.

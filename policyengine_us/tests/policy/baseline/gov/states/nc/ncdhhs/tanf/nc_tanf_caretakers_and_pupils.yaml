@@ -1,0 +1,393 @@
+# Annual grant = 6 times monthly need ($362, $472 or $544) less monthly income.
+- name: A marked caretaker's savings are outside the payment
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 55, is_grandparent_raising_grandchild: true, bank_account_assets: 5000}
+      child: {age: 7}
+    households:
+      home: {members: [grandparent, child], state_code: NC}
+  output:
+    nc_tanf: 2172
+
+- name: A brother and spouse raising a sibling both leave the case
+  period: 2026
+  input:
+    people:
+      brother: {age: 25, parent_1_id: 9, workers_compensation: 2184}
+      spouse: {age: 26}
+      child: {age: 8, parent_1_id: 9}
+    marital_units:
+      couple: {members: [brother, spouse]}
+      single: {members: [child]}
+    households:
+      home: {members: [brother, spouse, child], state_code: NC}
+  output:
+    nc_tanf_household_size: 1
+    nc_tanf: 2172
+
+- name: An unnamed parent married to the brother has the same entries and grant
+  period: 2026
+  input:
+    people:
+      brother: {age: 25, parent_1_id: 9, workers_compensation: 2184}
+      spouse: {age: 26}
+      child: {age: 8, parent_1_id: 9}
+    marital_units:
+      couple: {members: [brother, spouse]}
+      single: {members: [child]}
+    households:
+      home: {members: [brother, spouse, child], state_code: NC}
+  output:
+    # As parents the couple would receive 6 x (544 - 182) too.
+    nc_tanf: 2172
+
+- name: Naming the spouse as a parent includes both adults without income
+  period: 2026
+  input:
+    people:
+      brother: {age: 25, parent_1_id: 9}
+      spouse: {age: 26, person_id: 6}
+      child: {age: 8, parent_1_id: 9, parent_2_id: 6}
+    marital_units:
+      couple: {members: [brother, spouse]}
+      single: {members: [child]}
+    households:
+      home: {members: [brother, spouse, child], state_code: NC}
+  output:
+    nc_tanf: 3264
+
+- name: Married grandparents beside a named mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 1, parent_1_id: 3}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      grandmother: {age: 62, person_id: 3, pension_income: 1464}
+      grandfather: {age: 63, person_id: 4}
+    marital_units:
+      couple: {members: [grandmother, grandfather]}
+      first: {members: [mother]}
+      second: {members: [child]}
+    households:
+      home: {members: [mother, child, grandmother, grandfather], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: A grandparent with an own child has income above three people's need
+  period: 2026
+  input:
+    people:
+      adult: {age: 54, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 7200}
+      grandchild: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      teen: {age: 17, parent_1_id: 7}
+    households:
+      home: {members: [adult, grandchild, teen], state_code: NC}
+  output:
+    nc_tanf: 0
+
+- name: A grandparent with an own child and $200 a month
+  period: 2026
+  input:
+    people:
+      adult: {age: 54, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 2400}
+      grandchild: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      teen: {age: 17, parent_1_id: 7}
+    households:
+      home: {members: [adult, grandchild, teen], state_code: NC}
+  output:
+    nc_tanf: 2064
+
+- name: Stepparent with income above two people's need
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, own_children_in_household: 1, workers_compensation: 7200}
+      child: {age: 7, parent_1_id: 8, parent_2_id: 9}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf: 0
+
+- name: Stepparent with $100 a month
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, own_children_in_household: 1, workers_compensation: 1200}
+      child: {age: 7, parent_1_id: 8, parent_2_id: 9}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf: 2232
+
+- name: Pupil and younger child naming their mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 5}
+      child: {age: 10, parent_1_id: 5}
+      pupil: {age: 18, parent_1_id: 5, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true}
+    households:
+      home: {members: [mother, child, pupil], state_code: NC}
+  output:
+    nc_tanf: 3264
+
+- name: Pupil alone with mother
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 5}
+      pupil: {age: 18, parent_1_id: 5, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true}
+    households:
+      home: {members: [mother, pupil], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: Pupil alone with grandparent
+  period: 2026
+  input:
+    people:
+      adult: {age: 60, is_grandparent_raising_grandchild: true}
+      pupil: {age: 18, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true}
+    households:
+      home: {members: [adult, pupil], state_code: NC}
+  output:
+    nc_tanf: 2172
+
+- name: A child's own savings at the limit
+  period: 2026
+  input:
+    people:
+      adult: {age: 55, is_grandparent_raising_grandchild: true, bank_account_assets: 5000}
+      child: {age: 7, bank_account_assets: 3000}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf_countable_resources: 3000
+    nc_tanf: 2172
+
+- name: A child's own savings one cent over
+  period: 2026
+  input:
+    people:
+      adult: {age: 55, is_grandparent_raising_grandchild: true, bank_account_assets: 5000}
+      child: {age: 7, bank_account_assets: 3000.01}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf: 0
+
+- name: A named mother's savings one cent over
+  period: 2026
+  input:
+    people:
+      mother: {age: 35, person_id: 5, bank_account_assets: 3000.01}
+      child: {age: 7, parent_1_id: 5}
+    households:
+      home: {members: [mother, child], state_code: NC}
+  output:
+    nc_tanf: 0
+
+- name: One grandchild leaves no second child for the parent flag
+  period: 2026
+  input:
+    people:
+      adult: {age: 54, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 7200}
+      grandchild: {age: 4, parent_1_id: 8, parent_2_id: 9}
+    households:
+      home: {members: [adult, grandchild], state_code: NC}
+  output:
+    nc_tanf: 2172
+
+- name: Two children without the parent flag
+  period: 2026
+  input:
+    people:
+      adult: {age: 54, is_grandparent_raising_grandchild: true, workers_compensation: 7200}
+      grandchild: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      teen: {age: 17, parent_1_id: 7}
+    households:
+      home: {members: [adult, grandchild, teen], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: The aunt's count can refer to the grown child
+  period: 2026
+  input:
+    people:
+      aunt: {age: 35, own_children_in_household: 1}
+      adult: {age: 20}
+      niece: {age: 7, parent_1_id: 8, parent_2_id: 9}
+    marital_units:
+      first: {members: [aunt]}
+      second: {members: [adult]}
+      third: {members: [niece]}
+    households:
+      home: {members: [aunt, adult, niece], state_code: NC}
+  output:
+    nc_tanf: 2172
+
+- name: No graduation expectation
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 5}
+      child: {age: 10, parent_1_id: 5}
+      pupil: {age: 18, parent_1_id: 5, is_in_secondary_school: true}
+    households:
+      home: {members: [mother, child, pupil], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: Past the age limit
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 5}
+      child: {age: 10, parent_1_id: 5}
+      pupil: {age: 19, parent_1_id: 5, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true}
+    households:
+      home: {members: [mother, child, pupil], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: Paid pupil keeps the current treatment
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 5}
+      child: {age: 10, parent_1_id: 5}
+      pupil: {age: 18, parent_1_id: 5, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: true, employment_income: 1}
+    households:
+      home: {members: [mother, child, pupil], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: Only the fourth family supplies a parent flag
+  period: 2026
+  input:
+    people:
+      saver: {age: 55, is_grandparent_raising_grandchild: true, bank_account_assets: 5000}
+      seven: {age: 7}
+      brother: {age: 25, parent_1_id: 9, workers_compensation: 2184}
+      spouse: {age: 26}
+      sibling: {age: 8, parent_1_id: 9}
+      mother: {age: 35, person_id: 1, parent_1_id: 3}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      grandmother: {age: 62, person_id: 3, pension_income: 1464}
+      grandfather: {age: 63, person_id: 4}
+      adult: {age: 54, person_id: 11, is_grandparent_raising_grandchild: true, is_parent: true, workers_compensation: 2400}
+      grandchild: {age: 4, person_id: 12, parent_1_id: 8, parent_2_id: 9}
+      teen: {age: 17, person_id: 13, parent_1_id: 7}
+    households:
+      a: {members: [saver, seven], state_code: NC}
+      b: {members: [brother, spouse, sibling], state_code: NC}
+      c: {members: [mother, child, grandmother, grandfather], state_code: NC}
+      d: {members: [adult, grandchild, teen], state_code: NC}
+    families:
+      a: {members: [saver, seven]}
+      b: {members: [brother, spouse, sibling]}
+      c: {members: [mother, child, grandmother, grandfather]}
+      d: {members: [adult, grandchild, teen]}
+    spm_units:
+      a: {members: [saver, seven]}
+      b: {members: [brother, spouse, sibling]}
+      c: {members: [mother, child, grandmother, grandfather]}
+      d: {members: [adult, grandchild, teen]}
+    tax_units:
+      a: {members: [saver, seven]}
+      b: {members: [brother, spouse, sibling]}
+      c: {members: [mother, child, grandmother, grandfather]}
+      d: {members: [adult, grandchild, teen]}
+    marital_units:
+      m1: {members: [saver]}
+      m2: {members: [seven]}
+      m3: {members: [brother, spouse]}
+      m4: {members: [sibling]}
+      m5: {members: [mother]}
+      m6: {members: [child]}
+      m7: {members: [grandmother, grandfather]}
+      m8: {members: [adult]}
+      m9: {members: [grandchild]}
+      m10: {members: [teen]}
+  output:
+    nc_tanf: [2172, 2172, 2832, 2064]
+
+# Repeat the corresponding single-family examples with optional facts
+# explicitly set to their defaults instead of omitted.
+- name: Saver with default parent entries
+  period: 2026
+  input:
+    people:
+      adult: {age: 55, is_grandparent_raising_grandchild: true, bank_account_assets: 5000, own_children_in_household: 0, is_parent: false}
+      child: {age: 7, parent_1_id: 0, parent_2_id: 0}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf: 2172
+
+- name: Siblings with default parent entries
+  period: 2026
+  input:
+    people:
+      brother: {age: 25, parent_1_id: 9, workers_compensation: 2184, is_parent: false, own_children_in_household: 0}
+      spouse: {age: 26, is_parent: false, own_children_in_household: 0, is_grandparent_raising_grandchild: false}
+      child: {age: 8, parent_1_id: 9, parent_2_id: 0}
+    marital_units:
+      couple: {members: [brother, spouse]}
+      single: {members: [child]}
+    households:
+      home: {members: [brother, spouse, child], state_code: NC}
+  output:
+    nc_tanf: 2172
+
+- name: Two children with default parent flag
+  period: 2026
+  input:
+    people:
+      adult: {age: 54, is_grandparent_raising_grandchild: true, workers_compensation: 7200, is_parent: false, own_children_in_household: 0}
+      grandchild: {age: 4, parent_1_id: 8, parent_2_id: 9}
+      teen: {age: 17, parent_1_id: 7, parent_2_id: 0}
+    households:
+      home: {members: [adult, grandchild, teen], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: Stepparent with default marker and flag
+  period: 2026
+  input:
+    people:
+      adult: {age: 35, own_children_in_household: 1, workers_compensation: 1200, is_grandparent_raising_grandchild: false, is_parent: false}
+      child: {age: 7, parent_1_id: 8, parent_2_id: 9}
+    households:
+      home: {members: [adult, child], state_code: NC}
+  output:
+    nc_tanf: 2232
+
+- name: Default graduation expectation
+  period: 2026
+  input:
+    people:
+      mother: {age: 40, person_id: 5}
+      child: {age: 10, parent_1_id: 5}
+      pupil: {age: 18, parent_1_id: 5, is_in_secondary_school: true, nc_tanf_expected_to_graduate_by_19: false}
+    households:
+      home: {members: [mother, child, pupil], state_code: NC}
+  output:
+    nc_tanf: 2832
+
+- name: With no income and no second ID the couple is treated as caretakers
+  period: 2026
+  input:
+    people:
+      brother: {age: 25, parent_1_id: 9}
+      spouse: {age: 26, person_id: 6}
+      child: {age: 8, parent_1_id: 9}
+    marital_units:
+      couple: {members: [brother, spouse]}
+      single: {members: [child]}
+    households:
+      home: {members: [brother, spouse, child], state_code: NC}
+  output:
+    # If the spouse is the parent, entering 6 as parent_2_id gives $3,264.
+    nc_tanf: 2172
