@@ -1386,6 +1386,13 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
             if start is None or start.year == 2021:
                 return value
 
+    def members(group):
+        # Match _membership without turning implicit singletons into supplied ones.
+        names = group.get("members", [])
+        return (
+            [str(name) for name in names] if isinstance(names, list) else [str(names)]
+        )
+
     people = situation.get("people", {})
     units = situation["tax_units"]
     changed = {}
@@ -1395,15 +1402,24 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
         singles = {
             ("supplied", key)
             for key, group in situation["marital_units"].items()
-            if len(group.get("members", [])) == 1
+            if len(members(group)) == 1
         }
         married = {
             name
-            for family in situation.get("families", {}).values()
-            if _is_true(entered(family, "is_married"))
-            for name in family["members"]
+            for plural, flag in (
+                ("families", "is_married"),
+                ("spm_units", "spm_unit_is_married"),
+            )
+            for group in situation.get(plural, {}).values()
+            if _is_true(entered(group, flag))
+            for name in members(group)
         }
-        for key, unit in units.items():
+    except (_LeaveToCore, KeyError, TypeError, AttributeError):
+        # Leave malformed groups to Core's situation validation.
+        return situation
+
+    for key, unit in units.items():
+        try:
             if entered(unit, "filing_status") is not None or any(
                 _is_true(entered(unit, field))
                 for field in (
@@ -1414,7 +1430,7 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
             ):
                 continue
             adults = []
-            for name in unit["members"]:
+            for name in members(unit):
                 row = people[name]
                 child = entered(row, "is_child")
                 if child is None:
@@ -1440,9 +1456,9 @@ def _mark_mt_rebate_unmarried_filers(situation, default_period):
                 ):
                     continue
                 changed[key] = {**unit, "mt_rebate_unmarried_filer": {"2021": True}}
-    except (_LeaveToCore, KeyError, TypeError, AttributeError):
-        # Leave malformed groups to Core's situation validation.
-        return situation
+        except (_LeaveToCore, KeyError, TypeError, AttributeError):
+            # Incomplete evidence on one return must not affect another.
+            continue
     if not changed:
         return situation
     return {**situation, "tax_units": {**units, **changed}}
@@ -1490,6 +1506,30 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         route_payroll_overrides(situation)
         situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
+        # Preserve each original answer before role completion and Core's
+        # zero filling. A supplied zero income is itself meaningful.
+        for group, source, marker in (
+            ("people", "is_tax_unit_dependent", "aca_nondependent_entered"),
+            ("tax_units", "medicaid_magi", "aca_base_income_entered"),
+        ):
+            records = situation.get(group)
+            if not isinstance(records, dict):
+                continue
+            for record in records.values():
+                if not isinstance(record, dict) or record.get(source) is None:
+                    continue
+                values = record[source]
+                if not isinstance(values, dict):
+                    values = {default_period: values}
+                entered = {
+                    year: True
+                    for year, value in values.items()
+                    if year is not None
+                    and value is not None
+                    and (source == "medicaid_magi" or not value)
+                }
+                if entered:
+                    record[marker] = entered
         situation = complete_missing_tax_unit_roles(situation, default_period)
         situation = _mark_mt_rebate_unmarried_filers(situation, default_period)
         situation = infer_missing_marital_units(situation, default_period, self)
