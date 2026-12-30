@@ -96,7 +96,7 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
                     ms & person("ms_wd_eligible", month)
                 )
                 covered = covered | (
-                    workers & eligible & person("takes_up_medicaid_buy_in", month)
+                    workers & eligible & person("medicaid_worker_part_b_payable", month)
                 )
             coverage += where(covered, monthly_premium, 0)
         if not np.any(all_groups):

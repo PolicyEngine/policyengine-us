@@ -1,0 +1,139 @@
+# 42 CFR 407.42(b)(3) and 407.47(d). Use the California and Mississippi
+# program tests directly with no SSI or other Medicaid buy-in payment.
+- name: California cannot pay Part B on an offer when Medicaid eligibility was denied.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    is_medicare_eligible: true
+    medicare_enrolled: true
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    employment_income: 16_800
+    social_security_disability: 16_800
+    ssi: 0
+    ssi_countable_resources: 0
+    is_medicaid_eligible: false
+    takes_up_medicaid_if_eligible: true
+    takes_up_medicaid_buy_in: true
+  output:
+    ca_wdp_eligible_monthly: {2026-10: true}
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: California cannot infer Medicaid enrollment for an LPR in the five-year bar without an exception.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 52
+    immigration_status: LEGAL_PERMANENT_RESIDENT
+    years_since_us_entry: 3
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    is_medicare_eligible: true
+    medicare_enrolled: true
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    employment_income: 16_800
+    social_security_disability: 16_800
+    ssi: 0
+    ssi_countable_resources: 0
+    takes_up_medicaid_if_eligible: true
+    takes_up_medicaid_buy_in: true
+  output:
+    is_federal_medicaid_immigration_status_eligible: false
+    is_medicaid_immigration_status_eligible: false
+    medicaid_enrolled: false
+    medicaid_part_b_buy_in_premium_coverage: 0
+    medicare_part_b_premium: 2_434.80
+
+- name: A California worker first meeting both eligibility tests in July starts Part B buy-in in September.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CA
+    age: 52
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    is_medicare_eligible: true
+    medicare_enrolled: true
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    employment_income: 16_800
+    social_security_disability: 16_800
+    ssi: 0
+    ssi_countable_resources: 0
+    medicaid_enrolled: true
+    medicaid_worker_part_b_first_dual_date: "2026-07-01"
+    takes_up_medicaid_buy_in:
+      2026-01: false
+      2026-02: false
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    ca_wdp_eligible_monthly: {2026-07: true, 2026-09: true}
+    # Four monthly payments of $202.90. SSA POMS HI 00815.018.
+    medicaid_part_b_buy_in_premium_coverage: 811.60
+    medicare_part_b_premium: 1_623.20
+
+- name: Mississippi requires annual enrollment and a purchase in each paid month.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      full: &worker
+        age: 52
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        is_medicare_eligible: true
+        medicare_enrolled: true
+        medicare_part_b_enrolled: true
+        is_premium_free_part_a: true
+        employment_income: 16_800
+        weekly_hours_worked: 25
+        hours_worked_last_week: 25
+        social_security_disability: 16_800
+        ssi: 0
+        ssi_countable_resources: 0
+        takes_up_medicaid_if_eligible: true
+        medicaid_enrolled: true
+      declined:
+        <<: *worker
+        medicaid_enrolled: false
+      gap:
+        <<: *worker
+        takes_up_medicaid_buy_in:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: false
+          2026-11: true
+          2026-12: true
+    households:
+      first: {members: [full], state_code: MS}
+      second: {members: [declined], state_code: MS}
+      third: {members: [gap], state_code: MS}
+  output:
+    ms_wd_eligible: {2026-10: [true, true, true]}
+    takes_up_medicaid_buy_in: {2026-10: [true, true, false]}
+    # Twelve, zero or eleven months at the standard $202.90 rate.
+    medicaid_part_b_buy_in_premium_coverage: [2_434.80, 0, 2_231.90]
+    medicare_part_b_premium: [0, 2_434.80, 202.90]
