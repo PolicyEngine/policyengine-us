@@ -1421,3 +1421,130 @@
   output:
     is_federal_chip_immigration_status_eligible: true
     is_chip_eligible_child: false
+
+# NY Public Health Law sections 2510(4) and 2511(2). At $96,450 / $32,150
+# = 300% FPL, both 17-year-olds exceed 154% and fall below 405%. Only
+# the citizen has a federal immigration route.
+- name: New York covers a DACA child with state funds alongside a citizen child
+  period: 2025
+  input: &ny_family
+    people: &ny_people
+      parent: &ny_parent {age: 42, employment_income: 96_450}
+      spouse: {age: 40}
+      child: &ny_child {age: 17, immigration_status: DACA}
+      sibling: {age: 17, immigration_status: CITIZEN}
+    marital_units:
+      couple: {members: [parent, spouse]}
+      first: {members: [child]}
+      second: {members: [sibling]}
+    tax_units:
+      unit: {members: [parent, spouse, child, sibling]}
+    households:
+      home: {members: [parent, spouse, child, sibling], state_code: NY}
+  output:
+    people:
+      child:
+        medicaid_household_size: 4
+        is_chip_immigration_status_eligible: true
+        is_federal_chip_immigration_status_eligible: false
+        is_medicaid_eligible: false
+        is_chip_eligible_child: true
+        chip_federal_share: 0
+      sibling:
+        is_chip_eligible_child: true
+
+- name: New York Medicaid takes priority at 100 percent FPL
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      parent: {<<: *ny_parent, employment_income: 32_150}
+  output:
+    # $32,150 / $32,150 = 100% <= 154%.
+    people:
+      child: {is_medicaid_eligible: true, is_chip_eligible_child: false}
+
+- name: New York covers an 18-year-old DACA recipient at 300 percent FPL
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      child: {<<: *ny_child, age: 18}
+  output:
+    # 18 < 19.
+    people:
+      child: {is_chip_eligible_child: true}
+
+- name: New York child coverage ends at age 19
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      child: {<<: *ny_child, age: 19}
+  output:
+    # 19 is outside both the state immigration route and the child group.
+    people:
+      child: {is_chip_immigration_status_eligible: false, is_chip_eligible_child: false}
+
+- name: Other insurance disqualifies the New York DACA child at 300 percent FPL
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      child: {<<: *ny_child, has_chip_disqualifying_health_coverage: true}
+  output:
+    # Passing immigration and income cannot override other coverage.
+    people:
+      child: {is_chip_immigration_status_eligible: true, is_chip_eligible_child: false}
+
+- name: New York DACA child qualifies at 400 percent FPL
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      parent: {<<: *ny_parent, employment_income: 128_600}
+  output:
+    # $32,150 x 4 = $128,600, within the enrollment limit.
+    people:
+      child: {is_chip_eligible_child: true}
+
+- name: New York DACA child qualifies at the full-premium enrollment limit
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      parent: {<<: *ny_parent, employment_income: 130_207.50}
+  output:
+    # $32,150 x 4.05 = $130,207.50.
+    people:
+      child: {is_chip_eligible_child: true}
+
+- name: New York DACA child exceeds the enrollment limit by one dollar
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      parent: {<<: *ny_parent, employment_income: 130_208.50}
+  output:
+    # $130,208.50 > $32,150 x 4.05.
+    people:
+      child: {is_chip_eligible_child: false}
+
+- name: New York still covers an undocumented child at 300 percent FPL
+  period: 2025
+  input:
+    <<: *ny_family
+    people:
+      <<: *ny_people
+      child: {<<: *ny_child, immigration_status: UNDOCUMENTED}
+  output:
+    # Same age and income as the DACA child, also state-funded.
+    people:
+      child: {is_chip_eligible_child: true, chip_federal_share: 0}

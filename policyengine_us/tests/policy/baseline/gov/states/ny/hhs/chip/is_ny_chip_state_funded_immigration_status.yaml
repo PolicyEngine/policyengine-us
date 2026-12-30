@@ -1,0 +1,23 @@
+- name: The New York DACA route is inactive before 2015
+  period: 2014
+  input:
+    state_code: NY
+    age: 17
+    immigration_status: DACA
+  output:
+    # 2014 precedes the first year of the state status list.
+    is_ny_chip_state_funded_immigration_status: false
+
+- name: Only the New York household gains the DACA route in 2015
+  period: 2015
+  input:
+    people:
+      first: {age: 17, immigration_status: DACA}
+      second: {age: 17, immigration_status: DACA}
+    households:
+      one: {members: [first], state_code: NY}
+      two: {members: [second], state_code: TX}
+  output:
+    # Both are under 19, but only New York adds DACA to its state list.
+    is_ny_chip_state_funded_immigration_status: [true, false]
+    is_chip_immigration_status_eligible: [true, false]

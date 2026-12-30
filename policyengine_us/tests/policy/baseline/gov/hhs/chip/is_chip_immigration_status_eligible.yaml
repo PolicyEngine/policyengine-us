@@ -384,8 +384,8 @@
 
 # Child Health Plus is New York's separate route for children under 19,
 # whatever their immigration status (Public Health Law sections 2510(4) and
-# 2511(2)). The model applies this route to undocumented children only: a
-# child with another status that fails the federal test fails this test.
+# 2511(2)). The model includes undocumented children, asylum applicants
+# without lawful presence and DACA recipients through state coverage.
 # The Medicaid pregnancy and postpartum route also applies to children, so
 # the Medicaid immigration test stays false only for an undocumented child
 # who is neither pregnant nor postpartum.

@@ -46,13 +46,14 @@ class is_chip_immigration_status_eligible(Variable):
         undocumented = (status == status.possible_values.UNDOCUMENTED) | person(
             "is_asylum_applicant_without_lawful_presence", period
         )
-        undocumented_child = (
-            undocumented
-            & p.chip.undocumented.child[state].astype(bool)
-            & (age < p.chip.child.max_age)
-        )
+        # New York Public Health Law sections 2510(4) and 2511(2) also
+        # cover DACA children without changing the federal status test.
+        state_funded_child = (
+            (undocumented & p.chip.undocumented.child[state].astype(bool))
+            | person("is_ny_chip_state_funded_immigration_status", period)
+        ) & (age < p.chip.child.max_age)
         return (
             federally_eligible
             | child_eligible_regardless_of_status
-            | undocumented_child
+            | state_funded_child
         )

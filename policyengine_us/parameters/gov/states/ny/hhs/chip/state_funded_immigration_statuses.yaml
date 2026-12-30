@@ -1,0 +1,19 @@
+description: New York covers children with these additional immigration statuses through state-funded Child Health Plus.
+values:
+  # Follow New York's state-funded Medicaid modeling start for DACA.
+  2015-01-01:
+    - DACA
+
+metadata:
+  unit: list
+  period: year
+  label: New York additional state-funded Child Health Plus immigration statuses
+  reference:
+    - title: New York Public Health Law section 2510(4), children under age 19
+      href: https://www.nysenate.gov/legislation/laws/PBH/2510
+    - title: New York Public Health Law section 2511(2), subsidy criteria
+      href: https://www.nysenate.gov/legislation/laws/PBH/2511
+    - title: New York section 1332 waiver application (December 18, 2023), DACA coverage
+      href: https://www.cms.gov/files/document/ny-1332-waiver_updated-application12182023.pdf#page=24
+    - title: New York State Department of Health, GIS 18 MA/005, continuation of state-funded Medicaid for DACA recipients
+      href: https://www.health.ny.gov/health_care/medicaid/publications/gis/18ma005.htm

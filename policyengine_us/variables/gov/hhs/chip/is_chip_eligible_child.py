@@ -49,6 +49,13 @@ class is_chip_eligible_child(Variable):
         income_eligible = medicaid_income_eligible(
             person, period, parameters, income_limit, chip=True
         )
+        # For New York's additional state-funded statuses, the modeled
+        # enrollment ceiling applies before rounding up to a monthly dollar.
+        ny_state_funded = person("is_ny_chip_state_funded_immigration_status", period)
+        income_level = person("chip_income_level", period)
+        income_eligible = income_eligible & (
+            ~ny_state_funded | (income_level <= income_limit.astype(income_level.dtype))
+        )
 
         has_disqualifying_coverage = person(
             "has_chip_disqualifying_health_coverage", period

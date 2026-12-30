@@ -75,7 +75,7 @@
     medicaid_category: ADULT
     is_medicaid_eligible: true
 
-- name: Case 7, DACA 17-year-old passes both Medicaid immigration tests and fails the CHIP immigration test in 2019.
+- name: Case 7, DACA 17-year-old passes both Medicaid immigration tests and the CHIP immigration test in 2019.
   period: 2019
   input:
     age: 17
@@ -85,8 +85,8 @@
     # The list sets no age limit, and the schedule leaves no age out in 2019.
     is_ny_medicaid_immigration_status_eligible: true
     is_medicaid_immigration_status_eligible: true
-    # The list opens no CHIP route: DACA stays off the CHIP status lists.
-    is_chip_immigration_status_eligible: false
+    # 17 < 19 and Public Health Law section 2511(2) has no status test.
+    is_chip_immigration_status_eligible: true
 
 - name: Case 8, TPS 30-year-old fails the New York state-funded test in 2019.
   period: 2019
