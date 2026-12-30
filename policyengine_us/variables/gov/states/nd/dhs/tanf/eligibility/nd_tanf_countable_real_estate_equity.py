@@ -57,6 +57,9 @@ def annual_equity(spm_unit, year):
     # axes, which need not appear in a household's input dictionary.
     land = max_(spm_unit.household(land_name, year), 0)
     had_land = spm_unit.filled_array(False)
+    # Read this year's report even if nobody entered one. Core then
+    # recalculates the grant when a branch enters the first report.
+    spm_unit(unit_name, year)
     # Apply changes in time order. A unit report wins over household
     # evidence in the same year, including a current exemption.
     for offset in range(max_(year.start.year - FIRST_MODELED_YEAR, 0), -1, -1):
@@ -68,10 +71,10 @@ def annual_equity(spm_unit, year):
             newer_land |= changed
             sale = where(changed, had_land & (land == 0), sale)
             had_land |= changed & (land > 0)
-        entry = reported(spm_unit, unit_name, when)
-        if np.any(entry):
+        if has_input_for_period(spm_unit.simulation, unit_name, when):
+            # Core stores the default, -1, for a unit without an entry.
             amount = spm_unit(unit_name, when)
-            valid = entry & (amount >= 0)
+            valid = amount >= 0
             equity = where(valid, amount, equity)
             newer_land &= ~valid
     purchase = (land > 0) & (equity == 0)
