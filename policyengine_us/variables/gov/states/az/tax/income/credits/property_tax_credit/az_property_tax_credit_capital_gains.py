@@ -1,9 +1,7 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
-    person_schedule_d_gains,
-)
 from policyengine_us.variables.household.income.person.capital_gains._entered_cents import (
     entered_amount,
+    sum_of_entered_amounts,
 )
 
 
@@ -58,12 +56,18 @@ class az_property_tax_credit_capital_gains(Variable):
         )
         carryover = max_(0, long_term) + max_(0, short_term)
         distributions = entered_amount(person("non_sch_d_capital_gains", period))
-        # person_schedule_d_gains reads short_term_capital_gains and
-        # long_term_capital_gains where capital_gains is zero only because
-        # another person entered it. The credit's schedules start and end at
-        # whole dollars, so line D adds in double precision and is in whole
-        # cents.
-        net_capital_gain = np.round(
-            person_schedule_d_gains(person, period) + distributions + carryover, 2
+        # As in person_schedule_d_gains, a member's own parts count where
+        # capital_gains is zero only because another person entered it.
+        gains = where(
+            person("uses_entered_capital_gains", period),
+            entered_amount(person("capital_gains", period)),
+            sum_of_entered_amounts(
+                person,
+                period,
+                ["short_term_capital_gains", "long_term_capital_gains"],
+            ),
         )
+        # The credit's schedules start and end at whole dollars, so every part
+        # of line D is read in whole cents and added in double precision.
+        net_capital_gain = np.round(gains + distributions + carryover, 2)
         return max_(net_capital_gain, -p.capital_loss_limit)
