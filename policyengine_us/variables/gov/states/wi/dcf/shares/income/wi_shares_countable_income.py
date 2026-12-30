@@ -17,11 +17,19 @@ class wi_shares_countable_income(Variable):
         p = parameters(period).gov.states.wi.dcf.shares.income
         base_income = add(spm_unit, period, p.sources)
         # The earned income and SSI of minor dependents are disregarded
-        # (Section 6.3); the earned income of a minor parent (a head or
-        # spouse) still counts.
+        # (Section 6.3). A minor living with an adult can file alone
+        # and still be a dependent unless identified as a parent.
         person = spm_unit.members
         age = person("age", period.this_year)
-        is_dependent = ~person("is_tax_unit_head_or_spouse", period.this_year)
+        minor_filing_alone = (
+            person("is_child", period.this_year)
+            & (person.tax_unit.nb_persons() == 1)
+            & ~person("is_parent", period.this_year)
+            & person.spm_unit.any(person("is_adult", period.this_year))
+        )
+        is_dependent = (
+            ~person("is_tax_unit_head_or_spouse", period.this_year) | minor_filing_alone
+        )
         is_minor_dependent = (age < p.minor_income_disregard_age) & is_dependent
         minor_earned_income = spm_unit.sum(
             is_minor_dependent
