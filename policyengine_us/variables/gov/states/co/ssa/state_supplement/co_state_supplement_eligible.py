@@ -22,4 +22,6 @@ class co_state_supplement_eligible(Variable):
         age = person("age", period.this_year)
         p = parameters(period).gov.states.co.ssa.state_supplement
         in_age_range = p.age_range.calc(age)
-        return disabled_or_blind & receives_ssi & in_age_range
+        # 9 CCR 2503-5 3.520.61(B) excludes inmates from Adult Financial.
+        incarcerated = person("is_incarcerated", period)
+        return disabled_or_blind & receives_ssi & in_age_range & ~incarcerated
