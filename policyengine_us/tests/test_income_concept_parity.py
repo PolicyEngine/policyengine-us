@@ -477,6 +477,7 @@ FORMULA_READS = {
     "sc_ssi_state_supplement": OFFSET,
     "sd_ssp_care": OFFSET,
     "sd_ssp_independent": INCOME_TEST,
+    "sd_tanf": OFFSET,
     "snap_emergency_allotment": TOP_UP,
     "social_security_dependents": SOCIAL_SECURITY_LEVERS_LESS_GPO,
     "social_security_disability": SOCIAL_SECURITY_LEVERS,
@@ -599,6 +600,10 @@ RULED_READS = {
     "sc_ssi_state_supplement": {"ssi"},
     "sd_ssp_care": {"ssi"},
     "sd_ssp_independent": {"ssi"},
+    # South Dakota's grant is a payment standard less countable income. Child
+    # support and trust interest come off that income, and ssi only shows who
+    # gets SSI. The grant adds none of them.
+    "sd_tanf": {"child_support_received", "interest_income", "ssi"},
     # The allotment before eligibility, less its federal part, is the state
     # supplement, which the formula takes out of the normal allotment.
     "snap_emergency_allotment": {
@@ -677,6 +682,8 @@ READS_BY_COMPUTED_NAME = {
     "ne_aabd",
     "reduced_price_school_meals",
     "sd_ssp_independent",
+    # It loops over the lists of cash aid income sources.
+    "sd_tanf",
     "social_security_dependents",
     "social_security_disability",
     "social_security_retirement",
