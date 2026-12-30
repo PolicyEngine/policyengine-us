@@ -2,6 +2,60 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_spouse_index,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def _second_parent_elsewhere(person, period, ineligible_parent):
+    """Row of the other parent of each parent's SSI children, or -1.
+
+    20 CFR 416.1160(d) and 416.1165 count both parents who live with the
+    child and don't ask whether they are married. Unmarried parents file
+    two returns, so one of them is missing from the child's tax unit. Both
+    parent ids of the child must name people in the home. Every blind or
+    disabled child on the two returns must name the same two parents;
+    otherwise nobody is paired. The year has one answer.
+    """
+    year = period.this_year
+    nobody = np.full(person.count, -1)
+    first, second = co_resident_parent_indices(person, year)
+    child = person("is_child", year) & person("is_ssi_aged_blind_disabled", year)
+    names_both = child & (first >= 0) & (second >= 0)
+    if not np.any(names_both):
+        return nobody
+
+    parents = np.concatenate((first[names_both], second[names_both]))
+    others = np.concatenate((second[names_both], first[names_both]))
+    lowest = np.full(person.count, person.count)
+    highest = np.full(person.count, -1)
+    np.minimum.at(lowest, parents, others)
+    np.maximum.at(highest, parents, others)
+    other = where(lowest == highest, highest, -1)
+    safe = np.maximum(other, 0)
+
+    # A parent in jail for a month doesn't live with the child then.
+    barred = person.filled_array(False)
+    for month in year.get_subperiods(MONTH):
+        barred = barred | person("ssi_public_institution_exclusion_applies", month)
+    names_pair = names_both & (other[first] == second) & (other[second] == first)
+    tax_unit = person.tax_unit
+    fits = (
+        ineligible_parent
+        & ~barred
+        & (person("ssi_co_resident_spouse_index", year) < 0)
+        & (tax_unit.sum(ineligible_parent) == 1)
+        & (tax_unit.sum(child & ~names_pair) == 0)
+    )
+    unit = tax_unit.reference_entity.members_entity_id
+    paired = (
+        (other >= 0)
+        & fits
+        & fits[safe]
+        & (other[safe] == np.arange(person.count))
+        & (unit[safe] != unit)
+    )
+    return where(paired, other, -1)
 
 
 def _spouse_filing_elsewhere(person, period, ineligible_parent):
@@ -10,9 +64,12 @@ def _spouse_filing_elsewhere(person, period, ineligible_parent):
     20 CFR 416.1160(d): a parent's spouse who lives with the child is an
     ineligible parent too. When that spouse files in another tax unit, their
     income still joins the parent's (416.1165), as the couple rate in
-    ssi_ineligible_parent_allocation assumes.
+    ssi_ineligible_parent_allocation assumes. A second parent on another
+    return counts too when the parents are unmarried.
     """
     spouse = _ssi_spouse_index(person, period)
+    second_parent = _second_parent_elsewhere(person, period, ineligible_parent)
+    spouse = where(second_parent >= 0, second_parent, spouse)
     safe_spouse = np.maximum(spouse, 0)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     elsewhere = (
