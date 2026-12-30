@@ -801,3 +801,12 @@
       <<: *pair_returns
       a: {members: [a], wi_unemployment_lived_with_spouse: false}
   output: *both_apart
+
+- name: A separated filer supporting a foster sibling qualifies despite the spouse's yes
+  period: 2026
+  input:
+    <<: *sibling_case
+    people:
+      <<: *linked_people
+      child: {<<: *dependent_child, is_in_foster_care: true}
+  output: *parent_status

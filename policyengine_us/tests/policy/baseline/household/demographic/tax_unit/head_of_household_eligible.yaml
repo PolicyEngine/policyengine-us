@@ -1544,3 +1544,203 @@
       <<: *generations
       parent: {person_id: 2, parent_1_id: 1, age: 30, is_permanently_and_totally_disabled: true}
   output: *head_result
+
+- name: A dependent adult without parent IDs may be the separated filer's reported child
+  period: 2026
+  input: &adult_home
+    people: &adult_people
+      older: &older {person_id: 11, parent_1_id: 91, parent_2_id: 92, age: 55, is_separated: true, employment_income: 30_000, own_children_in_household: 1}
+      young: {person_id: 12, parent_1_id: 91, parent_2_id: 92, age: 8}
+      grown: &grown {person_id: 13, age: 30}
+    marital_units: &adult_units
+      older: {members: [older]}
+      young: {members: [young]}
+      grown: {members: [grown]}
+    tax_units:
+      older: &adult_return {members: [older, young, grown]}
+    households:
+      older: {<<: *adult_return, state_code: WI}
+  output: *head_result
+
+- name: Missing parent IDs preserve eligibility even without a child count
+  period: 2026
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_people
+      older: {person_id: 11, parent_1_id: 91, parent_2_id: 92, age: 55, is_separated: true, employment_income: 30_000}
+  output: *head_result
+
+- name: The dependent adult may be a permanently disabled child
+  period: 2026
+  input:
+    <<: *adult_home
+    people:
+      <<: *adult_people
+      grown: {<<: *grown, is_permanently_and_totally_disabled: true}
+  output: *head_result
+
+- name: Two dependent siblings cannot satisfy the separated filer's child requirement
+  period: 2026
+  input:
+    people: &two_siblings
+      second: {person_id: 21, parent_1_id: 93, parent_2_id: 94, age: 55, is_separated: true, employment_income: 30_000}
+      little: {person_id: 22, parent_1_id: 93, parent_2_id: 94, age: 8}
+      big: {person_id: 23, parent_1_id: 93, parent_2_id: 94, age: 30}
+    marital_units: &second_units
+      second: {members: [second]}
+      little: {members: [little]}
+      big: {members: [big]}
+    tax_units:
+      second: &second_return {members: [second, little, big]}
+    households:
+      second: {<<: *second_return, state_code: WI}
+  output: &separate_result
+    head_of_household_eligible: false
+    filing_status: SEPARATE
+    # 12,400 x 10% + (30,000 - 16,100 - 12,400) x 12%
+    income_tax_before_credits: 1_420
+
+- name: An unlinked adult child preserves the 2018 head of household deduction of 18,000
+  period: 2018
+  input: &earlier_adult
+    <<: *adult_home
+    people:
+      <<: *adult_people
+      older: {<<: *older, employment_income: 18_000}
+  output:
+    income_tax_before_credits: 0
+
+- name: An unlinked adult child preserves the 2016 head of household deduction
+  period: 2016
+  input: *earlier_adult
+  output:
+    standard_deduction: 9_300
+
+- name: A half sibling who is the separated spouse's child is a stepchild
+  period: 2026
+  input: &step_home
+    people: &step_people
+      step: &step {person_id: 31, parent_1_id: 95, age: 35, is_separated: true, employment_income: 30_000}
+      partner: {person_id: 32, age: 42, is_separated: true}
+      half: &half {person_id: 33, parent_1_id: 95, parent_2_id: 32, age: 8}
+    marital_units: &step_units
+      couple: {members: [step, partner]}
+      half: {members: [half]}
+    tax_units: &step_returns
+      step: &step_return {members: [step, half]}
+      partner: &partner_return {members: [partner]}
+    households: &step_homes
+      step: {<<: *step_return, state_code: WI}
+      partner: {<<: *partner_return, state_code: WI}
+  output:
+    head_of_household_eligible: [true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE]
+    income_tax_before_credits: [585, 0]
+
+- name: A stepchild linked through the spouse qualifies the filer in 2018
+  period: 2018
+  input:
+    <<: *step_home
+    people:
+      <<: *step_people
+      step: {<<: *step, employment_income: 18_000}
+  output:
+    income_tax_before_credits: [0, 0]
+
+- name: A half sibling naming an absent parent instead of the spouse
+  period: 2026
+  input:
+    <<: *step_home
+    people:
+      <<: *step_people
+      half: {<<: *half, parent_2_id: 96}
+  output:
+    head_of_household_eligible: [false, false]
+    filing_status: [SEPARATE, SEPARATE]
+    income_tax_before_credits: [1_420, 0]
+
+- name: A sibling placed in foster care all year qualifies under IRC 152(f)(1)(C)
+  period: 2026
+  input: &foster_home
+    people: &foster_people
+      caregiver: {person_id: 41, parent_1_id: 81, parent_2_id: 82, age: 35, is_separated: true, employment_income: 30_000}
+      placed: &placed {person_id: 42, parent_1_id: 81, parent_2_id: 82, age: 8, is_in_foster_care: true}
+    marital_units: &foster_units
+      caregiver: {members: [caregiver]}
+      placed: {members: [placed]}
+    tax_units:
+      caregiver: &foster_return {members: [caregiver, placed]}
+    households:
+      caregiver: {<<: *foster_return, state_code: WI}
+  output: *head_result
+
+- name: A resident sibling in foster care only in March also qualifies
+  period: 2026
+  input:
+    <<: *foster_home
+    people:
+      <<: *foster_people
+      placed: {<<: *placed, is_in_foster_care: {2026-03: true}}
+  output: *head_result
+
+- name: A sibling without a placement leaves the filer married filing separately
+  period: 2026
+  input:
+    people: &ordinary_people
+      eldest: {person_id: 51, parent_1_id: 83, parent_2_id: 84, age: 35, is_separated: true, employment_income: 30_000}
+      youngest: {person_id: 52, parent_1_id: 83, parent_2_id: 84, age: 8}
+    marital_units: &ordinary_units
+      eldest: {members: [eldest]}
+      youngest: {members: [youngest]}
+    tax_units:
+      eldest: &ordinary_return {members: [eldest, youngest]}
+    households:
+      eldest: {<<: *ordinary_return, state_code: WI}
+  output: *separate_result
+
+- name: The adult child, stepchild and foster child affect only their own returns
+  period: 2026
+  input: &mixed_homes
+    people:
+      <<: [*adult_people, *two_siblings, *step_people, *foster_people, *ordinary_people]
+    marital_units:
+      <<: [*adult_units, *second_units, *step_units, *foster_units, *ordinary_units]
+    tax_units:
+      older: *adult_return
+      second: *second_return
+      step: *step_return
+      partner: *partner_return
+      caregiver: *foster_return
+      eldest: *ordinary_return
+    households:
+      older: {<<: *adult_return, state_code: WI}
+      second: {<<: *second_return, state_code: WI}
+      step: {<<: *step_return, state_code: WI}
+      partner: {<<: *partner_return, state_code: WI}
+      caregiver: {<<: *foster_return, state_code: WI}
+      eldest: {<<: *ordinary_return, state_code: WI}
+  output: &mixed_results
+    head_of_household_eligible: [true, false, true, false, true, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SEPARATE, HEAD_OF_HOUSEHOLD, SEPARATE, HEAD_OF_HOUSEHOLD, SEPARATE]
+    income_tax_before_credits: [585, 1_420, 585, 0, 585, 1_420]
+
+- name: Explicit defaults leave the five families' results unchanged
+  period: 2026
+  input:
+    <<: *mixed_homes
+    people:
+      older: {<<: *older, is_in_foster_care: false}
+      young: {<<: &defaults {own_children_in_household: 0, is_in_foster_care: false}, person_id: 12, parent_1_id: 91, parent_2_id: 92, age: 8}
+      grown: {<<: [*grown, *defaults], parent_1_id: 0, parent_2_id: 0}
+      second: {<<: *defaults, person_id: 21, parent_1_id: 93, parent_2_id: 94, age: 55, is_separated: true, employment_income: 30_000}
+      little: {<<: *defaults, person_id: 22, parent_1_id: 93, parent_2_id: 94, age: 8}
+      big: {<<: *defaults, person_id: 23, parent_1_id: 93, parent_2_id: 94, age: 30}
+      step: {<<: [*step, *defaults], parent_2_id: 0}
+      partner: {<<: *defaults, person_id: 32, parent_1_id: 0, parent_2_id: 0, age: 42, is_separated: true}
+      half: {<<: [*half, *defaults]}
+      caregiver: {<<: *defaults, person_id: 41, parent_1_id: 81, parent_2_id: 82, age: 35, is_separated: true, employment_income: 30_000}
+      placed: {<<: *placed, own_children_in_household: 0}
+      eldest: {<<: *defaults, person_id: 51, parent_1_id: 83, parent_2_id: 84, age: 35, is_separated: true, employment_income: 30_000}
+      youngest: {<<: *defaults, person_id: 52, parent_1_id: 83, parent_2_id: 84, age: 8}
+  output: *mixed_results

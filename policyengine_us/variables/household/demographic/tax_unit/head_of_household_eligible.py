@@ -1,9 +1,13 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
 from policyengine_us.variables.household.demographic.person.is_parent_or_grandparent_of_filer_or_spouse import (
     parent_of_filer_or_spouse,
 )
 from policyengine_us.variables.household.demographic.tax_unit.surviving_spouse_eligible import (
     relationship_to_head,
+    shares_marital_unit_with_spouse,
 )
 
 
@@ -76,8 +80,29 @@ class head_of_household_eligible(Variable):
             # A dependent child of any age can satisfy IRC 7703(b)(1)
             # while another relative qualifies the filer under IRC 2(b).
             own_child, other_relative = relationship_to_head(person, period)
+            # IRC 152(f)(1)(A) includes stepchildren even when the spouse
+            # lives elsewhere and files a separate return.
+            paired_head = person(
+                "is_tax_unit_head", period
+            ) & shares_marital_unit_with_spouse(person, period)
+            person_id = person("person_id", period)
+            other_id = person.marital_unit.sum(person_id) - person_id
+            spouse_id = tax_unit.project(tax_unit.sum(where(paired_head, other_id, 0)))
+            stepchild = (spouse_id != 0) & (
+                (person("parent_1_id", period) == spouse_id)
+                | (person("parent_2_id", period) == spouse_id)
+            )
+            own_child = own_child | stepchild
+            # A foster placement under IRC 152(f)(1)(C) can coexist with
+            # both natural parent IDs. Residence is tested separately.
+            foster_child = add(person, period, ["is_in_foster_care"]) > 0
+            other_relative = other_relative & ~stepchild & ~foster_child
+            # Missing parent links can also describe a dependent adult child.
+            possible_child = ~other_relative & ~fails_child_relationship_test(
+                person, period
+            )
             has_dependent_child = tax_unit.any(
-                own_child
+                (own_child | possible_child)
                 & lived_with_filer
                 & (
                     is_qualifying_child
