@@ -150,7 +150,7 @@ def calculated_medicaid_household_income(person, period, parameters, entered=Non
         person("medicaid_household_income_member", period), period
     )
     magi = annual_income_in_cents(person("medicaid_magi_person", period), period)
-    if parameters is not None:
+    if entered is not None:
         # Only the eligibility comparison requests the source calculation.
         # Keep exclusions and explicitly supplied member amounts intact.
         rebuilt = _source_income_in_cents(person, period, parameters, magi, entered)
