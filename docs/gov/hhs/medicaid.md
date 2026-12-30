@@ -24,6 +24,10 @@ PolicyEngine determines Medicaid eligibility and enrollment for each person and 
 
 `medicaid_enrolled` marks an eligible person as enrolled when `takes_up_medicaid_if_eligible` is true, except for Rhode Island postpartum enrollees who take up CHIP postpartum coverage. `takes_up_medicaid_if_eligible` is a data-seeded input that defaults to true, so household calculations enroll every eligible person unless overridden; in population runs, the microdata supply it.
 
+### Section 1619 status
+
+[42 U.S.C. 1382h(b)](https://uscode.house.gov/us/usc/t42/s1382h/#b) counts a worker as receiving SSI only in the months of section 1619(b) status. Status in every month of the year gives the `SSI_RECIPIENT` category. Reported SSI payment months and family Medicaid months count toward the twelve. With fewer months and no other category, `medicaid_enrolled` stays false. Medicaid pays for those months, and the premium tax credit and CHIP cover the others. The credit leaves the status months out only if every Marketplace enrollee on the return has the same number of Medicaid months. Otherwise it stays whole. Any month counts for Lifeline. Give a new answer to `was_medicaid_eligible_before_section_1619` for each new period of status, because an earlier answer carries forward.
+
 ### When the Medicaid work requirement can end coverage
 
 [Public Law 119-21, section 71119](https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm) makes the requirement national on January 1, 2027. Under [CMS letter SMD 26-006](https://www.medicaid.gov/federal-policy-guidance/downloads/smd26006.pdf), states can continue assessing compliance while suspending denials and disenrollments through June 30. Other eligibility rules still apply. The model uses announced plans as of December 25, 2026, subject to CMS approval. Alaska has an implementation exemption through June. Arizona has an exemption through March and plans to start on April 1.

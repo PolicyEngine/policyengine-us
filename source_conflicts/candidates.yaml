@@ -44520,7 +44520,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/was_medicaid_eligible_before_section_1619.py
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_ssi_recipient_for_medicaid.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_section_1619_months.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12529
   state: open
@@ -44546,7 +44546,7 @@ candidates:
     follows: statute
     code:
     - policyengine_us/variables/gov/ssa/ssi/eligibility/income/ssi_engaged_in_sga.py
-    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_ssi_recipient_for_medicaid.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_section_1619_months.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/12529
   state: open
