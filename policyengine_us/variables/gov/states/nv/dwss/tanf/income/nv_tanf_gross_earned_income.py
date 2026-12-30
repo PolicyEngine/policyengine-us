@@ -49,11 +49,11 @@ class nv_tanf_is_obligated_parent(Variable):
         status = person("nv_tanf_support_status", period)
         determined = status == NVTANFSupportStatus.OBLIGATED_PARENT
         unspecified = status == NVTANFSupportStatus.UNSPECIFIED
-        inferred = _parent_by_count(person, period, parameters, child)
+        inferred = _parent_by_count(person, period, child)
         return linked | determined | (unspecified & inferred)
 
 
-def _parent_by_count(person, period, parameters, child):
+def _parent_by_count(person, period, child):
     year = period.this_year
     count = person("own_children_in_household", year)
     if not (count > 0).any():
@@ -71,16 +71,14 @@ def _parent_by_count(person, period, parameters, child):
     alternatives = np.zeros(person.count, dtype=int)
     for member in household_member_indices(person):
         named = (first[member] == index) | (second[member] == index)
-        unlinked = (member >= 0) & ~named
+        unlinked = (member >= 0) & (member != index) & ~named
         dependent = child[member] & (unit[member] == unit)
         open_child |= unlinked & dependent & blank[member]
         # A grown child or a child in another case can explain the count.
         younger = age - age[member] >= PARENT_AGE_GAP
         spouse = couple & (marriage[member] == marriage)
         alternatives += unlinked & younger & ~dependent & ~spouse
-    adult_age = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit.non_student
-    adult = person("age_in_month", period) >= adult_age
-    return adult & ~child & open_child & (remaining > alternatives)
+    return open_child & (remaining > alternatives)
 
 
 class nv_tanf_exclude_outside_earnings(Variable):
@@ -91,6 +89,7 @@ class nv_tanf_exclude_outside_earnings(Variable):
     defined_for = StateCode.NV
     reference = "https://www.dss.nv.gov/siteassets/dwss.nv.gov/ep-manual-section-a/chapter-a-600-budgeting-ada-8.2025.pdf#page=3"
     documentation = (
+        "Exclude both wages and other income from the regular TANF budget. "
         "From the August 2025 A-600 edition, infer an outside grandparent only "
         "when a parent names them, every dependent child names two distinct "
         "parents and the grandparent is outside the assistance unit."
