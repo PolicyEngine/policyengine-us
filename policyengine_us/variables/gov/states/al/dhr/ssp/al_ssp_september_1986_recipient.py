@@ -13,6 +13,6 @@ class al_ssp_september_1986_recipient(Variable):
         "Enter 0 for March-only membership. Omission (-1) preserves the "
         "legacy grandfathered flag for SSI home care. Enter 1 for verified "
         "recipients paid for independent homelife care on "
-        "September 30, 1986 who still meets the original care and provider "
-        "requirements and has had no break in eligibility."
+        "September 30, 1986 who still meet the original care and provider "
+        "requirements and have had no break in eligibility."
     )

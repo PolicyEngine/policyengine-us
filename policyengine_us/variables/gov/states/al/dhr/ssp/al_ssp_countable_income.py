@@ -19,6 +19,11 @@ class al_ssp_countable_income(Variable):
     dtype = np.float64
     entity = Person
     label = "Alabama SSP non-SSI monthly countable income"
+    documentation = (
+        "If income changes during the year, enter each month's countable "
+        "income here after exclusions. Otherwise the calculation spreads "
+        "annual earnings and unearned income evenly across the year."
+    )
     unit = USD
     definition_period = MONTH
     defined_for = "al_ssp_non_ssi"
