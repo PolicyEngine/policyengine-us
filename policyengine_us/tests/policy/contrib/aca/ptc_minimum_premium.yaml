@@ -1169,7 +1169,7 @@
     # 8 x (900 - 5) = 7,160, and 2 x 300 + 6 x (900 - 5) = 5,970.
     used_aca_ptc: [7_160, 5_970]
 
-- name: A yearly family premium leaves the minimum for the Marketplace months only
+- name: A yearly family premium leaves the minimum for the Marketplace months only (annual approximation, as on main)
   period: 2025
   absolute_error_margin: 0.002
   reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
@@ -1198,5 +1198,41 @@
     # No contribution. The credit is (12 x 900 - 12 x 5) x 8/12 = 7,160. The
     # minimum for eight months is 60 x 8/12 = 40. Premiums less the minimum are
     # 6,000 - 40 = 5,960, below the credit, and 7,500 - 40 = 7,460, above it.
+    # Annual approximation, as on main: 7,160 takes the minimum off the
+    # benchmark. The draft takes it off the premium, so eight payments of
+    # 937.50 give 8 x min(900, 932.50) = 7,200, as in the next case.
     aca_required_contribution_percentage: [0, 0]
     used_aca_ptc: [5_960, 7_160]
+
+- name: Payments by month take the minimum off the premium and not off the benchmark
+  period: 2025
+  absolute_error_margin: 0.002
+  reforms: policyengine_us.reforms.aca.aca_ptc_minimum_premium.aca_ptc_minimum_premium
+  input:
+    gov.contrib.aca.minimum_premium.in_effect: true
+    people:
+      rising_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      rising_younger: {age: 4}
+      rising_older: {age: 10}
+      flat_parent: {age: 39, employment_income: 33000, medicaid_transitional_coverage_months: 4}
+      flat_younger: {age: 4}
+      flat_older: {age: 10}
+    tax_units:
+      rising:
+        members: [rising_parent, rising_younger, rising_older]
+        slcsp: {2025-01: 450, 2025-02: 450, 2025-03: 450, 2025-04: 450, 2025-05: 450, 2025-06: 450, 2025-07: 1100, 2025-08: 1100, 2025-09: 1100, 2025-10: 1100, 2025-11: 1100, 2025-12: 1100}
+        monthly_selected_marketplace_plan_premium_proxy: *paid_from_may
+      flat:
+        members: [flat_parent, flat_younger, flat_older]
+        slcsp: *flat_900
+        monthly_selected_marketplace_plan_premium_proxy: {2025-05: 937.50, 2025-06: 937.50, 2025-07: 937.50, 2025-08: 937.50, 2025-09: 937.50, 2025-10: 937.50, 2025-11: 937.50, 2025-12: 937.50}
+    households:
+      rising: {members: [rising_parent, rising_younger, rising_older], state_code: TX}
+      flat: {members: [flat_parent, flat_younger, flat_older], state_code: TX}
+  output:
+    # Blank Medicaid months add no premium: 8 x 900 = 7,200 and 8 x 937.50 =
+    # 7,500. The credits are 2 x 450 + 6 x (900 - 5) = 6,270 and
+    # 8 x min(900, 937.50 - 5) = 7,200, which leave 930 and 300.
+    marketplace_gross_premium: [7_200, 7_500]
+    used_aca_ptc: [6_270, 7_200]
+    marketplace_net_premium: [930, 300]
