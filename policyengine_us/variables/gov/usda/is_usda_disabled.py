@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class is_usda_disabled(Variable):
@@ -34,16 +37,33 @@ class is_usda_disabled(Variable):
             return qualifies
 
         supplements = parameters(period).gov.usda.state_supplement_programs
-        # Round to cents, so that a remainder of the subtraction isn't a payment.
-        paid = [
-            np.logical_or.reduce(
-                [
-                    np.round(add(person, month, [program]), 2) > 0
-                    for program in supplements
-                ]
+        simulation = person.simulation
+        # Once anybody enters this income, the engine stores zero for everybody who
+        # left it blank (PolicyEngine/policyengine-core#810). A supplement
+        # calculated from that zero shows nothing.
+        income = "ssi_countable_income"
+        blank = has_input_for_period(simulation, income, period) & ~reported(
+            person, income, period
+        )
+        paid = []
+        for month in period.get_subperiods(MONTH):
+            # People who get SSI qualify above. Anybody else with a federal payment
+            # due doesn't take it up, so a calculated supplement to it isn't paid
+            # either. A supplement that was entered counts in both cases.
+            calculated_counts = ~blank & (person("ssi_if_takes_up", month) <= 0)
+            # Round to cents, so that a remainder of the subtraction isn't a payment.
+            paid.append(
+                np.logical_or.reduce(
+                    [
+                        (np.round(add(person, month, [program]), 2) > 0)
+                        & (
+                            calculated_counts
+                            | has_input_for_period(simulation, program, month)
+                        )
+                        for program in supplements
+                    ]
+                )
             )
-            for month in period.get_subperiods(MONTH)
-        ]
         # The status holds for the whole year, so every month has to be paid.
         receives_supplement = np.logical_and.reduce(paid)
         return qualifies | (blind_or_disabled & receives_supplement)
