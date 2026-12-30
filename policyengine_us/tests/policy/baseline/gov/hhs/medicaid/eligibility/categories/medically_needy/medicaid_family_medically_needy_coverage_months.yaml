@@ -880,7 +880,7 @@
         medicaid_enrolled: true
         medicaid: 2000
 
-- name: New Hampshire uses six times the starting excess for an elected period spanning the July adjustment.
+- name: A known July increase lowers the New Hampshire six-month spenddown to $465 in June.
   period: 2026
   input:
     state_code: NH
@@ -895,7 +895,27 @@
       2026-10: 1039
       2026-11: 1039
       2026-12: 1039
-    medicaid_family_medically_needy_expenses: {2026-06: 599, 2026-07: 1}
+    medicaid_family_medically_needy_expenses: {2026-06: 465}
   output:
-    # Six times ($1,039 - $939) is met in July. The next period begins in December.
+    # June requires $100 and July through November require $73 each.
+    medicaid_family_medically_needy_coverage_months: 6
+
+- name: New Hampshire coverage starts in July when June bills fall one dollar short of the adjusted spenddown.
+  period: 2026
+  input:
+    state_code: NH
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 6
+    medicaid_family_medically_needy_elect_six_months: true
+    medicaid_family_medically_needy_income:
+      2026-06: 1039
+      2026-07: 1039
+      2026-08: 1039
+      2026-09: 1039
+      2026-10: 1039
+      2026-11: 1039
+      2026-12: 1039
+    medicaid_family_medically_needy_expenses: {2026-06: 464, 2026-07: 1}
+  output:
+    # June requires $100 and July through November require $73 each.
     medicaid_family_medically_needy_coverage_months: 5
