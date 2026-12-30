@@ -346,3 +346,72 @@
     # 3,809.05 less the marriage credit leaves the single taxes on
     # 34,700 and 31,700: 65,010 * 5.35% + 1,390 * 6.8% > 3,545.775.
     mn_income_tax_before_refundable_credits: 3572.5550
+
+- name: Minnesota net credits after equal, partial and excess 529 withdrawals
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35]
+    employment_income: [42_000, 42_000, 42_000, 42_000, 42_000]
+    investment_in_529_plan: [1000, 1000, 1000, 1500, 1500]
+    withdrawals_from_529_plans: [1000, 400, 1500, 500, 502]
+  output:
+    # 26,700 * 5.35% less 50% of 0, 600, 0, 1,000 and 998.
+    mn_income_tax_before_refundable_credits: [1428.4500, 1128.4500, 1428.4500, 928.4500, 929.4500]
+
+- name: Minnesota net credits one cent around zero and the maximum 529 credit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    state_code: [MN, MN, MN, MN, MN, MN]
+    age: [35, 35, 35, 35, 35, 35]
+    employment_income: [42000, 42000, 42000, 42000, 42000, 42000]
+    investment_in_529_plan: [1500, 1500, 1500, 1500, 1500, 1500]
+    withdrawals_from_529_plans: [1500.01, 1500, 1499.99, 500.01, 500, 499.99]
+  output:
+    # Half the net contribution, between zero and 500.
+    mn_529_contribution_credit: [0.0000, 0.0000, 0.0050, 499.9950, 500.0000, 500.0000]
+
+- name: Minnesota net credits with elected and default 529 subtractions
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: [MN, MN]
+    age: [35, 35]
+    employment_income: [44_000, 98_411]
+    mn_529_benefit_choice: [SUBTRACTION, NOT_STATED]
+    investment_in_529_plan: [1200, 1000]
+    withdrawals_from_529_plans: [400, 1000]
+  output:
+    # (44,000 - 15,300 - 800) * 5.35%. Above 98,410 the net subtraction
+    # is zero here, leaving 33,310 * 5.35% + 49,801 * 6.8%.
+    mn_income_tax_before_refundable_credits: [1492.6500, 5168.5530]
+
+- name: Minnesota net credits with a joint 529 subtraction above the cap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 35, employment_income: 150_000}
+      spouse: {age: 35}
+    tax_units:
+      couple: {members: [head, spouse], investment_in_529_plan: 6000, withdrawals_from_529_plans: 2000}
+    households:
+      home: {members: [head, spouse], state_code: MN}
+  output:
+    # min(6,000 - 2,000, 3,000) leaves 48,700 * 5.35% + 67,700 * 6.8%.
+    mn_income_tax_before_refundable_credits: 7209.0500
+
+- name: Minnesota net credits after an equal withdrawal in 2022
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 35
+    employment_income: 42_000
+    investment_in_529_plan: 1000
+    withdrawals_from_529_plans: 1000
+  output:
+    # No credit leaves 28,080 * 5.35% + 1,020 * 6.8%.
+    mn_income_tax_before_refundable_credits: 1571.6400

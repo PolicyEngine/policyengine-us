@@ -15,8 +15,10 @@ class mn_529_contribution_subtraction(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.mn.tax.income.subtractions.education_savings
-        # Get 529 contributions
-        contributions = tax_unit("investment_in_529_plan", period)
+        # 290.0684, subd. 1(b)(1): contributions count less the year's withdrawals.
+        invested = tax_unit("investment_in_529_plan", period)
+        withdrawn = tax_unit("withdrawals_from_529_plans", period)
+        contributions = max_(0, invested - withdrawn)
         # Get filing status for maximum limit
         filing_status = tax_unit("filing_status", period)
         max_subtraction = p.cap[filing_status]

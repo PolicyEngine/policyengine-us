@@ -13,7 +13,10 @@ class mn_529_contribution_credit(Variable):
     def formula_2017(tax_unit, period, parameters):
         p = parameters(period).gov.states.mn.tax.income.credits.plan_529
         claims = tax_unit("mn_claims_529_credit", period)
-        contributions = max_(0, tax_unit("investment_in_529_plan", period))
+        # Subd. 1(b)(1): contributions count less the year's withdrawals.
+        invested = tax_unit("investment_in_529_plan", period)
+        withdrawn = tax_unit("withdrawals_from_529_plans", period)
+        contributions = max_(0, invested - withdrawn)
         agi = tax_unit("adjusted_gross_income", period)
         status = tax_unit("filing_status", period)
         joint = status == status.possible_values.JOINT
