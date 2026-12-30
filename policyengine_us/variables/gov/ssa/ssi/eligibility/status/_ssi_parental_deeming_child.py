@@ -45,18 +45,24 @@ def monthly_child_status(person, period, *, include_birthday=False, fallback=Non
         return fallback
     age = person("age_in_month", period)
     child = age < 18
-    if include_birthday:
-        # 20 CFR 416.1165(g)(7) and He-W 652.03(q). Neither an annual
-        # age nor another person's input establishes a 17-to-18 transition.
-        previous = monthly_input(person, period.last_month, "monthly_age")
-        if previous is not None:
-            child = child | ((entered == 18) & (previous == 17))
     supplied = (entered > 0) | person(
         "medicaid_ltss_monthly_age_explicit_marker", period
     )
     if include_birthday:
+        annual_child = person("is_child", period.this_year)
+        # 20 CFR 416.1165(g)(7) and He-W 652.03(q) include the birthday month.
+        # Use yearly child status if this person's previous age is missing.
+        previous = monthly_input(person, period.last_month, "monthly_age")
+        if previous is None:
+            was_child = annual_child
+        else:
+            missing = (previous == 0) & ~person(
+                "medicaid_ltss_monthly_age_explicit_marker", period.last_month
+            )
+            was_child = (previous == 17) | (missing & annual_child)
+        child = child | ((entered == 18) & was_child)
         # At yearly age 18 keep fallback for a possible parent outside the budget.
-        changed = supplied & child & ~person("is_child", period.this_year)
+        changed = supplied & child & ~annual_child
         if np.any(changed):
             outside = _possible_parent_outside_budget(person, period.this_year)
             supplied = supplied & ~(changed & outside)
