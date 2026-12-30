@@ -63,10 +63,19 @@ class is_pregnant_for_medicaid_fc(Variable):
             & (days >= 0)
             & (days < ma.postpartum_coverage[state])
         )
+        # 42 USC 1396a(e)(5), (6) and (16) protect the pregnancy
+        # group despite an income change after the pregnancy ends.
+        protected = (
+            person("medicaid_pregnancy_group_at_delivery", period)
+            & ~person("is_pregnant", period)
+            & (days >= 0)
+            & (days < ma.postpartum_coverage[state])
+        )
         return (
             medicaid_income_eligible(
                 person, period, parameters, income_limit, florida_category="pregnant"
             )
             | ri_postpartum_eligible
             | ny_postpartum_eligible
+            | protected
         )
