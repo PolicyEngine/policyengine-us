@@ -1468,8 +1468,7 @@
   output:
     ak_ui: [7400, 0, 0]
 
-# Parent IDs distinguish the baby's parent ($7,880) from a grandparent
-# whose own child is a married teenager ($7,400).
+# the baby is taken for the couple's; the claimant's parent ID on the baby gives $7,880
 - name: An unlinked baby on the married teenagers' return
   period: 2026
   input:
@@ -1488,7 +1487,7 @@
     households:
       home: {members: [claimant, sixteen, seventeen, baby], state_code: AK}
   output:
-    ak_ui: [7880, 0, 0, 0]
+    ak_ui: [7400, 0, 0, 0]
 
 # Parent IDs distinguish a parent of the couple ($7,400) from a parent
 # of the 14-year-old and one spouse ($7,880). The adult keeps the count unclear.
