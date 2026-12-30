@@ -385,3 +385,145 @@
     # Section 507 leaves two members and only the adult's 700 monthly.
     # 10,374 - 12 x (700 - 600).
     wy_power: 9_174
+
+- name: Partner entry gives both working parents of a baby an allowance
+  period: 2026
+  input:
+    people:
+      adult: &working_adult {age: 41, person_id: 1, employment_income_before_lsr: 8_280}
+      baby: &baby {age: 1, person_id: 2, parent_1_id: 1}
+      partner: &working_partner {age: 18, person_id: 3, is_in_secondary_school: true, employment_income_before_lsr: 7_320, is_unmarried_partner_of_household_head: true}
+    tax_units:
+      a: {members: [adult, baby]}
+      b: {members: [partner]}
+    marital_units:
+      a: {members: [adult]}
+      b: {members: [baby]}
+      c: {members: [partner]}
+    spm_units:
+      home: &baby_unit {members: [adult, baby, partner]}
+    households:
+      home: &baby_home {members: [adult, baby, partner], state_code: WY}
+  output:
+    # 11,046 - 12 x ((690 - 600) + (610 - 600)) = 9,846.
+    wy_power: 9_846.0000
+
+- name: Partner entry preserves two allowances with a linked 11-year-old
+  period: 2026
+  input:
+    people:
+      adult: {age: 42, person_id: 1, employment_income_before_lsr: 8_400}
+      child: {age: 11, person_id: 2, parent_1_id: 1}
+      partner: {age: 18, person_id: 3, is_in_secondary_school: true, employment_income_before_lsr: 7_200, is_unmarried_partner_of_household_head: true}
+    tax_units:
+      a: {members: [adult, child]}
+      b: {members: [partner]}
+    marital_units:
+      a: {members: [adult]}
+      b: {members: [child]}
+      c: {members: [partner]}
+    spm_units:
+      home: {members: [adult, child, partner]}
+    households:
+      home: {members: [adult, child, partner], state_code: WY}
+  output:
+    # 11,046 - 12 x ((700 - 600) + (600 - 600)) = 9,846.
+    wy_power: 9_846.0000
+
+- name: Partner entries of false leave the shared allowance in place
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 8_400, is_unmarried_partner_of_household_head: false}
+      pupil: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 7_200, is_unmarried_partner_of_household_head: false}
+    tax_units: &separate_returns
+      a: {members: [parent]}
+      b: {members: [pupil]}
+    marital_units: *separate_returns
+    spm_units:
+      home: &pupil_unit {members: [parent, pupil]}
+    households:
+      home: &pupil_home {members: [parent, pupil], state_code: WY}
+  output:
+    # 10,374 - 12 x (1,300 - 600) = 1,974.
+    wy_power: 1_974.0000
+
+- name: Partner entry for the parent's partner does not give the pupil an allowance
+  period: 2026
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 8_400, is_unmarried_partner_of_household_head: false, wy_power_unit_member: true}
+      pupil: {age: 18, is_in_secondary_school: true, employment_income_before_lsr: 7_200, is_unmarried_partner_of_household_head: false, wy_power_unit_member: true}
+      partner: {age: 40, employment_income_before_lsr: 0, is_unmarried_partner_of_household_head: true, wy_power_unit_member: false}
+    tax_units: &three_returns
+      a: {members: [parent]}
+      b: {members: [pupil]}
+      c: {members: [partner]}
+    marital_units: *three_returns
+    spm_units:
+      home: {members: [parent, pupil, partner]}
+    households:
+      home: {members: [parent, pupil, partner], state_code: WY}
+  output:
+    # Two members share one allowance, 10,374 - 12 x 700 = 1,974.
+    wy_power: 1_974.0000
+
+- name: Partner entry in the first home leaves the second home's allowance unchanged
+  period: 2026
+  input:
+    people:
+      adult: *working_adult
+      baby: *baby
+      partner: *working_partner
+      parent: *parent
+      pupil: *pupil
+    tax_units:
+      a: {members: [adult, baby]}
+      b: {members: [partner]}
+      c: {members: [parent]}
+      d: {members: [pupil]}
+    marital_units:
+      a: {members: [adult]}
+      b: {members: [baby]}
+      c: {members: [partner]}
+      d: {members: [parent]}
+      e: {members: [pupil]}
+    spm_units:
+      first: *baby_unit
+      second: *pupil_unit
+    households:
+      first: *baby_home
+      second: *pupil_home
+  output:
+    # 11,046 - 12 x (90 + 10) = 9,846 and 10,374 - 12 x 700 = 1,974.
+    wy_power: [9_846.0000, 1_974.0000]
+
+- name: Partner entry in the second home leaves the first home's allowance unchanged
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      pupil: *pupil
+      adult: *working_adult
+      baby: *baby
+      partner: *working_partner
+    tax_units:
+      a: {members: [parent]}
+      b: {members: [pupil]}
+      c: {members: [adult, baby]}
+      d: {members: [partner]}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [pupil]}
+      c: {members: [adult]}
+      d: {members: [baby]}
+      e: {members: [partner]}
+    spm_units:
+      first: *pupil_unit
+      second: *baby_unit
+    households:
+      first: *pupil_home
+      second: *baby_home
+  output:
+    # 10,374 - 12 x 700 = 1,974 and 11,046 - 12 x (90 + 10) = 9,846.
+    wy_power: [1_974.0000, 9_846.0000]

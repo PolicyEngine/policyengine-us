@@ -24,7 +24,8 @@ class wy_power_individual_disregard_eligible(Variable):
         "children unless their own child lives with them. For an unlinked "
         "18-year-old pupil without a spouse or parent role, infer a parent "
         "from a non-pupil adult member at least 13 years older unless an "
-        "unlinked child is at least 13 years younger. Supply eligibility "
+        "unlinked child is at least 13 years younger or the pupil is entered "
+        "as is_unmarried_partner_of_household_head. Supply eligibility "
         "directly when these roles differ."
     )
     defined_for = StateCode.WY
@@ -58,6 +59,7 @@ class wy_power_individual_disregard_eligible(Variable):
             pupil
             & no_link
             & ~person("is_parent", year)
+            & ~person("is_unmarried_partner_of_household_head", year)
             & (person("ssi_co_resident_spouse_index", year) < 0)
             & (oldest - yearly_age >= 13)
             & (yearly_age - small < 13)
