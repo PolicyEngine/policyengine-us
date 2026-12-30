@@ -22,8 +22,8 @@ metadata:
   # each; values are transcribed per state from the IRS PDFs for each year.
   # Through 2017 the columns count exemptions instead: "The exemptions column
   # refers to the number of exemptions claimed on Form 1040, line 6d" (2015-2017
-  # instructions). PolicyEngine counts exemptions as tax_unit_size, as it counts
-  # family size (see exemptions_count).
+  # instructions). Use exemptions_count for those returns. From 2018 use
+  # family size (see the 2020 instructions, page A-4).
   reference:
     - title: 2015 Optional State Sales Tax Tables, Instructions for Schedule A (Form 1040)
       href: https://www.irs.gov/pub/irs-prior/i1040sca--2015.pdf#page=14
