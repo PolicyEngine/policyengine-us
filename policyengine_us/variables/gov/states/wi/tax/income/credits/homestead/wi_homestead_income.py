@@ -41,14 +41,25 @@ class wi_homestead_income(Variable):
         # The filer Social Security source floors combined net benefits at
         # zero for federal taxability. Wisconsin allows qualifying repayments
         # of prior-year nontaxable household income (71.52(6); 2024 Schedule H
-        # instructions, page 12). Treat negative net benefits as qualifying
-        # repayments; prior inclusion cannot be checked without claim history.
+        # instructions, page 12). Assume a repayment entered on the filers'
+        # own benefits or only as the return's negative total qualifies.
+        # Prior inclusion cannot be checked without claim history.
         # Combine spouses first, so repayments already offset by a spouse's
         # positive benefits are not subtracted twice. Leave dependents out.
         net_social_security = tax_unit_non_dep_add(
             tax_unit, period, ["social_security"]
         )
         income += min_(net_social_security, 0)
+        # A repayment can be entered as the return's negative total alone. It is
+        # the filers' own if nobody else is in the tax unit.
+        person = tax_unit.members
+        filer = person("is_tax_unit_head_or_spouse", period)
+        own_cents = np.rint(person("social_security", period).astype(float) * 100)
+        only_filers = tax_unit.sum(~filer) == 0
+        no_own_entry = tax_unit.sum(own_cents != 0) == 0
+        not_counted = tax_unit("filer_tax_exempt_social_security", period) == 0
+        total = tax_unit("tax_exempt_social_security", period)
+        income += where(only_filers & no_own_entry & not_counted, min_(total, 0), 0)
         # Household income starts from Wisconsin adjusted gross income
         # (71.52(6)), Form 1 line 7 (2026 Schedule H instructions, page 11,
         # line 7). The sources start from federal adjusted gross income, so

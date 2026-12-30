@@ -1,0 +1,223 @@
+# 2024 Schedule H instructions, page 12, Repaid amounts. Assume the
+# benefits counted on a prior claim. With $1,460 of tax, the credit is
+# 80% x (1,460 - 8.785% x max(income - 8,060, 0)).
+- name: Case 1, a wage earner reports the repayment only on the return
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &repayment
+    age: 70
+    state_code: WI
+    county: ADAMS_COUNTY_WI
+    employment_income: 14_000
+    real_estate_taxes: 1_460
+    health_insurance_premiums: 0
+    ssi: 0
+    tanf: 0
+    tax_exempt_social_security: -1_000
+  output:
+    # 14,000 - 1,000 = 13,000. The phase-out applies to 4,940.
+    filer_tax_exempt_social_security: 0
+    wi_homestead_income: 13_000
+    wi_homestead_credit: 820.82
+
+- name: Case 2, a pensioner reports the repayment only on the return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *repayment
+    employment_income: 0
+    taxable_pension_income: 14_000
+  output:
+    # 14,000 pension - 1,000 = 13,000, again 4,940 over the threshold.
+    wi_homestead_income: 13_000
+    wi_homestead_credit: 820.82
+
+- name: Case 3, either spouse's repayment counts on a joint return
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      owner: &owner
+        age: 70
+        employment_income: 14_000
+        real_estate_taxes: 1_460
+        health_insurance_premiums: 0
+        ssi: 0
+      spouse:
+        age: 70
+        is_tax_unit_spouse: true
+        health_insurance_premiums: 0
+        ssi: 0
+    tax_units:
+      joint:
+        members: [owner, spouse]
+        tax_exempt_social_security: -1_000
+    spm_units:
+      joint: {members: [owner, spouse], tanf: 0}
+    households:
+      home: &home
+        members: [owner, spouse]
+        state_code: WI
+        county: ADAMS_COUNTY_WI
+  output:
+    # 14,000 + 0 - 1,000 = 13,000. Phase out on 4,940.
+    wi_homestead_income: 13_000
+    wi_homestead_credit: 820.82
+
+- name: Case 4, repayment brings income to the phase-out threshold
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *repayment, employment_income: 9_060}
+  output:
+    # 9,060 - 1,000 = 8,060. Full credit = 80% x 1,460.
+    wi_homestead_income: 8_060
+    wi_homestead_credit: 1_168
+
+- name: Case 5, one dollar above the phase-out threshold
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *repayment, employment_income: 9_061}
+  output:
+    # 9,061 - 1,000 = 8,061. Credit = 1,168 - 0.07028.
+    wi_homestead_income: 8_061
+    wi_homestead_credit: 1_167.93
+
+- name: Case 6, repayment brings income below the eligibility limit
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *repayment, employment_income: 25_000}
+  output:
+    # 25,000 - 1,000 = 24,000 < 24,680. Phase out on 15,940.
+    wi_homestead_income: 24_000
+    wi_homestead_credit: 47.74
+
+- name: Case 7, repayment before a positive return
+  period: 2024
+  input: &pair
+    people:
+      first: *owner
+      second: *owner
+    tax_units:
+      a: {members: [first], tax_exempt_social_security: -1_000}
+      b: {members: [second], tax_exempt_social_security: 2_000}
+    spm_units:
+      a: {members: [first], tanf: 0}
+      b: {members: [second], tanf: 0}
+    households:
+      a: {<<: *home, members: [first]}
+      b: {<<: *home, members: [second]}
+  output:
+    # 14,000 - 1,000 and 14,000 + 2,000.
+    wi_homestead_income: [13_000, 16_000]
+
+- name: Case 8, repayment after a positive return
+  period: 2024
+  input:
+    <<: *pair
+    tax_units:
+      a: {members: [first], tax_exempt_social_security: 2_000}
+      b: {members: [second], tax_exempt_social_security: -1_000}
+  output:
+    # 14,000 + 2,000 and 14,000 - 1,000.
+    wi_homestead_income: [16_000, 13_000]
+
+- name: Case 9, the owner's repayment already counts
+  period: 2024
+  absolute_error_margin: 0.01
+  input: {<<: *repayment, social_security: -1_000}
+  output:
+    # 14,000 - 1,000 once, leaving 4,940 above the threshold.
+    wi_homestead_income: 13_000
+    wi_homestead_credit: 820.82
+
+- name: Case 10, a negative filer amount already counts
+  period: 2024
+  input: {<<: *repayment, filer_tax_exempt_social_security: -1_000}
+  output:
+    # 14,000 - 1,000 from the filer source alone.
+    wi_homestead_income: 13_000
+
+- name: Case 11, positive personal benefits contradict the negative total
+  period: 2024
+  input: {<<: *repayment, social_security: 2_000}
+  output:
+    # Zero filer share and no net personal repayment leave wages alone.
+    wi_homestead_income: 14_000
+
+- name: Case 12, a repayment could belong to the dependent
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &with_child
+    people:
+      owner: *owner
+      child: &child {age: 17, is_tax_unit_dependent: true, ssi: 0}
+    tax_units:
+      unit: {members: [owner, child], tax_exempt_social_security: -1_000}
+    spm_units:
+      unit: {members: [owner, child], tanf: 0}
+    households:
+      home: {<<: *home, members: [owner, child]}
+  output:
+    # 14,000 - 500 dependent deduction = 13,500. Phase out on 5,440.
+    wi_homestead_income: 13_500
+    wi_homestead_credit: 785.68
+
+- name: Case 13, the owner with a dependent identifies the repayment
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *with_child
+    people:
+      owner: {<<: *owner, social_security: -1_000}
+      child: *child
+  output:
+    # 14,000 - 500 - 1,000 = 12,500. Phase out on 4,440.
+    wi_homestead_income: 12_500
+    wi_homestead_credit: 855.96
+
+- name: Case 14, a housemate could have made the repayment
+  period: 2024
+  input:
+    people:
+      owner: *owner
+      housemate:
+        age: 70
+        is_related_to_head_or_spouse: false
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+        ssi: 0
+    tax_units:
+      unit: {members: [owner, housemate], tax_exempt_social_security: -1_000}
+    spm_units:
+      unit: {members: [owner, housemate], tanf: 0}
+    households:
+      home: {<<: *home, members: [owner, housemate]}
+  output:
+    # No dependent deduction or attributable repayment, so only wages count.
+    wi_homestead_income: 14_000
+
+- name: Case 15, zero total
+  period: 2024
+  input: {<<: *repayment, tax_exempt_social_security: 0}
+  output:
+    # 14,000 + 0.
+    wi_homestead_income: 14_000
+
+- name: Case 16, positive total
+  period: 2024
+  input: {<<: *repayment, tax_exempt_social_security: 2_000}
+  output:
+    # 14,000 + 2,000.
+    wi_homestead_income: 16_000
+
+- name: Case 17, no total
+  period: 2024
+  input:
+    <<: *owner
+    state_code: WI
+    county: ADAMS_COUNTY_WI
+    tanf: 0
+  output:
+    # Only the 14,000 of wages count.
+    wi_homestead_income: 14_000
