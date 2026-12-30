@@ -1,5 +1,0 @@
-Tennessee CCAP now requires a possible parent or caretaker in the same SPM unit when a bill assignment alone establishes care at ages 13 through 18. In 2025 this removes $3,303.30 for an 18-year-old living only with an 18-year-old spouse, $2,703.30 for a 17-year-old living only with a 25-year-old spouse, and $2,413.20 for a lone 18-year-old. Another 18-year-old can be a guardian. With scheduled care, the spouse exclusion at 18 still requires an adult aged 19 or older, and the lone recipient with 35 weekly hours can still receive $2,413.20.
-
-Copays now start with modeled reimbursement in October 2024. This removes a $1,754.40 modeled charge in 2023 for a family earning $36,000. Historical 2023 charges were not verified.
-
-A linked parent now counts even when the teen is listed as a partner without a household head. If the teen lives with a partner and an unlinked guardian, leaving the head blank can still reduce 2025 aid from $3,303.30 to $0 on a $3,600 bill with $24,000 in wages. Naming the partner as head identifies the guardian as a possible caretaker.
