@@ -410,7 +410,15 @@
     wi_medicaid_child_denied_due_to_employer_coverage:
       2026-01: true
   output:
-    medicaid_family_medically_needy_coverage_months: 1
+    # BadgerCare Plus Handbook 17.3 and 17.3.1. The lower threshold
+    # applies only in January. Meeting the deductible then covers the
+    # rest of the six-month period. July requires a new determination.
+    # https://www.emhandbooks.wisconsin.gov/bcplus/policyfiles/3/17/17.3.htm
+    medicaid_family_medically_needy_financially_eligible:
+      2026-01: true
+      2026-02: false
+      2026-07: false
+    medicaid_family_medically_needy_coverage_months: 6
 - name: Georgia applies the parent work allowance before testing the dependent child.
   period: 2026
   absolute_error_margin: 0.01
