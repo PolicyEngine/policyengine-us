@@ -839,8 +839,12 @@
       specified: {members: [specified]}
       mixed: {members: [mixed]}
   output:
-    # $100 + ($2,601 - $65) / 2 = $1,368. Mixed totals retain six x $238.
-    ak_ssp: [0, 0, 1428]
+    # 7 AAC 40.300(c) averages $31,212 x 92.35% / 12 = $2,402.02.
+    # $100 + ($2,402.02 - $65) / 2 rounds to $1,269. 12 x ($1,356 - $1,269).
+    # With wages, subtract $19,212 x 7.65% / 12 = $122.48 each month.
+    # $2,978.52 gives no payment. $100 + ($1,978.52 - $65) / 2 rounds
+    # to $1,057, leaving 6 x ($1,356 - $1,057).
+    ak_ssp: [1_044, 1_044, 1_794]
 
 - name: Wages reported from July leave $3,101 per month through June
   period: 2026
@@ -923,7 +927,7 @@
     households:
       home: {members: [claimant, spouse], state_code: AK}
   output:
-    # At $600 per month, cash is $547.50 and SSI is $736.50. 12 x $231.
+    # At $554.10 net per month, cash is $524.55 and SSI is $759.45. 12 x $231.
     ak_ssp: [2772, 0]
 
 - name: Business receipts end in March
@@ -944,7 +948,7 @@
     households:
       home: {members: [claimant, spouse], state_code: AK}
   output:
-    # At $600 per month, cash is $547.50 and SSI is $736.50. 12 x $231.
+    # At $554.10 net per month, cash is $524.55 and SSI is $759.45. 12 x $231.
     ak_ssp: [2772, 0]
 
 - name: Individual SSI limit with spouse wages beside a partial pension schedule
@@ -1189,7 +1193,7 @@
     households:
       home: {members: [claimant, spouse], state_code: AK}
   output:
-    # $257.50 of cash and $736.50 of SSI make $994 each month.
+    # At $554.10 net per month, $234.55 of cash and $759.45 of SSI make $994.
     ak_ssp: [4_344, 0]
 
 - name: Two claimants whose combined $1,800 a month is entered for one of them
@@ -1328,3 +1332,72 @@
     # February shares the remaining pension, ($1,560 - $240) / 11 = $120.
     # After the $20 exclusion and $0 SSI, countable income is $100.
     ak_ssp_countable_income: {2026-02: 100}
+
+- name: Farm profit is averaged despite monthly receipts
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1_440
+    farm_operations_income: 31_212
+    ssi_marital_earned_income: {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101, 2026-07: 2101, 2026-08: 2101, 2026-09: 2101, 2026-10: 2101, 2026-11: 2101, 2026-12: 2101}
+  output:
+    ak_ssp: 1_044
+
+- name: Business profit without monthly entries uses the same net average
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1_440
+    self_employment_income: 31_212
+  output:
+    ak_ssp: 1_044
+
+- name: Wages and profit with only the first six gross months entered
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1_440
+    employment_income: 12_000
+    self_employment_income: 19_212
+    ssi_marital_earned_income: {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101}
+  output:
+    # The remaining $12,606 gives $2,101 before the monthly deduction.
+    ak_ssp: 1_794
+
+- name: Twelve net months of wages and profit keep their deduction
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1_440
+    employment_income: 12_000
+    self_employment_income: 19_212
+    ssi_marital_earned_income: {2026-01: 2978.52, 2026-02: 2978.52, 2026-03: 2978.52, 2026-04: 2978.52, 2026-05: 2978.52, 2026-06: 2978.52, 2026-07: 1978.53, 2026-08: 1978.53, 2026-09: 1978.53, 2026-10: 1978.53, 2026-11: 1978.53, 2026-12: 1978.51}
+  output:
+    ak_ssp: 1_794
+
+- name: Monthly wages alone receive no business deduction
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1_440
+    employment_income: 31_212
+    ssi_marital_earned_income: {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101, 2026-07: 2101, 2026-08: 2101, 2026-09: 2101, 2026-10: 2101, 2026-11: 2101, 2026-12: 2101}
+  output:
+    ak_ssp: 1_428
+
+- name: A business loss offsets wages without a further deduction
+  period: 2026
+  input:
+    state_code: AK
+    age: 70
+    pension_income: 1_440
+    employment_income: 33_212
+    self_employment_income: -2_000
+    ssi_marital_earned_income: {2026-01: 3101, 2026-02: 3101, 2026-03: 3101, 2026-04: 3101, 2026-05: 3101, 2026-06: 3101, 2026-07: 2101, 2026-08: 2101, 2026-09: 2101, 2026-10: 2101, 2026-11: 2101, 2026-12: 2101}
+  output:
+    ak_ssp: 1_428
