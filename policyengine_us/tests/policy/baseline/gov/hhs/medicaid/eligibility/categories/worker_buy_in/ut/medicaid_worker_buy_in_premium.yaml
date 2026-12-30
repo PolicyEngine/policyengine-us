@@ -1,0 +1,149 @@
+# Utah Medicaid Policy Manual 462-1.B, 431-2.B, 431-5 and Table VII-A.
+# ($4,057 - $20 - $65) / 2 = $1,986. Just over the $1,984 threshold,
+# the couple owes 10% of $1,986, split between the two purchases.
+- name: Utah combines both workers before applying one set of disregards.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 24342
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 24342
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+    households:
+      home: {members: [worker, spouse], state_code: UT}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [99.30, 99.30]}
+    medicaid_working_disabled_buy_in_premium_person: {2026-10: [99.30, 99.30]}
+
+# The two-person threshold itself is still in the five percent tier.
+# ($4,053 - $85) / 2 = $1,984. The single invoice is $99.20.
+- name: Utah applies five percent at the upper edge of the first couple tier.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 24318
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 24318
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+    households:
+      home: {members: [worker, spouse], state_code: UT}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [49.60, 49.60]}
+
+# A nonworking disabled spouse counts toward the tier. Only the worker
+# purchases, so 5% of the worker's $1,900 income is due in full.
+- name: Utah counts a disabled spouse with no income in the premium household.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 46620
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 0
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+    households:
+      home: {members: [worker, spouse], state_code: UT}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [95, 0]}
+    medicaid_working_disabled_buy_in_premium_person: {2026-10: [95, 0]}
+
+# Without an aged, blind or disabled spouse or deemable income, use the
+# single tier. $1,900 exceeds 120% of the single guideline.
+- name: Utah keeps the individual tier for an ineligible spouse without income.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 46620
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+      spouse:
+        age: 45
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: false
+        employment_income: 0
+        ssi: 0
+        takes_up_medicaid_if_eligible: true
+    households:
+      home: {members: [worker, spouse], state_code: UT}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [285, 0]}
+
+# ($4,140 - $85) / 2 = $2,027.50. Ten percent yields one $202.75 bill.
+- name: A Utah joint invoice with an odd cent is preserved across both purchasers.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 43, is_tax_unit_head: true, meets_ssi_disability_criteria: true, employment_income: 24840}
+      spouse: {age: 45, is_tax_unit_spouse: true, meets_ssi_disability_criteria: true, employment_income: 24840}
+    households:
+      home: {members: [worker, spouse], state_code: UT}
+    families:
+      family: {members: [worker, spouse]}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    medicaid_worker_buy_in_premium: {2026-10: [101.38, 101.37]}

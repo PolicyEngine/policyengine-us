@@ -1,0 +1,25 @@
+# COMAR 10.09.41.03B(4)(b)(ii). A public-institution inmate in paid work
+# release can receive wages without living in a Medicaid-funded facility.
+- name: Maryland EID excludes the reported month in custody from eligibility and billing.
+  period: 2026
+  input:
+    state_code: MD
+    age: 45
+    meets_ssi_disability_criteria: true
+    employment_income: 69660
+    ssi_countable_resources: 0
+    is_incarcerated: {2026-09: false, 2026-10: true, 2026-11: false}
+    takes_up_medicaid_if_eligible: true
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-09: true
+      2026-10: false
+      2026-11: true
+    is_working_disabled_buy_in_for_medicaid_monthly:
+      2026-09: true
+      2026-10: false
+      2026-11: true
+    medicaid_working_disabled_buy_in_premium_person:
+      2026-09: 40
+      2026-10: 0
+      2026-11: 40

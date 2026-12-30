@@ -4,6 +4,9 @@ from datetime import date
 
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR, has_input_for_period
+from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
+    _apply_ssi_exclusions_monthly,
+)
 from policyengine_us.tools.social_security.cola import (
     apply_colas,
     read_parameter_events,
@@ -157,6 +160,23 @@ def north_carolina(person, year, parameters, p, income, line, pair, charge):
     )
     agi = person("medicaid_adjusted_gross_income_person", year)
     return np.where(agi > float(cutoff), full, charge)
+
+
+def utah_couple_income(person, period, parameters, spouse, earned, other):
+    # Utah §§431-2.B-C, 431-5 and 462-1.B.3. Each worker can deduct only
+    # their own work costs. Apply the general and earned exclusions once.
+    blind = person("is_blind", period.this_year)
+    irwe = person("medicaid_ltss_impairment_related_work_expenses", period)
+    bwe = person("medicaid_ltss_blind_work_expenses", period)
+    wages = np.maximum(earned - np.where(blind, 0, np.maximum(irwe, 0)), 0)
+    blind_costs = np.where(blind, np.clip(bwe, 0, wages), 0)
+    return _apply_ssi_exclusions_monthly(
+        wages + spouse_value(wages, spouse),
+        other + spouse_value(other, spouse),
+        parameters,
+        period,
+        blind_work_expense=blind_costs + spouse_value(blind_costs, spouse),
+    )
 
 
 def assessment(person, period, parameters, participants=None):
@@ -333,8 +353,20 @@ def assessment(person, period, parameters, participants=None):
             worker = net_income(person, period, parameters, earned - excluded, other)
             partner = spouse_value(active, spouse) > 0
             partner_income = spouse_value(worker, spouse)
-            include = partner | (married & (partner_income > 0))
-            net = worker + np.where(include, partner_income, 0)
+            # §462-1.B.1(c) uses two people for an ABD couple even
+            # if only one works and the other spouse has no income.
+            abd = (
+                person("is_ssi_aged", year)
+                | person("is_blind", year)
+                | person("meets_ssi_disability_criteria", year)
+                | (person("social_security_disability", period) > 0)
+            )
+            couple = partner | (spouse_value(abd, spouse) > 0)
+            include = couple | (married & (partner_income > 0))
+            joint = utah_couple_income(
+                person, period, parameters, spouse, earned - excluded, other
+            )
+            net = np.where(couple, joint, worker + partner_income)
             minor = person("monthly_age", period) < p.minor_age
             deemed = np.maximum(
                 person(
@@ -352,8 +384,16 @@ def assessment(person, period, parameters, participants=None):
             deductions = insurance + np.where(
                 partner, spouse_value(insurance, spouse), 0
             )
-            amount = worker + np.where(partner, partner_income, 0)
+            # The tier can reflect both spouses even if the invoice is
+            # based only on the sole purchaser's income (§462-1.B.3).
+            amount = np.where(partner, joint, worker)
             charge = np.maximum(amount - deductions, 0) * tier_rate
+            # Keep the combined invoice exact when its cents are odd.
+            cents_per_dollar = 100
+            cents = np.rint(charge * cents_per_dollar)
+            first = np.arange(person.count) < spouse
+            share = np.where(first, np.ceil(cents / 2), np.floor(cents / 2))
+            charge = np.where(partner, share / cents_per_dollar, charge)
         elif code == "WA":
             ssi = parameters(period).gov.ssa.ssi.amount.individual
             excess = np.maximum(other - ssi, 0) * p.premium_excess_mnil_rate
@@ -419,7 +459,7 @@ def assessment(person, period, parameters, participants=None):
                 p.premium_high_rate * excess,
                 np.where(ratio >= p.premium_floor_fpl, p.premium_min, 0),
             )
-        if code in ("ME", "IN", "UT"):
+        if code in ("ME", "IN"):
             # Allocate one combined invoice equally when both participate.
             both = spouse_value(active, spouse) > 0
             charge = np.where(both, charge / 2, charge)

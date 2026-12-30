@@ -13,9 +13,14 @@ class medicaid_worker_buy_in_eligible(Variable):
         "This is the financial and categorical screen for states using the "
         "shared worker schedules. California, Illinois, Mississippi, New York "
         "and Texas retain their program-specific formulas. Ordinary employment "
-        "verification and medical findings must be supplied for the person."
+        "verification and medical findings must be supplied for the person. "
+        "Report custody in each month as an inmate of a public institution "
+        "for Maryland EID under COMAR 10.09.41.03B(4)(b)(ii)."
     )
-    reference = "https://www.medicaid.gov/medicaid/long-term-services-supports/medicaid-employment-initiatives/ticket-work"
+    reference = (
+        "https://www.medicaid.gov/medicaid/long-term-services-supports/medicaid-employment-initiatives/ticket-work",
+        "https://regs.maryland.gov/us/md/exec/comar/10.09.41/index.full.html",
+    )
 
     def formula(person, period, parameters):
         return eligible(person, period, parameters)

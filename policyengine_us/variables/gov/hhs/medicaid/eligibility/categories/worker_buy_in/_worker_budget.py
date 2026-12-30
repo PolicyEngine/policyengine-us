@@ -355,6 +355,10 @@ def eligible(person, period, parameters):
             qualifies = qualifies & in_age
         if code in ("KS", "MD", "MT"):
             qualifies = qualifies & ~person("is_in_medicaid_facility", period)
+        if code == "MD":
+            # COMAR 10.09.41.03B(4)(b)(ii) also excludes inmates of
+            # public institutions, even if the applicant receives wages.
+            qualifies = qualifies & ~person("is_incarcerated", period)
         if not qualifies.any():
             continue
         poverty_line = (
