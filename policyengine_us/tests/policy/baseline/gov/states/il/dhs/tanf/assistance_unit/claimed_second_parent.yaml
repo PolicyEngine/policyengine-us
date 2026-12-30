@@ -61,7 +61,10 @@
   output:
     il_tanf: 6984  # 9,384 - 9,600 / 4
 
-- name: The claimed parent's Social Security counts
+# Treat unspecified Social Security as possible disability income. Under
+# PM 08-01-07-c, $600 a month exceeds both $160 and $166, excluding the
+# parent and their income. Two people get 9 x 617 + 3 x 631 = 7,446.
+- name: Unspecified Social Security keeps the claimed parent outside the case
   period: 2026
   input:
     <<: *home
@@ -69,7 +72,7 @@
       <<: *parents
       partner: {<<: *partner, social_security: 7200}
   output:
-    il_tanf: 2184  # 9,384 - 12 x 600
+    il_tanf: 7446
 
 - name: Both adults count the only possible child
   period: 2026
@@ -241,3 +244,193 @@
     households: {first: *other_house, second: *house}
   output:
     il_tanf: [7446, 9384]
+
+# PM 08-01-07-c excludes the parent and disregards the full $994 a month.
+- name: The claimed parent receives disability benefits at the SSI level
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: &disabled {<<: *partner, social_security_disability: 11928}
+  output:
+    il_tanf: 7446
+
+# Preserve the two-person grant here. PM 08-01-07-c would include this
+# parent and disregard $100 a month, giving the three-person grant of $9,384.
+- name: A small disability payment still leaves the claimed parent out
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {<<: *partner, social_security_disability: 1200}
+  output:
+    il_tanf: 7446
+
+- name: A claimed parent on SSI also receives disability benefits
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {<<: *partner, receives_ssi: *months, social_security_disability: 6000}
+  output:
+    il_tanf: 7446
+
+- name: A claimed parent on SSI also earns wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *parents
+      partner: {<<: *partner, receives_ssi: *months, employment_income: 3600}
+  output:
+    il_tanf: 7446
+
+- name: The claimed parent's Social Security retirement benefits count
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: {<<: *filer, age: 59}
+      partner: {<<: *partner, age: 64, social_security_retirement: 7200}
+      child: {<<: *child, age: 5}
+  output:
+    il_tanf: 2184  # 9,384 - 12 x 600
+
+# 89 Ill. Adm. Code 112.300(a) allows at most two adults with the child.
+- name: The child names the wife on a joint return and a claimed adult
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: {<<: *filer, age: 40}
+      wife: {age: 35, person_id: 3, immigration_status: CITIZEN, is_tax_unit_spouse: true}
+      partner: {<<: *partner, age: 34}
+      child: {<<: *child, age: 6, parent_1_id: 3}
+    marital_units:
+      couple: {members: [filer, wife]}
+      partner: {members: [partner]}
+      child: {members: [child]}
+    tax_units:
+      unit: {members: &joint [filer, wife, partner, child]}
+    spm_units:
+      unit: {<<: *unit, members: *joint}
+    households:
+      home: {<<: *house, members: *joint}
+  output:
+    il_tanf: 9384
+
+- name: A grandparent files separately and the claimed parent has no parent ID
+  period: 2026
+  input: &extended
+    people: &generations
+      filer: {<<: *filer, age: 34}
+      partner: &adult_child {<<: *partner, age: 31}
+      child: &four {<<: *child, age: 4}
+      other: &separate {<<: *filer, age: 56, person_id: 3}
+    marital_units:
+      <<: *single
+      other: {members: [other]}
+    tax_units:
+      first: *return
+      second: {members: [other]}
+    spm_units:
+      unit: {<<: *unit, members: &extended_members [filer, partner, child, other]}
+    households:
+      home: {<<: *house, members: *extended_members}
+  output:
+    il_tanf: 9384
+
+- name: The claimed parent names the grandparent who files separately
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      <<: *generations
+      partner: {<<: *adult_child, parent_1_id: 3}
+  output:
+    il_tanf: 9384
+
+- name: A grown half-sibling files separately and nobody has parent IDs
+  period: 2026
+  input:
+    <<: *extended
+    people: &siblings
+      filer: {<<: *filer, age: 31, own_children_in_household: 2}
+      partner: {<<: *one_partner, age: 30}
+      child: &four_unlinked {<<: *unlinked, age: 4}
+      other: &grown {<<: *separate, age: 20}
+  output:
+    il_tanf: 9384
+
+- name: Both half-siblings name the filer and the younger names both parents
+  period: 2026
+  input:
+    <<: *extended
+    people:
+      <<: *siblings
+      child: *four
+      other: {<<: *grown, parent_1_id: 1}
+  output:
+    il_tanf: 9384
+
+- name: Only the claimed daughter names her parent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: &young_filer {<<: *one_filer, age: 35}
+      partner: {<<: *one_partner, age: 24, parent_1_id: 1}
+      child: *four_unlinked
+  output:
+    il_tanf: 7446
+
+# These entries fit both parents sharing a child and an adoptive parent or
+# stepparent claiming a daughter and her child. Assume two parents. Setting
+# the child's parent_1_id to 2 alone identifies the daughter as sole parent.
+- name: Two adults eleven years apart report one child each without IDs
+  period: 2026
+  input:
+    <<: *home
+    people:
+      filer: *young_filer
+      partner: {<<: *one_partner, age: 24}
+      child: *four_unlinked
+  output:
+    il_tanf: 9384
+
+- name: A claimed parent with disability benefits followed by one without income
+  period: 2026
+  input:
+    people:
+      filer: *filer
+      partner: *disabled
+      child: *child
+      other: &second_filer {<<: *filer, person_id: 3}
+      friend: &second_parent {<<: *partner, person_id: 4}
+      kid: &second_child {<<: *child, parent_1_id: 3, parent_2_id: 4}
+    marital_units: *singles
+    tax_units: {first: *return, second: *other_return}
+    spm_units: {first: *unit, second: *other_unit}
+    households: {first: *house, second: *other_house}
+  output:
+    il_tanf: [7446, 9384]
+
+- name: A claimed parent without income followed by one with disability benefits
+  period: 2026
+  input:
+    people:
+      other: *second_filer
+      friend: *second_parent
+      kid: *second_child
+      filer: *filer
+      partner: *disabled
+      child: *child
+    marital_units: *singles
+    tax_units: {first: *other_return, second: *return}
+    spm_units: {first: *other_unit, second: *unit}
+    households: {first: *other_house, second: *house}
+  output:
+    il_tanf: [9384, 7446]

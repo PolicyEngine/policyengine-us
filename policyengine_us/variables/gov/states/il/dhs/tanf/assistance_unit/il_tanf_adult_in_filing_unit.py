@@ -10,7 +10,29 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 def _claimed_second_parent(person, period, child):
     """Identify a dependent who shares an eligible child with a filer."""
-    dependent = person("is_tax_unit_dependent", period) & ~child
+    # PM 08-01-07-c: a parent on SSI is always outside the case, and so is
+    # a parent whose own disability payment is above the difference between
+    # the two payment levels. Social Security of no entered kind, railroad
+    # and veterans benefits can be such a payment.
+    year = period.this_year
+    other_kinds = add(
+        person,
+        year,
+        [
+            "social_security_dependents",
+            "social_security_retirement",
+            "social_security_survivors",
+        ],
+    )
+    outside = (
+        (person("ssi", period) > 0)
+        | person("receives_ssi", period)
+        | (person("social_security_disability", year) > 0)
+        | ((person("social_security", year) > 0) & (other_kinds == 0))
+        | (person("railroad_benefits", year) > 0)
+        | (person("veterans_benefits", year) > 0)
+    )
+    dependent = person("is_tax_unit_dependent", period) & ~child & ~outside
     filer = person("is_tax_unit_head_or_spouse", period)
     returns = person.tax_unit.reference_entity.members_entity_id
     units = person.spm_unit.reference_entity.members_entity_id
@@ -30,8 +52,8 @@ def _claimed_second_parent(person, period, child):
         linked[parent[shared]] = True
 
     # Counts identify a shared child only if both adults cover every
-    # possible child at home and no eligible child has a parent ID.
-    candidate = dependent & ~person.spm_unit.any(child & has_parent_ids(person, period))
+    # possible child at home and nobody in the SPM unit has a parent ID.
+    candidate = dependent & ~person.spm_unit.any(has_parent_ids(person, period))
     if not np.any(candidate):
         return linked
     age = person("age", period.this_year)
@@ -62,8 +84,13 @@ class il_tanf_adult_in_filing_unit(Variable):
     documentation = (
         "Include both eligible parents living with a dependent child, even "
         "when one claims the other on a tax return. Identify the second "
-        "parent from the child's parent IDs or, without IDs, from both "
-        "adults' counts of their own children and the household ages. "
+        "parent from the child's parent IDs. Use both adults' own-child "
+        "counts and household ages only if nobody in the SPM unit has a "
+        "parent ID. A case can include at most two adults. Leave out a "
+        "claimed parent on SSI or with Social Security, railroad or veterans "
+        "benefits that could be for their own disability. Social Security "
+        "entered as retirement, survivors or dependents benefits does not "
+        "exclude a parent. "
         "Outside pregnancy-only cases, leave out a sibling past the child age "
         "limit when parent_1_id or parent_2_id links each eligible child to "
         "a parent shared with the sibling who meets payment requirements and "
@@ -82,6 +109,7 @@ class il_tanf_adult_in_filing_unit(Variable):
         "https://www.dhs.state.il.us/page.aspx?item=13502",  # PM 04-01-06
         "https://www.dhs.state.il.us/page.aspx?item=13504",  # PM 04-01-07
         "https://www.dhs.state.il.us/page.aspx?item=13506",  # PM 04-01-07-a
+        "https://www.dhs.state.il.us/page.aspx?item=15286",  # PM 08-01-07-c
     )
     defined_for = StateCode.IL
 
@@ -99,10 +127,8 @@ class il_tanf_adult_in_filing_unit(Variable):
         )
         # Only the pregnant applicant and her co-resident spouse belong
         # in a pregnancy-only case, even if a parent claims her on a return.
-        adult = (
-            person("is_tax_unit_head_or_spouse", period)
-            | _claimed_second_parent(person, period, child)
-        ) & ~excluded
+        claimed = _claimed_second_parent(person, period, child)
+        adult = (person("is_tax_unit_head_or_spouse", period) | claimed) & ~excluded
         limits = parameters(period).gov.states.il.dhs.tanf.age_threshold
         age = person("age_in_month", period)
         past_child_age = where(
@@ -176,4 +202,8 @@ class il_tanf_adult_in_filing_unit(Variable):
             person.marital_unit.any(pregnant_adult),
             adult & ~grown_sibling & ~siblings_spouse & ~grandparent,
         )
-        return adult & ~excluded
+        adult = adult & ~excluded
+        # 89 Ill. Adm. Code 112.300(a) allows two adults. If the claimed
+        # parent would be the third, the case stays as it is without them.
+        crowded = person.spm_unit.sum(adult) > 2
+        return adult & ~(claimed & crowded)
