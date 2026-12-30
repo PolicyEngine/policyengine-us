@@ -9,6 +9,8 @@ class co_omnisalud_income_eligible(Variable):
     definition_period = YEAR
     defined_for = StateCode.CO
     reference = [
+        "https://leg.colorado.gov/sites/default/files/images/olls/crs2024-title-10.pdf#page=1000",
+        "https://www.law.cornell.edu/uscode/text/26/36B#d",
         "https://connectforhealthco.com/new-customers/omnisalud/",
         "https://connectforhealthco.com/get-started/omnisalud/",
         "https://coloradoimmigrant.org/wp-content/uploads/2024/03/Eng.-OmniSalud-Guide-2024.pdf",
@@ -17,6 +19,8 @@ class co_omnisalud_income_eligible(Variable):
     Colorado OmniSalud provides financial assistance (SilverEnhanced Savings)
     to individuals with income below 150% of the Federal Poverty Level. From
     2023 that is the guideline of the year before.
+    From 2023, dependent adults use the income and family size of the
+    return that claims them.
     Those with higher income can still enroll but pay full premium.
     """
 
@@ -37,4 +41,16 @@ class co_omnisalud_income_eligible(Variable):
         level = person("medicaid_income_level", period).astype(np.float64)
         income = np.round(level * fpg(size, group, period, parameters), 2)
         prior_guideline = fpg(size, group, period, parameters, year_lag=1)
-        return income < p.income_limit * prior_guideline
+        meets_limit = income < p.income_limit * prior_guideline
+        # C.R.S. 10-16-1203(7) takes household income from 26 U.S.C. 36B(d)(2),
+        # the income of the return. Medicaid can take a dependent adult for a
+        # household of their own.
+        adult_dependent = person("is_tax_unit_dependent", period) & (
+            person("age", period) > p.child_max_age
+        )
+        if not adult_dependent.any():
+            return meets_limit
+        tax_unit = person.tax_unit
+        return_income = np.round(tax_unit("aca_magi", period).astype(np.float64), 2)
+        return_limit = p.income_limit * tax_unit("aca_fpg", period)
+        return where(adult_dependent, return_income < return_limit, meets_limit)

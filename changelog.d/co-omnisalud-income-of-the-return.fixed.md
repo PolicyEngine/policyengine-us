@@ -1,0 +1,1 @@
+From 2023 onward, Colorado OmniSalud tests an adult claimed as a dependent using the income of the return that claims them. In 2027, an undocumented 40-year-old man with no income whose sister earns $60,000 and claims him receives $0 instead of $7,838.88.

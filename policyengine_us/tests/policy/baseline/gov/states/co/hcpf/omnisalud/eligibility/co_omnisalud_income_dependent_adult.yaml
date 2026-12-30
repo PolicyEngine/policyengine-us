@@ -1,0 +1,215 @@
+- name: A claimed brother shares the high income of the return
+  period: 2027
+  # $60,000 exceeds 1.5 x $21,640 = $32,460, so neither qualifies.
+  input: &home
+    people:
+      sister: &sister
+        age: 45
+        immigration_status: CITIZEN
+        employment_income: 60_000
+      brother: &brother
+        age: 40
+        immigration_status: UNDOCUMENTED
+        is_tax_unit_dependent: true
+    tax_units:
+      return: {members: [sister, brother]}
+    marital_units:
+      first: {members: [sister]}
+      second: {members: [brother]}
+    households:
+      home: &house
+        members: [sister, brother]
+        state_code: CO
+        slcsp_age_0: 4_800
+  output:
+    co_omnisalud_income_eligible: [false, false]
+    co_omnisalud: 0.0000
+
+- name: One cent under the 2027 limit for two
+  period: 2027
+  # $32,459.99 < $32,460. Only the brother gets 12 x ($400 x 1.6706 - $15).
+  input:
+    <<: *home
+    people:
+      sister: &below {<<: *sister, employment_income: 32_459.99}
+      brother: *brother
+  output:
+    co_omnisalud_income_eligible: [true, true]
+    co_omnisalud: 7_838.8800
+
+- name: Exactly the 2027 limit for two
+  period: 2027
+  # $32,460 equals 150% of $21,640. The strict limit excludes both.
+  input:
+    <<: *home
+    people:
+      sister: {<<: *sister, employment_income: 32_460}
+      brother: *brother
+  output:
+    co_omnisalud_income_eligible: [false, false]
+    co_omnisalud: 0.0000
+
+- name: One cent over the 2027 limit for two
+  period: 2027
+  # $32,460.01 > $32,460, so no subsidy.
+  input:
+    <<: *home
+    people:
+      sister: {<<: *sister, employment_income: 32_460.01}
+      brother: *brother
+  output:
+    co_omnisalud_income_eligible: [false, false]
+    co_omnisalud: 0.0000
+
+- name: One cent under the 2026 limit for two
+  period: 2026
+  # $31,724.99 < 1.5 x $21,150. No contribution, so 12 x $668.24.
+  input:
+    <<: *home
+    people:
+      sister: {<<: *sister, employment_income: 31_724.99}
+      brother: *brother
+  output:
+    co_omnisalud_income_eligible: [true, true]
+    co_omnisalud: 8_018.8800
+
+- name: Exactly the 2026 limit for two
+  period: 2026
+  # $31,725 = 1.5 x $21,150, so neither is below the limit.
+  input:
+    <<: *home
+    people:
+      sister: {<<: *sister, employment_income: 31_725}
+      brother: *brother
+  output:
+    co_omnisalud_income_eligible: [false, false]
+    co_omnisalud: 0.0000
+
+- name: Dependent wages below the filing requirement do not count
+  period: 2027
+  # Section 36B excludes $4,000. $30,000 < $32,460 gives 12 x ($668.24 - $15).
+  input:
+    <<: *home
+    people:
+      sister: {<<: *sister, employment_income: 30_000}
+      brother: {<<: *brother, employment_income: 4_000}
+  output:
+    co_omnisalud_income_eligible: [true, true]
+    co_omnisalud: 7_838.8800
+
+- name: Brother on a separate return
+  period: 2027
+  # $60,000 exceeds $23,940. His own $0 is below it, giving 12 x $653.24.
+  input:
+    <<: *home
+    people:
+      sister: *sister
+      brother: {<<: *brother, is_tax_unit_dependent: false}
+    tax_units:
+      first: {members: [sister]}
+      second: {members: [brother]}
+  output:
+    co_omnisalud_income_eligible: [false, true]
+    co_omnisalud: [0.0000, 7_838.8800]
+
+- name: A claimed 20-year-old shares the parent's return income
+  period: 2027
+  # At age 20 the adult rule applies. $60,000 > $32,460 gives zero.
+  input:
+    people:
+      parent: {<<: *sister, age: 50}
+      child: {<<: *brother, age: 20}
+    tax_units:
+      return: {members: [parent, child]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [child]}
+    households:
+      home: {<<: *house, members: [parent, child]}
+  output:
+    co_omnisalud_income_eligible: [false, false]
+    co_omnisalud: 0.0000
+
+- name: The 2022 Medicaid income test and federal benchmark remain in place
+  period: 2022
+  # The brother's $0 passes. The legacy benchmark covers age 45 at $4,800 x 1.8876.
+  input: *home
+  output:
+    co_omnisalud_income_eligible: [false, true]
+    co_omnisalud: 9_060.4800
+
+- name: The return income test starts in 2023
+  period: 2023
+  # $60,000 > 1.5 x $18,310, so no subsidy.
+  input: *home
+  output:
+    co_omnisalud_income_eligible: [false, false]
+    co_omnisalud: 0.0000
+
+- name: Undocumented spouses keep their two-person income test
+  period: 2027
+  # $24,000 < $32,460. Both get coverage at 12 x ($400 x (1.6706 + 1.5974) - $30).
+  input:
+    people:
+      head: {age: 40, immigration_status: UNDOCUMENTED, employment_income: 24_000}
+      spouse: {age: 35, immigration_status: UNDOCUMENTED}
+    tax_units:
+      return: {members: [head, spouse]}
+    marital_units:
+      couple: {members: [head, spouse]}
+    households:
+      home: {<<: *house, members: [head, spouse]}
+  output:
+    co_omnisalud_income_eligible: [true, true]
+    co_omnisalud: 15_326.4000
+
+- name: Unrelated returns use their own limits in one calculation
+  period: 2027
+  # $60,000 fails. $32,459.99 < $32,460 and $20,000 < $23,940 each give 12 x $653.24.
+  input:
+    people:
+      sister: *sister
+      brother: *brother
+      low: *below
+      dependent: *brother
+      single: &single {age: 40, immigration_status: UNDOCUMENTED, employment_income: 20_000}
+    tax_units:
+      high: {members: [sister, brother]}
+      low_return: {members: [low, dependent]}
+      alone: {members: [single]}
+    marital_units: &units
+      a: {members: [sister]}
+      b: {members: [brother]}
+      c: {members: [low]}
+      d: {members: [dependent]}
+      e: {members: [single]}
+    households:
+      high: *house
+      low_home: &low_home {<<: *house, members: [low, dependent]}
+      alone: &alone {<<: *house, members: [single]}
+  output:
+    co_omnisalud_income_eligible: [false, false, true, true, true]
+    co_omnisalud: [0.0000, 7_838.8800, 7_838.8800]
+
+- name: Reversing the returns preserves each subsidy
+  period: 2027
+  # $20,000 and $32,459.99 still give 12 x $653.24 each. $60,000 still fails.
+  input:
+    people:
+      single: *single
+      low: *below
+      dependent: *brother
+      sister: *sister
+      brother: *brother
+    tax_units:
+      alone: {members: [single]}
+      low_return: {members: [low, dependent]}
+      high: {members: [sister, brother]}
+    marital_units: *units
+    households:
+      alone: *alone
+      low_home: *low_home
+      high: *house
+  output:
+    co_omnisalud_income_eligible: [true, true, true, false, false]
+    co_omnisalud: [7_838.8800, 7_838.8800, 0.0000]
