@@ -1,0 +1,14 @@
+description: Michigan identifies the parents and substitute parents who must show a valid need reason separately for each child requesting Child Development and Care.
+values:
+  0000-01-01: false
+  2024-10-01: true
+
+metadata:
+  unit: bool
+  period: month
+  label: Michigan CDC need reasons by child
+  reference:
+    - title: BEM 703, CDC Program Requirements (BPB 2024-029)
+      href: https://web.archive.org/web/20250330191934id_/https://mdhhs-pres-prod.michigan.gov/olmweb/EX/BP/Public/BEM/703.pdf#page=4
+    - title: "BEM 703, CDC Program Requirements (BPB 2026-010) #page 4-5"
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/703.pdf#page=4
