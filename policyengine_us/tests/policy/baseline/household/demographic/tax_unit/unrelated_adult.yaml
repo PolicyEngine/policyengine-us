@@ -1,0 +1,303 @@
+# IRC 152(d)(2)(H) allows an unrelated household member as a dependent.
+# IRC 6013(a) limits joint filing to spouses.
+- name: A - Only the filer's wages count for CalEITC
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: &ca_filer {age: 48, employment_income_before_lsr: 3200, own_children_in_household: 0}
+      adult:
+        age: 32
+        disability_benefits: 1246
+        disability_benefits_before_minimum_retirement_age: 1246
+        is_related_to_head_or_spouse: false
+    tax_units: &one_return
+      unit: {members: [filer, adult]}
+    marital_units: &separate
+      first: {members: [filer]}
+      second: {members: [adult]}
+    households: &ca
+      home: {members: [filer, adult], state_name: CA}
+  output: &ca_single
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    filing_status: SINGLE
+    ca_eitc: 208.08  # 3200 * 7.65% * 85%
+
+# Texas, 2025. Single tax = 1192.50 + (40000 - 15750 - 11925) * 12%
+# = 2671.50. The other dependent credit reduces it by 500 to 2171.50.
+# Joint tax with one earner = (40000 - 31500) * 10% = 850.
+- name: B - Separate marital units
+  period: 2025
+  input:
+    people: &tx_people
+      filer: &tx_filer {age: 48, employment_income: 40000}
+      adult: &unrelated {age: 32, is_related_to_head_or_spouse: false}
+    tax_units: *one_return
+    marital_units: *separate
+    households: &tx
+      home: {members: [filer, adult], state_name: TX}
+  output: &tx_single
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    filing_status: SINGLE
+    income_tax: 2171.50
+
+- name: B - Missing marital units
+  period: 2025
+  input:
+    people: *tx_people
+    tax_units: *one_return
+    households: *tx
+  output: *tx_single
+
+- name: C - An older unrelated adult cannot displace the filer
+  period: 2025
+  input:
+    people:
+      filer: {age: 35, employment_income: 40000}
+      adult: {age: 60, is_related_to_head_or_spouse: false}
+    tax_units: *one_return
+    marital_units: *separate
+    households: *tx
+  output: *tx_single
+
+- name: D - An unrelated adult between the spouses in age
+  period: 2025
+  input:
+    people:
+      filer: *tx_filer
+      adult: {age: 45, is_related_to_head_or_spouse: false}
+      spouse: {age: 40, employment_income: 30000}
+    tax_units:
+      unit: {members: [filer, adult, spouse]}
+    households:
+      home: {members: [filer, adult, spouse], state_name: TX}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, false, true]
+    is_tax_unit_dependent: [false, true, false]
+    filing_status: JOINT
+    income_tax: 3643  # 2385 + (70000 - 31500 - 23850) * 12% - 500
+
+- name: E - One return omits the second earner's own tax
+  period: 2025
+  input:
+    people: &earners
+      filer: *tx_filer
+      adult: {age: 32, employment_income: 50000, is_related_to_head_or_spouse: false}
+    tax_units: *one_return
+    marital_units: *separate
+    households: *tx
+  output:
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, true]
+    filing_status: SINGLE
+    income_tax: 2671.50  # No $500 credit under IRC 152(d)(1)(B).
+
+- name: E - Separate returns include both earners' taxes
+  period: 2025
+  input:
+    people: *earners
+    tax_units: *separate
+    marital_units: *separate
+    households: *tx
+  output:
+    is_tax_unit_head: [true, true]
+    is_tax_unit_spouse: [false, false]
+    is_tax_unit_dependent: [false, false]
+    filing_status: [SINGLE, SINGLE]
+    income_tax: [2671.50, 3871.50]  # Second = 1192.50 + (50000 - 15750 - 11925) * 12%
+
+- name: A - No relationship input
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: *ca_filer
+      adult: {age: 32, disability_benefits: 1246, disability_benefits_before_minimum_retirement_age: 1246}
+    tax_units: *one_return
+    marital_units: *separate
+    households: *ca
+  output: &ca_joint
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, true]
+    is_tax_unit_dependent: [false, false]
+    filing_status: JOINT
+    ca_eitc: 289.10  # (3200 + 1246) * 7.65% * 85%
+
+- name: A - Both marked related
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: {<<: *ca_filer, is_related_to_head_or_spouse: true}
+      adult: {age: 32, disability_benefits: 1246, disability_benefits_before_minimum_retirement_age: 1246, is_related_to_head_or_spouse: true}
+    tax_units: *one_return
+    marital_units: *separate
+    households: *ca
+  output: *ca_joint
+
+- name: A - Supplied roles
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      filer: {<<: *ca_filer, tax_unit_role_input: HEAD}
+      adult:
+        age: 32
+        disability_benefits: 1246
+        disability_benefits_before_minimum_retirement_age: 1246
+        is_related_to_head_or_spouse: false
+        tax_unit_role_input: DEPENDENT
+    tax_units: *one_return
+    marital_units: *separate
+    households: *ca
+  output: *ca_single
+
+- name: B - No relationship input
+  period: 2025
+  input:
+    people:
+      filer: *tx_filer
+      adult: {age: 32}
+    tax_units: *one_return
+    marital_units: *separate
+    households: *tx
+  output: &tx_joint
+    is_tax_unit_head: [true, false]
+    is_tax_unit_spouse: [false, true]
+    is_tax_unit_dependent: [false, false]
+    filing_status: JOINT
+    income_tax: 850
+
+- name: B - Both marked related
+  period: 2025
+  input:
+    people:
+      filer: {<<: *tx_filer, is_related_to_head_or_spouse: true}
+      adult: {age: 32, is_related_to_head_or_spouse: true}
+    tax_units: *one_return
+    marital_units: *separate
+    households: *tx
+  output: *tx_joint
+
+- name: B - Explicit dependent
+  period: 2025
+  input:
+    people:
+      filer: *tx_filer
+      adult: {<<: *unrelated, is_tax_unit_dependent: true}
+    tax_units: *one_return
+    marital_units: *separate
+    households: *tx
+  output: *tx_single
+
+- name: B - A shared marital unit identifies the couple despite a false entry
+  period: 2025
+  input:
+    people: *tx_people
+    tax_units: *one_return
+    marital_units: *one_return
+    households: *tx
+  output: *tx_joint
+
+- name: B - Explicit joint return without marital units
+  period: 2025
+  input:
+    people: *tx_people
+    tax_units:
+      unit: {members: [filer, adult], filing_status: JOINT}
+    households: *tx
+  output: *tx_joint
+
+- name: B - Both marked unrelated
+  period: 2025
+  input:
+    people:
+      filer: {<<: *tx_filer, is_related_to_head_or_spouse: false}
+      adult: *unrelated
+    tax_units: *one_return
+    marital_units: *separate
+    households: *tx
+  output: *tx_joint
+
+- name: A foster child marked unrelated does not change the couple
+  period: 2025
+  input:
+    people:
+      filer: {age: 40, employment_income: 40000}
+      spouse: {age: 38}
+      foster_child: {age: 8, is_related_to_head_or_spouse: false}
+    tax_units:
+      unit: {members: [filer, spouse, foster_child]}
+    households:
+      home: {members: [filer, spouse, foster_child], state_name: TX}
+  output:
+    is_tax_unit_head: [true, false, false]
+    is_tax_unit_spouse: [false, true, false]
+    is_tax_unit_dependent: [false, false, true]
+    filing_status: JOINT
+    income_tax: 350  # False rules out qualifying child credits, leaving 850 - 500.
+
+- name: A grown child without a relationship input still appears as spouse
+  period: 2025
+  input:
+    people:
+      filer: {age: 55, employment_income: 40000}
+      adult: {age: 30}
+    tax_units: *one_return
+    marital_units: *separate
+    households: *tx
+  output: *tx_joint
+
+- name: B first - The unrelated entry applies only to its own return
+  period: 2025
+  input:
+    people:
+      filer: *tx_filer
+      adult: *unrelated
+      other: *tx_filer
+      partner: {age: 32}
+    tax_units:
+      single: {members: [filer, adult]}
+      joint: {members: [other, partner]}
+    marital_units: &four
+      first: {members: [filer]}
+      second: {members: [adult]}
+      third: {members: [other]}
+      fourth: {members: [partner]}
+    households:
+      home: {members: [filer, adult], state_name: TX}
+      other_home: {members: [other, partner], state_name: TX}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, false, false, true]
+    is_tax_unit_dependent: [false, true, false, false]
+    filing_status: [SINGLE, JOINT]
+    income_tax: [2171.50, 850]
+
+- name: B last - The unrelated entry applies only to its own return
+  period: 2025
+  input:
+    people:
+      other: *tx_filer
+      partner: {age: 32}
+      filer: *tx_filer
+      adult: *unrelated
+    tax_units:
+      joint: {members: [other, partner]}
+      single: {members: [filer, adult]}
+    marital_units: *four
+    households:
+      other_home: {members: [other, partner], state_name: TX}
+      home: {members: [filer, adult], state_name: TX}
+  output:
+    is_tax_unit_head: [true, false, true, false]
+    is_tax_unit_spouse: [false, true, false, false]
+    is_tax_unit_dependent: [false, false, false, true]
+    filing_status: [JOINT, SINGLE]
+    income_tax: [850, 2171.50]
