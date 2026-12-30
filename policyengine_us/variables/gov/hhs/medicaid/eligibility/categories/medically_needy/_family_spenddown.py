@@ -1,6 +1,9 @@
 """Family budgets under 42 CFR 435.831 and state elections."""
 
 import numpy as np
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._michigan_family import (
+    protected_income,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy.va_medicaid_medically_needy_youth_status import (
     va_youth_budget,
 )
@@ -127,13 +130,10 @@ def standard(person, period, parameters, code, p, size):
     if code == "CA":
         adults = person.tax_unit("head_spouse_count", year)
         return np.where((size == 2) & (adults == 2), p.standard[2], amount)
-    if code in ("MI", "VA"):
-        field = (
-            "mi_medicaid_ltss_shelter_area"
-            if code == "MI"
-            else "va_medicaid_ltss_locality_group"
-        )
-        region = person(field, period)
+    if code == "MI":
+        return protected_income(person, period, parameters, p, size, listed)
+    if code == "VA":
+        region = person("va_medicaid_ltss_locality_group", period)
         for i, key in enumerate(region.possible_values, 1):
             if i > 1:
                 amount = np.where(

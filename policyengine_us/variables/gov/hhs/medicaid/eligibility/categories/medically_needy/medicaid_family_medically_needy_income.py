@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._michigan_family import (
+    fiscal_total,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
     schedules,
     listed,
@@ -88,6 +91,10 @@ class medicaid_family_medically_needy_income(Variable):
             )
         )
         exclude_child = ((state == "NE") & child) | (student & exempt_student)
+        if (state == "PA").any():
+            # Supplement 8a § A(2)(B) and MA Handbook 361.21.
+            actual = person("pa_medicaid_family_medically_needy_work_expenses", period)
+            work = where(state == "PA", max_(work, actual), work)
         wages = where(exclude_child, 0, max_(earned - work, 0) * (1 - rate))
         values = family_total(person, period, parameters, wages + other)
         if (state == "MT").any():
@@ -122,6 +129,23 @@ class medicaid_family_medically_needy_income(Variable):
                 values = where(special & (size == n), net, values)
         received = family_total(person, period, parameters, support)
         values = values - min_(received, support_limit)
+        if np.isin(state, ["MI", "MN"]).any():
+            # Legally mandated child support paid outside the household.
+            # Report the current order in Michigan, which excludes arrears.
+            paid = max_(person("child_support_expense", period), 0)
+            if (state == "MN").any():
+                # Minnesota EPM 2.2.3.6 includes support paid by a deemed parent.
+                support_paid = family_total(person, period, parameters, paid)
+                values = where(state == "MN", values - support_paid, values)
+            if (state == "MI").any():
+                # BEM 536 steps 5–9 deduct each recipient's allowance and
+                # each payer's current support before prorating the income.
+                net = max_(wages + other - min_(support, support_limit) - paid, 0)
+                values = where(
+                    state == "MI",
+                    fiscal_total(person, period, parameters, net, income=True),
+                    values,
+                )
         if (state == "HI").any():
             values = where(
                 state == "HI",

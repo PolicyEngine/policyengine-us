@@ -28945,6 +28945,34 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11780
   state: ruled
   note: Approved State Plan (42 C.F.R. section 435.814; PA State Plan Supplement 1 to Attachment 2.6-A Page 3, TN No. 90-01) governs over un-updated 1988 state regulation Appendix F. The parameter uses $425/month ($2,550 six-month MNIL).
+- id: us-pa:medicaid-tanf-related-mno-work-deduction
+  program: medicaid
+  years:
+    from: 2026
+    type: calendar
+  question: What monthly work and personal expense allowance does Pennsylvania apply to each worker in a TANF-related medically needy only budget?
+  sources:
+  - kind: statute
+    citation: Social Security Act section 1902(r)(2)
+    url: https://www.law.cornell.edu/uscode/text/42/1396a#r_2
+  - kind: plan
+    citation: Pennsylvania Medicaid State Plan, Supplement 8a to Attachment 2.6-A, A(2)(B)
+    url: https://www.pa.gov/content/dam/copapwp-pagov/en/dhs/documents/docs/publications/documents/2023-medicaid-state-plan/0011-attachment-2-6.pdf#page=71
+  - kind: manual
+    citation: Pennsylvania Medical Assistance Eligibility Handbook 361.21 and 361.211
+  - kind: regulation
+    citation: 55 Pa. Code section 181.312(4)
+    url: https://www.law.cornell.edu/regulations/pennsylvania/55-Pa-Code-SS-181-312
+  readings:
+    statute: Section 1902(r)(2) permits less restrictive methodologies. Pennsylvania's approved plan and current handbook allow $120 or higher verified expenses per earner.
+    other: 55 Pa. Code section 181.312(4) lists $90.
+  example: With $3,000 in monthly earnings and no higher verified expenses, countable earnings are $2,880 under the plan and $2,910 under the regulation.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/medically_needy/family/PA.yaml
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medically_needy/medicaid_family_medically_needy_income.py
+  state: open
 - id: us-pa:medicaid-ltss-projected-cost-of-care-rate
   program: medicaid-ltss
   years:

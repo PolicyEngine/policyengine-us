@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._michigan_family import (
+    fiscal_total,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.medically_needy._family_spenddown import (
     family_total,
 )
@@ -19,4 +22,8 @@ class medicaid_family_medically_needy_resources(Variable):
 
     def formula(person, period, parameters):
         values = max_(person("ssi_countable_resources", period.this_year), 0)
-        return family_total(person, period, parameters, values)
+        total = family_total(person, period, parameters, values)
+        mi = person.household("state_code_str", period.this_year) == "MI"
+        if mi.any():
+            total = where(mi, fiscal_total(person, period, parameters, values), total)
+        return total

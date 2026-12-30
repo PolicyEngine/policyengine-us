@@ -93,6 +93,24 @@ def spenddown_budgets(person, period, parameters):
             )
             net[i] = np.where(omit, 0, net[i])
             bills[i] = np.where(omit, 0, bills[i])
+    wa = state == "WA"
+    if wa.any():
+        # WAC 182-519-0110(3)–(6). The requested months form their
+        # own budget. No projection to a full three- or six-month term.
+        window = parameters(
+            period
+        ).gov.hhs.medicaid.eligibility.categories.medically_needy.family.WA.retroactive_months
+        retro = np.stack(
+            [
+                wa
+                & (n < first)
+                & (n >= first - window)
+                & person("medicaid_family_medically_needy_retroactive", month)
+                for n, month in enumerate(months, 1)
+            ]
+        )
+        retro_due = np.maximum(np.round(np.where(retro, net, 0).sum(axis=0), 2), 0)
+        retro_paid = np.zeros(person.count)
     due = np.zeros(person.count)
     paid = np.zeros(person.count)
     pay_in = np.isin(state, ["KS", "MT", "UT", "WA"]) | ((state == "MN") & ~elect)
@@ -126,7 +144,17 @@ def spenddown_budgets(person, period, parameters):
             due = np.maximum(due - credit, 0)
             cash = np.maximum(cash - credit, 0)
         paid = np.where(start, 0, paid) + current + np.where(pay_in, cash, 0)
-        yield active & (i + 1 >= first), due, np.round(paid, 2)
+        regular = active & (i + 1 >= first)
+        if wa.any() and retro[i].any():
+            retro_paid += np.where(retro[i], current + cash, 0)
+            yield (
+                regular | retro[i],
+                np.where(retro[i], retro_due, due),
+                np.round(np.where(retro[i], retro_paid, paid), 2),
+                start,
+            )
+        else:
+            yield regular, due, np.round(paid, 2), start
 
 
 def family_coverage(person, period, parameters, through_month=None):
@@ -135,6 +163,8 @@ def family_coverage(person, period, parameters, through_month=None):
     pregnancy = person("is_pregnant", period)
     annual_parent = person("is_medically_needy_caretaker_for_medicaid", period)
     ar = state == "AR"
+    wi = state == "WI"
+    wi_met = np.zeros(person.count, dtype=bool)
     va = state == "VA"
     if va.any():
         va_policy = parameters(
@@ -173,13 +203,18 @@ def family_coverage(person, period, parameters, through_month=None):
         direct = np.zeros(person.count, dtype=bool)
         budget = next(budgets, None)
         if budget is not None:
-            active, due, paid = budget
+            active, due, paid, start = budget
             qualifies = (
                 category
                 & active
                 & (paid >= due)
                 & person("medicaid_family_medically_needy_financially_eligible", month)
             )
+            if wi.any():
+                # BadgerCare Plus 17.3.1 protects an admitted child to
+                # the end of the deductible period. Retest on renewal.
+                wi_met = wi & child & active & (qualifies | (wi_met & ~start))
+                qualifies = qualifies | wi_met
             direct = qualifies & (due == 0)
         if fl.any():
             qualifies = qualifies | (

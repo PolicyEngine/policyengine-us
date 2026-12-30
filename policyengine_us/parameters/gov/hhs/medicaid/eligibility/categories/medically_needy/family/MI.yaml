@@ -14,6 +14,14 @@ metadata:
     href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/536.pdf#page=1
   - title: Michigan Group 2 Medicaid, RFT 240 and Bridges Eligibility Manual
     href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/545.pdf#page=1
+  - title: Michigan Compiled Laws 400.106(1)(b)(iii), protected income minimum
+    href: https://legislature.mi.gov/Laws/MCL?objectName=mcl-400-106
+  - title: Michigan Group 2 fiscal groups and pregnancy, BEM 211 pages 4–5 and 8–9
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/211.pdf#page=4
+  - title: Michigan county shelter areas, RFT 200
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/200.pdf#page=1
+  - title: Michigan Family Independence Program payment standards, RFT 210
+    href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFT/210.pdf#page=1
 months:
   description: Michigan uses this number of months for a standard family spenddown budget.
   metadata:
@@ -148,3 +156,37 @@ area_6:
     - 974
     - 1050
     - 1126
+
+fiscal_child_age:
+  description: Michigan treats unmarried individuals below this age as children when forming Group 2 fiscal groups.
+  metadata:
+    unit: year
+    label: Michigan Group 2 fiscal child age limit
+    reference:
+      - title: Michigan Bridges Eligibility Manual 211, definitions and Group 2 fiscal groups, pages 4 and 8–9
+        href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/211.pdf#page=4
+  values:
+    2026-01-01: 18
+
+own_shares:
+  description: Michigan allocates this many shares to the individual when prorating Group 2 income among dependents.
+  metadata:
+    unit: /1
+    label: Michigan Group 2 income shares for an individual
+    reference:
+      - title: Michigan Bridges Eligibility Manual 536, steps 11 through 13 and fiscal group income, pages 4–7
+        href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/536.pdf#page=4
+  values:
+    2026-01-01: 2.9
+
+support_exclusion:
+  description: Michigan excludes up to this amount from the monthly child support received by each Group 2 fiscal group member.
+  metadata:
+    unit: currency-USD
+    period: month
+    label: Michigan Group 2 child support disregard
+    reference:
+      - title: Michigan Bridges Eligibility Manual 536, step 6, page 3
+        href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/BP/Public/BEM/536.pdf#page=3
+  values:
+    2026-01-01: 50

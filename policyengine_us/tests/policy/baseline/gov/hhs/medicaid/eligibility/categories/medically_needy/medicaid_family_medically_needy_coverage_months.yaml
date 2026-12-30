@@ -645,3 +645,58 @@
   output:
     is_in_medicaid_medically_needy_category: false
     medicaid_family_medically_needy_coverage_months: 0
+
+- name: WA one month retroactive base period with a separate July application
+  period: 2026
+  input:
+    state_code: WA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_retroactive:
+      2026-06: true
+    medicaid_family_medically_needy_income: 24000
+    medicaid_family_medically_needy_expenses:
+      2026-06: 1006
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: WA excludes retroactive claims more than three months before application and starts a new regular
+    budget
+  period: 2026
+  input:
+    state_code: WA
+    age: 10
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_retroactive:
+      2026-03: true
+      2026-05: true
+      2026-06: true
+    medicaid_family_medically_needy_income: 24000
+    medicaid_family_medically_needy_expenses:
+      2026-03: 20000
+      2026-05: 1006
+      2026-06: 2000
+      2026-07: 3017
+  output:
+    medicaid_family_medically_needy_coverage_months: 1
+
+- name: WI deductible met in July with lower group income in the last covered month
+  period: 2026
+  input:
+    state_code: WI
+    age: 10
+    medicaid_family_medically_needy_budget_size: 2
+    medicaid_family_medically_needy_budget_start_month: 7
+    medicaid_family_medically_needy_income:
+      2026-07: 6000
+      2026-08: 6000
+      2026-09: 6000
+      2026-10: 6000
+      2026-11: 6000
+      2026-12: 0
+    medicaid_family_medically_needy_expenses:
+      2026-07: 16475
+  output:
+    medicaid_family_medically_needy_coverage_months: 6
+    medicaid_family_medically_needy_financially_eligible:
+      2026-12: false
