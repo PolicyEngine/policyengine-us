@@ -233,21 +233,17 @@
     # $30 - $55 disregard = $0 adjusted; fixed C pays full $8.
     me_ssp_individual: 8
 
-- name: Case 15, SS-only code H (Medicaid facility) gets no state disregard.
+- name: Case 15, medical institution uses the individual disregard.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
-    people:
-      person1:
-        is_ssi_eligible: true
-        # Monthly uncapped SSI = -$20 excess.
-        uncapped_ssi: -20
-        ssi_lives_in_medical_treatment_facility: true
-        ssi_medicaid_pays_majority_of_care: true
-    households:
-      household:
-        members: [person1]
-        state_code: ME
+    state_code: ME
+    age: 70
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    social_security_retirement: {2025: 840}
   output:
-    # $20 excess > $10 supplement (no disregard for H) -> $0.
-    me_ssp_individual: 0
+    # $70 less $20 leaves $50. The $55 state disregard covers the excess.
+    ssi: 0
+    me_ssp_eligible: true
+    me_ssp_individual: 10

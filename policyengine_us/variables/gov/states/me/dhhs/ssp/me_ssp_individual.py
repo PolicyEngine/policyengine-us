@@ -31,7 +31,7 @@ class me_ssp_individual(Variable):
         federal_excess = max_(0, -person("uncapped_ssi", period))
         state_disregard = p.disregard.individual[category]
         adjusted_excess = max_(0, federal_excess - state_disregard)
-        within_limit = adjusted_excess <= table_amount
+        within_limit = adjusted_excess < table_amount
         return where(
             is_fixed,
             table_amount * within_limit,

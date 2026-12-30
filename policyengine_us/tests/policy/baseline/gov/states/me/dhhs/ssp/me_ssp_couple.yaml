@@ -306,3 +306,56 @@
   output:
     # $5 - $40 = $0 adjusted excess; fixed code I pays full $10 share.
     me_ssp_couple: [10, 10]
+
+- name: Maine couple facility rates reflect each individual benefit after July 2026.
+  period: 2026-08
+  absolute_error_margin: 0.01
+  input:
+    state_code: {2026: ME}
+    age: {2026: 70}
+    me_ssp_living_arrangement:
+      2026-07: ADULT_FOSTER_HOME
+      2026-08: ADULT_FOSTER_HOME
+      2026-09: FLAT_RATE_BOARDING_HOME
+      2026-10: ADULT_FAMILY_CARE_HOME
+      2026-11: COST_REIMBURSED_BOARDING_HOME
+      2026-12: RESIDENTIAL_CARE_FACILITY
+  output:
+    # Per-person share of the schedule for two eligible spouses.
+    me_ssp_couple:
+      2026-07: 136.5
+      2026-08: 49
+      2026-09: 217
+      2026-10: 234
+      2026-11: 234
+      2026-12: 10
+
+- name: Maine medical couple budget follows the change to Part 7 step IX.
+  period: 2021-06
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: {2021: 70}
+        me_ssp_living_arrangement: {2021-05: MEDICAID_FACILITY, 2021-06: MEDICAID_FACILITY}
+        uncapped_ssi: {2021-05: -20, 2021-06: -20}
+      second:
+        age: {2021: 72}
+        me_ssp_living_arrangement: {2021-05: MEDICAID_FACILITY, 2021-06: MEDICAID_FACILITY}
+        uncapped_ssi: {2021-05: -20, 2021-06: -20}
+    marital_units:
+      couple:
+        members: [first, second]
+    tax_units:
+      unit:
+        members: [first, second]
+    households:
+      household:
+        members: [first, second]
+        state_code: {2021: ME}
+  output:
+    # $40 combined excess is above the $20 facility allowance.
+    # The May 2021 edition allows an $80 couple disregard for code H.
+    me_ssp_couple:
+      2021-05: [0, 0]
+      2021-06: [10, 10]
