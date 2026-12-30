@@ -45,7 +45,10 @@ def other_adults(person, year, group):
     unit = person.spm_unit
     marital = person.marital_unit
     marital_id = marital.reference_entity.members_entity_id
-    couple = marital.nb_persons() == 2
+    # A guardian and youth can both be 18. Ages alone do not establish marriage.
+    couple = (marital.nb_persons() == 2) & ~marital(
+        "is_couple_inferred_from_ages", year
+    )
     adult = person("age", year) >= 18
     reports_spouse = (
         adult
