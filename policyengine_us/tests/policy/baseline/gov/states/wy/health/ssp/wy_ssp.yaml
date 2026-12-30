@@ -330,6 +330,8 @@
       {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
        2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
   output:
+    # The zeros contradict the $12 for the year. The months decide, as they do for
+    # a prize that the model carries over from the year before.
     wy_ssp: 240
 
 - name: January winnings and eleven reported zeros leave eleven months payable.

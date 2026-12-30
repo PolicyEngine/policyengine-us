@@ -287,3 +287,76 @@
   output:
     wy_ssp_countable_gambling_winnings: {2026-01: 0, 2026-02: 1}
     wy_ssp: {2026-01: 20, 2026-02: 0}
+
+# A month may be written without its leading zero or with its unit.
+- name: A prize entered for 2026-7 ends only July's supplement.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2026-7: 12}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $20 * 11 months = $220. July has $12 of other income and pays $0.
+    wy_ssp: {2026-01: 20, 2026-06: 20, 2026-07: 0, 2026-08: 20, 2026: 220}
+
+- name: A prize entered for month:2026-07 ends only July's supplement.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {"month:2026-07": 12}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $20 * 11 months = $220.
+    wy_ssp: 220
+
+- name: Eleven zeros without leading zeros leave a December prize.
+  period: 2026
+  input:
+    people:
+      winner:
+        age: 71
+        gambling_winnings: 9
+        wy_ssp_monthly_gambling_winnings:
+          {2026-1: 0, 2026-2: 0, 2026-3: 0, 2026-4: 0, 2026-5: 0, 2026-6: 0,
+           2026-7: 0, 2026-8: 0, 2026-9: 0, 2026-10: 0, 2026-11: 0}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $20 * 11 months = $220. December has $9 / 12 = $0.75 and pays $0.
+    wy_ssp: {2026-01: 20, 2026-09: 20, 2026-11: 20, 2026-12: 0, 2026: 220}
+
+- name: A prize entered for July of the year before does not date this year's.
+  period: 2026
+  input:
+    people:
+      winner: {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2025-7: 12}}
+    households:
+      home: {members: [winner], state_code: WY}
+  output:
+    # $12 / 12 = $1 of other income in each month of 2026.
+    wy_ssp: 0
+
+- name: A prize entered for 2026-7 stays in July beside a whole-year entry.
+  period: 2026
+  input: &july_and_yearly
+    people:
+      july: &july {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2026-7: 12}}
+      yearly: &yearly {age: 71, gambling_winnings: 12, wy_ssp_monthly_gambling_winnings: {2026: 12}}
+    households:
+      first: {members: [july], state_code: WY}
+      second: {members: [yearly], state_code: WY}
+  output:
+    # $20 * 11 months = $220, and $12 / 12 = $1 in every month of the second.
+    wy_ssp: [220, 0]
+
+- name: The whole-year entry first gives the same amounts.
+  period: 2026
+  input:
+    <<: *july_and_yearly
+    people:
+      yearly: *yearly
+      july: *july
+  output:
+    wy_ssp: [0, 220]
