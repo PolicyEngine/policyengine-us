@@ -1,0 +1,25 @@
+# Attendance in North Dakota CCAP (400-28-100-05). From January 2026 a child's own
+# bill establishes it. Before that, only reported days or hours do.
+# Each yearly entry names its year: under a December period, a bare entry would
+# cover the twelve months from December and leave the state for 2025 blank.
+
+- name: A child's own bill establishes attendance in January 2026 but not in December 2025.
+  period: 2026
+  input:
+    people:
+      parent:
+        age: {2025: 36, 2026: 36}
+      billed:
+        age: {2025: 8, 2026: 8}
+        pre_subsidy_childcare_expenses: {2025: 4_800, 2026: 4_800}
+      scheduled:
+        age: {2025: 8, 2026: 8}
+        childcare_hours_per_week: {2025: 40, 2026: 40}
+    households:
+      home:
+        members: [parent, billed, scheduled]
+        state_code: {2025: ND, 2026: ND}
+  output:
+    nd_ccap_child_in_care:
+      2025-12: [false, false, true]
+      2026-01: [false, true, true]
