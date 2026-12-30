@@ -25,7 +25,13 @@ class wa_capital_gains_tax(Variable):
             # gains are on the dependent's own return. Schedule D line 15
             # includes capital gain distributions from mutual funds, which the
             # Department of Revenue counts too.
-            ltcg = filer_schedule_d_lines(tax_unit, period).line_15
+            # RCW 82.87.020(1)(a) and (h) take exempt gains and losses out.
+            exempt = tax_unit_non_dep_add(
+                tax_unit,
+                period,
+                ["long_term_capital_gains_exempt_from_wa_capital_gains_tax"],
+            )
+            ltcg = filer_schedule_d_lines(tax_unit, period).line_15 - exempt
             # Deduct charitable contributions.
             charitable_contributions = add(
                 tax_unit, period, ["total_charitable_donations"]

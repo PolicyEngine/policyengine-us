@@ -35,7 +35,15 @@ class wa_millionaires_tax_base_income(Variable):
             charitable_contributions_above_exemption,
             p.deductions.charitable.cap,
         )
-        washington_capital_gains = max_(0, lines.line_15 - charitable_deduction)
+        # Section 302(3) excludes both gains and losses exempt under RCW 82.87.050.
+        exempt = tax_unit_non_dep_add(
+            tax_unit,
+            period,
+            ["long_term_capital_gains_exempt_from_wa_capital_gains_tax"],
+        )
+        washington_capital_gains = max_(
+            0, lines.line_15 - exempt - charitable_deduction
+        )
         owes_washington_capital_gains_tax = tax_unit("wa_capital_gains_tax", period) > 0
 
         # Section 302(1) deducts "any long-term capital gains that have been

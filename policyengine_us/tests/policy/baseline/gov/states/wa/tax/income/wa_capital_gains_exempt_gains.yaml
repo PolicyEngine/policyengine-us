@@ -1,0 +1,219 @@
+- name: All proceeds from a rental house gain are exempt
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 500_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 500_000
+  output:
+    # $500,000 - $500,000 leaves no taxable gain.
+    wa_capital_gains_tax: 0
+
+- name: Only part of the gain is exempt
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 700_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 300_000
+  output:
+    # ($700,000 - $300,000 - $278,000) x 7%.
+    wa_capital_gains_tax: 8_540
+
+- name: Fund distributions alone fall below the deduction
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 200_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 200_000
+    non_sch_d_capital_gains: 178_000
+  output:
+    # $378,000 - $200,000 = $178,000, below $278,000.
+    wa_capital_gains_tax: 0
+
+- name: Remaining gains exactly equal the standard deduction
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 578_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 300_000
+  output:
+    # $578,000 - $300,000 - $278,000 = $0.
+    wa_capital_gains_tax: 0
+
+- name: Remaining gains exceed the deduction by one hundred dollars
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 578_100
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 300_000
+  output:
+    # ($578,100 - $300,000 - $278,000) x 7%.
+    wa_capital_gains_tax: 7
+
+- name: A rental house loss cannot offset taxable gains
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 300_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: -100_000
+  output:
+    # ($300,000 + $100,000 - $278,000) x 7%.
+    wa_capital_gains_tax: 8_540
+
+- name: Removing exempt gains brings taxable gains below the upper bracket
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 1_600_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 400_000
+  output:
+    # ($1,600,000 - $400,000 - $278,000) x 7%.
+    wa_capital_gains_tax: 64_540
+
+- name: Charitable and standard deductions both apply to remaining gains
+  period: 2026
+  input:
+    state_code: WA
+    long_term_capital_gains: 700_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 300_000
+    charitable_cash_donations: 350_000
+  output:
+    # ($400,000 - ($350,000 - $290,000) - $290,000) x 7%.
+    wa_capital_gains_tax: 3_500
+
+- name: Exemption under the flat rate
+  period: 2024
+  input:
+    state_code: WA
+    long_term_capital_gains: 500_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 100_000
+  output:
+    # ($500,000 - $100,000 - $270,000) x 7%.
+    wa_capital_gains_tax: 9_100
+
+- name: Only the spouse has taxable gains on a joint return
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        is_tax_unit_head: true
+        long_term_capital_gains: 500_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 500_000
+      spouse:
+        age: 44
+        is_tax_unit_spouse: true
+        long_term_capital_gains: 300_000
+    household:
+      state_code: WA
+  output:
+    # ($800,000 - $500,000 - $278,000) x 7%.
+    wa_capital_gains_tax: 1_540
+
+- name: Washington base income includes only nonexempt gains when tax is due
+  period: 2028
+  input:
+    state_code: WA
+    employment_income: 1_200_000
+    long_term_capital_gains: 800_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 300_000
+  output:
+    # $2,000,000 - $800,000 + $500,000.
+    wa_millionaires_tax_base_income: 1_700_000
+
+- name: Washington base income excludes all gains when all are exempt
+  period: 2028
+  input:
+    state_code: WA
+    employment_income: 1_200_000
+    long_term_capital_gains: 800_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 800_000
+  output:
+    # $2,000,000 - $800,000 with no capital gains tax due.
+    wa_millionaires_tax_base_income: 1_200_000
+
+- name: No exempt gain entered
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 500_000
+  output:
+    # ($500,000 - $278,000) x 7%.
+    wa_capital_gains_tax: 15_540
+
+- name: Explicitly zero exempt gains
+  period: 2025
+  input:
+    state_code: WA
+    long_term_capital_gains: 500_000
+    long_term_capital_gains_exempt_from_wa_capital_gains_tax: 0
+  output:
+    # ($500,000 - $0 - $278,000) x 7%.
+    wa_capital_gains_tax: 15_540
+
+- name: A dependent's exempt gain leaves the parent unaffected
+  period: 2025
+  input:
+    people:
+      head:
+        age: 40
+        is_tax_unit_head: true
+        long_term_capital_gains: 500_000
+      child:
+        age: 10
+        long_term_capital_gains: 500_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 500_000
+    household:
+      state_code: WA
+  output:
+    # Only the parent's ($500,000 - $278,000) x 7%.
+    wa_capital_gains_tax: 15_540
+
+- name: Exemption entered only for the first return
+  period: 2025
+  input:
+    people:
+      a:
+        long_term_capital_gains: 500_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 500_000
+      b:
+        long_term_capital_gains: 500_000
+    tax_units:
+      first:
+        members: [a]
+      second:
+        members: [b]
+    households:
+      first:
+        members: [a]
+        state_code: WA
+      second:
+        members: [b]
+        state_code: WA
+  output:
+    # No taxable gain and ($500,000 - $278,000) x 7%.
+    wa_capital_gains_tax: [0, 15_540]
+
+- name: Exemption entered only for the second return
+  period: 2025
+  input:
+    people:
+      a:
+        long_term_capital_gains: 500_000
+      b:
+        long_term_capital_gains: 500_000
+        long_term_capital_gains_exempt_from_wa_capital_gains_tax: 500_000
+    tax_units:
+      first:
+        members: [a]
+      second:
+        members: [b]
+    households:
+      first:
+        members: [a]
+        state_code: WA
+      second:
+        members: [b]
+        state_code: WA
+  output:
+    # ($500,000 - $278,000) x 7% and no taxable gain.
+    wa_capital_gains_tax: [15_540, 0]
