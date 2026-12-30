@@ -1,0 +1,1 @@
+From 2024, school meal income limits that take effect in July apply only from July in every state when a family reports no approval in the prior year. A Florida parent and child with $38,600 in income in 2025 receive $476.10 instead of $952.20. Without that prior-year entry, nothing changes.
