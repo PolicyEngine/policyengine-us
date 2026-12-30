@@ -13,10 +13,8 @@ class nh_fanf_child_care_deduction(Variable):
     reference = "https://www.dhhs.nh.gov/famar_htm/index.htm#html/603_05_child_dependent_care_deduction_sr_12-04_07_12_fam_a.htm"
     defined_for = StateCode.NH
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve fractions through the strict income test and grant floor.
-        self.dtype = np.float64
+    # Preserve fractions through the strict income test and grant floor.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.nh.dhhs.fanf.income.child_care_deduction

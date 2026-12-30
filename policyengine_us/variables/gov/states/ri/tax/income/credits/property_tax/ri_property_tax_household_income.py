@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    unrelated_gross_income,
+)
 
 
 class ri_property_tax_household_income(Variable):
@@ -32,5 +35,7 @@ class ri_property_tax_household_income(Variable):
         person = tax_unit.members
         head = person("is_tax_unit_head", period)
         unit_income = person.tax_unit("ri_property_tax_income", period)
-        household_income = person.household.sum(unit_income * head)
+        household_income = person.household.sum(
+            unit_income * head + unrelated_gross_income(person, period, parameters)
+        )
         return tax_unit.sum(household_income * head)

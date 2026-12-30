@@ -1,11 +1,67 @@
 from policyengine_us.model_api import *
 
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     has_parent_ids,
     household_member_indices,
+    linked_child_count,
     possible_parent,
 )
+
+
+def _identified_caretakers(
+    person, year, links, age, filer, responsible, tax_unit_has_child
+):
+    """Resolve counts only when every remaining possible child is needed."""
+    index = np.arange(person.count)
+    counts = person("own_children_in_household", year)
+    remaining = counts - linked_child_count(person, year)
+    slots = (person("parent_1_id", year) == 0).astype(int) + (
+        person("parent_2_id", year) == 0
+    )
+    tax = person.tax_unit.reference_entity.members_entity_id
+    spm = person.spm_unit.reference_entity.members_entity_id
+    possible = np.zeros(person.count, dtype=int)
+    # Count siblings even if too old for care, including a claimed adult
+    # daughter who could account for her mother's entire count.
+    for child in household_member_indices(person):
+        possible += (
+            (child >= 0)
+            & (slots[child] > 0)
+            & (age - age[child] >= PARENT_AGE_GAP)
+            & ~(links[:, child] == index).any(axis=0)
+        )
+    decisive = (remaining > 0) & (remaining == possible)
+    inferred = np.zeros(person.count, dtype=int)
+    counted_parents = np.full_like(links, -1)
+    dependent = np.zeros(person.count, dtype=bool)
+    counted_dependent = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        other = (member >= 0) & (member != index)
+        same_return = tax[member] == tax
+        named = (links == member).any(axis=0)
+        designated = responsible[member] & (
+            same_return | ((spm[member] == spm) & ~tax_unit_has_child[member])
+        )
+        claimed = other & same_return & ~filer[member]
+        dependent |= claimed & (named | designated)
+        counted = (
+            other
+            & decisive[member]
+            & ~named
+            & (slots > 0)
+            & (age[member] - age >= PARENT_AGE_GAP)
+        )
+        # Hold at most two candidates. Discard both below if the counts
+        # would require more parents than there are open slots.
+        add_parent = counted & (inferred < 2)
+        counted_parents[inferred[add_parent], index[add_parent]] = member[add_parent]
+        inferred += counted
+        counted_dependent |= counted & claimed
+    consistent = (inferred <= slots) & (slots + (links >= 0).sum(axis=0) == 2)
+    counted_parents[:, ~consistent] = -1
+    return counted_parents, dependent | (consistent & counted_dependent)
 
 
 class nc_scca_child_caretaker_need_eligible(Variable):
@@ -77,6 +133,15 @@ class nc_scca_child_caretaker_need_eligible(Variable):
         # parent: grown when the child was born, or entered with an own child.
         unnamed = ~has_parent_ids(person, year) & ~person.household.any(responsible)
         age = person("age", year)
+        # First full service month after the June 30, 2025 Chapter 5 revision.
+        revised = period.start >= (2025, 7, 1)
+        if revised:
+            counted_parents, dependent = _identified_caretakers(
+                person, year, links, age, filer, responsible, tax_unit_has_child
+            )
+            marital = person.marital_unit.reference_entity.members_entity_id
+            parents = np.vstack((links, counted_parents))
+            unnamed &= ~(counted_parents >= 0).any(axis=0)
         claimed_adult_has_need = np.zeros(person.count, dtype=bool)
         # A child whom nobody at home claims may be with any adult there. A couple
         # needs a reason each, as for a child they claim.
@@ -100,6 +165,13 @@ class nc_scca_child_caretaker_need_eligible(Variable):
                 same_tax_unit
                 | ((spm_id[member] == spm_id) & ~tax_unit_has_child[member])
             )
+            if revised:
+                # Include each identified parent and their spouse. Claiming
+                # a dependent caretaker alone does not make a filer a parent.
+                parent_or_spouse = (
+                    (parents >= 0) & (marital[parents] == marital[member])
+                ).any(axis=0)
+                claiming = (claiming & ~dependent) | parent_or_spouse
             caretaker = co_resident & (claiming | custodian) & ~incarcerated[member]
             has_caretaker |= caretaker
             lacks_need |= caretaker & ~has_need[member]

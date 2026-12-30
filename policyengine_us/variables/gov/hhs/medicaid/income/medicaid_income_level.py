@@ -219,7 +219,7 @@ def medicaid_income_eligible(
     near_limit = np.abs(dollars - annual_limit) <= 0.02
     needs_sum = near_limit if supplied is None else ~supplied
     if needs_sum.any():
-        calculated = calculated_medicaid_household_income(person, period)
+        calculated = calculated_medicaid_household_income(person, period, parameters)
         dollars = where(needs_sum, np.round(calculated, 2), dollars)
 
     # The last eligible cent and the next can share a stored ratio. Compare

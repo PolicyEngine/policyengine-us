@@ -85,3 +85,224 @@
         state_code: CA
   output:
     ca_federal_cdcc: 1_500
+
+# FTB 3506 Section E and R&TC 17052.6. Federal credit is $6,000 x 20%.
+# Eligible returns match $1,200 at 34% ($408) or 43% ($516).
+
+- name: Cohabiting California separate filer at $99,000
+  period: 2025
+  input:
+    people:
+      together:
+        age: 40
+        employment_income: 99_000
+      together4:
+        age: 4
+      together8:
+        age: 8
+    tax_units:
+      together_unit:
+        members: [together, together4, together8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 99_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+    households:
+      together_house:
+        members: [together, together4, together8]
+        state_code: CA
+  output:
+    cdcc: 1_200
+    ca_federal_cdcc: 0
+    ca_cdcc: 0
+
+- name: Cohabiting California separate filer at $69,000
+  period: 2025
+  input:
+    people:
+      home:
+        age: 40
+        employment_income: 69_000
+      home4:
+        age: 4
+      home8:
+        age: 8
+    tax_units:
+      home_unit:
+        members: [home, home4, home8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 69_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+    households:
+      home_house:
+        members: [home, home4, home8]
+        state_code: CA
+  output:
+    cdcc: 1_200
+    ca_federal_cdcc: 0
+    ca_cdcc: 0
+
+- name: Separated California filer at $99,000
+  period: 2025
+  input:
+    people:
+      apart:
+        age: 40
+        employment_income: 99_000
+        is_separated: true
+      apart4:
+        age: 4
+      apart8:
+        age: 8
+    tax_units:
+      apart_unit:
+        members: [apart, apart4, apart8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 99_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+    households:
+      apart_house:
+        members: [apart, apart4, apart8]
+        state_code: CA
+  output:
+    cdcc: 1_200
+    ca_federal_cdcc: 1_200
+    ca_cdcc: 408
+
+- name: Single in both jurisdictions at $69,000
+  period: 2025
+  input:
+    people:
+      single:
+        age: 40
+        employment_income: 69_000
+      single4:
+        age: 4
+      single8:
+        age: 8
+    tax_units:
+      single_unit:
+        members: [single, single4, single8]
+        filing_status: SINGLE
+        adjusted_gross_income: 69_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+    households:
+      single_house:
+        members: [single, single4, single8]
+        state_code: CA
+  output:
+    cdcc: 1_200
+    ca_federal_cdcc: 1_200
+    ca_cdcc: 516
+
+- name: California separate entries and a supplied exception affect only their own returns
+  period: 2025
+  input:
+    people:
+      together:
+        age: 40
+        employment_income: 99_000
+      together4:
+        age: 4
+      together8:
+        age: 8
+      home:
+        age: 40
+        employment_income: 69_000
+      home4:
+        age: 4
+      home8:
+        age: 8
+      apart:
+        age: 40
+        employment_income: 99_000
+        is_separated: true
+      apart4:
+        age: 4
+      apart8:
+        age: 8
+      single:
+        age: 40
+        employment_income: 69_000
+      single4:
+        age: 4
+      single8:
+        age: 8
+      exception:
+        age: 40
+        employment_income: 69_000
+      exception4:
+        age: 4
+      exception8:
+        age: 8
+    tax_units:
+      together_unit:
+        members: [together, together4, together8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 99_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+      home_unit:
+        members: [home, home4, home8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 69_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+      apart_unit:
+        members: [apart, apart4, apart8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        adjusted_gross_income: 99_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+      single_unit:
+        members: [single, single4, single8]
+        filing_status: SINGLE
+        adjusted_gross_income: 69_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+      exception_unit:
+        members: [exception, exception4, exception8]
+        filing_status: SINGLE
+        ca_separate_return: PARTNER_TAKES_STANDARD
+        cdcc_treated_as_unmarried: true
+        adjusted_gross_income: 69_000
+        tax_unit_childcare_expenses: 6_000
+        income_tax_before_credits: 8_000
+        foreign_tax_credit: 0
+    households:
+      together_house:
+        members: [together, together4, together8]
+        state_code: CA
+      home_house:
+        members: [home, home4, home8]
+        state_code: CA
+      apart_house:
+        members: [apart, apart4, apart8]
+        state_code: CA
+      single_house:
+        members: [single, single4, single8]
+        state_code: CA
+      exception_house:
+        members: [exception, exception4, exception8]
+        state_code: CA
+  output:
+    cdcc: [1_200, 1_200, 1_200, 1_200, 1_200]
+    ca_federal_cdcc: [0, 0, 1_200, 1_200, 1_200]
+    ca_cdcc: [0, 0, 408, 516, 516]
