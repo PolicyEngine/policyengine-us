@@ -10002,12 +10002,12 @@ candidates:
     other: 23 Ill. Adm. Code 2060.235 says that a family is income eligible at or below the listed amounts. The list gives $9,077 for four and calls it 85% of SMI.
   example: An enrolled family of four with two wages of $99,923.84 and $9,000.16 has $108,924 a year, or $9,077 a month, in July 2026. It passes the income test under the Illinois list and is $5 a year, or 42 cents a month, above the exact federal ceiling. With $1,800 a month of infant care in Cook County, the list gives it $820 a month, or $4,920 in 2026, and the exact ceiling gives it nothing.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11598
-  state: unreviewed
+  state: ruled
 - id: us-ky:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -23680,6 +23680,7 @@ candidates:
     - policyengine_us/parameters/gov/states/or/delc/erdc/hours/payable_limit_rate.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11496
+    - https://github.com/PolicyEngine/policyengine-us/pull/13771
   state: unreviewed
   note: 'The rule applies the payable-hours limit to authorized hours. The travel allowance under OAR 414-175-0023(5)(c) is part of the upstream calculation of authorized hours. The 125 percent comes on top of it: the rule takes 125 percent of the authorized hours. Order DELC 11-2025 (page 7) has this text from January 2026, and the version in force from January 2024 has the same words. The DELC provider guide with the 2024 rates gives the 100 percent instruction.'
 - id: us-or:federal-tax-subtraction-niit
