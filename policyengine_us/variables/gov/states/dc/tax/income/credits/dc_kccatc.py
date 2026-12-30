@@ -1,7 +1,30 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.dc.dhs.ccsp.eligibility.qualified_activity_or_need.dc_ccsp_caregiver import (
+    child_rule,
+)
 from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare_expenses import (
     covered_children_charges,
 )
+
+
+def children_with_dc_subsidy(person, period):
+    """Children for whom D.C. pays a child care subsidy in some month of the year.
+
+    An entered yearly subsidy of zero means that the family has none. Without
+    days of care the entries don't show whose care a subsidy pays for.
+    """
+    spm_unit = person.spm_unit
+    paid = np.zeros(person.count, dtype=bool)
+    assisted = spm_unit("child_care_subsidies", period) > 0
+    if not assisted.any():
+        return paid
+    for month in period.get_subperiods(MONTH):
+        payable = child_rule(person, month, "dc_ccsp_eligible", "dc_ccsp_payable_child")
+        rate = person("dc_ccsp_maximum_subsidy_amount", month)
+        # In cents: a fee that uses up the bill leaves no subsidy.
+        amount = np.round(spm_unit("dc_ccsp", month), 2)
+        paid = paid | (payable & (rate > 0) & (amount > 0))
+    return assisted & paid
 
 
 class dc_kccatc(Variable):
@@ -16,6 +39,8 @@ class dc_kccatc(Variable):
         # D.C. Code 47-1806.15(a)(3), (d)(1): the child must be claimed as a
         # dependent on the taxpayer's federal and District returns.
         "https://code.dccouncil.gov/us/dc/council/code/sections/47-1806.15",
+        # Apply § 47-1806.15(d)(3) child by child as in Schedule ELC, line 1a.
+        "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf#page=71",
         # IRC 152(b)(1).
         "https://www.govinfo.gov/content/pkg/USCODE-2024-title26/html/USCODE-2024-title26-subtitleA-chap1-subchapB-partV-sec152.htm",
     )
@@ -37,7 +62,11 @@ class dc_kccatc(Variable):
         )
         is_dependent = person("is_tax_unit_dependent", period) & ~filer_is_dependent
         age = person("age", period)
-        kccatc_age_eligible = is_dependent & (age <= p.kccatc.max_age)
+        kccatc_age_eligible = (
+            is_dependent
+            & (age <= p.kccatc.max_age)
+            & ~children_with_dc_subsidy(person, period)
+        )
         kccatc_eligible_count = tax_unit.sum(kccatc_age_eligible)
         # determine count of federal CDCC age eligible children
         cdcc = parameters(period).gov.irs.credits.cdcc.eligibility
