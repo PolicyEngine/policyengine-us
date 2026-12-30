@@ -25,6 +25,11 @@ class pa_ssp(Variable):
         "http://services.dpw.state.pa.us/oimpolicymanuals/ma/387_SSI/387_Appendix_A.htm",
         "http://services.dpw.state.pa.us/oimpolicymanuals/ltc/450_Income/450_2_Countable_Income.htm#450.243_SSI_Benefits",
     )
+    documentation = (
+        "In a Medicaid facility, months before 2025 use the $15 due to people "
+        "authorized by December 23, 2024. People authorized later are due $22.10 "
+        "for those months, but the model has no authorization date."
+    )
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.pa.dhs.ssp

@@ -38,10 +38,12 @@ PERSONAL_CARE:
   2015-01-01: 439.3
   2023-01-01: 639.3
 
-# Operations Memorandum 24-10-02 gives the ongoing payment. It also
-# applies the new amount to retroactive months authorized after December
-# 23, 2024. The model has no authorization date. Appendix A's 2026 note
-# still prints $15, but its $52.10 total includes the $22.10 supplement.
+# Operations Memorandum 24-10-02 raises the ongoing payment in January 2025.
+# For earlier months it pays $15 to people authorized by December 23, 2024,
+# and $22.10 to people authorized later. The model has no authorization date,
+# so it uses $15. Appendix A lists $15 for 2020-2024. The amount for 2015-2019
+# is inferred from it. Appendix A's 2026 note still prints $15, but its $52.10
+# total includes the $22.10 supplement.
 MEDICAID_INSTITUTION:
   2017-01-01: 15
   2025-01-01: 22.1
