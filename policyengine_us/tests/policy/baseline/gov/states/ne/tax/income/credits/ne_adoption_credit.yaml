@@ -15,7 +15,7 @@
   absolute_error_margin: 0.01
   input:
     state_code: NE
-    # $5,000 refundable plus $12,280 nonrefundable, claimed together.
+    # Refundable and nonrefundable federal parts claimed together.
     federal_adoption_credit: 17_280
   output:
     # 17,280 x 0.1 = 1,728
