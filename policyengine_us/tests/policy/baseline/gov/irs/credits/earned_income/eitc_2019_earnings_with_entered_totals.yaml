@@ -1,0 +1,224 @@
+- name: Entered head of household AGI already excludes the daughter's wages
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: &mother_family
+      mother: &mother {age: 55, person_id: 1, employment_income: {2019: 17000, 2021: 0}, unemployment_compensation: 24500}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, employment_income: 4000}
+      child: &child {age: 3, person_id: 3, parent_1_id: 2}
+      younger_sibling: {age: 5, person_id: 4, parent_1_id: 2}
+    tax_units:
+      family: {members: &four [mother, daughter, child, younger_sibling], adjusted_gross_income: 24500, filing_status: HEAD_OF_HOUSEHOLD}
+    households: &home
+      home: {members: *four, state_code: WA}
+  output:
+    # 5,980 - 21.06% x (24,500 - 19,520).
+    eitc: 4931.21
+
+- name: Computed AGI includes the daughter's wages once
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: *mother_family
+    tax_units:
+      family: {members: *four}
+    households: *home
+  output:
+    # 5,980 - 21.06% x (28,500 - 4,000 - 19,520).
+    eitc: 4931.21
+
+- name: Joint filer shares an absent parent with the other spouse's adult daughter
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      father: {age: 60, person_id: 1, employment_income: {2019: 26000, 2021: 8000}}
+      spouse: {age: 38, person_id: 2, parent_1_id: 99}
+      daughter: {age: 40, person_id: 5, parent_1_id: 1, parent_2_id: 99}
+      a: {age: 3, person_id: 3, parent_1_id: 1}
+      b: {age: 5, person_id: 4, parent_1_id: 1}
+    tax_units:
+      family: {members: &extended [father, spouse, a, b, daughter], filing_status: JOINT}
+    households:
+      home: {members: *extended, state_code: WA}
+  output:
+    # 5,980 - 21.06% x (26,000 - 25,470).
+    eitc: 5868.38
+
+- name: Entered AGI excludes a daughter's taxable pension
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {<<: *mother, unemployment_compensation: 34000}
+      daughter: {age: 25, person_id: 2, parent_1_id: 1, taxable_private_pension_income: 4000}
+      child: *child
+    tax_units:
+      family: {members: [mother, daughter, child], adjusted_gross_income: 34000}
+    households:
+      home: {members: [mother, daughter, child], state_code: WA}
+  output:
+    # 3,618 - 15.98% x (34,000 - 19,520).
+    eitc: 1304.10
+
+- name: Entered income below the single phase-out start
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: *mother_family
+      mother: {<<: *mother, unemployment_compensation: 18000}
+    tax_units:
+      family: {members: *four, adjusted_gross_income: 18000}
+    households: *home
+  output:
+    # 40% x 17,000 exceeds 5,980 and 18,000 is below 19,520.
+    eitc: 5980
+
+- name: Entered joint status keeps the joint threshold for three children
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: &couple
+      first: &first {age: 40, person_id: 1, parent_1_id: 99, employment_income: {2019: 26000, 2021: 8000}}
+      second: &second {age: 38, person_id: 2, parent_1_id: 99}
+      a: &a {age: 3, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      b: &b {age: 5, person_id: 4, parent_1_id: 1, parent_2_id: 2}
+      c: {age: 7, person_id: 5, parent_1_id: 1, parent_2_id: 2}
+    tax_units: &joint
+      family: {members: &five [first, second, a, b, c], filing_status: JOINT}
+    households: &joint_home
+      home: {members: *five, state_code: WA}
+  output:
+    # 6,728 - 21.06% x (26,000 - 25,470).
+    eitc: 6616.38
+
+- name: Entered joint status keeps both spouses' 2019 earnings
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: &split
+      <<: *couple
+      first: {<<: *first, employment_income: {2019: 21000, 2021: 8000}}
+      second: {<<: *second, employment_income: {2019: 5000, 2021: 0}}
+    tax_units: *joint
+    households: *joint_home
+  output:
+    # 6,728 - 21.06% x (21,000 + 5,000 - 25,470).
+    eitc: 6616.38
+
+- name: Entered joint status keeps the joint threshold for two children
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: &two {first: *first, second: *second, a: *a, b: *b}
+    tax_units:
+      family: {members: &pair [first, second, a, b], filing_status: JOINT}
+    households: &pair_home
+      home: {members: *pair, state_code: WA}
+  output:
+    # 5,980 - 21.06% x (26,000 - 25,470).
+    eitc: 5868.38
+
+- name: Without status the same links can describe unmarried siblings
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: *two
+    tax_units:
+      family: {members: *pair}
+    households: *pair_home
+  output:
+    # 5,980 - 21.06% x (26,000 - 19,520).
+    eitc: 4615.31
+
+- name: Entered AGI one cent below the modeled total
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: *mother_family
+    tax_units:
+      family: {members: *four, adjusted_gross_income: 28499.99}
+    households: *home
+  output:
+    # 5,980 - 21.06% x (28,499.99 - 19,520).
+    eitc: 4088.81
+
+- name: Entered AGI one cent above the modeled total
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: *mother_family
+    tax_units:
+      family: {members: *four, adjusted_gross_income: 28500.01}
+    households: *home
+  output:
+    # 5,980 - 21.06% x (28,500.01 - 19,520).
+    eitc: 4088.81
+
+- name: One family's entered AGI and joint status leave a sibling pair alone
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: *two
+      sister: {age: 40, person_id: 11, parent_1_id: 98, employment_income: {2019: 26000, 2021: 8000}}
+      brother: {age: 38, person_id: 12, parent_1_id: 98}
+      x: {age: 3, person_id: 13, parent_1_id: 11, parent_2_id: 12}
+      y: {age: 5, person_id: 14, parent_1_id: 11, parent_2_id: 12}
+    tax_units:
+      married: {members: *pair, filing_status: JOINT, adjusted_gross_income: 8000}
+      siblings: {members: &siblings [sister, brother, x, y]}
+    households:
+      one: {members: *pair, state_code: WA}
+      two: {members: *siblings, state_code: WA}
+  output:
+    # 5,980 - 21.06% x (26,000 minus 25,470 or 19,520 respectively).
+    eitc: [5868.38, 4615.31]
+
+- name: New York uses both spouses' elected earnings in 2021
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: *split
+    tax_units:
+      family: {members: *five, filing_status: JOINT, ny_dependent_care_addback: 100, ny_income_tax_before_credits: 0}
+    households:
+      home: {members: *five, state_code: NY}
+  output:
+    # NY retains 2021 indexing (Rev. Proc. 2020-45 section 3.07).
+    # 30% x (6,728 - 21.06% x (26,000 - 25,470)) minus zero household credit.
+    ny_eitc: 1984.91
+
+- name: Compare each mother's AGI with her own family's income
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people:
+      <<: *mother_family
+      other: {<<: *mother, person_id: 11, unemployment_compensation: 18000}
+      adult: {age: 25, person_id: 12, parent_1_id: 11, employment_income: 4000}
+      infant: {age: 3, person_id: 13, parent_1_id: 12}
+      preschooler: {age: 5, person_id: 14, parent_1_id: 12}
+    tax_units:
+      entered: {members: *four, adjusted_gross_income: 24500}
+      blank: {members: &other [other, adult, infant, preschooler]}
+    households:
+      one: {members: *four, state_code: WA}
+      two: {members: *other, state_code: WA}
+  output:
+    # 5,980 - 21.06% x (24,500 - 19,520). The other mother receives
+    # 5,980 whether AGI is 18,000 or Core fills the missing input with zero.
+    eitc: [4931.21, 5980]
+
+- name: An entered total matching the model includes the relative's pay
+  period: 2021
+  absolute_error_margin: 0.005
+  input:
+    people: *mother_family
+    tax_units:
+      family: {members: *four, adjusted_gross_income: 28500}
+    households: *home
+  output:
+    # 5,980 - 21.06% x (28,500 - 4,000 - 19,520).
+    eitc: 4931.21

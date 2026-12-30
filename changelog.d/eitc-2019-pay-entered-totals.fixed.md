@@ -1,0 +1,1 @@
+Fixed the earned income credit for 2020 and 2021 only when using 2019 earnings. Subtracting a relative's income twice could overstate the annual credit by up to $905.58. Treating spouses on an entered joint return as relatives could understate it by $1,253.07 in 2021.

@@ -35,6 +35,9 @@ def election_earnings(
         inferred = (
             ~tax_unit("tax_unit_roles_supplied", period) & (head >= 0) & (spouse >= 0)
         )
+        if has_input_for_period(tax_unit.simulation, "filing_status", period):
+            status = tax_unit("filing_status", period)
+            inferred &= status != status.possible_values.JOINT
         head = head[inferred]
         spouse = spouse[inferred]
         parents = tax_unit_parent_indices(person, period)
@@ -133,7 +136,14 @@ class eitc(Variable):
                 children = tax_unit("eitc_child_count", period)
                 single = parameters(period).gov.irs.credits.eitc.phase_out.start
                 # IRC 32(a)(2)(B) counts the taxpayer's income, not the relative's.
-                agi = tax_unit("adjusted_gross_income", period) - relative_income
+                agi = tax_unit("adjusted_gross_income", period).astype(np.float64)
+                gross = tax_unit.members("irs_gross_income", period).astype(np.float64)
+                modeled_agi = tax_unit.sum(gross) - tax_unit(
+                    "above_the_line_deductions", period
+                )
+                # A different total already excludes the relative's income.
+                matches = np.rint(agi * 100) == np.rint(modeled_agi * 100)
+                agi -= where(matches, relative_income, 0)
                 rate = tax_unit("eitc_phase_out_rate", period)
                 income = max_(prior[single_start], agi[single_start])
                 excess = np.round(income.astype(np.float64), 2) - single.calc(
