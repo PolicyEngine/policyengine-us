@@ -263,3 +263,32 @@
     <<: *separate
     people: {<<: *parents, child: *infant, adult: *older_father}
   output: *full
+
+- name: The grandmother on a separate return reduces the entered size by one.
+  period: 2024-01
+  input:
+    people:
+      mother: *mother
+      infant: *infant
+      grandmother: *retired
+    tax_units:
+      first: {members: [mother, infant]}
+      separate: {members: [grandmother]}
+    spm_units:
+      family:
+        members: [mother, infant, grandmother]
+        spm_unit_size: {2024: 4}
+        spm_unit_pre_subsidy_childcare_expenses: {2024: 30_000}
+    households:
+      home: {members: [mother, infant, grandmother], state_code: IN}
+  output:
+    in_ccdf_family_size: 3  # Entered size 4 less one grandmother.
+
+- name: A childless unit keeps its entered size with one adult record.
+  period: 2024-01
+  input:
+    state_code: IN
+    age: 30
+    spm_unit_size: {2024: 2}
+  output:
+    in_ccdf_family_size: 2
