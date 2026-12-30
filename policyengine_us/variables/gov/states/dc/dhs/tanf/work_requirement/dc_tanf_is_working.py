@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources 
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_receives_ssi,
+    dc_tanf_unrelated_child,
 )
 from policyengine_us.variables.gov.states.dc.dhs.tanf.income.dc_tanf_countable_income import (
     deemed_parent_wages,
@@ -50,8 +51,8 @@ class dc_tanf_is_working(Variable):
         only_parent = is_parent_in_unit & (
             spm_unit.sum(is_parent) > spm_unit.sum(is_parent_in_unit)
         )
-        gac_child = person("dc_gac_eligible_child", period)
-        youngest_own_age = spm_unit.min(where(gac_child, np.inf, age))
+        unrelated_child = dc_tanf_unrelated_child(person, period)
+        youngest_own_age = spm_unit.min(where(unrelated_child, np.inf, age))
         single_parent_requirement = weekly_hours_worked >= p.single_parent.amount.calc(
             where(only_parent & ~applicant, youngest_own_age, youngest_age)
         )
@@ -89,7 +90,7 @@ class dc_tanf_is_working(Variable):
         # the SSI parent's hours without evidence of shared parenthood.
         separate_filer = (
             is_parent_in_unit
-            & person.tax_unit.any(gac_child)
+            & person.tax_unit.any(unrelated_child)
             & person("dc_tanf_is_possible_relative", period)
         )
         all_parents_work = all_parents_work & ~spm_unit.any(separate_filer)
