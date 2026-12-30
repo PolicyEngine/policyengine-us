@@ -30,4 +30,10 @@ class sc_liheap_cooling_eligible(Variable):
         # OEO's texts set no separate cooling-cost test; requiring
         # has_cooling_expense is a PolicyEngine convention.
         has_cooling_expense = spm_unit("has_cooling_expense", period)
+        # has_cooling_expense leaves out cooling that the rent pays for. A renter
+        # who enters the energy part of the rent shows it here: item 3.3 of both
+        # plans sets no other policy for renters with utilities in the rent.
+        if period.start.year >= 2026:
+            energy_in_rent = spm_unit("sc_liheap_energy_cost_in_rent", period) > 0
+            has_cooling_expense = has_cooling_expense | energy_in_rent
         return income_eligible & has_cooling_expense & (has_energy_cost | heat_in_rent)
