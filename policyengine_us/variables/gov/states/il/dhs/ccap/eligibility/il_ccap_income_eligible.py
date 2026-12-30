@@ -1,19 +1,11 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.variables.gov.states.il.dhs.ccap.eligibility.il_ccap_smi import (
     il_ccap_annual_smi,
 )
 from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income import (
-    il_ccap_annual_countable_income,
+    il_ccap_annual_eligibility_income,
+    yearly_amount,
 )
-
-
-def _yearly(spm_unit, period, parameters, variable, annual_amount):
-    """Use twelve times an entered month in cents, or the 64-bit annual amount."""
-    if has_input_for_period(spm_unit.simulation, variable, period):
-        month = spm_unit(variable, period).astype(np.float64)
-        return np.round(month, 2) * MONTHS_IN_YEAR
-    return annual_amount(spm_unit, period, parameters)
 
 
 class il_ccap_income_eligible(Variable):
@@ -37,12 +29,12 @@ class il_ccap_income_eligible(Variable):
         p = parameters(period).gov.states.il.dhs.ccap.income.income_limit
         # Compare yearly amounts in 64-bit. A stored month can be off by a
         # fraction of a cent, which moves a family at its limit above it.
-        countable_income = _yearly(
+        countable_income = yearly_amount(
             spm_unit,
             period,
             parameters,
             "il_ccap_countable_income",
-            il_ccap_annual_countable_income,
+            il_ccap_annual_eligibility_income,
         )
         enrolled_in_ccap = spm_unit("il_ccap_enrolled", period)
         initial_rate = p.new_applicants_rate
@@ -54,9 +46,16 @@ class il_ccap_income_eligible(Variable):
             fpg = np.round(
                 spm_unit("il_ccap_fpg", period).astype(np.float64) * MONTHS_IN_YEAR, 2
             )
-            smi = _yearly(
+            smi = yearly_amount(
                 spm_unit, period, parameters, "il_ccap_smi", il_ccap_annual_smi
             )
+            # An entered month that equals the schedule's month in cents stands
+            # for the schedule's exact yearly amount.
+            scheduled = il_ccap_annual_smi(spm_unit, period, parameters)
+            same_month = np.round(smi / MONTHS_IN_YEAR, 2) == np.round(
+                scheduled / MONTHS_IN_YEAR, 2
+            )
+            smi = where(same_month, scheduled, smi)
             continuing_income_limit = where(
                 p.smi_rate > 0,
                 p.smi_rate * smi,
@@ -79,12 +78,10 @@ class il_ccap_income_eligible(Variable):
             income_limit = (
                 np.floor(income_limit / MONTHS_IN_YEAR + 0.5) * MONTHS_IN_YEAR
             )
-            # Apply the federal applicant ceiling after rounding the Illinois
-            # schedule so rounding cannot admit income above 85% of SMI.
+            # 42 USC 9858n(4)(B) and 9858c(c)(2)(N)(i)(I) cap both
+            # initial and continuing eligibility after Illinois rounds.
             federal_limit = parameters(period).gov.hhs.ccdf.income_limit_smi * smi
-            income_limit = where(
-                enrolled_in_ccap, income_limit, min_(income_limit, federal_limit)
-            )
+            income_limit = min_(income_limit, federal_limit)
         # "At or below": drop the limit's fraction of a cent. The inner
         # rounding only clears 64-bit noise.
         limit_cents = np.floor(np.round(income_limit * 100, 4))
