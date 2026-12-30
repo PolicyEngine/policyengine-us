@@ -19,3 +19,8 @@ class wi_medicaid_worker_excess_deposits(Variable):
         "https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.4.htm",
         "https://www.emhandbooks.wisconsin.gov/meh-ebd/policy_files/26/26.5.htm",
     )
+
+    def formula(person, period, parameters):
+        # Only the monthly assessment carries forward. A new review must
+        # never use a deposit report from another certification period.
+        return 0

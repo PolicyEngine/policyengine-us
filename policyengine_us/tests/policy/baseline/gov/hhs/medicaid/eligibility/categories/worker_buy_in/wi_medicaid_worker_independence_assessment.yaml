@@ -15,8 +15,8 @@
         medicaid_worker_buy_in_initial_month: {2026-10: true}
         wi_medicaid_worker_excess_deposits: {2026-10: 1200}
     households:
-      first: {members: [member], state_code: WI}
-      second: {members: [low_income], state_code: WI}
+      first: {members: [member], state_code: {2026: WI, 2027: WI}}
+      second: {members: [low_income], state_code: {2026: WI, 2027: WI}}
   output:
     # MEH 26.5.1.1 Example 4. The second worker is exactly at the FPL.
     wi_medicaid_worker_independence_assessment:
@@ -37,4 +37,5 @@
     medicaid_worker_buy_in_initial_month: {2026-09: true}
     wi_medicaid_worker_excess_deposits: {2026-02: 1200, 2026-06: 2400}
   output:
+    wi_medicaid_worker_excess_deposits: {2026-06: 2400, 2026-09: 0}
     wi_medicaid_worker_independence_assessment: {2026-06: 100, 2026-08: 100, 2026-09: 0}

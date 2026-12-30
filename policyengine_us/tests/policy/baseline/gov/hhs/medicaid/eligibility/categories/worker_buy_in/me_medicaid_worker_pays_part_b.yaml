@@ -32,5 +32,6 @@
     me_medicaid_worker_temporary_or_retroactive: {2026-08: true}
     me_medicaid_worker_pays_part_b: {2026-09: true}
   output:
+    me_medicaid_worker_temporary_or_retroactive: {2026-08: true, 2026-09: false, 2026-10: false}
     me_medicaid_worker_pays_part_b: {2026-09: true, 2026-10: false}
     medicaid_worker_buy_in_premium: {2026-08: 0, 2026-09: 0, 2026-10: 10}
