@@ -31,6 +31,14 @@ class nv_ccdp_protective_care_group(Variable):
         second_absent = (second < 0) | (unit_of[second] != unit_of)
         # Missing IDs do not establish a placement, even for siblings.
         without_parent = np.any(parents != 0, axis=0) & first_absent & second_absent
+        # MS 216.4.4.1: a child at home with a parent is no placement. A head or
+        # spouse whose own children are everybody in the unit besides the
+        # filers of that return is a parent of each child here.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        others = person.spm_unit.nb_persons() - person.tax_unit.sum(filer)
+        own = person("own_children_in_household", year)
+        everybody = filer & (others > 0) & (own >= others)
+        without_parent &= ~person.spm_unit.any(everybody)
         placed = flagged & (foster | without_parent)
         candidate = dependent & (foster | without_parent) & person.spm_unit.any(placed)
         group = np.arange(person.count)
