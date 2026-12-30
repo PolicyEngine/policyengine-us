@@ -90,8 +90,12 @@
         members: [person1, person2]
         state_code: MA
   output:
-    ma_eaedc: 0
-    ma_eaedc_eligible: false
+    # 703.700(A)(3)(d) allows time to verify custody. January through April:
+    # 4 x (522 - (515.90 - 175 + 100 / 12)) = 691.0667, then $603.33 > $522.
+    ma_eaedc: 691.07
+    ma_eaedc_eligible:
+      2022-01: true
+      2022-05: false
     ma_eaedc_standard_assistance: 6_264
     ma_eaedc_dependent_care_deduction: 2_100
     ma_eaedc_countable_earned_income: 6_123.6  # 8223.6 - 2100
@@ -228,20 +232,22 @@
     ma_tcap_gross_earned_income: [800, 0] # 800 per month
     ma_tafdc_countable_earned_income: [150, 0]
     ma_tafdc_applicable_income_grant_amount: 150
+    # 703.310 excludes the unrelated child, leaving the $553 one-person row.
     ma_tafdc_eligible: false
     ma_tafdc_payment_standard: 553
     ma_tafdc_eligible_dependent: [False, False]
     ma_tafdc_dependent_care_deduction: 0
     ma_tafdc: 0 # No related dependent or qualifying pregnancy month
-    ma_eaedc_eligible: false
+    ma_eaedc_eligible: true
     ma_eaedc_immigration_status_eligible: true
     ma_eaedc_financial_eligible: true
-    ma_eaedc_non_financial_eligible: false
+    ma_eaedc_non_financial_eligible: true
     ma_eaedc_income_eligible: true
     ma_eaedc_assets_limit_eligible: true
     ma_eaedc_standard_assistance: 522
     ma_eaedc_net_income: 381.9
-    ma_eaedc: 0  # No custody report
+    # 703.700(A)(3)(d) allows time to verify custody. $522 - $381.90.
+    ma_eaedc: 140.10
 
 - name: Rest-home applicant with non-home real-estate equity above the asset limit
   period: 2026-01

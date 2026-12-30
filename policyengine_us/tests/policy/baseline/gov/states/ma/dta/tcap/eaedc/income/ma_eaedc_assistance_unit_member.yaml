@@ -4,7 +4,10 @@
   input: &guardian_home
     people:
       adult: &elder {age: {2026: 70}, is_ssi_eligible: false}
-      child: &ward {age: {2026: 6}, is_tafdc_related_to_head_or_spouse: {2026: false}}
+      child: &ward
+        age: {2026: 6}
+        is_tafdc_related_to_head_or_spouse: {2026: false}
+        ma_eaedc_caretaker_custody_eligible: false
     tax_units:
       family: {members: &pair [adult, child]}
     spm_units:

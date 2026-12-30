@@ -71,10 +71,10 @@
 
 - name: Case 4, unrelated child with no custody information.
   period: 2025-05
-  input:
+  input: &guardian_home
     people:
       guardian: {age: {2025: 40}}
-      child: {age: {2025: 6}, is_tafdc_related_to_head_or_spouse: {2025: false}}
+      child: &ward {age: {2025: 6}, is_tafdc_related_to_head_or_spouse: {2025: false}}
     tax_units:
       family: {members: [guardian, child]}
     spm_units:
@@ -82,5 +82,16 @@
     households:
       family: {members: [guardian, child], state_code: {2025: MA}}
   output:
-    # The caretaker must report custody, good cause or time left to verify.
+    # 106 CMR 703.700(A)(3)(d) allows six months to verify custody.
+    ma_eaedc_eligible_caretaker_family: true
+
+- name: Case 5, unrelated child after failed custody verification.
+  period: 2025-05
+  input:
+    <<: *guardian_home
+    people:
+      guardian: {age: {2025: 40}}
+      child: {<<: *ward, ma_eaedc_caretaker_custody_eligible: false}
+  output:
+    # Six months have elapsed without custody, guardianship or good cause.
     ma_eaedc_eligible_caretaker_family: false
