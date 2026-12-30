@@ -70,11 +70,11 @@ class nv_liheap(Variable):
         # household targeted. The glossary defines disabled by benefit
         # receipt, as 7 CFR 271.2 does for SNAP: is_usda_disabled covers SSI,
         # Social Security disability, the veterans' categories and government
-        # disability retirement for a permanent disability. Railroad, interim
-        # assistance and employer disability benefits count only when the
-        # disability is permanent under Social Security standards, which
-        # disability_benefits, railroad_benefits and workers_compensation
-        # cannot show, so is_disabled stands in.
+        # disability retirement for a permanent disability. Railroad disability
+        # counts with Medicare, interim assistance while SSI is pending, and
+        # other employer benefits or workers' compensation when their criteria
+        # are at least as strict as Social Security's. No input shows these, so
+        # is_disabled stands in.
         p_targeted = p.payment.targeted
         person = spm_unit.members
         age = person("age", period)

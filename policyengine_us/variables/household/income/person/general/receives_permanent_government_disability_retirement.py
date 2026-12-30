@@ -7,11 +7,14 @@ class receives_permanent_government_disability_retirement(Variable):
     label = "Receives government disability retirement for a permanent disability"
     documentation = (
         "Whether the person receives disability retirement benefits from a "
-        "federal, state, local or military plan because of a permanent "
-        "disability. The law refers to a disability considered permanent under "
-        "section 221(i) of the Social Security Act. "
-        "is_permanently_and_totally_disabled stands in for that finding, so "
-        "benefits alone don't count."
+        "federal, state, local or military plan because of a disability "
+        "considered permanent under section 221(i) of the Social Security Act. "
+        "With no answer, the model says yes for anyone with a benefit from such "
+        "a plan and is_permanently_and_totally_disabled. That flag asks for "
+        "total disability too and isn't Social Security's test. If you know the "
+        "answer, enter it here: no for temporary pay from a state plan, for "
+        "example, or yes for disability retired pay entered in "
+        "military_retirement_pay."
     )
     definition_period = YEAR
     reference = (

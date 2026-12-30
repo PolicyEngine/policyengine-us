@@ -35,8 +35,16 @@ class nc_lieap_income(Variable):
         # earnings. Cap the deduction at the earnings so that it cannot offset
         # unearned income.
         work_deduction = min_(table_deduction, monthly) * MONTHS_IN_YEAR
-        specified = (person("age", period) >= p.elderly_age) | person(
-            "is_usda_disabled", period
+        # Section 300.09 B.4.a.iv (page 13) covers disability retirement from a
+        # state, county or local agency for a permanent disability. SNAP's list
+        # covers federal and military plans too, so it doesn't fit here.
+        state_or_local_retirement = (
+            person("disability_benefits_from_state_or_local_plan", period) > 0
+        ) & person("is_permanently_and_totally_disabled", period)
+        specified = (
+            (person("age", period) >= p.elderly_age)
+            | (add(person, period, p.medical_deduction_programs) > 0)
+            | state_or_local_retirement
         )
         medical = specified * included * p.medical_deduction * MONTHS_IN_YEAR
         support = max_(person("child_support_expense", period), 0) * share

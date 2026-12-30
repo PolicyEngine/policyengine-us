@@ -9,9 +9,13 @@ class disability_benefits_from_federal_plan(Variable):
     documentation = (
         "The part of disability_benefits that a federal civilian employee plan "
         "pays, such as disability retirement under FERS or CSRS. Include this "
-        "amount in disability_benefits. Leave out military disability retired "
-        "pay (disability_benefits_from_military_plan), Social Security, workers' "
-        "compensation and Railroad Retirement. Defaults to zero."
+        "amount in disability_benefits. Before minimum retirement age, the "
+        "taxable part also goes in "
+        "disability_benefits_before_minimum_retirement_age. Leave out military "
+        "disability retired pay (disability_benefits_from_military_plan), "
+        "Social Security, Railroad Retirement and workers' compensation, "
+        "including Federal Employees' Compensation Act payments. Defaults to "
+        "zero."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.employment_income"

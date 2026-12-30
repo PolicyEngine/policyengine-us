@@ -102,3 +102,19 @@
     is_permanently_and_totally_disabled: [true, true, true, false, true]
   output:
     is_usda_disabled: [true, true, true, false, false]
+
+- name: Case 12, a direct answer about permanent government disability retirement replaces the estimate.
+  # First: disability retired pay entered in military_retirement_pay, for a
+  # permanent disability. Second: temporary pay from a state plan while still
+  # employed, which isn't disability retirement.
+  period: 2026
+  input:
+    age: [40, 40]
+    ssi: [0, 0]
+    military_retirement_pay: [18_000, 0]
+    disability_benefits: [0, 18_000]
+    disability_benefits_from_state_or_local_plan: [0, 18_000]
+    is_permanently_and_totally_disabled: [false, true]
+    receives_permanent_government_disability_retirement: [true, false]
+  output:
+    is_usda_disabled: [true, false]

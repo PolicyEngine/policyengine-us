@@ -8,10 +8,9 @@ class disability_benefits_from_state_or_local_plan(Variable):
     unit = USD
     documentation = (
         "The part of disability_benefits that a state or local government "
-        "employee plan pays. Include this amount in disability_benefits. Some "
-        "states exempt only benefits from their own plans. Their rules treat "
-        "this amount as paid by the state where the person lives, because "
-        "survey data doesn't say which state pays. Defaults to zero."
+        "employee plan pays, in any state. Include this amount in "
+        "disability_benefits. Leave out a pension that is already in a pension "
+        "input, such as taxable_public_pension_income. Defaults to zero."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.employment_income"

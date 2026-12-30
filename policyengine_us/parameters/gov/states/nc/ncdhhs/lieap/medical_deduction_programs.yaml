@@ -1,0 +1,28 @@
+description: North Carolina gives the standard medical deduction to people with any of these benefits or statuses under the Low Income Energy Assistance Program.
+values:
+  2025-10-01:
+    # Section 300.09 B.4.a names people aged 60 or over (elderly_age) and eight
+    # groups. (i) and (viii): SSI, or Social Security disability or blindness
+    # payments.
+    - receives_ssi
+    - ssi
+    - social_security_disability
+    # (ii): VA disability for a 100% service-connected or non-service-connected
+    # disability.
+    - is_fully_disabled_service_connected_veteran
+    - is_permanently_disabled_veteran
+    # (iii): a disabled surviving spouse or child of a veteran.
+    - is_surviving_spouse_of_disabled_veteran
+    - is_surviving_child_of_disabled_veteran
+    # (iv) names disability retirement from "a State, county, or local government
+    # agency". nc_lieap_income tests it, because SNAP's entry also covers federal
+    # and military plans. A railroad pension with Medicare (v), Federal
+    # Employees' Compensation Act payments (vi) and Medicaid based on disability
+    # (vii) are not modeled.
+metadata:
+  unit: list
+  period: year
+  label: North Carolina LIEAP medical deduction programs
+  reference:
+    - title: North Carolina Energy Programs Manual, Section 300.09 B.4.a, page 13
+      href: https://policies.ncdhhs.gov/wp-content/uploads/EP-300-5.1.2026.pdf#page=13

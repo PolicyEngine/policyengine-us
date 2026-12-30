@@ -415,3 +415,47 @@
     # older, 85 * 12 = 1,020. 24,000 - 1,020 = 22,980; 9,600 - 1,020 = 8,580.
     nc_lieap_income: [22_980, 8_580]
   absolute_error_margin: 0.01
+
+- name: Case 15, disability retirement brings the medical deduction only from a state or local plan and for a permanent disability.
+  # Four one-person households aged 50, each with a $21,000 disability pension.
+  # Payers: federal, military, state or local, state or local. All but the last
+  # have a permanent disability.
+  period: 2026
+  input:
+    state_code: [NC, NC, NC, NC]
+    age: [50, 50, 50, 50]
+    disability_benefits: [21_000, 21_000, 21_000, 21_000]
+    disability_benefits_from_federal_plan: [21_000, 0, 0, 0]
+    disability_benefits_from_military_plan: [0, 21_000, 0, 0]
+    disability_benefits_from_state_or_local_plan: [0, 0, 21_000, 21_000]
+    is_permanently_and_totally_disabled: [true, true, true, false]
+    ssi: [0, 0, 0, 0]
+    social_security: [0, 0, 0, 0]
+    tanf: [0, 0, 0, 0]
+    childcare_expenses: [0, 0, 0, 0]
+  output:
+    # SNAP's definition covers a permanent disability with any government payer.
+    is_usda_disabled: [true, true, true, false]
+    # EP-300.09 B.4.a.iv (page 13) names "a State, county, or local government
+    # agency": 21,000 - 85 * 12 = 19,980 for the third household only.
+    nc_lieap_income: [21_000, 21_000, 19_980, 21_000]
+  absolute_error_margin: 0.01
+
+- name: Case 16, Social Security disability and a total veteran rating still bring the medical deduction.
+  # Two one-person households aged 50 with a $12,000 pension. The first also gets
+  # $6,000 of Social Security disability.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    disability_benefits: [12_000, 12_000]
+    social_security_disability: [6_000, 0]
+    is_fully_disabled_service_connected_veteran: [false, true]
+    ssi: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    # EP-300.09 B.4.a.i and ii (page 13): 12,000 + 6,000 - 1,020 = 16,980 and
+    # 12,000 - 1,020 = 10,980.
+    nc_lieap_income: [16_980, 10_980]
+  absolute_error_margin: 0.01
