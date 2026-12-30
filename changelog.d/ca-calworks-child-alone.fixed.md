@@ -1,0 +1,1 @@
+Children and 18-year-old secondary school pupils who live alone no longer receive CalWORKs unless pregnant, because California's manual requires a caretaker relative in the home. In Los Angeles County in 2025, the model previously paid a pupil living alone $8,808 a year.

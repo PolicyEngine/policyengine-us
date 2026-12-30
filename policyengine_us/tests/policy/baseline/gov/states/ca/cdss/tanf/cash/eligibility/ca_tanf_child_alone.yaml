@@ -1,0 +1,308 @@
+# MPP 82-804.1 requires a caretaker relative in the home.
+- name: An 18-year-old secondary school pupil lives alone in Los Angeles
+  period: 2025
+  input:
+    people:
+      pupil: {age: 18, is_in_secondary_school: true}
+    families:
+      family: {members: [pupil]}
+    marital_units:
+      single: {members: [pupil]}
+    tax_units:
+      tax: {members: [pupil]}
+    spm_units:
+      unit: {members: [pupil]}
+    households:
+      home: {members: [pupil], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # No caretaker, so none of the 12 x $734 = $8,808 is payable.
+    ca_tanf: 0
+
+- name: The October 2026 grant increase does not qualify a pupil living alone
+  period: 2026
+  input:
+    people:
+      pupil: {age: 18, is_in_secondary_school: true}
+    families:
+      family: {members: [pupil]}
+    marital_units:
+      single: {members: [pupil]}
+    tax_units:
+      tax: {members: [pupil]}
+    spm_units:
+      unit: {members: [pupil]}
+    households:
+      home: {members: [pupil], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # No caretaker in any month, so 9 x $734 + 3 x $747 = $8,847 falls to $0.
+    ca_tanf: 0
+
+- name: A 17-year-old lives alone with no school status entered
+  period: 2025
+  input:
+    people:
+      child: {age: 17}
+    families:
+      family: {members: [child]}
+    marital_units:
+      single: {members: [child]}
+    tax_units:
+      tax: {members: [child]}
+    spm_units:
+      unit: {members: [child]}
+    households:
+      home: {members: [child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Under 18 even without school attendance. No caretaker, so 12 x $734 falls to $0.
+    ca_tanf: 0
+
+- name: An 18-year-old pupil lives alone in Sacramento
+  period: 2025
+  input:
+    people:
+      pupil: {age: 18, is_in_secondary_school: true}
+    families:
+      family: {members: [pupil]}
+    marital_units:
+      single: {members: [pupil]}
+    tax_units:
+      tax: {members: [pupil]}
+    spm_units:
+      unit: {members: [pupil]}
+    households:
+      home: {members: [pupil], state_code: CA, county_str: SACRAMENTO_COUNTY_CA}
+  output:
+    # No caretaker, so the Region 2 grant of 12 x $695 = $8,340 falls to $0.
+    ca_tanf: 0
+
+- name: An 18-year-old pupil earns $300 a month and lives alone
+  period: 2025
+  input:
+    people:
+      pupil: {age: 18, is_in_secondary_school: true, employment_income: 3_600}
+    families:
+      family: {members: [pupil]}
+    marital_units:
+      single: {members: [pupil]}
+    tax_units:
+      tax: {members: [pupil]}
+    spm_units:
+      unit: {members: [pupil]}
+    households:
+      home: {members: [pupil], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # $300 is below the $600 disregard. No caretaker, so 12 x $734 falls to $0.
+    ca_tanf: 0
+
+- name: Age 18 without school attendance is outside the child age limit
+  period: 2025
+  input:
+    people:
+      adult: {age: 18}
+    families:
+      family: {members: [adult]}
+    marital_units:
+      single: {members: [adult]}
+    tax_units:
+      tax: {members: [adult]}
+    spm_units:
+      unit: {members: [adult]}
+    households:
+      home: {members: [adult], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf: 0
+
+- name: Age 19 is outside the pupil age limit
+  period: 2025
+  input:
+    people:
+      pupil: {age: 19, is_in_secondary_school: true}
+    families:
+      family: {members: [pupil]}
+    marital_units:
+      single: {members: [pupil]}
+    tax_units:
+      tax: {members: [pupil]}
+    spm_units:
+      unit: {members: [pupil]}
+    households:
+      home: {members: [pupil], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf: 0
+
+- name: A pregnant pupil can qualify alone under MPP 82-836.1
+  period: 2025
+  input:
+    people:
+      pupil: {age: 18, is_in_secondary_school: true, is_pregnant: true}
+    families:
+      family: {members: [pupil]}
+    marital_units:
+      single: {members: [pupil]}
+    tax_units:
+      tax: {members: [pupil]}
+    spm_units:
+      unit: {members: [pupil]}
+    households:
+      home: {members: [pupil], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf: 10_008  # 12 x ($734 + $100 pregnancy special need)
+
+- name: A pupil lives with a parent
+  period: 2025
+  input:
+    people:
+      parent: {age: 40}
+      pupil: {age: 18, is_in_secondary_school: true}
+    families:
+      family: {members: [parent, pupil]}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [pupil]}
+    tax_units:
+      tax: {members: [parent, pupil]}
+    spm_units:
+      unit: {members: [parent, pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf: 11_160  # 12 x $930
+
+- name: A pupil cares for her own one-year-old child
+  period: 2025
+  input:
+    people:
+      pupil: {age: 18, is_in_secondary_school: true}
+      child: {age: 1}
+    families:
+      family: {members: [pupil, child]}
+    marital_units:
+      first: {members: [pupil]}
+      second: {members: [child]}
+    tax_units:
+      tax: {members: [pupil, child]}
+    spm_units:
+      unit: {members: [pupil, child]}
+    households:
+      home: {members: [pupil, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf: 11_160  # 12 x $930
+
+- name: Two siblings live together without an adult
+  period: 2025
+  input:
+    people:
+      older: {age: 17}
+      younger: {age: 15}
+    families:
+      family: {members: [older, younger]}
+    marital_units:
+      first: {members: [older]}
+      second: {members: [younger]}
+    tax_units:
+      tax: {members: [older, younger]}
+    spm_units:
+      unit: {members: [older, younger]}
+    households:
+      home: {members: [older, younger], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # A sibling can be the caretaker under MPP 82-808.111.
+    ca_tanf: 11_160  # 12 x $930
+
+- name: A pupil has a separate SPM unit in a grandparent's home
+  period: 2025
+  input:
+    people:
+      pupil: {age: 17, is_in_secondary_school: true}
+      grandparent: {age: 60}
+    families:
+      first: {members: [pupil]}
+      second: {members: [grandparent]}
+    marital_units:
+      first: {members: [pupil]}
+      second: {members: [grandparent]}
+    tax_units:
+      first: {members: [pupil]}
+      second: {members: [grandparent]}
+    spm_units:
+      first: {members: [pupil]}
+      second: {members: [grandparent]}
+    households:
+      home: {members: [pupil, grandparent], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf: [8_808, 0]  # 12 x $734 for the pupil alone in the aid unit.
+
+- name: Entered demographic eligibility does not imply a child when age is omitted
+  period: 2025
+  input:
+    state_code: CA
+    county_str: LOS_ANGELES_COUNTY_CA
+    is_demographic_tanf_eligible: true
+    ca_tanf_financial_eligible: true
+    ca_tanf_resources_eligible: true
+  output:
+    ca_tanf_eligible: true
+
+- name: The lone pupil comes first among three independent households
+  period: 2025
+  input:
+    people:
+      lone: {age: 18, is_in_secondary_school: true}
+      parent: {age: 40}
+      pupil: {age: 18, is_in_secondary_school: true}
+      pregnant: {age: 18, is_in_secondary_school: true, is_pregnant: true}
+    families:
+      first: {members: [lone]}
+      second: {members: [parent, pupil]}
+      third: {members: [pregnant]}
+    marital_units:
+      a: {members: [lone]}
+      b: {members: [parent]}
+      c: {members: [pupil]}
+      d: {members: [pregnant]}
+    tax_units:
+      first: {members: [lone]}
+      second: {members: [parent, pupil]}
+      third: {members: [pregnant]}
+    spm_units:
+      first: {members: [lone]}
+      second: {members: [parent, pupil]}
+      third: {members: [pregnant]}
+    households:
+      first: {members: [lone], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      second: {members: [parent, pupil], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      third: {members: [pregnant], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf: [0, 11_160, 10_008]  # No caretaker, 12 x $930, 12 x ($734 + $100).
+
+- name: The lone pupil comes last among three independent households
+  period: 2025
+  input:
+    people:
+      pregnant: {age: 18, is_in_secondary_school: true, is_pregnant: true}
+      parent: {age: 40}
+      pupil: {age: 18, is_in_secondary_school: true}
+      lone: {age: 18, is_in_secondary_school: true}
+    families:
+      first: {members: [pregnant]}
+      second: {members: [parent, pupil]}
+      third: {members: [lone]}
+    marital_units:
+      a: {members: [pregnant]}
+      b: {members: [parent]}
+      c: {members: [pupil]}
+      d: {members: [lone]}
+    tax_units:
+      first: {members: [pregnant]}
+      second: {members: [parent, pupil]}
+      third: {members: [lone]}
+    spm_units:
+      first: {members: [pregnant]}
+      second: {members: [parent, pupil]}
+      third: {members: [lone]}
+    households:
+      first: {members: [pregnant], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      second: {members: [parent, pupil], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      third: {members: [lone], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf: [10_008, 11_160, 0]  # 12 x ($734 + $100), 12 x $930, no caretaker.
