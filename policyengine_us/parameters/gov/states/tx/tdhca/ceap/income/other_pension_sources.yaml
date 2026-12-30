@@ -1,4 +1,4 @@
-description: Texas counts these additional pension sources in households with one tax return under the Comprehensive Energy Assistance Program.
+description: Texas counts these additional pension sources under the Comprehensive Energy Assistance Program; the model counts them only in households with one tax return.
 values:
   2023-10-01:
     - military_retirement_income
