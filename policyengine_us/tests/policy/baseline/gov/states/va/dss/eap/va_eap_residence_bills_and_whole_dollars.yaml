@@ -313,7 +313,7 @@
     # 106 and 103 points respectively, each worth 4.226444.
     va_eap: [448.0031, 435.3237]
 
-- name: Fall 2016 starts whole-dollar rounding for benefit year 2017.
+- name: Benefit year 2017 keeps the yearly sum.
   period: 2017
   absolute_error_margin: 0.01
   input:
@@ -321,8 +321,9 @@
     people:
       adult: {age: 40, employment_income: 17_825, ssi: 0}
   output:
-    # 17,825 / 12 = 1,485.42 rounds to 1,485, exactly 17,820 a year.
-    va_eap_eligible: true
+    # $17,825 is above 1,485 x 12 = $17,820. Virginia's own limit was
+    # then 130 percent of the guideline (Appendix B, January 2003).
+    va_eap_eligible: false
 
 - name: Benefit year 2016 retains annual dollars before the dated rule.
   period: 2016
@@ -333,4 +334,35 @@
       adult: {age: 40, employment_income: 17_657, ssi: 0}
   output:
     # Without monthly rounding, 17,657 exceeds 1,471 x 12 = 17,652.
+    va_eap_eligible: false
+
+- name: Fall 2021 rounding boundary, benefit year 2021 keeps the yearly sum.
+  period: 2021
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 19_145, ssi: 0}
+  output:
+    # $19,145 exceeds 1,595 x 12 = $19,140.
+    va_eap_eligible: false
+
+- name: Fall 2021 rounding boundary, rounding down to the 2022 limit.
+  period: 2022
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 19_325, ssi: 0}
+  output:
+    # $19,325 / 12 is about $1,610.42, so C.5.a counts $1,610 a month.
+    # 1,610 x 12 = $19,320, exactly the limit.
+    va_eap_eligible: true
+
+- name: Fall 2021 rounding boundary, fifty cents rounds above the 2022 limit.
+  period: 2022
+  input:
+    <<: *single
+    people:
+      adult: {age: 40, employment_income: 19_326, ssi: 0}
+  output:
+    # $19,326 / 12 = $1,610.50, so C.5.a counts $1,611, above $1,610.
     va_eap_eligible: false
