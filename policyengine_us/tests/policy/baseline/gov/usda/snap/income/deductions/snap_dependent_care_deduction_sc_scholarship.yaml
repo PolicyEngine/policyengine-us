@@ -1,0 +1,289 @@
+# 7 CFR 273.10(d)(2)-(3): use the billed month absent an averaging election.
+# Urban center C, age 3: $195 x 52 / 12 = $845 maximum on a $1,000 bill.
+- name: A, the scholarship starts in October.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &home
+    people: &people
+      parent: &parent
+        age: 30
+        employment_income: 57_600
+        weekly_hours_worked: 40
+        immigration_status: CITIZEN
+      child: &child
+        <<: &care
+          age: 3
+          is_tax_unit_dependent: true
+          immigration_status: CITIZEN
+          childcare_hours_per_week: 40
+        sc_ccap_provider_type: CENTER
+        sc_ccap_quality_level: C
+    tax_units:
+      tax_unit: &members
+        members: [parent, child]
+    spm_units:
+      unit: &unit
+        <<: *members
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+        tanf: 0
+    households:
+      home: &sc
+        <<: *members
+        state_code: SC
+        sc_ccap_geography: URBAN
+  output: &october_start
+    # $4,728.62 < $4,800 < $4,939.11. From October, ($195 - $20) x 52 / 12.
+    sc_ccap:
+      2025-01: 0.0000
+      2025-09: 0.0000
+      2025-10: 758.3333
+      2025-12: 758.3333
+    snap_dependent_care_deduction:
+      2025-01: 1_000.0000
+      2025-09: 1_000.0000
+      2025-10: 241.6667
+      2025-12: 241.6667
+
+- name: B, a grandparent qualifies for SNAP only before the scholarship starts.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        <<: *parent
+        age: 61
+        rent: 30_000
+  output:
+    <<: *october_start
+    # $4,800 - $960 - $204 - $1,000 = $2,636. Shelter = $2,500 - $1,318.
+    # Net $1,454 gives $536 - ceil($436.20) = $99. October net $2,584
+    # exceeds $1,763, so 9 x $99 + 3 x $0 = $891.
+    snap: 891
+
+- name: C, the weekly fee falls from $11 to $6 in October.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 36_000}
+  output:
+    # $3,000/month. Subtract ($195 - fee) x 52 / 12 from $1,000.
+    sc_ccap:
+      2025-01: 797.3333
+      2025-09: 797.3333
+      2025-10: 819.0000
+      2025-12: 819.0000
+    snap_dependent_care_deduction:
+      2025-01: 202.6667
+      2025-09: 202.6667
+      2025-10: 181.0000
+      2025-12: 181.0000
+
+- name: D, the $6 weekly fee ends in October 2024.
+  period: 2024
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 24_000}
+  output:
+    # $6 x 52 / 12 = $26. Aid rises from $845 - $26 to $845.
+    sc_ccap:
+      2024-01: 819.0000
+      2024-09: 819.0000
+      2024-10: 845.0000
+      2024-12: 845.0000
+    snap_dependent_care_deduction:
+      2024-01: 181.0000
+      2024-09: 181.0000
+      2024-10: 155.0000
+      2024-12: 155.0000
+    # $535 - ceil(0.30 x ($1,600 - $198 - $181)) = $168.
+    # $536 - ceil(0.30 x ($1,600 - $204 - $155)) = $163.
+    snap: 2_001  # 9 x $168 + 3 x $163
+
+- name: Both fee scales waive the fee at $2,500 per month.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 30_000}
+  output:
+    # $1,000 - $845 = $155 throughout the year.
+    sc_ccap:
+      2025-01: 845.0000
+      2025-09: 845.0000
+      2025-10: 845.0000
+      2025-12: 845.0000
+    snap_dependent_care_deduction:
+      2025-01: 155.0000
+      2025-09: 155.0000
+      2025-10: 155.0000
+      2025-12: 155.0000
+
+- name: Annual aggregate aid supplies no payment schedule.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, child_care_subsidies: 2_275}
+  output: &annual
+    # ($12,000 - $2,275) / 12 = $810.4167.
+    snap_dependent_care_deduction:
+      2025-01: 810.4167
+      2025-09: 810.4167
+      2025-10: 810.4167
+      2025-12: 810.4167
+
+- name: Annual net expenses take precedence.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, childcare_expenses: 9_725}
+  output: *annual  # $9,725 / 12 = $810.4167.
+
+- name: Annual state aid supplies no payment schedule.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *unit, sc_child_care_subsidies: 2_275}
+  output: *annual  # ($12,000 - $2,275) / 12 = $810.4167.
+
+- name: No bill means no deductible payment.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit: {<<: *members, tanf: 0}
+  output: &zero
+    # $0 billed - $0 reimbursed = $0.
+    snap_dependent_care_deduction:
+      2025-01: 0.0000
+      2025-10: 0.0000
+
+- name: A single adult has no child care costs.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: {age: 30, state_code: SC}
+  output: *zero  # No child or other dependent care, so $0.
+
+- name: At $4,725 per month the family stays below both income limits.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {<<: *parent, employment_income: 56_700}
+  output:
+    # $1,000 - ($195 - $20) x 52 / 12 = $241.6667 in both periods.
+    sc_ccap:
+      2025-01: 758.3333
+      2025-09: 758.3333
+      2025-10: 758.3333
+      2025-12: 758.3333
+    snap_dependent_care_deduction:
+      2025-01: 241.6667
+      2025-09: 241.6667
+      2025-10: 241.6667
+      2025-12: 241.6667
+
+- name: Monthly scholarship payments stop after June.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    spm_units:
+      unit:
+        <<: *unit
+        sc_ccap:
+          2025-01: 845
+          2025-02: 845
+          2025-03: 845
+          2025-04: 845
+          2025-05: 845
+          2025-06: 845
+          2025-07: 0
+          2025-08: 0
+          2025-09: 0
+          2025-10: 0
+          2025-11: 0
+          2025-12: 0
+  output:
+    # $1,000 - $845 in June, $1,000 - $0 in July.
+    snap_dependent_care_deduction:
+      2025-06: 155.0000
+      2025-07: 1_000.0000
+
+- name: South Carolina, Tennessee and Georgia keep separate payments.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      parent: *parent
+      child: *child
+      tn_parent: *parent
+      tn_child: *care
+      ga_parent: *parent
+      ga_child: *care
+    tax_units:
+      sc: *members
+      tn: &tn_members {members: [tn_parent, tn_child]}
+      ga: &ga_members {members: [ga_parent, ga_child]}
+    spm_units:
+      sc: *unit
+      tn: &tn_unit {<<: *unit, members: [tn_parent, tn_child]}
+      ga: &ga_unit {<<: *unit, members: [ga_parent, ga_child]}
+    households:
+      sc: *sc
+      tn: &tn {<<: *tn_members, state_code: TN}
+      ga: &ga {<<: *ga_members, state_code: GA}
+  output:
+    # October: SC as A. TN copay floor($240 / 4.3) x 4.3 = $236.50.
+    # TN rounds $1,000 - ($208 x 52 / 12 - $236.50) to $335. GA has no aid.
+    snap_dependent_care_deduction:
+      2025-09: [1_000.0000, 1_000, 1_000.0000]
+      2025-10: [241.6667, 335, 1_000.0000]
+
+- name: Reversing the three households preserves each payment.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    people:
+      ga_parent: *parent
+      ga_child: *care
+      tn_parent: *parent
+      tn_child: *care
+      parent: *parent
+      child: *child
+    tax_units: {ga: *ga_members, tn: *tn_members, sc: *members}
+    spm_units: {ga: *ga_unit, tn: *tn_unit, sc: *unit}
+    households: {ga: *ga, tn: *tn, sc: *sc}
+  output:
+    # October: subtract $0, $664.8333 (TN rounds the balance), $758.3333.
+    snap_dependent_care_deduction:
+      2025-09: [1_000.0000, 1_000, 1_000.0000]
+      2025-10: [1_000.0000, 335, 241.6667]
+
+- name: Explicit zero hours and disability defaults preserve A.
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      parent: {<<: *parent, childcare_hours_per_week: 0, is_disabled: false}
+      child: {<<: *child, is_disabled: false}
+  output: *october_start  # $1,000 before October, then $1,000 - $758.3333.
