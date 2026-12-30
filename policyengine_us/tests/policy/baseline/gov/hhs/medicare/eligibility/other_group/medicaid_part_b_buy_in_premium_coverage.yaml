@@ -1,0 +1,27 @@
+- name: A new July other-group determination starts state payment in September and a continuing buy-in pays only six reported months.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    state_code: [GA, GA]
+    age: [68, 68]
+    medicare_part_b_enrolled: [true, true]
+    medicaid_enrolled: [true, true]
+    has_aged_or_disabled_medicaid_besides_msp: [true, true]
+    ssi: [0, 0]
+    receives_ssi: [false, false]
+    medicaid_other_group_part_b_first_dual_date: [2026-07-01, 2025-01-01]
+    medicaid_other_group_part_b_covered_month:
+      2026-01: [false, false]
+      2026-02: [false, false]
+      2026-03: [false, false]
+      2026-04: [false, false]
+      2026-05: [false, false]
+      2026-06: [false, false]
+      2026-07: [true, true]
+      2026-08: [true, true]
+      2026-09: [true, true]
+      2026-10: [true, true]
+      2026-11: [true, true]
+      2026-12: [true, true]
+  output:
+    medicaid_part_b_buy_in_premium_coverage: [811.60, 1217.40]
