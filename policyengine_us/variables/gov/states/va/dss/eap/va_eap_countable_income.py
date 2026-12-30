@@ -25,6 +25,8 @@ class va_eap_countable_income(Variable):
         "and twelve times last October's SSI count, and each member's monthly total "
         "is rounded to whole dollars. Otherwise the benefit year's income stands in, "
         "with the same C.5.a rounding from fall 2021 (benefit year 2022). "
+        "From benefit year 2017, complete va_eap_fuel_wages entries replace "
+        "benefit-year wages with pay for the month before application. "
         "This governs both the 22VAC40-680-20 income test "
         "and -30 points, without changing the annual cooling proxy. "
         "The weekly and biweekly conversions, roomer and "
@@ -51,6 +53,18 @@ class va_eap_countable_income(Variable):
             disabled,
             round_monthly=period.last_year.start.year >= 2021,
         )
+        if period.start.year >= 2017:
+            complete, wages = _fuel_wages(spm_unit, period, parameters)
+            if complete.any():
+                reported_income = va_eap_income_after_deductions(
+                    spm_unit,
+                    period,
+                    parameters,
+                    disabled,
+                    round_monthly=period.last_year.start.year >= 2021,
+                    monthly_wages=wages,
+                )
+                income = where(complete, reported_income, income)
         last_fall_known = spm_unit("va_eap_last_fall_known", period)
         if not last_fall_known.any():
             return income
@@ -62,6 +76,21 @@ class va_eap_countable_income(Variable):
             income_month=va_eap_october(period.last_year),
         )
         return where(last_fall_known, income_last_fall, income)
+
+
+def _fuel_wages(spm_unit, period, parameters):
+    """Pay reported for the month before the fuel application.
+
+    It counts only if every adult with wages in the benefit year has it.
+    """
+    person = spm_unit.members
+    wages = person("va_eap_fuel_wages", period)
+    p = parameters(period).gov.states.va.dss.eap.income
+    adult = person("age", period) >= p.child_earnings_age_limit
+    reported = adult & (wages >= 0)
+    earns = adult & (person("employment_income", period) > 0)
+    complete = spm_unit.any(reported) & ~spm_unit.any(earns & ~reported)
+    return complete, wages
 
 
 def _cents(amount):
