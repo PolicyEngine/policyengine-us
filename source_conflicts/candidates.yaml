@@ -8502,8 +8502,8 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10372
   state: ruled
-  note: 'PE-US now reads all 441 premiums from the regulation, including the 79 in this cell. The following
-    records the ruling and the original implementation in PR 10372.
+  note: 'PE-US now reads all 441 premiums from the regulation in every month, including the 79 in this cell. The
+    following records the ruling and the original implementation in PR 10372.
     Ruled 2026-10-27 for the regulation''s 79 by the project lead for the Medicaid fixes; the ruling record is
     https://github.com/PolicyEngine/policyengine-us/pull/10372#issuecomment-6451385205. Under "Regulations are law" the
     regulation binds, and the written canons have no exception for an apparent typesetting error, so the 69 in the

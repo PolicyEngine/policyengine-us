@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.il.hfs._yearly_countable_income import (
-    HBWD_TABLE_START,
     MONTH_TO_YEAR_CENTS,
     yearly_countable_income,
 )
@@ -19,8 +18,6 @@ class il_hbwd_premium(Variable):
     defined_for = "il_hbwd_eligible"
 
     def formula(person, period, parameters):
-        if period.start < HBWD_TABLE_START:
-            return person.filled_array(0)
         p = parameters(period).gov.states.il.hfs.hbwd.premium
         earned, _ = yearly_countable_income(person, period, parameters, senior=False)
         unearned = person("il_hbwd_countable_unearned_income", period)
