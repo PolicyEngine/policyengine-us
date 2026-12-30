@@ -997,9 +997,10 @@
         members: [adult, child]
         state_code: KS
   output:
-    # (22400 + 6000) / 12 exceeds the gross limit.
-    snap_counts_pay_by_month: false
-    snap: 0
+    # November's $0 wages and $1,500 unemployment reach into December,
+    # matching both yearly totals. September pays $158, then 3 x $177.
+    snap_counts_pay_by_month: true
+    snap: 689
 
 - name: Kansas A missing December beside complete A
   period: 2026
@@ -1339,3 +1340,25 @@
     weeks_unemployed: 26
   output:
     snap: 573
+
+- name: Kansas parent enters monthly wages once for the year
+  period: 2026
+  input:
+    people:
+      parent:
+        age: 34
+        employment_income: 13200
+        monthly_employment_income: {2026: 1100}
+        unemployment_compensation: 6000
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 1500, 2026-10: 1500, 2026-11: 1500, 2026-12: 1500}
+      child:
+        age: 10
+    tax_units:
+      family: {members: [parent, child]}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      family: {members: [parent, child], state_code: KS}
+  output:
+    # 8 x (546 - ceil(0.30 x (1100 x 0.80 - 209))), then over limit.
+    snap: 2752
