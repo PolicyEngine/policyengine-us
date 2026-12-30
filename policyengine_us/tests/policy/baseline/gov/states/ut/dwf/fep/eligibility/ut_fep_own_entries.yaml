@@ -1291,7 +1291,8 @@
     households:
       home: {members: [parent, child], state_code: UT}
   output:
-    ut_fep: 5172
+    # R986-200-205(2)(a) excludes the parent and pension. Child gets 383 * 12.
+    ut_fep: 4596
 
 - name: Reported SSI first
   period: 2026
@@ -1308,7 +1309,8 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [5172, 6372]
+    # R986-200-205(2)(a) excludes the first parent and pension. [383, 531] * 12.
+    ut_fep: [4596, 6372]
 
 - name: Reported SSI last
   period: 2026
@@ -1325,7 +1327,8 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [6372, 5172]
+    # R986-200-205(2)(a) excludes the second parent and pension. [531, 383] * 12.
+    ut_fep: [6372, 4596]
 
 - name: Calculated SSI alone
   period: 2026
@@ -1338,7 +1341,8 @@
     households:
       home: {members: [parent, child], state_code: UT}
   output:
-    ut_fep: 5172
+    # R986-200-205(2)(a) excludes the parent and pension. Child gets 383 * 12.
+    ut_fep: 4596
 
 - name: Calculated SSI first
   period: 2026
@@ -1355,7 +1359,8 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [5172, 6372]
+    # R986-200-205(2)(a) excludes the first parent and pension. [383, 531] * 12.
+    ut_fep: [4596, 6372]
 
 - name: Calculated SSI last
   period: 2026
@@ -1372,7 +1377,8 @@
       home: {members: [parent, child], state_code: UT}
       second_home: {members: [second_parent, second_child], state_code: UT}
   output:
-    ut_fep: [6372, 5172]
+    # R986-200-205(2)(a) excludes the second parent and pension. [531, 383] * 12.
+    ut_fep: [6372, 4596]
 
 - name: employment_income and monthly support 143.99 alone
   period: 2026

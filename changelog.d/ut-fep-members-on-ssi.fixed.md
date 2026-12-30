@@ -1,0 +1,1 @@
+Starting in January 2008, Utah's Family Employment Program excludes family members who receive SSI from both family size and countable income in each month they receive SSI. In 2026, a parent with one child on SSI and no other income gets $4,596 instead of $6,372. A child whose parent receives SSI and $400 a month in Social Security gets $4,596 instead of $1,572.
