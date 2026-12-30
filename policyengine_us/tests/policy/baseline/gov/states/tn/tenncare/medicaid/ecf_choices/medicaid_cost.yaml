@@ -1,0 +1,28 @@
+# TennCare III expenditure authority 22 covers workers receiving HCBS.
+# Eligibility and actual enrollment have distinct roles in costing coverage.
+- name: Case 1, one verified TennCare waiver month incurs one twelfth of annual cost.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: TN
+    medicaid_category: TN_ECF_CHOICES_WORKING_DISABLED
+    medicaid_enrolled: true
+    medicaid_cost_if_enrolled: 12_000
+    receives_medicaid_long_term_care_services: true
+    tn_ecf_choices_worker_eligible: {2026-10: true}
+  output:
+    tn_ecf_choices_worker_eligible_months: 1
+    medicaid_cost: 1_000
+
+- name: Case 2, eligibility for waiver services without Medicaid enrollment incurs no cost.
+  period: 2026
+  input:
+    state_code: TN
+    medicaid_category: TN_ECF_CHOICES_WORKING_DISABLED
+    medicaid_enrolled: false
+    medicaid_cost_if_enrolled: 12_000
+    receives_medicaid_long_term_care_services: true
+    tn_ecf_choices_worker_eligible: {2026-09: true, 2026-10: true}
+  output:
+    tn_ecf_choices_worker_eligible_months: 2
+    medicaid_cost: 0
