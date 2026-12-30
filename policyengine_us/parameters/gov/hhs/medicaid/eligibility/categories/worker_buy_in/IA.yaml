@@ -1,0 +1,45 @@
+description: Iowa uses these standards for Medicaid for Employed People with Disabilities.
+metadata:
+  label: Iowa Medicaid for Employed People with Disabilities
+  reference:
+  - title: Iowa Medicaid for Employed People with Disabilities — hhs.iowa.gov
+    href: https://hhs.iowa.gov/medicaid/plans-programs/medicaid-employed-people-disabilities
+  - title: Iowa Medicaid for Employed People with Disabilities — hhs.iowa.gov
+    href: https://hhs.iowa.gov/media/4012/download#page=112
+max_age:
+  description: Iowa allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Iowa Medicaid for Employed People with Disabilities max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Iowa limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Iowa Medicaid for Employed People with Disabilities resources
+  values:
+    2026-01-01:
+    - 12000
+    - 24000
+income_fpl:
+  description: Iowa uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Iowa Medicaid for Employed People with Disabilities income fpl
+  values:
+    2026-01-01: 2.5
+strict_income:
+  description: Iowa excludes equality at the income limit.
+  metadata:
+    unit: bool
+    label: Iowa Medicaid for Employed People with Disabilities strict income
+  values:
+    2026-01-01: true
+strict_assets:
+  description: Iowa excludes equality at the assets limit.
+  metadata:
+    unit: bool
+    label: Iowa Medicaid for Employed People with Disabilities strict assets
+  values:
+    2026-01-01: true

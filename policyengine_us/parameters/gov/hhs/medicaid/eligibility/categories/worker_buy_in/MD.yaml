@@ -1,0 +1,33 @@
+description: Maryland uses these standards for Employed Individuals with Disabilities.
+metadata:
+  label: Maryland Employed Individuals with Disabilities
+  reference:
+  - title: Maryland Employed Individuals with Disabilities — health.maryland.gov
+    href: https://health.maryland.gov/mmcp/eid/Pages/Home.aspx
+  - title: Maryland Employed Individuals with Disabilities — regs.maryland.gov
+    href: https://regs.maryland.gov/us/md/exec/comar/10.09.41/index.full.html
+  - title: Maryland Employed Individuals with Disabilities — health.maryland.gov
+    href: https://health.maryland.gov/mmcp/Documents/JCRs/2024/EIDpremiumJCRfinal12-24.pdf#page=4
+min_age:
+  description: Maryland allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Maryland Employed Individuals with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Maryland allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Maryland Employed Individuals with Disabilities max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Maryland limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Maryland Employed Individuals with Disabilities resources
+  values:
+    2026-01-01:
+    - 10000
+    - 10000

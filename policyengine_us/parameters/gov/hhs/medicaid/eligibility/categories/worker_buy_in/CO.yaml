@@ -1,0 +1,29 @@
+description: Colorado uses these standards for Health First Colorado Buy-In Program for Working Adults with Disabilities.
+metadata:
+  label: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities
+  reference:
+  - title: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities — www.coloradosos.gov
+    href: https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=12573#page=125
+  - title: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities — hcpf.colorado.gov
+    href: https://hcpf.colorado.gov/sites/hcpf/files/FY26_27%20HCPF%20JBC%20Hearing%20Question%20Responses.pdf#page=111
+min_age:
+  description: Colorado allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities min age
+  values:
+    2026-01-01: 16
+income_fpl:
+  description: Colorado uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities income fpl
+  values:
+    2026-01-01: 4.5
+fpl_month:
+  description: Colorado first uses the current poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities fpl month
+  values:
+    2026-01-01: 4

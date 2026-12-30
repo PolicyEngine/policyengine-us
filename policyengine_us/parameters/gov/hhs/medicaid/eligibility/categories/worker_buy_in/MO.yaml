@@ -1,0 +1,89 @@
+description: Missouri uses these standards for Ticket to Work Health Assurance.
+metadata:
+  label: Missouri Ticket to Work Health Assurance
+  reference:
+  - title: 'Employed individual with a medically improved disability, 42 USC 1396d(v)'
+    href: https://www.law.cornell.edu/uscode/text/42/1396d#v
+  - title: Missouri Ticket to Work Health Assurance — dmh.mo.gov
+    href: https://dmh.mo.gov/medicaid-eligibility/twha
+  - title: Missouri Ticket to Work Health Assurance — dssmanuals.mo.gov
+    href: https://dssmanuals.mo.gov/mo-healthnet-for-the-aged-blind-and-disabled/0855-000-00/0855-005-00/0855-005-40/
+  - title: Missouri Ticket to Work Health Assurance — dssmanuals.mo.gov
+    href: https://dssmanuals.mo.gov/wp-content/uploads/2022/07/mhabd-appendix-j.pdf#page=2
+  - title: Missouri Ticket to Work Health Assurance — www.revisor.mo.gov
+    href: https://www.revisor.mo.gov/main/OneSection.aspx?bid=60289&section=208.146
+min_age:
+  description: Missouri allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Missouri Ticket to Work Health Assurance min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Missouri allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Missouri Ticket to Work Health Assurance max age
+  values:
+    2026-01-01: 64
+resources:
+  description: Missouri limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Missouri Ticket to Work Health Assurance resources
+  values:
+    2026-01-01:
+    - 6068.8
+    - 12137.55
+    2026-07-01: [6220.50, 12441]
+income_fpl:
+  description: Missouri uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Missouri Ticket to Work Health Assurance income fpl
+  values:
+    2026-01-01: 2.5
+fpl_month:
+  description: Missouri first uses the current poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: Missouri Ticket to Work Health Assurance fpl month
+  values:
+    2026-01-01: 4
+pre_exclusion_fpl:
+  description: Missouri sets the following pre exclusion fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Missouri Ticket to Work Health Assurance pre exclusion fpl
+  values:
+    2026-01-01: 3
+spouse_earned_exclusion:
+  description: Missouri deducts up to this amount of annual spousal earnings.
+  metadata:
+    unit: currency-USD
+    label: Missouri Ticket to Work Health Assurance spouse earned exclusion
+  values:
+    2026-01-01: 50000
+disability_exclusion:
+  description: Missouri excludes this much monthly SSDI income.
+  metadata:
+    unit: currency-USD
+    label: Missouri Ticket to Work Health Assurance disability exclusion
+  values:
+    2026-01-01: 50
+
+dental_optical_standard:
+  description: Missouri allows at least this monthly dental and optical insurance deduction.
+  metadata:
+    unit: currency-USD
+    label: MO dental optical standard
+  values:
+    2026-01-01: 75
+
+improved_hours:
+  description: Missouri uses this monthly hours threshold for the medical improvement group.
+  metadata:
+    unit: hour
+    label: MO improved hours
+  values:
+    2026-01-01: 40

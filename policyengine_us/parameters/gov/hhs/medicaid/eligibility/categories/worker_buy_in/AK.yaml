@@ -1,0 +1,74 @@
+description: Alaska uses these standards for Working Disabled Medicaid Buy-In.
+metadata:
+  label: Alaska Working Disabled Medicaid Buy-In
+  reference:
+  - title: Alaska Working Disabled Medicaid Buy-In — regulations.justia.com
+    href: https://regulations.justia.com/states/alaska/title-7/part-7/chapter-100/article-8/section-7-aac-100-426/
+  - title: Alaska Working Disabled Medicaid Buy-In — health.alaska.gov
+    href: https://health.alaska.gov/en/services/adult-public-assistance-apa/
+  - title: Alaska Working Disabled Medicaid Buy-In — www.akleg.gov
+    href: https://www.akleg.gov/basis/get_documents.asp?docid=12755&session=34#page=2
+  - title: Alaska Working Disabled Medicaid Buy-In — health.alaska.gov
+    href: https://health.alaska.gov/media/ogzj5t2x/apa-standards.pdf#page=2
+  - title: Alaska Working Disabled Medicaid Buy-In — www.akleg.gov
+    href: https://www.akleg.gov/PDF/20/Bills/HB0459G.PDF#page=7
+  - title: Alaska Working Disabled Medicaid Buy-In — www.akleg.gov
+    href: https://www.akleg.gov/basis/Bill/Detail/20?Root=HB+459
+min_age:
+  description: Alaska allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Alaska Working Disabled Medicaid Buy-In min age
+  values:
+    2026-01-01: 18
+resources:
+  description: Alaska limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Alaska Working Disabled Medicaid Buy-In resources
+  values:
+    2026-01-01:
+    - 10000
+    - 15000
+income_fpl:
+  description: Alaska uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Alaska Working Disabled Medicaid Buy-In income fpl
+  values:
+    2026-01-01: 2.5
+fpl_month:
+  description: Alaska first uses the current poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: Alaska Working Disabled Medicaid Buy-In fpl month
+  values:
+    2026-01-01: 4
+strict_income:
+  description: Alaska excludes equality at the income limit.
+  metadata:
+    unit: bool
+    label: Alaska Working Disabled Medicaid Buy-In strict income
+  values:
+    2026-01-01: true
+unearned_dollars:
+  description: Alaska sets the following unearned dollars for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Alaska Working Disabled Medicaid Buy-In unearned dollars
+  values:
+    2026-01-01: 1356
+unearned_couple:
+  description: Alaska sets the following unearned couple for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Alaska Working Disabled Medicaid Buy-In unearned couple
+  values:
+    2026-01-01: 1515
+unearned_couple_both:
+  description: Alaska sets the following unearned couple both for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Alaska Working Disabled Medicaid Buy-In unearned couple both
+  values:
+    2026-01-01: 2019

@@ -1,0 +1,79 @@
+description: Massachusetts uses these standards for MassHealth CommonHealth for disabled adults.
+metadata:
+  label: Massachusetts MassHealth CommonHealth for disabled adults
+  reference:
+  - title: MassHealth 130 CMR 505.004, CommonHealth disabled adults and young adults
+    href: https://www.mass.gov/doc/130-cmr-505000-masshealth-coverage-types-5/download#page=11
+  - title: MassHealth Eligibility Operations Memo 23-28, adults ages 19 to 64
+    href: https://www.mass.gov/doc/eligibility-operations-memo-23-28-updated-changes-to-streamline-masshealth-commonhealth-eligibility-for-adults-0/download#page=1
+  - title: MassHealth Eligibility Operations Memo 23-19, continuation for seniors
+    href: https://www.mass.gov/doc/eligibility-operations-memo-23-19-updated-changes-to-masshealth-commonhealth-eligibility-for-seniors-0/download#page=1
+  - title: MassHealth CommonHealth eligibility and enrollment
+    href: https://www.mass.gov/info-details/masshealth-commonhealth
+  - title: Massachusetts MassHealth CommonHealth for disabled adults — www.law.cornell.edu
+    href: https://www.law.cornell.edu/regulations/massachusetts/130-CMR-519-012
+  - title: Massachusetts MassHealth CommonHealth for disabled adults — www.mass.gov
+    href: https://www.mass.gov/info-details/masshealth-premium-schedule-for-members
+min_age:
+  description: Massachusetts applies the young adult CommonHealth rules starting at this age.
+  metadata:
+    unit: year
+    label: Massachusetts MassHealth CommonHealth for disabled adults min age
+  values:
+    2026-01-01: 19
+adult_age:
+  description: Massachusetts applies the adult CommonHealth income threshold from this age.
+  metadata:
+    unit: year
+    label: MassHealth CommonHealth adult age
+  values:
+    2026-01-01: 21
+senior_age:
+  description: Massachusetts applies the senior CommonHealth work or enrollment test from this age.
+  metadata:
+    unit: year
+    label: MassHealth CommonHealth senior age
+  values:
+    2026-01-01: 65
+young_adult_fpl:
+  description: Massachusetts uses this share of poverty as the upper Standard income threshold for young adults.
+  metadata:
+    unit: /1
+    label: MassHealth CommonHealth young adult fpl
+  values:
+    2026-01-01: 1.5
+adult_fpl:
+  description: Massachusetts uses this share of poverty as the upper Standard income threshold for disabled adults.
+  metadata:
+    unit: /1
+    label: MassHealth CommonHealth adult fpl
+  values:
+    2026-01-01: 1.33
+senior_fpl:
+  description: Massachusetts uses this share of poverty as the upper Standard income threshold for seniors.
+  metadata:
+    unit: /1
+    label: MassHealth CommonHealth senior fpl
+  values:
+    2026-01-01: 1
+continuation_years:
+  description: Massachusetts waives the senior work test after this many consecutive years of CommonHealth enrollment.
+  metadata:
+    unit: year
+    label: MassHealth CommonHealth continuation years
+  values:
+    2026-01-01: 10
+hours:
+  description: Massachusetts uses this monthly work test for seniors without an applicable exemption.
+  metadata:
+    unit: hour
+    label: Massachusetts MassHealth CommonHealth for disabled adults hours
+  values:
+    2026-01-01: 40
+hours_previous_six:
+  description: Massachusetts allows employed seniors to meet this alternative test for hours worked in the prior six months.
+  metadata:
+    unit: hour
+    label: Massachusetts MassHealth CommonHealth for disabled adults hours previous six
+  values:
+    2026-01-01: 240

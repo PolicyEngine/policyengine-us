@@ -1,0 +1,55 @@
+description: New Hampshire uses these standards for MEAD and MOAD.
+metadata:
+  label: New Hampshire MEAD and MOAD
+  reference:
+  - title: New Hampshire He-W 841.03, resource standards and annual adjustments
+    href: https://gc.nh.gov/rules/state_agencies/he-w800.html
+  - title: New Hampshire approved state plan NH-20-0002, work incentives for older adults
+    href: https://www.medicaid.gov/State-resource-center/Medicaid-State-Plan-Amendments/Downloads/ND/NH-20-0002.pdf#page=16
+  - title: Bureau of Labor Statistics, 12-month change in all items CPI-U
+    href: https://www.bls.gov/charts/consumer-price-index/consumer-price-index-by-category-line-chart.htm
+  - title: New Hampshire MEAD and MOAD — www.dhhs.nh.gov
+    href: https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/documents2/bfa-progam-fact-sheet.pdf#page=2
+  - title: New Hampshire MEAD and MOAD — gc.nh.gov
+    href: https://gc.nh.gov/lba/budget/operating_budgets/2026-2027/HF_Division_III/DHHS_Medicaid_Briefing_Book_2-21-25.pdf#page=25
+  - title: New Hampshire MEAD and MOAD — www.dhhs.nh.gov
+    href: https://www.dhhs.nh.gov/sites/g/files/ehbemt476/files/documents2/23-0032-mead-moad.pdf#page=1
+  - title: New Hampshire MEAD and MOAD — leadcenter.org
+    href: https://leadcenter.org/new-hampshire/
+  - title: New Hampshire MEAD and MOAD — grantsights.com
+    href: https://grantsights.com/blog/new-hampshire-medicaid-income-limits
+min_age:
+  description: New Hampshire allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: New Hampshire MEAD and MOAD min age
+  values:
+    2026-01-01: 18
+# Applying each December CPI-U change to the 2020 amounts, rounding
+# up annually, reproduces published values. Month and rounding inferred.
+resources:
+  description: New Hampshire limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: New Hampshire MEAD and MOAD resources
+  values:
+    2026-01-01:
+    - 36795
+    - 55190
+    2026-03-01:
+    - 37789
+    - 56681
+income_fpl:
+  description: New Hampshire uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: New Hampshire MEAD and MOAD income fpl
+  values:
+    2026-01-01: 4.5
+senior_age:
+  description: New Hampshire sets the following senior age for working people with disabilities.
+  metadata:
+    unit: year
+    label: New Hampshire MEAD and MOAD senior age
+  values:
+    2026-01-01: 65

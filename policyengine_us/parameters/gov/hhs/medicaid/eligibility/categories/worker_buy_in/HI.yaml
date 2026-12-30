@@ -1,0 +1,22 @@
+description: Hawaii uses these standards for Ticket to Work Basic.
+metadata:
+  label: Hawaii Ticket to Work Basic
+  reference:
+  - title: Hawaii Ticket to Work Basic — www.medicaid.gov
+    href: https://www.medicaid.gov/medicaid/spa/downloads/HI-25-0016.pdf#page=12
+  - title: Hawaii Ticket to Work Basic — medquest.hawaii.gov
+    href: https://medquest.hawaii.gov/en/about/state-plan-1115
+min_age:
+  description: Hawaii allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Hawaii Ticket to Work Basic min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Hawaii allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Hawaii Ticket to Work Basic max age
+  values:
+    2026-01-01: 64

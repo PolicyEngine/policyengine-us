@@ -1,0 +1,49 @@
+description: Montana uses these standards for Montana Medicaid for Workers with Disabilities.
+metadata:
+  label: Montana Medicaid for Workers with Disabilities
+  reference:
+  - title: Montana Medicaid for Workers with Disabilities — prod-dphhs.mt.gov
+    href: https://prod-dphhs.mt.gov/assets/hcsd/mamanual/ABD201.6.pdf#page=1
+  - title: Montana Medicaid for Workers with Disabilities — dphhs.mt.gov
+    href: https://dphhs.mt.gov/assets/hcsd/mamanual/ABD014.pdf#page=1
+  - title: Montana Medicaid for Workers with Disabilities — prod-dphhs.mt.gov
+    href: https://prod-dphhs.mt.gov/assets/hcsd/fmamanual/CMA001.pdf#page=2
+  - title: Montana Medicaid for Workers with Disabilities — www.dphhs.mt.gov
+    href: https://www.dphhs.mt.gov/assets/hcsd/mamanual/ABD010.pdf#page=2
+min_age:
+  description: Montana allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Montana Medicaid for Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+resources:
+  description: Montana limits the countable resources of a single worker and a couple to these amounts.
+  metadata:
+    unit: currency-USD
+    label: Montana Medicaid for Workers with Disabilities resources
+  values:
+    2026-01-01:
+    - 15000
+    - 30000
+income_fpl:
+  description: Montana uses this multiple of the federal poverty guideline as the income limit.
+  metadata:
+    unit: /1
+    label: Montana Medicaid for Workers with Disabilities income fpl
+  values:
+    2026-01-01: 2.5
+fpl_month:
+  description: Montana first uses the current poverty guidelines in this month.
+  metadata:
+    unit: month
+    label: Montana Medicaid for Workers with Disabilities fpl month
+  values:
+    2026-01-01: 4
+age_without_disability:
+  description: Montana sets the following age without disability for working people with disabilities.
+  metadata:
+    unit: year
+    label: Montana Medicaid for Workers with Disabilities age without disability
+  values:
+    2026-01-01: 65

@@ -1,0 +1,69 @@
+description: Minnesota uses these standards for Medical Assistance for Employed Persons with Disabilities.
+metadata:
+  label: Minnesota Medical Assistance for Employed Persons with Disabilities
+  reference:
+  - title: Minnesota Medical Assistance for Employed Persons with Disabilities — www.revisor.mn.gov
+    href: https://www.revisor.mn.gov/statutes/2026/cite/256B.057
+  - title: Minnesota Medical Assistance for Employed Persons with Disabilities — hcopub.dhs.state.mn.us
+    href: https://hcopub.dhs.state.mn.us/epm/2_3_5_1_3.htm
+  - title: Minnesota Medical Assistance for Employed Persons with Disabilities — hcopub.dhs.state.mn.us
+    href: https://hcopub.dhs.state.mn.us/epm/2_3_5_3.htm
+  - title: Minnesota Medical Assistance for Employed Persons with Disabilities — hcopub.dhs.state.mn.us
+    href: https://hcopub.dhs.state.mn.us/epm/2_3_5_1_2.htm
+  - title: Minnesota Medical Assistance for Employed Persons with Disabilities — hcopub.dhs.state.mn.us
+    href: https://hcopub.dhs.state.mn.us/epm/2_3_5_2_1.htm
+  - title: Minnesota Medical Assistance for Employed Persons with Disabilities — mn.gov
+    href: https://mn.gov/dhs/assets/mn-medicaid-state-plan_tcm1053-727987.pdf#page=74
+  - title: Minnesota Medical Assistance for Employed Persons with Disabilities — pathlore.dhs.mn.gov
+    href: https://pathlore.dhs.mn.gov/courseware/HealthCare/HCP705_New_MA_EPD_DEV/M03_premiums/text/02_determining.htm
+  - title: Minnesota Medical Assistance for Employed Persons with Disabilities — mn.db101.org
+    href: https://mn.db101.org/mn/programs/health_coverage/ma-epd/program2a.htm#maepd_premium_try_2015
+strict_min_earned:
+  description: Minnesota excludes equality at the min earned limit.
+  metadata:
+    unit: bool
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities strict min earned
+  values:
+    2026-01-01: true
+min_earned:
+  description: Minnesota sets the following min earned for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities min earned
+  values:
+    2026-01-01: 65
+earnings_average_months:
+  description: Minnesota sets the following earnings average months for working people with disabilities.
+  metadata:
+    unit: month
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities earnings average months
+  values:
+    2026-01-01: 6
+fpl_month:
+  description: Minnesota sets the following fpl month for working people with disabilities.
+  metadata:
+    unit: month
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities fpl month
+  values:
+    2026-01-01: 7
+sliding_base:
+  description: Minnesota sets the following sliding base for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities sliding base
+  values:
+    2026-01-01: 0.01
+sliding_floor:
+  description: Minnesota sets the following sliding floor for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities sliding floor
+  values:
+    2026-01-01: 1
+dependent_age:
+  description: Minnesota sets the following dependent age for working people with disabilities.
+  metadata:
+    unit: year
+    label: Minnesota Medical Assistance for Employed Persons with Disabilities dependent age
+  values:
+    2026-01-01: 21

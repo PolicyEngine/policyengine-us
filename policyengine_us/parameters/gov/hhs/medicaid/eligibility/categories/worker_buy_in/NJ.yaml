@@ -1,0 +1,20 @@
+description: New Jersey uses these standards for NJ WorkAbility.
+metadata:
+  label: New Jersey NJ WorkAbility
+  reference:
+  - title: New Jersey NJ WorkAbility — www.nj.gov
+    href: https://www.nj.gov/humanservices/dds/programs/njworkability/
+min_age:
+  description: New Jersey allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: New Jersey NJ WorkAbility min age
+  values:
+    2026-01-01: 16
+disability_before:
+  description: New Jersey sets the following disability before for working people with disabilities.
+  metadata:
+    unit: year
+    label: New Jersey NJ WorkAbility disability before
+  values:
+    2026-01-01: 65

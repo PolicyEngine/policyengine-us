@@ -1832,6 +1832,18 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 "tx_mbi_gross_earned_income",
                 "tx_mbi_gross_earned_income_entered",
             )
+            for name in (
+                "medicaid_worker_buy_in_earnings",
+                "medicaid_worker_buy_in_unearned_income",
+                "medicaid_worker_buy_in_resources",
+                "medicaid_worker_buy_in_working",
+                "medicaid_worker_buy_in_hours",
+                "medicaid_worker_buy_in_countable_income",
+                "mn_medicaid_worker_average_earnings",
+                "nm_medicaid_worker_quarter_earnings",
+                "oh_medicaid_worker_earnings_exclusion",
+            ):
+                _mark_explicit_sparse_inputs(name, f"{name}_entered")
             for field in ("income", "income_limit", "resources", "budget_size"):
                 name = f"medicaid_family_medically_needy_{field}"
                 _mark_explicit_sparse_inputs(name, f"{name}_entered")

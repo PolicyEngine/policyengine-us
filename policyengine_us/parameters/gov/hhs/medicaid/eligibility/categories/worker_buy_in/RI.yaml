@@ -1,0 +1,38 @@
+description: Rhode Island uses these standards for Ticket to Work and Sherlock Plan.
+metadata:
+  label: Rhode Island Ticket to Work and Sherlock Plan
+  reference:
+  - title: Rhode Island Ticket to Work and Sherlock Plan — eohhs.ri.gov
+    href: https://eohhs.ri.gov/Consumer/TheSherlockPlan.aspx
+  - title: Rhode Island Ticket to Work and Sherlock Plan — rules.sos.ri.gov
+    href: https://rules.sos.ri.gov/Regulations/Part/210-40-15-1
+min_age:
+  description: Rhode Island allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Rhode Island Ticket to Work and Sherlock Plan min age
+  values:
+    2026-01-01: 16
+senior_assets:
+  description: Rhode Island sets the following senior assets for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Rhode Island Ticket to Work and Sherlock Plan senior assets
+  values:
+    2026-01-01:
+    - 10000
+    - 20000
+senior_age:
+  description: Rhode Island sets the following senior age for working people with disabilities.
+  metadata:
+    unit: year
+    label: Rhode Island Ticket to Work and Sherlock Plan senior age
+  values:
+    2026-01-01: 65
+senior_income_fpl:
+  description: Rhode Island sets the following senior income fpl for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Rhode Island Ticket to Work and Sherlock Plan senior income fpl
+  values:
+    2026-01-01: 2.5

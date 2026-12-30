@@ -1,0 +1,29 @@
+description: Arkansas uses these standards for Workers with Disabilities.
+metadata:
+  label: Arkansas Workers with Disabilities
+  reference:
+  - title: Arkansas Workers with Disabilities — codeofarrules.arkansas.gov
+    href: https://codeofarrules.arkansas.gov/Rules/PartDocument?partID=1333#page=61
+  - title: Arkansas Workers with Disabilities — humanservices.arkansas.gov
+    href: https://humanservices.arkansas.gov/divisions-shared-services/county-operations/medicaid-quick-reference-chart/
+min_age:
+  description: Arkansas allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Arkansas Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Arkansas allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Arkansas Workers with Disabilities max age
+  values:
+    2026-01-01: 64
+unearned_fbr:
+  description: Arkansas sets the following unearned fbr for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Arkansas Workers with Disabilities unearned fbr
+  values:
+    2026-01-01: 1

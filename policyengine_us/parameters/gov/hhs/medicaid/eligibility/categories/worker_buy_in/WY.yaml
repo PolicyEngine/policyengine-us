@@ -1,0 +1,31 @@
+description: Wyoming uses these standards for Employed Individuals with Disabilities.
+metadata:
+  label: Wyoming Employed Individuals with Disabilities
+  reference:
+  - title: Wyoming Employed Individuals with Disabilities — health.wyo.gov
+    href: https://health.wyo.gov/wp-content/uploads/2024/04/DOH-Medicaid-Chapter-18.pdf#page=16
+  - title: Wyoming Employed Individuals with Disabilities — ecom.wyo.gov
+    href: https://ecom.wyo.gov/m1000-aged-blind-or-disabled-program/m1003-employed-individuals-with-disabilities-eid
+  - title: Wyoming Employed Individuals with Disabilities — health.wyo.gov
+    href: https://health.wyo.gov/healthcarefin/medicaid/programs-and-eligibility/
+min_age:
+  description: Wyoming allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Wyoming Employed Individuals with Disabilities min age
+  values:
+    2026-01-01: 16
+max_age:
+  description: Wyoming allows a worker to participate through this age.
+  metadata:
+    unit: year
+    label: Wyoming Employed Individuals with Disabilities max age
+  values:
+    2026-01-01: 64
+unearned_ssi_rate:
+  description: Wyoming sets the following unearned ssi rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Wyoming Employed Individuals with Disabilities unearned ssi rate
+  values:
+    2026-01-01: 3

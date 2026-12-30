@@ -1,0 +1,40 @@
+description: Washington uses these standards for Apple Health for Workers with Disabilities.
+metadata:
+  label: Washington Apple Health for Workers with Disabilities
+  reference:
+  - title: 'Washington Department of Labor and Industries, minimum wage'
+    href: https://lni.wa.gov/workers-rights/wages/minimum-wage/
+  - title: Washington Apple Health for Workers with Disabilities — app.leg.wa.gov
+    href: https://app.leg.wa.gov/wac/default.aspx?cite=182-511&full=true
+  - title: Washington Apple Health for Workers with Disabilities — app.leg.wa.gov
+    href: https://app.leg.wa.gov/wac/default.aspx?cite=182-519-0050
+min_age:
+  description: Washington allows a worker to join beginning at this age.
+  metadata:
+    unit: year
+    label: Washington Apple Health for Workers with Disabilities min age
+  values:
+    2026-01-01: 16
+improved_hours:
+  description: Washington sets the following improved hours for working people with disabilities.
+  metadata:
+    unit: hour
+    label: Washington Apple Health for Workers with Disabilities improved hours
+  values:
+    2026-01-01: 40
+
+minimum_wage:
+  description: Washington uses at least the statewide hourly minimum wage for the medical improvement group.
+  metadata:
+    unit: currency-USD
+    label: WA minimum wage
+  values:
+    2026-01-01: 17.13
+
+improved_age_limit:
+  description: Washington limits the medical improvement group to workers below this age.
+  metadata:
+    unit: year
+    label: WA improved age limit
+  values:
+    2026-01-01: 65
