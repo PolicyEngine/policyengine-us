@@ -50,3 +50,15 @@ unearned_fpl:
     label: South Carolina Working Disabled unearned fpl
   values:
     2026-01-01: 1
+fpl_month:
+  description: South Carolina first applies the updated poverty guidelines to its Working Disabled program in this month.
+  metadata:
+    unit: month
+    label: South Carolina Working Disabled guideline update month
+    reference:
+      - title: SCDHHS Working Disabled financial criteria
+        href: https://www.scdhhs.gov/members/program-eligibility-and-income-limits
+      - title: SCDHHS Medicaid eligibility groups effective March 1, 2026
+        href: https://www.scdhhs.gov/sites/dhhs/files/pdf/links/Medicaid%20Eligibility%20Groups%20Effective%201.1.pdf#page=1
+  values:
+    2026-01-01: 3

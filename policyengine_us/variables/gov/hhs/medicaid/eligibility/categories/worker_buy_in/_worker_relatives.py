@@ -49,3 +49,22 @@ def worker_relative_count(person, period, parameters, state, spouse):
         relative = np.where(state == "WI", wisconsin, utah & ~excluded[member])
         size += (member >= 0) & (member != own) & relative
     return size
+
+
+def alaska_children(person, period, spouse):
+    """7 AAC 100.426(b),(g). Include children of either spouse once."""
+    year = period.this_year
+    dependent = person("ak_medicaid_worker_dependent_child", period)
+    first, second = co_resident_parent_indices(person, year)
+    unlinked = ~has_parent_ids(person, year)
+    adult = unlinked_parent(person, year)
+    family = person.family.reference_entity.members_entity_id
+    own = np.arange(person.count)
+    for member in household_member_indices(person):
+        child = (first[member] == own) | (second[member] == own)
+        child |= (spouse >= 0) & (
+            (first[member] == spouse) | (second[member] == spouse)
+        )
+        child |= (family == family[member]) & adult & unlinked[member]
+        distinct = (member >= 0) & (member != own) & (member != spouse)
+        yield member, distinct & child & dependent[member]

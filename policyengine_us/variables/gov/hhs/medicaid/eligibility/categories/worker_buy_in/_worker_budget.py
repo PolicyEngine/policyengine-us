@@ -7,6 +7,7 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
     _ssi_is_married,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_relatives import (
+    alaska_children,
     worker_relative_count,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._iowa_family import (
@@ -113,9 +114,44 @@ def unit_size(person, period, state, married):
         size = np.where(
             state == "IA", person("ia_medicaid_worker_family_size", period), size
         )
-    household = np.isin(state, ["AK", "GA", "ND", "NE", "SC", "UT", "WI"])
+    if (state == "AK").any():
+        spouse, _ = spouse_info(person, period.this_year)
+        count = 1 + married
+        for _, included in alaska_children(person, period, spouse):
+            count += included
+        size = np.where(state == "AK", count, size)
+    if (state == "ND").any():
+        elected = person("nd_medicaid_worker_unit_size", period)
+        size = np.where(state == "ND", np.maximum(elected, 1 + married), size)
+    household = np.isin(state, ["GA", "NE", "SC", "UT", "WI"])
     return np.where(
         household, np.maximum(person.family.nb_persons(), 1), size + (couple & married)
+    )
+
+
+def delaware_spouse_budget(person, period, spouse, p):
+    # DSSM 17908 and 17910 substitute the MWD limits in 20 CFR 416.1163.
+    # Allocate to ineligible children first, from unearned income then wages.
+    applying = person("de_medicaid_worker_applying", period)
+    partner = spouse_value(applying, spouse) > 0
+    earned = np.maximum(person("medicaid_worker_buy_in_earnings", period), 0)
+    other = np.maximum(person("medicaid_worker_buy_in_unearned_income", period), 0)
+    children = person("is_ssi_ineligible_child", period) & ~applying
+    children &= ~person("ssi_receives_public_income_maintenance", period)
+    individual, couple = p.income_dollars
+    difference = couple - individual
+    allocations = person.family.sum(
+        children * np.maximum(difference - earned - other, 0)
+    )
+    wages = spouse_value(earned, spouse)
+    unearned = spouse_value(other, spouse)
+    net = np.maximum(wages - np.maximum(allocations - unearned, 0), 0)
+    remaining = np.maximum(unearned - allocations, 0)
+    deem = net + remaining > difference
+    return (
+        partner | deem,
+        np.where(partner, wages, np.where(deem, net, 0)),
+        np.where(~partner & deem, remaining, 0),
     )
 
 
@@ -187,6 +223,10 @@ def countable(person, period, parameters):
     disregard = student_disregard(person, period, parameters, earned, state)
     wages = earned - disregard + np.where(combine, spouse_wages, 0)
     unearned = other + np.where(combine, spouse_other, 0)
+    if (state == "AK").any():
+        for member, included in alaska_children(person, period, spouse):
+            wages = wages + np.where((state == "AK") & included, earned[member], 0)
+            unearned = unearned + np.where((state == "AK") & included, other[member], 0)
     if (state == "IA").any():
         # 441 IAC 75.6(6)"a"(3). Apply the SSI exclusions once to family
         # totals. Premiums still use only the applicant's gross income.
@@ -214,12 +254,13 @@ def countable(person, period, parameters):
         unearned = unearned + np.where(minor, parent_amount(person, year, other), 0)
     unearned = np.where(np.isin(state, ["AZ", "OR", "NM"]), 0, unearned)
     if (state == "DE").any():
-        # DSSM 17908. Both applicants receive the unearned exclusion.
-        applying = person("de_medicaid_worker_applying", period)
-        spouse_applies = spouse_value(applying, spouse) > 0
+        p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.DE
+        _, partner_wages, partner_other = delaware_spouse_budget(
+            person, period, spouse, p
+        )
         parent_income = person("de_medicaid_worker_deemed_parent_income", period)
-        nonapplicant_income = np.where(spouse_applies, 0, spouse_other)
-        unearned = np.where(state == "DE", nonapplicant_income, unearned)
+        wages = np.where(state == "DE", earned - disregard + partner_wages, wages)
+        unearned = np.where(state == "DE", partner_other, unearned)
     if (state == "MI").any():
         unearned = np.where(
             state == "MI",
@@ -451,7 +492,8 @@ def eligible(person, period, parameters):
                 )
             if code == "ND":
                 cap = (
-                    cap
+                    np.where(size > 1, two, one)
+                    + p.additional_member_assets * np.maximum(size - 2, 0)
                     + spouse_value(
                         person("medicaid_worker_buy_in_continuing", period), spouse
                     )
@@ -483,7 +525,7 @@ def eligible(person, period, parameters):
             qualifies = qualifies & meets_assets
         if "income_fpl" in p:
             limit = poverty_line * p.income_fpl
-            if code in ("IN", "ND", "UT"):
+            if code in ("IN", "ND", "OR", "SC", "UT"):
                 limit = np.ceil(np.round(limit, 6))
             test = (
                 (income < limit)
@@ -527,7 +569,10 @@ def eligible(person, period, parameters):
             standards = (
                 np.asarray(p.income_fbr) * fbr if code == "FL" else p.income_dollars
             )
-            cap = np.where(size > 1, standards[1], standards[0])
+            couple = size > 1
+            if code == "DE":
+                couple, _, _ = delaware_spouse_budget(person, period, spouse, p)
+            cap = np.where(couple, standards[1], standards[0])
             test = (
                 income < cap
                 if "strict_income" in p and p.strict_income

@@ -100,3 +100,23 @@ premium_fpl_floor:
     label: Alaska Working Disabled Medicaid Buy-In premium fpl floor
   values:
     2026-01-01: 1
+minor_age:
+  description: Alaska includes dependent children below this age without an attendance requirement.
+  metadata:
+    unit: year
+    label: Alaska working disabled child age limit
+    reference:
+      - title: 7 AAC 100.426(g)(5)(A)
+        href: https://regulations.justia.com/states/alaska/title-7/part-7/chapter-100/article-8/section-7-aac-100-426/
+  values:
+    2026-01-01: 18
+student_age_limit:
+  description: Alaska includes qualifying dependent students below this age.
+  metadata:
+    unit: year
+    label: Alaska working disabled dependent student age limit
+    reference:
+      - title: 7 AAC 100.426(g)(5)(B)
+        href: https://regulations.justia.com/states/alaska/title-7/part-7/chapter-100/article-8/section-7-aac-100-426/
+  values:
+    2026-01-01: 22

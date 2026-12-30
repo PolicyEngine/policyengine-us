@@ -1919,3 +1919,125 @@
       2026-09: [false, false, false]
       2026-10: [true, false, false]
       2026-11: [true, true, true]
+
+- name: Delaware uses the individual standard until the nonapplying spouse exceeds the deeming allocation.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-08: 8000, 2026-09: 8000, 2026-10: 8000}
+        ssi_unearned_income: 0
+      spouse:
+        age: 40
+        is_tax_unit_spouse: true
+        ssi_unearned_income: 0
+        medicaid_worker_buy_in_earnings: {2026-08: 0, 2026-09: 1302, 2026-10: 1303}
+    families:
+      family: {members: [worker, spouse]}
+    households:
+      home: {members: [worker, spouse], state_code: DE}
+    marital_units:
+      pair: {members: [worker, spouse]}
+    tax_units:
+      unit: {members: [worker, spouse], filing_status: JOINT}
+  output:
+    # $4,960 - $3,658 = $1,302. Beyond it, ($8,000 + $1,303 - $85)/2 = $4,609.
+    medicaid_worker_buy_in_countable_income: {2026-08: [3957.5, 3957.5], 2026-09: [3957.5, 4608.5], 2026-10: [4609, 4609]}
+    medicaid_worker_buy_in_eligible: {2026-08: [false, false], 2026-09: [false, false], 2026-10: [true, false]}
+
+- name: Alaska excludes an independent adult child from both the worker income and family size.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        person_id: 1
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 108000
+        ssi_unearned_income: 0
+      child:
+        age: 24
+        parent_1_id: 1
+        employment_income: 12000
+    families:
+      family: {members: [worker, child]}
+    households:
+      home: {members: [worker, child], state_code: AK}
+    marital_units:
+      first: {members: [worker]}
+      second: {members: [child]}
+    tax_units:
+      first: {members: [worker]}
+      second: {members: [child]}
+  output:
+    ak_medicaid_worker_dependent_child: {2026-10: [false, false]}
+    medicaid_worker_buy_in_countable_income: {2026-10: [4457.5, 457.5]}
+    medicaid_worker_buy_in_eligible: {2026-10: [false, false]}
+
+- name: North Dakota uses the elected group including children for its asset cap.
+  period: 2026
+  input:
+    state_code: ND
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 24000
+    ssi_unearned_income: 0
+    nd_medicaid_worker_unit_size: {2026-07: 1, 2026-08: 2, 2026-09: 3, 2026-10: 3}
+    medicaid_worker_buy_in_resources: {2026-07: 14000, 2026-08: 14000, 2026-09: 16025, 2026-10: 16026}
+  output:
+    # $3,000 or $6,000 plus $10,000 per worker and $25 for the third member.
+    medicaid_worker_buy_in_eligible: {2026-07: false, 2026-08: true, 2026-09: true, 2026-10: false}
+
+- name: Montana partnership income is unearned and cannot alone establish work.
+  period: 2026
+  input:
+    state_code: MT
+    age: 40
+    meets_ssi_disability_criteria: true
+    partnership_self_employment_net_earnings: 24000
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_earnings: {2026-10: 0}
+    medicaid_worker_buy_in_unearned_income: {2026-10: 2000}
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Oregon uses its published rounded limit through February and the new standard in March.
+  period: 2026
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-01: 6607, 2026-02: 6608, 2026-03: 6608}
+    ssi_unearned_income: 0
+  output:
+    medicaid_worker_buy_in_eligible: {2026-01: true, 2026-02: false, 2026-03: true}
+
+- name: South Carolina updates the worker limit in March.
+  period: 2026
+  input:
+    state_code: SC
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80220
+    ssi_unearned_income: 0
+  output:
+    # ($6,685 - $85) / 2 = $3,300 between the two guidelines.
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+
+- name: West Virginia ends the income protection at full redetermination without a second flag.
+  period: 2026
+  input:
+    state_code: WV
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 96000
+    ssi_unearned_income: 0
+    medicaid_worker_buy_in_continuing: {2026-09: true, 2026-10: true}
+    medicaid_worker_buy_in_review_month: {2026-10: true}
+  output:
+    wv_medicaid_worker_between_reviews: {2026-09: true, 2026-10: false}
+    medicaid_worker_buy_in_eligible: {2026-09: true, 2026-10: false}

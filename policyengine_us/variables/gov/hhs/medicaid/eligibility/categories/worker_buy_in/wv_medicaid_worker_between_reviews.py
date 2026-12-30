@@ -8,13 +8,16 @@ class wv_medicaid_worker_between_reviews(Variable):
     definition_period = MONTH
     documentation = (
         "A continuing member keeps the prior income determination until "
-        "review. Enter false for each redetermination, including an early "
-        "one, and report any applicable premium review separately."
+        "the scheduled or early redetermination reported as the review month. "
+        "An interim premium reduction need not trigger a redetermination."
     )
-    reference = "https://bfa.wv.gov/media/40020/download?inline#page=2149"
+    # PDF pages 2131,2145,2149
+    reference = "https://bfa.wv.gov/media/40020/download?inline#page=2131"
     defined_for = StateCode.WV
 
     def formula(person, period, parameters):
-        return person("medicaid_worker_buy_in_continuing", period) & ~person(
-            "medicaid_worker_buy_in_initial_month", period
+        return (
+            person("medicaid_worker_buy_in_continuing", period)
+            & ~person("medicaid_worker_buy_in_initial_month", period)
+            & ~person("medicaid_worker_buy_in_review_month", period)
         )
