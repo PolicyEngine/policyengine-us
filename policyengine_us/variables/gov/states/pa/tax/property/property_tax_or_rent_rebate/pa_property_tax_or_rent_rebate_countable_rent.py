@@ -24,8 +24,15 @@ def _shared_claim(tax_unit, period, parameters):
     p = parameters(period).gov.states.pa.tax.property.property_tax_or_rent_rebate
     income = person.tax_unit("pa_property_tax_or_rent_rebate_income", period)
     same_income = unit.min(income) == unit.max(income)
-    own_rent = tax_unit.project(add(tax_unit, period, ["rent"]))
-    own_tax = tax_unit.project(taxes)
+    # PA-1000 Schedule F (p. 11) and 61 Pa. Code §401.54 exclude
+    # other adults' shares from the spouses' combined payments.
+    included = person("is_tax_unit_head", period) | (
+        person("age", period.this_year) < 18
+    )
+    own_rent = tax_unit.project(tax_unit.sum(included * person("rent", period)))
+    own_tax = tax_unit.project(
+        tax_unit.sum(included * person("real_estate_taxes", period))
+    )
     combined_tax = unit.sum(own_tax)
     months = np.clip(
         person("pa_property_tax_or_rent_rebate_public_assistance_months", period),
@@ -76,9 +83,10 @@ def _shared_claim(tax_unit, period, parameters):
         person("age", period.this_year) >= p.age_threshold
     ) | _personal_exception(person, period, p)
     allowed = where(shared, carrier, ~pair | individual)
+    claim_tax = where(shared, combined_tax, tax_unit.project(taxes))
     property_tax = where(
         tax_unit.any(pair),
-        tax_unit.sum(pair * allowed * where(shared, combined_tax, own_tax)),
+        tax_unit.sum(pair * allowed * claim_tax),
         taxes,
     )
     return shared, allowed, rent, property_tax
