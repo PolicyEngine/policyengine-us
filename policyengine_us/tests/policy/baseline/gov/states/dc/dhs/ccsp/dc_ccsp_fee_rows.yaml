@@ -24,7 +24,7 @@
     households:
       home: {members: *three, state_code: DC}
   output:
-    # $40,980 = 1.50 × $27,320. 120 × ($98.65 + $63) = $19,398 / 12.
+    # $40,980 = 1.50 × $27,320. 120 × ($98.65 + $63) / 12 = $19,398 / 12.
     dc_child_care_subsidies: {2026-01: 1616.5000}
 
 - name: One cent above 150 percent starts the first fee
