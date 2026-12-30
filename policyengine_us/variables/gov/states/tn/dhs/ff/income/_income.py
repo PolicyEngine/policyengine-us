@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
     income_is_in_case,
 )
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
@@ -31,10 +32,27 @@ def income_sources(person, period, parameters):
     return full, deem, child
 
 
+def is_clear_member(person, year):
+    """Count only minors, the head and the spouse. Others keep the earlier result.
+
+    If the spouse could be a grown child, the whole home keeps the earlier result.
+    """
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    possible_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    return ((age < 18) | head | spouse) & ~home.any(possible_child)
+
+
 def gross_earnings(person, period):
     # Rule 1240-01-50-.10(1): profits "from self-employment enterprise,
     # including farming, carried on either alone or jointly".
-    profit = farm_and_partnership_profit(person, period.this_year)
+    year = period.this_year
+    profit = farm_and_partnership_profit(person, year)
+    if np.any(profit > 0):
+        profit = where(is_clear_member(person, year), profit, 0)
     return person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
 
 
@@ -43,7 +61,8 @@ def gross_unearned(person, period):
     # Rule 1240-01-50-.18(2)(a)1: the rent of farm land isn't earned income.
     rent = max_(person("farm_rent_income", year), 0)
     if np.any(rent > 0):
-        rent = where(income_is_in_case(person, year), rent, 0)
+        counts = income_is_in_case(person, year) & is_clear_member(person, year)
+        rent = where(counts, rent, 0)
     return person("tanf_gross_unearned_income", period) + rent / MONTHS_IN_YEAR
 
 

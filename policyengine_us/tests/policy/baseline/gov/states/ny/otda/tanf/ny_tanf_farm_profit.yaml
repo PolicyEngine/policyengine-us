@@ -192,3 +192,98 @@
     people: {<<: *people, parent: {age: 35, farm_operations_income: 12000}}
     households: {h: {members: [parent, older, younger], state_code: TX}}
   output: {tx_tanf: 4602} # Preserve the baseline annual grant (383.50 monthly average).
+
+- name: Adult student's farm profit
+  period: 2026
+  input: &student
+    <<: *home
+    people: &students
+      parent: {age: 46}
+      older: {age: 19, is_full_time_student: true, farm_operations_income: 7800}
+      younger: {age: 10}
+    marital_units: &single
+      x: {members: [parent]}
+      y: {members: [older]}
+      z: {members: [younger]}
+  output: {ny_tanf: 4668} # Keep the existing three-person grant, 12 * 389.
+
+- name: Adult student's higher profit
+  period: 2026
+  input: {<<: *student, people: {<<: *students, older: {age: 19, is_full_time_student: true, farm_operations_income: 24000}}}
+  output: {ny_tanf: 4668} # Outside the case even above need.
+
+- name: Grown child inferred to be the spouse
+  period: 2026
+  input: {<<: *home, people: {parent: {age: 45}, older: {age: 23, farm_operations_income: 24000}, younger: {age: 8}}}
+  output: {ny_tanf: 4668} # Ambiguous spouse, 12 * 389.
+
+- name: Parent earns beside adult student
+  period: 2026
+  input: {<<: *student, people: {<<: *students, parent: {age: 46, farm_operations_income: 6000}, older: {age: 19, is_full_time_student: true}}}
+  output: {ny_tanf: 4343} # 5 * (389 - 30) + 7 * (389 - 25).
+
+- name: Spouse earns with a thirteen-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, older: {age: 33, farm_operations_income: 6000}}}
+  output: {ny_tanf: 4668} # Could be a grown child.
+
+- name: Spouse earns with a twelve-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, older: {age: 34, farm_operations_income: 6000}}}
+  output: {ny_tanf: 4668} # The limit includes twelve years.
+
+- name: Spouse earns with an eleven and a half year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, older: {age: 34.5, farm_operations_income: 6000}}}
+  output: {ny_tanf: 4343} # Count profit, 5 * 359 + 7 * 364.
+
+- name: Spouse earns with an eleven-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, older: {age: 35, farm_operations_income: 6000}}}
+  output: {ny_tanf: 4343} # Count profit, 5 * 359 + 7 * 364.
+
+- name: Head earns with a twelve-year gap
+  period: 2026
+  input:
+    <<: *home
+    people: &earner {<<: *students, parent: {age: 46, farm_operations_income: 6000}, older: {age: 34}}
+  output: {ny_tanf: 4668} # Ambiguity covers the head too.
+
+- name: Head earns with an eleven and a half year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *earner, older: {age: 34.5}}}
+  output: {ny_tanf: 4343} # 5 * 359 + 7 * 364.
+
+- name: Head earns with an eleven-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *earner, older: {age: 35}}}
+  output: {ny_tanf: 4343} # 5 * 359 + 7 * 364.
+
+- name: Child earns at seventeen
+  period: 2026
+  input: {<<: *home, people: {<<: *students, older: {age: 17, farm_operations_income: 6000}}}
+  output: {ny_tanf: 4668} # Student exemption, 12 * 389.
+
+- name: Child earns at eighteen
+  period: 2026
+  input: {<<: *home, people: {<<: *students, older: {age: 18, farm_operations_income: 6000}}}
+  output: {ny_tanf: 4668} # No longer a minor, preserve 12 * 389.
+
+- name: Adult student before unrelated farm family
+  period: 2026
+  input: &mixed
+    <<: *pair
+    people: {<<: *students, p: {age: 35, farm_operations_income: 6000}, a: {age: 8}, b: {age: 5}}
+    marital_units: &separate
+      <<: *single
+      u: {members: [p]}
+      v: {members: [a]}
+      w: {members: [b]}
+  output: {ny_tanf: [4668, 4343]} # Only the second parent earns.
+
+- name: Adult student after unrelated farm family
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, p: {age: 46}, a: {age: 19, is_full_time_student: true, farm_operations_income: 7800}, b: {age: 10}}
+  output: {ny_tanf: [4343, 4668]} # Only the first parent earns.

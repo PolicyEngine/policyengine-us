@@ -170,3 +170,74 @@
       c: {age: 8}
       d: {age: 5}
   output: {ia_fip: [5112, 1080]} # 12 * 426, 12 * 90
+
+- name: Adult student's farm profit
+  period: 2026
+  input: &student
+    <<: *home
+    people: &students
+      p: {age: 46}
+      a: {age: 19, is_full_time_student: true, farm_operations_income: 7800}
+      b: {age: 10}
+    marital_units:
+      x: {members: [p]}
+      y: {members: [a]}
+      z: {members: [b]}
+  output: {ia_fip: 4332} # Student outside the group, 12 * 361.
+
+- name: Adult student's higher profit
+  period: 2026
+  input: {<<: *student, people: {<<: *students, a: {age: 19, is_full_time_student: true, farm_operations_income: 24000}}}
+  output: {ia_fip: 4332} # Still a two-person group.
+
+- name: Grown child inferred to be the spouse
+  period: 2026
+  input: {<<: *home, people: {p: {age: 45}, a: {age: 23, farm_operations_income: 24000}, b: {age: 8}}}
+  output: {ia_fip: 5112} # Ambiguous spouse, 12 * 426.
+
+- name: Spouse earns with a thirteen-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 33, farm_operations_income: 12000}}}
+  output: {ia_fip: 5112} # Could be a grown child.
+
+- name: Spouse earns with a twelve-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 34, farm_operations_income: 12000}}}
+  output: {ia_fip: 5112} # The limit includes twelve years.
+
+- name: Spouse earns with an eleven and a half year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 34.5, farm_operations_income: 12000}}}
+  output: {ia_fip: 1080} # Count profit, 12 * (426 - 1000 * .80 * .42).
+
+- name: Spouse earns with an eleven-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 35, farm_operations_income: 12000}}}
+  output: {ia_fip: 1080} # Count profit, 12 * (426 - 336).
+
+- name: Head earns with a twelve-year gap
+  period: 2026
+  input:
+    <<: *home
+    people: &earner {<<: *students, p: {age: 46, farm_operations_income: 12000}, a: {age: 34}}
+  output: {ia_fip: 5112} # Ambiguity covers the head too.
+
+- name: Head earns with an eleven and a half year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *earner, a: {age: 34.5}}}
+  output: {ia_fip: 1080} # 12 * (426 - 336).
+
+- name: Head earns with an eleven-year gap
+  period: 2026
+  input: {<<: *home, people: {<<: *earner, a: {age: 35}}}
+  output: {ia_fip: 1080} # 12 * (426 - 336).
+
+- name: Child earns at seventeen
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 17, farm_operations_income: 12000}}}
+  output: {ia_fip: 5112} # K-12 earnings exempt, 12 * 426.
+
+- name: Child earns at eighteen
+  period: 2026
+  input: {<<: *home, people: {<<: *students, a: {age: 18, farm_operations_income: 12000}}}
+  output: {ia_fip: 4332} # Outside the group without secondary school, 12 * 361.

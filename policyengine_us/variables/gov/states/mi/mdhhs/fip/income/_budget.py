@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
     income_is_in_case,
 )
 
@@ -28,12 +29,27 @@ def storage_error(amount):
     return max_(np.spacing(np.abs(amount).astype(np.float32)), 0.00008)
 
 
+def is_clear_member(person, year):
+    """Count only minors, the head and the spouse. Others keep the earlier result.
+
+    If the spouse could be a grown child, the whole home keeps the earlier result.
+    """
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    possible_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    return ((age < 18) | head | spouse) & ~home.any(possible_child)
+
+
 def farm_profit(person, period):
     """Monthly farm profit. BEM 502: "farming" is self-employment, an LLC isn't."""
     year = period.this_year
     profit = max_(person("farm_operations_income", year), 0).astype(np.float64)
     if np.any(profit > 0):
-        profit = where(income_is_in_case(person, year), profit, 0)
+        counts = income_is_in_case(person, year) & is_clear_member(person, year)
+        profit = where(counts, profit, 0)
     return profit / MONTHS_IN_YEAR
 
 
