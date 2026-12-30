@@ -95,7 +95,13 @@ class head_of_household_eligible(Variable):
             own_child = own_child | stepchild
             # A foster placement under IRC 152(f)(1)(C) can coexist with
             # both natural parent IDs. Residence is tested separately.
-            foster_child = add(person, period, ["is_in_foster_care"]) > 0
+            foster_child = np.any(
+                [
+                    person("is_in_foster_care", month)
+                    for month in period.get_subperiods(MONTH)
+                ],
+                axis=0,
+            )
             other_relative = other_relative & ~stepchild & ~foster_child
             # Missing parent links can also describe a dependent adult child.
             possible_child = ~other_relative & ~fails_child_relationship_test(
