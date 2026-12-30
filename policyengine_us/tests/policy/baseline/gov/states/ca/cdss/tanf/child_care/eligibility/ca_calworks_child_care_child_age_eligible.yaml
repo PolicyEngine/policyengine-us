@@ -42,3 +42,60 @@
     is_in_secondary_school: false
   output:
     ca_calworks_child_care_child_age_eligible: false
+
+- name: CalWORKs applies each supervised secondary student's own attendance at 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &worker
+        age: 40
+        employment_income: 12_000
+      child1: &student
+        age: 18
+        is_tax_unit_dependent: true
+        is_under_court_supervision: true
+        is_in_secondary_school: true
+        ca_calworks_child_care_provider_category: CHILD_CARE_CENTER
+        ca_calworks_child_care_time_category: WEEKLY
+        childcare_days_per_week: 5
+        childcare_hours_per_day: 8
+        pre_subsidy_childcare_expenses: 18_000
+      parent2: *worker
+      child2:
+        <<: *student
+        is_full_time_student: true
+      parent3: *worker
+      child3:
+        <<: *student
+        is_full_time_student: false
+    tax_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+      third: {members: [parent3, child3]}
+    spm_units:
+      first: {members: [parent1, child1], ca_tanf: 1_200}
+      second: {members: [parent2, child2], ca_tanf: 1_200}
+      third: {members: [parent3, child3], ca_tanf: 1_200}
+    households:
+      first: {members: [parent1, child1], state_code: CA}
+      second: {members: [parent2, child2], state_code: CA}
+      third: {members: [parent3, child3], state_code: CA}
+  output:
+    # MPP 42-101.2: omitted or full-time qualifies, part-time does not.
+    # 40 hours/week at a center: min(18,000, 277.15 x 52) = 14,411.80.
+    ca_calworks_child_care_child_age_eligible: [false, true, false, true, false, false]
+    ca_calworks_child_care: [14_411.80, 14_411.80, 0]
+
+- name: Disabled students can attend any school full time at 18.
+  period: 2026
+  input:
+    state_code: [CA, CA, CA, CA]
+    age: [17, 18, 18, 19]
+    is_disabled: [true, true, true, true]
+    is_in_secondary_school: [true, true, false, true]
+    is_full_time_student: [false, false, true, true]
+  output:
+    # MPP 42-101.4-.6: only the 18-year-olds need the attendance test.
+    # The 19-year-old is too old even with full-time attendance.
+    ca_calworks_child_care_child_age_eligible: [true, false, true, false]

@@ -234,3 +234,60 @@
   output:
     # One of two age-eligible children has a positive bill ($30,000 / 12).
     mi_ccap_eligible_child: [false, false, true, false]
+
+- name: Michigan applies each disabled secondary student's attendance at 18.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent1: &worker
+        age: 40
+        employment_income: 24_000
+        weekly_hours_worked_before_lsr: 40
+      child1: &student
+        age: 18
+        is_tax_unit_dependent: true
+        is_disabled: true
+        is_in_secondary_school: true
+        pre_subsidy_childcare_expenses: 6_000
+      parent2: *worker
+      child2:
+        <<: *student
+        is_full_time_student: true
+      parent3: *worker
+      child3:
+        <<: *student
+        is_full_time_student: false
+    tax_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+      third: {members: [parent3, child3]}
+    spm_units:
+      first: {members: [parent1, child1]}
+      second: {members: [parent2, child2]}
+      third: {members: [parent3, child3]}
+    households:
+      first: {members: [parent1, child1], state_code: MI}
+      second: {members: [parent2, child2], state_code: MI}
+      third: {members: [parent3, child3], state_code: MI}
+  output:
+    # BEM 703 p. 2: presume full time only for the missing answer.
+    # A qualifying child gets the bill less 26 contributions of $15.
+    mi_ccap_eligible_child:
+      2026-01: [false, true, false, true, false, false]
+    mi_ccap: [5_610, 5_610, 0]
+
+- name: Michigan court supervision extends through 18 only for full-time high school.
+  period: 2026-01
+  input:
+    state_code: [MI, MI, MI, MI]
+    age: [17, 18, 18, 19]
+    is_tax_unit_dependent: [true, true, true, true]
+    is_under_court_supervision: [true, true, true, true]
+    is_in_secondary_school: [true, true, true, true]
+    is_full_time_student: [false, false, true, true]
+    mi_ccap_enrolled: [true, true, true, true]
+    mi_ccap_income_eligible: [true, true, true, true]
+  output:
+    # Under 18 passes, age 18 needs full time, age 19 exceeds the limit.
+    mi_ccap_eligible_child: [true, false, true, false]

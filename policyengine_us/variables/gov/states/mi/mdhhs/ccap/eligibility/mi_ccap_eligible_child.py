@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person.is_full_time_student import (
+    full_time_for_child_care,
+)
 
 
 class mi_ccap_eligible_child(Variable):
@@ -30,20 +33,13 @@ class mi_ccap_eligible_child(Variable):
         requires_constant_care = person("is_disabled", period.this_year)
         court_supervision = person("is_under_court_supervision", period.this_year)
         extended_status = requires_constant_care | court_supervision
-        # is_in_k12_school is imputed only through age 17, so an 18-year-old
-        # still in high school is captured via is_in_secondary_school (as in
-        # mo_ccs_eligible_child). is_full_time_student derives from the same
-        # imputation, so secondary-school enrollment also satisfies the
-        # full-time test (as in is_mo_tanf_earned_income_exempt). Enrollment
-        # proxies the expectation of finishing before 19, so the model may
-        # overstate eligibility for an enrolled 18-year-old who will not.
+        # Enrollment proxies expected completion before 19. Full-time
+        # attendance is a separate requirement under BEM 703 p. 2.
         in_secondary_school = person("is_in_secondary_school", period.this_year)
         high_school_student = in_secondary_school | person(
             "is_in_k12_school", period.this_year
         )
-        full_time_student = in_secondary_school | person(
-            "is_full_time_student", period.this_year
-        )
+        full_time_student = full_time_for_child_care(person, period.this_year)
         graduating_student = high_school_student & full_time_student
         age_eligible = (
             (age < p.child_age_limit)
