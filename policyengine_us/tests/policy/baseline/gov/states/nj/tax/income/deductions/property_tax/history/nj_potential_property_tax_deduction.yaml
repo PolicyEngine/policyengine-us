@@ -4,12 +4,12 @@
 # their principal residence with their spouse.
 # The 2015 node marks earliest model availability; the statute predates 2015.
 # Primary cap sources:
-# P.L.2009c69 section2: https://pub.njleg.gov/bills/2008/PL09/69_.PDF#page=2
+# P.L. 2009, c. 69, section 2: https://pub.njleg.gov/bills/2008/PL09/69_.PDF#page=2
 # 2016 Division report: https://www.nj.gov/treasury/taxation/pdf/annual/2016.pdf#page=34
-# 2017 WorksheetGline2: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2017/1040i.pdf#page=36
+# 2017 Worksheet G, line 2: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2017/1040i.pdf#page=36
 # 2018 Worksheet H, line 2: https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2018/1040i.pdf#page=33
-# P.L.2018c45 sections1-3/12: https://pub.njleg.gov/bills/2018/AL18/45_.HTM
-# The 1996/1997 phase-in and taxyear2009 special restriction stay outside these
+# P.L. 2018, c. 45, sections 1-3 and 12: https://pub.njleg.gov/bills/2018/AL18/45_.HTM
+# The 1996/1997 phase-in and tax year 2009 special restriction stay outside these
 # periods. Integer paid taxes avoid selecting a fractional-dollar convention.
 # In component vectors, nj_agi=50,000 supplies an income premise; compute the
 # existing eligibility gate from that premise and positive paid property taxes.

@@ -35,6 +35,8 @@ class nj_taking_property_tax_deduction(Variable):
         return np.round(tax_before - tax_after, 2) >= credit
 
     def formula_2018(tax_unit, period, parameters):
+        # The filer may elect either (P.L. 1996, c. 60, section 6(a)). This takes
+        # the lower tax after the care credit. Worksheet H compares before it.
         income_before, income_after, tax_before, tax_after, credit = (
             _property_tax_options(tax_unit, period, parameters)
         )
