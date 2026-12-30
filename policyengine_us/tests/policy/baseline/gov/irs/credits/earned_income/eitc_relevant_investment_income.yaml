@@ -886,3 +886,55 @@
   output:
     # 500 - 200 = 300 of passive rents.
     eitc_relevant_investment_income: 300
+
+- name: Each filer uses their own Schedule D entries around the 2026 limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      total: {age: 35, employment_income: 18000, capital_gains: 13000}
+      a: {age: 10, is_tax_unit_dependent: true}
+      short: {age: 35, employment_income: 18000, short_term_capital_gains: 13000}
+      b: {age: 10, is_tax_unit_dependent: true}
+      long: {age: 35, employment_income: 18000, long_term_capital_gains: 13000}
+      c: {age: 10, is_tax_unit_dependent: true}
+      below: {age: 35, employment_income: 18000, capital_gains: 12199}
+      d: {age: 10, is_tax_unit_dependent: true}
+      limit: {age: 35, employment_income: 18000, capital_gains: 12200}
+      e: {age: 10, is_tax_unit_dependent: true}
+      above: {age: 35, employment_income: 18000, capital_gains: 12201}
+      f: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      first: {members: [total, a]}
+      second: {members: [short, b]}
+      third: {members: [long, c]}
+      fourth: {members: [below, d]}
+      fifth: {members: [limit, e]}
+      sixth: {members: [above, f]}
+  output:
+    # Wages plus gains. Above $12,200 no credit, otherwise
+    # $4,427 - 15.98% of AGI over $23,890.
+    adjusted_gross_income: [31000, 31000, 31000, 30199, 30200, 30201]
+    eitc_relevant_investment_income: [13000, 13000, 13000, 12199, 12200, 12201]
+    eitc: [0, 0, 0, 3418.82, 3418.66, 0]
+
+- name: Net signed spouse amounts and distributions before flooring each return
+  period: 2026
+  input:
+    people:
+      head: {age: 35, capital_gains: 13000}
+      spouse: {age: 35, is_tax_unit_spouse: true, short_term_capital_gains: -1000, non_sch_d_capital_gains: 200}
+      other: {age: 35, capital_gains: 0, long_term_capital_gains: 4000}
+      partner: {age: 35, is_tax_unit_spouse: true, capital_gains: -5000}
+      parent: {age: 35}
+      child: {age: 10, is_tax_unit_dependent: true, capital_gains: 13000}
+    tax_units:
+      one: {members: [head, spouse]}
+      two: {members: [other, partner]}
+      three: {members: [parent, child]}
+  output:
+    # 13,000 - 1,000 + 200. A zero total leaves 4,000 - 5,000,
+    # deductible for AGI only. The child's gain belongs on a separate return.
+    capital_losses_allowed_against_gains: [1000, 4000, 0]
+    limited_capital_loss: [0, 1000, 0]
+    eitc_relevant_investment_income: [12200, 0, 0]

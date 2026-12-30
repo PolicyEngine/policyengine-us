@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.tax.federal_income.capital_gains.filer_schedule_d_lines import (
+    person_schedule_d_gains,
+)
 
 
 class capital_losses_allowed_against_gains(Variable):
@@ -48,9 +51,10 @@ class capital_losses_allowed_against_gains(Variable):
         # enters them on Schedule D line 13, where they net against the
         # losses.
         gains = 0
-        for source in ["capital_gains", "non_sch_d_capital_gains"]:
-            if source in sources:
-                gains += max_(0, person(source, period))
+        if "capital_gains" in sources:
+            gains = max_(0, person_schedule_d_gains(person, period))
+        if "non_sch_d_capital_gains" in sources:
+            gains = gains + max_(0, person("non_sch_d_capital_gains", period))
         gains_in_gross_income = tax_unit.sum(on_return * gains)
         # Losses from sales and exchanges are deductible while their gains
         # are in gross income (a reform can drop capital_gains from it).
