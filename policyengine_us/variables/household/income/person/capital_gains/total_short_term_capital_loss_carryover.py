@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.income.person.capital_gains._entered_cents import (
+    sum_of_entered_amounts,
+)
 
 
 class total_short_term_capital_loss_carryover(Variable):
@@ -30,7 +33,13 @@ class total_short_term_capital_loss_carryover(Variable):
             href="https://www.irs.gov/pub/irs-prior/i1041sk1--2025.pdf#page=3",
         ),
     ]
-    adds = [
-        "own_short_term_capital_loss_carryover",
-        "estate_or_trust_short_term_capital_loss_carryover",
-    ]
+
+    def formula(person, period, parameters):
+        return sum_of_entered_amounts(
+            person,
+            period,
+            [
+                "own_short_term_capital_loss_carryover",
+                "estate_or_trust_short_term_capital_loss_carryover",
+            ],
+        )

@@ -31,3 +31,13 @@
   output:
     total_long_term_capital_loss_carryover: 1_000
     total_short_term_capital_loss_carryover: 200
+
+# Single precision adds these two to 3,000.0898 and stores 3,000.09 as 3,000.0901.
+- name: Short-term parts in cents add to whole cents
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    own_short_term_capital_loss_carryover: 2_000.07
+    estate_or_trust_short_term_capital_loss_carryover: 1_000.02
+  output:
+    total_short_term_capital_loss_carryover: 3_000.090087890625

@@ -1,0 +1,1 @@
+Arizona's property tax credit counts a person's short-term and long-term gains when someone else in the same calculation enters `capital_gains` directly. Before, it counted $0, so a single owner aged 70 with a $6,000 gain and $800 of property tax in 2025 got $502 instead of $0.

@@ -290,18 +290,25 @@ def test_vectorized_worksheets_depend_only_on_non_dependents(units):
 @given(units=UNITS, data=st.data())
 def test_worksheets_do_not_depend_on_how_the_carryover_is_entered(units, data):
     """Schedule D line 14 and Schedule K-1 (Form 1041), box 11, code D, go on
-    the same worksheet lines, so any split of a person's carryover over the
-    three inputs gives the lines of the whole amount."""
-    split = deepcopy(units)
-    for unit in split:
-        for person in filter(None, [unit["head"], unit["spouse"], *unit["dependents"]]):
-            total = person["long_term_capital_loss_carryover"]
+    the same worksheet lines, so any split of a person's carryover in cents
+    over the three inputs gives the lines of the whole amount."""
+    whole_entry, split = deepcopy(units), deepcopy(units)
+    for one, parts in zip(whole_entry, split):
+        for person, by_origin in zip(
+            [one["head"], one["spouse"], *one["dependents"]],
+            [parts["head"], parts["spouse"], *parts["dependents"]],
+        ):
+            if person is None:
+                continue
+            dollars = person["long_term_capital_loss_carryover"]
+            total = dollars * 100 + data.draw(st.integers(0, 99))
             own = data.draw(st.integers(min_value=0, max_value=total))
             trust = data.draw(st.integers(min_value=0, max_value=total - own))
-            person["long_term_capital_loss_carryover"] = total - own - trust
-            person["own_long_term_capital_loss_carryover"] = own
-            person["estate_or_trust_long_term_capital_loss_carryover"] = trust
-    results = _simulate(units + split)
+            person["long_term_capital_loss_carryover"] = total / 100
+            by_origin["long_term_capital_loss_carryover"] = (total - own - trust) / 100
+            by_origin["own_long_term_capital_loss_carryover"] = own / 100
+            by_origin["estate_or_trust_long_term_capital_loss_carryover"] = trust / 100
+    results = _simulate(whole_entry + split)
     for name in OUTPUTS:
         whole, by_origin = np.split(results[name], 2)
         np.testing.assert_array_equal(by_origin, whole, err_msg=name)

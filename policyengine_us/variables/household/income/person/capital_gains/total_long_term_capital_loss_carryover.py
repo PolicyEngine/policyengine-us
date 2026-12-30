@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.income.person.capital_gains._entered_cents import (
+    sum_of_entered_amounts,
+)
 
 
 class total_long_term_capital_loss_carryover(Variable):
@@ -37,8 +40,14 @@ class total_long_term_capital_loss_carryover(Variable):
             href="https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf#page=11",
         ),
     ]
-    adds = [
-        "long_term_capital_loss_carryover",
-        "own_long_term_capital_loss_carryover",
-        "estate_or_trust_long_term_capital_loss_carryover",
-    ]
+
+    def formula(person, period, parameters):
+        return sum_of_entered_amounts(
+            person,
+            period,
+            [
+                "long_term_capital_loss_carryover",
+                "own_long_term_capital_loss_carryover",
+                "estate_or_trust_long_term_capital_loss_carryover",
+            ],
+        )

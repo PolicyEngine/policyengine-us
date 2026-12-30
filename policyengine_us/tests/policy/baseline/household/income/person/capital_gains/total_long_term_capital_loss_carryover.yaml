@@ -37,6 +37,21 @@
     # The three are separate losses: 4,000 + 1,000 + 500.
     total_long_term_capital_loss_carryover: 5_500
 
+# The inputs are stored in single precision, where 2,000.07 + 1,000.02 comes to
+# 3,000.0898. An entry of 3,000.09 is stored as 3,000.0901.
+- name: Parts in cents add to the same amount as one entry
+  period: 2025
+  absolute_error_margin: 0
+  input:
+    people:
+      in_parts:
+        own_long_term_capital_loss_carryover: 2_000.07
+        estate_or_trust_long_term_capital_loss_carryover: 1_000.02
+      as_one:
+        long_term_capital_loss_carryover: 3_000.09
+  output:
+    total_long_term_capital_loss_carryover: [3_000.090087890625, 3_000.090087890625]
+
 - name: Each person's carryovers add apart from the others', in two families
   period: 2025
   input:
