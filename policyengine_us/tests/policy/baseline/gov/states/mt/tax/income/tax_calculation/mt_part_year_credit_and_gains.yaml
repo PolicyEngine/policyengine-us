@@ -168,7 +168,7 @@
       family: {members: [parent, child], state_name: MT}
   output:
     mt_net_long_term_capital_gain: [10_000, 10_000, 10_000, 10_000, 10_000, 10_000, 0]
-    mt_taxable_income_joint: [80_900, 80_900, 80_900, 80_900, 80_900, 80_900, 62_850]
+    mt_taxable_income_joint: [80_900, 80_900, 80_900, 80_900, 80_900, 80_900, 62_850, 0]
     # 3,554.60 * 60/90 (or 1/2) + 410 * gains ratio.
     # Parent alone: (90,000 - 24,150 - 3,000) * 4.7% * 60/90.
     mt_income_tax_before_non_refundable_credits_joint: [2_369.73, 2_533.73, 2_779.73, 2_779.73, 2_779.73, 1_941.30, 1_969.30]
@@ -180,8 +180,8 @@
     state_name: {2023: MT, 2024: MT, 2026: MT, 2027: MT}
     eitc: {2023: 2_000, 2024: 2_000, 2026: 2_000, 2027: 2_000}
     employment_income: {2023: 30_000, 2024: 30_000, 2026: 30_000, 2027: 30_000}
-    military_service_income: {2023: 30_000}
-    mt_qualifying_military_pay_share: {2023: 1}
+    military_service_income: {2023: 30_000, 2024: 0, 2026: 0, 2027: 0}
+    mt_qualifying_military_pay_share: {2023: 1, 2024: 0, 2026: 0, 2027: 0}
     mt_eitc_montana_earned_income: {2023: 15_000, 2024: 15_000, 2026: 15_000}
     mt_schedule_ii_capital_gains_ratio: {2023: 0, 2024: 0, 2026: 0}
     mt_regular_income_tax_joint: {2023: 100, 2024: 100, 2026: 100, 2027: 100}
