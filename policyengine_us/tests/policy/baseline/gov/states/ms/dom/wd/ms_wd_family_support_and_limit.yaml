@@ -27,7 +27,7 @@
     tax_units:
       return_a: {members: [worker, spouse, minor]}
     households:
-      home: {members: [worker, spouse, minor], state_code: MS}
+      home: {members: [worker, spouse, minor], state_code: {2026: MS}}
   output:
     # SSI allows $1,491 - $994 for a sibling. Chapter 400.11 allows $0.
     ssi_spousal_deeming_child_allocations: [497.0000, 0, 0]
@@ -139,7 +139,7 @@
       <<: *a_units
       youngest: {members: [child]}
     households:
-      home: {members: [worker, spouse, minor, child], state_code: MS}
+      home: {members: [worker, spouse, minor, child], state_code: {2026: MS}}
   output:
     # Only the five-year-old counts, leaving $2,650 - $497.
     ms_wd_countable_unearned_income: [2153.0000, 2153.0000, 0, 0]
@@ -161,7 +161,7 @@
     marital_units:
       couple: {members: [worker, spouse]}
     households:
-      home: {members: [worker, spouse], state_code: MS}
+      home: {members: [worker, spouse], state_code: {2026: MS}}
   output: &ordered
     # ($4,000 + $2,000 - $400 - $50 - $65) / 2 = $2,742.50.
     ms_wd_countable_earned_income: [2742.5000, 2742.5000]
@@ -220,7 +220,7 @@
     marital_units:
       single: {members: [worker]}
     households:
-      home: {members: [worker], state_code: MS}
+      home: {members: [worker], state_code: {2025: MS}}
   output:
     # ($79,630 / 12 - $115) / 2 = $15,650 x 2.5 / 12.
     ms_wd_countable_earned_income: 3260.4167
@@ -269,9 +269,9 @@
       child: {members: [stepchild]}
       earners: {members: [earner, payer]}
     households:
-      first: {members: [worker, spouse, minor], state_code: MS}
-      second: {members: [adult, parent, stepchild], state_code: MS}
-      third: {members: [earner, payer], state_code: MS}
+      first: {members: [worker, spouse, minor], state_code: {2026: MS}}
+      second: {members: [adult, parent, stepchild], state_code: {2026: MS}}
+      third: {members: [earner, payer], state_code: {2026: MS}}
   output:
     # $2,650 less $497 only for the stepchild. Earnings are ($800 - $65) / 2
     # where unearned income uses $50, and ($6,000 - $115) / 2 in the last home.
@@ -293,9 +293,9 @@
       spouse: *spouse
       minor: *minor
     households:
-      third: {members: [earner, payer], state_code: MS}
-      second: {members: [adult, parent, stepchild], state_code: MS}
-      first: {members: [worker, spouse, minor], state_code: MS}
+      third: {members: [earner, payer], state_code: {2026: MS}}
+      second: {members: [adult, parent, stepchild], state_code: {2026: MS}}
+      first: {members: [worker, spouse, minor], state_code: {2026: MS}}
   output:
     # ($6,000 - $115) / 2 first, then ($800 - $65) / 2 with $2,650 - $497 and $2,650.
     ms_wd_countable_unearned_income: [0, 0, 2153.0000, 2153.0000, 0, 2650.0000, 2650.0000, 0]
@@ -313,8 +313,8 @@
       first: {members: [worker, spouse]}
       second: {members: [earner, payer]}
     households:
-      first: {members: [worker, spouse], state_code: MS}
-      second: {members: [earner, payer], state_code: MS}
+      first: {members: [worker, spouse], state_code: {2026: MS}}
+      second: {members: [earner, payer], state_code: {2026: MS}}
   output:
     # Only the default subtracts $400 before halving $6,000 - $115.
     ms_wd_countable_earned_income: [2742.5000, 2742.5000, 2942.5000, 2942.5000]
