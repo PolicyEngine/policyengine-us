@@ -1,0 +1,50 @@
+from policyengine_us.model_api import *
+
+
+class id_long_term_care_premiums_subtraction(Variable):
+    value_type = float
+    entity = TaxUnit
+    label = "Idaho long-term care insurance premiums subtraction"
+    unit = USD
+    definition_period = YEAR
+    defined_for = StateCode.ID
+    reference = (
+        "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022Q/",
+        # PDF pages 49-50 (Form 39R, line 19 and worksheet lines 11-15).
+        "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49",
+    )
+
+    def formula(tax_unit, period, parameters):
+        # Line 11 includes the full premium, even above the federal age limit.
+        paid = add(tax_unit, period, ["long_term_health_insurance_premiums"])
+
+        # Line 14. Allocate the filers' deduction to medical premiums first,
+        # as in id_qualified_health_insurance_premiums. Dependents take
+        # their own deductions on separate returns.
+        person = tax_unit.members
+        dependent = person("is_tax_unit_dependent", period)
+        filer = not_(dependent)
+        own_deduction = max_(
+            0, person("self_employed_health_insurance_ald_person", period)
+        )
+        own_care = person(
+            "self_employed_health_insurance_ald_long_term_care_part", period
+        )
+        medical_parts = tax_unit.sum((own_deduction - own_care) * filer)
+        deduction = max_(0, tax_unit("self_employed_health_insurance_ald", period))
+        filer_care = min_(
+            tax_unit.sum(own_care * filer), max_(0, deduction - medical_parts)
+        )
+        deducted_elsewhere = filer_care + tax_unit.sum(own_care * dependent)
+
+        # Line 2 excludes premiums already deducted on line 14.
+        eligible = add(tax_unit, period, ["eligible_long_term_care_premiums"])
+        schedule_a_care = max_(0, eligible - deducted_elsewhere)
+        # Line 12 is line 6 less line 8, the amount used for health insurance.
+        medical = tax_unit("id_health_insurance_premiums_medical_deduction", period)
+        health = tax_unit("id_health_insurance_premiums_itemized_overlap", period)
+        # Line 13 is zero for filers taking the Idaho standard deduction.
+        itemizes = tax_unit("id_itemizes", period)
+        overlap = where(itemizes, min_(schedule_a_care, max_(0, medical - health)), 0)
+        # Line 15 flows to Form 39R, line 19.
+        return max_(0, paid - deducted_elsewhere - overlap)

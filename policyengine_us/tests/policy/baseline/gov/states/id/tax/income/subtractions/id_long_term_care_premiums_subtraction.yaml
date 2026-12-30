@@ -1,0 +1,161 @@
+- name: A - Standard deduction preserves both spouses' premiums
+  # Form 39R worksheet line 11 = 4,000 + 4,000. Lines 13 and 14 = 0.
+  # Tax = (90,000 - 8,000 - 31,500 - 9,622) * 5.3%.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &couple
+    people:
+      head:
+        age: 62
+        employment_income: 90_000
+        long_term_health_insurance_premiums: 4_000
+      spouse:
+        age: 61
+        long_term_health_insurance_premiums: 4_000
+    tax_units:
+      unit: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: ID}
+  output:
+    id_long_term_care_premiums_subtraction: 8_000.0000
+    id_subtractions: 8_000.0000
+    id_income_tax_before_non_refundable_credits: 2_166.5340
+
+- name: B - Schedule A uses only part of the premium
+  # Lines 12 and 13 = 4,000 - 7.5% of 40,000 = 1,000.
+  # Tax = (40,000 - 3,000 - 21,000 - 4,811) * 5.3%.
+  period: 2025
+  absolute_error_margin: 0.001
+  input: &itemizer
+    state_code: ID
+    age: 62
+    employment_income: 40_000
+    charitable_cash_donations: 20_000
+    long_term_health_insurance_premiums: 4_000
+  output:
+    id_long_term_care_premiums_subtraction: 3_000.0000
+    id_subtractions: 3_000.0000
+    id_income_tax_before_non_refundable_credits: 593.0170
+
+- name: C - Line 11 includes premiums above the federal age limit
+  # Line 15 = 1,500 even though Schedule A caps premiums at 480.
+  period: 2025
+  input:
+    state_code: ID
+    age: 38
+    employment_income: 50_000
+    long_term_health_insurance_premiums: 1_500
+  output:
+    id_long_term_care_premiums_subtraction: 1_500.0000
+
+- name: D - Schedule A covers health insurance first
+  # Line 12 = 3,000 - 2,000. Line 15 = 4,000 - 1,000.
+  period: 2025
+  input:
+    <<: *itemizer
+    health_insurance_premiums: 2_000
+  output:
+    id_long_term_care_premiums_subtraction: 3_000.0000
+    id_health_insurance_premiums_subtraction: 0.0000
+
+- name: E - Health premiums absorb the entire medical deduction
+  # Line 6 = 9,000 - 4,500. Line 12 = max(0, 4,500 - 5,000).
+  period: 2025
+  input:
+    <<: *itemizer
+    employment_income: 60_000
+    health_insurance_premiums: 5_000
+  output:
+    id_long_term_care_premiums_subtraction: 4_000.0000
+    id_health_insurance_premiums_subtraction: 500.0000
+
+- name: F - Self-employment deduction uses the full premium
+  # Line 14 equals line 11.
+  period: 2025
+  input: &business
+    state_code: ID
+    age: 62
+    self_employment_income: 60_000
+    is_self_employed: true
+    long_term_health_insurance_premiums: 4_000
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
+
+- name: G - Self-employment deduction stops at the federal age limit
+  # Line 15 = line 11 (6,000) less line 14 (4,810).
+  period: 2025
+  input:
+    <<: *business
+    long_term_health_insurance_premiums: 6_000
+  output:
+    id_long_term_care_premiums_subtraction: 1_190.0000
+
+- name: A in 2021 - Both premiums qualify
+  period: 2021
+  input: *couple
+  output:
+    id_long_term_care_premiums_subtraction: 8_000.0000
+
+- name: A in 2026 - Both premiums qualify
+  period: 2026
+  input: *couple
+  output:
+    id_long_term_care_premiums_subtraction: 8_000.0000
+
+- name: Line 11 includes insurance for a dependent parent
+  period: 2025
+  input:
+    people:
+      head: {age: 62, employment_income: 90_000}
+      spouse: {age: 61}
+      parent:
+        age: 80
+        is_tax_unit_dependent: true
+        long_term_health_insurance_premiums: 3_000
+    tax_units:
+      unit: {members: [head, spouse, parent]}
+    households:
+      home: {members: [head, spouse, parent], state_code: ID}
+  output:
+    id_long_term_care_premiums_subtraction: 3_000.0000
+
+- name: No premium leaves wages unchanged
+  period: 2025
+  input: &alone
+    state_code: ID
+    age: 62
+    employment_income: 40_000
+  output: &unchanged
+    id_long_term_care_premiums_subtraction: 0.0000
+    id_agi: 40_000.0000
+
+- name: An explicit zero gives the same result as no premium
+  period: 2025
+  input:
+    <<: *alone
+    long_term_health_insurance_premiums: 0
+  output: *unchanged
+
+- name: One family's line 15 leaves the other family's income unchanged
+  period: 2025
+  input:
+    people:
+      first: {age: 62, employment_income: 40_000, long_term_health_insurance_premiums: 4_000}
+      second: {age: 62, employment_income: 40_000}
+    tax_units:
+      a: {members: [first]}
+      b: {members: [second]}
+    households:
+      a: {members: [first], state_code: ID}
+      b: {members: [second], state_code: ID}
+  output:
+    id_long_term_care_premiums_subtraction: [4_000.0000, 0.0000]
+    id_agi: [36_000.0000, 40_000.0000]
+
+- name: Utah premiums do not qualify for Idaho line 19
+  period: 2025
+  input:
+    <<: *itemizer
+    state_code: UT
+  output:
+    id_long_term_care_premiums_subtraction: 0.0000
