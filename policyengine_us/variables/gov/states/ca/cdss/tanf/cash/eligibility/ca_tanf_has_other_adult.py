@@ -10,6 +10,10 @@ PARENT_AGE_GAP = 15
 
 
 def parent_roles(person, period, parameters):
+    from policyengine_us.variables.household.demographic.person._parent_links import (
+        group_member_indices,
+    )
+
     p = parameters(period).gov.hhs.tanf.cash.eligibility.age_limit
     age = person("age", period)
     in_school = person("is_in_secondary_school", period)
@@ -23,15 +27,17 @@ def parent_roles(person, period, parameters):
     parent_unknown = child & (
         (person("parent_1_id", period) == 0) | (person("parent_2_id", period) == 0)
     )
-    for index in co_resident_parent_indices(person, period):
+    first, second = co_resident_parent_indices(person, period)
+    for index in (first, second):
         parent[index[child & (index >= 0) & (unit[index] == unit)]] = True
         parent_unknown = parent_unknown & (index < 0)
 
     # By default the oldest eligible filer counts as the parent,
     # unless an entry marks them as someone else. An adult on SSI, whom the unit
     # leaves out, can be the parent too.
-    not_parent = person("is_parent_or_grandparent_of_filer_or_spouse", period) | person(
-        "is_grandparent_raising_grandchild", period
+    caretaker = person("is_grandparent_raising_grandchild", period)
+    not_parent = (
+        person("is_parent_or_grandparent_of_filer_or_spouse", period) | caretaker
     )
     with_child = person.tax_unit.any(parent_unknown)
     nobody_with_child = ~person.spm_unit.any(adult & with_child)
@@ -42,12 +48,36 @@ def parent_roles(person, period, parameters):
     remaining = person("own_children_in_household", period) - linked_child_count(
         person, period
     )
+    # A claimed adult's count can include the filer or spouse. A link to
+    # that adult has already used up one child in linked_child_count.
+    filing = person("is_tax_unit_head_or_spouse", period)
+    dependent = adult & person("is_tax_unit_dependent", period) & ~filing
+    if (dependent & (remaining > 0)).any():
+        row = np.arange(person.count)
+        for member in group_member_indices(person.tax_unit):
+            younger_filer = (
+                (member >= 0)
+                & filing[member]
+                & (age - age[member] >= PARENT_AGE_GAP)
+                & (first[member] != row)
+                & (second[member] != row)
+            )
+            remaining = remaining - (dependent & younger_filer)
     local = (person.household.min(where(parent_unknown, unit, np.inf)) == unit) & (
         person.household.max(where(parent_unknown, unit, -np.inf)) == unit
     )
     counted = candidate & local & (remaining > 0)
+    # A grandparent raising the child in place of the parents can file
+    # jointly. Filing with that caretaker alone doesn't establish parenthood.
+    raising_child = adult & caretaker & filing & with_child
+    if raising_child.any():
+        for member in group_member_indices(person.tax_unit):
+            cofiling = (
+                filing & (member >= 0) & (unit[member] == unit) & raising_child[member]
+            )
+            candidate = candidate & (~cofiling | counted)
     candidate = where(person.spm_unit.sum(counted) == 1, counted, candidate)
-    filer = candidate & person("is_tax_unit_head_or_spouse", period)
+    filer = candidate & filing
     candidate = where(person.spm_unit.any(filer), filer, candidate)
     oldest = person.get_rank(spm_unit, -age, candidate) == 0
     presumed = person.spm_unit.any(parent_unknown) & ~person.spm_unit.any(parent)

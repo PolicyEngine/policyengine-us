@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    parent_roles,
+)
 from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_maximum_payment import (
     is_set_directly,
     monthly_maximum_payment,
@@ -87,8 +90,7 @@ class ca_tanf_grant_before_minimum(Variable):
         # yearly variable is twelve times January's MAP, so add what the MAP has
         # risen since January. An amount that was entered, or that a reform
         # changed, applies evenly to each month.
-        # The MAP of a unit that counts another adult is too high already. Leave out
-        # the increase there and preserve the earlier income rounding tolerance.
+        # Keep the earlier income rounding tolerance for units with another adult.
         has_other_adult = spm_unit("ca_tanf_has_other_adult", year)
         maximum_payment = spm_unit("ca_tanf_maximum_payment", year) / MONTHS_IN_YEAR
         if not is_set_directly(spm_unit, year, "ca_tanf_maximum_payment"):
@@ -96,7 +98,23 @@ class ca_tanf_grant_before_minimum(Variable):
                 spm_unit, year.first_month, parameters
             )
             month_maximum = monthly_maximum_payment(spm_unit, period, parameters)
-            increase = where(has_other_adult, 0, month_maximum - january_maximum)
+            increase = month_maximum - january_maximum
+            if (has_other_adult & (increase != 0)).any():
+                # A nonparent caretaker can join on request (MPP 82-828.21).
+                # Keep January's limit if the model omits that adult's pension.
+                person = spm_unit.members
+                child, _, _, _ = parent_roles(person, year, parameters)
+                adult = ~child & person("ca_tanf_is_assistance_unit_member", year)
+                pension = parameters(
+                    period
+                ).gov.states.ca.cdss.tanf.cash.income.sources.pension
+                sole_caretaker = (
+                    spm_unit.any(child)
+                    & ~spm_unit.any(person("ca_tanf_parent_or_spouse", year))
+                    & (spm_unit.sum(adult) == 1)
+                    & ~spm_unit.any(adult & (add(person, year, pension) > 0))
+                )
+                increase = where(has_other_adult & ~sole_caretaker, 0, increase)
             maximum_payment = maximum_payment + increase
         pregnancy_special_need = spm_unit("ca_tanf_pregnancy_special_need", period)
         # MPP 44-315.34 rounds net nonexempt income to the next lower dollar.

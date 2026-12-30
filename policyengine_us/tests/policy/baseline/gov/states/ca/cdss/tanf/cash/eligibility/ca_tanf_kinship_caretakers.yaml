@@ -1,0 +1,197 @@
+# Region 1, ACL 24-55 and ACL 26-66, page 7. MPP 44-315.32 uses the
+# payment month. For two, 9 x $930 + 3 x $947 = $11,211 in 2026.
+- name: A grandchild's SSI does not qualify the caretaker (MPP 89-110.21).
+  period: 2025
+  input:
+    people:
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true}
+      younger: {age: 8, receives_ssi: true}
+      older: {age: 10}
+    spm_units:
+      family: {members: [grandparent, younger, older], is_tanf_enrolled: true}
+    households:
+      home: {members: [grandparent, younger, older], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: false
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf: 11_160  # 12 x $930
+
+- name: Only the grandparent and younger child have the relevant flags set.
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true}
+      younger: {age: 8, receives_ssi: true}
+      older: {age: 10}
+    spm_units:
+      family: {members: [grandparent, younger, older], is_tanf_enrolled: true}
+    households:
+      home: {members: [grandparent, younger, older], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: false
+    ca_tanf_assistance_unit_size: 2
+    ca_tanf: 11_211
+
+- name: A marked caretaker takes precedence over a spouse or a separate filer on SSI.
+  period: 2026
+  input:
+    people:
+      caretaker: {age: 58, is_grandparent_raising_grandchild: true}
+      spouse: {age: 70, receives_ssi: true}
+      child: {age: 8}
+      filer: {age: 86, person_id: 1, takes_up_ssi_if_eligible: false}
+      grandchild: {age: 7, person_id: 2, parent_1_id: 90, parent_2_id: 91}
+      grown_child: {age: 66, person_id: 3, receives_ssi: true}
+      alone: {age: 58, is_grandparent_raising_grandchild: true}
+      other_child: {age: 8}
+    tax_units:
+      couple: {members: [caretaker, spouse, child]}
+      claimant: {members: [filer, grandchild]}
+      separate: {members: [grown_child]}
+      single: {members: [alone, other_child]}
+    spm_units:
+      couple: {members: [caretaker, spouse, child], is_tanf_enrolled: true}
+      separate_returns: {members: [filer, grandchild, grown_child], is_tanf_enrolled: true}
+      single: {members: [alone, other_child], is_tanf_enrolled: true}
+    households:
+      couple: {members: [caretaker, spouse, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      separate_returns: {members: [filer, grandchild, grown_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      single: {members: [alone, other_child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: [false, false, false]
+    ca_tanf_assistance_unit_size: [2, 2, 2]
+    ca_tanf: [11_211, 11_211, 11_211]
+
+- name: A dependent's first child can be the filer and a second can be the minor.
+  period: 2026
+  input:
+    people:
+      parent1: {age: 35, receives_ssi: true}
+      child1: {age: 7}
+      grandparent1: {age: 62, is_tax_unit_dependent: true, own_children_in_household: 1, pension_income: 14_400}
+      parent2: {age: 35}
+      child2: {age: 7}
+      grandparent2: {age: 62, is_tax_unit_dependent: true, own_children_in_household: 1, receives_ssi: true}
+      filer: {age: 25}
+      child3: {age: 7}
+      dependent: {age: 50, is_tax_unit_dependent: true, own_children_in_household: 2}
+    tax_units:
+      pension: {members: [parent1, child1, grandparent1]}
+      ssi: {members: [parent2, child2, grandparent2]}
+      two_children: {members: [filer, child3, dependent]}
+    spm_units:
+      pension: {members: [parent1, child1, grandparent1], is_tanf_enrolled: true}
+      ssi: {members: [parent2, child2, grandparent2], is_tanf_enrolled: true}
+      two_children: {members: [filer, child3, dependent], is_tanf_enrolled: true}
+    households:
+      pension: {members: [parent1, child1, grandparent1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      ssi: {members: [parent2, child2, grandparent2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      two_children: {members: [filer, child3, dependent], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_parent_or_spouse: [true, false, false, true, false, false, false, false, true]
+    ca_tanf_exempt: [true, false, false]
+    ca_tanf_assistance_unit_size: [2, 2, 3]
+    # Membership still includes the pensioner (12 x $1,039 instead of
+    # 9 x $809 + 3 x $824) and the adult filer in the last unit (12 x $1,175).
+    ca_tanf: [12_468, 11_211, 14_100]
+
+- name: Each marked caretaker receives SSI or the pension guard applies.
+  period: 2026
+  input:
+    people:
+      single: {age: 60, is_grandparent_raising_grandchild: true, receives_ssi: true}
+      child1: {age: 8}
+      child2: {age: 10}
+      first: {age: 58, is_grandparent_raising_grandchild: true, receives_ssi: true}
+      second: {age: 70, is_grandparent_raising_grandchild: true, receives_ssi: true}
+      child3: {age: 8}
+      pensioner: {age: 60, is_grandparent_raising_grandchild: true, pension_income: 14_400}
+      child4: {age: 8, receives_ssi: true}
+      child5: {age: 10}
+    tax_units:
+      single: {members: [single, child1, child2]}
+      couple: {members: [first, second, child3]}
+      pension: {members: [pensioner, child4, child5]}
+    spm_units:
+      single: {members: [single, child1, child2], is_tanf_enrolled: true}
+      couple: {members: [first, second, child3], is_tanf_enrolled: true}
+      pension: {members: [pensioner, child4, child5], is_tanf_enrolled: true}
+    households:
+      single: {members: [single, child1, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      couple: {members: [first, second, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      pension: {members: [pensioner, child4, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: [true, true, false]
+    ca_tanf_assistance_unit_size: [2, 1, 2]
+    # 9 x $1,039 + 3 x $1,058, 9 x $809 + 3 x $824, and 12 x $930.
+    ca_tanf: [12_525, 9_753, 11_160]
+
+- name: Grandparent first and unrelated SSI parent second.
+  period: 2026
+  input:
+    people:
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true}
+      younger: {age: 8, receives_ssi: true}
+      older: {age: 10}
+      parent: {age: 35, receives_ssi: true, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+    tax_units:
+      kin: {members: [grandparent, younger, older]}
+      unrelated: {members: [parent, child]}
+    spm_units:
+      kin: {members: [grandparent, younger, older], is_tanf_enrolled: true}
+      unrelated: {members: [parent, child], is_tanf_enrolled: true}
+    households:
+      kin: {members: [grandparent, younger, older], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      unrelated: {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: [false, true]
+    ca_tanf_assistance_unit_size: [2, 1]
+    ca_tanf: [11_211, 9_753]
+
+- name: Unrelated parent first and grandparent second, each with a child on SSI.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 8, receives_ssi: true}
+      child2: {age: 10}
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true}
+      younger: {age: 8, receives_ssi: true}
+      older: {age: 10}
+    tax_units:
+      unrelated: {members: [parent, child1, child2]}
+      kin: {members: [grandparent, younger, older]}
+    spm_units:
+      unrelated: {members: [parent, child1, child2], is_tanf_enrolled: true}
+      kin: {members: [grandparent, younger, older], is_tanf_enrolled: true}
+    households:
+      unrelated: {members: [parent, child1, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      kin: {members: [grandparent, younger, older], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: [false, false]
+    ca_tanf_assistance_unit_size: [2, 2]
+    ca_tanf: [11_211, 11_211]
+
+- name: The same SSI parent and grandparent in reverse order.
+  period: 2026
+  input:
+    people:
+      parent: {age: 35, receives_ssi: true, person_id: 1}
+      child: {age: 8, person_id: 2, parent_1_id: 1}
+      grandparent: {age: 60, is_grandparent_raising_grandchild: true}
+      younger: {age: 8, receives_ssi: true}
+      older: {age: 10}
+    tax_units:
+      unrelated: {members: [parent, child]}
+      kin: {members: [grandparent, younger, older]}
+    spm_units:
+      unrelated: {members: [parent, child], is_tanf_enrolled: true}
+      kin: {members: [grandparent, younger, older], is_tanf_enrolled: true}
+    households:
+      unrelated: {members: [parent, child], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      kin: {members: [grandparent, younger, older], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    ca_tanf_exempt: [true, false]
+    ca_tanf_assistance_unit_size: [1, 2]
+    ca_tanf: [9_753, 11_211]
