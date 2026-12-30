@@ -12,6 +12,18 @@ values:
     - wv_claim_of_right_subtraction # Line 42
     - wv_senior_citizen_disability_deduction # Line 47
     - wv_other_subtractions
+  2025-01-01:
+    - us_govt_interest
+    - military_retirement_income
+    - wv_public_pension_subtraction
+    - wv_social_security_benefits_subtraction
+    - military_service_income # Line 36
+    - salt_refund_income # Line 38
+    - wv_railroad_income_subtraction_person # Line 40
+    - wv_529_plan_deduction
+    - wv_claim_of_right_subtraction
+    - wv_senior_citizen_disability_deduction # Line 47
+    - wv_other_subtractions
 
 metadata:
   unit: list
