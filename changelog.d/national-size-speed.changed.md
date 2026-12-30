@@ -1,0 +1,1 @@
+Make runs over many households about three times as fast as in 2.300.0. Delaware's earned income tax credit and Colorado's disability credit no longer repeat other states' programs, and SNAP rounding, California's Working Disabled Program and cash aid in Iowa, Washington, Arkansas and North Dakota work out each result once. No amount changes.
