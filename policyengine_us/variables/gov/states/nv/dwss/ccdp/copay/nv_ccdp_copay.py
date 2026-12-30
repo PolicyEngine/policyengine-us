@@ -1,4 +1,15 @@
+from policyengine_core.periods import instant
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility.nv_ccdp_protective_care_group import (
+    nv_ccdp_child_in_month,
+)
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.eligibility._nv_ccdp_income import (
+    nv_ccdp_chart_limit,
+    nv_ccdp_ordinary_monthly_income,
+)
+from policyengine_us.variables.gov.states.nv.dwss.ccdp.nv_ccdp_smi import (
+    nv_ccdp_ordinary_size,
+)
 
 
 class nv_ccdp_copay(Variable):
@@ -34,9 +45,10 @@ class nv_ccdp_copay(Variable):
         # MS 316 rounds monthly income to the nearest dollar before reading the
         # chart. Countable income floors at zero, so negative self-employment
         # income can't produce a negative copayment.
-        monthly_income = spm_unit("nv_ccdp_monthly_countable_income", period)
+        monthly_income = nv_ccdp_ordinary_monthly_income(spm_unit, period, parameters)
         if p.percent_of_income.in_effect:
-            size = spm_unit("spm_unit_size", period.this_year)
+            # From July 2024 choose the column using only ordinary members.
+            size = nv_ccdp_ordinary_size(spm_unit, period)
             scales = p.percent_of_income
             sizes = range(1, 14)
             share = select(
@@ -54,16 +66,13 @@ class nv_ccdp_copay(Variable):
             scale = p.amount
             copay = np.full_like(monthly_income, scale.amounts[0])
             for threshold, amount in zip(scale.thresholds[1:], scale.amounts[1:]):
-                band_top = monthly_smi * threshold
-                if ccdp.chart_rounds_to_nearest_dollar:
-                    band_top = np.floor(np.round(band_top, 3) + 0.5)
+                band_top = nv_ccdp_chart_limit(monthly_smi, threshold, ccdp)
                 copay = where(monthly_income > band_top, amount, copay)
         # Manual MS 180/181 (Co-Payments) waives the copay for exactly three
         # categories: TANF/NEON referrals, CPS/foster placements, and homeless
         # households (plus a discretionary case-by-case waiver by the CCDP
         # Chief). Use is_tanf_enrolled for the NEON waiver to avoid the
-        # CCDP <-> TANF circular dependency. Waivers apply at the whole-family
-        # level; we don't track per-child copay waivers at the moment.
+        # CCDP <-> TANF circular dependency.
         # State Plan Section 3.3.1 also checks boxes to waive copays for families
         # with children with disabilities and for Head Start / Early Head Start,
         # but those are "broad flexibility" plan options the operative Manual
@@ -73,12 +82,20 @@ class nv_ccdp_copay(Variable):
         # model the disability or Head Start waivers at the moment.
         is_tanf_enrolled = spm_unit("is_tanf_enrolled", period)
         person = spm_unit.members
-        is_eligible_child = person("nv_ccdp_eligible_child", period)
-        in_protective_care = is_eligible_child & (
-            person("is_in_foster_care", period)
+        if period.start >= instant("2024-07-01"):
+            is_eligible_child = nv_ccdp_child_in_month(person, period, parameters)
+            placed = person("nv_ccdp_protective_care_group", period) > 0
+        else:
+            is_eligible_child = person("nv_ccdp_eligible_child", period)
+            placed = False
+        # MS 163 and State Plan Section 3.3.1 waive the copay of a household with
+        # a child placed with it or a family that receives protective services,
+        # its other children included.
+        protective = (
+            placed
+            | person("is_in_foster_care", period)
             | person("receives_or_needs_protective_services", period.this_year)
         )
-        has_protective_child = spm_unit.any(in_protective_care)
+        protective_waiver = spm_unit.any(is_eligible_child & protective)
         is_homeless = spm_unit.household("is_homeless", period.this_year)
-        waived = is_tanf_enrolled | has_protective_child | is_homeless
-        return where(waived, 0, copay)
+        return where(is_tanf_enrolled | protective_waiver | is_homeless, 0, copay)

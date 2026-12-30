@@ -20,6 +20,73 @@ status; supply explicit roles or dependent status when constructing a household.
 The regular dividend appears on [2022 Schedule 1, line
 8g](https://www.irs.gov/pub/irs-prior/f1040s1--2022.pdf#page=1).
 
+## Who files the return
+
+For an annual 2026 calculation, enter `tax_unit_role_input` for **every**
+member and specify joint filing for spouses. Ages 18 and 17 could also
+describe siblings. With no wages, the couple reports 2 × \$1,200 = \$2,400.
+
+```yaml
+people:
+  head: {age: 18, tax_unit_role_input: HEAD, employment_income: 0}
+  spouse: {age: 17, tax_unit_role_input: SPOUSE, employment_income: 0}
+tax_units:
+  joint: {members: [head, spouse], filing_status: JOINT}
+households:
+  home: {members: [head, spouse], state_code: AK}
+```
+
+The same issue arises at 17 and 16. With \$38,000 in wages, the spouses
+report \$40,400 of joint AGI and neither has dependent income.
+
+```yaml
+people:
+  head: {age: 17, tax_unit_role_input: HEAD, employment_income: 19000}
+  spouse: {age: 16, tax_unit_role_input: SPOUSE, employment_income: 19000}
+tax_units:
+  joint: {members: [head, spouse], filing_status: JOINT}
+households:
+  home: {members: [head, spouse], state_code: AK}
+```
+
+For a supported unmarried partner who qualifies as a dependent, enter
+`HEAD` and `DEPENDENT` and omit joint filing. Without complete roles the
+usual defaults apply. Age alone cannot establish marriage.
+
+### An adult child's separate return
+
+A nondisabled 25-year-old is past the qualifying child age in IRC 152(c)(3).
+In 2026, \$4,200 of wages plus \$1,000 and \$200 gives \$5,400, above the
+\$5,300 qualifying relative limit in IRC 152(d)(1)(B) and
+[Rev. Proc. 2025-32](https://www.irs.gov/pub/irs-drop/rp-25-32.pdf).
+With support and relationship established, \$4,099.99 of pay passes that
+income test. At \$4,100 or more it fails. This limit does not apply to a
+qualifying child.
+
+```yaml
+people:
+  parent: {age: 50, employment_income: 73000, tax_unit_role_input: HEAD}
+  spouse: {age: 50, tax_unit_role_input: SPOUSE}
+  adult:
+    age: 25
+    employment_income: 4200
+    is_permanently_and_totally_disabled: false
+    tax_unit_role_input: HEAD
+tax_units:
+  parents: {members: [parent, spouse], filing_status: JOINT}
+  own: {members: [adult], filing_status: SINGLE}
+households:
+  home: {members: [parent, spouse, adult], state_code: AK}
+```
+
+The parents report \$75,400. The adult's \$16,100 single standard deduction
+leaves no taxable income. Entering the adult as a dependent instead would
+limit the deduction under IRC 63(c)(5) to \$4,200 + \$450 = \$4,650,
+leaving \$750 taxable at 10% and \$75 of tax. It would also raise the parents'
+premium tax credit income from \$75,400 to \$80,800. Setting only
+`is_tax_unit_dependent: false` in their unit puts the adult's income on
+their return. Supply the separate unit to keep the income on its own return.
+
 ## Who receives the dividend
 
 `ak_permanent_fund_dividend_eligible` applies the status test in [AS
@@ -103,9 +170,19 @@ For a child born in the qualifying year, no ID or an ID that matches nobody
 in the home leaves the child's own result unchanged. This includes a parent
 living elsewhere, even if that parent appears in another household in the
 same calculation. With two linked parents, one must qualify. One linked
-parent who fails the tests rules out the baby only if nobody else aged 18
-or older in the home qualifies independently. Another qualifying adult
-could be the parent whose ID was omitted.
+parent who fails the tests leaves open the possibility that another
+independently eligible adult in the home is the missing parent.
+
+For a qualifying-year birth, an eligible parent under 18 can also establish
+the link. Subtract children already linked to that parent from
+`own_children_in_household`. The remaining count must cover every other
+child under 18 in the home, excluding the parent and those linked children.
+Even a child with two parent IDs counts because one ID can name a
+stepparent. If two children could fill one place, the model cannot choose.
+Without a count, the teenager could be an uncle. The count cannot establish
+who adopted a child.
+Supply the missing parent ID to resolve ambiguity or identify a parent in
+another home. A nonresident parent's eligibility remains unknown.
 
 ### Foreign-born adoptees
 
@@ -156,6 +233,19 @@ place. To exclude both transfers from a controlled comparison, set
 `takes_up_ak_permanent_fund_dividend_if_eligible` to false or set both payments
 to zero, for **every person**. Overriding only tax-unit AGI leaves the underlying
 person income and benefit amounts unchanged.
+
+For a known nonapplicant, use this person input in a 2026 calculation:
+
+```yaml
+age: 40
+employment_income: 47000
+takes_up_ak_permanent_fund_dividend_if_eligible: false
+```
+
+Both payments are zero and gross income is \$47,000. A blank answer could
+also describe an applicant, so it defaults to true. With the same wages
+that gives \$48,200 in 2026 or \$48,702 in 2024. A zero regular dividend
+alone still leaves \$200 or \$298.17 of relief, respectively.
 
 This complete situation retains Alaska residence while excluding both payments:
 
@@ -218,8 +308,12 @@ release](https://dor.alaska.gov/docs/default-source/press-releases/2023_02_17-do
 ## Energy relief in federal gross income
 
 `taxable_ak_energy_relief` holds the part of `ak_energy_relief` in federal gross
-income, and `gov.irs.gross_income.ak_energy_relief_excluded` sets that part by
-year.
+income under [IRC § 61](https://uscode.house.gov/us/usc/t26/s61/), subject to
+`gov.irs.gross_income.ak_energy_relief_excluded` by year. When a reform lists
+`ak_energy_relief` directly, the taxable component returns zero in either
+order. In 2026, counting both names would add a second \$200 to \$26,539 of
+wages, \$1,000 of regular PFD and \$200 of relief. Gross income and ACA MAGI
+are \$27,739, and Medicaid MAGI is \$27,539.
 
 The model leaves the 2022 program's payment out. This follows [IRS IR-2023-23,
 including its Alaska
@@ -274,23 +368,27 @@ stays in federal gross income.
 
 ## Energy relief in Medicaid and CHIP income
 
-Medicaid and CHIP income leave the energy relief out. [42 CFR §
+Medicaid and CHIP count taxable relief in one month. [42 CFR §
 435.603(e)(1)](https://www.govinfo.gov/content/pkg/CFR-2025-title42-vol4/pdf/CFR-2025-title42-vol4-sec435-603.pdf#page=2)
 says: "An amount received as a lump sum is counted as income only in the month
 received." Alaska calls the 2024 relief a one-time payment and paid it in
-October, so it doesn't count in the other eleven months. The model spreads a
-year's income evenly over twelve months and has no assessment month. Counting
-the relief all year would deny people who qualify in those eleven months. For
-someone assessed in the month of receipt, the model therefore understates
-income.
+October, so it doesn't count in the other eleven months. The model cannot
+identify the assessment month. Choose one month for the situation and set
+`ak_energy_relief_received_in_medicaid_assessment_month` to true for each person
+paid that month. False or omitted means no receipt that month. The flag
+defaults to false each year. Medicaid MAGI continues to exclude the lump sum.
+Household income then stands for the marked month at a yearly rate, and what
+depends on it follows for the whole year: Medicaid and CHIP, the premium tax
+credit, WIC and net income. For a year's total, add one twelfth of the result
+with the flag and eleven twelfths of the result without it.
 
 For example, an Alaskan adult with \$24,400 of wages in 2024 has \$26,102 of
 federal gross income: the wages, a \$1,403.83 dividend and \$298.17 of relief.
 Their Medicaid income is \$25,803.83, under the \$25,968 limit, so they qualify.
 If they applied in October, when the payment arrived, that month's whole payment
 would count. Their annualized income would be \$25,803.83 + 12 × \$298.17 =
-\$29,381.87, over the limit. The model can't select that month, so it shows them
-as eligible.
+\$29,381.87, over the limit. This annual rate represents one extra \$298.17
+in October. Divide each month's rate by twelve before adding the months.
 
 The regular dividend recurs every year, and the model still counts one twelfth
 of it each month. That follows Alaska's own practice: in Medicaid hearing
@@ -299,8 +397,8 @@ decisions from 2017 to 2022 (OAH 17-0517-MDE, 17-0907-MDE, 18-0781-MDE and
 Those decisions don't cover a one-time relief payment.
 
 A federal reform can count the relief under either name,
-`taxable_ak_energy_relief` or `ak_energy_relief`. Medicaid leaves out whichever
-one the list of gross income sources holds, and nothing when it holds neither.
+`taxable_ak_energy_relief` or `ak_energy_relief`. The receipt month includes
+the payment once even with both names, and nothing with neither.
 
 The relief still counts in federal amounts that Medicaid and the premium tax
 credit use:

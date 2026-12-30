@@ -1,6 +1,20 @@
 from policyengine_us.model_api import *
 
 
+def monthly_broadband_cost(spm_unit, period, month):
+    estimate = (
+        max_(spm_unit("broadband_cost_after_lifeline", period), 0) / MONTHS_IN_YEAR
+    )
+    # Ignore carried-forward bills. Within an input array, -1 means missing.
+    if not has_input_for_period(
+        spm_unit.simulation, "fcc_monthly_broadband_cost", month
+    ):
+        return estimate
+    bill = spm_unit("fcc_monthly_broadband_cost", month).astype(np.float64)
+    lifeline = spm_unit("lifeline", period).astype(np.float64) / MONTHS_IN_YEAR
+    return where(bill >= 0, max_(np.round(bill, 2) - lifeline, 0), estimate)
+
+
 def monthly_ebb_discount(spm_unit, period, parameters, fcc, tribal, monthly_cost):
     amount = fcc.ebb.amount
     ebb_discount = min_(monthly_cost, where(tribal, amount.tribal, amount.standard))
@@ -38,15 +52,12 @@ class ebb(Variable):
     )
 
     def formula(spm_unit, period, parameters):
-        # Allocate the annual cost uniformly; this does not reconstruct bills.
-        monthly_cost = (
-            max_(spm_unit("broadband_cost_after_lifeline", period), 0) / MONTHS_IN_YEAR
-        )
         tribal = spm_unit.household("is_on_tribal_land", period)
         total = 0
         for month in period.get_subperiods(MONTH):
+            monthly_cost = monthly_broadband_cost(spm_unit, period, month)
             fcc = parameters(month.stop).gov.fcc
-            total += monthly_ebb_discount(
+            total = total + monthly_ebb_discount(
                 spm_unit, period, parameters, fcc, tribal, monthly_cost
             )
         return total

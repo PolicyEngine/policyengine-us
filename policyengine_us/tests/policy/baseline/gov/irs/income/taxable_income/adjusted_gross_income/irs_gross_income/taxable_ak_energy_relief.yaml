@@ -271,3 +271,152 @@
     ak_energy_relief: 0
   output:
     taxable_ak_energy_relief: 0
+
+- name: Joint filers aged 18 and 17 both report the 2024 Alaska payment
+  period: 2024
+  input:
+    people:
+      head: {age: 18, tax_unit_role_input: HEAD, employment_income: 0}
+      spouse: {age: 17, tax_unit_role_input: SPOUSE, employment_income: 0}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: AK}
+  output:
+    dependent_gross_income: [0, 0]
+    irs_gross_income: [1702, 1702]
+    adjusted_gross_income: 3404
+
+- name: Joint filers aged 18 and 17 both report the 2026 Alaska payment
+  period: 2026
+  input:
+    people:
+      head: {age: 18, tax_unit_role_input: HEAD, employment_income: 0}
+      spouse: {age: 17, tax_unit_role_input: SPOUSE, employment_income: 0}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: AK}
+  output:
+    dependent_gross_income: [0, 0]
+    irs_gross_income: [1200, 1200]
+    adjusted_gross_income: 2400
+
+- name: Joint filers aged 17 and 16 both report the 2026 Alaska payment
+  period: 2026
+  input:
+    people:
+      head: {age: 17, tax_unit_role_input: HEAD, employment_income: 19000}
+      spouse: {age: 16, tax_unit_role_input: SPOUSE, employment_income: 19000}
+    tax_units:
+      joint: {members: [head, spouse], filing_status: JOINT}
+    households:
+      home: {members: [head, spouse], state_code: AK}
+  output:
+    dependent_gross_income: [0, 0]
+    irs_gross_income: [20200, 20200]
+    adjusted_gross_income: 40400
+
+- name: A dependent aged 17 reports both Alaska payments as dependent income
+  period: 2026
+  input:
+    people:
+      parent: {age: 40, tax_unit_role_input: HEAD}
+      child: {age: 17, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: AK}
+  output:
+    dependent_gross_income: [0, 1200]
+
+- name: Adult child with 5400 dollars of income files separately in Alaska
+  period: 2026
+  # IRC 152(d)(1)(B), Rev. Proc. 2025-32. Wages plus $1,200 must be below $5,300.
+  input:
+    people:
+      parent: {age: 50, employment_income: 73000, tax_unit_role_input: HEAD}
+      spouse: {age: 50, tax_unit_role_input: SPOUSE}
+      adult:
+        age: 25
+        employment_income: 4200
+        is_permanently_and_totally_disabled: false
+        tax_unit_role_input: HEAD
+    tax_units:
+      parents: {members: [parent, spouse], filing_status: JOINT}
+      own: {members: [adult], filing_status: SINGLE}
+    households:
+      home: {members: [parent, spouse, adult], state_code: AK}
+  output:
+    adjusted_gross_income: [75400, 5400]
+    aca_magi: [75400, 5400]
+    standard_deduction: [32200, 16100]
+    taxable_income: [43200, 0]
+    regular_tax_before_credits: [4688, 0]
+    dependent_income_tax: [0, 0, 0]
+
+- name: Alaska relative income test with 4099.99 dollars of wages
+  period: 2026
+  # IRC 152(d)(1)(B), Rev. Proc. 2025-32. Wages plus $1,200 must be below $5,300.
+  input:
+    people:
+      parent: {age: 50, employment_income: 73000, tax_unit_role_input: HEAD}
+      spouse: {age: 50, tax_unit_role_input: SPOUSE}
+      adult:
+        age: 25
+        employment_income: 4099.99
+        is_permanently_and_totally_disabled: false
+        tax_unit_role_input: DEPENDENT
+        is_related_to_head_or_spouse: true
+        tax_filer_provides_over_half_of_support: true
+    tax_units:
+      parents: {members: [parent, spouse, adult], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse, adult], state_code: AK}
+  output:
+    dependent_gross_income: [0, 0, 5299.99]
+    is_qualifying_relative_dependent: [false, false, true]
+
+- name: Alaska relative income test with 4100 dollars of wages
+  period: 2026
+  # IRC 152(d)(1)(B), Rev. Proc. 2025-32. Wages plus $1,200 must be below $5,300.
+  input:
+    people:
+      parent: {age: 50, employment_income: 73000, tax_unit_role_input: HEAD}
+      spouse: {age: 50, tax_unit_role_input: SPOUSE}
+      adult:
+        age: 25
+        employment_income: 4100
+        is_permanently_and_totally_disabled: false
+        tax_unit_role_input: DEPENDENT
+        is_related_to_head_or_spouse: true
+        tax_filer_provides_over_half_of_support: true
+    tax_units:
+      parents: {members: [parent, spouse, adult], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse, adult], state_code: AK}
+  output:
+    dependent_gross_income: [0, 0, 5300]
+    is_qualifying_relative_dependent: [false, false, false]
+
+- name: Alaska relative income test with 4100.01 dollars of wages
+  period: 2026
+  # IRC 152(d)(1)(B), Rev. Proc. 2025-32. Wages plus $1,200 must be below $5,300.
+  input:
+    people:
+      parent: {age: 50, employment_income: 73000, tax_unit_role_input: HEAD}
+      spouse: {age: 50, tax_unit_role_input: SPOUSE}
+      adult:
+        age: 25
+        employment_income: 4100.01
+        is_permanently_and_totally_disabled: false
+        tax_unit_role_input: DEPENDENT
+        is_related_to_head_or_spouse: true
+        tax_filer_provides_over_half_of_support: true
+    tax_units:
+      parents: {members: [parent, spouse, adult], filing_status: JOINT}
+    households:
+      home: {members: [parent, spouse, adult], state_code: AK}
+  output:
+    dependent_gross_income: [0, 0, 5300.01]
+    is_qualifying_relative_dependent: [false, false, false]
