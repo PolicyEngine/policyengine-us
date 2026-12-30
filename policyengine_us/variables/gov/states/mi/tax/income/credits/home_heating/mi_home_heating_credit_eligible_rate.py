@@ -17,7 +17,10 @@ class mi_home_heating_credit_eligible_rate(Variable):
         dependent_elsewhere = person("claimed_as_dependent_on_another_return", period)
         ft_student = person("is_full_time_student", period)
 
-        excluded = unclaimable_unrelated_person(person, period, parameters)
+        # The income limit for an unrelated dependent starts in 2015 here.
+        excluded = np.zeros(person.count, dtype=bool)
+        if period.start.year >= 2015:
+            excluded = unclaimable_unrelated_person(person, period, parameters)
         eligible_person = ~excluded & ~(ft_student & dependent_elsewhere)
         eligible_people = tax_unit.sum(eligible_person)
         # The heating credit is prorated based on the number of eligible people

@@ -486,3 +486,27 @@
   output:
     # (815 - 406) * 60% and (604 - 406) * 60%.
     mi_home_heating_credit: [245.4000, 118.8000]
+
+- name: Share before 2015
+  period: 2014
+  input:
+    people: {F: *worker, U: *housemate}
+    tax_units:
+      a: {members: [F, U]}
+    households:
+      home: {members: [F, U], state_code: MI}
+  output:
+    # Nobody is left out before 2015: 2 of 2.
+    mi_home_heating_credit_eligible_rate: 1
+
+- name: Share in 2015
+  period: 2015
+  input:
+    people: {F: *worker, U: *housemate}
+    tax_units:
+      a: {members: [F, U]}
+    households:
+      home: {members: [F, U], state_code: MI}
+  output:
+    # The housemate is left out of both counts: 1 of 1.
+    mi_home_heating_credit_eligible_rate: 1
