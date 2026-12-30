@@ -58,6 +58,43 @@ def latest_answer(population, name, period, default):
     )
 
 
+def reported_aid_end(unit, period):
+    """A false answer after enrollment ends coverage for this month only."""
+    name = "is_tanf_enrolled"
+    simulation = unit.simulation
+    inputs = simulation.get_holder(name).get_input_periods(simulation.branch_name)
+    if period not in inputs:
+        return np.bool_(False)
+    earlier = period.this_year.get_subperiods(MONTH)[: period.start.month - 1]
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    rows = situation.get(unit.entity.plural)
+    if not rows:
+        # A direct input supplies an answer for every unit.
+        enrolled = np.zeros(unit.count, dtype=bool)
+        for month in earlier:
+            if month in inputs:
+                enrolled |= unit(name, month)
+        return enrolled & ~unit(name, period)
+
+    def ended(row):
+        values = row.get(name)
+        # A single unchanging answer cannot show a transition.
+        if not isinstance(values, dict):
+            return False
+        entries = {str(k): v for k, v in values.items() if v is not None}
+        annual = entries.get(str(period.this_year))
+        current = entries.get(str(period), annual)
+        return current is False and (
+            annual is True or any(entries.get(str(month)) for month in earlier)
+        )
+
+    return np.tile([ended(row) for row in rows.values()], unit.count // len(rows))
+
+
 def follows_tanf_work_rule(person, period, parameters):
     """Assume compliance for covered parents unless refusal or sanction is known.
 
@@ -82,8 +119,7 @@ def follows_tanf_work_rule(person, period, parameters):
     state = person.household("state_code_str", period)
     unit = person.spm_unit.reference_entity
     covered = tanf_cash_this_month(unit, period, parameters)
-    # Only an actual enrollment answer can end the annual fallback.
-    covered = covered & latest_answer(unit, "is_tanf_enrolled", period, True)
+    covered = covered & ~reported_aid_end(unit, period)
     member = unit.project(covered) & (
         (state != "AR") | person("ar_tea_unit_member", period)
     )
