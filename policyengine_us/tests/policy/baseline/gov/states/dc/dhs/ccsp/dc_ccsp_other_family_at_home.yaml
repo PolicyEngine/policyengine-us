@@ -290,3 +290,140 @@
     dc_ccsp:
       2024-09: 0  # All four count and $116,000 exceeds the limit.
       2024-10: 986.50  # Mother and toddler only, no fee, 10 × $98.65.
+
+- name: Counted parent of a shared child brings his older child
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: &shared_people
+      mom: {<<: *mother, age: 30, employment_income: 30000}
+      baby: {<<: *toddler, parent_2_id: 99}
+      father: {age: 33, person_id: 3, employment_income: 72000}
+      older: {<<: *minor, age: 12, childcare_attending_days_per_month: 0}
+      shared: {age: 6, person_id: 5, parent_1_id: 1, parent_2_id: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0}
+    tax_units: &shared_returns
+      first: {members: [mom, baby, shared]}
+      second: {members: [father, older]}
+    spm_units:
+      five: &five {members: [mom, baby, father, older, shared], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      shared_home: &shared_home {members: [mom, baby, father, older, shared], state_name: DC}
+  # $102,000 / $38,680 = 263.7%. 120 × ($98.65 - $7.82) = $10,899.60.
+  output: {dc_child_care_subsidies: 10899.6000}
+
+- name: Counted parent of a dependent student brings her son
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &student_home
+    <<: *home
+    people: &student_people
+      grandmother: {<<: *grandmother, employment_income: 83000}
+      mother: {<<: *mother, age: 21, employment_income: 6000, parent_1_id: 3, is_full_time_student: true, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0}
+      toddler: *toddler
+      brother: &teen {<<: *minor, age: 14, childcare_attending_days_per_month: 0}
+    tax_units:
+      all: {members: [grandmother, mother, toddler, brother]}
+  # $89,000 / $33,000 = 269.7%. 120 × ($98.65 - $7.82) = $10,899.60.
+  output: {dc_child_care_subsidies: 10899.6000}
+
+- name: Counted parent with one more child than the IDs explain
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      mother: {<<: *mother, age: 30, employment_income: 24000, parent_1_id: 97, parent_2_id: 98}
+      toddler: *toddler
+      partner: {age: 52, person_id: 3, employment_income: 65000, is_unmarried_partner_of_household_head: true, own_children_in_household: 2}
+      son: *teen
+    tax_units:
+      applicant: {members: [mother, toddler]}
+      partner: {members: [partner, son]}
+    spm_units:
+      family: {members: [mother, toddler, partner, son], spm_unit_pre_subsidy_childcare_expenses: 36000}
+    households:
+      home: {members: [mother, toddler, partner, son], state_name: DC}
+  # $89,000 / $33,000 = 269.7%. 120 × ($98.65 - $7.82) = $10,899.60.
+  output: {dc_child_care_subsidies: 10899.6000}
+
+- name: Counted parent one cent below the three-person limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      grandmother: {<<: *grandmother, employment_income: 75959.99}
+  # $81,959.99 / $33,000 ≈ 248.4%. 120 × ($98.65 - $7.24) = $10,969.20.
+  output: {dc_child_care_subsidies: 10969.2000}
+
+- name: Counted parent at the three-person limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      grandmother: {<<: *grandmother, employment_income: 75960}
+  # $81,960 / $33,000 ≈ 248.4%. 120 × ($98.65 - $7.24) = $10,969.20.
+  output: {dc_child_care_subsidies: 10969.2000}
+
+- name: Counted parent one cent above the three-person limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_home
+    people:
+      <<: *student_people
+      grandmother: {<<: *grandmother, employment_income: 75960.01}
+  # $81,960.01 / $33,000 ≈ 248.4%. 120 × ($98.65 - $7.24) = $10,969.20.
+  output: {dc_child_care_subsidies: 10969.2000}
+
+- name: Counted parent in the second home only
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      <<: [*shared_people, *people]
+    tax_units:
+      <<: *shared_returns
+      applicant: {members: [mother, toddler]}
+      relative: {members: [grandmother, brother]}
+    spm_units: {family: *family, five: *five}
+    households: {home: *house, shared_home: *shared_home}
+  # 120 × $98.65 = $11,838 and 120 × ($98.65 - $7.82) = $10,899.60.
+  output: {dc_child_care_subsidies: [11838.0000, 10899.6000]}
+
+- name: Counted parent in the first home only
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      <<: [*people, *shared_people]
+    spm_units: {five: *five, family: *family}
+    households: {shared_home: *shared_home, home: *house}
+  # 120 × ($98.65 - $7.82) = $10,899.60 and 120 × $98.65 = $11,838.
+  output: {dc_child_care_subsidies: [10899.6000, 11838.0000]}
+
+- name: Counted parent named by the toddler puts four over the limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people: &named_people
+      <<: *people
+      toddler: {<<: *toddler, parent_2_id: 3}
+  # $116,000 > 3 × $33,000 = $99,000.
+  output: {dc_child_care_subsidies: 0.0000}
+
+- name: Counted parent named by the toddler brings a fourth family member
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    people:
+      <<: *named_people
+      mother: {<<: *mother, employment_income: 24000}
+      grandmother: {<<: *grandmother, employment_income: 65000}
+  # $89,000 / $33,000 = 269.7%. 120 × ($98.65 - $7.82) = $10,899.60.
+  output: {dc_child_care_subsidies: 10899.6000}

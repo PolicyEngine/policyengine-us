@@ -27,6 +27,7 @@ def family_members(spm_unit, period):
 
     A child whom an ID links to another adult at home and whom no applicant
     claims belongs to that adult's family.
+    An adult whose income counts brings their own children at home.
     """
     person = spm_unit.members
     if not current_family_rules(period):
@@ -70,17 +71,28 @@ def family_members(spm_unit, period):
     )
     partner = person("is_unmarried_partner_of_household_head", year)
     parents |= unexplained & (partner | person.spm_unit.any(outside))
-    return ~settled | child | parents | _spouse_of(person, period, parents)
+    # Whoever's income counts brings the own children at home, and those
+    # bring their other resident parent.
+    while True:
+        adults = parents | _spouse_of(person, period, parents)
+        added = np.zeros(person.count, dtype=bool)
+        for parent, linked in links:
+            added |= linked & adults[parent] & ~child
+        if not added.any():
+            return ~settled | child | adults
+        child = child | added
+        for parent, linked in links:
+            parents[parent[linked & added]] = True
 
 
 def _may_be_the_unnamed_parent(person, period, members):
     """Adults who may be the second parent of a child who names only one.
 
     The same entries describe a couple with a common child and a parent whose
-    partner isn't the other parent. So the whole unit counts until an entry
-    tells: the child's second parent ID, also one that names somebody who
-    lives elsewhere, or parent IDs that make the two adults parent and child
-    or siblings.
+    partner isn't the other parent. So that adult counts, with spouse and
+    children, until an entry tells: the child's second parent ID, also one
+    that names somebody who lives elsewhere, or parent IDs that make the
+    two adults parent and child or siblings.
     """
     year = period.this_year
     child = children_in_care(person, period)
