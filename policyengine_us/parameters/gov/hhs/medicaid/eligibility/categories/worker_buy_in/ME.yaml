@@ -45,3 +45,22 @@ unearned_fpl:
     label: Maine MaineCare Working Disabled unearned fpl
   values:
     2026-01-01: 1
+premium_thresholds:
+  description: Maine sets these premium thresholds in ascending order.
+  metadata:
+    unit: /1
+    label: Maine MaineCare Working Disabled premium thresholds
+  values:
+    2026-01-01:
+    - 1.5
+    - 2
+premium_amounts:
+  description: Maine sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: Maine MaineCare Working Disabled premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 10
+    - 20

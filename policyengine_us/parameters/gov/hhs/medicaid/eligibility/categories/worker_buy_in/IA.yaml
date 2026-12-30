@@ -43,3 +43,93 @@ strict_assets:
     label: Iowa Medicaid for Employed People with Disabilities strict assets
   values:
     2026-01-01: true
+premium_thresholds:
+  description: Iowa uses these thresholds in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Iowa Medicaid for Employed People with Disabilities premium thresholds
+  values:
+    2026-01-01:
+    - 1957
+    - 2152
+    - 2348
+    - 2609
+    - 2935
+    - 3261
+    - 3913
+    - 4565
+    - 5217
+    - 5869
+    - 7173
+    - 8478
+    - 9782
+    - 11086
+    - 13042
+    - 14998
+    - 16955
+    - 19302
+    '2026-08-01':
+    - 1995
+    - 2195
+    - 2394
+    - 2660
+    - 2993
+    - 3325
+    - 3990
+    - 4655
+    - 5320
+    - 5985
+    - 7315
+    - 8645
+    - 9975
+    - 11305
+    - 13300
+    - 15295
+    - 17290
+    - 19684
+premium_amounts:
+  description: Iowa uses these amounts in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Iowa Medicaid for Employed People with Disabilities premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 43
+    - 59
+    - 70
+    - 82
+    - 97
+    - 113
+    - 141
+    - 171
+    - 202
+    - 233
+    - 291
+    - 351
+    - 413
+    - 488
+    - 586
+    - 685
+    - 790
+    - 913
+    '2026-08-01':
+    - 0
+    - 44
+    - 60
+    - 72
+    - 84
+    - 99
+    - 115
+    - 144
+    - 175
+    - 206
+    - 238
+    - 296
+    - 358
+    - 421
+    - 497
+    - 597
+    - 699
+    - 908
+    - 931

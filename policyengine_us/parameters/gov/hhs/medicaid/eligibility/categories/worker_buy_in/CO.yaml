@@ -27,3 +27,33 @@ fpl_month:
     label: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities fpl month
   values:
     2026-01-01: 4
+premium_cap_rate:
+  description: Colorado sets the following premium cap rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities premium cap rate
+  values:
+    2026-01-01: 0.075
+premium_thresholds:
+  description: Colorado uses these thresholds in ascending premium bands.
+  metadata:
+    unit: /1
+    label: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities premium thresholds
+  values:
+    2026-01-01:
+    - 0.4
+    - 1.33
+    - 2
+    - 3
+premium_amounts:
+  description: Colorado uses these amounts in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Colorado Health First Colorado Buy-In Program for Working Adults with Disabilities premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 25
+    - 90
+    - 130
+    - 200

@@ -36,3 +36,59 @@ senior_income_fpl:
     label: Rhode Island Ticket to Work and Sherlock Plan senior income fpl
   values:
     2026-01-01: 2.5
+sherlock_maximum:
+  description: Rhode Island sets the following sherlock maximum for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Rhode Island Ticket to Work and Sherlock Plan sherlock maximum
+  values:
+    2026-01-01: 92
+premium_thresholds:
+  description: Rhode Island sets these premium thresholds in ascending order.
+  metadata:
+    unit: /1
+    label: Rhode Island Ticket to Work and Sherlock Plan premium thresholds
+  values:
+    2026-01-01:
+    - 1.5
+    - 1.85
+    - 2
+    - 2.5
+    - 3
+    - 3.5
+    - 4
+    - 4.5
+    - 5
+    - 5.5
+    - 6
+    - 6.5
+    - 7
+    - 7.5
+    - 8
+    - 8.5
+    - 9
+premium_amounts:
+  description: Rhode Island sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: Rhode Island Ticket to Work and Sherlock Plan premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 61
+    - 77
+    - 92
+    - 110
+    - 130
+    - 150
+    - 170
+    - 190
+    - 210
+    - 230
+    - 250
+    - 270
+    - 290
+    - 310
+    - 330
+    - 350
+    - 370

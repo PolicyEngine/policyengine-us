@@ -10,6 +10,30 @@ metadata:
     href: https://www.kancare.ks.gov/home/showpublisheddocument/6682/639105564055700000#page=1
   - title: Kansas Working Healthy — khap.kdhe.ks.gov
     href: https://khap.kdhe.ks.gov/KEESM/Oct_2026_Output/5000/5000-Resources.htm
+  - title: Kansas KEESM 4311, Treatment of Assistance Plan
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/4000/4310-Assistance-Planning.htm
+  - title: Kansas KEESM 6100, Income of Parents
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/6000/6100-General-Guidelines.htm
+  - title: Kansas KEESM 6410, Exempt Income
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/6000/6400-Exempt-Income.htm
+  - title: Kansas KEESM 7241, Deductions from Income
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/7000/7200-Deductions-from-Income.htm
+  - title: Kansas KEESM 7430.4, Standards for Budgetary Requirements
+    href: https://khap.kdhe.ks.gov/KEESM/July_2026_Output/7000/7400-Standards-for-Budgetary-Requirements.htm
+student_age_limit:
+  description: Kansas exempts all earnings of qualifying students meeting Social Security disability criteria below this age.
+  metadata:
+    unit: year
+    label: Kansas Working Healthy disabled student age limit
+  values:
+    2026-01-01: 22
+minor_age:
+  description: Kansas separates a Working Healthy applicant from parental assistance plans beginning at this age.
+  metadata:
+    unit: year
+    label: Kansas Working Healthy separate assistance plan age
+  values:
+    2026-01-01: 18
 min_age:
   description: Kansas allows a worker to join beginning at this age.
   metadata:
@@ -62,3 +86,45 @@ improved_hours:
     label: KS improved hours
   values:
     2026-01-01: 40
+premium_thresholds:
+  description: Kansas uses these thresholds in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy premium thresholds
+  values:
+    2026-01-01:
+    - 2993
+    - 3325
+    - 3658
+premium_amounts:
+  description: Kansas uses these amounts in ascending premium bands.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 124
+    - 138
+    - 152
+premium_thresholds_couple:
+  description: Kansas uses these thresholds in ascending premium bands for plans with two or three members.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy premium thresholds couple
+  values:
+    2026-01-01:
+    - 4058
+    - 4509
+    - 4960
+premium_amounts_couple:
+  description: Kansas uses these amounts in ascending premium bands for plans with two or three members.
+  metadata:
+    unit: currency-USD
+    label: Kansas Working Healthy premium amounts couple
+  values:
+    2026-01-01:
+    - 0
+    - 168
+    - 186
+    - 205

@@ -2102,3 +2102,30 @@
       asset_worker:
         # Combined $11,000 exceeds $10,000. The worker alone has $1,000.
         medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+
+- name: Kansas does not use exempt full-time college wages to establish Working Healthy eligibility
+  period: 2026
+  input:
+    state_code: KS
+    age: 20
+    meets_ssi_disability_criteria: true
+    is_full_time_college_student: true
+    employment_income: 36_000
+    medicaid_worker_buy_in_hours: {2026-10: 80}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-10: 0}
+    medicaid_worker_buy_in_eligible: {2026-10: false}
+
+- name: Kansas uses the reported month of qualifying part-time student attendance
+  period: 2026
+  input:
+    state_code: KS
+    age: 20
+    meets_ssi_disability_criteria: true
+    is_full_time_student: false
+    employment_income: 36_000
+    medicaid_worker_buy_in_hours: {2026-09: 80, 2026-10: 80}
+    medicaid_ltss_is_ssi_regularly_attending_student: {2026-10: true}
+  output:
+    medicaid_worker_buy_in_countable_income: {2026-09: 1_457.5, 2026-10: 0}
+    medicaid_worker_buy_in_eligible: {2026-09: true, 2026-10: false}

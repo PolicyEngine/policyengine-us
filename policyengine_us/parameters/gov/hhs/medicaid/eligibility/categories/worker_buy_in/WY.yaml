@@ -29,3 +29,17 @@ unearned_ssi_rate:
     label: Wyoming Employed Individuals with Disabilities unearned ssi rate
   values:
     2026-01-01: 3
+premium_rate:
+  description: Wyoming sets the following premium rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Wyoming Employed Individuals with Disabilities premium rate
+  values:
+    2026-01-01: 0.075
+premium_unearned_disregard:
+  description: Wyoming sets the following premium unearned disregard for working people with disabilities.
+  metadata:
+    unit: currency-USD
+    label: Wyoming Employed Individuals with Disabilities premium unearned disregard
+  values:
+    2026-01-01: 50

@@ -1842,6 +1842,8 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
                 "mn_medicaid_worker_average_earnings",
                 "nm_medicaid_worker_quarter_earnings",
                 "oh_medicaid_worker_earnings_exclusion",
+                "medicaid_worker_buy_in_premium",
+                "medicaid_worker_buy_in_fee",
             ):
                 _mark_explicit_sparse_inputs(name, f"{name}_entered")
             for field in ("income", "income_limit", "resources", "budget_size"):

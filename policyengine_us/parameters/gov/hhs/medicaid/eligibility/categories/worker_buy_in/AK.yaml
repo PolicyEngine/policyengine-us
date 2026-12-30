@@ -72,3 +72,31 @@ unearned_couple_both:
     label: Alaska Working Disabled Medicaid Buy-In unearned couple both
   values:
     2026-01-01: 2019
+premium_divisor:
+  description: Alaska divides the excess poverty ratio by this amount to set the premium rate.
+  metadata:
+    unit: /1
+    label: Alaska Working Disabled Medicaid Buy-In premium divisor
+  values:
+    2026-01-01: 15
+premium_family_adjustment:
+  description: Alaska reduces the premium rate by this share for each additional family member.
+  metadata:
+    unit: /1
+    label: Alaska Working Disabled Medicaid Buy-In premium family adjustment
+  values:
+    2026-01-01: 0.0075
+premium_cap_rate:
+  description: Alaska sets the following premium cap rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Alaska Working Disabled Medicaid Buy-In premium cap rate
+  values:
+    2026-01-01: 0.1
+premium_fpl_floor:
+  description: Alaska sets the following premium fpl floor for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Alaska Working Disabled Medicaid Buy-In premium fpl floor
+  values:
+    2026-01-01: 1

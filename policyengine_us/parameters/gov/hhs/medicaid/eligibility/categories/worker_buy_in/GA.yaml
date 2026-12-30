@@ -45,6 +45,13 @@ strict_income:
     label: Georgia Medicaid for Workers with Disabilities strict income
   values:
     2026-01-01: true
+premium_min_age:
+  description: Georgia sets the following premium min age for working people with disabilities.
+  metadata:
+    unit: year
+    label: Georgia Medicaid for Workers with Disabilities premium min age
+  values:
+    2026-01-01: 18
 unearned_fbr:
   description: Georgia sets the following unearned fbr for working people with disabilities.
   metadata:
@@ -66,3 +73,29 @@ approved_account_exclusion:
     label: Georgia Medicaid for Workers with Disabilities approved account exclusion
   values:
     2026-01-01: 10000
+premium_cap_rate:
+  description: Georgia sets the following premium cap rate for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Georgia Medicaid for Workers with Disabilities premium cap rate
+  values:
+    2026-01-01: 0.05
+premium_thresholds:
+  description: Georgia sets these premium thresholds in ascending order.
+  metadata:
+    unit: /1
+    label: Georgia Medicaid for Workers with Disabilities premium thresholds
+  values:
+    2026-01-01:
+    - 1.5
+    - 2.5
+premium_amounts:
+  description: Georgia sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: Georgia Medicaid for Workers with Disabilities premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 35
+    - 50

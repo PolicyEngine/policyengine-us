@@ -71,3 +71,20 @@ gross_earned_fpl:
     label: Nevada Health Insurance for Work Advancement gross earned fpl
   values:
     2026-01-01: 4.5
+premium_thresholds:
+  description: Nevada uses these thresholds in ascending premium bands.
+  metadata:
+    unit: /1
+    label: Nevada Health Insurance for Work Advancement premium thresholds
+  values:
+    2026-01-01:
+    - 2
+premium_rates:
+  description: Nevada uses these rates in ascending premium bands.
+  metadata:
+    unit: /1
+    label: Nevada Health Insurance for Work Advancement premium rates
+  values:
+    2026-01-01:
+    - 0.05
+    - 0.075

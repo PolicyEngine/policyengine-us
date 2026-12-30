@@ -31,3 +31,44 @@ resources:
     2026-01-01:
     - 10000
     - 10000
+premium_thresholds:
+  description: Maryland sets these premium thresholds in ascending order.
+  metadata:
+    unit: /1
+    label: Maryland Employed Individuals with Disabilities premium thresholds
+  values:
+    2026-01-01:
+    - 1
+    - 2
+    - 2.5
+    - 3
+    - 4.5
+    - 6
+premium_amounts:
+  description: Maryland sets these monthly premium amounts by band.
+  metadata:
+    unit: currency-USD
+    label: Maryland Employed Individuals with Disabilities premium amounts
+  values:
+    2026-01-01:
+    - 0
+    - 25
+    - 40
+    - 55
+    - 0
+    - 0
+    - 0
+premium_rates:
+  description: Maryland sets the following premium rates for working people with disabilities.
+  metadata:
+    unit: /1
+    label: Maryland Employed Individuals with Disabilities premium rates
+  values:
+    2026-01-01:
+    - 0
+    - 0
+    - 0
+    - 0
+    - 0.04
+    - 0.05
+    - 0.075
