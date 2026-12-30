@@ -280,20 +280,27 @@ def _shelter(person, period, parameters, deeming):
         for month, selected in _support_periods(person, period, prior):
             actual = where(selected, person("ssi_shelter_support_value", month), actual)
     joint = person("ssi_couple_computation_applies", period)
-    rate = where(joint | deeming, p.amount.couple, p.amount.individual)
     fraction = p.income.ism.pmv_fbr_fraction
     general = p.income.exclusions.general
-    presumed = rate * fraction + general
-    limit = person.set_month(
-        "ssi_pmv_amount_monthly", period, where(deeming, presumed / 2, presumed)
-    )
+
+    def shelter_share(rate, share):
+        # POMS SI 00835.901 drops fractional cents. Recover whole cents
+        # obscured by the stored approximation to one third before flooring.
+        cents = np.float64(rate) * share * 100
+        return np.floor(np.round(cents, 3)) / 100
+
+    individual = shelter_share(p.amount.individual, fraction) + general
+    couple = shelter_share(p.amount.couple, fraction) + general
+    # SI 01320.150 B.1.a uses one sixth of the couple rate plus $10.
+    deemed = shelter_share(p.amount.couple, fraction / 2) + general / 2
+    presumed = where(deeming, deemed, where(joint, couple, individual))
+    limit = person.set_month("ssi_pmv_amount_monthly", period, presumed)
     shared = _ssi_couple_larger(person, period, where(applies, actual, 0))
     person.set_month(
         "ssi_in_kind_support_and_maintenance_monthly",
         period,
         applies * where(shared > 0, min_(limit, shared), limit),
     )
-    individual = p.amount.individual * fraction + general
     return where(actual > 0, min_(actual, individual), individual)
 
 

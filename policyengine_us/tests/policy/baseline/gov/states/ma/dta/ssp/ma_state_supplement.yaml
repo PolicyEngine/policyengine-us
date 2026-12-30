@@ -883,3 +883,245 @@
     ssi_shelter_support_value: 10.03
     social_security: {2026: 13_844.52}
   output: {ma_state_supplement: 0}
+
+# POMS SI 00835.901. ($2,456.44 - $65) / 2 + $517 - $20 = $1,692.72.
+- name: Presumed shelter exhausts the aged couple benefit.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: &aged_pmv
+    people:
+      claimant: &aged_worker
+        age: 71
+        is_tax_unit_head: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+        ssi_receives_outside_shelter_support: true
+        employment_income: {2026: 29_477.28}
+      spouse: &aged_spouse
+        age: 69
+        is_tax_unit_spouse: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+        ssi_receives_outside_shelter_support: true
+    households:
+      household: &full_cost_couple
+        members: [claimant, spouse]
+        state_code: MA
+        ma_state_living_arrangement: FULL_COST
+  output: {ma_state_supplement: [0, 0]}
+
+- name: An annual cent below exhaustion with presumed shelter pays both aged spouses.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: {<<: *aged_worker, employment_income: {2026: 29_477.27}}
+      spouse: *aged_spouse
+  output: {ma_state_supplement: [1, 1]}
+
+- name: An annual cent above exhaustion with presumed shelter pays neither aged spouse.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: {<<: *aged_worker, employment_income: {2026: 29_477.29}}
+      spouse: *aged_spouse
+  output: {ma_state_supplement: [0, 0]}
+
+# ($3,645.96 - $65) / 2 + $497 = $2,287.48.
+- name: Presumed shelter exhausts the blind couple benefit.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: &blind_worker_pmv
+        <<: *aged_worker
+        age: 41
+        is_blind: true
+        employment_income: {2026: 43_751.52}
+      spouse: &blind_spouse_pmv {<<: *aged_spouse, age: 40, is_blind: true}
+  output: {ma_state_supplement: [0, 0]}
+
+- name: An annual cent below exhaustion with presumed shelter pays both blind spouses.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: {<<: *blind_worker_pmv, employment_income: {2026: 43_751.51}}
+      spouse: *blind_spouse_pmv
+  output: {ma_state_supplement: [1, 1]}
+
+- name: An annual cent above exhaustion with presumed shelter pays neither blind spouse.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: {<<: *blind_worker_pmv, employment_income: {2026: 43_751.53}}
+      spouse: *blind_spouse_pmv
+  output: {ma_state_supplement: [0, 0]}
+
+# SI 01320.150 B.1.a. ($2,973.44 - $65) / 2 + $258.50 - $20 = $1,692.72.
+- name: Presumed shelter and deemed earnings exhaust the aged benefit.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: &aged_recipient
+        age: 71
+        is_tax_unit_head: true
+        ssi_federal_living_arrangement: OWN_HOUSEHOLD
+        ssi_receives_outside_shelter_support: true
+      spouse: &deemed_worker {<<: *aged_spouse, age: 49, employment_income: {2026: 35_681.28}}
+  output: {ma_state_supplement: [0, 0]}
+
+- name: Deemed earnings one cent below exhaustion pay only the aged claimant.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: *aged_recipient
+      spouse: {<<: *deemed_worker, employment_income: {2026: 35_681.27}}
+  output: {ma_state_supplement: [1, 0]}
+
+- name: Deemed earnings one cent above exhaustion leave no supplement.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: *aged_recipient
+      spouse: {<<: *deemed_worker, employment_income: {2026: 35_681.29}}
+  output: {ma_state_supplement: [0, 0]}
+
+- name: Actual shelter one cent below the couple maximum leaves two minimum payments.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: {<<: *aged_worker, ssi_shelter_support_value: 516.99}
+      spouse: {<<: *aged_spouse, ssi_shelter_support_value: 516.99}
+  output: {ma_state_supplement: [1, 1]}
+
+- name: Actual shelter at the couple maximum exhausts both payments.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: {<<: *aged_worker, ssi_shelter_support_value: 517}
+      spouse: {<<: *aged_spouse, ssi_shelter_support_value: 517}
+  output: {ma_state_supplement: [0, 0]}
+
+- name: Actual shelter above the couple maximum is capped at $517.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: {<<: *aged_worker, ssi_shelter_support_value: 517.01}
+      spouse: {<<: *aged_spouse, ssi_shelter_support_value: 517.01}
+  output: {ma_state_supplement: [0, 0]}
+
+# SI 00835.901 drops fractional cents. ($1,647.98 - $65) / 2 + $331.33 = $1,122.82.
+- name: The published $351.33 exhausts the individual benefit.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: &single_pmv
+    <<: *aged_recipient
+    state_code: MA
+    ma_state_living_arrangement: FULL_COST
+    employment_income: {2026: 19_775.76}
+  output: {ma_state_supplement: 0}
+
+- name: An annual cent below the individual shelter boundary leaves the minimum.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: {<<: *single_pmv, employment_income: {2026: 19_775.75}}
+  output: {ma_state_supplement: 1}
+
+- name: An annual cent above the individual shelter boundary leaves no supplement.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: {<<: *single_pmv, employment_income: {2026: 19_775.77}}
+  output: {ma_state_supplement: 0}
+
+- name: A third of a cent dropped from presumed shelter preserves the minimum.
+  period: 2026-01
+  absolute_error_margin: 0
+  input: {<<: *single_pmv, employment_income: {2026: 19_775.68}}
+  output: {ma_state_supplement: 1}
+
+# SI 01320.150 B.1.a. ($2,846.78 - $65) / 2 + $245.83 - $20 = $1,616.72.
+- name: The published $245.83 exhausts the deemed benefit in 2024.
+  period: 2024-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: *aged_recipient
+      spouse: {<<: *deemed_worker, employment_income: {2024: 34_161.36}}
+  output: {ma_state_supplement: [0, 0]}
+
+- name: An annual cent below the 2024 deemed limit leaves the minimum.
+  period: 2024-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: *aged_recipient
+      spouse: {<<: *deemed_worker, employment_income: {2024: 34_161.35}}
+  output: {ma_state_supplement: [1, 0]}
+
+- name: An annual cent above the 2024 deemed limit leaves no supplement.
+  period: 2024-01
+  absolute_error_margin: 0
+  input:
+    <<: *aged_pmv
+    people:
+      claimant: *aged_recipient
+      spouse: {<<: *deemed_worker, employment_income: {2024: 34_161.37}}
+  output: {ma_state_supplement: [0, 0]}
+
+# ($1,366.64 - $65) / 2 + $261 = $783 + $128.82.
+- name: An exact third exhausts the individual benefit in 2020.
+  period: 2020-01
+  absolute_error_margin: 0
+  input: {<<: *single_pmv, employment_income: {2020: 16_399.68}}
+  output: {ma_state_supplement: 0}
+
+- name: An annual cent below the 2020 individual limit leaves the minimum.
+  period: 2020-01
+  absolute_error_margin: 0
+  input: {<<: *single_pmv, employment_income: {2020: 16_399.67}}
+  output: {ma_state_supplement: 1}
+
+- name: An annual cent above the 2020 individual limit leaves no supplement.
+  period: 2020-01
+  absolute_error_margin: 0
+  input: {<<: *single_pmv, employment_income: {2020: 16_399.69}}
+  output: {ma_state_supplement: 0}
+
+- name: A blind worker's monthly earnings entry leaves an unrelated couple at exhaustion.
+  period: 2026-01
+  absolute_error_margin: 0
+  input:
+    people:
+      claimant: *aged_worker
+      spouse: *aged_spouse
+      other: *monthly_earner
+    marital_units:
+      couple: {members: [claimant, spouse]}
+      worker: {members: [other]}
+    tax_units:
+      couple: {members: [claimant, spouse]}
+      worker: {members: [other]}
+    households:
+      couple: *full_cost_couple
+      worker: {members: [other], state_code: MA, ma_state_living_arrangement: FULL_COST}
+  output: {ma_state_supplement: [0, 0, 1]}
