@@ -32,10 +32,7 @@ def latest_answer(population, name, period, default):
         or getattr(simulation, "_ltss_builder_input", None)
         or {}
     )
-    rows = situation.get(population.entity.plural)
-    if not rows:
-        # A direct array answers for the whole population.
-        return population(name, supplied[-1])
+    rows = situation.get(population.entity.plural) or {}
     when = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
         simulation, "default_input_period", None
     )
@@ -50,11 +47,16 @@ def latest_answer(population, name, period, default):
         for month in reversed(supplied):
             if str(month) in entries:
                 return entries[str(month)]
-        return entries.get(str(period.this_year), default)
+        return entries.get(str(period.this_year))
 
+    answers = [answer(row) for row in rows.values()]
+    if all(value is None for value in answers):
+        # Nobody's entry holds an answer, so the stored array counts.
+        return population(name, supplied[-1])
     # A chart repeats the rows in their original order at every point.
     return np.tile(
-        [answer(row) for row in rows.values()], population.count // len(rows)
+        [default if value is None else value for value in answers],
+        population.count // len(rows),
     )
 
 
