@@ -4,6 +4,7 @@ from policyengine_us.parameters.gov.hud.income_limits import (
 )
 from policyengine_us.variables.gov.local.co.denver.dhs.property_tax_relief._constants import (
     DENVER_COUNTY_FIPS,
+    denver_median_income,
 )
 
 
@@ -21,7 +22,7 @@ class co_denver_property_tax_relief_renter_income_limit(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.local.co.denver.dhs.property_tax_relief
-        ami = spm_unit.household("ami", period)
+        ami = denver_median_income(spm_unit, period)
         moderate_factor = spm_unit("hud_moderate_income_factor", period)
         size = spm_unit("spm_unit_size", period)
         return ami * moderate_factor * p.ami_rate.renter.calc(size)
