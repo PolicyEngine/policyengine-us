@@ -4,7 +4,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.parent.is
     meets_parent_income_test,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
-    meets_federal_medicaid_immigration_test,
+    federal_medicaid_immigration_status_eligible,
 )
 
 
@@ -89,6 +89,6 @@ class ga_pathways_eligible(Variable):
             & ~otherwise_eligible
             & ~person("is_pregnant", year)
             & ~on_medicare
-            & meets_federal_medicaid_immigration_test(person, period, parameters)
+            & federal_medicaid_immigration_status_eligible(person, period, parameters)
             & ~person("is_incarcerated", period)
         )

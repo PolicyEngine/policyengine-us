@@ -24,8 +24,11 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
         "is_medicaid_immigration_status_eligible. "
         "Because this variable is YEAR-defined, the status list dated "
         "2026-10-01 is read at January 1, so the 42 U.S.C. 1396b(v)(5) "
-        "narrowing that starts October 1, 2026 applies in the model only from "
-        "2027. The test also assumes every state covers qualified noncitizens "
+        "narrowing that starts October 1, 2026 applies to yearly Medicaid only "
+        "from 2027. Georgia Pathways, Medicare Savings Programs "
+        "(QMB, SLMB and QI) and their premium calculations use the status list "
+        "for each month. "
+        "The test also assumes every state covers qualified noncitizens "
         "who are exempt from or past the bar, though 8 U.S.C. 1612(b)(1) lets "
         "each state decide."
     )
@@ -40,13 +43,13 @@ class is_federal_medicaid_immigration_status_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        return meets_federal_medicaid_immigration_test(person, period, parameters)
+        return federal_medicaid_immigration_status_eligible(person, period, parameters)
 
 
-def meets_federal_medicaid_immigration_test(person, period, parameters):
-    """Use the federal status list in effect for the requested eligibility period."""
-    year = period.this_year
+def federal_medicaid_immigration_status_eligible(person, period, parameters):
+    """Apply the status list for the requested period to annual person data."""
     p = parameters(period).gov.hhs.medicaid.eligibility
+    year = period.this_year
     immigration_status = person("immigration_status", year)
     immigration_status_str = immigration_status.decode_to_str()
 

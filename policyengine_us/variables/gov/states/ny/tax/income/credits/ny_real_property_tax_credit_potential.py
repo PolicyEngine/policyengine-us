@@ -118,19 +118,16 @@ class ny_real_property_tax_credit_potential(Variable):
         assessed = where(
             property_claimant, max_(person("assessed_property_value", period), 0), 0
         )
-        shares = where(primary_residence_values > 0, primary_residence_values, assessed)
-        estimated_value = tax_unit.sum(shares)
-        if not rptc.uses_household_gross_income:
-            # 2025 IT-214-I, page 1: each owner tests the whole property.
-            # A dependent's home is only known to be shared if confirmed.
-            same_home = tax_unit("ny_real_property_tax_credit_same_home_shares", period)
-            # Sum whole cents in double precision to avoid crossing the limit
-            # when several fractional shares add to exactly the ceiling.
-            cents = np.round(home_values.astype(np.float64) * 100)
-            shared_value = tax_unit.sum(cents) / 100 + tax_unit.sum(
-                where(home_values > 0, 0, assessed)
-            )
-            estimated_value = where(same_home, shared_value, estimated_value)
+        # Section 606(e)(7)(C) tests the whole property in every year.
+        # Include nonfilers’ shares only for a confirmed shared home.
+        same_home = person.tax_unit(
+            "ny_real_property_tax_credit_same_home_shares", period
+        )
+        shares = where(property_claimant | same_home, home_values, 0)
+        amounts = where(shares > 0, shares, assessed)
+        # Recover cents from each stored amount before summing in double precision.
+        cents = np.round(amounts.astype(np.float64) * 100)
+        estimated_value = tax_unit.sum(cents) / 100
         property_market_value = where(
             reported_market_value >= 0,
             max_(reported_market_value, largest_home_value),
