@@ -178,6 +178,7 @@
   input:
     state_code: AZ
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: true
     medicaid_enrolled: true
@@ -194,6 +195,7 @@
   input:
     state_code: AZ
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: false
     medicaid_enrolled: true
@@ -210,6 +212,7 @@
   input:
     state_code: AZ
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: true
     medicaid_enrolled: true
@@ -226,6 +229,7 @@
   input:
     state_code: AZ
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: true
     medicaid_enrolled: true
@@ -244,6 +248,7 @@
   input:
     state_code: AZ
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: true
     medicaid_enrolled: false
@@ -260,6 +265,7 @@
   input:
     state_code: AZ
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: true
     medicaid_enrolled: true
@@ -278,6 +284,7 @@
   input:
     state_code: WA
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: true
     medicaid_enrolled: true
@@ -296,6 +303,7 @@
   input:
     state_code: FL
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: true
     medicaid_enrolled: true
@@ -314,6 +322,7 @@
   input:
     state_code: CT
     age: 52
+    is_medicare_eligible: true
     medicare_part_b_enrolled: true
     is_premium_free_part_a: true
     medicaid_enrolled: true
