@@ -87,12 +87,7 @@ class nd_ui(Variable):
       year also needs pay for work done since it began. Pay at irregular
       intervals, such as a late commission, may belong in the quarters worked
       instead; nd_ui_base_period_wages explains.
-    - Very large amounts: the model stores the full record in single precision,
-      which does not hold every cent above $131,072. So when its total is above
-      that, a claimant with all the wages in, within a few cents of 1.5 times
-      the highest quarter, can land on either side of it: within a cent or two
-      just above $131,072, and about 20 cents at $2 million. The wages left keep
-      every cent. nd_ui_monetarily_eligible lists the entries that the model refuses.
+    - nd_ui_monetarily_eligible lists the entries that the model refuses.
     - Severance, vacation pay and bonuses: the law does not say when they are
       earned. The model's choice is to treat severance as earned on the day the
       job ended, and the others when the work that they reward was done.

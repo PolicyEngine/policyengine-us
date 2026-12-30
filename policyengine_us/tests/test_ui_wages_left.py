@@ -129,42 +129,6 @@ def test_how_far_the_other_quarters_can_rise():
             ), (total, cents)
 
 
-@pytest.mark.parametrize("factor", [0.97, 1.0024, 1.0311716632, 1.08])
-def test_unchanged_wages_fit_when_only_the_wages_left_keep_every_cent(factor):
-    # North and South Dakota store the wages left in double precision. Core grows them
-    # in it too, so an amount that did not change can come out a little higher than in
-    # the full record, and read as the next cent.
-    high = np.round(np.linspace(2_000, 2_000_000, 200_001), 2)
-    second = np.round(high / 2, 2)
-    single = [a.astype(np.float32) * np.float32(factor) for a in (high + second, high)]
-    double = [a * factor for a in (high + second, high)]
-    assert ui_wages_left_fit(single[0], double[0], single[1:], double[1:]).all()
-
-
-def test_how_far_one_amount_can_rise():
-    # A cent is a wrong entry while the amount holds its cents and the record did not
-    # grow. After growth, three storage roundings of both amounts can explain a cent
-    # from $32,768.
-    for amount, grown, most in (
-        (1_000, 0, 0),
-        (32_000, 0, 0),
-        (33_000, 0, 0),
-        (131_000, 0, 0),
-        (32_000, 0.004, 0),
-        (33_000, 0.004, 1),
-    ):
-        for cents, expected in ((most, True), (most + 1, False)):
-            assert (
-                ui_wages_left_fit(
-                    dollars(4 * amount),
-                    dollars(2 * amount),
-                    (dollars(amount), dollars(1_000 + grown)),
-                    (dollars(amount + cents / 100), dollars(1_000 + grown)),
-                )[0]
-                == expected
-            ), (amount, grown, cents)
-
-
 def test_storage_rounding_does_not_excuse_a_real_rise():
     # The other quarters rise by $1,000, far more than storage can explain.
     assert not ui_wages_left_fit(
@@ -189,7 +153,7 @@ def read(left, factor=1, scale=1, dtype=np.float32):
             values[name] = np.array([full_value])
             values["d_after_removal"] = np.array([value])
         else:
-            values[name] = dollars(full_value * scale) * np.float32(factor)
+            values[name] = np.array([full_value * scale], dtype=dtype) * dtype(factor)
             values[f"{name}_after_removal"] = np.array(
                 [value * scale], dtype=dtype
             ) * dtype(factor)
@@ -232,31 +196,22 @@ def test_other_records_stay_as_entered(left, dtype):
     assert result == entered
 
 
-def test_how_far_a_total_can_be_from_the_full_total():
-    # Up to $131,072 a cent is a difference. A dollar still is at $1 million.
-    for total, cents, supplied in (
-        *product((5_600.03, 70_000.01, 90_000, 131_071.98), (-1, 1), (False,)),
-        *product((200_000.01, 1_000_000.01), (-100, 100), (False,)),
-        *product((5_600.03, 90_000, 131_071.98, 1_000_000.01), (0,), (True,)),
+def test_which_totals_count_as_the_full_one():
+    # In double precision, only the same total to the cent. In single precision, a cent
+    # less is told apart up to $131,072 and a dollar less at $1 million.
+    for dtype, total, lost, supplied in (
+        (np.float64, 5_600.03, 0.01, False),
+        (np.float64, 1_999_999.99, 0.01, False),
+        (np.float64, 1_999_999.99, 0, True),
+        (np.float32, 131_071.98, 0.01, False),
+        (np.float32, 1_000_000.01, 1, False),
+        (np.float32, 1_000_000.01, 0, True),
     ):
         values = {
-            "a": dollars(total),
-            "b": dollars(3_000),
-            "a_after_removal": np.array([total + cents / 100]),
-            "b_after_removal": np.zeros(1),
+            "a": np.array([total], dtype=dtype),
+            "b": np.array([3_000], dtype=dtype),
+            "a_after_removal": np.array([total - lost], dtype=dtype),
+            "b_after_removal": np.zeros(1, dtype=dtype),
         }
         _, high = read_wages_left(lambda name, period: values[name], 2026, "a", "b")
-        assert high[0] == (3_000 if supplied else 0), (total, cents)
-
-
-def test_grown_total_in_whole_cents_is_not_recognized():
-    # A limit: $97,715.25 grown by 8% is $105,532.47 in double precision. Nothing shows
-    # that it grew, and single precision stores it one step higher.
-    values = {
-        "a": dollars(97_715.25) * np.float32(1.08),
-        "b": dollars(31_382.31) * np.float32(1.08),
-        "a_after_removal": np.array([97_715.25]) * 1.08,
-        "b_after_removal": np.zeros(1),
-    }
-    _, high = read_wages_left(lambda name, period: values[name], 2026, "a", "b")
-    assert high[0] == 0
+        assert high[0] == (3_000 if supplied else 0), (dtype, total, lost)

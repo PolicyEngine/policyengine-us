@@ -17,98 +17,44 @@ second highest and so on, their rest and the total can only fall or stay.
 
 A record that carries over into a later year keeps these limits, because
 PolicyEngine Core multiplies every amount by the same growth in incomes. Only
-storing the amounts can break them, by a little. The two records can even store
-the same grown amount differently, because some states keep the wages left in
-double precision and the full record in single. So sums, and one amount against
-another, are compared as _ui_wage_records compares sums: on the stored amounts,
-within three storage roundings of each.
+storing the amounts can break them, by a little. So sums are compared as
+_ui_wage_records compares them: on the stored amounts, within three storage
+roundings of each.
 """
 
 import numpy as np
 
 from policyengine_us.variables.gov.states._ui_wage_records import (
-    _stored_cents,
     _sum_test,
     nearest_cents,
 )
-
-
-def _has_fraction_of_a_cent(amount):
-    """Whether an amount is not in whole cents, so the record grew.
-
-    Single precision hides this for many amounts above about $30,000. Double precision
-    shows it.
-    """
-    amount = np.asarray(amount)
-    if amount.dtype == np.float64:
-        cents = amount * 100
-        return np.abs(cents - np.round(cents)) > 1e-4
-    return _stored_cents(amount)[2]
-
-
-def _any_grown(amounts):
-    grown = False
-    for amount in amounts:
-        grown = grown | _has_fraction_of_a_cent(amount)
-    return grown
-
-
-def _stays_or_falls(full, left, grown):
-    """Whether an amount left is no more than the full one.
-
-    Whole cents compare exactly. Storage can explain a small rise only if the record
-    grew, or if the amount is too large for single precision to hold its cents.
-    """
-    rise = _sum_test({"full": full, "left": left})
-    loses_cents = _stored_cents(full)[1] >= 0.5
-    return (nearest_cents(left) <= nearest_cents(full)) | (
-        (grown | loses_cents) & rise(left=1, full=-1)
-    )
 
 
 def read_wages_left(person, period, total, *others):
     """The wages left, in the order of the names: the total, then the others.
 
     The names are the inputs of the full base-period record. The wages left are in
-    the inputs of the same names that end in "after_removal".
+    the inputs of the same names that end in "after_removal". Both must have the same
+    dtype, so that equal amounts are stored alike and stay equal when they grow.
 
-    A total left that is the full total means that no wages were lost, so no other
-    figure can have changed. One that is zero is then taken as blank, and the full
-    record supplies it. Any other entry stays as it is, the total left included, for
-    ui_wages_left_fit and the state's own tests to check.
+    A total left that equals the full total means that no wages were lost, so no
+    other figure can have changed. One that is zero is then taken as blank, and the
+    full record supplies it. Any other entry stays as it is, for ui_wages_left_fit and
+    the state's own tests to check.
+
+    In single precision, totals above $131,072 can be stored alike although they
+    differ by a cent or more.
     """
     full_total = person(total, period)
     total_left = person(f"{total}_after_removal", period)
-    full_others = [person(name, period) for name in others]
-    entered = [person(f"{name}_after_removal", period) for name in others]
-    nothing_lost = _is_full_total(
-        full_total,
-        total_left,
-        _any_grown((full_total, total_left, *full_others, *entered)),
-    )
+    nothing_lost = (total_left > 0) & (total_left == full_total)
     others_left = [
-        np.where(nothing_lost & (left == 0), full, left)
-        for full, left in zip(full_others, entered, strict=True)
+        np.where(nothing_lost & (left == 0), person(name, period), left)
+        for name, left in (
+            (name, person(f"{name}_after_removal", period)) for name in others
+        )
     ]
     return [total_left, *others_left]
-
-
-def _is_full_total(full_total, total_left, grown):
-    """Whether the total left is the full total, as the two inputs are stored.
-
-    Two equal totals are stored as the same single-precision amount. Up to $131,072 no
-    other whole-cent total is. Growth keeps them equal if both inputs are in single
-    precision. If the total left is in double precision, the full one can end up to two
-    steps of single precision away from it. A grown total that happens to be in whole
-    cents shows no growth, so it can miss the full one.
-    """
-    total_left = np.asarray(total_left)
-    single = np.asarray(full_total, dtype=np.float32)
-    same = total_left.astype(np.float32) == single
-    if total_left.dtype == np.float64:
-        distance = np.abs(total_left - single.astype(np.float64))
-        same = same | (grown & (distance <= 2 * np.spacing(np.abs(single))))
-    return (nearest_cents(total_left) > 0) & same
 
 
 def ui_wages_left_fit(
@@ -136,21 +82,17 @@ def ui_wages_left_fit(
     that disappeared held only a cent or a few each. In exchange, a pair that is
     a cent off can pass once the full total is large enough for storage to
     explain the cent: from about $12,000 to $16,000, depending on how many
-    quarters are named and on growth. An amount that is a cent too high by itself
-    passes only if the record grew and the amount is about $33,000 or more, or if it
-    is above $131,072. If the amounts grew, this starts at about
+    quarters are named and on growth. If the amounts grew, this starts at about
     $5,000 to $8,000 when one quarter outside the named ones disappears, and at
     any size when two do. Larger amounts can be further off.
     """
-    named_amounts = (*highest_quarters, *highest_quarters_left)
-    grown = _any_grown((total, total_left, *named_amounts))
-    fits = _stays_or_falls(total, total_left, grown)
+    fits = nearest_cents(total_left) <= nearest_cents(total)
     amounts = {"total": total, "total_left": total_left}
     # Wages left outside the named quarters, less those in the full record.
     rise = {"total": -1, "total_left": 1}
     pairs = zip(highest_quarters, highest_quarters_left, strict=True)
     for place, (full, left) in enumerate(pairs):
-        fits = fits & _stays_or_falls(full, left, grown)
+        fits = fits & (nearest_cents(left) <= nearest_cents(full))
         amounts |= {f"full_{place}": full, f"left_{place}": left}
         rise |= {f"full_{place}": 1, f"left_{place}": -1}
     lost = 0

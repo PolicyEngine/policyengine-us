@@ -49,16 +49,9 @@ class sd_ui_monetarily_eligible(Variable):
     could not happen. They compare the wages left with the full record and do
     not check whether the full record itself is possible.
 
-    Limits of the model:
-    - With all the wages in, the 20-times test compares amounts as they are
-      stored, in single precision. A claim with exactly 20 times the weekly
-      benefit amount outside the highest quarter can be refused if the wages
-      have cents. Wages left are compared in whole cents.
-    - With all the wages in and a total above $131,072, single precision does
-      not hold every cent. A claimant within a few cents of 20 times the weekly
-      benefit amount can then land on either side of it: a cent or two just
-      above $131,072, and about 12 cents at $2 million. The wages left keep
-      every cent.
+    The 20-times test compares whole cents. Wages that carry into a later year
+    count as their nearest cent, so within about a cent of the limit they can
+    land on either side of it.
     """
 
     value_type = bool
@@ -82,27 +75,20 @@ class sd_ui_monetarily_eligible(Variable):
             person, period, "sd_ui_base_period_wages", "sd_ui_high_quarter_wages"
         )
         wba = person("sd_ui_weekly_benefit_amount", period)
+        total = person("sd_ui_base_period_wages", period)
+        high_quarter = person("sd_ui_high_quarter_wages", period)
+        # Subtract whole cents, so that wages exactly at the limit meet it. The inputs
+        # hold every cent; wages_used does not.
         wages_outside_high_quarter = where(
             meets_test,
-            max_(
-                person("sd_ui_base_period_wages", period)
-                - person("sd_ui_high_quarter_wages", period),
-                0,
-            ),
-            # Subtract whole cents, so that wages left exactly at the limit meet it.
-            # Read the inputs themselves, which hold every cent; wages_used does not.
+            max_(whole_cents(total) - whole_cents(high_quarter), 0) / 100,
             (whole_cents(total_left) - whole_cents(high_quarter_left)) / 100,
         )
         # These checks compare sums and multiples as stored, and one amount against
         # another to the nearest cent.
         wages_left_are_possible = ui_wage_record_fits(
             total_left, high_quarter_left
-        ) & ui_wages_left_fit(
-            person("sd_ui_base_period_wages", period),
-            total_left,
-            (person("sd_ui_high_quarter_wages", period),),
-            (high_quarter_left,),
-        )
+        ) & ui_wages_left_fit(total, total_left, (high_quarter,), (high_quarter_left,))
         # 26 U.S.C. 3304(a)(7): pay for any work since the earlier year began.
         pay_since = max_(
             person(

@@ -2767,7 +2767,7 @@
     # the claimant is paid 61 a week as in Case 4. The next three earn 100 a week: 61 +
     # 50 - 66 = 45; 9 x 45 = 405.
     # The third group has 2,500 and 2,000 for work since. 4,500 is above 4,440, so all the
-    # wages count: 9,000 >= 1.5 x 6,000; floor(6,000 / 26) = 230; 26 x 230 = 5,980; 9 x
+    # wages count: 10,500 >= 1.5 x 6,000; floor(6,000 / 26) = 230; 26 x 230 = 5,980; 9 x
     # 230 = 2,070.
     # The last three received 3,000 in October-December 2024, then 1,325, 625 and, from
     # October 2025 to February 9, 2026, 48,050 for work since. 50,000 is enough: 4,950 >=
@@ -9883,10 +9883,10 @@
     # the highest quarter is still 3,600 and there are still two quarters. floor(3,600 /
     # 26) = 138, 5,600 is above 1.5 x 3,600 = 5,400, and seven of the eight weeks are
     # paid: 7 x 138 = 966. The fifth lost a dollar and entered what is left: the same
-    # 138. With a dollar lost and a figure blank, the entries do not say what is left,
-    # and the claim gets nothing. Nor does it with 3,500 as the highest quarter of the
-    # same total, which would leave more in the other quarter than was there, or with no
-    # total.
+    # 138. With a dollar lost and a figure blank, the model does not work out what is
+    # left, even where it could, and the claim gets nothing. Nor does it with 3,500 as
+    # the highest quarter of the same total, which would leave more in the other quarter
+    # than was there, or with no total.
     dc_ui_meets_requalifying_test:
       - false
       - false
@@ -9910,3 +9910,72 @@
       - false
       - false
     dc_ui: [966, 966, 966, 966, 966, 0, 0, 0, 0, 0]
+
+- name: Case 66, the ceiling of a claim that began last year stays the same.
+  period: 2019
+  input:
+    people:
+      without_day_below:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_500
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 2_200
+        dc_ui_base_period_wages_after_removal: 4_200
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_319.99
+      without_day_at:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_500
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 2_200
+        dc_ui_base_period_wages_after_removal: 4_200
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 4
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_320
+      began_2018_below:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_500
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 2_200
+        dc_ui_base_period_wages_after_removal: 4_200
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 4
+        unemployment_insurance_benefit_year_start_day: -331
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_249.99
+      began_2018_at:
+        dc_ui_high_quarter_wages: 6_000
+        dc_ui_base_period_wages: 9_500
+        dc_ui_quarters_with_wages: 3
+        dc_ui_high_quarter_wages_after_removal: 2_200
+        dc_ui_base_period_wages_after_removal: 4_200
+        dc_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 4
+        unemployment_insurance_benefit_year_start_day: -331
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 4_250
+    households:
+      household:
+        members:
+          - without_day_below
+          - without_day_at
+          - began_2018_below
+          - began_2018_at
+        state_code: DC
+  output:
+    # No earlier weekly amount is entered. The maximum was 425 until January 6, 2018 and
+    # 432 from January 7, 2018. Without a day the claim began in 2019, so the earlier
+    # amount can be up to 432: 4,320 is enough. Day -331 is February 4, 2018. The
+    # earlier year then began before 2018, at up to 425, and 4,250 is enough, as in 2018
+    # itself (Case 64). The model charges a waiting week in each calendar year: 3 x 230 =
+    # 690 on all the wages and 3 x 84 = 252 on those left.
+    dc_ui_meets_requalifying_test: [false, true, false, true]
+    dc_ui_weekly_benefit_amount: [84, 230, 84, 230]
+    dc_ui: [252, 690, 252, 690]

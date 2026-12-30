@@ -9579,10 +9579,10 @@
     # first six lose nothing: 24,000 of 24,000 is left, so the quarters are the same
     # four. 24,000 is above 1.5 x 10,000, and nine of the ten weeks are paid: 9 x 307 =
     # 2,763. The seventh lost a dollar of the lowest quarter and entered what is left:
-    # the same 307. With a dollar lost and a figure blank, the entries do not say what
-    # is left, and the claim gets nothing. Nor does it with 7,000 as the second quarter
-    # of the same total, which would leave more in the lowest quarter than was there, or
-    # with no total.
+    # the same 307. With a dollar lost and a figure blank, the model does not work out
+    # what is left, even where it could, and the claim gets nothing. Nor does it with
+    # 7,000 as the second quarter of the same total, which would leave more in the
+    # lowest quarter than was there, or with no total.
     nd_ui_meets_requalifying_test:
       - false
       - false
@@ -9725,3 +9725,196 @@
     nd_ui_meets_requalifying_test: [false, false, false, false, false, false, false]
     nd_ui_monetarily_eligible: [false, false, false, false, true, true, true]
     nd_ui: [0, 0, 0, 0, 7_335, 7_335, 7_335]
+
+- name: Case 60, a quarter of a few cents that is lost does not come back.
+  period: 2026
+  input:
+    people:
+      cent:
+        nd_ui_high_quarter_wages: 60_000
+        nd_ui_second_high_quarter_wages: 30_000
+        nd_ui_third_high_quarter_wages: 0.01
+        nd_ui_base_period_wages: 90_000.01
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 60_000
+        nd_ui_second_high_quarter_wages_after_removal: 30_000
+        nd_ui_third_high_quarter_wages_after_removal: 0
+        nd_ui_base_period_wages_after_removal: 90_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      ten_cents:
+        nd_ui_high_quarter_wages: 1_000_000
+        nd_ui_second_high_quarter_wages: 500_000
+        nd_ui_third_high_quarter_wages: 0.1
+        nd_ui_base_period_wages: 1_500_000.1
+        nd_ui_quarters_with_wages: 3
+        nd_ui_high_quarter_wages_after_removal: 1_000_000
+        nd_ui_second_high_quarter_wages_after_removal: 500_000
+        nd_ui_third_high_quarter_wages_after_removal: 0
+        nd_ui_base_period_wages_after_removal: 1_500_000
+        nd_ui_quarters_with_wages_after_removal: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_blank:
+        nd_ui_high_quarter_wages: 100_000.14
+        nd_ui_second_high_quarter_wages: 50_000.07
+        nd_ui_base_period_wages: 150_000.21
+        nd_ui_quarters_with_wages: 2
+        nd_ui_high_quarter_wages_after_removal: 100_000.14
+        nd_ui_second_high_quarter_wages_after_removal: 50_000.07
+        nd_ui_base_period_wages_after_removal: 150_000.21
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - cent
+          - ten_cents
+          - nothing_lost_blank
+        state_code: ND
+  output:
+    # The third quarter of the first two is lost, so its zero is not a blank. 1.5 x
+    # 60,000 = 90,000 and 1.5 x 1,000,000 = 1,500,000 are met exactly. The last lost
+    # nothing and left the number of quarters blank: 1.5 x 100,000.14 = 150,000.21,
+    # exactly the total. Each is paid 9 x 815 = 7,335.
+    nd_ui_meets_requalifying_test: [false, false, false]
+    nd_ui_monetarily_eligible: [true, true, true]
+    nd_ui: [7_335, 7_335, 7_335]
+
+- name: Case 61, first claims at 1.5 x the highest quarter above $131,072.
+  period: 2026
+  input:
+    people:
+      at:
+        nd_ui_high_quarter_wages: 100_000.14
+        nd_ui_second_high_quarter_wages: 50_000.07
+        nd_ui_base_period_wages: 150_000.21
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      below:
+        nd_ui_high_quarter_wages: 100_000.14
+        nd_ui_second_high_quarter_wages: 50_000.06
+        nd_ui_base_period_wages: 150_000.2
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+      half_a_cent_short:
+        nd_ui_high_quarter_wages: 100_000.01
+        nd_ui_second_high_quarter_wages: 50_000
+        nd_ui_base_period_wages: 150_000.01
+        nd_ui_quarters_with_wages: 2
+        weeks_unemployed: 10
+    households:
+      household:
+        members:
+          - at
+          - below
+          - half_a_cent_short
+        state_code: ND
+  output:
+    # All the wages count to the cent too. 1.5 x 100,000.14 = 150,000.21: met by the
+    # first and a cent too much for the second. 1.5 x 100,000.01 = 150,000.015 is half a
+    # cent more than the third has. 9 x 815 = 7,335.
+    nd_ui_meets_requalifying_test: [true, true, true]
+    nd_ui_monetarily_eligible: [true, false, false]
+    nd_ui: [7_335, 0, 0]
+
+- name: Case 62, a lost quarter of a cent and a blank figure when wages carry into 2027.
+  period: 2027
+  input:
+    people:
+      quarter_lost:
+        nd_ui_high_quarter_wages:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages:
+          2026: 0.01
+        nd_ui_base_period_wages:
+          2026: 32_000
+        nd_ui_quarters_with_wages:
+          2026: 3
+        nd_ui_high_quarter_wages_after_removal:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages_after_removal:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages_after_removal:
+          2026: 0
+        nd_ui_base_period_wages_after_removal:
+          2026: 31_999.99
+        nd_ui_quarters_with_wages_after_removal:
+          2026: 2
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      nothing_lost_count_blank:
+        nd_ui_high_quarter_wages:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages:
+          2026: 0.01
+        nd_ui_base_period_wages:
+          2026: 32_000
+        nd_ui_quarters_with_wages:
+          2026: 3
+        nd_ui_high_quarter_wages_after_removal:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages_after_removal:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages_after_removal:
+          2026: 0.01
+        nd_ui_base_period_wages_after_removal:
+          2026: 32_000
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+      cent_lost_count_blank:
+        nd_ui_high_quarter_wages:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages:
+          2026: 0.01
+        nd_ui_base_period_wages:
+          2026: 32_000
+        nd_ui_quarters_with_wages:
+          2026: 3
+        nd_ui_high_quarter_wages_after_removal:
+          2026: 20_000
+        nd_ui_second_high_quarter_wages_after_removal:
+          2026: 11_999.99
+        nd_ui_third_high_quarter_wages_after_removal:
+          2026: 0
+        nd_ui_base_period_wages_after_removal:
+          2026: 31_999.99
+        weeks_unemployed: 10
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 100
+    households:
+      household:
+        members:
+          - quarter_lost
+          - nothing_lost_count_blank
+          - cent_lost_count_blank
+        state_code:
+          2026: ND
+          2027: ND
+  output:
+    # The wages are entered for 2026 only and grow with incomes in 2027, both records
+    # alike. 20,000 and 11,999.99 become about 20,623 and 12,374, and (20,623 + 12,374) /
+    # 65 = 507.6, so 507. The first lost the quarter of a cent and has two quarters left.
+    # The second lost nothing, so the number of quarters is that of the full record. Each
+    # is paid 9 x 507 = 4,563. The last lost a cent and left the number blank: nothing.
+    nd_ui_monetarily_eligible: [true, true, false]
+    nd_ui_weekly_benefit_amount: [507, 507, 507]
+    nd_ui: [4_563, 4_563, 0]

@@ -19,8 +19,8 @@ class nd_ui_max_weeks(Variable):
     The formula adds a millionth to the ratio, so that rounding does not put a
     total that is exactly at a line between two lengths below it. When the
     highest quarter is above about $8,000, a total a cent below a line can then
-    get the longer one. Above $131,072 single precision does not hold every
-    cent either.
+    get the longer one. Above $131,072 the ratio, which is worked out in single
+    precision, can be off by a little more.
     """
 
     value_type = int
@@ -37,8 +37,7 @@ class nd_ui_max_weeks(Variable):
         high_quarter, base_wages = nd_ui_wages_used(
             person, period, "nd_ui_high_quarter_wages", "nd_ui_base_period_wages"
         )
-        # In single precision, as the full record is stored, so that the millionth
-        # below works the same on either record.
+        # In single precision, for which the millionth below is meant.
         high_quarter = high_quarter.astype(np.float32)
         base_wages = base_wages.astype(np.float32)
         ratio = np.divide(

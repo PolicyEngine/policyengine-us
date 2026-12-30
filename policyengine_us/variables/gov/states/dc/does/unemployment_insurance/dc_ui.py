@@ -39,8 +39,10 @@ class dc_ui(Variable):
       the model's choice.
     - unemployment_insurance_prior_weekly_benefit_amount: that year's full
       weekly benefit amount. Left at zero, the test uses the highest weekly
-      maximum in force before this calendar year, $444 for 2026. Enter the
-      actual amount if pay is less than ten times that. Without it the claim
+      maximum in force before the calendar year in which the new claim began,
+      $444 for 2026. For a claim that began last year, enter its first day as a
+      negative unemployment_insurance_benefit_year_start_day. Enter the actual
+      amount if pay is less than ten times the maximum. Without it the claim
       rests on the wages left.
     - unemployment_insurance_insured_wages_since_prior_benefit_year: covered
       pay since that year began, as described below. Enter zero for a claimant

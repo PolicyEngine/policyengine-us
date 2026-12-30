@@ -10230,9 +10230,9 @@
     # 24,000 is above 36 x 391 = 14,076, and all ten weeks are paid: 10 x 391 = 3,910,
     # below 26 x 391 and 24,000 / 2. The fifth lost a dollar of the other quarters and
     # entered what is left: the same 391. With a dollar lost and a figure blank, the
-    # entries do not say what is left, and the claim gets nothing. Nor does it with
-    # 9,000 as the highest quarter of the same total, which would leave more in the
-    # other quarters than was there, or with no total.
+    # model does not work out what is left, even where it could, and the claim gets
+    # nothing. Nor does it with 9,000 as the highest quarter of the same total, which
+    # would leave more in the other quarters than was there, or with no total.
     de_ui_meets_requalifying_test:
       - false
       - false

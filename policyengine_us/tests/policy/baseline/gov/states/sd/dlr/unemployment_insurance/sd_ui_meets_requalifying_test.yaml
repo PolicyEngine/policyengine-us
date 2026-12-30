@@ -10746,9 +10746,10 @@
     # quarters have 8,000, above 20 x 384 = 7,680, and ten of the eleven weeks are paid:
     # 10 x 384 = 3,840, below 18,000 / 3. The third lost a dollar and entered what is
     # left: 7,999 in the other quarters and the same 3,840. With a dollar lost and the
-    # highest quarter blank, the entries do not say what is left, and the claim gets
-    # nothing. Nor does it with 9,000 as the highest quarter of the same total, which
-    # would leave more in the other quarters than was there, or with no total.
+    # highest quarter blank, the model does not work out what is left, even where it
+    # could, and the claim gets nothing. Nor does it with 9,000 as the highest quarter
+    # of the same total, which would leave more in the other quarters than was there, or
+    # with no total.
     sd_ui_meets_requalifying_test: [false, false, false, false, false, false]
     sd_ui_monetarily_eligible: [true, true, true, false, false, false]
     sd_ui: [3_840, 3_840, 3_840, 0, 0, 0]
@@ -10844,3 +10845,73 @@
     sd_ui_meets_requalifying_test: [false, false]
     sd_ui_monetarily_eligible: [false, false]
     sd_ui: [0, 0]
+
+- name: Case 48, a blank highest quarter above $131,072 when nothing was lost.
+  period: 2026
+  input:
+    people:
+      at:
+        sd_ui_high_quarter_wages: 120_012.07
+        sd_ui_base_period_wages: 131_072.07
+        sd_ui_base_period_wages_after_removal: 131_072.07
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+      below:
+        sd_ui_high_quarter_wages: 120_012.07
+        sd_ui_base_period_wages: 131_072.06
+        sd_ui_base_period_wages_after_removal: 131_072.06
+        weeks_unemployed: 11
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 500
+    households:
+      household:
+        members:
+          - at
+          - below
+        state_code: SD
+  output:
+    # Nothing was lost, so the highest quarter is 120,012.07. The first has 11,060
+    # outside it, exactly 20 x 553: 10 x 553 = 5,530. The second has a cent less there
+    # and gets nothing.
+    sd_ui_meets_requalifying_test: [false, false]
+    sd_ui_monetarily_eligible: [true, false]
+    sd_ui: [5_530, 0]
+
+- name: Case 49, first claims at 20 x the weekly amount to the cent.
+  period: 2026
+  input:
+    people:
+      small_at:
+        sd_ui_high_quarter_wages: 728.07
+        sd_ui_base_period_wages: 1_288.07
+        weeks_unemployed: 11
+      small_below:
+        sd_ui_high_quarter_wages: 728.07
+        sd_ui_base_period_wages: 1_288.06
+        weeks_unemployed: 11
+      large_at:
+        sd_ui_high_quarter_wages: 120_012.07
+        sd_ui_base_period_wages: 131_072.07
+        weeks_unemployed: 11
+      large_below:
+        sd_ui_high_quarter_wages: 120_012.07
+        sd_ui_base_period_wages: 131_072.06
+        weeks_unemployed: 11
+    households:
+      household:
+        members:
+          - small_at
+          - small_below
+          - large_at
+          - large_below
+        state_code: SD
+  output:
+    # 728.07 / 26 = 28.003, so 28, and 20 x 28 = 560 is needed outside the highest
+    # quarter: 1,288.07 - 728.07 = 560 meets it and a cent less does not. 10 x 28 = 280,
+    # below 1,288.07 / 3 = 429. The last two need 20 x 553 = 11,060, as in Case 48.
+    sd_ui_meets_requalifying_test: [true, true, true, true]
+    sd_ui_monetarily_eligible: [true, false, true, false]
+    sd_ui: [280, 0, 5_530, 0]

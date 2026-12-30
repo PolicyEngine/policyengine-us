@@ -2,6 +2,7 @@ import numpy as np
 
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states._ui_requalifying import read_at_claim_start
+from policyengine_us.variables.gov.states._ui_wage_records import whole_cents
 
 
 def weekly_benefit_amount(high_quarter_wages, person, period, parameters):
@@ -13,7 +14,8 @@ def weekly_benefit_amount(high_quarter_wages, person, period, parameters):
 
     def amount_on(q):
         p = q.gov.states.sd.dlr.unemployment_insurance.wba
-        amount = np.floor(high_quarter_wages / p.divisor)
+        # Work in whole cents before dividing and rounding down.
+        amount = np.floor(whole_cents(high_quarter_wages) / (p.divisor * 100))
         return np.clip(amount, p.min_amount, p.max_amount)
 
     return read_at_claim_start(
