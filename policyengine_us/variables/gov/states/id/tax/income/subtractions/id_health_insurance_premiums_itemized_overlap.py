@@ -10,7 +10,9 @@ class id_health_insurance_premiums_itemized_overlap(Variable):
     defined_for = StateCode.ID
     reference = (
         "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022P/",
-        "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49",
+        "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf#page=36",
+        # PDF pages 48-49.
+        "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=48",
         "https://www.irs.gov/pub/irs-prior/f7206--2025.pdf#page=1",
     )
 
@@ -42,7 +44,7 @@ class id_health_insurance_premiums_itemized_overlap(Variable):
         else:
             deduction = max_(0, tax_unit("self_employed_health_insurance_ald", period))
 
-        if not supplied_subtotal or period.start.year >= 2025:
+        if not supplied_subtotal or period.start.year >= 2024:
             # Form 7206 line 2 premiums do not reduce Form 39R line 1.
             # Attribute the medical and long-term care parts as in
             # id_qualified_health_insurance_premiums, but calculate the
@@ -68,10 +70,25 @@ class id_health_insurance_premiums_itemized_overlap(Variable):
             else:
                 excluded = medical_taken
         schedule_a_premiums = max_(0, filer_premiums - max_(0, excluded))
-        if supplied_subtotal and period.start.year >= 2025:
-            # A return-only Idaho total is already net of deductions elsewhere.
+        if supplied_subtotal and period.start.year >= 2024:
+            # Match Schedule A bills paid by filers, including care for dependents.
+            other_expenses = add(tax_unit, period, ["other_medical_expenses"])
+            dependent_paid_expenses = tax_unit(
+                "tax_unit_dependent_paid_other_medical_expenses", period
+            )
+            filer_paid_other_expenses = max_(
+                other_expenses - dependent_paid_expenses, 0
+            )
+            # Both supplied amounts already reflect the applied exclusion.
+            subtotal = tax_unit("itemized_medical_expenses", period)
+            long_term_care = tax_unit(
+                "itemized_medical_expenses_long_term_care_premiums", period
+            )
+            remaining = max_(0, subtotal - long_term_care - filer_paid_other_expenses)
             schedule_a_premiums = where(
-                actual & (filer_premiums == 0), qualifying, schedule_a_premiums
+                actual & (filer_premiums == 0),
+                min_(qualifying, remaining),
+                schedule_a_premiums,
             )
         medical_deduction = tax_unit(
             "id_health_insurance_premiums_medical_deduction", period

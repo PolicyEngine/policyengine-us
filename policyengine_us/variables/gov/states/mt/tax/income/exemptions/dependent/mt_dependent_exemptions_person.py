@@ -36,7 +36,9 @@ class mt_dependent_exemptions_person(Variable):
             # defined in MCA 15-30-2101(10): federal gross income excluding
             # unemployment compensation, with only taxable Social Security.
             gross_income = person("mt_dependent_gross_income", period)
-            other_dependent = dependent & ~qualifying_child & (gross_income <= p.amount)
+            # Float32 loss and expense amounts can miss an exact tie.
+            difference = np.round(gross_income - p.amount, 2)
+            other_dependent = dependent & ~qualifying_child & (difference <= 0)
             # Former MCA 15-30-2116 requires a dependent child with a
             # physician-certified permanent disability of at least 50% of
             # the whole body. No exact input exists, so use is_disabled.

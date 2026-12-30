@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
+    linked_child_count,
 )
 
 
@@ -51,6 +52,13 @@ def ky_ktap_group_role(person, period):
     # qualify just by sharing the home. Keep identified parents.
     has_couple = person.spm_unit.any(couple & caregiver)
     caregiver = parent | (caregiver & (~has_couple | couple))
+    # Section 2 concerns parents of qualifying children. A couple named
+    # only by their adult daughter cannot displace her and her baby.
+    direct = linked_child_count(person, year, children=child) > 0
+    outside_couple = person.spm_unit.any(direct & ~couple)
+    own = person("own_children_in_household", year)
+    additional = own > linked_child_count(person, year)
+    caregiver = where(outside_couple & has_couple, direct | additional, caregiver)
     excluded = person("ky_ktap_receives_state_supplementation", period) | person(
         "ky_ktap_stepparent_without_common_child", period
     )
