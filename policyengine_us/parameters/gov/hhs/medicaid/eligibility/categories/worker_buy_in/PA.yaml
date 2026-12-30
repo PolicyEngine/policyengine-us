@@ -2,6 +2,10 @@ description: Pennsylvania uses these standards for Medical Assistance for Worker
 metadata:
   label: Pennsylvania Medical Assistance for Workers with Disabilities
   reference:
+  - title: 55 Pa. Code § 181.110, spousal income for SSI-related groups
+    href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter181/s181.110.html
+  - title: 55 Pa. Code § 178.91, resource deeming after separation
+    href: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter178/s178.91.html
   - title: Pennsylvania Act 77 section 1502, as amended by Act 69 of 2021
     href: https://www.palegis.us/statutes/unconsolidated/law-information/view-statute?ActNum=0069.&SessInd=0&SessYr=2021&txtType=PDF#page=2
   - title: Pennsylvania Medical Assistance for Workers with Disabilities — www.pa.gov

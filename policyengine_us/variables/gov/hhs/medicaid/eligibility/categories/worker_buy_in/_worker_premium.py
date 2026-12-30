@@ -139,7 +139,7 @@ def quote(person, period, parameters, participants=None):
         return 0
     year = period.this_year
     state = person.household("state_code_str", year)
-    spouse, married = spouse_info(person, year)
+    spouse, married = spouse_info(person, period)
     size = worker_income_size(person, period, parameters, state, spouse, married)
     earned = np.maximum(
         worker_value(person, period, parameters, "medicaid_worker_buy_in_earnings"), 0

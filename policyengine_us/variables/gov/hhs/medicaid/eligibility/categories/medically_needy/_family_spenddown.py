@@ -113,6 +113,10 @@ def family_total(person, period, parameters, values, *, resources=False):
     proxy = np.where(~has_proxy & dependent, fallback, proxy)
     parents = np.where(has_parent_ids(person, year), parents, proxy)
     include = spouse >= 0
+    if (state == "PA").any():
+        # Keep the spouse index for the parent lookup above, even when
+        # the couple now has separate monthly budgets.
+        include = include & ~person("pa_ssp_spouse_is_individual", period)
     if not resources and (state == "TN").any():
         include = include & ~(
             (state == "TN") & tn_excluded_spouse(person, period, parameters, spouse)
