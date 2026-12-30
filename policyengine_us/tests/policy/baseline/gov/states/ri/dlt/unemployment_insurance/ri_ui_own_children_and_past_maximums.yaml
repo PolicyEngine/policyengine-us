@@ -1,0 +1,391 @@
+# In 2026, min(floor(.0385 * 20,000), 745) = 745. After the waiting
+# week, min(.33 * 80,000, 26 * 745) = 19,370. One child adds
+# 26 * floor(.05 * 745) = 962 under § 28-44-6(b).
+- name: Eight-year-old names the claimant
+  period: 2026
+  input: &pair
+    people:
+      claimant: &claim
+        person_id: 1
+        age: 40
+        is_tax_unit_dependent: false
+        ri_ui_high_quarter_wages: 20_000
+        ri_ui_second_high_quarter_wages: 20_000
+        ri_ui_base_period_wages: 80_000
+        weeks_unemployed: 27
+      child: &own {person_id: 2, age: 8, is_tax_unit_dependent: true, parent_1_id: 1}
+    tax_units:
+      unit: {members: [claimant, child]}
+    households:
+      home: {members: [claimant, child], state_code: RI}
+  output: {ri_ui: [20_332, 0]}
+
+# Unknown parents leave the child eligible, 19,370 + 962.
+- name: No parent IDs
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      claimant: *claim
+      child: &unknown {person_id: 2, age: 8, is_tax_unit_dependent: true}
+  output: {ri_ui: [20_332, 0]}
+
+# Last minor year, 19,370 + 962.
+- name: Child age 17
+  period: 2026
+  input:
+    <<: *pair
+    people: {claimant: *claim, child: {<<: *own, age: 17}}
+  output: {ri_ui: [20_332, 0]}
+
+# No incapacity at 18, 26 * 745.
+- name: Child turns 18
+  period: 2026
+  input:
+    <<: *pair
+    people: {claimant: *claim, child: {<<: *own, age: 18}}
+  output: {ri_ui: [19_370, 0]}
+
+# Neither parent is the claimant, 26 * 745.
+- name: Niece with both parents elsewhere
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      claimant: *claim
+      child: &niece {<<: *unknown, parent_1_id: 201, parent_2_id: 202}
+  output: {ri_ui: [19_370, 0]}
+
+# One unknown parent preserves 19,370 + 962.
+- name: Niece with only one known parent
+  period: 2026
+  input:
+    <<: *pair
+    people: {claimant: *claim, child: {<<: *unknown, parent_1_id: 201}}
+  output: {ri_ui: [20_332, 0]}
+
+# Court appointment qualifies under (b)(1), 19,370 + 962.
+- name: Niece is a court-appointed ward
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      claimant: *claim
+      child: &ward {<<: *niece, ri_ui_court_appointed_ward: true}
+  output: {ri_ui: [20_332, 0]}
+
+# No wards, so 26 * 745 without 26 * floor(5 * 37.25).
+- name: Five nieces and nephews
+  period: 2026
+  input: &five
+    people: &relatives
+      claimant: *claim
+      a: *niece
+      b: {<<: *niece, person_id: 3}
+      c: {<<: *niece, person_id: 4}
+      d: {<<: *niece, person_id: 5}
+      e: {<<: *niece, person_id: 6}
+    tax_units:
+      unit: {members: [claimant, a, b, c, d, e]}
+    households:
+      home: {members: [claimant, a, b, c, d, e], state_code: RI}
+  output: {ri_ui: [19_370, 0, 0, 0, 0, 0]}
+
+# .33 * 40,000 = 13,200 exhausted in ceil(13,200 / 770) = 18
+# weeks, without 18 * floor(.25 * 770) = 3,456.
+- name: Five nieces and nephews with a shorter claim
+  period: 2027
+  input:
+    <<: *five
+    people:
+      <<: *relatives
+      claimant: {<<: *claim, ri_ui_base_period_wages: 40_000}
+  output: {ri_ui: [13_200, 0, 0, 0, 0, 0]}
+
+# Only the daughter counts, 19,370 + 962.
+- name: Minor daughter and her baby
+  period: 2026
+  input: &three
+    people: &generations
+      claimant: {<<: *claim, age: 55}
+      daughter: {<<: *own, age: 16}
+      baby: {<<: *own, person_id: 3, age: 1, parent_1_id: 2}
+    tax_units:
+      unit: {members: [claimant, daughter, baby]}
+    households:
+      home: {members: [claimant, daughter, baby], state_code: RI}
+  output: {ri_ui: [20_332, 0, 0]}
+
+# Neither adult daughter nor grandchild counts, 26 * 745.
+- name: Adult daughter and her baby
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *generations, daughter: {<<: *own, age: 20}}
+  output: {ri_ui: [19_370, 0, 0]}
+
+# Without the link to the daughter the baby still adds 26 * 37.
+- name: Baby with an open second parent link
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *generations, daughter: {<<: *unknown, age: 20}}
+  output: {ri_ui: [20_332, 0, 0]}
+
+# A shared parent identifies a sibling, 26 * 745.
+- name: Younger brother
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      claimant: {<<: *claim, age: 30, parent_1_id: 101}
+      child: {<<: *unknown, age: 12, parent_1_id: 101}
+  output: {ri_ui: [19_370, 0]}
+
+# Stepchild qualifies through the spouse, 19,370 + 962.
+- name: Stepfather claims and mother does not
+  period: 2026
+  input:
+    people:
+      claimant: *claim
+      mother: {person_id: 3, age: 39, is_tax_unit_dependent: false}
+      child: {<<: *unknown, parent_1_id: 3, parent_2_id: 201}
+    marital_units:
+      spouses: {members: [claimant, mother]}
+      minor: {members: [child]}
+    tax_units:
+      unit: {members: [claimant, mother, child]}
+    households:
+      home: {members: [claimant, mother, child], state_code: RI}
+  output: {ri_ui: [20_332, 0, 0]}
+
+# Incapacity under (b)(2) adds 26 * 37 to 19,370.
+- name: Adult child unable to earn wages
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      claimant: *claim
+      child: &adult {<<: *own, age: 20, is_permanently_and_totally_disabled: true}
+  output: {ri_ui: [20_332, 0]}
+
+# Earning wages excludes the adult, 26 * 745.
+- name: Adult child with wages
+  period: 2026
+  input:
+    <<: *pair
+    people: {claimant: *claim, child: {<<: *adult, employment_income: 5_000}}
+  output: {ri_ui: [19_370, 0]}
+
+# Disability alone does not establish incapacity, 26 * 745.
+- name: Adult child with only the general disability flag
+  period: 2026
+  input:
+    <<: *pair
+    people: {claimant: *claim, child: {<<: *own, age: 20, is_disabled: true}}
+  output: {ri_ui: [19_370, 0]}
+
+# No evidence of parentage, 26 * 745.
+- name: Incapacitated adult without parent IDs
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      claimant: *claim
+      child: {<<: *unknown, age: 20, is_permanently_and_totally_disabled: true}
+  output: {ri_ui: [19_370, 0]}
+
+# Other parents identified, 26 * 745.
+- name: Incapacitated adult niece
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      claimant: *claim
+      child: {<<: *niece, age: 20, is_permanently_and_totally_disabled: true}
+  output: {ri_ui: [19_370, 0]}
+
+# Six eligible children capped at five, 19,370 + 26 * floor(5 * 37.25) = 24,206.
+- name: Four minors and two incapacitated adult children
+  period: 2026
+  input:
+    people:
+      claimant: *claim
+      a: {<<: *unknown, age: 5}
+      b: {<<: *unknown, person_id: 3}
+      c: {<<: *unknown, person_id: 4, age: 11}
+      d: {<<: *unknown, person_id: 5, age: 14}
+      e: {<<: *adult, person_id: 6}
+      f: {<<: *adult, person_id: 7}
+    tax_units:
+      unit: {members: [claimant, a, b, c, d, e, f]}
+    households:
+      home: {members: [claimant, a, b, c, d, e, f], state_code: RI}
+  output: {ri_ui: [24_206, 0, 0, 0, 0, 0, 0]}
+
+# 26 * 566 under the July 2012 floor.
+- name: Maximum in 2015
+  period: 2015
+  input: &single
+    people: {claimant: *claim}
+    tax_units: {unit: {members: [claimant]}}
+    households: {home: {members: [claimant], state_code: RI}}
+  output: {ri_ui: 14_716}
+
+# 26 * 566 carried forward pending the July 2018 figure.
+- name: Maximum in 2019
+  period: 2019
+  input: *single
+  output: {ri_ui: 14_716}
+
+# 26 * 586 from July 2019.
+- name: Maximum in 2020
+  period: 2020
+  input: *single
+  output: {ri_ui: 15_236}
+
+# 26 * 599 from July 2020.
+- name: Maximum in 2021
+  period: 2021
+  input: *single
+  output: {ri_ui: 15_574}
+
+# 26 * 661 from July 2021.
+- name: Maximum in 2022
+  period: 2022
+  input: *single
+  output: {ri_ui: 17_186}
+
+# 26 * 661 carried forward pending the July 2022 figure.
+- name: Maximum in 2023
+  period: 2023
+  input: *single
+  output: {ri_ui: 17_186}
+
+# 26 * 705 from July 2023.
+- name: Maximum in 2024
+  period: 2024
+  input: *single
+  output: {ri_ui: 18_330}
+
+# 26 * 723 from July 2024.
+- name: Maximum in 2025
+  period: 2025
+  input: *single
+  output: {ri_ui: 18_798}
+
+# 26 * 745 from July 2025.
+- name: Maximum in 2026
+  period: 2026
+  input: *single
+  output: {ri_ui: 19_370}
+
+# floor(.0385 * 14,701.30) = 566.
+- name: At the 2015 weekly maximum
+  period: 2015
+  input:
+    <<: *single
+    people:
+      claimant:
+        <<: *claim
+        ri_ui_high_quarter_wages: 14_701.30
+        ri_ui_second_high_quarter_wages: 14_701.30
+        ri_ui_base_period_wages: 58_805.20
+  output: {ri_ui_weekly_benefit_amount: 566}
+
+# min(floor(.0385 * 14,728), 566) = min(567, 566).
+- name: One dollar above the 2015 weekly maximum
+  period: 2015
+  input:
+    <<: *single
+    people:
+      claimant:
+        <<: *claim
+        ri_ui_high_quarter_wages: 14_728
+        ri_ui_second_high_quarter_wages: 14_728
+        ri_ui_base_period_wages: 58_912
+  output: {ri_ui_weekly_benefit_amount: 566}
+
+# .0385 * 14,000 = 539.
+- name: Below the 2015 weekly maximum
+  period: 2015
+  input:
+    <<: *single
+    people:
+      claimant:
+        <<: *claim
+        ri_ui_high_quarter_wages: 14_000
+        ri_ui_second_high_quarter_wages: 14_000
+        ri_ui_base_period_wages: 56_000
+  output: {ri_ui_weekly_benefit_amount: 539}
+
+# Only B, C and D add 26 * 37 to 19,370.
+- name: Separate claims for niece, ward, minor and adult
+  period: 2026
+  input: &mixed
+    people:
+      a: *claim
+      niece: *niece
+      b: &b {<<: *claim, person_id: 3}
+      ward: &w {<<: *ward, person_id: 4}
+      c: &c {<<: *claim, person_id: 5}
+      minor: &m {<<: *unknown, person_id: 6}
+      d: &d {<<: *claim, person_id: 7}
+      adult: &grown {<<: *adult, person_id: 8, parent_1_id: 7}
+    tax_units:
+      first: &first {members: [a, niece]}
+      second: &second {members: [b, ward]}
+      third: &third {members: [c, minor]}
+      fourth: &fourth {members: [d, adult]}
+    households:
+      first: {<<: *first, state_code: RI}
+      second: {<<: *second, state_code: RI}
+      third: {<<: *third, state_code: RI}
+      fourth: {<<: *fourth, state_code: RI}
+  output: {ri_ui: [19_370, 0, 20_332, 0, 20_332, 0, 20_332, 0]}
+
+# D, C and B receive 19,370 + 962, A receives 26 * 745.
+- name: Reverse order of the four claims
+  period: 2026
+  input:
+    people:
+      d: *d
+      adult: *grown
+      c: *c
+      minor: *m
+      b: *b
+      ward: *w
+      a: *claim
+      niece: *niece
+    tax_units:
+      fourth: *fourth
+      third: *third
+      second: *second
+      first: *first
+    households:
+      fourth: {<<: *fourth, state_code: RI}
+      third: {<<: *third, state_code: RI}
+      second: {<<: *second, state_code: RI}
+      first: {<<: *first, state_code: RI}
+  output: {ri_ui: [20_332, 0, 20_332, 0, 20_332, 0, 19_370, 0]}
+
+# Stored defaults leave only B, C and D with 19,370 + 26 * 37.
+- name: Four claims with explicit website defaults
+  period: 2026
+  input:
+    <<: *mixed
+    people:
+      a: &default_claim
+        <<: *claim
+        parent_1_id: 0
+        parent_2_id: 0
+        ri_ui_court_appointed_ward: false
+        is_permanently_and_totally_disabled: false
+      niece: {<<: *niece, ri_ui_court_appointed_ward: false, is_permanently_and_totally_disabled: false}
+      b: {<<: *default_claim, person_id: 3}
+      ward: {<<: *w, is_permanently_and_totally_disabled: false}
+      c: {<<: *default_claim, person_id: 5}
+      minor: {<<: *m, parent_1_id: 0, parent_2_id: 0, ri_ui_court_appointed_ward: false, is_permanently_and_totally_disabled: false}
+      d: {<<: *default_claim, person_id: 7}
+      adult: {<<: *grown, parent_2_id: 0, ri_ui_court_appointed_ward: false}
+  output: {ri_ui: [19_370, 0, 20_332, 0, 20_332, 0, 20_332, 0]}
