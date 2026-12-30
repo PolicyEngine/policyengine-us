@@ -18,6 +18,7 @@ class oh_rss_eligible(Variable):
     )
     reference = (
         "https://web.archive.org/web/20160904235325/http://codes.ohio.gov:80/oac/5160:1-5-01v1",
+        "https://web.archive.org/web/20180922102707id_/http://codes.ohio.gov:80/oac/5160:1-5-01",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20201214.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20231201.pdf#page=2",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5160/1/5/5160$1-5-01_20250801.pdf#page=2",
@@ -30,9 +31,8 @@ class oh_rss_eligible(Variable):
     def formula(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=True)
 
-    # Paragraph (C) requires a determination in both August 2016 and
-    # December 2020. We assume continuity because the June 2018 edition
-    # could not be opened.
+    # Paragraph (C)(1)(a) requires the Medicaid determination in the
+    # August 2016, June 2018 and December 2020 editions.
     def formula_2016_08_01(person, period, parameters):
         return _meets_rss_requirements(person, period, parameters, use_enrollment=False)
 
@@ -61,7 +61,7 @@ def _meets_rss_requirements(person, period, parameters, use_enrollment):
     # us:ssi-state-supplement-section-1619a-recipients).
     candidate = (
         person("oh_rss_certified", period)
-        & (person("age", period.this_year) >= p.minimum_age)
+        & (person("age_in_month", period) >= p.minimum_age)
         & person("is_ssi_aged_blind_disabled", period.this_year)
     )
     needs_medicaid = candidate & ~state_supplement_only
