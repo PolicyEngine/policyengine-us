@@ -1,0 +1,1 @@
+From tax year 2023, Denver property tax relief excludes a dependent's income unless the dependent pays rent or property tax. In 2025, an owner earning $75,000 who pays $3,000 in property tax and has a dependent child earning $9,000 receives $515.83 instead of $0. Denver households without a county entry now receive Denver's income limits for 2023 and 2024.
