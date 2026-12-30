@@ -43,11 +43,13 @@ class co_ccap_eligible(Variable):
         "An earlier eligibility input can record a current authorization. "
         "A reported decision continues until the next review or eligibility input. "
         "An approval ends earlier in the first month with income above the "
-        "redetermination limit, and only a new review or input restores it. "
+        "redetermination limit. A successful application, review or approval "
+        "can reopen the case. "
         "Once a family reports co_ccap_child_has_authorized_care for a month, that "
         "input tracks its case subject to the income ceiling from September 2023. "
         "A later month without authorized care is a "
         "new application, or a closed case if both review flags are false. "
+        "Care reported after such a gap counts as a new authorization. "
         "An application or redetermination reported for a month before 2015 has no "
         "effect, because the income limits start in January 2015. Report an approval "
         "from before then as an eligibility input."
@@ -116,22 +118,22 @@ class co_ccap_eligible(Variable):
             # Income above 85% of state median income ends an approval between
             # reviews (3.114(A)(1)). The limit has no value before the first
             # modeled year.
+            month_care = spm_unit.filled_array(False)
             if month in reported[care]:
-                reports_care = reports_care | spm_unit.any(
-                    spm_unit.members(care, month)
-                )
+                month_care = spm_unit.any(spm_unit.members(care, month))
+                reports_care = reports_care | month_care
+            # A gap ends the reported authorization and its income closure.
+            income_closed = income_closed & (~reports_care | month_care)
             # 3.105.4(A)(1) in the August 14, 2023 edition, now 3.114(A)(1).
             # A schedule can be the only evidence of an open authorization.
             ceiling_applies = str(month) >= CARE_CEILING_START
-            check_income = has_decision.any() or (
-                ceiling_applies and reports_care.any()
-            )
+            check_income = has_decision.any() or (ceiling_applies and month_care.any())
             if check_income and month.start.year >= FIRST_MODELED_YEAR:
                 within_limit = spm_unit(
                     "co_ccap_re_determination_income_eligible", month
                 )
                 if ceiling_applies:
-                    active = reports_care | (has_decision & eligible)
+                    active = where(reports_care, month_care, has_decision & eligible)
                     income_closed = income_closed | (active & ~within_limit)
                 eligible = where(has_decision, eligible & within_limit, eligible)
             if month not in decision_months:
