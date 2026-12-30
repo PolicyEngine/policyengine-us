@@ -100,24 +100,32 @@ class mt_tanf_eligible_child(Variable):
         full_time_secondary = person("is_in_secondary_school", year) & person(
             "is_full_time_student", year
         )
-        in_k12 = person("is_in_k12_school", year)
+        # Another family's entry gives everybody without one a false. Put back
+        # the assumption of is_in_k12_school for them: school from 5 to 17.
+        k12_entered = reported(person, "is_in_k12_school", year)
+        years_old = person("age", year)
+        in_k12 = where(
+            k12_entered,
+            person("is_in_k12_school", year),
+            (years_old >= 5) & (years_old <= 17),
+        )
         # Secondary enrollment can impute full-time study. In a supplied
         # array, only pupils explicitly marked true have a true value.
         # Full-time college study is not training equivalent to high school.
         # Beside recorded part-time school, full-time study can be anything.
         # It is training only if the student's own K-12 entry is false.
-        k12_entered = reported(person, "is_in_k12_school", year)
         supplied = (
             has_input_for_period(person.simulation, "is_full_time_student", year)
             & k12_entered
             & ~own_college_status(person, year)
         )
         # Read the student's own entry for the month. Beside another family's entry
-        # for single months, Core puts its default over a yearly one.
+        # Core can carry a month's value on or put its default over a yearly one.
         training = "mt_tanf_full_time_equivalent_training"
-        confirmed = person(training, period) | np.array(
-            entered_values(person, training, period) or False, dtype=bool
-        )
+        confirmed = person(training, period)
+        own_months = entered_values(person, training, period)
+        if own_months is not None and any(v is not None for v in own_months):
+            confirmed = np.array([bool(v) for v in own_months])
         # A false rules training out. But with K-12 and attendance blank, the
         # yearly entries still show full-time high school.
         ruled_out = reported(person, training, period) & (

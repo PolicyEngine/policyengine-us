@@ -1,0 +1,1 @@
+Another family's school or training entries in the same calculation no longer change Montana cash aid for a student who left school or trained for a single month. A parent with no income whose child turns 18 in July and leaves school in September now gets $4,600 in 2026 instead of $6,900.

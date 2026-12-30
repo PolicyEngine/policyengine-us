@@ -1,0 +1,270 @@
+# ARM 37.78.103(35). Each two-person home has no income and gets $575
+# for each month with an eligible child.
+- name: Leaves school in September beside a pupil with a K-12 entry.
+  period: 2026
+  input: &pair
+    people:
+      parent: &parent {person_id: 1, age: 41, alimony_income: 0}
+      student: &left
+        <<: &birthday
+          <<: &student
+            person_id: 2
+            parent_1_id: 1
+            age: 18
+            is_related_to_head_or_spouse: true
+            is_tax_unit_dependent: true
+            is_in_secondary_school: true
+            is_full_time_student: true
+          age: 17
+          monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        mt_tanf_school_attendance: &until_august
+          2026-01: FULL_TIME_HIGH_SCHOOL
+          2026-02: FULL_TIME_HIGH_SCHOOL
+          2026-03: FULL_TIME_HIGH_SCHOOL
+          2026-04: FULL_TIME_HIGH_SCHOOL
+          2026-05: FULL_TIME_HIGH_SCHOOL
+          2026-06: FULL_TIME_HIGH_SCHOOL
+          2026-07: FULL_TIME_HIGH_SCHOOL
+          2026-08: FULL_TIME_HIGH_SCHOOL
+          2026-09: NONE
+          2026-10: NONE
+          2026-11: NONE
+          2026-12: NONE
+      other: &other {<<: *parent, person_id: 3}
+      pupil: &pupil {<<: *student, person_id: 4, parent_1_id: 3, age: 10, is_in_k12_school: true}
+    tax_units: &two
+      first: &first {members: [parent, student]}
+      second: &second {members: [other, pupil]}
+    spm_units: *two
+    households:
+      first: &home {<<: *first, state_code: MT}
+      second: &neighbor {<<: *second, state_code: MT}
+  output:
+    # Under 18 through June plus July and August in school: 8 x $575.
+    # The pupil is under 18 all year: 12 x $575.
+    mt_tanf: [4600.0000, 6900.0000]
+
+- name: The pupil comes first beside the student who leaves school.
+  period: 2026
+  input:
+    people:
+      other: {<<: *other}
+      pupil: {<<: *pupil}
+      parent: {<<: *parent}
+      student: {<<: *left}
+    tax_units: &reverse
+      second: *second
+      first: *first
+    spm_units: *reverse
+    households:
+      second: *neighbor
+      first: *home
+  output:
+    # Pupil: 12 x $575. Student through August: 8 x $575.
+    mt_tanf: [6900.0000, 4600.0000]
+
+- name: Leaves school in September alone.
+  period: 2026
+  input: &alone
+    people:
+      parent: {<<: *parent}
+      student: {<<: *left}
+    tax_units: &one {first: *first}
+    spm_units: *one
+    households: {first: *home}
+  output:
+    # Six months under 18 and two in full-time school at 18: 8 x $575.
+    mt_tanf: 4600.0000
+
+- name: October training beside year-round training.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *parent}
+      student: &october
+        <<: &attending {<<: *student, mt_tanf_school_attendance: ATTENDING}
+        mt_tanf_full_time_equivalent_training: {2026-10: true}
+      other: {<<: *other}
+      trainee: &annual
+        <<: *attending
+        person_id: 4
+        parent_1_id: 3
+        mt_tanf_full_time_equivalent_training: true
+    tax_units: &trainees
+      first: *first
+      second: &yearly {members: [other, trainee]}
+    spm_units: *trainees
+    households:
+      first: *home
+      second: &year_home {<<: *yearly, state_code: MT}
+  output:
+    # At 18 with part-time school only confirmed training counts: 1 and 12 x $575.
+    mt_tanf: [575.0000, 6900.0000]
+
+- name: Year-round training beside October training.
+  period: 2026
+  input:
+    people:
+      other: {<<: *other}
+      trainee: {<<: *annual}
+      parent: {<<: *parent}
+      student: {<<: *october}
+    tax_units: &year_first
+      second: *yearly
+      first: *first
+    spm_units: *year_first
+    households:
+      second: *year_home
+      first: *home
+  output:
+    # All year: 12 x $575. October alone: 1 x $575.
+    mt_tanf: [6900.0000, 575.0000]
+
+- name: October training alone.
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      parent: {<<: *parent}
+      student: {<<: *october}
+  output:
+    # October is the only confirmed month: 1 x $575.
+    mt_tanf: 575.0000
+
+- name: Own K-12 false alone.
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      parent: {<<: *parent}
+      student: &outside {<<: *left, is_in_k12_school: false}
+  output:
+    # Own false identifies full-time training after August: (8 + 4) x $575.
+    mt_tanf: 6900.0000
+
+- name: Own K-12 false beside the pupil.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *parent}
+      student: {<<: *outside}
+      other: {<<: *other}
+      pupil: {<<: *pupil}
+  output:
+    # Training covers September to December. Both qualify for 12 x $575.
+    mt_tanf: [6900.0000, 6900.0000]
+
+- name: July birthday without monthly attendance alone.
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      parent: {<<: *parent}
+      student: {<<: *birthday}
+  output:
+    # Annual full-time school covers all six months at 18: (6 + 6) x $575.
+    mt_tanf: 6900.0000
+
+- name: July birthday without monthly attendance beside the pupil.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *parent}
+      student: {<<: *birthday}
+      other: {<<: *other}
+      pupil: {<<: *pupil}
+  output:
+    # Annual full-time school and the younger pupil each give 12 x $575.
+    mt_tanf: [6900.0000, 6900.0000]
+
+- name: Part-time school from September beside the pupil.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *parent}
+      student:
+        <<: *birthday
+        mt_tanf_school_attendance:
+          <<: *until_august
+          2026-09: ATTENDING
+          2026-10: ATTENDING
+          2026-11: ATTENDING
+          2026-12: ATTENDING
+      other: {<<: *other}
+      pupil: {<<: *pupil}
+  output:
+    # Part-time school at 18 adds no months: 8 x $575. Pupil: 12 x $575.
+    mt_tanf: [4600.0000, 6900.0000]
+
+- name: Already 18 in January with no school alone.
+  period: 2026
+  input:
+    <<: *alone
+    people:
+      parent: {<<: *parent}
+      student: &no_school {<<: *student, mt_tanf_school_attendance: NONE}
+  output:
+    # At 18 in January full-time study outside school is training: 12 x $575.
+    mt_tanf: 6900.0000
+
+- name: Already 18 in January with no school beside the pupil.
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      parent: {<<: *parent}
+      student: {<<: *no_school}
+      other: {<<: *other}
+      pupil: {<<: *pupil}
+  output:
+    # Year-round training and the younger pupil each give 12 x $575.
+    mt_tanf: [6900.0000, 6900.0000]
+
+- name: School leaver, younger pupil and October trainee.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *parent}
+      student: {<<: *left}
+      other: {<<: *other}
+      pupil: {<<: *pupil}
+      third_parent: &third_parent {<<: *parent, person_id: 5}
+      trainee: &third_student {<<: *october, person_id: 6, parent_1_id: 5}
+    tax_units: &three
+      first: *first
+      second: *second
+      third: &third {members: [third_parent, trainee]}
+    spm_units: *three
+    households:
+      first: *home
+      second: *neighbor
+      third: &third_home {<<: *third, state_code: MT}
+  output:
+    # Through August, all year and October only: 8, 12 and 1 x $575.
+    mt_tanf: [4600.0000, 6900.0000, 575.0000]
+
+- name: October trainee, younger pupil and school leaver.
+  period: 2026
+  input:
+    people:
+      third_parent: {<<: *third_parent}
+      trainee: {<<: *third_student}
+      other: {<<: *other}
+      pupil: {<<: *pupil}
+      parent: {<<: *parent}
+      student: {<<: *left}
+    tax_units: &three_reversed
+      third: *third
+      second: *second
+      first: *first
+    spm_units: *three_reversed
+    households:
+      third: *third_home
+      second: *neighbor
+      first: *home
+  output:
+    # October only, all year and through August: 1, 12 and 8 x $575.
+    mt_tanf: [575.0000, 6900.0000, 4600.0000]
