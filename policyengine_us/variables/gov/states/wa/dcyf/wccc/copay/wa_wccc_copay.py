@@ -22,11 +22,11 @@ class wa_wccc_prior_assessed_copay(Variable):
         "Enter the monthly fee already in effect before the raise for the same "
         "unexpired authorization, including zero. Leave blank or enter -1 if "
         "unknown. This ceiling applies from September 2026 and preserves lower "
-        "fees and waivers. A monthly entry covers only that month. Enter the "
-        "amount for each month or once for the year. If you also enter a yearly "
-        "amount, a monthly entry lasts until the next entered month or year end. "
-        "From October 2026, also "
-        "indicate whether the pre-October authorization still applies. The "
+        "fees and waivers. A fee entered for any month from September 2026 on, "
+        "or for the year, also limits the later months of the same "
+        "authorization, because the fee can't rise before reapplication. From "
+        "October 2026, also indicate whether the pre-October authorization "
+        "still applies. The "
         "ceiling does not cover authorizations starting in October 2026 or later."
     )
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0085"
@@ -37,8 +37,15 @@ class wa_wccc_prior_assessed_copay(Variable):
 
 
 def _limit_to_assessment(spm_unit, period, amount):
-    prior = spm_unit("wa_wccc_prior_assessed_copay", period)
-    return where(prior >= 0, min_(prior, amount), amount)
+    # WAC 110-15-0085(4): a copay isn't increased during an eligibility
+    # period. So a fee entered for any month since September 2026 is still
+    # the limit in this one.
+    month = period
+    while (month.start.year, month.start.month) >= (2026, 9):
+        prior = spm_unit("wa_wccc_prior_assessed_copay", month)
+        amount = where(prior >= 0, min_(prior, amount), amount)
+        month = month.offset(-1)
+    return amount
 
 
 class wa_wccc_copay(Variable):

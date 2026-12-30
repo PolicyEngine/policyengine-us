@@ -457,7 +457,7 @@
     # for three more months at $835 under WAC 110-15-0085(4).
     wa_child_care_subsidies: 10020.0000
 
-- name: Monthly entries through December protect only the family reporting them.
+- name: A September entry gives the same result beside a family that reports each month.
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -479,5 +479,84 @@
       september: *county
       ongoing: {<<: *county, members: *other}
   output:
-    # Nine months at $835 plus three at $735, or twelve at $835.
-    wa_child_care_subsidies: [9720.0000, 10020.0000]
+    # Twelve months at $900 - $65 = $835 for both, WAC 110-15-0085(4).
+    wa_child_care_subsidies: [10020.0000, 10020.0000]
+
+- name: A September fee stays in force until reapplication even with a higher November entry.
+  period: 2026
+  input:
+    people: &four_families
+      parent1: *worker
+      child1: *preschooler
+      parent2: *worker
+      child2: *preschooler
+      parent3: *worker
+      child3: *preschooler
+      parent4: *worker
+      child4: *preschooler
+    tax_units: &four_units
+      home1: {members: *first}
+      home2: {members: *other}
+      home3: {members: &third [parent3, child3]}
+      home4: {members: &fourth [parent4, child4]}
+    spm_units:
+      home1: &november_application
+        <<: *once
+        wa_wccc_authorized_before_october_2026: {2026-10: true, 2026-11: false, 2026-12: false}
+      home2: &higher_fee
+        <<: *once
+        members: *other
+        wa_wccc_prior_assessed_copay: {2026-09: 65, 2026-11: 90}
+      home3: &no_fee_entered
+        members: *third
+        spm_unit_pre_subsidy_childcare_expenses: 10_800
+        wa_wccc_countable_income: *raise
+        wa_wccc_authorized_before_october_2026: *protected_term
+      home4: &monthly_fee
+        <<: *once
+        members: *fourth
+        wa_wccc_prior_assessed_copay: {2026-09: 65, 2026-10: 65, 2026-11: 65, 2026-12: 65}
+    households: &four_households
+      home1: *county
+      home2: {<<: *county, members: *other}
+      home3: {<<: *county, members: *third}
+      home4: {<<: *county, members: *fourth}
+  output:
+    # Reapplication: 10 × $835 + 2 × ($900 - $225). No entry: 8 × $835
+    # + 4 × ($900 - $165). Both protected fees give 12 × ($900 - $65).
+    wa_child_care_subsidies: [9700.0000, 10020.0000, 9620.0000, 10020.0000]
+
+- name: A September fee stays in force with the four families in reverse order.
+  period: 2026
+  input:
+    people: *four_families
+    tax_units: *four_units
+    spm_units:
+      home1: {<<: *monthly_fee, members: *first}
+      home2: {<<: *no_fee_entered, members: *other}
+      home3: {<<: *higher_fee, members: *third}
+      home4: {<<: *november_application, members: *fourth}
+    households: *four_households
+  output:
+    wa_child_care_subsidies: [10020.0000, 9620.0000, 10020.0000, 9700.0000]
+
+- name: A September fee stays in force in March 2027 without a second entry.
+  period: 2027-03
+  input:
+    people:
+      parent1: &worker27 {age: {2026: 30, 2027: 31}, employment_income: {2026: 0, 2027: 48_600}}
+      child1: *child27
+      parent2: *worker27
+      child2: *child27
+    tax_units:
+      home1: {members: *first}
+      home2: {members: *other}
+    spm_units:
+      home1: {<<: *unit27, wa_wccc_prior_assessed_copay: {2026-09: 65}}
+      home2: {<<: *unit27, members: *other, wa_wccc_prior_assessed_copay: {2026-09: 65, 2027-03: 65}}
+    households:
+      home1: &county27 {members: *first, state_code: {2026: WA, 2027: WA}, county_str: {2026: ADAMS_COUNTY_WA, 2027: ADAMS_COUNTY_WA}}
+      home2: {<<: *county27, members: *other}
+  output:
+    # WAC 110-15-0085(4) limits the $165 fee to September's $65 in both homes.
+    wa_wccc_copay: [65.0000, 65.0000]
