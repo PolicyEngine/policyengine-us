@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
+    medicaid_pays_facility_care,
     other_medicaid_buy_in,
 )
 
@@ -43,7 +44,10 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "The federal and state shares under 42 CFR 431.625(d) are outside "
         "this calculation. As with Medicare Savings Program "
         "coverage, any income-related monthly adjustment amount stays with "
-        "the enrollee."
+        "the enrollee. In states that pay for all Medicaid groups, a month "
+        "also counts if Medicaid pays most of the person's care in a medical "
+        "facility. This requires both ssi_lives_in_medical_treatment_facility "
+        "and ssi_medicaid_pays_majority_of_care to be true that month."
     )
 
     def formula(person, period, parameters):
@@ -65,14 +69,24 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         )
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
+        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
+        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
+        # Medicaid that pays for a nursing home is Medicaid under the state
+        # plan, and these states pay Part B for every such group. The model
+        # has no eligibility route for nursing homes, so the entries decide.
+        facility_buy_in = person.filled_array(False)
+        if np.any(all_groups):
+            facility_buy_in = all_groups & person(
+                "is_federal_medicaid_immigration_status_eligible", period
+            )
         monthly_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
         coverage = 0
         for month in period.get_subperiods(MONTH):
             receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
-            covered = receives_ssi & ssi_medicaid_state
+            covered = (receives_ssi & ssi_medicaid_state) | (
+                facility_buy_in & medicaid_pays_facility_care(person, month)
+            )
             coverage += where(covered, monthly_premium, 0)
-        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
-        all_groups = buy_in.covers_all_medicaid_groups[state].astype(bool)
         if not np.any(all_groups):
             return coverage
         enrolled, _ = other_medicaid_buy_in(person, period, all_groups)

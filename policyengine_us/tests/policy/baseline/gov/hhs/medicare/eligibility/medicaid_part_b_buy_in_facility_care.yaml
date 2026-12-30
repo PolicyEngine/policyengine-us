@@ -1,0 +1,238 @@
+# CMS Manual for State Payment of Medicare Premiums, ch. 1, §1.6.3
+# and Appendix 1.D. Florida covers 12 x $202.90 = $2,434.80.
+- name: Florida pays for all twelve months of Medicaid facility care
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &resident
+    state_code: FL
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 28_200
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+  output: &full
+    medicaid_part_b_buy_in_premium_coverage: 2434.8000
+    medicare_part_b_premium: 0.0000
+
+# No payer reported, so the resident owes 12 x $202.90.
+- name: Facility residence alone leaves the premium due
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &facility
+    state_code: FL
+    age: 70
+    medicare_quarters_of_coverage: 40
+    taxable_pension_income: 28_200
+    ssi_lives_in_medical_treatment_facility: true
+  output: &due
+    medicaid_part_b_buy_in_premium_coverage: 0.0000
+    medicare_part_b_premium: 2434.8000
+
+# No facility reported, so 12 x $202.90 remains due.
+- name: Medicaid payment alone leaves the premium due
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: &home
+      state_code: FL
+      age: 70
+      medicare_quarters_of_coverage: 40
+      taxable_pension_income: 28_200
+    ssi_medicaid_pays_majority_of_care: true
+  output: *due
+
+# Neither entry, so the enrollee owes 12 x $202.90.
+- name: Floridian at home pays the full premium
+  period: 2026
+  absolute_error_margin: 0.001
+  input: *home
+  output: *due
+
+# July through December gives each payer 6 x $202.90 = $1,217.40.
+- name: Florida begins paying in July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    ssi_lives_in_medical_treatment_facility: &july
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    ssi_medicaid_pays_majority_of_care: *july
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 1217.4000
+    medicare_part_b_premium: 1217.4000
+
+# Florida pays $202.90, leaving 11 x $202.90 = $2,231.90.
+- name: Florida pays only for December
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    ssi_lives_in_medical_treatment_facility: {2026-12: true}
+    ssi_medicaid_pays_majority_of_care: {2026-12: true}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 202.9000
+    medicare_part_b_premium: 2231.9000
+
+# Zero overlapping months leave 12 x $202.90 due.
+- name: Facility residence ends before Medicaid payments start
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *home
+    ssi_lives_in_medical_treatment_facility:
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+    ssi_medicaid_pays_majority_of_care: *july
+  output: *due
+
+# Texas has narrower coverage, leaving 12 x $202.90 due.
+- name: Texas resident pays the full premium
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *resident, state_code: TX}
+  output: *due
+
+# Pennsylvania has narrower coverage, leaving 12 x $202.90 due.
+- name: Pennsylvania resident pays the full premium
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *resident, state_code: PA}
+  output: *due
+
+# Illinois has narrower coverage, leaving 12 x $202.90 due.
+- name: Illinois resident pays the full premium
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *resident, state_code: IL}
+  output: *due
+
+# $21,785 - 12 x $20 = $21,545 < $21,546. Both routes cover
+# 12 x $202.90, deducted once from the enrollee's premium.
+- name: Florida buy-in overlaps savings program coverage below the limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *resident, taxable_pension_income: 21_785}
+  output:
+    <<: *full
+    msp_part_b_premium_coverage: 2434.8000
+
+# $21,786 - 12 x $20 = $21,546. Only buy-in covers 12 x $202.90.
+- name: Florida buy-in covers the resident at the savings program limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *resident, taxable_pension_income: 21_786}
+  output:
+    <<: *full
+    msp_part_b_premium_coverage: 0.0000
+
+# Before the state list starts, 12 x $164.90 = $1,978.80 remains due.
+- name: Florida retains the 2023 premium
+  period: 2023
+  absolute_error_margin: 0.001
+  input: *resident
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0.0000
+    medicare_part_b_premium: 1978.8000
+
+# Florida pays 12 x $202.90 for the resident. The spouse owes 12 x $202.90.
+- name: Florida facility coverage does not extend to a spouse at home
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      resident: &paid
+        age: 70
+        medicare_quarters_of_coverage: 40
+        taxable_pension_income: 28_200
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      spouse: {age: 72, medicare_quarters_of_coverage: 40, taxable_pension_income: 30_000}
+    marital_units: &pair
+      pair: {members: [resident, spouse]}
+    tax_units: *pair
+    spm_units: *pair
+    families: *pair
+    households:
+      pair: {members: [resident, spouse], state_code: FL}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: [2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 2434.8000]
+
+# No Part B enrollment, so both amounts are 0 x $202.90.
+- name: Undocumented resident retains zero premium and coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *resident, immigration_status: UNDOCUMENTED}
+  output: &zero
+    medicaid_part_b_buy_in_premium_coverage: 0.0000
+    medicare_part_b_premium: 0.0000
+
+# No Medicare at age 50 here, so both amounts are 0 x $202.90.
+- name: Resident without Medicare receives no buy-in
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *resident, age: 50}
+  output: *zero
+
+# Only the first household has 12 x $202.90 covered. Each other person owes it.
+- name: Florida facility care affects only the eligible household
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      paid: *paid
+      private: &private
+        <<: &community {age: 70, medicare_quarters_of_coverage: 40, taxable_pension_income: 28_200}
+        ssi_lives_in_medical_treatment_facility: true
+      texas: *paid
+      home: *community
+    marital_units: &units
+      a: {members: [paid]}
+      b: {members: [private]}
+      c: {members: [texas]}
+      d: {members: [home]}
+    tax_units: *units
+    spm_units: *units
+    families: *units
+    households:
+      a: &a {members: [paid], state_code: FL}
+      b: &b {members: [private], state_code: FL}
+      c: &c {members: [texas], state_code: TX}
+      d: &d {members: [home], state_code: FL}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: [2434.8000, 0.0000, 0.0000, 0.0000]
+    medicare_part_b_premium: [0.0000, 2434.8000, 2434.8000, 2434.8000]
+
+# In reverse order only the last household has 12 x $202.90 covered.
+- name: Reversing households preserves Florida facility coverage
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people: {home: *community, texas: *paid, private: *private, paid: *paid}
+    marital_units: &reverse
+      d: {members: [home]}
+      c: {members: [texas]}
+      b: {members: [private]}
+      a: {members: [paid]}
+    tax_units: *reverse
+    spm_units: *reverse
+    families: *reverse
+    households: {d: *d, c: *c, b: *b, a: *a}
+  output:
+    medicaid_part_b_buy_in_premium_coverage: [0.0000, 0.0000, 0.0000, 2434.8000]
+    medicare_part_b_premium: [2434.8000, 2434.8000, 2434.8000, 0.0000]

@@ -1,0 +1,1 @@
+In states that pay Medicare’s standard Part B premium for everyone on Medicaid, nursing home residents no longer pay it for months when Medicaid pays most of their care. For a single Floridian with a $28,200 pension and a full year of Medicaid nursing home care, that saves $2,434.80 in 2026.
