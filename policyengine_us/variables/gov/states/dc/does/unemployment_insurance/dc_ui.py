@@ -4,9 +4,11 @@ from policyengine_us.model_api import *
 class dc_ui(Variable):
     documentation = """
     Annual District of Columbia regular Unemployment Insurance benefit for one
-    claim. The waiting week is unpaid and is deducted. The statute caps total
-    benefit dollars at 26 times the weekly benefit amount rather than limiting
-    the count of partially paid weeks.
+    claim. The waiting week is unpaid and is deducted. D.C. waived it from
+    March 11, 2020 to September 4, 2021, so the model, which reads the rule on
+    January 1, deducts none in 2021. The statute caps total benefit dollars at
+    26 times the weekly benefit amount rather than limiting the count of
+    partially paid weeks.
 
     Later benefit years. "Wages received by an individual in the period
     intervening between the end of his last base period and the beginning of
