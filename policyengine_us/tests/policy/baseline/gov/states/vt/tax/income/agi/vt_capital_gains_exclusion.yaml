@@ -39,6 +39,9 @@
     state_code: VT
     adjusted_net_capital_gain: 12_600
     taxable_income: 12_700
+    # The VT-eligible gains are part of the filer's long-term gains
+    # (Schedule IN-153 line 15 is no more than net capital gain).
+    long_term_capital_gains: 12_600
     long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 12_600
   output:
     # Flat: min(12600, 5000) = 5000
@@ -54,6 +57,9 @@
     state_code: VT
     adjusted_net_capital_gain: 12_600
     taxable_income: 12_500
+    # The VT-eligible gains are part of the filer's long-term gains
+    # (Schedule IN-153 line 15 is no more than net capital gain).
+    long_term_capital_gains: 12_600
     long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 12_600
   output:
     # Flat: 5000, Percentage: 5040, Chosen: 5040
@@ -110,3 +116,51 @@
     adjusted_net_capital_gain: 4_000
     # min(4,000, 5,000); 40% of taxable income (54,000 - 23,625) is 12,150.
     vt_capital_gains_exclusion: 4_000
+
+- name: Other Vermont additions leave the capital gains exclusion cap unchanged
+  period: 2026
+  input:
+    state_code: VT
+    adjusted_net_capital_gain: 5_000
+    taxable_income: 4_000
+    vt_other_additions: 5_000
+  output:
+    # The $5,000 flat exclusion is limited to 40% of $4,000, or $1,600.
+    vt_capital_gains_exclusion: 1_600
+
+- name: Vermont excludes part of the section 1202 gain it adds back
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: VT
+    employment_income: 80_000
+    vt_federally_excluded_section_1202_gain: 20_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 20_000
+  output:
+    # Vermont adds all 20,000 and excludes 40% of 20,000 = 8,000.
+    vt_additions: 20_000
+    vt_percentage_capital_gains_exclusion: 8_000
+    vt_capital_gains_exclusion: 8_000
+
+- name: The Vermont flat exclusion cap includes the section 1202 addition
+  period: 2026
+  input:
+    state_code: VT
+    taxable_income: 0
+    vt_federally_excluded_section_1202_gain: 10_000
+  output:
+    # min(5,000 flat exclusion, 40% of (0 + 10,000)) = 4,000.
+    vt_capital_gains_exclusion: 4_000
+
+- name: Vermont starts adding back section 1202 gains in 2026
+  period: 2025
+  input:
+    state_code: VT
+    employment_income: 80_000
+    vt_federally_excluded_section_1202_gain: 20_000
+    long_term_capital_gains_on_assets_eligible_for_vt_exclusion: 20_000
+  output:
+    # In 2025 the federal exclusion leaves zero gains for Vermont.
+    vt_additions: 0
+    vt_percentage_capital_gains_exclusion: 0
+    vt_capital_gains_exclusion: 0

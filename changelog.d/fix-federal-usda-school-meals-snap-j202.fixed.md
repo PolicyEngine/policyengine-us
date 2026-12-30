@@ -1,1 +1,0 @@
-Lawful Compact of Free Association residents qualify for SNAP without a wait from April 2024 in the monthly model. From January 2018 through July 2025, certified trafficking survivors qualify immediately and qualified battered noncitizens qualify after five years unless exempt. In 2024, an Ohio parent in either example with two citizen children receives $7,536 in SNAP.

@@ -1,1 +1,0 @@
-From 2027, calculate California's federal credit and state subsidy by month, up to the plan's price. Spread a yearly premium over the months with coverage. Use the same premium for net premiums and household health costs as for the credit.

@@ -436,3 +436,22 @@
   output:
     # 20,000 + (5,000 - 2% * 100,000)
     mn_itemized_deductions: 23_000
+
+- name: HF 1938 preserves the 2018 newborn allowance
+  period: 2018
+  absolute_error_margin: 0.03
+  reforms: policyengine_us.reforms.states.mn.walz.mn_walz_hf1938.mn_walz_hf1938
+  input:
+    gov.contrib.states.mn.walz.hf1938.repeal: true
+    people:
+      parent_a: {age: 30, employment_income: 45_000}
+      parent_b: {age: 30}
+      infant: {age: 0}
+    tax_units:
+      unit: {members: [parent_a, parent_b, infant], filing_status: JOINT}
+    households:
+      home: {members: [parent_a, parent_b, infant], state_code: MN}
+  output:
+    # 982.39 less 20% of 3,000.
+    mn_cdcc: 600
+    mn_income_tax: 382.39
