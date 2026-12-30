@@ -756,3 +756,150 @@
   output:
     # $2,666.67 a month for three people: $173 in every month. $6,000 - 12 x $173.
     tx_ccs: 3_924
+
+- name: Dallas family of 16 beyond the last printed row in 2024
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked: 40, employment_income: 130079.88}
+      preschooler: &center_2024
+        age: 4
+        is_tax_unit_dependent: true
+        is_citizen_or_legal_immigrant: true
+        childcare_attending_days_per_month: 21
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+      teen1: &teen_2024 {age: 14, weekly_hours_worked: 0, is_tax_unit_dependent: true}
+      teen2: *teen_2024
+      teen3: *teen_2024
+      teen4: *teen_2024
+      teen5: *teen_2024
+      teen6: *teen_2024
+      teen7: *teen_2024
+      teen8: *teen_2024
+      teen9: *teen_2024
+      teen10: *teen_2024
+      teen11: *teen_2024
+      teen12: *teen_2024
+      teen13: *teen_2024
+      teen14: *teen_2024
+    spm_units:
+      family:
+        members: &members_2024 [parent, preschooler, teen1, teen2, teen3, teen4, teen5, teen6, teen7, teen8, teen9, teen10, teen11, teen12, teen13, teen14]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: *members_2024, state_code: TX, county: DALLAS_COUNTY_TX}
+  output:
+    # 3 × (21 × $40.20 - $173) = $2,013.60.
+    tx_ccs_income_eligible: {2024-09: false, 2024-10: true}
+    tx_ccs: 2013.60
+
+- name: Anderson family of 17 beyond the last printed row in 2025
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked: 40, employment_income: 144756.12}
+      preschooler: &center_2025
+        age: 3
+        is_tax_unit_dependent: true
+        is_citizen_or_legal_immigrant: true
+        childcare_attending_days_per_month: 21
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+      sibling: {<<: *center_2025, age: 6}
+      teen1: &teen_2025 {age: 14, weekly_hours_worked: 0, is_tax_unit_dependent: true}
+      teen2: *teen_2025
+      teen3: *teen_2025
+      teen4: *teen_2025
+      teen5: *teen_2025
+      teen6: *teen_2025
+      teen7: *teen_2025
+      teen8: *teen_2025
+      teen9: *teen_2025
+      teen10: *teen_2025
+      teen11: *teen_2025
+      teen12: *teen_2025
+      teen13: *teen_2025
+      teen14: *teen_2025
+    spm_units:
+      family:
+        members: &members_2025 [parent, preschooler, sibling, teen1, teen2, teen3, teen4, teen5, teen6, teen7, teen8, teen9, teen10, teen11, teen12, teen13, teen14]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: *members_2025, state_code: TX, county: ANDERSON_COUNTY_TX}
+  output:
+    # 12 × ($1,000 - 7% × $12,063.01) = $1,867.07.
+    tx_ccs_income_eligible: {2025-09: true, 2025-10: true}
+    tx_ccs: 1867.07
+
+- name: Anderson family of 16 beyond the last printed row in 2026
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, weekly_hours_worked: 40, employment_income: 149112}
+      preschooler: &center_2026
+        age: 3
+        is_tax_unit_dependent: true
+        is_citizen_or_legal_immigrant: true
+        childcare_attending_days_per_month: 21
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+      sibling: {<<: *center_2026, age: 6}
+      teen1: &teen_2026 {age: 14, weekly_hours_worked: 0, is_tax_unit_dependent: true}
+      teen2: *teen_2026
+      teen3: *teen_2026
+      teen4: *teen_2026
+      teen5: *teen_2026
+      teen6: *teen_2026
+      teen7: *teen_2026
+      teen8: *teen_2026
+      teen9: *teen_2026
+      teen10: *teen_2026
+      teen11: *teen_2026
+      teen12: *teen_2026
+      teen13: *teen_2026
+    spm_units:
+      family:
+        members: &members_2026 [parent, preschooler, sibling, teen1, teen2, teen3, teen4, teen5, teen6, teen7, teen8, teen9, teen10, teen11, teen12, teen13]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households:
+      home: {members: *members_2026, state_code: TX, county: ANDERSON_COUNTY_TX}
+  output:
+    # 3 × ($1,000 - 7% × $12,426) = $390.54.
+    tx_ccs_income_eligible: {2026-09: false, 2026-10: true}
+    tx_ccs: 390.54
+
+- name: Dallas married workers at the three-person October 2026 limit
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first: {age: 35, tax_unit_role_input: HEAD, weekly_hours_worked: 40, employment_income: 20_025.56}
+      second: {age: 35, tax_unit_role_input: SPOUSE, weekly_hours_worked: 40, employment_income: 60_110.44}
+      child:
+        age: 3
+        tax_unit_role_input: DEPENDENT
+        is_citizen_or_legal_immigrant: true
+        childcare_attending_days_per_month: 21
+        tx_ccs_provider_type: LCCC
+        tx_ccs_provider_rating: REG
+        tx_ccs_care_schedule: FULL_TIME
+    marital_units:
+      couple: {members: [first, second]}
+      dependent: {members: [child]}
+    tax_units:
+      joint: {members: &dallas_three [first, second, child], filing_status: JOINT}
+    spm_units:
+      family: {members: *dallas_three, spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      home: {members: *dallas_three, state_code: TX, county: DALLAS_COUNTY_TX}
+  output:
+    # $20,025.56 + $60,110.44 = 12 × $6,678. Three months at $600 - $467.46.
+    tx_ccs_income_eligible: {2026-09: false, 2026-10: true}
+    tx_ccs: 397.62

@@ -927,6 +927,8 @@ FEDERAL_GAPS = {
     # annuitant as disabled. The Medicare and SSI criteria for railroad
     # annuitants are in 7 CFR 271.2, under Elderly or disabled member.
     "is_usda_disabled": "SNAP disability test: NC, NV, NY and OK energy aid",
+    # The list behind that test names no railroad annuity either.
+    "gov.usda.disabled_programs": "SNAP disability list: DC GAC savings limit",
     # Under 42 U.S.C. 426(b)(2)(B), a person under 65 gets Medicare Part A
     # after 24 months as "a disabled qualified railroad retirement beneficiary".
     # is_medicare_eligible checks the age-65 and 24-month Social Security
@@ -956,10 +958,15 @@ FEDERAL_GAPS = {
 }
 # Names R5 finds that carry no railroad gap, and why.
 NOT_A_GAP = {
+    "aca_ptc_coverage_family_premium_by_month": (
+        "the price of a health plan; the household's income isn't read here"
+    ),
     # The deduction's parts read gov.irs.gross_income.sources only to see whether
     # capital gains are on it, and il_scretd_household_income names loss_ald only
     # to see whether a reform repealed it. No Social Security amount enters either.
     "loss_ald": "Loss deduction: IL SCRETD checks whether a reform repealed it",
+    # The guideline is a limit and holds no income. The ratio above has the gap.
+    "school_meal_fpg": "School meal poverty guideline: TX Lifeline free lunch test",
 }
 # Mississippi's waiver reads the annual Medicaid income wrapper. The shared
 # monthly formula reads the Part B premium two steps from Medicare eligibility.
