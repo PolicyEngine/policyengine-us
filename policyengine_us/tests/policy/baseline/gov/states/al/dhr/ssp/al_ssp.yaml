@@ -1429,10 +1429,152 @@
   input:
     state_code: AL
     age: 70
-    al_ssp_payment_category: IHC_LEVEL_A
+    al_ssp_care_setting: PRIVATE_HOME_IHC
     al_receives_elderly_disabled_medicaid_waiver: true
     al_meets_snf_criteria: true
   output:
     # Alabama DHR Rule 660-2-4-.19a, in-home care level A.
+    al_ssp_eligible: true
     ssi: 735
+    al_ssp: 60
+
+- name: Alabama 2018 continuing September 1986 Level B care.
+  period: 2018-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_level_b_care: true
+    al_ssp_september_1986_recipient: 1
+  output:
+    # A continuing recipient keeps the Level B rate.
+    ssi: 750
+    al_ssp_payment_category: IHC_LEVEL_B
+    al_ssp_eligible: true
+    al_ssp: 56
+
+- name: Alabama 2019 specialized foster care.
+  period: 2019-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: FOSTER_HOME
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+  output:
+    # The waiver and skilled nursing criteria both hold.
+    ssi: 771
+    al_ssp_payment_category: FOSTER_CARE
+    al_ssp_eligible: true
+    al_ssp: 110
+
+- name: Alabama 2020 new private home applicant without a waiver.
+  period: 2020-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_meets_snf_criteria: true
+  output:
+    # Section .16 requires both the waiver and skilled nursing criteria.
+    ssi: 783
+    al_ssp_payment_category: IHC_LEVEL_A
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Alabama 2021 continuing cerebral palsy center recipient.
+  period: 2021-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+    al_ssp_grandfathered: true
+  output:
+    # Section .18 pays the full rate for a June 1981 member on SSI.
+    ssi: 794
+    al_ssp_payment_category: CEREBRAL_PALSY
+    al_ssp_eligible: true
+    al_ssp: 196
+
+- name: Alabama 2022 new cerebral palsy center entrant.
+  period: 2022-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: CEREBRAL_PALSY_CENTER
+  output:
+    # Section .18 restricts payment to the closed cohort.
+    ssi: 841
+    al_ssp_payment_category: CEREBRAL_PALSY
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Alabama 2023 Medicaid nursing resident with a December 1973 blind award.
+  period: 2023-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: NURSING_FACILITY
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    al_ssp_1973_nursing_program: AB
+  output:
+    # DHR §12012 pays $7 when total income is below $32.
+    ssi: 30
+    al_ssp_payment_category: FCMP_NURSING_CARE
+    al_ssp_eligible: true
+    al_ssp: 7
+
+- name: Alabama 2024 Medicaid nursing resident with a December 1973 APTD award.
+  period: 2024-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: NURSING_FACILITY
+    ssi_lives_in_medical_treatment_facility: true
+    ssi_medicaid_pays_majority_of_care: true
+    al_ssp_1973_nursing_program: APTD
+  output:
+    # DHR §12012 rules out a mandatory APTD payment for SSI recipients.
+    ssi: 30
+    al_ssp_payment_category: FCMP_NURSING_CARE
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Alabama 2025 private nursing resident without a continuing award.
+  period: 2025-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: NURSING_FACILITY
+  output:
+    # A nursing placement alone does not qualify under DHR §12012.
+    ssi: 967
+    al_ssp_payment_category: NURSING_CARE
+    al_ssp_eligible: false
+    al_ssp: 0
+
+- name: Alabama 2026 new specialized care applicant requesting Level B.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: AL
+    age: 70
+    al_ssp_care_setting: PRIVATE_HOME_IHC
+    al_receives_elderly_disabled_medicaid_waiver: true
+    al_meets_snf_criteria: true
+    al_level_b_care: true
+  output:
+    # DHR §12015 reserves Level B for continuing recipients.
+    ssi: 994
+    al_ssp_payment_category: IHC_LEVEL_A
+    al_ssp_eligible: true
     al_ssp: 60
