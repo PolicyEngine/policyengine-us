@@ -18,6 +18,12 @@ class sc_tanf_gross_income_eligible(Variable):
         # 114-1150(A): gross income "must not exceed 185 percent of the need
         # standard by family size". 114-1140(A)(4) rounds only the standard
         # of need and the payment amount, so the limit keeps its cents.
-        gross_income_limit = need_standard * p.gross_income_limit
+        gross_income_limit = need_standard.astype(np.float64) * p.gross_income_limit
         gross_income = spm_unit("sc_tanf_gross_income", period)
-        return gross_income <= gross_income_limit
+        # Use the monthly total to preserve direct inputs and member exclusions.
+        # Compare on an annual basis so a cent of annual income still counts
+        # after the monthly components have been added in single precision.
+        return at_most(
+            gross_income.astype(np.float64) * MONTHS_IN_YEAR,
+            gross_income_limit * MONTHS_IN_YEAR,
+        )

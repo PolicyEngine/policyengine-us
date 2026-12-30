@@ -1,0 +1,1 @@
+South Carolina TANF now passes the gross income test for a two-person group with $18,892.20 in annual earnings and child support in January 2025, which previously failed at the exact limit. Shared money helpers preserve a one-cent difference between double-precision amounts even at $300,000.
