@@ -12,7 +12,7 @@ from policyengine_us.variables.household.demographic.person._parent_links import
 
 def _income_is_settled(spm_unit, period):
     """An adult and every named parent at home are in the unit, and only
-    children and known parents have income.
+    known parents and children without SSI have income.
 
     With open relationships everybody counts. Somebody who doesn't belong to the
     unit would take their income along, so the lower rate is certain to be
@@ -36,7 +36,7 @@ def _income_is_settled(spm_unit, period):
         spm_unit.any(child)
         & spm_unit.any(adult)
         & ~spm_unit.any(parent_elsewhere)
-        & ~spm_unit.any(has_income & ~child & ~parent)
+        & ~spm_unit.any(has_income & ~parent & (~child | receives_ssi(person, period)))
     )
 
 
@@ -48,7 +48,7 @@ class sd_tanf_is_shared_living(Variable):
         "With open relationships, the shared rate applies for public housing, "
         "a rent subsidy or an SSI recipient at home (unless homeless) if the unit "
         "includes an adult, no named parent lives in another unit in the home "
-        "and only children and known parents have income. "
+        "and only known parents and children without SSI have income. "
         "Entering both parent IDs for each child settles the relationships. "
         "An explicit shared living entry takes precedence."
     )

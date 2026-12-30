@@ -1,0 +1,1 @@
+South Dakota TANF keeps its published amount for families without parent entries when a child on SSI has income besides SSI and child support. In 2024, two adults with two children, one on SSI with $300 a month in survivor benefits, get $5,700 a year as in the published version, up from $3,372.
