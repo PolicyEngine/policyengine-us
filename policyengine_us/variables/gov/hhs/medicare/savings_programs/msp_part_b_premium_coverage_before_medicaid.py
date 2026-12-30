@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    federal_medicaid_immigration_status_eligible,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
     msp_tier_limits,
 )
@@ -32,11 +35,11 @@ class msp_part_b_premium_coverage_before_medicaid(Variable):
         # MSP coverage is a federal Medicaid benefit, so the federal Medicaid
         # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
         # applies. State-funded Medicaid coverage does not open it.
-        immigration_eligible = person(
-            "is_federal_medicaid_immigration_status_eligible", period
-        )
         monthly_coverage = 0
         for month in period.get_subperiods(MONTH):
+            immigration_eligible = federal_medicaid_immigration_status_eligible(
+                person, month, parameters
+            )
             qmb, slmb, federal_qi = msp_tier_limits(
                 person, month, parameters, before_medicaid=True
             )
