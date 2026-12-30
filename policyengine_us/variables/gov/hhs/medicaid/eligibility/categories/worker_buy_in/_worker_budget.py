@@ -328,8 +328,17 @@ def eligible(person, period, parameters):
                     if code == "NE"
                     else hours >= p.improved_hours
                 )
-                minimum = p.minimum_wage if code == "WA" else wage
-                meets_work = enough_hours & (earned >= hours * minimum)
+                if code == "WA":
+                    # WAC 182-511-1200(3). A higher local hourly rate
+                    # depends on the job, not the applicant's address.
+                    local = person("wa_hwd_local_minimum_wage", period)
+                    minimum = np.maximum(p.minimum_wage, local)
+                    # A wage exactly at the floor passes, even with the
+                    # floating-point approximation of a rate in cents.
+                    required = np.round(hours * minimum, 2)
+                else:
+                    required = hours * wage
+                meets_work = enough_hours & (earned >= required)
             improved_test = meets_work | extension
             if code in ("WA", "CT", "OH"):
                 limit = p.senior_age if code == "OH" else p.improved_age_limit
