@@ -24,8 +24,9 @@ class az_tanf_dependent_care_deduction(Variable):
 
         # Per ARS 46-292, the disregard covers the actual amount billed for
         # the care of an adult or child dependent household member.
-        # The limit follows the child's age in the month, falling back to
-        # the yearly age when the household enters no monthly age.
+        # The limit follows the age entered for the month in monthly_age, or
+        # the yearly age without one. One monthly_age amount for the whole year
+        # puts a twelfth of it into every month.
         child_cents = annual_cents(spm_unit, "childcare_expenses", period.this_year)
         adult_cents = spm_unit.sum(
             annual_cents(person, "care_expenses", period.this_year)

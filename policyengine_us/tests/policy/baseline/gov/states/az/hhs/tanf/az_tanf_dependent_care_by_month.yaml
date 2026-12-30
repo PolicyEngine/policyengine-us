@@ -178,7 +178,7 @@
     # min(6,000 / 12, 175 + 175) = 350.
     az_tanf_dependent_care_deduction: 350.0000
 
-- name: Explicit monthly age zero qualifies for the infant limit
+- name: Explicit monthly age zero gives the same limit as yearly age one
   period: 2026-06
   absolute_error_margin: 0.01
   input:
