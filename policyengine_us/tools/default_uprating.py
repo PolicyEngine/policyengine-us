@@ -162,6 +162,9 @@ NO_DEFAULT_UPRATING_DATED_FLOWS = {
     "me_tanf_cash_gifts",
     "me_tanf_workers_compensation_lump_sum",
     "me_tanf_workers_compensation_withholding",
+    # Oklahoma preceptor awards and unused balances apply only in the year entered.
+    "ok_faculty_preceptor_credit_awarded",
+    "ok_faculty_preceptor_credit_carryover",
 }
 
 

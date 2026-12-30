@@ -8,10 +8,16 @@ class ok_faculty_preceptor_credit_carryover(Variable):
     documentation = (
         "Enter previously awarded credit that remains unused and available to "
         "carry forward under 68 O.S. 2357.409(D), excluding expired balances. "
-        "The model does not track carryover across returns."
+        "The model does not track carryover across returns. "
+        "If you did not use the full award, enter the remaining balance here "
+        "for the next tax year after subtracting the amount already used. "
+        "Enter the amount for each tax year; an amount entered for one year "
+        "does not count in another."
     )
     unit = USD
     definition_period = YEAR
+    # An entry counts in its own year only.
+    calculate_output = calculate_output_divide
     reference = (
         "https://www.oscn.net/applications/OCISWeb/DeliverDocument.asp?CiteID=495803",
         "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/tax-credits/511-CR.pdf#page=1",
