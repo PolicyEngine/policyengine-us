@@ -13,6 +13,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf.income._rounding import (
 
 class fl_tca_monthly_unearned_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "Florida TCA monthly unearned income"
     unit = USD

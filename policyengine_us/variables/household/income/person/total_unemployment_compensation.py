@@ -3,6 +3,7 @@ from policyengine_us.model_api import *
 
 class total_unemployment_compensation(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "total unemployment compensation"
     unit = USD

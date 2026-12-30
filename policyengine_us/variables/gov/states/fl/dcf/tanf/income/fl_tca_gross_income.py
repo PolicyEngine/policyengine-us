@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._cents import family_cents
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     with_linked_families,
 )
@@ -6,6 +7,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
 
 class fl_tca_gross_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
     label = "Florida TCA gross income"
     unit = USD
@@ -15,5 +17,7 @@ class fl_tca_gross_income(Variable):
 
     def formula(spm_unit, period, parameters):
         # Parent ids can link a family between SPM units (see family_units).
-        sources = ["fl_tca_gross_earned_income", "fl_tca_monthly_unearned_income"]
-        return add(with_linked_families(spm_unit, period, parameters), period, sources)
+        unit = with_linked_families(spm_unit, period, parameters)
+        earned = family_cents(unit, period, "fl_tca_gross_earned_income")
+        unearned = family_cents(unit, period, "fl_tca_monthly_unearned_income")
+        return (earned + unearned) / 100

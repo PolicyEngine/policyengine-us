@@ -41,3 +41,36 @@
       home: {members: [person], state_code: {2026: FL}}
   output:
     fl_tca_monthly_earned_income: 300.25
+
+- name: Annual wages above the single precision cent boundary offset a business loss
+  period: 2024-01
+  input:
+    people:
+      a: &income
+        employment_income_before_lsr: {2024: 131_073.28}
+        self_employment_income_before_lsr: {2024: -123_129.29}
+      b: {<<: *income, employment_income_before_lsr: {2024: 131_073.29}}
+      c: {<<: *income, employment_income_before_lsr: {2024: 131_073.30}}
+      d: {<<: *income, employment_income_before_lsr: {2024: 131_073.31}}
+    households:
+      home: {members: [a, b, c, d], state_code: {2024: FL}}
+  output:
+    # Wages average $10,922.77 until $131,073.30 / 12 = $10,922.775.
+    # Subtract the separately rounded $10,260.77 loss in every case.
+    fl_tca_monthly_earned_income: [662, 662, 662.01, 662.01]
+
+- name: Supplied monthly earnings remain separate for two Florida households
+  period: 2026-04
+  input:
+    people:
+      first: {tanf_gross_earned_income: 131_073.29}
+      second: {tanf_gross_earned_income: 200.01}
+    spm_units:
+      one: {members: [first]}
+      two: {members: [second]}
+    households:
+      home1: {members: [first], state_code: {2026: FL}}
+      home2: {members: [second], state_code: {2026: FL}}
+  output:
+    # Each total is already in monthly cents, with no division by twelve.
+    fl_tca_monthly_earned_income: [131_073.29, 200.01]

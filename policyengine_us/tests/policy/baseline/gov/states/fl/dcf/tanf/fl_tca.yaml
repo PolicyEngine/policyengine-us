@@ -650,3 +650,83 @@
     # deficit just under $10, and rounding it to three decimals keeps it there.
     fl_tca_countable_income: 293
     fl_tca: 10
+
+- name: Large offsetting unearned income leaves exactly ten dollars or half a cent less
+  period: 2024-01
+  input:
+    people:
+      parent_a: &earner
+        age: {2024: 35}
+        pre_subsidy_rent: {2024: 12_000}
+        fl_tca_is_enrolled: true
+        employment_income_before_lsr: {2024: 2_400}
+        dividend_income: {2024: 120_000}
+        child_support_received: {2024: 120_000}
+        financial_assistance: {2024: 120_000}
+        alimony_income: {2024: 120_001.20}
+      a1: &loss_a {age: {2024: 10}, rental_income: {2024: -118_752.24}}
+      a2: {<<: *loss_a, age: {2024: 9}}
+      a3: {<<: *loss_a, age: {2024: 8}}
+      a4: {age: {2024: 7}, rental_income: {2024: -118_752.48}}
+      parent_b:
+        <<: *earner
+        employment_income_before_lsr: {2024: 2_400.12}
+        alimony_income: {2024: 120_009.96}
+      b1: &loss_b {age: {2024: 10}, rental_income: {2024: -118_754.40}}
+      b2: {<<: *loss_b, age: {2024: 9}}
+      b3: {<<: *loss_b, age: {2024: 8}}
+      b4: {age: {2024: 7}, rental_income: {2024: -118_754.76}}
+    spm_units:
+      first: {members: &first [parent_a, a1, a2, a3, a4]}
+      second: {members: &second [parent_b, b1, b2, b3, b4]}
+    tax_units:
+      return_a: {members: *first}
+      return_b: {members: *second}
+    households:
+      home_a: {members: *first, state_code: {2024: FL}}
+      home_b: {members: *second, state_code: {2024: FL}}
+  output:
+    # Under the existing treatment of losses, $40,000.10 - $39,584.10
+    # and $40,000.83 - $39,584.83 both leave $416. Only B has earnings
+    # above $200. Half of $0.01 reduces the $10 deficit to $9.995.
+    fl_tca_gross_income: [616, 616.01]
+    fl_tca_countable_income: [416, 416.005]
+    fl_tca: [10, 0]
+
+- name: A cent of annual wages changes the minimum grant only at the monthly rounding boundary
+  period: 2024-01
+  input:
+    people:
+      p1: &worker
+        age: {2024: 35}
+        fl_tca_is_enrolled: true
+        pre_subsidy_rent: {2024: 12_000}
+        employment_income_before_lsr: {2024: 131_073.28}
+        self_employment_income_before_lsr: {2024: -123_129.29}
+      c1: &young {age: {2024: 10}}
+      p2: {<<: *worker, employment_income_before_lsr: {2024: 131_073.29}}
+      c2: *young
+      p3: {<<: *worker, employment_income_before_lsr: {2024: 131_073.30}}
+      c3: *young
+      p4: {<<: *worker, employment_income_before_lsr: {2024: 131_073.31}}
+      c4: *young
+    spm_units:
+      first: {members: &one [p1, c1]}
+      second: {members: &two [p2, c2]}
+      third: {members: &three [p3, c3]}
+      fourth: {members: &four [p4, c4]}
+    tax_units:
+      return1: {members: *one}
+      return2: {members: *two}
+      return3: {members: *three}
+      return4: {members: *four}
+    households:
+      home1: {members: *one, state_code: {2024: FL}}
+      home2: {members: *two, state_code: {2024: FL}}
+      home3: {members: *three, state_code: {2024: FL}}
+      home4: {members: *four, state_code: {2024: FL}}
+  output:
+    # ($662 - $200) / 2 = $231, leaving $10 of $241. The next cent
+    # of monthly earnings leaves $9.995, which drops to $9 and pays zero.
+    fl_tca_countable_income: [231, 231, 231.005, 231.005]
+    fl_tca: [10, 10, 0, 0]

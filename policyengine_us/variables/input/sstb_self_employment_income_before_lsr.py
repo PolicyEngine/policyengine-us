@@ -3,6 +3,7 @@ from policyengine_us.model_api import *
 
 class sstb_self_employment_income_before_lsr(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "SSTB self-employment income before labor supply responses"
     unit = USD

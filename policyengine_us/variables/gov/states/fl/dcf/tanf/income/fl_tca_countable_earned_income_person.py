@@ -1,8 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._cents import cents
 
 
 class fl_tca_countable_earned_income_person(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "Florida TCA countable earned income per person"
     unit = USD
@@ -22,10 +24,10 @@ class fl_tca_countable_earned_income_person(Variable):
         # remaining earned income following the standard earned income
         # deduction". Both disregards are applied to each earner.
         p = parameters(period).gov.states.fl.dcf.tanf.income.disregard
-        gross_earned = person("fl_tca_gross_earned_income", period)
+        gross_earned = cents(person("fl_tca_gross_earned_income", period))
 
         # 2620.0111.01 Step 2: subtract the $90 standard disregard (always).
-        after_standard = max_(gross_earned - p.standard_disregard, 0)
+        after_standard = max_(gross_earned - cents(p.standard_disregard), 0)
 
         # 2620.0111.01 Step 3: subtract the remainder of the $200 and 1/2
         # disregard "if eligible" (2420.0314-.0315).
@@ -33,7 +35,8 @@ class fl_tca_countable_earned_income_person(Variable):
         # Per 2420.0315, the $90 standard disregard "is included in the first
         # $200 earned income disregard", so only the remaining $110 is
         # subtracted here, "for a total of $200".
-        remainder_of_first_amount = p.first_amount - p.standard_disregard
+        remainder_of_first_amount = cents(p.first_amount) - cents(p.standard_disregard)
         remaining_after_first = max_(after_standard - remainder_of_first_amount, 0)
-        countable_with_full_disregard = remaining_after_first * (1 - p.remaining_rate)
-        return where(eligible, countable_with_full_disregard, after_standard)
+        # Retain the half cent from halving an odd number of cents.
+        countable_half_cents = remaining_after_first * (2 * (1 - p.remaining_rate))
+        return where(eligible, countable_half_cents, 2 * after_standard) / 200

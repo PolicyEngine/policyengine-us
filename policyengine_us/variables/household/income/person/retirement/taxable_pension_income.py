@@ -3,6 +3,7 @@ from policyengine_us.model_api import *
 
 class taxable_pension_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "taxable pension income"
     unit = USD

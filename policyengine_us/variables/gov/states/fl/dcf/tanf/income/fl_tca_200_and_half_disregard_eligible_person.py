@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._cents import (
+    cents,
+    family_cents,
+)
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     with_linked_families,
 )
@@ -62,17 +66,16 @@ class fl_tca_200_and_half_disregard_eligible_person(Variable):
             )
 
         # Parent ids can link a family between SPM units (see family_units).
-        person = with_linked_families(
+        unit = with_linked_families(
             person.spm_unit.reference_entity, period, parameters
-        ).members
-        gross_earned = person("fl_tca_gross_earned_income", period).astype(np.float64)
-        earned_after_standard = person.spm_unit.sum(
-            max_(gross_earned - p.standard_disregard, 0)
         )
-        unearned = add(person.spm_unit, period, ["fl_tca_monthly_unearned_income"])
-        payment_standard = person.spm_unit("fl_tca_payment_standard", period)
+        gross_earned = cents(unit.members("fl_tca_gross_earned_income", period))
+        earned_after_standard = unit.sum(
+            max_(gross_earned - cents(p.standard_disregard), 0)
+        )
+        unearned = family_cents(unit, period, "fl_tca_monthly_unearned_income")
+        payment_standard = cents(unit("fl_tca_payment_standard", period))
         # DCF 2420.0315(2) requires income after the standard disregard to be
-        # strictly below the payment standard. Each amount is in whole cents
-        # (DCF 2420.0600), so compare whole cents to clear float32 noise.
-        income_gap = earned_after_standard + unearned - payment_standard
-        return current_or_recent | (np.round(income_gap, 2) < 0)
+        # strictly below the payment standard.
+        qualifies = earned_after_standard + unearned < payment_standard
+        return current_or_recent | unit.project(qualifies)

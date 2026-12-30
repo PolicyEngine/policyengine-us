@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._cents import half_cents
 from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
     with_linked_families,
 )
@@ -6,6 +7,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
 
 class fl_tca_countable_earned_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = SPMUnit
     label = "Florida TCA countable earned income"
     unit = USD
@@ -22,5 +24,6 @@ class fl_tca_countable_earned_income(Variable):
     # $200 and 1/2 disregard apply to each individual's earned income.
     def formula(spm_unit, period, parameters):
         # Parent ids can link a family between SPM units (see family_units).
-        sources = ["fl_tca_countable_earned_income_person"]
-        return add(with_linked_families(spm_unit, period, parameters), period, sources)
+        unit = with_linked_families(spm_unit, period, parameters)
+        earned = unit.members("fl_tca_countable_earned_income_person", period)
+        return unit.sum(half_cents(earned)) / 200

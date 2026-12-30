@@ -3,6 +3,7 @@ from policyengine_us.model_api import *
 
 class rental_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "rental income"
     documentation = (

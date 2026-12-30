@@ -3,6 +3,7 @@ from policyengine_us.model_api import *
 
 class veterans_benefits(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "Veterans benefits"
     unit = USD

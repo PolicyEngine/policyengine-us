@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._cents import half_cents
 
 
 class fl_tca_net_income_eligible(Variable):
@@ -21,6 +22,4 @@ class fl_tca_net_income_eligible(Variable):
         # eligible. The boundary is <=, not strict <.
         countable_income = spm_unit("fl_tca_countable_income", period)
         payment_standard = spm_unit("fl_tca_payment_standard", period)
-        # Compare in whole half cents, as fl_tca does, to clear float32 noise.
-        surplus = (countable_income - payment_standard).astype(np.float64)
-        return np.rint(surplus * 200) <= 0
+        return half_cents(countable_income) <= half_cents(payment_standard)

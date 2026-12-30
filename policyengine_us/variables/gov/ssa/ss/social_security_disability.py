@@ -6,6 +6,7 @@ from policyengine_us.tools.social_security_benefit_levers import (
 
 class social_security_disability(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     definition_period = YEAR
     label = "Social Security disability benefits (SSDI)"

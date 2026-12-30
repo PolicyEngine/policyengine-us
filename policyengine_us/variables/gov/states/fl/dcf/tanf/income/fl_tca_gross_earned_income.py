@@ -11,6 +11,7 @@ from policyengine_us.variables.gov.states.fl.dcf.tanf._family import (
 
 class fl_tca_gross_earned_income(Variable):
     value_type = float
+    dtype = np.float64
     entity = Person
     label = "Florida TCA gross earned income after the student exclusion"
     unit = USD

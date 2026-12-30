@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._cents import half_cents
 
 
 class fl_tca(Variable):
@@ -27,19 +28,16 @@ class fl_tca(Variable):
     def formula(spm_unit, period, parameters):
         # Per Florida Statutes 414.095(12) and FAC 65A-4.220
         p = parameters(period).gov.states.fl.dcf.tanf
-        payment_standard = spm_unit("fl_tca_payment_standard", period)
-        countable_income = spm_unit("fl_tca_countable_income", period)
+        payment_standard = half_cents(spm_unit("fl_tca_payment_standard", period))
+        countable_income = half_cents(spm_unit("fl_tca_countable_income", period))
 
         # Benefit = Payment Standard - Countable Income (bounded by the payment
         # standard when countable income is negative).
         benefit = min_(max_(payment_standard - countable_income, 0), payment_standard)
 
-        # Income is in whole cents (DCF 2420.0600) and the disregard halves
-        # earnings, so every deficit is a whole number of half cents. Snap to the
-        # nearest one to clear float32 noise, then drop the cents (FAC
-        # 65A-4.220(1); DCF 2420.0602).
-        half_cents = np.rint(benefit.astype(np.float64) * 200)
-        benefit = np.floor(half_cents / 200)
+        # Drop fractional dollars only after computing the deficit in half
+        # cents (FAC 65A-4.220(1), DCF 2420.0602).
+        benefit = benefit // 200
 
         # Issue only grants that meet the minimum (DCF 2620.0111.01, Step 6).
         return where(benefit >= p.minimum_benefit, benefit, 0)
