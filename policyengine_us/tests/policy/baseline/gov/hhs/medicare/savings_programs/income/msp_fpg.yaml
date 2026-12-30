@@ -240,3 +240,28 @@
       2026-07: [1_230, 980]
     msp_fpg:
       2026-07: [1_330, 1_330]
+
+- name: A public institution does not separate two Medicare spouses for these programs
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first:
+        age: 70
+        taxable_pension_income: 26_000
+      second:
+        age: 69
+        taxable_pension_income: 9_000
+        ssi_in_public_institution_full_month: true
+    marital_units:
+      couple: {members: [first, second]}
+    households:
+      home: {members: [first, second], state_code: PA}
+  output:
+    # ($35,000 - $240) / 12 against $21,640 / 12.
+    msp_tests_as_couple:
+      2026-07: [true, true]
+    msp_countable_income:
+      2026-07: [2_896.67, 2_896.67]
+    msp_fpg:
+      2026-07: [1_803.33, 1_803.33]
