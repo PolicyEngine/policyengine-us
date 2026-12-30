@@ -1757,3 +1757,89 @@
     aca_ptc: 2_239.55
     ma_connector_care_eligible: true
     ma_connector_care: 2_592.45
+
+- name: No transitional months leave the full Massachusetts wrap
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &ma_family
+    people:
+      parent: &ma_parent {age: 40, employment_income: 59_000, medicaid_transitional_coverage_months: 0}
+      child: &ma_child {age: 8}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: MA}
+  output:
+    # Only the parent qualifies. 10,595.19 - 5,114.09 - 12 * 152.
+    ma_connector_care: 3_657.10
+
+- name: Five transitional months leave seven months of ConnectorCare
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ma_family
+    people:
+      parent: {<<: *ma_parent, medicaid_transitional_coverage_months: 5}
+      child: {<<: *ma_child, medicaid_transitional_coverage_months: 5}
+  output:
+    # 956 CMR 12.12(10), 3,657.10 * 7/12.
+    ma_connector_care: 2_133.31
+
+- name: Twelve Medicaid months leave no ConnectorCare months
+  period: 2026
+  input:
+    <<: *ma_family
+    people:
+      parent: {<<: *ma_parent, medicaid_transitional_coverage_months: 12}
+      child: *ma_child
+  output:
+    # No eligible enrollees.
+    ma_connector_care: 0
+
+- name: A child outside the Marketplace family does not reduce the parent wrap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *ma_family
+    people:
+      parent: *ma_parent
+      child: {<<: *ma_child, medicaid_transitional_coverage_months: 5}
+  output:
+    # The parent still has all twelve months.
+    ma_connector_care: 3_657.10
+
+- name: Different MassHealth calendars with an entered family benchmark
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &ma_calendar
+    people:
+      first:
+        age: 40
+        is_aca_ptc_eligible: true
+        ma_connector_care_medicaid_month: {2026-01: true, 2026-02: true, 2026-03: false}
+      second:
+        age: 40
+        is_aca_ptc_eligible: true
+        ma_connector_care_medicaid_month: {2026-02: true, 2026-03: false}
+    tax_units:
+      unit: &ma_price
+        members: [first, second]
+        aca_magi: 59_000
+        aca_fpg: 21_150
+        slcsp: 12_000
+        aca_ptc: 7_200
+    households:
+      home: {members: [first, second], state_code: MA}
+  output:
+    # January: 500 - 100 - 152. February: 0. Then 10 * (1,000 - 600 - 304).
+    ma_connector_care: 1_208
+
+- name: Monthly ConnectorCare cannot fall below zero
+  period: 2026
+  input:
+    <<: *ma_calendar
+    tax_units:
+      unit: {<<: *ma_price, aca_ptc: 10_800}
+  output:
+    # Net premium of 100 is below even one member's 152.
+    ma_connector_care: 0
