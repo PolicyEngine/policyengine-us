@@ -257,7 +257,7 @@
       2026-02: [0, 840, 70, 70]
     al_tanf: [3_344, 3_344, 2_808, 2_808]
 
-- name: Eleven reported zeros leave only December at the annual average
+- name: Eleven reported zeros leave the year's pay in December
   period: 2026
   input:
     people:
@@ -284,7 +284,7 @@
     households:
       home: {members: [parent, child], state_code: AL}
   output:
-    # December counts $450 less $135. Only the eleven unpaid months pay $304.
+    # December counts $5,400 less $1,620. Only the eleven unpaid months pay $304.
     al_tanf:
       2026-01: 304
       2026-02: 304
@@ -327,7 +327,7 @@
     households:
       home: {members: [parent, child], state_code: AL}
   output:
-    # 11 x $190. December counts $450 less 20%.
+    # 11 x $190. December counts $5,400 less 20%.
     al_tanf:
       2021: 2_090
 
@@ -348,7 +348,7 @@
     households:
       home: {members: [parent, child], state_code: AL}
   output:
-    # The eleven blank months each count $315, above $304.
+    # $5,400 / 11 = $490.91. Less 30% each blank month counts $343.64, above $304.
     al_tanf:
       2026-01: 304
       2026-02: 0
@@ -382,21 +382,21 @@
     households:
       home: {members: [parent, child], state_code: AL}
   output:
-    # $304 + 10 x ($304 - ($200 - $60)).
+    # ($2,400 - $1,200) / 10 = $120. $304 + 10 x ($304 - ($120 - $36)).
     al_tanf:
       2026-01: 0
       2026-02: 304
-      2026-03: 164
-      2026-04: 164
-      2026-05: 164
-      2026-06: 164
-      2026-07: 164
-      2026-08: 164
-      2026-09: 164
-      2026-10: 164
-      2026-11: 164
-      2026-12: 164
-      2026: 1_944
+      2026-03: 220
+      2026-04: 220
+      2026-05: 220
+      2026-06: 220
+      2026-07: 220
+      2026-08: 220
+      2026-09: 220
+      2026-10: 220
+      2026-11: 220
+      2026-12: 220
+      2026: 2_504
 
 - name: Biweekly pay ends in June with thirteen paydays in the year
   period: 2026
@@ -442,7 +442,7 @@
       2026-12: 304
       2026: 1_896
 
-- name: January stays unpaid when the average still allows a grant
+- name: January stays unpaid when the pay left still allows a grant
   period: 2026
   input:
     people:
@@ -459,11 +459,11 @@
     households:
       home: {members: [parent, child], state_code: AL}
   output:
-    # $304 + 11 x ($304 - $77).
+    # $1,320 / 11 = $120. $304 + 11 x ($304 - ($120 - $36)).
     al_tanf:
       2026-01: 304
-      2026-02: 227
-      2026: 2_801
+      2026-02: 220
+      2026: 2_724
 
 - name: Twelve reported zeros take precedence over contradictory annual wages
   period: 2026

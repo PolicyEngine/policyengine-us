@@ -20,46 +20,53 @@ def _monthly_wages(person, period, sources):
     annual = np.zeros(person.count, dtype=np.float64)
     for source in sources:
         annual += _restore_cents(person(source, year))
+    wages = _restore_cents(person("employment_income_before_lsr", year))
 
-    # As in §3225(E), reconcile only actual entries. Core fills an absent
-    # worker's pay with zero when another worker supplies that month.
+    # Core fills an absent worker's pay with zero when another worker
+    # supplies that month, so go by each person's own entries.
     gross = "tanf_gross_earned_income"
     posted = np.zeros(person.count, dtype=np.float64)
+    blank = np.full(person.count, MONTHS_IN_YEAR)
     current = np.zeros(person.count, dtype=np.float64)
     current_entered = np.zeros(person.count, dtype=bool)
     for month in year.get_subperiods(MONTH):
         if has_input_for_period(person.simulation, gross, month):
             amount = _monthly_amount(person(gross, month))
             entered = entered_by_person(person, gross, month) | (amount != 0)
-            posted += where(entered, max_(amount, 0), 0)
+            posted += where(entered, amount, 0)
+            blank -= entered
             if month == period:
                 current = amount
                 current_entered = entered
 
-    # Allow six cents of rounding across twelve payments.
-    complete = (posted > 0) & (np.abs(posted - annual) < 0.065)
-    return where(current_entered | complete, current, annual / MONTHS_IN_YEAR)
+    # Blank months share the wages that no entry covers. Manual §3205(F)(2)
+    # spreads self-employment income, so it keeps a twelfth of the year.
+    rest = max_(annual - posted, 0) / max_(blank, 1)
+    spread = (annual != wages) | (blank == MONTHS_IN_YEAR)
+    rest = where(spread, annual / MONTHS_IN_YEAR, rest)
+    return where(current_entered, current, rest)
 
 
-def _full_time_pupil(person, year, limits):
+def _excluded_pupil(person, year, limits, full_time_hours):
     # Manual §3230(H) already excluded dependent pupils' wages before the
     # 2022 amendment of rule 660-2-2-.30(3). Apply it from January 2021
-    # with the other manual provisions. Require reported full-time study.
-    if not has_input_for_period(person.simulation, "is_full_time_student", year):
-        return False
+    # with the other manual provisions. Require reported full-time study
+    # or, as in §3210(I) and (J), reported work of less than full time.
+    hours = person("weekly_hours_worked_before_lsr", year)
+    qualifies = (hours > 0) & (hours < full_time_hours)
+    if has_input_for_period(person.simulation, "is_full_time_student", year):
+        qualifies = qualifies | person("is_full_time_student", year)
+    dependent = person("is_tax_unit_dependent", year)
+    # §3105(A)(3)(a): a pupil with a child on their own return is the parent.
+    elsewhere = person("claimed_as_dependent_on_another_return", year)
+    elsewhere = elsewhere & ~person.tax_unit.any(dependent)
     secondary = person("is_in_secondary_school", year)
     school = secondary
     if has_input_for_period(person.simulation, "is_in_k12_school", year):
         school = school | person("is_in_k12_school", year)
     age_limit = where(secondary, limits.student, limits.non_student)
     return (
-        (
-            person("is_tax_unit_dependent", year)
-            | person("claimed_as_dependent_on_another_return", year)
-        )
-        & (person("age", year) < age_limit)
-        & school
-        & person("is_full_time_student", year)
+        (dependent | elsewhere) & (person("age", year) < age_limit) & school & qualifies
     )
 
 
@@ -94,8 +101,11 @@ class al_tanf_countable_earned_income(Variable):
         else:
             cash = parameters(period).gov.hhs.tanf.cash
             wages = _monthly_wages(person, period, cash.income.sources.earned)
-            pupil = _full_time_pupil(
-                person, period.this_year, cash.eligibility.age_limit
+            pupil = _excluded_pupil(
+                person,
+                period.this_year,
+                cash.eligibility.age_limit,
+                p.full_time_work_hours,
             )
             wages = where(pupil, 0, wages)
         # Manual §3115(B)(1) rounds each earner's deduction to cents.
