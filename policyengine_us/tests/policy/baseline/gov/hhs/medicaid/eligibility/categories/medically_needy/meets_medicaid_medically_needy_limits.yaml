@@ -1,0 +1,76 @@
+- name: Maine excludes individual savings after medical spenddown.
+  period: 2026
+  input:
+    age: 70
+    state_code: ME
+    social_security_retirement: 19_200
+    medicaid_medically_needy_medical_expenses: 20_000
+    bank_account_assets: 9_999
+  output:
+    # Expenses cover income. $9,999 - $8,000 = $1,999, below $2,000.
+    meets_medicaid_medically_needy_limits: true
+
+- name: Maine individual savings at the limit remain ineligible.
+  period: 2026
+  input:
+    age: 70
+    state_code: ME
+    bank_account_assets: 10_000
+  output:
+    # $10,000 - $8,000 = $2,000, at the individual limit.
+    meets_medicaid_medically_needy_limits: false
+
+- name: Maine applies one savings exclusion per marital unit within a tax unit.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        bank_account_assets: 9_000
+      spouse:
+        age: 72
+        stock_assets: 5_999
+      other:
+        age: 68
+        bank_account_assets: 19_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+      single:
+        members: [other]
+    tax_units:
+      unit:
+        members: [head, spouse, other]
+        tax_unit_is_joint: true
+    households:
+      household:
+        members: [head, spouse, other]
+        state_code: ME
+  output:
+    # $14,999 - $12,000 = $2,999 < $3,000. Separately, $19,000 - $8,000 = $11,000.
+    meets_medicaid_medically_needy_limits: [true, true, false]
+
+- name: Maine spouses at the combined savings limit remain ineligible.
+  period: 2026
+  input:
+    people:
+      head:
+        age: 70
+        bank_account_assets: 9_000
+      spouse:
+        age: 72
+        bond_assets: 6_000
+    marital_units:
+      couple:
+        members: [head, spouse]
+    tax_units:
+      unit:
+        members: [head, spouse]
+        tax_unit_is_joint: true
+    households:
+      household:
+        members: [head, spouse]
+        state_code: ME
+  output:
+    # $9,000 + $6,000 - $12,000 = $3,000, at the couple limit.
+    meets_medicaid_medically_needy_limits: [false, false]
