@@ -308,6 +308,39 @@ def _support_off_gross_earnings(spm_unit, period, parameters):
     return where(comes_off, min_(support, p.child_support_paid.maximum), 0)
 
 
+def verified_approval_care(spm_unit, period, parameters):
+    """Cap each recipient's verified expenses under WAC 388-450-0170(4)."""
+    approved = spm_unit("wa_cash_approval_month", period)
+    # Monthly inputs can carry forward. Approval, expenses and hours
+    # describe only the month for which the family supplied them.
+    if (
+        period.start < instant("2024-08-01")
+        or not np.any(approved)
+        or not all(
+            has_input_for_period(spm_unit.simulation, name, period)
+            for name in (
+                "wa_cash_approval_month",
+                "wa_cash_care_work_hours",
+                "wa_cash_verified_care",
+            )
+        )
+    ):
+        return np.zeros_like(approved, dtype=float)
+    person = spm_unit.members
+    hours = person.spm_unit("wa_cash_care_work_hours", period)
+    p = parameters(period).gov.states.wa.dshs.tanf.income.deductions
+    cap = where(
+        person("age_in_month", period) < p.infant_age,
+        p.infant_care.calc(hours),
+        p.other_care.calc(hours),
+    )
+    paid = np.round(person("wa_cash_verified_care", period).astype(np.float64), 2)
+    eligible = approved
+    if has_input_for_period(spm_unit.simulation, "wa_cash_care_after_approval", period):
+        eligible = approved & ~spm_unit("wa_cash_care_after_approval", period)
+    return where(eligible, spm_unit.sum(clip(paid, 0, cap)), 0)
+
+
 def _support_and_care_off(spm_unit, period, parameters):
     """What support paid, care costs and a business loss each take off the income.
 
@@ -315,12 +348,12 @@ def _support_and_care_off(spm_unit, period, parameters):
     own income and support that the family receives count in full against the
     payment standard (WAC 388-450-0162(2)(a)).
 
-    WAC 388-450-0170(4) takes care costs off before approval. The model doesn't
-    do that in full: they come off only as far as a business loss lowered the
-    income before, beyond the support. The loss itself no longer counts.
+    Verified care replaces the loss-limited estimate in a full approval month.
+    Other months retain the estimate while the timing is unknown.
     """
     support, care = _support_and_care_costs(spm_unit, period)
-    pays = (support > 0) | (care > 0)
+    verified = verified_approval_care(spm_unit, period, parameters)
+    pays = (support > 0) | (care > 0) | (verified > 0)
     comes_off = pays
     if np.any(pays):
         comes_off = pays & _support_comes_off(spm_unit, period, parameters)
@@ -345,7 +378,11 @@ def _support_and_care_off(spm_unit, period, parameters):
     support_off = min_(
         _support_off_gross_earnings(spm_unit, period, parameters), adults_income
     )
-    care_off = min_(care, max_(from_losses - support_off, 0))
+    care_off = where(
+        verified > 0,
+        min_(verified, max_(earned - support_off, 0)),
+        min_(care, max_(from_losses - support_off, 0)),
+    )
     return tuple(
         where(comes_off, amount, 0) for amount in (support_off, care_off, from_losses)
     )
