@@ -20,7 +20,9 @@ class ny_heap_categorically_eligible(Variable):
         "in the federal own-household arrangement, so the SPM unit may hold no one "
         "but the recipient or the recipient couple, foster members aside, unless "
         "a recipient counts as living alone under 18 NYCRR 398-4.5(a)(1). Two "
-        "recipients count as a couple if they share a return or a marital unit. "
+        "recipients count as a couple if they share a return or a marital unit, "
+        "or if is_married, spm_unit_is_married, cohabitating_spouses on both "
+        "returns or a joint SSI claim shows the marriage. "
         "Set ny_ssp_living_arrangement to LIVING_ALONE for a recipient who "
         "prepares most meals separately or has them prepared separately. Recurring "
         "receipt on the application date is approximated; expedited/emergency-only "
@@ -52,7 +54,22 @@ class ny_heap_categorically_eligible(Variable):
 
         # Two recipients can be a couple unless both their returns and their
         # marital units differ.
-        couple = (people == 2) & (in_one(tax_unit) | in_one(marital_unit))
+        family_id = person.family.reference_entity.members_entity_id
+        # Without marital units each return gets its own. Then an entered marriage
+        # shows the couple: of the family, of the SPM unit, or on both returns.
+        # The first two are true by themselves if a return has a spouse on it.
+        role = person("is_tax_unit_spouse", period)
+        family_married = person.family("is_married", period) & ~person.family.any(role)
+        home_married = spm_unit("spm_unit_is_married", period) & ~spm_unit.any(role)
+        cohabiting = person.tax_unit("cohabitating_spouses", period)
+        joint_claim = person("ssi_couple_computation_applies", period.first_month)
+        married = (
+            home_married
+            | (in_one(family_id) & spm_unit.all(excluded | family_married))
+            | spm_unit.all(excluded | cohabiting)
+            | spm_unit.all(excluded | joint_claim)
+        )
+        couple = (people == 2) & (in_one(tax_unit) | in_one(marital_unit) | married)
         # 18 NYCRR 398-4.5(a)(1): somebody who lives with others but, for
         # example, prepares meals separately counts as living alone.
         state = person("ny_ssp_living_arrangement", period.first_month)
