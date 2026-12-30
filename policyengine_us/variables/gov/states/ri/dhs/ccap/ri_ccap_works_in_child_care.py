@@ -11,7 +11,9 @@ class ri_ccap_works_in_child_care(Variable):
         "Enter true for a parent working at least 20 hours per week at a "
         "licensed child care center or home. Enter that parent's weekly hours "
         "as well. The higher entry limit and fee waiver apply from August "
-        "2023 through July 2030."
+        "2023 through July 2030. Enter a value every month, including false "
+        "for each month after the job ends, because a blank month can repeat "
+        "the last entry."
     )
     reference = (
         "https://webserver.rilegislature.gov/Statutes/TITLE40/40-5.2/40-5.2-20.htm"
