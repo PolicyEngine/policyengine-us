@@ -1,10 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ia.dhs.fip._family import (
+    is_or_is_married_to,
     lives_with_another,
     names_parent,
     of_child_age,
     sum_of_own_children,
 )
+from policyengine_us.variables.gov.states.ia.dhs.fip._schedule import monthly_amount
 from policyengine_us.variables.household.demographic.person._parent_links import (
     group_member_indices,
     has_parent_ids,
@@ -21,6 +23,8 @@ class ia_fip_separate_applicant(Variable):
         "https://www.legis.iowa.gov/docs/iac/chapter/01-07-2026.441.41.pdf#page=31",
         # PDF pages 47, 58-61
         "https://hhs.iowa.gov/media/3968/download#page=47",
+        # Manual 4-E pp. 90-96, income of self-supporting parents.
+        "https://hhs.iowa.gov/media/3970/download#page=95",
     )
 
     def formula_2010_07_01(person, period, parameters):
@@ -57,6 +61,15 @@ class ia_fip_separate_applicant(Variable):
             & ~names_parent(person, period, recipient)
             & has(child & eligible)
         )
+        if np.any(minor):
+            # Until we can budget self-supporting parents under 41.27(8)"c",
+            # keep the ordinary group if either adult has income. Read each
+            # source directly because support allocation uses this election.
+            income = person("ia_fip_nonexempt_earned_income_person", period) > 0
+            for source in parameters(period).gov.states.ia.dhs.fip.income.unearned:
+                income |= monthly_amount(person, source, period) > 0
+            parent_income = is_or_is_married_to(person, income & ~ssi)
+            minor = minor & ~names_parent(person, period, parent_income)
         # Only natural or adoptive parents can apply as spouses here.
         applying = (choice == c.SPOUSE) & parent
         spouse = lives_with_another(person, applying, person.marital_unit) & (

@@ -24,7 +24,10 @@ class ia_fip_separate_application(Variable):
     documentation = (
         "Report SSI_CHILD, MINOR_PARENT or SPOUSE on the applying parent. "
         "Supply parent ids and marital units, and ia_fip_is_recipient for "
-        "a minor parent's own parent. Use CHILD_ONLY on each sibling in "
+        "a minor parent's own parent. MINOR_PARENT has no effect if a parent "
+        "of the minor or that parent's spouse lives in the home and has income "
+        "that month, unless the person with income is excluded for SSI. "
+        "Use CHILD_ONLY on each sibling in "
         "the separate relative application, naming the absent parents by id. "
         "Report one grant per SPM unit. Do not combine independent grants."
     )
