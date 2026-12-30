@@ -127,8 +127,8 @@
     # $3,000 > $1,800 gives $770 + $385. $3,600 > $3,000 gives $380 + $190.
     # Exactly $3,000 gives $380. Both cities get $380 + $190 even at $1,500.
     # $1,000 + min($500, $300) = $1,300. $5,000 earns $190 extra only through $32,070.
-    # One cent over 15% gives $570. With rent, min($380, $3,600 + $200) = $380.
-    pa_property_tax_or_rent_rebate: [1_155, 570, 380, 570, 570, 1_300, 570, 380, 570, 380]
+    # One cent over 15% gives $570. Rent doesn't bar the supplement outside the three cities, so the mixed claim gets $380 + $190.
+    pa_property_tax_or_rent_rebate: [1_155, 570, 380, 570, 570, 1_300, 570, 380, 570, 570]
 
 - name: Stored false in 2025 preserves Philadelphia and the tax share test.
   period: 2025
@@ -266,3 +266,267 @@
     # $650 x 1.7, with no other benefits.
     state_property_tax_refunds: 1_105.0000
     household_benefits: 1_105.0000
+
+- name: Mixed claim in York qualifies in 2022.
+  period: 2022
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 7_200
+    real_estate_taxes: 4_300
+    rent: 2_800
+  output:
+    # $4,300 > $1,080, so $650 + $325 = $975.
+    pa_property_tax_or_rent_rebate: 975.0000
+
+- name: Mixed claim in York receives the 2021 bonus on the supplement too.
+  period: 2021
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 7_200
+    real_estate_taxes: 4_300
+    rent: 2_800
+  output:
+    # ($650 + $325) x 1.7 = $1,657.50.
+    pa_property_tax_or_rent_rebate: 1_657.5000
+
+- name: Mixed claim in York uses the 2023 table.
+  period: 2023
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 16_000
+    real_estate_taxes: 4_300
+    rent: 2_800
+  output:
+    # $4,300 > $2,400, so $460 + $230 = $690.
+    pa_property_tax_or_rent_rebate: 690.0000
+
+- name: Mixed claim one cent below the tax share threshold.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 20_000
+    real_estate_taxes: 2_999.99
+    rent: 1_000
+  output:
+    # $2,999.99 < $3,000, so only the $380 base applies.
+    pa_property_tax_or_rent_rebate: 380.0000
+
+- name: Mixed claim at exactly 15 percent of income.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 20_000
+    real_estate_taxes: 3_000
+    rent: 1_000
+  output:
+    # $3,000 = 15% of $20,000, so $380 + $0.
+    pa_property_tax_or_rent_rebate: 380.0000
+
+- name: Mixed claim one cent above the tax share threshold.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 20_000
+    real_estate_taxes: 3_000.01
+    rent: 1_000
+  output:
+    # $3,000.01 > $3,000, so $380 + $190 = $570.
+    pa_property_tax_or_rent_rebate: 570.0000
+
+- name: Mixed claim one cent below the supplement income limit.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 32_069.99
+    real_estate_taxes: 5_000
+    rent: 1_000
+  output:
+    # Income is below $32,070 and tax exceeds 15%, so $380 + $190.
+    pa_property_tax_or_rent_rebate: 570.0000
+
+- name: Mixed claim at the supplement income limit.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 32_070
+    real_estate_taxes: 5_000
+    rent: 1_000
+  output:
+    # $32,070 qualifies and $5,000 > $4,810.50, so $380 + $190.
+    pa_property_tax_or_rent_rebate: 570.0000
+
+- name: Mixed claim one cent above the supplement income limit.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 32_070.01
+    real_estate_taxes: 5_000
+    rent: 1_000
+  output:
+    # $32,070.01 exceeds $32,070, so $380 + $0.
+    pa_property_tax_or_rent_rebate: 380.0000
+
+- name: Mixed claim with only part of the supplement left under the tax cap.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 8_000
+    real_estate_taxes: 1_300
+    rent: 1_000
+  output:
+    # $1,000 + min($500, $1,300 - $1,000) = $1,300.
+    pa_property_tax_or_rent_rebate: 1_300.0000
+
+- name: Mixed claim with a base rebate already above the tax.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 4_000
+    real_estate_taxes: 700
+    rent: 9_600
+  output:
+    # $700 + $1,920 covers $1,000. No tax remains for a supplement.
+    pa_property_tax_or_rent_rebate: 1_000.0000
+
+- name: Mixed claim in Philadelphia is excluded by section 704(c).
+  period: 2025
+  input:
+    state_code: PA
+    county_str: PHILADELPHIA_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 20_000
+    real_estate_taxes: 3_600
+    rent: 1_000
+  output:
+    # $200 of rent credit bars the city supplement, so $380 + $0.
+    pa_property_tax_or_rent_rebate: 380.0000
+
+- name: Mixed claim in Pittsburgh with city residence entered.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: ALLEGHENY_COUNTY_PA
+    pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: true
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 20_000
+    real_estate_taxes: 3_600
+    rent: 1_000
+  output:
+    # Section 704(c) excludes the supplement, so $380 + $0.
+    pa_property_tax_or_rent_rebate: 380.0000
+
+- name: Mixed claim in Allegheny County without a city entry.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: ALLEGHENY_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 20_000
+    real_estate_taxes: 3_600
+    rent: 1_000
+  output:
+    # Outside Pittsburgh $3,600 > $3,000 gives $380 + $190.
+    # A Pittsburgh family needs the city entry to get the correct $380.
+    pa_property_tax_or_rent_rebate: 570.0000
+
+- name: Mixed claim comparison with a York owner paying no rent.
+  period: 2025
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 70
+    ssi: 0
+    pa_ssp: 0
+    taxable_private_pension_income: 20_000
+    real_estate_taxes: 3_600
+  output:
+    # $3,600 > $3,000 gives $380 + $190 with no rent.
+    pa_property_tax_or_rent_rebate: 570.0000
+
+- name: Mixed claims with York first keep each city's exclusion separate.
+  period: 2025
+  input:
+    people:
+      york: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600, rent: 1_000}
+      philly: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600, rent: 1_000}
+      pittsburgh: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600, rent: 1_000}
+    tax_units:
+      york: {members: [york]}
+      philly: {members: [philly]}
+      pittsburgh: {members: [pittsburgh]}
+    households:
+      york: {members: [york], state_code: PA, county_str: YORK_COUNTY_PA}
+      philly: {members: [philly], state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}
+      pittsburgh: {members: [pittsburgh], state_code: PA, county_str: ALLEGHENY_COUNTY_PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: true}
+  output:
+    # York gets $380 + $190 above 15%. Both cities get only $380 under section 704(c).
+    pa_property_tax_or_rent_rebate: [570.0000, 380.0000, 380.0000]
+
+- name: Mixed claims with York last keep each city's exclusion separate.
+  period: 2025
+  input:
+    people:
+      pittsburgh: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600, rent: 1_000}
+      philly: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600, rent: 1_000}
+      york: {age: 70, ssi: 0, pa_ssp: 0, taxable_private_pension_income: 20_000, real_estate_taxes: 3_600, rent: 1_000}
+    tax_units:
+      pittsburgh: {members: [pittsburgh]}
+      philly: {members: [philly]}
+      york: {members: [york]}
+    households:
+      pittsburgh: {members: [pittsburgh], state_code: PA, county_str: ALLEGHENY_COUNTY_PA, pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton: true}
+      philly: {members: [philly], state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}
+      york: {members: [york], state_code: PA, county_str: YORK_COUNTY_PA}
+  output:
+    # Both cities get $380 under section 704(c). York still gets $380 + $190.
+    pa_property_tax_or_rent_rebate: [380.0000, 380.0000, 570.0000]

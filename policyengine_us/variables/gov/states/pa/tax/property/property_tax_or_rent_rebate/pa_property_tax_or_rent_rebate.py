@@ -34,11 +34,10 @@ class pa_property_tax_or_rent_rebate(Variable):
         income_cents = np.rint(income.astype(np.float64) * 100)
         tax_cents = np.rint(property_tax.astype(np.float64) * 100)
         high_tax = tax_cents > income_cents * supplement.property_tax_share
-        # A mixed claim does not identify the portion of the year owned.
-        qualifies = (
-            (rent_rebate_base == 0)
-            & (income_cents <= supplement.income_limit * 100)
-            & (in_city | high_tax)
+        # Section 704(c) bars claimants with a rent rebate in the three cities.
+        # Elsewhere section 1304(a)(2)(ii) asks only for the tax share.
+        qualifies = (income_cents <= supplement.income_limit * 100) & where(
+            in_city, rent_rebate_base == 0, high_tax
         )
         extra = min_(base * supplement.rate, max_(property_tax - rebate, 0))
         return (rebate + where(qualifies, extra, 0)) * (1 + p.bonus_rate)
