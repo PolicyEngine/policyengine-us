@@ -5,6 +5,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level imp
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
     meets_209b_ssi_recipient_criteria,
+    receives_ssi_for_209b_medicaid,
 )
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_optional_senior_or_disabled_income_eligible import (
     meets_optional_income_limit,
@@ -84,7 +85,7 @@ def _ssi_coverage_without_spenddown(person, period, parameters):
     # Reported SSI is a monthly flag. Its December value does not establish
     # receipt in other months. Keep explicit annual category overrides.
     year = period.this_year
-    receives_ssi = person("receives_ssi", period) | (person("ssi", period) > 0)
+    receives_ssi = receives_ssi_for_209b_medicaid(person, period)
     recipient = receives_ssi & meets_209b_ssi_recipient_criteria(
         person, year, parameters
     )

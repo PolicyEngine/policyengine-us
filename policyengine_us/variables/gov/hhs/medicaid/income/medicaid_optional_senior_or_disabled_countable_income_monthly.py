@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.is_209b_ssi_recipient_for_medicaid import (
+    receives_ssi_for_209b_medicaid,
+)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_income_level import (
     _entered,
 )
@@ -202,8 +205,11 @@ class medicaid_optional_senior_or_disabled_countable_income_monthly(Variable):
         )
         # A reported SSI recipient can need an Illinois MANG(AABD) budget
         # for the buy-in test even without a separate SSI disability flag.
-        illinois_recipient = (state == "IL") & person("receives_ssi", period)
-        return where(is_aged_blind_disabled | illinois_recipient, countable, 0)
+        if np.any(state == "IL"):
+            is_aged_blind_disabled = is_aged_blind_disabled | (
+                (state == "IL") & receives_ssi_for_209b_medicaid(person, period)
+            )
+        return where(is_aged_blind_disabled, countable, 0)
 
 
 def _illinois_countable_income(person, period, parameters, couple_computation):

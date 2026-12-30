@@ -332,8 +332,8 @@
     il_hbwd_premium:
       2026-01: 0
 
-# The same report with 2,000 in wages yields an Illinois budget of
-# 2,000 - 50 - 25 - 124 - 86.93 = 1,714.07, requiring spenddown.
+# The same report with 1,650 in wages yields an Illinois budget of
+# 1,650 - 50 - 25 - 102.30 - 69.61 = 1,403.09, requiring spenddown.
 - name: Case 21, SSI requiring spenddown does not bar the January buy-in.
   period: 2026
   absolute_error_margin: 0.01
@@ -342,10 +342,27 @@
     age: 40
     is_disabled: true
     is_medicare_eligible: true
-    employment_income: 24_000
+    employment_income: 19_800
     receives_ssi: {2026-01: true, 2026-02: false}
   output:
     medicaid_optional_senior_or_disabled_countable_income_monthly:
-      2026-01: 1_714.07
+      2026-01: 1_403.09
+    il_hbwd_eligible:
+      2026-01: true
+
+# The reported SSI payment is 994 - (1,650 - 20 - 65) / 2 = 211.50.
+- name: Case 22, an SSI payment triggers the same income test as a receipt flag.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: IL
+    age: 40
+    is_disabled: true
+    is_medicare_eligible: true
+    employment_income: 19_800
+    ssi: {2026-01: 211.50}
+  output:
+    medicaid_optional_senior_or_disabled_countable_income_monthly:
+      2026-01: 1_403.09
     il_hbwd_eligible:
       2026-01: true

@@ -18,15 +18,16 @@ class is_209b_ssi_recipient_for_medicaid(Variable):
     )
 
     def formula(person, period, parameters):
-        receives_ssi = (person("ssi", period) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
-        )
-
         return (
-            receives_ssi
+            receives_ssi_for_209b_medicaid(person, period)
             & meets_209b_ssi_recipient_criteria(person, period, parameters)
             & person("is_209b_ssi_recipient_income_eligible_for_medicaid", period)
         )
+
+
+def receives_ssi_for_209b_medicaid(person, period):
+    """A payment or a reported receipt establishes SSI for this period."""
+    return (person("ssi", period) > 0) | (add(person, period, ["receives_ssi"]) > 0)
 
 
 def meets_209b_ssi_recipient_criteria(person, period, parameters):
