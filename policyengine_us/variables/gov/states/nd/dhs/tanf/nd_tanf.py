@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_court_ordered_support_paid import (
+    deductible_support,
+)
 from policyengine_us.variables.gov.states.nd.dhs.tanf.nd_tanf_work_child_care_expenses import (
     deductible_child_care,
     stepparent_pays_child_care,
@@ -48,7 +51,6 @@ def _support_paid(spm_unit, period, parameters):
     # Child or spousal support that a household member pays lowers the income
     # used for the grant, not for the income test (400-19-110-20, step 6).
     person = spm_unit.members
-    paid = add(person, period, ["child_support_expense", "alimony_expense"])
     is_caretaker = person("nd_tanf_is_caretaker", period)
     qualifies = person("is_person_demographic_tanf_eligible", period)
     excluded_family = person("nd_tanf_family_resources_ineligible", period)
@@ -63,19 +65,17 @@ def _support_paid(spm_unit, period, parameters):
         # isn't entered as a secondary school student.
         | (~is_caretaker & ~qualifies)
     )
-    # Each payment needs a court order, and the model has no entry for one. A family
-    # that pays both kinds keeps its grant as it was.
+    # For mixed payments, deduct only amounts explicitly reported as ordered.
     child_support = person("child_support_expense", period.this_year)
     alimony = person("alimony_expense", period.this_year)
     pays_both = spm_unit.any(~excluded_family & (child_support > 0)) & spm_unit.any(
         ~excluded_family & (alimony > 0)
     )
-    deductible = (
-        _household_is_known(spm_unit, period, parameters)
-        & (spm_unit("nd_tanf_unsettled_child_support", period) <= 0)
-        & ~pays_both
+    paid = deductible_support(person, period, spm_unit.project(pays_both))
+    deductible = _household_is_known(spm_unit, period, parameters) & (
+        spm_unit("nd_tanf_unsettled_child_support", period) <= 0
     )
-    return spm_unit.sum(where(left_out, 0, max_(paid, 0))) * deductible
+    return spm_unit.sum(where(left_out, 0, paid)) * deductible
 
 
 def _payment(spm_unit, period, parameters, child_care=0):
