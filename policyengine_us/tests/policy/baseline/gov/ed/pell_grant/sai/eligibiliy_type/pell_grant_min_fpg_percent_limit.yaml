@@ -634,8 +634,8 @@
         members: [separate_student, separate_student_child]
         filing_status: SEPARATE
   output:
-    # 20 USC 1070a(a)(2)(D): a surviving spouse counts. This separate filer doesn't:
-    # nothing says that the spouses lived apart (26 USC 7703(b)).
+    # Under 20 USC 1070a(a)(2)(D), a surviving spouse counts. A separate filer
+    # must meet 26 USC 7703(b). Nothing here says the spouses lived apart.
     pell_grant_max_fpg_percent_limit: [2.25, 2.25, 1.75, 1.75]
     pell_grant_min_fpg_percent_limit: [4, 3.25, 3.5, 2.75]
 
