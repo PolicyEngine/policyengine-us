@@ -1,3 +1,0 @@
-Montana’s rebate for the 2021 return, paid in 2023, now recognizes marriage reported on the SPM unit as well as the family. Under MCA 15-30-2191(1)(b) and (2) and HB 192 §2, the rebate is limited by 2021 Form 2 line 20. The $90,000 couple gets another $1,250, leaving $2,088.22 in tax. A named singleton or empty group on another return no longer gives the $84,000 parent a second rebate, so tax rises from $0 to $1,090.20.
-
-Spouses living apart in separate marital units still need an explicit marriage or joint filing entry to distinguish them from a filer with a dependent. A grown dependent with wages needs correct `tax_unit_role_input` values. This change does not reassign income.
