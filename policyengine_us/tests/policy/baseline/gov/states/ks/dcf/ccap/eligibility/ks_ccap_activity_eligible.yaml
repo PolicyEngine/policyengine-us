@@ -486,7 +486,11 @@
         is_tax_unit_dependent: {2026: true}
         person_id: {2026: 2}
       baby: {<<: *baby, person_id: {2026: 3}, parent_1_id: {2026: 1}}
-  output: *full_benefit
+  output:
+    # KEESM 4410 excludes the head's mother. The head works 40 hours.
+    # $2,000 for two exceeds $1,984. $750 - round(3% x $1,984.01) = $690.
+    ks_ccap_activity_eligible: true
+    ks_ccap: 690
 
 - name: Case 23, the retired dependent reports only a child count.
   period: 2026-05
@@ -823,8 +827,9 @@
       baby: *sibling
   output:
     ks_ccap_activity_eligible: true
-    # $29,200 / 12 is above 100% of the guideline for three: $750 - $68.
-    ks_ccap: 682
+    # Only the mother must work. Without the son's $5,200, $2,000 for two
+    # exceeds $1,984. $750 - round(3% x $1,984.01) = $690.
+    ks_ccap: 690
 
 - name: Case 50, another filer without work fails the hours test.
   period: 2026-05
@@ -1159,9 +1164,10 @@
       first: {<<: *finney, members: [head, baby]}
       second: {<<: *finney, members: [grand, parent, infant]}
   output:
-    # $39,000 / 12 = $3,250. Four months at $657 and eight at $654.
-    ks_ccap_countable_income: {2026-05: [866.666687, 3_250]}
-    ks_ccap: [9_000, 7_860]
+    # KEESM 4410 excludes the grandparent. $10,400 / 12 and $15,000 / 12
+    # are both below the guideline for two, so both receive 12 x $750.
+    ks_ccap_countable_income: {2026-05: [866.666687, 1_250]}
+    ks_ccap: [9_000, 9_000]
 
 - name: Case 70, defaults reproduce Case 58 beside the worker.
   period: 2026
@@ -1377,7 +1383,9 @@
       head: *outside
       relative: {<<: *only_parent, age: {2026: 19}, is_in_k12_school: {2026: true}, weekly_hours_worked_before_lsr: {2026: 19}}
       baby: *baby
-  output: {ks_ccap: 7_860}
+  # KEESM 4410 excludes the grandparent. The pupil is exempt from hours
+  # and $15,000 / 12 is below the guideline for two, leaving 12 x $750.
+  output: {ks_ccap: 9_000}
 
 - name: Case 92, a job split exceeding total hours cannot reduce the hours test.
   period: 2026-05
