@@ -1,1 +1,2 @@
 Colorado now checks each child's caretakers for qualifying activity at application and redetermination and keeps authorized care between reviews. For a 2023 applicant with one inactive parent, $2,200 in annual care charges and an $800 annual fee, the yearly subsidy falls from $1,400 to $0.
+If a child's parent IDs are missing or name only one parent, `own_children_in_household` can show who a parent is. From 2020 a partner's self-employment earnings count as income: with $30,000 of them and $7,200 of care in 2026, the yearly subsidy falls from $7,200 to $5,682.

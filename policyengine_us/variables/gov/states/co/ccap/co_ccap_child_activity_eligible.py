@@ -3,8 +3,10 @@ from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant impo
     co_ccap_parameter_instant,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
+    linked_child_count,
 )
 
 
@@ -29,7 +31,9 @@ class co_ccap_child_activity_eligible(Variable):
         "months were worked. Care also continues between a seasonal worker's "
         "seasons and through at least 13 weeks of job search (8 CCR 1403-1 "
         "3.111(G)(3)(a), 3.112(C)(1)). The county verifies earnings against "
-        "hours. Without reported hours, the model takes earnings as work."
+        "hours. Without reported hours, the model takes earnings as work. "
+        "If a child's parent IDs are missing or name only one parent, "
+        "own_children_in_household can show who a parent is."
     )
     definition_period = MONTH
     defined_for = StateCode.CO
@@ -184,6 +188,26 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     sole_parent = (first >= 0) ^ (second >= 0)
     marital_unit = person.marital_unit.members_entity_id
     inferred = person.marital_unit("is_couple_inferred_from_ages", year)
+    # An own-child count shows a parent if it covers everyone in the home who
+    # could be that person's child. It can only add a caretaker's activity. It
+    # never asks anyone for one who isn't asked without it.
+    rest = person("own_children_in_household", year) - linked_child_count(person, year)
+    possible = np.zeros(person.count, dtype=int)
+    for member in group_member_indices(person.household):
+        possible += (
+            (member >= 0)
+            & (age >= age[member] + PARENT_AGE_GAP)
+            & (first[member] != row)
+            & (second[member] != row)
+        )
+    counted = (rest > 0) & (rest >= possible)
+    # Others on the child's return then don't matter, unless they report a
+    # child of their own or an entry makes them the counted parent's spouse.
+    asked = (rest > 0) | (person.marital_unit.any(counted) & ~inferred)
+    open_slot = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    tax_unit = person.tax_unit.members_entity_id
+    counted_active = np.zeros_like(has_filer)
+    held = np.zeros_like(has_filer)
     for member in group_member_indices(person.household):
         spouse = (
             sole_parent
@@ -195,4 +219,10 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
         )
         linked_active |= spouse & active[member]
         linked_blocking |= spouse & blocking[member]
+        reports = open_slot & (member >= 0) & counted[member]
+        reports &= active[member] & (age[member] >= age + PARENT_AGE_GAP)
+        linked_active |= reports
+        counted_active |= reports & (tax_unit[member] == tax_unit)
+        held |= (member >= 0) & asked[member] & blocking[member]
+    unlinked |= counted_active & ~held
     return where(linked, linked_active & ~linked_blocking, unlinked)

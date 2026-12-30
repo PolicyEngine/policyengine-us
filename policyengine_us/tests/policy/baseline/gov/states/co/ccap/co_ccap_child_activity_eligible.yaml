@@ -1577,7 +1577,7 @@
     spm_units: *activity_denver_expenses
     tax_units: *activity_single
     households: *activity_denver
-  # $100,000 / 12 = $8,333.33. Denver's limit is 235% x $1,762.50 = $4,141.88.
+  # $100,000 / 12 = $8,333.33. Denver's limit is 225% x $1,762.50 = $3,965.63.
   output: {co_ccap_countable_income: 8_333.33, co_ccap_eligible: false, co_ccap_subsidy: 0}
 
 - name: An enrolled sole teen caretaker turns 13 in the review month
@@ -1710,3 +1710,291 @@
       b: {members: [worker, child_b], state_code: CO, county: DENVER_COUNTY_CO}
   # Neither adult in A qualifies. B receives $7,200 / 12 less a zero fee.
   output: {co_ccap_subsidy: [0, 600]}
+
+# 8 CCR 1403-1 3.103(C), 3.111(D)-(E). A shared return alone does
+# not make another adult a caretaker. No income means no parent fee.
+- name: Own count 1, a student and an unrelated adult share a return
+  period: 2026-01
+  input: &count_home
+    people: &count_people
+      parent: &count_student {age: 35, is_full_time_college_student: true, own_children_in_household: 1}
+      other: {age: 30}
+      child: *activity_child
+    spm_units: {family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 9_600}}
+    tax_units: *activity_three
+    marital_units: &count_singles {a: {members: [parent]}, b: {members: [other]}, c: {members: [child]}}
+    households: *activity_three_denver
+  # Only the child is at least 12 years younger. $9,600 / 12 - $0.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 2, a couple inferred from ages
+  period: 2026-01
+  input:
+    people: *count_people
+    spm_units: {family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 9_600}}
+    tax_units: *activity_three
+    households: *activity_three_denver
+  # Ages alone do not establish marriage. $9,600 / 12 - $0.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 3, no parent information
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: &count_missing
+      <<: *count_people
+      parent: {age: 35, is_full_time_college_student: true}
+  # The inactive filer still blocks all $800.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 4, an inactive spouse
+  period: 2026-01
+  input:
+    <<: *count_home
+    marital_units: *activity_stepfather_marriage
+  # Both spouses must qualify. None of $800 is covered.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 5, both adults report the child
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 30, own_children_in_household: 1}}
+  # The second parent has no activity, blocking all $800.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 6, the other adult is eleven years younger
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 24}}
+  # 35 - 24 = 11 leaves only the child. $9,600 / 12 - $0.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 7, the other adult is twelve years younger
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 23}}
+  # 35 - 23 = 12 leaves two possibilities. The inactive filer blocks $800.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 8, a grandmother shares the return
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 60}}
+  # Only the student reports a child. $9,600 / 12 - $0.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 9a, a grandmother also reports one child
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_people, other: {age: 60, own_children_in_household: 1}}
+  # The grandmother's unmatched count keeps the inactive filer test. $0.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 9b, the student names the grandmother
+  period: 2026-01
+  input:
+    <<: *count_home
+    people:
+      parent: {<<: *count_student, person_id: 1, parent_1_id: 2}
+      other: {age: 60, person_id: 2, own_children_in_household: 1}
+      child: {<<: *activity_child, person_id: 3}
+  # 1 - 1 linked child leaves the grandmother no unmatched count. $9,600 / 12.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count 10a, a child names only the incapacitated parent
+  period: 2026-01
+  input: &count_link
+    people: &count_link_people
+      parent: {age: 30, person_id: 1, co_ccap_incapacitated: true}
+      other: {<<: *count_student, age: 32, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: {family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    tax_units: *activity_three
+    marital_units: *count_singles
+    households: *activity_three_denver
+  # One studies and one is incapacitated, 3.111(D)(1)(c). $7,200 / 12.
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 10b, the student files separately
+  period: 2026-01
+  input:
+    <<: *count_link
+    tax_units: &count_apart {a: {members: [parent, child]}, b: {members: [other]}}
+  # The student's count still supplies the second activity. $7,200 / 12.
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 11, the second parent works
+  period: 2026-01
+  input:
+    <<: *count_link
+    people:
+      <<: *count_link_people
+      other: {age: 32, person_id: 2, own_children_in_household: 1, employment_income: 18_000}
+  # $7,200 / 12 - ($18,000 / 12 x 1%) = $600 - $15.
+  output: {co_ccap_subsidy: 585.0000}
+
+- name: Own count 12, neither parent has an activity
+  period: 2026-01
+  input:
+    <<: *count_link
+    people:
+      <<: *count_link_people
+      other: &count_idle {age: 32, person_id: 2, own_children_in_household: 1}
+  # Incapacity alone cannot qualify the family for any of $600.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 13, the named parent can care and has no activity
+  period: 2026-01
+  input:
+    <<: *count_link
+    people: {<<: *count_link_people, parent: {age: 30, person_id: 1}}
+  # The named parent blocks all $600 under 3.111(D).
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 14, an inactive adult cannot cancel a named student's activity
+  period: 2026-01
+  input:
+    <<: *count_link
+    people: &count_active_first
+      <<: *count_link_people
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: *count_idle
+  # A count can only add activity. $7,200 / 12 remains, though a
+  # known inactive second parent would disqualify the family under 3.111(D).
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 15, an inactive adult filing alone cannot cancel a filer's activity
+  period: 2026-01
+  input:
+    <<: *count_link
+    people: {<<: *count_active_first, child: *activity_child}
+    tax_units: *count_apart
+  # The student's return still qualifies for $7,200 / 12. Naming both
+  # parents would establish the second caretaker and reduce this to $0.
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 16a, two teen parents in secondary school
+  period: 2026-01
+  input: &count_teens
+    <<: *count_link
+    people: &count_teen_people
+      parent: &count_school {age: 17, is_in_secondary_school: true, own_children_in_household: 1}
+      other: {<<: *count_school, age: 16}
+      child: {<<: *activity_child, age: 1, pre_subsidy_childcare_expenses: 7_200}
+    spm_units: *activity_three
+  # Both study, so the infant's full $7,200 / 12 is covered.
+  output: {co_ccap_subsidy: 600.0000}
+
+- name: Own count 16b, only one teen parent in school
+  period: 2026-01
+  input:
+    <<: *count_teens
+    people: {<<: *count_teen_people, other: {age: 16, own_children_in_household: 1}}
+  # Both report the infant. One inactive parent blocks all $600.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count 17a, the count covers both children
+  period: 2026-01
+  input: &count_four
+    people: &count_four_people
+      <<: *count_people
+      parent: {<<: *count_student, own_children_in_household: 2}
+      sibling: {<<: *activity_child, age: 5}
+    spm_units: &count_four_unit {family: {members: [parent, other, child, sibling]}}
+    tax_units: *count_four_unit
+    marital_units: {<<: *count_singles, d: {members: [sibling]}}
+    households: {home: {members: [parent, other, child, sibling], state_code: CO, county: DENVER_COUNTY_CO}}
+  # Two reported and two possible, so both qualify.
+  output: {co_ccap_eligible_children: 2}
+
+- name: Own count 17b, one reported child out of two
+  period: 2026-01
+  input:
+    <<: *count_four
+    people: {<<: *count_four_people, parent: *count_student}
+  # 1 < 2 cannot identify either child. The inactive filer still blocks both.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Own count 18, a teen exactly twelve years older
+  period: 2026-01
+  input: &count_young
+    <<: *count_teens
+    people: &count_young_people
+      parent: {<<: *count_school, age: 15}
+      other: {age: 14, is_in_secondary_school: true}
+      child: *activity_child
+  # 15 - 3 = 12 identifies one child.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Own count 19, a teen eleven years older
+  period: 2026-01
+  input:
+    <<: *count_young
+    people: {<<: *count_young_people, child: {<<: *activity_child, age: 4}}
+  # 15 - 4 = 11 cannot establish parentage. Two teens leave no sole caretaker.
+  output: {co_ccap_eligible_children: 0}
+
+- name: Own count boundary, a teen thirteen years older
+  period: 2026-01
+  input:
+    <<: *count_young
+    people: {<<: *count_young_people, child: {<<: *activity_child, age: 2}}
+  # 15 - 2 = 13 identifies one child.
+  output: {co_ccap_eligible_children: 1}
+
+- name: Own count defaults, only the student reports a child
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: &count_zeros
+      parent: *count_student
+      other: {age: 30, own_children_in_household: 0}
+      child: {<<: *activity_child, own_children_in_household: 0}
+  # Explicit zeros leave $9,600 / 12 covered.
+  output: {co_ccap_subsidy: 800.0000}
+
+- name: Own count defaults, all three report zero
+  period: 2026-01
+  input:
+    <<: *count_home
+    people: {<<: *count_zeros, parent: {age: 35, is_full_time_college_student: true, own_children_in_household: 0}}
+  # No count identifies the student. The inactive filer blocks all $800.
+  output: {co_ccap_subsidy: 0.0000}
+
+- name: Own count isolation, the first family reports a child
+  period: 2026-01
+  input: &count_neighbors
+    people:
+      <<: *count_people
+      student: {age: 35, is_full_time_college_student: true}
+      adult: {age: 30}
+      kid: *activity_child
+    spm_units:
+      a: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+      b: {members: [student, adult, kid], spm_unit_pre_subsidy_childcare_expenses: 9_600}
+    tax_units:
+      a: {members: [parent, other, child]}
+      b: {members: [student, adult, kid]}
+    marital_units: {<<: *count_singles, d: {members: [student]}, e: {members: [adult]}, f: {members: [kid]}}
+    households:
+      a: {members: [parent, other, child], state_code: CO, county: DENVER_COUNTY_CO}
+      b: {members: [student, adult, kid], state_code: CO, county: DENVER_COUNTY_CO}
+  # Only the first student reports a child and receives $9,600 / 12.
+  output: {co_ccap_subsidy: [800.0000, 0.0000]}
+
+- name: Own count isolation, the second family reports a child
+  period: 2026-01
+  input:
+    <<: *count_neighbors
+    people:
+      <<: *count_missing
+      student: *count_student
+      adult: {age: 30}
+      kid: *activity_child
+  # Reversing the families reverses which one receives $9,600 / 12.
+  output: {co_ccap_subsidy: [0.0000, 800.0000]}
