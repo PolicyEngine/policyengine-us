@@ -28,11 +28,13 @@ class ct_c4k(Variable):
     documentation = (
         "Each eligible child's payment stops at the charge entered for that child "
         "in pre_subsidy_childcare_expenses, and one child's charge never pays for "
-        "another child. A disabled dependent parent who can care for themselves "
+        "another child. A dependent of 18 or older with hours of care who isn't "
+        "a parent keeps the charge entered for them too, including zero. "
+        "A disabled dependent parent who can care for themselves "
         "and is outside care with no requested hours can report the children's "
         "bill unless a child in care has a charge entered, including zero. What "
         "spm_unit_pre_subsidy_childcare_expenses holds beyond "
-        "the children's charges goes to the children in care whose charge is left "
+        "these charges goes to the children in care whose charge is left "
         "out. If none is left out, it goes to the children in care with a charge "
         "of 0, because that 0 may stand for an unknown charge. If every child in "
         "care has a charge above 0, it pays for nobody. The model can't tell "
@@ -88,10 +90,17 @@ class ct_c4k(Variable):
             & ~(in_care | has_hours)
             & ~spm_unit.project(spm_unit.any(in_care & entered))
         )
+        # A dependent of any age can have hours of care. Without a sign that
+        # they are a parent, a charge entered for them is for that care.
+        additional = dependent & has_hours
         itemized = (
             entered
             & ~payer
-            & (in_care | (dependent & needs_care) | ((is_child | needs_care) & ~pays))
+            & (
+                in_care
+                | (dependent & needs_care)
+                | ((is_child | needs_care | additional) & ~pays)
+            )
         )
         own_charge = where(itemized, charge, 0)
 
@@ -122,7 +131,6 @@ class ct_c4k(Variable):
         # A dependent of any age can have billed hours. Count those hours
         # only in the confirmed split, leaving the default estimate intact.
         uniform = spm_unit("ct_c4k_uniform_hourly_charges", period.this_year)
-        additional = dependent & has_hours
         recipients = other | (additional & ~itemized)
         mixed = spm_unit.any(recipients & eligible_child) & spm_unit.any(
             recipients & ~eligible_child

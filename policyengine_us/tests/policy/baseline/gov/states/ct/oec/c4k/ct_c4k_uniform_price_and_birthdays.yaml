@@ -394,3 +394,160 @@
     ct_c4k:
       2026-01: [500.0000, 765.4000, 350.0000, 200.0000, 1765.4000, 1797.4000]
       2026-12: [500.0000, 0.0000, 350.0000, 200.0000, 1765.4000, 1307.2000]
+
+- name: Free care entered for a dependent of 18 leaves the bill to the preschooler
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &own_charge
+    people: &own_people
+      adult: *adult
+      four: *four
+      older: &eighteen {<<: *four, age: 18, pre_subsidy_childcare_expenses: 0}
+    tax_units: {unit: &own_members {members: [adult, four, older]}}
+    spm_units:
+      unit: &own_bill {<<: *bill, members: [adult, four, older], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      unit: &own_ct {<<: *ct, members: [adult, four, older]}
+  # 7,200 / 12 = 600 is below 253 x 4.3. Free care takes no share of the bill.
+  output: {ct_c4k: 7200.0000}
+
+- name: A dependent of 18 keeps a separate charge at a confirmed price
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &paid_home
+    <<: *own_charge
+    people: &paid_people
+      <<: *own_people
+      older: &paid_older {<<: *eighteen, pre_subsidy_childcare_expenses: 1_200}
+    spm_units:
+      unit: {<<: *own_bill, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+  # 12 x min((8,400 - 1,200) / 12, 253 x 4.3) = 7,200.
+  output: {ct_c4k: 7200.0000}
+
+- name: The older dependent accounts for most of the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *own_charge
+    people:
+      <<: *own_people
+      older: {<<: *eighteen, pre_subsidy_childcare_expenses: 10_800}
+    spm_units:
+      unit: {<<: *own_bill, spm_unit_pre_subsidy_childcare_expenses: 14_400}
+  # 14,400 - 10,800 = 3,600, below the preschool cap.
+  output: {ct_c4k: 3600.0000}
+
+- name: The preschool rate caps the rest of the bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    spm_units:
+      unit: {<<: *own_bill, spm_unit_pre_subsidy_childcare_expenses: 16_800}
+  # (16,800 - 1,200) / 12 = 1,300. 12 x min(1,300, 253 x 4.3) = 13,054.80.
+  output: {ct_c4k: 13054.8000}
+
+- name: A separate charge also comes off a bill without a confirmed price
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    spm_units:
+      unit: {<<: *own_members, spm_unit_pre_subsidy_childcare_expenses: 8_400}
+  # 8,400 - 1,200 = 7,200, below the preschool cap.
+  output: {ct_c4k: 7200.0000}
+
+- name: Even a hundredth of an hour identifies the dependent's own care
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    people:
+      <<: *paid_people
+      older: {<<: *paid_older, childcare_hours_per_week: 0.01}
+  # 8,400 - 1,200 = 7,200 regardless of the positive hours.
+  output: {ct_c4k: 7200.0000}
+
+- name: A dependent of 18 without care hours may pay the family bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    people:
+      <<: *paid_people
+      older: {<<: *paid_older, childcare_hours_per_week: 0}
+  # 8,400 / 12 = 700, below 253 x 4.3.
+  output: {ct_c4k: 8400.0000}
+
+- name: A dependent of 17 keeps the same separate charge
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *paid_home
+    people:
+      <<: *paid_people
+      older: {<<: *paid_older, age: 17}
+  # 8,400 - 1,200 = 7,200 for the preschooler.
+  output: {ct_c4k: 7200.0000}
+
+- name: A dependent of 18 with no charge entered shares the hourly bill
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *own_charge
+    people:
+      <<: *own_people
+      older: &unpriced {<<: *four, age: 18}
+  # 7,200 x 40 / (40 + 40) = 3,600.
+  output: {ct_c4k: 3600.0000}
+
+- name: A healthy dependent mother with care hours may pay for her baby
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *baby_home
+    people:
+      <<: *baby_people
+      mother: {<<: *mother, is_disabled: false, childcare_hours_per_week: 10}
+  # 4,200 / 12 = 350, below the baby's 315 x 4.3.
+  output: {ct_c4k: 4200.0000}
+
+- name: Free care in one family leaves another family's hourly split intact
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      adult: *adult
+      four: *four
+      older: *eighteen
+      second: *adult
+      young: *four
+      grown: *unpriced
+    tax_units:
+      free: *own_members
+      shared: &shared_members {members: [second, young, grown]}
+    spm_units:
+      free: *own_bill
+      shared: &shared_bill {<<: *own_bill, members: [second, young, grown]}
+    households:
+      free: *own_ct
+      shared: &shared_ct {<<: *ct, members: [second, young, grown]}
+  # 7,200 x 40 / 40 for the first family and 7,200 x 40 / 80 for the second.
+  output: {ct_c4k: [7200.0000, 3600.0000]}
+
+- name: Reversing the families keeps omitted and zero charges separate
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      second: *adult
+      young: *four
+      grown: *unpriced
+      adult: *adult
+      four: *four
+      older: *eighteen
+    tax_units: {shared: *shared_members, free: *own_members}
+    spm_units: {shared: *shared_bill, free: *own_bill}
+    households: {shared: *shared_ct, free: *own_ct}
+  # 7,200 x 40 / 80 for the first family and 7,200 x 40 / 40 for the second.
+  output: {ct_c4k: [3600.0000, 7200.0000]}
