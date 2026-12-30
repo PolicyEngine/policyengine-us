@@ -1,0 +1,3 @@
+Louisiana FITAP now excludes support recorded on an included adult who marks all of it as belonging to an excluded SSI recipient in the same family. In 2026, a parent with two children, one on SSI, who marks $2,928 for that child receives $4,512 instead of $1,584. For split payments, record each share on its recipient.
+
+The calculation is unchanged when nobody answers true. As before, one adult's answer can resolve uncertainty for the year and make another adult's unmarked support count. For example, when a 20-year-old on SSI identifies $1,200 as their own, their parent’s unmarked $1,500 counts for the included four-year-old, reducing the family's annual grant from $2,928 to $1,428.
