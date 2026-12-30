@@ -2062,3 +2062,43 @@
     oh_medicaid_worker_earnings_exclusion: {2026-04: 0, 2026-05: 2500, 2026-12: 2500}
     medicaid_worker_buy_in_countable_income: {2026-05: 3325, 2026-12: 3325}
     medicaid_worker_buy_in_eligible: {2026-04: false, 2026-05: true, 2026-12: true}
+
+- name: Pennsylvania MAWD stops counting a spouse's income and resources after the move month.
+  period: 2026
+  input:
+    people:
+      income_worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-02: 4_085, 2026-03: 4_085}
+      pension_spouse:
+        age: 54
+        medicaid_worker_buy_in_unearned_income: {2026-02: 3_000, 2026-03: 3_000}
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE}
+      asset_worker:
+        age: 45
+        meets_ssi_disability_criteria: true
+        medicaid_worker_buy_in_earnings: {2026-02: 4_085, 2026-03: 4_085}
+        medicaid_worker_buy_in_resources: {2026-02: 1_000, 2026-03: 1_000}
+      asset_spouse:
+        age: 54
+        medicaid_worker_buy_in_resources: {2026-02: 10_000, 2026-03: 10_000}
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE}
+    marital_units:
+      m1: {members: [income_worker, pension_spouse]}
+      m2: {members: [asset_worker, asset_spouse]}
+    tax_units:
+      t1: {members: [income_worker, pension_spouse], filing_status: JOINT}
+      t2: {members: [asset_worker, asset_spouse], filing_status: JOINT}
+    households:
+      h1: {members: [income_worker, pension_spouse], state_code: PA}
+      h2: {members: [asset_worker, asset_spouse], state_code: PA}
+  output:
+    people:
+      income_worker:
+        # With the pension, ($4,085 - $65) / 2 + $2,980. Alone, ($4,085 - $85) / 2.
+        medicaid_worker_buy_in_countable_income: {2026-02: 4_990, 2026-03: 2_000}
+        medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
+      asset_worker:
+        # Combined $11,000 exceeds $10,000. The worker alone has $1,000.
+        medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
