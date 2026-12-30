@@ -1,0 +1,55 @@
+from policyengine_us.model_api import *
+from policyengine_us.variables.gov.fcc._first_qualifying_month import (
+    MEALS,
+    NO_MONTH,
+    entered,
+    first_month,
+    first_month_of_lifeline_programs,
+    first_month_of_meals,
+)
+
+
+class ebb_first_month(Variable):
+    value_type = int
+    entity = SPMUnit
+    definition_period = YEAR
+    default_value = 1
+    label = "First qualifying month for the Emergency Broadband Benefit"
+    documentation = (
+        "January is 1. Income, a yearly benefit, independent school meal "
+        "approval or entered eligibility qualifies the household from January. "
+        "Enter 1 if enrolled before the reported benefit began to include "
+        "all funded months."
+    )
+    reference = "https://www.law.cornell.edu/cfr/text/47/54.1606"
+
+    def formula(spm_unit, period, parameters):
+        p = parameters(period).gov.fcc.ebb
+        amounts = [
+            parameters(month.stop).gov.fcc.ebb.amount
+            for month in period.get_subperiods(MONTH)
+        ]
+        funded = [amount.standard > 0 or amount.tribal > 0 for amount in amounts]
+        if (
+            period.start.month != 1
+            or not any(funded)
+            or p.prior_enrollment_required
+            or has_input_for_period(spm_unit.simulation, "is_ebb_eligible", period)
+        ):
+            return np.ones(spm_unit.count, dtype=int)
+        programs = p.categorical_eligibility
+        listed = [
+            name for name in programs if name not in ("is_lifeline_eligible", MEALS)
+        ]
+        first = first_month(spm_unit, period, listed)
+        if "is_lifeline_eligible" in programs:
+            lifeline = first_month_of_lifeline_programs(spm_unit, period, parameters)
+            first = min_(first, lifeline)
+        if MEALS in programs:
+            first = min_(first, first_month_of_meals(spm_unit, period, parameters))
+        all_year = (
+            spm_unit("is_lifeline_income_eligible", period)
+            | spm_unit("enrolled_in_ebb", period)
+            | entered(spm_unit, "is_lifeline_eligible", period)
+        )
+        return where(all_year | (first == NO_MONTH), 1, first)
