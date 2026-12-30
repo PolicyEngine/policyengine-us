@@ -70,6 +70,13 @@ class az_families_tax_rebate(Variable):
             & ~tax_unit.project(filer_is_dependent)
             & ~exempt
         )
+        # Sec. 3(A) asks for a dependent tax credit claimed on the return.
+        # A.R.S. 43-1073.01(C) takes 5 percent off for each $1,000 of income, or
+        # part of it, above $200,000 ($400,000 on a joint return), so nothing is
+        # left above $219,000 ($419,000). The credit starts with 2019.
+        if period.start.year >= 2019:
+            credit = tax_unit("az_dependent_tax_credit_potential", period)
+            dependent = dependent & tax_unit.project(credit > 0)
         age = person("age", period)
 
         # Get counts by age group for max dependent limit prioritization
