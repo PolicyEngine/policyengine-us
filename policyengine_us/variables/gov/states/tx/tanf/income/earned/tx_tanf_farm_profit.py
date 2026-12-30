@@ -33,8 +33,6 @@ class tx_tanf_farm_profit(Variable):
             | (person("is_tax_unit_head_or_spouse", period) & unlinked_child)
         )
         counted = parent | (~excluded & person.marital_unit.any(parent))
-        on_ssi = (add(person, period, ["ssi"]) > 0) | (
-            add(person, period, ["receives_ssi"]) > 0
-        )
+        on_ssi = any_month(person, period, ["ssi", "receives_ssi"])
         profit = max_(person("farm_operations_income", period), 0)
         return where(counted & ~on_ssi, profit, 0)
