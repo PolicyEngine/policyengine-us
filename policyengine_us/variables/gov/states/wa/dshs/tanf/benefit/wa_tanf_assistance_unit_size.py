@@ -8,6 +8,9 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_ea
     _is_unit_caretaker,
     _may_have_own_child_in_unit,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     has_parent_ids,
     is_parent_of_child_in_spm_unit,
@@ -22,8 +25,12 @@ def get_wa_on_ssi(person, period):
     takes_up_ssi_if_eligible is entered.
     """
     simulation = person.simulation
-    entered = has_input_for_period(simulation, "ssi", period) or has_input_for_period(
-        simulation, "takes_up_ssi_if_eligible", period.this_year
+    entered = (
+        has_input_for_period(simulation, "ssi", period)
+        and entered_by_person(person, "ssi", period)
+    ) | (
+        has_input_for_period(simulation, "takes_up_ssi_if_eligible", period.this_year)
+        and entered_by_person(person, "takes_up_ssi_if_eligible", period)
     )
     amount = person("ssi", period) > 0
     return person("receives_ssi", period) | (amount & entered)
