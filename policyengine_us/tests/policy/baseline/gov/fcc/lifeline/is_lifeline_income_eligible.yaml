@@ -223,8 +223,8 @@
       t0: {members: [p0, d0]}
       t1: {members: [p1, d1]}
     spm_units:
-      s0: {members: [p0, d0], broadband_cost: 600, snap: 0}
-      s1: {members: [p1, d1], broadband_cost: 600, snap: 0}
+      s0: {members: [p0, d0], phone_cost: 600, snap: 0}
+      s1: {members: [p1, d1], phone_cost: 600, snap: 0}
     households:
       h0: {members: [p0, d0], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1, d1], state_code: WY, is_on_tribal_land: false}
@@ -244,8 +244,8 @@
       t0: {members: [p0, d0]}
       t1: {members: [p1, d1]}
     spm_units:
-      s0: {members: [p0, d0], broadband_cost: 600, snap: 0}
-      s1: {members: [p1, d1], broadband_cost: 600, snap: 0}
+      s0: {members: [p0, d0], phone_cost: 600, snap: 0}
+      s1: {members: [p1, d1], phone_cost: 600, snap: 0}
     households:
       h0: {members: [p0, d0], state_code: WY, is_on_tribal_land: false}
       h1: {members: [p1, d1], state_code: CA, is_on_tribal_land: false}
@@ -283,13 +283,13 @@
       t5: {members: [p5, d5]}
       t6: {members: [p6, d6]}
     spm_units:
-      s0: {members: [p0, d0], broadband_cost: 600, snap: 0}
-      s1: {members: [p1, d1], broadband_cost: 600, snap: 0}
-      s2: {members: [p2, d2], broadband_cost: 600, snap: 0}
-      s3: {members: [p3, d3], broadband_cost: 600, snap: 0}
-      s4: {members: [p4, d4], broadband_cost: 600, snap: 0}
-      s5: {members: [p5, d5], broadband_cost: 600, snap: 0}
-      s6: {members: [p6, d6], broadband_cost: 600, snap: 1200}
+      s0: {members: [p0, d0], phone_cost: 600, snap: 0}
+      s1: {members: [p1, d1], phone_cost: 600, snap: 0}
+      s2: {members: [p2, d2], phone_cost: 600, snap: 0}
+      s3: {members: [p3, d3], phone_cost: 600, snap: 0}
+      s4: {members: [p4, d4], phone_cost: 600, snap: 0}
+      s5: {members: [p5, d5], phone_cost: 600, snap: 0}
+      s6: {members: [p6, d6], phone_cost: 600, snap: 1200}
     households:
       h0: {members: [p0, d0], state_code: CA, is_on_tribal_land: false}
       h1: {members: [p1, d1], state_code: CA, is_on_tribal_land: false}
@@ -312,8 +312,8 @@
       t1: {members: [a]}
       t2: {members: [b]}
     spm_units:
-      s1: {members: [a], fcc_fpg_ratio: 1.4, snap: 0, broadband_cost: 600}
-      s2: {members: [b], snap: 0, broadband_cost: 600}
+      s1: {members: [a], fcc_fpg_ratio: 1.4, snap: 0, phone_cost: 600}
+      s2: {members: [b], snap: 0, phone_cost: 600}
     households:
       h1: {members: [a], state_code: CA}
       h2: {members: [b], state_code: CA}
@@ -343,7 +343,7 @@
     head_start: false
     fdpir: 0
     tanf: 0
-    broadband_cost: 600
+    phone_cost: 600
   output:
     lifeline: 133
 
@@ -353,7 +353,7 @@
     state_code: CA
     employment_income: 32_000
     is_lifeline_eligible: true
-    broadband_cost: 600
+    phone_cost: 600
   output:
     lifeline: 228
 
