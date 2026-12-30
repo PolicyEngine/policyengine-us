@@ -1627,3 +1627,382 @@
     medicaid_worker_buy_in_work_extension: {2026-10: true}
   output:
     medicaid_worker_buy_in_eligible: {2026-10: true, 2026-11: false}
+
+- name: A Massachusetts applicant does not impose the senior hours test on a Pennsylvania worker.
+  period: 2026
+  input:
+    people:
+      applicant: {age: 40, meets_ssi_disability_criteria: true, employment_income: 48000, weekly_hours_worked: 40}
+      worker: {age: 40, meets_ssi_disability_criteria: true, employment_income: 36000, weekly_hours_worked: 9}
+    households:
+      massachusetts:
+        members: [applicant]
+        state_code: MA
+      pennsylvania:
+        members: [worker]
+        state_code: PA
+    tax_units:
+      first:
+        members: [applicant]
+      second:
+        members: [worker]
+    marital_units:
+      first:
+        members: [applicant]
+      second:
+        members: [worker]
+    families:
+      first:
+        members: [applicant]
+      second:
+        members: [worker]
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-10: [true, true]
+    is_working_disabled_buy_in_for_medicaid_monthly:
+      2026-10: [true, true]
+    medicaid_category: [WORKING_DISABLED_BUY_IN, WORKING_DISABLED_BUY_IN]
+    medicaid_coverage_months_if_enrolled: [12, 12]
+
+- name: The Pennsylvania Medical Improvement category alone gives one month of disability pricing.
+  period: 2026
+  absolute_error_margin: 0.03
+  input:
+    state_code: PA
+    age: 40
+    employment_income_before_lsr: 48000
+    medicaid_worker_buy_in_medically_improved: {2026-03: true, 2026-04: true}
+    medicaid_worker_buy_in_hours: {2026-03: 160, 2026-04: 39}
+    has_esi: false
+    medicare_enrolled: false
+    is_disabled: false
+    takes_up_medicaid_if_eligible: true
+  output:
+    medicaid_worker_buy_in_eligible: {2026-03: true, 2026-04: false}
+    medicaid_category: WORKING_DISABLED_BUY_IN
+    medicaid_non_ltss_cost_group: DISABLED
+    medicaid_cost_group: DISABLED
+    medicaid_coverage_months_if_enrolled: 1
+    medicaid_cost_if_enrolled: 32739.87
+    medicaid: 2728.32
+
+- name: Indiana counts the co-resident separate filer's assets at the couple ceiling.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        person_id: 101
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 48000
+        medicaid_worker_buy_in_resources: {2026-03: 1000, 2026-04: 1000}
+      spouse:
+        age: 38
+        person_id: 102
+        employment_income: 36000
+        is_tax_unit_head: true
+        medicaid_worker_buy_in_resources: {2026-03: 2000, 2026-04: 2001}
+      child: {age: 1, person_id: 103, parent_1_id: 101, parent_2_id: 102, is_tax_unit_dependent: true}
+    households:
+      household:
+        members: [worker, spouse, child]
+        state_code: IN
+    tax_units:
+      first:
+        members: [worker, child]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+      second:
+        members: [spouse]
+        filing_status: SEPARATE
+        tax_unit_is_filer: true
+    marital_units:
+      couple:
+        members: [worker, spouse]
+      minor:
+        members: [child]
+    families:
+      family:
+        members: [worker, spouse, child]
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_eligible: {2026-03: true, 2026-04: false}
+
+- name: A reported zero does not replace another worker's default monthly earnings or amounts.
+  period: 2026
+  absolute_error_margin: 0.02
+  input:
+    people:
+      worker: {age: 40, meets_ssi_disability_criteria: true, employment_income: 36000, weekly_hours_worked: 30, ssi_countable_resources: 3000,
+        ssi_unearned_income: 1200}
+      reporter:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 36000
+        weekly_hours_worked: 30
+        ssi_countable_resources: 3000
+        ssi_unearned_income: 1200
+        medicaid_worker_buy_in_earnings: {2026-03: 0}
+        medicaid_worker_buy_in_resources: {2026-03: 0}
+        medicaid_worker_buy_in_hours: {2026-03: 0}
+        medicaid_worker_buy_in_unearned_income: {2026-03: 0}
+        medicaid_worker_buy_in_countable_income: {2026-03: 0}
+        medicaid_worker_buy_in_working: {2026-03: false}
+    households:
+      one:
+        members: [worker]
+        state_code: PA
+      two:
+        members: [reporter]
+        state_code: PA
+    tax_units:
+      first:
+        members: [worker]
+      second:
+        members: [reporter]
+    marital_units:
+      first:
+        members: [worker]
+      second:
+        members: [reporter]
+    families:
+      first:
+        members: [worker]
+      second:
+        members: [reporter]
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-03: [true, false]
+      2026-04: [true, true]
+
+- name: Minnesota averages and New Mexico quarter reports do not replace other workers' defaults.
+  period: 2026
+  input:
+    people:
+      first: {age: 40, meets_ssi_disability_criteria: true, employment_income: 36000}
+      second:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 36000
+        mn_medicaid_worker_average_earnings: {2026-05: 0}
+      third: {age: 40, meets_ssi_disability_criteria: true, employment_income: 36000}
+      fourth:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 36000
+        nm_medicaid_worker_quarter_earnings: {2026-05: 0}
+    households:
+      one:
+        members: [first]
+        state_code: MN
+      two:
+        members: [second]
+        state_code: MN
+      three:
+        members: [third]
+        state_code: NM
+      four:
+        members: [fourth]
+        state_code: NM
+    tax_units:
+      one:
+        members: [first]
+      two:
+        members: [second]
+      three:
+        members: [third]
+      four:
+        members: [fourth]
+    marital_units:
+      one:
+        members: [first]
+      two:
+        members: [second]
+      three:
+        members: [third]
+      four:
+        members: [fourth]
+    families:
+      one:
+        members: [first]
+      two:
+        members: [second]
+      three:
+        members: [third]
+      four:
+        members: [fourth]
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-05: [true, false, true, false]
+
+- name: A known Ohio exclusion does not exhaust the allowance of a different worker.
+  period: 2026
+  input:
+    people:
+      first: {age: 40, meets_ssi_disability_criteria: true, employment_income: 128820}
+      second:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 128820
+        oh_medicaid_worker_earnings_exclusion: {2026-10: 0}
+    households:
+      one:
+        members: [first]
+        state_code: OH
+      two:
+        members: [second]
+        state_code: OH
+    tax_units:
+      one:
+        members: [first]
+      two:
+        members: [second]
+    marital_units:
+      one:
+        members: [first]
+      two:
+        members: [second]
+    families:
+      one:
+        members: [first]
+      two:
+        members: [second]
+  output:
+    medicaid_worker_buy_in_countable_income:
+      2026-10: [3325, 5325]
+    medicaid_worker_buy_in_eligible:
+      2026-10: [true, false]
+
+- name: Virginia applies the couple income limit at application with a covered disabled spouse.
+  period: 2026
+  input:
+    people:
+      worker:
+        age: 40
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income: 49020
+        va_medicaid_worker_win_account: {2026-05: true}
+      spouse:
+        age: 42
+        is_tax_unit_spouse: true
+        meets_ssi_disability_criteria: true
+        employment_income: 6000
+        receives_medicaid: true
+        medicaid_worker_buy_in_continuing: {2026-05: true}
+        va_medicaid_worker_win_account: {2026-05: true}
+    households:
+      home:
+        members: [worker, spouse]
+        state_code: VA
+    families:
+      family:
+        members: [worker, spouse]
+    marital_units:
+      pair:
+        members: [worker, spouse]
+    tax_units:
+      unit:
+        members: [worker, spouse]
+        filing_status: JOINT
+  output:
+    medicaid_worker_buy_in_eligible:
+      2026-05: [true, true]
+
+- name: Virginia counts parental resources for an initial applicant under age 21.
+  period: 2026
+  input:
+    people:
+      parent: {age: 50, person_id: 101, is_tax_unit_head: true, ssi_countable_resources: 100000}
+      worker:
+        age: 17
+        person_id: 102
+        parent_1_id: 101
+        is_tax_unit_dependent: true
+        meets_ssi_disability_criteria: true
+        employment_income: 12000
+        ssi_countable_resources: 0
+        medicaid_worker_buy_in_continuing: {2026-05: false, 2026-06: true}
+        va_medicaid_worker_win_account: {2026-05: true, 2026-06: true}
+    households:
+      home:
+        members: [parent, worker]
+        state_code: VA
+    families:
+      family:
+        members: [parent, worker]
+    marital_units:
+      individual:
+        members: [parent]
+      child:
+        members: [worker]
+    tax_units:
+      unit:
+        members: [parent, worker]
+  output:
+    people:
+      worker:
+        medicaid_worker_buy_in_eligible: {2026-05: false, 2026-06: true}
+
+- name: Indiana medical improvement requires the verified transition and monthly earnings floor.
+  period: 2026
+  input:
+    state_code: IN
+    age: 40
+    meets_ssi_disability_criteria: false
+    medicaid_worker_buy_in_earnings: {2026-03: 4000, 2026-04: 289, 2026-05: 290, 2026-06: 4000}
+    medicaid_worker_buy_in_medically_improved: {2026-03: true, 2026-04: true, 2026-05: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-03: true, 2026-04: false, 2026-05: true, 2026-06: false}
+
+- name: Kentucky first applies the new gross limit in April and respects an approved interruption.
+  period: 2026
+  input:
+    state_code: KY
+    age: 40
+    meets_ssi_disability_criteria: true
+    medicaid_worker_buy_in_earnings: {2026-03: 3300, 2026-04: 3300, 2026-05: 0, 2026-06: 0}
+    medicaid_worker_buy_in_work_extension: {2026-05: true}
+  output:
+    medicaid_worker_buy_in_eligible: {2026-03: false, 2026-04: true, 2026-05: true, 2026-06: false}
+
+- name: North Dakota counts included children in both two-person and larger resource limits.
+  period: 2026
+  input:
+    people:
+      single:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 36_000
+        medicaid_worker_buy_in_resources: {2026-05: 16000, 2026-06: 16001}
+      child: {age: 8}
+      worker:
+        age: 40
+        meets_ssi_disability_criteria: true
+        employment_income: 36_000
+        medicaid_worker_buy_in_resources: {2026-05: 16025, 2026-06: 16026}
+        is_tax_unit_head: true
+      spouse: {age: 40, is_tax_unit_spouse: true}
+      dependent: {age: 8}
+    households:
+      pair: {members: [single, child], state_code: ND}
+      three: {members: [worker, spouse, dependent], state_code: ND}
+    families:
+      pair: {members: [single, child]}
+      three: {members: [worker, spouse, dependent]}
+    tax_units:
+      pair: {members: [single, child]}
+      three: {members: [worker, spouse, dependent]}
+    marital_units:
+      single: {members: [single]}
+      child: {members: [child]}
+      couple: {members: [worker, spouse]}
+      dependent: {members: [dependent]}
+  output:
+    people:
+      single:
+        medicaid_worker_buy_in_eligible: {2026-05: true, 2026-06: false}
+      worker:
+        medicaid_worker_buy_in_eligible: {2026-05: true, 2026-06: false}

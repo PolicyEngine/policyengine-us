@@ -111,6 +111,7 @@ class medicaid_non_ltss_cost_group(Variable):
     reference = (
         # PDF pages 2-3
         "https://www.health.ny.gov/health_care/medicaid/publications/docs/adm/10adm-2.pdf#page=2",
+        "https://www.law.cornell.edu/uscode/text/42/1396d#v",
         # PDF pages 69-71
         "https://www.macpac.gov/wp-content/uploads/2026/02/MACSTATS_Feb2026_WEB_508.pdf#page=69",
     )
@@ -120,13 +121,15 @@ class medicaid_non_ltss_cost_group(Variable):
         improved = np.zeros(person.count, dtype=bool)
         for month in period.get_subperiods(MONTH):
             reports_ssi_any_month |= _reports_ssi(person, month)
-            # New York can certify continuing impairment after an enrollee
-            # ceases to meet the original SSI disability standard.
-            supplied = _supplied_bool_input(
-                person, "ny_mbi_wpd_medically_improved", month
-            )
-            if supplied is not None:
-                improved = improved | supplied
+            # States can certify continuing impairment after enrollment.
+            # The current-law category below still has to confirm Buy-In.
+            for name in (
+                "ny_mbi_wpd_medically_improved",
+                "medicaid_worker_buy_in_medically_improved",
+            ):
+                supplied = _supplied_bool_input(person, name, month)
+                if supplied is not None:
+                    improved = improved | supplied
 
         age = person("age", period)
         is_aged = age >= 65

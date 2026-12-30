@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_amounts import (
+    worker_value,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_budget import (
     net_income,
     poverty,
@@ -24,8 +27,18 @@ class oh_medicaid_worker_earnings_exclusion(Variable):
         p = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.OH
         remaining = np.full(person.count, p.earned_exclusion_annual, dtype=float)
         for month in period.this_year.get_subperiods(MONTH)[: period.start.month]:
-            earned = max_(person("medicaid_worker_buy_in_earnings", month), 0)
-            other = max_(person("medicaid_worker_buy_in_unearned_income", month), 0)
+            earned = max_(
+                worker_value(
+                    person, month, parameters, "medicaid_worker_buy_in_earnings"
+                ),
+                0,
+            )
+            other = max_(
+                worker_value(
+                    person, month, parameters, "medicaid_worker_buy_in_unearned_income"
+                ),
+                0,
+            )
             countable = np.floor(net_income(person, month, parameters, earned, other))
             general = parameters(month).gov.ssa.ssi.income.exclusions.general
             net_earnings = max_(countable - max_(other - general, 0), 0)

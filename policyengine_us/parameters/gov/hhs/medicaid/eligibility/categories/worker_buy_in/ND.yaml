@@ -2,6 +2,8 @@ description: North Dakota uses these standards for Workers with Disabilities.
 metadata:
   label: North Dakota Workers with Disabilities
   reference:
+  - title: 'North Dakota Administrative Code 75-02-02.1, sections 08, 24.2 and 26 #page 12,34,40'
+    href: https://www.legis.nd.gov/information/acdata/pdf/75-02-02.1.pdf#page=12
   - title: North Dakota Workers with Disabilities — www.hhs.nd.gov
     href: https://www.hhs.nd.gov/healthcare/medicaid/eligibility
   - title: North Dakota Workers with Disabilities — www.legis.nd.gov
@@ -23,7 +25,7 @@ max_age:
   values:
     2026-01-01: 64
 resources:
-  description: North Dakota limits the countable resources of a single worker and a couple to these amounts.
+  description: North Dakota limits countable resources to these amounts for units of one and two, including the first worker allowance.
   metadata:
     unit: currency-USD
     label: North Dakota Workers with Disabilities resources
@@ -52,3 +54,10 @@ asset_increment_other_worker:
     label: North Dakota Workers with Disabilities asset increment other worker
   values:
     2026-01-01: 10000
+assets_additional:
+  description: North Dakota increases the resource limit by this amount for each included family member above two.
+  metadata:
+    unit: currency-USD
+    label: North Dakota Workers with Disabilities additional member resource increment
+  values:
+    2026-01-01: 25
