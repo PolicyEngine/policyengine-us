@@ -1237,7 +1237,7 @@
   output:
     meets_snap_categorical_eligibility: [true, true, false]
 
-# Both parents live elsewhere. Only the aunt's $2,500 counts, so January through September qualify too.
+# The teenage mother's own parents live elsewhere. Only the aunt's $2,500 counts, so January through September qualify too.
 # 0.8 x ($1,000 + $800) + $162 - 3/4 x $300 = $1,377 before the standard deduction.
 # 9 x ($766 - ceil(30% x $1,179)) + 3 x ($768 - ceil(30% x $1,173)) = $4,956.
 - name: An aunt and student savings with $300 monthly care in 2024

@@ -15,9 +15,11 @@ class snap_countable_resources(Variable):
         "SNAP excludes the resources of SSI and public assistance recipients "
         "and of ineligible students, who are nonhousehold members. Resources "
         "of members excluded solely for immigration status still count. "
-        "A student's savings still count on someone else's return if the "
-        "student could be a parent of a child under six, unless the child's "
-        "parent IDs rule that out. "
+        "A student's savings still count if the student could be exempt as "
+        "a caregiver of a child under six on someone else's return or, "
+        "studying full time without a spouse at home, as the only parent "
+        "of a child under twelve. Parent IDs naming other members of the "
+        "unit can rule out these exceptions. "
         "An annual snap_assets entry includes any excluded people's savings."
     )
     unit = USD
@@ -33,30 +35,56 @@ class snap_countable_resources(Variable):
         sources = parameters(period).gov.usda.snap.asset_test.sources
         year = period.this_year
         student = person("is_snap_ineligible_student", period)
+        # Keep savings for a possible caregiver on someone else's return
+        # (under six) or a possible sole parent studying full time without
+        # a spouse at home (under twelve), unless parent links rule it out.
         if student.any():
-            # The caregiver exception only checks tax-unit heads and spouses.
-            # Keep a dependent's savings if a child under six may be theirs.
             snap = parameters(period).gov.usda.snap
             age = person("age_in_month", period)
-            child = age < snap.student.child_age_limit.two_parent
+            limits = snap.student.child_age_limit
+            young = age < limits.two_parent
+            older = ~young & (age < limits.single_parent)
             unit = spm_unit.members_entity_id
+            first = person("co_resident_parent_1_index", year)
+            second = person("co_resident_parent_2_index", year)
+            first_here = (first >= 0) & (unit[first] == unit)
+            second_here = (second >= 0) & (unit[second] == unit)
+            neither_here = ~first_here & ~second_here
 
-            def named_parent(index):
-                linked = child & (index >= 0) & (unit[index] == unit)
+            def named_parent(index, linked):
                 return np.bincount(index[linked], minlength=person.count) > 0
 
-            named = named_parent(
-                person("co_resident_parent_1_index", year)
-            ) | named_parent(person("co_resident_parent_2_index", year))
+            def possible_parent(children):
+                youngest = person.spm_unit.min(where(children, age, np.inf))
+                gap = snap.work_requirements.parent_child_age_difference
+                return age >= youngest + gap
+
+            # Under six, a blank ID still leaves room for another caregiver.
+            named = named_parent(first, young & first_here) | named_parent(
+                second, young & second_here
+            )
             missing = (person("parent_1_id", year) == 0) | (
                 person("parent_2_id", year) == 0
             )
-            youngest = person.spm_unit.min(where(child & missing, age, np.inf))
-            possible = (
-                age >= youngest + snap.work_requirements.parent_child_age_difference
+            filer = person("is_tax_unit_head_or_spouse", year)
+            caregiver = ~filer & (
+                named | possible_parent(young & (missing | neither_here))
             )
-            dependent = ~person("is_tax_unit_head_or_spouse", year)
-            student = student & ~(dependent & (named | possible))
+
+            # At six through eleven, any other parent in the unit rules out
+            # sole parenthood, even when the second ID is blank.
+            only = older & (~first_here | ~second_here | (first == second))
+            parent = where(first_here, first, second)
+            sole_parent = named_parent(parent, only & ~neither_here)
+            single = (person.marital_unit.nb_persons() == 1) & (
+                ~filer | (person.tax_unit.sum(filer) == 1)
+            )
+            single_parent = (
+                person("is_full_time_college_student", year)
+                & single
+                & (sole_parent | possible_parent(older & neither_here))
+            )
+            student = student & ~(caregiver | single_parent)
         excluded = person("is_snap_resource_excluded_person", period) | student
         total = spm_unit("snap_assets", year)
         supplied = has_input_for_period(spm_unit.simulation, "snap_assets", year)
