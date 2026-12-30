@@ -33,13 +33,23 @@ def _entered_or(person, name, year, default):
     return where(np.tile(entered, person.count // len(entered)), value, default)
 
 
+def _in_k12_school(person, year):
+    # The defaults here and below are those of the variables without any entry.
+    age = person("age", year)
+    return _entered_or(person, "is_in_k12_school", year, (age >= 5) & (age <= 17))
+
+
+def full_time_student(person, year):
+    attends = _in_k12_school(person, year) | person("is_in_secondary_school", year)
+    attends = attends | person("is_full_time_college_student", year)
+    return _entered_or(person, "is_full_time_student", year, attends)
+
+
 def student_earnings_status(person, year, p):
     """Return pupils with an exclusion and pupils with unresolved residence."""
     age = person("age", year)
     under_limit = age < p.dependent_student_age_limit
-    # The defaults are those of the two variables without any entry.
-    school_age = (age >= 5) & (age <= 17)
-    in_k12 = _entered_or(person, "is_in_k12_school", year, school_age)
+    in_k12 = _in_k12_school(person, year)
     in_college = person("is_full_time_college_student", year)
     full_time = _entered_or(person, "is_full_time_student", year, in_k12 | in_college)
     pupil = under_limit & (in_k12 | person("is_in_secondary_school", year)) & full_time
