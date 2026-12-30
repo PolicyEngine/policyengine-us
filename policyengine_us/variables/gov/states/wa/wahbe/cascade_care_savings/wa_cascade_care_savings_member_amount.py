@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.wa.wahbe.cascade_care_savings.wa_cascade_care_savings_member_eligible import (
+    ruled_out_by_plan,
+)
 
 
 class wa_cascade_care_savings_member_amount(Variable):
@@ -48,7 +51,9 @@ class wa_cascade_care_savings_member_amount(Variable):
         "who lose the credit because of status (amounts memo, p. 6). "
         "Refugees, asylees and others losing the credit still get $0 "
         "through this route (issue 9553). The monthly amount is annualized by "
-        "MONTHS_IN_YEAR, assuming full-year enrollment."
+        "MONTHS_IN_YEAR, assuming full-year enrollment. Bronze pays zero "
+        "except for eligible American Indians and Alaska Natives and, from "
+        "2027, members without federal subsidies."
     )
 
     def formula(person, period, parameters):
@@ -90,6 +95,9 @@ class wa_cascade_care_savings_member_amount(Variable):
         # band up to 200% FPL.
         fpl_ratio = person.tax_unit("wa_cascade_care_savings_fpl_ratio", period)
         with_subsidy_amount = p.amount.with_federal_subsidy.calc(fpl_ratio, right=True)
-        with_subsidy = where(group_1, with_subsidy_amount, 0)
-        without_subsidy = where(group_2 | group_3, p.amount.without_federal_subsidy, 0)
+        with_federal, without_federal = ruled_out_by_plan(person, period, parameters)
+        with_subsidy = where(group_1 & ~with_federal, with_subsidy_amount, 0)
+        without_subsidy = where(
+            (group_2 | group_3) & ~without_federal, p.amount.without_federal_subsidy, 0
+        )
         return MONTHS_IN_YEAR * (with_subsidy + without_subsidy)
