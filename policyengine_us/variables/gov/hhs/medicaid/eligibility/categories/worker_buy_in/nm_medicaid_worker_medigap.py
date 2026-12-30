@@ -17,3 +17,6 @@ class nm_medicaid_worker_medigap(Variable):
         "https://www.srca.nm.gov/wp-content/uploads/attachments/08.243.0600.pdf#page=1",
     )
     defined_for = StateCode.NM
+
+    def formula(person, period, parameters):
+        return False

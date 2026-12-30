@@ -15,3 +15,6 @@ class ky_medicaid_worker_irregular_earnings(Variable):
     )
     reference = "https://www.medicaid.gov/medicaid/spa/downloads/KY-25-0001.pdf#page=85"
     defined_for = StateCode.KY
+
+    def formula(person, period, parameters):
+        return False

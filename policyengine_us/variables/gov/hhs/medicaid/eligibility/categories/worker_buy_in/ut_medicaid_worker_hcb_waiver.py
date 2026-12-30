@@ -14,3 +14,6 @@ class ut_medicaid_worker_hcb_waiver(Variable):
         "https://oepmanuals.dhhs.utah.gov/400/462-1_MWI_Income_and_Premium_Tests.htm"
     )
     defined_for = StateCode.UT
+
+    def formula(person, period, parameters):
+        return False

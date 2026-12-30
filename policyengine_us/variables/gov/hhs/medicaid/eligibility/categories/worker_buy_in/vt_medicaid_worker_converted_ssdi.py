@@ -14,3 +14,6 @@ class vt_medicaid_worker_converted_ssdi(Variable):
     )
     reference = "https://legislature.vermont.gov/statutes/section/33/019/01902"
     defined_for = StateCode.VT
+
+    def formula(person, period, parameters):
+        return 0

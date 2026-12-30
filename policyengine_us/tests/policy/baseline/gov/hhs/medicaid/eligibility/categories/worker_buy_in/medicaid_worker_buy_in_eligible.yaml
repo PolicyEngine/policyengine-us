@@ -1637,9 +1637,11 @@
     social_security_disability: 23400
     medicaid_worker_buy_in_unearned_income: {2026-03: 1950, 2026-04: 1950, 2026-05: 1950, 2026-06: 1950}
     medicaid_worker_buy_in_earnings: {2026-06: 1000}
+    # No May authorization. The April exception must not carry forward.
     nm_medicaid_worker_medigap: {2026-03: true, 2026-04: true}
     medicaid_worker_buy_in_resources: {2026-03: 3000, 2026-04: 10000}
   output:
+    nm_medicaid_worker_medigap: {2026-03: true, 2026-04: true, 2026-05: false}
     medicaid_worker_buy_in_eligible: {2026-03: true, 2026-04: false, 2026-05: false, 2026-06: true}
 
 - name: Minnesota ongoing self-employment can pass without receipts, subject to the six-month average.
@@ -1838,7 +1840,7 @@
         parent_1_id: 1
         is_tax_unit_dependent: true
         meets_ssi_disability_criteria: true
-        employment_income: 6000
+        medicaid_worker_buy_in_earnings: {2026-09: 500, 2026-10: 500}
     families:
       family: {members: [parent, child]}
     households:
@@ -1860,6 +1862,7 @@
         meets_ssi_disability_criteria: true
         employment_income: 54000
         ssi_unearned_income: 12000
+        de_medicaid_worker_applying: {2026-10: true}
       second:
         age: 40
         is_tax_unit_spouse: true
