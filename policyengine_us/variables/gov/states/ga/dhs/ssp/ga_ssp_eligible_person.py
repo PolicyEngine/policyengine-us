@@ -11,6 +11,7 @@ class ga_ssp_eligible_person(Variable):
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2578/",
         "https://pamms.dhs.ga.gov/dfcs/medicaid/2136/",
         "https://www.ecfr.gov/current/title-20/section-416.414",
+        "https://www.ecfr.gov/current/title-20/section-416.212",
     )
 
     def formula(person, period, parameters):
@@ -23,11 +24,13 @@ class ga_ssp_eligible_person(Variable):
             period,
         )
         ssi_amount = person("ssi", period)
-        # in_federal_medicaid_facility already confirms MEDICAL_TREATMENT_FACILITY
-        # arrangement, so any positive SSI confirms institutional SSI receipt.
-        receives_institutional_ssi = (ssi_amount > 0) | person("receives_ssi", period)
+        # DFCS 2578 ties the supplement to the institutional reduction.
+        receives_ssi = (ssi_amount > 0) | person("receives_ssi", period)
+        facility_rate = parameters(period).gov.ssa.ssi.amount.medical_facility
         return (
-            receives_institutional_ssi
+            receives_ssi
+            & (ssi_amount <= facility_rate)
+            & ~person("ssi_temporary_institutionalization_applies", period)
             & in_federal_medicaid_facility
             & in_georgia_ssp_setting
         )
