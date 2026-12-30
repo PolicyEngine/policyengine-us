@@ -1,0 +1,212 @@
+# 7 CCR 1107-1 section 1.4(6)(A), Rev. Rul. 2025-4 holding 5 and
+# Notice 2026-6 footnote 2 govern the undeducted employee premium.
+- name: Half the Colorado employee premium is additional compensation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: 0.5
+  output:
+    # 100,000 * 0.0044 * (1 - 0.5) = 220. No premium on the pickup.
+    co_famli_taxable_wages: 100_000
+    co_employee_famli_contribution: 220
+    co_employer_famli_contribution: 660
+    co_famli_employer_pickup: 220
+    irs_employment_income: 100_220
+    payroll_tax_gross_wages: 100_220
+    # 100,220 * 6.2% and 1.45%. Income tax = 13,170 + 220 * 22%.
+    employee_social_security_tax: 6_213.64
+    employee_medicare_tax: 1_453.19
+    income_tax: 13_218.40
+    # Employer premium already includes the pickup. Add 220 * 7.65%.
+    employer_cost_of_employment: 109_302.13
+
+- name: The employer pays the full Colorado employee share.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: 0
+  output:
+    # 440 = 100,000 * 0.0044. Add 440 times 6.2%, 1.45% and 22%.
+    co_famli_employer_pickup: 440
+    irs_employment_income: 100_440
+    payroll_tax_gross_wages: 100_440
+    employee_social_security_tax: 6_227.28
+    employee_medicare_tax: 1_456.38
+    income_tax: 13_266.80
+
+- name: Full deduction leaves no pickup.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: 1
+  output:
+    # 440 * (1 - 1) = 0.
+    co_famli_employer_pickup: 0
+    irs_employment_income: 100_000
+    payroll_tax_gross_wages: 100_000
+    income_tax: 13_170
+
+- name: Negative deduction is clipped to zero.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: -1
+  output:
+    # 440 * (1 - 0) = 440.
+    co_famli_employer_pickup: 440
+    irs_employment_income: 100_440
+    payroll_tax_gross_wages: 100_440
+
+- name: Deduction above one is clipped to the full employee premium.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: 2
+  output:
+    # 440 * (1 - 1) = 0.
+    co_famli_employer_pickup: 0
+    irs_employment_income: 100_000
+    payroll_tax_gross_wages: 100_000
+
+- name: Small employer owes only the undeducted employee share.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 9
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: 0.25
+  output:
+    # 440 * (1 - 0.25) = 330.
+    co_famli_employer_pickup: 330
+    co_employer_famli_contribution: 330
+    payroll_tax_gross_wages: 100_330
+
+- name: Social Security is capped but Medicare applies to the pickup.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 184_500
+    employer_state_payroll_premium_deduction_share: 0.5
+  output:
+    # 184,500 * 0.0044 / 2 = 405.90. Medicare = 184,905.90 * 1.45%.
+    co_famli_employer_pickup: 405.90
+    employee_social_security_tax: 11_439
+    employee_medicare_tax: 2_681.14
+
+- name: Additional Medicare withholding includes pickup above the threshold.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 200_000
+    employer_state_payroll_premium_deduction_share: 0.5
+  output:
+    # Only the capped pickup exceeds 200,000. Withhold 405.90 * 0.9%.
+    co_famli_employer_pickup: 405.90
+    additional_medicare_tax_withheld: 3.65
+
+- name: The 2025 transition applies only to payroll wages.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: 0.5
+  output:
+    # 100,000 * 0.0045 / 2 = 225, included once in employer premiums.
+    co_famli_employer_pickup: 225
+    irs_employment_income: 100_225
+    payroll_tax_gross_wages: 100_000
+    employer_cost_of_employment: 109_196.60
+
+- name: No federal pickup before the ruling takes effect.
+  period: 2024
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: 0.5
+  output:
+    # The 225 paid by the employer adds zero to both wage measures.
+    co_famli_employer_pickup: 0
+    irs_employment_income: 100_000
+    payroll_tax_gross_wages: 100_000
+    income_tax: 13_841
+
+- name: Pickup increases income and the itemized state income tax deduction equally.
+  period: 2026
+  input:
+    state_code: CO
+    age: 40
+    employer_headcount: 10
+    employment_income: 100_000
+    employer_state_payroll_premium_deduction_share: 0.5
+    state_withheld_income_tax: 20_000
+    local_income_tax: 0
+    state_and_local_sales_tax: 1_000
+  output:
+    # Income tax wins over sales tax. 100,220 - 20,220 = 80,000.
+    state_and_local_sales_or_income_tax: 20_220
+    taxable_income: 80_000
+
+- name: One worker's election leaves an unrelated worker at the full deduction default.
+  period: 2026
+  input:
+    people:
+      first:
+        age: 40
+        employer_headcount: 10
+        employment_income: 100_000
+        employer_state_payroll_premium_deduction_share: 0.5
+      second:
+        age: 40
+        employer_headcount: 10
+        employment_income: 100_000
+    families:
+      f1:
+        members: [first]
+      f2:
+        members: [second]
+    tax_units:
+      t1:
+        members: [first]
+      t2:
+        members: [second]
+    households:
+      h1:
+        members: [first]
+        state_code: CO
+      h2:
+        members: [second]
+        state_code: CO
+  output:
+    # 440 * (1 - 0.5) for the first worker, 440 * (1 - 1) for the second.
+    co_famli_employer_pickup: [220, 0]
+    irs_employment_income: [100_220, 100_000]
+    payroll_tax_gross_wages: [100_220, 100_000]

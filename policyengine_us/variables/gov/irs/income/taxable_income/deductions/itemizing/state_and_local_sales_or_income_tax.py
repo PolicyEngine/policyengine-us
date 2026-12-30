@@ -22,6 +22,7 @@ class state_and_local_sales_or_income_tax(Variable):
             [
                 "state_withheld_income_tax",
                 "local_income_tax",
+                "co_famli_employer_pickup",
                 "md_employee_famli_contribution",
                 "md_famli_employer_pickup",
             ],
