@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.la.ldoe.ccap._charges import monthly_charge
 
 
 class la_ccap_copay_days(Variable):
@@ -17,7 +18,7 @@ class la_ccap_copay_days(Variable):
     def formula_2024_10_01(person, period, parameters):
         multiplier = parameters(period).gov.states.la.ldoe.ccap.copay.monthly_multiplier
         in_care = person("la_ccap_monthly_days", period) > 0
-        billed = person("pre_subsidy_childcare_expenses", period) > 0
+        billed = monthly_charge(person, period) > 0
         # Keep the schedule-only quote when no child in care has a bill.
         has_bill = person.spm_unit.any(in_care & billed)
         return where(in_care & (billed | ~has_bill), multiplier, 0)

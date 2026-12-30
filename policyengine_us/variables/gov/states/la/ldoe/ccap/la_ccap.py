@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.la.ldoe.ccap._charges import monthly_charge
 
 
 class la_ccap(Variable):
@@ -15,13 +16,11 @@ class la_ccap(Variable):
         daily_rate = person("la_ccap_daily_rate", period)
         monthly_days = person("la_ccap_monthly_days", period)
         copay_days = person("la_ccap_copay_days", period)
-        total_copay_days = spm_unit.sum(copay_days)
+        daily_copay = spm_unit("la_ccap_daily_copay", period)
         total_copay = spm_unit("la_ccap_total_copay", period)
-        # Allocate the family fee equally across children with a monthly fee.
-        # For earlier daily fees, allocate in proportion to billed days.
-        copay_per_day = total_copay / where(total_copay_days > 0, total_copay_days, 1)
-        child_copay = spm_unit.project(copay_per_day) * copay_days
-        monthly_expense = person("pre_subsidy_childcare_expenses", period)
+        monthly_expense = monthly_charge(person, period)
         capped_charge = min_(monthly_expense, daily_rate * monthly_days)
-        per_child = max_(capped_charge - child_copay, 0)
-        return spm_unit.sum(per_child)
+        # Limit each fee to the child's bill before applying the family cap.
+        child_copay = min_(spm_unit.project(daily_copay) * copay_days, capped_charge)
+        family_copay = min_(spm_unit.sum(child_copay), total_copay)
+        return max_(spm_unit.sum(capped_charge) - family_copay, 0)

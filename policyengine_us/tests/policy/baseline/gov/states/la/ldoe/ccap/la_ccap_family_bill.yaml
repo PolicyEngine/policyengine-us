@@ -1,0 +1,187 @@
+- name: A Louisiana family reports only its total bill.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: &worker {age: 30, employment_income: 66_000, weekly_hours_worked_before_lsr: 40}
+      first: &blank {age: 2, childcare_hours_per_week: 40}
+      second: *blank
+    spm_units:
+      unit: {members: &alone [parent, first, second], spm_unit_pre_subsidy_childcare_expenses: 28_800}
+    households:
+      home: {members: *alone, state_code: LA}
+  output:
+    # 12 x (2 x 22 x $42 - 5.25% x $5,500).
+    la_ccap: 18_711
+
+- name: Total-only families before and after itemized families keep their Louisiana benefits.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: *worker
+      a1: *blank
+      b1: *blank
+      p2: *worker
+      a2: &full {age: 2, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 14_400}
+      b2: *blank
+      p3: *worker
+      a3: *full
+      b3: *full
+      p4: *worker
+      a4: *full
+      b4: *blank
+      p5: *worker
+      a5: *full
+      b5: *blank
+      p6: *worker
+      a6: *full
+      b6: {age: 2, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 0}
+      p7: *worker
+      a7: *full
+      b7: *blank
+      c7: *blank
+      p8: *worker
+      a8: *full
+      b8: {age: 2, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 600}
+      p9: *worker
+      a9: *full
+      b9: {age: 2, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 12}
+      p10: *worker
+      a10: *full
+      b10: {age: 2, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 1_728}
+      p11: *worker
+      a11: *full
+      b11: {age: 2, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 1_740}
+      p12: *worker
+      a12: *blank
+      b12: *blank
+    spm_units:
+      before: {members: &u1 [p1, a1, b1], spm_unit_pre_subsidy_childcare_expenses: 28_800}
+      partial: {members: &u2 [p2, a2, b2], spm_unit_pre_subsidy_childcare_expenses: 28_800}
+      complete: {members: &u3 [p3, a3, b3], spm_unit_pre_subsidy_childcare_expenses: 28_800}
+      exhausted: {members: &u4 [p4, a4, b4], spm_unit_pre_subsidy_childcare_expenses: 14_400}
+      no_total: {members: &u5 [p5, a5, b5]}
+      free: {members: &u6 [p6, a6, b6], spm_unit_pre_subsidy_childcare_expenses: 28_800}
+      split: {members: &u7 [p7, a7, b7, c7], spm_unit_pre_subsidy_childcare_expenses: 28_800}
+      small: {members: &u8 [p8, a8, b8]}
+      dollar: {members: &u9 [p9, a9, b9]}
+      below: {members: &u10 [p10, a10, b10]}
+      above: {members: &u11 [p11, a11, b11]}
+      after: {members: &u12 [p12, a12, b12], spm_unit_pre_subsidy_childcare_expenses: 28_800}
+    tax_units: &groups
+      unit1: {members: *u1}
+      unit2: {members: *u2}
+      unit3: {members: *u3}
+      unit4: {members: *u4}
+      unit5: {members: *u5}
+      unit6: {members: *u6}
+      unit7: {members: *u7}
+      unit8: {members: *u8}
+      unit9: {members: *u9}
+      unit10: {members: *u10}
+      unit11: {members: *u11}
+      unit12: {members: *u12}
+    families: *groups
+    households:
+      home1: {members: *u1, state_code: LA}
+      home2: {members: *u2, state_code: LA}
+      home3: {members: *u3, state_code: LA}
+      home4: {members: *u4, state_code: LA}
+      home5: {members: *u5, state_code: LA}
+      home6: {members: *u6, state_code: LA}
+      home7: {members: *u7, state_code: LA}
+      home8: {members: *u8, state_code: LA}
+      home9: {members: *u9, state_code: LA}
+      home10: {members: *u10, state_code: LA}
+      home11: {members: *u11, state_code: LA}
+      home12: {members: *u12, state_code: LA}
+  output:
+    # Two full bills pay 12 x ($1,848 - $288.75), one pays 12 x ($924 - $220).
+    # Four people at $66,000 fall in the $2 band. The $14,400 balance
+    # gives each blank $600/month, so 12 x ($924 + 2 x $600 - 3 x $44).
+    # $50 and $1 are fully absorbed by fees. At $144 and $145 the family
+    # cap binds, giving 12 x ($924 + second bill - $288.75).
+    la_ccap_daily_copay:
+      2026-01: [10, 10, 10, 10, 10, 10, 2, 10, 10, 10, 10, 10]
+    la_ccap: [18_711, 18_711, 18_711, 8_448, 8_448, 8_448, 23_904, 8_448, 8_448, 9_351, 9_363, 18_711]
+
+- name: Three toddlers split the balance with the daily fee set to $10.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: *worker
+      a1: *blank
+      b1: *blank
+      p2: *worker
+      a2: *full
+      b2: *blank
+      c2: *blank
+      p3: *worker
+      a3: *blank
+      b3: *blank
+    spm_units:
+      before:
+        members: *u1
+        spm_unit_pre_subsidy_childcare_expenses: 28_800
+        la_ccap_daily_copay: &ten
+          2026-01: 10
+          2026-02: 10
+          2026-03: 10
+          2026-04: 10
+          2026-05: 10
+          2026-06: 10
+          2026-07: 10
+          2026-08: 10
+          2026-09: 10
+          2026-10: 10
+          2026-11: 10
+          2026-12: 10
+      split: {members: &three [p2, a2, b2, c2], spm_unit_pre_subsidy_childcare_expenses: 28_800, la_ccap_daily_copay: *ten}
+      after: {members: *u3, spm_unit_pre_subsidy_childcare_expenses: 28_800, la_ccap_daily_copay: *ten}
+    tax_units: &three_units
+      before: {members: *u1}
+      split: {members: *three}
+      after: {members: *u3}
+    families: *three_units
+    households:
+      before: {members: *u1, state_code: LA}
+      split: {members: *three, state_code: LA}
+      after: {members: *u3, state_code: LA}
+  output:
+    # 12 x ($924 + 2 x $600 - $288.75).
+    la_ccap: [18_711, 22_023, 18_711]
+
+- name: A $25 monthly bill absorbs only $25 before and after the October 2024 change.
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: &earlier {age: 30, employment_income: 48_000, weekly_hours_worked_before_lsr: 40}
+      a1: *blank
+      b1: *blank
+      p2: *earlier
+      a2: *full
+      b2: {age: 2, childcare_hours_per_week: 40, pre_subsidy_childcare_expenses: 300}
+      p3: *earlier
+      a3: *blank
+      b3: *blank
+    spm_units:
+      before: {members: *u1, spm_unit_pre_subsidy_childcare_expenses: 28_800}
+      small: {members: *u2}
+      after: {members: *u3, spm_unit_pre_subsidy_childcare_expenses: 28_800}
+    tax_units: &earlier_units
+      before: {members: *u1}
+      small: {members: *u2}
+      after: {members: *u3}
+    families: *earlier_units
+    households:
+      before: {members: *u1, state_code: LA}
+      small: {members: *u2, state_code: LA}
+      after: {members: *u3, state_code: LA}
+  output:
+    # $924 - 22 x $2 = $880 per full bill. The $25 bill adds no aid.
+    la_ccap:
+      2024-09: [1_760, 880, 1_760]
+      2024-10: [1_760, 880, 1_760]
