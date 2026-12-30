@@ -1,3 +1,20 @@
+## [2.300.9] - 2026-12-30
+
+### Fixed
+
+- Hawaii TANF now rounds matching itemized income by source under HAR 17-676-50(1). A $7,413 pension plus $3 interest restores $120 a year in 2026. An undivided $7,416 cannot identify those sources and still leaves $9 a month withheld. The family counts as a recipient despite receiving no cash under HAR 17-680-7(e). In the test of receipt, payment overrides apply only to the family and periods entered.
+
+  Report the part of child support already included in income and paid directly to the department or turned over after the first authorization month in the monthly person entry `hi_tanf_child_support_transferred`. Under HAR 17-676-32(b)–(e), family receipts through authorization and support kept afterward still count. Documenting $127 transferred each month adds $1,524 in the 2024 example. Missing transfers default to zero. Periods before July 2010 still use totals alone.
+
+  A different family's zero entry no longer extends a January SSI payment or hides eligible adult care expenses. The 2026 examples restore $495 and $2,100 a year respectively under HAR 17-656.1-17(a) and 17-676-54.1.
+- Correct Kentucky Child Care Assistance Program income limits from January 2022 through September 2023, use applicant and responsible adult roles, including a parent at home who files a separate return, for both income and work hours, and recognize verified, funded child care employment from October 24, 2022.
+  An 18-year-old dependent at home still counts toward family size.
+  A filer with an eligible child of their own remains a caregiver, and a grown child on the same return who has a child too counts as a caregiver only if they report that role.
+  If only child counts link a filer and an adult whom they claim to the same child, both adults' income and places in the family count, and the tax filers' work hours decide where the answer matters. A claimed adult at least 12 years younger than the filer counts as the filer's child instead.
+  A filer who leaves their role and child count blank can still count as a caregiver when the child names only the other parent.
+  An 18-year-old at home who names a caregiver as a parent counts toward family size even when filing separately.
+
+
 ## [2.300.8] - 2026-12-30
 
 ### Fixed
