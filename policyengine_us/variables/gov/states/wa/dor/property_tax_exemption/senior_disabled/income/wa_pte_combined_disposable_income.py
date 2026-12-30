@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
-    unrelated_gross_income,
+    own_gross_income,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     BUSINESS_LOSS_SOURCES,
@@ -89,12 +89,13 @@ class wa_pte_combined_disposable_income(Variable):
         partner = dependent & reported_partner
         include = claimant | partner
         filing_partner = ~dependent & reported_partner & person.tax_unit.any(claimant)
-        # Use the return only when it contains no unrelated filer.
+        # Use the return only when the partner is the one nondependent. Its Social
+        # Security total includes benefits of nondependents who aren't on it.
         use_filers = ~tax_unit.any(claimant) | (
-            tax_unit.any(filing_partner) & ~tax_unit.any(on_return & ~filing_partner)
+            tax_unit.any(filing_partner) & ~tax_unit.any(~dependent & ~filing_partner)
         )
         separate_share = filing_partner & person.tax_unit.any(
-            on_return & ~filing_partner
+            ~dependent & ~filing_partner
         )
         irs = parameters(period).gov.irs
         sources = without_repealed_deductions(parameters, period, p.sources)
@@ -116,22 +117,17 @@ class wa_pte_combined_disposable_income(Variable):
             ["dependent_adjusted_gross_income", "dependent_tax_exempt_social_security"],
             period,
         )
+        # AGI is zero for a partner who is off this return, and for everyone
+        # without an entry once another family enters one. Work it out then.
+        agi = annual_amount(person, "adjusted_gross_income_person", period)
+        own_agi = np.round(
+            own_gross_income(person, period, parameters), 2
+        ) - annual_amount(person, "above_the_line_deductions_person", period)
         partner_income = (
             personal
-            + annual_total(
-                person, ["adjusted_gross_income_person", "social_security"], period
-            )
+            + where(agi == 0, own_agi, agi)
+            + annual_amount(person, "social_security", period)
             - annual_amount(person, "taxable_social_security", period)
-        )
-        # An unrelated partner's own income and deductions are off this return.
-        # Losses never reduce this gross income, so none need restoring.
-        unrelated = unrelated_nonfiler(person, period)
-        own_gross = unrelated_gross_income(person, period, parameters)
-        partner_income = (
-            partner_income
-            + np.round(own_gross.astype(np.float64), 2)
-            - unrelated
-            * annual_amount(person, "above_the_line_deductions_person", period)
         )
         if "loss_ald" in sources:
             dependent_income = dependent_income + dependent_losses(person, period, irs)
