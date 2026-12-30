@@ -1,10 +1,39 @@
+import numpy as np
+
 from policyengine_us.model_api import where
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._monthly_input import (
     monthly_input,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_is_married,
+    _ssi_spouse_index,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
+    co_resident_parent_indices,
+    household_member_indices,
+)
+
+
+def _possible_parent_outside_budget(person, year):
+    """The parental budget includes other tax units only through spouses."""
+    first, second = co_resident_parent_indices(person, year)
+    unknown = (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    spouse = _ssi_spouse_index(person, year)
+    unit = person.tax_unit.reference_entity.members_entity_id
+    age = person("age", year)
+    possible = np.zeros(person.count, dtype=bool)
+    for member in household_member_indices(person):
+        partner = spouse[member]
+        covered = (partner >= 0) & (unit[partner] == unit)
+        possible |= (
+            (member >= 0)
+            & (age[member] >= age + PARENT_AGE_GAP)
+            & (unit[member] != unit)
+            & ~covered
+            & (unknown | (first == member) | (second == member))
+        )
+    return possible
 
 
 def monthly_child_status(person, period, *, include_birthday=False, fallback=None):
@@ -25,6 +54,12 @@ def monthly_child_status(person, period, *, include_birthday=False, fallback=Non
     supplied = (entered > 0) | person(
         "medicaid_ltss_monthly_age_explicit_marker", period
     )
+    if include_birthday:
+        # At yearly age 18 keep fallback for a possible parent outside the budget.
+        changed = supplied & child & ~person("is_child", period.this_year)
+        if np.any(changed):
+            outside = _possible_parent_outside_budget(person, period.this_year)
+            supplied = supplied & ~(changed & outside)
     return where(supplied, child, fallback)
 
 
