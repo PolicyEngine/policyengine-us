@@ -27,29 +27,5 @@ class ma_ccfa_family_size_in_month(Variable):
         person = spm_unit.members
         parent = applying_parents(person, period)
         changed = spm_unit.any(parent != person("ma_ccfa_is_parent", year))
-        # Dependents on the applying return still count, including relatives
-        # who are not themselves parents of a child receiving assistance.
-        dependent = person("is_tax_unit_dependent", year)
-        child = dependent & person("is_child", year)
-        relative = dependent & person("is_related_to_head_or_spouse", year)
-        # A roster in a different home can mask the other family's filer.
-        removed = (
-            person("ma_ccfa_is_parent_in_month", period)
-            | person("is_tax_unit_head_or_spouse", year)
-        ) & ~parent
-        separate = person.tax_unit.any(removed) & ~person.tax_unit.any(parent)
-        attending = person("ma_ccfa_eligible_child", period) & (
-            person("childcare_attending_days_per_month", year) > 0
-        )
-        outside = (
-            separate
-            & person.tax_unit.any(child)
-            & ~person.tax_unit.any(attending)
-            & spm_unit.project(spm_unit.any(attending))
-        )
-        size = family_size(spm_unit, year, parent) - spm_unit.sum(
-            outside & (child | relative)
-        )
-        reported, supplied = reported_amount(spm_unit, "spm_unit_size", year)
         annual, explicit = reported_amount(spm_unit, "ma_ccfa_family_size", year)
-        return where(explicit | ~changed, annual, where(supplied, reported, size))
+        return where(explicit | ~changed, annual, family_size(spm_unit, year, parent))

@@ -417,10 +417,10 @@
     ma_ccfa: {2026: [9_254.59, 0]}
 
 - name: A grandparent with a child of their own who isn't in care keeps a prize
-  # Only the 20-year-old is a parent of the child in care, so the prize of
-  # $12,000 adds $0. By the rule the grandparent's wages don't count either.
-  # 606 CMR 10.04(2)(a)3 excludes $48,000 / 12 because the ten-year-old
-  # has no days. With $0 income the family receives $1,100 - $0 = $1,100.
+  # Only the 20-year-old is linked to the child in care, so the grandparent's
+  # $12,000 prize adds $0 under 606 CMR 10.04(2)(a)3. Without a roster the
+  # caregiver's wages still count at $48,000 / 12 = $4,000. The January 2026
+  # four-person fee leaves $1,100 - 5.35% × ($4,000 - $2,679) = $1,029.33.
   period: 2026-01
   absolute_error_margin: 0.01
   input:
@@ -453,9 +453,9 @@
         ma_ccfa_authorization_date: "2026-01-12"
     households: {home: {members: [grandparent, own_child, young_parent, child], state_code: MA}}
   output:
-    ma_ccfa_countable_income_person: [0, 0, 0, 0]
-    ma_ccfa_countable_income: 0
-    ma_ccfa: 1_100
+    ma_ccfa_countable_income_person: [4_000, 0, 0, 0]
+    ma_ccfa_countable_income: 4_000
+    ma_ccfa: 1_029.33
 
 - name: A partner's prize counts only if a child of theirs is in care too
   # Both homes: $48,000 / 12 = $4,000. In the second one, the partner's child
@@ -786,6 +786,7 @@
       student_grandparent: {age: 45, person_id: 1, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
       student_own_child: {age: 10, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
       student_young_parent:
+        ma_ccfa_is_parent: true
         age: 20
         person_id: 3
         parent_1_id: 1
@@ -1047,3 +1048,67 @@
       2026-01: [1000, 0, 1000, 0]
       2026-12: [1000, 0, 1000, 0]
       2027-01: [0, 0, 500, 0]
+
+- name: Without a roster the grandparent's wages count alongside the student's prize
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      grandparent: {age: 45, person_id: 1, employment_income_before_lsr: 48000, weekly_hours_worked_before_lsr: 30}
+      sibling: {age: 10, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      student:
+        age: 20
+        person_id: 3
+        parent_1_id: 1
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        ma_ccfa_lottery_lump_sum: {'2026-01-05': 12000}
+      child: {age: 3, person_id: 4, parent_1_id: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+    tax_units:
+      family: {members: [grandparent, sibling, student, child]}
+    spm_units:
+      family:
+        members: [grandparent, sibling, student, child]
+        spm_unit_pre_subsidy_childcare_expenses: 13200
+        ma_ccfa_authorization_date: {2026-01: '2026-01-12', 2026-02: '2026-01-12', 2026-03: '2026-01-12', 2026-04: '2026-01-12',
+          2026-05: '2026-01-12', 2026-06: '2026-01-12', 2026-07: '2026-01-12', 2026-08: '2026-01-12', 2026-09: '2026-01-12',
+          2026-10: '2026-01-12', 2026-11: '2026-01-12', 2026-12: '2026-01-12'}
+    households:
+      family: {members: [grandparent, sibling, student, child], state_code: MA}
+  output:
+    # ($48,000 + $12,000) / 12. Aid is $13,200 - 9 × $155.507 - 3 × $150.75.
+    ma_ccfa_countable_income: {2026-01: 5000}
+    ma_ccfa: 11348.19
+
+- name: A stepparent's prize counts even when only the other spouse is named
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {age: 35, person_id: 1, employment_income_before_lsr: 24000, weekly_hours_worked_before_lsr: 30}
+      stepparent:
+        age: 37
+        person_id: 2
+        employment_income_before_lsr: 24000
+        weekly_hours_worked_before_lsr: 30
+        ma_ccfa_lottery_lump_sum: {'2026-01-05': 24000}
+      child: {age: 3, person_id: 3, parent_1_id: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+    marital_units:
+      couple: {members: [parent, stepparent]}
+      child: {members: [child]}
+    tax_units:
+      family: {members: [parent, stepparent, child]}
+    spm_units:
+      family:
+        members: [parent, stepparent, child]
+        spm_unit_pre_subsidy_childcare_expenses: 9600
+        ma_ccfa_authorization_date: {2026-01: '2026-01-12', 2026-02: '2026-01-12', 2026-03: '2026-01-12', 2026-04: '2026-01-12',
+          2026-05: '2026-01-12', 2026-06: '2026-01-12', 2026-07: '2026-01-12', 2026-08: '2026-01-12', 2026-09: '2026-01-12',
+          2026-10: '2026-01-12', 2026-11: '2026-01-12', 2026-12: '2026-01-12'}
+    households:
+      family: {members: [parent, stepparent, child], state_code: MA}
+  output:
+    # 606 CMR 10.02 includes the spouse. $48,000 wages plus $24,000 prize.
+    # $9,600 - 9 × 9.85% × ($6,000 - $2,221) - 3 × 9.4% × ($6,000 - $2,277).
+    ma_ccfa_countable_income: {2026-01: 6000, 2026-12: 6000}
+    ma_ccfa: 5200.03

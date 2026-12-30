@@ -56,11 +56,9 @@ def applying_parents(person, period, *, prizes=False):
 
     606 CMR 10.04(2)(a)3 counts the income of "the parents living with the child
     receiving financial assistance". Use the entered parent roster when supplied.
-    Links to other children can rule out a caregiver only if every child in care
-    names a parent in the same SPM unit. A dependent reported as the filer's or
-    spouse's parent with one child can also be ruled out. Otherwise keep all
-    caregivers for wages, deductions, activity, size and fees. Prizes have a
-    narrower rule.
+    Otherwise count caregivers for wages, deductions, activity, size and fees,
+    except a dependent reported as the filer's or spouse's parent with exactly
+    one child. Prizes have a narrower rule.
     """
     year = period.this_year
     # Only a child with days in care receives assistance. If no eligible child in
@@ -70,21 +68,12 @@ def applying_parents(person, period, *, prizes=False):
     child = where(person.spm_unit.any(in_care), in_care, child)
     # Each person's own newest entry holds, as in ma_ccfa_is_parent.
     own = OwnEntries(person, year, period.start)
-    linked = linked_child_count(own, year)
     direct = linked_child_count(own, year, child) > 0
     count = own("own_children_in_household", year)
     dependent = person("is_tax_unit_dependent", year)
     unit = person.spm_unit.reference_entity.members_entity_id
-    first = own("co_resident_parent_1_index", year)
-    second = own("co_resident_parent_2_index", year)
-    resident = ((first >= 0) & (unit[first] == unit)) | (
-        (second >= 0) & (unit[second] == unit)
-    )
-    all_linked = ~person.spm_unit.any(child & ~resident)
     # The filer's parent can have just one child here, regardless of age.
-    other = (all_linked & (linked > 0) & (linked >= count)) | (
-        dependent & person("is_parent_of_filer_or_spouse", year) & (count == 1)
-    )
+    other = dependent & person("is_parent_of_filer_or_spouse", year) & (count == 1)
     excluded = other & ~direct & person.spm_unit.any(child)
     parent = person("ma_ccfa_is_parent_in_month", period)
     # A roster supplied elsewhere fills blank rows with False in Core.

@@ -296,7 +296,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      child_support_sibling_worker: {age: 35, person_id: 1}
+      child_support_sibling_worker: {age: 35, person_id: 1, ma_ccfa_is_parent: true}
       child_support_sibling_child:
         age: 3
         is_tax_unit_dependent: true
@@ -322,7 +322,7 @@
           2026-06: 1930, 2026-07: 1930, 2026-08: 1930, 2026-09: 1930, 2026-10: 1930, 2026-11: 1930, 2026-12: 1930}
       child_support_worker_sibling: {age: 32, person_id: 2, own_children_in_household: 1}
       child_support_worker_niece: {age: 9, is_tax_unit_dependent: true, parent_1_id: 2, childcare_attending_days_per_month: 0}
-      alimony_sibling_worker: {age: 35, person_id: 1}
+      alimony_sibling_worker: {age: 35, person_id: 1, ma_ccfa_is_parent: true}
       alimony_sibling_child:
         age: 3
         is_tax_unit_dependent: true
@@ -453,7 +453,7 @@
   absolute_error_margin: 0.01
   input:
     people:
-      family_worker: {age: 35, employment_income_before_lsr: 42000, weekly_hours_worked_before_lsr: 30, person_id: 1}
+      family_worker: {age: 35, employment_income_before_lsr: 42000, weekly_hours_worked_before_lsr: 30, person_id: 1, ma_ccfa_is_parent: true}
       family_child: {age: 4, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8,
         parent_1_id: 1}
       family_other: {age: 36, person_id: 2}
@@ -466,6 +466,7 @@
     spm_units:
       family:
         members: [family_worker, family_child, family_other, family_older]
+        ma_ccfa_family_size: 2
         spm_unit_pre_subsidy_childcare_expenses: 11400
     households:
       family:
@@ -626,3 +627,60 @@
     ma_ccfa_copay_person: {2026-09: 200, 2026-10: 150, 2026-11: 250, 2026-12: 250}
   output:
     ma_ccfa_total_copay: {2026-09: 200, 2026-10: 150, 2026-11: 150, 2026-12: 250}
+
+- name: Without a roster the other adult's support raises the gross cap
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 35, person_id: 1}
+      child:
+        age: 3
+        is_tax_unit_dependent: true
+        childcare_attending_days_per_month: 20
+        childcare_hours_per_day: 8
+        parent_1_id: 1
+        ma_ccfa_copay_person: {2026-01: 600, 2026-02: 600, 2026-03: 600, 2026-04: 600, 2026-05: 600, 2026-06: 600,
+          2026-07: 600, 2026-08: 600, 2026-09: 600, 2026-10: 600, 2026-11: 600, 2026-12: 600}
+        ma_ccfa_maximum_reimbursement: {2026-01: 1930, 2026-02: 1930, 2026-03: 1930, 2026-04: 1930, 2026-05: 1930,
+          2026-06: 1930, 2026-07: 1930, 2026-08: 1930, 2026-09: 1930, 2026-10: 1930, 2026-11: 1930, 2026-12: 1930}
+      sibling: {age: 32, person_id: 2, own_children_in_household: 1, child_support_expense: 6000}
+      niece: {age: 9, is_tax_unit_dependent: true, parent_1_id: 2, childcare_attending_days_per_month: 0}
+    tax_units:
+      family: {members: [worker, child]}
+      other: {members: [sibling, niece]}
+    spm_units:
+      family:
+        members: [worker, child, sibling, niece]
+        spm_unit_pre_subsidy_childcare_expenses: 23160
+        ma_ccfa_countable_income: {2026-01: 7000, 2026-02: 7000, 2026-03: 7000, 2026-04: 7000, 2026-05: 7000, 2026-06: 7000,
+          2026-07: 7000, 2026-08: 7000, 2026-09: 7000, 2026-10: 7000, 2026-11: 7000, 2026-12: 7000}
+        ma_ccfa_eligible: {2026-01: true, 2026-02: true, 2026-03: true, 2026-04: true, 2026-05: true, 2026-06: true,
+          2026-07: true, 2026-08: true, 2026-09: true, 2026-10: true, 2026-11: true, 2026-12: true}
+    households:
+      family: {members: [worker, child, sibling, niece], state_code: MA}
+  output:
+    # 7% × ($7,000 + $6,000 / 12) = $525. $23,160 - 12 × $525.
+    ma_ccfa_total_copay: {2026-01: 525}
+    ma_ccfa: 16860
+
+- name: Without a roster or size both filers and both children count
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 35, employment_income_before_lsr: 42000, weekly_hours_worked_before_lsr: 30, person_id: 1}
+      child: {age: 4, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 1}
+      other: {age: 36, person_id: 2}
+      older: {age: 9, parent_1_id: 2, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0}
+    tax_units:
+      family: {members: [worker, child]}
+      other: {members: [other, older]}
+    spm_units:
+      family: {members: [worker, child, other, older], spm_unit_pre_subsidy_childcare_expenses: 11400}
+    households:
+      family: {members: [worker, child, other, older], state_code: MA}
+  output:
+    # The second filer has no qualifying activity.
+    ma_ccfa_family_size_in_month: {2026-01: 4}
+    ma_ccfa: 0

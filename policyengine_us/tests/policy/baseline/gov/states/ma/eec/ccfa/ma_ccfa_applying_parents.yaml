@@ -170,7 +170,7 @@
     # Both must meet activity. At $11,000 per month the 7% cap leaves $30.
     ma_ccfa: [0, 7748.19, 360, 0, 7748.19, 360]
 
-- name: Separate returns with one parent ID per child or a reported shared parent
+- name: One parent ID per child leaves open whether the second adult also parents the child in care
   period: 2026
   absolute_error_margin: 0.005
   input:
@@ -252,8 +252,11 @@
       counted_idle: {members: [counted_idle_worker, counted_idle_other, counted_idle_child, counted_idle_older], state_code: MA}
       counted_working: {members: [counted_working_worker, counted_working_other, counted_working_child, counted_working_older], state_code: MA}
   output:
-    # Only the first two families use the two-person fee and activity test.
-    ma_ccfa: [8695.91, 8695.91, 0, 6409.06, 0, 6409.06]
+    # One ID per child leaves open whether the second adult also parents
+    # the child in care. Count both under 606 CMR 10.04. An idle parent
+    # fails activity. With two jobs the 2026 four-person fee leaves
+    # $9,600 - 8.05% × (9 × ($6,000 - $2,679) + 3 × ($6,000 - $2,750)).
+    ma_ccfa: [0, 6409.06, 0, 6409.06, 0, 6409.06]
 
 - name: Partial links before a fully linked family
   period: 2026
@@ -450,3 +453,156 @@
     # Otherwise $619.9215 per eligible confirmed month. Test one cent
     # either side of $9,874 through September and $10,219 from October.
     ma_ccfa: [7838.89, 7439.06, 7439.06, 7439.06, 7439.06, 5579.29, 5579.29, 5579.29, 3719.53, 4739.53]
+
+- name: Separate returns with incomplete links, a named second parent or a supported older child
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      a1: &worker {age: 35, person_id: 1, employment_income_before_lsr: 17507, weekly_hours_worked_before_lsr: 20}
+      b1: &idle {age: 37, person_id: 2, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0}
+      c1: &child {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 1}
+      d1: &older {age: 9, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 2}
+      a2: {<<: *worker}
+      b2: {<<: *idle}
+      c2: {<<: *child, parent_2_id: 2}
+      d2: {<<: *older}
+      a3: &high {<<: *worker, employment_income_before_lsr: 99276.12, weekly_hours_worked_before_lsr: 40, own_children_in_household: 2}
+      b3: &student {<<: *idle, is_full_time_student: true, own_children_in_household: 1}
+      c3: {<<: *child}
+      d3: &shared {<<: *older, parent_2_id: 1}
+      a4: &low {<<: *high, employment_income_before_lsr: 26400, weekly_hours_worked_before_lsr: 24}
+      b4: {<<: *student}
+      c4: {<<: *child}
+      d4: {<<: *shared}
+      a5: {<<: *worker, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      b5: {<<: *idle, employment_income_before_lsr: 24000, weekly_hours_worked_before_lsr: 30}
+      c5: {<<: *child}
+      d5: {<<: *older}
+      a6: {<<: *high, ma_ccfa_is_parent: true}
+      b6: {<<: *student}
+      c6: {<<: *child}
+      d6: {<<: *shared}
+      a7: {<<: *low, ma_ccfa_is_parent: true}
+      b7: {<<: *student}
+      c7: {<<: *child}
+      d7: {<<: *shared}
+    marital_units:
+      a1: {members: [a1]}
+      b1: {members: [b1]}
+      c1: {members: [c1]}
+      d1: {members: [d1]}
+      a2: {members: [a2]}
+      b2: {members: [b2]}
+      c2: {members: [c2]}
+      d2: {members: [d2]}
+      a3: {members: [a3]}
+      b3: {members: [b3]}
+      c3: {members: [c3]}
+      d3: {members: [d3]}
+      a4: {members: [a4]}
+      b4: {members: [b4]}
+      c4: {members: [c4]}
+      d4: {members: [d4]}
+      a5: {members: [a5]}
+      b5: {members: [b5]}
+      c5: {members: [c5]}
+      d5: {members: [d5]}
+      a6: {members: [a6]}
+      b6: {members: [b6]}
+      c6: {members: [c6]}
+      d6: {members: [d6]}
+      a7: {members: [a7]}
+      b7: {members: [b7]}
+      c7: {members: [c7]}
+      d7: {members: [d7]}
+    tax_units:
+      a1: {members: [a1, c1]}
+      b1: {members: [b1, d1]}
+      a2: {members: [a2, c2]}
+      b2: {members: [b2, d2]}
+      a3: {members: [a3, c3]}
+      b3: {members: [b3, d3]}
+      a4: {members: [a4, c4]}
+      b4: {members: [b4, d4]}
+      a5: {members: [a5, c5]}
+      b5: {members: [b5, d5]}
+      a6: {members: [a6, c6]}
+      b6: {members: [b6, d6]}
+      a7: {members: [a7, c7]}
+      b7: {members: [b7, d7]}
+    spm_units:
+      idle: {members: &one [a1, b1, c1, d1], spm_unit_pre_subsidy_childcare_expenses: 9456}
+      named: {members: &two [a2, b2, c2, d2], spm_unit_pre_subsidy_childcare_expenses: 9456}
+      high: {members: &three [a3, b3, c3, d3], spm_unit_pre_subsidy_childcare_expenses: 13200}
+      low: {members: &four [a4, b4, c4, d4], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      working: {members: &five [a5, b5, c5, d5], spm_unit_pre_subsidy_childcare_expenses: 9600}
+      high_roster: {members: &six [a6, b6, c6, d6], spm_unit_pre_subsidy_childcare_expenses: 13200}
+      low_roster: {members: &seven [a7, b7, c7, d7], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      idle: {members: *one, state_code: MA}
+      named: {members: *two, state_code: MA}
+      high: {members: *three, state_code: MA}
+      low: {members: *four, state_code: MA}
+      working: {members: *five, state_code: MA}
+      high_roster: {members: *six, state_code: MA}
+      low_roster: {members: *seven, state_code: MA}
+  output:
+    # Both idle homes fail activity. The shared child counts on either
+    # return. $13,200 - 7% × $99,276.12, or no fee at $2,200 monthly.
+    # Two jobs leave $9,600 - 9 × $155.507 - 3 × $150.75.
+    ma_ccfa: [0, 0, 6250.67, 9600, 7748.19, 6250.67, 9600]
+
+- name: A reported parent and size separate two families regardless of the other adult's work
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: &applicant {age: 35, person_id: 1, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30, ma_ccfa_is_parent: true}
+      other: {age: 32, person_id: 2, employment_income_before_lsr: 0, weekly_hours_worked_before_lsr: 0}
+      child: &young {age: 3, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8, parent_1_id: 1}
+      older: &nonattending {age: 8, is_tax_unit_dependent: true, childcare_attending_days_per_month: 0, parent_1_id: 2}
+      worker2: {<<: *applicant, person_id: 5}
+      other2: {age: 32, person_id: 6, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      child2: {<<: *young, parent_1_id: 5}
+      older2: {<<: *nonattending, parent_1_id: 6}
+    marital_units:
+      worker: {members: [worker]}
+      other: {members: [other]}
+      child: {members: [child]}
+      older: {members: [older]}
+      worker2: {members: [worker2]}
+      other2: {members: [other2]}
+      child2: {members: [child2]}
+      older2: {members: [older2]}
+    tax_units:
+      worker: {members: [worker, child]}
+      other: {members: [other, older]}
+      worker2: {members: [worker2, child2]}
+      other2: {members: [other2, older2]}
+    spm_units:
+      idle: {members: [worker, other, child, older], ma_ccfa_family_size: 2, spm_unit_pre_subsidy_childcare_expenses: 9600}
+      working: {members: [worker2, other2, child2, older2], ma_ccfa_family_size: 2, spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      idle: {members: [worker, other, child, older], state_code: MA}
+      working: {members: [worker2, other2, child2, older2], state_code: MA}
+  output:
+    ma_ccfa: [8695.91, 8695.91]
+
+- name: A dependent grandmother whose only child is the filer counts for size but needs no activity
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      worker: {age: 35, person_id: 1, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 30}
+      mother: {age: 61, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, own_children_in_household: 1}
+      child: {age: 3, parent_1_id: 1, is_tax_unit_dependent: true, childcare_attending_days_per_month: 20, childcare_hours_per_day: 8}
+    tax_units:
+      family: {members: [worker, mother, child]}
+    spm_units:
+      family: {members: [worker, mother, child], spm_unit_pre_subsidy_childcare_expenses: 9600}
+    households:
+      family: {members: [worker, mother, child], state_code: MA}
+  output:
+    ma_ccfa_family_size_in_month: {2026-01: 3}
+    ma_ccfa: 9150.18
