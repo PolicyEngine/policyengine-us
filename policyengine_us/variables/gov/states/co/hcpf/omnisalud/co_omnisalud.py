@@ -1,7 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import benchmark_premium
 from policyengine_us.variables.gov.states.co.hcpf.omnisalud.eligibility.co_omnisalud_immigration_status_eligible import (
-    visa_or_authorized_applicant,
+    lawful_status_without_credit,
 )
 
 
@@ -19,7 +19,7 @@ class co_omnisalud(Variable):
     ]
     documentation = """
     Colorado OmniSalud provides a premium subsidy (SilverEnhanced Savings)
-    assuming a place in the program. The model uses the second-lowest-cost
+    assuming a place unless specified otherwise. The model uses the second-lowest-cost
     silver plan as a premium proxy. Starting in 2027 each enrollee pays
     a monthly contribution.
     """
@@ -33,7 +33,8 @@ class co_omnisalud(Variable):
         marketplace = tax_unit.members("is_aca_marketplace_enrollee", period)
         other_coverage = tax_unit.any(marketplace & ~eligible)
         previously_eligible = tax_unit.any(
-            eligible & ~visa_or_authorized_applicant(tax_unit.members, period)
+            eligible
+            & ~lawful_status_without_credit(tax_unit.members, period, parameters)
         )
         subsidy = np.zeros(tax_unit.count)
         for month in period.get_subperiods(MONTH):
