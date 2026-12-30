@@ -1719,3 +1719,244 @@
     nh_fanf:
       2026-03: 1023
       2026: 12276
+
+# RSA 167:79 II, 167:80 IV(b) and He-W 654.04(c). Exclude the pupil's
+# $1,258 monthly wages. Pay 12 x ($1,366 - $994) with a resident spouse,
+# or 12 x $1,366 when the other adult is unrelated.
+
+- name: Only the younger spouse reports a child
+  period: 2026
+  input:
+    people:
+      other:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent:
+        person_id: 2
+        age: 34
+        own_children_in_household: 1
+      child:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 0
+        parent_2_id: 0
+    marital_units:
+      parent:
+        members: [parent, other]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [other, parent, child]
+    households:
+      home:
+        members: [other, parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, true, false]
+    nh_fanf: 4464
+
+- name: Pupil names only the younger spouse
+  period: 2026
+  input:
+    people:
+      other:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent:
+        person_id: 2
+        age: 34
+        own_children_in_household: 0
+      child:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 2
+        parent_2_id: 0
+    marital_units:
+      parent:
+        members: [parent, other]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [other, parent, child]
+    households:
+      home:
+        members: [other, parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, true, false]
+    nh_fanf: 4464
+
+- name: Pupil names both spouses
+  period: 2026
+  input:
+    people:
+      other:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent:
+        person_id: 2
+        age: 34
+        own_children_in_household: 0
+      child:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 2
+        parent_2_id: 1
+    marital_units:
+      parent:
+        members: [parent, other]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [other, parent, child]
+    households:
+      home:
+        members: [other, parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, true, false]
+    nh_fanf: 4464
+
+- name: Unmarried adult is not the linked parent
+  period: 2026
+  input:
+    people:
+      other:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent:
+        person_id: 2
+        age: 34
+        own_children_in_household: 0
+      child:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 2
+        parent_2_id: 0
+    marital_units:
+      other:
+        members: [other]
+      parent:
+        members: [parent]
+      child:
+        members: [child]
+    tax_units:
+      family:
+        members: [parent, child]
+      relative:
+        members: [other]
+    spm_units:
+      unit:
+        members: [other, parent, child]
+    households:
+      home:
+        members: [other, parent, child]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [false, true, false]
+    nh_fanf: 16392
+
+- name: One parent count identifies a spouse only in the married home
+  period: 2026
+  input:
+    people:
+      other0:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent0:
+        person_id: 2
+        age: 34
+        own_children_in_household: 1
+      child0:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 0
+        parent_2_id: 0
+      other3:
+        person_id: 1
+        age: 45
+        ssi: {2026-01: 994, 2026-02: 994, 2026-03: 994, 2026-04: 994, 2026-05: 994, 2026-06: 994, 2026-07: 994, 2026-08: 994, 2026-09: 994, 2026-10: 994, 2026-11: 994, 2026-12: 994}
+      parent3:
+        person_id: 2
+        age: 34
+        own_children_in_household: 0
+      child3:
+        age: 16
+        is_full_time_student: true
+        is_in_secondary_school: true
+        employment_income_before_lsr: 15096
+        parent_1_id: 2
+        parent_2_id: 0
+    marital_units:
+      parent0:
+        members: [parent0, other0]
+      child0:
+        members: [child0]
+      other3:
+        members: [other3]
+      parent3:
+        members: [parent3]
+      child3:
+        members: [child3]
+    tax_units:
+      family0:
+        members: [parent0, child0]
+      relative0:
+        members: [other0]
+      family3:
+        members: [parent3, child3]
+      relative3:
+        members: [other3]
+    spm_units:
+      unit0:
+        members: [other0, parent0, child0]
+      unit3:
+        members: [other3, parent3, child3]
+    households:
+      home0:
+        members: [other0, parent0, child0]
+        state_code: NH
+      home3:
+        members: [other3, parent3, child3]
+        state_code: NH
+  output:
+    nh_fanf_ssi_counts:
+      2026-03: [true, true, false, false, true, false]
+    nh_fanf: [4464, 16392]
