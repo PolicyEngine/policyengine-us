@@ -1,0 +1,319 @@
+# 7 CFR 273.10(c)(2)(i) counts unaveraged wages in the month received.
+# In 2026 subtract ceil(30% of rounded net) from $546 ($562 from October).
+# Net is 80% of wages plus countable TANF less $209 ($217 from October).
+- name: Philadelphia parent with matching monthly wages and TANF earnings
+  period: 2026
+  input: &home
+    people:
+      parent: &parent
+        age: 35
+        employment_income: 3548
+        monthly_employment_income: &pay
+          2026-01: 292
+          2026-02: 538
+          2026-03: 449
+          2026-04: 151
+          2026-05: 380
+          2026-06: 233
+          2026-07: 388
+          2026-08: 398
+          2026-09: 100
+          2026-10: 68
+          2026-11: 234
+          2026-12: 317
+        tanf_gross_earned_income: *pay
+      child: &child {age: 4}
+    tax_units:
+      pa: &family {members: [parent, child]}
+    spm_units:
+      pa: *family
+    households:
+      pa: &philly
+        <<: *family
+        state_code: PA
+        county: PHILADELPHIA_COUNTY_PA
+  output:
+    # Grants are $316 except February ($316 - $69) and March (floor($291.50)).
+    # February net rounds to $468, so $546 - ceil($140.40) = $405.
+    snap:
+      2026-01: 443
+      2026-02: 405
+      2026-03: 413
+      2026-04: 477
+      2026-05: 422
+      2026-06: 458
+      2026-07: 420
+      2026-08: 418
+      2026-09: 489
+      2026-10: 516
+      2026-11: 476
+      2026-12: 456
+      2026: 5393
+
+- name: Married Philadelphia parents with a work expense reimbursement
+  period: 2019
+  input:
+    people:
+      parent:
+        age: 35
+        employment_income: 3671
+        monthly_employment_income: &pay2019
+          2019-01: 72
+          2019-02: 430
+          2019-03: 496
+          2019-04: 211
+          2019-05: 141
+          2019-06: 366
+          2019-07: 330
+          2019-08: 476
+          2019-09: 119
+          2019-10: 311
+          2019-11: 387
+          2019-12: 332
+        tanf_gross_earned_income: *pay2019
+      spouse: {age: 32}
+      child: *child
+    tax_units:
+      pa: &couple {members: [parent, spouse, child]}
+    spm_units:
+      pa: *couple
+    households:
+      pa: {<<: *philly, members: [parent, spouse, child]}
+  output:
+    # Exclude the $50 reimbursement. Zero net gives 9 x $505 + 3 x $509.
+    snap: 6072
+
+- name: January enrollment with a grant below the payment minimum
+  period: 2026
+  input: &january
+    <<: *home
+    people:
+      parent:
+        age: 35
+        employment_income: 199013
+        monthly_employment_income: &high
+          2026-01: 1013
+          2026-02: 18000
+          2026-03: 18000
+          2026-04: 18000
+          2026-05: 18000
+          2026-06: 18000
+          2026-07: 18000
+          2026-08: 18000
+          2026-09: 18000
+          2026-10: 18000
+          2026-11: 18000
+          2026-12: 18000
+        tanf_gross_earned_income: *high
+      child: *child
+    spm_units:
+      pa:
+        <<: *family
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: false
+          2026-03: false
+          2026-04: false
+          2026-05: false
+          2026-06: false
+          2026-07: false
+          2026-08: false
+          2026-09: false
+          2026-10: false
+          2026-11: false
+          2026-12: false
+  output:
+    # 55 Pa. Code § 183.108 keeps recipient status for $316 - $306.50 < $10.
+    # No cash paid. January gives $546 - ceil(0.30 x $601) = $365.
+    snap: {2026-01: 365, 2026: 365}
+
+- name: Wages rise above twice the poverty line in July
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: 35
+        employment_income: 25800
+        monthly_employment_income: &half
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 4000
+          2026-08: 4000
+          2026-09: 4000
+          2026-10: 4000
+          2026-11: 4000
+          2026-12: 4000
+        tanf_gross_earned_income: *half
+      child: *child
+  output:
+    # $240 + $316 - $209 = $347 net. Six times ($546 - $105), then zero.
+    snap: {2026-06: 441, 2026-07: 0, 2026: 2646}
+
+- name: A January grant gives no automatic eligibility from February
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        age: 35
+        employment_income: 55300
+        monthly_employment_income: &rise
+          2026-01: 300
+          2026-02: 5000
+          2026-03: 5000
+          2026-04: 5000
+          2026-05: 5000
+          2026-06: 5000
+          2026-07: 5000
+          2026-08: 5000
+          2026-09: 5000
+          2026-10: 5000
+          2026-11: 5000
+          2026-12: 5000
+        tanf_gross_earned_income: *rise
+      child: *child
+  output:
+    # January gives $546 - ceil(0.30 x $347). At $5,000 no minimum applies.
+    snap: {2026-01: 441, 2026-02: 0, 2026-12: 0, 2026: 441}
+
+- name: Philadelphia family followed by Kansas single adult
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      child: *child
+      adult: &adult
+        age: 30
+        employment_income: 11400
+        unemployment_compensation: 5400
+        monthly_employment_income: {2026-01: 1900, 2026-02: 1900, 2026-03: 1900, 2026-04: 1900, 2026-05: 1900, 2026-06: 1900, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        monthly_unemployment_compensation: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 900, 2026-08: 900, 2026-09: 900, 2026-10: 900, 2026-11: 900, 2026-12: 900}
+    tax_units:
+      pa: *family
+      ks: &single {members: [adult]}
+    spm_units:
+      pa: *family
+      ks: *single
+    households:
+      pa: *philly
+      ks: &kansas {members: [adult], state_code: KS}
+  output:
+    # First family's monthly total above, then 3 x $90 + 3 x $101.
+    snap: [5393, 573]
+
+- name: Kansas single adult followed by Philadelphia family
+  period: 2026
+  input:
+    people:
+      adult: *adult
+      parent: *parent
+      child: *child
+    tax_units:
+      ks: *single
+      pa: *family
+    spm_units:
+      ks: *single
+      pa: *family
+    households:
+      ks: *kansas
+      pa: *philly
+  output:
+    # 3 x ($298 - $208) + 3 x ($306 - $205), then the first family's total.
+    snap: [573, 5393]
+
+- name: Enrollment matches calculated eligibility all year
+  period: 2026
+  input:
+    <<: *home
+    spm_units: &enrolled
+      pa:
+        <<: *family
+        is_tanf_enrolled:
+          2026-01: true
+          2026-02: true
+          2026-03: true
+          2026-04: true
+          2026-05: true
+          2026-06: true
+          2026-07: true
+          2026-08: true
+          2026-09: true
+          2026-10: true
+          2026-11: true
+          2026-12: true
+  output:
+    # Same twelve grants as the first family, $3,945 through September + $1,448.
+    snap: 5393
+
+- name: TANF uses annual wages when its monthly earnings are absent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: {age: 35, employment_income: 3548, monthly_employment_income: *pay}
+      child: *child
+  output:
+    # Both use $3,548 / 12. Nine times $442 plus three times $461.
+    snap: 5361
+
+- name: January TANF earnings differ by one cent
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        tanf_gross_earned_income: {<<: *pay, 2026-01: 292.01}
+      child: *child
+  output:
+    # Average wages with monthly grants give 7 x $442 + $463 + $450 + 3 x $461.
+    snap: 5390
+
+- name: December wages missing from SNAP
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent:
+        <<: *parent
+        monthly_employment_income:
+          2026-01: 292
+          2026-02: 538
+          2026-03: 449
+          2026-04: 151
+          2026-05: 380
+          2026-06: 233
+          2026-07: 388
+          2026-08: 398
+          2026-09: 100
+          2026-10: 68
+          2026-11: 234
+      child: *child
+  output:
+    # Eleven entries leave the same 7 x $442 + $463 + $450 + 3 x $461.
+    snap: 5390
+
+- name: Family declines TANF
+  period: 2026
+  input:
+    <<: *home
+    spm_units:
+      pa: {<<: *family, takes_up_tanf_if_eligible: false}
+  output:
+    # With no grant, 538 + 479 + 501 + 546 + 517 + 546 + 515 + 513
+    # + 546 + 562 + 562 + 550 = 6,375.
+    snap: 6375
+
+- name: Reported enrollment continues after calculated eligibility ends
+  period: 2026
+  input:
+    <<: *january
+    spm_units: *enrolled
+  output:
+    # At $199,013 / 12 only January's $24 minimum remains.
+    snap: 24

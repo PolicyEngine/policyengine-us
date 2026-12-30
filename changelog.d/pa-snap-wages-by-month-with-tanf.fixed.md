@@ -1,0 +1,1 @@
+SNAP now counts a Pennsylvania family's wages in the months entered while it receives TANF if the family enters the same monthly amounts as TANF earnings. In 2026, a parent and child earning $300 a month through June and $4,000 a month from July get $2,646 in SNAP for the year instead of $753. Without the separate TANF earnings entry, nothing changes.
