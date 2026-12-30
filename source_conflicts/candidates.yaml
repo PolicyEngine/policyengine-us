@@ -4577,7 +4577,8 @@ candidates:
   state: ruled
   note: The Code controls. The model counts income and savings of an excluded SSI parent of a paid child.
     A tax claim alone cannot establish parenthood. Where relationships are unclear, the existing applicant
-    hours and wage checks remain. In 2026 the Code counts nothing for a parent with one child up to
+    hours and wage checks remain. If a possible nonparent relative's savings already count, the model
+    keeps the unit's existing savings calculation. In 2026 the Code counts nothing for a parent with one child up to
     $594 of monthly wages or $504 of other income alone.
 - id: us-de:eitc-refundable-option-start-year
   program: income-tax

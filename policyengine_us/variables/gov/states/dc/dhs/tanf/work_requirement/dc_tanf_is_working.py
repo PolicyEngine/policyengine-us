@@ -3,6 +3,9 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.states.dc.dhs.gac.dc_gac_countable_resources import (
     dc_cash_assets,
 )
+from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_countable_resources import (
+    deemed_savings_mask,
+)
 from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit_member import (
     dc_tanf_receives_ssi,
 )
@@ -79,9 +82,9 @@ class dc_tanf_is_working(Variable):
             spm_unit.sum(is_parent * weekly_hours_worked) >= p.two_parents.amount
         )
         outside_on_ssi = is_parent & ~is_member & dc_tanf_receives_ssi(person, period)
+        accounts = dc_cash_assets(person, period)
         savings = spm_unit("dc_tanf_countable_resources", period) + spm_unit.sum(
-            dc_cash_assets(person, period)
-            * (outside_on_ssi & ~person("dc_tanf_is_deemed_parent", period))
+            accounts * (outside_on_ssi & ~deemed_savings_mask(person, period, accounts))
         )
         within_limit = meets_dc_resource_limit(
             spm_unit, period, parameters, is_member, savings
