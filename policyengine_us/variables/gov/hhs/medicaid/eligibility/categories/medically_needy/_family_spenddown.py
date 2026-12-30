@@ -175,6 +175,13 @@ def standard(person, period, parameters, code, p, size):
             )
         return np.round(amount, 2)
     extra = p.increment if "increment" in p else 0
+    if code == "NH":
+        # SPA 25-0019 section C extends the table using TANF. Assume the
+        # increase per additional member is the marginal FANF standard
+        # using the calendar-year guideline, as in nh_fanf_payment_standard.
+        gov = parameters(period).gov
+        rate = gov.states.nh.dhhs.fanf.payment_standard.fpg_rate
+        extra = gov.hhs.fpg.additional_person["CONTIGUOUS_US"] * rate / MONTHS_IN_YEAR
     amount = listed(p.standard, size, extra)
     if code == "WA":
         return np.maximum(amount, ssi.individual)
