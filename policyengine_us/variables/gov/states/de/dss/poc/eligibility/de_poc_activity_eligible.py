@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
 
 
 class de_poc_activity_eligible(Variable):
@@ -29,7 +32,23 @@ class de_poc_activity_eligible(Variable):
         fallback = spm_unit("meets_ccdf_activity_test", period.this_year)
         # Delaware requires ALL parents to have a qualifying activity
         # in two-parent households (DSSM 11003.6).
-        n_parents = spm_unit.sum(is_head_or_spouse)
-        n_qualifying = spm_unit.sum(is_head_or_spouse & individually_eligible)
+        year = period.this_year
+        first, second = co_resident_parent_indices(person, year)
+        parents = is_head_or_spouse
+        both_named = (first >= 0) & (second >= 0)
+        if np.any(both_named):
+            units = spm_unit.members_entity_id
+            shared_child = (
+                both_named
+                & person("de_poc_eligible_child", period)
+                & (units[first] == units)
+                & (units[second] == units)
+                & (is_head_or_spouse[first] | is_head_or_spouse[second])
+            )
+            rows = np.concatenate((first[shared_child], second[shared_child]))
+            linked = np.bincount(rows, minlength=person.count) > 0
+            parents = parents | (linked & person("is_tax_unit_dependent", year))
+        n_parents = spm_unit.sum(parents)
+        n_qualifying = spm_unit.sum(parents & individually_eligible)
         all_parents_qualify = n_qualifying >= n_parents
         return all_parents_qualify | fallback
