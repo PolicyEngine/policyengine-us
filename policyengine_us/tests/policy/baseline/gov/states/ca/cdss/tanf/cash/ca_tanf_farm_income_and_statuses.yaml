@@ -241,7 +241,13 @@
 
 - name: Grandfather claims mother and child
   period: 2026
-  input: {<<: *generations, tax_units: *shared}
+  input:
+    <<: *generations
+    tax_units: *shared
+    people:
+      grandfather: {age: 55, farm_operations_income: 24_000, farm_rent_income: 6_000, tax_unit_role_input: HEAD}
+      mother: {age: 25, tax_unit_role_input: DEPENDENT}
+      child: {age: 3, tax_unit_role_input: DEPENDENT}
   # A possible parent besides the head preserves 12 x 1,175.
   output: {ca_tanf: 14_100}
 
