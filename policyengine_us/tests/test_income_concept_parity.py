@@ -422,6 +422,7 @@ HOUSING_TEST = (
     "child support included, to test for a housing allowance"
 )
 FORMULA_READS = {
+    "used_aca_ptc": "a tax credit paid to the insurer",
     "ak_ssp": SPLITS,
     "al_ssp": INCOME_TEST,
     "ar_tea": INCOME_TEST,
@@ -691,6 +692,7 @@ READS_BY_COMPUTED_NAME = {
     "social_security_disability",
     "social_security_retirement",
     "social_security_survivors",
+    "used_aca_ptc",
     "wa_rca",
     "wa_sfa",
     "wa_tanf",
