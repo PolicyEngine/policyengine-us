@@ -1,0 +1,1 @@
+In the month of birth, a mother living with the child's father keeps $30 and a third of her remaining wages after the $90 work deduction, as in other Delaware TANF grants ($101 instead of $0 on $330 in wages in October 2026), and the father's care costs no longer reduce her income.

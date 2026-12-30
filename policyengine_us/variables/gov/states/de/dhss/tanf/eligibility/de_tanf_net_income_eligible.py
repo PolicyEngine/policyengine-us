@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dhss.tanf.income.de_tanf_mother_income import (
+    mother_income,
+)
 from policyengine_us.variables.gov.states.de.dhss.tanf.income.earned.de_tanf_earned_income_disregard_month import (
     received_tanf,
 )
@@ -49,7 +52,10 @@ class de_tanf_net_income_eligible(Variable):
         couple = spm_unit("de_tanf_due_month_couple", period)
         if not np.any(couple):
             return ordinary
-        mother = spm_unit("de_tanf_mother_income", period)
+        # DSSM 4008.1.1, step 2: the applicant test takes only $90 off her wages.
+        wages = spm_unit.members("de_tanf_gross_earned_income", period)
+        after_work_expense = max_(wages - p.deductions.work_expense, 0)
+        mother = mother_income(spm_unit, period, parameters, after_work_expense)
         both_pass = np.round(standard_of_need - applicant_net_income, 3) > 0
         mother_passes = np.round(payment_standard - mother, 3) > 0
         return where(couple, both_pass & mother_passes, ordinary)

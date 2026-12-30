@@ -1,0 +1,135 @@
+# DSSM 4004.2, 4008.1.1 and 4010. Annual wages are 12 times monthly wages.
+- name: Due-month applicant limits, grant disregards and care for the father
+  period: 2026-10
+  input:
+    people:
+      m1: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 1_800}}
+      f1: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 9_600}}
+      m2: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 1_080}}
+      f2: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m3: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 1_440}}
+      f3: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m4: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}}
+      f4: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m5: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_972}}
+      f5: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m6: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_600}}
+      f6: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}}
+      m7: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 4_080}}
+      f7: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, is_incapable_of_self_care: {2026: true}, care_expenses: {2026: 2_100}}
+      m8: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}, de_tanf_earned_income_disregard_month: 5}
+      f8: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m9: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}, de_tanf_earned_income_disregard_month: 13}
+      f9: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m10: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, tanf_gross_unearned_income: 50}
+      f10: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m15: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 8, employment_income: {2026: 1_800}}
+      f15: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 9_600}}
+    spm_units:
+      u1: {members: [m1, f1]}
+      u2: {members: [m2, f2]}
+      u3: {members: [m3, f3]}
+      u4: {members: [m4, f4]}
+      u5: {members: [m5, f5]}
+      u6: {members: [m6, f6]}
+      u7: {members: [m7, f7]}
+      u8: {members: [m8, f8]}
+      u9: {members: [m9, f9]}
+      u10: {members: [m10, f10]}
+      u15: {members: [m15, f15]}
+    households:
+      h1: {members: [m1, f1], state_code: {2026: DE}}
+      h2: {members: [m2, f2], state_code: {2026: DE}}
+      h3: {members: [m3, f3], state_code: {2026: DE}}
+      h4: {members: [m4, f4], state_code: {2026: DE}}
+      h5: {members: [m5, f5], state_code: {2026: DE}}
+      h6: {members: [m6, f6], state_code: {2026: DE}}
+      h7: {members: [m7, f7], state_code: {2026: DE}}
+      h8: {members: [m8, f8], state_code: {2026: DE}}
+      h9: {members: [m9, f9], state_code: {2026: DE}}
+      h10: {members: [m10, f10], state_code: {2026: DE}}
+      h15: {members: [m15, f15], state_code: {2026: DE}}
+  output:
+    # 1. Father passes the joint test. 241 - (150 - 90 - 30) * 2/3 = 221.
+    # 2. 90 - 90 = 0, leaving 241.
+    # 3. 120 - 90 - 30 = 0, leaving 241.
+    # 4. 330 - 90 < 241. Grant = 241 - (330 - 120) * 2/3 = 101.
+    # 5. 331 - 90 = 241 fails the strict applicant test.
+    # 6. Father's 2,100 / 12 = 175 is excluded. 241 - (300 - 120) * 2/3 = 121.
+    # 7. Without his 175, 340 - 90 = 250 exceeds 241.
+    # 8. Month 5 keeps only the flat disregard. 241 - (330 - 90 - 30) = 31.
+    # 9. Month 13 has neither disregard. 241 - (330 - 90) = 1, below 10.
+    # 10. Unearned income alone gives 241 - 50 = 191.
+    # 15. Month 8 is before the due month, so no grant.
+    de_tanf: [221, 241, 241, 101, 0, 121, 0, 31, 0, 191, 0]
+
+- name: September uses the earlier one-person payment standard
+  period: 2026-09
+  input:
+    people:
+      m11: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 1_800}}
+      f11: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 9_600}}
+      m12: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_480}}
+      f12: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+    spm_units:
+      u11: {members: [m11, f11]}
+      u12: {members: [m12, f12]}
+    households:
+      h11: {members: [m11, f11], state_code: {2026: DE}}
+      h12: {members: [m12, f12], state_code: {2026: DE}}
+  output:
+    # 11. 201 - (150 - 120) * 2/3 = 181.
+    # 12. 290 - 90 < 201. Drop cents from 201 - (290 - 120) * 2/3 = 87.6667.
+    de_tanf: [181, 87]
+
+- name: Only homes with an identified father use the mother's budget
+  period: 2026-10
+  input:
+    people:
+      m1: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 1_800}}
+      f1: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 9_600}}
+      m4: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}}
+      f4: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m13: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}}
+      other: {age: {2026: 31}}
+      m14: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}}
+    spm_units:
+      u1: {members: [m1, f1]}
+      u4: {members: [m4, f4]}
+      u13: {members: [m13, other]}
+      u14: {members: [m14]}
+    households:
+      h1: {members: [m1, f1], state_code: {2026: DE}}
+      h4: {members: [m4, f4], state_code: {2026: DE}}
+      h13: {members: [m13, other], state_code: {2026: DE}}
+      h14: {members: [m14], state_code: {2026: DE}}
+  output:
+    # 1 and 4. Subtract 20 and 140 respectively from 241.
+    # 13. Ordinary grant = min(324, (1,353 - 140) / 2) = 324.
+    # 14. Ordinary grant = min(241, (998 - 140) / 2) = 241.
+    de_tanf: [221, 101, 324, 241]
+
+- name: Reversing the homes preserves each grant
+  period: 2026-10
+  input:
+    people:
+      m14: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}}
+      m13: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}}
+      other: {age: {2026: 31}}
+      m4: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 3_960}}
+      f4: {age: {2026: 31}, de_tanf_is_unborn_child_father: true}
+      m1: {age: {2026: 30}, is_pregnant: {2026: true}, current_pregnancy_month: 9, employment_income: {2026: 1_800}}
+      f1: {age: {2026: 31}, de_tanf_is_unborn_child_father: true, employment_income: {2026: 9_600}}
+    spm_units:
+      u14: {members: [m14]}
+      u13: {members: [m13, other]}
+      u4: {members: [m4, f4]}
+      u1: {members: [m1, f1]}
+    households:
+      h14: {members: [m14], state_code: {2026: DE}}
+      h13: {members: [m13, other], state_code: {2026: DE}}
+      h4: {members: [m4, f4], state_code: {2026: DE}}
+      h1: {members: [m1, f1], state_code: {2026: DE}}
+  output:
+    # Homes 14 and 13 reach the 241 and 324 caps. Homes 4 and 1 get 241 - 140 and 241 - 20.
+    de_tanf: [241, 324, 101, 221]
