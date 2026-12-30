@@ -1,0 +1,46 @@
+- name: Case 1, a parent's disability pension comes off the grant.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 40, disability_benefits: 2_400}
+      child: {age: 10, is_tax_unit_dependent: true}
+    tax_units:
+      tax_unit: {members: [parent, child]}
+    spm_units:
+      spm_unit: {members: [parent, child], dc_tanf_meets_work_requirements: true}
+    households:
+      household: {members: [parent, child], state_code: DC}
+  output:
+    dc_tanf_countable_unearned_income: 2_400
+    # $629 - $2,400 / 12 = $429 a month.
+    dc_tanf: 5_148
+
+- name: Case 2, a disability pension at the standard payment and one dollar on either side.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent0: {age: {2026: 40}, disability_benefits: {2026: 7_536}}
+      child0: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      parent1: {age: {2026: 40}, disability_benefits: {2026: 7_548}}
+      child1: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+      parent2: {age: {2026: 40}, disability_benefits: {2026: 7_560}}
+      child2: {age: {2026: 10}, is_tax_unit_dependent: {2026: true}}
+    tax_units:
+      unit0: {members: [parent0, child0]}
+      unit1: {members: [parent1, child1]}
+      unit2: {members: [parent2, child2]}
+    spm_units:
+      unit0: {members: [parent0, child0], dc_tanf_meets_work_requirements: {2026-01: true}}
+      unit1: {members: [parent1, child1], dc_tanf_meets_work_requirements: {2026-01: true}}
+      unit2: {members: [parent2, child2], dc_tanf_meets_work_requirements: {2026-01: true}}
+    households:
+      unit0: {members: [parent0, child0], state_code: {2026: DC}}
+      unit1: {members: [parent1, child1], state_code: {2026: DC}}
+      unit2: {members: [parent2, child2], state_code: {2026: DC}}
+  output:
+    # $628, $629 and $630 a month against $629. Income may equal the payment
+    # (D.C. Code 4-205.10), and then nothing is left to pay.
+    dc_tanf_income_eligible: [true, true, false]
+    dc_tanf: [1, 0, 0]
