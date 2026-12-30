@@ -1,0 +1,128 @@
+# 42 USC 1396b(v)(2), CMS SHO 26-001 pp. 19-20.
+- name: Massachusetts emergency Medicaid pays only qualifying claims with take-up.
+  period: 2025
+  input:
+    people:
+      applicant_1:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        medicaid_income_level: 1
+        has_emergency_medical_condition: true
+        emergency_medicaid_allowed_amount:
+          2025-02: 800
+        takes_up_emergency_medicaid:
+          2025-02: true
+      applicant_2:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        medicaid_income_level: 1
+        has_emergency_medical_condition: true
+        emergency_medicaid_allowed_amount:
+          2025-02: 800
+        takes_up_emergency_medicaid:
+          2025-02: false
+      applicant_3:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        medicaid_income_level: 1
+        has_emergency_medical_condition: false
+        emergency_medicaid_allowed_amount:
+          2025-02: 800
+        takes_up_emergency_medicaid:
+          2025-02: true
+      applicant_4:
+        age: 35
+        immigration_status: UNDOCUMENTED
+        medicaid_income_level: 1
+        has_emergency_medical_condition: true
+        emergency_medicaid_allowed_amount:
+          2025-02: 0
+        takes_up_emergency_medicaid:
+          2025-02: false
+    households:
+      home_1:
+        members:
+        - applicant_1
+        state_code: MA
+      home_2:
+        members:
+        - applicant_2
+        state_code: MA
+      home_3:
+        members:
+        - applicant_3
+        state_code: MA
+      home_4:
+        members:
+        - applicant_4
+        state_code: MA
+    tax_units:
+      unit_1:
+        members:
+        - applicant_1
+      unit_2:
+        members:
+        - applicant_2
+      unit_3:
+        members:
+        - applicant_3
+      unit_4:
+        members:
+        - applicant_4
+  output:
+    is_emergency_medicaid_eligible:
+    - true
+    - true
+    - false
+    - true
+    emergency_medicaid_enrolled:
+      2025-02:
+      - true
+      - false
+      - false
+      - false
+    emergency_medicaid_cost:
+    - 800
+    - 0
+    - 0
+    - 0
+    medicaid_cost_including_emergency:
+    - 800
+    - 0
+    - 0
+    - 0
+    medicaid_enrolled:
+    - false
+    - false
+    - false
+    - false
+- name: The Massachusetts regular 50 percent match caps an otherwise verified expansion match in October.
+  period: 2026
+  input:
+    state_code: MA
+    medicaid_category: ADULT
+    medicaid_enrolled: false
+    is_emergency_medicaid_eligible: true
+    emergency_medicaid_allowed_amount:
+      2026-09: 1000
+      2026-10: 1000
+    emergency_medicaid_newly_eligible_adult:
+      2026-09: true
+      2026-10: true
+  output:
+    emergency_medicaid_federal_cost:
+      2026-09: 900
+      2026-10: 500
+    emergency_medicaid_state_cost: 600
+    medicaid_cost_including_emergency: 2000
+- name: A full Medicaid enrollment cannot add the supplied emergency claim a second time.
+  period: 2026
+  input:
+    medicaid_enrolled: true
+    is_emergency_medicaid_eligible: true
+    medicaid_cost_if_enrolled: 9000
+    emergency_medicaid_allowed_amount:
+      2026-10: 1000
+  output:
+    medicaid_cost_including_emergency: 9000
+    emergency_medicaid_cost: 0

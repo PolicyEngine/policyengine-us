@@ -1,0 +1,13 @@
+description: The United States caps the federal match for emergency Medicaid at the regular state rate if this is true.
+values:
+  2014-01-01: false
+  2026-10-01: true
+metadata:
+  unit: bool
+  period: month
+  label: Emergency Medicaid regular federal match cap
+  reference:
+    - title: Public Law 119-21 section 71110, Social Security Act section 1905(kk)
+      href: https://www.govinfo.gov/content/pkg/PLAW-119publ21/html/PLAW-119publ21.htm
+    - title: "CMS SHO 26-001, FMAP for Emergency Medicaid #page 19-20"
+      href: https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=19
