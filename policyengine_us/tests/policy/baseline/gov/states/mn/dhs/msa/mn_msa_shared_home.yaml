@@ -567,8 +567,8 @@
     # The others as before, each person alone:
     # Couple: 2 x ($1,055 - ($772 + $274 - $20)) = $58.
     # Alone, and the parent: $1,055 - ($600 - $20) = $475.
-    # Facility: $132 - $30 = $102.
-    mn_msa: [862, 58, 475, 475, 102]
+    # The lone resident needs no entry. January 2027 pays $137 - $30 = $107.
+    mn_msa: [862, 58, 475, 475, 107]
 
 - name: Entries for everybody give the people of the last case the lawful amounts
   period: 2027-01

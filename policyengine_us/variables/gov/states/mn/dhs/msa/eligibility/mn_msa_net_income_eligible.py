@@ -102,7 +102,6 @@ class mn_msa_net_income_eligible(Variable):
         state_only_facility = (
             is_medicaid_facility
             & ~unsettled
-            & person("is_in_medicaid_facility", period.this_year)
             & (federal != federal.possible_values.MEDICAL_TREATMENT_FACILITY)
         )
         facility_rate = parameters(period).gov.ssa.ssi.amount.medical_facility
@@ -141,6 +140,19 @@ class mn_msa_net_income_eligible(Variable):
         individual_non_ssi_countable = (
             _apply_ssi_exclusions(annual_earned, annual_unearned, parameters, period)
             / MONTHS_IN_YEAR
+        )
+        # 20 CFR 416.1167(a): no spouse or parent deeming during the stay.
+        facility_countable = (
+            _apply_ssi_exclusions(
+                person("ssi_earned_income", period.this_year),
+                person("ssi_unearned_income", period.this_year),
+                parameters,
+                period,
+            )
+            / MONTHS_IN_YEAR
+        )
+        individual_non_ssi_countable = where(
+            state_only_facility, facility_countable, individual_non_ssi_countable
         )
         non_ssi_countable = where(
             is_couple, couple_non_ssi_countable, individual_non_ssi_countable

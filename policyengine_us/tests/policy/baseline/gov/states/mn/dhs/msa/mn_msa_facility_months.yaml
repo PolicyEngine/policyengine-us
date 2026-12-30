@@ -1,0 +1,224 @@
+# CM 0022.12.01 and 20 CFR 416.414(b): $132 - $30 = $102 per
+# facility month in 2026. In a shared home $755.33 < $994 - $20.
+- name: Only December in care after sharing a home with an adult child
+  period: 2026
+  input: &shared
+    people:
+      resident: {age: 73, is_in_medicaid_facility: {2026-12: true}}
+      child: &child {age: 40}
+    marital_units:
+      parent: {members: [resident]}
+      adult: {members: [child]}
+    tax_units: &family
+      family: {members: [resident, child]}
+    spm_units: *family
+    households:
+      home: {members: [resident, child], state_code: MN}
+  output:
+    mn_msa: 102
+
+- name: October through December in care after sharing a home
+  period: 2026
+  input:
+    <<: *shared
+    people:
+      resident:
+        age: 73
+        is_in_medicaid_facility: &fall {2026-10: true, 2026-11: true, 2026-12: true}
+      child: *child
+  output:
+    mn_msa: 306  # 3 x $102
+
+- name: SSI also places the resident in care for the last three months
+  period: 2026
+  input:
+    <<: *shared
+    people:
+      resident:
+        age: 73
+        is_in_medicaid_facility: *fall
+        ssi_lives_in_medical_treatment_facility: *fall
+        ssi_medicaid_pays_majority_of_care: *fall
+      child: *child
+  output:
+    mn_msa: 306  # 3 x $102
+
+- name: Living alone until a December admission
+  period: 2026
+  input:
+    state_code: MN
+    age: 73
+    is_in_medicaid_facility: {2026-12: true}
+  output:
+    mn_msa: 993  # 11 x ($1,055 - $974) + $102
+
+- name: Full year in care without another household
+  period: 2026
+  input: &resident
+    state_code: MN
+    age: 73
+    is_in_medicaid_facility: true
+  output:
+    mn_msa: 1_224  # 12 x $102
+
+# 20 CFR 416.1167(a): no spouse income deemed during the stay.
+- name: Spouse at home receives $300 a month
+  period: 2026
+  input: &married
+    people:
+      resident: &in_care {age: 73, is_in_medicaid_facility: true}
+      spouse: &younger {age: 62, is_disabled: false, social_security_retirement: 3_600}
+    marital_units: &pair
+      pair: {members: [resident, spouse]}
+    tax_units: *pair
+    spm_units: *pair
+    households:
+      home: {members: [resident, spouse], state_code: MN}
+  output:
+    mn_msa: 1_224  # 12 x $102
+
+- name: Spouse at home receives $100 a month
+  period: 2026
+  input:
+    <<: *married
+    people:
+      resident: *in_care
+      spouse: {age: 62, is_disabled: false, social_security_retirement: 1_200}
+  output:
+    mn_msa: 1_224  # 12 x $102
+
+- name: Spouse at home earns $1,500 a month
+  period: 2026
+  input:
+    <<: *married
+    people:
+      resident: *in_care
+      spouse: {age: 62, is_disabled: false, employment_income: 18_000}
+  output:
+    mn_msa: 1_224  # 12 x $102
+
+- name: Only the Minnesota arrangement records the stay
+  period: 2026
+  input:
+    state_code: MN
+    age: 73
+    mn_msa_living_arrangement: MEDICAID_FACILITY
+  output:
+    mn_msa: 1_224  # 12 x $102
+
+- name: Only the Minnesota arrangement records a December admission
+  period: 2026
+  input:
+    state_code: MN
+    age: 73
+    mn_msa_living_arrangement:
+      2026-01: INDIVIDUAL_LIVING_WITH_OTHERS
+      2026-12: MEDICAID_FACILITY
+  output:
+    mn_msa: 102  # 11 x $0 + $102
+
+- name: Another household's entry leaves a lone resident's aid intact
+  period: 2026
+  input:
+    people:
+      resident: *in_care
+      neighbor: {age: 74, mn_msa_living_arrangement: INDIVIDUAL_LIVING_ALONE}
+    marital_units: &singles
+      first: {members: [resident]}
+      second: {members: [neighbor]}
+    tax_units: *singles
+    spm_units: *singles
+    households:
+      first: {members: [resident], state_code: MN}
+      second: {members: [neighbor], state_code: MN}
+  output:
+    mn_msa: [1_224, 972]  # 12 x $102 and 12 x ($1,055 - $974)
+
+- name: Own income one cent below the facility threshold
+  period: 2026-01
+  input:
+    <<: *married
+    people:
+      resident: {<<: *in_care, social_security_retirement: 599.88}
+      spouse: *younger
+  output:
+    mn_msa: 102  # $49.99 - $20 < $30
+
+- name: Own income exactly at the facility threshold
+  period: 2026-01
+  input:
+    <<: *married
+    people:
+      resident: {<<: *in_care, social_security_retirement: 600}
+      spouse: *younger
+  output:
+    mn_msa: 102  # $132 - ($50 - $20)
+
+- name: Own income one cent above the facility threshold
+  period: 2026-01
+  absolute_error_margin: 0.001
+  input:
+    <<: *married
+    people:
+      resident: {<<: *in_care, social_security_retirement: 600.12}
+      spouse: *younger
+  output:
+    mn_msa: 101.99  # $132 - ($50.01 - $20)
+
+- name: Both spouses protected and living alone with false facility entries
+  period: 2018
+  input:
+    <<: *married
+    people:
+      resident: &protected {age: 73, is_in_medicaid_facility: false, mn_msa_received_since_before_1994: true}
+      spouse: *protected
+  output:
+    mn_msa: 1_512  # 12 x ($1,231 - $1,125 + $20)
+
+- name: One protected spouse alone does not raise the couple standard
+  period: 2018
+  input:
+    <<: *married
+    people:
+      resident: *protected
+      spouse: {age: 73, is_in_medicaid_facility: false}
+  output:
+    mn_msa: 1_332  # 12 x ($1,216 - $1,125 + $20)
+
+- name: Both spouses protected in another person's household
+  period: 2018
+  input:
+    <<: *married
+    people:
+      resident: &guest {<<: *protected, ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD}
+      spouse: *guest
+  output:
+    mn_msa: 4_164  # 12 x ($1,077 - $750 + $20)
+
+- name: One protected spouse in another person's household
+  period: 2018
+  input:
+    <<: *married
+    people:
+      resident: *guest
+      spouse: {age: 73, ssi_federal_living_arrangement: ANOTHER_PERSONS_HOUSEHOLD}
+  output:
+    mn_msa: 1_008  # 12 x ($814 - $750 + $20)
+
+- name: Facility allowance before the first increase
+  period: 2011
+  input: *resident
+  output:
+    mn_msa: 708  # 12 x ($89 - $30)
+
+- name: Facility allowance in 2018
+  period: 2018
+  input: *resident
+  output:
+    mn_msa: 828  # 12 x ($99 - $30)
+
+- name: Facility allowance in 2023
+  period: 2023
+  input: *resident
+  output:
+    mn_msa: 1_092  # 12 x ($121 - $30)

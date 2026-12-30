@@ -32,7 +32,7 @@ class mn_msa_payment_category(Variable):
         # setting.
         federal_arrangement = person("ssi_federal_living_arrangement", period)
         federal_values = federal_arrangement.possible_values
-        in_medicaid_facility = person("is_in_medicaid_facility", period.this_year) | (
+        in_medicaid_facility = person("is_in_medicaid_facility", period) | (
             federal_arrangement == federal_values.MEDICAL_TREATMENT_FACILITY
         )
         living_arrangement = effective_arrangement(person, period)

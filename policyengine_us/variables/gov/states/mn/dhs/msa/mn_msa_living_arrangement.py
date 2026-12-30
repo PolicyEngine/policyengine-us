@@ -35,14 +35,24 @@ class MNMSALivingArrangement(Enum):
 
 
 def effective_arrangement(person, period):
-    """Use a co-resident spouse's couple entry for an unsettled person."""
+    """Resolve a spouse's couple entry or a known stay for payment only."""
     own = person("mn_msa_living_arrangement", period)
     spouse = _ssi_spouse_index(person, period)
     other = own[max_(spouse, 0)]
     LA = own.possible_values
     share = (spouse >= 0) & (own == LA.UNSETTLED) & LA.is_couple(other)
     # Index the original enum array so comparisons retain the enum type.
-    return own[where(share, spouse, np.arange(person.count))]
+    effective = own[where(share, spouse, np.arange(person.count))]
+    federal = person("ssi_federal_living_arrangement", period)
+    in_facility = person("is_in_medicaid_facility", period) | (
+        federal == federal.possible_values.MEDICAL_TREATMENT_FACILITY
+    )
+    # Another household's entry can suppress the formula below. Only restore
+    # the resident's arrangement when there is no shared home to settle.
+    no_others = person.household.nb_persons() == 1 + (spouse >= 0)
+    resident = (own == LA.UNSETTLED) & in_facility & no_others
+    effective[resident] = LA.INDIVIDUAL_LIVING_ALONE.index
+    return effective
 
 
 def has_entry_up_to(person, period):
@@ -134,10 +144,21 @@ class mn_msa_living_arrangement(Variable):
         "everyone in the simulation from that month on. For payment, an "
         "UNSETTLED person takes a co-resident spouse's couple arrangement, "
         "including a pre-1994 arrangement. An individual entry never carries "
-        "over. Other UNSETTLED people keep the earlier amounts. "
+        "over. A Medicaid facility stay counts by month. Enter "
+        "is_in_medicaid_facility for the months in care or enter "
+        "MEDICAID_FACILITY and the home arrangement again on discharge. "
+        "A resident living alone or with only a spouse needs no separate "
+        "arrangement entry. Other UNSETTLED people keep the earlier amounts. "
+        "In 2026 this prevents $1,122 excess aid for a December-only stay "
+        "after sharing a home and can restore $1,224 a year for a resident "
+        "with a younger spouse at home. The 2023 allowance adds $384 for "
+        "a full year on facility SSI. For residents without SSI, House "
+        "Research omits the statutory $20 and $65 exclusions, and a spouse's "
+        "income can still end modeled SSI. "
         "Set mn_msa_received_since_before_1994 for both spouses if they "
         "received MSA before January 1, 1994 and their eligibility has never "
-        "been terminated for a full calendar month."
+        "been terminated for a full calendar month. For 2012 through 2018 "
+        "this adds $180 a year alone or $3,156 with others on SSI."
     )
     reference = (
         "https://www.revisor.mn.gov/statutes/cite/256D.44#stat.256D.44.3",
@@ -162,7 +183,7 @@ class mn_msa_living_arrangement(Variable):
         # The test for a Medicaid facility in mn_msa_payment_category. The
         # spouse at home keeps the standard for one person.
         federal_arrangement = person("ssi_federal_living_arrangement", period)
-        in_medicaid_facility = person("is_in_medicaid_facility", period.this_year) | (
+        in_medicaid_facility = person("is_in_medicaid_facility", period) | (
             federal_arrangement
             == federal_arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
         )
