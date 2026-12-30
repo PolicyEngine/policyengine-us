@@ -311,3 +311,17 @@
   output:
     # The 1996 Delaware chart in SI PHI01415.008 pays $140, above the $1 minimum.
     de_ssp: 140
+
+- name: Delaware rounds a positive half-dollar supplement up to the federal minimum in 2017.
+  period: 2017-01
+  absolute_error_margin: 0.01
+  input:
+    state_code: DE
+    age: 70
+    de_ssp_living_arrangement: CERTIFIED_RESIDENTIAL_CARE_HOME
+    pension_income: 10_734
+  output:
+    # $894.50 less $20 leaves $874.50. The combined $735 + $140
+    # standard leaves $0.50, raised to $1 under 20 CFR 416.2020(c).
+    ssi: 0
+    de_ssp: 1
