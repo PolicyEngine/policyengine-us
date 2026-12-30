@@ -193,7 +193,10 @@ def annual_assessment(spm_unit, period, parameters, *, for_eligibility=False):
     use_cents = (posted_limit(spm_unit, period, p) > 0) & for_eligibility
     if has_input_for_period(spm_unit.simulation, "md_ccs_countable_income", period):
         monthly, supplied = reported_amount(spm_unit, "md_ccs_countable_income", period)
-        annual = where(use_cents, np.round(monthly, 2), monthly) * MONTHS_IN_YEAR
+        # Round the year, not the month: an exact twelfth of $154,472 is
+        # $12,872.666..., and twelve rounded months would be $154,472.04.
+        annual = monthly * MONTHS_IN_YEAR
+        annual = where(use_cents, np.round(annual, 2), annual)
         if supplied.all():
             return annual
         return where(
