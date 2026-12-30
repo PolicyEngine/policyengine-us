@@ -42,7 +42,8 @@ def gross_income_2014(person, period, parameters):
     # available in 2014 through both unemployment and Social Security.
     gross = np.zeros(person.count, dtype=np.float64)
     for source in parameters(period).gov.irs.gross_income.sources:
-        if source == "taxable_social_security":
+        # Alaska's dividend and eligibility parameters start in 2015.
+        if source in ("taxable_social_security", "ak_permanent_fund_dividend"):
             value = entered_2014(person, period, source, person.filled_array(0.0))
         elif source == "taxable_unemployment_compensation":
             value = entered_2014(

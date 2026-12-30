@@ -1449,3 +1449,56 @@
     individual_shared_responsibility_filing_threshold: [10150, 11700]
     individual_shared_responsibility_household_income: [30000, 16699.99]
     individual_shared_responsibility_payment: [198.5, 0]
+
+- name: Alaska worker without a reported dividend
+  # 1% x ($30,000 - $10,150) = $198.50.
+  period: 2014
+  input:
+    age: 40
+    state_code: AK
+    employment_income_before_lsr: 30000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 198.5
+
+- name: Alaska and Texas workers in separate households
+  # Each owes 1% x ($30,000 - $10,150) = $198.50.
+  period: 2014
+  input:
+    people:
+      alaska: {age: 40, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      texas: {age: 40, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+    tax_units:
+      first: {members: [alaska]}
+      second: {members: [texas]}
+    households:
+      first: {members: [alaska], state_code: AK}
+      second: {members: [texas], state_code: TX}
+  output:
+    individual_shared_responsibility_payment: [198.5, 198.5]
+
+- name: Alaska worker reports a dividend
+  # 1% x ($30,000 + $1,000 - $10,150) = $208.50.
+  period: 2014
+  input:
+    age: 40
+    state_code: AK
+    employment_income_before_lsr: 30000
+    ak_permanent_fund_dividend: 1000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_payment: 208.5
+
+- name: Alaska head of household with a covered child
+  # 1% x ($30,000 - $13,050) = $169.50.
+  period: 2014
+  input:
+    people:
+      parent: {age: 40, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      child: {age: 8, is_tax_unit_dependent: true}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child], state_code: AK}
+  output:
+    individual_shared_responsibility_payment: 169.5
