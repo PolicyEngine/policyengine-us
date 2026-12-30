@@ -16,7 +16,8 @@ class mn_ccap_registration_fee(Variable):
     documentation = (
         "Enter the registration fee in the month the provider charges it. "
         "A yearly entry is split over twelve months. From February 2025, "
-        "the model pays up to two maximum fees per child per year based on "
-        "the home's county and pays nothing while all the family's care is "
+        "the model pays up to two maximum fees per child in a calendar year, "
+        "added up for the family and based on the home's county. It pays "
+        "nothing while all the family's care is "
         "legal nonlicensed."
     )
