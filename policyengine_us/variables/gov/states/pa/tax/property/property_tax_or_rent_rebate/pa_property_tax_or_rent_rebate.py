@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.geographic.county.county_str import (
+    household_county_str,
+)
 
 
 class pa_property_tax_or_rent_rebate(Variable):
@@ -21,4 +24,21 @@ class pa_property_tax_or_rent_rebate(Variable):
             "pa_property_tax_or_rent_rebate_countable_rent", period
         )
         property_tax = add(tax_unit, period, ["real_estate_taxes"])
-        return min_(p.amount.calc(income), property_tax + rent_rebate_base)
+        base = p.amount.calc(income)
+        rebate = min_(base, property_tax + rent_rebate_base)
+        supplement = p.supplement
+        county = household_county_str(tax_unit.household, period)
+        in_city = (county == "PHILADELPHIA_COUNTY_PA") | tax_unit.household(
+            "pa_property_tax_or_rent_rebate_in_pittsburgh_or_scranton", period
+        )
+        income_cents = np.rint(income.astype(np.float64) * 100)
+        tax_cents = np.rint(property_tax.astype(np.float64) * 100)
+        high_tax = tax_cents > income_cents * supplement.property_tax_share
+        # A mixed claim does not identify the portion of the year owned.
+        qualifies = (
+            (rent_rebate_base == 0)
+            & (income_cents <= supplement.income_limit * 100)
+            & (in_city | high_tax)
+        )
+        extra = min_(base * supplement.rate, max_(property_tax - rebate, 0))
+        return rebate + where(qualifies, extra, 0)
