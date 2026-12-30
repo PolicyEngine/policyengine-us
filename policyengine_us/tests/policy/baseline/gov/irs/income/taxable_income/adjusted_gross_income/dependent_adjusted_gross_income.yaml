@@ -495,6 +495,30 @@
     dependent_taxable_social_security: [0, 500, 0]
     dependent_adjusted_gross_income: [0, 14_500, 0]
 
+- name: Excluding all waiver wages leaves disability pay available for an IRA
+  period: 2025
+  input:
+    people:
+      head: {age: 46, is_tax_unit_head: true, employment_income: 62_000}
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        ira_active_participant: false
+        employment_income: 4_200
+        qualified_medicaid_waiver_payments: 4_200
+        disability_benefits: 800
+        disability_benefits_before_minimum_retirement_age: 800
+        traditional_ira_contributions_desired: 4_200
+    tax_units:
+      unit: {members: [head, student]}
+    households:
+      home: {members: [head, student], state_code: TX}
+  output:
+    # The 800 of disability pay is taxable compensation before retirement age.
+    dependent_traditional_ira_deduction: [0, 800]
+    dependent_adjusted_gross_income: [0, 0]
+
 - name: 2025, the same toddler with only an id for a parent who lives elsewhere, line 1e still waits
   # The second id is open, so the toddler can be the student's own child.
   period: 2025

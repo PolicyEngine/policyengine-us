@@ -1661,3 +1661,259 @@
       student: {<<: *waiver_student, ira_compensation: {2024: 2_500}}
   output:
     dependent_traditional_ira_deduction: [0, 3_200]
+
+# IRC 131 and Notice 2014-7 remove waiver pay from both income and
+# IRC 219 compensation. Only the deductible contribution reduces AGI.
+- name: All wages excluded even when the request exceeds the annual limit
+  period: 2025
+  input: &student_return
+    <<: *waiver_return
+    people:
+      claimant: &head46 {age: 46, is_tax_unit_head: true, employment_income: 62_000}
+      student: &worker
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        ira_active_participant: false
+        employment_income: 9_300
+        qualified_medicaid_waiver_payments: 9_300
+        traditional_ira_contributions_desired: 8_800
+  output:
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: One cent below the 2025 IRA limit after excluding waiver pay
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: &near_limit
+        <<: *worker
+        employment_income: 8_249.99
+        qualified_medicaid_waiver_payments: 1_250
+        traditional_ira_contributions_desired: 9_500
+  output:
+    dependent_traditional_ira_deduction: [0, 6_999.99]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: Exactly at the 2025 IRA limit after excluding waiver pay
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: {<<: *near_limit, employment_income: 8_250}
+  output:
+    dependent_traditional_ira_deduction: [0, 7_000]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: One cent above the 2025 IRA limit remains in income
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: {<<: *near_limit, employment_income: 8_250.01}
+  output:
+    dependent_traditional_ira_deduction: [0, 7_000]
+    dependent_adjusted_gross_income: [0, 0.01]
+
+# Schedule 1 line 8s cannot exceed the 5,200 - 1,000 of box 1 wages.
+- name: One cent of wages remains alongside taxable care benefits
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: &near_wages
+        <<: *worker
+        employment_income: 5_200
+        qualified_medicaid_waiver_payments: 4_199.99
+        dependent_care_employer_benefits: 1_000
+        taxable_dependent_care_benefits_reported: 1_000
+        traditional_ira_contributions_desired: 5_200
+  output:
+    dependent_traditional_ira_deduction: [0, 1_000.01]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: Waiver pay equals wages after the care deduction
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: {<<: *near_wages, qualified_medicaid_waiver_payments: 4_200}
+  output: &care_only
+    dependent_traditional_ira_deduction: [0, 1_000]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: An extra cent of waiver pay cannot offset taxable benefits
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: {<<: *near_wages, qualified_medicaid_waiver_payments: 4_200.01}
+  output: *care_only
+
+- name: Reported zero leaves 5,000 less 1,000 care and 1,000 waiver pay
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: &care_worker
+        <<: *worker
+        employment_income: 5_000
+        qualified_medicaid_waiver_payments: 1_000
+        dependent_care_employer_benefits: 1_000
+        traditional_ira_contributions_desired: 4_000
+        taxable_dependent_care_benefits_reported: 0
+  output:
+    dependent_traditional_ira_deduction: [0, 3_000]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: Half the benefits count with waiver wages
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: {<<: *care_worker, taxable_dependent_care_benefits_reported: 500}
+  output:
+    dependent_traditional_ira_deduction: [0, 3_500]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: All benefits count with waiver wages
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student: &all_taxable {<<: *care_worker, taxable_dependent_care_benefits_reported: 1_000}
+  output:
+    dependent_traditional_ira_deduction: [0, 4_000]
+    dependent_adjusted_gross_income: [0, 0]
+
+- name: Equal IRA requests split the remaining 4,000 equally
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student:
+        <<: *all_taxable
+        traditional_ira_contributions_desired: 3_000
+        roth_ira_contributions_desired: 3_000
+  output:
+    dependent_traditional_ira_deduction: [0, 2_000]
+    dependent_adjusted_gross_income: [0, 2_000]
+
+- name: Paid Roth contribution uses all 2,000 of includible compensation
+  period: 2025
+  input:
+    <<: *student_return
+    people:
+      claimant: *head46
+      student:
+        <<: *worker
+        employment_income: 3_500
+        qualified_medicaid_waiver_payments: 1_500
+        traditional_ira_contributions_desired: 3_500
+        roth_ira_contributions: 2_000
+  output:
+    dependent_traditional_ira_deduction: [0, 0]
+    dependent_adjusted_gross_income: [0, 2_000]
+
+- name: Prior compensation and unanswered line 26 preserve the full deduction
+  period: 2025
+  input: &prior_home
+    <<: *split_return
+    people:
+      claimant: &prior_head {<<: *head46, ira_compensation: {2024: 62_000}}
+      student: &prior_worker
+        <<: *worker
+        employment_income: 5_600
+        qualified_medicaid_waiver_payments: 800
+        dependent_care_employer_benefits: 1_600
+        traditional_ira_contributions_desired: 5_600
+        ira_compensation: {2024: 2_100}
+      toddler: &four {age: 4, is_tax_unit_dependent: true}
+  output: &prior_open
+    dependent_traditional_ira_deduction: [0, 5_600, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+
+- name: Reporting all benefits leaves 5,600 less 800 despite prior compensation
+  period: 2025
+  input:
+    <<: *prior_home
+    people:
+      claimant: *prior_head
+      student: {<<: *prior_worker, taxable_dependent_care_benefits_reported: 1_600}
+      toddler: *four
+  output:
+    dependent_traditional_ira_deduction: [0, 4_800, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+
+- name: Reporting zero removes another 1,600 despite prior compensation
+  period: 2025
+  input:
+    <<: *prior_home
+    people:
+      claimant: *prior_head
+      student: {<<: *prior_worker, taxable_dependent_care_benefits_reported: 0}
+      toddler: *four
+  output:
+    dependent_traditional_ira_deduction: [0, 3_200, 0]
+    dependent_adjusted_gross_income: [0, 0, 0]
+
+- name: Prior compensation and unanswered line 26 without waiver pay
+  period: 2025
+  input:
+    <<: *prior_home
+    people:
+      claimant: *prior_head
+      student: {<<: *prior_worker, qualified_medicaid_waiver_payments: 0}
+      toddler: *four
+  output: *prior_open
+
+- name: Open line 26 preserves both amounts without supplied compensation
+  period: 2025
+  input:
+    <<: *split_return
+    people:
+      claimant: *head46
+      student: &unanswered
+        <<: *worker
+        employment_income: 5_000
+        qualified_medicaid_waiver_payments: 1_000
+        dependent_care_employer_benefits: 1_000
+        traditional_ira_contributions_desired: 4_000
+      toddler: *four
+  output:
+    dependent_traditional_ira_deduction: [0, 4_000, 0]
+    dependent_adjusted_gross_income: [0, 1_000, 0]
+
+- name: A second household reporting zero leaves the first line 26 open
+  period: 2025
+  input:
+    people:
+      first: *head46
+      open_student: *unanswered
+      first_child: *four
+      second: *head46
+      answered_student: *care_worker
+      second_child: *four
+    tax_units:
+      a: {members: [first, open_student, first_child]}
+      b: {members: [second, answered_student, second_child]}
+    households:
+      one: {members: [first, open_student, first_child], state_code: TX}
+      two: {members: [second, answered_student, second_child], state_code: TX}
+  output:
+    dependent_traditional_ira_deduction: [0, 4_000, 0, 0, 3_000, 0]
+    dependent_adjusted_gross_income: [0, 1_000, 0, 0, 0, 0]

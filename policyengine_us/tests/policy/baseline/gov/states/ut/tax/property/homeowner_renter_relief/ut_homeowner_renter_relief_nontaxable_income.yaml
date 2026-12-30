@@ -13,3 +13,23 @@
     adjusted_gross_income: 22_000
     ut_homeowner_renter_relief_nontaxable_income: 8_000
     ut_homeowner_renter_relief_household_income: 30_000
+
+- name: Utah counts an adult dependent's excluded waiver wages once
+  period: 2025
+  input:
+    people:
+      head: {age: 46, is_tax_unit_head: true, employment_income: 62_000}
+      student:
+        age: 20
+        is_full_time_student: true
+        is_tax_unit_dependent: true
+        employment_income: 9_300
+        qualified_medicaid_waiver_payments: 9_300
+    tax_units:
+      unit: {members: [head, student]}
+    households:
+      home: {members: [head, student], state_code: UT}
+  output:
+    dependent_adjusted_gross_income: [0, 0]
+    ut_homeowner_renter_relief_nontaxable_income: [0, 9_300]
+    ut_homeowner_renter_relief_household_income: 71_300

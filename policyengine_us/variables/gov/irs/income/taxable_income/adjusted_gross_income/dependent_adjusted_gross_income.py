@@ -3,6 +3,21 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
     dependent_income_and_deductions,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
+    care_benefits_are_open,
+)
+
+
+def waiver_pay_outside_dependent_agi(person, period, parameters):
+    """Schedule 1 line 8s for a dependent whose care benefits are settled."""
+    if "irs_employment_income" not in parameters(period).gov.irs.gross_income.sources:
+        return person.filled_array(0)
+    dependent = person("is_tax_unit_dependent", period)
+    return where(
+        dependent & ~care_benefits_are_open(person, period, parameters),
+        person("excluded_medicaid_waiver_payments", period),
+        0,
+    )
 
 
 class dependent_adjusted_gross_income(Variable):
@@ -22,7 +37,8 @@ class dependent_adjusted_gross_income(Variable):
     care benefits (Form 1040 line 1e). As in that measure, the model
     attributes no above-the-line deduction it records only for the tax unit
     (health savings account contributions, which IRC 223(b)(6) denies to
-    dependents anyway).
+    dependents anyway). It excludes qualified Medicaid waiver wages under
+    IRC 131 and Notice 2014-7 unless Form 2441 line 26 remains open.
     """
     definition_period = YEAR
     defined_for = "is_tax_unit_dependent"
@@ -32,6 +48,8 @@ class dependent_adjusted_gross_income(Variable):
         "https://www.law.cornell.edu/uscode/text/26/86#a",
         "https://www.law.cornell.edu/uscode/text/26/85#c",
         "https://www.law.cornell.edu/uscode/text/26/129#a_2_B",
+        "https://uscode.house.gov/us/usc/t26/s131/",
+        "https://www.irs.gov/pub/irs-drop/n-14-07.pdf",
     )
 
     def formula(person, period, parameters):
@@ -59,4 +77,9 @@ class dependent_adjusted_gross_income(Variable):
         # dependent_income_and_deductions leaves out line 1e.
         if "taxable_dependent_care_benefits" in sources:
             agi = agi + person("taxable_dependent_care_benefits", period)
-        return agi
+        excluded = waiver_pay_outside_dependent_agi(person, period, parameters)
+        return where(
+            excluded > 0,
+            np.round(np.float64(agi) - np.float64(excluded), 2),
+            agi,
+        )

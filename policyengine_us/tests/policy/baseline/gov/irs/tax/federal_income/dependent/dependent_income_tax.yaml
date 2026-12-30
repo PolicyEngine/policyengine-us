@@ -613,3 +613,44 @@
     dependent_income_tax: [0, 0]
     # The student must file, so their 5,000 joins the parent's 65,000.
     medicaid_magi: 70_000
+
+- name: Waiver wages leave only 3,000 of pay and an equal IRA deduction
+  period: 2025
+  input: &waiver_tax_return
+    people:
+      head: &waiver_head {age: 46, is_tax_unit_head: true, employment_income: 62_000}
+      student: &waiver_worker
+        age: 20
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        ira_active_participant: false
+        employment_income: 24_000
+        qualified_medicaid_waiver_payments: 21_000
+        traditional_ira_contributions_desired: 7_000
+    tax_units:
+      unit: {members: [head, student]}
+    households:
+      home: {members: [head, student], state_code: TX}
+  output:
+    dependent_traditional_ira_deduction: [0, 3_000]
+    dependent_adjusted_gross_income: [0, 0]
+    dependent_income_tax: [0, 0]
+
+- name: The waiver exclusion applies once and leaves interest below the standard deduction
+  period: 2025
+  input:
+    <<: *waiver_tax_return
+    people:
+      head: *waiver_head
+      student:
+        <<: *waiver_worker
+        employment_income: 5_400
+        qualified_medicaid_waiver_payments: 3_200
+        traditional_ira_contributions_desired: 5_400
+        taxable_interest_income: 5_000
+  output:
+    # AGI = 5,400 - 3,200 + 5,000 - 2,200. The worksheet uses 5,400 + 450.
+    dependent_adjusted_gross_income: [0, 5_000]
+    dependent_unearned_income: [0, 2_800]
+    dependent_standard_deduction: [0, 5_850]
+    dependent_income_tax: [0, 0]

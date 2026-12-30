@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.dependent_adjusted_gross_income import (
+    waiver_pay_outside_dependent_agi,
+)
 
 
 class dependent_unearned_income(Variable):
@@ -38,4 +41,6 @@ class dependent_unearned_income(Variable):
             - strike,
             0,
         )
+        # The worksheet still counts the excluded wages as earned income.
+        agi = agi + waiver_pay_outside_dependent_agi(person, period, parameters)
         return max_(0, agi - earned_income)
