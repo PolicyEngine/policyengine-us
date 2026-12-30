@@ -1,0 +1,14 @@
+Source: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-025%20july%202022%20changes%20with%20the%20long-term%20services%20and%20supports%20personal%20needs%20allowance.docx
+Extracted selected paragraphs of word/document.xml from the official DOCX with lxml, preserving paragraph text.
+
+H22-025 – Policy & Procedure
+June 10, 2022
+
+In addition, funding has been approved to increase the PNA in institutional and residential settings to $75.36 per month.
+
+Effective July 1, 2022:
+ACES will:
+Auto update the at home PNA of clients that are single or married with an Institutional Spouse (IS) to the Special Income Level (SIL)
+Auto update the Medical Institutional and Residential PNA
+Recalculate client responsibility for July 2022 and generate Change in Participation letters and translations, if necessary, for HCS and DDA waivers, PACE, MPC, CFC, and RCL clients.
+Calculate the correct State Supplemental Payment (SSP) for SSI recipients receiving $30 SSI in medical institutions based on $75.36 - $30 = $45.36 SSP.

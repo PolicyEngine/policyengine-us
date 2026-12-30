@@ -1,0 +1,26 @@
+Source: https://lawfilesext.leg.wa.gov/law/wsr/2020/23/20-23-053.htm
+Extracted from official HTML using pandoc -f html -t plain --wrap=none. Selected passages.
+
+(3) The monthly SSP rate standards for eligible persons under WAC 388-474-0012 and individuals residing in an institution are:
+
++:----------------------------------------+:---------------------------------------------------------------------------------------------:+:-:+
+| SSP eligible persons                    | Standard                                                                                      |   |
++-----------------------------------------+-----------------------------------------------------------------------------------------------+---+
+| Individual (aged 65 and older)          | (($40.00))$38.25                                                                              |   |
++-----------------------------------------+-----------------------------------------------------------------------------------------------+---+
+| Individual (blind as determined by SSA) | (($40.00))$38.25                                                                              |   |
++-----------------------------------------+-----------------------------------------------------------------------------------------------+---+
+| Individual with an ineligible spouse    | (($40.00))$38.25                                                                              |   |
++-----------------------------------------+-----------------------------------------------------------------------------------------------+---+
+| Grandfathered (MIL)                     | Varies by individual based on federal requirements. Payments range between $0.54 and $199.77. |   |
++-----------------------------------------+-----------------------------------------------------------------------------------------------+---+
+
++:--------------------+:----------------:+:-:+
+| Medical institution | Monthly SSP Rate |   |
++---------------------+------------------+---+
+| Individual          | $40.00           |   |
++---------------------+------------------+---+
+
+(4) We may adjust the SSP rate standards at the end of the calendar year to comply with WAC 388-478-0057.
+
+(5) The medical institution SSP rate is based on increasing the federal SSI personal needs allowance (PNA) up to the current Washington state institutional PNA standard described in WAC 182-513-1105. The state rate may be adjusted by the percentage of the cost-of-living adjustment (COLA) for old-age, survivors and disability social security recipients as published by the federal social security administration. This adjustment is subject to state legislative funding. The current PNA rule used in institutional apple health is located at https://www.hca.wa.gov/health-care-services-supports/program-standard-income-and-resources.

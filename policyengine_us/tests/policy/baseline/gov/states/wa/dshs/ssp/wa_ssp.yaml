@@ -197,8 +197,10 @@
     ssi_lives_in_medical_treatment_facility: {2020: true, 2021: true, 2022: true, 2023: true}
     ssi_medicaid_pays_majority_of_care: {2020: true, 2021: true, 2022: true, 2023: true}
   output:
-    # WSR 20-23-053(5) ties the supplement to the Apple Health
-    # institutional personal needs allowance less the federal $30.
+    # WAC 388-478-0055(5) under WSR 20-23-053, with H20-103 and H21-101,
+    # gives $71.12 - $30 in January 2021 and $72.05 - $30 in January 2022.
+    # H22-025 specifies $75.36 - $30 from July 2022. H22-057 confirms
+    # that the same allowance continued through June 2023.
     wa_ssp:
       2020-12: 40
       2021-01: 41.12
@@ -206,6 +208,8 @@
       2022-01: 42.05
       2022-06: 42.05
       2022-07: 45.36
+      2022-12: 45.36
+      2023-01: 45.36
       2023-06: 45.36
       2023-07: 70
 

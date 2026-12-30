@@ -28561,6 +28561,62 @@ candidates:
     statute-first rule decides it. The department's $751 maximum fits only the $25-plus-57% formula that Secs. 52d
     and 52e also enact, and its trust fund report, submitted January 31, 2026, says the $60 rider "will be replaced
     by a $25 increase to all weekly benefit amounts in the new system".
+- id: us-wa:ssp-institutional-allowance
+  program: ssp
+  years:
+    from: 2021
+    to: 2023
+    type: calendar
+  question: Did the Washington medical institution SSP stay at the printed $40 or rise with the funded personal needs allowance between January 2021 and June 2023?
+  sources:
+  - kind: regulation
+    citation: WSR 20-23-053, WAC 388-478-0055(3) and (5), effective January 1, 2021
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2020/23/20-23-053.htm
+  - kind: regulation
+    citation: WSR 21-02-086, purpose and WAC 182-513-1105(5) and (6)
+    url: https://lawfilesext.leg.wa.gov/law/wsr/2021/02/21-02-086.htm
+  - kind: statute
+    citation: Washington 2020 session laws, ESSB 6168 section 204(40)
+    url: https://lawfilesext.leg.wa.gov/biennium/2019-20/Htm/Bills/Session%20Laws/Senate/6168-S.SL.htm
+  - kind: statute
+    citation: Washington 2021 session laws, ESSB 5092 section 204(44)
+    url: https://lawfilesext.leg.wa.gov/biennium/2021-22/Htm/Bills/Session%20Laws/Senate/5092-S.SL.htm
+  - kind: statute
+    citation: Washington 2022 session laws, ESSB 5693 section 204(43)
+    url: https://lawfilesext.leg.wa.gov/biennium/2021-22/Htm/Bills/Session%20Laws/Senate/5693-S.SL.htm
+  - kind: instructions
+    citation: Washington DSHS Home and Community Services management bulletin H20-103, January 2021 medical institution allowance
+    url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2020/h20-103%20january%202021%20changes%20with%20cola.docx
+  - kind: instructions
+    citation: Washington DSHS Home and Community Services management bulletin H21-101, January 2022 medical institution allowance
+    url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2021/h21-101%20january%202022%20changes%20with%20cola.docx
+  - kind: instructions
+    citation: Washington DSHS Home and Community Services management bulletin H22-025, July 2022 medical institution SSP calculation
+    url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-025%20july%202022%20changes%20with%20the%20long-term%20services%20and%20supports%20personal%20needs%20allowance.docx
+  - kind: instructions
+    citation: Washington DSHS Home and Community Services management bulletin H22-057, January 2023 changes, continuation through June 2023
+    url: https://fortress.wa.gov/dshs/adsaapps/Professional/MB/HCSMB2022/h22-057%20january%202023%20cola.docx
+  - kind: guidance
+    citation: Washington DSHS ESA Briefing Book SFY 2021, Program Descriptions, SSP items 2 and 5, PDF page 44
+    url: https://www.dshs.wa.gov/sites/default/files/2026-05/2021Program_Descriptions.pdf#page=44
+  - kind: guidance
+    citation: Washington DSHS ESA Briefing Book SFY 2022, Program Descriptions, SSP items 2 and 5, PDF page 43
+    url: https://www.dshs.wa.gov/sites/default/files/2026-05/2022Program_Descriptions.pdf#page=43
+  - kind: guidance
+    citation: Washington DSHS ESA Briefing Book SFY 2023, Program Descriptions, SSP items 2 and 5, PDF page 46
+    url: https://www.dshs.wa.gov/sites/default/files/2026-05/2023Program_Descriptions.pdf#page=46
+  readings:
+    statute: The Legislature funded personal needs allowance adjustments. WAC 388-478-0055(5) links the medical institution SSP to the funded allowance less federal SSI. DSHS explicitly instructs its eligibility system to use this calculation in July 2022.
+    other: The table in WAC 388-478-0055(3) and the ESA program descriptions for state fiscal years 2021 through 2023 list $40. Subsection (5) permits an adjustment subject to funding.
+  example: An SSI recipient receiving $30 in a medical institution in January 2022 gets $42.05 under the $72.05 allowance calculation or $40 under the table. In July 2022 the explicit DSHS calculation is $75.36 minus $30, or $45.36.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/wa/dshs/ssp/amount.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14163
+  state: unreviewed
+  note: DSHS confirms allowances of $71.12 from January 2021 and $72.05 from January 2022. The corresponding $41.12 and $42.05 SSP amounts are inferred. H22-025 gives $45.36 directly and H22-057 confirms the allowance continued through June 2023. The briefing books also carry forward the old $40 community rate after its reduction to $38.25.
 - id: us-wa:eceap-2024-25-income-basis
   program: eceap
   years:
