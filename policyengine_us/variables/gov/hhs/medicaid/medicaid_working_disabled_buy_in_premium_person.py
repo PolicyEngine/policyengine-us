@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_amounts import (
+    worker_value,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_premium import (
     quote as worker_quote,
 )
@@ -32,10 +35,13 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
                 "il_hbwd_premium",
                 "ms_wd_premium",
                 "tx_mbi_premium",
-                "medicaid_worker_buy_in_premium",
-                "medicaid_worker_buy_in_fee",
             ],
         )
+        premium = worker_value(
+            person, period, parameters, "medicaid_worker_buy_in_premium"
+        )
+        fee = worker_value(person, period, parameters, "medicaid_worker_buy_in_fee")
+        quote = quote + premium + fee
         state = person.household("state_code_str", period.this_year)
         joint = np.isin(state, ["IN", "ME", "UT", "MT", "MN"]) & person(
             "medicaid_worker_buy_in_eligible", period
@@ -48,12 +54,18 @@ class medicaid_working_disabled_buy_in_premium_person(Variable):
         purchased = person("takes_up_medicaid_buy_in", period)
         eligible = person("is_working_disabled_buy_in_for_medicaid_monthly", period)
         active = enrolled & buy_in & purchased & eligible
-        if (joint & active).any() and not has_input_for_period(
-            person.simulation, "medicaid_worker_buy_in_premium", period
+        entered = person("medicaid_worker_buy_in_premium_entered", period)
+        recalculate = joint & active & ~entered
+        if recalculate.any() and (
+            entered.any()
+            or not has_input_for_period(
+                person.simulation, "medicaid_worker_buy_in_premium", period
+            )
         ):
-            # A spouse declining the offer cannot select the couple invoice.
+            # Preserve direct quotes, including zero, and price the remaining
+            # workers using only spouses actually buying coverage.
             current = worker_quote(person, period, parameters, participants=active)
-            quote = where(joint, current, quote)
+            quote = where(recalculate, current + fee, quote)
         # Mississippi quotes one premium split across eligible spouses.
         # Only those purchasing coverage share the actual bill.
         in_ms = person.household("state_code", period.this_year) == StateCode.MS

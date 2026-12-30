@@ -9,10 +9,13 @@ from policyengine_us.tools.social_security.cola import (
     apply_colas,
     read_parameter_events,
 )
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_amounts import (
+    worker_value,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_budget import (
     schedules,
     poverty,
-    unit_size,
+    worker_income_size,
     spouse_info,
     spouse_value,
     net_income,
@@ -25,7 +28,7 @@ from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import 
     medicaid_parent_indices,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    group_member_indices,
+    household_member_indices,
     has_parent_ids,
 )
 
@@ -41,7 +44,9 @@ def minnesota_family(person, period, p, spouse, active):
     expected = person("current_pregnancies", year)
     partner = (spouse >= 0) & (spouse_value(active, spouse) == 0)
     size = 1 + partner + expected + spouse_value(expected, spouse)
-    for member in group_member_indices(person.family):
+    family = person.family.reference_entity.members_entity_id
+    for member in household_member_indices(person):
+        same_family = family == family[member]
         other = (member >= 0) & (member != ids) & (member != spouse)
         parent = (member == first) | (member == second)
         child = (first[member] == ids) | (second[member] == ids)
@@ -54,8 +59,8 @@ def minnesota_family(person, period, p, spouse, active):
         # Without parent links use the nuclear family as the relationship proxy.
         relative = np.where(
             young,
-            parent | sibling | ~linked,
-            young[member] & (child | stepchild | ~linked[member]),
+            parent | sibling | (same_family & ~linked),
+            young[member] & (child | stepchild | (same_family & ~linked[member])),
         )
         size = (
             size
@@ -128,11 +133,20 @@ def quote(person, period, parameters, participants=None):
     year = period.this_year
     state = person.household("state_code_str", year)
     spouse, married = spouse_info(person, year)
-    size = unit_size(person, period, state, married)
-    earned = np.maximum(person("medicaid_worker_buy_in_earnings", period), 0)
-    other = np.maximum(person("medicaid_worker_buy_in_unearned_income", period), 0)
+    size = worker_income_size(person, period, parameters, state, spouse, married)
+    earned = np.maximum(
+        worker_value(person, period, parameters, "medicaid_worker_buy_in_earnings"), 0
+    )
+    other = np.maximum(
+        worker_value(
+            person, period, parameters, "medicaid_worker_buy_in_unearned_income"
+        ),
+        0,
+    )
     gross = earned + other
-    income = person("medicaid_worker_buy_in_countable_income", period)
+    income = worker_value(
+        person, period, parameters, "medicaid_worker_buy_in_countable_income"
+    )
     insurance = np.maximum(person("medicaid_worker_buy_in_health_premiums", period), 0)
     due = np.zeros(person.count)
     initial = person("medicaid_worker_buy_in_initial_month", period)
@@ -214,7 +228,7 @@ def quote(person, period, parameters, participants=None):
                 two = band(
                     value, p.premium_thresholds_couple, p.premium_amounts_couple, strict
                 )
-                pair = married
+                pair = size > 1 if code == "KS" else married
                 if code == "IN":
                     pair = spouse_value(active, spouse) > 0
                 charge = np.where(pair, two, charge)
