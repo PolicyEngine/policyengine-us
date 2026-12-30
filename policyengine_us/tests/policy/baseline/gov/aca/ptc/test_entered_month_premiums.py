@@ -76,5 +76,9 @@ def test_each_entered_month_keeps_its_own_price(use_enrollment_gate):
 
 
 @pytest.mark.parametrize("use_enrollment_gate", [True, False])
-def test_no_entered_month_gives_no_premiums(use_enrollment_gate):
-    assert monthly_premiums({}, use_enrollment_gate=use_enrollment_gate) == {}
+@pytest.mark.parametrize(
+    "entries", [{}, {"aca_ptc_coverage_family_premium": {"2025": 7_500}}]
+)
+def test_no_entered_month_gives_no_premiums(entries, use_enrollment_gate):
+    # A yearly family premium answers for the year, not for a month.
+    assert monthly_premiums(entries, use_enrollment_gate=use_enrollment_gate) == {}

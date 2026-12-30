@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.aca.eligibility.is_aca_coverage_family_member
 from policyengine_us.variables.gov.aca.ptc.monthly_selected_marketplace_plan_premium_proxy import (
     unconditional_monthly_selected_marketplace_plan_premium,
 )
+from policyengine_us.variables.gov.aca.ptc.selected_marketplace_plan_premium_proxy import (
+    counted_monthly_plan_premiums,
+)
 from policyengine_us.variables.gov.aca.slspc.aca_ptc_slcsp import (
     benchmark_premium,
 )
@@ -68,8 +71,10 @@ def coverage_family_selected_plan_premium(
     reforms and subsidy checks that feed into ``enrolls_in_aca_marketplace``.
     """
     sim = tax_unit.simulation
-    if not use_enrollment_gate and has_input_for_period(
-        sim, "aca_ptc_coverage_family_premium", period
+    if (
+        not monthly
+        and not use_enrollment_gate
+        and has_input_for_period(sim, "aca_ptc_coverage_family_premium", period)
     ):
         return tax_unit("aca_ptc_coverage_family_premium", period)
     months = period.get_subperiods(MONTH)
@@ -83,6 +88,14 @@ def coverage_family_selected_plan_premium(
         for month in months
     ]
     premium_supplied = annual_supplied or any(monthly_supplied)
+    if monthly:
+        # Callers match the entered months with the months left after family
+        # Medicaid, so a supplied annual premium belongs to those months. Don't
+        # ask for the other months' prices, which some years don't have.
+        months = [m for m, supplied in zip(months, monthly_supplied) if supplied]
+        monthly_supplied = [True] * len(months)
+        if not months:
+            return {}
 
     person = tax_unit.members
     enrolled = person("is_aca_marketplace_enrollee", period)
@@ -138,16 +151,15 @@ def coverage_family_selected_plan_premium(
         return where(any_enrollee_covered | no_enrollee_found, premium, 0)
 
     if monthly_premiums is None:
-        monthly_premiums = [
-            tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
-            for month in months
-        ]
+        monthly_premiums = (
+            [
+                tax_unit("monthly_selected_marketplace_plan_premium_proxy", month)
+                for month in months
+            ]
+            if monthly
+            else counted_monthly_plan_premiums(tax_unit, period)
+        )
     monthly_premiums = max_(0, np.stack(monthly_premiums))
-    if monthly:
-        # Callers match the entered months with the months left after family
-        # Medicaid, so a supplied annual premium belongs to those months.
-        months = [m for m, supplied in zip(months, monthly_supplied) if supplied]
-        monthly_premiums = monthly_premiums[monthly_supplied]
     annual_proxy = monthly_premiums.sum(axis=0)
     allocated_share = 0
     allocated_months = {}
