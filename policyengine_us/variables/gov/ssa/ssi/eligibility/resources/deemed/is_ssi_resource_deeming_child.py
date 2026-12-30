@@ -1,10 +1,28 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     _ssi_eligible_apart_from_means,
+    _ssi_is_married,
 )
-from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_parental_deeming_child import (
-    _ssi_parental_deeming_child,
-)
+
+
+def _child_by_month(person, period):
+    """Under 18 this month, or reaching 18 in it, by the entered ages.
+
+    age_in_month takes the person's entry for the month, or else the age of
+    the year. So a person without monthly entries keeps the yearly answer.
+    The month of the birthday shows only if the month before it lies in the
+    same year.
+    """
+    year = period.this_year
+    child = person("is_child", year)
+    yearly_18 = ~child & (person("age", year) < 19)
+    if not np.any(yearly_18):
+        return child
+    under_18 = person("age_in_month", period) < 18
+    before = period.last_month
+    if before.start.year == period.start.year:
+        under_18 = under_18 | (person("age_in_month", before) < 18)
+    return child | (yearly_18 & under_18)
 
 
 def _aged_18_in_an_earlier_month(person, period):
@@ -40,9 +58,12 @@ class is_ssi_resource_deeming_child(Variable):
         # SI 01330.200 B divides only among SSI-eligible children. Match
         # is_ssi_eligible's immigration gate without reading eligibility or
         # the resource test, which depend on this allocation.
+        year = period.this_year
         deeming_child = (
             _ssi_eligible_apart_from_means(person, period)
-            & _ssi_parental_deeming_child(person, period)
+            & _child_by_month(person, period)
+            & ~_ssi_is_married(person, year)
+            & ~person("is_household_head", year)
             & ~person("ssi_lives_in_medical_treatment_facility", period)
             & ~person("ssi_resource_deeming_waiver", period)
             & ~person("ssi_resource_deeming_child_is_ineligible", period)

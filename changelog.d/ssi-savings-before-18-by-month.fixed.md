@@ -1,0 +1,1 @@
+For a disabled child whose yearly age is 18, SSI now counts parents’ savings through the month of the 18th birthday when monthly ages show the change. In 2026, a child who turns 18 in June and whose parent has $4,500 in savings receives $5,964 instead of $11,928 for the year.
