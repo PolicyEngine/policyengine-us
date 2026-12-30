@@ -1,0 +1,1 @@
+From October 2024 on, a D.C. family's child care fee no longer rises within an entered approval period ($0 instead of $414.70 a year for a parent of two whose pay rises from $3,000 to $3,500 a month in February 2026).
