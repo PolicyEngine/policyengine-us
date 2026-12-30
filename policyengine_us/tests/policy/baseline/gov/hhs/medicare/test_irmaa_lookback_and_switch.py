@@ -1,9 +1,10 @@
 """Medicare IRMAA's income lookback fallback and same-year income switch.
 
 The law sets IRMAA on MAGI from two years before the benefit year. When a
-tax unit has no income history for that year or earlier, its first income
-year's MAGI stands in, deflated to the lookback year. With no income history
-the estimate uses the benefit year. The switch
+household has no entry for that year or earlier, its first input year's MAGI
+stands in, deflated to the lookback year (no source before 2015). With no
+entries the estimate uses the benefit year. Zero and non-income entries
+count, and an array supplied later counts for every household. The switch
 gov.simulation.medicare_irmaa_uses_current_year_income sets the charges
 from the benefit year's own MAGI instead.
 
@@ -462,7 +463,13 @@ def test_earlier_non_income_entries_preserve_solo_estimates():
         },
     ):
         np.testing.assert_array_equal(worker_returns(wages, child), solo)
-    np.testing.assert_array_equal(worker_returns(wages, earlier_age=True), solo)
+    # The first worker's own 2024 age makes 2024 count. With no wages
+    # that year, only the base premium applies: 12 x $202.90 = $2,434.80.
+    expected = solo.copy()
+    expected[0] = [0, 2_434.80, 0]
+    np.testing.assert_allclose(
+        worker_returns(wages, earlier_age=True), expected, rtol=0, atol=0.005
+    )
 
 
 def test_each_return_uses_its_own_income_year_in_either_order():
@@ -496,4 +503,99 @@ def test_direct_zero_lookback_overrides_estimated_income():
         [[0, 2_434.80, 0]],
         rtol=0,
         atol=0.01,
+    )
+
+
+HISTORIES = {
+    "zero": {"employment_income": {2024: 0, 2026: 610_000}},
+    "age": {"age": {2024: 68, 2026: 70}, "employment_income": {2026: 130_000}},
+    "future": {"employment_income": {2027: 610_000}},
+    "interest": {"taxable_interest_income": {2025: 650_000, 2026: 0}},
+    "parent": {"employment_income": {2026: 185_000}},
+    "high": {"employment_income": {2026: 610_000}},
+}
+
+
+def history_simulation(names, histories=HISTORIES):
+    people, units, homes = {}, {}, {}
+    for name in names:
+        if name == "illinois":
+            people[name] = {
+                "age": {2026: 10},
+                "is_il_bap_qualified_additional_resident": {2024: True},
+            }
+            people["adult"] = {"age": {2026: 40}}
+            units[name] = {"members": ["adult", name]}
+            homes[name] = {"members": ["adult", name], "state_code": {2026: "IL"}}
+            continue
+        people[name] = {
+            "age": {2026: 70},
+            "is_medicare_eligible": {2026: True},
+            "medicare_part_d_enrolled": {2026: True},
+            **histories[name],
+        }
+        units[name] = {"members": [name], "filing_status": {2026: "SINGLE"}}
+        homes[name] = {"members": [name]}
+        if name == "parent":
+            people["child"] = {"age": {2026: 20}, "employment_income": {2026: 28_000}}
+            units["child"] = {"members": ["child"]}
+            homes[name]["members"].append("child")
+    return Simulation(
+        tax_benefit_system=SYSTEM,
+        situation={"people": people, "tax_units": units, "households": homes},
+    )
+
+
+def history_results(sim):
+    units = sim.populations["tax_unit"]
+    return np.column_stack(
+        [
+            sim.calculate("medicare_irmaa_magi_two_years_prior", 2026),
+            units.sum(sim.calculate("gross_medicare_part_b_premium", 2026)),
+            units.sum(part_d_irmaa(sim, 2026)),
+        ]
+    ).astype(np.float64)
+
+
+def test_household_history_matches_solo_in_both_orders_and_branches():
+    solo = np.vstack(
+        [history_results(history_simulation([name]))[0] for name in HISTORIES]
+    )
+    # Base only, or 12 x ($202.90 + $487 + $91) at the top and
+    # 12 x ($202.90 + $202.90 + $37.50) for the parent's return.
+    np.testing.assert_array_equal(
+        solo[:, 1:].sum(axis=1).round(2),
+        [2_434.80, 2_434.80, 2_434.80, 9_370.80, 5_319.60, 9_370.80],
+    )
+    # $650,000 x (16,685,900 / 346,588) / (17,837,900 / 349,806).
+    assert round(solo[3, 0], 2) == 613_667.33
+    names = [*HISTORIES, "illinois"]
+    for order in (names, names[::-1]):
+        sim = history_simulation(order)
+        rows = [list(sim.populations["tax_unit"].ids).index(name) for name in HISTORIES]
+        for calculation in (sim.get_branch("comparison"), sim):
+            np.testing.assert_array_equal(history_results(calculation)[rows], solo)
+
+
+@pytest.mark.parametrize(
+    "variable, amounts",
+    [
+        ("medicare_irmaa_tax_year_magi", [0, 150_000]),
+        ("adjusted_gross_income", [0, 0]),
+        ("medicare_irmaa_tax_year_magi", [0, 0]),
+        ("employment_income", [0, 0]),
+    ],
+)
+def test_later_array_includes_zero_for_every_worker(variable, amounts):
+    workers = {
+        "first": HISTORIES["high"],
+        "second": {"employment_income": {2026: 610_000 if amounts[1] else 130_000}},
+    }
+    sim = history_simulation(workers, workers)
+    sim.set_input(variable, 2024, np.array(amounts))
+    result = history_results(sim)
+    np.testing.assert_array_equal(result[:, 0], amounts)
+    np.testing.assert_array_equal(
+        result[:, 1:].sum(axis=1).round(2),
+        [2_434.80, 5_319.60 if amounts[1] else 2_434.80],
     )

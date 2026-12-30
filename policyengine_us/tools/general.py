@@ -323,6 +323,14 @@ def earliest_input_year(simulation):
     that read this cache their result, so inputs set after they have run do
     not change it.
     """
+    return min(
+        (period.start.year for _, _, period in _visible_inputs(simulation)),
+        default=None,
+    )
+
+
+def _visible_inputs(simulation):
+    """Stored input keys that count toward the start of the input history."""
     visible_branches = set(simulation._get_visible_branch_names())
     variables = simulation.tax_benefit_system.variables
     periods_by_variable = {}
@@ -342,13 +350,87 @@ def earliest_input_year(simulation):
             and not variables[variable].is_neutralized
         ):
             periods_by_variable.setdefault(variable, set()).add((branch_name, period))
-    years = [
-        period.start.year
-        for variable, input_keys in periods_by_variable.items()
-        for branch_name, period in input_keys
-        & set(simulation.get_holder(variable).get_known_branch_periods())
-    ]
-    return min(years, default=None)
+    for variable, input_keys in periods_by_variable.items():
+        stored = simulation.get_holder(variable).get_known_branch_periods()
+        for branch_name, period in input_keys.intersection(stored):
+            yield variable, branch_name, period
+
+
+def _record_years(values, default_period):
+    if not isinstance(values, dict):
+        values = {default_period: values}
+    for key, value in values.items():
+        if value is not None:
+            yield to_period(key).start.year
+
+
+def earliest_input_year_by_household(simulation):
+    """First supplied year in each household, or infinity for no entries."""
+    from policyengine_us.variables.gov.simulation.behavioral_response_measurements import (
+        PRE_RESPONSE_INPUTS,
+    )
+
+    situation = getattr(simulation, "situation_input", None) or getattr(
+        simulation, "_ltss_builder_input", None
+    )
+    homes = (situation or {}).get("households") or {}
+    count = simulation.populations["household"].count
+    if len(homes) < 2:
+        first = earliest_input_year(simulation)
+        return np.full(count, np.inf if first is None else first)
+
+    moves = {**PRE_RESPONSE_INPUTS, "state_code_str": "state_code"}
+    visible = set()
+    writes = set()
+    for name, branch, period in _visible_inputs(simulation):
+        key = (name, period.start.year)
+        visible.add(key)
+        holder = simulation.get_holder(name)
+        if (branch, period) in getattr(holder, "_ltss_set_inputs", ()):
+            writes.add(key)
+
+    # Only original records distinguish supplied zeros from Core's padding.
+    # A group input belongs to every household represented in the group.
+    home_of = {
+        str(member): i
+        for i, home in enumerate(homes.values())
+        for member in np.atleast_1d(home.get("members", []))
+    }
+    first = np.full(len(homes), np.inf)
+    default = (
+        getattr(simulation, "_ltss_builder_default_period", None)
+        or simulation.default_input_period
+    )
+    for population in simulation.populations.values():
+        plural = population.entity.plural
+        for i, (record_id, record) in enumerate((situation.get(plural) or {}).items()):
+            if plural == "households":
+                rows = [i]
+            else:
+                members = (
+                    [record_id]
+                    if plural == "people"
+                    else np.atleast_1d(record.get("members", []))
+                )
+                rows = [
+                    home_of[str(member)] for member in members if str(member) in home_of
+                ]
+            for name, values in record.items():
+                if name == "members":
+                    continue
+                target = moves.get(name, name)
+                for year in _record_years(values, default):
+                    if (target, year) in visible or (name, year) in visible:
+                        first[rows] = np.minimum(first[rows], year)
+                        # Constructor moves also look like later array writes.
+                        if target in moves.values():
+                            writes.discard((target, year))
+
+    # A later array supplies every row, even if the entire array is zero.
+    if writes:
+        first = np.minimum(first, min(year for _, year in writes))
+    # Axes repeat the original households in order.
+    return np.tile(first, count // len(homes))
 
 
 def tax_unit_non_dep_sum(var, tax_unit, period):

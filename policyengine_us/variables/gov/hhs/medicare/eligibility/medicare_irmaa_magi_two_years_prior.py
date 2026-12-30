@@ -1,15 +1,8 @@
 from functools import reduce
 
-from policyengine_core.errors import VariableNotFoundError
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import _record_years, _visible_inputs
 from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
-from policyengine_us.tools.social_security_inputs import (
-    SOCIAL_SECURITY_COMPONENTS,
-    holds_dataset_inputs,
-)
-from policyengine_us.variables.gov.states.va.dss.eap.va_eap_last_fall_known import (
-    SOURCE_PARTS,
-)
 from policyengine_us.variables.gov.hhs.medicare.eligibility.medicare_irmaa_tax_year_magi import (
     PERSON_ADDITIONS,
     TAX_UNIT_ADDITIONS,
@@ -42,131 +35,9 @@ def index_at(index, instant):
     raise ValueError(f"{index.name} is undefined at {instant}.")
 
 
-# The gross income list names aggregates. Include their underlying inputs,
-# especially the pre-response amounts where simulations store earnings.
-RETURN_TOTALS = {"adjusted_gross_income", "medicare_irmaa_tax_year_magi"}
-INCOME_COMPONENTS = {
-    "irs_gross_income",
-    "employment_income",
-    "total_self_employment_income",
-    "capital_losses",
-    "net_business_loss",
-    "loss_ald",
-    "other_net_gain",
-    "short_term_capital_gains",
-    "long_term_capital_gains",
-    "long_term_capital_gains_before_response",
-    "ordinary_dividend_income",
-    "total_unemployment_compensation",
-    "modeled_state_unemployment_compensation",
-    "social_security",
-    "disability_benefits",
-    "strike_benefits",
-    "alimony_income",
-    "ak_energy_relief",
-    "taxable_dependent_care_benefits_reported",
-    "foreign_earned_income_exclusion",
-    "above_the_line_deductions",
-}
-# Calculator records, output overrides and COLA controls are not income.
-SOCIAL_SECURITY_INCOME = set(SOCIAL_SECURITY_COMPONENTS) | {
-    f"{component}_reported" for component in SOCIAL_SECURITY_COMPONENTS
-}
-
-
-def entered_totals(tax_unit, name, when):
-    """Identify explicit zero totals separately from another return's padding."""
-    sim = tax_unit.simulation
-    situation = (
-        getattr(sim, "situation_input", None)
-        or getattr(sim, "_ltss_builder_input", None)
-        or {}
-    )
-    records = situation.get("tax_units", {})
-
-    def entered(record):
-        entries = record.get(name)
-        if not isinstance(entries, dict):
-            entries = {sim.default_input_period: entries}
-        return any(
-            value is not None and to_period(key) == when
-            for key, value in entries.items()
-        )
-
-    # A single-return set_input has no padding. In a multi-return array
-    # without individual records only a nonzero amount identifies its owner.
-    if tax_unit.count == 1:
-        return True
-    return np.array([entered(records.get(key, {})) for key in tax_unit.ids])
-
-
-def income_years(tax_unit, period, parameters):
-    """First year of income on each return, capped below at the lookback."""
-    sim = tax_unit.simulation
-    lag = period.start.year - 2
-    # A complete dataset includes even the returns with no income. Earlier
-    # return inputs can still precede the dataset (e.g. in a branch).
-    # Core sets the default calculation period from the dataset on load.
-    missing = np.iinfo(np.int32).max
-    first = (
-        to_period(sim.default_calculation_period).start.year
-        if holds_dataset_inputs(sim)
-        else missing
-    )
-    years = np.full(tax_unit.count, first)
-    if first <= lag:
-        return np.full(tax_unit.count, lag)
-
-    irs = parameters(period).gov.irs
-    sources = (
-        RETURN_TOTALS
-        | INCOME_COMPONENTS
-        | SOCIAL_SECURITY_INCOME
-        | {
-            *irs.gross_income.sources,
-            *irs.ald.filer_amounts_recorded_on_dependents,
-            *PERSON_ADDITIONS,
-            *TAX_UNIT_ADDITIONS,
-        }
-    )
-    # Reuse the prior-income component map for these federal aggregates.
-    # Only the date comes from the parts. MAGI still uses the full totals,
-    # including modeled unemployment insurance.
-    sources |= {part for source in sources for part in SOURCE_PARTS.get(source, ())}
-    for name in sorted(sources):
-        try:
-            holder = sim.get_holder(name)
-        except VariableNotFoundError:
-            # A reform can remove a variable after its input was recorded.
-            continue
-        person_amount = holder.population.entity.key == "person"
-        population = tax_unit.members if person_amount else tax_unit
-        for when in holder.get_input_periods(sim.branch_name):
-            year = when.start.year
-            if year >= first:
-                continue
-            # Only read periods confirmed as visible inputs. Neutralized
-            # sources read at their defaults. A return total can be zero,
-            # so check separately that the input is still in force.
-            values = population(name, when)
-            present = (values != 0) & (values != holder.default_array())
-            if name in RETURN_TOTALS and has_input_for_period(sim, name, when):
-                present |= entered_totals(tax_unit, name, when)
-            if not np.any(present):
-                continue
-            if person_amount:
-                roles = when if year >= FIRST_MODELED_YEAR else period
-                ald = parameters(roles).gov.irs.ald
-                if name not in ald.filer_amounts_recorded_on_dependents:
-                    present &= ~tax_unit.members("is_tax_unit_dependent", roles)
-                present = tax_unit.any(present)
-            years[present] = np.minimum(years[present], year)
-    years[years == missing] = period.start.year
-    return where(years <= lag, lag, np.maximum(years, FIRST_MODELED_YEAR))
-
-
 class medicare_irmaa_magi_two_years_prior(Variable):
     value_type = float
+    dtype = np.float64
     entity = TaxUnit
     label = "Medicare IRMAA MAGI from two years prior"
     unit = USD
@@ -181,16 +52,19 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         "year, which sets Medicare IRMAA charges "
         "(medicare_irmaa_tax_year_magi for that year). Callers may provide "
         "this value directly for the benefit year, including zero for a "
-        "known zero MAGI. If the return's income history starts later, "
-        "estimate from its earliest income year (the benefit year if none, "
-        "no earlier than 2015), deflated by "
-        "calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita. "
-        "An earlier Illinois support or resident entry could previously "
-        "select a blank year and cut annual charges by $1,148.40 or $6,355.20. "
-        "With 2024 income missing, the 2026 estimates for single workers "
-        "earning $130,000 or $250,000 remain $3,583.20 or $8,790 for gross "
-        "Part B plus the Part D adjustment. Known zero gives $2,434.80. "
-        "When the earliest income year is the benefit year itself, as for a "
+        "known zero MAGI. "
+        "When the household holds no input for the year two years prior or "
+        "any earlier year, every input would read as its default there, so "
+        "PolicyEngine instead uses the IRMAA MAGI of the earliest year it "
+        "holds inputs for (no earlier than 2015, the first year it models), "
+        "deflated to the year two years prior by "
+        "calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita, "
+        "the index that extends single-year datasets to later years. A "
+        "single-year dataset thus supplies its own year's income to the two "
+        "benefit years whose income year precedes it. Any input supplied for "
+        "the year two years prior, or earlier, turns this off: the year's "
+        "inputs are then taken as given. "
+        "When the earliest input year is the benefit year itself, as for a "
         "household entered for one year or a dataset's own year, the income "
         "two years prior is imputed from the benefit year's income, so the "
         "charges then move with that income in reforms and counterfactual "
@@ -211,7 +85,14 @@ class medicare_irmaa_magi_two_years_prior(Variable):
 
     def formula(tax_unit, period, parameters):
         prior_period = period.offset(-2, "year")
-        years = income_years(tax_unit, period, parameters)
+        simulation = tax_unit.simulation
+        homes = simulation.populations["household"]
+        first = tax_unit.min(
+            homes.project(earliest_input_year_by_household(simulation))
+        )
+        first = where(np.isfinite(first), first, period.start.year)
+        lag = prior_period.start.year
+        years = where(first <= lag, lag, np.maximum(first, FIRST_MODELED_YEAR))
         result = tax_unit.empty_array()
         for year in np.unique(years):
             if year < FIRST_MODELED_YEAR:
@@ -221,7 +102,7 @@ class medicare_irmaa_magi_two_years_prior(Variable):
             if source != prior_period:
                 index = reduce(getattr, LOOKBACK_DEFLATOR.split("."), parameters)
                 magi = (
-                    magi
+                    magi.astype(np.float64)
                     * index_at(index, prior_period.start)
                     / index_at(index, source.start)
                 )
@@ -233,7 +114,6 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         # them and treat the rest as zero. Reading stored values computes and
         # caches nothing for those years; tax unit roles are the benefit
         # year's.
-        simulation = tax_unit.simulation
         filer_amounts = parameters(
             period
         ).gov.irs.ald.filer_amounts_recorded_on_dependents
@@ -266,6 +146,23 @@ class medicare_irmaa_magi_two_years_prior(Variable):
         total = "medicare_irmaa_tax_year_magi"
         if has_input_for_period(simulation, total, prior_period):
             supplied = provided(total, tax_unit)
-            owns = (supplied != 0) | entered_totals(tax_unit, total, prior_period)
-            magi = where(owns, supplied, magi)
+            # A supplied total, even zero, overrides the parts only on its
+            # own return. A later array or dataset supplies every return.
+            situation = getattr(simulation, "situation_input", None) or getattr(
+                simulation, "_ltss_builder_input", None
+            )
+            records = (situation or {}).get("tax_units") or {}
+            writes = getattr(simulation.get_holder(total), "_ltss_set_inputs", ())
+            if not records or any(
+                name == total and when == prior_period and (branch, when) in writes
+                for name, branch, when in _visible_inputs(simulation)
+            ):
+                magi = supplied
+            else:
+                owns = [
+                    lag
+                    in _record_years(record.get(total), simulation.default_input_period)
+                    for record in records.values()
+                ]
+                magi = where(np.resize(owns, tax_unit.count), supplied, magi)
         return where(years < FIRST_MODELED_YEAR, magi, result)
