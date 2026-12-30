@@ -5,10 +5,11 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
     value_type = float
     entity = Person
     unit = USD
-    label = "Medicare Part B premium paid by a state Medicaid buy-in for SSI recipients"
+    label = "Medicare Part B premium paid by a state Medicaid buy-in"
     definition_period = YEAR
     defined_for = "medicare_part_b_enrolled"
     reference = (
+        "https://www.cms.gov/files/document/chapter-1-program-overview-and-policy.pdf#page=37",
         "https://www.law.cornell.edu/uscode/text/42/1395v#d",
         "https://www.ecfr.gov/current/title-42/section-407.40#p-407.40(c)(5)",
         "https://www.ecfr.gov/current/title-42/section-407.42#p-407.42(b)(1)(i)",
@@ -24,7 +25,9 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         "and so are SSI recipients who qualify for Medicaid under a Section "
         "209(b) state's more restrictive criteria, since 42 CFR "
         "407.42(b)(1)(i) includes SSI recipients covered as categorically "
-        "needy. Other full-benefit Medicaid groups, such as the medically "
+        "needy. The shared state-plan working disabled groups are included "
+        "for months purchased with premium-free Part A in all-group states. "
+        "Other full-benefit Medicaid groups, such as the medically "
         "needy, are not covered here: whether a state's buy-in agreement "
         "includes them varies by state. As with Medicare Savings Program "
         "coverage, any income-related monthly adjustment amount stays with "
@@ -51,9 +54,41 @@ class medicaid_part_b_buy_in_premium_coverage(Variable):
         # 42 USC 1395v(d)(2)(C) and (d)(3)(A): buy-in coverage runs month by
         # month while the person receives SSI.
         monthly_premium = person("base_part_b_premium", period) / MONTHS_IN_YEAR
+        buy_in = parameters(period).gov.hhs.medicare.part_b.buy_in
+        workers = buy_in.covers_all_medicaid_groups[state].astype(bool)
+        if workers.any():
+            enrollment = (
+                "medicaid_enrolled"
+                if has_input_for_period(person.simulation, "medicaid_enrolled", period)
+                else "takes_up_medicaid_if_eligible"
+            )
+            workers = (
+                workers
+                & person("is_premium_free_part_a", period)
+                & person(enrollment, period)
+            )
         coverage = 0
         for month in period.get_subperiods(MONTH):
             receives_ssi = (person("ssi", month) > 0) | person("receives_ssi", month)
             covered = receives_ssi & ssi_medicaid_state
+            # Avoid the national category calculation. Other programs can
+            # depend on the net Part B premium. Count overlapping SSI once.
+            if workers.any():
+                participating = (
+                    workers
+                    & person("medicaid_worker_buy_in_state_plan_coverage", month)
+                    & person("takes_up_medicaid_buy_in", month)
+                )
+                if has_input_for_period(
+                    person.simulation, "medicaid_category_monthly", month
+                ):
+                    group = person("medicaid_category_monthly", month)
+                    participating &= (
+                        group == group.possible_values.WORKING_DISABLED_BUY_IN
+                    )
+                if participating.any():
+                    covered |= participating & person(
+                        "medicaid_worker_buy_in_eligible", month
+                    )
             coverage += where(covered, monthly_premium, 0)
         return coverage

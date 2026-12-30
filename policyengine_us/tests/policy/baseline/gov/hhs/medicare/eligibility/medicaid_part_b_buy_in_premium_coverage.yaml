@@ -171,3 +171,158 @@
     ssi: 11_604
     medicaid_part_b_buy_in_premium_coverage: 2_220
     medicare_part_b_premium: 0
+
+- name: AZ working disabled Part B payment with one purchased month
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    medicaid_enrolled: true
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 202.9
+- name: AZ working disabled Part B payment with premium Part A
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: false
+    medicaid_enrolled: true
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
+- name: AZ working disabled Part B payment with declined worker coverage
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    medicaid_enrolled: true
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: false
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
+- name: AZ working disabled Part B payment with SSI and worker eligibility overlap
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    medicaid_enrolled: true
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: true
+    receives_ssi:
+      2026-10: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 202.9
+- name: AZ working disabled Part B payment with an explicit denial of enrollment
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    medicaid_enrolled: false
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
+- name: AZ working disabled Part B payment with a different reported category
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: AZ
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    medicaid_enrolled: true
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: true
+    medicaid_category_monthly:
+      2026-10: NONE
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
+- name: WA working disabled Part B payment with a demonstration-only group
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: WA
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    medicaid_enrolled: true
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: true
+    medicaid_worker_buy_in_state_plan_coverage:
+      2026-10: false
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
+- name: FL working disabled Part B payment with a verified state-plan basis
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: FL
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    medicaid_enrolled: true
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: true
+    medicaid_worker_buy_in_state_plan_coverage:
+      2026-10: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 202.9
+- name: CT working disabled Part B payment with an agreement limited to other groups
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    age: 52
+    medicare_part_b_enrolled: true
+    is_premium_free_part_a: true
+    medicaid_enrolled: true
+    medicaid_worker_buy_in_eligible:
+      2026-10: true
+    ssi: 0
+    takes_up_medicaid_buy_in:
+      2026-10: true
+    medicaid_worker_buy_in_state_plan_coverage:
+      2026-10: true
+  output:
+    medicaid_part_b_buy_in_premium_coverage: 0
