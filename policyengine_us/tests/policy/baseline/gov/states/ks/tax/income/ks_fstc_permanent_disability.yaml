@@ -285,3 +285,265 @@
     # K.S.A. 79-32,271(c) requires the entire year. Zero in the partial
     # year, then one exemption x $125 in each full year through sunset.
     ks_fstc_potential: {2019: 0, 2020: 125, 2021: 125, 2022: 125, 2023: 125, 2024: 125}
+
+- name: Full-year test - disability began July 1
+  period: 2022
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+  output:
+    # No full year under 79-32,271(c). (20,000 - 3,500 - 2,250) x 3.1%.
+    ks_fstc_potential: 0.0000
+    ks_income_tax: 441.7500
+
+- name: Full-year test - omitted answer assumes a full year
+  period: 2022
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+  output:
+    # One exemption x $125. (20,000 - 3,500 - 2,250) x 3.1% - 125.
+    ks_fstc_potential: 125.0000
+    ks_income_tax: 316.7500
+
+- name: Full-year test - explicit yes
+  period: 2022
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: true
+  output:
+    # One exemption x $125. (20,000 - 3,500 - 2,250) x 3.1% - 125.
+    ks_fstc_potential: 125.0000
+    ks_income_tax: 316.7500
+
+- name: Full-year test - partial year in 2015
+  period: 2015
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+  output:
+    ks_fstc_potential: 0.0000  # Partial year, zero qualifying exemptions x $125.
+
+- name: Full-year test - partial year in 2024
+  period: 2024
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+  output:
+    ks_fstc_potential: 0.0000  # Partial year, zero qualifying exemptions x $125.
+
+- name: Full-year test - partial year after sunset
+  period: 2025
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+  output:
+    ks_fstc_potential: 0.0000  # The rate is $0 per exemption after 2024.
+
+- name: Full-year test - general disability alone for part of the year
+  period: 2022
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+  output:
+    ks_fstc_potential: 0.0000  # No full-year disability, 0 x $125.
+
+- name: Full-year test - both disability entries for part of the year
+  period: 2022
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_disabled: true
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+  output:
+    ks_fstc_potential: 0.0000  # Neither entry covers the full year, 0 x $125.
+
+- name: Full-year test - general disability without a duration answer
+  period: 2022
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_disabled: true
+  output:
+    ks_fstc_potential: 125.0000  # Full year assumed, 1 x $125.
+
+- name: Full-year test - spouse disabled from July 1
+  period: 2022
+  input:
+    people:
+      head: {age: 40, employment_income: 30_000, tax_unit_role_input: HEAD}
+      spouse: {age: 35, tax_unit_role_input: SPOUSE, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: false}
+    tax_units:
+      joint: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: KS}
+  output:
+    # Neither qualifies. (30,000 - 8,000 - 4,500) x 3.1%.
+    ks_fstc_potential: 0.0000
+    ks_income_tax: 542.5000
+
+- name: Full-year test - spouse disabled from July 1 listed first
+  period: 2022
+  input:
+    people:
+      spouse: {age: 35, tax_unit_role_input: SPOUSE, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: false}
+      head: {age: 40, employment_income: 30_000, tax_unit_role_input: HEAD}
+    tax_units:
+      joint: {members: [spouse, head]}
+    households:
+      home: {members: [spouse, head], state_code: KS}
+  output:
+    # Neither qualifies in either order. (30,000 - 8,000 - 4,500) x 3.1%.
+    ks_fstc_potential: 0.0000
+    ks_income_tax: 542.5000
+
+- name: Full-year test - head qualifies despite spouse's partial year
+  period: 2022
+  input:
+    people:
+      head: {age: 40, taxable_interest_income: 30_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: true}
+      spouse: {age: 35, tax_unit_role_input: SPOUSE, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: false}
+    tax_units:
+      joint: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: KS}
+  output:
+    ks_fstc_potential: 250.0000  # The head qualifies the return, 2 x $125.
+
+- name: Full-year test - head's no leaves the spouse eligible
+  period: 2022
+  input:
+    people:
+      head: {age: 40, employment_income: 30_000, tax_unit_role_input: HEAD, ks_fstc_disability_lasted_all_year: false}
+      spouse: {age: 35, tax_unit_role_input: SPOUSE, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: true}
+    tax_units:
+      joint: {members: [head, spouse]}
+    households:
+      home: {members: [head, spouse], state_code: KS}
+  output:
+    ks_fstc_potential: 250.0000  # The spouse qualifies the return, 2 x $125.
+
+- name: Full-year test - age 55 and partial disability year
+  period: 2022
+  input:
+    state_code: KS
+    age: 55
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+  output:
+    ks_fstc_potential: 0.0000  # Below 56 with no full year, 0 x $125.
+
+- name: Full-year test - age 56 qualifies independently
+  period: 2022
+  input:
+    state_code: KS
+    age: 56
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+  output:
+    ks_fstc_potential: 125.0000  # Age qualifies one exemption x $125.
+
+- name: Full-year test - blindness qualifies independently
+  period: 2022
+  input:
+    state_code: KS
+    age: 35
+    taxable_interest_income: 20_000
+    is_permanently_and_totally_disabled: true
+    ks_fstc_disability_lasted_all_year: false
+    is_blind: true
+  output:
+    ks_fstc_potential: 125.0000  # Blindness qualifies one exemption x $125.
+
+- name: Full-year test - dependent child qualifies the parent
+  period: 2022
+  input:
+    people:
+      parent: {age: 35, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: false}
+      child: {age: 10, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: KS}
+  output:
+    ks_fstc_potential: 250.0000  # Parent and child under 18, 2 x $125.
+
+- name: Full-year test - adult dependent's no leaves the head eligible
+  period: 2022
+  input:
+    people:
+      head: {age: 40, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: true}
+      dependent: {age: 20, tax_unit_role_input: DEPENDENT, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: false}
+    tax_units:
+      unit: {members: [head, dependent]}
+    households:
+      home: {members: [head, dependent], state_code: KS}
+  output:
+    ks_fstc_potential: 125.0000  # Only the head counts, 1 x $125.
+
+- name: Full-year test - a no applies only to the onset year
+  period: 2022
+  input:
+    state_code: {2022: KS, 2023: KS, 2024: KS}
+    age: {2022: 35, 2023: 36, 2024: 37}
+    taxable_interest_income: {2022: 20_000, 2023: 20_000, 2024: 20_000}
+    is_permanently_and_totally_disabled: {2022: true, 2023: true, 2024: true}
+    ks_fstc_disability_lasted_all_year: {2022: false}
+  output:
+    # No credit for the partial year, then 1 x $125 in each full year.
+    ks_fstc_potential: {2022: 0.0000, 2023: 125.0000, 2024: 125.0000}
+
+- name: Full-year test - only the first unrelated filer answers no
+  period: 2022
+  input:
+    people:
+      a: {age: 35, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: false}
+      b: {age: 35, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true}
+    tax_units:
+      first: {members: [a]}
+      second: {members: [b]}
+    households:
+      home_a: {members: [a], state_code: KS}
+      home_b: {members: [b], state_code: KS}
+  output:
+    ks_fstc_potential: [0.0000, 125.0000]  # Only b qualifies, 1 x $125.
+
+- name: Full-year test - only the second unrelated filer answers no
+  period: 2022
+  input:
+    people:
+      b: {age: 35, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true}
+      a: {age: 35, taxable_interest_income: 20_000, tax_unit_role_input: HEAD, is_permanently_and_totally_disabled: true, ks_fstc_disability_lasted_all_year: false}
+    tax_units:
+      first: {members: [b]}
+      second: {members: [a]}
+    households:
+      home_b: {members: [b], state_code: KS}
+      home_a: {members: [a], state_code: KS}
+  output:
+    ks_fstc_potential: [125.0000, 0.0000]  # Only b qualifies, 1 x $125.

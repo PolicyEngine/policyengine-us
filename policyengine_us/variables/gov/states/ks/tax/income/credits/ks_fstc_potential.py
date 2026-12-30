@@ -49,16 +49,27 @@ class ks_fstc_potential(Variable):
         elderly_head = tax_unit("age_head", period) >= min_adult_age
         elderly_spouse = tax_unit("age_spouse", period) >= min_adult_age
         eligible_age = elderly_head | elderly_spouse
+        # K.S.A. 79-32,271(c) asks for the disability "during the entire tax
+        # year". Only a no entered for this very year counts, so the first
+        # year's no doesn't carry forward to the full years after it.
+        all_year = "ks_fstc_disability_lasted_all_year"
+        answered = has_input_for_period(person.simulation, all_year, period)
+        part_year = answered & ~person(all_year, period)
+        part_year_head = tax_unit.any(person("is_tax_unit_head", period) & part_year)
+        part_year_spouse = tax_unit.any(
+            person("is_tax_unit_spouse", period) & part_year
+        )
         # K.S.A. 79-32,271(g)(1) defines disability as IRC 22(e)(3) does.
         permanently_disabled_filer = tax_unit.any(
             person("is_tax_unit_head_or_spouse", period)
             & person("is_permanently_and_totally_disabled", period)
+            & ~part_year
         )
         eligible_blind_disabled = (
             tax_unit("blind_head", period)
             | tax_unit("blind_spouse", period)
-            | tax_unit("head_is_disabled", period)
-            | tax_unit("spouse_is_disabled", period)
+            | (tax_unit("head_is_disabled", period) & ~part_year_head)
+            | (tax_unit("spouse_is_disabled", period) & ~part_year_spouse)
             | permanently_disabled_filer
         )
         eligible_unit = (child_dependents > 0) | eligible_age | eligible_blind_disabled
