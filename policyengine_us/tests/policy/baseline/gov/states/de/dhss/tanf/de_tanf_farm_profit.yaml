@@ -269,6 +269,8 @@
       parent: {age: {2011: 35}, farm_operations_income: {2011: 48_000}}
       older: {age: {2011: 8}}
       younger: {age: {2011: 6}}
+    spm_units:
+      unit: {members: [parent, older, younger], childcare_expenses: {2011: 0}}
     households:
       home: {members: [parent, older, younger], state_code: {2011: DE}}
   # 48,000 / 12 - 90 = 3,910 > 338.
@@ -381,3 +383,28 @@
     # Ohio keeps 12 * 640. Two full grants, 9 * 407 + 3 * 488, 3 * 405 and zero.
     de_tanf: [0, 4_257, 4_257, 5_127, 1_215, 0]
     oh_owf: [7_680, 0, 0, 0, 0, 0]
+
+- name: Ohio farmer alone
+  period: 2026
+  input:
+    <<: *home
+    households:
+      home: {members: [parent, older, younger], state_code: OH}
+  # The unchanged Ohio calculation pays 12 * 640.
+  output: {oh_owf: 7_680, de_tanf: 0}
+
+- name: Family without earnings alone
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: *adult}
+  # Zero income gives 9 * 338 + 3 * 405.
+  output: {de_tanf: 4_257}
+
+- name: Parent with substantial Schedule C profit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, self_employment_income: 48_000}}
+  # 48,000 / 12 - 90 = 3,910 exceeds both limits.
+  output: {de_tanf: 0}
