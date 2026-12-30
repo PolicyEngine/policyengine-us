@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 def is_clear_member(person, year):
@@ -37,8 +40,10 @@ class ny_tanf_gross_earned_income(Variable):
         exempt = person("ny_tanf_earned_income_exempt", period)
         # 18 NYCRR 352.17(a): profit from "a business enterprise or farming".
         year = period.this_year
+        total = person("tanf_gross_earned_income", period)
         profit = farm_and_partnership_profit(person, year)
         if np.any(profit > 0):
-            profit = where(is_clear_member(person, year), profit, 0)
-        earned = person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
-        return where(exempt, 0, earned)
+            # An entered total of the month's earnings already holds the profit.
+            entered = reported(person, "tanf_gross_earned_income", period) & (total > 0)
+            profit = where(is_clear_member(person, year) & ~entered, profit, 0)
+        return where(exempt, 0, total + profit / MONTHS_IN_YEAR)

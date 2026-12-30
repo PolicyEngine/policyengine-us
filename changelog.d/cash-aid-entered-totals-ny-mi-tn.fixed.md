@@ -1,0 +1,1 @@
+New York, Michigan and Tennessee cash aid no longer adds farm or applicable partnership profit to a farmer's positive monthly earnings total when the farmer enters it. A New York parent of two who enters $6,000 of farm profit and the same $500 a month in earnings now gets $4,343 for 2026 instead of $0.

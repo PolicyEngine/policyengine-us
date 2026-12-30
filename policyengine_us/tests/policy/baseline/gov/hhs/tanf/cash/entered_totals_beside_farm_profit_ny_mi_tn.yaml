@@ -1,0 +1,254 @@
+- name: New York monthly earnings include the farm profit
+  period: 2026
+  input: &ny
+    people: &people
+      parent: &farmer
+        age: 35
+        farm_operations_income: 6_000
+        tanf_gross_earned_income: &monthly500
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+      older: {age: 8}
+      younger: {age: 5}
+    tax_units: &units
+      unit: {members: &members [parent, older, younger]}
+    spm_units: *units
+    households:
+      home: {members: *members, state_code: NY}
+  # 6,000 / 12 = 500. Count 500 * .36 - 150 = 30, then 25 from June.
+  # 5 * (389 - 30) + 7 * (389 - 25) = 4,343.
+  output: {ny_tanf: 4343.0000}
+
+- name: New York monthly earnings alone
+  period: 2026
+  input:
+    <<: *ny
+    people:
+      <<: *people
+      parent: {age: 35, tanf_gross_earned_income: *monthly500}
+  # At 500 per month, 5 * 359 + 7 * 364 = 4,343.
+  output: {ny_tanf: 4343.0000}
+
+- name: New York farm profit alone
+  period: 2026
+  input:
+    <<: *ny
+    people:
+      <<: *people
+      parent: &profit_only {age: 35, farm_operations_income: 6_000}
+  # 6,000 / 12 = 500. 5 * 359 + 7 * 364 = 4,343.
+  output: {ny_tanf: 4343.0000}
+
+- name: New York monthly totals end in June
+  period: 2026
+  input:
+    <<: *ny
+    people:
+      <<: *people
+      parent:
+        <<: *profit_only
+        tanf_gross_earned_income:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+  # July through December use 6,000 / 12. 5 * 359 + 364 + 6 * 364 = 4,343.
+  output: {ny_tanf: 4343.0000}
+
+- name: New York zero totals leave farm profit countable
+  period: 2026
+  input:
+    <<: *ny
+    people:
+      <<: *people
+      parent:
+        <<: *profit_only
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+  # Count 0 + 6,000 / 12 = 500. 5 * 359 + 7 * 364 = 4,343.
+  output: {ny_tanf: 4343.0000}
+
+- name: Michigan worksheet counts farm profit once
+  period: 2026
+  input: &mi
+    <<: *ny
+    households:
+      home: {members: *members, state_code: MI}
+    people:
+      <<: *people
+      parent:
+        age: 35
+        farm_operations_income: 9_600
+        tanf_gross_earned_income: &monthly800
+          2026-01: 800
+          2026-02: 800
+          2026-03: 800
+          2026-04: 800
+          2026-05: 800
+          2026-06: 800
+          2026-07: 800
+          2026-08: 800
+          2026-09: 800
+          2026-10: 800
+          2026-11: 800
+          2026-12: 800
+  # 9,600 / 12 = 800. 12 * (583 - (800 - 200) / 2) = 3,396.
+  output: {mi_fip: 3396.0000}
+
+- name: Michigan counts farm profit once before the 2023 worksheet
+  period: 2022
+  input:
+    <<: *mi
+    people:
+      <<: *people
+      parent:
+        age: 35
+        farm_operations_income: 7_200
+        tanf_gross_earned_income:
+          2022-01: 600
+          2022-02: 600
+          2022-03: 600
+          2022-04: 600
+          2022-05: 600
+          2022-06: 600
+          2022-07: 600
+          2022-08: 600
+          2022-09: 600
+          2022-10: 600
+          2022-11: 600
+          2022-12: 600
+  # 7,200 / 12 = 600. 12 * (492 - (600 - 200) / 2) = 3,504.
+  output: {mi_fip: 3504.0000}
+
+- name: Tennessee monthly earnings include farm profit
+  period: 2026
+  input: &tn
+    <<: *ny
+    households:
+      home: {members: *members, state_code: TN}
+    people:
+      <<: *people
+      parent:
+        age: 35
+        farm_operations_income: 19_200
+        tanf_gross_earned_income: &monthly1600
+          2026-01: 1600
+          2026-02: 1600
+          2026-03: 1600
+          2026-04: 1600
+          2026-05: 1600
+          2026-06: 1600
+          2026-07: 1600
+          2026-08: 1600
+          2026-09: 1600
+          2026-10: 1600
+          2026-11: 1600
+          2026-12: 1600
+  # 19,200 / 12 = 1,600. 12 * (1,549 - 1,600 + 250) = 2,388.
+  output: {tn_ff: 2388.0000}
+
+- name: Tennessee monthly earnings include both wages and farm profit
+  period: 2026
+  input:
+    <<: *tn
+    people:
+      <<: *people
+      parent:
+        age: 35
+        employment_income: 9_600
+        farm_operations_income: 9_600
+        tanf_gross_earned_income: *monthly1600
+  # (9,600 + 9,600) / 12 = 1,600. 12 * (1,549 - 1,600 + 250) = 2,388.
+  output: {tn_ff: 2388.0000}
+
+- name: Tennessee monthly unearned income includes farm rent
+  period: 2026
+  input:
+    <<: *tn
+    people:
+      <<: *people
+      parent:
+        age: 35
+        farm_rent_income: 14_400
+        tanf_gross_unearned_income:
+          2026-01: 1200
+          2026-02: 1200
+          2026-03: 1200
+          2026-04: 1200
+          2026-05: 1200
+          2026-06: 1200
+          2026-07: 1200
+          2026-08: 1200
+          2026-09: 1200
+          2026-10: 1200
+          2026-11: 1200
+          2026-12: 1200
+  # 14,400 / 12 = 1,200. 12 * (1,549 - 1,200) = 4,188.
+  output: {tn_ff: 4188.0000}
+
+- name: Tennessee one parent's total leaves the other parent's farm profit countable
+  period: 2026
+  input:
+    people:
+      first: {age: 35, tanf_gross_earned_income: *monthly800}
+      second: {age: 34, farm_operations_income: 9_600}
+      child: {age: 8}
+    tax_units: &couple
+      unit: {members: &family [first, second, child]}
+    spm_units: *couple
+    households:
+      home: {members: *family, state_code: TN}
+  # 12 * (1,549 - 800 - 9,600 / 12 + 250) = 2,388.
+  output: {tn_ff: 2388.0000}
+
+- name: New York only the first home enters a monthly total
+  period: 2026
+  input: &pair
+    people: &both
+      <<: *people
+      other: *profit_only
+      child1: {age: 8}
+      child2: {age: 5}
+    tax_units: &returns
+      first: {members: *members}
+      second: {members: &others [other, child1, child2]}
+    spm_units: *returns
+    households:
+      first: {members: *members, state_code: NY}
+      second: {members: *others, state_code: NY}
+  # Each counts 500 once. 5 * 359 + 7 * 364 = 4,343 per home.
+  output: {ny_tanf: [4343.0000, 4343.0000]}
+
+- name: New York only the second home enters a monthly total
+  period: 2026
+  input:
+    <<: *pair
+    people:
+      <<: *both
+      parent: *profit_only
+      other: *farmer
+  # Each counts 500 once. 5 * 359 + 7 * 364 = 4,343 per home.
+  output: {ny_tanf: [4343.0000, 4343.0000]}

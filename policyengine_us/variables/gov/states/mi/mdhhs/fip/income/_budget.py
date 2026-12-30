@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
     PARENT_AGE_GAP,
     income_is_in_case,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 SELF_EMPLOYMENT_SOURCES = (
     "self_employment_income_before_lsr",
@@ -48,8 +51,11 @@ def farm_profit(person, period):
     year = period.this_year
     profit = max_(person("farm_operations_income", year), 0).astype(np.float64)
     if np.any(profit > 0):
+        # An entered total of the month's earnings already holds the profit.
+        name = "tanf_gross_earned_income"
+        entered = reported(person, name, period) & (person(name, period) > 0)
         counts = income_is_in_case(person, year) & is_clear_member(person, year)
-        profit = where(counts, profit, 0)
+        profit = where(counts & ~entered, profit, 0)
     return profit / MONTHS_IN_YEAR
 
 
