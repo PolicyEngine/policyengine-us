@@ -96,7 +96,28 @@ def iccp_family_member(person, period, parameters):
         & couple(possible_parent)
         & (person.spm_unit.sum(possible_parent) == 1)
     )
-    outside |= adult & all_linked & relative & ~protected & ~extra_children
+    # Section 104.02. An adult who reports as many own children as live here,
+    # beside whom nobody else is young enough to be meant, fills the blank slots.
+    younger = np.zeros(person.count, dtype=int)
+    for member in household_member_indices(person):
+        younger += (member >= 0) & (age >= age[member] + PARENT_AGE_GAP)
+    oldest = person.spm_unit.max(where(child, age, 0))
+    reporter = included & adult & reports_child & ~couple(named)
+    second_parent = (
+        reporter
+        & (person.spm_unit.sum(reporter) == 1)
+        & all_linked
+        & ~person.spm_unit.any(child & complete)
+        & (linked == 0)
+        & (person("own_children_in_household", year) >= children)
+        & (younger == children)
+        & (age >= oldest + PARENT_AGE_GAP)
+    )
+    both_known = person.spm_unit.any(second_parent)
+    identified = identified | couple(second_parent)
+    outside |= (
+        adult & all_linked & (relative | both_known) & ~protected & ~extra_children
+    )
     outside &= ~identified
     spouse = couple(outside)
     excluded = adult & (sibling | outside | spouse)
@@ -153,7 +174,12 @@ def iccp_family_member(person, period, parameters):
     # Apply the new exclusions together or keep the original family for
     # this SPM unit if any remaining adult's relationship is unresolved.
     proposed = included & ~excluded
-    settled = child | family_parent | identified | on_local_return(family_parent)
+    settled = (
+        child
+        | family_parent
+        | identified
+        | on_local_return(family_parent | second_parent)
+    )
     for parent, local in links:
         settled |= local & family_parent[parent]
     unresolved = person.spm_unit.any(proposed & ~settled)
