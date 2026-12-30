@@ -663,3 +663,31 @@
   output:
     nc_lieap_income: [10_980, 10_980, 10_980]
   absolute_error_margin: 0.01
+
+- name: Case 25, SSI received in part of the year brings the medical deduction without another pension.
+  period: 2026
+  input:
+    state_code: NC
+    age: 50
+    taxable_private_pension_income: 12_000
+    receives_ssi:
+      2026-01: true
+      2026-02: true
+      2026-03: false
+      2026-04: false
+      2026-05: false
+      2026-06: false
+      2026-07: false
+      2026-08: false
+      2026-09: false
+      2026-10: false
+      2026-11: false
+      2026-12: false
+    ssi: 0
+    social_security: 0
+    tanf: 0
+    childcare_expenses: 0
+  output:
+    # EP-300.09 B.4.a.i (page 13): 12,000 - 85 * 12 = 10,980.
+    nc_lieap_income: 10_980
+  absolute_error_margin: 0.01
