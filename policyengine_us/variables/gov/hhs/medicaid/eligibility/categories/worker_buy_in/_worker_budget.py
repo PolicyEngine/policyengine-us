@@ -102,6 +102,23 @@ def poverty(size, code, p, period, parameters):
     return fpg(size, group, period, parameters, year_lag=lag) / MONTHS_IN_YEAR
 
 
+def wisconsin_guideline(person, size, period, parameters):
+    prior = person("wi_medicaid_worker_prior_fpl", period)
+    current = fpg(size, "CONTIGUOUS_US", period, parameters)
+    if prior.any():
+        old = fpg(size, "CONTIGUOUS_US", period, parameters, year_lag=1)
+        current = np.where(prior, old, current)
+    return current / MONTHS_IN_YEAR
+
+
+def wisconsin_cola(person, period, other):
+    # MEH §§26.4.2 and 26.5.1 apply the same exclusion only after
+    # Wisconsin has tested gross income for a premium.
+    prior = person("wi_medicaid_worker_prior_fpl", period)
+    cola = person("medicaid_worker_buy_in_social_security_cola", period)
+    return np.where(prior, np.clip(cola, 0, other), 0)
+
+
 def net_income(person, period, parameters, earned, unearned):
     blind = person("is_blind", period.this_year)
     irwe = person("medicaid_ltss_impairment_related_work_expenses", period)
@@ -168,9 +185,14 @@ def countable(person, period, parameters):
                 0,
             )
             additional = np.where(costs > p.medical_threshold, costs, 0)
-            income = np.where(
-                mask, adjusted + unearned - exclusions.general - additional, income
+            cola = wisconsin_cola(person, period, other)
+            special = person("wi_medicaid_worker_special_disregard", period)
+            deductions = (
+                exclusions.general
+                + additional
+                + np.minimum(cola + np.maximum(special, 0), other)
             )
+            income = np.where(mask, adjusted + unearned - deductions, income)
         elif code == "CT":
             income = np.where(
                 mask, person("medicaid_adjusted_gross_income_person", period), income
@@ -335,7 +357,11 @@ def eligible(person, period, parameters):
             qualifies = qualifies & ~person("is_in_medicaid_facility", period)
         if not qualifies.any():
             continue
-        poverty_line = poverty(size, code, p, period, parameters)
+        poverty_line = (
+            wisconsin_guideline(person, size, period, parameters)
+            if code == "WI"
+            else poverty(size, code, p, period, parameters)
+        )
         if "resources" in p or code == "RI":
             one, two = p.senior_assets if code == "RI" else p.resources
             cap = np.where(married, two, one)

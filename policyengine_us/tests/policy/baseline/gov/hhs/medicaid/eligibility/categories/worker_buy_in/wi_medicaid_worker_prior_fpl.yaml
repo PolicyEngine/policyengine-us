@@ -1,0 +1,46 @@
+- name: Wisconsin updates the poverty line and counts the Social Security COLA together.
+  period: 2026
+  input:
+    state_code: WI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 18_000
+    ssi_unearned_income: 18_504
+    social_security_disability: 18_504
+    medicaid_worker_buy_in_social_security_cola: {2026-01: 42, 2026-02: 42}
+    medicaid_worker_buy_in_initial_month: {2026-01: true}
+    medicaid_worker_buy_in_continuing: {2026-02: true, 2026-03: true}
+    wi_medicaid_worker_special_disregard: {2026-03: 100}
+  output:
+    wi_medicaid_worker_prior_fpl: {2026-01: true, 2026-02: true, 2026-03: false}
+    # ($1,500 - $65) / 2 + $1,542 - $20, less $42 COLA or $100 DAC.
+    medicaid_worker_buy_in_countable_income: {2026-01: 2197.50, 2026-02: 2197.50, 2026-03: 2139.50}
+    # $25 + 3% of ($3,000 - $15,650/12) or ($3,042 - $1,330), rounded down.
+    medicaid_worker_buy_in_premium: {2026-01: 75, 2026-02: 75, 2026-03: 76}
+
+- name: Wisconsin new applications use the higher guideline in February.
+  period: 2026
+  input:
+    state_code: WI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 80_460
+    ssi_unearned_income: 0
+  output:
+    # $3,300 exceeds the January ceiling but falls below $3,325.
+    wi_medicaid_worker_prior_fpl: {2026-01: true, 2026-02: false}
+    medicaid_worker_buy_in_eligible: {2026-01: false, 2026-02: true}
+
+- name: Wisconsin tests gross income before deducting the COLA from premium income.
+  period: 2026
+  input:
+    state_code: WI
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 12_000
+    ssi_unearned_income: 3_840
+    medicaid_worker_buy_in_social_security_cola: {2026-01: 20}
+  output:
+    # Gross $1,320 is above the prior FPL. Net $1,300 is below it.
+    wi_medicaid_worker_prior_fpl: {2026-01: true}
+    medicaid_worker_buy_in_premium: {2026-01: 25}

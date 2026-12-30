@@ -15,6 +15,8 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_bu
     net_income,
     parent_amount,
     student_disregard,
+    wisconsin_guideline,
+    wisconsin_cola,
 )
 
 
@@ -361,16 +363,27 @@ def assessment(person, period, parameters, participants=None):
             )
             charge = np.minimum(gross * p.premium_cap_rate, np.floor(basis))
         elif code == "WI":
-            threshold = poverty(1, code, p, period, parameters) * p.premium_excess_fpl
+            threshold = (
+                wisconsin_guideline(person, 1, period, parameters)
+                * p.premium_excess_fpl
+            )
             adult = person("monthly_age", period) >= p.premium_min_age
             work_cost = np.maximum(
                 person("medicaid_ltss_impairment_related_work_expenses", period), 0
             )
             medical = np.maximum(person("wi_medicaid_worker_medical_costs", period), 0)
-            amount = np.maximum(gross - threshold - insurance - work_cost - medical, 0)
+            cola = wisconsin_cola(person, period, other)
+            amount = np.maximum(
+                gross - threshold - insurance - work_cost - medical - cola, 0
+            )
+            # MEH §26.5.1.1 adds the overage after rounding the ordinary
+            # premium and only for a member who owes one.
+            assessment_due = person(
+                "wi_medicaid_worker_independence_assessment", period
+            )
             charge = np.where(
                 adult & (gross > threshold),
-                np.floor(p.premium_min + amount * p.premium_rate),
+                np.floor(p.premium_min + amount * p.premium_rate) + assessment_due,
                 0,
             )
         elif code == "WY":
