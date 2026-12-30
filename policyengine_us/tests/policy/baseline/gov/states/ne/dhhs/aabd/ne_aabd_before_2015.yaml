@@ -1,0 +1,17 @@
+- name: Before 2015 a reported standard less the federal SSI rate is the supplement
+  # The model has no Nebraska standard before January 2015, so this resident
+  # reports one, with the full federal SSI check of $721 for December 2014.
+  period: 2014-12
+  input:
+    people:
+      resident:
+        age: {2014: 75}
+        ssi: {2014-12: 721}
+        ne_aabd_standard_of_need: {2014-12: 1_100}
+    households:
+      home:
+        members: [resident]
+        state_code: {2014: NE}
+  output:
+    # 469 NAC 3-006.01A1: $1,100 - $721 = $379. There is no spouse whose income counts.
+    ne_aabd: 379
