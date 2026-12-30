@@ -11,7 +11,7 @@ class is_usda_disabled(Variable):
         "member' definition (7 CFR 271.2), which counts any SSI receipt, "
         "whether based on age, blindness, or disability. Paragraph (3) also "
         "counts state supplements based on SSI blindness or disability, here "
-        "those paid in more than half of the year's months."
+        "those paid in every month of the year."
     )
     label = "USDA disabled status"
     reference = "https://www.ecfr.gov/current/title-7/section-271.2"
@@ -44,6 +44,6 @@ class is_usda_disabled(Variable):
             )
             for month in period.get_subperiods(MONTH)
         ]
-        # The status holds for the whole year, so most months have to be paid.
-        receives_supplement = np.sum(paid, axis=0) > MONTHS_IN_YEAR / 2
+        # The status holds for the whole year, so every month has to be paid.
+        receives_supplement = np.logical_and.reduce(paid)
         return qualifies | (blind_or_disabled & receives_supplement)
