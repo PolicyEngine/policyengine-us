@@ -33,6 +33,7 @@ class pa_ccw(Variable):
         # Manual 305.4.1: the lesser of the provider's rate and the MCCA, for
         # each child. The first whole month under Chapter 3042 is January 2024.
         # An equal split of the family's bill says nothing about one child.
+        # With a blank family total, use the charges reported for the children.
         if period.start.year >= 2024 and has_input_for_period(
             person.simulation, charge_name, year
         ):
@@ -52,9 +53,17 @@ class pa_ccw(Variable):
             )
             maximum = person("pa_ccw_maximum_monthly_payment", period)
             covered = spm_unit.sum(min_(charges / 100 / MONTHS_IN_YEAR, maximum))
+            # A family total of zero is a blank. The charges entered for the
+            # children are then the bill, each up to that child's own maximum.
+            alone = (total == 0) & (spm_unit.sum(charges) > 0)
             capped_expenses = where(
-                known, min_(capped_expenses, covered), capped_expenses
+                alone,
+                covered,
+                where(known, min_(capped_expenses, covered), capped_expenses),
             )
         benefit = max_(capped_expenses - copay, 0)
-        min_monthly_payment = p.min_dept_payment * WEEKS_IN_YEAR / MONTHS_IN_YEAR
-        return where(benefit >= min_monthly_payment, benefit, 0)
+        # Section 3042.92(c) pays nothing below $5 a week. Compare the year in
+        # whole cents, so that exactly $260 is paid.
+        yearly_cents = np.rint(benefit.astype(np.float64) * 100 * MONTHS_IN_YEAR)
+        minimum_cents = np.rint(p.min_dept_payment * 100 * WEEKS_IN_YEAR)
+        return where(yearly_cents >= minimum_cents, benefit, 0)

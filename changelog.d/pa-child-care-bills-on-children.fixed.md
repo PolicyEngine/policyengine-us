@@ -1,0 +1,1 @@
+From January 2024, Pennsylvania Child Care Works pays for bills entered on the children when the family total is blank or zero, raising one Erie County family's 2026 benefit from $0 to $13,992. A payment of exactly $5 a week now qualifies, raising another family's annual benefit from $0 to $260.
