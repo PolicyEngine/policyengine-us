@@ -281,3 +281,25 @@
     # $4,942 + $1,200 - $240 + ($38,976 - $780) / 2 = $25,000, less $20,296 = $4,704.
     medicaid_medically_needy_income_from_spouse: 0
     meets_medicaid_medically_needy_limits: true
+
+- name: Nebraska married applicant qualifies at the exact limit with shelter support.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      applicant: {age: 70, takes_up_medicare_if_eligible: false, employment_income: 40_448, taxable_pension_income: 10_287, other_medical_expenses: 27_309, ssi_receives_outside_shelter_support: true, ssi_shelter_support_value: 1_200}
+      spouse: {age: 50, taxable_pension_income: 932}
+    tax_units:
+      couple: {members: [applicant, spouse]}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+    spm_units:
+      couple: {members: [applicant, spouse]}
+    families:
+      couple: {members: [applicant, spouse]}
+    households:
+      couple: {members: [applicant, spouse], state_code: NE}
+  output:
+    # $10,287 + $932 + $1,200 - $240 + ($40,448 - $780) / 2 = $32,013, less $27,309 = $4,704.
+    medicaid_medically_needy_income_from_spouse: [932, 0]
+    meets_medicaid_medically_needy_limits: [true, false]

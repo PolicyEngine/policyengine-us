@@ -70,36 +70,47 @@ class medicaid_medically_needy_income_from_spouse(Variable):
         added_by_spouse = max_(combined - alone, 0)
         # In a month with in-kind support, the support counts in both budgets, so
         # their difference adds no second general exclusion. The spouse's income
-        # stays the year's average, as above, so only the exclusion can change.
-        # Double precision keeps a spouse with no income at exactly zero.
+        # stays the year's average, as above. The applicant's is that month's own,
+        # after any student exclusion. Only the change from the cash budgets is
+        # added, in double precision, so rounding can't move an amount that the
+        # support leaves alone.
         average_earned = spouse_earned.astype(float) / MONTHS_IN_YEAR
         average_unearned = spouse_unearned.astype(float) / MONTHS_IN_YEAR
-        has_spouse_income = (average_earned != 0) | (average_unearned != 0)
-        cash_month = added_by_spouse / MONTHS_IN_YEAR
+
+        def spouse_adds(own_earned, own_unearned, month):
+            month_alone = _apply_ssi_exclusions_monthly(
+                own_earned, own_unearned, parameters, month
+            )
+            month_combined = _apply_ssi_exclusions_monthly(
+                own_earned + average_earned,
+                own_unearned + average_unearned,
+                parameters,
+                month,
+            )
+            return max_(month_combined - month_alone, 0)
+
+        change = np.zeros(person.count)
         for month in period.get_subperiods(MONTH):
             support = medicaid_senior_or_disabled_in_kind_support(
                 person, month, parameters
             )
-            replaced = has_spouse_income & (support > 0)
-            if not np.any(replaced):
+            if not np.any(support):
                 continue
             own_earned, own_unearned = own_income_with_in_kind_support(
                 person, month, support
             )
-            month_alone = _apply_ssi_exclusions_monthly(
-                own_earned.astype(float), own_unearned.astype(float), parameters, month
+            with_support = spouse_adds(
+                own_earned.astype(float), own_unearned.astype(float), month
             )
-            month_combined = _apply_ssi_exclusions_monthly(
-                own_earned.astype(float) + average_earned,
-                own_unearned.astype(float) + average_unearned,
-                parameters,
+            cash = spouse_adds(
+                earned.astype(float) / MONTHS_IN_YEAR,
+                unearned.astype(float) / MONTHS_IN_YEAR,
                 month,
             )
-            added_by_spouse = where(
-                replaced,
-                added_by_spouse + max_(month_combined - month_alone, 0) - cash_month,
-                added_by_spouse,
-            ).astype(added_by_spouse.dtype)
+            change += where(support > 0, with_support - cash, 0)
+        added_by_spouse = (added_by_spouse + np.round(change, 6)).astype(
+            added_by_spouse.dtype
+        )
         split = spouses_split_by_facility(person, period)
         budgeted_together = budgets_together & person(
             "is_ssi_aged_blind_disabled", period

@@ -106,8 +106,36 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             deeming_applies | (budgets_together & has_ineligible_spouse)
         ) & ~spouses_split_by_facility(person, period)
 
+        def spouse_adds(own_earned, own_unearned):
+            alone_countable = (
+                _apply_medicaid_optional_senior_or_disabled_exclusions(
+                    own_earned * MONTHS_IN_YEAR,
+                    own_unearned * MONTHS_IN_YEAR,
+                    state,
+                    p.individual[state],
+                    parameters,
+                    period,
+                )
+                / MONTHS_IN_YEAR
+            )
+            couple_countable = (
+                _apply_medicaid_optional_senior_or_disabled_exclusions(
+                    (own_earned + spouse_earned) * MONTHS_IN_YEAR,
+                    (own_unearned + spouse_unearned) * MONTHS_IN_YEAR,
+                    state,
+                    p.couple[state],
+                    parameters,
+                    period,
+                )
+                / MONTHS_IN_YEAR
+            )
+            return max_(0, couple_countable - alone_countable)
+
+        deemed_amount = spouse_adds(individual_earned, individual_unearned)
         # In-kind support counts in both budgets, so their difference adds no
-        # second general exclusion. Without support the budgets read cash alone.
+        # second general exclusion. Only the change from the cash budgets is added,
+        # in double precision, so rounding can't move an amount that the support
+        # leaves alone.
         support = medicaid_senior_or_disabled_in_kind_support(
             person, period, parameters
         )
@@ -115,38 +143,13 @@ class medicaid_optional_senior_or_disabled_income_deemed_from_ineligible_spouse_
             earned_with, unearned_with = own_income_with_in_kind_support(
                 person, period, support
             )
-            dtype = individual_earned.dtype
-            individual_earned = where(
-                support > 0, earned_with, individual_earned
-            ).astype(dtype)
-            individual_unearned = where(
-                support > 0, unearned_with, individual_unearned
-            ).astype(dtype)
-
-        alone_countable = (
-            _apply_medicaid_optional_senior_or_disabled_exclusions(
-                individual_earned * MONTHS_IN_YEAR,
-                individual_unearned * MONTHS_IN_YEAR,
-                state,
-                p.individual[state],
-                parameters,
-                period,
+            change = spouse_adds(
+                earned_with.astype(float), unearned_with.astype(float)
+            ) - spouse_adds(
+                individual_earned.astype(float), individual_unearned.astype(float)
             )
-            / MONTHS_IN_YEAR
-        )
-        couple_countable = (
-            _apply_medicaid_optional_senior_or_disabled_exclusions(
-                (individual_earned + spouse_earned) * MONTHS_IN_YEAR,
-                (individual_unearned + spouse_unearned) * MONTHS_IN_YEAR,
-                state,
-                p.couple[state],
-                parameters,
-                period,
-            )
-            / MONTHS_IN_YEAR
-        )
-
-        deemed_amount = max_(0, couple_countable - alone_countable)
+            change = where(support > 0, np.round(change, 6), 0)
+            deemed_amount = (deemed_amount + change).astype(deemed_amount.dtype)
         return where(
             person("is_ssi_aged_blind_disabled", period),
             deeming_applies * deemed_amount,
