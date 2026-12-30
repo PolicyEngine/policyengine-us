@@ -136,7 +136,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         # net amount supplied directly, and the gain is max(0, net +
         # carryover); the carryover is never counted as a gain the parts did
         # not show.
-        carryover = max_(0, person("long_term_capital_loss_carryover", period))
+        carryover = max_(0, person("total_long_term_capital_loss_carryover", period))
         long_term_capital_gains = person("long_term_capital_gains", period)
         short_term_capital_gains = person("short_term_capital_gains", period)
         short_term_gains = max_(0, short_term_capital_gains)

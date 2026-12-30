@@ -83,6 +83,23 @@ ignore_jobs = [
 # --- Formulas -------------------------------------------------------------------
 
 [[rule]]
+id = "us.formulas.capital-loss-carryover-readers"
+category = "formulas"
+statement = "Formulas and income lists count total_long_term_capital_loss_carryover and total_short_term_capital_loss_carryover, not one of the inputs that they add."
+rationale = "policyengine_us/tests/code_health/test_capital_loss_carryover_readers.py"
+scope = ["policyengine_us/**/*.py", "policyengine_us/parameters/**/*.yaml"]
+tier = "mechanical"
+status = "enforced"
+autofix = false
+[rule.enforcer]
+kind = "pytest"
+nodes = ["policyengine_us/tests/code_health/test_capital_loss_carryover_readers.py"]
+[[rule.ci]]
+workflow = ".github/workflows/python-tests.yaml"
+job = "RestPython"
+invocation = "rest_python_shards.py run"
+
+[[rule]]
 id = "us.formulas.core-public-equivalents"
 category = "formulas"
 statement = "Package code doesn't read a parameter node's private _children mapping, and no package module assigns a name that core's model_api already exports."

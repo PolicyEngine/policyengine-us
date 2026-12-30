@@ -10,7 +10,7 @@ class long_term_capital_gains(Variable):
         "Net gains made from sales of assets held for more than one year "
         "(losses are expressed as negative gains): Schedule D line 15, net of "
         "any long-term capital loss carryover, which "
-        "long_term_capital_loss_carryover records as a memo. "
+        "total_long_term_capital_loss_carryover holds as a memo. "
         "Leave out gain on the sale of a main home excluded from gross income "
         "under IRC 121."
     )

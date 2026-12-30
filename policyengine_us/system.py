@@ -5,9 +5,6 @@ from dataclasses import dataclass
 from functools import lru_cache, wraps
 from inspect import signature
 from pathlib import Path
-
-import numpy as np
-from policyengine_core.periods import period as parse_period
 from policyengine_core.reforms import Reform as CoreReform
 from policyengine_core.taxbenefitsystems import TaxBenefitSystem
 from policyengine_us.entities import *
@@ -58,7 +55,6 @@ from policyengine_core.parameters.operations.uprate_parameters import (
     uprate_parameters,
 )
 from .tools.alaska_pfd_inputs import record_alaska_pfd_input_sources
-from .tools.capital_loss_carryover import UNENTERED_CAPITAL_LOSS_CARRYOVER
 from .tools.default_uprating import add_default_uprating
 from .tools.general import record_model_variable_classes
 from .tools.marital_units import infer_missing_marital_units
@@ -1507,7 +1503,6 @@ class CountryTaxBenefitSystem(TaxBenefitSystem):
         import math
         import numpy as np
 
-        _stage_capital_loss_carryover_sums(situation, self)
         route_payroll_overrides(situation)
         situation = name_msp_months(situation)
         situation = put_everyone_in_only_household(situation)
@@ -5577,206 +5572,9 @@ def _refuse_series_written_in_core_replay(policy, before) -> None:
         raise DerivedSeriesWriteError(written)
 
 
-CAPITAL_LOSS_CARRYOVER_SUMS = {
-    "long_term_capital_loss_carryover": (
-        "own_long_term_capital_loss_carryover",
-        "estate_or_trust_long_term_capital_loss_carryover",
-    ),
-    "short_term_capital_loss_carryover": (
-        "own_short_term_capital_loss_carryover",
-        "estate_or_trust_short_term_capital_loss_carryover",
-    ),
-}
-
-
-def _stage_capital_loss_carryover_sums(situation, system):
-    """Keep Core's person-level omissions distinct from entered totals."""
-    people = situation.get("people")
-    if not isinstance(people, dict) or any(
-        not isinstance(person, dict) for person in people.values()
-    ):
-        return
-
-    axes = [axis for dimension in situation.get("axes") or () for axis in dimension]
-    for total in CAPITAL_LOSS_CARRYOVER_SUMS:
-        if system.get_variable(total).is_neutralized:
-            continue
-        override = f"{total}_override"
-        for person in people.values():
-            if total in person:
-                person[override] = person.pop(total)
-        for axis in axes:
-            if axis["name"] == total:
-                axis["name"] = override
-
-
-def _carryover_input_presence(simulation):
-    """Read which people supplied each carryover in the original situation."""
-    situation = simulation.situation_input or {}
-    if "person" in situation:
-        people = {"person": situation["person"]}
-    else:
-        people = situation.get("people")
-    if people is None:
-        # Datasets and flat situations supply full person arrays.
-        return None
-
-    carryovers = {
-        leaf for leaves in CAPITAL_LOSS_CARRYOVER_SUMS.values() for leaf in leaves
-    }
-    supplied = {}
-
-    def mark(name, period, index):
-        key = name, str(parse_period(period))
-        if key not in supplied:
-            supplied[key] = np.zeros(len(people), dtype=bool)
-        supplied[key][index] = True
-
-    for index, person in enumerate(people.values()):
-        for name in carryovers.intersection(person):
-            values = person[name]
-            if not isinstance(values, dict):
-                values = {simulation.default_input_period: values}
-            for period, value in values.items():
-                if value is not None:
-                    mark(name, period, index)
-
-    for dimension in situation.get("axes") or ():
-        for axis in dimension:
-            if axis["name"] in carryovers:
-                mark(
-                    axis["name"],
-                    axis.get("period", simulation.default_input_period),
-                    axis.get("index", 0),
-                )
-
-    copies = simulation.persons.count // len(people)
-    return {key: np.tile(mask, copies) for key, mask in supplied.items()}
-
-
-def _file_capital_loss_carryover_sums(simulation):
-    """File legacy carryover inputs in order so omitted amounts can uprate."""
-    supplied = _carryover_input_presence(simulation)
-    for branch in [simulation, *simulation.branches.values()]:
-        for total, leaves in CAPITAL_LOSS_CARRYOVER_SUMS.items():
-            override = f"{total}_override"
-            input_periods = {
-                name: set(branch.get_holder(name).get_input_periods(branch.branch_name))
-                for name in (total, override, *leaves)
-            }
-            total_periods = input_periods[total] | input_periods[override]
-            periods = total_periods
-            if supplied is not None:
-                periods = periods.union(*(input_periods[leaf] for leaf in leaves))
-
-            for period in sorted(periods, key=lambda period: period.start):
-                if supplied is not None:
-                    for leaf in leaves:
-                        if period in input_periods[leaf]:
-                            _restore_unentered_carryovers(
-                                branch,
-                                leaf,
-                                period,
-                                supplied.get((leaf, str(period)), False),
-                            )
-
-                if period not in total_periods:
-                    continue
-                if period in input_periods[total]:
-                    amount = branch.get_array(total, period)
-                    entered = True
-                else:
-                    amount = branch.get_array(override, period)
-                    entered = amount != UNENTERED_CAPITAL_LOSS_CARRYOVER
-                # A zero total clears projections only for parts left blank.
-                replace = {}
-                for leaf in leaves:
-                    part_entered = (
-                        period in input_periods[leaf]
-                        if supplied is None
-                        else supplied.get((leaf, str(period)), False)
-                    )
-                    replace[leaf] = entered & (
-                        (amount != 0) | np.logical_not(part_entered)
-                    )
-                _file_capital_loss_carryover(branch, total, period, amount, replace)
-                if period in input_periods[override]:
-                    branch.delete_arrays(override, period)
-            if total_periods:
-                _sync_carryover_inputs(branch, total)
-
-
-def _restore_unentered_carryovers(simulation, leaf, period, entered):
-    if not np.any(entered) or np.all(entered):
-        return
-    holder = simulation.get_holder(leaf)
-    has_earlier_input = any(
-        earlier.start < period.start
-        for earlier in holder.get_input_periods(simulation.branch_name)
-    )
-    if has_earlier_input or not holder.variable.is_input_variable():
-        # Remove the array so Core can project the omitted cells.
-        values = simulation.get_array(leaf, period)
-        simulation.delete_arrays(leaf, period)
-        projected = simulation.calculate(leaf, period)
-        simulation.set_input(leaf, period, np.where(entered, values, projected))
-
-
-def _file_capital_loss_carryover(simulation, total, period, amount, replace=None):
-    own, estate_or_trust = CAPITAL_LOSS_CARRYOVER_SUMS[total]
-    for leaf, value in ((own, amount), (estate_or_trust, np.zeros_like(amount))):
-        mask = True if replace is None else replace[leaf]
-        if np.any(mask):
-            holder = simulation.get_holder(leaf)
-            has_source = bool(holder.get_input_periods(simulation.branch_name)) or (
-                not holder.variable.is_input_variable()
-            )
-            if leaf == estate_or_trust and not has_source:
-                continue
-            if not np.all(mask):
-                current = (
-                    np.asarray(simulation.calculate(leaf, period)) if has_source else 0
-                )
-                value = np.where(mask, value, current)
-            simulation.set_input(leaf, period, value)
-    simulation.delete_arrays(total, period)
-
-
-def _sync_carryover_inputs(simulation, total):
-    names = [
-        name
-        for name in simulation.input_variables
-        if name not in (total, f"{total}_override")
-    ]
-    for leaf in CAPITAL_LOSS_CARRYOVER_SUMS[total]:
-        if leaf not in names and simulation.get_holder(leaf).get_input_periods(
-            simulation.branch_name
-        ):
-            names.append(leaf)
-    simulation.input_variables = names
-
-
-class _CapitalLossCarryoverInputMixin:
-    def set_input(self, variable_name, period, value):
-        result = super().set_input(variable_name, period, value)
-        # Core records the situation after loading all the constructor inputs.
-        if variable_name in CAPITAL_LOSS_CARRYOVER_SUMS and hasattr(
-            self, "situation_input"
-        ):
-            holder = self.get_holder(variable_name)
-            period = holder._storage_period(parse_period(period))
-            if period in holder.get_input_periods(self.branch_name):
-                amount = self.get_array(variable_name, period)
-                _file_capital_loss_carryover(self, variable_name, period, amount)
-                _sync_carryover_inputs(self, variable_name)
-                self.drop_computed_arrays()
-        return result
-
-
 class Simulation(
     ScoringOnlyUpratingCheck,
     TobCalculationMixin,
-    _CapitalLossCarryoverInputMixin,
     SPMSimulationMixin,
     PerCapitaReformMixin,
     CoreSimulation,
@@ -5842,7 +5640,6 @@ class Simulation(
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        _file_capital_loss_carryover_sums(self)
         # Geography backfill: state_code_str-only input -> state_code enum.
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)
@@ -7815,7 +7612,6 @@ def _is_hdfstore_format(file_path):
 class Microsimulation(
     ScoringOnlyUpratingCheck,
     TobCalculationMixin,
-    _CapitalLossCarryoverInputMixin,
     SPMSimulationMixin,
     PerCapitaReformMixin,
     CoreMicrosimulation,
@@ -7953,7 +7749,6 @@ class Microsimulation(
 
         migrate_social_security_inputs(self)
         _move_inputs_to_pre_response_variables(self)
-        _file_capital_loss_carryover_sums(self)
         # Geography backfill for datasets or situations with state_code_str.
         _backfill_state_code_from_str(self)
         _sync_input_variables(self)

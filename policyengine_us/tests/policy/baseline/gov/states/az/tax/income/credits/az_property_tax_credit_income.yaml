@@ -1134,9 +1134,9 @@
     # Line 11a: Schedule 1, 3,751 and up -> 0.
     az_property_tax_credit: 0
 
-# The carryover memos are sums of leaf inputs: the person's own carryover and
-# one from a terminated estate or trust. Entering the leaves gives the same
-# line D as entering their sum.
+# The person's own carryover and one from a terminated estate or trust have
+# their own inputs. Entering them gives the same line D as entering the same
+# amount without its origin.
 - name: A terminating trust capital loss entered as its own input remains a carryover
   period: 2025
   input:
@@ -1158,7 +1158,7 @@
         state_code: AZ
   output:
     adjusted_gross_income: 1_000
-    long_term_capital_loss_carryover: [3_000]
+    total_long_term_capital_loss_carryover: [3_000]
     az_property_tax_credit_capital_gains: [4_000]
     az_property_tax_credit_agi: 4_000
     az_property_tax_credit_income: 4_000
@@ -1216,7 +1216,7 @@
     # Federal AGI uses the carryover: 1,000.
     adjusted_gross_income: 1_000
     # Line D: the year's gain 4,000. Line J: 4,000.
-    short_term_capital_loss_carryover: [3_000]
+    total_short_term_capital_loss_carryover: [3_000]
     az_property_tax_credit_capital_gains: [4_000]
     az_property_tax_credit_income: 4_000
     # Line 11a: Schedule 1 pays nothing at 3,751 or more.
