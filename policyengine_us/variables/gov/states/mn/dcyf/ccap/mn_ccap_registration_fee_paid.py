@@ -53,6 +53,7 @@ class mn_ccap_registration_fee_paid(Variable):
         # Annual inputs split across months, so track dollars paid in the
         # calendar year. Earlier uncapped months do not use up the limit.
         paid = 0
+        highest_limit = 0
         for month in period.this_year.get_subperiods(MONTH)[: period.start.month]:
             p = parameters(month).gov.states.mn.dcyf.ccap.registration_fee
             if not p.limit_in_effect or not has_input_for_period(
@@ -60,7 +61,10 @@ class mn_ccap_registration_fee_paid(Variable):
             ):
                 continue
             fee = where(spm_unit("mn_ccap_eligible", month), spm_unit(ENTRY, month), 0)
-            remaining = max_(_annual_limit(spm_unit, month, p) - paid, 0)
-            this_month = min_(fee, remaining)
+            limit = _annual_limit(spm_unit, month, p)
+            # A fee paid under a higher limit, for example before a child changed
+            # providers, doesn't use up the lower limit that applies later.
+            highest_limit = max_(highest_limit, where(fee > 0, limit, 0))
+            this_month = min_(fee, min_(limit, max_(highest_limit - paid, 0)))
             paid = paid + this_month
         return this_month

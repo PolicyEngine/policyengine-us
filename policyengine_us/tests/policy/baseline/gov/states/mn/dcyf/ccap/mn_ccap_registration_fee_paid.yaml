@@ -430,3 +430,190 @@
     mn_ccap_registration_fee_paid:
       2026-01: [0.0000, 100.0000, 0.0000]
       2026-12: [50.0000, 0.0000, 0.0000]
+
+- name: Provider change from family to exempt care in Hennepin
+  period: 2026
+  input: &switch
+    <<: *home
+    people:
+      <<: *people
+      infant: &switching_child
+        <<: *child
+        mn_ccap_provider_type:
+          <<: &family_first
+            2026-01: FAMILY_CHILD_CARE
+            2026-02: FAMILY_CHILD_CARE
+            2026-03: FAMILY_CHILD_CARE
+            2026-04: FAMILY_CHILD_CARE
+            2026-05: FAMILY_CHILD_CARE
+            2026-06: FAMILY_CHILD_CARE
+          2026-07: LICENSE_EXEMPT
+          2026-08: LICENSE_EXEMPT
+          2026-09: LICENSE_EXEMPT
+          2026-10: LICENSE_EXEMPT
+          2026-11: LICENSE_EXEMPT
+          2026-12: LICENSE_EXEMPT
+    spm_units:
+      unit: &early_fee
+        <<: *care
+        mn_ccap_registration_fee: {2026-02: 230, 2026-07: 150}
+  output:
+    # 2 * 230 - 230 leaves 230 for July, so 230 + 150 = 380.
+    mn_ccap_registration_fee_paid: {2026-02: 230.0000, 2026-07: 150.0000}
+
+- name: Provider change from family to exempt care in Big Stone
+  period: 2026
+  input:
+    <<: *switch
+    households:
+      home: {<<: *mn, county: BIG_STONE_COUNTY_MN}
+    spm_units:
+      unit: {<<: *care, mn_ccap_registration_fee: {2026-02: 160, 2026-07: 75}}
+  output:
+    # 2 * 160 - 160 leaves 160 for July, so 160 + 75 = 235.
+    mn_ccap_registration_fee_paid: {2026-02: 160.0000, 2026-07: 75.0000}
+
+- name: Provider change to legal nonlicensed care for one twin
+  period: 2026
+  input:
+    <<: *twins
+    people:
+      <<: *two_children
+      infant:
+        <<: *child
+        mn_ccap_provider_type:
+          <<: [*family_first, &family_last {
+            2026-07: FAMILY_CHILD_CARE, 2026-08: FAMILY_CHILD_CARE,
+            2026-09: FAMILY_CHILD_CARE, 2026-10: FAMILY_CHILD_CARE,
+            2026-11: FAMILY_CHILD_CARE, 2026-12: FAMILY_CHILD_CARE}]
+      sibling: &switch_to_relative
+        <<: *child
+        mn_ccap_provider_type:
+          <<: *family_first
+          2026-07: LEGAL_NON_LICENSED
+          2026-08: LEGAL_NON_LICENSED
+          2026-09: LEGAL_NON_LICENSED
+          2026-10: LEGAL_NON_LICENSED
+          2026-11: LEGAL_NON_LICENSED
+          2026-12: LEGAL_NON_LICENSED
+    spm_units:
+      unit: {<<: *double, mn_ccap_registration_fee: {2026-02: 460, 2026-07: 230}}
+  output:
+    # 2 * 2 * 230 - 460 leaves 460. The remaining child gets 230, totaling 690.
+    mn_ccap_registration_fee_paid: {2026-02: 460.0000, 2026-07: 230.0000}
+
+- name: Provider change one cent below the annual limit
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *switch
+    spm_units:
+      unit: {<<: *care, mn_ccap_registration_fee: {2026-02: 230, 2026-07: 229.99}}
+  output:
+    # 460 - 230 leaves 230, so 230 + 229.99 = 459.99.
+    mn_ccap_registration_fee_paid: {2026-02: 230.0000, 2026-07: 229.9900}
+
+- name: Provider change at the annual limit
+  period: 2026
+  input: &two_switch_fees
+    <<: *switch
+    spm_units:
+      unit: {<<: *care, mn_ccap_registration_fee: {2026-02: 230, 2026-07: 230}}
+  output:
+    # 460 - 230 leaves exactly 230, so 230 + 230 = 460.
+    mn_ccap_registration_fee_paid: {2026-02: 230.0000, 2026-07: 230.0000}
+
+- name: Provider change one cent above the annual limit
+  period: 2026
+  input:
+    <<: *switch
+    spm_units:
+      unit: {<<: *care, mn_ccap_registration_fee: {2026-02: 230, 2026-07: 230.01}}
+  output:
+    # 230 + min(230.01, 460 - 230) = 460.
+    mn_ccap_registration_fee_paid: {2026-02: 230.0000, 2026-07: 230.0000}
+
+- name: Provider change to legal nonlicensed care for the only child
+  period: 2026
+  input:
+    <<: *two_switch_fees
+    people: {<<: *people, infant: *switch_to_relative}
+  output:
+    # July's limit is zero under section 142E.17 subd. 2(d), so 230 + 0 = 230.
+    mn_ccap_registration_fee_paid: {2026-02: 230.0000, 2026-07: 0.0000}
+
+- name: Provider change from exempt to family care raises the limit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      infant:
+        <<: *child
+        mn_ccap_provider_type:
+          <<: *family_last
+          2026-01: LICENSE_EXEMPT
+          2026-02: LICENSE_EXEMPT
+          2026-03: LICENSE_EXEMPT
+          2026-04: LICENSE_EXEMPT
+          2026-05: LICENSE_EXEMPT
+          2026-06: LICENSE_EXEMPT
+    spm_units:
+      unit: {<<: *care, mn_ccap_registration_fee: {2026-02: 150, 2026-07: 230}}
+  output:
+    # 460 - 150 leaves 310, so 150 + 230 = 380.
+    mn_ccap_registration_fee_paid: {2026-02: 150.0000, 2026-07: 230.0000}
+
+- name: Provider change before the first fee leaves only the exempt limit
+  period: 2026
+  input:
+    <<: *switch
+    spm_units:
+      unit: &late_fees
+        <<: *care
+        mn_ccap_registration_fee: {2026-07: 230, 2026-09: 230}
+  output:
+    # 2 * 150 - 230 leaves 70, so 230 + 70 = 300.
+    mn_ccap_registration_fee_paid: {2026-07: 230.0000, 2026-09: 70.0000}
+
+- name: Provider change with a February fee only for the first family
+  period: 2026
+  input:
+    people:
+      parent: *parent
+      infant: *switching_child
+      adult: *parent
+      baby: *switching_child
+    spm_units:
+      first: *early_fee
+      second: &late_unit {<<: *late_fees, members: [adult, baby]}
+    households:
+      first: *mn
+      second: &late_home {<<: *mn, members: [adult, baby]}
+  output:
+    # First gets 230 + 150 = 380. Second gets 230 + (300 - 230) = 300.
+    mn_ccap_registration_fee_paid:
+      2026-02: [230.0000, 0.0000]
+      2026-07: [150.0000, 230.0000]
+      2026-09: [0.0000, 70.0000]
+
+- name: Provider change with a February fee only for the second family
+  period: 2026
+  input:
+    people:
+      adult: *parent
+      baby: *switching_child
+      parent: *parent
+      infant: *switching_child
+    spm_units:
+      first: *late_unit
+      second: *early_fee
+    households:
+      first: *late_home
+      second: *mn
+  output:
+    # First gets 230 + (300 - 230) = 300. Second gets 230 + 150 = 380.
+    mn_ccap_registration_fee_paid:
+      2026-02: [0.0000, 230.0000]
+      2026-07: [230.0000, 150.0000]
+      2026-09: [70.0000, 0.0000]
