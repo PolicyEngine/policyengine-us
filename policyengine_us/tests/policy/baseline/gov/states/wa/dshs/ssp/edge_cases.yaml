@@ -107,7 +107,7 @@
     wa_ssp_payment_category: MEDICAL_INSTITUTION
     wa_ssp: [27.28]
 
-- name: Case 6, medical institution resident at 2023-01 still receives 40 (pre-WSR 23-14-065 increase to 70).
+- name: Case 6, the July 2022 medical institution allowance continues in January 2023.
   period: 2023-01
   absolute_error_margin: 0.01
   input:
@@ -126,8 +126,8 @@
         members: [person1]
         state_code: WA
   output:
-    # 2023-01 is before WSR 23-14-065 (eff. 2023-07-01) -> medical rate still 40.
-    wa_ssp: [40]
+    # WSR 20-23-053(5) and January 2023 Apple Health standards, $75.36 less $30.
+    wa_ssp: [45.36]
 
 - name: Case 7, person who is both aged and blind still receives a single STANDARD payment.
   period: 2025-01
