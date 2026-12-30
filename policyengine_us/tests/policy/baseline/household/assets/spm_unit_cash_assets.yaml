@@ -1,0 +1,176 @@
+# Three balances sum to each limit in whole cents. NH requires less
+# than the limit. Vermont still tests resources in January.
+- name: Accounts at the limit qualify except in New Hampshire.
+  period: 2026
+  input: &homes
+    people: &balances
+      nh1: {age: 35, bank_account_assets: 100.07}
+      nh2: {age: 4, bank_account_assets: 700.01}
+      nh3: {age: 8, bank_account_assets: 199.92}
+      ak1: {age: 35, bank_account_assets: 100.13}
+      ak2: {age: 4, bank_account_assets: 1400.13}
+      ak3: {age: 8, bank_account_assets: 499.74}
+      ct1: {age: 35, bank_account_assets: 100.02}
+      ct2: {age: 4, bank_account_assets: 4200.01}
+      ct3: {age: 8, bank_account_assets: 1699.97}
+      mn1: &parent {age: 35, bank_account_assets: 5063.43}
+      mn2: &young {age: 4, bank_account_assets: 3551.13}
+      mn3: &old {age: 8, bank_account_assets: 1385.44}
+      pa1: &adult {age: 35, bank_account_assets: 100.06}
+      pa2: &child {age: 4, bank_account_assets: 700.07}
+      pa3: &sibling {age: 8, bank_account_assets: 199.87}
+      ny1: {age: 35, bank_account_assets: 1429.42}
+      ny2: {age: 4, bank_account_assets: 903.22}
+      ny3: {age: 8, bank_account_assets: 167.36}
+      de1: *parent
+      de2: *young
+      de3: *old
+      vt1: {age: 35, bank_account_assets: 5012.64}
+      vt2: {age: 4, bank_account_assets: 3342.24}
+      vt3: {age: 8, bank_account_assets: 645.12}
+      ga1: *adult
+      ga2: *child
+      ga3: *sibling
+      wi1: &worker {age: 35, employment_income: 24000, bank_account_assets: 100.08}
+      wi2: {age: 3, childcare_hours_per_week: 20, bank_account_assets: 17500.04}
+      wi3: {age: 5, childcare_hours_per_week: 20, bank_account_assets: 7399.88}
+      mo1: &heater {age: 35, employment_income: 9600, bank_account_assets: 100.01, stock_assets: 2100.01, bond_assets: 799.98}
+    tax_units:
+      nh_tax: &nh {members: [nh1, nh2, nh3]}
+      ak_tax: &ak {members: [ak1, ak2, ak3]}
+      ct_tax: &ct {members: [ct1, ct2, ct3]}
+      mn_tax: &mn {members: [mn1, mn2, mn3]}
+      pa_tax: &pa {members: [pa1, pa2, pa3]}
+      ny_tax: &ny {members: [ny1, ny2, ny3]}
+      de_tax: &de {members: [de1, de2, de3]}
+      vt_tax: &vt {members: [vt1, vt2, vt3]}
+      ga_tax: &ga {members: [ga1, ga2, ga3]}
+      wi_tax: &wi {members: [wi1, wi2, wi3]}
+      mo_tax: &mo {members: [mo1]}
+    spm_units:
+      nh: *nh
+      ak: *ak
+      ct: *ct
+      mn: *mn
+      pa: *pa
+      ny: *ny
+      de: *de
+      vt: *vt
+      ga: *ga
+      wi: &care {<<: *wi, spm_unit_pre_subsidy_childcare_expenses: 14400}
+      mo: &heat {<<: *mo, heating_type: ELECTRICITY, pre_subsidy_electricity_expense: 1200}
+    households:
+      nh_home: {<<: *nh, state_code: NH}
+      ak_home: {<<: *ak, state_code: AK}
+      ct_home: {<<: *ct, state_code: CT}
+      mn_home: {<<: *mn, state_code: MN}
+      pa_home: {<<: *pa, state_code: PA, county_str: PHILADELPHIA_COUNTY_PA}
+      ny_home: {<<: *ny, state_code: NY}
+      de_home: {<<: *de, state_code: DE}
+      vt_home: {<<: *vt, state_code: VT}
+      ga_home: {<<: *ga, state_code: GA}
+      wi_home: {<<: *wi, state_code: WI, county_str: MILWAUKEE_COUNTY_WI}
+      mo_home: {<<: *mo, state_code: MO}
+  output: &at_limit
+    spm_unit_cash_assets: [1000, 2000, 6000, 10000, 1000, 2500, 10000, 9000, 1000, 25000, 3000]
+    spm_units: &eligibility
+      nh: {nh_fanf_resources_eligible: {2026-01: false}}
+      ak: {ak_atap_resources_eligible: {2026-01: true}}
+      ct: {ct_tfa_resources_eligible: {2026-01: true}}
+      mn: {mn_mfip_resources_eligible: {2026-01: true}}
+      pa: {pa_tanf_resources_eligible: {2026-01: true}}
+      ny: {ny_tanf_resources_eligible: {2026-01: true}}
+      de: {de_tanf_resources_eligible: {2026-01: true}}
+      vt: {vt_reach_up_resources_eligible: {2026-01: true}}
+      ga: {ga_tanf_resources_eligible: {2026-01: true}}
+      wi: {wi_shares_asset_eligible: {2026-01: true}}
+      mo: {mo_liheap_eligible: true}
+
+- name: One cent below the limit qualifies everywhere.
+  period: 2026
+  input:
+    <<: *homes
+    people:
+      <<: *balances
+      nh1: {age: 35, bank_account_assets: 100.06}
+      ak1: {age: 35, bank_account_assets: 100.12}
+      ct1: {age: 35, bank_account_assets: 100.01}
+      mn1: {age: 35, bank_account_assets: 5063.42}
+      pa1: {age: 35, bank_account_assets: 100.05}
+      ny1: {age: 35, bank_account_assets: 1429.41}
+      de1: {age: 35, bank_account_assets: 5063.42}
+      vt1: {age: 35, bank_account_assets: 5012.63}
+      ga1: {age: 35, bank_account_assets: 100.05}
+      wi1: {<<: *worker, bank_account_assets: 100.07}
+      mo1: {<<: *heater, bank_account_assets: 100}
+  output:
+    spm_units:
+      <<: *eligibility
+      nh: {nh_fanf_resources_eligible: {2026-01: true}}
+
+- name: One cent above the limit fails everywhere.
+  period: 2026
+  input:
+    <<: *homes
+    people:
+      <<: *balances
+      nh1: {age: 35, bank_account_assets: 100.08}
+      ak1: {age: 35, bank_account_assets: 100.14}
+      ct1: {age: 35, bank_account_assets: 100.03}
+      mn1: {age: 35, bank_account_assets: 5063.44}
+      pa1: {age: 35, bank_account_assets: 100.07}
+      ny1: {age: 35, bank_account_assets: 1429.43}
+      de1: {age: 35, bank_account_assets: 5063.44}
+      vt1: {age: 35, bank_account_assets: 5012.65}
+      ga1: {age: 35, bank_account_assets: 100.07}
+      wi1: {<<: *worker, bank_account_assets: 100.09}
+      mo1: {<<: *heater, bank_account_assets: 100.02}
+  output:
+    spm_units:
+      nh: {nh_fanf_resources_eligible: {2026-01: false}}
+      ak: {ak_atap_resources_eligible: {2026-01: false}}
+      ct: {ct_tfa_resources_eligible: {2026-01: false}}
+      mn: {mn_mfip_resources_eligible: {2026-01: false}}
+      pa: {pa_tanf_resources_eligible: {2026-01: false}}
+      ny: {ny_tanf_resources_eligible: {2026-01: false}}
+      de: {de_tanf_resources_eligible: {2026-01: false}}
+      vt: {vt_reach_up_resources_eligible: {2026-01: false}}
+      ga: {ga_tanf_resources_eligible: {2026-01: false}}
+      wi: {wi_shares_asset_eligible: {2026-01: false}}
+      mo: {mo_liheap_eligible: false}
+
+- name: Entering the same totals gives the same results.
+  period: 2026
+  input:
+    <<: *homes
+    spm_units:
+      nh: {<<: *nh, spm_unit_cash_assets: 1000}
+      ak: {<<: *ak, spm_unit_cash_assets: 2000}
+      ct: {<<: *ct, spm_unit_cash_assets: 6000}
+      mn: {<<: *mn, spm_unit_cash_assets: 10000}
+      pa: {<<: *pa, spm_unit_cash_assets: 1000}
+      ny: {<<: *ny, spm_unit_cash_assets: 2500}
+      de: {<<: *de, spm_unit_cash_assets: 10000}
+      vt: {<<: *vt, spm_unit_cash_assets: 9000}
+      ga: {<<: *ga, spm_unit_cash_assets: 1000}
+      wi: {<<: *care, spm_unit_cash_assets: 25000}
+      mo: {<<: *heat, spm_unit_cash_assets: 3000}
+  output: *at_limit
+
+- name: Unrelated Missouri workers get separate heating decisions.
+  period: 2026
+  input:
+    people:
+      mo1: *heater
+      mo2: {<<: *heater, bank_account_assets: 100.02}
+    tax_units:
+      first_tax: *mo
+      second_tax: {members: [mo2]}
+    spm_units:
+      first: *heat
+      second: {<<: *heat, members: [mo2]}
+    households:
+      first_home: {members: [mo1], state_code: MO}
+      second_home: {members: [mo2], state_code: MO}
+  output:
+    mo_liheap_eligible: [true, false]

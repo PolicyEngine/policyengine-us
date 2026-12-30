@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.cash_assets import CASH_ACCOUNTS
 
 
 class ok_tanf_resources_eligible(Variable):
@@ -22,10 +23,7 @@ class ok_tanf_resources_eligible(Variable):
         # OAC 340:10-3-57(a)(1), (3) excludes the parent's own resources.
         # Subtract identifiable excluded assets from the unit total so the
         # calculation also accepts an aggregate cash assets input.
-        components = spm_unit.simulation.tax_benefit_system.get_variable(
-            "spm_unit_cash_assets"
-        ).adds
-        person_assets = add(person, period.this_year, components)
+        person_assets = add(person, period.this_year, CASH_ACCOUNTS)
         excluded_assets = spm_unit.sum(~member * person_assets)
         resources = max_(total - excluded_assets, 0)
         resources = resources + spm_unit("ok_tanf_countable_vehicle_equity", period)

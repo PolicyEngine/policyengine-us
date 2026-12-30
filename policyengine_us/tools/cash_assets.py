@@ -1,6 +1,9 @@
 import numpy as np
 
 CENTS = 100
+# Michigan FIP and North Carolina and Oklahoma TANF use the same accounts
+# as spm_unit_cash_assets to identify excluded members' balances.
+CASH_ACCOUNTS = ["bank_account_assets", "stock_assets", "bond_assets"]
 
 
 def in_cents(amount):
@@ -15,6 +18,15 @@ def in_cents(amount):
     return np.where(is_whole, whole, exact)
 
 
+def cash_account_totals(spm_unit, year, accounts):
+    """Return each member's cents and the unit's total in dollars."""
+    person = spm_unit.members
+    own = np.zeros(person.count, dtype=np.float64)
+    for account in accounts:
+        own = own + in_cents(person(account, year))
+    return own, spm_unit.sum(own) / CENTS
+
+
 def cash_assets_without(spm_unit, year, excluded, accounts):
     """The unit's cash assets in dollars, without those of its excluded members.
 
@@ -22,14 +34,7 @@ def cash_assets_without(spm_unit, year, excluded, accounts):
     up. A total entered for the whole unit has no owner, so it counts in full,
     less the accounts that the excluded members list as their own.
     """
-    person = spm_unit.members
-    own = np.zeros(person.count, dtype=np.float64)
-    account_total = np.zeros(spm_unit.count, dtype=np.float64)
-    for account in accounts:
-        balance = person(account, year)
-        own = own + in_cents(balance)
-        # Mirror the dollar addition order of adds to identify derived totals.
-        account_total = account_total + spm_unit.sum(balance)
+    own, account_total = cash_account_totals(spm_unit, year, accounts)
     stored = spm_unit("spm_unit_cash_assets", year)
     # For a matching total, sum the included balances directly in cents.
     # Otherwise deduct only the excluded balances from the entered total.

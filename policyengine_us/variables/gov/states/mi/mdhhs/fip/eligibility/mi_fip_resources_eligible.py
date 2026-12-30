@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.cash_assets import CASH_ACCOUNTS
 
 
 class mi_fip_resources_eligible(Variable):
@@ -24,11 +25,8 @@ class mi_fip_resources_eligible(Variable):
         # Subtract the assets of SSI recipients and others outside the group.
         # The rest of the unit's total counts, whoever owns it.
         person = spm_unit.members
-        components = spm_unit.simulation.tax_benefit_system.get_variable(
-            "spm_unit_cash_assets"
-        ).adds
         excluded = ~person("mi_fip_is_in_financial_group", period)
-        person_assets = add(person, period.this_year, components)
+        person_assets = add(person, period.this_year, CASH_ACCOUNTS)
         countable_assets = np.round(assets - spm_unit.sum(person_assets * excluded), 2)
 
         real_property = spm_unit("mi_fip_countable_real_property", period)

@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.tools.cash_assets import cash_assets_without
+from policyengine_us.tools.cash_assets import CASH_ACCOUNTS, cash_assets_without
 from policyengine_us.variables.gov.states.nc.ncdhhs.tanf.nc_tanf_excluded_non_parent_adult import (
     may_be_unnamed_parent,
 )
@@ -64,9 +64,4 @@ class nc_tanf_countable_resources(Variable):
                 | (is_child & ~qualified & ~minor_parent)
                 | person("nc_tanf_excluded_non_parent_adult", period)
             )
-        # Read the components from spm_unit_cash_assets.adds, so the
-        # subtraction removes exactly the excluded members' share.
-        components = spm_unit.simulation.tax_benefit_system.get_variable(
-            "spm_unit_cash_assets"
-        ).adds
-        return cash_assets_without(spm_unit, period, excluded, components)
+        return cash_assets_without(spm_unit, period, excluded, CASH_ACCOUNTS)
