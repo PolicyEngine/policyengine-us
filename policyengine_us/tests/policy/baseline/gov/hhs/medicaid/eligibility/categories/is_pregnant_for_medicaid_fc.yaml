@@ -1,0 +1,65 @@
+- name: NY at 100 days postpartum with an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NY
+    is_pregnant: false
+    count_days_postpartum: 100
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: true
+  output:
+    is_pregnant_for_medicaid_fc: true
+    is_pregnant_for_medicaid: true
+- name: NY at 364 days postpartum with an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NY
+    is_pregnant: false
+    count_days_postpartum: 364
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: true
+  output:
+    is_pregnant_for_medicaid_fc: true
+    is_pregnant_for_medicaid: true
+- name: NY at 365 days postpartum with an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NY
+    is_pregnant: false
+    count_days_postpartum: 365
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: true
+  output:
+    is_pregnant_for_medicaid_fc: false
+    is_pregnant_for_medicaid: false
+- name: NY at 100 days postpartum without an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NY
+    is_pregnant: false
+    count_days_postpartum: 100
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: false
+  output:
+    is_pregnant_for_medicaid_fc: false
+    is_pregnant_for_medicaid: false
+- name: NJ at 100 days postpartum with an established New York pregnancy determination
+    above current income limit
+  period: 2025
+  input:
+    age: 30
+    state_code: NJ
+    is_pregnant: false
+    count_days_postpartum: 100
+    medicaid_income_level: 3.5
+    ny_medicaid_eligible_during_pregnancy: true
+  output:
+    is_pregnant_for_medicaid_fc: false
+    is_pregnant_for_medicaid: false

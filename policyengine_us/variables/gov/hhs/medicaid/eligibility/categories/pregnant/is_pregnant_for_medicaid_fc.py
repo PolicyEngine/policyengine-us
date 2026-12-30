@@ -10,6 +10,8 @@ class is_pregnant_for_medicaid_fc(Variable):
     label = "Medicaid pregnant financial criteria"
     definition_period = YEAR
     reference = (
+        # NY Social Services Law § 366(4)(b)(1).
+        "https://www.nysenate.gov/legislation/laws/SOS/366",
         # 42 CFR 435.116(b): pregnant women with household income at or below the
         # state's income standard.
         "https://www.ecfr.gov/current/title-42/section-435.116",
@@ -52,9 +54,19 @@ class is_pregnant_for_medicaid_fc(Variable):
         ri_postpartum_eligible = person(
             "ri_medicaid_postpartum_eligible", period.first_month
         ) & (coverage == coverage.possible_values.MEDICAID)
+        # A change in family income after delivery does not end
+        # eligibility established under NY SOS § 366(1)(b)(2) or (4).
+        days = person("count_days_postpartum", period)
+        ny_postpartum_eligible = (
+            (state == "NY")
+            & person("ny_medicaid_eligible_during_pregnancy", period)
+            & (days >= 0)
+            & (days < ma.postpartum_coverage[state])
+        )
         return (
             medicaid_income_eligible(
                 person, period, parameters, income_limit, florida_category="pregnant"
             )
             | ri_postpartum_eligible
+            | ny_postpartum_eligible
         )
