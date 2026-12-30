@@ -17,16 +17,20 @@ class nd_tanf_disregard_months_used(Variable):
     )
     documentation = (
         "Months used before this month. Enter 12 or more after exhaustion. "
-        "An annual count applies separately to each month. Report changing "
-        "counts monthly. Omit or enter -1 to use the calendar month."
+        "For a year, enter the months used before January. The model counts "
+        "on from there. Enter single months if a month didn't count. "
+        "Omit or enter -1 to use the calendar month."
     )
 
     def set_input(holder, period, array):
         # A reported month neither changes later counts nor fills unknown ones.
         branch = get_input_branch(holder)
-        for month in period.get_subperiods(MONTH):
+        array = np.asarray(array)
+        for offset, month in enumerate(period.get_subperiods(MONTH)):
+            count = where(array >= 0, array + offset, -1)
             reported = get_stored_input(holder, month, branch)
-            count = array if reported is None else where(reported >= 0, reported, array)
+            if reported is not None:
+                count = where(reported >= 0, reported, count)
             holder.set_input(month, count, branch)
 
     def calculate_output(simulation, variable_name, period):
