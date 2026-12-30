@@ -352,3 +352,57 @@
     is_ssi_spousal_deeming_applies_monthly: [false, false]
     ssi_countable_income_monthly: [10, 10]
     ssi: [20, 20]
+
+- name: Case 11, a couple at home in 1984 is still deemed.
+  # $13,200 / 12 = $1,100, above $472 - $314 = $158.
+  period: 1984
+  input:
+    people:
+      person1:
+        age: 71
+      person2:
+        age: 59
+        taxable_private_pension_income: 13_200
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AL
+  output:
+    is_ssi_spousal_deeming_applies_monthly: {1984-01: [true, false], 1984-12: [true, false]}
+
+- name: Case 12, the same couple in 1984 with the claimant on the reduced rate.
+  # The reduced rate, $25 in 1984, ends the deeming.
+  period: 1984
+  input:
+    people:
+      person1:
+        age: 71
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      person2:
+        age: 59
+        taxable_private_pension_income: 13_200
+    marital_units:
+      marital_unit:
+        members: [person1, person2]
+    tax_units:
+      tax_unit:
+        members: [person1, person2]
+    spm_units:
+      spm_unit:
+        members: [person1, person2]
+    households:
+      household:
+        members: [person1, person2]
+        state_code: AL
+  output:
+    is_ssi_spousal_deeming_applies_monthly: {1984-01: [false, false], 1984-12: [false, false]}

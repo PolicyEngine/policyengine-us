@@ -64,8 +64,9 @@ class is_ssi_spousal_deeming_applies_monthly(Variable):
         # your ineligible spouse's income to you to determine your eligibility
         # for SSI benefits beginning with the first month for which the $30
         # Federal benefit rate applies." The payment uses only the person's
-        # own countable income, "excluding any income deemed to you". The $30
-        # rate applies in the months with this arrangement (416.414).
+        # own countable income, "excluding any income deemed to you" (416.414).
+        # The model uses the $30 rate in every month with this arrangement, also
+        # during a short stay in which SSA goes on paying the full rate.
         # NOTE: A spouse in a facility is still deemed (issue 10455, item 2).
         facility_rate_applies = (
             person("ssi_federal_living_arrangement", period)
