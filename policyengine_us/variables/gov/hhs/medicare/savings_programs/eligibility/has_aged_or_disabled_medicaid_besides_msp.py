@@ -50,3 +50,26 @@ def other_medicaid_buy_in(person, period, all_groups):
     # this happens in an all-group state unless take-up was declined.
     exclude_qi = eligible & (~all_groups | enrolled | ~take_up)
     return eligible & all_groups & enrolled, exclude_qi
+
+
+def medicaid_pays_facility_care(person, month):
+    """Whether Medicaid pays most of a person's care in a facility this month.
+
+    That person has Medicaid, whichever route opened it. The model has no
+    route for nursing homes, so no eligibility test above shows it.
+    """
+    return person("ssi_lives_in_medical_treatment_facility", month) & person(
+        "ssi_medicaid_pays_majority_of_care", month
+    )
+
+
+def facility_care_closes_qi(person, month, parameters):
+    """Whether that Medicaid closes the QI group this month.
+
+    Illinois stays as it is while its premium coverage is unsettled
+    (state_limit_covers_qi_band).
+    """
+    income = parameters(month).gov.hhs.medicare.savings_programs.eligibility.income
+    state = person.household("state_code_str", month)
+    unsettled = income.state_limit_covers_qi_band[state].astype(bool)
+    return medicaid_pays_facility_care(person, month) & ~unsettled

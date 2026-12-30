@@ -4,6 +4,9 @@ from policyengine_us.tools.part_d_lis_payment_inputs import (
     msp_payment_entered,
     payment_allocation,
 )
+from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
+    medicaid_pays_facility_care,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._annual_input import (
     annual_input,
 )
@@ -84,10 +87,15 @@ def msp_eligible_in_month(person, month):
 
 
 def msp_eligibility_proxy(person, period):
-    """Find MSP eligibility in any month, to stand in for participation."""
+    """Find MSP eligibility in any month, to stand in for participation.
+
+    Medicaid payment for facility care also confers Extra Help under 42 CFR 423.773(c)(1).
+    """
     eligible = person.filled_array(False)
     for month in period.get_subperiods(MONTH):
-        eligible |= msp_eligible_in_month(person, month)
+        eligible |= msp_eligible_in_month(person, month) | medicaid_pays_facility_care(
+            person, month
+        )
     return eligible
 
 

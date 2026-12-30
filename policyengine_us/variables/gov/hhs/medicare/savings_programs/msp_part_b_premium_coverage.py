@@ -3,6 +3,7 @@ from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_
     federal_medicaid_immigration_status_eligible,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
+    facility_care_closes_qi,
     other_medicaid_buy_in,
 )
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tier_limits import (
@@ -10,7 +11,9 @@ from policyengine_us.variables.gov.hhs.medicare.savings_programs.income._msp_tie
 )
 
 
-def covered_premium(person, period, parameters, excludes_qi=False):
+def covered_premium(
+    person, period, parameters, excludes_qi=False, care_excludes_qi=False
+):
     """Standard premium of the months in which a savings program pays it.
 
     ``excludes_qi`` marks people whose other Medicaid closes the QI group.
@@ -30,6 +33,9 @@ def covered_premium(person, period, parameters, excludes_qi=False):
         in_qi_band = ~qmb & ~slmb
         qi_is_closed = excludes_qi & ~person(
             "pa_spouse_without_medicaid_as_couple", month
+        )
+        qi_is_closed = qi_is_closed | (
+            care_excludes_qi & facility_care_closes_qi(person, month, parameters)
         )
         eligible_for_coverage = (
             enrolled
@@ -61,6 +67,10 @@ class msp_part_b_premium_coverage(Variable):
     Retain QI-band premium coverage for Illinois pending clarification of
     SMIB coverage.
 
+    States that pay Part B for all Medicaid groups also pay it for residents
+    whose nursing home care Medicaid covers. In those states the resident
+    owes no standard premium even when that coverage closes QI.
+
     The coverage amount is capped at the standard Part B premium. Any IRMAA amount
     above the standard premium remains the enrollee's responsibility.
     """
@@ -77,4 +87,6 @@ class msp_part_b_premium_coverage(Variable):
         excludes_qi = excludes_qi & ~income.state_limit_covers_qi_band[state].astype(
             bool
         )
-        return covered_premium(person, period, parameters, excludes_qi)
+        return covered_premium(
+            person, period, parameters, excludes_qi, care_excludes_qi=~all_groups
+        )

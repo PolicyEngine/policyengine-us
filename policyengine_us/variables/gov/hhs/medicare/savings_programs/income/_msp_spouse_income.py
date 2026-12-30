@@ -66,7 +66,16 @@ def msp_spouse_income(person: Population, period: Period, spouse: ArrayLike) -> 
     )
     earned_left = max_(spouse_earned - max_(allocations - spouse_unearned, 0), 0)
     unearned_left = max_(spouse_unearned - allocations, 0)
-    return earned_left, unearned_left
+    # 42 U.S.C. 1396r-5(b)(1): in a month in which one spouse lives in a
+    # medical institution and the other doesn't, no income of the spouse at
+    # home counts for the resident. A stay entered as temporary keeps the
+    # ordinary test, because (h)(1) asks for 30 days in a row.
+    in_facility = person("ssi_lives_in_medical_treatment_facility", period)
+    resident = in_facility & ~person(
+        "ssi_temporary_institutionalization_applies", period
+    )
+    counts = ~(resident & ~msp_spouse_value(in_facility, spouse))
+    return earned_left * counts, unearned_left * counts
 
 
 def msp_countable_amounts(
