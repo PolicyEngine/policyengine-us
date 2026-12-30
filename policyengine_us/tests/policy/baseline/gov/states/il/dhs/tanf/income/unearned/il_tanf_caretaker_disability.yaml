@@ -1,0 +1,137 @@
+# PM 08-01-07-c limits the disregard to a parent of a case child.
+# MR 25.39 and WAG 25-03-05 give the January and October levels.
+- name: Grandfather at the January limit with both parents elsewhere
+  period: 2026
+  input: &one
+    people:
+      g: &grandfather {person_id: 1, age: 58, immigration_status: CITIZEN, social_security_disability: 3300}
+      c: &child {person_id: 2, age: 4, immigration_status: CITIZEN, parent_1_id: 98, parent_2_id: 99}
+    tax_units: {t: &pair {members: [g, c]}}
+    spm_units: {s: *pair}
+    households: {h: &home {<<: *pair, state_code: IL}}
+  output: {il_tanf: 4146.0000} # 9 × (617 - 275) + 3 × (631 - 275)
+
+- name: Grandfather below both limits
+  period: 2026
+  input:
+    <<: *one
+    people: {g: {<<: *grandfather, social_security_disability: 2400}, c: *child}
+  output: {il_tanf: 5046.0000} # 9 × (617 - 200) + 3 × (631 - 200)
+
+- name: Grandfather without disability income
+  period: 2026
+  input:
+    <<: *one
+    people: {g: {<<: *grandfather, social_security_disability: 0}, c: *child}
+  output: {il_tanf: 7446.0000} # 9 × 617 + 3 × 631
+
+- name: Grandfather rejoins in October at 276 a month
+  period: 2026
+  input:
+    <<: *one
+    people: {g: {<<: *grandfather, social_security_disability: 3312}, c: *child}
+  output: {il_tanf: 4143.0000} # 275 < 276 <= 281, 9 × 342 + 3 × (631 - 276)
+
+- name: Grandfather above both limits at 282 a month
+  period: 2026
+  input:
+    <<: *one
+    people: {g: {<<: *grandfather, social_security_disability: 3384}, c: *child}
+  output: {il_tanf: 4128.0000} # 282 > 281, 9 × 342 + 3 × 350
+
+- name: Neither parent identified
+  period: 2026
+  input:
+    <<: *one
+    people:
+      g: *grandfather
+      c: &unlinked {person_id: 2, age: 4, immigration_status: CITIZEN}
+  output: {il_tanf: 7446.0000} # Possible parent, 9 × 617 + 3 × 631
+
+- name: Only one absent parent identified
+  period: 2026
+  input:
+    <<: *one
+    people: {g: *grandfather, c: {<<: *unlinked, parent_1_id: 98}}
+  output: {il_tanf: 7446.0000} # Possible second parent, 9 × 617 + 3 × 631
+
+- name: One parent at home and one elsewhere
+  period: 2026
+  input:
+    <<: *one
+    people: {g: *grandfather, c: {<<: *child, parent_1_id: 1}}
+  output: {il_tanf: 7446.0000} # Parent disregard, 9 × 617 + 3 × 631
+
+- name: Married caretakers with both parents elsewhere
+  period: 2026
+  input: &couple
+    people:
+      g: &paid {<<: *grandfather, social_security_disability: 1920}
+      w: &wife {person_id: 3, age: 57, immigration_status: CITIZEN}
+      c: *child
+    marital_units: {m: {members: [g, w]}, k: {members: [c]}}
+    tax_units: {t: &three {members: [g, w, c]}}
+    spm_units: {s: *three}
+    households: {h: {<<: *three, state_code: IL}}
+  output: {il_tanf: 7464.0000} # 9 × (777 - 160) + 3 × (797 - 160)
+
+- name: Married couple with neither parent identified
+  period: 2026
+  input:
+    <<: *couple
+    people: {g: *paid, w: *wife, c: *unlinked}
+  output: {il_tanf: 9384.0000} # Possible parent, 9 × 777 + 3 × 797
+
+- name: Stepfather receives disability and mother lives at home
+  period: 2026
+  input:
+    people:
+      m: &mother {person_id: 5, age: 30, immigration_status: CITIZEN}
+      f: &husband {person_id: 6, age: 38, immigration_status: CITIZEN, social_security_disability: 1920}
+      k: &kid {person_id: 7, age: 8, immigration_status: CITIZEN, parent_1_id: 5, parent_2_id: 99}
+    marital_units: {mf: &married {members: [m, f]}, k: &single {members: [k]}}
+    tax_units: {t: &step {members: [m, f, k]}}
+    spm_units: {s: *step}
+    households: {h: &stephome {<<: *step, state_code: IL}}
+  output: {il_tanf: 9384.0000} # Mother present, 9 × 777 + 3 × 797
+
+- name: Only the younger grandchild has two identified parents elsewhere
+  period: 2026
+  input:
+    people:
+      g: *grandfather
+      c: *child
+      d: {person_id: 3, age: 7, immigration_status: CITIZEN}
+    tax_units: {t: &siblings {members: [g, c, d]}}
+    spm_units: {s: *siblings}
+    households: {h: {<<: *siblings, state_code: IL}}
+  output: {il_tanf: 9384.0000} # Possible parent of older child, 9 × 777 + 3 × 797
+
+- name: Caretaker, unknown parentage and stepfamily together
+  period: 2026
+  input:
+    people:
+      g: *grandfather
+      c: *child
+      a: &adult {<<: *grandfather, person_id: 3}
+      b: &young {<<: *unlinked, person_id: 4}
+      m: *mother
+      f: *husband
+      k: &linked {<<: *kid, parent_2_id: 97}
+    marital_units: {g: {members: [g]}, c: {members: [c]}, a: {members: [a]}, b: {members: [b]}, mf: *married, k: *single}
+    tax_units: {x: *pair, y: &other {members: [a, b]}, z: *step}
+    spm_units: {x: *pair, y: *other, z: *step}
+    households: {x: *home, y: &otherhome {<<: *other, state_code: IL}, z: *stephome}
+  # 9 × 342 + 3 × 356, 9 × 617 + 3 × 631, 9 × 777 + 3 × 797
+  output: {il_tanf: [4146.0000, 7446.0000, 9384.0000]}
+
+- name: Stepfamily, unknown parentage and caretaker in reverse order
+  period: 2026
+  input:
+    people: {m: *mother, f: *husband, k: *linked, a: *adult, b: *young, g: *grandfather, c: *child}
+    marital_units: {mf: *married, k: *single, a: {members: [a]}, b: {members: [b]}, g: {members: [g]}, c: {members: [c]}}
+    tax_units: {z: *step, y: *other, x: *pair}
+    spm_units: {z: *step, y: *other, x: *pair}
+    households: {z: *stephome, y: *otherhome, x: *home}
+  # 9 × 777 + 3 × 797, 9 × 617 + 3 × 631, 9 × 342 + 3 × 356
+  output: {il_tanf: [9384.0000, 7446.0000, 4146.0000]}

@@ -1,0 +1,1 @@
+Illinois cash aid (TANF) limits the disability payment disregard to parents of children in the case. When a grandchild’s IDs place both parents elsewhere, a grandparent raising that child on $275 a month in disability payments receives $4,146 in 2026 instead of $7,446.
