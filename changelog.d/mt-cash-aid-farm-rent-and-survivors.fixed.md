@@ -1,1 +1,1 @@
-Montana cash aid now counts rent from farmland and survivors' benefits as unearned income when the entries show who is in the case. A parent with two children and $6,000 a year from either source receives $2,700 in 2026 instead of $8,700.
+Montana cash aid now counts rent from farmland and survivors' benefits as unearned income in most homes that file one tax return. An unrelated child's income counts too, although it shouldn't. A parent with two children and $6,000 a year from either source receives $2,700 in 2026 instead of $8,700.
