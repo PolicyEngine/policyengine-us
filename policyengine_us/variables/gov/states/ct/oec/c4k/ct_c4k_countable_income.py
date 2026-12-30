@@ -1,18 +1,26 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    is_parent_of_child_in_spm_unit,
+)
 
 
 def counts_earnings(person, period):
     # Per RCSA 17b-749-05(b)(2)(E), "the earnings of a family member
     # who is under the age of eighteen who is not the parent of a
     # child for whom assistance is requested" are excluded from
-    # countable income. Sum earned income sources only for members
-    # aged 18+ or who are the tax-unit head/spouse (covering the
-    # edge case of a teen parent whose earnings remain countable).
+    # countable income. Parent IDs and own child counts say who the
+    # parent is. A tax role stands in for them on the return that
+    # claims the child, or where nobody is known as the parent.
     # `age` is YEAR-defined; use period.this_year to read the annual
     # value rather than age/12 in a monthly formula.
-    is_adult = person("age", period.this_year) >= 18
-    is_parent = person("is_tax_unit_head_or_spouse", period.this_year)
-    return person("ct_c4k_member", period) & (is_adult | is_parent)
+    year = period.this_year
+    child = person("ct_c4k_eligible_child", period)
+    is_parent = is_parent_of_child_in_spm_unit(person, year, child)
+    is_filer = person("is_tax_unit_head_or_spouse", year) & (
+        person.tax_unit.any(child) | ~person.spm_unit.any(is_parent)
+    )
+    is_adult = person("age", year) >= 18
+    return person("ct_c4k_member", period) & (is_adult | is_parent | is_filer)
 
 
 def countable_income(spm_unit, period, parameters):
