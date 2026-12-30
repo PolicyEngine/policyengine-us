@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ny.hhs.medicaid.medically_needy._account import (
+    covers,
     inside_election,
     monthly_account,
 )
@@ -75,6 +76,6 @@ class ny_medicaid_excess_income_six_month_test(Variable):
         # Do not reuse a month of ordinary outpatient bills across overlapping windows.
         # Pool separate monthly submissions only for a declared six-month period.
         remaining = max_(after_credits - reconciled, 0)
-        met = (period_bills >= remaining) | (deposits >= remaining)
-        single_bill = bills + paid + unpaid >= liability
+        met = covers(period_bills, remaining) | covers(deposits, remaining)
+        single_bill = covers(bills + paid + unpaid, liability)
         return start & (liability > 0) & (single_bill | (elected & met))

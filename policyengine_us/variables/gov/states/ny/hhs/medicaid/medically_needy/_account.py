@@ -8,6 +8,11 @@ An unpaid amount requires continuing liability and coverage (PDF page 6).
 from policyengine_us.model_api import *
 
 
+def covers(available, required):
+    """Compare money at cent precision after combining monthly amounts."""
+    return np.round(available.astype(float), 2) >= np.round(required.astype(float), 2)
+
+
 def inside_election(person, period, max_months):
     """Exclude overlaps with declared periods and automatic full awards."""
     continuing = np.zeros(person.count, dtype=bool)
@@ -84,7 +89,7 @@ def monthly_account(person, period, parameters):
         bills = max_(person("medicaid_family_medically_needy_expenses", month), 0)
         # Only necessary expenses Medicaid cannot pay reduce a required
         # deposit. Ordinary bills can satisfy the separate expense test.
-        satisfied = (bills >= due) | (advance >= due)
+        satisfied = covers(bills, due) | covers(advance, due)
         if month == period:
             return due, satisfied, due + available, reconciled
         continuous = satisfied & person("ny_medicaid_excess_income_category", month)
@@ -101,7 +106,8 @@ def monthly_account(person, period, parameters):
             pooled_deposits = where(first, 0, pooled_deposits) + deposit
             closing = pooled & (term == 1)
             gap = max_(pooled_due - max_(pooled_bills, pooled_deposits), 0)
-            reconciled = reconciled - where(closing & (gap <= reconciled), gap, 0)
+            draw = where(closing & covers(reconciled, gap), min_(gap, reconciled), 0)
+            reconciled = reconciled - draw
             pooled = pooled & ~closing
         paid = [where(continuous, balance, 0) for balance in paid]
         unpaid = where(continuous & liable, unpaid, 0)
