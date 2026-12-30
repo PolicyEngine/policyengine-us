@@ -198,6 +198,65 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/11627
   state: ruled
   note: The model follows the Alaska regulation and applies the payment cap in 7 AAC 40.370(f).
+- id: us-ak:apa-earned-income-exclusion-order
+  program: ak_ssp
+  years:
+    from: 2026
+    type: calendar
+  question: Does Alaska's Adult Public Assistance take the $20 general exclusion off earnings before the $65 exclusion and the one-half exclusion, or after them?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 40.320(a)(20), (a)(23) and (b)
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395
+  - kind: manual
+    citation: Alaska DPA APA Manual 442-2 E, F and H, earned income exclusions, revised April 2020
+      http://dpaweb.hss.state.ak.us/manuals/apa/442/442-2_earned_income_exclusions.htm
+    url: null
+  - kind: manual
+    citation: Alaska DPA APA Manual 452-1, Examples 5 and 6, revised December 2026
+      http://dpaweb.hss.state.ak.us/manuals/apa/452/452-1_payment_calculations.htm
+    url: null
+  - kind: regulation
+    citation: 20 CFR 416.1112(c), SSI's order
+    url: https://www.ecfr.gov/current/title-20/section-416.1112#p-416.1112(c)
+  readings:
+    statute: The regulation applies the exclusions "in the order in which they are listed". It lists $65 and one half of the remainder at (a)(20) and the $20 at (a)(23), so the $20 comes last.
+    other: Section 442-2 applies the exclusions "in the order in which they are listed in this section". It lists the $20 at E, the $65 at F and one half at H, so the $20 comes first. Examples 5 and 6 of section 452-1 and the federal SSI regulation have the same order.
+  example: In 2026 a person of 70 has $2,401 in monthly wages and no other income. With the $20 first, countable income is $1,158 and the payment $2,376 a year. With the $20 last, it is $1,148 and $2,496.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11627
+  state: unreviewed
+  note: The two state sources contradict each other, so the model keeps the order of the manual and of SSI.
+- id: us-ak:apa-student-earned-income-exclusion
+  program: ak_ssp
+  years:
+    from: 2026
+    type: calendar
+  question: Which limits apply to the earnings that Alaska's Adult Public Assistance excludes for a blind or disabled student under 22?
+  sources:
+  - kind: regulation
+    citation: 7 AAC 40.320(a)(19)
+    url: https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395
+  - kind: manual
+    citation: Alaska DPA APA Manual 442-2 D, student earned income exclusion, revised April 2020
+      http://dpaweb.hss.state.ak.us/manuals/apa/442/442-2_earned_income_exclusions.htm
+    url: null
+  readings:
+    statute: The regulation excludes "$1,200 per calendar quarter, not to exceed $1,620 per year".
+    other: Section 442-2 D excludes the earnings "subject to monthly and yearly maximums" and adds that "These amounts are updated every year."
+  example: In 2026 a blind full-time student of 21 earns $28,919.88. With SSI's limits of $2,410 a month and $9,730 a year and the $20 first, the payments come to $3,045. With the regulation's limits and order they come to $3,080.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/ak/dpa/ssp/ak_ssp_countable_income.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11627
+  state: unreviewed
+  note: The model uses SSI's monthly and yearly limits, which are updated every year. The manual shows its amounts in Addendum 1, which still needs capturing.
 - id: us-ak:ccap-january-2023-income-schedule
   program: child-care-assistance
   years:

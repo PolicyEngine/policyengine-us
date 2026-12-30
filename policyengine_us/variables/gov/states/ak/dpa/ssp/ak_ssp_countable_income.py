@@ -12,6 +12,21 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spo
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    entered_values,
+)
+
+
+def _entered(person, name, period, otherwise):
+    """Whether each person's own row has an entry for the period.
+
+    Once one person enters a calculated variable, the engine stores a zero
+    for everybody else. If no row shows an entry, all get ``otherwise``.
+    """
+    values = entered_values(person, name, period)
+    if values is None or all(value is None for value in values):
+        return person.filled_array(otherwise)
+    return np.array([value is not None for value in values])
 
 
 def _ak_ssp_cash_budgets(person, period, parameters, received=None):
@@ -23,6 +38,10 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
     # 7 AAC 40.320 excludes in-kind support from the cash budget.
     # Keep cents from each annual source until the joint budget is rounded.
     year = period.this_year
+    # Zeros and joint entries count from 2026 on.
+    current = period.start.year >= 2026
+    spouse = person("ssi_co_resident_spouse_index", year)
+    partner = np.maximum(spouse, 0)
 
     def cents(amount):
         return np.rint(amount.astype(np.float64) * 100)
@@ -54,24 +73,40 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
             use_month &= person(name, year, options=[ADD]) != 0
             return where(use_month, amount, average)
 
-        # Input periods are shared across households. Only a nonzero
-        # entry identifies a reported month for this person and source.
+        # Each person's own entries decide which months are reported. A joint
+        # entry is the couple's total, in either spouse's row or in both.
         remaining = total.copy()
         if unearned:
             remaining -= cents(
                 person("ssi_child_support_exclusion", year, options=[ADD])
             )
         missing = np.full(person.count, MONTHS_IN_YEAR)
+        zeros = np.zeros(person.count, dtype=int)
+        entered, reported = person.filled_array(False), cents(amount)
         for month in supplied:
             value = cents(person(name, month))
+            present = value != 0
+            if current:
+                present |= _entered(person, name, month, False)
+                joint = (spouse >= 0) & person("ssi_couple_computation_applies", month)
+                value = where(joint & (value == 0), value[partner], value)
+                present |= joint & present[partner]
+                zeros += present & (value == 0)
+            if month == period:
+                entered, reported = present, value
             remaining -= value
-            missing -= value != 0
+            missing -= present
+
+        # If all twelve months are entered and don't add up to the year, the
+        # zeros share the rest, as months left out do.
+        conflict = (missing == 0) & (remaining != 0) & (zeros > 0)
+        missing += where(conflict, zeros, 0)
+        entered = entered & ~(conflict & (reported == 0))
 
         residual = max_(0, remaining) / 100 / max_(1, missing)
-        entered = (period in supplied) & (cents(amount) != 0)
-        monthly = where(entered, cents(amount) / 100, residual)
+        monthly = where(entered, reported / 100, residual)
         monthly = where(missing == MONTHS_IN_YEAR, average, monthly)
-        monthly = where(total <= 0, amount, monthly)
+        monthly = where(total <= 0, reported / 100 if current else amount, monthly)
         if not unearned:
             # 7 AAC 40.300(c) averages self-employment over the year.
             # Check each spouse before combining so offsets cannot hide wages.
@@ -160,16 +195,21 @@ def _ak_ssp_cash_budgets(person, period, parameters, received=None):
         )
         # A couple's combined income can be entered for one spouse only.
         replaced = budget(replaced.astype(int)) > 0
-        if np.any(replaced) and not any(
-            has_input_for_period(person.simulation, name, when)
-            for name, when in (
-                ("ssi", period),
-                ("ssi_if_takes_up", period),
-                ("uncapped_ssi", period),
-                ("ssi_countable_income_monthly", period),
-                ("ssi_countable_income", year),
-            )
+        overridden = person.filled_array(False)
+        for name, when in (
+            ("ssi", period),
+            ("ssi_if_takes_up", period),
+            ("uncapped_ssi", period),
+            ("ssi_countable_income_monthly", period),
+            ("ssi_countable_income", year),
         ):
+            if has_input_for_period(person.simulation, name, when):
+                overridden |= _entered(person, name, when, True) if current else True
+                if current:
+                    # Everybody without an entry holds a stored zero here.
+                    replaced |= ~overridden
+        replaced &= budget(overridden.astype(int)) == 0
+        if np.any(replaced):
             # 20 CFR 416.1163(e)(2) limits the deemed award to the
             # individual award. cash_ssi already excludes shelter support.
             countable = ssi_countable_income(
@@ -212,6 +252,8 @@ class ak_ssp_countable_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.AK
     reference = (
+        "https://www.akleg.gov/basis/aac.asp?media=print&secStart=7.40.240&secEnd=7.40.395",
+        "http://dpaweb.hss.state.ak.us/manuals/apa/442/442-2_earned_income_exclusions.htm",
         "https://www.akleg.gov/statutesPDF/aac%20Title%207.pdf#page=823",
         "https://www.govinfo.gov/content/pkg/CFR-2025-title20-vol2/pdf/CFR-2025-title20-vol2-sec416-1163.pdf",
         "https://www.akleg.gov/statutesPDF/Title-47.pdf#page=203",

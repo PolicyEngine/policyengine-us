@@ -1,0 +1,572 @@
+- name: Joint pension entered for the first spouse
+  period: 2026
+  input: &couple
+    people:
+      a: &first
+        age: 70
+        pension_income: 9_000
+        ssi_marital_unearned_income: &pension
+          <<: &early {2026-01: 1200, 2026-02: 1200, 2026-03: 1200, 2026-04: 1200, 2026-05: 1200, 2026-06: 1200}
+          2026-07: 1800
+          2026-08: 1800
+          2026-09: 1800
+          2026-10: 1800
+          2026-11: 1800
+          2026-12: 1800
+      b: &second {age: 68, pension_income: 9000}
+    marital_units: &pair {home: {members: [a, b]}}
+    tax_units: *pair
+    households: {home: {members: [a, b], state_code: AK}}
+  # $1,180 cash + $311 SSI, then $1,780 cash. (6 x $528 + 6 x $239) / 2.
+  output: {ak_ssp: [2301, 2301]}
+
+- name: Joint pension entered for the second spouse
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {age: 70, pension_income: 9000}
+      b: {<<: *second, ssi_marital_unearned_income: *pension}
+  # (6 x $528 + 6 x ($2,019 - $1,780)) / 2.
+  output: {ak_ssp: [2301, 2301]}
+
+- name: Joint pension entered through June only
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *first, ssi_marital_unearned_income: *early}
+      b: *second
+  # ($18,000 - $7,200) / 6 = $1,800. Each gets 3 x ($528 + $239).
+  output: {ak_ssp: [2301, 2301]}
+
+- name: Same joint pension entered twice
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: *first
+      b: {<<: *second, ssi_marital_unearned_income: *pension}
+  # Count once, 3 x ($528 + $239) each.
+  output: {ak_ssp: [2301, 2301]}
+
+- name: Unequal pensions reported by the first spouse
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a:
+        age: 70
+        pension_income: 8700
+        ssi_marital_unearned_income: &unequal
+          2026-01: 1000
+          2026-02: 1000
+          2026-03: 1000
+          2026-04: 1000
+          2026-05: 1000
+          2026-06: 1000
+          2026-07: 1950
+          2026-08: 1950
+          2026-09: 1950
+          2026-10: 1950
+          2026-11: 1950
+          2026-12: 1950
+      b: *second
+  # $2,019 - $1,930 = $89. Each gets 3 x ($528 + $89).
+  output: {ak_ssp: [1851, 1851]}
+
+- name: Unequal pensions reported by the second spouse
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {age: 70, pension_income: 8700}
+      b: {<<: *second, ssi_marital_unearned_income: *unequal}
+  # (6 x $528 + 6 x $89) / 2.
+  output: {ak_ssp: [1851, 1851]}
+
+- name: Joint wages leave $3,900 a month from July
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a:
+        age: 70
+        employment_income: 16800
+        ssi_marital_earned_income: {2026-01: 2100, 2026-02: 2100, 2026-03: 2100, 2026-04: 2100, 2026-05: 2100, 2026-06: 2100}
+      b: {age: 68, employment_income: 19200}
+  # ($3,900 - $85) / 2 rounds to $1,908. Each gets 3 x ($528 + $111).
+  output: {ak_ssp: [1917, 1917]}
+
+- name: Joint wages leave $3,701 a month from July
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a:
+        age: 70
+        employment_income: 18603
+        ssi_marital_earned_income: {2026-01: 2500, 2026-02: 2500, 2026-03: 2500, 2026-04: 2500, 2026-05: 2500, 2026-06: 2500}
+      b: {age: 68, employment_income: 18603}
+  # ($3,701 - $85) / 2 = $1,808. Each gets 3 x ($528 + $211).
+  output: {ak_ssp: [2217, 2217]}
+
+- name: Joint pension without an annual amount
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a:
+        age: 70
+        ssi_marital_unearned_income: {<<: *pension, 2026-01: 1800, 2026-02: 1800, 2026-03: 1800, 2026-04: 1800, 2026-05: 1800, 2026-06: 1800}
+      b: {age: 68}
+  # 12 x ($2,019 - $1,780) / 2.
+  output: {ak_ssp: [1434, 1434]}
+
+- name: January pension explicitly zero
+  period: 2026
+  input: &single
+    people:
+      a: &zero
+        age: 70
+        pension_income: 18050
+        ssi_marital_unearned_income:
+          <<: &spring {2026-02: 1318, 2026-03: 1318, 2026-04: 1318, 2026-05: 1318, 2026-06: 1318}
+          2026-01: 0
+    marital_units: &one {home: {members: [a]}}
+    tax_units: *one
+    households: {home: {members: [a], state_code: AK}}
+  # $362 + 5 x $58. The remaining $11,460 / 6 = $1,910 pays nothing.
+  output: {ak_ssp: [652]}
+
+- name: January pension omitted
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a: &omitted {<<: *zero, ssi_marital_unearned_income: *spring}
+  # $11,460 / 7 exceeds the standard. Only 5 x $58.
+  output: {ak_ssp: [290]}
+
+- name: January pension of one cent
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a: {<<: *zero, ssi_marital_unearned_income: {<<: *spring, 2026-01: 0.01}}
+  # One cent is excluded. $362 + 5 x $58.
+  output: {ak_ssp: [652]}
+
+- name: Pension above the standard except in January
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a:
+        age: 70
+        pension_income: 21120
+        ssi_marital_unearned_income: {2026-01: 0, 2026-02: 1920, 2026-03: 1920, 2026-04: 1920, 2026-05: 1920, 2026-06: 1920}
+  # $21,120 / 11 = $1,920. Only January pays $362.
+  output: {ak_ssp: [362]}
+
+- name: Wages explicitly zero in January
+  period: 2026
+  input: &wages
+    <<: *single
+    people:
+      a: {age: 70, employment_income: 28800, ssi_marital_earned_income: {2026-01: 0}}
+  # ($28,800 / 11 - $85) / 2 rounds to $1,267. $362 + 11 x $89.
+  output: {ak_ssp: [1341]}
+
+- name: Joint wages explicitly zero in January
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {age: 70, employment_income: 18600, ssi_marital_earned_income: {2026-01: 0}}
+      b: {age: 66, employment_income: 18600}
+  # ($37,200 / 11 - $85) / 2 rounds to $1,648. ($528 + 11 x $371) / 2.
+  output: {ak_ssp: [2304.5, 2304.5]}
+
+- name: Joint pension under the 2027 standard
+  period: 2027
+  input:
+    <<: *couple
+    people:
+      a:
+        <<: *first
+        ssi_marital_unearned_income: {2027-01: 1200, 2027-02: 1200, 2027-03: 1200, 2027-04: 1200, 2027-05: 1200, 2027-06: 1200, 2027-07: 1800, 2027-08: 1800, 2027-09: 1800, 2027-10: 1800, 2027-11: 1800, 2027-12: 1800}
+      b: *second
+  # 3 x ($528 + $2,072 - $1,780).
+  output: {ak_ssp: [2460, 2460]}
+
+- name: Joint pension beside zero and missing pensions
+  period: 2026
+  input:
+    people: {a: *first, b: *second, c: *zero, d: *omitted}
+    marital_units: &group {home: {members: [a, b]}, zero: {members: [c]}, missing: {members: [d]}}
+    tax_units: *group
+    households:
+      home: {members: [a, b], state_code: AK}
+      zero: {members: [c], state_code: AK}
+      missing: {members: [d], state_code: AK}
+  # 3 x ($528 + $239) each, $362 + 5 x $58, and 5 x $58.
+  output: {ak_ssp: [2301, 2301, 652, 290]}
+
+- name: Missing and zero pensions before the joint pension
+  period: 2026
+  input:
+    people: {d: *omitted, c: *zero, a: *first, b: *second}
+    marital_units: &reverse {missing: {members: [d]}, zero: {members: [c]}, home: {members: [a, b]}}
+    tax_units: *reverse
+    households:
+      missing: {members: [d], state_code: AK}
+      zero: {members: [c], state_code: AK}
+      home: {members: [a, b], state_code: AK}
+  # 5 x $58, $362 + 5 x $58, and 3 x ($528 + $239) each.
+  output: {ak_ssp: [290, 652, 2301, 2301]}
+
+- name: Ineligible spouse with earnings alone
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: &claimant {age: 70}
+      b: &worker {age: 60, employment_income: 15600}
+  # Deeming leaves 12 x ($1,515 - $1,491).
+  output: {ak_ssp: [288, 0]}
+
+- name: Ineligible spouse beside a yearly SSI entry
+  period: 2026
+  input:
+    people:
+      a: *claimant
+      b: *worker
+      c: &annual {age: 70, pension_income: 12000, ssi: {2026: 1200}}
+    marital_units: &neighbors {home: {members: [a, b]}, other: {members: [c]}}
+    tax_units: *neighbors
+    households:
+      home: {members: [a, b], state_code: AK}
+      other: {members: [c], state_code: AK}
+  # 12 x $24 for the couple and 12 x ($1,356 - $980 - $100).
+  output: {ak_ssp: [288, 0, 3312]}
+
+- name: Yearly SSI entry before the ineligible spouse
+  period: 2026
+  input:
+    people: {c: *annual, a: *claimant, b: *worker}
+    marital_units: &backwards {other: {members: [c]}, home: {members: [a, b]}}
+    tax_units: *backwards
+    households:
+      other: {members: [c], state_code: AK}
+      home: {members: [a, b], state_code: AK}
+  # 12 x $276 for the neighbor and 12 x ($1,515 - $1,491).
+  output: {ak_ssp: [3312, 288, 0]}
+
+- name: January SSI beside January without a pension
+  period: 2026
+  input:
+    people:
+      a: &january {age: 70, pension_income: 12000, ssi: {2026-01: 100}}
+      b: *zero
+    marital_units: &two {first: {members: [a]}, second: {members: [b]}}
+    tax_units: *two
+    households:
+      first: {members: [a], state_code: AK}
+      second: {members: [b], state_code: AK}
+  # $276 + 11 x $362 and $362 + 5 x $58.
+  output: {ak_ssp: [4258, 652]}
+
+- name: Dated annual SSI beside monthly and calculated SSI
+  period: 2026
+  input: &three
+    people:
+      a: *annual
+      b: &monthly
+        age: 70
+        pension_income: 12000
+        ssi: {2026-01: 100, 2026-02: 100, 2026-03: 100, 2026-04: 100, 2026-05: 100, 2026-06: 100, 2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+      c: &calculated {age: 70, pension_income: 12000}
+    marital_units: &three_units {first: {members: [a]}, second: {members: [b]}, third: {members: [c]}}
+    tax_units: *three_units
+    households:
+      first: {members: [a], state_code: AK}
+      second: {members: [b], state_code: AK}
+      third: {members: [c], state_code: AK}
+  # 12 x ($1,356 - $980 - $100) twice and 12 x ($1,356 - $980 - $14).
+  output: {ak_ssp: [3312, 3312, 4344]}
+
+- name: Plain annual SSI beside monthly and calculated SSI
+  period: 2026
+  input:
+    <<: *three
+    people:
+      a: &plain {<<: *calculated, ssi: 1200}
+      b: *monthly
+      c: *calculated
+  # $100 SSI leaves 12 x $276, $14 leaves 12 x $362.
+  output: {ak_ssp: [3312, 3312, 4344]}
+
+- name: Dated annual SSI beside January and calculated SSI
+  period: 2026
+  input:
+    <<: *three
+    people: {a: *annual, b: *january, c: *calculated}
+  # 12 x $276, $276 + 11 x $362, and 12 x $362.
+  output: {ak_ssp: [3312, 4258, 4344]}
+
+- name: Plain annual SSI beside January and calculated SSI
+  period: 2026
+  input:
+    <<: *three
+    people: {a: *plain, b: *january, c: *calculated}
+  # 12 x $276, $276 + 11 x $362, and 12 x $362.
+  output: {ak_ssp: [3312, 4258, 4344]}
+
+- name: Twelve zero pensions contradict a positive year
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a:
+        age: 70
+        pension_income: 14400
+        ssi_marital_unearned_income: &zeros {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  # 12 x ($1,356 - ($14,400 / 12 - $20)).
+  output: {ak_ssp: [2112]}
+
+- name: Joint pension before 2026
+  period: 2025
+  input:
+    <<: *couple
+    people:
+      a:
+        <<: *first
+        ssi_marital_unearned_income: {2025-01: 1200, 2025-02: 1200, 2025-03: 1200, 2025-04: 1200, 2025-05: 1200, 2025-06: 1200, 2025-07: 1800, 2025-08: 1800, 2025-09: 1800, 2025-10: 1800, 2025-11: 1800, 2025-12: 1800}
+      b: *second
+  # Average the two rows before splitting. (6 x ($528 + $198) + 12 x $498) / 4.
+  output: {ak_ssp: [2380.5, 2380.5]}
+
+- name: January zero wages before 2026
+  period: 2025
+  input:
+    <<: *single
+    people:
+      a: {age: 70, employment_income: 28800, ssi_marital_earned_income: {2025-01: 0}}
+  # 12 x ($1,329 - round(($2,400 - $85) / 2)).
+  output: {ak_ssp: [2052]}
+
+- name: Student exhausts the annual earnings exclusion in May
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a: {age: 21, is_blind: true, is_full_time_student: true, employment_income: 28919.88}
+  # Four months at $2,409.99 leave $90.04 of the exclusion. 4 x $362 + $239 + 7 x $194.
+  output: {ak_ssp: [3045]}
+
+- name: Student without earnings and an ineligible working spouse
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: &student {age: 20, is_blind: true, is_full_time_student: true}
+      b: &spouse {age: 30, employment_income: 15600}
+  # 12 x ($1,515 - $1,491).
+  output: {ak_ssp: [288, 0]}
+
+- name: Student earns a dollar per month beside an ineligible spouse
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *student, employment_income: 12}
+      b: *spouse
+  # All $12 excluded. 12 x $24.
+  output: {ak_ssp: [288, 0]}
+
+- name: Student earns $2,331 per month beside an ineligible spouse
+  period: 2026
+  input: &deemed
+    <<: *couple
+    people:
+      a: {<<: *student, employment_income: 27972}
+      b: *spouse
+  # $9,730 covers four full months. 4 x ($1,515 - $1,491).
+  output: {ak_ssp: [96, 0]}
+
+- name: Student and ineligible spouse under the 2027 limits
+  period: 2027
+  input: *deemed
+  # $10,080 leaves $756 for May. 5 x ($1,550 - $1,544).
+  output: {ak_ssp: [30, 0]}
+
+- name: Student with shelter support and calculated SSI
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a: &shelter
+        <<: *student
+        employment_income: 51600
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: {2026-01: 250, 2026-02: 250, 2026-03: 250, 2026-04: 250, 2026-05: 250, 2026-06: 250, 2026-07: 250, 2026-08: 250, 2026-09: 250, 2026-10: 250, 2026-11: 250, 2026-12: 250}
+  # ($4,300 - $2,410 - $85) / 2 = $902.50 for four months. 4 x $362.
+  output: {ak_ssp: [1448]}
+
+- name: Student with shelter support and zero January SSI
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a: {<<: *shelter, ssi: {2026-01: 0}}
+  # Four months capped at $362, then zero.
+  output: {ak_ssp: [1448]}
+
+- name: Student with shelter support and zero SSI through April
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a: {<<: *shelter, ssi: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0}}
+  # 4 x $362 while $2,410 is excluded, then zero.
+  output: {ak_ssp: [1448]}
+
+- name: Student with shelter support and twelve zero SSI entries
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a: {<<: *shelter, ssi: *zeros}
+  # 4 x $362 while $2,410 is excluded, then zero.
+  output: {ak_ssp: [1448]}
+
+- name: Student with shelter support and annual zero SSI
+  period: 2026
+  input:
+    <<: *single
+    people:
+      a: {<<: *shelter, ssi: {2026: 0}}
+  # 4 x $362 while $2,410 is excluded, then zero.
+  output: {ak_ssp: [1448]}
+
+- name: Student with shelter support and twelve zero SSI entries in 2027
+  period: 2027
+  input:
+    <<: *single
+    people:
+      a: &later
+        <<: *student
+        employment_income: 51600
+        ssi_receives_outside_shelter_support: true
+        ssi_shelter_support_value: {2027-01: 250, 2027-02: 250, 2027-03: 250, 2027-04: 250, 2027-05: 250, 2027-06: 250, 2027-07: 250, 2027-08: 250, 2027-09: 250, 2027-10: 250, 2027-11: 250, 2027-12: 250}
+        ssi: &later_zeros {2027-01: 0, 2027-02: 0, 2027-03: 0, 2027-04: 0, 2027-05: 0, 2027-06: 0, 2027-07: 0, 2027-08: 0, 2027-09: 0, 2027-10: 0, 2027-11: 0, 2027-12: 0}
+  # $10,080 covers four $2,500 exclusions. 4 x $362.
+  output: {ak_ssp: [1448]}
+
+- name: Higher student earnings with shelter support in 2027
+  period: 2027
+  input:
+    <<: *single
+    people:
+      a: {<<: *later, employment_income: 55200}
+  # ($4,600 - $2,500 - $85) / 2 = $1,007.50. 4 x $362.
+  output: {ak_ssp: [1448]}
+
+- name: Two blind spouses with a December student exclusion
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a:
+        <<: *student
+        employment_income: 3996
+        ssi_blind_or_disabled_working_student_exclusion_monthly: {<<: *zeros, 2026-12: 2410}
+      b:
+        age: 26
+        is_blind: true
+        employment_income: 43956
+        ssi_blind_or_disabled_working_student_exclusion_monthly: *zeros
+  # ($3,996 - $85) / 2 rounds to $1,956. (11 x $63 + $528) / 2.
+  output: {ak_ssp: [610.5, 610.5]}
+
+- name: Two blind spouses with a December student exclusion in 2027
+  period: 2027
+  input:
+    <<: *couple
+    people:
+      a:
+        <<: *student
+        employment_income: 3996
+        ssi_blind_or_disabled_working_student_exclusion_monthly: {<<: *later_zeros, 2027-12: 2500}
+      b:
+        age: 26
+        is_blind: true
+        employment_income: 43956
+        ssi_blind_or_disabled_working_student_exclusion_monthly: *later_zeros
+  # (11 x ($2,072 - $1,956) + $528) / 2.
+  output: {ak_ssp: [902, 902]}
+
+- name: Joint wages do not identify student earnings
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: &joint_student
+        <<: *student
+        ssi_marital_earned_income: &joint {2026-01: 4001, 2026-02: 4001, 2026-03: 4001, 2026-04: 4001, 2026-05: 4001, 2026-06: 4001, 2026-07: 4001, 2026-08: 4001, 2026-09: 4001, 2026-10: 4001, 2026-11: 4001, 2026-12: 4001}
+      b: &joint_other {age: 26, is_blind: true, ssi_marital_earned_income: *joint}
+  # 12 x ($2,019 - ($4,001 - $85) / 2) / 2.
+  output: {ak_ssp: [366, 366]}
+
+- name: Joint wages without SSI participation
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *joint_student, takes_up_ssi_if_eligible: false}
+      b: {<<: *joint_other, takes_up_ssi_if_eligible: false}
+  # 12 x ($2,019 - $1,958) / 2.
+  output: {ak_ssp: [366, 366]}
+
+- name: Joint wages do not identify student earnings in 2027
+  period: 2027
+  input:
+    <<: *couple
+    people:
+      a: &later_student
+        <<: *student
+        ssi_marital_earned_income: &later_joint {2027-01: 4001, 2027-02: 4001, 2027-03: 4001, 2027-04: 4001, 2027-05: 4001, 2027-06: 4001, 2027-07: 4001, 2027-08: 4001, 2027-09: 4001, 2027-10: 4001, 2027-11: 4001, 2027-12: 4001}
+      b: &later_other {age: 26, is_blind: true, ssi_marital_earned_income: *later_joint}
+  # 12 x ($2,072 - $1,958) / 2.
+  output: {ak_ssp: [684, 684]}
+
+- name: Joint wages without SSI participation in 2027
+  period: 2027
+  input:
+    <<: *couple
+    people:
+      a: {<<: *later_student, takes_up_ssi_if_eligible: false}
+      b: {<<: *later_other, takes_up_ssi_if_eligible: false}
+  # 12 x ($2,072 - $1,958) / 2.
+  output: {ak_ssp: [684, 684]}
+
+- name: Annual wages belong to the spouse who is not a student
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *student, employment_income: 0}
+      b: {age: 26, is_blind: true, employment_income: 48012}
+  # No student exclusion. 12 x ($2,019 - $1,958) / 2.
+  output: {ak_ssp: [366, 366]}
+
+- name: Annual wages belong to the student
+  period: 2026
+  input:
+    <<: *couple
+    people:
+      a: {<<: *student, employment_income: 48012}
+      b: {age: 26, is_blind: true, employment_income: 0}
+  # Four $2,410 exclusions leave $90 for May. (4 x $528 + $106 + 7 x $61) / 2.
+  output: {ak_ssp: [1322.5, 1322.5]}
