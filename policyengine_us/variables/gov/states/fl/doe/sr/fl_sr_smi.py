@@ -15,10 +15,8 @@ class fl_sr_smi(Variable):
         "https://flrules.elaws.us/fac/6m-4.200",
     )
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Keep the precision of the size-adjusted SMI for the eligibility limit.
-        self.dtype = np.dtype(np.float64)
+    # Keep the precision of the size-adjusted SMI for the eligibility limit.
+    dtype = np.float64
 
     def formula(spm_unit, period, parameters):
         # Each sliding fee schedule uses the state median income estimates of one

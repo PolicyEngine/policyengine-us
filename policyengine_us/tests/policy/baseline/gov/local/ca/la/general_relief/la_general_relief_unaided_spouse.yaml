@@ -1,0 +1,115 @@
+# Los Angeles County General Relief, July 2021 schedule: $221 a month for one
+# person. GR 44-203: somebody on SSI isn't aided. GR 44-101: the income of a
+# spouse who can't be aided counts above that spouse's own $221.
+- name: Homes in which neither spouse can be aided
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      both_ssi_a: {age: {2026: 70}, ssi: {2026: 9_000}}
+      both_ssi_b: {age: {2026: 70}, ssi: {2026: 9_000}}
+      mixed_a: {age: {2026: 70}, ssi: {2026: 9_000}}
+      mixed_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}}
+    families:
+      both_ssi: {members: [both_ssi_a, both_ssi_b], is_married: {2026: true}}
+      mixed: {members: [mixed_a, mixed_b], is_married: {2026: true}}
+    tax_units:
+      both_ssi: {members: [both_ssi_a, both_ssi_b]}
+      mixed: {members: [mixed_a, mixed_b]}
+    marital_units:
+      both_ssi: {members: [both_ssi_a, both_ssi_b]}
+      mixed: {members: [mixed_a, mixed_b]}
+    spm_units:
+      both_ssi: {members: [both_ssi_a, both_ssi_b], la_general_relief_recipient: {2026: false}}
+      mixed: {members: [mixed_a, mixed_b], la_general_relief_recipient: {2026: false}}
+    households:
+      both_ssi: {members: [both_ssi_a, both_ssi_b], in_la: {2026: true}, state_code: {2026: CA}}
+      mixed: {members: [mixed_a, mixed_b], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # $1,500 or $750 of SSI a month isn't below the $221 limit.
+    la_general_relief: [0, 0]
+
+- name: A recipient beside a spouse without immigration status who gets unemployment pay
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      aid_421_a: {age: {2026: 40}}
+      aid_421_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, total_unemployment_compensation: {2026: 5_052}}
+      aid_441_a: {age: {2026: 40}}
+      aid_441_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, total_unemployment_compensation: {2026: 5_303.88}}
+      aid_442_a: {age: {2026: 40}}
+      aid_442_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, total_unemployment_compensation: {2026: 5_304}}
+      aid_621_a: {age: {2026: 40}}
+      aid_621_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, total_unemployment_compensation: {2026: 7_452}}
+      aid_841_a: {age: {2026: 40}}
+      aid_841_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, total_unemployment_compensation: {2026: 10_092}}
+    families:
+      aid_421: {members: [aid_421_a, aid_421_b], is_married: {2026: true}}
+      aid_441: {members: [aid_441_a, aid_441_b], is_married: {2026: true}}
+      aid_442: {members: [aid_442_a, aid_442_b], is_married: {2026: true}}
+      aid_621: {members: [aid_621_a, aid_621_b], is_married: {2026: true}}
+      aid_841: {members: [aid_841_a, aid_841_b], is_married: {2026: true}}
+    tax_units:
+      aid_421: {members: [aid_421_a, aid_421_b]}
+      aid_441: {members: [aid_441_a, aid_441_b]}
+      aid_442: {members: [aid_442_a, aid_442_b]}
+      aid_621: {members: [aid_621_a, aid_621_b]}
+      aid_841: {members: [aid_841_a, aid_841_b]}
+    marital_units:
+      aid_421: {members: [aid_421_a, aid_421_b]}
+      aid_441: {members: [aid_441_a, aid_441_b]}
+      aid_442: {members: [aid_442_a, aid_442_b]}
+      aid_621: {members: [aid_621_a, aid_621_b]}
+      aid_841: {members: [aid_841_a, aid_841_b]}
+    spm_units:
+      aid_421: {members: [aid_421_a, aid_421_b], la_general_relief_recipient: {2026: true}}
+      aid_441: {members: [aid_441_a, aid_441_b], la_general_relief_recipient: {2026: true}}
+      aid_442: {members: [aid_442_a, aid_442_b], la_general_relief_recipient: {2026: true}}
+      aid_621: {members: [aid_621_a, aid_621_b], la_general_relief_recipient: {2026: true}}
+      aid_841: {members: [aid_841_a, aid_841_b], la_general_relief_recipient: {2026: true}}
+    households:
+      aid_421: {members: [aid_421_a, aid_421_b], in_la: {2026: true}, state_code: {2026: CA}}
+      aid_441: {members: [aid_441_a, aid_441_b], in_la: {2026: true}, state_code: {2026: CA}}
+      aid_442: {members: [aid_442_a, aid_442_b], in_la: {2026: true}, state_code: {2026: CA}}
+      aid_621: {members: [aid_621_a, aid_621_b], in_la: {2026: true}, state_code: {2026: CA}}
+      aid_841: {members: [aid_841_a, aid_841_b], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # $421, $441.99, $442, $621 and $841 a month: $221 - ($421 - $221) = $21,
+    # $221 - ($441.99 - $221) = $0.01, and nothing from $442 on.
+    la_general_relief: [21, 0.01, 0, 0, 0]
+
+- name: The same homes when they apply
+  period: 2026-06
+  absolute_error_margin: 0.005
+  input:
+    people:
+      applies_421_a: {age: {2026: 40}}
+      applies_421_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, total_unemployment_compensation: {2026: 5_052}}
+      applies_441_a: {age: {2026: 40}}
+      applies_441_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, total_unemployment_compensation: {2026: 5_303.88}}
+      applies_442_a: {age: {2026: 40}}
+      applies_442_b: {age: {2026: 40}, immigration_status: {2026: UNDOCUMENTED}, total_unemployment_compensation: {2026: 5_304}}
+    families:
+      applies_421: {members: [applies_421_a, applies_421_b], is_married: {2026: true}}
+      applies_441: {members: [applies_441_a, applies_441_b], is_married: {2026: true}}
+      applies_442: {members: [applies_442_a, applies_442_b], is_married: {2026: true}}
+    tax_units:
+      applies_421: {members: [applies_421_a, applies_421_b]}
+      applies_441: {members: [applies_441_a, applies_441_b]}
+      applies_442: {members: [applies_442_a, applies_442_b]}
+    marital_units:
+      applies_421: {members: [applies_421_a, applies_421_b]}
+      applies_441: {members: [applies_441_a, applies_441_b]}
+      applies_442: {members: [applies_442_a, applies_442_b]}
+    spm_units:
+      applies_421: {members: [applies_421_a, applies_421_b], la_general_relief_recipient: {2026: false}}
+      applies_441: {members: [applies_441_a, applies_441_b], la_general_relief_recipient: {2026: false}}
+      applies_442: {members: [applies_442_a, applies_442_b], la_general_relief_recipient: {2026: false}}
+    households:
+      applies_421: {members: [applies_421_a, applies_421_b], in_la: {2026: true}, state_code: {2026: CA}}
+      applies_441: {members: [applies_441_a, applies_441_b], in_la: {2026: true}, state_code: {2026: CA}}
+      applies_442: {members: [applies_442_a, applies_442_b], in_la: {2026: true}, state_code: {2026: CA}}
+  output:
+    # The spouse's excess comes off at intake, too.
+    la_general_relief: [21, 0.01, 0]
