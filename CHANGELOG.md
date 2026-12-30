@@ -1,3 +1,15 @@
+## [2.300.8] - 2026-12-30
+
+### Fixed
+
+- Starting January 2026, Alaska Temporary Assistance drops cents from monthly grants and pays nothing below $10. From July through September, two qualifying parents able to work full time receive half the capped grant before truncation. Child links or reported child counts can identify both parents. After a three-month break, the examples with monthly earnings of $500 and $600 or $800 each pay $5,901 and $3,943 for 2026, respectively. Low shelter costs, child-only grants and the full summer grant for a parent whose child needs care around the clock remain outside this change.
+- Utah Family Employment Program payments drop cents and require at least $1 from November 1, 2013. At $400.50 monthly wages, $1 or $0.20 monthly support now gives $4,572 or $4,560 a year. From March 2009, an explicit monthly zero, including a replacement, leaves the remaining annual support for blank months.
+
+  From 2008, two unmarried parents can deduct support when one parent ID and the other adult’s unmatched child count identify both parents and only one child in the home is missing a parent ID. In 2026, $8,040 wages and $1,440 support give $5,964 instead of $0. SSI blocks the annual share only in receipt months. At $8,400 wages and $2,400 support, December SSI gives $4,972 instead of $0, versus $5,172 without SSI. Rebuilding case membership, income and resources under R986-200-205(2)(a) would replace December’s $231 with $383 for the child alone, giving $5,124.
+
+  For missing prior payments or unpaid enrollment, supply actual history with ut_fep_received_payment and ut_fep_payment_history_complete. For full-time school at home under DWS 401-1, use ut_fep_child_in_required_activity for the income tests. The broader education entry includes training.
+
+
 ## [2.300.7] - 2026-12-30
 
 ### Fixed
