@@ -193,3 +193,22 @@
     ssi: 0
     me_ssp_eligible: false
     me_ssp: 0
+
+- name: Case 15, the September 2018 correction removes the residential care disregard.
+  period: 2018-10
+  input:
+    state_code: {2018: ME}
+    age: {2018: 70}
+    me_ssp_living_arrangement:
+      2018-09: RESIDENTIAL_CARE_FACILITY
+      2018-10: RESIDENTIAL_CARE_FACILITY
+    social_security_retirement: {2018: 9_480}
+  output:
+    # $790 less the $20 federal exclusion leaves $770, above $750 + $10.
+    # The $55 step IX disregard applied to code I before MC Rule 287.
+    me_ssp_eligible:
+      2018-09: true
+      2018-10: false
+    me_ssp:
+      2018-09: 10
+      2018-10: 0

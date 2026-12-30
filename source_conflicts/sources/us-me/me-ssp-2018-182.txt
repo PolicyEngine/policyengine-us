@@ -1,0 +1,19 @@
+Source: https://web.archive.org/web/20201022065151id_/https://www.maine.gov/sos/cec/rules/notices/2018/091218.html
+Source SHA-256: b2a57c10f11281d3f5e5633119bfff97cf31417c4c63350c1f76041524c7a84e
+Extraction: BeautifulSoup plain text, MaineCare Rule 287 adoption notice. Excerpt through effective date.
+
+CHAPTER NUMBER AND TITLE:
+Ch. 332
+, MaineCare Eligibility Manual:
+MC Rule #287
+, FPL based changes
+ADOPTED RULE NUMBER:
+2018-182
+CONCISE SUMMARY: This rulemaking removes federal-poverty-level-based charts and references from the manual and replaces figures with percentages and formulas. The rule also makes formatting changes within the charts. The reason for removing specific dollar values from the manual is to avoid the need for annual rule changes to conform with federal updates, conserving the Department’s resources. The rule also removes references to the charts throughout the Manual. Clients or others who are affected will not find federal poverty level amounts in the
+MaineCare Eligibility Manual
+, but they are widely available online.
+The rulemaking also makes three policy corrections. In Part 3 Section 2.2(C)(1) Maintenance of a Home, “and that child is also covered by Medicaid” is removed. This condition is not supported by federal law. In Part 17 Section 3.4.42 Nazi Persecution Payments, these payments are excluded as required by federal law. In Part 7 Section 3.1 Budget for SSI or State Supplement Payment, Roman numeral IX, living arrangement type “H” is corrected to “I.”
+See
+http://www.maine.gov/dhhs/ofi/rules/index.shtml
+for rules and related rulemaking documents.
+EFFECTIVE DATE: September 9, 2018

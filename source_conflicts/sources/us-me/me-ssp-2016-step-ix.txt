@@ -1,0 +1,82 @@
+Source: https://web.archive.org/web/20170217194251id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.doc
+Source SHA-256: ad92e838a3070467a48ef267c4a21b0824e2947da76ab64a296faee80389b4d9
+Extraction: LibreOffice plain text, Part 7 §§2.1.4, 3.1 and 4.1(I), Part 11 §5 and Part 12 §1. Excerpts separated by blank lines.
+
+Section 2.1.4:	State Disregard
+
+The State of Maine also allows an added deduction of $55.00 for an individual and $80.00 for a couple.
+
+Note: There is no $55.00 state disregard of income when determining eligibility for State Supplement for individuals residing in residential care living arrangements defined in Part 12, Section 1.
+
+Section 3.1:	Budget for SSI or State Supplement Payment
+
+I.	Combine all gross unearned income.
+
+II.	Subtract the $20.00 Federal Disregard where applicable. The remainder is the net unearned income.
+
+III.	Combine all gross earned income.
+
+IV.	Subtract any remainder of the $20.00 Federal Disregard not deducted from unearned income.
+
+V.	Subtract any Impairment-Related Work Expenses (IRWE) outlined in Appendix B.
+
+VI.	Subtract the earned income disregard of $65.00.
+
+VII.	Divide the remaining earned income by two. The remainder is net earned income.
+
+VIII.	Combine net earned and unearned income. The remainder is total net income.
+
+If total net income is below the appropriate SSI Income Standard for one, based on living arrangement, the individual meets the income criteria for an SSI payment.
+
+If receiving SSI, the individual also gets a State Supplement. If over income for SSI, s/he may be eligible for a State Supplement only payment.
+
+IX.	Subtract the State Disregard for one ($55.00), except for those in living arrangements D, E, F, G, H (See Chart 3.6). The remainder is countable income.
+
+If countable income is below the appropriate State Supplement Income Standard for one, based on living arrangement, the individual meets the income criteria for the State Supplement only payment (See Part 11 for more information on State Supplement eligibility).
+
+Section 4.1:	Budget for SSI or State Supplement Payment
+
+I.	Budget for an Eligible Couple
+
+Follow the budgeting steps for an individual with the following exceptions:
+
+A.	the income of the couple is used
+
+B.	the State Disregard for two is used in Step IX ($80.00).
+
+C.	Net income is compared to the SSI Income Standard for two based on living arrangement.
+
+D.	If ineligible for SSI, countable income is compared to the State Supplement Income Standard for two based on living arrangement.
+
+H.	Living in a medical institution: Residing in a medical institution means that the individual is living there for more than thirty consecutive days and is expected to remain. The State Supplement for individuals in this living arrangement is $10.00. For a couple, it is $20.00. This amount does not vary.
+
+I.	Residential Care Facility: These facilities are licensed by the State to care for seven or more individuals. The State Supplement benefit is $10.00. For a couple the benefit is $7.50 per individual. The amount does not vary.
+
+PART 12
+
+RESIDENTIAL CARE
+
+
+The rules in this Part are used for individuals who reside in any of the following living arrangements. Individuals residing in these living arrangements are not considered to be “institutionalized” as described in Part 14.
+
+
+SECTION 1:	LIVING ARRANGEMENTS
+
+Adult Foster Home (AFH):
+Each AFH usually serves one to three individuals who are usually being served by the Office of Aging and Disability Services (OADS). OADS groups AFH into:
+
+*	Private AFH or “Foster Waiver Homes” where residents are also enrolled in the OADS Home & Community Based Waiver Program, and
+
+*	State Assisted AFH where residents are enrolled in SSI/State Supplement and/or OADS Home & Community Based Waiver Program. This distinction is used for OADS purposes only. Medicaid eligibility is determined using the same rules for all AFH but the State Supplement amount is different for each group (See Part 11 for information on the State Supplement).
+
+Flat Rate Boarding Home (FRBH)
+Each FRBH usually serves up to five individuals who are usually being served by OADS.
+
+Cost Reimbursed Boarding Home (CRBH)
+CRBH serve six or more individuals. These facilities are classified as Private Non-Medical Institutions (PNMI).
+
+Residential Care Facility (RCF)
+RCF serve six or more individuals. These facilities are classified as Private Non-Medical Institutions (PNMI).
+
+Adult Family Care Home (AFCH)
+AFCH serve up to five individuals. Residents of AFCH receive a greater level of care than is provided in a CRBH or RCF but less than that provided in a nursing facility. These facilities are classified as a Private Non-Medical Institutions (PNMI).

@@ -13679,6 +13679,41 @@ candidates:
   state: unreviewed
   note: Identify the instructions and years, then determine whether the gloss fills a silence or impermissibly narrows
     eligibility.
+- id: us-me:ssp-residential-disregard-before-mc287
+  program: ssi-state-supplement
+  years:
+    from: 2017
+    to: 2018
+    type: calendar
+  question: Before the September 9, 2018 correction, did the extra income disregard apply to a residential care
+    facility resident (I) or a medical institution resident (H)?
+  sources:
+  - kind: manual
+    citation: MaineCare Eligibility Manual, October 2016 edition, Part 7 §§3.1 step IX and 4.1(I)
+    url: https://web.archive.org/web/20170217194251id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.doc
+  - kind: manual
+    citation: MaineCare Eligibility Manual, October 2016 edition, Part 7 §2.1.4 note, Part 11 §5 and Part 12 §1
+    url: https://web.archive.org/web/20170217194251id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.doc
+  - kind: rulemaking
+    citation: Maine Secretary of State, adopted rule 2018-182, MC Rule 287, effective September 9, 2018
+    url: https://web.archive.org/web/20201022065151id_/https://www.maine.gov/sos/cec/rules/notices/2018/091218.html
+  readings:
+    statute: The specific budgeting step IX excluded arrangements D, E, F, G and H until the effective date of
+      MC Rule 287. It allowed the extra $55 for an individual or $80 for an eligible couple in arrangement I.
+    other: The general note excludes all residential care arrangements in Part 12 §1, including I. Applying
+      the note and treating H as a drafting error would give the disregard to H instead throughout.
+  example: In 2017 an individual in I with a $775 monthly pension had $755 left after the $20 federal exclusion.
+    The $55 disregard reduces income below the $745 standard and yields $10. Without it the payment is zero.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/parameters/gov/states/me/dhhs/ssp/disregard/individual.yaml
+    - policyengine_us/parameters/gov/states/me/dhhs/ssp/disregard/couple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14154
+  state: unreviewed
+  note: The model uses the explicit list in step IX in force at the start of each month. The adoption notice
+    corrects H to I without stating that it applies retroactively. Actual practice before the correction is unverified.
 - id: us-me:529-subtraction-income-limit
   program: income-tax
   years:

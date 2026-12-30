@@ -138,7 +138,7 @@
   output:
     me_ssp_couple: [318, 318]
 
-- name: Case 7, code I Medicaid facility couple each gets half of $20 (federal Title XIX 2x rule).
+- name: Case 7, code H Medicaid facility couple each gets half of $20 (federal Title XIX 2x rule).
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -161,7 +161,7 @@
   output:
     me_ssp_couple: [10, 10]
 
-- name: Case 8, code H residential care facility couple each gets half of $15.
+- name: Case 8, code I residential care facility couple each gets half of $15.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -282,7 +282,7 @@
     # $100 - $40 = $60 adjusted excess > $7.50 share -> $0.
     me_ssp_couple: [0, 0]
 
-- name: Case 13, SS-only code I Medicaid facility couple with $5/mo per-person excess uses $40 disregard.
+- name: Case 13, SS-only code H Medicaid facility couple with $5/mo per-person excess uses $40 disregard.
   period: 2025-01
   absolute_error_margin: 0.01
   input:
@@ -304,7 +304,7 @@
         members: [person1, person2]
         state_code: ME
   output:
-    # $5 - $40 = $0 adjusted excess; fixed code I pays full $10 share.
+    # $5 - $40 = $0 adjusted excess; fixed code H pays full $10 share.
     me_ssp_couple: [10, 10]
 
 - name: Maine couple facility rates reflect each individual benefit after July 2026.
@@ -331,18 +331,18 @@
       2026-12: 10
 
 - name: Maine medical couple budget follows the change to Part 7 step IX.
-  period: 2021-06
+  period: 2018-10
   absolute_error_margin: 0.01
   input:
     people:
       first:
-        age: {2021: 70}
-        me_ssp_living_arrangement: {2021-05: MEDICAID_FACILITY, 2021-06: MEDICAID_FACILITY}
-        uncapped_ssi: {2021-05: -20, 2021-06: -20}
+        age: {2018: 70}
+        me_ssp_living_arrangement: {2018-09: MEDICAID_FACILITY, 2018-10: MEDICAID_FACILITY}
+        uncapped_ssi: {2018-09: -20, 2018-10: -20}
       second:
-        age: {2021: 72}
-        me_ssp_living_arrangement: {2021-05: MEDICAID_FACILITY, 2021-06: MEDICAID_FACILITY}
-        uncapped_ssi: {2021-05: -20, 2021-06: -20}
+        age: {2018: 72}
+        me_ssp_living_arrangement: {2018-09: MEDICAID_FACILITY, 2018-10: MEDICAID_FACILITY}
+        uncapped_ssi: {2018-09: -20, 2018-10: -20}
     marital_units:
       couple:
         members: [first, second]
@@ -352,10 +352,10 @@
     households:
       household:
         members: [first, second]
-        state_code: {2021: ME}
+        state_code: {2018: ME}
   output:
     # $40 combined excess is above the $20 facility allowance.
-    # The May 2021 edition allows an $80 couple disregard for code H.
+    # MC Rule 287 allows the $80 couple disregard for H from September 9.
     me_ssp_couple:
-      2021-05: [0, 0]
-      2021-06: [10, 10]
+      2018-09: [0, 0]
+      2018-10: [10, 10]

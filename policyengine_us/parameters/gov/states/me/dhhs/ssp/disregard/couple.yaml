@@ -9,6 +9,8 @@ metadata:
   reference:
     - title: MaineCare Eligibility Manual, Part 7 §§3.1 and 4.1, October 2016 edition
       href: https://web.archive.org/web/20170217194251id_/https://www1.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.doc
+    - title: Maine adopted rule 2018-182, MC Rule 287, Part 7 §3.1 step IX, effective September 9, 2018
+      href: https://web.archive.org/web/20201022065151id_/https://www.maine.gov/sos/cec/rules/notices/2018/091218.html
     - title: MaineCare Eligibility Manual, Part 7 §§3.1 and 4.1, May 2021 edition
       href: https://web.archive.org/web/20220518183836id_/https://www.maine.gov/sos/cec/rules/10/144/ch332/144c332-sans-extras.docx
     - title: MaineCare Eligibility Manual, Part 7 §§3.1 and 4.1, February 2025 archive
@@ -30,15 +32,15 @@ ADULT_FAMILY_CARE_HOME:
   2011-01-01: 0
 COST_REIMBURSED_BOARDING_HOME:
   2011-01-01: 0
-# The October 2016 edition excludes H. By the May 2021 edition,
-# step IX excludes I instead. The change may have occurred earlier.
+# MC Rule 287 corrected the exception in step IX from H to I.
+# Use the rule in force at the start of each payment month.
 MEDICAID_FACILITY:
   2011-01-01: 80
   2017-01-01: 0
-  2021-05-10: 80
+  2018-09-09: 80
 # Part 7 §4.1(I) follows the same steps as §3.1, with $80 for two.
 RESIDENTIAL_CARE_FACILITY:
   2011-01-01: 80
-  2021-05-10: 0
+  2018-09-09: 0
 NONE:
   2011-01-01: 0
