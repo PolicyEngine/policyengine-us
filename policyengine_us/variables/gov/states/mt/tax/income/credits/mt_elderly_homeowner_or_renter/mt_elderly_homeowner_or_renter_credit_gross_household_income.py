@@ -117,6 +117,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         line_1e = dependent_line_1e(person, period, parameters)
         settled = (
             is_dependent
+            & ~head_or_spouse
             & (line_1e > 0)
             & ~care_benefits_are_open(person, period, parameters)
         )
@@ -135,7 +136,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
             # An entered total already includes line 1e.
             if supplied_amount(person, "dependent_gross_income", period) is None:
                 gross = where(
-                    settled & ~head_or_spouse,
+                    settled,
                     dependent_gross_cents(
                         person,
                         period,
