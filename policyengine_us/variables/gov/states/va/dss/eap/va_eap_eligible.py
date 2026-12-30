@@ -71,6 +71,9 @@ class va_eap_eligible(Variable):
         "excess-usage-only subsidized arrangement have no inputs and are not "
         "modeled. Under A.9, B.5 and D.1 use reported housing at application "
         "when last fall is known, with benefit-year proxies for missing facts. "
+        "From benefit year 2018 a home entered as living outside Virginia the "
+        "year before gets no fuel assistance (B.8.a). A home that moved to "
+        "Virginia before it applied enters Virginia for that year. "
         "There is no asset test."
     )
     reference = (

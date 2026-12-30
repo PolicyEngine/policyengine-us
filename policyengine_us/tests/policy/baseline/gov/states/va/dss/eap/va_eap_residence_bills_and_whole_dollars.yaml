@@ -250,7 +250,8 @@
       unit: {<<: *expense, members: [paid]}
     households: {home: *fairfax}
   output:
-    # The January 2022 limit is zero, so all 99 cents are payable.
+    # The model reads the limit on January 1, so summer 2022 keeps the
+    # earlier test of a bill above zero.
     va_eap_cooling: 0.9900
 
 - name: Whole dollars move one worker onto the 2023 limit and two workers above it.

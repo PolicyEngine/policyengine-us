@@ -108,8 +108,8 @@ def _outside_virginia(household, year):
 def va_eap_lived_elsewhere_last_fall(spm_unit, period):
     """Whether an entry for last year puts the home outside Virginia (B.8.a).
 
-    The model holds one place for a year, so last year's entry covers the
-    October and November in which the state takes applications. Without an
+    The model holds one place for a year, so last year's entry stands for
+    October and November, when the state takes applications. Without an
     entry nothing is known and the result is False. A state entry goes
     before a county entry.
     """
