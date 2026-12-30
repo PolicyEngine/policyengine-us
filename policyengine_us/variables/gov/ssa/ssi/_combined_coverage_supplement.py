@@ -26,6 +26,17 @@ def supplement_ignores_limit(person, period):
     )
 
 
+def left_out_in_public_facility(person, period):
+    """Children on the combined-coverage rate in a public medical facility.
+
+    SI 00520.011 F.4 pays them a state supplement only where the state has a
+    rate that includes them.
+    """
+    return person(COMBINED_COVERAGE, period) & person(
+        "ssi_in_public_institution_full_month", period
+    )
+
+
 def before_combined_limit(person, period, name):
     """A monthly SSI variable as it would be without the $30 limit.
 

@@ -1,0 +1,1 @@
+A child in a public medical facility whose $30 monthly SSI rate depends on private insurance receives no state supplement in the District of Columbia, Hawaii, New Jersey or Vermont. In 2026, a child in the District with no other income receives $360 a year instead of $1,308.

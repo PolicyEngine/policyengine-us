@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.ssa.ssi._combined_coverage_supplement import (
+    left_out_in_public_facility,
+)
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
 )
@@ -53,7 +56,9 @@ class hi_oss_eligible(Variable):
     def formula(person, period, parameters):
         is_eligible = person("is_ssi_eligible", period)
         arrangement = person("hi_oss_living_arrangement", period)
-        in_qualifying_facility = arrangement != HIOSSLivingArrangement.NONE
+        in_qualifying_facility = (
+            arrangement != HIOSSLivingArrangement.NONE
+        ) & ~left_out_in_public_facility(person, period)
         amounts = parameters.gov.states.hi.dhs.oss.payment.individual.amount
         if amounts.NONE(period) is None:
             # The payment amounts start in January 2011 in the model. Without them

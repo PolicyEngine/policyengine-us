@@ -1,0 +1,231 @@
+# SI 00520.011 F.4: private insurance is decisive for the $30 limit.
+# In the combined cases Medicaid pays 40% and private insurance pays 20%.
+- name: DC public facility with combined coverage
+  period: 2026
+  input: &both
+    state_code: DC
+    age: 12
+    meets_ssi_disability_criteria: true
+    ssi_lives_in_medical_treatment_facility: &year
+      2026-01: true
+      2026-02: true
+      2026-03: true
+      2026-04: true
+      2026-05: true
+      2026-06: true
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+    ssi_in_public_institution_full_month: *year
+    ssi_medicaid_and_private_insurance_pay_majority_of_care: *year
+  # SI PHI01415.009 A.3 requires Medicaid over half. 12 x ($30 + $0).
+  output: {ssi: 360.0000, dc_ossp: 0.0000}
+
+- name: Hawaii public facility with combined coverage
+  period: 2026
+  input: {<<: *both, state_code: HI}
+  # SI SF01415.210 E code Z. 12 x ($30 + $0).
+  output: {ssi: 360.0000, hi_oss: 0.0000}
+
+- name: New Jersey public facility with combined coverage
+  period: 2026
+  input: {<<: *both, state_code: NJ}
+  # SI 01415.057 J.1 code Z. 12 x ($30 + $0).
+  output: {ssi: 360.0000, nj_ssp: 0.0000}
+
+- name: Vermont public facility with combined coverage
+  period: 2026
+  input: {<<: *both, state_code: VT}
+  # SI 01415.057 M.1 excludes this child from code I. 12 x ($30 + $0).
+  output: {ssi: 360.0000, vt_aabd: 0.0000}
+
+- name: DC public facility with the private insurance entry
+  period: 2026
+  input: &private
+    age: 12
+    state_code: DC
+    meets_ssi_disability_criteria: true
+    ssi_lives_in_medical_treatment_facility: *year
+    ssi_in_public_institution_full_month: *year
+    ssi_private_insurance_helps_pay_majority_of_care: *year
+  # No Medicaid majority for code G. 12 x ($30 + $0).
+  output: {ssi: 360.0000, dc_ossp: 0.0000}
+
+- name: Hawaii public facility with the private insurance entry
+  period: 2026
+  input: {<<: *private, state_code: HI}
+  # Private insurance gives code Z. 12 x ($30 + $0).
+  output: {ssi: 360.0000, hi_oss: 0.0000}
+
+- name: New Jersey public facility with the private insurance entry
+  period: 2026
+  input: {<<: *private, state_code: NJ}
+  # Private insurance gives code Z. 12 x ($30 + $0).
+  output: {ssi: 360.0000, nj_ssp: 0.0000}
+
+- name: Vermont public facility with the private insurance entry
+  period: 2026
+  input: {<<: *private, state_code: VT}
+  # Neither code I nor independent living applies. 12 x ($30 + $0).
+  output: {ssi: 360.0000, vt_aabd: 0.0000}
+
+- name: DC public facility with a Medicaid majority
+  period: 2026
+  input: &medicaid
+    age: 12
+    state_code: DC
+    meets_ssi_disability_criteria: true
+    ssi_lives_in_medical_treatment_facility: *year
+    ssi_in_public_institution_full_month: *year
+    ssi_medicaid_pays_majority_of_care: *year
+  # 12 x $30 federal and 12 x $79 code G.
+  output: {ssi: 360.0000, dc_ossp: 948.0000}
+
+- name: Hawaii public facility with a Medicaid majority
+  period: 2026
+  input: {<<: *medicaid, state_code: HI}
+  # 12 x $30 federal and 12 x $45 facility rate.
+  output: {ssi: 360.0000, hi_oss: 540.0000}
+
+- name: New Jersey public facility with a Medicaid majority
+  period: 2026
+  input: {<<: *medicaid, state_code: NJ}
+  # 12 x $30 federal and 12 x $20 facility rate.
+  output: {ssi: 360.0000, nj_ssp: 240.0000}
+
+- name: Vermont public facility with a Medicaid majority
+  period: 2026
+  input: {<<: *medicaid, state_code: VT}
+  # 12 x $30 federal and 12 x $49.93 code I.
+  output: {ssi: 360.0000, vt_aabd: 599.1600}
+
+- name: DC Medicaid alone pays over half even with private insurance
+  period: 2026
+  input: {<<: *medicaid, ssi_private_insurance_helps_pay_majority_of_care: *year}
+  # Medicaid alone qualifies the child. 12 x $30 and 12 x $79.
+  output: {ssi: 360.0000, dc_ossp: 948.0000}
+
+- name: DC private facility with combined coverage
+  period: 2026
+  input: &care
+    state_code: DC
+    age: 12
+    meets_ssi_disability_criteria: true
+    ssi_lives_in_medical_treatment_facility: *year
+    ssi_medicaid_and_private_insurance_pay_majority_of_care: *year
+  # No code G without Medicaid over half. 12 x ($30 + $0).
+  output: {ssi: 360.0000, dc_ossp: 0.0000}
+
+- name: Hawaii private facility with combined coverage
+  period: 2026
+  input: {<<: *care, state_code: HI}
+  # Code Z. 12 x ($30 + $0).
+  output: {ssi: 360.0000, hi_oss: 0.0000}
+
+- name: New Jersey private facility with combined coverage
+  period: 2026
+  input: {<<: *care, state_code: NJ}
+  # Code Z. 12 x ($30 + $0).
+  output: {ssi: 360.0000, nj_ssp: 0.0000}
+
+- name: Vermont private facility with combined coverage
+  period: 2026
+  input: {<<: *care, state_code: VT}
+  # SI 00520.011 F.4 keeps independent living. 12 x $30 and 12 x $55.68.
+  output: {ssi: 360.0000, vt_aabd: 668.1600}
+
+- name: DC public only in March with combined coverage
+  period: 2026
+  input: &march
+    <<: *care
+    ssi_in_public_institution_full_month: {2026-03: true}
+  # 12 x $30 federal plus $0 in March and 11 x $0 in private care.
+  output: {ssi: 360.0000, dc_ossp: 0.0000}
+
+- name: Vermont public only in March with combined coverage
+  period: 2026
+  input: {<<: *march, state_code: VT}
+  # 12 x $30 federal plus $0 in March and 11 x $55.68 in private care.
+  output: {ssi: 360.0000, vt_aabd: 612.4800}
+
+- name: DC public facility with combined coverage at the earlier rate
+  period: 2022
+  input:
+    state_code: DC
+    age: 12
+    meets_ssi_disability_criteria: true
+    ssi_in_public_institution_full_month: &early
+      2022-01: true
+      2022-02: true
+      2022-03: true
+      2022-04: true
+      2022-05: true
+      2022-06: true
+      2022-07: true
+      2022-08: true
+      2022-09: true
+      2022-10: true
+      2022-11: true
+      2022-12: true
+    ssi_lives_in_medical_treatment_facility: *early
+    ssi_medicaid_and_private_insurance_pay_majority_of_care: *early
+  # The $40 code G rate also requires a Medicaid majority. 12 x ($30 + $0).
+  output: {ssi: 360.0000, dc_ossp: 0.0000}
+
+- name: DC unrelated children with combined coverage first
+  period: 2026
+  input: &pair
+    people:
+      a: &combined
+        age: 12
+        meets_ssi_disability_criteria: true
+        ssi_lives_in_medical_treatment_facility: *year
+        ssi_in_public_institution_full_month: *year
+        ssi_medicaid_and_private_insurance_pay_majority_of_care: *year
+      b: &alone
+        age: 12
+        meets_ssi_disability_criteria: true
+        ssi_lives_in_medical_treatment_facility: *year
+        ssi_in_public_institution_full_month: *year
+        ssi_medicaid_pays_majority_of_care: *year
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+    households:
+      a: {members: [a], state_code: DC}
+      b: {members: [b], state_code: DC}
+  # Each gets 12 x $30. Only the second gets 12 x $79.
+  output: {ssi: [360.0000, 360.0000], dc_ossp: [0.0000, 948.0000]}
+
+- name: DC unrelated children with Medicaid majority first
+  period: 2026
+  input: {<<: *pair, people: {a: *alone, b: *combined}}
+  # Each gets 12 x $30. Only the first gets 12 x $79.
+  output: {ssi: [360.0000, 360.0000], dc_ossp: [948.0000, 0.0000]}
+
+- name: Vermont public facility with combined coverage in 2025
+  period: 2025
+  input:
+    state_code: VT
+    age: 12
+    meets_ssi_disability_criteria: true
+    ssi_in_public_institution_full_month: &prior
+      2025-01: true
+      2025-02: true
+      2025-03: true
+      2025-04: true
+      2025-05: true
+      2025-06: true
+      2025-07: true
+      2025-08: true
+      2025-09: true
+      2025-10: true
+      2025-11: true
+      2025-12: true
+    ssi_lives_in_medical_treatment_facility: *prior
+    ssi_medicaid_and_private_insurance_pay_majority_of_care: *prior
+  # SI 00520.011 F.4 gives no public facility supplement. 12 x ($30 + $0).
+  output: {ssi: 360.0000, vt_aabd: 0.0000}
