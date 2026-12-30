@@ -5,12 +5,12 @@ def only_business_is_losing_service(person, period):
     return (
         (person("sstb_self_employment_income", period) < 0)
         & (person("reported_qualified_business_tips", period) <= 0)
-        & (person("self_employment_income", period) <= 0)
-        & (person("farm_operations_income", period) <= 0)
-        & (person("partnership_income", period) <= 0)
-        & (person("s_corp_income", period) <= 0)
-        & (person("partnership_s_corp_income", period) <= 0)
-        & (person("partnership_self_employment_net_earnings", period) <= 0)
+        & (person("self_employment_income", period) == 0)
+        & (person("farm_operations_income", period) == 0)
+        & (person("partnership_income", period) == 0)
+        & (person("s_corp_income", period) == 0)
+        & (person("partnership_s_corp_income", period) == 0)
+        & (person("partnership_self_employment_net_earnings", period) == 0)
     )
 
 

@@ -60,9 +60,28 @@ class ga_cash_tip_exclusion(Variable):
         employee = where((business < 0) & own_service, 0, employee)
         # As for federal tips, an amount overrides the all-employers flag.
         amount = person("sstb_employer_tip_income", period)
-        excluded = person("tipped_employer_is_sstb", period)
+        # Without a split, the employer flag cannot tell us how much an
+        # ordinary business paid. Keep all tips regardless of wages until
+        # the worker reports the split or the excluded employer amount.
+        ordinary_business = (
+            (person("self_employment_income", period) != 0)
+            | (person("farm_operations_income", period) != 0)
+            | (person("partnership_income", period) != 0)
+            | (person("s_corp_income", period) != 0)
+            | (person("partnership_s_corp_income", period) != 0)
+            | (person("partnership_self_employment_net_earnings", period) != 0)
+            | (person("reported_qualified_business_tips", period) > 0)
+            | (
+                person("is_self_employed", period)
+                & (person("sstb_self_employment_income", period) == 0)
+            )
+        )
+        unknown_split = (business < 0) & ~own_service & ordinary_business
+        excluded = person("tipped_employer_is_sstb", period) & ~unknown_split
         job_tips = where(amount >= 0, max_(0, employee - amount), employee * ~excluded)
         # Georgia imposes no net income limit on ordinary business tips.
+        # If both businesses lost money, the entries cannot identify which
+        # paid the tips. Keep them unless the loss is solely from service.
         service = own_service | only_business_is_losing_service(person, period)
         eligible = job_tips + business_tips * ~service
         not_dependent = ~person("is_tax_unit_dependent", period)

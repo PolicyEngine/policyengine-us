@@ -189,3 +189,144 @@
   output:
     # min($3,600, $1,750) = $1,750.
     ga_cash_tip_exclusion: 1_750
+
+# Without a split the employer flag cannot identify an ordinary business's
+# tips. Keep min($4,700, $1,750) even as wages cross $4,700 - $1,750.
+- name: An ordinary business and a service employer with only $1,000 of wages
+  period: 2026
+  input: &ordinary_owner
+    state_code: GA
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 102
+    tipped_employer_is_sstb: true
+    tip_income: 4_700
+    self_employment_income: 35_000
+    employment_income: 1_000
+  output:
+    ga_cash_tip_exclusion: 1_750
+
+- name: Wages leave at least one cent more than the cap in business tips
+  period: 2026
+  input:
+    <<: *ordinary_owner
+    employment_income: 2_949.99
+  output:
+    ga_cash_tip_exclusion: 1_750
+
+- name: Wages leave exactly the cap as the minimum business share
+  period: 2026
+  input:
+    <<: *ordinary_owner
+    employment_income: 2_950
+  output:
+    ga_cash_tip_exclusion: 1_750
+
+- name: Wages leave a minimum business share one cent below the cap
+  period: 2026
+  input:
+    <<: *ordinary_owner
+    employment_income: 2_950.01
+  output:
+    ga_cash_tip_exclusion: 1_750
+
+- name: Wages could cover all tips but the ordinary business share is unknown
+  period: 2026
+  input: &owner_high_wages
+    <<: *ordinary_owner
+    employment_income: 60_000
+  output:
+    ga_cash_tip_exclusion: 1_750
+
+- name: Separately qualified business tips exceed the cap without a gross split
+  period: 2026
+  input:
+    <<: *owner_high_wages
+    reported_qualified_business_tips: 3_700
+  output:
+    ga_cash_tip_exclusion: 1_750
+
+- name: The owner reports all tips from the service employer
+  period: 2026
+  input:
+    <<: *owner_high_wages
+    self_employment_tip_income: 0
+  output:
+    ga_cash_tip_exclusion: 0
+
+- name: Only the owner's reported $1,000 business share qualifies
+  period: 2026
+  input:
+    <<: *owner_high_wages
+    self_employment_tip_income: 1_000
+  output:
+    ga_cash_tip_exclusion: 1_000
+
+- name: The owner's reported $3,700 business share exceeds the cap
+  period: 2026
+  input:
+    <<: *owner_high_wages
+    self_employment_tip_income: 3_700
+  output:
+    ga_cash_tip_exclusion: 1_750
+
+- name: A specified employer amount leaves $4,700 minus $3,700 without a split
+  period: 2026
+  input:
+    <<: *owner_high_wages
+    sstb_employer_tip_income: 3_700
+  output:
+    ga_cash_tip_exclusion: 1_000
+
+- name: An ordinary business loss beside a service loss still allows business tips
+  period: 2026
+  input: &two_losses
+    state_code: GA
+    filing_status: SINGLE
+    treasury_tipped_occupation_code: 201
+    employment_income: 60_000
+    self_employment_income: -500
+    sstb_self_employment_income: -900
+    tip_income: 4_700
+    self_employment_tip_income: 4_700
+    reported_qualified_business_tips: 0
+  output:
+    ga_cash_tip_exclusion: 1_750
+
+- name: With no wages and two losses only the federal net income limit binds
+  period: 2026
+  input:
+    <<: *two_losses
+    employment_income: 0
+  output:
+    ga_cash_tip_exclusion: 1_750
+    tip_income_deduction: 0
+
+- name: Only a losing service business could have paid the business tips
+  period: 2026
+  input:
+    <<: *two_losses
+    self_employment_income: 0
+  output:
+    ga_cash_tip_exclusion: 0
+
+- name: An unrelated waiter cannot use the owner's ordinary business
+  period: 2026
+  input:
+    people:
+      waiter: &service_employee
+        is_tax_unit_head: true
+        treasury_tipped_occupation_code: 102
+        tipped_employer_is_sstb: true
+        tip_income: 4_700
+        employment_income: 60_000
+      owner:
+        <<: *service_employee
+        self_employment_income: 35_000
+    tax_units:
+      first: {members: [owner], filing_status: SINGLE}
+      second: {members: [waiter], filing_status: SINGLE}
+    households:
+      home_a: {members: [owner], state_code: GA}
+      home_b: {members: [waiter], state_code: GA}
+  output:
+    ga_cash_tip_exclusion: [1_750, 0]
