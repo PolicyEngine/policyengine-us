@@ -57,4 +57,7 @@ class mi_interest_dividends_capital_gains_deduction(Variable):
         )
         reduced_amount = max_(0, p.amount[filing_status] - reductions)
 
-        return min_(reduced_amount, income)
+        if period.start.year < 2022:
+            return min_(reduced_amount, income)
+        # Only a positive worksheet amount carries to Schedule 1.
+        return max_(0, min_(reduced_amount, income))
