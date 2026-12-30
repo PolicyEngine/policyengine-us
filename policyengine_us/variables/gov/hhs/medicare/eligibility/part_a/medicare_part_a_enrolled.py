@@ -16,9 +16,8 @@ class medicare_part_a_enrolled(Variable):
     documentation = (
         "Part A coverage in the month. A senior receiving recurring Social Security or "
         "railroad benefits with premium-free Part A is covered automatically, "
-        "as are eligible SSDI recipients from their first Medicare month. "
-        "SSDI duration assumes continuous payments through December. Anyone else is "
-        "covered once enrolled in Medicare, except that a senior buying Part A "
+        "as are SSDI recipients who meet the annual disability screen. "
+        "Anyone else is covered once enrolled in Medicare, except that a senior buying Part A "
         "must also have Part B. Set false for a Part B-only enrollee."
     )
 
@@ -32,16 +31,11 @@ class medicare_part_a_enrolled(Variable):
             person("railroad_benefits_excluding_lump_sums", year) > 0
         )
         automatic = age_eligible & premium_free & retirement
-        # SSDI brings automatic Part A in month 25, or month one with ALS.
-        disability = (
-            ~age_eligible
-            & person("is_medicare_eligible", year)
-            & person("meets_medicare_disability_entitlement", year)
-            & ~person("meets_medicare_esrd_entitlement", year)
+        disability = person("is_medicare_eligible", year) & person(
+            "meets_medicare_disability_entitlement", year
         )
-        has_started = ~person("is_before_medicare_disability_entitlement", period)
         needs_part_b = age_eligible & ~premium_free
         enrolled = person("medicare_enrolled", year) & (
             ~needs_part_b | person("medicare_part_b_enrolled", year)
         )
-        return where(disability, has_started, automatic | enrolled)
+        return automatic | disability | enrolled

@@ -29,14 +29,7 @@ def covered_premium(person, period, parameters, excludes_qi=False):
             "pa_spouse_without_medicaid_as_couple", month
         )
         eligible_for_coverage = (
-            (
-                person("medicare_part_a_enrolled", month)
-                | (
-                    enrolled
-                    & qmb
-                    & ~person("is_before_medicare_disability_entitlement", month)
-                )
-            )
+            (person("medicare_part_a_enrolled", month) | (enrolled & qmb))
             & person("msp_income_eligible", month)
             & asset_eligible
             & immigration_eligible

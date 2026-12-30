@@ -60,7 +60,7 @@
     is_qi_eligible: true
     msp: 202.90
 
-- name: Automatic Part A and SLMB start in disability benefit month 25.
+- name: Automatic Part A and SLMB cover the full year with 30 months of SSDI.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -71,16 +71,10 @@
     medicare_enrolled: false
     state_code: TX
   output:
-    medicare_part_a_enrolled:
-      2026-06: false
-      2026-07: true
-    is_slmb_eligible:
-      2026-06: false
-      2026-07: true
-    msp:
-      2026-06: 0
-      2026-07: 202.90
-    msp_part_b_premium_coverage: 1_217.40
+    medicare_part_a_enrolled: {2026-01: true, 2026-06: true, 2026-07: true}
+    is_slmb_eligible: {2026-01: true, 2026-06: true, 2026-07: true}
+    msp: {2026-01: 202.90, 2026-06: 202.90, 2026-07: 202.90}
+    msp_part_b_premium_coverage: 2_434.80
 
 - name: A QMB with automatic disability entitlement has no Part A premium to buy in.
   period: 2026
@@ -113,7 +107,7 @@
     msp: 0
     qmb_cost_sharing: {2026-01: 0}
 
-- name: Disability coverage beginning in July gives six gross Part B premiums and six payments.
+- name: With 30 months of SSDI, SLMB pays all twelve gross Part B premiums.
   period: 2026
   absolute_error_margin: 0.01
   input:
@@ -123,8 +117,23 @@
     medicare_quarters_of_coverage: 30
     months_receiving_social_security_disability: 30
   output:
-    is_before_medicare_disability_entitlement: {2026-06: true, 2026-07: false}
-    gross_medicare_part_b_premium: 1_217.40
-    msp_part_b_premium_coverage: 1_217.40
+    medicare_part_a_enrolled: {2026-01: true, 2026-12: true}
+    msp: {2026-01: 202.90, 2026-12: 202.90}
+    gross_medicare_part_b_premium: 2_434.80
+    msp_part_b_premium_coverage: 2_434.80
     medicare_part_b_premium_before_buy_in: 0
     medicare_part_b_premium: 0
+
+- name: Automatic Part A applies all year at 24 months of SSDI or with ALS.
+  period: 2026
+  input:
+    age: [45, 45, 45]
+    medicare_enrolled: [false, false, false]
+    social_security_disability: [18_000, 18_000, 18_000]
+    months_receiving_social_security_disability: [24, 1, 23]
+    has_als: [false, true, false]
+    medicare_quarters_of_coverage: [0, 0, 0]
+  output:
+    medicare_part_a_enrolled:
+      2026-01: [true, true, false]
+      2026-12: [true, true, false]
