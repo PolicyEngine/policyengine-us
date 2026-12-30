@@ -12,3 +12,7 @@ class ca_wdp_approved_unemployment(Variable):
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=14007.9.&lawCode=WIC",
         "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/medi-cal/non-magi/250-percent-wdp.html",
     )
+
+    def formula(person, period, parameters):
+        # A single approval or review does not repeat in later months.
+        return False
