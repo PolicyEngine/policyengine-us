@@ -1,0 +1,1 @@
+Nevada TANF cash aid based on pregnancy alone now requires a reported pregnancy month of six or later for each payment month. For a woman living alone with no income who reports only that she is pregnant, annual aid falls from $3,048 to $0. Enter `current_pregnancy_month` for each month.

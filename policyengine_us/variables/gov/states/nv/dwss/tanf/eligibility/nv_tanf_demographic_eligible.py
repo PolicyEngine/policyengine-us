@@ -6,9 +6,9 @@ class nv_tanf_demographic_eligible(Variable):
     entity = SPMUnit
     label = "Nevada TANF demographic eligibility"
     documentation = (
-        "Pregnancy alone qualifies from the sixth month. If no positive "
-        "current_pregnancy_month is reported for the year, the model assumes "
-        "that a pregnant person has reached this month."
+        "Under A-322, pregnancy alone qualifies the unit only in months "
+        "for which current_pregnancy_month is reported as six or more. "
+        "Without an entry for the month, pregnancy alone does not qualify."
     )
     definition_period = MONTH
     reference = (
@@ -32,10 +32,8 @@ class nv_tanf_demographic_eligible(Variable):
 
         pregnant = person("is_pregnant", year)
         month = person("current_pregnancy_month", period)
-        # Sum the year so that a zero after birth differs from no report.
-        month_reported = person("current_pregnancy_month", year, options=[ADD]) > 0
         first_month = p.states.nv.dwss.tanf.eligibility.pregnancy_month
-        too_early = pregnant & month_reported & (month < first_month)
+        too_early = pregnant & (month < first_month)
         qualifies = child | (pregnant & ~too_early)
         only_early_pregnancy = spm_unit.any(too_early) & ~spm_unit.any(qualifies)
         return spm_unit("is_demographic_tanf_eligible", period) & ~only_early_pregnancy

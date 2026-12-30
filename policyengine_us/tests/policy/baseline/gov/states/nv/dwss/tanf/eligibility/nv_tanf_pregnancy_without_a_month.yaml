@@ -1,0 +1,180 @@
+- name: Pregnancy alone without any months reported
+  period: 2026
+  input:
+    state_code: NV
+    age: 25
+    is_pregnant: true
+  output:
+    # A-322 gives 0 qualifying months x $254.
+    nv_tanf: 0
+
+- name: A June delivery with pregnancy months reported
+  period: 2026
+  input:
+    state_code: NV
+    age: 25
+    is_pregnant: true
+    current_pregnancy_month:
+      2026-01: 4
+      2026-02: 5
+      2026-03: 6
+      2026-04: 7
+      2026-05: 8
+      2026-06: 9
+      2026-07: 0
+      2026-08: 0
+      2026-09: 0
+      2026-10: 0
+      2026-11: 0
+      2026-12: 0
+  output:
+    # A-322 covers March through June, 4 x $254 = $1,016.
+    nv_tanf:
+      2026-02: 0
+      2026-03: 254
+      2026-04: 254
+      2026-05: 254
+      2026-06: 254
+      2026-07: 0
+      "2026": 1_016
+
+- name: Only March reported at the sixth month
+  period: 2026-03
+  input:
+    state_code: {"2026": NV}
+    age: {"2026": 25}
+    is_pregnant: {"2026": true}
+    current_pregnancy_month: 6
+  output:
+    # A-322 starts in month six, $254 less $0 income.
+    nv_tanf: 254
+
+- name: Only March reported at the fifth month
+  period: 2026-03
+  input:
+    state_code: {"2026": NV}
+    age: {"2026": 25}
+    is_pregnant: {"2026": true}
+    current_pregnancy_month: 5
+  output:
+    # Five is below six, so A-322 pays $0.
+    nv_tanf: 0
+
+- name: A child or baby qualifies the family without a pregnancy month
+  period: 2026
+  input:
+    people:
+      parent: {age: 25, is_pregnant: true}
+      child: {age: 5}
+      new_parent: {age: 25, is_pregnant: true}
+      baby: {age: 0}
+    spm_units:
+      family: {members: [parent, child]}
+      new_family: {members: [new_parent, baby]}
+    households:
+      family: {members: [parent, child], state_code: NV}
+      new_family: {members: [new_parent, baby], state_code: NV}
+  output:
+    # Both children qualify by age. C-140.1 pays 12 x $320 = $3,840 each.
+    nv_tanf_demographic_eligible:
+      2026-03: [true, true]
+    nv_tanf:
+      2026-03: [320, 320]
+      "2026": [3_840, 3_840]
+
+- name: A pregnant pupil qualifies by age without a pregnancy month
+  period: 2026-03
+  input:
+    state_code: {"2026": NV}
+    age: {"2026": 17}
+    is_in_secondary_school: {"2026": true}
+    is_pregnant: {"2026": true}
+  output:
+    # At 17 the pupil is below the student age limit of 19.
+    nv_tanf_demographic_eligible: true
+
+- name: June precedes the December 31 2020 state plan
+  period: 2020-06
+  input:
+    state_code: {"2020": NV}
+    age: {"2020": 25}
+    is_pregnant: {"2020": true}
+  output:
+    # No minimum month applies, so pregnancy qualifies.
+    nv_tanf_demographic_eligible: true
+
+- name: December starts before the December 31 2020 state plan
+  period: 2020-12
+  input:
+    state_code: {"2020": NV}
+    age: {"2020": 25}
+    is_pregnant: {"2020": true}
+  output:
+    # December 1 precedes December 31, so pregnancy still qualifies.
+    nv_tanf_demographic_eligible: true
+
+- name: First full month of the December 31 2020 state plan
+  period: 2021-01
+  input:
+    state_code: {"2021": NV}
+    age: {"2021": 25}
+    is_pregnant: {"2021": true}
+  output:
+    # A missing month defaults to zero, below six.
+    nv_tanf_demographic_eligible: false
+
+- name: Separate families with the missing month first
+  period: 2026-03
+  input:
+    people:
+      missing: {age: {"2026": 25}, is_pregnant: {"2026": true}}
+      late:
+        age: {"2026": 25}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month: 7
+      parent: {age: {"2026": 25}, is_pregnant: {"2026": true}}
+      child: {age: {"2026": 5}}
+    spm_units:
+      first: {members: [missing]}
+      second: {members: [late]}
+      third: {members: [parent, child]}
+    households:
+      first: {members: [missing], state_code: {"2026": NV}}
+      second: {members: [late], state_code: {"2026": NV}}
+      third: {members: [parent, child], state_code: {"2026": NV}}
+  output:
+    # A-322 excludes zero and includes seven. C-140.1 pays $254 and $320.
+    nv_tanf: [0, 254, 320]
+
+- name: Separate families with the missing month last
+  period: 2026-03
+  input:
+    people:
+      parent: {age: {"2026": 25}, is_pregnant: {"2026": true}}
+      child: {age: {"2026": 5}}
+      late:
+        age: {"2026": 25}
+        is_pregnant: {"2026": true}
+        current_pregnancy_month: 7
+      missing: {age: {"2026": 25}, is_pregnant: {"2026": true}}
+    spm_units:
+      first: {members: [parent, child]}
+      second: {members: [late]}
+      third: {members: [missing]}
+    households:
+      first: {members: [parent, child], state_code: {"2026": NV}}
+      second: {members: [late], state_code: {"2026": NV}}
+      third: {members: [missing], state_code: {"2026": NV}}
+  output:
+    # The child qualifies two for $320, month seven one for $254, zero none.
+    nv_tanf: [320, 254, 0]
+
+- name: Oregon pregnancy without a month
+  period: 2026
+  input:
+    state_code: OR
+    age: 25
+    is_pregnant: true
+  output:
+    # Outside Nevada, 12 x $0 Nevada cash.
+    nv_tanf: 0
