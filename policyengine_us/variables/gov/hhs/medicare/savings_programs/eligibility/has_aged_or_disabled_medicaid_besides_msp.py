@@ -53,14 +53,24 @@ def other_medicaid_buy_in(person, period, all_groups):
 
 
 def medicaid_pays_facility_care(person, month):
-    """Whether Medicaid pays most of a person's care in a facility this month.
+    """Whether a person has Medicaid in a care facility this month.
 
     That person has Medicaid, whichever route opened it. The model has no
-    route for nursing homes, so no eligibility test above shows it.
+    route for nursing homes, so no eligibility test above shows it. Three
+    entries can: Medicaid pays most of the care, the facility is funded by
+    Medicaid, or somebody entered Medicaid enrollment for a resident.
     """
-    return person("ssi_lives_in_medical_treatment_facility", month) & person(
-        "ssi_medicaid_pays_majority_of_care", month
-    )
+    in_facility = person("ssi_lives_in_medical_treatment_facility", month)
+    has_medicaid = (
+        in_facility & person("ssi_medicaid_pays_majority_of_care", month)
+    ) | person("is_in_medicaid_facility", month)
+    year = month.this_year
+    # Only an entry counts: calculating enrollment here would loop through
+    # medical expenses back to the Part B premium. Somebody without an entry
+    # reads as false and keeps the result of the other entries.
+    if has_input_for_period(person.simulation, "medicaid_enrolled", year):
+        has_medicaid = has_medicaid | (in_facility & person("medicaid_enrolled", year))
+    return has_medicaid
 
 
 def facility_care_closes_qi(person, month, parameters):

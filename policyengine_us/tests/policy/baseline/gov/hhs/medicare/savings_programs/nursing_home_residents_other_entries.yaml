@@ -1,0 +1,222 @@
+# $20,400 - 12 x $20 = $20,160, between 120% and 135% of $15,960.
+# 42 USC 1396a(a)(10)(E)(iv) bars QI with separate Medicaid.
+# In Texas the resident owes 12 x $202.90 = $2,434.80.
+- name: Texas Medicaid-funded stay alone closes QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &funded
+    <<: &single
+      state_code: TX
+      age: 70
+      medicare_quarters_of_coverage: 40
+      taxable_pension_income: 20_400
+    is_in_medicaid_facility: true
+  output: &none
+    msp_category: {2026-02: NONE}
+    msp: {2026-02: 0.0000}
+    msp_part_b_premium_coverage: 0.0000
+    medicare_part_b_premium: 2434.8000
+
+# At $20,160 the stay plus enrollment shows separate Medicaid for all 12 months.
+- name: Texas facility resident with entered Medicaid enrollment loses QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &enrolled
+    <<: &stay
+      <<: *single
+      ssi_lives_in_medical_treatment_facility: true
+    medicaid_enrolled: true
+  output: *none
+
+# At home enrollment may be QI itself, covering 12 x $202.90.
+- name: Enrollment at home leaves Texas QI open
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *single, medicaid_enrolled: true}
+  output: &qi
+    msp_category: {2026-02: QI}
+    msp: {2026-02: 202.9000}
+    msp_part_b_premium_coverage: 2434.8000
+    medicare_part_b_premium: 0.0000
+
+# No other Medicaid, so $20,160 qualifies for 12 months of QI.
+- name: Texas resident with enrollment declined keeps QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *stay, medicaid_enrolled: false}
+  output: *qi
+
+# The stay alone leaves all 12 months at $202.90.
+- name: Texas resident without an enrollment entry keeps QI
+  period: 2026
+  absolute_error_margin: 0.001
+  input: *stay
+  output: *qi
+
+# QI covers January to June and the resident pays July to December,
+# each 6 x $202.90 = $1,217.40.
+- name: Texas Medicaid funding starts in July
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    is_in_medicaid_facility:
+      2026-07: true
+      2026-08: true
+      2026-09: true
+      2026-10: true
+      2026-11: true
+      2026-12: true
+  output:
+    msp_category: {2026-06: QI, 2026-07: NONE}
+    msp: {2026-06: 202.9000, 2026-07: 0.0000}
+    msp_part_b_premium_coverage: 1217.4000
+    medicare_part_b_premium: 1217.4000
+
+# $19,391 - $240 = $19,151 < $19,152. SLMB allows other Medicaid.
+- name: Texas funded resident one dollar below QI retains SLMB
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *funded, taxable_pension_income: 19_391}
+  output:
+    <<: *qi
+    msp_category: {2026-02: SLMB}
+
+# $19,392 - $240 = $19,152. SLMB ends and facility Medicaid bars QI.
+- name: Texas funded resident at the QI floor
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *funded, taxable_pension_income: 19_392}
+  output: *none
+
+# $21,785 - $240 = $21,545. Facility Medicaid bars the last dollar of QI.
+- name: Texas funded resident one dollar below the QI ceiling
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *funded, taxable_pension_income: 21_785}
+  output: *none
+
+# $21,786 - $240 = $21,546. Income alone rules out QI.
+- name: Texas funded resident at the QI ceiling
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *funded, taxable_pension_income: 21_786}
+  output: *none
+
+# Florida pays 12 x $202.90 for all Medicaid groups even without QI.
+- name: Florida pays Part B for a Medicaid-funded stay
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *funded, state_code: FL}
+  output: &buy_in
+    <<: *qi
+    msp_category: {2026-02: NONE}
+    msp: {2026-02: 0.0000}
+
+# Entered enrollment plus residence also yields $2,434.80 of Florida buy-in.
+- name: Florida pays Part B for an enrolled resident
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *enrolled, state_code: FL}
+  output: *buy_in
+
+# Pending SMIB clarification, Illinois keeps 12 x $202.90 at $20,160.
+- name: Illinois retains QI for a Medicaid-funded stay
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *funded, state_code: IL}
+  output: *qi
+
+# The same Illinois exception keeps $2,434.80 with entered enrollment.
+- name: Illinois retains QI for an enrolled resident
+  period: 2026
+  absolute_error_margin: 0.001
+  input: {<<: *enrolled, state_code: IL}
+  output: *qi
+
+# At $36,000 with $1,000 assets, full Medicaid replaces Maine QI
+# for Extra Help under 42 CFR 423.773(c)(1).
+- name: Maine funded resident retains Extra Help after losing QI
+  period: 2026
+  input:
+    state_code: ME
+    age: 70
+    medicare_quarters_of_coverage: 40
+    social_security_retirement: 36_000
+    bank_account_assets: 1_000
+    is_in_medicaid_facility: true
+  output:
+    msp_category: {2026-02: NONE}
+    part_d_lis_deemed_eligible: true
+
+# $30,000 - $240 > $21,546. Full Medicaid alone confers Extra Help.
+- name: Texas funded resident above QI qualifies for Extra Help
+  period: 2026
+  input: {<<: *funded, taxable_pension_income: 30_000}
+  output:
+    msp_category: {2026-02: NONE}
+    part_d_lis_deemed_eligible: true
+
+# All four count $20,160. Only the two Medicaid residents owe 12 x $202.90.
+- name: Entered enrollment in the first household leaves other households independent
+  period: 2026
+  absolute_error_margin: 0.001
+  input: &mixed
+    people:
+      a: &with_enrollment
+        <<: &resident
+          <<: &person
+            age: 70
+            medicare_quarters_of_coverage: 40
+            taxable_pension_income: 20_400
+          ssi_lives_in_medical_treatment_facility: true
+        medicaid_enrolled: true
+      b: *person
+      c: &with_funding {<<: *person, is_in_medicaid_facility: true}
+      d: *resident
+    households:
+      ha: {members: [a], state_code: TX}
+      hb: {members: [b], state_code: TX}
+      hc: {members: [c], state_code: TX}
+      hd: {members: [d], state_code: TX}
+    tax_units: &units
+      ua: {members: [a]}
+      ub: {members: [b]}
+      uc: {members: [c]}
+      ud: {members: [d]}
+    spm_units: *units
+    marital_units: *units
+    families: *units
+  output:
+    msp_category: {2026-02: [NONE, QI, NONE, QI]}
+    msp: {2026-02: [0.0000, 202.9000, 0.0000, 202.9000]}
+    msp_part_b_premium_coverage: [0.0000, 2434.8000, 0.0000, 2434.8000]
+    medicare_part_b_premium: [2434.8000, 0.0000, 2434.8000, 0.0000]
+
+# Reverse order. The first and third households retain 12 x $202.90.
+- name: Entered enrollment in the last household leaves other households independent
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *mixed
+    people:
+      a: *resident
+      b: *with_funding
+      c: *person
+      d: *with_enrollment
+  output:
+    msp_category: {2026-02: [QI, NONE, QI, NONE]}
+    msp: {2026-02: [202.9000, 0.0000, 202.9000, 0.0000]}
+    msp_part_b_premium_coverage: [2434.8000, 0.0000, 2434.8000, 0.0000]
+    medicare_part_b_premium: [0.0000, 2434.8000, 0.0000, 2434.8000]
+
+# $20,160 with no facility or Medicaid evidence keeps 12 x $202.90.
+- name: Explicit false facility inputs with enrollment omitted leave Texas QI open
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    <<: *single
+    is_in_medicaid_facility: false
+    ssi_lives_in_medical_treatment_facility: false
+    ssi_medicaid_pays_majority_of_care: false
+  output: *qi

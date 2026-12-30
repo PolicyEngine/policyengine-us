@@ -1,0 +1,1 @@
+The Qualifying Individual group of the Medicare Savings Programs now also excludes nursing home residents whose Medicaid is entered as a Medicaid-funded stay or as enrollment alongside a stay. For a single Texas resident with a $20,400 pension in 2026, annual QI benefits fall from $2,434.80 to $0 and Extra Help with drug costs continues.
