@@ -1,4 +1,8 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.social_security_inputs import (
+    SOCIAL_SECURITY_COMPONENTS,
+    _effective_value,
+)
 from policyengine_us.variables.gov.hhs.hhs_smi import smi
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.states.wa.dcyf.eceap._applicant_parents import (
@@ -15,29 +19,30 @@ from policyengine_us.variables.gov.states.wa.dcyf.eceap.wa_eceap_family_income i
 )
 
 
-def eceap_has_prior_income(person, prior_year, parameters):
+def eceap_has_prior_income(person, prior_year, parameters, rules):
     simulation = person.simulation
     p = parameters(prior_year)
     eceap = p.gov.states.wa.dcyf.eceap
     records = np.zeros(person.count, dtype=bool)
     itemized = np.zeros(person.count, dtype=bool)
     if "income_sources" not in eceap:
-        return records, itemized
+        return records, records, itemized
     # Look for income records, so prior-year demographics alone do not turn
     # missing income into zero. Include reported components of aggregate sources.
     income_variables = (
         *p.gov.household.market_income_sources,
         *eceap.income_sources,
-        "employment_income_before_lsr",
         "unemployment_compensation",
         "social_security",
-        "social_security_dependents",
-        "social_security_disability",
-        "social_security_retirement",
-        "social_security_survivors",
         "wa_eceap_child_support_paid",
         "wa_eceap_kinship_care_grant",
     )
+    if rules:
+        income_variables += ("employment_income_before_lsr",)
+    else:
+        # Before the program's family rules, use the original public
+        # inputs and a single calendar year for the entire simulation.
+        income_variables += SOCIAL_SECURITY_COMPONENTS
     # Core fills missing rows with zero. Keep explicit zeros, including
     # wages entered under the public name before labor supply response.
     situation = (
@@ -55,6 +60,9 @@ def eceap_has_prior_income(person, prior_year, parameters):
         for income_period in income_periods:
             if not has_input_for_period(simulation, name, income_period):
                 continue
+            if not rules:
+                records[:] = True
+                return records, records, itemized
             group = name == "tanf"
             entity = person.spm_unit if group else person
             nonzero = entity(name, income_period) != 0
@@ -84,7 +92,42 @@ def eceap_has_prior_income(person, prior_year, parameters):
                 records |= np.asarray(entered)[units % len(entered)]
             elif person.count % len(entered) == 0:
                 records |= np.tile(entered, person.count // len(entered))
-    return records, person.spm_unit.any(itemized)
+    if not rules:
+        return records, records, itemized
+
+    # Migrated Social Security inputs are hidden from the public holders.
+    # An exact-year entry, even zero, selects the year for that row only.
+    people = situation.get("people", {})
+    railroad = np.zeros(person.count, dtype=bool)
+    if people and person.count % len(people) == 0:
+        names = set(SOCIAL_SECURITY_COMPONENTS)
+        names.update(f"{name}_reported" for name in SOCIAL_SECURITY_COMPONENTS)
+        names.add("railroad_benefits")
+        for index, row in enumerate(people.values()):
+            for name in names.intersection(row):
+                if not isinstance(row[name], dict):
+                    continue
+                for date, amount in row[name].items():
+                    if str(date) != str(prior_year) or amount is None:
+                        continue
+                    target = railroad if name == "railroad_benefits" else records
+                    target[index :: len(people)] = True
+                    if amount != 0:
+                        itemized[index :: len(people)] = True
+    else:
+        if has_input_for_period(simulation, "railroad_benefits", prior_year):
+            railroad |= person("railroad_benefits", prior_year) != 0
+            itemized |= railroad
+        for name in SOCIAL_SECURITY_COMPONENTS:
+            source, _ = _effective_value(
+                simulation, f"{name}_reported", prior_year, registered_only=True
+            )
+            if source is not None:
+                nonzero = source.array != 0
+                records |= nonzero
+                itemized |= nonzero
+    # Only named parents' income includes railroad benefits.
+    return records, records | railroad, person.spm_unit.any(itemized)
 
 
 def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=False):
@@ -93,8 +136,6 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
     prior_year = year.offset(-1, YEAR)
     # PAO-45(1) permits either the prior calendar year or the 12 months before
     # application. Select whole years separately for each family.
-    records, itemized = eceap_has_prior_income(person, prior_year, parameters)
-    prior = spm_unit.any(records)
     p = parameters(period).gov.states.wa.dcyf.eceap
     policy = p.income
     rules = (
@@ -102,6 +143,10 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
         if birth_to_three
         else policy.preschool_family_rules_in_effect
     )
+    records, named_records, itemized = eceap_has_prior_income(
+        person, prior_year, parameters, rules
+    )
+    prior = spm_unit.any(records)
     applicant_verified = np.zeros(person.count, dtype=bool)
     reported_cents = spm_unit("wa_eceap_application_family_income_cents", period)
     # Verification applies to this application only. Core otherwise carries
@@ -171,7 +216,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
 
     if rules:
         entered = person("wa_eceap_applicant_family_size", year)
-        income_year = prior_year if records.any() else year
+        income_year = prior_year if named_records.any() else year
         named, amount, linked_size, complete, named_prior = named_parent_income(
             person,
             income_year,
@@ -180,7 +225,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
             unrelated,
             related_foster,
             entered,
-            records,
+            named_records,
         )
         # Details can separate a different family within a shared unit,
         # but cannot displace a verified total for the same people.
@@ -194,7 +239,7 @@ def eceap_income_and_basis(person, period, parameters, uses_fpg, birth_to_three=
                 unrelated,
                 related_foster,
                 entered,
-                records,
+                named_records,
             )[1]
             amount = where(named_prior, amount, current)
         income = where(use_named, amount, income)
@@ -258,7 +303,10 @@ class wa_eceap_income_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.WA
     documentation = (
-        "From July 2021, preschool applies care rules first. Verified applicant "
+        "From July 2021 for preschool and July 2024 for children under three, "
+        "care rules apply first. Naming one married parent also includes the "
+        "resident spouse on the same joint return unless the pairing is "
+        "inferred from ages alone. Verified applicant "
         "cents use the applicant's family size. Shared cents and annual totals "
         "use the ordinary unit size. Named parents replace shared income only "
         "when family membership is settled and no verified amount applies. "
@@ -266,8 +314,12 @@ class wa_eceap_income_eligible(Variable):
         "do not replace a verified total for the same family. A size alone "
         "does not separate a family. "
         "Monthly application income test. Use a verified lookback income if "
-        "provided, otherwise read the previous calendar year when historical "
-        "inputs exist for that family. With one year of data, the application "
+        "provided. From those dates, prior calendar year records such as wages "
+        "and Social Security select that year for the family. A railroad "
+        "annuity also selects that year for a named family. Without a named "
+        "parent, the ordinary assessment ignores railroad annuities. Before "
+        "those dates, the income year is selected across families. "
+        "With one year of data, the application "
         "year's income proxies for the lookback. For a prior-year lookback, "
         "children's Social Security is identified by is_child in the income "
         "year, so supply income-year ages or is_child; absent an is_child "

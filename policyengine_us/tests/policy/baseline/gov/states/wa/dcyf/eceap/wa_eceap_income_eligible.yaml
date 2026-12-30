@@ -2254,3 +2254,123 @@
   output:
     # The $80,000 host is outside the family. Compare the parent's wages with $26,572.
     wa_eceap_income_eligible: {2024-01: [false, false, false, false, true, false, false, false, false]}
+
+- name: A joint filer's spouse counts before excluding a self-supporting adult sibling.
+  period: 2026
+  input:
+    people:
+      a: {person_id: 1, age: 35, employment_income: 13_000}
+      b: {person_id: 2, age: 36, employment_income: 12_500}
+      c: {person_id: 3, age: 4, wa_eceap_parent_or_guardian_1_id: 1, parent_2_id: 2}
+      d: {person_id: 4, age: 2, wa_eceap_parent_or_guardian_1_id: 99, wa_eceap_parent_or_guardian_2_id: 1}
+      e: {person_id: 5, age: 20, parent_1_id: 1, employment_income: 90_000, care_and_support_costs: 24_000}
+    marital_units:
+      pair: {members: [a, b]}
+      preschool: {members: [c]}
+      younger: {members: [d]}
+      adult: {members: [e]}
+    tax_units:
+      joint: {members: [a, b, c, d], filing_status: JOINT}
+      separate: {members: [e]}
+    spm_units:
+      family: {members: [a, b, c, d, e], tanf: 0}
+    households:
+      home: {members: [a, b, c, d, e], state_code: WA}
+  output:
+    # PAO-43 and PAO-44 leave four people and $25,500, below both limits.
+    wa_eceap: [0, 0, 15_638, 0, 0]
+    wa_birth_to_three_eceap: [0, 0, 0, 23_645, 0]
+
+- name: A prior railroad annuity selects the year only for a named family.
+  period: 2026
+  input:
+    people:
+      a: {person_id: 1, age: 35, railroad_benefits: {2025: 34_103.81, 2026: 0}}
+      b: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      c: {person_id: 3, age: 35, railroad_benefits: {2025: 34_103.82, 2026: 0}}
+      d: {person_id: 4, age: 4, wa_eceap_parent_or_guardian_1_id: 3}
+      e: {person_id: 5, age: 35, railroad_benefits: {2025: 34_103.83, 2026: 0}}
+      f: {person_id: 6, age: 4, wa_eceap_parent_or_guardian_1_id: 5}
+      g: {person_id: 7, age: 35, railroad_benefits: {2025: 78_000, 2026: 0}, employment_income: 85_000}
+      h: {person_id: 8, age: 4}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c, d]}
+      t3: {members: [e, f]}
+      t4: {members: [g, h]}
+    spm_units:
+      s1: {members: [a, b], tanf: 0}
+      s2: {members: [c, d], tanf: 0}
+      s3: {members: [e, f], tanf: 0}
+      s4: {members: [g, h], tanf: 0}
+    households:
+      h1: {members: [a, b], state_code: WA}
+      h2: {members: [c, d], state_code: WA}
+      h3: {members: [e, f], state_code: WA}
+      h4: {members: [g, h], state_code: WA}
+  output:
+    # January's two-person ceiling includes $34,103.82. The last unit uses $85,000.
+    wa_eceap_income_eligible: {2026-01: [true, true, true, true, true, false, false, false]}
+
+- name: Social Security selects the prior year even for zero but a carried benefit does not.
+  period: 2026
+  input:
+    people:
+      a: {person_id: 1, age: 70, employment_income: 82_000, social_security_retirement: {2025: 18_000, 2026: 0}}
+      b: {person_id: 2, age: 4, wa_eceap_parent_or_guardian_1_id: 1}
+      c: {person_id: 3, age: 45, employment_income: 82_000, social_security_disability_reported: {2025: 0, 2026: 0}}
+      d: {person_id: 4, age: 4}
+      e: {person_id: 5, age: 70, employment_income: 82_000, social_security_retirement: {2024: 18_000}}
+      f: {person_id: 6, age: 4, wa_eceap_parent_or_guardian_1_id: 5}
+      g: {person_id: 7, age: 69, employment_income: 11_000, social_security_retirement: {2025: 43_000, 2026: 0}}
+      h: {person_id: 8, age: 4, wa_eceap_parent_or_guardian_1_id: 7}
+    tax_units:
+      t1: {members: [a, b]}
+      t2: {members: [c, d]}
+      t3: {members: [e, f]}
+      t4: {members: [g, h]}
+    spm_units:
+      s1: {members: [a, b], tanf: 0}
+      s2: {members: [c, d], tanf: 0}
+      s3: {members: [e, f], tanf: 0}
+      s4: {members: [g, h], tanf: 0}
+    households:
+      h1: {members: [a, b], state_code: WA}
+      h2: {members: [c, d], state_code: WA}
+      h3: {members: [e, f], state_code: WA}
+      h4: {members: [g, h], state_code: WA}
+  output:
+    # Compare $18,000, zero, $82,000 and $43,000 with the two-person limits.
+    wa_eceap: [0, 15_638, 0, 15_638, 0, 0, 0, 0]
+
+- name: Preschool begins using each family's prior wages in July 2021.
+  period: 2021
+  input:
+    people:
+      parent: {age: 35, employment_income: {2020: 12_000, 2021: 89_000}}
+      child: {age: 4}
+    spm_units:
+      family: {members: [parent, child], tanf: 0}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_eceap_income_eligible:
+      2021-06: [false, false]
+      2021-07: [true, true]
+      2021-08: [true, true]
+
+- name: Birth to Three begins using each family's prior wages in July 2024.
+  period: 2024
+  input:
+    people:
+      parent: {age: 35, employment_income: {2023: 12_000, 2024: 89_000}}
+      child: {age: 2}
+    spm_units:
+      family: {members: [parent, child], tanf: 0}
+    households:
+      home: {members: [parent, child], state_code: WA}
+  output:
+    wa_birth_to_three_eceap_income_eligible:
+      2024-06: [false, false]
+      2024-07: [true, true]
+      2024-08: [true, true]

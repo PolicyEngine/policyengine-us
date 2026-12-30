@@ -44,6 +44,33 @@ def named_parent_income(
     if not named.any():
         return named, 0, 0, named, named
 
+    # PAO-42(1)(a) includes a resident stepparent. Resolve the spouse
+    # before checking ordinary links, family membership or income records.
+    dependent = person("is_tax_unit_dependent", year)
+    tax = person.tax_unit.reference_entity.members_entity_id
+    rows = np.arange(person.count)
+    single_link = (first >= 0) ^ (second >= 0)
+    if single_link.any():
+        marriage = person.marital_unit
+        household = person.household.reference_entity.members_entity_id
+        parent = np.maximum(first, second)
+        # In a pair, subtracting one's own row leaves the other member.
+        partner = where(marriage.nb_persons() == 2, marriage.sum(rows) - rows, -1)
+        spouse = partner[parent].astype(int)
+        include = (
+            single_link
+            & (spouse >= 0)
+            & (spouse != rows)
+            & (household[spouse] == household)
+            & ~marriage("is_couple_inferred_from_ages", year)[parent]
+            & person.tax_unit("tax_unit_is_joint", year)[parent]
+            & (tax[spouse] == tax[parent])
+            & ~dependent[parent]
+            & ~dependent[spouse]
+        )
+        first = where(include & (first < 0), spouse, first)
+        second = where(include & (second < 0), spouse, second)
+
     ordinary = co_resident_parent_indices(person, year)
     links = (first, second, *ordinary)
 
@@ -61,7 +88,6 @@ def named_parent_income(
             resources += np.rint(add(person, year, [source]).astype(np.float64) * 100)
     for source in ("social_security", "railroad_benefits"):
         resources += np.rint(person(source, year).astype(np.float64) * 100)
-    dependent = person("is_tax_unit_dependent", year)
     claimed = dependent | person("claimed_as_dependent_on_another_return", year)
     costs = person("care_and_support_costs", year)
     support = where(costs > 0, costs, person("estimated_care_and_support_costs", year))
@@ -71,19 +97,8 @@ def named_parent_income(
         & (2 * resources >= np.rint(support.astype(np.float64) * 100))
     )
 
-    rows = np.arange(person.count)
     unit = person.spm_unit.reference_entity.members_entity_id
-    tax = person.tax_unit.reference_entity.members_entity_id
     filers = person.tax_unit.sum(~dependent)
-    # PAO-42(1)(a) includes a resident stepparent. A pairing inferred
-    # solely from ages on a shared return does not identify a spouse.
-    marriage = person.marital_unit
-    joint_filer = (
-        person.tax_unit("tax_unit_is_joint", year)
-        & ~dependent
-        & ~marriage("is_couple_inferred_from_ages", year)
-        & (marriage.nb_persons() == 2)
-    )
     outside = unrelated | (self_supported & ~related_foster)
     outside_filers = person.tax_unit.sum(~dependent & outside)
     received = person("child_support_received", income_year).astype(np.float64)
@@ -108,7 +123,6 @@ def named_parent_income(
                 (parent >= 0) & ~dependent[parent] & (tax[parent] == tax[member])
             )
             named_filers += same_return
-            named &= ~(other & same_return & joint_filer[parent] & joint_filer[member])
         on_return = dependent[member] & ~has_link[member] & (filers[member] > 0)
         all_named = on_return & (named_filers == filers[member])
         all_outside = (
