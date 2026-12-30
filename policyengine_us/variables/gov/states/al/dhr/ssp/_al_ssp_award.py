@@ -12,9 +12,31 @@ def _annual_cents(amount):
     return np.rint(np.asarray(amount, dtype=np.float64) * 100)
 
 
-def _in_kind_cents(person, period):
-    in_kind = person("ssi_in_kind_support_and_maintenance_monthly", period)
-    return _annual_cents(in_kind.astype(np.float64) * MONTHS_IN_YEAR)
+def _in_kind_support(person, period, parameters):
+    in_kind = person("ssi_in_kind_support_and_maintenance_monthly", period).astype(
+        np.float64
+    )
+    for name in ("ssi_in_kind_support_and_maintenance", "ssi_pmv_amount"):
+        if has_input_for_period(person.simulation, name, period.this_year):
+            return in_kind
+
+    # DHR 12115 and 12125(A)(2)(f) budget the sole member at the
+    # individual rate and exclude the other spouse's support.
+    sole_member = (
+        person("al_ssp_non_ssi", period)
+        & ~person("al_ssp_non_ssi_couple", period)
+        & person("ssi_couple_computation_applies", period)
+    )
+    p = parameters(period).gov.ssa.ssi
+    cap = (
+        np.float64(p.amount.individual) * p.income.ism.pmv_fbr_fraction
+        + p.income.exclusions.general
+    )
+    return where(sole_member, min_(in_kind, cap), in_kind)
+
+
+def _in_kind_cents(person, period, parameters):
+    return _annual_cents(_in_kind_support(person, period, parameters) * MONTHS_IN_YEAR)
 
 
 def _income_cents(person, period, parameters):
@@ -50,7 +72,7 @@ def _income_cents(person, period, parameters):
 
 def _gross_income_cents(person, period, parameters):
     earned, unearned = _income_cents(person, period, parameters)
-    return earned + unearned + _in_kind_cents(person, period)
+    return earned + unearned + _in_kind_cents(person, period, parameters)
 
 
 def _nursing_award(person, period, parameters):
@@ -116,7 +138,7 @@ def _non_ssi_award(person, period, parameters, standard):
 
     # A couple's in-kind support counts once, so leave out the smaller entry.
     gross = _gross_income_cents(person, period, parameters)
-    in_kind = _in_kind_cents(person, period)
+    in_kind = _in_kind_cents(person, period, parameters)
     repeated = min_(in_kind, in_kind[spouse])
     gross = gross + where(couple, gross[spouse] - repeated, 0)
     limit = person("al_ssp_gross_income_limit", period)

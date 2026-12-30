@@ -1277,6 +1277,7 @@
 
 - name: Only one March member with $700 and a spouse outside the group
   period: 2026-01
+  absolute_error_margin: 0.01
   input:
     people:
       member:
@@ -1297,13 +1298,13 @@
       home: {members: [member, spouse], state_code: AL}
   output:
     # $557 does not exceed $497 + $60, so nothing is deemed.
-    # $700 + $517 - $20 - $994 = $203 excess, above the $60 standard.
-    # At the individual cap, $700 + $351.33 - $20 - $994 = $37.33, leaving $23.
-    al_ssp_countable_income: [1197, 0]
-    al_ssp: [0, 0]
+    # $700 + $351.33 - $20 - $994 = $37.33 excess. $60 - $37.33 rounds to $23.
+    al_ssp_countable_income: [1031.33, 0]
+    al_ssp: [23, 0]
 
 - name: Only one March member with $760 and a spouse outside the group
   period: 2026-01
+  absolute_error_margin: 0.01
   input:
     people:
       member:
@@ -1324,9 +1325,8 @@
       home: {members: [member, spouse], state_code: AL}
   output:
     # $500 does not exceed $497 + $60, so nothing is deemed.
-    # $760 + $517 - $20 - $994 = $263 excess, above the $60 standard.
-    # At the individual cap, $760 + $351.33 - $20 - $994 = $97.33, leaving $0.
-    al_ssp_countable_income: [1257, 0]
+    # $760 + $351.33 - $20 - $994 = $97.33 excess, above the $60 standard.
+    al_ssp_countable_income: [1091.33, 0]
     al_ssp: [0, 0]
 
 - name: The 1995 award rule leaves prior December eligibility intact
@@ -1422,3 +1422,107 @@
     al_ssp:
       2026-03: [60, 56]
       2026-04: [0, 56]
+
+- name: One March member with $600 beside two members sharing one shelter value
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    people:
+      member:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 7200
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 80
+        social_security_retirement: 6684
+        ssi_receives_outside_shelter_support: true
+      first:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 12048
+        ssi_receives_outside_shelter_support: true
+      second:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      a: {members: [member, spouse]}
+      b: {members: [first, second]}
+    tax_units:
+      a: {members: [member, spouse]}
+      b: {members: [first, second]}
+    households:
+      a: {members: [member, spouse], state_code: AL}
+      b: {members: [first, second], state_code: AL}
+  output:
+    # $600 + $351.33 - $20 < $994. The other couple shares $10 of excess.
+    al_ssp_countable_income: [931.33, 0, 1501, 1501]
+    al_ssp: [60, 0, 55, 55]
+
+- name: One March member with $600 each month receives twelve full payments
+  period: 2026
+  input:
+    people:
+      member:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 7200
+        ssi_receives_outside_shelter_support: true
+      spouse:
+        age: 80
+        social_security_retirement: 6684
+        ssi_receives_outside_shelter_support: true
+    marital_units:
+      couple: {members: [member, spouse]}
+    tax_units:
+      couple: {members: [member, spouse]}
+    households:
+      home: {members: [member, spouse], state_code: AL}
+  output:
+    al_ssp: [720, 0]
+
+- name: One March member a cent below, at and a cent above the last dollar cutoff
+  period: 2026-01
+  input:
+    people:
+      below:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8665.99
+        ssi_receives_outside_shelter_support: true
+      at:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8666
+        ssi_receives_outside_shelter_support: true
+      above:
+        age: 80
+        al_ssp_care_setting: PRIVATE_HOME_IHC
+        al_ssp_grandfathered: true
+        social_security_retirement: 8666.01
+        ssi_receives_outside_shelter_support: true
+      a: {age: 80, social_security_retirement: 6684, ssi_receives_outside_shelter_support: true}
+      b: {age: 80, social_security_retirement: 6684, ssi_receives_outside_shelter_support: true}
+      c: {age: 80, social_security_retirement: 6684, ssi_receives_outside_shelter_support: true}
+    marital_units:
+      low: {members: [below, a]}
+      middle: {members: [at, b]}
+      high: {members: [above, c]}
+    tax_units:
+      low: {members: [below, a]}
+      middle: {members: [at, b]}
+      high: {members: [above, c]}
+    households:
+      low: {members: [below, a], state_code: AL}
+      middle: {members: [at, b], state_code: AL}
+      high: {members: [above, c], state_code: AL}
+  output:
+    # $8,666 / 12 + $994 / 3 - $994 = $59.50, rounded up to $60 excess.
+    al_ssp: [1, 0, 0, 0, 0, 0]
