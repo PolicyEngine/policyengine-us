@@ -1,0 +1,90 @@
+# A couple with $27,600 of pensions is in the Qualifying Individual program until
+# a care home separates it: $2,300 - $20 = $2,280 a month, between 120% ($2,164)
+# and 135% ($2,434.50) of the guideline for two. From the next month each spouse
+# has $1,150 - $20 = $1,130, within the QMB limit of $1,330 for one person.
+- name: PA spouses keep premium help for the months before a move in June or November
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      june_resident:
+        age: 70
+        taxable_private_pension_income: 13_800
+        pa_ssp_care_home:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: DOMICILIARY_CARE
+          2026-07: DOMICILIARY_CARE
+          2026-08: DOMICILIARY_CARE
+          2026-09: DOMICILIARY_CARE
+          2026-10: DOMICILIARY_CARE
+          2026-11: DOMICILIARY_CARE
+          2026-12: DOMICILIARY_CARE
+      june_spouse: {age: 70, taxable_private_pension_income: 13_800}
+      november_resident:
+        age: 70
+        taxable_private_pension_income: 13_800
+        pa_ssp_care_home:
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+          2026-08: NONE
+          2026-09: NONE
+          2026-10: NONE
+          2026-11: DOMICILIARY_CARE
+          2026-12: DOMICILIARY_CARE
+      november_spouse: {age: 70, taxable_private_pension_income: 13_800}
+    marital_units:
+      june: {members: [june_resident, june_spouse]}
+      november: {members: [november_resident, november_spouse]}
+    tax_units:
+      june: {members: [june_resident, june_spouse]}
+      november: {members: [november_resident, november_spouse]}
+    spm_units:
+      june: {members: [june_resident, june_spouse]}
+      november: {members: [november_resident, november_spouse]}
+    households:
+      june: {members: [june_resident, june_spouse], state_code: PA}
+      november: {members: [november_resident, november_spouse], state_code: PA}
+  output:
+    is_qi_eligible:
+      2026-05: [true, true, true, true]
+      2026-07: [false, false, true, true]
+      2026-12: [false, false, false, false]
+    is_qmb_eligible:
+      2026-05: [false, false, false, false]
+      2026-07: [true, true, false, false]
+      2026-12: [true, true, true, true]
+    # 12 x $202.90 = $2,434.80.
+    msp_part_b_premium_coverage: [2_434.80, 2_434.80, 2_434.80, 2_434.80]
+
+- name: PA couple with an entry for January beside a couple with one for February
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_resident: {age: 70, taxable_private_pension_income: 13_800, pa_ssp_care_home: {2026-01: DOMICILIARY_CARE}}
+      first_spouse: {age: 70, taxable_private_pension_income: 13_800}
+      second_resident: {age: 70, taxable_private_pension_income: 13_800, pa_ssp_care_home: {2026-02: DOMICILIARY_CARE}}
+      second_spouse: {age: 70, taxable_private_pension_income: 13_800}
+    marital_units:
+      first: {members: [first_resident, first_spouse]}
+      second: {members: [second_resident, second_spouse]}
+    tax_units:
+      first: {members: [first_resident, first_spouse]}
+      second: {members: [second_resident, second_spouse]}
+    spm_units:
+      first: {members: [first_resident, first_spouse]}
+      second: {members: [second_resident, second_spouse]}
+    households:
+      first: {members: [first_resident, first_spouse], state_code: PA}
+      second: {members: [second_resident, second_spouse], state_code: PA}
+  output:
+    msp_part_b_premium_coverage: [2_434.80, 2_434.80, 2_434.80, 2_434.80]
