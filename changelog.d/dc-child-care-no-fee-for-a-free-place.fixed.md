@@ -1,0 +1,1 @@
+From October 2024 on, a D.C. family no longer owes a child care fee for a child whose place is entered as free ($222 instead of $452.40 a year in 2026 for a family with $42,000 in wages and two pupils, one free and one billed $4,408.80).
