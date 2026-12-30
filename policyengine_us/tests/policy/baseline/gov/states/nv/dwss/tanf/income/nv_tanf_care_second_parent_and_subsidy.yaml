@@ -1,0 +1,374 @@
+# Nevada E&P Manual A-660.2, pp. 25-26, and A-300, pp. 6 and 26.
+# Monthly care = 2400 / 12 = 200. Grant = 386 - (net pay - deduction).
+- name: 1 - Second parent available at home
+  period: 2026-04
+  input: &home
+    people: &family
+      a: &worker {age: {2026: 30}, employment_income_before_lsr: {2026: 4800}}
+      b: &parent {age: {2026: 30}}
+      c: &child {age: {2026: 5}, pre_subsidy_childcare_expenses: {2026: 2400}}
+    tax_units: {joint: {members: [a, b, c]}}
+    spm_units:
+      unit: &unit {members: [a, b, c], nv_child_care_subsidies: {2026: 0}}
+    households: &house {home: {members: [a, b, c], state_code: {2026: NV}}}
+  # No necessary care. 386 - (400 - 90) = 76.
+  output: &available {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 76}
+
+- name: 2 - At minimum grant
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, a: {<<: *worker, employment_income_before_lsr: {2026: 5640}}}
+  # 386 - 470 x 0.8 = 10.
+  output: {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 10}
+
+- name: 3 - Below minimum grant
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, a: {<<: *worker, employment_income_before_lsr: {2026: 5652}}}
+  # 386 - 471 x 0.8 = 9.20, below 10.
+  output: {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 0}
+
+- name: 4 - Unpaid hour of work
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, b: &busy {<<: *parent, weekly_hours_worked_before_lsr: {2026: 1}}}
+  # Work requires care. 386 - 310 + 200 = 276.
+  output: &needed {nv_tanf_dependent_care_deduction: 200.0000, nv_tanf: 276}
+
+- name: 5 - Second wage
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, b: {<<: *parent, employment_income_before_lsr: {2026: 1200}}}
+  # 386 - 310 - (100 - 90) + 200 = 266.
+  output: {nv_tanf_dependent_care_deduction: 200.0000, nv_tanf: 266}
+
+- name: 6a - Full-time college
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, b: {<<: *parent, is_full_time_college_student: {2026: true}}}
+  # Student unavailable. 386 - 310 + 200 = 276.
+  output: *needed
+
+- name: 6b - Part-time college
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, b: {<<: *parent, is_part_time_college_student: {2026: true}}}
+  # Student unavailable. 386 - 310 + 200 = 276.
+  output: *needed
+
+- name: 7 - Reported qualifying care
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, c: {<<: *child, nv_tanf_qualified_dependent_care_expenses: 200}}
+  # Reported need controls. 386 - 310 + 200 = 276.
+  output: *needed
+
+- name: 8 - Explicit zero qualifying care
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, c: {<<: *child, nv_tanf_qualified_dependent_care_expenses: 0}}
+  # No qualifying cost. 386 - 310 = 76.
+  output: *available
+
+- name: 9 - Child aged sixteen
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, c: &teen {<<: *child, age: {2026: 16}}}
+  # Outside age limit. 386 - 310 = 76.
+  output: *available
+
+- name: 10 - Before second parent rule
+  period: 2025-07
+  input: &prior
+    <<: *home
+    people:
+      a: {age: {2025: 30}, employment_income_before_lsr: {2025: 4800}}
+      b: {age: {2025: 30}}
+      c: {age: {2025: 5}, pre_subsidy_childcare_expenses: {2025: 2400}}
+    spm_units: {unit: {members: [a, b, c], nv_child_care_subsidies: {2025: 0}}}
+    households: {home: {members: [a, b, c], state_code: {2025: NV}}}
+  # Full care. 386 - 310 + 200 = 276.
+  output: *needed
+
+- name: 11 - First month of second parent rule
+  period: 2025-08
+  input: *prior
+  # Parent available. 386 - 310 = 76.
+  output: *available
+
+- name: 12 - Unit bill with available parent
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, c: {age: {2026: 5}}}
+    spm_units: {unit: &bill {<<: *unit, childcare_expenses: {2026: 2400}}}
+  # No child needs the bill. 386 - 310 = 76.
+  output: *available
+
+- name: 13 - Other qualifying activity
+  period: 2026-04
+  input:
+    <<: *home
+    spm_units: {unit: {<<: *unit, meets_ccdf_activity_test: {2026: true}}}
+  # Activity requires care. 386 - 310 + 200 = 276.
+  output: *needed
+
+- name: 14 - Both parents identified across returns
+  period: 2026-04
+  input: &split
+    <<: *home
+    people: &linked
+      a: {<<: *worker, person_id: {2026: 1}}
+      b: {<<: *parent, person_id: {2026: 2}}
+      c: {<<: *child, parent_1_id: {2026: 1}, parent_2_id: {2026: 2}}
+    tax_units: {one: {members: [a, c]}, two: {members: [b]}}
+  # Second parent at home. 386 - 310 = 76.
+  output: *available
+
+- name: Disability prevents care
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, b: {<<: *parent, is_disabled: {2026: true}}}
+  # Unavailable parent leaves 2400 / 12 deductible.
+  output: &full {nv_tanf_dependent_care_deduction: 200.0000}
+
+- name: Blindness prevents care
+  period: 2026-04
+  input:
+    <<: *home
+    people: {<<: *family, b: {<<: *parent, is_blind: {2026: true}}}
+  # Unavailable parent leaves 2400 / 12 deductible.
+  output: *full
+
+- name: One identified parent
+  period: 2026-04
+  input:
+    <<: *split
+    people: {<<: *linked, c: {<<: *child, parent_1_id: {2026: 1}}}
+  # No second link. Deduct 2400 / 12.
+  output: *full
+
+- name: Grandmother on separate return
+  period: 2026-04
+  input:
+    <<: *split
+    people: {<<: *family, b: {age: {2026: 60}}}
+  # Grandmother is not a parent. Deduct 2400 / 12.
+  output: *full
+
+- name: Grandparents claim working daughter and grandchild
+  period: 2026-04
+  input:
+    people:
+      a: {<<: *worker, age: {2026: 50}}
+      b: {age: {2026: 50}}
+      c: {<<: *child, age: {2026: 3}}
+      d: {<<: *worker, age: {2026: 22}}
+    tax_units: {joint: {members: [a, b, c, d]}}
+    spm_units: {unit: {<<: *unit, members: [a, b, c, d]}}
+    households: {home: {members: [a, b, c, d], state_code: {2026: NV}}}
+  # Third adult prevents inference. Deduct 2400 / 12.
+  output: *full
+
+- name: Single working parent
+  period: 2026-04
+  input:
+    people: {a: *worker, c: *child}
+    tax_units: {one: {members: [a, c]}}
+    spm_units: {unit: {<<: *unit, members: [a, c]}}
+    households: {home: {members: [a, c], state_code: {2026: NV}}}
+  # Only one parent. Deduct 2400 / 12.
+  output: *full
+
+- name: 15 - Younger child's bill fully covered
+  period: 2026-04
+  input: &subsidy
+    <<: *home
+    people: &siblings
+      a: &earner {age: {2026: 35}, employment_income_before_lsr: {2026: 5400}}
+      b: *teen
+      c: *child
+    spm_units: {unit: &paid {<<: *unit, nv_child_care_subsidies: {2026: 2400}}}
+  # 200 - 200 = 0. Grant = 386 - (450 - 90) = 26.
+  output: &covered {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 26}
+
+- name: 16 - Half the younger child's bill covered
+  period: 2026-04
+  input:
+    <<: *subsidy
+    spm_units: {unit: {<<: *unit, nv_child_care_subsidies: {2026: 1200}}}
+  # 200 - 100 = 100. Grant = 386 - 360 + 100 = 126.
+  output: &partial {nv_tanf_dependent_care_deduction: 100.0000, nv_tanf: 126}
+
+- name: 17 - Excess subsidy reaches sixteen-year-old
+  period: 2026-04
+  input:
+    <<: *subsidy
+    spm_units: &excess {unit: {<<: *unit, nv_child_care_subsidies: {2026: 3600}}}
+  # First 200 covers all deductible care. 386 - 360 = 26.
+  output: *covered
+
+- name: 18 - No reimbursement
+  period: 2026-04
+  input:
+    <<: *subsidy
+    spm_units: {unit: *unit}
+  # Only younger child's 200 counts. 386 - 360 + 200 = 226.
+  output: &one_bill {nv_tanf_dependent_care_deduction: 200.0000, nv_tanf: 226}
+
+- name: 19 - Fourteen-year-old still qualifies for TANF care
+  period: 2026-04
+  input: &younger
+    <<: *subsidy
+    people: {<<: *siblings, b: &fourteen {<<: *child, age: {2026: 14}}}
+  # 400 - 200 = 200. Grant = 386 - 360 + 200 = 226.
+  output: *one_bill
+
+- name: 20 - Excess reduces fourteen-year-old's bill
+  period: 2026-04
+  input:
+    <<: *younger
+    spm_units: *excess
+  # 400 - 300 = 100. Grant = 386 - 360 + 100 = 126.
+  output: *partial
+
+- name: 21 - Disabled sixteen-year-old qualifies
+  period: 2026-04
+  input:
+    <<: *subsidy
+    people: {<<: *siblings, b: {<<: *teen, is_disabled: {2026: true}}}
+  # Both bills count. 400 - 200 = 200.
+  output: *full
+
+- name: 22 - General subsidy covers younger child first
+  period: 2026-04
+  input:
+    <<: *subsidy
+    spm_units: {unit: {members: [a, b, c], child_care_subsidies: {2026: 2400}}}
+  # 200 - 200 = 0. Grant = 386 - 360 = 26.
+  output: *covered
+
+- name: 23 - Child receiving care gets SSI
+  period: 2026-04
+  input: &ssi
+    <<: *home
+    people: &recipients
+      a: &mother {<<: *worker, employment_income_before_lsr: {2026: 3600}}
+      b: &older {age: {2026: 8}}
+      c: &recipient {<<: *child, receives_ssi: true}
+  # Exclude 200. Pending case size correction, 386 - (300 - 90) = 176.
+  output: &excluded {nv_tanf_dependent_care_deduction: 0.0000, nv_tanf: 176}
+
+- name: 24 - Neither child receives SSI
+  period: 2026-04
+  input:
+    <<: *ssi
+    people: {<<: *recipients, c: *child}
+  # Deduct 200. Grant = 386 - 210 + 200 = 376.
+  output: &allowed {nv_tanf_dependent_care_deduction: 200.0000, nv_tanf: 376}
+
+- name: 25 - Sibling without care receives SSI
+  period: 2026-04
+  input:
+    <<: *ssi
+    people: {<<: *recipients, b: {<<: *older, receives_ssi: true}, c: *child}
+  # Younger sibling retains 200. Grant = 386 - 210 + 200 = 376.
+  output: *allowed
+
+- name: 26 - Before SSI exclusion
+  period: 2024-10
+  input: &prior_ssi
+    <<: *home
+    people:
+      a: {age: {2024: 30}, employment_income_before_lsr: {2024: 3600}}
+      b: {age: {2024: 8}}
+      c: {age: {2024: 5}, receives_ssi: true, pre_subsidy_childcare_expenses: {2024: 2400}}
+    spm_units: {unit: {members: [a, b, c], nv_child_care_subsidies: {2024: 0}}}
+    households: {home: {members: [a, b, c], state_code: {2024: NV}}}
+  # Deduct 200. Grant = 386 - 210 + 200 = 376.
+  output: *allowed
+
+- name: 27 - Unit bill may belong to sibling without SSI
+  period: 2026-04
+  input:
+    <<: *ssi
+    people: {<<: *recipients, c: {age: {2026: 5}, receives_ssi: true}}
+    spm_units: {unit: *bill}
+  # Older sibling can use 200. Grant = 386 - 210 + 200 = 376.
+  output: *allowed
+
+- name: First month of SSI exclusion
+  period: 2024-11
+  input: *prior_ssi
+  # No eligible bill. Grant = 386 - 210 = 176 pending case size correction.
+  output: *excluded
+
+- name: Reported qualifying amount cannot restore SSI child's eligibility
+  period: 2026-04
+  input:
+    <<: *ssi
+    people: {<<: *recipients, c: {<<: *recipient, nv_tanf_qualified_dependent_care_expenses: 200}}
+  # The reported 200 belongs to an excluded child. 386 - 210 = 176.
+  output: *excluded
+
+- name: Homes 1, 4, 15, 19 and 23 together
+  period: 2026-04
+  input: &together
+    people:
+      a1: *worker
+      b1: *parent
+      c1: *child
+      a4: *worker
+      b4: *busy
+      c4: *child
+      a15: *earner
+      b15: *teen
+      c15: *child
+      a19: *earner
+      b19: *fourteen
+      c19: *child
+      a23: *mother
+      b23: *older
+      c23: *recipient
+    tax_units:
+      t1: {members: &m1 [a1, b1, c1]}
+      t4: {members: &m4 [a4, b4, c4]}
+      t15: {members: &m15 [a15, b15, c15]}
+      t19: {members: &m19 [a19, b19, c19]}
+      t23: {members: &m23 [a23, b23, c23]}
+    households:
+      h1: {members: *m1, state_code: {2026: NV}}
+      h4: {members: *m4, state_code: {2026: NV}}
+      h15: {members: *m15, state_code: {2026: NV}}
+      h19: {members: *m19, state_code: {2026: NV}}
+      h23: {members: *m23, state_code: {2026: NV}}
+    spm_units:
+      u1: &u1 {<<: *unit, members: *m1}
+      u4: &u4 {<<: *unit, members: *m4}
+      u15: &u15 {<<: *paid, members: *m15}
+      u19: &u19 {<<: *paid, members: *m19}
+      u23: &u23 {<<: *unit, members: *m23}
+  # 386 - [310, 310, 360, 360, 210] + qualifying bills below.
+  output:
+    nv_tanf_dependent_care_deduction: [0.0000, 200.0000, 0.0000, 200.0000, 0.0000]
+    nv_tanf: [76, 276, 26, 226, 176]
+
+- name: Reverse SPM unit order for homes 23, 19, 15, 4 and 1
+  period: 2026-04
+  input:
+    <<: *together
+    spm_units: {u23: *u23, u19: *u19, u15: *u15, u4: *u4, u1: *u1}
+  # 386 - [210, 360, 360, 310, 310] + qualifying bills below.
+  output:
+    nv_tanf_dependent_care_deduction: [0.0000, 200.0000, 0.0000, 200.0000, 0.0000]
+    nv_tanf: [176, 226, 26, 276, 76]
