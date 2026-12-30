@@ -1,0 +1,484 @@
+# In 2026 the three-person maximum is 9 x $1,175 + 3 x $1,196 = $14,163.
+# For two it is 9 x $930 + 3 x $947 = $11,211.
+- name: Farm profit above the earnings disregard
+  period: 2026
+  input: &three
+    people: &family
+      parent: {age: 35, farm_operations_income: 12_000}
+      older: {age: 8}
+      younger: {age: 5}
+    tax_units: &unit
+      unit: {members: &members [parent, older, younger]}
+    spm_units: *unit
+    households:
+      home: {members: *members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # (12,000 - 7,200) / 24 = 200 monthly. 9 x 975 + 3 x 996.
+  output: {ca_tanf: 11_763}
+
+- name: Schedule C above the disregard
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, self_employment_income: 12_000}}
+  # (12,000 - 7,200) / 2 = 2,400 off 14,163.
+  output: {ca_tanf: 11_763}
+
+- name: Farm profit at the disregard
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 7_200}}
+  # 7,200 - 12 x 600 = 0 counted.
+  output: {ca_tanf: 14_163}
+
+- name: Farm profit one dollar below the monthly applicant limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 28_092}}
+  # 2,341 - 450 = 1,891 < 1,892. Floor (2,341 - 600) / 2 to 870.
+  # 9 x 305 + 3 x 326.
+  output: {ca_tanf: 3_723}
+
+- name: Schedule C one dollar below the monthly applicant limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, self_employment_income: 28_092}}
+  # 2,341 - 450 = 1,891. 14,163 - 12 x 870.
+  output: {ca_tanf: 3_723}
+
+- name: Farm profit one dollar above the monthly applicant limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 28_116}}
+  # 2,343 - 450 = 1,893 > 1,892.
+  output: {ca_tanf: 0}
+
+- name: Schedule C one dollar above the monthly applicant limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, self_employment_income: 28_116}}
+  # 2,343 - 450 = 1,893 > 1,892.
+  output: {ca_tanf: 0}
+
+- name: Farm profit well above the limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 48_000}}
+  # 4,000 - 450 = 3,550 > 1,892.
+  output: {ca_tanf: 0}
+
+- name: Schedule C well above the limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, self_employment_income: 48_000}}
+  # 4,000 - 450 = 3,550 > 1,892.
+  output: {ca_tanf: 0}
+
+- name: Working partner
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, partnership_income: 12_000}}
+  # 14,163 - (12,000 - 7,200) / 2.
+  output: {ca_tanf: 11_763}
+
+- name: Farm and partnership share one disregard
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *family
+      parent: {age: 35, partnership_income: 6_000, farm_operations_income: 6_000}
+  # 14,163 - (6,000 + 6,000 - 7,200) / 2.
+  output: {ca_tanf: 11_763}
+
+- name: Only the active partnership share counts
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *family
+      parent: {age: 35, partnership_income: 18_000, passive_partnership_s_corp_income: 6_000}
+  # 14,163 - (18,000 - 6,000 - 7,200) / 2.
+  output: {ca_tanf: 11_763}
+
+- name: Schedule K-1 box 14 alone
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *family
+      parent: {age: 35, partnership_self_employment_net_earnings: 12_000}
+  # 14,163 - (12,000 - 7,200) / 2.
+  output: {ca_tanf: 11_763}
+
+- name: Net farmland rent counts in full
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, farm_rent_income: 6_000}}
+  # 6,000 / 12 = 500. 9 x 675 + 3 x 696.
+  output: {ca_tanf: 8_163}
+
+- name: Farm rent leaves exactly the minimum through September
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, farm_rent_income: 13_980}}
+  # 13,980 / 12 = 1,165. 9 x 10 + 3 x 31.
+  output: {ca_tanf: 183}
+
+- name: Farm rent reaches the recipient limit
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, farm_rent_income: 14_100}}
+  # 14,100 equals 12 x 1,175 and fails the strict test.
+  output: {ca_tanf: 0}
+
+- name: Farm earnings and rent receive different treatment
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *family
+      parent: {age: 35, farm_operations_income: 12_000, farm_rent_income: 6_000}
+  # 200 + 500 = 700 monthly. 9 x 475 + 3 x 496.
+  output: {ca_tanf: 5_763}
+
+- name: Explicit zeros from the website
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *family
+      parent:
+        age: 35
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        farm_rent_income: 0
+  # 14,163 - 0.
+  output: {ca_tanf: 14_163}
+
+- name: Farm losses cannot offset wages
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *family
+      parent: {age: 35, employment_income: 12_000, farm_operations_income: -10_000}
+  # 14,163 - (12,000 - 7,200) / 2.
+  output: {ca_tanf: 11_763}
+
+- name: Partnership losses cannot offset wages
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *family
+      parent: {age: 35, employment_income: 12_000, partnership_income: -10_000}
+  # 14,163 - (12,000 - 7,200) / 2.
+  output: {ca_tanf: 11_763}
+
+- name: Farm rental losses cannot offset wages
+  period: 2026
+  input:
+    <<: *three
+    people:
+      <<: *family
+      parent: {age: 35, employment_income: 12_000, farm_rent_income: -6_000}
+  # 14,163 - (12,000 - 7,200) / 2.
+  output: {ca_tanf: 11_763}
+
+- name: General rental income could be room rent
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, rental_income: 6_000}}
+  # 500 a month is below the 600 earnings disregard for room rent.
+  output: {ca_tanf: 14_163}
+
+- name: S corporation profit alone
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, s_corp_income: 24_000}}
+  # No payment identified. 14,163 - 0.
+  output: {ca_tanf: 14_163}
+
+- name: Undivided partnership and S corporation total
+  period: 2026
+  input:
+    <<: *three
+    people: {<<: *family, parent: {age: 35, partnership_s_corp_income: 24_000}}
+  # No working share identified. 14,163 - 0.
+  output: {ca_tanf: 14_163}
+
+- name: Grandfather files separately from mother and child
+  period: 2026
+  input: &generations
+    people:
+      grandfather: {age: 55, farm_operations_income: 24_000, farm_rent_income: 6_000}
+      mother: {age: 25}
+      child: {age: 3}
+    tax_units:
+      first: {members: [grandfather]}
+      second: {members: [mother, child]}
+    spm_units: &shared
+      unit: {members: &all [grandfather, mother, child]}
+    households:
+      home: {members: *all, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # Preserve the other-adult calculation of 12 x 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: Grandfather claims mother and child
+  period: 2026
+  input: {<<: *generations, tax_units: *shared}
+  # A possible parent besides the head preserves 12 x 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: Grandmother raising her grandchild
+  period: 2026
+  input: &two
+    people:
+      parent: {age: 60, is_grandparent_raising_grandchild: true, farm_operations_income: 24_000}
+      child: {age: 8}
+    tax_units: &pair
+      unit: {members: &both [parent, child]}
+    spm_units: *pair
+    households:
+      home: {members: *both, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # Preserve the other-adult calculation of 12 x 930.
+  output: {ca_tanf: 11_160}
+
+- name: Parent on SSI
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, ssi: 7_200, farm_operations_income: 24_000}
+      child: {age: 8}
+  # Child alone at the exempt rate. 9 x 809 + 3 x 824.
+  output: {ca_tanf: 9_753}
+
+- name: Parent and child with T status or pending applications
+  period: 2026
+  input:
+    <<: *two
+    people: &trafficking
+      parent: &adult {age: 35, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION}
+      child: &minor {age: 8, immigration_status: T_STATUS_OR_PRIMA_FACIE_APPLICATION}
+  # 2/2 x 11,211.
+  output: {ca_tanf: 11_211}
+
+- name: Citizen parent and child with T status
+  period: 2026
+  input:
+    <<: *two
+    people: {parent: {age: 35, immigration_status: CITIZEN}, child: *minor}
+  # 2/2 x 11,211 instead of half.
+  output: {ca_tanf: 11_211}
+
+- name: Conditional entrants
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: CONDITIONAL_ENTRANT}
+      child: {age: 8, immigration_status: CONDITIONAL_ENTRANT}
+  # 2/2 x 11,211.
+  output: {ca_tanf: 11_211}
+
+- name: T status and farm profit
+  period: 2026
+  input:
+    <<: *two
+    people: {parent: {<<: *adult, farm_operations_income: 12_000}, child: *minor}
+  # (12,000 - 7,200) / 24 = 200. 9 x 730 + 3 x 747.
+  output: {ca_tanf: 8_811}
+
+- name: Undocumented family
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: &undoc_adult {age: 35, immigration_status: UNDOCUMENTED}
+      child: &undoc_minor {age: 8, immigration_status: UNDOCUMENTED}
+  # 0/2 x 11,211.
+  output: {ca_tanf: 0}
+
+- name: Temporary protected status
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: TPS}
+      child: {age: 8, immigration_status: TPS}
+  # 0/2 x 11,211.
+  output: {ca_tanf: 0}
+
+- name: Deferred action for childhood arrivals
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: DACA}
+      child: {age: 8, immigration_status: DACA}
+  # 0/2 x 11,211.
+  output: {ca_tanf: 0}
+
+- name: Nonimmigrants
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: NONIMMIGRANT}
+      child: {age: 8, immigration_status: NONIMMIGRANT}
+  # 0/2 x 11,211.
+  output: {ca_tanf: 0}
+
+- name: Asylum applicants
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: ASYLUM_APPLICANT}
+      child: {age: 8, immigration_status: ASYLUM_APPLICANT}
+  # 0/2 x 11,211.
+  output: {ca_tanf: 0}
+
+- name: Deportation withheld remains unchanged
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: DEPORTATION_WITHHELD}
+      child: {age: 8, immigration_status: DEPORTATION_WITHHELD}
+  # Existing list gives 0/2 x 11,211.
+  output: {ca_tanf: 0}
+
+- name: Cuban or Haitian entrants remain unchanged
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: CUBAN_HAITIAN_ENTRANT}
+      child: {age: 8, immigration_status: CUBAN_HAITIAN_ENTRANT}
+  # Existing list gives 0/2 x 11,211.
+  output: {ca_tanf: 0}
+
+- name: Qualified battered noncitizens remain unchanged
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: QUALIFIED_BATTERED_NONCITIZEN}
+      child: {age: 8, immigration_status: QUALIFIED_BATTERED_NONCITIZEN}
+  # Existing list gives 0/2 x 11,211.
+  output: {ca_tanf: 0}
+
+- name: Permanent residents
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: LEGAL_PERMANENT_RESIDENT}
+      child: {age: 8, immigration_status: LEGAL_PERMANENT_RESIDENT}
+  # 2/2 x 11,211.
+  output: {ca_tanf: 11_211}
+
+- name: Refugees
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: REFUGEE}
+      child: {age: 8, immigration_status: REFUGEE}
+  # 2/2 x 11,211.
+  output: {ca_tanf: 11_211}
+
+- name: Asylees
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: ASYLEE}
+      child: {age: 8, immigration_status: ASYLEE}
+  # 2/2 x 11,211.
+  output: {ca_tanf: 11_211}
+
+- name: Parole for one year
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 35, immigration_status: PAROLED_ONE_YEAR}
+      child: {age: 8, immigration_status: PAROLED_ONE_YEAR}
+  # 2/2 x 11,211.
+  output: {ca_tanf: 11_211}
+
+- name: Only the first family farms
+  period: 2026
+  input: &neighbors
+    people: &six
+      <<: *family
+      parent: &farmer {age: 35, farm_operations_income: 48_000}
+      neighbor: &other {age: 35}
+      first: {age: 8}
+      second: {age: 5}
+    tax_units: &separate
+      a: {members: *members}
+      b: {members: &others [neighbor, first, second]}
+    spm_units: *separate
+    households:
+      a: {members: *members, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: *others, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # 3,550 exceeds 1,892 for the first family alone. The second keeps 14,163.
+  output: {ca_tanf: [0, 14_163]}
+
+- name: Only the second family farms
+  period: 2026
+  input:
+    <<: *neighbors
+    people: {<<: *six, parent: *other, neighbor: *farmer}
+  # The first keeps 14,163. Only the second exceeds 1,892.
+  output: {ca_tanf: [14_163, 0]}
+
+- name: Only the first family has T status
+  period: 2026
+  input: &pairs
+    people: {<<: *trafficking, neighbor: *undoc_adult, second: *undoc_minor}
+    tax_units: &units
+      a: {members: *both}
+      b: {members: &next [neighbor, second]}
+    spm_units: *units
+    households:
+      a: {members: *both, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      b: {members: *next, state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  # 2/2 and 0/2 of 11,211.
+  output: {ca_tanf: [11_211, 0]}
+
+- name: Only the second family has T status
+  period: 2026
+  input:
+    <<: *pairs
+    people: {parent: *undoc_adult, child: *undoc_minor, neighbor: *adult, second: *minor}
+  # 0/2 and 2/2 of 11,211.
+  output: {ca_tanf: [0, 11_211]}
+
+- name: Texas farm profit outside California
+  period: 2026
+  input:
+    <<: *three
+    households:
+      home: {members: *members, state_code: TX}
+  # No CalWORKs grant outside California.
+  output: {ca_tanf: 0}
