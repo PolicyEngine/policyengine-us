@@ -29,11 +29,12 @@ class medicaid_coverage_months_if_enrolled(Variable):
         buy_in = category == category.possible_values.WORKING_DISABLED_BUY_IN
         months = np.full(category.shape, MONTHS_IN_YEAR, dtype=int)
         if buy_in.any():
-            purchased = sum(
-                person("is_working_disabled_buy_in_for_medicaid_monthly", month)
-                & person("takes_up_medicaid_buy_in", month)
-                for month in period.get_subperiods(MONTH)
-            )
+            purchased = np.zeros_like(months)
+            for month in period.get_subperiods(MONTH):
+                purchased = purchased + (
+                    person("is_working_disabled_buy_in_for_medicaid_monthly", month)
+                    & person("takes_up_medicaid_buy_in", month)
+                )
             # With no purchase, the separate part-year family route applies.
             covered = where(
                 purchased > 0, purchased + transitional_months(person, period), 0
