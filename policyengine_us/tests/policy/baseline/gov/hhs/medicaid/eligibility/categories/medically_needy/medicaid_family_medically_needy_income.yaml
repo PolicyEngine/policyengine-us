@@ -512,3 +512,35 @@
         medicaid_household_size: 2
         medicaid_family_medically_needy_budget_size: {2026-02: 3, 2026-03: 2}
         medicaid_family_medically_needy_income_limit: {2026-02: 466.67, 2026-03: 441.67}
+
+- name: Pennsylvania dependent spouses claimed on different returns already include each other in their household sizes.
+  period: 2026
+  input:
+    people:
+      parent_a: {age: 46, employment_income: 28_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+      a: {age: 18, employment_income: 15_727, tax_unit_role_input: DEPENDENT}
+      b:
+        age: 18
+        employment_income: 11_113
+        taxable_interest_income: 451
+        tax_unit_role_input: DEPENDENT
+        pa_ssp_care_home: {2026-02: PERSONAL_CARE, 2026-03: PERSONAL_CARE}
+      parent_b: {age: 48, employment_income: 36_000, own_children_in_household: 1, tax_unit_role_input: HEAD}
+    tax_units:
+      return_a: {members: [parent_a, a]}
+      return_b: {members: [parent_b, b]}
+    marital_units:
+      parent_a_alone: {members: [parent_a]}
+      couple: {members: [a, b]}
+      parent_b_alone: {members: [parent_b]}
+    families:
+      family: {members: [parent_a, a, b, parent_b]}
+    spm_units:
+      spm_unit: {members: [parent_a, a, b, parent_b]}
+    households:
+      household: {members: [parent_a, a, b, parent_b], state_code: PA}
+  output:
+    medicaid_household_size: [2, 3, 3, 2]
+    medicaid_family_medically_needy_budget_size:
+      2026-02: [2, 3, 3, 2]
+      2026-03: [2, 2, 2, 2]
