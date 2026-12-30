@@ -11,15 +11,10 @@ class emergency_medicaid_enrolled(Variable):
         "https://uscode.house.gov/us/usc/t42/s1396b/#v-2",
         "https://www.medicaid.gov/federal-policy-guidance/downloads/sho26001.pdf#page=19",
     )
-    documentation = "Requires the annual emergency eligibility screen and monthly take-up. Emergency services do not confer full Medicaid enrollment or minimum essential coverage."
+    documentation = "Requires use of emergency services without overlapping regular coverage. Recheck federal status when ordinary eligibility changes during the year. Emergency services do not confer full Medicaid enrollment or minimum essential coverage."
 
     def formula(person, period, parameters):
         used = person("takes_up_emergency_medicaid", period)
         if not used.any():
             return False
-        year = period.this_year
-        return (
-            used
-            & person("is_emergency_medicaid_eligible", year)
-            & ~person("medicaid_enrolled", year)
-        )
+        return used & person("is_emergency_medicaid_eligible_monthly", period)

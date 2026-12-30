@@ -1,0 +1,25 @@
+- name: An asylee may claim care after losing ordinary coverage in October but cannot bill the same service twice.
+  period: 2026
+  input:
+    state_code: [CO, CO, CO, CO]
+    age: [33, 33, 33, 33]
+    medicaid_category: [ADULT, ADULT, ADULT, ADULT]
+    immigration_status: [ASYLEE, ASYLEE, ASYLEE, CITIZEN]
+    has_emergency_medical_condition: [true, true, false, true]
+    medicaid_enrolled: [true, true, true, true]
+    medicaid_regular_coverage_in_service_month:
+      2026-09: [false, true, true, true]
+      2026-10: [false, true, false, false]
+    emergency_medicaid_allowed_amount:
+      2026-09: [800, 800, 800, 800]
+      2026-10: [800, 800, 800, 800]
+  output:
+    is_emergency_medicaid_eligible_monthly:
+      2026-09: [false, false, false, false]
+      2026-10: [true, false, false, false]
+    emergency_medicaid_enrolled:
+      2026-09: [false, false, false, false]
+      2026-10: [true, false, false, false]
+    emergency_medicaid_cost:
+      2026-10: [800, 0, 0, 0]
+      2026-11: [0, 0, 0, 0]
