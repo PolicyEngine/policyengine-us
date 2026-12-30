@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.local.ca.la.general_relief.eligibility.la_general_relief_spouse_case import (
+    CASES_START,
+)
+from policyengine_us.variables.gov.local.ca.la.general_relief.la_general_relief_base_amount import (
+    separate_cases,
+)
 
 
 class la_general_relief_eligible(Variable):
@@ -25,7 +31,7 @@ class la_general_relief_eligible(Variable):
         immigration_status_eligible = spm_unit(
             "la_general_relief_immigration_status_eligible", period
         )
-        return (
+        eligible = (
             age_eligible
             & cash_eligible
             & home_value_eligible
@@ -33,4 +39,15 @@ class la_general_relief_eligible(Variable):
             & net_income_eligible
             & personal_property_eligible
             & immigration_status_eligible
+        )
+        if period.start.date < CASES_START:
+            return eligible
+        p = parameters(period).gov.local.ca.la.general_relief
+        couple_claims, couple_other, separate, known = separate_cases(
+            spm_unit, period, parameters
+        )
+        return eligible & (
+            ~known
+            | (couple_claims & (couple_other < p.amount.married))
+            | (separate > 0)
         )

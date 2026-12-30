@@ -5,6 +5,18 @@ from policyengine_us.model_api import *
 
 # ABP 392, July 2021 schedule.
 SCHEDULE_START = date(2021, 7, 1)
+# First full year of the schedule.
+CASES_START = date(2022, 1, 1)
+
+
+def receives_other_cash_aid(person, month):
+    # GR 44-203 and 44-101 exclude aid recipients and their income.
+    aided = person("ssi", month) > 0
+    if month.start.date < CASES_START:
+        return aided
+    # A positive individual calculation alone does not imply payment.
+    paid = person.spm_unit("ca_capi", month.this_year) > 0
+    return aided | (paid & (person("ca_capi_person", month) > 0))
 
 
 def possible_partners(person, candidate, period):
@@ -44,7 +56,7 @@ def spouse_members(spm_unit, period):
     adult = head | spouse
     eligible = person(
         "la_general_relief_immigration_status_eligible_person", period
-    ) & (person("ssi", period) <= 0)
+    ) & ~receives_other_cash_aid(person, period)
 
     def together(group, members):
         return group.max(where(members, home, -np.inf)) == group.min(
