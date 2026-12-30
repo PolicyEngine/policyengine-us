@@ -1,1 +1,0 @@
-Illinois Family Planning now uses taxable Social Security reported by the applicant or, if absent, on a sole filer's return. A joint total cannot establish each spouse's taxable share. In a 2026 caregiver example, annual counted income rises from $41,000 to $47,500, ending income eligibility. These amounts measure income, not cash payments.
