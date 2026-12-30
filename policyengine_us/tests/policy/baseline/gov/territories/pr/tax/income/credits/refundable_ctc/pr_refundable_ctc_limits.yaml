@@ -537,9 +537,10 @@
   output:
     # Federal pay only: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
     # The same with $40,000.40, entered in whole dollars: $2,200 less 10% x $8,500.40 = $850.04.
-    # $5,000 of federal pay and $40,000 of local pay owe no federal tax. Payroll tax of
-    # 7.65% x $45,000 = $3,442.50 stops at 2 x $1,700.
-    # Local pay owes no federal tax either: $3,442.50 stops at 2 x $1,700.
+    # $5,000 of federal pay beside $40,000 of local pay owes 10% x ($5,000 - $23,625 x
+    # 5/45) = $237.50. The other $4,162.50 of the 2 x $2,200 stays above the cap, so payroll
+    # tax of 7.65% x $45,000 = $3,442.50 stops at 2 x $1,700.
+    # Local pay owes no federal tax: $3,442.50 stops at 2 x $1,700.
     pr_refundable_ctc: [1_350, 1_349.96, 3_400, 3_400]
 
 - name: Federal tax counts after a family with local pay too
@@ -577,8 +578,9 @@
     households:
       home: {members: [parent, child_1, child_2], state_code: PR}
   output:
-    # $5,000 of federal pay and $60,000 of local pay owe no federal tax. Payroll tax of
-    # 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
+    # $5,000 of federal pay beside $60,000 of local pay owes 10% x ($5,000 - $23,625 x
+    # 5/65) = $318.2692. The other $4,081.7308 of the 2 x $2,200 stays above the cap, so
+    # payroll tax of 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
     pr_refundable_ctc: 3_400
 
 - name: Entered taxable earnings before a family that enters EITC earnings
@@ -613,8 +615,10 @@
       carer: {members: [carer, carer_spouse, carer_child], state_code: PR}
       other: {members: [other_parent, other_child], state_code: PR}
   output:
-    # $5,000 of federal pay beside local pay owes no federal tax. Payroll tax of
-    # 7.65% x $65,000 = $4,972.50 or 7.65% x $45,000 = $3,442.50 stops at 2 x $1,700.
+    # $5,000 of federal pay beside local pay owes $318.2692 of $65,000 and $237.50 of
+    # $45,000: 10% x ($5,000 - $23,625 x 5/65 or 5/45). At least $4,081.7308 of the
+    # 2 x $2,200 stays above the cap, so payroll tax of 7.65% x $65,000 = $4,972.50 or
+    # 7.65% x $45,000 = $3,442.50 stops at 2 x $1,700.
     # Federal pay only: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
     # The same with $10,000 of Medicaid waiver pay, which is excluded from gross income
     # and, without an election, from line 18a.
@@ -644,6 +648,93 @@
       federal: {members: [federal_head, federal_spouse, federal_child], state_code: PR}
   output:
     # Other family: payroll tax of 7.65% x $12,000 = $918.
-    # Local pay owes no federal tax: 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
+    # $5,000 of federal pay beside $60,000 of local pay owes $318.2692, and the other
+    # $4,081.7308 stays above the cap: 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
     # Federal pay only: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
     pr_refundable_ctc: [918, 3_400, 1_350]
+
+- name: Entered taxable earnings before a family that enters IRS wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mixed_parent: {age: 40, employment_income: 65_000, irs_gross_income: 65_000}
+      mixed_child_1: {age: 9}
+      mixed_child_2: {age: 8}
+      at_head: {age: 40, employment_income: 40_000, irs_gross_income: 40_000}
+      at_spouse: {age: 40}
+      at_child: {age: 8}
+      below_head: {age: 40, employment_income: 40_000, irs_gross_income: 40_000}
+      below_spouse: {age: 40}
+      below_child: {age: 8}
+      saver_head: {age: 40, employment_income: 45_000, irs_employment_income: 40_000, irs_gross_income: 40_000}
+      saver_spouse: {age: 40}
+      saver_child: {age: 8}
+    tax_units:
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], actc_earned_income: 5_000}
+      at: {members: [at_head, at_spouse, at_child], actc_earned_income: 40_000}
+      below: {members: [below_head, below_spouse, below_child], actc_earned_income: 39_999}
+      saver: {members: [saver_head, saver_spouse, saver_child], actc_earned_income: 40_000}
+    households:
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], state_code: PR}
+      at: {members: [at_head, at_spouse, at_child], state_code: PR}
+      below: {members: [below_head, below_spouse, below_child], state_code: PR}
+      saver: {members: [saver_head, saver_spouse, saver_child], state_code: PR}
+  output:
+    # $5,000 of federal pay beside $60,000 of local pay owes 10% x ($5,000 - $23,625 x
+    # 5/65) = $318.2692. The other $4,081.7308 of the 2 x $2,200 stays above the cap, so
+    # payroll tax of 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
+    # Line 18a covers all pay: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
+    # Line 18a is $1 below all pay, so the model leaves out federal tax: 7.65% x $40,000 =
+    # $3,060 stops at $1,700. By law $2,200 - 10% x ($39,999 - $31,499.2125) = $1,350.0212.
+    # The last family put $5,000 of its $45,000 into a pension plan. Its entered wages of
+    # $40,000 are all its taxable pay: $2,200 - $850.
+    pr_refundable_ctc: [3_400, 1_350, 1_700, 1_350]
+
+- name: Entered taxable earnings after a family that enters IRS wages
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      saver_head: {age: 40, employment_income: 45_000, irs_employment_income: 40_000, irs_gross_income: 40_000}
+      saver_spouse: {age: 40}
+      saver_child: {age: 8}
+      mixed_parent: {age: 40, employment_income: 65_000, irs_gross_income: 65_000}
+      mixed_child_1: {age: 9}
+      mixed_child_2: {age: 8}
+      at_head: {age: 40, employment_income: 40_000, irs_gross_income: 40_000}
+      at_spouse: {age: 40}
+      at_child: {age: 8}
+    tax_units:
+      saver: {members: [saver_head, saver_spouse, saver_child], actc_earned_income: 40_000}
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], actc_earned_income: 5_000}
+      at: {members: [at_head, at_spouse, at_child], actc_earned_income: 40_000}
+    households:
+      saver: {members: [saver_head, saver_spouse, saver_child], state_code: PR}
+      mixed: {members: [mixed_parent, mixed_child_1, mixed_child_2], state_code: PR}
+      at: {members: [at_head, at_spouse, at_child], state_code: PR}
+  output:
+    # $40,000 of taxable wages: $2,200 less federal tax of 10% x ($40,000 - $31,500) = $850.
+    # $5,000 of federal pay beside $60,000 of local pay owes $318.2692, and the other
+    # $4,081.7308 stays above the cap: 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
+    # Line 18a covers all pay: $2,200 - $850.
+    pr_refundable_ctc: [1_350, 3_400, 1_350]
+
+- name: Local pay of a spouse who leaves IRS wages blank counts as pay
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head: {age: 40, employment_income: 5_000, irs_employment_income: 5_000, irs_gross_income: 5_000}
+      spouse: {age: 40, employment_income: 60_000, irs_gross_income: 60_000}
+      child_1: {age: 9}
+      child_2: {age: 8}
+    tax_units:
+      unit: {members: [head, spouse, child_1, child_2], actc_earned_income: 5_000}
+    households:
+      home: {members: [head, spouse, child_1, child_2], state_code: PR}
+  output:
+    # The head's $5,000 of federal pay owes 10% x ($5,000 - $31,500 x 5/65) = $257.6923.
+    # The other $4,142.3077 of the 2 x $2,200 stays above the cap, so payroll tax of
+    # 7.65% x $65,000 = $4,972.50 stops at 2 x $1,700.
+    pr_refundable_ctc: 3_400

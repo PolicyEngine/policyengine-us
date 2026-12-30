@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.irs.credits.earned_income.eitc_earned_income import (
     earned_income_before_medicaid_waiver_exclusion,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class pr_refundable_ctc(Variable):
@@ -61,6 +64,16 @@ class pr_refundable_ctc(Variable):
             # eitc_earned_income is zero beside another family that enters it.
             line_18a = tax_unit("actc_earned_income", period)
             pay = earned_income_before_medicaid_waiver_exclusion(tax_unit, period)
+            # IRS wages are zero too for people who left them blank beside an
+            # entry. Work theirs out from their own pay.
+            person = tax_unit.members
+            wages = person("employment_income", period)
+            wages = wages - person("pre_tax_contributions", period)
+            missing = max_(0, wages - person("irs_employment_income", period))
+            blank = ~reported(person, "irs_employment_income", period)
+            pay = pay + tax_unit.sum(
+                missing * blank * on_federal_return(person, period)
+            )
             pay = pay - tax_unit_non_dep_sum(
                 "actc_excluded_medicaid_waiver_payments", tax_unit, period
             )

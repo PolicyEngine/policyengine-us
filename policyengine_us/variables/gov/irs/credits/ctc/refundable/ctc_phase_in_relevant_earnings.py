@@ -3,6 +3,9 @@ from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
     own_gross_income,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 
 
 class ctc_phase_in_relevant_earnings(Variable):
@@ -52,7 +55,9 @@ class ctc_phase_in_relevant_earnings(Variable):
                 gross = tax_unit.sum(gross * on_federal_return(person, period))
                 # Section 32(c)(2)(A) counts only earnings in gross income.
                 gross = max_(earnings, gross)
-                taxable = where(exempt > 0, max_(0, gross - exempt), 0)
+                # Earned income that a family entered holds no exempt pay.
+                net = reported(tax_unit, "eitc_earned_income", period)
+                taxable = where(exempt > 0, max_(0, gross - exempt * ~net), 0)
             earnings = where(in_pr, min_(earnings, taxable), earnings)
         earnings_over_threshold = max_(0, earnings - ctc.refundable.phase_in.threshold)
         return earnings_over_threshold * ctc.refundable.phase_in.rate
