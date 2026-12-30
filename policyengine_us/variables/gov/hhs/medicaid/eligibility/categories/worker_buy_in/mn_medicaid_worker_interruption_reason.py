@@ -17,8 +17,9 @@ class mn_medicaid_worker_interruption_reason(Variable):
     defined_for = StateCode.MN
     label = "Minnesota MA-EPD reason for approved coverage without work"
     documentation = (
-        "Report the reason with each approved work interruption month. "
-        "The default approval certifies prior participation and verified "
+        "Enter an exception in each month it applies. A month without a "
+        "reported reason uses ordinary leave, which requires separate monthly "
+        "approval. That approval certifies prior participation and verified "
         "medical leave or job loss beyond the worker's control, without "
         "earnings. Report benefits only in months actually received if "
         "payments began during MA-EPD eligibility. A reason alone cannot "
@@ -28,3 +29,10 @@ class mn_medicaid_worker_interruption_reason(Variable):
         "https://www.revisor.mn.gov/statutes/2026/cite/256B.057#stat.256B.057.9",
         "https://hcopub.dhs.state.mn.us/epm/2_3_5_1_3.htm",
     )
+
+    def formula(person, period, parameters):
+        # Benefits and disqualifying evidence apply only in the reported
+        # month. A separate monthly approval is required even for ordinary leave.
+        return person.filled_array(
+            MinnesotaWorkerInterruption.APPROVED_LEAVE.index, dtype=np.int8
+        )
