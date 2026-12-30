@@ -3,8 +3,8 @@
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
-from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
-    medicaid_established_spouse_indices,
+from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
+    household_spouse_indices,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
@@ -56,7 +56,7 @@ def family_total(person, period, parameters, values, *, resources=False):
             period
         ).gov.hhs.medicaid.eligibility.categories.medically_needy.family.PA
         child = child & ((state != "PA") | (age < pa.parent_income_age_limit))
-    spouse = medicaid_established_spouse_indices(person, year)
+    spouse = household_spouse_indices(person, year)
     # A married Tennessee applicant does not have a parental budget.
     child = child & ~((state == "TN") & (spouse >= 0))
     first, second = co_resident_parent_indices(person, year)
@@ -141,7 +141,7 @@ def standard(person, period, parameters, code, p, size):
         return np.maximum(amount, ssi.individual)
     if code == "CA":
         # A two-adult budget can include spouses filing separate returns.
-        couple = medicaid_established_spouse_indices(person, year) >= 0
+        couple = household_spouse_indices(person, year) >= 0
         return np.where((size == 2) & couple, p.standard[2], amount)
     if code in ("MI", "VA"):
         field = (

@@ -9,11 +9,8 @@ from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_household_income_monthly import (
     current_medicaid_household_income,
 )
-from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_parents import (
-    medicaid_parent_indices,
-)
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_in_parent_household import (
-    household_spouse_rule,
+    household_spouse_indices,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusions import (
     _apply_ssi_exclusions_monthly,
@@ -23,7 +20,6 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income._apply_ssi_exclusi
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     has_parent_ids,
-    household_member_indices,
     unlinked_parent,
 )
 
@@ -72,10 +68,7 @@ def schedules(person, period, parameters):
 
 
 def spouse_info(person, year):
-    match = household_spouse_rule(person, year, *medicaid_parent_indices(person, year))
-    spouse = np.full(person.count, -1, dtype=int)
-    for member in household_member_indices(person):
-        spouse = np.where((member >= 0) & match(member), member, spouse)
+    spouse = household_spouse_indices(person, year)
     return spouse, spouse >= 0
 
 
