@@ -26,9 +26,9 @@ class pa_ssp(Variable):
         "http://services.dpw.state.pa.us/oimpolicymanuals/ltc/450_Income/450_2_Countable_Income.htm#450.243_SSI_Benefits",
     )
     documentation = (
-        "In a Medicaid facility, months before 2025 use the $15 due to people "
-        "authorized by December 23, 2024. People authorized later are due $22.10 "
-        "for those months, but the model has no authorization date."
+        "Operations Memorandum 24-10-02 applies the new Medicaid facility "
+        "amount to ongoing months from January 2025 and earlier months "
+        "authorized retroactively for A/J/M 45 after December 23, 2024."
     )
 
     def formula(person, period, parameters):
@@ -74,4 +74,12 @@ class pa_ssp(Variable):
         # the federal minimum payment do not apply.
         medical = arrangement == arrangements.MEDICAID_INSTITUTION
         receives_ssi = (person("ssi", period) > 0) | person("receives_ssi", period)
+        if period.start.year < 2025:
+            retroactive = person("pa_ssp_retroactive_authorization", period)
+            if np.any(retroactive):
+                # The memo applies the January 2025 rate to those months.
+                rates = parameters("2025-01-01").gov.states.pa.dhs.ssp.amount
+                individual = where(
+                    retroactive, rates.individual.MEDICAID_INSTITUTION, individual
+                )
         return where(medical, receives_ssi * individual, payment)

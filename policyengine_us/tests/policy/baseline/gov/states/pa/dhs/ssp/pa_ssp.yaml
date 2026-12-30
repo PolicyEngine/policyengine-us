@@ -564,3 +564,32 @@
     pa_ssp:
       2024-12: 15
       2025-01: 22.1
+
+- name: Pennsylvania applies the January 2025 rate to months authorized after December 23.
+  period: 2024-12
+  absolute_error_margin: 0.01
+  input:
+    people:
+      on_cutoff: &resident
+        age: {2024: 70}
+        ssi_lives_in_medical_treatment_facility: true
+        ssi_medicaid_pays_majority_of_care: true
+      after_cutoff:
+        <<: *resident
+        pa_ssp_retroactive_authorization: true
+      no_ssi:
+        <<: *resident
+        pa_ssp_retroactive_authorization: true
+        takes_up_ssi_if_eligible: {2024: false}
+    marital_units:
+      a: {members: [on_cutoff]}
+      b: {members: [after_cutoff]}
+      c: {members: [no_ssi]}
+    households:
+      a: {members: [on_cutoff], state_code: {2024: PA}}
+      b: {members: [after_cutoff], state_code: {2024: PA}}
+      c: {members: [no_ssi], state_code: {2024: PA}}
+  output:
+    # Operations Memorandum 24-10-02. The authorization date affects only SSP.
+    ssi: [30, 30, 0]
+    pa_ssp: [15, 22.10, 0]
