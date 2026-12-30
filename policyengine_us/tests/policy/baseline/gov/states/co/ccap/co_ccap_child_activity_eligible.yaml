@@ -1676,3 +1676,37 @@
   # $12,000 / 12 and no fee until the March review finds no activity.
   output:
     co_ccap_subsidy: {2026-01: 1_000, 2026-02: 1_000, 2026-03: 0}
+
+- name: Two married filing separately returns identify the inactive spouse
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 32, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three_denver_expenses
+    tax_units:
+      mother: {members: [parent, child], filing_status: SEPARATE}
+      husband: {members: [other], filing_status: SEPARATE}
+    households: *activity_three_denver
+  # Section 3.111(D)(2) requires both spouses to qualify. None of
+  # the $12,000 / 12 monthly charge is covered.
+  output: {co_ccap_subsidy: 0}
+
+- name: Two older filers next door cannot displace a child's sole resident caretaker
+  period: 2026-01
+  input:
+    people:
+      first: {age: 41}
+      second: {age: 40}
+      child_a: {<<: *activity_child, is_tax_unit_dependent: true}
+      worker: {age: 30, is_full_time_college_student: true}
+      child_b: {<<: *activity_child, is_tax_unit_dependent: true}
+    spm_units:
+      a: {members: [first, second, child_a], spm_unit_pre_subsidy_childcare_expenses: 4_800}
+      b: {members: [worker, child_b], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    households:
+      a: {members: [first, second, child_a], state_code: CO, county: DENVER_COUNTY_CO}
+      b: {members: [worker, child_b], state_code: CO, county: DENVER_COUNTY_CO}
+  # Neither adult in A qualifies. B receives $7,200 / 12 less a zero fee.
+  output: {co_ccap_subsidy: [0, 600]}

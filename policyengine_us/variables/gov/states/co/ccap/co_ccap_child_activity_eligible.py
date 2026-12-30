@@ -143,6 +143,12 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     row = np.arange(person.count)
     filer = person("is_tax_unit_head_or_spouse", year)
     age = person("age_in_month", period)
+    # Without tax units Core puts every household on one return. Its two
+    # inferred filers can both live elsewhere. Infer the adults separately
+    # in each home in that case, respecting any supplied tax roles.
+    shared_return = person.tax_unit.min(home) != person.tax_unit.max(home)
+    supplied = person.tax_unit("tax_unit_roles_supplied", year)
+    filer = where(shared_return & ~supplied, age >= 18, filer)
     has_filer = np.zeros(person.count, dtype=bool)
     filer_active = np.zeros_like(has_filer)
     filer_blocking = np.zeros_like(has_filer)
