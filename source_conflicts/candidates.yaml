@@ -14006,6 +14006,36 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/12129
   state: ruled
   note: The readings give the same amount for a totally unemployed claimant, whose full payments reach the cap within 26 weeks. They differ only when partial earnings reduce the weekly payment below the weekly benefit. MDOL's 2018 guide says "You may be eligible for up to 26 full benefit payments during your Benefit Year", which counts full payments as the statute's dollar cap does, and DOL's Significant Provisions, July 2026, lists 15 to 26 benefit weeks payable for Maine. Under the statute reading the dependents' allowance also continues past 26 paid weeks, since § 1191(6) pays it "for each week of that unemployment".
+- id: us-mi:ssp-2022-care-couples
+  program: ssp
+  years:
+    from: 2022
+    to: 2022
+    type: calendar
+  question: Which supplement applies to Michigan couples in domiciliary care, personal care and homes for the aged in 2022?
+  sources:
+  - kind: manual
+    citation: MDHHS RFT 248, SSI Payment Levels, January 1, 2022, pages 2 and 3
+    url: https://web.archive.org/web/20220922083319id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
+  - kind: guidance
+    citation: MDHHS RFB 2022-002, Annual Updates, item 2, effective January 1, 2022
+    url: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFB/2022-002.pdf#page=1
+  - kind: manual
+    citation: SSA POMS SI 01415.054 G.2.b, Michigan couple amounts, January 2022
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415054#g2b
+  readings:
+    state: MDHHS lists $595, $736 and $779.60 per couple. These equal the care charges plus the $88 allowance less $1,261 in federal SSI.
+    federal: SSA lists $571, $712 and $755.60 per couple. These are the 2021 state shares.
+  example: An intact couple in domiciliary care receives $1,856 including SSI under RFT 248 or $1,832 under the SSA table.
+  pe_us:
+    follows: unknown
+    code:
+    - policyengine_us/parameters/gov/states/mi/mdhhs/ssp/payment/couple.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14179
+  state: unreviewed
+  note: The model keeps the MDHHS amounts. The state bulletin identifies RFT 248 as updated for the 2022 cost of living adjustment.
+
 - id: us-mi:cdc-2026-income-scale-effective-date
   program: child-care-assistance
   years:

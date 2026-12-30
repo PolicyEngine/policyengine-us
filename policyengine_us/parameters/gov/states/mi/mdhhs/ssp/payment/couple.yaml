@@ -33,7 +33,13 @@ metadata:
     - title: MDHHS RFT 248, SSI Payment Levels (RFB 2020-001 archive)
       href: https://web.archive.org/web/20200923083110id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
     - title: MDHHS RFT 248, SSI Payment Levels (RFB 2022-002 archive)
-      href: https://web.archive.org/web/20220309172236id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
+      href: https://web.archive.org/web/20220922083319id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
+    - title: MDHHS RFT 248, care charges and allowances for January 2022
+      href: https://web.archive.org/web/20220922083319id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=3
+    - title: MDHHS RFB 2022-002, annual cost of living adjustments effective January 1, 2022
+      href: https://mdhhs-pres-prod.michigan.gov/olmweb/ex/RF/Public/RFB/2022-002.pdf#page=1
+    - title: SSA POMS SI 01415.054 G.2.b, alternative Michigan couple rates for 2022
+      href: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415054#g2b
     - title: MDHHS RFT 248, SSI Payment Levels (RFB 2024-001 archive)
       href: https://web.archive.org/web/20240112012718id_/https://dhhs.michigan.gov/OLMWEB/EX/RF/Public/RFT/248.pdf#page=2
 
@@ -44,6 +50,9 @@ INDEPENDENT_LIVING:
   2016-01-01: 21
 HOUSEHOLD_OF_ANOTHER:
   2016-01-01: 13.96
+# Candidate: us-mi:ssp-2022-care-couples. Keep the state schedule for
+# the three care settings in 2022. RFT 248 page 3 independently gives
+# the provider charges plus $88 for personal needs, less federal SSI.
 DOMICILIARY_CARE:
   2016-01-01: 540
   2017-01-01: 541
