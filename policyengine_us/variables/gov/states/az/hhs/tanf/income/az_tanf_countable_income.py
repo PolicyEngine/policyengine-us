@@ -3,6 +3,9 @@ from policyengine_us.variables.gov.states.az.hhs.tanf.eligibility.az_tanf_income
     annual_cents,
     gross_cents,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 
 
 class az_tanf_child_only_applicant(Variable):
@@ -17,7 +20,13 @@ class az_tanf_child_only_applicant(Variable):
         "marital units counts for them. If any qualifying child has no adult "
         "on their return, all adults' support counts. Enter support for another "
         "child at home on that child. Otherwise support on a possible payee "
-        "with an unmarked minor at home disables the child-only rules."
+        "with an unmarked minor at home disables the child-only rules. "
+        "Monthly unearned income reports with no other listed income count "
+        "as support unless they exceed annual support in total, in which "
+        "case each month uses the annual average. If twelve reports match "
+        "all annual sources and each covers an equal share of other income, "
+        "the remainder is support. Otherwise mixed reports count up to "
+        "average support, with residual support spread over blank months."
     )
     definition_period = MONTH
     reference = "https://www.azleg.gov/ars/46/00292.htm"
@@ -162,15 +171,23 @@ def monthly_support(person, period, parameters, support, unearned):
     sources = parameters(period).gov.hhs.tanf.cash.income.sources
     names = getattr(sources, "unearned", ())
     # Before the source list starts, only the upper bound is known.
+    other_cents = np.zeros(person.count)
     only_support = (support > 0) & bool(names)
     for source in names:
         if source != "child_support_received":
-            only_support &= person(source, period.this_year) == 0
+            cents = annual_cents(person, source, period.this_year)
+            other_cents += cents
+            only_support &= cents == 0
 
+    total_cents = np.zeros(person.count)
+    covers_other = other_cents > 0
     known = np.zeros(person.count)
     other_months = np.full(person.count, MONTHS_IN_YEAR)
     for month in months:
-        report = np.rint(person(name, month).astype(np.float64) * 100) / 100
+        cents = annual_cents(person, name, month)
+        total_cents += cents
+        covers_other &= cents * MONTHS_IN_YEAR >= other_cents
+        report = cents / 100
         known += where(only_support, max_(report, 0), clip(report, 0, support))
         other_months -= report > 0
     rest = np.round(max_(support * MONTHS_IN_YEAR - known, 0), 6)
@@ -180,6 +197,14 @@ def monthly_support(person, period, parameters, support, unearned):
     reported_now = person(name, period) > 0 if period in months else False
     amount = where(reported_now, amount, rest / max_(other_months, 1))
     reported = other_months < MONTHS_IN_YEAR
+    support_cents = np.rint(support * MONTHS_IN_YEAR * 100)
+    reported &= ~(only_support & (total_cents > support_cents))
+    if len(months) == MONTHS_IN_YEAR:
+        # Keep twelfths of a cent until the grant is floored.
+        balanced = covers_other & (total_cents == support_cents + other_cents)
+        amount = where(
+            balanced, unearned - other_cents / (100 * MONTHS_IN_YEAR), amount
+        )
     return where(reported & (support > 0), amount, support)
 
 
@@ -207,6 +232,21 @@ class az_tanf_countable_income(Variable):
                 100 * MONTHS_IN_YEAR
             )
             unearned = where(spm_unit.project(floor_grant), precise, unearned)
+        # Core fills other families with zeros when one relative reports.
+        # Preserve the annual sources for families without a monthly entry.
+        name = "tanf_gross_unearned_income"
+        if np.any(children) and period in person.get_holder(name).get_input_periods(
+            person.simulation.branch_name
+        ):
+            missing = ~spm_unit.any(entered_by_person(person, name, period))
+            if missing.any():
+                sources = parameters(period).gov.hhs.tanf.cash.income.sources
+                annual = np.zeros(person.count)
+                for source in getattr(sources, "unearned", ()):
+                    annual += annual_cents(person, source, period.this_year)
+                unearned = where(
+                    spm_unit.project(missing), annual / (100 * MONTHS_IN_YEAR), unearned
+                )
         earned = spm_unit("az_tanf_countable_earned_income", period)
         if not np.any(children):
             return earned + spm_unit.sum(unearned)
