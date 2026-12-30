@@ -72,11 +72,12 @@
     va_eap_household_size: 3
     va_eap_income_limit: 39_972
     # Full-time minimum wage 12.77 x 2,080 = 26,562 plus child support 3,600.
-    va_eap_countable_income: 30_162
+    # C.5.a gives 2,514 x 12.
+    va_eap_countable_income: 30_168
     va_eap_income_eligible: true
     va_eap_eligible: true
     va_eap_climate_zone: TIDEWATER
-    # floor(100 x 30,162 / 39,972) = 75 -> 8.
+    # floor(100 x 30,168 / 39,972) = 75 -> 8.
     va_eap_income_points: 8
     va_eap_vulnerability_points: 12
     # 12 + 8 + 8 + 12 + 43 = 83.
@@ -120,11 +121,12 @@
     va_eap_household_size: 7
     va_eap_income_limit: 72_972
     # The 16-year-old's 4,000 of wages is exempt.
-    va_eap_countable_income: 52_000
+    # C.5.a gives 4,333 x 12.
+    va_eap_countable_income: 51_996
     va_eap_income_eligible: true
     va_eap_eligible: true
     va_eap_climate_zone: EASTERN_PIEDMONT
-    # floor(100 x 52,000 / 72,972) = 71 -> 8.
+    # floor(100 x 51,996 / 72,972) = 71 -> 8.
     va_eap_income_points: 8
     va_eap_vulnerability_points: 12
     # 15 + 8 + 12 + 12 + 43 = 90.
@@ -191,13 +193,14 @@
   output:
     va_eap_household_size: 1
     va_eap_income_limit: 23_472
-    # 24,000 + 438 SSI - 600 disability deduction.
-    va_eap_countable_income: 23_838
+    # 24,000 + 438 SSI before rounding and the disability deduction.
+    # C.5.a gives (2,037 - 50) x 12.
+    va_eap_countable_income: 23_844
     # Over the limit, but every member receives SSI.
     va_eap_income_eligible: true
     va_eap_eligible: true
     va_eap_climate_zone: SOUTHWESTERN_MOUNTAIN
-    # floor(100 x 23,838 / 23,472) = 101 -> 0.
+    # floor(100 x 23,844 / 23,472) = 101 -> 0.
     va_eap_income_points: 0
     va_eap_vulnerability_points: 15
     # 9 + 0 + 18 + 15 + 43 = 85.
@@ -233,11 +236,12 @@
     # The parent is left out of the size but the parent's wages count.
     va_eap_household_size: 2
     va_eap_income_limit: 31_716
-    va_eap_countable_income: 25_000
+    # C.5.a gives 2,083 x 12.
+    va_eap_countable_income: 24_996
     va_eap_income_eligible: true
     va_eap_eligible: true
     va_eap_climate_zone: NORTHERN
-    # floor(100 x 25,000 / 31,716) = 78 -> 8.
+    # floor(100 x 24,996 / 31,716) = 78 -> 8.
     va_eap_income_points: 8
     va_eap_vulnerability_points: 12
     # 9 + 8 + 16 + 12 + 43 = 88.
