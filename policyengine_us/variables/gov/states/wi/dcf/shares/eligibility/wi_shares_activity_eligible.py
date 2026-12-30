@@ -59,7 +59,9 @@ class wi_shares_activity_eligible(Variable):
         # A second parent is an adult the child names alongside a filer
         # or spouse in the family. A childless teen filing alone is not one.
         person = spm_unit.members
-        is_head_or_spouse = person("is_tax_unit_head_or_spouse", period.this_year)
+        is_head_or_spouse = person(
+            "is_tax_unit_head_or_spouse", period.this_year
+        ) & ~person("wi_shares_is_outside_group", period)
         in_approved_activity = person("wi_shares_parent_in_approved_activity", period)
         has_head_or_spouse = spm_unit.sum(is_head_or_spouse) >= 1
         year = period.this_year
