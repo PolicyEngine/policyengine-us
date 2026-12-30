@@ -1,0 +1,199 @@
+# 468 NAC 2-007.01, 007.02 and 007.10. A grown sibling is outside
+# the grant unit when the parent is present and the sibling is not a parent.
+# In 2026, two people receive floor(897 * 0.55) * 12 = 5,916.
+# If counted, the worker's 2,000 * 0.80 exceeds even four people's 1,237.
+- name: A count covering both children excludes the working son.
+  period: 2026
+  input: &home
+    people: &family
+      mother: &mother {age: 45, immigration_status: CITIZEN, own_children_in_household: 2}
+      daughter: &daughter {age: 10, immigration_status: CITIZEN}
+      son: &worker {age: 22, immigration_status: CITIZEN, employment_income: 24_000}
+    tax_units:
+      mother_return: {members: [mother, daughter]}
+      son_return: {members: [son]}
+    spm_units:
+      unit: {members: [mother, daughter, son]}
+    households:
+      home: {members: [mother, daughter, son], state_code: NE}
+  output:
+    ne_adc: 5_916
+
+- name: A son without earnings does not raise the grant to 586 a month.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      son: {age: 22, immigration_status: CITIZEN}
+  output:
+    ne_adc: 5_916
+
+- name: One reported child does not identify the working adult.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: &one_child {<<: *mother, own_children_in_household: 1}
+  output:
+    ne_adc: 0
+
+- name: A zero count leaves the second caretaker in the unit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: {<<: *mother, own_children_in_household: 0}
+  output:
+    ne_adc: 0
+
+- name: An omitted count leaves the second caretaker in the unit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother: &no_count {age: 45, immigration_status: CITIZEN}
+  output:
+    ne_adc: 0
+
+- name: A parent ID identifies the son without a count.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      mother: {<<: *no_count, person_id: 1}
+      daughter: {<<: *daughter, person_id: 2}
+      son: {<<: *worker, person_id: 3, parent_1_id: 1}
+  output:
+    ne_adc: 5_916
+
+- name: A partner eleven years younger remains a caretaker.
+  period: 2026
+  input: &partner_home
+    people: &partners
+      parent: *one_child
+      child: *daughter
+      partner: &partner {<<: *worker, age: 34}
+    tax_units:
+      parent_return: {members: [parent, child]}
+      partner_return: {members: [partner]}
+    spm_units:
+      other: {members: [parent, child, partner]}
+    households:
+      other_home: {members: [parent, child, partner], state_code: NE}
+  output:
+    ne_adc: 0
+
+- name: At exactly twelve years younger the partner makes one count insufficient.
+  period: 2026
+  input:
+    <<: *partner_home
+    people:
+      <<: *partners
+      partner: {<<: *worker, age: 33}
+  output:
+    ne_adc: 0
+
+- name: Two children reported by the grandmother leave three possible children.
+  period: 2026
+  input:
+    people:
+      <<: *family
+      son: {<<: *worker, own_children_in_household: 1}
+      baby: {age: 2, immigration_status: CITIZEN}
+    tax_units:
+      mother_return: {members: [mother, daughter]}
+      son_return: {members: [son, baby]}
+    spm_units:
+      unit: {members: [mother, daughter, son, baby]}
+    households:
+      home: {members: [mother, daughter, son, baby], state_code: NE}
+  output:
+    ne_adc: 0
+
+- name: A mother receiving SSI leaves only the daughter in the grant unit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      mother:
+        <<: *mother
+        ssi:
+          2026-01: 500
+          2026-02: 500
+          2026-03: 500
+          2026-04: 500
+          2026-05: 500
+          2026-06: 500
+          2026-07: 500
+          2026-08: 500
+          2026-09: 500
+          2026-10: 500
+          2026-11: 500
+          2026-12: 500
+  output:
+    ne_adc: 4_788  # floor(727 * 0.55) * 12
+
+- name: The original caretaker rule still applies in 2022.
+  period: 2022
+  input: *home
+  output:
+    ne_adc: 0
+
+- name: The count applies from January 2023 with a new need standard in July.
+  period: 2023
+  input: *home
+  output:
+    ne_adc: 5_220  # 6 * floor(741 * 0.55) + 6 * floor(843 * 0.55)
+
+- name: The son's household comes before the partner's household.
+  period: 2026
+  input:
+    people:
+      mother: *mother
+      daughter: *daughter
+      son: *worker
+      parent: *one_child
+      child: *daughter
+      partner: *partner
+    tax_units:
+      mother_return: {members: [mother, daughter]}
+      son_return: {members: [son]}
+      parent_return: {members: [parent, child]}
+      partner_return: {members: [partner]}
+    spm_units:
+      unit: {members: [mother, daughter, son]}
+      other: {members: [parent, child, partner]}
+    households:
+      home: {members: [mother, daughter, son], state_code: NE}
+      other_home: {members: [parent, child, partner], state_code: NE}
+  output:
+    ne_adc: [5_916, 0]
+
+- name: The partner's household comes before the son's household.
+  period: 2026
+  input:
+    people:
+      parent: *one_child
+      child: *daughter
+      partner: *partner
+      mother: *mother
+      daughter: *daughter
+      son: *worker
+    tax_units:
+      parent_return: {members: [parent, child]}
+      partner_return: {members: [partner]}
+      mother_return: {members: [mother, daughter]}
+      son_return: {members: [son]}
+    spm_units:
+      other: {members: [parent, child, partner]}
+      unit: {members: [mother, daughter, son]}
+    households:
+      other_home: {members: [parent, child, partner], state_code: NE}
+      home: {members: [mother, daughter, son], state_code: NE}
+  output:
+    ne_adc: [0, 5_916]
