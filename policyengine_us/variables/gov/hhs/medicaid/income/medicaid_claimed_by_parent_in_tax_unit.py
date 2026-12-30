@@ -15,6 +15,9 @@ from policyengine_us.variables.household.demographic.person._parent_links import
     tax_unit_parent_indices,
     unlinked_parent,
 )
+from policyengine_us.variables.household.demographic.person.is_qualifying_child_dependent import (
+    meets_age_test_without_state_entries,
+)
 
 # A filer less than this many years older than a dependent isn't presumed to be
 # the dependent's parent when nothing is entered about anybody's parents.
@@ -76,7 +79,7 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
                 | person.tax_unit("medicaid_expects_to_file", period)
             )
         inferred_parent = ~claimed_by_in_law & (
-            person("is_qualifying_child_dependent", period)
+            meets_age_test_without_state_entries(person, period, parameters)
             | has_parent_filer_in_tax_unit
             | claims_one_spouse
         )

@@ -1,0 +1,257 @@
+# 42 CFR 435.603(f) uses the expected return for the filer's household.
+# Losing the child EITC alone must not create a premium credit.
+- name: Medicaid filing - Montana grandparent in 2025, premium credit first
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &home
+    people: &first
+      adult: &grandparent {age: 62, employment_income: 22_000, is_tax_unit_head: true}
+      pupil: &student
+        age: 20
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        mt_tanf_school_attendance: {2025: ATTENDING}
+    marital_units: &unmarried
+      one: {members: [adult]}
+      two: {members: [pupil]}
+    tax_units: &return
+      primary: {members: [adult, pupil]}
+    families: *return
+    spm_units: *return
+    households: &montana
+      home: {members: [adult, pupil], state_code: MT}
+  output:
+    aca_ptc: 0.0000
+    is_medicaid_eligible: [true, true]
+    medicaid_expects_to_file: true
+    eitc: 0
+    household_net_income: 21_197.0000
+
+- name: Medicaid filing - Montana grandparent beside an unrelated single adult
+  period: 2025
+  absolute_error_margin: 0.01
+  input: &mixed
+    people:
+      <<: *first
+      other: &single {age: 40, employment_income: 15_000, is_tax_unit_head: true}
+    marital_units:
+      <<: *unmarried
+      three: {members: [other]}
+    tax_units: &returns
+      <<: *return
+      control: {members: [other]}
+    families: *returns
+    spm_units: *returns
+    households:
+      <<: *montana
+      control: {members: [other], state_code: MT}
+  output:
+    is_medicaid_eligible: [true, true, true]
+    aca_ptc: [0.0000, 0.0000]
+    tax_units:
+      primary: {eitc: 0, medicaid_expects_to_file: true}
+    household_net_income: [21_197.0000, 15_652.8200]
+
+- name: Medicaid filing - Montana parent in 2026, premium credit first
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: &second
+      adult: {age: 54, employment_income: 22_299, is_tax_unit_head: true}
+      pupil:
+        <<: *student
+        mt_tanf_school_attendance: {2026: ATTENDING}
+  output:
+    aca_ptc: 0.0000
+    is_medicaid_eligible: [true, true]
+    medicaid_expects_to_file: true
+    eitc: 0
+    household_net_income: 20_884.1300
+
+- name: Medicaid filing - Montana parent in 2026 beside an unrelated adult
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      <<: *second
+      other: *single
+  output:
+    people:
+      adult: {is_medicaid_eligible: true}
+    tax_units:
+      primary: {aca_ptc: 0.0000, eitc: 0, medicaid_expects_to_file: true}
+    households:
+      home: {household_net_income: 20_884.1300}
+
+- name: Medicaid filing - Montana parent without parent IDs in 2019
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: &third
+      adult: {age: 40, employment_income: 24_660.01, is_tax_unit_head: true}
+      pupil:
+        <<: *student
+        age: 19
+        mt_tanf_school_attendance: {2019: ATTENDING}
+  output: &third_result
+    households:
+      home: {household_net_income: 33_159.7200}
+
+- name: Medicaid filing - Montana parent without IDs beside an unrelated adult
+  period: 2019
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      <<: *third
+      other: *single
+  output: *third_result
+
+- name: Medicaid filing - Montana disabled pupil without parent IDs
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: &fourth
+      adult: &parent {age: 40, employment_income: 22_000, is_tax_unit_head: true}
+      pupil:
+        <<: *student
+        age: 19
+        is_permanently_and_totally_disabled: true
+        mt_tanf_school_attendance: {2015: ATTENDING}
+  output: &fourth_result
+    tax_units:
+      primary: {aca_ptc: 4_630.8400}
+
+- name: Medicaid filing - Montana disabled pupil beside an unrelated adult
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      <<: *fourth
+      other: *single
+  output: *fourth_result
+
+- name: Medicaid filing - Washington parent without parent IDs
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: &fifth
+      adult: *parent
+      pupil:
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        wa_tanf_attends_school_part_time: true
+    households: &washington
+      home: {members: [adult, pupil], state_code: WA}
+  output: &fifth_result
+    households:
+      home: {household_net_income: 22_650.2500}
+
+- name: Medicaid filing - Washington parent beside an unrelated adult
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *mixed
+    people:
+      <<: *fifth
+      other: *single
+    households:
+      <<: *washington
+      control: {members: [other], state_code: MT}
+  output: *fifth_result
+
+- name: Medicaid filing - lower Montana wages lose only the two earned income credits
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      adult: {age: 62, employment_income: 20_000, is_tax_unit_head: true}
+      pupil: *student
+  output:
+    is_medicaid_eligible: [true, true]
+    aca_ptc: 0.0000
+    eitc: 0
+    mt_eitc: [0.0000, 0.0000]
+    household_net_income: 19_371.0000
+
+- name: Medicaid filing - single Montana adult alone
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      other: *single
+    households:
+      control: {members: [other], state_code: MT}
+  output:
+    is_medicaid_eligible: true
+    aca_ptc: 0.0000
+    household_net_income: 15_652.8200
+
+- name: Medicaid filing - Montana couple receiving Social Security
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      a: {age: 67, social_security: 30_000}
+      b: {age: 66}
+    marital_units:
+      couple: {members: [a, b]}
+    households:
+      home: {members: [a, b], state_code: MT}
+  output:
+    is_medicaid_eligible: [false, false]
+    aca_ptc: 0.0000
+    household_net_income: 31_481.0000
+
+- name: Medicaid filing - Texas grandparent with no state attendance entry
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      adult: *grandparent
+      pupil: {age: 20, is_tax_unit_dependent: true, is_in_secondary_school: true}
+    households:
+      home: {members: [adult, pupil], state_code: TX}
+  output:
+    is_medicaid_eligible: [false, false]
+    aca_ptc: 18_627.5100
+    household_net_income: 44_152.5100
+
+- name: Medicaid filing - Nevada pensioner claiming a working full-time student
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      adult: {age: 62, is_tax_unit_head: true, taxable_private_pension_income: 13_500}
+      pupil: {age: 22, is_tax_unit_dependent: true, is_full_time_student: true, employment_income: 16_374}
+    households:
+      home: {members: [adult, pupil], state_code: NV}
+  output:
+    is_medicaid_eligible: [true, false]
+    aca_ptc: 5_349.0600
+    household_net_income: 34_788.0500
+
+- name: Medicaid filing - Montana pension alone gives no incentive to file for EITC
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      adult: {age: 62, is_tax_unit_head: true, taxable_private_pension_income: 22_000}
+      pupil: *student
+  output:
+    medicaid_expects_to_file: false
+    is_medicaid_eligible: [false, true]
+    # Preserve the existing non-filer result pending a general PTC filing rule.
+    aca_ptc: 16_269.2600
+    household_net_income: 39_031.2600

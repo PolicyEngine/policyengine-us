@@ -72,6 +72,15 @@ def federal_full_time_student(person, period):
     return default & ~(mt & in_school & (len(months) - excluded < 5))
 
 
+def meets_age_test_without_state_entries(person, period, parameters):
+    """Keep the annual student presumption for Medicaid household rules."""
+    p = parameters(period).gov.irs.dependent.ineligible_age
+    limit = where(person("is_full_time_student", period), p.student, p.non_student)
+    return person("is_qualifying_child_dependent", period) | (
+        person("age", period) < limit
+    )
+
+
 class is_qualifying_child_dependent(Variable):
     value_type = bool
     entity = Person
