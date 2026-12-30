@@ -1,0 +1,228 @@
+# 7 CFR 273.7(b)(1)(vii) and 273.24(b)(1), (c)(5).
+# $7.25 x 30 x 52 / 12 = $942.50 per month. Unless specified, all three
+# countable months are used. Unemployment pay exempts separately from work.
+- name: 1, six months of wages followed by unemployment pay
+  period: 2026
+  input: &single
+    people:
+      worker: &seasonal
+        age: 35
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 26
+        employment_income: 6_000
+        monthly_employment_income: &summer_stop
+          {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+        unemployment_compensation: 4_200
+        weeks_unemployed: 26
+        unemployment_compensation_start_month: 7
+        monthly_unemployment_compensation:
+          {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0,
+           2026-07: 700, 2026-08: 700, 2026-09: 700, 2026-10: 700, 2026-11: 700, 2026-12: 700}
+    tax_units:
+      unit: {members: [worker]}
+    spm_units:
+      unit: {members: [worker]}
+    households:
+      unit: {members: [worker], state_code: KS}
+  output:
+    # 298 - ceil(0.3 x (1000 - 200 - 209)) = 120. With $700 unearned,
+    # 298 - ceil(0.3 x 491) = 150 and 306 - ceil(0.3 x 483) = 161.
+    # 6 x 120 + 3 x 150 + 3 x 161 = 1653.
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-07: false}
+    snap: {2026-01: 120, 2026: 1653}
+
+- name: 2, exactly thirty times the minimum wage per week
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker:
+        <<: *seasonal
+        employment_income: 5655
+        monthly_employment_income:
+          {2026-01: 942.50, 2026-02: 942.50, 2026-03: 942.50, 2026-04: 942.50, 2026-05: 942.50, 2026-06: 942.50,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  output:
+    # 942.50 x 12 / 52 = 217.50. Net 942.50 - 188.50 - 209 = 545.
+    # 298 - ceil(163.50) = 134. Six months x 134 + 933 = 1737.
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-07: false}
+    snap: {2026-01: 134, 2026: 1737}
+
+- name: 3, one cent below the monthly threshold
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker:
+        <<: *seasonal
+        employment_income: 5654.94
+        monthly_employment_income:
+          {2026-01: 942.49, 2026-02: 942.49, 2026-03: 942.49, 2026-04: 942.49, 2026-05: 942.49, 2026-06: 942.49,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 0}
+  output:
+    # 942.49 x 12 / 52 = 217.4977. Only 3 x 150 + 3 x 161 = 933.
+    is_snap_work_registration_exempt_employed: {2026-01: false, 2026-07: false}
+    snap: {2026-01: 0, 2026: 933}
+
+- name: 4, wages fall below the threshold in July
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker: &falling
+        age: 35
+        weekly_hours_worked_before_lsr: 10
+        weeks_worked: 52
+        employment_income: 9000
+        monthly_employment_income:
+          {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000,
+           2026-07: 500, 2026-08: 500, 2026-09: 500, 2026-10: 500, 2026-11: 500, 2026-12: 500}
+  output:
+    # Only $1000 clears $942.50. Six months x 120 = 720.
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-07: false}
+    snap: {2026-01: 120, 2026: 720}
+
+- name: 5, the three unused months start in July
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker:
+        <<: *falling
+        snap_abawd_countable_months_used: 0
+  output:
+    # July to September give 298 - ceil(0.3 x (500 - 100 - 209)) = 240.
+    # 6 x 120 + 3 x 240 = 1440. No countable months remain in October.
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-07: false}
+    snap: {2026-01: 120, 2026: 1440}
+
+- name: 6, steady wages already qualify on the annual average
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker:
+        <<: *falling
+        employment_income: 12000
+        monthly_employment_income:
+          {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000,
+           2026-07: 1000, 2026-08: 1000, 2026-09: 1000, 2026-10: 1000, 2026-11: 1000, 2026-12: 1000}
+  output:
+    # 12000 / 52 > 217.50. October gives 306 - ceil(0.3 x 583) = 131.
+    # 9 x 120 + 3 x 131 = 1473.
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-07: true}
+    snap: {2026-01: 120, 2026: 1473}
+
+- name: 7, months without any pay keep the annual calculation
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker:
+        age: 35
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 26
+        employment_income: 6000
+        monthly_employment_income: *summer_stop
+  output:
+    # 6000 / 52 = 115.38, so no benefits. Monthly treatment would give 6 x 120.
+    is_snap_work_registration_exempt_employed: {2026-01: false, 2026-07: false}
+    snap: {2026-01: 0, 2026: 0}
+
+- name: 8, missing December wages leave the series incomplete
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker:
+        <<: *seasonal
+        monthly_employment_income:
+          {2026-01: 1000, 2026-02: 1000, 2026-03: 1000, 2026-04: 1000, 2026-05: 1000, 2026-06: 1000,
+           2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0}
+  output:
+    # Eleven entries leave 6000 / 52 = 115.38 in both months.
+    is_snap_work_registration_exempt_employed: {2026-01: false, 2026-07: false}
+
+- name: 9, wages and self-employment together reach the threshold
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker:
+        <<: *falling
+        employment_income: 3600
+        self_employment_income: 5400
+        monthly_employment_income:
+          {2026-01: 500, 2026-02: 500, 2026-03: 500, 2026-04: 500, 2026-05: 500, 2026-06: 500,
+           2026-07: 100, 2026-08: 100, 2026-09: 100, 2026-10: 100, 2026-11: 100, 2026-12: 100}
+  output:
+    # 5400 / 12 = 450. January has 500 + 450 = 950, July 100 + 450 = 550.
+    is_snap_work_registration_exempt_employed: {2026-01: true, 2026-07: false}
+
+- name: 10, annual amounts only
+  period: 2026
+  input:
+    <<: *single
+    people:
+      worker: &annual
+        age: 35
+        weekly_hours_worked_before_lsr: 15
+        weeks_worked: 26
+        employment_income: 6000
+        unemployment_compensation: 4200
+        weeks_unemployed: 26
+        unemployment_compensation_start_month: 7
+  output:
+    # 6000 / 52 = 115.38. In July to December, averaged income after
+    # the earnings deduction is 500 x 0.8 + 350 = 750. Three months each
+    # at 298 - ceil(0.3 x 541) and 306 - ceil(0.3 x 533) give 843.
+    is_snap_work_registration_exempt_employed: {2026-01: false, 2026-07: false}
+    snap: {2026-01: 0, 2026: 843}
+
+- name: 11, monthly counting is unavailable before 2015
+  period: 2014
+  input:
+    <<: *single
+    # The parameter starts in 2015. Supply 7 CFR 273.7(b)(1)(vii)'s 30 hours.
+    gov.usda.snap.work_requirements.general.weekly_hours_threshold: 30
+    people:
+      worker:
+        <<: *annual
+        monthly_employment_income:
+          {2014-01: 1000, 2014-02: 1000, 2014-03: 1000, 2014-04: 1000, 2014-05: 1000, 2014-06: 1000,
+           2014-07: 0, 2014-08: 0, 2014-09: 0, 2014-10: 0, 2014-11: 0, 2014-12: 0}
+        monthly_unemployment_compensation:
+          {2014-01: 0, 2014-02: 0, 2014-03: 0, 2014-04: 0, 2014-05: 0, 2014-06: 0,
+           2014-07: 700, 2014-08: 700, 2014-09: 700, 2014-10: 700, 2014-11: 700, 2014-12: 700}
+  output:
+    # 6000 / 52 = 115.38 < 217.50 even with a complete series.
+    is_snap_work_registration_exempt_employed: {2014-01: false, 2014-07: false}
+
+- name: 12, monthly worker first in separate Kansas households
+  period: 2026
+  input:
+    people: {first: *seasonal, second: *annual}
+    tax_units: &units
+      one: {members: [first]}
+      two: {members: [second]}
+    spm_units: *units
+    households: &homes
+      one: {members: [first], state_code: KS}
+      two: {members: [second], state_code: KS}
+  output:
+    # As in 1 and 10, 6 x 120 + 933 = 1653 and 3 x (135 + 146) = 843.
+    is_snap_work_registration_exempt_employed: {2026-01: [true, false], 2026-07: [false, false]}
+    snap: {2026-01: [120, 0], 2026: [1653, 843]}
+
+- name: 13, annual worker first in separate Kansas households
+  period: 2026
+  input:
+    people: {first: *annual, second: *seasonal}
+    tax_units: *units
+    spm_units: *units
+    households: *homes
+  output:
+    # Reversing the workers gives 3 x (135 + 146) = 843 then 6 x 120 + 933.
+    is_snap_work_registration_exempt_employed: {2026-01: [false, true], 2026-07: [false, false]}
+    snap: {2026-01: [0, 120], 2026: [843, 1653]}
