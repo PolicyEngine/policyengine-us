@@ -1,0 +1,3 @@
+Fix Pell Grants for students living with a separately filing housemate 12 to 15 years younger. Treating the housemate as a grown child could cost a parent $6,655 a year. If the housemate really is the parent of the child claimed elsewhere, the student can now receive $6,655 too much. Enter the child's `parent_1_id` to identify the resident parent.
+
+Exclude children claimed elsewhere who were born after the tax year when determining single-parent status, even with a disability entry. Counting them could add $6,655 a year. Set `pell_grant_uses_second_preceding_tax_year` to true and enter the earlier year's income, ages and filing details to use that return.

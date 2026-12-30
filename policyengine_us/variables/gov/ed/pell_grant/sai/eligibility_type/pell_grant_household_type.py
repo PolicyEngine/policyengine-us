@@ -4,12 +4,15 @@ from policyengine_us.variables.gov.ed.pell_grant.sai.eligibility_type._external_
     children_claimed_elsewhere,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    PARENT_AGE_GAP,
     has_parent_ids,
     household_member_indices,
     linked_child_count,
     possible_parent,
 )
+
+# A filer 12 to 15 years younger is far more often a partner, relative or
+# roommate than a child the student had at that age.
+GROWN_CHILD_AGE_GAP = 16
 
 
 def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
@@ -36,9 +39,8 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
     first = person("parent_1_id", period)
     second = person("parent_2_id", period)
     absent = where(first != 0, first, second)
-    # A filer on another return who is at least PARENT_AGE_GAP years younger can
-    # be the grown child behind the count. Without links the child claimed away
-    # may then be a grandchild. A partner or a younger sister is no such child.
+    # A grown child filing separately can explain the count. Without links
+    # the child claimed away may then be a grandchild.
     age = person("age", period)
     unit = person.tax_unit.reference_entity.members_entity_id
     unlinked_filer = ~person("is_tax_unit_dependent", period) & ~has_ids
@@ -49,7 +51,7 @@ def lives_with_child_claimed_from_elsewhere(person, period, year, parameters):
             (member >= 0)
             & unlinked_filer[member]
             & (unit[member] != unit)
-            & (age - age[member] >= PARENT_AGE_GAP)
+            & (age - age[member] >= GROWN_CHILD_AGE_GAP)
         )
         parent = absent[member]
         one_absent_parent |= (
