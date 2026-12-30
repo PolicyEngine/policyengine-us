@@ -9,7 +9,7 @@ class in_ccdf_countable_income(Variable):
     definition_period = MONTH
     defined_for = StateCode.IN
     reference = (
-        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=26"
+        "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=29"
     )
 
     def formula(spm_unit, period, parameters):
@@ -18,8 +18,8 @@ class in_ccdf_countable_income(Variable):
         # or lump-sum Social Security and earned-income payroll adjustments
         # (advance pay timing, insurance, reimbursements, housing/food
         # allowances, employer retirement contributions) at the moment, so
-        # those exclusions are not separately modeled (PM Section 1.8
-        # #page=26, #page=27, #page=29).
+        # those exclusions are not separately modeled (Policy Manual Section
+        # 1.8, pp. 29–31 and 33).
         # Earned income of household members under 18 is excluded, except for
         # emancipated minors and minor parents, which we don't track at the
         # moment.

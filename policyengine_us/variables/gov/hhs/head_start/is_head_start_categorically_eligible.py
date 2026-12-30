@@ -16,11 +16,23 @@ HEAD_START_REPORTED_ASSISTANCE = (
 
 
 def head_start_fanf_eligible(person, month, parameters):
+    # Shared with head_start_qualifying_months. Enrollment can qualify a
+    # family without cash. Abolition removes modeled eligibility only.
+    # Reported receipt has its own timing rule. Only explicit enrollment
+    # supplies an independent route, and CA and NH decide aid separately.
+    eligible = False
+    if has_input_for_period(person.simulation, "is_tanf_enrolled", month):
+        state = person.household("state_code", month.this_year)
+        eligible = person.spm_unit("is_tanf_enrolled", month) & (
+            (state != StateCode.CA) & (state != StateCode.NH)
+        )
+    if parameters(month).gov.hhs.tanf.abolish_tanf:
+        return eligible
+    eligible = eligible | person.spm_unit("pa_tanf_eligible", month)
     # RSA 167:77-g. The modeled payment standard starts in July 2017.
-    # Abolition removes modeled TANF eligibility, not reported receipt.
-    if month.start < (2017, 7, 1) or parameters(month).gov.hhs.tanf.abolish_tanf:
-        return False
-    return person.spm_unit("nh_fanf_eligible", month)
+    if month.start >= (2017, 7, 1):
+        eligible = eligible | person.spm_unit("nh_fanf_eligible", month)
+    return eligible
 
 
 def head_start_foster_care_continues(person, period, parameters):
@@ -77,7 +89,6 @@ class is_head_start_categorically_eligible(Variable):
             | head_start_foster_care_continues(person, period, parameters)
         )
 
-        # A family can be eligible for New Hampshire FANF with a zero cash grant.
         family_eligible = (
             (add(person.spm_unit, period, list(HEAD_START_ASSISTANCE_AMOUNTS)) > 0)
             | family_receives_tanf(person.spm_unit, period)

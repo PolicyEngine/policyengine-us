@@ -423,3 +423,270 @@
     ca_tanf_has_other_adult: [false, false]
     ca_tanf_exempt: [true, false]
     ca_tanf: [12_525, 14_163]
+
+- name: A claimed parent on SSI leaves the other adult's pension out.
+  period: 2026
+  input:
+    people:
+      filer1: {age: 58, person_id: 10, tax_unit_role_input: HEAD, pension_income: 14_400, own_children_in_household: 0}
+      adult1: {age: 30, person_id: 11, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 1}
+      child1: {age: 7, person_id: 12, tax_unit_role_input: DEPENDENT}
+      filer2: {age: 58, person_id: 30, tax_unit_role_input: HEAD, pension_income: 14_400, own_children_in_household: 0}
+      adult2: {age: 30, person_id: 31, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 0}
+      child2: {age: 7, person_id: 32, tax_unit_role_input: DEPENDENT}
+      filer3: {age: 58, person_id: 50, tax_unit_role_input: HEAD, pension_income: 14_400}
+      adult3: {age: 30, person_id: 51, tax_unit_role_input: DEPENDENT, receives_ssi: true}
+      child3: {age: 7, person_id: 52, tax_unit_role_input: DEPENDENT}
+      filer4: {age: 58, person_id: 70, tax_unit_role_input: HEAD, pension_income: 14_400, own_children_in_household: 1}
+      adult4: {age: 30, person_id: 71, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 0, parent_1_id: 70}
+      child4: {age: 7, person_id: 72, tax_unit_role_input: DEPENDENT}
+      filer5: {age: 58, person_id: 90, tax_unit_role_input: HEAD, pension_income: 14_400, own_children_in_household: 0}
+      adult5: {age: 30, person_id: 91, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 1}
+      child5: {age: 7, person_id: 92, tax_unit_role_input: DEPENDENT, parent_1_id: 91}
+      filer6: {age: 58, person_id: 110, tax_unit_role_input: HEAD, pension_income: 14_400, own_children_in_household: 0}
+      adult6: {age: 30, person_id: 111, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 1}
+      child6: {age: 7, person_id: 112, tax_unit_role_input: DEPENDENT, parent_1_id: 110}
+      filer7: {age: 58, person_id: 140, tax_unit_role_input: HEAD, pension_income: 14_400, own_children_in_household: 1}
+      adult7: {age: 30, person_id: 141, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 1}
+      child7: {age: 7, person_id: 142, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      filer1: {members: [filer1]}
+      adult1: {members: [adult1]}
+      child1: {members: [child1]}
+      filer2: {members: [filer2]}
+      adult2: {members: [adult2]}
+      child2: {members: [child2]}
+      filer3: {members: [filer3]}
+      adult3: {members: [adult3]}
+      child3: {members: [child3]}
+      filer4: {members: [filer4]}
+      adult4: {members: [adult4]}
+      child4: {members: [child4]}
+      filer5: {members: [filer5]}
+      adult5: {members: [adult5]}
+      child5: {members: [child5]}
+      filer6: {members: [filer6]}
+      adult6: {members: [adult6]}
+      child6: {members: [child6]}
+      filer7: {members: [filer7]}
+      adult7: {members: [adult7]}
+      child7: {members: [child7]}
+    spm_units:
+      home1: {members: [filer1, adult1, child1], is_tanf_enrolled: true}
+      home2: {members: [filer2, adult2, child2], is_tanf_enrolled: true}
+      home3: {members: [filer3, adult3, child3], is_tanf_enrolled: true}
+      home4: {members: [filer4, adult4, child4], is_tanf_enrolled: true}
+      home5: {members: [filer5, adult5, child5], is_tanf_enrolled: true}
+      home6: {members: [filer6, adult6, child6], is_tanf_enrolled: true}
+      home7: {members: [filer7, adult7, child7], is_tanf_enrolled: true}
+    tax_units:
+      home1: {members: [filer1, adult1, child1]}
+      home2: {members: [filer2, adult2, child2]}
+      home3: {members: [filer3, adult3, child3]}
+      home4: {members: [filer4, adult4, child4]}
+      home5: {members: [filer5, adult5, child5]}
+      home6: {members: [filer6, adult6, child6]}
+      home7: {members: [filer7, adult7, child7]}
+    households:
+      home1: {members: [filer1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home2: {members: [filer2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home3: {members: [filer3, adult3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home4: {members: [filer4, adult4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home5: {members: [filer5, adult5, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home6: {members: [filer6, adult6, child6], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home7: {members: [filer7, adult7, child7], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # In order: one unused count, zero, omitted, filer count spent on
+    # the adult, ID naming the adult, ID naming the filer, competing counts.
+    ca_tanf_parent_or_spouse: [
+      false, true, false, true, false, false, true, false, false,
+      true, false, false, false, true, false, true, false, false,
+      true, false, false
+    ]
+    ca_tanf_has_other_adult: [true, false, false, false, true, false, false]
+    ca_tanf_exempt: [true, false, false, false, true, false, false]
+    # MPP 89-110.21: frozen $1,039 x 12. Otherwise $1,200 exceeds $947.
+    ca_tanf: [12_468, 0, 0, 0, 12_468, 0, 0]
+
+- name: A claimed parent on SSI changes the table but wages still count.
+  period: 2026
+  input:
+    people:
+      filer1: {age: 58, person_id: 20, tax_unit_role_input: HEAD, employment_income: 20_000, own_children_in_household: 0}
+      adult1: {age: 30, person_id: 21, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 1}
+      child1: {age: 7, person_id: 22, tax_unit_role_input: DEPENDENT}
+      filer2: {age: 58, person_id: 40, tax_unit_role_input: HEAD, employment_income: 20_000, own_children_in_household: 0}
+      adult2: {age: 30, person_id: 41, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 0}
+      child2: {age: 7, person_id: 42, tax_unit_role_input: DEPENDENT}
+      filer3: {age: 58, person_id: 60, tax_unit_role_input: HEAD, employment_income: 20_000}
+      adult3: {age: 30, person_id: 61, tax_unit_role_input: DEPENDENT, receives_ssi: true}
+      child3: {age: 7, person_id: 62, tax_unit_role_input: DEPENDENT}
+      filer4: {age: 58, person_id: 80, tax_unit_role_input: HEAD, employment_income: 20_000, own_children_in_household: 1}
+      adult4: {age: 30, person_id: 81, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 0, parent_1_id: 80}
+      child4: {age: 7, person_id: 82, tax_unit_role_input: DEPENDENT}
+      filer5: {age: 58, person_id: 100, tax_unit_role_input: HEAD, employment_income: 20_000, own_children_in_household: 0}
+      adult5: {age: 30, person_id: 101, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 1}
+      child5: {age: 7, person_id: 102, tax_unit_role_input: DEPENDENT, parent_1_id: 101}
+      filer6: {age: 58, person_id: 120, tax_unit_role_input: HEAD, employment_income: 20_000, own_children_in_household: 0}
+      adult6: {age: 30, person_id: 121, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 1}
+      child6: {age: 7, person_id: 122, tax_unit_role_input: DEPENDENT, parent_1_id: 120}
+      filer7: {age: 58, person_id: 150, tax_unit_role_input: HEAD, employment_income: 20_000, own_children_in_household: 1}
+      adult7: {age: 30, person_id: 151, tax_unit_role_input: DEPENDENT, receives_ssi: true, own_children_in_household: 1}
+      child7: {age: 7, person_id: 152, tax_unit_role_input: DEPENDENT}
+    marital_units:
+      filer1: {members: [filer1]}
+      adult1: {members: [adult1]}
+      child1: {members: [child1]}
+      filer2: {members: [filer2]}
+      adult2: {members: [adult2]}
+      child2: {members: [child2]}
+      filer3: {members: [filer3]}
+      adult3: {members: [adult3]}
+      child3: {members: [child3]}
+      filer4: {members: [filer4]}
+      adult4: {members: [adult4]}
+      child4: {members: [child4]}
+      filer5: {members: [filer5]}
+      adult5: {members: [adult5]}
+      child5: {members: [child5]}
+      filer6: {members: [filer6]}
+      adult6: {members: [adult6]}
+      child6: {members: [child6]}
+      filer7: {members: [filer7]}
+      adult7: {members: [adult7]}
+      child7: {members: [child7]}
+    spm_units:
+      home1: {members: [filer1, adult1, child1], is_tanf_enrolled: true}
+      home2: {members: [filer2, adult2, child2], is_tanf_enrolled: true}
+      home3: {members: [filer3, adult3, child3], is_tanf_enrolled: true}
+      home4: {members: [filer4, adult4, child4], is_tanf_enrolled: true}
+      home5: {members: [filer5, adult5, child5], is_tanf_enrolled: true}
+      home6: {members: [filer6, adult6, child6], is_tanf_enrolled: true}
+      home7: {members: [filer7, adult7, child7], is_tanf_enrolled: true}
+    tax_units:
+      home1: {members: [filer1, adult1, child1]}
+      home2: {members: [filer2, adult2, child2]}
+      home3: {members: [filer3, adult3, child3]}
+      home4: {members: [filer4, adult4, child4]}
+      home5: {members: [filer5, adult5, child5]}
+      home6: {members: [filer6, adult6, child6]}
+      home7: {members: [filer7, adult7, child7]}
+    households:
+      home1: {members: [filer1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home2: {members: [filer2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home3: {members: [filer3, adult3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home4: {members: [filer4, adult4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home5: {members: [filer5, adult5, child5], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home6: {members: [filer6, adult6, child6], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      home7: {members: [filer7, adult7, child7], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # In order: one unused count, zero, omitted, filer count spent on
+    # the adult, ID naming the adult, ID naming the filer, competing counts.
+    ca_tanf_parent_or_spouse: [
+      false, true, false, true, false, false, true, false, false,
+      true, false, false, false, true, false, true, false, false,
+      true, false, false
+    ]
+    ca_tanf_has_other_adult: [true, false, false, false, true, false, false]
+    ca_tanf_exempt: [true, false, false, false, true, false, false]
+    # ($20,000 - $7,200) / 24 drops to $533. MPP 89-110.21:
+    # 12 x ($1,039 - $533) or 9 x ($930 - $533) + 3 x ($947 - $533).
+    ca_tanf: [6_072, 4_815, 4_815, 4_815, 6_072, 4_815, 4_815]
+
+- name: Evidence against a marriage inferred from ages on one return.
+  period: 2026
+  input:
+    people:
+      mother1: {age: 25, person_id: 1, is_household_head: true, parent_1_id: 7}
+      adult1: {age: 30, person_id: 2, parent_2_id: 7}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother2: {age: 25, person_id: 1, is_household_head: true}
+      adult2: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother3: {age: 25, person_id: 1, is_household_head: true}
+      adult3: {age: 30, person_id: 2, is_related_to_head_or_spouse: false}
+      child3: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    spm_units:
+      sisters: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+      partner: {members: [mother2, adult2, child2], is_tanf_enrolled: true}
+      friend: {members: [mother3, adult3, child3], is_tanf_enrolled: true}
+    tax_units:
+      sisters: {members: [mother1, adult1, child1]}
+      partner: {members: [mother2, adult2, child2]}
+      friend: {members: [mother3, adult3, child3]}
+    households:
+      sisters: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      partner: {members: [mother2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      friend: {members: [mother3, adult3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # MPP 82-820.3. Two members get 9 x $930 + 3 x $947 in Region 1.
+    ca_tanf_parent_or_spouse: [true, false, false, true, false, false, true, false, false]
+    ca_tanf_assistance_unit_size: [2, 2, 2]
+    ca_tanf_has_other_adult: [false, false, false]
+    ca_tanf: [11_211, 11_211, 11_211]
+
+- name: An unmarried partner cannot raise the grant or qualify as a student through aid.
+  period: 2026
+  input:
+    people:
+      mother1: {age: 25, person_id: 1, is_household_head: true, employment_income: 35_232}
+      adult1: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother2: {age: 25, person_id: 1, is_household_head: true, employment_income: 35_232}
+      adult2: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true, is_full_time_college_student: true}
+      child2: {age: 13, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+    spm_units:
+      partner: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+      student: {members: [mother2, adult2, child2], is_tanf_enrolled: true}
+    tax_units:
+      partner: {members: [mother1, adult1, child1]}
+      student: {members: [mother2, adult2, child2]}
+    households:
+      partner: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      student: {members: [mother2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # ($2,936 - $600) / 2 = $1,168 exceeds $930 and $947. Without aid
+    # the student has no 7 CFR 273.5(b)(3) exception. Two get 9 x $24 + 3 x $25.
+    ca_tanf: [0, 0]
+    snap_unit_size: {2026-01: [3, 2], 2026-10: [3, 2]}
+    # For the nonstudent household, 7 CFR 273.10(e)(2)(ii)(A) rounds up
+    # 30% of ($2,936 x 80% less $209 then $217) to $642 then $640.
+    # With no cash grant that gives 9 x ($785 - $642) + 3 x ($808 - $640).
+    snap: [1_791, 291]
+
+- name: Co-parents and uncertain relationships retain the three-person grant.
+  period: 2026
+  input:
+    people:
+      mother1: {age: 25, person_id: 1, is_household_head: true}
+      adult1: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child1: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+      mother2: {age: 25, person_id: 1, is_household_head: true}
+      adult2: {age: 30, person_id: 2}
+      child2: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother3: {age: 25, person_id: 1, is_household_head: true}
+      adult3: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: false, is_related_to_head_or_spouse: true}
+      child3: {age: 8, person_id: 3, parent_1_id: 1, parent_2_id: 9}
+      mother4: {age: 25, person_id: 1, is_household_head: true}
+      adult4: {age: 30, person_id: 2, is_unmarried_partner_of_household_head: true}
+      child4: {age: 8, person_id: 3, parent_1_id: 1}
+    spm_units:
+      parents: {members: [mother1, adult1, child1], is_tanf_enrolled: true}
+      inferred: {members: [mother2, adult2, child2], is_tanf_enrolled: true}
+      defaults: {members: [mother3, adult3, child3], is_tanf_enrolled: true}
+      missing: {members: [mother4, adult4, child4], is_tanf_enrolled: true}
+    tax_units:
+      parents: {members: [mother1, adult1, child1]}
+      inferred: {members: [mother2, adult2, child2]}
+      defaults: {members: [mother3, adult3, child3]}
+      missing: {members: [mother4, adult4, child4]}
+    households:
+      parents: {members: [mother1, adult1, child1], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      inferred: {members: [mother2, adult2, child2], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      defaults: {members: [mother3, adult3, child3], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+      missing: {members: [mother4, adult4, child4], state_code: CA, county_str: LOS_ANGELES_COUNTY_CA}
+  output:
+    # Region 1 pays 9 x $1,175 + 3 x $1,196.
+    ca_tanf_assistance_unit_size: [3, 3, 3, 3]
+    ca_tanf_has_other_adult: [false, false, false, false]
+    ca_tanf: [14_163, 14_163, 14_163, 14_163]
