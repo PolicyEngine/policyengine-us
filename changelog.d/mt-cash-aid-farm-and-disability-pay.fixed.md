@@ -1,0 +1,1 @@
+Montana's cash aid program now counts profit from a farm and from working in a partnership as earnings and disability pay as other income. A parent with two children and $12,000 a year in farm profit gets $1,500 in 2026 instead of $8,700.

@@ -1,0 +1,292 @@
+# TANF 001, three people: $1,465 gross limit, $622 countable limit,
+# $725 payment. ARM 37.78.406 disregards $200 then 25% of earnings.
+- name: Farm profit receives both earned income disregards
+  period: 2026
+  input: &home
+    people: &people
+      parent: {age: 40, farm_operations_income: 12_000}
+      older: &older {age: 12}
+      younger: &younger {age: 9}
+    tax_units:
+      unit: &unit {members: [parent, older, younger]}
+    spm_units:
+      unit: *unit
+    households:
+      unit: {<<: *unit, state_code: MT}
+  # ($725 - ($1,000 - $200) * .75) * 12
+  output: {mt_tanf: 1_500.0000}
+
+- name: Farm profit just below the countable income limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, farm_operations_income: 12_348}}
+  # ($1,029 - $200) * .75 = $621.75. $103.25 * 12.
+  output: {mt_tanf: 1_239.0000}
+
+- name: Farm profit just above the countable income limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, farm_operations_income: 12_360}}
+  # ($1,030 - $200) * .75 = $622.50 > $622.
+  output: {mt_tanf: 0.0000}
+
+- name: Farm profit at the flat disregard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, farm_operations_income: 2_400}}
+  # All $200 disregarded. $725 * 12.
+  output: {mt_tanf: 8_700.0000}
+
+- name: Farm profit above the flat disregard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, farm_operations_income: 7_200}}
+  # ($725 - ($600 - $200) * .75) * 12
+  output: {mt_tanf: 5_100.0000}
+
+- name: Farm profit above the gross limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, farm_operations_income: 48_000}}
+  # $4,000 > $1,465.
+  output: {mt_tanf: 0.0000}
+
+# Each partnership example below has $12,000 of active profit in total.
+# ($725 - ($1,000 - $200) * .75) * 12 = $1,500.
+- name: Active partnership profit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, partnership_income: 12_000}}
+  output: {mt_tanf: 1_500.0000}
+
+- name: Farm and partnership profit share one disregard
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, farm_operations_income: 6_000, partnership_income: 6_000}
+  output: {mt_tanf: 1_500.0000}
+
+- name: Exclude the passive share of partnership profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, partnership_income: 18_000, passive_partnership_s_corp_income: 6_000}
+  output: {mt_tanf: 1_500.0000}
+
+- name: Use K-1 earnings when no partnership share is given
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, partnership_self_employment_net_earnings: 12_000}
+  output: {mt_tanf: 1_500.0000}
+
+- name: K-1 earnings duplicate the partnership share
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, partnership_income: 12_000, partnership_self_employment_net_earnings: 12_000}
+  output: {mt_tanf: 1_500.0000}
+
+- name: Disability pay has no earnings disregard
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, disability_benefits: 7_200}}
+  # ($725 - $600) * 12
+  output: {mt_tanf: 1_500.0000}
+
+- name: Disability pay exactly at the limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, disability_benefits: 7_464}}
+  # ($725 - $622) * 12
+  output: {mt_tanf: 1_236.0000}
+
+- name: Disability pay one dollar over the monthly limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, disability_benefits: 7_476}}
+  # $623 > $622.
+  output: {mt_tanf: 0.0000}
+
+# Each loss counts as zero. The remaining $1,000 per month gives
+# ($725 - ($1,000 - $200) * .75) * 12 = $1,500.
+- name: Farm loss cannot offset wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, employment_income_before_lsr: 12_000, farm_operations_income: -10_000}
+  output: {mt_tanf: 1_500.0000}
+
+- name: Partnership loss cannot offset wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, employment_income_before_lsr: 12_000, partnership_income: -10_000}
+  output: {mt_tanf: 1_500.0000}
+
+- name: Farm loss cannot offset partnership profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, partnership_income: 12_000, farm_operations_income: -10_000}
+  output: {mt_tanf: 1_500.0000}
+
+- name: Partnership loss cannot offset farm profit
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, farm_operations_income: 12_000, partnership_income: -10_000}
+  output: {mt_tanf: 1_500.0000}
+
+# No identified active profit or other counted income. $725 * 12 = $8,700.
+- name: S corporation income alone
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, s_corp_income: 12_000}}
+  output: {mt_tanf: 8_700.0000}
+
+- name: Combined partnership and S corporation total alone
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40, partnership_s_corp_income: 12_000}}
+  output: {mt_tanf: 8_700.0000}
+
+- name: Entire partnership share marked passive
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent: {age: 40, partnership_income: 12_000, passive_partnership_s_corp_income: 12_000}
+  output: {mt_tanf: 8_700.0000}
+
+- name: No income entered
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *people, parent: {age: 40}}
+  output: {mt_tanf: 8_700.0000}
+
+- name: Explicit zeros give the same full grant
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      parent:
+        age: 40
+        farm_operations_income: 0
+        partnership_income: 0
+        passive_partnership_s_corp_income: 0
+        partnership_self_employment_net_earnings: 0
+        disability_benefits: 0
+  output: {mt_tanf: 8_700.0000}
+
+- name: A high school pupil's farm earnings stay out
+  period: 2026
+  input:
+    people:
+      parent: {age: 40}
+      pupil: {age: 16, is_in_k12_school: true, farm_operations_income: 6_000}
+    tax_units: {unit: {members: [parent, pupil]}}
+    spm_units: {unit: {members: [parent, pupil]}}
+    households: {unit: {members: [parent, pupil], state_code: MT}}
+  # Full two-person payment of $575 * 12.
+  output: {mt_tanf: 6_900.0000}
+
+- name: Grandmother claiming the child receives the same treatment as with wages
+  period: 2026
+  input:
+    people:
+      grandmother: {age: 60, person_id: 1, farm_operations_income: 24_000}
+      child: {age: 8, person_id: 2, parent_1_id: 101, parent_2_id: 102}
+    tax_units: {unit: {members: [grandmother, child]}}
+    spm_units: {unit: {members: [grandmother, child]}}
+    households: {unit: {members: [grandmother, child], state_code: MT}}
+  # The filer stands in for a parent. $2,000 exceeds $1,162 gross.
+  output: {mt_tanf: 0.0000}
+
+# Farm and disability each leave $125 * 12. No income leaves $725 * 12.
+# Texas receives no Montana payment.
+- name: Farm, no income, disability and Texas calculated together
+  period: 2026
+  input:
+    people:
+      f: &farm {age: 40, farm_operations_income: 12_000}
+      f1: *older
+      f2: *younger
+      n: &none {age: 40}
+      n1: *older
+      n2: *younger
+      d: &disability {age: 40, disability_benefits: 7_200}
+      d1: *older
+      d2: *younger
+      t: *farm
+      t1: *older
+      t2: *younger
+    tax_units: &units
+      f: &f {members: [f, f1, f2]}
+      n: &n {members: [n, n1, n2]}
+      d: &d {members: [d, d1, d2]}
+      t: &t {members: [t, t1, t2]}
+    spm_units: *units
+    households:
+      f: {<<: *f, state_code: MT}
+      n: {<<: *n, state_code: MT}
+      d: {<<: *d, state_code: MT}
+      t: {<<: *t, state_code: TX}
+  output:
+    mt_tanf: [1_500.0000, 8_700.0000, 1_500.0000, 0.0000]
+
+- name: Reversing the households reverses the payments
+  period: 2026
+  input:
+    people:
+      t: *farm
+      t1: *older
+      t2: *younger
+      d: *disability
+      d1: *older
+      d2: *younger
+      n: *none
+      n1: *older
+      n2: *younger
+      f: *farm
+      f1: *older
+      f2: *younger
+    tax_units: &reversed {t: *t, d: *d, n: *n, f: *f}
+    spm_units: *reversed
+    households:
+      t: {<<: *t, state_code: TX}
+      d: {<<: *d, state_code: MT}
+      n: {<<: *n, state_code: MT}
+      f: {<<: *f, state_code: MT}
+  output:
+    mt_tanf: [0.0000, 1_500.0000, 8_700.0000, 1_500.0000]
