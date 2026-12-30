@@ -60,3 +60,11 @@ premium_rates:
     - 0.05
     - 0.1
     - 0.15
+
+student_age_limit:
+  description: Utah counts full-time student children and siblings below this age in the worker income test.
+  metadata:
+    unit: year
+    label: Utah MWI student age limit
+  values:
+    2026-01-01: 21

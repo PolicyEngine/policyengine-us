@@ -70,3 +70,11 @@ premium_min:
     label: Wisconsin Medicaid Purchase Plan premium min
   values:
     2026-01-01: 25
+
+minor_age:
+  description: Wisconsin counts dependent children below this age and qualifying students at this age in the MAPP group.
+  metadata:
+    unit: year
+    label: Wisconsin MAPP minor child age limit
+  values:
+    2026-01-01: 18

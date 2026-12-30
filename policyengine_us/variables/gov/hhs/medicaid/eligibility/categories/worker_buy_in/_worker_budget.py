@@ -3,6 +3,9 @@
 import numpy as np
 from policyengine_us.model_api import MONTHS_IN_YEAR
 from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._worker_relatives import (
+    worker_relative_count,
+)
 from policyengine_us.variables.gov.hhs.medicaid.eligibility.categories.worker_buy_in._iowa_family import (
     iowa_family_members,
 )
@@ -139,7 +142,9 @@ def countable(person, period, parameters):
     spouse_wages = spouse_value(earned, spouse)
     spouse_other = spouse_value(other, spouse)
     combine = (
-        (unit_size(person, period, state, married) > 1) & married & (state != "GA")
+        ((unit_size(person, period, state, married) > 1) | np.isin(state, ["WI", "UT"]))
+        & married
+        & (state != "GA")
     )
     disregard = student_disregard(person, period, parameters, earned, state)
     wages = earned - disregard + np.where(combine, spouse_wages, 0)
@@ -160,7 +165,13 @@ def countable(person, period, parameters):
         wages = wages + np.where(minor, parent_amount(person, year, earned), 0)
         unearned = unearned + np.where(minor, parent_amount(person, year, other), 0)
     unearned = np.where(np.isin(state, ["AZ", "OR", "NM"]), 0, unearned)
-    unearned = np.where(state == "DE", spouse_other, unearned)
+    if (state == "DE").any():
+        # DSSM 17908. Both applicants receive the unearned exclusion.
+        applying = person("de_medicaid_worker_applying", period)
+        spouse_applies = spouse_value(applying, spouse) > 0
+        parent_income = person("de_medicaid_worker_deemed_parent_income", period)
+        nonapplicant_income = np.where(spouse_applies, 0, spouse_other)
+        unearned = np.where(state == "DE", nonapplicant_income, unearned)
     if (state == "MI").any():
         unearned = np.where(
             state == "MI",
@@ -168,6 +179,9 @@ def countable(person, period, parameters):
             unearned,
         )
     income = net_income(person, period, parameters, wages, unearned)
+    if (state == "DE").any():
+        # Parent income remains after the child's MWD unearned exclusion.
+        income = np.where(state == "DE", income + parent_income, income)
     for code, mask, p in schedules(person, period, parameters):
         if code in ("FL", "KY", "MN", "WA"):
             income = np.where(mask, wages + unearned, income)
@@ -248,10 +262,14 @@ def eligible(person, period, parameters):
     )
     improved = person("medicaid_worker_buy_in_medically_improved", period)
     working = np.where(
-        np.isin(states, ["AZ", "IN", "MT", "UT"]),
+        np.isin(states, ["AZ", "IN", "MN", "MT", "UT", "WI"]),
         person("medicaid_worker_buy_in_working", period),
         earned > 0,
     )
+    # NMAC 8.243.400.9(B) and .10(C)(2) provide an alternative
+    # attachment to the workforce while waiting for Medicare.
+    medigap = (states == "NM") & person("nm_medicaid_worker_medigap", period)
+    working = working | medigap
     extension = person("medicaid_worker_buy_in_work_extension_applies", period)
     if (
         not (working | extension | (states == "MA")).any()
@@ -261,6 +279,13 @@ def eligible(person, period, parameters):
     other = np.maximum(person("medicaid_worker_buy_in_unearned_income", period), 0)
     spouse, married = spouse_info(person, year)
     size = unit_size(person, period, states, married)
+    relative_test = np.isin(states, ["UT", "WI"])
+    if relative_test.any():
+        size = np.where(
+            relative_test,
+            worker_relative_count(person, period, parameters, states, spouse),
+            size,
+        )
     hours = person("medicaid_worker_buy_in_hours", period)
     wage = parameters(period).gov.dol.minimum_wage
     ssi = parameters(period).gov.ssa.ssi
@@ -333,6 +358,11 @@ def eligible(person, period, parameters):
                 limit = p.senior_age if code == "OH" else p.improved_age_limit
                 improved_test = improved_test & (age < limit)
             qualifies = np.where(improved, mask & improved_test, qualifies)
+        if code == "WV":
+            # M-WIN §§26.2.4 and 26.11.2. Require competitive pay for
+            # reported hours, except during an approved interruption.
+            qualifies = qualifies & ((earned >= hours * wage) | extension)
+            protected_income = person("wv_medicaid_worker_between_reviews", period)
         if code == "MT":
             qualifies = mask & (disabled | (age >= p.age_without_disability)) & working
         if code == "MA":
@@ -381,8 +411,12 @@ def eligible(person, period, parameters):
                 )
             tested = assets
             if code == "VA":
-                tested = np.where(ongoing, own_assets, assets)
+                deemed = person("va_medicaid_worker_deemed_parent_resources", period)
+                tested = np.where(ongoing, own_assets, assets + np.maximum(deemed, 0))
                 cap = np.where(ongoing, one, cap)
+            if code == "KY":
+                assessed = person("ky_medicaid_worker_application_resources", period)
+                tested = np.where(ongoing, np.minimum(tested, assessed), tested)
             if code == "MI":
                 cap = np.where(ongoing, p.continuing_resources, cap)
             meets_assets = (
@@ -408,6 +442,8 @@ def eligible(person, period, parameters):
                 if "strict_income" in p and p.strict_income
                 else (income <= limit)
             )
+            if code == "WV":
+                test = test | protected_income
             if code == "MO":
                 # The additional exclusion is limited to the worker's earnings.
                 gap = poverty_line * (p.pre_exclusion_fpl - p.income_fpl)
@@ -450,6 +486,13 @@ def eligible(person, period, parameters):
                 else income <= cap
             )
             if code == "VA":
+                # M0320.400 D.1 and D.3. At entry, compare both ABD
+                # applicants' countable amounts to the couple standard.
+                # The worker's own test applies at renewal.
+                applicant = person("va_medicaid_worker_abd_applicant", period)
+                joint = spouse_value(applicant, spouse) > 0
+                joint_income = income + spouse_value(income, spouse)
+                test = np.where(joint, joint_income <= standards[1], test)
                 renewal = (np.maximum(other - general, 0) <= cap) & (
                     np.maximum(income - np.maximum(other - general, 0), 0)
                     <= p.ongoing_earned_dollars
@@ -523,10 +566,8 @@ def eligible(person, period, parameters):
             )
             qualifies = qualifies & (enough | extension)
         if code == "NM":
-            qualifies = qualifies & (
-                person("nm_medicaid_worker_quarter_earnings", period)
-                >= p.min_earned_quarter
-            )
+            quarter = person("nm_medicaid_worker_quarter_earnings", period)
+            qualifies = qualifies & (medigap | (quarter >= p.min_earned_quarter))
         if code == "NV":
             qualifies = qualifies & (earned < poverty_line * p.gross_earned_fpl)
         if code == "KY":
@@ -575,11 +616,14 @@ def eligible(person, period, parameters):
         if code in ("AR", "WV", "SD", "WY", "KY", "GA"):
             factor = p.unearned_ssi_rate if code in ("SD", "WY") else p.unearned_fbr
             net = np.maximum(other - general, 0)
-            qualifies = qualifies & (
+            passes = (
                 (net < fbr * factor)
                 if "strict_unearned" in p and p.strict_unearned
                 else (net <= fbr * factor)
             )
+            if code == "WV":
+                passes = passes | protected_income
+            qualifies = qualifies & passes
         if code in ("ME", "NC", "SC"):
             unearned = other + spouse_value(other, spouse) if code == "ME" else other
             basis = (
@@ -595,7 +639,16 @@ def eligible(person, period, parameters):
             unearned = np.maximum(
                 other
                 - person("social_security_disability", period)
-                - person("veterans_benefits", period)
+                - np.clip(
+                    person("vt_medicaid_worker_converted_ssdi", period),
+                    0,
+                    np.maximum(person("social_security_retirement", period), 0),
+                )
+                - np.clip(
+                    person("vt_medicaid_worker_veterans_disability", period),
+                    0,
+                    np.maximum(person("veterans_benefits", period), 0),
+                )
                 - general,
                 0,
             )

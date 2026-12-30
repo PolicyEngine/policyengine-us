@@ -1,0 +1,23 @@
+- name: Ohio preserves the earnings allowance until resources fall below the limit.
+  period: 2026
+  input:
+    state_code: OH
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 128820
+    ssi_countable_resources: 20000
+    medicaid_worker_buy_in_resources: {2026-11: 0}
+  output:
+    oh_medicaid_worker_earnings_exclusion: {2026-01: 0, 2026-10: 0, 2026-11: 2000}
+    medicaid_worker_buy_in_eligible: {2026-10: false, 2026-11: true}
+
+- name: Ohio starts using the new poverty guideline in March and cannot exclude unearned income.
+  period: 2026
+  input:
+    state_code: OH
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 1200
+    ssi_unearned_income: 39600
+  output:
+    medicaid_worker_buy_in_eligible: {2026-02: false, 2026-03: true}
