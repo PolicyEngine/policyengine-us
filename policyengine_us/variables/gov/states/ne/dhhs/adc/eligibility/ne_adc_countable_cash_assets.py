@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_caretaker import (
-    grown_child_outside_unit,
+    _own_child_by_count,
 )
 
 
@@ -92,3 +92,22 @@ def _countable_cash(spm_unit, period):
     bonds = np.rint(person("bond_assets", year).astype(np.float64) * 100)
     calculated = spm_unit.sum(where(excluded, 0, bank + stock + bonds)) / 100
     return where(entered, total, calculated) if supplied else calculated
+
+
+def grown_child_outside_unit(person, period):
+    """Whether a parent's count shows a grown child who isn't in the grant unit.
+
+    468 NAC 2-007.10: a dependent child is at most 18, in secondary school. A
+    grown child who is a parent or a caretaker themselves can be in the unit.
+    """
+    if period.start < (2023, 1, 1):
+        # The count applies from 2023 on, as in ne_adc_caretaker.
+        return person.filled_array(False)
+    year = period.this_year
+    return (
+        person("is_adult", year)
+        & _own_child_by_count(person, year)
+        & ~person("ne_adc_unit_member", period)
+        & ~person("is_parent", year)
+        & ~person("ne_adc_caretaker", year)
+    )

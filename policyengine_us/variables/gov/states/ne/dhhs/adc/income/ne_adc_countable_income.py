@@ -1,5 +1,5 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_caretaker import (
+from policyengine_us.variables.gov.states.ne.dhhs.adc.eligibility.ne_adc_countable_cash_assets import (
     grown_child_outside_unit,
 )
 
