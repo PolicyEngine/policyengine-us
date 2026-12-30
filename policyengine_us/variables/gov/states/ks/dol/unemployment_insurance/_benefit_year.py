@@ -81,6 +81,26 @@ def weekly_earnings(person, period, parameters=None):
     missing = continuing & ~stopped & (earnings == 0)
     if not np.any(missing):
         return earnings
+    entered = rows_with_entry(simulation, name, period, person.count)
+    if entered is None:
+        return earnings
+    missing = missing & ~entered
+    if not np.any(missing):
+        return earnings
+    prior = person(name, period.last_year)
+
+    # Dollar inputs grow with income per person after add_per_capita_uprating.
+    def income_index(year):
+        return parameters(
+            year
+        ).calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita
+
+    factor = income_index(period) / income_index(period.last_year)
+    return np.where(missing, prior * factor, earnings)
+
+
+def rows_with_entry(simulation, name, period, count):
+    """Identify each person's entry, or return None for untraceable inputs."""
     situation = (
         getattr(simulation, "situation_input", None)
         or getattr(simulation, "_ltss_builder_input", None)
@@ -95,21 +115,9 @@ def weekly_earnings(person, period, parameters=None):
             )
         else:
             entered.append(values is not None)
-    if not any(entered) or person.count % len(entered):
-        return earnings
-    missing = missing & ~np.tile(entered, person.count // len(entered))
-    if not np.any(missing):
-        return earnings
-    prior = person(name, period.last_year)
-
-    # Dollar inputs grow with income per person after add_per_capita_uprating.
-    def income_index(year):
-        return parameters(
-            year
-        ).calibration.gov.cbo.income_by_source.adjusted_gross_income_per_capita
-
-    factor = income_index(period) / income_index(period.last_year)
-    return np.where(missing, prior * factor, earnings)
+    if not any(entered) or count % len(entered):
+        return None
+    return np.tile(entered, count // len(entered))
 
 
 def valid_paid_weeks(person, period, amount):
@@ -227,11 +235,15 @@ def read_last_year(person, period, parameters, name, same_claim):
         & (start_day > 0)
         & (person.household("state_code_str", last_year) == "KS")
     )
-    # Direct ks_ui inputs suppress the formula for the whole array. Keep
-    # positive entries, but recover a missing row from its own claim.
+    # Direct ks_ui inputs suppress the formula for the whole array. Only
+    # reconstruct a zero when the situation shows that this person left it blank.
     if name == "ks_ui" and has_input_for_period(person.simulation, name, last_year):
+        entered = rows_with_entry(person.simulation, name, last_year, person.count)
+        if entered is None:
+            return value
         is_incomplete = (
             same_claim
+            & ~entered
             & (value == 0)
             & has_weeks_entered(person, last_year)
             & (start_day > 0)

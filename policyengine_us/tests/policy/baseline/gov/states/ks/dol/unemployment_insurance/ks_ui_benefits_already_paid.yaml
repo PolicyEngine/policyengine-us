@@ -2496,3 +2496,96 @@
     ks_ui_weeks_already_paid: [16, 4, 0]
     ks_ui_waiting_weeks: [0, 0, 0]
     ks_ui: [0, 4250, 10192]
+
+- name: An entered zero after the waiting week leaves every week available
+  period: 2027
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2026: 17000, 2027: 17000}
+        ks_ui_base_period_wages: {2026: 33000, 2027: 33000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 17, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+        ks_ui: {2026: 0}
+    households:
+      h0: {members: [p0], state_code: {2026: KS, 2027: KS}}
+  output:
+    # No payments used any of the 16 weeks at $637.
+    ks_ui_benefits_already_paid: 0
+    ks_ui: 10192
+
+- name: Entered zero, missing payment and positive payment in separate families
+  period: 2027
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2026: 17000, 2027: 17000}
+        ks_ui_base_period_wages: {2026: 33000, 2027: 33000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 17, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+        ks_ui: {2026: 0}
+      p1:
+        ks_ui_high_quarter_wages: {2026: 17000, 2027: 17000}
+        ks_ui_base_period_wages: {2026: 33000, 2027: 33000}
+        ks_ui_quarters_with_wages: {2026: 2, 2027: 2}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 17, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+      p2:
+        ks_ui_high_quarter_wages: {2026: 10000, 2027: 10000}
+        ks_ui_base_period_wages: {2026: 30000, 2027: 30000}
+        ks_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2027: 10}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+        ks_ui: {2026: 1700}
+    households:
+      h0: {members: [p0], state_code: {2026: KS, 2027: KS}}
+      h1: {members: [p1], state_code: {2026: KS, 2027: KS}}
+      h2: {members: [p2], state_code: {2026: KS, 2027: KS}}
+  output:
+    # Only the missing payment is calculated. The third claim requests 10 x $425.
+    ks_ui_benefits_already_paid: [0, 10192, 1700]
+    ks_ui_weeks_already_paid: [0, 16, 4]
+    ks_ui: [10192, 0, 4250]
+
+- name: Weeks out of work do not use up benefits when last year's payment was zero
+  period: 2027
+  input:
+    people:
+      p0:
+        ks_ui_high_quarter_wages: {2026: 9600, 2027: 9600}
+        ks_ui_base_period_wages: {2026: 28800, 2027: 28800}
+        ks_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 2, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+        ks_ui: {2026: 0}
+      p1:
+        ks_ui_high_quarter_wages: {2026: 9600, 2027: 9600}
+        ks_ui_base_period_wages: {2026: 28800, 2027: 28800}
+        ks_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 9, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+        ks_ui: {2026: 0}
+      p2:
+        ks_ui_high_quarter_wages: {2026: 9600, 2027: 9600}
+        ks_ui_base_period_wages: {2026: 28800, 2027: 28800}
+        ks_ui_quarters_with_wages: {2026: 3, 2027: 3}
+        unemployment_insurance_benefit_year_start_day: {2026: 158, 2027: -208}
+        weeks_unemployed: {2026: 17, 2027: 16}
+        ks_ui_gross_weekly_earnings: {2026: 0, 2027: 0}
+        ks_ui: {2026: 0}
+    households:
+      h0: {members: [p0], state_code: {2026: KS, 2027: KS}}
+      h1: {members: [p1], state_code: {2026: KS, 2027: KS}}
+      h2: {members: [p2], state_code: {2026: KS, 2027: KS}}
+  output:
+    # All three served the waiting week and still have 16 x $408.
+    ks_ui_benefits_already_paid: [0, 0, 0]
+    ks_ui: [6528, 6528, 6528]

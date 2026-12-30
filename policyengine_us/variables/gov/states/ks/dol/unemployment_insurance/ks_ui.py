@@ -332,9 +332,11 @@ class ks_ui(Variable):
       last number entered, and ks_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
       If earnings stopped, enter zero or set ks_ui_earnings_stopped for
-      this year. This year's own earnings entry wins. A zero in last year's
-      ks_ui alone can be a blank beside another family. To confirm no
-      payment, enter zero in ks_ui_benefits_already_paid_reported this year.
+      this year. This year's own earnings entry wins.
+    - Entering zero in last year's ks_ui means nothing was paid, as does
+      entering zero in ks_ui_benefits_already_paid_reported this year.
+      Without either entry, the model works out last year's payment from
+      that year's weeks and wages for the same claim.
     - With several people in one simulation, once any of them has a value of an
       input for the later year, a blank for another counts as zero or false. So
       enter that input for all of them, the wages left included.
