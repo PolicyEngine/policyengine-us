@@ -1,0 +1,45 @@
+# Rule 5.5: every parent works 25 hours, studies or gets SSI. Each adult files a
+# return of their own and reports one child at home.
+- name: A second parent 14 years older than the first meets the activity test too
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      first_idle: {age: {2026: 31}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      second_idle: {age: {2026: 45}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      child_idle: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_working: {age: {2026: 31}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      second_working: {age: {2026: 45}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      child_working: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+      first_grandmother: {age: {2026: 27}, employment_income: {2026: 18000}, weekly_hours_worked_before_lsr: {2026: 40}, own_children_in_household: {2026: 1}}
+      second_grandmother: {age: {2026: 43}, employment_income: {2026: 0}, weekly_hours_worked_before_lsr: {2026: 0}, own_children_in_household: {2026: 1}}
+      child_grandmother: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, childcare_hours_per_day: {2026: 8}, childcare_hours_per_week: {2026: 40}, ms_ccpp_provider_type: {2026: CENTER}}
+    marital_units:
+      idle_1: {members: [first_idle]}
+      idle_2: {members: [second_idle]}
+      idle_3: {members: [child_idle]}
+      working_1: {members: [first_working]}
+      working_2: {members: [second_working]}
+      working_3: {members: [child_working]}
+      grandmother_1: {members: [first_grandmother]}
+      grandmother_2: {members: [second_grandmother]}
+      grandmother_3: {members: [child_grandmother]}
+    tax_units:
+      idle_1: {members: [first_idle, child_idle]}
+      idle_2: {members: [second_idle]}
+      working_1: {members: [first_working, child_working]}
+      working_2: {members: [second_working]}
+      grandmother_1: {members: [first_grandmother, child_grandmother]}
+      grandmother_2: {members: [second_grandmother]}
+    spm_units:
+      idle: {members: [first_idle, second_idle, child_idle], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      working: {members: [first_working, second_working, child_working], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+      grandmother: {members: [first_grandmother, second_grandmother, child_grandmother], spm_unit_pre_subsidy_childcare_expenses: {2026: 4800}}
+    households:
+      idle: {members: [first_idle, second_idle, child_idle], state_code: {2026: MS}}
+      working: {members: [first_working, second_working, child_working], state_code: {2026: MS}}
+      grandmother: {members: [first_grandmother, second_grandmother, child_grandmother], state_code: {2026: MS}}
+  output:
+    # The waived fee leaves 12 x $400. At 14 years' distance the older adult's one
+    # child is the child in care. At 16 years it can be the mother, as before.
+    ms_ccpp: [0, 4800, 4800]

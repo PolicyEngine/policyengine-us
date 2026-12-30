@@ -10,7 +10,17 @@ class dc_gac_eligible(Variable):
     defined_for = "dc_gac_income_eligible"
 
     def formula(spm_unit, period, parameters):
-        has_eligible_child = add(spm_unit, period, ["dc_gac_eligible_child"]) > 0
-        resources_eligible = spm_unit("dc_gac_resources_eligible", period)
+        # Before the permanent law, the caretaker could join the unit.
+        return spm_unit.any(
+            spm_unit.members("dc_gac_eligible_child", period)
+        ) & spm_unit("dc_tanf_resources_eligible", period)
 
-        return has_eligible_child & resources_eligible
+    def formula_1999_04_20(spm_unit, period, parameters):
+        person = spm_unit.members
+        children = person("dc_gac_eligible_child", period)
+        minor_head = children & person("dc_gac_is_assistance_unit_head", period)
+        return (
+            spm_unit.any(children)
+            & ~spm_unit.any(minor_head)
+            & spm_unit("dc_gac_resources_eligible", period)
+        )
