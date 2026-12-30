@@ -1,8 +1,12 @@
-description: DC AGI excludes self-employment losses in excess of this threshold.
+description: DC requires an unincorporated business to file Form D-30 when its gross income exceeds this threshold, even if it has a net loss.
 metadata:
   unit: currency-USD
-  label: DC AGI addition self-employment loss threshold
+  label: DC unincorporated business gross income filing threshold
   reference:
+    - title: D.C. Code § 47-1805.02(6), Unincorporated businesses
+      href: https://code.dccouncil.gov/us/dc/council/code/sections/47-1805.02
+    - title: 2025 DC Schedule I, Calculation A, Line 6
+      href: https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_I_021226.pdf
     - title: Code of the District of Columbia § 47–1803.02. Gross income — Items included and excluded; "adjusted gross income" defined.
       href: https://code.dccouncil.gov/us/dc/council/code/sections/47-1803.02
     - title: 2021 DC Form D-40 Booklet, Calculation A, Line 6

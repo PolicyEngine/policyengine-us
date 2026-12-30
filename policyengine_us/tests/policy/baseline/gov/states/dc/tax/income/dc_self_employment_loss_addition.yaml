@@ -261,3 +261,102 @@
     dc_separate_capital_loss_adjustment: [500, 0]
     # 38,000 + 8,000 + 500 - 29,200.
     dc_taxable_income_indiv: [17_300, 40_000]
+
+- name: D-30 losses are reported separately for unrelated DC returns
+  period: 2025
+  input:
+    people:
+      below:
+        employment_income: 60_000
+        self_employment_income: -20_000
+        # $11,999 gross minus $31,999 expenses. No D-30 required.
+        dc_d30_deducted_loss: 0
+      at_limit:
+        employment_income: 60_000
+        self_employment_income: -20_000
+        # $12,000 gross does not exceed the filing threshold.
+        dc_d30_deducted_loss: 0
+      above:
+        employment_income: 60_000
+        self_employment_income: -5_000
+        # $12,001 gross minus $17,001 expenses. All $5,000 qualifies.
+        dc_d30_deducted_loss: 5_000
+      qualifying:
+        employment_income: 60_000
+        self_employment_income: -20_000
+        # $30,000 gross, $50,000 expenses, 79% personal services.
+        dc_d30_deducted_loss: 20_000
+      excluded:
+        employment_income: 60_000
+        self_employment_income: -20_000
+        # Same business with 81% personal services and immaterial capital.
+        dc_d30_deducted_loss: 0
+      mixed:
+        employment_income: 60_000
+        self_employment_income: -20_000
+        # $30,000 gross at exactly 80% services, $37,000 expenses.
+        # A second business lost $13,000 on $10,000 gross and is excluded.
+        dc_d30_deducted_loss: 7_000
+      unknown:
+        employment_income: 60_000
+        self_employment_income: -20_000
+    tax_units:
+      t1: {members: [below]}
+      t2: {members: [at_limit]}
+      t3: {members: [above]}
+      t4: {members: [qualifying]}
+      t5: {members: [excluded]}
+      t6: {members: [mixed]}
+      t7: {members: [unknown]}
+    households:
+      h1: {members: [below], state_code: DC}
+      h2: {members: [at_limit], state_code: DC}
+      h3: {members: [above], state_code: DC}
+      h4: {members: [qualifying], state_code: DC}
+      h5: {members: [excluded], state_code: DC}
+      h6: {members: [mixed], state_code: DC}
+      h7: {members: [unknown], state_code: DC}
+  output:
+    # Add each reported amount to wages less loss. Only the last return
+    # retains the estimate of $20,000 less $12,000.
+    dc_self_employment_loss_addition: [0, 0, 5_000, 20_000, 0, 7_000, 8_000]
+    dc_agi: [40_000, 40_000, 60_000, 60_000, 40_000, 47_000, 48_000]
+
+- name: Joint filers report their own qualifying losses without a dependent's loss
+  period: 2025
+  input:
+    people:
+      head:
+        age: 45
+        employment_income: 60_000
+        self_employment_income: -20_000
+        dc_d30_deducted_loss: 0
+      spouse:
+        age: 45
+        self_employment_income: -10_000
+        dc_d30_deducted_loss: 10_000
+      child:
+        age: 17
+        is_tax_unit_dependent: true
+        self_employment_income: -15_000
+        dc_d30_deducted_loss: 15_000
+    tax_units:
+      unit:
+        members: [head, spouse, child]
+    households:
+      household:
+        members: [head, spouse, child]
+        state_code: DC
+  output:
+    # Only the spouse's $10,000 qualifies on this return.
+    dc_self_employment_loss_addition: [0, 10_000, 0]
+
+- name: Federal section 461(l) limits the D-30 addition
+  period: 2024
+  input:
+    state_code: DC
+    self_employment_income: -500_000
+    dc_d30_deducted_loss: 500_000
+  output:
+    # Even if the whole loss is entered, min($500,000, $305,000) is deductible.
+    dc_self_employment_loss_addition: 305_000

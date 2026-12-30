@@ -4,10 +4,12 @@ from policyengine_us.model_api import *
 class dc_self_employment_loss_addition(Variable):
     value_type = float
     entity = Person
-    label = "DC excess self-employment loss addition"
+    label = "DC unincorporated business loss addition"
     unit = USD
     definition_period = YEAR
     reference = (
+        "https://code.dccouncil.gov/us/dc/council/code/sections/47-1805.02",
+        "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_I_021226.pdf",
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/52926_D-40_12.21.21_Final_Rev011122.pdf#page=63",
         "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2022_D-40_Booklet_Final_blk_01_23_23_Ordc.pdf#page=55",
     )
@@ -33,6 +35,8 @@ class dc_self_employment_loss_addition(Variable):
         business_loss_in_ald = min_(
             person.tax_unit("limited_business_loss", period), loss_ald
         )
+        # Net income alone cannot establish D-30 liability. Keep the prior
+        # estimate for a filer who did not report qualifying losses.
         effective_loss = min_(loss_taxunit, business_loss_in_ald)
         p = parameters(period).gov.states.dc.tax.income.additions
         addition_taxunit = max_(0, effective_loss - p.self_employment_loss.threshold)
@@ -43,4 +47,15 @@ class dc_self_employment_loss_addition(Variable):
         mask = loss_taxunit > 0
         loss_fraction[mask] = loss_person[mask] / loss_taxunit[mask]
         addition_fraction = where(is_joint, loss_fraction, 1)
-        return is_head_or_spouse * addition_taxunit * addition_fraction
+        estimate = is_head_or_spouse * addition_taxunit * addition_fraction
+
+        # Line 6 takes the full qualifying deduction. If the reported amounts
+        # exceed the federal business deduction, scale both filers together.
+        reported = person("dc_d30_deducted_loss", period)
+        qualifying = is_head_or_spouse * max_(0, reported)
+        total = person.tax_unit.sum(qualifying)
+        cap = max_(0, business_loss_in_ald)
+        scale = np.divide(cap, total, out=np.ones_like(total), where=total > cap)
+        # A spouse's estimate can use only the remaining federal deduction.
+        remaining = max_(0, cap - total)
+        return where(reported >= 0, qualifying * scale, min_(estimate, remaining))
