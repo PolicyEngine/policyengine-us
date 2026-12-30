@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
     reported,
 )
+from policyengine_us.variables.gov.usda.snap.income.snap_counts_pay_by_month import (
+    entered_pay,
+)
 from policyengine_us.variables.gov.usda.snap.income.snap_unearned_income_person import (
     monthly_unemployment,
 )
@@ -38,11 +41,20 @@ class pa_tanf_gross_unearned_income(Variable):
                 ["military_retirement_pay", "military_retirement_pay_survivors"],
             ),
         )
-        # The total holds a twelfth of the year's unemployment pay. An entered
-        # first month puts the pay into its months, as SNAP does.
-        moved = monthly_unemployment(person, period) - person(
-            "total_unemployment_compensation", period
+        # The total holds a twelfth of the year's unemployment pay. A complete
+        # monthly record or an entered first month puts the pay into its months.
+        # Yearly wages count in every month, so pay beside them stays averaged.
+        year = period.this_year
+        earnings = add(person, year, ["employment_income", "self_employment_income"])
+        by_month = (earnings == 0) & entered_pay(
+            person, year, "monthly_unemployment_compensation"
         )
+        unemployment = where(
+            by_month,
+            person("monthly_unemployment_compensation", period),
+            monthly_unemployment(person, period),
+        )
+        moved = unemployment - person("total_unemployment_compensation", period)
         # An entered total is complete. The move takes away no more than the
         # total holds.
         entered = reported(person, "tanf_gross_unearned_income", period)
