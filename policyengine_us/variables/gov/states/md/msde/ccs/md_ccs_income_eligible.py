@@ -40,9 +40,12 @@ class md_ccs_income_eligible(Variable):
             if has_input_for_period(spm_unit.simulation, "hhs_smi", year):
                 reported, supplied = reported_amount(spm_unit, "hhs_smi", year)
                 # The size factors leave binary noise: 0.52 + 0.16 x 2 is
-                # 0.8400000000000001. A median differs from a cent on.
-                different = supplied & (
-                    np.rint(reported * 100) != np.rint(median * 100)
+                # 0.8400000000000001. A median differs from a cent on, unless
+                # it is the median in whole dollars, as MSDE prints it.
+                different = (
+                    supplied
+                    & (np.rint(reported * 100) != np.rint(median * 100))
+                    & (reported != np.rint(median))
                 )
                 return where(supplied, reported, median), different
             return median, False
