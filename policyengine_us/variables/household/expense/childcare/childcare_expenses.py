@@ -73,6 +73,10 @@ class childcare_expenses(Variable):
         # and CCFAP tuition (PDF pages 1 and 6), Vermont's Child Development
         # Division takes the state's payment off tuition.
         bill = get_childcare_bill(spm_unit, period, minors_only=True)
+        # Payments and write-offs only lower a bill. Without any bill, skip
+        # every state's child care program: tax branches ask for this often.
+        if not (bill > 0).any():
+            return spm_unit.filled_array(0.0)
         subsidies = spm_unit("child_care_subsidies", period)
         # What one provider collects above its bill pays none of another's.
         above_bills = spm_unit("child_care_subsidies_above_provider_bills", period)
