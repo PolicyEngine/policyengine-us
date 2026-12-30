@@ -30,7 +30,7 @@ class ky_ktap_ineligible_without_child_care_disregard(Variable):
         )
         countable_earned = spm_unit.sum(
             ky_ktap_countable_earnings(
-                gross_earned, adult_care_person, p.income.deductions, period
+                person, gross_earned, adult_care_person, p.income.deductions, period
             )
         )
         countable_unearned = spm_unit("ky_ktap_countable_unearned_income", period)

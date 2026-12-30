@@ -1,0 +1,60 @@
+- name: Kentucky earnings elections apply separately to each adult and family
+  period: 2026-12
+  input:
+    people:
+      second:
+        age: {2026: 32}
+        tanf_gross_earned_income: 720
+        ky_ktap_timely_new_job: true
+        ky_ktap_elected_earnings_exclusion: true
+        ky_ktap_prior_earnings_exclusions: 1
+        ky_ktap_earnings_month: 6
+      spouse: {age: {2026: 34}, tanf_gross_earned_income: 375}
+      blank: {age: {2026: 30}, tanf_gross_earned_income: 720}
+      raise:
+        age: {2026: 30}
+        tanf_gross_earned_income: 720
+        ky_ktap_timely_wage_increase: true
+        ky_ktap_elected_earnings_exclusion: true
+        ky_ktap_earnings_month: 1
+      late:
+        age: {2026: 30}
+        tanf_gross_earned_income: 720
+        ky_ktap_elected_earnings_exclusion: true
+        ky_ktap_earnings_month: 1
+      exhausted:
+        age: {2026: 30}
+        tanf_gross_earned_income: 720
+        ky_ktap_timely_new_job: true
+        ky_ktap_elected_earnings_exclusion: true
+        ky_ktap_prior_earnings_exclusions: 2
+        ky_ktap_earnings_month: 1
+    spm_units:
+      couple: {members: [second, spouse]}
+      ordinary: {members: [blank]}
+      increased: {members: [raise]}
+      untimely: {members: [late]}
+      third: {members: [exhausted]}
+    households:
+      couple: {members: [second, spouse], state_code: {2026: KY}}
+      ordinary: {members: [blank], state_code: {2026: KY}}
+      increased: {members: [raise], state_code: {2026: KY}}
+      untimely: {members: [late], state_code: {2026: KY}}
+      third: {members: [exhausted], state_code: {2026: KY}}
+  output:
+    # Only the spouse's 375 - 175 remains. A third election leaves
+    # the new-job deduction of (720 - 175) / 2. Gross earnings stay intact.
+    ky_ktap_gross_earned_income: [720, 375, 720, 720, 720, 720]
+    ky_ktap_countable_earned_income: [200, 545, 0, 545, 272.5]
+
+- name: July employment reaches months six and seven across the year boundary
+  period: 2026-12
+  input:
+    age: {2026: 35, 2027: 36}
+    state_code: {2026: KY, 2027: KY}
+    tanf_gross_earned_income: {2026-12: 720, 2027-01: 720}
+    ky_ktap_timely_new_job: {2026-12: true, 2027-01: true}
+    ky_ktap_earnings_month: {2026-12: 6, 2027-01: 7}
+  output:
+    # (720 - 175) / 2 in December, then the full 545 in January.
+    ky_ktap_countable_earned_income: {2026-12: 272.5, 2027-01: 545}

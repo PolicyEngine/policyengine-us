@@ -1,0 +1,10 @@
+description: Kentucky allows this many full earnings exclusions per employed adult under the Kentucky Transitional Assistance Program.
+values:
+  2023-02-16: 2
+metadata:
+  unit: /1
+  period: year
+  label: Kentucky K-TAP lifetime earnings exclusion limit
+  reference:
+    - title: 921 KAR 2:016 Section 5(3)(g)
+      href: https://apps.legislature.ky.gov/law/kar/titles/921/002/016/
