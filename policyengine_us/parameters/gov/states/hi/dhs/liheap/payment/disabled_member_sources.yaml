@@ -16,7 +16,8 @@ values:
     # The manuals name "disability retirement benefits from a governmental
     # agency because of a disability determined permanent under section 221(i)
     # of the Social Security Act".
-    - receives_permanent_government_disability_retirement
+    - receives_permanent_federal_or_military_disability_retirement
+    - receives_permanent_state_or_local_disability_retirement
     # Modeling decision: a member reported as disabled counts as disabled,
     # although the manuals define the term by benefit receipt.
     - is_disabled

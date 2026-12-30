@@ -25,7 +25,8 @@ values:
     # Clause (5): "disability retirement benefits from a governmental agency
     # because of a disability considered permanent under section 221(i) of the
     # Social Security Act".
-    - receives_permanent_government_disability_retirement
+    - receives_permanent_federal_or_military_disability_retirement
+    - receives_permanent_state_or_local_disability_retirement
 
 metadata:
   reference:

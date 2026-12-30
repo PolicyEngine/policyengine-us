@@ -115,6 +115,20 @@
     disability_benefits: [0, 18_000]
     disability_benefits_from_federal_plan: [0, 18_000]
     is_permanently_and_totally_disabled: [false, true]
-    receives_permanent_government_disability_retirement: [true, false]
+    receives_permanent_federal_or_military_disability_retirement: [true, false]
   output:
     is_usda_disabled: [true, false]
+
+- name: Case 13, a no about one kind of government plan doesn't cancel a yes about the other.
+  # First: a permanent disability pension from a city. Second: military disability
+  # retired pay for a permanent disability. Third: neither.
+  period: 2026
+  input:
+    age: [40, 40, 40]
+    ssi: [0, 0, 0]
+    taxable_public_pension_income: [18_000, 0, 0]
+    military_retirement_pay: [0, 18_000, 0]
+    receives_permanent_state_or_local_disability_retirement: [true, false, false]
+    receives_permanent_federal_or_military_disability_retirement: [false, true, false]
+  output:
+    is_usda_disabled: [true, true, false]

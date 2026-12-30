@@ -504,3 +504,49 @@
   output:
     nc_lieap_income: 19_980
   absolute_error_margin: 0.01
+
+- name: Case 19, a direct answer decides who is a specified person.
+  # Two one-person households aged 50 with permanent disabilities. The first gets
+  # a railroad pension with Medicare (EP-300.09 B.4.a.v, page 13), which the model
+  # doesn't test, and military disability retired pay. The second gets federal
+  # disability retirement alone, which the manual doesn't name. Both count as
+  # disabled under SNAP's definition.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    railroad_benefits: [12_000, 0]
+    disability_benefits: [9_000, 21_000]
+    disability_benefits_from_federal_plan: [0, 21_000]
+    disability_benefits_from_military_plan: [9_000, 0]
+    is_permanently_and_totally_disabled: [true, true]
+    nc_lieap_is_specified_person: [true, false]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    is_usda_disabled: [true, true]
+    # 12,000 + 9,000 - 1,020 = 19,980 for the first.
+    nc_lieap_income: [19_980, 21_000]
+  absolute_error_margin: 0.01
+
+- name: Case 20, state or local disability retirement brings the medical deduction next to a federal pension.
+  # Two one-person households aged 50 with a permanent disability and two
+  # disability pensions: a federal one and one from a city, then two federal ones.
+  period: 2026
+  input:
+    state_code: [NC, NC]
+    age: [50, 50]
+    disability_benefits: [21_000, 21_000]
+    disability_benefits_from_federal_plan: [9_000, 21_000]
+    disability_benefits_from_state_or_local_plan: [12_000, 0]
+    is_permanently_and_totally_disabled: [true, true]
+    ssi: [0, 0]
+    social_security: [0, 0]
+    tanf: [0, 0]
+    childcare_expenses: [0, 0]
+  output:
+    nc_lieap_is_specified_person: [true, false]
+    nc_lieap_income: [19_980, 21_000]
+  absolute_error_margin: 0.01

@@ -9,11 +9,11 @@ class disability_benefits_from_state_or_local_plan(Variable):
     documentation = (
         "The part of disability_benefits that a state or local government "
         "employee plan pays, in any state. Include this amount in "
-        "disability_benefits. Before minimum retirement age, the taxable part of "
-        "a disability pension also goes in "
-        "disability_benefits_before_minimum_retirement_age. Leave out a pension "
-        "that is already in a pension input, such as "
-        "taxable_public_pension_income. Defaults to zero."
+        "disability_benefits. Before minimum retirement age, enter a disability "
+        "pension here and not in a pension input, and put the taxable part in "
+        "disability_benefits_before_minimum_retirement_age too. Then it counts "
+        "as earned income. Leave out a pension that is already in a pension "
+        "input, such as taxable_public_pension_income. Defaults to zero."
     )
     definition_period = YEAR
     uprating = "calibration.gov.irs.soi.employment_income"

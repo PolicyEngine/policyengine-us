@@ -8,7 +8,9 @@ class receives_permanent_state_or_local_disability_retirement(Variable):
     documentation = (
         "Whether the person receives disability retirement benefits from a "
         "state or local government plan because of a disability considered "
-        "permanent under section 221(i) of the Social Security Act. With no "
+        "permanent under section 221(i) of the Social Security Act. Federal and "
+        "military plans have their own question, "
+        "receives_permanent_federal_or_military_disability_retirement. With no "
         "answer, the model says yes for anyone with a benefit from such a plan "
         "and is_permanently_and_totally_disabled. That flag asks for total "
         "disability too and isn't Social Security's test. If you know the "

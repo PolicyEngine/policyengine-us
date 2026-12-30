@@ -35,23 +35,7 @@ class nc_lieap_income(Variable):
         # earnings. Cap the deduction at the earnings so that it cannot offset
         # unearned income.
         work_deduction = min_(table_deduction, monthly) * MONTHS_IN_YEAR
-        # SNAP's definition stands in for the manual's list, with one difference.
-        # SNAP counts permanent disability retirement from any government agency.
-        # Section 300.09 B.4.a.iv (page 13) counts only a state, county or local
-        # agency. So the manual's own list decides for a person with such
-        # retirement.
-        on_manual_list = np.logical_or.reduce(
-            [
-                add(person, period, [program]) > 0
-                for program in p.medical_deduction_programs
-            ]
-        )
-        disabled = where(
-            person("receives_permanent_government_disability_retirement", period),
-            on_manual_list,
-            person("is_usda_disabled", period),
-        )
-        specified = (person("age", period) >= p.elderly_age) | disabled
+        specified = person("nc_lieap_is_specified_person", period)
         medical = specified * included * p.medical_deduction * MONTHS_IN_YEAR
         support = max_(person("child_support_expense", period), 0) * share
         care = max_(person("care_expenses", period), 0) * share
