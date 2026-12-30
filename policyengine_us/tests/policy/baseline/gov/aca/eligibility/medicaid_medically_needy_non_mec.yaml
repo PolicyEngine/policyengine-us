@@ -214,3 +214,108 @@
   output:
     medicaid_medically_needy_coverage_months: [12, 12]
     medicaid_medically_needy_non_mec: [true, false]
+
+- name: A pregnant TennCare applicant counts a co-resident spouse filing separately before deciding MEC.
+  period: 2026
+  input:
+    people:
+      applicant:
+        age: 30
+        person_id: 101
+        is_tax_unit_head: true
+        is_pregnant: true
+        current_pregnancies: 1
+        medicaid_family_medically_needy_expenses: {2026-04: 10_000}
+        medicaid_cost_if_enrolled: 12_000
+        takes_up_medicaid_if_eligible: true
+      spouse:
+        age: 32
+        person_id: 102
+        is_tax_unit_head: true
+        employment_income_before_lsr: 120_000
+      child:
+        age: 8
+        person_id: 103
+        parent_1_id: 101
+        parent_2_id: 102
+        is_tax_unit_dependent: true
+    households:
+      home: {members: [applicant, spouse, child], state_code: TN}
+    families:
+      family: {members: [applicant, spouse, child]}
+    marital_units:
+      couple: {members: [applicant, spouse]}
+      minor: {members: [child]}
+    tax_units:
+      first: {members: [applicant, child], filing_status: SEPARATE, tax_unit_is_filer: true}
+      second: {members: [spouse], filing_status: SEPARATE, tax_unit_is_filer: true}
+  output:
+    people:
+      applicant:
+        medicaid_medically_needy_non_mec: true
+        is_aca_medicaid_mec_eligible: false
+        has_aca_medicaid_mec: false
+        medicaid_enrolled: true
+        medicaid: 9_000
+
+- name: A verified Tennessee continuation retains a direct December pregnancy determination.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TN, 2026: TN}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2025: 60_000, 2026: 50_000}
+    medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+    medicaid_family_medically_needy_income: {2025-12: 200}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+    medicaid_family_medically_needy_coverage_months: {2025: 1, 2026: 1}
+    medicaid_medically_needy_non_mec: {2025: false, 2026: false}
+    is_aca_medicaid_mec_eligible: true
+    has_aca_medicaid_mec: true
+    is_aca_ptc_eligible: false
+
+- name: A verified Tennessee continuation retains a December pregnancy determination requiring spenddown.
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TN, 2026: TN}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2025: 60_000, 2026: 50_000}
+    medicaid_family_medically_needy_budget_start_month: {2025: 12, 2026: 1}
+    medicaid_family_medically_needy_income: {2025-12: 5_000}
+    medicaid_family_medically_needy_expenses: {2025-12: 5_000}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2025: true, 2026: true}
+    has_esi: false
+  output:
+    medicaid_category: {2025: MEDICALLY_NEEDY, 2026: MEDICALLY_NEEDY}
+    medicaid_family_medically_needy_coverage_months: {2025: 1, 2026: 1}
+    medicaid_medically_needy_non_mec: {2025: true, 2026: true}
+    is_aca_medicaid_mec_eligible: false
+    has_aca_medicaid_mec: false
+    is_aca_ptc_eligible: true
+
+- name: A pregnancy continuation with no reported prior budget does not establish direct ACA coverage
+  period: 2026
+  input:
+    age: {2025: 31, 2026: 32}
+    state_code: {2025: TN, 2026: TN}
+    is_pregnant: {2025: true, 2026: false}
+    current_pregnancies: {2025: 1, 2026: 0}
+    medicaid_category: {2025: MEDICALLY_NEEDY}
+    employment_income_before_lsr: {2026: 50_000}
+    medicaid_family_medically_needy_pregnancy_continuation: {2026-01: true}
+    takes_up_medicaid_if_eligible: {2026: true}
+    has_esi: false
+  output:
+    medicaid_family_medically_needy_coverage_months: {2026: 1}
+    medicaid_medically_needy_non_mec: {2026: true}
+    is_aca_medicaid_mec_eligible: false

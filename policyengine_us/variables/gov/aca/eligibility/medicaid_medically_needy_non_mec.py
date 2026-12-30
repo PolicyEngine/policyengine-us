@@ -24,6 +24,7 @@ class medicaid_medically_needy_non_mec(Variable):
     reference = (
         "https://www.law.cornell.edu/cfr/text/26/1.5000A-2#b_2_v",
         "https://www.medicaid.gov/medicaid/eligibility-policy/minimum-essential-coverage",
+        "https://www.medicaid.gov/federal-policy-guidance/downloads/sho21007.pdf#page=16",
         # PDF pages 1-9
         "https://www.medicaid.gov/medicaid/benefits/downloads/state-mec-designations.pdf#page=1",
     )
@@ -40,7 +41,21 @@ class medicaid_medically_needy_non_mec(Variable):
         # A spenddown month fails the federal MEC test even in states
         # with a comprehensive benefit package. Use the initial budget
         # for pregnancy continuations. Either direct route can establish MEC.
-        months, direct = family_coverage(person, period, parameters)
+        months, direct, continued = family_coverage(person, period, parameters)
+        if (continued & selected & ~limited & ~direct).any():
+            previous = period.last_year
+            if has_input_for_period(person.simulation, "medicaid_category", previous):
+                prior = person("medicaid_category", previous)
+                prior_pregnancy = (
+                    (prior == prior.possible_values.MEDICALLY_NEEDY)
+                    & person("is_pregnant", previous)
+                    & (person.household("state_code_str", previous) == state)
+                )
+                if (continued & prior_pregnancy).any():
+                    _, initial_direct, _ = family_coverage(
+                        person, previous, parameters, reported_only=True
+                    )
+                    direct = direct | (continued & prior_pregnancy & initial_direct)
         abd = meets_abd_budget(person, period, parameters)
         direct_abd = abd & (
             income_before_bills(person, period)
