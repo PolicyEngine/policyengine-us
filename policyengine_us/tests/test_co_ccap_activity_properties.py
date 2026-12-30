@@ -12,8 +12,8 @@ activity, and (D) and (E) say which households qualify.
    caretaker is in an activity or incapacitated (3.111(D)(1)(c), 3.111(E)).
 2. No family without the requirement receives a subsidy: co_ccap_eligible and
    co_ccap_subsidy are both zero without it.
-3. Raising a caretaker's earnings never removes eligibility while hours stay the
-   same.
+3. Raising a caretaker's earnings never removes the activity while hours stay
+   the same. The income limit is a test of its own.
 4. An adult who files separately, claims no eligible child, reports no child
    of their own, isn't named by the child's parent ids and isn't married to
    a named parent doesn't change the answer, whatever that adult earns.

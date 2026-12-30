@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
     co_ccap_parameter_instant,
 )
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
     co_resident_parent_indices,
@@ -37,7 +40,9 @@ class co_ccap_child_activity_eligible(Variable):
         "divide. Enter weeks_worked, or the hours and pay of each kind of "
         "work for the month, to test the minimum wage. "
         "If a child's parent IDs are missing or name only one parent, "
-        "own_children_in_household can show who a parent is."
+        "own_children_in_household can show who a parent is. "
+        "Beside an active caretaker, a disability excuses a second one in "
+        "a month without an entry of co_ccap_incapacitated."
     )
     definition_period = MONTH
     defined_for = StateCode.CO
@@ -110,9 +115,13 @@ class co_ccap_child_activity_eligible(Variable):
         present = ~person("is_incarcerated", period)
         active = present & (works | studies | other_activity)
         # Being incapable of self-care stands in for a medical statement that
-        # nobody entered.
-        incapacitated = person("co_ccap_incapacitated", period) | person(
-            "is_incapable_of_self_care", year
+        # nobody entered. So does a disability, unless this person has an
+        # entry for the month. An entered no stays a no.
+        stated = reported(person, "co_ccap_incapacitated", period)
+        incapacitated = (
+            person("co_ccap_incapacitated", period)
+            | person("is_incapable_of_self_care", year)
+            | (person("is_disabled", year) & ~stated)
         )
         blocking = present & ~active & ~incapacitated
 
@@ -219,6 +228,9 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
     tax_unit = person.tax_unit.members_entity_id
     counted_active = np.zeros_like(has_filer)
     held = np.zeros_like(has_filer)
+    # If everybody on the child's return is excused or absent, a counted
+    # parent who files apart can supply the activity.
+    excused_return = has_filer & ~filer_active & ~filer_blocking
     for member in group_member_indices(person.household):
         spouse = (
             sole_parent
@@ -233,7 +245,8 @@ def child_caretakers_meet_activity(person, period, active, blocking, child_age_l
         reports = open_slot & (member >= 0) & counted[member]
         reports &= active[member] & (age[member] >= age + PARENT_AGE_GAP)
         linked_active |= reports
-        counted_active |= reports & (tax_unit[member] == tax_unit)
+        same_return = tax_unit[member] == tax_unit
+        counted_active |= reports & (same_return | excused_return)
         held |= (member >= 0) & asked[member] & blocking[member]
     unlinked |= counted_active & ~held
     return where(linked, linked_active & ~linked_blocking, unlinked)

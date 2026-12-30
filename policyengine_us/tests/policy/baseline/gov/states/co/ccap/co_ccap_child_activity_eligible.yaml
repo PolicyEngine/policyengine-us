@@ -1066,7 +1066,7 @@
   output:
     co_ccap_eligible_children: {"2026-01": 1, "2026-09": 0}
 
-- name: Disability alone does not excuse an inactive caretaker
+- name: A disability excuses a second caretaker when no medical statement is entered
   period: 2026-01
   input:
     people:
@@ -1076,8 +1076,9 @@
     spm_units: *activity_three
     tax_units: *activity_three
     households: *activity_three_home
-  # One of two caretakers works. The other can provide care.
-  output: {co_ccap_eligible_children: 0}
+  # 3.111(D)(1)(c)(3). One caretaker works. The other has a disability,
+  # and nobody entered that they can care for the child.
+  output: {co_ccap_eligible_children: 1}
 
 - name: College ceases to qualify when all county-approved weeks are used
   period: 2026-01
@@ -2262,3 +2263,283 @@
       child_b: *activity_child
   # The separate business earns less than $15,080. Wages qualify for $600 - $9.
   output: {co_ccap_eligible_children: [0, 1], co_ccap_subsidy: [0.0000, 591.0000]}
+
+- name: Caretaker excuse 1, disability beside a worker without a medical entry
+  period: 2026
+  input: &excuse_home
+    people: &excuse_people
+      parent: &excuse_worker {age: 35, employment_income: 12_000}
+      other: &excuse_disabled {age: 34, is_disabled: true}
+      child: *activity_child
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: *activity_three
+    marital_units: *activity_stepfather_marriage
+    households: *activity_three_denver
+  # $600 - 1% of $1,000 = $590 each month, or $7,080.
+  output: {co_ccap_subsidy: {2026-01: 590.0000, 2026: 7080.0000}}
+
+- name: Caretaker excuse 2, an explicit no overrides disability all year
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      <<: *excuse_people
+      other: &excuse_no {<<: *excuse_disabled, co_ccap_incapacitated: false}
+  # The second caretaker can provide care, so none of the 12 months qualifies.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 3, an explicit no covers January alone
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      <<: *excuse_people
+      other: {<<: *excuse_disabled, co_ccap_incapacitated: {2026-01: false}}
+  # January pays nothing. February through December pay 11 x ($600 - $10).
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026-02: 590.0000, 2026: 6490.0000}}
+
+- name: Caretaker excuse 4, disability beside a student
+  period: 2026
+  input:
+    <<: *excuse_home
+    people: {<<: *excuse_people, parent: {age: 35, is_full_time_college_student: true}}
+  # No wages means no fee, so all 12 months pay $600.
+  output: {co_ccap_subsidy: {2026-01: 600.0000, 2026: 7200.0000}}
+
+- name: Caretaker excuse 5, the child names both parents on separate returns
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      parent: {<<: *excuse_worker, person_id: 1}
+      other: {<<: *excuse_disabled, person_id: 2}
+      child: *activity_linked_child
+    tax_units: *count_apart
+    marital_units: *count_singles
+  # One works and one is excused, so 12 x ($600 - $10) = $7,080.
+  output: {co_ccap_subsidy: {2026-01: 590.0000, 2026: 7080.0000}}
+
+- name: Caretaker excuse 6, a statement beside a worker
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      <<: *excuse_people
+      other: &excuse_yes {age: 34, co_ccap_incapacitated: true}
+  # Medical verification covers all 12 months at $600 - $10.
+  output: {co_ccap_subsidy: {2026-01: 590.0000, 2026: 7080.0000}}
+
+- name: Caretaker excuse 7, an inactive second parent can provide care
+  period: 2026
+  input:
+    <<: *excuse_home
+    people: {<<: *excuse_people, other: {age: 34}}
+  # No excuse for the second caretaker means zero eligible months.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 8, a single parent with a disability and no activity
+  period: 2026
+  input:
+    people:
+      parent: &excuse_alone {age: 35, is_disabled: true}
+      child: *activity_child
+    spm_units: {family: {members: [parent, child], spm_unit_pre_subsidy_childcare_expenses: 7_200}}
+    tax_units: *activity_single
+    households: *activity_denver
+  # Section 3.111(E) excludes all 12 months without an active caretaker.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 9, both parents have disabilities and neither is active
+  period: 2026
+  input:
+    <<: *excuse_home
+    people: {<<: *excuse_people, parent: *excuse_alone}
+  # Section 3.111(D)(1)(c)(3) needs one active caretaker, so $0 all year.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 10, student files apart from the medically excused claimant
+  period: 2026
+  input: &excuse_apart
+    people: &excuse_split_people
+      parent: &excuse_claimant {age: 35, own_children_in_household: 1, co_ccap_incapacitated: true}
+      other: &excuse_student {age: 34, own_children_in_household: 1, is_full_time_college_student: true}
+      child: *activity_child
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    tax_units: *count_apart
+    marital_units: *count_singles
+    households: *activity_three_denver
+  # Both counts identify the child. No fee leaves 12 x $700.
+  output: {co_ccap_subsidy: {2026-01: 700.0000, 2026: 8400.0000}}
+
+- name: Caretaker excuse 11, worker files apart from the medically excused claimant
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      other: {age: 34, own_children_in_household: 1, employment_income: 9_600}
+    spm_units:
+      family: {members: [parent, other, child], spm_unit_pre_subsidy_childcare_expenses: 5_856}
+  # $488 - 1% of $800 = $480 a month, or $5,760.
+  output: {co_ccap_subsidy: {2026-01: 480.0000, 2026: 5760.0000}}
+
+- name: Caretaker excuse 12, claimant has a disability and student files apart
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      parent: {<<: *excuse_alone, own_children_in_household: 1}
+  # Disability excuses the claimant beside the student for 12 x ($700 - $0).
+  output: {co_ccap_subsidy: {2026-01: 700.0000, 2026: 8400.0000}}
+
+- name: Caretaker excuse 13, only the separately filing student reports a child
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      parent: {age: 35, co_ccap_incapacitated: true}
+  # The student's count identifies the only child, giving 12 x $700 with no fee.
+  output: {co_ccap_subsidy: {2026-01: 700.0000, 2026: 8400.0000}}
+
+- name: Caretaker excuse 14, the claimant has a statement for January only
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      parent: {<<: *excuse_claimant, co_ccap_incapacitated: {2026-01: true}}
+  # Only January qualifies, so $700 + 11 x $0 = $700.
+  output: {co_ccap_subsidy: {2026-01: 700.0000, 2026-02: 0.0000, 2026: 700.0000}}
+
+- name: Caretaker excuse 15, the claimant can provide care
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      parent: &excuse_able {age: 35, own_children_in_household: 1}
+  # The inactive claimant blocks all 12 payments.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 16, neither separately filing parent is active
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      <<: *excuse_split_people
+      other: {age: 34, own_children_in_household: 1}
+  # Neither parent supplies an activity in any month, so $0.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse 17, the grandmother's count can cover the mother
+  period: 2026
+  input:
+    <<: *excuse_apart
+    people:
+      parent: {<<: *excuse_claimant, age: 30}
+      other: {age: 60, employment_income: 12_000, own_children_in_household: 1}
+      child: *activity_child
+  # One count for two possible children cannot establish parenthood.
+  # Section 3.111(E) leaves the inactive mother $0 instead of $700 - $10.
+  output: {co_ccap_subsidy: {2026-01: 0.0000, 2026: 0.0000}}
+
+- name: Caretaker excuse isolation, disability then statement
+  period: 2026
+  input: &excuse_pair
+    people: &excuse_pair_people
+      a: *excuse_worker
+      b: *excuse_disabled
+      c: *activity_child
+      d: *excuse_worker
+      e: *excuse_yes
+      f: *activity_child
+    spm_units:
+      one: {members: [a, b, c], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+      two: {members: [d, e, f], spm_unit_pre_subsidy_childcare_expenses: 7_200}
+    tax_units: {one: {members: [a, b, c]}, two: {members: [d, e, f]}}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [d, e]}
+      c: {members: [c]}
+      f: {members: [f]}
+    households:
+      one: {members: [a, b, c], state_code: CO, county: DENVER_COUNTY_CO}
+      two: {members: [d, e, f], state_code: CO, county: DENVER_COUNTY_CO}
+  # Each worker qualifies beside an excused caretaker for $600 - $10.
+  output: {co_ccap_subsidy: {2026-01: [590.0000, 590.0000]}}
+
+- name: Caretaker excuse isolation, statement then disability
+  period: 2026
+  input:
+    <<: *excuse_pair
+    people: {<<: *excuse_pair_people, b: *excuse_yes, e: *excuse_disabled}
+  # Both retain $600 - $10 after reversing the statements.
+  output: {co_ccap_subsidy: {2026-01: [590.0000, 590.0000]}}
+
+- name: Caretaker excuse isolation, missing then negative statement
+  period: 2026
+  input:
+    <<: *excuse_pair
+    people: {<<: *excuse_pair_people, e: *excuse_no}
+  # Only the first family receives $600 - $10.
+  output: {co_ccap_subsidy: {2026-01: [590.0000, 0.0000]}}
+
+- name: Caretaker excuse isolation, negative then missing statement
+  period: 2026
+  input:
+    <<: *excuse_pair
+    people: {<<: *excuse_pair_people, b: *excuse_no, e: *excuse_disabled}
+  # Only the second family receives $600 - $10.
+  output: {co_ccap_subsidy: {2026-01: [0.0000, 590.0000]}}
+
+- name: Caretaker excuse isolation, excused claimant then able claimant
+  period: 2026
+  input: &excuse_split_pair
+    <<: *excuse_pair
+    people: &excuse_split_pair_people
+      a: *excuse_claimant
+      b: *excuse_student
+      c: *activity_child
+      d: *excuse_able
+      e: *excuse_student
+      f: *activity_child
+    spm_units:
+      one: {members: [a, b, c], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+      two: {members: [d, e, f], spm_unit_pre_subsidy_childcare_expenses: 8_400}
+    tax_units:
+      first: {members: [a, c]}
+      b: {members: [b]}
+      second: {members: [d, f]}
+      e: {members: [e]}
+    marital_units:
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+  # Only the first student supplies the activity for $700 - $0.
+  output: {co_ccap_subsidy: {2026-01: [700.0000, 0.0000]}}
+
+- name: Caretaker excuse isolation, able claimant then excused claimant
+  period: 2026
+  input:
+    <<: *excuse_split_pair
+    people: {<<: *excuse_split_pair_people, a: *excuse_able, d: *excuse_claimant}
+  # Only the second student supplies the activity for $700 - $0.
+  output: {co_ccap_subsidy: {2026-01: [0.0000, 700.0000]}}
+
+- name: Caretaker excuse with website defaults and no medical entry
+  period: 2026
+  input:
+    <<: *excuse_home
+    people:
+      parent: {<<: *excuse_worker, is_disabled: false, is_incapable_of_self_care: false, own_children_in_household: 0}
+      other: {<<: *excuse_disabled, is_incapable_of_self_care: false, own_children_in_household: 0}
+      child: {<<: *activity_child, is_disabled: false, is_incapable_of_self_care: false, own_children_in_household: 0}
+  # No medical answer overrides the disability, so $600 - $10 = $590.
+  output: {co_ccap_subsidy: {2026-01: 590.0000}}

@@ -8,9 +8,10 @@ class co_ccap_incapacitated(Variable):
     documentation = (
         "Supply the medically verified determination that this caretaker "
         "cannot care for the child in this month. Enter every month that it "
-        "covers, since a month without an entry counts as no determination. "
-        "The activity test also excuses a caretaker reported as incapable of "
-        "self-care."
+        "covers. In a month without an entry, the activity test excuses a "
+        "second caretaker who has a disability (is_disabled), so enter false "
+        "for one who can care for the child. The test also excuses a "
+        "caretaker reported as incapable of self-care."
     )
     definition_period = MONTH
     defined_for = StateCode.CO
