@@ -670,8 +670,9 @@
     wa_wccc: 0
 
 # WAC 110-15-0005 permits care through age 18 for a disabled child.
-# A claim alone needs a 12-year gap. Below it the student loses 12 × $750.
-# At and above it the full $9,000 is covered.
+# Nothing in the entries settles whether the claimant adopted the child
+# or is another relative. Keep the student rule at every gap. At age 21
+# WAC 110-15-0075 waives the copay, so 12 × $750 = $9,000.
 - name: Student claims a disabled dependent 3 years younger
   period: 2026
   input:
@@ -692,7 +693,7 @@
       student: *marital_units_student_4
       child: *marital_units_child_4
   output:
-    wa_wccc: 0
+    wa_wccc: 9000
 
 - name: Student claims a disabled dependent 11 years younger
   period: 2026
@@ -713,7 +714,7 @@
       student: *marital_units_student_4
       child: *marital_units_child_4
   output:
-    wa_wccc: 0
+    wa_wccc: 9000
 
 - name: Student claims a disabled dependent 12 years younger
   period: 2026
@@ -1023,3 +1024,122 @@
       home: *households_home_1
   output:
     wa_wccc: 0
+
+# RCW 43.216.814 applies from September 2020. The earlier spouse
+# inference excludes a gap of 15 years. Each qualifying month pays $600.
+- name: Married part-time equivalency student before the statute
+  period: 2019
+  input: &part_time
+    people:
+      worker: {age: 35, employment_income: 30000, own_children_in_household: 1}
+      student: *student_11
+      child: &toddler_2 {age: 2, wa_wccc_provider_type: CENTER}
+    spm_units:
+      home: &care_7200 {members: [worker, student, child], spm_unit_pre_subsidy_childcare_expenses: 7200, spm_unit_assets: 0}
+    tax_units:
+      worker: *tax_units_worker_1
+    households:
+      home: *households_home_1
+    marital_units:
+      worker: *marital_units_worker_11
+      child: *marital_units_child_4
+  output:
+    wa_wccc: 0
+
+- name: Married part-time equivalency student qualifies for four months
+  period: 2020
+  input: *part_time
+  output:
+    wa_wccc: 2400
+
+- name: Married part-time equivalency student qualifies all year
+  period: 2026
+  input: *part_time
+  output:
+    wa_wccc: 7200
+
+# The ordinary income test counts the relative's wages. Retain the
+# student rule and the age-20 waiver, covering all 12 × $600.
+- name: Sister with wages denies parenthood on a separate return
+  period: 2024
+  input: &earning_sister
+    people:
+      worker: &mother {age: 27, employment_income: 39000, own_children_in_household: 1, person_id: 1, parent_1_id: 7, parent_2_id: 8}
+      student: &sister {<<: *student_11, person_id: 2, parent_1_id: 8, parent_2_id: 7, employment_income: 43000, is_parent: false}
+      child: *toddler_2
+    spm_units:
+      home: *care_7200
+    tax_units:
+      worker: &mother_return {members: [worker, child]}
+      student: *marital_units_student_4
+    households:
+      home: *households_home_1
+    marital_units: &separate
+      worker: *tax_units_worker_4
+      student: *marital_units_student_4
+      child: *marital_units_child_4
+  output:
+    wa_wccc: 7200
+
+- name: Sister denies parenthood and grandmother has wages
+  period: 2024
+  input:
+    people:
+      worker: *mother
+      student: {<<: *sister, employment_income: 0}
+      child: *toddler_2
+      grandmother: {age: 62, employment_income: 43000}
+    spm_units:
+      home: {<<: *care_7200, members: [worker, student, child, grandmother]}
+    tax_units:
+      worker: *mother_return
+      student: *marital_units_student_4
+      grandmother: &grandmother {members: [grandmother]}
+    households:
+      home: {<<: *households_home_1, members: [worker, student, child, grandmother]}
+    marital_units:
+      <<: *separate
+      grandmother: *grandmother
+  output:
+    wa_wccc: 7200
+
+- name: Other income protects student status starting at age 18
+  period: 2024-01
+  input: &relative_income
+    people:
+      worker: *mother
+      student: {<<: *sister, employment_income: 0, is_parent: {"2024": false}}
+      child: *toddler_2
+      relative: {age: {"2024": 18}, self_employment_income: {"2024": 0.01}, is_in_k12_school: false}
+    spm_units:
+      home: {members: &members4 [worker, student, child, relative]}
+    households:
+      home: {members: *members4, state_code: WA}
+    tax_units:
+      worker: *mother_return
+      student: *marital_units_student_4
+      relative: &relative {members: [relative]}
+    marital_units:
+      <<: *separate
+      relative: *relative
+    axes:
+      - - {name: age, period: "2024", index: 3, count: 3, min: 17, max: 19}
+  output:
+    wa_wccc_high_school_parent: [
+      false, false, false, false,
+      false, true, false, false,
+      false, true, false, false
+    ]
+
+- name: A relative's annual loss or gain of one cent preserves student status
+  period: 2024-01
+  input:
+    <<: *relative_income
+    axes:
+      - - {name: self_employment_income, period: "2024", index: 3, count: 3, min: -0.01, max: 0.01}
+  output:
+    wa_wccc_high_school_parent: [
+      false, true, false, false,
+      false, false, false, false,
+      false, true, false, false
+    ]

@@ -4,7 +4,6 @@ from policyengine_us.variables.gov.states.dc.dhs.tanf.dc_tanf_is_assistance_unit
     PARENT_AGE_GAP as INFERRED_SPOUSE_GAP,
 )
 from policyengine_us.variables.household.demographic.person._parent_links import (
-    PARENT_AGE_GAP,
     co_resident_parent_indices,
     group_member_indices,
     linked_child_count,
@@ -18,7 +17,7 @@ def reported_parent_status(person, year):
     holder = simulation.get_holder("is_parent")
     branch = simulation.branch_name
     if year not in holder.get_input_periods(branch):
-        return parent, person.filled_array(False)
+        return parent, person.filled_array(False), person.filled_array(False)
 
     # Data arrays and subsequent replacements answer for every row. In a
     # situation, Core fills omitted rows with False (as in MA CCFA own_entry).
@@ -28,14 +27,14 @@ def reported_parent_status(person, year):
     rows = (situation or {}).get("people") or {}
     replacements = getattr(holder, "_ltss_set_inputs", None) or ()
     if not rows or person.count % len(rows) or (branch, year) in replacements:
-        return parent, ~parent
+        return parent, ~parent, parent
 
     default = getattr(simulation, "_ltss_builder_default_period", None) or year
     answered = []
     for row in rows.values():
         entry = (row or {}).get("is_parent")
         if not isinstance(entry, dict):
-            entry = {default: entry}
+            entry = {to_period(default).this_year: entry}
         answered.append(
             any(to_period(k) == year for k, v in entry.items() if v is not None)
         )
@@ -43,18 +42,24 @@ def reported_parent_status(person, year):
     calculated = (person("own_children_in_household", year) > 0) | (
         linked_child_count(person, year) > 0
     )
-    return parent | (~entered & calculated), entered & ~parent
+    return parent | (~entered & calculated), entered & ~parent, entered & parent
 
 
-def share_parent(first, second, other):
+def share_parent(first, second, other, member=slice(None)):
     """Compare IDs even when the shared parent lives elsewhere."""
     return (other >= 0) & (
-        ((first != 0) & ((first == first[other]) | (first == second[other])))
-        | ((second != 0) & ((second == first[other]) | (second == second[other])))
+        (
+            (first[member] != 0)
+            & ((first[member] == first[other]) | (first[member] == second[other]))
+        )
+        | (
+            (second[member] != 0)
+            & ((second[member] == first[other]) | (second[member] == second[other]))
+        )
     )
 
 
-def qualifying_claim(person, period, parent, age, first, second):
+def qualifying_claim(person, period, parent, first, second):
     year = period.this_year
     child = person("wa_wccc_eligible_child", period)
     open_slot = (first == 0) | (second == 0)
@@ -72,18 +77,38 @@ def qualifying_claim(person, period, parent, age, first, second):
     ).astype(int)
     one, two = co_resident_parent_indices(person, year)
     other = where((first == 0) & (second == 0), sole_parent, max_(one, two))
-    # The age gap is an inference aid only. A different child on the same
-    # return can support a claim even if this one's parent is a sibling.
+    # A different child on the same return can support a claim even if
+    # this one's parent is a sibling. Age cannot rule out adoption.
     claim = person.filled_array(False)
     for member in group_member_indices(person.tax_unit):
         claim |= (
             (member >= 0)
             & child[member]
             & open_slot[member]
-            & (age - age[member] >= PARENT_AGE_GAP)
             & ~share_parent(first, second, other[member])
         )
     return person("is_tax_unit_head", year) & claim
+
+
+def entered_spouse(person, year):
+    spouse = person("ssi_co_resident_spouse_index", year)
+    married = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
+        "is_couple_inferred_from_ages", year
+    )
+    return where(married, spouse, -1)
+
+
+def other_adult_income(person, period, parameters, parent, spouse, age):
+    """Relative income still counts toward the family's ordinary limit."""
+    year = period.this_year
+    unit = person.spm_unit
+    one_parent = unit.sum(parent) == 1
+    family = one_parent & (parent | ((spouse >= 0) & parent[spouse]))
+    other = (age >= 18) & ~family
+    income = person.filled_array(False)
+    for source in parameters(period).gov.states.wa.dcyf.wccc.sources:
+        income |= person(source, year).astype(np.float64).round(2) != 0
+    return unit.any(other & income)
 
 
 class wa_wccc_high_school_parent(Variable):
@@ -94,14 +119,10 @@ class wa_wccc_high_school_parent(Variable):
     defined_for = StateCode.WA
     documentation = (
         "Count known parents, their co-resident spouses and plausible parents "
-        "claiming an eligible child. Two parent IDs settle the claim but can "
-        "still leave an inferred spouse. Tax roles distinguish siblings on one "
-        "return. With missing relationships a relative can still look like a "
-        "spouse or a parent claiming the child. When the SPM unit has no known "
-        "parent, count tax heads and spouses too. For an otherwise unidentified "
-        "parent, such as an unmarried father in school, enter the pupil's "
-        "own_children_in_household or the child's second parent ID. Name both "
-        "parents to distinguish an aunt, uncle or grown sibling claiming the child."
+        "claiming an eligible child. Enter both parent IDs on the child or "
+        "the student's own_children_in_household to resolve an uncertain "
+        "relationship. The statutory copayment waiver requires a student "
+        "parent tied to each child in care."
     )
     reference = (
         "https://app.leg.wa.gov/RCW/default.aspx?cite=43.216.814",
@@ -114,12 +135,14 @@ class wa_wccc_high_school_parent(Variable):
     def formula(person, period, parameters):
         year = period.this_year
         p = parameters(period).gov.states.wa.dcyf.wccc.eligibility.income
-        parent, denied = reported_parent_status(person, year)
+        parent, denied, confirmed = reported_parent_status(person, year)
+        # Reconstruct the original formula for this unit alone. If one
+        # person answered, blank answers in that unit defaulted to false.
+        unit = person.spm_unit
+        original = where(unit.any(denied | confirmed), confirmed, parent)
         age = person("age", year)
-        fallback = ~person.spm_unit.any(parent) & person(
-            "is_tax_unit_head_or_spouse", year
-        )
-        caregiver = parent | fallback
+        filer = person("is_tax_unit_head_or_spouse", year)
+        prior = original | (~unit.any(original) & filer)
         # Impute high school from K-12 attendance starting at typical ninth
         # grade age. This is not a statutory minimum. Callers can supply
         # wa_wccc_high_school_parent directly when actual status is known.
@@ -129,22 +152,46 @@ class wa_wccc_high_school_parent(Variable):
         high_school = k12 & ((age >= typical_ninth_grade_age) | secondary)
         if period.start.year < FIRST_MODELED_YEAR:
             # Child eligibility and equivalency age limits are unavailable.
-            return caregiver & high_school
+            return prior & high_school
         # WAC 110-15-0015(1)(a) covers a single parent and their children.
         # The 15-year safeguard for age-based pairing is not a legal limit.
         first = person("parent_1_id", year)
         second = person("parent_2_id", year)
         spouse = person("ssi_co_resident_spouse_index", year)
-        married = (person.marital_unit.nb_persons() == 2) & ~person.marital_unit(
-            "is_couple_inferred_from_ages", year
+        close_in_age = age[spouse] - age < INFERRED_SPOUSE_GAP
+        prior |= (spouse >= 0) & original[spouse] & close_in_age
+        child = person("wa_wccc_eligible_child", period)
+        prior |= person("is_tax_unit_head", year) & person.tax_unit.any(
+            child & ((first == 0) | (second == 0))
         )
+        equivalency = ~k12 & secondary & (age <= p.equivalency_age_limit)
+        student = high_school | equivalency
+        if not parameters(
+            period
+        ).gov.states.wa.dcyf.wccc.copay.equivalency_waiver_applies:
+            return prior & student
+
+        established = entered_spouse(person, year)
         spouse_of_parent = (
             (spouse >= 0)
             & parent[spouse]
             & ~share_parent(first, second, spouse)
-            & (married | (age[spouse] - age < INFERRED_SPOUSE_GAP))
+            & ((established >= 0) | close_in_age)
         )
-        claiming_head = qualifying_claim(person, period, parent, age, first, second)
-        caregiver = caregiver | (~denied & (spouse_of_parent | claiming_head))
-        equivalency = ~k12 & secondary & (age <= p.equivalency_age_limit)
-        return caregiver & (high_school | equivalency)
+        claiming_head = qualifying_claim(person, period, parent, first, second)
+        fallback = ~unit.any(parent) & filer
+        caregiver = parent | (~denied & (fallback | spouse_of_parent | claiming_head))
+        if np.any(student & prior & ~caregiver):
+            # A link to an older child alone does not make that child's
+            # parent the earner responsible for the child in care.
+            linked = linked_child_count(person, year)
+            count = max_(
+                person("own_children_in_household", year), confirmed.astype(int)
+            )
+            known = (linked_child_count(person, year, child) > 0) | (
+                unit.any(child & ((first == 0) | (second == 0))) & (count > linked)
+            )
+            caregiver |= prior & other_adult_income(
+                person, period, parameters, known, established, age
+            )
+        return caregiver & student
