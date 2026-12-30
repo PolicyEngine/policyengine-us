@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ne.dhhs.adc.income.ne_adc_countable_income import (
+    _unit_unearned_income,
+)
 
 
 class ne_adc_calculated_grant(Variable):
@@ -29,5 +32,5 @@ class ne_adc_calculated_grant(Variable):
 
 def _grant_after_unearned_income(spm_unit, period):
     maximum_benefit = spm_unit("ne_adc_maximum_benefit", period)
-    unearned = add(spm_unit, period, ["tanf_gross_unearned_income"])
+    unearned = _unit_unearned_income(spm_unit, period)
     return min_(max_(maximum_benefit - unearned, 0), maximum_benefit)

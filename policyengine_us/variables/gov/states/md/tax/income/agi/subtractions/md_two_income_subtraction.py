@@ -137,7 +137,11 @@ class md_two_income_subtraction(Variable):
         for sub in p.sources:
             if sub == "md_two_income_subtraction":
                 continue
-            if sub in ["md_pension_subtraction", "md_socsec_subtraction"]:
+            if sub in [
+                "md_pension_subtraction",
+                "md_socsec_subtraction",
+                "md_unemployment_subtraction",
+            ]:
                 # person-level subtractions
                 ind_sub = person(sub + "_amount", period)
                 head_subs += tax_unit.sum(is_head * ind_sub)

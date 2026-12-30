@@ -12,9 +12,11 @@ def _ssi_established_spouse_indices(person, period, first, second):
     SSI resource deeming uses this one test for a claimant's spouse
     (416.1202(a)) and a parent's spouse (416.1202(b)). Marriage
     classification uses _ssi_is_married, including spouses living apart.
-    A marital unit holds an unmarried person or a married,
-    cohabiting couple, so the members of a two-person marital unit who live in
-    the same household are spouses. So are the head and spouse of one tax
+    For the couple rate (416.1801(c), 416.412), a two-person marital unit
+    in one household counts as living together unless its annual history
+    records a full year apart. Neither a temporary absence nor the default
+    false cohabitation answers on separate returns establish a year apart.
+    The same residence test applies to the head and spouse of one tax
     unit who share a marital unit, which covers situations that omit marital
     units (those put everyone in one unit). Parent links that name one as the
     other's parent always rule a pair out. When the simulation has a single
@@ -34,6 +36,7 @@ def _ssi_established_spouse_indices(person, period, first, second):
     joint = head_or_spouse & person.tax_unit("tax_unit_married", period)
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     couple = person.marital_unit.nb_persons() == 2
+    apart = couple & person.marital_unit("marital_unit_lived_apart", period)
     marital_unit = person.marital_unit.reference_entity.members_entity_id
     possible_default = person.marital_unit.count == 1
     own_index = np.arange(person.count)
@@ -56,6 +59,7 @@ def _ssi_established_spouse_indices(person, period, first, second):
             (member >= 0)
             & (member != own_index)
             & same_marital_unit
+            & ~apart
             & (couple | (joint & head_or_spouse[safe] & same_tax_unit))
             & ~claims
             & ~names_applicant
@@ -101,15 +105,10 @@ def ssi_abd_couple(person, period, *, separated=False):
     partner = np.maximum(spouse, 0)
     abd = person("is_ssi_aged_blind_disabled", period.this_year)
     pair = (spouse >= 0) & abd & abd[partner]
-    if separated:
-        # SSI deeming must not read a living arrangement that depends on it.
-        facility = person("ssi_lives_in_medical_treatment_facility", period) & person(
-            "ssi_medicaid_pays_majority_of_care", period
-        )
-    else:
-        # Match Medicaid's spouses_split_by_facility, including supplied status.
-        arrangement = person("ssi_federal_living_arrangement", period)
-        facility = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
+    # The living arrangement includes a supplied one, as in Medicaid's
+    # spouses_split_by_facility. It keeps a temporary stay under 416.212 at home.
+    arrangement = person("ssi_federal_living_arrangement", period)
+    facility = arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY
     split = facility != facility[partner]
     return pair & (split if separated else ~split)
 
@@ -232,7 +231,9 @@ def _ssi_established_marriage(person, period, *, co_resident=False):
 
     Legal spouses can live apart (416.1806(a)(1)). A two-person marital
     unit establishes marriage, as does a tax unit's head/spouse pair, even
-    when they have separate marital units. Apply the spouse lookup's
+    when they have separate marital units. A year apart rules out residence
+    only for the recorded pair, even if they file jointly.
+    Apply the spouse lookup's
     parent-link and default-marital-unit safeguards to both sources;
     ambiguous candidates do not establish marriage.
     """
@@ -242,6 +243,9 @@ def _ssi_established_marriage(person, period, *, co_resident=False):
     tax_unit = person.tax_unit.reference_entity.members_entity_id
     household = person.household.reference_entity.members_entity_id
     couple = person.marital_unit.nb_persons() == 2
+    if co_resident:
+        marital_unit = person.marital_unit.reference_entity.members_entity_id
+        apart = couple & person.marital_unit("marital_unit_lived_apart", period)
     possible_default = person.marital_unit.count == 1
     own_index = np.arange(person.count)
     married = np.zeros(person.count, dtype=bool)
@@ -277,6 +281,7 @@ def _ssi_established_marriage(person, period, *, co_resident=False):
             )
             if co_resident:
                 shown &= household[safe] == household
+                shown &= ~(apart & (marital_unit[safe] == marital_unit))
             candidates += shown
         married |= candidates == 1
     return married

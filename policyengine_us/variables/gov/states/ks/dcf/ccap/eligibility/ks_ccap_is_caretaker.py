@@ -20,7 +20,8 @@ class ks_ccap_is_caretaker(Variable):
         "of an eligible child in the unit, requiring parents inferred from a "
         "child count alone to be younger than the tax unit head. Leave out a "
         "parent under 20 at high school who isn't a head or spouse. "
-        "Set this variable directly when the case composition is known."
+        "Report known roles by month using ks_ccap_caretaker_status, "
+        "so other people's roles continue to be inferred."
     )
 
     def formula(person, period, parameters):
@@ -39,4 +40,10 @@ class ks_ccap_is_caretaker(Variable):
             person, year, child & has_parent_ids(person, year)
         )
         younger = person("age", year) < person.tax_unit("age_head", year)
-        return filer | (tested_age & parent & (linked | younger))
+        inferred = filer | (tested_age & parent & (linked | younger))
+        status = person("ks_ccap_caretaker_status", period)
+        return where(
+            status == status.possible_values.UNSTATED,
+            inferred,
+            status == status.possible_values.CARETAKER,
+        )

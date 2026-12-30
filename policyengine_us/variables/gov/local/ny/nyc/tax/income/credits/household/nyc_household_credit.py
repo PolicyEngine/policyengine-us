@@ -41,9 +41,10 @@ class nyc_household_credit(Variable):
         # of whether joint or separate city income tax returns are filed",
         # and each spouse gets "one-half the credit otherwise allowed his or
         # her household" (IT-201 Table 6: AGI and dependents "from both
-        # returns", plus one for each spouse). The model has no record of the
-        # other spouse's return, so it is assumed alike, as for New York
-        # State: its AGI and its unit's size are added.
+        # returns", plus one for each spouse). As for New York State, the
+        # other spouse's AGI is added, read from that return when it is in
+        # the model and assumed equal otherwise. Its unit's size is always
+        # assumed equal.
         separate_agi = federal_agi + tax_unit(
             "spouse_separate_adjusted_gross_income", period
         )

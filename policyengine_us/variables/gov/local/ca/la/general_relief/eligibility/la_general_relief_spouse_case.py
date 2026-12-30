@@ -1,4 +1,86 @@
+from datetime import date
+
 from policyengine_us.model_api import *
+
+
+# ABP 392, July 2021 schedule.
+SCHEDULE_START = date(2021, 7, 1)
+
+
+def possible_partners(person, candidate, period):
+    # GR 44-203. Compare only members of the same family, including
+    # cross-slot parent IDs. Zero denotes a missing link.
+    family = person.family
+    own = person("person_id", period)
+    first = person("parent_1_id", period)
+    second = person("parent_2_id", period)
+    possible = np.zeros_like(candidate)
+    for index in range(int(family.nb_persons().max(initial=0))):
+        other = family.value_nth_person(index, candidate)
+        other_id = family.value_nth_person(index, own)
+        parent = (other_id != 0) & ((first == other_id) | (second == other_id))
+        for ids in (first, second):
+            link = family.value_nth_person(index, ids)
+            parent |= (link != 0) & ((own == link) | (first == link) | (second == link))
+        possible |= (
+            other & ~parent & (family.reference_entity.members_position != index)
+        )
+    return candidate & possible
+
+
+def spouse_members(spm_unit, period):
+    person = spm_unit.members
+    family = person.family
+    marital = person.marital_unit
+    tax = person.tax_unit
+    home = spm_unit.members_entity_id
+    returns = tax.reference_entity.members_entity_id
+    married = family("is_married", period)
+    separated = person("is_separated", period) | marital(
+        "marital_unit_lived_apart", period.this_year
+    )
+    head = person("is_tax_unit_head", period)
+    spouse = person("is_tax_unit_spouse", period)
+    adult = head | spouse
+    eligible = person(
+        "la_general_relief_immigration_status_eligible_person", period
+    ) & (person("ssi", period) <= 0)
+
+    def together(group, members):
+        return group.max(where(members, home, -np.inf)) == group.min(
+            where(members, home, np.inf)
+        )
+
+    # Identify the pair before checking SSI or immigration status. An
+    # ineligible partner still prevents substitution of another relative.
+    joint = (
+        married
+        & (tax.sum(adult) == 2)
+        & together(tax, adult)
+        & ~tax.any(adult & separated)
+    )
+    separate = (
+        (marital.sum(adult) == 2)
+        & together(marital, adult)
+        & (marital.min(returns) != marital.max(returns))
+        & ~marital.any(separated)
+    )
+    recorded = adult & (joint | separate)
+    candidate = (
+        head & ~separated & married & ~family.any(spouse | (marital.nb_persons() > 1))
+    )
+    possible = possible_partners(person, candidate, period.this_year)
+    fallback = possible & together(family, possible)
+    pair = recorded | fallback
+    # With several possible pairs, retain the whole unit's attribution
+    # and require every possible partner to qualify, as before.
+    both = (
+        (joint & (tax.sum(adult & eligible) == 2))
+        | (separate & (marital.sum(adult & eligible) == 2))
+        | (fallback & ~family.any(fallback & ~eligible))
+    )
+    identified = spm_unit.project(spm_unit.sum(pair) == 2)
+    return spm_unit.any(pair & both), pair & identified, eligible
 
 
 class la_general_relief_spouse_case(Variable):
@@ -9,6 +91,9 @@ class la_general_relief_spouse_case(Variable):
     defined_for = "in_la"
     # GR 44-203, Household Composition and Living Arrangement
     reference = "https://my.dpss.lacounty.gov/public/en/home/epolicy/program/gr/emergency-aid/household-composition-and-living-arrangement.html"
+
+    def formula_2021_07_01(spm_unit, period, parameters):
+        return spouse_members(spm_unit, period)[0]
 
     def formula(spm_unit, period, parameters):
         person = spm_unit.members

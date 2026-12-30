@@ -5,7 +5,6 @@ from policyengine_us.variables.gov.hhs.medicaid.income._applies_ssi_support_rule
 from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_marital_unearned_income import (
     medicaid_senior_or_disabled_marital_unearned_income,
     medicaid_marital_earned_income,
-    medicaid_in_kind_support,
 )
 from policyengine_us.variables.gov.ssa.ssi.eligibility.resources.deemed._ssi_spouses import (
     ssi_abd_couple,
@@ -23,6 +22,10 @@ from policyengine_us.variables.gov.ssa.ssi.eligibility.income.deemed.from_inelig
     ssi_parental_deemed_income,
     ssi_parental_deeming_recipients,
 )
+from policyengine_us.variables.gov.hhs.medicaid.income._medicaid_senior_or_disabled_in_kind_support import (
+    medicaid_senior_or_disabled_in_kind_support,
+    ssi_deemed_income_with_counted_support,
+)
 
 
 class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
@@ -31,7 +34,7 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
     label = "SSI countable income under the state's Medicaid income rules"
     unit = USD
     definition_period = MONTH
-    documentation = "SSI countable income for Medicaid's medically needy test. Two aged, blind or disabled spouses share a budget regardless of SSI immigration status unless a facility separates them. States may count the person's and spouse's interest and dividends that SSI excludes. A state whose deeming rule counts a parent's interest and dividends deems them to the child. A 209(b) state counts support payments in full, received or paid, unless its own rule names the exclusion. Virginia and Missouri use their own parental budgets. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
+    documentation = "SSI countable income for Medicaid's medically needy test. Two aged, blind or disabled spouses share a budget regardless of SSI immigration status unless a facility separates them. States may count the person's and spouse's interest and dividends that SSI excludes. A state whose deeming rule counts a parent's interest and dividends deems them to the child. A state whose rules leave out in-kind support and maintenance doesn't count it, and Colorado and Indiana count it up to one-third of the federal benefit rate. SSI's deemed amount from an ineligible spouse follows the same rule. A 209(b) state counts support payments in full, received or paid, unless its own rule names the exclusion. Virginia and Missouri use their own parental budgets. A supplied ssi_countable_income, ssi_countable_income_monthly, ssi_marital_unearned_income or SSI parent deemed amount is used as given."
     reference = (
         "https://www.ecfr.gov/current/title-42/section-435.601",
         "https://www.ecfr.gov/current/title-42/section-435.602",
@@ -170,6 +173,11 @@ class medicaid_medically_needy_ssi_countable_income_monthly(Variable):
                 person, period, parameters, couple
             ),
             student_exclusion=0,  # Already deducted from Medicaid earnings.
-            ism=medicaid_in_kind_support(person, period, parameters, couple),
+            spousal_deemed=ssi_deemed_income_with_counted_support(
+                person, period, parameters
+            ),
+            in_kind_support=medicaid_senior_or_disabled_in_kind_support(
+                person, period, parameters
+            ),
             couple_computation=couple,
         )
