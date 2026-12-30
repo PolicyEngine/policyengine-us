@@ -19,8 +19,10 @@ class rrc_absent_joint_filer_eligible(Variable):
         "6428(d) and 6428A(d) and has the number required by sections 6428(g) "
         "and 6428A(g). For 2021, YES requires eligibility under section 6428B(c) "
         "and a qualifying SSN under section 6428B(e)(2). YES cannot override a "
-        "listed person's record. Enter NO if the absent filer is ineligible, "
-        "so a relative without a tax role is not counted as the spouse. "
+        "listed person's record. Enter NO if the absent filer is ineligible. "
+        "NO keeps a listed relative without a tax role from being counted as "
+        "the missing filer. A relative who files alone belongs in a separate "
+        "tax unit. "
         "UNSPECIFIED leaves the model to infer the filers from listed members."
     )
     reference = (
