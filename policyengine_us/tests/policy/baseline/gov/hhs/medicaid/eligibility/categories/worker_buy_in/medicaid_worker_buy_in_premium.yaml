@@ -1186,3 +1186,15 @@
       worker:
         medicaid_worker_buy_in_eligible: {2026-10: true}
         medicaid_worker_buy_in_premium: {2026-10: 198}
+
+- name: Oregon changes the participant fee schedule in March.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: OR
+    age: 40
+    meets_ssi_disability_criteria: true
+    employment_income: 15_720
+  output:
+    # $1,310 reaches the $1,305 band in February but falls below $1,330 in March.
+    medicaid_worker_buy_in_premium: {2026-02: 100, 2026-03: 50}
