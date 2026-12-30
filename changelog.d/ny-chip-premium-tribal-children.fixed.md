@@ -1,0 +1,1 @@
+New York's Child Health Plus no longer charges a premium for children entered as American Indian or Alaska Native; a couple with two such children and $115,000 of wages pays $0 instead of $1,080 in 2026.

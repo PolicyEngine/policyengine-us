@@ -61,7 +61,8 @@ class ny_chip_premium(Variable):
     unit = USD
     documentation = (
         "Monthly New York Child Health Plus (separate CHIP) premium paid by "
-        "the tax unit. Each enrolled child pays according to the income of "
+        "the tax unit. American Indian and Alaska Native children pay nothing. "
+        "Each other enrolled child pays according to the income of "
         "the child's own Medicaid household as a fraction of the federal "
         "poverty line. Each group includes its upper percent. Subsidized "
         "premiums are capped at three children. Families above 400 "
@@ -76,6 +77,7 @@ class ny_chip_premium(Variable):
         "https://www.health.ny.gov/health_care/child_health_plus/eligibility_and_cost.htm",
         "https://www.nysenate.gov/legislation/laws/PBH/2510",
         "https://www.ecfr.gov/current/title-42/section-457.315",
+        "https://www.ecfr.gov/current/title-42/section-457.535",
     )
 
     def formula(tax_unit, period, parameters):
@@ -91,7 +93,10 @@ class ny_chip_premium(Variable):
         enrolled = takes_up
         if entered.any():
             enrolled = where(entered, person("chip_enrolled", year), takes_up)
-        charged = person("is_chip_eligible_child", year) & enrolled
+        # 42 CFR 457.535 bars premiums for American Indian and Alaska Native
+        # children, whatever the family's income.
+        exempt = person("is_american_indian_or_alaska_native_for_chip", year)
+        charged = person("is_chip_eligible_child", year) & enrolled & ~exempt
         level = premium_income_level(tax_unit, year, parameters, charged)
         p = parameters(period).gov.states.ny.hhs.chip.premium
 
