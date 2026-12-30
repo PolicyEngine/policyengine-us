@@ -32,11 +32,22 @@ class id_tafi_resources_eligible(Variable):
         # total cannot separate their assets from the caretaker's.
         child_only = spm_unit.members("id_tafi_child_only_recipient", period)
         annual_cash = spm_unit("spm_unit_cash_assets", period.this_year)
-        if child_only.any():
+        members = spm_unit.members("id_tafi_family_member", period)
+        if child_only.any() or (~members).any():
             balances = add(
                 spm_unit.members,
                 period.this_year,
                 ["bank_account_assets", "stock_assets", "bond_assets"],
+            )
+            # A unit-only balance cannot be attributed to an outsider.
+            annual_cash = where(
+                spm_unit.any(~members)
+                & (
+                    round_(annual_cash.astype(float), 2)
+                    == round_(spm_unit.sum(balances), 2)
+                ),
+                spm_unit.sum(members * balances),
+                annual_cash,
             )
             annual_cash = where(
                 spm_unit.any(child_only),

@@ -474,3 +474,336 @@
   output:
     # Sections 101.02 and 100.04 include the father and bar the grant from July.
     id_tafi: {2026-06: 309, 2026-07: 0}
+
+- name: A grandmother on AABD does not raise the wage allowance for a mother and child
+  period: 2027-01
+  input:
+    people:
+      mother: {age: {2027: 35}, person_id: {2027: 1}, employment_income: {2027: 6000}}
+      child: {age: {2027: 5}, parent_1_id: {2027: 1}}
+      grandmother: {age: {2027: 70}, id_aabd: {2027-01: 53}}
+    families:
+      a: {members: [mother, child, grandmother]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      a: {members: [mother, child, grandmother]}
+    households:
+      a: {members: [mother, child, grandmother], state_code: {2027: ID}}
+  output:
+    # 309 - 0.60 × 500 = 9. Grants under $10 aren't paid.
+    id_tafi_work_incentive_amount: 309
+    id_tafi_countable_earned_income: 300
+    id_tafi_countable_unearned_income: 0
+    id_tafi_resources_eligible: true
+    id_tafi: 0
+
+- name: Both children name their mother and their grandmother receives AABD
+  period: 2027-01
+  input:
+    people:
+      mother: {age: {2027: 35}, person_id: {2027: 1}, employment_income: {2027: 7200}}
+      child: {age: {2027: 5}, parent_1_id: {2027: 1}}
+      grandmother: {age: {2027: 70}, id_aabd: {2027-01: 53}}
+      second: {age: {2027: 8}, parent_1_id: {2027: 1}}
+    families:
+      b: {members: [mother, child, grandmother, second]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      grandmother: {members: [grandmother]}
+      second: {members: [second]}
+    spm_units:
+      b: {members: [mother, child, grandmother, second]}
+    households:
+      b: {members: [mother, child, grandmother, second], state_code: {2027: ID}}
+  output:
+    # 389 - 0.60 × 600 = 29.
+    id_tafi_work_incentive_amount: 389
+    id_tafi_countable_earned_income: 360
+    id_tafi_countable_unearned_income: 0
+    id_tafi_resources_eligible: true
+    id_tafi: 29
+
+- name: A grandmother outside the family has Social Security and savings
+  period: 2027-01
+  input:
+    people:
+      mother: {age: {2027: 35}, person_id: {2027: 1}}
+      child: {age: {2027: 5}, parent_1_id: {2027: 1}}
+      grandmother: {age: {2027: 70}, id_aabd: {2027-01: 53}, social_security: {2027: 4800}, bank_account_assets: {2027: 6000}}
+    families:
+      c: {members: [mother, child, grandmother]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      c: {members: [mother, child, grandmother]}
+    households:
+      c: {members: [mother, child, grandmother], state_code: {2027: ID}}
+  output:
+    # Neither the $400 monthly payment nor the $6,000 balance counts.
+    id_tafi_work_incentive_amount: 309
+    id_tafi_countable_earned_income: 0
+    id_tafi_countable_unearned_income: 0
+    id_tafi_resources_eligible: true
+    id_tafi: 309
+
+- name: A child without a parent link may depend on the grandmother
+  period: 2027-01
+  input:
+    people:
+      mother: {age: {2027: 35}, person_id: {2027: 1}}
+      child: {age: {2027: 5}}
+      grandmother: {age: {2027: 70}, id_aabd: {2027-01: 53}, social_security: {2027: 4800}, bank_account_assets: {2027: 6000}}
+    families:
+      d: {members: [mother, child, grandmother]}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      d: {members: [mother, child, grandmother]}
+    households:
+      d: {members: [mother, child, grandmother], state_code: {2027: ID}}
+  output:
+    # The full unit counts, including AABD, $400 a month and $6,000 above the $5,000 limit.
+    id_tafi_work_incentive_amount: 389
+    id_tafi_countable_earned_income: 0
+    id_tafi_countable_unearned_income: 400
+    id_tafi_resources_eligible: false
+    id_tafi: 0
+
+- name: A teen mother and her baby each name their resident parent
+  period: 2027-01
+  input:
+    people:
+      teen: {age: {2027: 16}, person_id: {2027: 1}, parent_1_id: {2027: 2}}
+      baby: {age: {2027: 0}, parent_1_id: {2027: 1}}
+      grandmother: {age: {2027: 40}, person_id: {2027: 2}, employment_income: {2027: 18000}}
+    families:
+      e: {members: [teen, baby, grandmother]}
+    marital_units:
+      teen: {members: [teen]}
+      baby: {members: [baby]}
+      grandmother: {members: [grandmother]}
+    spm_units:
+      e: {members: [teen, baby, grandmother]}
+    households:
+      e: {members: [teen, baby, grandmother], state_code: {2027: ID}}
+  output:
+    # The grandmother is the teen’s parent. Her $1,500 × 0.60 exceeds $389.
+    id_tafi_work_incentive_amount: 389
+    id_tafi_countable_earned_income: 900
+    id_tafi_countable_unearned_income: 0
+    id_tafi_resources_eligible: true
+    id_tafi: 0
+
+- name: Married parents and a child live with a working uncle
+  period: 2027-01
+  input:
+    people:
+      mother: {age: {2027: 35}, person_id: {2027: 1}}
+      father: {age: {2027: 36}, person_id: {2027: 2}}
+      child: {age: {2027: 5}, parent_1_id: {2027: 1}, parent_2_id: {2027: 2}}
+      uncle: {age: {2027: 40}, employment_income: {2027: 24000}}
+    families:
+      f: {members: [mother, father, child, uncle]}
+    marital_units:
+      child: {members: [child]}
+      uncle: {members: [uncle]}
+      parents: {members: [mother, father]}
+    spm_units:
+      f: {members: [mother, father, child, uncle]}
+    households:
+      f: {members: [mother, father, child, uncle], state_code: {2027: ID}}
+  output:
+    # The three-person row is $389. Without family wages the grant is $309.
+    id_tafi_work_incentive_amount: 389
+    id_tafi_countable_earned_income: 0
+    id_tafi_countable_unearned_income: 0
+    id_tafi_resources_eligible: true
+    id_tafi: 309
+
+- name: An aunt applies for her niece alone
+  period: 2027-01
+  input:
+    people:
+      aunt: {age: {2027: 40}, bank_account_assets: {2027: 6000}}
+      niece: {age: {2027: 5}, id_tafi_child_only_recipient: {2027-01: true}}
+    families:
+      g: {members: [aunt, niece]}
+    marital_units:
+      aunt: {members: [aunt]}
+      niece: {members: [niece]}
+    spm_units:
+      g: {members: [aunt, niece]}
+    households:
+      g: {members: [aunt, niece], state_code: {2027: ID}}
+  output:
+    # Only the niece’s cash counts on the child-only application.
+    id_tafi_work_incentive_amount: 309
+    id_tafi_countable_earned_income: 0
+    id_tafi_countable_unearned_income: 0
+    id_tafi_resources_eligible: true
+    id_tafi: 309
+
+- name: Seven unrelated households retain their individual grants together
+  period: 2027-01
+  input:
+    people:
+      a_mother: {age: {2027: 35}, person_id: {2027: 1}, employment_income: {2027: 6000}}
+      a_child: {age: {2027: 5}, parent_1_id: {2027: 1}}
+      a_grandmother: {age: {2027: 70}, id_aabd: {2027-01: 53}}
+      b_mother: {age: {2027: 35}, person_id: {2027: 11}, employment_income: {2027: 7200}}
+      b_child: {age: {2027: 5}, parent_1_id: {2027: 11}}
+      b_grandmother: {age: {2027: 70}, id_aabd: {2027-01: 53}}
+      b_second: {age: {2027: 8}, parent_1_id: {2027: 11}}
+      c_mother: {age: {2027: 35}, person_id: {2027: 21}}
+      c_child: {age: {2027: 5}, parent_1_id: {2027: 21}}
+      c_grandmother: {age: {2027: 70}, id_aabd: {2027-01: 53}, social_security: {2027: 4800}, bank_account_assets: {2027: 6000}}
+      d_mother: {age: {2027: 35}, person_id: {2027: 31}}
+      d_child: {age: {2027: 5}}
+      d_grandmother: {age: {2027: 70}, id_aabd: {2027-01: 53}, social_security: {2027: 4800}, bank_account_assets: {2027: 6000}}
+      e_teen: {age: {2027: 16}, person_id: {2027: 41}, parent_1_id: {2027: 42}}
+      e_baby: {age: {2027: 0}, parent_1_id: {2027: 41}}
+      e_grandmother: {age: {2027: 40}, person_id: {2027: 42}, employment_income: {2027: 18000}}
+      f_mother: {age: {2027: 35}, person_id: {2027: 51}}
+      f_father: {age: {2027: 36}, person_id: {2027: 52}}
+      f_child: {age: {2027: 5}, parent_1_id: {2027: 51}, parent_2_id: {2027: 52}}
+      f_uncle: {age: {2027: 40}, employment_income: {2027: 24000}}
+      g_aunt: {age: {2027: 40}, bank_account_assets: {2027: 6000}}
+      g_niece: {age: {2027: 5}, id_tafi_child_only_recipient: {2027-01: true}}
+    families:
+      a: {members: [a_mother, a_child, a_grandmother]}
+      b: {members: [b_mother, b_child, b_grandmother, b_second]}
+      c: {members: [c_mother, c_child, c_grandmother]}
+      d: {members: [d_mother, d_child, d_grandmother]}
+      e: {members: [e_teen, e_baby, e_grandmother]}
+      f: {members: [f_mother, f_father, f_child, f_uncle]}
+      g: {members: [g_aunt, g_niece]}
+    marital_units:
+      a_mother: {members: [a_mother]}
+      a_child: {members: [a_child]}
+      a_grandmother: {members: [a_grandmother]}
+      b_mother: {members: [b_mother]}
+      b_child: {members: [b_child]}
+      b_grandmother: {members: [b_grandmother]}
+      b_second: {members: [b_second]}
+      c_mother: {members: [c_mother]}
+      c_child: {members: [c_child]}
+      c_grandmother: {members: [c_grandmother]}
+      d_mother: {members: [d_mother]}
+      d_child: {members: [d_child]}
+      d_grandmother: {members: [d_grandmother]}
+      e_teen: {members: [e_teen]}
+      e_baby: {members: [e_baby]}
+      e_grandmother: {members: [e_grandmother]}
+      f_child: {members: [f_child]}
+      f_uncle: {members: [f_uncle]}
+      parents: {members: [f_mother, f_father]}
+      g_aunt: {members: [g_aunt]}
+      g_niece: {members: [g_niece]}
+    spm_units:
+      a: {members: [a_mother, a_child, a_grandmother]}
+      b: {members: [b_mother, b_child, b_grandmother, b_second]}
+      c: {members: [c_mother, c_child, c_grandmother]}
+      d: {members: [d_mother, d_child, d_grandmother]}
+      e: {members: [e_teen, e_baby, e_grandmother]}
+      f: {members: [f_mother, f_father, f_child, f_uncle]}
+      g: {members: [g_aunt, g_niece]}
+    households:
+      a: {members: [a_mother, a_child, a_grandmother], state_code: {2027: ID}}
+      b: {members: [b_mother, b_child, b_grandmother, b_second], state_code: {2027: ID}}
+      c: {members: [c_mother, c_child, c_grandmother], state_code: {2027: ID}}
+      d: {members: [d_mother, d_child, d_grandmother], state_code: {2027: ID}}
+      e: {members: [e_teen, e_baby, e_grandmother], state_code: {2027: ID}}
+      f: {members: [f_mother, f_father, f_child, f_uncle], state_code: {2027: ID}}
+      g: {members: [g_aunt, g_niece], state_code: {2027: ID}}
+  output:
+    # Same households in the same order as above.
+    id_tafi_work_incentive_amount: [309, 389, 309, 389, 389, 389, 309]
+    id_tafi_countable_earned_income: [300, 360, 0, 0, 900, 0, 0]
+    id_tafi_countable_unearned_income: [0, 0, 0, 400, 0, 0, 0]
+    id_tafi_resources_eligible: [true, true, true, false, true, true, true]
+    id_tafi: [0, 29, 309, 0, 0, 309, 309]
+
+- name: A monthly cash override applies only to its own family
+  period: 2027-01
+  input:
+    people:
+      first_parent: {age: {2027: 35}, person_id: {2027: 1}}
+      first_child: {age: {2027: 5}, parent_1_id: {2027: 1}}
+      first_relative: {age: {2027: 40}}
+      second_parent: {age: {2027: 35}, person_id: {2027: 2}}
+      second_child: {age: {2027: 5}, parent_1_id: {2027: 2}}
+      second_relative: {age: {2027: 40}}
+    families:
+      first: {members: [first_parent, first_child, first_relative]}
+      second: {members: [second_parent, second_child, second_relative]}
+    marital_units:
+      first_parent: {members: [first_parent]}
+      first_child: {members: [first_child]}
+      first_relative: {members: [first_relative]}
+      second_parent: {members: [second_parent]}
+      second_child: {members: [second_child]}
+      second_relative: {members: [second_relative]}
+    spm_units:
+      first:
+        members: [first_parent, first_child, first_relative]
+        spm_unit_cash_assets: {2027: 5001}
+        id_tafi_cash_assets: {2027-01: 0}
+      second:
+        members: [second_parent, second_child, second_relative]
+        spm_unit_cash_assets: {2027: 5001}
+    households:
+      first: {members: [first_parent, first_child, first_relative], state_code: {2027: ID}}
+      second: {members: [second_parent, second_child, second_relative], state_code: {2027: ID}}
+  output:
+    # The second family's unit-only $5,001 remains above the $5,000 limit.
+    id_tafi_resources_eligible: [true, false]
+    id_tafi: [309, 0]
+
+# IDAPA 16.03.08 § 101.04 includes the spouse of a mandatory member.
+- name: The husband of a minor earns $1500 monthly
+  period: 2027
+  input:
+    people:
+      mother: {age: {2027: 40}, person_id: {2027: 1}}
+      child: {age: {2027: 17}, parent_1_id: {2027: 1}}
+      husband: {age: {2027: 19}, employment_income: {2027: 18000}}
+    families:
+      home: {members: [mother, child, husband]}
+    marital_units:
+      couple: {members: [child, husband]}
+      mother: {members: [mother]}
+    spm_units:
+      home: {members: [mother, child, husband]}
+    households:
+      home: {members: [mother, child, husband], state_code: {2027: ID}}
+  output:
+    id_tafi: 0
+
+- name: The husband of a minor earns $1500 monthly alongside a younger sibling
+  period: 2027
+  input:
+    people:
+      mother: {age: {2027: 40}, person_id: {2027: 1}}
+      child: {age: {2027: 17}, parent_1_id: {2027: 1}}
+      husband: {age: {2027: 19}, employment_income: {2027: 18000}}
+      younger: {age: {2027: 8}, parent_1_id: {2027: 1}}
+    families:
+      home: {members: [mother, child, husband, younger]}
+    marital_units:
+      couple: {members: [child, husband]}
+      mother: {members: [mother]}
+      younger: {members: [younger]}
+    spm_units:
+      home: {members: [mother, child, husband, younger]}
+    households:
+      home: {members: [mother, child, husband, younger], state_code: {2027: ID}}
+  output:
+    id_tafi: 0
