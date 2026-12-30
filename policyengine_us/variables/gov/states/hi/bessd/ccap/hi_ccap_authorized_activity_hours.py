@@ -24,6 +24,7 @@ class hi_ccap_authorized_activity_hours(Variable):
     def formula_2021_08_06(spm_unit, period, parameters):
         caretakers = activity_caretakers(spm_unit, period.this_year, parameters)
         dependents = dependent_caretakers(spm_unit, period.this_year, parameters)
+        # A working minor parent caps hours alongside the adult applicant.
         # Study hours are unavailable even when a student also works.
         student = spm_unit.members("is_full_time_student", period.this_year)
         # An entered family without a filer puts its dependent adults in

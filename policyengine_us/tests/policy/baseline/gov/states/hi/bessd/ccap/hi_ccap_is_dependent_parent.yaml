@@ -1617,7 +1617,8 @@
     people:
       p1: {age: 52, tax_unit_role_input: HEAD, employment_income_before_lsr: 36000, weekly_hours_worked_before_lsr: 40,
         person_id: 1}
-      p2: {age: 17, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, person_id: 2}
+      p2: {age: 17, tax_unit_role_input: DEPENDENT, own_children_in_household: 1, person_id: 2,
+        is_full_time_student: true}
       p3: {age: 4, tax_unit_role_input: DEPENDENT, immigration_status: CITIZEN, is_in_k12_school: false,
         childcare_hours_per_week: 30, hi_ccap_provider_category: REGISTERED_FAMILY, person_id: 3}
     tax_units:
@@ -1634,7 +1635,8 @@
         state_code: HI
   output:
     hi_child_care_subsidies: 5760
-    hi_ccap_is_dependent_parent: [false, false, false]
+    # Only the four-year-old can be the student's reported child.
+    hi_ccap_is_dependent_parent: [false, true, false]
 
 - name: Reported parent aged 18 on a shared return
   period: 2026
@@ -1687,3 +1689,75 @@
   output:
     hi_child_care_subsidies: 0
     hi_ccap_is_dependent_parent: [false, true, false]
+
+- name: Linked parents must participate alongside the adult applicant
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      g1: &applicant {age: 52, person_id: 1, tax_unit_role_input: HEAD, employment_income_before_lsr: 36_000, weekly_hours_worked_before_lsr: 40}
+      idle: &minor
+        age: 17
+        person_id: 11
+        tax_unit_role_input: DEPENDENT
+        is_full_time_student: false
+        is_in_k12_school: false
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: false
+        receives_or_needs_protective_services: false
+      c1: &child
+        age: 4
+        person_id: 3
+        parent_1_id: 11
+        tax_unit_role_input: DEPENDENT
+        immigration_status: CITIZEN
+        is_in_k12_school: false
+        childcare_hours_per_week: 30
+        hi_ccap_provider_category: REGISTERED_FAMILY
+      g2: {<<: *applicant}
+      student: {<<: *minor, person_id: 12, is_full_time_student: true, is_in_k12_school: true}
+      c2: {<<: *child, parent_1_id: 12}
+      g3: {<<: *applicant}
+      adult: {<<: *minor, person_id: 13, age: 18}
+      c3: {<<: *child, parent_1_id: 13}
+      g4: {<<: *applicant}
+      older: {<<: *minor, person_id: 14, age: 20}
+      c4: {<<: *child, parent_1_id: 14}
+      g5: {<<: *applicant}
+      unrelated: {<<: *minor, person_id: 15}
+      c5: {<<: *child, parent_1_id: 0}
+      g6: {<<: *applicant}
+      worker: {<<: *minor, person_id: 16, weekly_hours_worked_before_lsr: 10}
+      c6: {<<: *child, parent_1_id: 16}
+      g7: {<<: *applicant}
+      disabled: {<<: *minor, person_id: 17, is_disabled: true}
+      c7: {<<: *child, parent_1_id: 17}
+    tax_units:
+      t1: {members: [g1, idle, c1]}
+      t2: {members: [g2, student, c2]}
+      t3: {members: [g3, adult, c3]}
+      t4: {members: [g4, older, c4]}
+      t5: {members: [g5, unrelated, c5]}
+      t6: {members: [g6, worker, c6]}
+      t7: {members: [g7, disabled, c7]}
+    spm_units:
+      s1: &expense {members: [g1, idle, c1], spm_unit_pre_subsidy_childcare_expenses: 7_200, takes_up_tanf_if_eligible: false}
+      s2: {<<: *expense, members: [g2, student, c2]}
+      s3: {<<: *expense, members: [g3, adult, c3]}
+      s4: {<<: *expense, members: [g4, older, c4]}
+      s5: {<<: *expense, members: [g5, unrelated, c5]}
+      s6: {<<: *expense, members: [g6, worker, c6]}
+      s7: {<<: *expense, members: [g7, disabled, c7]}
+    households:
+      h1: {members: [g1, idle, c1], state_code: HI}
+      h2: {members: [g2, student, c2], state_code: HI}
+      h3: {members: [g3, adult, c3], state_code: HI}
+      h4: {members: [g4, older, c4], state_code: HI}
+      h5: {members: [g5, unrelated, c5], state_code: HI}
+      h6: {members: [g6, worker, c6], state_code: HI}
+      h7: {members: [g7, disabled, c7], state_code: HI}
+  output:
+    # Idle parents fail. For students or an unrelated minor pay
+    # 12 x (600 - 4% x 3,000). At 10 x 52 / 12 hours the cap is $334,
+    # so the working parent's family gets 12 x (334 - 120).
+    hi_child_care_subsidies: [0, 5_760, 0, 0, 5_760, 2_568, 0]

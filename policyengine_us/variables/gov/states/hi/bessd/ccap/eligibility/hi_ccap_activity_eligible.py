@@ -29,7 +29,9 @@ class hi_ccap_activity_eligible(Variable):
     def formula_2021_08_06(spm_unit, period, parameters):
         caretakers = activity_caretakers(spm_unit, period.this_year, parameters)
         dependents = dependent_caretakers(spm_unit, period.this_year, parameters)
-        return activity_eligible(spm_unit, period, caretakers, dependents)
+        limit = parameters(period).gov.states.hi.bessd.ccap.age.minor_age_limit
+        minor_parent = dependents & (spm_unit.members("age", period.this_year) < limit)
+        return activity_eligible(spm_unit, period, caretakers, dependents, minor_parent)
 
 
 def activity_caretakers(spm_unit, year, parameters):
@@ -70,7 +72,9 @@ def dependent_caretakers(spm_unit, year, parameters):
     )
 
 
-def activity_eligible(spm_unit, period, is_caretaker, dependents=None):
+def activity_eligible(
+    spm_unit, period, is_caretaker, dependents=None, minor_parent=False
+):
     person = spm_unit.members
     # Approved activities (HAR 17-798.2-9(b)(2)). We model the core work,
     # education/training, and protective-services pathways. Activity
@@ -106,4 +110,5 @@ def activity_eligible(spm_unit, period, is_caretaker, dependents=None):
             available = available - (
                 (parent >= 0) & (unit[parent] == unit) & active[parent]
             )
-    return ~spm_unit.any(inactive & (~is_disabled | (available == 0)))
+    # HAR 17-798.3-9(b)(3)(I) requires the minor's own participation.
+    return ~spm_unit.any(inactive & (minor_parent | ~is_disabled | (available == 0)))
