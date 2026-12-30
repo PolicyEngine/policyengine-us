@@ -43,3 +43,23 @@
   output:
     aca_magi: [43250, 5000, 43300, 5000]
     is_basic_health_program_eligible: [true, true, false, false]
+
+- name: Oregon keeps a separated student out of the credit's income and in Basic Health's
+  # The student is separated, so the credit's income stays at $20,000 and $17,000. Basic Health
+  # counts the claimed student as before: $37,000 for two, between 133% and 200% of $21,640.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, employment_income: 20000, is_tax_unit_head: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+      student: {age: 20, employment_income: 17000, is_full_time_student: true, is_separated: true, is_tax_unit_head: true, medicaid_claiming_tax_unit_id: 1, claimed_as_dependent_on_another_return: true, is_medicaid_eligible: false, is_chip_eligible: false, is_aca_eshi_eligible: false, is_medicare_eligible: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1}
+      separate: {members: [student], tax_unit_id: 2}
+    marital_units:
+      adult: {members: [parent]}
+      child: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: OR}
+  output:
+    aca_magi: [20000, 17000]
+    is_basic_health_program_eligible: [true, true]

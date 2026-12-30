@@ -1,6 +1,6 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
-    married_dependent,
+from policyengine_us.variables.gov.hhs.medicaid.income._claiming_tax_unit import (
+    medicaid_external_claimed_sum,
 )
 from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
     unclaimable_unrelated_person,
@@ -64,19 +64,35 @@ def claimed_in_other_tax_unit(person, period):
     """Whether the credit counts the person in another known tax unit.
 
     The test of who must file has no amounts before 2015. It tests a couple
-    together (IRC 6012(f)(2)) only where they are listed as dependents, so a
-    married person stays with their own tax unit too.
+    together (IRC 6012(f)(2)) only where they are listed as dependents. So a tax
+    unit that claims anybody with a sign of a spouse has no linked people at all.
     """
     claiming = person("medicaid_claiming_tax_unit_id", period)
     positive = (claiming > 0) & (period.start.year >= 2015)
     if not positive.any():
         return positive
-    own = person.tax_unit("tax_unit_id", period)
-    # A default marital unit can pair a child with the claimant, not a spouse.
-    paired_with_claimant = person.marital_unit.sum(own) - own == claiming
-    married = married_dependent(person, period) & ~paired_with_claimant
     known = person("medicaid_has_known_claiming_tax_unit", period)
-    return known & (claiming != own) & ~married
+    signs = medicaid_external_claimed_sum(
+        person, period, claiming, has_sign_of_spouse(person, period)
+    )
+    return known & (claiming != person.tax_unit("tax_unit_id", period)) & (signs == 0)
+
+
+def has_sign_of_spouse(person, period):
+    """Whether an entry or the person's own return points to a spouse."""
+    filer = person("is_aca_filer", period)
+    status = person.tax_unit("filing_status", period)
+    couple_return = (
+        (status == status.possible_values.JOINT)
+        | (status == status.possible_values.SEPARATE)
+        | (person.tax_unit.sum(filer) > 1)
+    )
+    return (
+        (person.marital_unit.nb_persons() == 2)
+        | person("is_separated", period)
+        | person("is_separated_under_decree", period)
+        | (filer & couple_return)
+    )
 
 
 def aca_filer_claims(person, period):

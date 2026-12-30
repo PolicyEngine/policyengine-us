@@ -454,21 +454,23 @@
   output:
     aca_magi: [28000, 36000, 19000]
 
-- name: An unmarried sibling's wages count beside a married student's
-  # The teen's $17,000 is over $15,750: $28,000 + $17,000 = $45,000. The student
-  # and the spouse together have $19,000, within $19,450, and needn't file.
+- name: A claiming family with a married student keeps an unmarried teen's wages out too
+  # The student has a spouse, so nobody is linked: $28,000 for one person. $28,000 / $15,060
+  # gives 185% after truncation. $9,600 less $28,000 x 1.40% gives $9,208. By law the family
+  # has three people and $45,000, 174% of $25,820, and $9,600 less $45,000 x 0.96% is $9,168.
   period: 2025
+  absolute_error_margin: 0.01
   input:
     people:
-      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000}
-      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, medicaid_claiming_tax_unit_id: 1}
-      spouse: {age: 21, is_tax_unit_head: true, employment_income: 3000}
-      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 1}
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      spouse: {age: 21, is_tax_unit_head: true, employment_income: 3000, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
     tax_units:
-      first: {members: [parent], tax_unit_id: 1}
-      second: {members: [student], tax_unit_id: 2}
-      third: {members: [spouse], tax_unit_id: 3}
-      fourth: {members: [teen], tax_unit_id: 4}
+      first: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [student], tax_unit_id: 2, slcsp: 0}
+      third: {members: [spouse], tax_unit_id: 3, slcsp: 0}
+      fourth: {members: [teen], tax_unit_id: 4, slcsp: 0}
     marital_units:
       first: {members: [parent]}
       couple: {members: [student, spouse]}
@@ -477,11 +479,12 @@
       first: {members: [parent, teen], state_code: TX}
       second: {members: [student, spouse], state_code: TX}
   output:
-    aca_magi: [45000, 16000, 3000, 17000]
+    aca_magi: [28000, 16000, 3000, 17000]
+    aca_tax_family_size: [1, 1, 1, 1]
+    aca_ptc: [9208, 0, 0, 0]
 
-- name: A legally separated student counts as unmarried
-  # IRC 7703(a)(2). $16,000 is over the $15,750 for one person, so the student must
-  # file: $28,000 + $16,000 = $44,000 for 1 + 1 = 2 people.
+- name: A separated student brings the parent no income
+  # A separation is a sign of a spouse, so the student stays out of the parent's family.
   period: 2025
   input:
     people:
@@ -499,12 +502,11 @@
       first: {members: [parent, student], state_code: TX}
       second: {members: [spouse], state_code: TX}
   output:
-    aca_magi: [44000, 16000, 3000]
-    aca_tax_family_size: [2, 0, 1]
+    aca_magi: [28000, 16000, 3000]
+    aca_tax_family_size: [1, 1, 1]
 
-- name: A marital unit that pairs a teen with the claiming parent is no marriage
-  # A calculation without marital units can put both into one. 1 + 1 = 2 people. The
-  # teen's $5,000 is within $5,000 + $450, so only the parent's $40,000 counts.
+- name: A teen in one marital unit with the claiming parent stays out of the family
+  # Any marital unit of two counts as a sign of a spouse.
   period: 2025
   input:
     people:
@@ -519,4 +521,356 @@
       home: {members: [parent, teen], state_code: TX}
   output:
     aca_magi: [40000, 5000]
-    aca_tax_family_size: [2, 0]
+    aca_tax_family_size: [1, 1]
+
+- name: A parent with $20000 keeps the credit beside a student who lives apart from a spouse
+  # One person with $20,000: 132% of $15,060, so the parent pays nothing and gets $9,600. By law
+  # the separated student must file: $24,000 is 117% of $20,440 for two, and $9,600 is right too.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 20000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 4000, is_full_time_student: true, is_separated: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [student], tax_unit_id: 2, slcsp: 0}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: TX}
+  output:
+    aca_magi: [20000, 4000]
+    aca_tax_family_size: [1, 1]
+    aca_magi_fraction: [1.32, 0.26]
+    aca_ptc: [9600, 0]
+
+- name: Parents of an unmarried student on both sides of the poverty line for two people
+  # Nobody has to file for $4,000 of wages. $20,439 / $20,440 gives 99% after truncation, below
+  # the 100% that the credit asks for. $20,440 is 100%, and the parent pays nothing of $9,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below: {age: 48, is_tax_unit_head: true, employment_income: 20439, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      below_student: {age: 20, is_tax_unit_head: true, employment_income: 4000, is_full_time_student: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      above: {age: 48, is_tax_unit_head: true, employment_income: 20440, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      above_student: {age: 20, is_tax_unit_head: true, employment_income: 4000, is_full_time_student: true, medicaid_claiming_tax_unit_id: 3, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      first: {members: [below], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [below_student], tax_unit_id: 2, slcsp: 0}
+      third: {members: [above], tax_unit_id: 3, slcsp: 9600}
+      fourth: {members: [above_student], tax_unit_id: 4, slcsp: 0}
+    marital_units:
+      first: {members: [below]}
+      second: {members: [below_student]}
+      third: {members: [above]}
+      fourth: {members: [above_student]}
+    households:
+      below_home: {members: [below, below_student], state_code: TX}
+      above_home: {members: [above, above_student], state_code: TX}
+  output:
+    aca_magi: [20439, 4000, 20440, 4000]
+    aca_tax_family_size: [2, 0, 2, 0]
+    aca_ptc: [0, 0, 9600, 0]
+
+- name: A decree of separation alone keeps the student out of the parent's family
+  # $28,000 for one person gives $9,208, as above. By law the student is unmarried and must file:
+  # $44,000 is 215% of $20,440, and $9,600 less $44,000 x 2.60% is $8,456.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, is_separated_under_decree: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [student], tax_unit_id: 2, slcsp: 0}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: TX}
+  output:
+    aca_magi: [28000, 16000]
+    aca_tax_family_size: [1, 1]
+    aca_ptc: [9208, 0]
+
+- name: A separate return alone keeps the student out of the parent's family
+  # $28,000 for one person gives $9,208, as above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1, filing_status: SINGLE, slcsp: 9600}
+      second: {members: [student], tax_unit_id: 2, filing_status: SEPARATE, slcsp: 0}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+    households:
+      home: {members: [parent, student], state_code: TX}
+  output:
+    aca_magi: [28000, 16000]
+    aca_tax_family_size: [1, 1]
+    aca_ptc: [9208, 0]
+
+- name: A joint return shows the spouse when only a later neighbor enters a marital unit
+  # Without their own marital unit the students still have a joint return. $28,000 for one person
+  # gives $9,208, as above. By law nobody had to file: $28,000 is 136% of $20,440 for two, $9,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      spouse: {age: 21, is_tax_unit_spouse: true, employment_income: 3000, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      neighbor: {age: 45, is_tax_unit_head: true, employment_income: 40000, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      claimant: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      joint: {members: [student, spouse], tax_unit_id: 2, filing_status: JOINT, slcsp: 0}
+      unrelated: {members: [neighbor], tax_unit_id: 3, slcsp: 0}
+    marital_units:
+      unrelated: {members: [neighbor]}
+    households:
+      home: {members: [parent, student, spouse], state_code: TX}
+      nearby: {members: [neighbor], state_code: TX}
+  output:
+    aca_magi: [28000, 19000, 40000]
+    aca_tax_family_size: [1, 2, 1]
+    aca_ptc: [9208, 0, 0]
+
+- name: A second filer shows the spouse when an earlier neighbor enters a filing status
+  # The neighbor's entries leave the students as single and without a marital unit. Their two
+  # filers remain, so the parent keeps $9,208, as above.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {age: 45, is_tax_unit_head: true, employment_income: 40000, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      spouse: {age: 21, is_tax_unit_spouse: true, employment_income: 3000, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      unrelated: {members: [neighbor], tax_unit_id: 3, filing_status: SINGLE, slcsp: 0}
+      claimant: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      joint: {members: [student, spouse], tax_unit_id: 2, slcsp: 0}
+    marital_units:
+      unrelated: {members: [neighbor]}
+    households:
+      nearby: {members: [neighbor], state_code: TX}
+      home: {members: [parent, student, spouse], state_code: TX}
+  output:
+    aca_magi: [40000, 28000, 19000]
+    aca_tax_family_size: [1, 1, 2]
+    aca_ptc: [0, 9208, 0]
+
+- name: A married student stays out beside a son-in-law on the parent's return
+  # The parent and the son-in-law are two people with $28,000: 136% of $20,440, so the parent
+  # pays nothing and gets $9,600. By law the student counts too: 108% of $25,820, also $9,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      son_in_law: {age: 22, is_tax_unit_dependent: true, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, is_full_time_student: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      claimant: {members: [parent, son_in_law], tax_unit_id: 1, slcsp: 9600}
+      separate: {members: [student], tax_unit_id: 2, slcsp: 0}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [student, son_in_law]}
+    households:
+      home: {members: [parent, son_in_law, student], state_code: TX}
+  output:
+    aca_magi: [28000, 16000]
+    aca_tax_family_size: [2, 1]
+    aca_ptc: [9600, 0]
+
+- name: A separated student in one family leaves the link of the next family alone
+  # The first parent: $28,000 for one person gives $9,208, as above. The second parent: $57,000 for
+  # two is 278% of $20,440, and $9,600 less $57,000 x 5.12% gives $6,681.60.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, is_separated: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      neighbor: {age: 45, is_tax_unit_head: true, employment_income: 40000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 3, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [student], tax_unit_id: 2, slcsp: 0}
+      third: {members: [neighbor], tax_unit_id: 3, slcsp: 9600}
+      fourth: {members: [teen], tax_unit_id: 4, slcsp: 0}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [student]}
+      third: {members: [neighbor]}
+      fourth: {members: [teen]}
+    households:
+      home: {members: [parent, student], state_code: TX}
+      nearby: {members: [neighbor, teen], state_code: TX}
+  output:
+    aca_magi: [28000, 16000, 57000, 17000]
+    aca_tax_family_size: [1, 1, 2, 0]
+    aca_ptc: [9208, 0, 6681.6, 0]
+
+- name: The family of a linked teen comes first and the separated student's second
+  # The same two families in the other order, with the same amounts.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      neighbor: {age: 45, is_tax_unit_head: true, employment_income: 40000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      teen: {age: 17, is_tax_unit_head: true, employment_income: 17000, medicaid_claiming_tax_unit_id: 3, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      parent: {age: 48, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      student: {age: 20, is_tax_unit_head: true, employment_income: 16000, is_separated: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      third: {members: [neighbor], tax_unit_id: 3, slcsp: 9600}
+      fourth: {members: [teen], tax_unit_id: 4, slcsp: 0}
+      first: {members: [parent], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [student], tax_unit_id: 2, slcsp: 0}
+    marital_units:
+      third: {members: [neighbor]}
+      fourth: {members: [teen]}
+      first: {members: [parent]}
+      second: {members: [student]}
+    households:
+      nearby: {members: [neighbor, teen], state_code: TX}
+      home: {members: [parent, student], state_code: TX}
+  output:
+    aca_magi: [57000, 17000, 28000, 16000]
+    aca_tax_family_size: [2, 0, 1, 1]
+    aca_ptc: [6681.6, 0, 9208, 0]
+
+- name: A child on a remarried mother's joint return counts with the father who claims them
+  # The joint return is no sign that the child has a spouse. The father and the child are two
+  # people with $28,000: 136% of $20,440, so the father pays nothing and gets $9,600.
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      father: {age: 40, is_tax_unit_head: true, employment_income: 28000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      mother: {age: 38, is_tax_unit_head: true, employment_income: 30000, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      stepfather: {age: 41, is_tax_unit_spouse: true, employment_income: 40000, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      child: {age: 10, is_tax_unit_dependent: true, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      father: {members: [father], tax_unit_id: 1, slcsp: 9600}
+      couple: {members: [mother, stepfather, child], tax_unit_id: 2, slcsp: 0}
+    marital_units:
+      father: {members: [father]}
+      couple: {members: [mother, stepfather]}
+      child: {members: [child]}
+    households:
+      first: {members: [father], state_code: TX}
+      second: {members: [mother, stepfather, child], state_code: TX}
+  output:
+    tax_units:
+      father:
+        aca_magi: 28000
+        aca_tax_family_size: 2
+        aca_ptc: 9600
+
+- name: Linked teens with wages a cent below, at and a cent above the 2026 filing threshold
+  # IRC 6012(a)(1)(A) and (D)(ii) ask for a return at $16,100 itself. A cent below, $70,000 for two
+  # is 330% of $21,150, and $9,600 less $70,000 x 9.96% gives $2,628. From $16,100 on the family
+  # has $86,100, above 400% of the line ($84,600), and no credit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      below: {age: 45, is_tax_unit_head: true, employment_income: 70000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      below_teen: {age: 17, is_tax_unit_head: true, employment_income: 16099.99, medicaid_claiming_tax_unit_id: 1, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      at: {age: 45, is_tax_unit_head: true, employment_income: 70000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      at_teen: {age: 17, is_tax_unit_head: true, employment_income: 16100, medicaid_claiming_tax_unit_id: 3, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+      above: {age: 45, is_tax_unit_head: true, employment_income: 70000, is_aca_marketplace_enrollee: true, pays_aca_premium: true}
+      above_teen: {age: 17, is_tax_unit_head: true, employment_income: 16100.01, medicaid_claiming_tax_unit_id: 5, is_aca_marketplace_enrollee: false, pays_aca_premium: false}
+    tax_units:
+      first: {members: [below], tax_unit_id: 1, slcsp: 9600}
+      second: {members: [below_teen], tax_unit_id: 2, slcsp: 0}
+      third: {members: [at], tax_unit_id: 3, slcsp: 9600}
+      fourth: {members: [at_teen], tax_unit_id: 4, slcsp: 0}
+      fifth: {members: [above], tax_unit_id: 5, slcsp: 9600}
+      sixth: {members: [above_teen], tax_unit_id: 6, slcsp: 0}
+    marital_units:
+      first: {members: [below]}
+      second: {members: [below_teen]}
+      third: {members: [at]}
+      fourth: {members: [at_teen]}
+      fifth: {members: [above]}
+      sixth: {members: [above_teen]}
+    households:
+      below_home: {members: [below, below_teen], state_code: TX}
+      at_home: {members: [at, at_teen], state_code: TX}
+      above_home: {members: [above, above_teen], state_code: TX}
+  output:
+    aca_magi: [70000, 16099.99, 86100, 16100, 86100.01, 16100.01]
+    aca_tax_family_size: [2, 0, 2, 0, 2, 0]
+    aca_ptc: [2628, 0, 0, 0, 0, 0]
+
+- name: Interest at the 2026 filing threshold of a teen and of a mother aged 70
+  # Without earnings the limited deduction is $1,350. From 65 the threshold is $1,350 + $2,050 =
+  # $3,400. Both have to file at that amount: $40,000 + $1,350 and $40,000 + $3,400. A dollar
+  # less than $1,350 needs no return.
+  period: 2026
+  input:
+    people:
+      parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      teen: {age: 17, is_tax_unit_head: true, taxable_interest_income: 1350, medicaid_claiming_tax_unit_id: 1}
+      daughter: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      mother: {age: 70, is_tax_unit_head: true, taxable_interest_income: 3400, medicaid_claiming_tax_unit_id: 3}
+      other_parent: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      other_teen: {age: 17, is_tax_unit_head: true, taxable_interest_income: 1349, medicaid_claiming_tax_unit_id: 5}
+    tax_units:
+      first: {members: [parent], tax_unit_id: 1}
+      second: {members: [teen], tax_unit_id: 2}
+      third: {members: [daughter], tax_unit_id: 3}
+      fourth: {members: [mother], tax_unit_id: 4}
+      fifth: {members: [other_parent], tax_unit_id: 5}
+      sixth: {members: [other_teen], tax_unit_id: 6}
+    marital_units:
+      first: {members: [parent]}
+      second: {members: [teen]}
+      third: {members: [daughter]}
+      fourth: {members: [mother]}
+      fifth: {members: [other_parent]}
+      sixth: {members: [other_teen]}
+    households:
+      first: {members: [parent, teen], state_code: TX}
+      second: {members: [daughter, mother], state_code: TX}
+      third: {members: [other_parent, other_teen], state_code: TX}
+  output:
+    aca_magi: [41350, 1350, 43400, 3400, 40000, 1349]
+    aca_tax_family_size: [2, 0, 2, 0, 2, 0]
+
+- name: Linked teens at and a dollar below the 2017 filing threshold
+  # The rule for 2018 to 2025 (IRC 6012(f)) isn't in force yet, so $6,350 itself needs a return.
+  # $40,000 + $6,350 = $46,350.
+  period: 2017
+  input:
+    people:
+      at: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      at_teen: {age: 17, is_tax_unit_head: true, employment_income: 6350, medicaid_claiming_tax_unit_id: 1}
+      below: {age: 45, is_tax_unit_head: true, employment_income: 40000}
+      below_teen: {age: 17, is_tax_unit_head: true, employment_income: 6349, medicaid_claiming_tax_unit_id: 3}
+    tax_units:
+      first: {members: [at], tax_unit_id: 1}
+      second: {members: [at_teen], tax_unit_id: 2}
+      third: {members: [below], tax_unit_id: 3}
+      fourth: {members: [below_teen], tax_unit_id: 4}
+    marital_units:
+      first: {members: [at]}
+      second: {members: [at_teen]}
+      third: {members: [below]}
+      fourth: {members: [below_teen]}
+    households:
+      first: {members: [at, at_teen], state_code: TX}
+      second: {members: [below, below_teen], state_code: TX}
+  output:
+    aca_magi: [46350, 6350, 40000, 6349]
+    aca_tax_family_size: [2, 0, 2, 0]
