@@ -285,3 +285,155 @@
       2015-08: [false, false]
       2015-09: [true, false]
     ne_adc: {2015: [1_188, 1_190.20]}  # 4 × $297 and 4 × $297.55
+
+# In each pair A receives 4 × $297 = $1,188 for September to December.
+# F and G exclude January only. February to June pay 5 × $297.55 = $1,487.75.
+- name: F - Sparse entry of four in January alone
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman: &january_four
+        <<: *adult
+        current_pregnancy_month: {2015-01: 4}
+  output: &after_january
+    ne_adc_eligible: {2015-01: false, 2015-02: true, 2015-06: true, 2015-07: false}
+    ne_adc: {2015: 1_487.7500}
+
+- name: F - Sparse entry of four before A
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {first: *january_four, second: *april}
+  output:
+    ne_adc_eligible:
+      2015-01: [false, false]
+      2015-02: [true, false]
+      2015-06: [true, false]
+      2015-07: [false, false]
+      2015-09: [false, true]
+    ne_adc: {2015: [1_487.7500, 1_188]}
+
+- name: F - Sparse entry of four after A
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {first: *april, second: *january_four}
+  output:
+    ne_adc_eligible:
+      2015-01: [false, false]
+      2015-02: [false, true]
+      2015-06: [false, true]
+      2015-07: [false, false]
+      2015-09: [true, false]
+    ne_adc: {2015: [1_188, 1_487.7500]}
+
+- name: G - Sparse entry of four for the year repeats every month
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman:
+        <<: *adult
+        current_pregnancy_month: {2015: 4}
+  output: *after_january
+
+# H shows January through March are early. April to June pay 3 × $297.55 = $892.65.
+- name: H - Sparse entry of five in March alone
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people:
+      woman: &march_five
+        <<: *adult
+        current_pregnancy_month: {2015-03: 5}
+  output:
+    ne_adc_eligible: {2015-01: false, 2015-03: false, 2015-04: true, 2015-06: true, 2015-07: false}
+    ne_adc: {2015: 892.6500}
+
+- name: H - Sparse entry of five in March beside A
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {first: *march_five, second: *april}
+  output:
+    ne_adc_eligible:
+      2015-03: [false, false]
+      2015-04: [true, false]
+      2015-06: [true, false]
+      2015-07: [false, false]
+      2015-09: [false, true]
+    ne_adc: {2015: [892.6500, 1_188]}
+
+# I qualifies in January and keeps February to June. 6 × $297.55 = $1,785.30.
+- name: I - Sparse entry of six before A
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      first: &january_six
+        <<: *adult
+        current_pregnancy_month: {2015-01: 6}
+      second: *april
+  output:
+    ne_adc_eligible:
+      2015-01: [true, false]
+      2015-02: [true, false]
+      2015-06: [true, false]
+      2015-07: [false, false]
+      2015-09: [false, true]
+    ne_adc: {2015: [1_785.3000, 1_188]}
+
+- name: I - Sparse entry of six after A
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people: {first: *april, second: *january_six}
+  output:
+    ne_adc_eligible:
+      2015-01: [false, true]
+      2015-02: [false, true]
+      2015-06: [false, true]
+      2015-07: [false, false]
+      2015-09: [true, false]
+    ne_adc: {2015: [1_188, 1_785.3000]}
+
+# J carries six into July to December. 6 × $297.55 + 6 × $297 = $3,567.30.
+- name: J - Sparse entry of six in January alone
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *single
+    people: {woman: *january_six}
+  output:
+    ne_adc_eligible: {2015-01: true, 2015-02: true, 2015-06: true, 2015-07: true, 2015-12: true}
+    ne_adc: {2015: 3_567.3000}
+
+# K reaches six in March and keeps June. March to June pay 4 × $297.55 = $1,190.20.
+- name: K - Sparse entry of eight in May beside A
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    <<: *neighbors
+    people:
+      first:
+        <<: *adult
+        current_pregnancy_month: {2015-05: 8}
+      second: *april
+  output:
+    ne_adc_eligible:
+      2015-02: [false, false]
+      2015-03: [true, false]
+      2015-05: [true, false]
+      2015-06: [true, false]
+      2015-07: [false, false]
+      2015-09: [false, true]
+    ne_adc: {2015: [1_190.2000, 1_188]}

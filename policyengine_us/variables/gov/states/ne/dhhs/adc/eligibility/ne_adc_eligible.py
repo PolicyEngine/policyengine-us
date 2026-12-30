@@ -9,17 +9,22 @@ def _only_early_pregnancies(spm_unit, period, parameters):
     members = spm_unit.members
     year = period.this_year
     p = parameters(period).gov
+    first = p.states.ne.dhhs.adc.eligibility.first_pregnancy_month
     months = year.get_subperiods(MONTH)
     entries = [members("current_pregnancy_month", month) for month in months]
-    entered = np.any([entry > 0 for entry in entries], axis=0)
     # A month without a number takes it from the next month that has one.
+    # Without a later number nothing shows that month six is still to come.
     current = period.start.month - 1
-    number = np.zeros(members.count)
+    number = np.full(members.count, first)
     for ahead in range(len(months) - 1 - current, -1, -1):
         entry = entries[current + ahead]
         number = where(entry > 0, entry - ahead, number)
-    first = p.states.ne.dhhs.adc.eligibility.first_pregnancy_month
-    early = entered & (number < first)
+    early = number < first
+    if current > 0:
+        # The engine carries a number that stands alone into later months.
+        # Such a copy doesn't show how far the pregnancy is.
+        copied = (entries[current] > 0) & (entries[current] == entries[current - 1])
+        early = early & ~copied
     # The same age test as in is_person_demographic_tanf_eligible.
     limits = p.hhs.tanf.cash.eligibility.age_limit
     child = members("age", year) < where(
