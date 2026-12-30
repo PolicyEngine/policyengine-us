@@ -11,8 +11,10 @@ class VTCCFAPPrimaryCaretakerStatus(Enum):
 
 
 _STATUS_GUIDANCE = (
-    "Reported status decides who needs a service need only when one child "
-    "in the home needs care. For multiple children, enter parent IDs or "
+    "Reported status decides who needs a service need only when a single "
+    "child lives in the home. Every other resident under 18 counts as a "
+    "child too, also one who stays home, unless reported as a primary "
+    "caretaker. With more children, enter both parent IDs of each child or "
     "own_children_in_household. A monthly entry applies until a later entry, "
     "so enter each month that differs. Under CCFAP Regulations I B 22, a "
     "resident biological or adoptive parent is a primary caretaker. Use "
