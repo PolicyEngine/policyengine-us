@@ -4334,6 +4334,65 @@ candidates:
   state: ruled
   note: Historical question resolved by D.C. Law 26-189 §§ 7112(i) and 7113. The permanent text now
     gives 100% for 2025, matching OTR's FAQ and the 2025 D-40 booklet. See PR 12059.
+- id: us-dc:gac-child-gross-earnings
+  program: gac
+  years:
+    from: 1999
+    type: calendar
+  question: Does the GAC gross income screen count a child's earnings before the student disregards?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-205.05a(c), (e), and (f)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a
+  - kind: statute
+    citation: D.C. Code § 4-205.05(3) and (4)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05
+  - kind: statute
+    citation: D.C. Code § 4-205.10(a) and (b)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.10
+  - kind: manual
+    citation: D.C. DHS ESA Policy Manual, PDF pages 259, 299, 320, 323, and 328
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=323
+  readings:
+    statute: Section 4-205.05a(c) could import the TANF gross test in § 4-205.10(a) before the student disregards.
+    other: The agency applies the student disregards to eligibility and payment alike, testing countable income only.
+  example: In January 2026 an unmarried full-time pupil earning $505 a month with no other income receives $504 under the manual and $0 under the gross test.
+  note: The order is ambiguous. Section 4-205.05a(e) disregards student earnings without a limit. A prior gross test would rarely let (f) help a single child, since even 130 hours at $4 yields $520.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/gac/eligibility/dc_gac_income_eligible.py
+    - policyengine_us/variables/gov/states/dc/dhs/gac/income/dc_gac_earned_income_after_disregard_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11421
+  state: ruled
+- id: us-dc:gac-recurring-workers-compensation
+  program: gac
+  years:
+    from: 1999
+    type: calendar
+  question: Does GAC count recurring workers' compensation as income?
+  sources:
+  - kind: statute
+    citation: D.C. Code § 4-205.05(4)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05
+  - kind: statute
+    citation: D.C. Code § 4-205.05a(c) and (g)
+    url: https://code.dccouncil.gov/us/dc/council/code/sections/4-205.05a
+  - kind: manual
+    citation: D.C. DHS ESA Policy Manual, section 4.57, PDF page 279
+    url: https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA-Policy-Manual-Combined-Revised-2.pdf#page=279
+  readings:
+    statute: Count recurring workers' compensation as income. A nonrecurring lump sum is a resource.
+    other: The ESA manual lists GAC as inapplicable in its workers' compensation guidance.
+  example: A child whose only income is $100 of recurring compensation in January 2026 has $100 countable income and a $404 grant under the statute and the model's zero optional disregard.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/dc/dhs/gac/income/dc_gac_countable_unearned_income_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11421
+  state: ruled
 - id: us-dc:liheap-income-floor-vs-smi-limit
   program: liheap
   years:
@@ -7601,6 +7660,39 @@ candidates:
     tax enters 44.3% and gets $20,002.90; the exact share gives $20,000. The statute and the rule's copy of the form
     leave the rounding open, and the rule requires the form, so the model follows the 2018 form. The form gives no tie
     rule, so the model rounds a half up, and a 93.25% share enters as 93.3%.
+- id: us-ia:hawki-premium-tier-boundaries
+  program: chip
+  years:
+    from: 2026
+    type: calendar
+  question: Which Hawki premium tier does Iowa charge a family whose countable income is exactly 181% or exactly 243% of the federal poverty level?
+  sources:
+  - kind: statute
+    citation: Iowa Code 514I.10(2) and (3), Cost sharing
+    url: https://www.legis.iowa.gov/docs/code/514I.10.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-86.8(2), Premium amount, as published February 5, 2025
+    url: https://www.legis.iowa.gov/docs/iac/rule/02-05-2025.441.86.8.pdf
+  - kind: regulation
+    citation: Iowa Admin. Code r. 441-86.8(2), Premium amount, as last amended by ARC 9952C, effective March 1, 2026
+    url: https://www.legis.iowa.gov/docs/iac/rule/441.86.8.pdf
+  - kind: guidance
+    citation: Iowa HHS, 2026 Hawki Income Guidelines, Medical table (PDF page 1)
+    url: https://hhs.iowa.gov/media/10189/download?inline=
+  readings:
+    statute: The higher tier at both. Section 514I.10 allows premiums and sets no tier at 181% or 243%. Rule 441-86.8(2) sets the tiers. It charges no premium when income "is less than 181 percent of the federal poverty level", $10 per child per month with a $20 family maximum when income "is equal to or exceeds 181 percent", and $20 per child per month with a $40 family maximum when income "is equal to or exceeds 243 percent".
+    other: The lower tier at both. For a family of four the table lists "$55,111 to $59,730" for free coverage, "$59,731 to $80,190" for $10 per child per month and "$80,191 to $99,660" for $20 per child per month. The 2026 guideline for four is $33,000, so $59,730 is exactly 181% and $80,190 is exactly 243%.
+  example: In 2026 a family of four has two children in Hawki. At $59,730 of countable income the rule charges 2 × $10 = $20 a month, or $240 a year, and the table charges nothing. At $80,190 the rule charges 2 × $20 = $40 a month, or $480 a year, and the table charges 2 × $10 = $20 a month, or $240 a year.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/states/ia/hhs/chip/premium/per_child.yaml
+    - policyengine_us/parameters/gov/states/ia/hhs/chip/premium/family_cap.yaml
+    - policyengine_us/variables/gov/states/ia/hhs/chip/ia_chip_premium.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/12155
+  state: unreviewed
+  note: The model follows the rule, because a regulation binds over the agency's table. The table rounds 181% and 243% of the 2026 guideline to the nearest dollar and leaves that dollar in the lower tier. In whole dollars the two sources differ at 181% for one person ($28,888), four ($59,730), five ($70,011) and six ($80,292), and at 243% for one person ($38,783), three ($66,388), four ($80,190), six ($107,795) and eight ($135,400). For the other sizes up to eight the rounded amount is below the exact percentage, so they agree. The rule names no tier for income above 242% and below 243%. The model charges $10 per child there, as the table does. The entry starts in 2026 because no earlier year's table was read. The cases at 1.81 and 2.43 in ia_chip_premium.yaml pin the rule's reading.
 - id: us-ia:low-income-exemption-claimant-income
   program: income-tax
   years:
@@ -9943,12 +10035,12 @@ candidates:
     other: 23 Ill. Adm. Code 2060.235 says that a family is income eligible at or below the listed amounts. The list gives $9,077 for four and calls it 85% of SMI.
   example: An enrolled family of four with two wages of $99,923.84 and $9,000.16 has $108,924 a year, or $9,077 a month, in July 2026. It passes the income test under the Illinois list and is $5 a year, or 42 cents a month, above the exact federal ceiling. With $1,800 a month of infant care in Cook County, the list gives it $820 a month, or $4,920 in 2026, and the exact ceiling gives it nothing.
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/variables/gov/states/il/dhs/ccap/eligibility/il_ccap_income_eligible.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11598
-  state: unreviewed
+  state: ruled
 - id: us-ky:medicaid-parent-dependent-child-age
   program: medicaid
   years:
@@ -21937,16 +22029,16 @@ candidates:
     other: 'The Guidelines and the 2023-2024 application print 175% of the poverty guideline at every size: $81,602.50
       at size 8 in 2022-2023 and $88,480 in 2023-2024.'
   pe_us:
-    follows: conflicting-source
+    follows: statute
     code:
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/maximum_fpg_household_size.yaml
     - policyengine_us/parameters/gov/states/oh/odjfs/liheap/eligibility/fpg_rate.yaml
     - policyengine_us/variables/gov/states/oh/odjfs/liheap/eligibility/oh_liheap_income_limit.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/9975
-  state: unreviewed
-  note: PE-US keeps the printed limits for these seasons, and the comment records that from size 8 they exceed the
-    federal ceiling (eligibility/maximum_fpg_household_size.yaml, eligibility/fpg_rate.yaml, oh_liheap_income_limit.py).
+  state: ruled
+  note: 42 U.S.C. 8624(b)(2)(B) limits Ohio's printed amounts to the greater of 150% of poverty and 60% of
+    size-adjusted state median income in both seasons.
     The statute-first rule requires capping these seasons at the federal ceiling; verify the ceiling amounts for
     each season.
 - id: us-md:eitc-federal-claim
@@ -23085,7 +23177,7 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9970
   state: unreviewed
   note: 'PE-US follows the statute: Oklahoma LIHEAP uses SNAP''s immigration eligibility, whose status list drops
-    refugees and asylees from July 2025, and the comment records that the eCFR text of 7 CFR 273.4(a)(6) still lists
+    refugees and asylees from August 2025, and the comment records that the eCFR text of 7 CFR 273.4(a)(6) still lists
     them (ok_liheap_immigration_eligible.py, is_snap_immigration_status_eligible.py, eligibility/eligible_immigration_statuses.yaml).
     Verify statutory effective dates and Oklahoma LIHEAP''s incorporation of SNAP categories.'
 - id: us-ok:liheap-medicare-premium-income-test
@@ -23621,6 +23713,7 @@ candidates:
     - policyengine_us/parameters/gov/states/or/delc/erdc/hours/payable_limit_rate.yaml
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11496
+    - https://github.com/PolicyEngine/policyengine-us/pull/13771
   state: unreviewed
   note: 'The rule applies the payable-hours limit to authorized hours. The travel allowance under OAR 414-175-0023(5)(c) is part of the upstream calculation of authorized hours. The 125 percent comes on top of it: the rule takes 125 percent of the authorized hours. Order DELC 11-2025 (page 7) has this text from January 2026, and the version in force from January 2024 has the same words. The DELC provider guide with the 2024 rates gives the 100 percent instruction.'
 - id: us-or:federal-tax-subtraction-niit
@@ -24056,6 +24149,42 @@ candidates:
   note: The model uses SSA's dated payments from January 2015. pa_ssp.yaml tests the December 2022 and January 2023
     rates and the January 2026 domiciliary rate (Case 3). The individual and couple parameter references link
     Handbook 387 Appendix A over HTTP.
+- id: us-pa:ssp-personal-care-home-couple-level
+  program: ssi-state-supplement
+  years:
+    from: 2015
+    type: calendar
+  question: Does a couple in a Pennsylvania personal care home keep the couple level after the month of the move,
+    or is each spouse an individual recipient from the next month?
+  sources:
+  - kind: regulation
+    citation: 55 Pa. Code §§299.36(a)(2)(iv) and 299.37
+    url: https://www.pacodeandbulletin.gov/secure/pacode/data/055/chapter299/s299.37.html
+  - kind: manual
+    citation: SSA POMS SI 01415.058 K.2.b, note
+    url: https://secure.ssa.gov/poms.nsf/lnx/0501415058#k2b
+  - kind: manual
+    citation: SSA POMS SI PHI01415.010, Appendix I, note 2
+    url: https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415010PHI
+  readings:
+    statute: No statute supplied; §299.37 lists a couple level for residing in a personal care home and gives no
+      time limit. §299.36 compares the countable income of the eligible individual or couple.
+    other: POMS applies the couple level "only in the month they move into the PCBH" and regards the spouses "as
+      individual recipients in the month following the month of move".
+  example: Spouses with pensions of $1,700 and $1,100 a month in 2026 are both below the couple standard of $2,848.40.
+    As individuals only the second spouse is below $1,633.30.
+  pe_us:
+    follows: gap-fill
+    code:
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_pa_ssp_payable_for_medicaid.py
+    - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_spouse_is_individual.py
+    - policyengine_us/variables/gov/states/pa/dhs/ssp/pa_ssp_personal_care_separation.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11645
+    - https://github.com/PolicyEngine/policyengine-us/pull/11414
+  state: unreviewed
+  note: SSA administers the personal care home supplement under 55 Pa. Code §299.1(c)(2), so the Medicaid test and the
+    amounts in pa_ssp and ssi follow POMS.
 - id: us-pa:ssp-supplement-for-personal-needs
   program: ssi-state-supplement
   years:
@@ -26561,6 +26690,48 @@ candidates:
   state: open
   note: 'PE-US follows the regulation; resolve the pending conflict with the information letter. Code not yet on
     main: tx_ssi_state_supplement.'
+- id: us-tx:tanf-applicant-one-third-screen
+  program: tanf
+  years:
+    from: 2016
+    type: federal-fiscal
+  question: Must Texas TANF applicants also pass a separate one-third earnings screen?
+  sources:
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.408(a)(2)
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-408
+  - kind: regulation
+    citation: 1 Tex. Admin. Code § 372.409
+    url: https://www.law.cornell.edu/regulations/texas/1-Tex-Admin-Code-SS-372-409
+  - kind: manual
+    citation: Texas Works Handbook A-1341 and A-1341.1
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1340-income-limits
+  - kind: manual
+    citation: Texas Works Handbook A-1425.2 and A-1425.3, revision 15-4, effective October 1, 2015
+    url: https://fhb.hhs.texas.gov/handbooks/texas-works-handbook/a-1420-types-deductions
+  - kind: form
+    citation: Texas HHSC Form H1101, TANF Worksheet, page 3, Step 4
+    url: https://fhb.hhs.texas.gov/sites/default/files/documents/laws-regulations/forms/H1101/H1101.pdf#page=3
+  readings:
+    statute: Section 372.408(a)(2) allows income at or below the recognizable needs amount after
+      section 372.409 deductions. Neither regulation imposes a separate one-third screen.
+    other: The handbook and worksheet require applicants to show unmet need after a one-third
+      earnings deduction in Part A before testing available deductions in Part B.
+  example: In 2026 a couple with one child earning $5,149 annually fails Part A because $3,709 / 18
+    exceeds $206. The model pays $0. Under the regulation alone, $3,709 / 120 is about $30.91
+    with the 90% deduction. For a January application with four unused deductions, dropping cents
+    under A-1341.1 gives four payments of $418 less $30, totaling $1,552.
+  pe_us:
+    follows: conflicting-source
+    code:
+    - policyengine_us/variables/gov/states/tx/tanf/eligibility/tx_tanf_recognizable_needs_test.py
+    - policyengine_us/variables/gov/states/tx/tanf/income/earned/tx_tanf_part_a_earned_income_after_disregard_person.py
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/10971
+  state: unreviewed
+  note: The regulation has higher authority than the handbook and form. The model retains the
+    extra applicant screen from October 2015 pending resolution. Grant amounts and duration
+    remain under issue 12900, separate from the wider limit question in issue 11346.
 - id: us-tx:tanf-recognizable-needs-equality
   program: tanf
   years:
@@ -31973,8 +32144,10 @@ candidates:
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_to_nearest.yaml
     - policyengine_us/parameters/gov/hhs/medicaid/eligibility/categories/senior_or_disabled/income/limit/rounds_monthly_limit_down.yaml
     - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/medicaid_optional_senior_or_disabled_income_limit.py
+    - policyengine_us/variables/gov/hhs/medicaid/eligibility/categories/is_pa_spouse_eligible_for_healthy_horizons.py
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/11890
+    - https://github.com/PolicyEngine/policyengine-us/pull/13571
   state: ruled
   note: 'PE-US keeps these states false in rounds_monthly_limit_up.yaml and rounds_monthly_limit_to_nearest.yaml, so
     their limit is the share of the annual guideline to the cent. Ruled 2026-12-09: the exact cap is the default where a
@@ -32780,9 +32953,51 @@ candidates:
     - https://github.com/PolicyEngine/policyengine-us/pull/9661
   state: unreviewed
   note: 'PE-US follows the regulation: conditional entrants are on the five-year clock from April 2003, the list''s
-    comment records the FNS memo''s conflicting label, and battered aliens have no immigration status value (waiting_period/subject_immigration_statuses.yaml,
-    meets_snap_qualified_alien_waiting_period.py). Verify battered-alien scope and the competing page anchors; the
+    comment records the FNS memo''s conflicting label, and qualified battered noncitizens also face the five-year wait
+    (waiting_period/subject_immigration_statuses.yaml, meets_snap_qualified_alien_waiting_period.py).
+    Certified trafficking survivors are exempt. Verify the competing page anchors; the
     supplied period is 2003-04-01 through 2025-07-03, and conditional entry ended in 1980.'
+- id: us:snap-cofa-resident-eligibility
+  program: snap
+  years:
+    from: 2024
+    type: calendar
+  question: Does SNAP admit lawful residents under a Compact of Free Association even though 7 CFR 273.4(a) omits them?
+  sources:
+  - kind: statute
+    citation: 8 USC 1612(a)(2)(N), added by P.L. 118-42, div. G, section 209(f)(1)
+    url: https://uscode.house.gov/us/usc/t8/s1612/
+  - kind: statute
+    citation: 8 USC 1613(b)(3), amended by P.L. 118-42, div. G, section 209(f)(2)
+    url: https://uscode.house.gov/us/usc/t8/s1613/
+  - kind: statute
+    citation: 7 USC 2015(f)(2)(D), enacted by P.L. 119-21, section 10108
+    url: https://uscode.house.gov/us/usc/t7/s2015/
+  - kind: regulation
+    citation: 7 CFR 273.4(a)(6), SNAP eligibility requirements for qualified aliens
+    url: https://www.govinfo.gov/content/pkg/CFR-2026-title7-vol4/pdf/CFR-2026-title7-vol4-sec273-4.pdf
+  - kind: guidance
+    citation: FNS, Consolidated Appropriations Act, 2024 (P.L. 118-42), COFA eligibility, July 12, 2024
+    url: https://usda.azureedge.us/sites/default/files/guidance-documents/FNS.consolidated-appropriations-act-cofa-memo.pdf
+  - kind: guidance
+    citation: FNS, SNAP Implementation of the One Big Beautiful Bill Act of 2025 - Alien SNAP Eligibility, October 31, 2025, revised November 19, 2026
+    url: https://usda.azureedge.us/sites/default/files/guidance-documents/fna.snap-obbbAlienEligibility.pdf
+  readings:
+    statute: Lawful COFA residents are eligible beginning March 9, 2024 without a five-year waiting period. The July 4, 2025 amendment retains their eligibility.
+    other: The unamended 7 CFR 273.4(a) does not list lawful COFA residents as a basis for SNAP eligibility.
+  example: A 30-year-old newly arrived lawful COFA resident in Texas satisfies the immigration requirement in April 2024 and January 2026.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/parameters/gov/usda/snap/eligibility/eligible_immigration_statuses.yaml
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/11964
+  state: ruled
+  note: PolicyEngine follows the statute. The USDA memos of July 12, 2024 and October 31, 2025
+    (file pages 6, 7 and 11 of the latter) agree that citizens of the Freely Associated States
+    lawfully residing under a compact qualify immediately without a five-year wait.
+    Only the older list in 7 CFR 273.4(a) omits them. The July 2024 memo's text is in
+    source_conflicts/sources/us/fns-caa-2024-cofa-memo.txt.
 - id: us:snap-large-household-cap-effective-date
   program: snap
   years:

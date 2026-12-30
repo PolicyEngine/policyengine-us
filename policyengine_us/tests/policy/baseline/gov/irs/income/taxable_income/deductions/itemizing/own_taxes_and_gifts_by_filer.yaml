@@ -1111,3 +1111,25 @@
       home: {members: [parent, spouse, teen], state_name: TX}
   output:
     salt: 1300
+
+# The student's $9,000 is above the income limit for a relative, but a child of
+# 20 at school full time is a qualifying child.
+- name: Another child's flag leaves the credit for a student with pay intact
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: [*family, *other]
+      relative: {age: 20, is_full_time_student: true, employment_income: 9000}
+  output:
+    ctc_adult_individual_maximum: [0, 0, 500, 0, 0]
+
+- name: Another child's flag leaves no credit for a relative with too much pay
+  period: 2024
+  input:
+    <<: *together
+    people:
+      <<: [*family, *other]
+      relative: {age: 30, employment_income: 9000}
+  output:
+    ctc_adult_individual_maximum: [0, 0, 0, 0, 0]

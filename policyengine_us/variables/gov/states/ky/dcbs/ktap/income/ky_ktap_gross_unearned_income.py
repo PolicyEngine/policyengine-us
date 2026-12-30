@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.ky.dcbs.ktap.income.ky_ktap_gross_earned_income import (
+    gross_without_losses,
+)
 
 
 class ky_ktap_gross_unearned_income(Variable):
@@ -18,13 +21,17 @@ class ky_ktap_gross_unearned_income(Variable):
         p = parameters(period).gov.states.ky.dcbs.ktap.income.deductions
         person = spm_unit.members
         member = person("ky_ktap_benefit_group_member", period)
+        income = gross_without_losses(
+            person,
+            period,
+            "unearned",
+            parameters(period).gov.hhs.tanf.cash.income.sources,
+            ("rental_income",),
+        )
         gross_unearned = spm_unit.sum(
             where(
                 member,
-                person("tanf_gross_unearned_income", period)
-                # MS 2773 B.3 prevents rental losses offsetting other income.
-                - min_(person("rental_income", period), 0)
-                - person("ky_ktap_exempt_interest", period),
+                income - person("ky_ktap_exempt_interest", period),
                 0,
             )
         )

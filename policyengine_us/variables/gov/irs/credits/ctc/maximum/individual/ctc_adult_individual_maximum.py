@@ -1,6 +1,12 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.tax_unit_roles import dependents_on_return
 from policyengine_us.tools.tin_inputs import has_taxpayer_number
+from policyengine_us.variables.household.demographic.person.is_irs_qualifying_child import (
+    fails_child_relationship_test,
+)
+from policyengine_us.variables.household.demographic.person.is_qualifying_relative_dependent import (
+    meets_qualifying_relative_tests,
+)
 
 
 class ctc_adult_individual_maximum(Variable):
@@ -33,9 +39,30 @@ class ctc_adult_individual_maximum(Variable):
         filer_is_dependent = person.tax_unit(
             "head_or_spouse_is_dependent_elsewhere_without_filing_exception", period
         )
+        # A qualifying child can miss the child credit's age or SSN
+        # test and still qualify here. Only relatives face the income test.
+        claimable = person("is_irs_qualifying_child", period) | person(
+            "is_qualifying_relative_dependent", period
+        )
+        # Both read the dependent flag, which another family's entry can leave
+        # false. For a dependent restored above, test the conditions themselves.
+        restored = dependent & ~person("is_tax_unit_dependent", period)
+        if restored.any():
+            limits = parameters(period).gov.irs.dependent.ineligible_age
+            student = person("is_full_time_student", period)
+            age_limit = where(student, limits.student, limits.non_student)
+            child = (
+                (person("age", period) < age_limit)
+                | person("is_permanently_and_totally_disabled", period)
+            ) & ~fails_child_relationship_test(person, period)
+            claimable = claimable | (
+                restored
+                & (child | meets_qualifying_relative_tests(person, period, parameters))
+            )
         return (
             dependent
             * is_adult
+            * claimable
             * dependent_has_tin
             * filer_meets_tin_requirement
             * ~filer_is_dependent
