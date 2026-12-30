@@ -145,3 +145,109 @@
     <<: *both
     people: {<<: *both_people, a: *pay, d: *total}
   output: {ks_tanf: [1548, 1548]} # Each gets 5148 - 3600
+
+- name: Student aged 19 with a survivor annuity
+  period: 2026
+  input: &student_home
+    <<: *home
+    people: &family
+      parent: &head {age: 46}
+      older: &student {age: 19, is_full_time_student: true, military_retirement_pay_survivors: 7800}
+      younger: &child {age: 10}
+    marital_units: {p: {members: [parent]}, o: {members: [older]}, y: {members: [younger]}}
+  output: *full # Adult student's income stays out. Case size stays three.
+
+- name: Student aged 19 with a smaller annuity
+  period: 2026
+  input:
+    <<: *student_home
+    people: {<<: *family, older: {<<: *student, military_retirement_pay_survivors: 4800}}
+  output: *full # Same exclusion below the grant.
+
+- name: Adult child inferred to be the spouse
+  period: 2026
+  input:
+    <<: *home
+    people: &grown_family
+      parent: {age: 45}
+      older: &grown {age: 23, military_retirement_pay_survivors: 24000}
+      younger: {age: 8}
+  output: *full # The 22-year gap leaves the relationship unclear.
+
+- name: Adult child entered as dependent
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *grown_family, older: {<<: *grown, is_tax_unit_dependent: true}}
+  output: *full # A possible parent outside the couple.
+
+- name: Younger child receives the annuity beside a student
+  period: 2026
+  input:
+    <<: *student_home
+    people: {parent: *head, older: {age: 19, is_full_time_student: true}, younger: {age: 10, military_retirement_pay_survivors: 3600}}
+  output: *partial # A minor's 3600 counts.
+
+- name: Spouse exactly twelve years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: &spouse {age: 34, military_retirement_pay: 3600}}
+  output: *full # Could be a grown child.
+
+- name: Spouse eleven and a half years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *spouse, age: 34.5}}
+  output: *partial # Gap below twelve, deduct 3600.
+
+- name: Spouse eleven years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *spouse, age: 35}}
+  output: *partial # Deduct spouse's 3600.
+
+- name: Head receives pay with spouse twelve years younger
+  period: 2026
+  input:
+    <<: *home
+    people: &paid_family {parent: {age: 46, military_retirement_pay: 3600}, older: {age: 34}, younger: *child}
+  output: *full # Uncertainty affects the whole home.
+
+- name: Head receives pay with spouse eleven years younger
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *paid_family, older: {age: 35}}
+  output: *partial # Deduct head's 3600.
+
+- name: Survivor aged 17
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: &survivor {age: 17, military_retirement_pay_survivors: 3600}}
+  output: *partial # Deduct minor's 3600.
+
+- name: Survivor aged 18
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, older: {<<: *survivor, age: 18}}
+  output: *full # No longer a minor.
+
+- name: Student household first
+  period: 2026
+  input: &mixed
+    <<: *both
+    people: {<<: *both_people, a: *head, b: *student, c: *child}
+    marital_units: {a: {members: [a]}, b: {members: [b]}, c: {members: [c]}, d: {members: [d]}, e: {members: [e]}, f: {members: [f]}}
+  output: {ks_tanf: [5148.0000, 1548.0000]} # Only the second loses 3600.
+
+- name: Student household second
+  period: 2026
+  input:
+    <<: *mixed
+    people: {a: *pay, b: *older, c: *younger, d: *head, e: *student, f: *child}
+  output: {ks_tanf: [1548.0000, 5148.0000]} # Only the first loses 3600.
