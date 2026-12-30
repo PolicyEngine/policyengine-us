@@ -12,6 +12,7 @@ class ca_tanf_is_assistance_unit_member(Variable):
     reference = (
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/23EAS.pdf#page=20",
         "https://www.cdss.ca.gov/ord/entres/getinfo/pdf/10EAS.pdf#page=48",
+        "https://cdss.ca.gov/lettersnotices/entres/getinfo/acin/2016/i-48_16.pdf#page=3",
     )
 
     def formula(person, period, parameters):
@@ -31,4 +32,5 @@ class ca_tanf_is_assistance_unit_member(Variable):
             add(person, period, ["receives_ssi"]) > 0
         )
         receives_ssp = without_awards("ca_state_supplement_person", period) > 0
-        return ~(receives_ssi | receives_ssp)
+        # ACIN I-48-16 applies MPP 82-832.1(d) to CAPI recipients too.
+        return ~(receives_ssi | receives_ssp | person("ca_tanf_receives_capi", period))
