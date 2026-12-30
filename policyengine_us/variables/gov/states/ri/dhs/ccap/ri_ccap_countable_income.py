@@ -123,6 +123,21 @@ def family_roles(spm_unit, year, p):
     filing_child = sole_filer & has_filer_parent & ~named & ~possible
     filer = filer & ~filing_child
     child = child | (filing_child & (age <= limit))
+
+    # § 4.2(A)(26): the financial unit is the children and their parents. A
+    # filer whom a child's adult parent names as their own parent is a
+    # grandparent. Every child here must name a parent of this unit.
+    units = spm_unit.members_entity_id
+    named_adult = named & ~child
+    elder = np.zeros(person.count, dtype=bool)
+    parent_here = np.zeros(person.count, dtype=bool)
+    for index in (parent1, parent2):
+        here = (index >= 0) & (units[index] == units)
+        elder[index[named_adult & here]] = True
+        parent_here |= here
+    grandparent = filer & ~named & person.tax_unit.any(elder & filer & ~named)
+    open_child = spm_unit.any(child & ~parent_here)
+    filer = filer & ~(grandparent & ~spm_unit.project(open_child))
     return filer | (adult & named), child, resolved & ~spm_unit.any(unknown)
 
 
@@ -199,7 +214,10 @@ class ri_ccap_countable_income(Variable):
         "nonzero person_id and use "
         "a different number for a parent who lives elsewhere. If the entries "
         "leave open whether an adult dependent is a parent, the whole SPM "
-        "unit counts."
+        "unit counts. A grandparent is excluded when the child's parent "
+        "entry names the adult parent and that parent's own entry names "
+        "the grandparent, provided each child has a parent in the unit "
+        "and no child names the grandparent as a parent."
     )
     definition_period = MONTH
     unit = USD

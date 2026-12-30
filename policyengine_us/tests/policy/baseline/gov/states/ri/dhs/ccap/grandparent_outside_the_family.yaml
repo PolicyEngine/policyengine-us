@@ -1,0 +1,230 @@
+# 218-RICR-20-00-4 §§ 4.2(A)(26), 4.6.1(A)(1)(a).
+- name: A grandparent claims a student parent and her child
+  period: 2025
+  input: &A
+    people: &peopleA
+      grandparent: &grandparent {age: 45, person_id: 1, weekly_hours_worked_before_lsr: 40, employment_income: 60000}
+      student: &student {age: 20, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, is_full_time_student: true}
+      toddler: &toddler {age: 4, person_id: 3, parent_1_id: 2, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_week: 35, ri_ccap_provider_type: LICENSED_CENTER, ri_ccap_star_rating: STAR_1}
+    marital_units: &singlesA
+      a1: {members: [grandparent]}
+      a2: {members: [student]}
+      a3: {members: [toddler]}
+    tax_units: &taxA
+      a: {members: &membersA [grandparent, student, toddler]}
+    spm_units: &careA
+      a: {members: *membersA, spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &homeA
+      a: {members: *membersA, state_code: RI}
+  # Student and child have no income. The whole bill is covered.
+  output: {ri_ccap: 10800.0000}
+
+- name: B grandmother files separately
+  period: 2025
+  input: &B
+    people: &peopleB
+      mother: &mother {age: 35, person_id: 4, parent_1_id: 6, weekly_hours_worked_before_lsr: 40, employment_income: 38000}
+      child: &child {<<: *toddler, person_id: 5, parent_1_id: 4}
+      grandmother: &grandmother {age: 62, person_id: 6, weekly_hours_worked_before_lsr: 30, employment_income: 30000}
+    marital_units: &singlesB
+      b1: {members: [mother]}
+      b2: {members: [child]}
+      b3: {members: [grandmother]}
+    tax_units: &taxB
+      b: {members: [mother, child]}
+      elder: {members: [grandmother]}
+    spm_units: &careB
+      b: {members: &membersB [mother, child, grandmother], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &homeB
+      b: {members: *membersB, state_code: RI}
+  # 10,800 - 7% of 38,000. Monthly income = 38,000 / 12.
+  output:
+    ri_ccap: 8140.0000
+    ri_ccap_countable_income:
+      2025-01: 3166.6667
+
+- name: C grandmother's pay would put three people over the limit
+  period: 2025
+  input:
+    <<: *B
+    people: {<<: *peopleB, grandmother: {<<: *grandmother, employment_income: 45000}}
+  # Only 38,000 counts for two. 10,800 - 2,660.
+  output: {ri_ccap: 8140.0000}
+
+- name: D mother gives no parent ID
+  period: 2025
+  input: &D
+    people: &peopleD
+      worker: &worker {age: 35, person_id: 7, weekly_hours_worked_before_lsr: 40, employment_income: 38000}
+      preschooler: {<<: *child, person_id: 8, parent_1_id: 7}
+      other: {<<: *grandmother, person_id: 9}
+    marital_units: &singlesD
+      d1: {members: [worker]}
+      d2: {members: [preschooler]}
+      d3: {members: [other]}
+    tax_units: &taxD
+      d: {members: [worker, preschooler]}
+      other: {members: [other]}
+    spm_units: &careD
+      d: {members: &membersD [worker, preschooler, other], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &homeD
+      d: {members: *membersD, state_code: RI}
+  # Both filers count. 10,800 - 7% of 68,000.
+  output: {ri_ccap: 6040.0000}
+
+- name: Exactly 261 percent of the guideline for two
+  period: 2025
+  absolute_error_margin: 0.005
+  input:
+    <<: *B
+    people: {<<: *peopleB, mother: {<<: *mother, employment_income: 55201.50}}
+  # 21,150 x 2.61 = 55,201.50. 10,800 - 0.07 x 55,201.50.
+  output: {ri_ccap: 6935.8950}
+
+- name: One cent over the limit for two
+  period: 2025
+  input:
+    <<: *B
+    people: {<<: *peopleB, mother: {<<: *mother, employment_income: 55201.51}}
+  # 55,201.51 > 21,150 x 2.61.
+  output: {ri_ccap: 0.0000}
+
+- name: Grandmother files jointly with her husband
+  period: 2025
+  input:
+    <<: *B
+    people:
+      <<: *peopleB
+      husband: {age: 64, person_id: 10, weekly_hours_worked_before_lsr: 30, employment_income: 20000}
+    marital_units: {<<: *singlesB, b3: {members: [grandmother, husband]}}
+    tax_units: {<<: *taxB, elder: {members: [grandmother, husband]}}
+    spm_units:
+      b: {members: &couple [mother, child, grandmother, husband], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households:
+      b: {members: *couple, state_code: RI}
+  # Exclude both spouses. 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: Child has no parent entries
+  period: 2025
+  input:
+    <<: *B
+    people:
+      <<: *peopleB
+      child: {age: 4, person_id: 5, is_tax_unit_dependent: true, immigration_status: CITIZEN, childcare_hours_per_week: 35, ri_ccap_provider_type: LICENSED_CENTER, ri_ccap_star_rating: STAR_1}
+  # No chain of IDs. 10,800 - 7% of 68,000.
+  output: {ri_ccap: 6040.0000}
+
+- name: Child names grandmother as a second parent
+  period: 2025
+  input:
+    <<: *B
+    people: {<<: *peopleB, child: {<<: *child, parent_2_id: 6}}
+  # Both parents count. 10,800 - 7% of 68,000.
+  output: {ri_ccap: 6040.0000}
+
+- name: Grandmother is also a parent of another child
+  period: 2025
+  input: &four
+    people: &peopleFour
+      <<: *peopleB
+      older: {age: 14, person_id: 11, is_tax_unit_dependent: true, parent_1_id: 6}
+    marital_units: {<<: *singlesB, b4: {members: [older]}}
+    tax_units: {<<: *taxB, elder: {members: [grandmother, older]}}
+    spm_units:
+      b: {members: &membersFour [mother, child, grandmother, older], spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households:
+      b: {members: *membersFour, state_code: RI}
+  # Four people, 68,000 below 83,911.50. 10,800 - 7% of 68,000.
+  output: {ri_ccap: 6040.0000}
+
+- name: Second child on mother's return has no parent entries
+  period: 2025
+  input:
+    <<: *four
+    people: {<<: *peopleB, older: {age: 10, person_id: 11, is_tax_unit_dependent: true}}
+    tax_units: {<<: *taxB, b: {members: [mother, child, older]}}
+  # Unresolved relationship keeps both filers. 10,800 - 7% of 68,000.
+  output: {ri_ccap: 6040.0000}
+
+- name: Student parent aged 17 still counts as a child
+  period: 2025
+  input:
+    <<: *A
+    people: {<<: *peopleA, student: {<<: *student, age: 17}}
+  # Existing treatment keeps the grandparent. 10,800 - 7% of 60,000.
+  output: {ri_ccap: 6600.0000}
+
+- name: Mother names the grandmother in the second parent field
+  period: 2025
+  input:
+    <<: *B
+    people: {<<: *peopleB, mother: {<<: *worker, person_id: 4, parent_2_id: 6}}
+  # Same two people as B. 10,800 - 7% of 38,000.
+  output: {ri_ccap: 8140.0000}
+
+- name: Before financial unit rules apply
+  period: 2022
+  input: *B
+  # 68,000 exceeds even the July limit of 200% of 23,030.
+  output: {ri_ccap: 0.0000}
+
+- name: Both parents named as in the first claimed adults case
+  period: 2025
+  input:
+    people: &peopleE
+      earner: {<<: *worker, person_id: 12, employment_income: 45000}
+      partner: {age: 32, person_id: 13, is_tax_unit_dependent: true, is_full_time_student: true}
+      youngest: {<<: *child, person_id: 14, parent_1_id: 12, parent_2_id: 13}
+    marital_units: &singlesE
+      e1: {members: [earner]}
+      e2: {members: [partner]}
+      e3: {members: [youngest]}
+    tax_units: &taxE
+      e: {members: &membersE [earner, partner, youngest]}
+    spm_units: &careE
+      e: {members: *membersE, spm_unit_pre_subsidy_childcare_expenses: 10800}
+    households: &homeE
+      e: {members: *membersE, state_code: RI}
+  # Three people. 10,800 - 7% of 45,000.
+  output: {ri_ccap: 7650.0000}
+
+- name: A, B, D and both named parents together
+  period: 2025
+  input:
+    people: {<<: [*peopleE, *peopleD, *peopleB, *peopleA]}
+    marital_units: {<<: [*singlesE, *singlesD, *singlesB, *singlesA]}
+    tax_units: {<<: [*taxE, *taxD, *taxB, *taxA]}
+    spm_units: {<<: [*careE, *careD, *careB, *careA]}
+    households: {<<: [*homeE, *homeD, *homeB, *homeA]}
+  # 10,800 less 7% of [0, 38,000, 68,000, 45,000].
+  output: {ri_ccap: [10800.0000, 8140.0000, 6040.0000, 7650.0000]}
+
+- name: Both named parents, D, B and A together
+  period: 2025
+  input:
+    people: {<<: [*peopleA, *peopleB, *peopleD, *peopleE]}
+    marital_units: {<<: [*singlesA, *singlesB, *singlesD, *singlesE]}
+    tax_units: {<<: [*taxA, *taxB, *taxD, *taxE]}
+    spm_units: {<<: [*careA, *careB, *careD, *careE]}
+    households: {<<: [*homeA, *homeB, *homeD, *homeE]}
+  # 10,800 less 7% of [45,000, 68,000, 38,000, 0].
+  output: {ri_ccap: [7650.0000, 6040.0000, 8140.0000, 10800.0000]}
+
+- name: A guardian grandparent is named as the child's other parent
+  period: 2025
+  input:
+    <<: *A
+    people: {<<: *peopleA, toddler: {<<: *toddler, parent_2_id: 1}}
+  # The guardian counts alongside the student. 10,800 - 7% of 60,000.
+  output: {ri_ccap: 6600.0000}
+
+- name: A student gives no parent ID for the filer who claims her
+  period: 2025
+  input:
+    <<: *A
+    people:
+      <<: *peopleA
+      student: {age: 20, person_id: 2, is_tax_unit_dependent: true, is_full_time_student: true}
+  # The filer could be the other parent. 10,800 - 7% of 60,000.
+  output: {ri_ccap: 6600.0000}
