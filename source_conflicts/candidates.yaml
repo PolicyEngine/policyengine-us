@@ -15352,6 +15352,110 @@ candidates:
     Follows the statute under CONTRIBUTING.md's statute-first principle. The
     2020 M1MT line 4 included the M1NC line 6 add-back of that year, so the
     department has carried M1NC adjustments into the AMT before.
+- id: us-mn:amt-regular-tax-after-credits
+  program: income-tax
+  years:
+    from: 2015
+    type: tax
+  question: >-
+    Does Minnesota's alternative minimum tax compare the tentative minimum tax
+    with the regular tax after the nonrefundable credits, or with the tax from
+    the table before them?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.091, subds. 1 and 2(d)
+    url: https://www.revisor.mn.gov/statutes/cite/290.091#stat.290.091.2
+  - kind: statute
+    citation: Minn. Stat. 290.091, subd. 2(d) (2014 edition)
+    url: https://www.revisor.mn.gov/statutes/2014/cite/290.091
+  - kind: form
+    citation: 2026 Schedule M1MT, final draft of October 1, 2026, lines 27-29
+    url: https://www.revenue.state.mn.us/sites/default/files/2026-10/m1mt-26.pdf#page=1
+  readings:
+    statute: >-
+      The minimum tax is the excess of the tentative minimum tax over the
+      regular tax, which is "reduced by the sum of the nonrefundable credits
+      allowed under this chapter".
+    other: >-
+      Line 28 takes the tax from the table (line 10 of Form M1), and the
+      credits come off after the minimum tax.
+  example: >-
+    In 2026 a couple with wages of $100,000 and $50,000 and 11 children has a
+    tax of $3,448.65 from the table, a marriage credit of $159.65 and a
+    tentative minimum tax of $3,545.78. The tax is $3,545.78 under the statute
+    and $3,386.13 under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/amt/mn_amt.py
+    prs: []
+  state: unreviewed
+- id: us-mn:529-joint-reduction-floor
+  program: income-tax
+  years:
+    from: 2018
+    to: 2018
+    type: tax
+  question: >-
+    At which income does the first reduction of a joint return's 529 credit
+    end in 2018?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0684, subd. 2(d)(1)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0684#stat.290.0684.2
+  - kind: form
+    citation: 2018 Schedule M1529, line 5 worksheet
+    url: https://www.revenue.state.mn.us/sites/default/files/2018-11/m1529_18.pdf#page=2
+  readings:
+    statute: >-
+      The reduction of 1% above the threshold runs "until the maximum credit
+      amount equals $250". With the 2018 threshold of $76,490 that is $101,490.
+    other: >-
+      The worksheet prints $101,990 as the end of the reduction, where 1% of
+      the excess leaves $245.
+  example: >-
+    A couple with $101,990 of adjusted gross income in 2018 that pays $5,000
+    into a plan has a credit of $250 under the statute and $245 under the
+    worksheet.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/plan_529/mn_529_contribution_credit.py
+    prs: []
+  state: unreviewed
+- id: us-mn:student-loan-earned-income
+  program: income-tax
+  years:
+    from: 2021
+    type: tax
+  question: >-
+    Do taxable pensions and Social Security benefits count as earned income
+    for Minnesota's student loan credit?
+  sources:
+  - kind: statute
+    citation: Minn. Stat. 290.0682, subd. 1(c)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0682#stat.290.0682.1
+  - kind: statute
+    citation: Minn. Stat. 290.0675, subd. 1(b)
+    url: https://www.revisor.mn.gov/statutes/cite/290.0675#stat.290.0675.1
+  - kind: form
+    citation: 2026 Schedule M1SLC, line 6
+    url: null
+  readings:
+    statute: >-
+      Earned income has the meaning of the marriage credit, which includes
+      taxable pensions and Social Security benefits.
+    other: Line 6 takes wages and self-employment income only.
+  example: >-
+    A surviving spouse of 62 with a taxable private pension of $47,000 pays
+    $6,000 on a loan of $15,000 for their own education in 2026. The credit is
+    $500 under the statute and $0 under the schedule.
+  pe_us:
+    follows: statute
+    code:
+    - policyengine_us/variables/gov/states/mn/tax/income/credits/student_loan/mn_student_loan_credit_person.py
+    prs: []
+  state: unreviewed
 - id: us-mo:ccs-chart-guideline-year-2026
   program: child-care-assistance
   years:
