@@ -3382,3 +3382,46 @@
   output:
     # Code 111 is outside 101 through 110, so $5,000 x 0 = $0.
     tip_income_deduction: 0
+
+- name: Under relief IRS wages alone do not assign tips to a job beside a service loss
+  period: 2026
+  input: &service_loss_job
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    treasury_tipped_occupation_code: 201
+    tip_income: 4_700
+    sstb_self_employment_income: -900
+    irs_employment_income: 60_000
+  output:
+    # Section 224(c) limits the presumed business tips to max(0, -$900).
+    tip_income_deduction: 0
+
+- name: Under relief the reported zero business share leaves all tips with the job
+  period: 2026
+  input:
+    <<: *service_loss_job
+    self_employment_tip_income: 0
+  output:
+    tip_income_deduction: 4_700
+
+- name: Under relief the service loss limits all reported business tips to zero
+  period: 2026
+  input:
+    <<: *service_loss_job
+    self_employment_tip_income: 4_700
+  output:
+    tip_income_deduction: 0
+
+- name: Under relief ordinary wages still cover the tips beside a service loss
+  period: 2026
+  input:
+    gov.irs.deductions.tip_income.sstb_transition_relief: true
+    filing_status: SINGLE
+    ssn_card_type: CITIZEN
+    treasury_tipped_occupation_code: 201
+    tip_income: 4_700
+    sstb_self_employment_income: -900
+    employment_income: 60_000
+  output:
+    tip_income_deduction: 4_700

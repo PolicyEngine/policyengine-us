@@ -10,6 +10,7 @@ class is_self_employed(Variable):
         "insurance deduction requires it, including for a more-than-2% S "
         "corporation shareholder. Under the tip deduction's SSTB transition "
         "relief, it identifies a business that breaks even only when no "
-        "other income is entered (see tip_income_after_sstb_net_income_limit)."
+        "wages and no other business income are entered "
+        "(see tip_income_after_sstb_net_income_limit)."
     )
     definition_period = YEAR
