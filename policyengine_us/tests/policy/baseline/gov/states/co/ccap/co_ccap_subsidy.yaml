@@ -992,3 +992,57 @@
     co_ccap_children_in_care: [1, 2]
     co_ccap_add_on_parent_fee: [0, 15]
     co_ccap_reimbursement: [800, 1_600]
+
+- name: Unit eligibility does not qualify a child whose only caretaker is inactive
+  period: 2023
+  input:
+    people:
+      parent: {age: 30, co_ccap_work_hours: 0, co_ccap_business_hours: 0}
+      child:
+        age: 4
+        is_tax_unit_dependent: true
+        pre_subsidy_childcare_expenses: 1_000
+        after_school_expenses: 1_200
+    spm_units:
+      family: {members: [parent, child], co_ccap_eligible: true, co_ccap_parent_fee: 800}
+    households:
+      home: {members: [parent, child], state_code: CO}
+  # 3.111(B)(1) excludes all $2,200. No reimbursable charges remain.
+  output:
+    co_ccap_subsidy: 0
+
+- name: A child-only record leaves the caretaker unknown
+  period: 2022
+  absolute_error_margin: 0.01
+  input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
+    pre_subsidy_childcare_expenses: 26_400
+    co_ccap_parent_fee: {2022-12: 800}
+    co_ccap_eligible: true
+  # No caretaker information to revise the estimate. $926.68 - $800.
+  output:
+    co_ccap_subsidy: {2022-12: 126.68}
+
+- name: A partnership loss reduces the fee without cancelling a qualifying wage job
+  period: 2026-01
+  input:
+    people:
+      parent:
+        age: 30
+        employment_income: 30_000
+        weekly_hours_worked_before_lsr: 40
+        weeks_worked: 52
+        partnership_income: -5_000
+        partnership_self_employment_net_earnings: -5_000
+      child: {age: 3, childcare_hours_per_day: 8, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      family: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: CO, county: DENVER_COUNTY_CO}
+  # ($30,000 - $5,000) / 12 = $2,083.33. Drop cents from
+  # 1% x $2,083.33 + 14% x ($2,083.33 - $1,762.50) = $65.75.
+  # $1,000 - $65 = $935.
+  output:
+    co_ccap_subsidy: 935

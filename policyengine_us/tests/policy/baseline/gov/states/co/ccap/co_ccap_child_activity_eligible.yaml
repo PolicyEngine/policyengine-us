@@ -974,7 +974,8 @@
         members: [parent, child]
         spm_unit_pre_subsidy_childcare_expenses: 12000
         co_ccap_is_in_entry_process: {"2026-01": false}
-        co_ccap_is_in_re_determination_process: {"2026-01": true}
+        # The January decision continues until the next reported review.
+        co_ccap_is_in_re_determination_process: {"2026-01": true, "2026-05": true}
     tax_units: *activity_single
     households: *activity_denver
   # The December job met $20,000 / 2,080 > $7.25. January job search is
@@ -1578,3 +1579,100 @@
     households: *activity_denver
   # $100,000 / 12 = $8,333.33. Denver's limit is 235% x $1,762.50 = $4,141.88.
   output: {co_ccap_countable_income: 8_333.33, co_ccap_eligible: false, co_ccap_subsidy: 0}
+
+- name: An enrolled sole teen caretaker turns 13 in the review month
+  period: 2026
+  input:
+    people:
+      parent: {age: 12, monthly_age: {2026-01: 12, 2026-02: 13}, is_in_secondary_school: true}
+      child: *activity_child
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households: *activity_home
+  output:
+    co_ccap_child_activity_eligible:
+      2026-01: [false, false]
+      2026-02: [false, true]
+
+- name: Age alone does not make the grandmother a second caretaker
+  period: 2026-01
+  input:
+    people:
+      parent: {age: 30, person_id: 1, is_full_time_college_student: true}
+      other: {age: 60, person_id: 2}
+      child: {<<: *activity_child, person_id: 3, parent_1_id: 1}
+    spm_units: *activity_three_denver_expenses
+    tax_units: *activity_three
+    households: *activity_three_denver
+  # One enrolled parent, $12,000 / 12 less a zero fee.
+  output: {co_ccap_subsidy: 1_000}
+
+- name: A second student's February report cannot restore the first student's exhausted weeks
+  period: 2026
+  input:
+    people:
+      a: {age: 30, is_full_time_college_student: true, co_ccap_education_weeks_remaining: {2026-01: 0}}
+      first: {<<: *activity_child, pre_subsidy_childcare_expenses: 4_800}
+      b: {age: 30, is_full_time_college_student: true, co_ccap_education_weeks_remaining: {2026-02: 4}}
+      second: {<<: *activity_child, pre_subsidy_childcare_expenses: 7_200}
+    spm_units: &week_units
+      one: {members: [a, first]}
+      two: {members: [b, second]}
+    tax_units: *week_units
+    households:
+      one: {members: [a, first], state_code: CO, county: DENVER_COUNTY_CO}
+      two: {members: [b, second], state_code: CO, county: DENVER_COUNTY_CO}
+  # A has no weeks left. B has no fee and receives $7,200 / 12.
+  output:
+    co_ccap_subsidy:
+      2026-01: [0, 600]
+      2026-02: [0, 600]
+      2026-03: [0, 600]
+
+- name: Early historical months keep the existing child tests before the activity series
+  period: 2015-01
+  input:
+    state_code: CO
+    age: 4
+    is_tax_unit_dependent: true
+  output:
+    co_ccap_child_eligible: true
+
+- name: The earnings series starts in January 2020
+  period: 2020-01
+  input:
+    people:
+      parent:
+        age: {2019: 30, 2020: 31}
+        partnership_self_employment_net_earnings: {2019: 12_000, 2020: 12_000}
+        weekly_hours_worked_before_lsr: {2019: 40, 2020: 40}
+        weeks_worked: {2019: 52, 2020: 52}
+      child:
+        age: {2019: 3, 2020: 4}
+        is_tax_unit_dependent: {2019: true, 2020: true}
+    spm_units: *activity_single
+    tax_units: *activity_single
+    households:
+      home: {members: [parent, child], state_code: {2019: CO, 2020: CO}}
+  # Preserve 2019. From 2020 $12,000 / 12 counts, but $12,000 is
+  # below the $7.25 x 40 x 52 = $15,080 activity floor.
+  output:
+    co_ccap_countable_income: {2019-12: 0, 2020-01: 1_000}
+    co_ccap_child_eligible: {2019-12: [false, true], 2020-01: [false, false]}
+
+- name: An open case without a new review retains the January decision
+  period: 2026
+  input:
+    people:
+      parent: {age: 30, co_ccap_other_activity: {2026-01: COLORADO_WORKS}}
+      child: {<<: *activity_child, pre_subsidy_childcare_expenses: 12_000}
+    spm_units:
+      family:
+        members: [parent, child]
+        co_ccap_is_in_entry_process: {2026-01: true, 2026-02: false, 2026-03: false}
+        co_ccap_is_in_re_determination_process: {2026-03: true}
+    tax_units: *activity_single
+    households: *activity_denver
+  # $12,000 / 12 and no fee until the March review finds no activity.
+  output:
+    co_ccap_subsidy: {2026-01: 1_000, 2026-02: 1_000, 2026-03: 0}

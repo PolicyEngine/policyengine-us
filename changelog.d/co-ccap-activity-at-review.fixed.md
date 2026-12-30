@@ -1,0 +1,1 @@
+Colorado now checks each child's caretakers for qualifying activity at application and redetermination and keeps authorized care between reviews. For a 2023 applicant with one inactive parent, $2,200 in annual care charges and an $800 annual fee, the yearly subsidy falls from $1,400 to $0.

@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.co.ccap.co_ccap_parameter_instant import (
+    co_ccap_parameter_instant,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     group_member_indices,
@@ -40,7 +43,11 @@ class co_ccap_child_activity_eligible(Variable):
         "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-A/part-98/subpart-C/section-98.21#p-98.21(a)",
     )
 
-    def formula(person, period, parameters):
+    # The earned-income series starts in 2020 (December 2019 rules).
+    # Earlier reviews retain the historical child tests.
+    default_value = True
+
+    def formula_2020(person, period, parameters):
         p = parameters(period).gov
         year = period.this_year
         minimum_wage = p.dol.minimum_wage
@@ -78,7 +85,7 @@ class co_ccap_child_activity_eligible(Variable):
         works = verified_work | annual_work
 
         studies = person("co_ccap_in_eligible_education", year) & (
-            person("co_ccap_education_weeks_remaining", period) != 0
+            education_weeks_remaining(person, period) != 0
         )
         other = person("co_ccap_other_activity", period)
         allowed_treatment = p.states.co.ccap.activity.substance_use_treatment
@@ -94,16 +101,35 @@ class co_ccap_child_activity_eligible(Variable):
         )
         blocking = present & ~active & ~incapacitated
 
+        age_limit = parameters(
+            co_ccap_parameter_instant(period)
+        ).gov.states.co.ccap.age_limit
         caretakers_active = child_caretakers_meet_activity(
-            person, year, active, blocking, p.states.co.ccap.age_limit
+            person, period, active, blocking, age_limit
         )
         child_welfare = person("co_ccap_child_welfare_activity_waiver", period)
         stabilization = person.spm_unit("co_ccap_homelessness_stabilization", period)
         return caretakers_active | child_welfare | stabilization
 
 
-def child_caretakers_meet_activity(person, year, active, blocking, child_age_limit):
+def education_weeks_remaining(person, period):
+    # An input array contains -1 for everyone who did not report that month.
+    # Carry each student's last nonnegative balance independently.
+    name = "co_ccap_education_weeks_remaining"
+    holder = person.get_holder(name)
+    branch = person.simulation.branch_name
+    balance = person.filled_array(-1)
+    for month in sorted(holder.get_input_periods(branch), key=lambda m: m.start):
+        if month.start > period.start:
+            break
+        reported = person(name, month)
+        balance = where(reported >= 0, reported, balance)
+    return balance
+
+
+def child_caretakers_meet_activity(person, period, active, blocking, child_age_limit):
     # Attribute activity to the child even across SPM units.
+    year = period.this_year
     first, second = co_resident_parent_indices(person, year)
     linked = (first >= 0) | (second >= 0)
     linked_active = ((first >= 0) & active[first]) | ((second >= 0) & active[second])
@@ -116,8 +142,7 @@ def child_caretakers_meet_activity(person, year, active, blocking, child_age_lim
     home = person.household.members_entity_id
     row = np.arange(person.count)
     filer = person("is_tax_unit_head_or_spouse", year)
-    age = person("age", year)
-    child = person("is_child", year)
+    age = person("age_in_month", period)
     has_filer = np.zeros(person.count, dtype=bool)
     filer_active = np.zeros_like(has_filer)
     filer_blocking = np.zeros_like(has_filer)
@@ -129,7 +154,7 @@ def child_caretakers_meet_activity(person, year, active, blocking, child_age_lim
         teen = (
             co_resident
             & (age[member] >= child_age_limit)
-            & child[member]
+            & (age[member] < 18)
             & (age[member] > age)
         )
         has_filer |= claims
@@ -141,19 +166,25 @@ def child_caretakers_meet_activity(person, year, active, blocking, child_age_lim
     unlinked = where(
         has_filer, filer_active & ~filer_blocking, (teen_count == 1) & teen_active
     )
+    # A child-only record contains no evidence about the caretaker. Keep
+    # the existing child tests in that case. A reported but inactive or
+    # incarcerated adult is different: the activity test applies.
+    unlinked |= person.household.nb_persons() == 1
     # When the child names one parent at home, that parent's spouse in the same
     # home is the second caretaker, whatever return either one files. The
-    # marital unit shows the marriage. Sharing the parent's tax return doesn't
-    # make another adult a caretaker.
+    # model may also pair two adults solely from their ages. That inference
+    # doesn't establish a marriage.
     parent = where(first >= 0, first, second)
     sole_parent = (first >= 0) ^ (second >= 0)
     marital_unit = person.marital_unit.members_entity_id
+    inferred = person.marital_unit("is_couple_inferred_from_ages", year)
     for member in group_member_indices(person.household):
         spouse = (
             sole_parent
             & (member >= 0)
             & (member != row)
             & (member != parent)
+            & ~inferred[member]
             & (marital_unit[member] == marital_unit[parent])
         )
         linked_active |= spouse & active[member]

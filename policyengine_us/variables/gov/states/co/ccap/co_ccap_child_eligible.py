@@ -69,5 +69,6 @@ class co_ccap_child_eligible(Variable):
         # The county tests the caretakers' activity at application and
         # redetermination, for each child it authorizes (3.111(B)(1), 3.132(A)).
         activity = person("co_ccap_child_activity_eligible", period)
-        reviewed = age_eligible & in_custody & status_eligible & activity
-        return where(ongoing, continuing, reviewed)
+        review = spm_unit.project(entry | redetermination)
+        eligible = age_eligible & in_custody & status_eligible & (~review | activity)
+        return where(ongoing, continuing, eligible)
