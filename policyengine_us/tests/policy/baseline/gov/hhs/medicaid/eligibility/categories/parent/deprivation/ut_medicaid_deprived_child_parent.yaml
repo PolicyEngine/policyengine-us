@@ -1,0 +1,55 @@
+# Utah Manual 345-1 and 404-1. Exactly one parent is unemployed.
+- name: Utah counts a first expected child from the third trimester with a married or acknowledged father
+  period: 2026
+  input:
+    people:
+      spouse: &father {age: 34, tax_unit_role_input: HEAD, weekly_hours_worked: 40}
+      expecting: &expecting
+        age: 31
+        tax_unit_role_input: SPOUSE
+        is_pregnant: true
+        current_pregnancies: 1
+        current_pregnancy_month: {2026-01: 6, 2026-02: 7}
+        weekly_hours_worked: 0
+      unmarried: {<<: *father, person_id: 11}
+      mother: {<<: *expecting, tax_unit_role_input: HEAD, person_id: 12, ut_medicaid_acknowledged_father_id: {2026-02: 11}}
+      unrelated: {<<: *father, person_id: 13}
+      employed: *father
+      working: {<<: *expecting, weekly_hours_worked: 40}
+    tax_units:
+      married: {members: [spouse, expecting], filing_status: JOINT}
+      first: {members: [unmarried], filing_status: SINGLE}
+      second: {members: [mother], filing_status: SINGLE}
+      third: {members: [unrelated], filing_status: SINGLE}
+      control: {members: [employed, working], filing_status: JOINT}
+    households:
+      married: {members: [spouse, expecting], state_code: UT}
+      unmarried: {members: [unmarried, mother, unrelated], state_code: UT}
+      control: {members: [employed, working], state_code: UT}
+  output:
+    ut_medicaid_deprived_child_parent:
+      2026-01: [false, false, false, false, false, false, false]
+      2026-02: [true, true, true, true, false, false, false]
+      2026-07: [false, false, false, false, false, false, false]
+    is_parent_for_medicaid_nfc: [true, true, true, true, false, false, false]
+
+# Utah Manual 345-2 B.4.a. A spike to 100 hours qualifies only
+# between two months under 100 and another below-limit month.
+- name: Utah's isolated monthly work increase must meet all three surrounding tests
+  period: 2026
+  input:
+    people:
+      parent: {<<: *father, medicaid_parent_work_hours: {2026-03: 99, 2026-04: 99, 2026-05: 100, 2026-06: 99}}
+      spouse: {age: 32, tax_unit_role_input: SPOUSE, weekly_hours_worked: 40}
+      child: {age: 6, tax_unit_role_input: DEPENDENT}
+    tax_units:
+      family: {members: [parent, spouse, child], filing_status: JOINT}
+    households:
+      family: {members: [parent, spouse, child], state_code: UT}
+  output:
+    medicaid_parent_work_hours:
+      2026-07: [-1, -1, -1]
+    ut_medicaid_deprived_child_parent:
+      2026-04: [true, true, false]
+      2026-05: [true, true, false]
+      2026-07: [false, false, false]

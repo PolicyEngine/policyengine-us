@@ -19,3 +19,8 @@ class medicaid_parent_work_hours(Variable):
         "https://www.nd.gov/dhs/policymanuals/51003/Content/510-03-35-10.htm",
         "https://oepmanuals.dhhs.utah.gov/300_Medicaid_Programs/345-2_Deprivation_of_Support.htm",
     )
+
+    def formula(person, period, parameters):
+        # Hours describe one benefit month. An earlier report must not
+        # displace this parent's usual-hours fallback in an unreported month.
+        return -1

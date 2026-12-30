@@ -63,8 +63,8 @@ def counts_partly_named_child(person, period, covered):
     return elsewhere & (person("own_children_in_household", period) > explained)
 
 
-def cares_for_deprived_child(person, period, state, deprivation):
-    """North Dakota and Utah allow deprivation through either parent."""
+def nd_parent_deprivation(person, period, state, deprivation):
+    """Grounds for North Dakota’s annual parent test."""
     # The annual group can be reached in any month. Incapacity is
     # approximated by disability or blindness, including SSI disability.
     usual = person("weekly_hours_worked", period) * WEEKS_IN_YEAR / MONTHS_IN_YEAR
@@ -77,7 +77,11 @@ def cares_for_deprived_child(person, period, state, deprivation):
         under_hours |= hours < deprivation.unemployed_parent_hours
     incapacitated = any_(person, period, ["is_disabled", "is_blind", "is_ssi_disabled"])
     aged = (state == "ND") & (person("age", period) >= deprivation.nd_aged_parent_age)
-    ground = under_hours | incapacitated | aged
+    return under_hours | incapacitated | aged
+
+
+def cares_for_deprived_child(person, period, ground):
+    """Match the deprived child to the caretaker in Utah and North Dakota."""
 
     # A reported parent outside the home stands for continued absence
     # or death. An unknown or repeated id does not establish absence.
@@ -127,14 +131,18 @@ class is_parent_for_medicaid_nfc(Variable):
         is_caretaker = person("is_medicaid_caretaker_of_dependent_child", period)
         requires_deprivation = p.requires_deprivation[state].astype(bool)
         deprived = person("is_single_parent_household", period)
-        either_parent = np.isin(state, ["ND", "UT"]) & requires_deprivation
-        if (either_parent & is_caretaker).any():
+        nd = (state == "ND") & requires_deprivation
+        if (nd & is_caretaker).any():
+            ground = nd_parent_deprivation(person, period, state, p.deprivation)
             deprived = where(
-                either_parent,
-                cares_for_deprived_child(person, period, state, p.deprivation),
-                deprived,
+                nd, cares_for_deprived_child(person, period, ground), deprived
             )
         qualifies = is_caretaker & (~requires_deprivation | deprived)
+        ut = (state == "UT") & requires_deprivation
+        if ut.any():
+            # A yearly read of a monthly flag sees only December.
+            eligible = any_month(person, period, ["ut_medicaid_deprived_child_parent"])
+            qualifies = where(ut, eligible, qualifies)
         # Annual parameters use January 1, so Hawaii's November 10, 2016
         # amendment first affects the 2017 calculation.
         needs_enrollment = (state == "HI") & p.dependent_child.hi_requires_enrollment
