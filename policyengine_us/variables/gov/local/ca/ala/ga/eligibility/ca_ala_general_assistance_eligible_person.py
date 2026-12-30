@@ -18,10 +18,15 @@ def aid_for_other_children(person, year, minor):
     unit = person.spm_unit.reference_entity.members_entity_id
     linked = np.zeros(person.count, dtype=bool)
     parent = np.zeros(person.count, dtype=bool)
+    linked_children = np.zeros(person.count, dtype=int)
     for index in co_resident_parent_indices(person, year):
-        known = minor & (index >= 0) & (unit[index] == unit)
+        resident = index >= 0
+        np.add.at(linked_children, index[resident], 1)
+        known = minor & resident
+        known[resident] &= unit[index[resident]] == unit[resident]
         linked |= known
         parent[index[known]] = True
+    parent |= person("own_children_in_household", year) > linked_children
     return person.spm_unit.any(minor) & ~person.spm_unit.any(minor & ~linked) & ~parent
 
 

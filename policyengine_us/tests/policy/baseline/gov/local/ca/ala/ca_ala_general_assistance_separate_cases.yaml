@@ -1265,3 +1265,89 @@
   output:
     # GA 9-1-1.1. Both parents and pupils are supported, giving 12 x $0.
     ca_ala_general_assistance: [0, 0]
+
+- name: Case 26, a pupil unable to work reports a child who names only the other parent
+  period: 2025
+  input: &family
+    people:
+      a: &parent {age: 22, person_id: 1, own_children_in_household: 1}
+      child: &baby {age: 1, person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true}
+      b:
+        <<: &coparent
+          <<: &pupil
+            age: 18
+            person_id: 3
+            is_in_secondary_school: true
+            is_full_time_student: false
+          own_children_in_household: 1
+        ca_ala_general_assistance_unable_to_work: true
+    households:
+      home: &home {members: [a, child, b], county_fips: "06001", state_code: CA}
+    spm_units:
+      paid: &paid {members: [a, child, b], takes_up_tanf_if_eligible: true, ca_tanf: 11_160}
+    tax_units: &returns
+      first: {members: [a, child]}
+      second: {members: [b]}
+    marital_units: &unmarried
+      a: {members: [a]}
+      child: {members: [child]}
+      b: {members: [b]}
+  # GA 9-1-1.1. CalWORKs supports both parents all year, even if B is exempt.
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 27, an able pupil reports a child who names only the other parent
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *baby, b: *coparent}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 28, the pupil leaves the child count blank
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *baby, b: *pupil}
+  # The entries fit either a housemate or a co-parent who omitted the count.
+  # Keep the housemate result under GA 9-2-4.1 and 9-5-0.11, 3 x $336.
+  output: {ca_ala_general_assistance: 1_008}
+
+- name: Case 29, both parent IDs establish support without the pupil's count
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: &both {<<: *baby, parent_2_id: 3}, b: *pupil}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 30, the pupil's count matches the child naming both parents
+  period: 2025
+  input:
+    <<: *family
+    people: {a: *parent, child: *both, b: *coparent}
+  output: {ca_ala_general_assistance: 0}
+
+- name: Case 31, a pupil's count affects only their own home
+  period: 2025
+  input:
+    people:
+      a: *parent
+      child: *baby
+      b: {<<: *coparent, ca_ala_general_assistance_unable_to_work: true}
+      other_a: {<<: *parent, person_id: 4}
+      other_child: {<<: *baby, person_id: 5, parent_1_id: 4}
+      other_b: {<<: *pupil, person_id: 6}
+    households:
+      home: *home
+      other: {<<: *home, members: [other_a, other_child, other_b]}
+    spm_units:
+      paid: *paid
+      other: {<<: *paid, members: [other_a, other_child, other_b]}
+    tax_units:
+      <<: *returns
+      third: {members: [other_a, other_child]}
+      fourth: {members: [other_b]}
+    marital_units:
+      <<: *unmarried
+      other_a: {members: [other_a]}
+      other_child: {members: [other_child]}
+      other_b: {members: [other_b]}
+  output: {ca_ala_general_assistance: [0, 1_008]}
