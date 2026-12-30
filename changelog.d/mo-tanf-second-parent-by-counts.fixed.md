@@ -1,0 +1,1 @@
+Since May 2016, Missouri Temporary Assistance counts an unmarried parent who files a separate return when both parents' own-child counts establish parenthood. A couple with one child now receives $3,504 a year instead of $2,808 with no income, or $0 instead of $2,808 if the separately filing parent earns $24,000. Without own-child counts or parent IDs, nothing changes.

@@ -1,8 +1,10 @@
 import numpy as np
 
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    PARENT_AGE_GAP,
     co_resident_parent_indices,
     has_parent_ids,
+    household_member_indices,
 )
 
 
@@ -52,3 +54,48 @@ def tax_unit_parent(person, period, dependent_child, case_child):
     )
     unknown_child = case_child & ~has_parent_ids(person, period.this_year)
     return flag & ~(only_of_others & ~person.tax_unit.any(unknown_child))
+
+
+def parents_by_count(person, period, case_child):
+    """Find unmarried parents whose count requires a child on another return."""
+    year = period.this_year
+    nobody = np.zeros(person.count, dtype=bool)
+    own = person("own_children_in_household", year)
+    # First full month under 13 CSR 40-2.300(5)(C), effective April 30, 2016.
+    if period.start < (2016, 5, 1) or not np.any(own > 0):
+        return nobody
+
+    age = person("age", year)
+    tax_unit = person.tax_unit.reference_entity.members_entity_id
+    spm_unit = person.spm_unit.reference_entity.members_entity_id
+    # Two IDs settle parentage even when a parent lives elsewhere.
+    open_child = case_child & (
+        (person("parent_1_id", year) == 0) | (person("parent_2_id", year) == 0)
+    )
+
+    def count_includes(children, own_return):
+        # Every other person at least 12 years younger could explain one
+        # reported child, including adult children and people in other units.
+        found = nobody.copy()
+        others = np.zeros(person.count, dtype=int)
+        for member in household_member_indices(person):
+            younger = (member >= 0) & (age - age[member] >= PARENT_AGE_GAP)
+            same_return = tax_unit[member] == tax_unit
+            in_scope = (
+                same_return
+                if own_return
+                else ~same_return & (spm_unit[member] == spm_unit)
+            )
+            child = younger & in_scope & children[member]
+            found |= child
+            others += younger & ~child
+        return found & (own > others)
+
+    # Without evidence on the child's return the filer could be a relative
+    # such as a grandparent or uncle.
+    filer = count_includes(open_child, True) | parents_of(
+        person, period, case_child, tax_unit
+    )
+    filer = filer & ~person("mo_tanf_is_non_parent_caretaker", year)
+    unmarried = person.marital_unit.nb_persons() < 2
+    return unmarried & count_includes(open_child & person.tax_unit.any(filer), False)
