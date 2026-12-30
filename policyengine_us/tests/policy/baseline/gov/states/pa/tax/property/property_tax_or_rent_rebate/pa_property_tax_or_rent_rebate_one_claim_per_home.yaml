@@ -1,0 +1,227 @@
+- name: Taxable basic income counts once for the return.
+  period: 2026
+  input:
+    gov.contrib.ubi_center.basic_income.taxable: true
+    gov.contrib.ubi_center.basic_income.amount.person.flat: 600
+    people:
+      renter: &renter {age: 68, employment_income: 8_500, rent: 6_000, ssi: 0, pa_ssp: 0}
+    tax_units:
+      return: {members: [renter]}
+    households:
+      home: {members: [renter], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate_income: [9_100]
+    pa_property_tax_or_rent_rebate: [770]
+
+- name: Employer payroll tax included in federal gross income also counts for the rebate.
+  period: 2026
+  reforms: policyengine_us.reforms.crfb.tax_employer_payroll_tax.tax_employer_payroll_tax_reform_object
+  input:
+    gov.contrib.crfb.tax_employer_payroll_tax.in_effect: true
+    gov.contrib.crfb.tax_employer_payroll_tax.percentage: 1.0
+    people:
+      renter: {<<: *renter}
+    tax_units:
+      return: {members: [renter]}
+    households:
+      home: {members: [renter], state_code: PA}
+  output:
+    # 8,500 + 527 + 123.25
+    pa_property_tax_or_rent_rebate_income: [9_150.25]
+    pa_property_tax_or_rent_rebate: [770]
+
+- name: Wages, pension and interest at the income limit and one cent either side.
+  period: 2026
+  input:
+    people:
+      below: &near_limit
+        <<: *renter
+        employment_income: 20_000.11
+        taxable_private_pension_income: 17_000.22
+        taxable_interest_income: 13_079.66
+        rent: 10_000
+      at: {<<: *near_limit, taxable_interest_income: 13_079.67}
+      above: {<<: *near_limit, taxable_interest_income: 13_079.68}
+    tax_units:
+      below: {members: [below]}
+      at: {members: [at]}
+      above: {members: [above]}
+    households:
+      below: {members: [below], state_code: PA}
+      at: {members: [at], state_code: PA}
+      above: {members: [above], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [380, 380, 0]
+
+- name: Designating the sole payer leaves 20 percent of 100 without affecting the next home.
+  period: 2026
+  input: &two_homes
+    people:
+      a: &payer
+        age: 69
+        ssi: 0
+        pa_ssp: 0
+        employment_income: 2_400
+        rent: 5_000
+        pa_property_tax_or_rent_rebate_public_assistance_months: 11
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 4_900
+        pa_property_tax_or_rent_rebate_designated_claimant: true
+      b: &spouse {age: 61, ssi: 0, pa_ssp: 0, rent: 0}
+      c: &child {age: 16, ssi: 0, pa_ssp: 0}
+      d: &open {<<: *payer, pa_property_tax_or_rent_rebate_designated_claimant: false}
+      e: {<<: *spouse}
+      f: {<<: *child}
+    tax_units:
+      a: {members: [a, c], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      d: {members: [d, f], filing_status: SEPARATE}
+      e: {members: [e], filing_status: SEPARATE}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+    spm_units:
+      abc: {members: [a, b, c], tanf: 1_100}
+      def: {members: [d, e, f], tanf: 1_100}
+    households:
+      abc: {members: [a, b, c], state_code: PA}
+      def: {members: [d, e, f], state_code: PA}
+  output:
+    pa_property_tax_or_rent_rebate: [20, 0, 1_000, 0]
+
+- name: The same homes in reverse order keep their own choices.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      a: {<<: *open}
+      b: {<<: *spouse}
+      c: {<<: *child}
+      d: {<<: *payer}
+      e: {<<: *spouse}
+      f: {<<: *child}
+  output:
+    pa_property_tax_or_rent_rebate: [1_000, 0, 20, 0]
+
+- name: A designated nonpayer can count all the rent, whether paid by one or both.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      a: {<<: *open}
+      b: &selected {<<: *spouse, pa_property_tax_or_rent_rebate_designated_claimant: true}
+      c: {<<: *child}
+      d: &split
+        <<: *open
+        rent: 2_400
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 4_400
+      e: {<<: *selected, rent: 2_400}
+      f: {<<: *child}
+  output:
+    pa_property_tax_or_rent_rebate: [0, 1_000, 0, 960]
+
+- name: Split rent leaves 400 for the designated payer and 4,800 without a choice.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      a: &chosen_split {<<: *split, pa_property_tax_or_rent_rebate_designated_claimant: true}
+      b: {<<: *spouse, rent: 2_400}
+      c: {<<: *child}
+      d: {<<: *split}
+      e: {<<: *spouse, rent: 2_400}
+      f: {<<: *child}
+  output:
+    pa_property_tax_or_rent_rebate: [80, 0, 960, 0]
+
+- name: Six assistance months leave half the rent and twelve still allow the property tax.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      a:
+        <<: *chosen_split
+        pa_property_tax_or_rent_rebate_public_assistance_months: 6
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 2_400
+      b: {<<: *spouse, rent: 2_400}
+      c: {<<: *child}
+      d: &owner
+        <<: *payer
+        rent: 4_800
+        real_estate_taxes: 300
+        pa_property_tax_or_rent_rebate_public_assistance_months: 12
+        pa_property_tax_or_rent_rebate_rent_paid_in_public_assistance_months: 4_800
+      e: {<<: *spouse}
+      f: {<<: *child}
+    spm_units:
+      abc: {members: [a, b, c], tanf: 600}
+      def: {members: [d, e, f], tanf: 1_100}
+  output:
+    pa_property_tax_or_rent_rebate: [480, 0, 300, 0]
+
+- name: Twelve months for the sole payer do not erase the other spouse's 960 plus 300 capped at 1,000.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      a: &unselected_owner {<<: *owner, pa_property_tax_or_rent_rebate_designated_claimant: false}
+      b: {<<: *spouse}
+      c: {<<: *child}
+      d: {<<: *unselected_owner}
+      e: {<<: *selected}
+      f: {<<: *child}
+  output:
+    pa_property_tax_or_rent_rebate: [1_000, 0, 0, 1_000]
+
+- name: Schedule F counts the minor's rent through age 17 but excludes adult shares.
+  period: 2026
+  input:
+    people:
+      a: &younger {age: 61, employment_income: 7_800, ssi: 0, pa_ssp: 0}
+      b: &older {age: 67, employment_income: 4_000, rent: 1_000, ssi: 0, pa_ssp: 0}
+      c: &dependent {age: 17, rent: 2_700, ssi: 0, pa_ssp: 0, is_tax_unit_dependent: true}
+      d: {<<: *younger}
+      e: {<<: *older}
+      f: {<<: *dependent, age: 18}
+      g: {<<: *younger}
+      h: {<<: *older}
+      i: {<<: *dependent, age: 19}
+    tax_units:
+      a: {members: [a, c], filing_status: SEPARATE}
+      b: {members: [b], filing_status: SEPARATE}
+      d: {members: [d, f], filing_status: SEPARATE}
+      e: {members: [e], filing_status: SEPARATE}
+      g: {members: [g, i], filing_status: SEPARATE}
+      h: {members: [h], filing_status: SEPARATE}
+    marital_units:
+      ab: {members: [a, b]}
+      c: {members: [c]}
+      de: {members: [d, e]}
+      f: {members: [f]}
+      gh: {members: [g, h]}
+      i: {members: [i]}
+    households:
+      abc: {members: [a, b, c], state_code: PA}
+      def: {members: [d, e, f], state_code: PA}
+      ghi: {members: [g, h, i], state_code: PA}
+  output:
+    # Two payers put the claim on the first return. A sole payer carries it alone.
+    pa_property_tax_or_rent_rebate: [740, 0, 0, 200, 0, 200]
+
+- name: A minor's property tax joins the spouses' tax, but an adult dependent's share does not.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      a: {<<: *younger}
+      b: {<<: *older, rent: 0, real_estate_taxes: 200}
+      c: {<<: *dependent, rent: 0, real_estate_taxes: 300}
+      d: {<<: *younger}
+      e: {<<: *older, rent: 0, real_estate_taxes: 200}
+      f: {<<: *dependent, age: 18, rent: 0, real_estate_taxes: 300}
+    spm_units:
+      abc: {members: [a, b, c], tanf: 0}
+      def: {members: [d, e, f], tanf: 0}
+  output:
+    pa_property_tax_or_rent_rebate: [500, 0, 0, 200]
