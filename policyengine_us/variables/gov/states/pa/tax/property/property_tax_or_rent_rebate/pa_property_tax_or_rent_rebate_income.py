@@ -16,26 +16,19 @@ def _total(person, period, sources):
 
 
 def _gross_income(tax_unit, period, parameters):
-    # AGI plus deductions normally recovers federal gross income, but its
-    # float32 subtotal can already have lost a cent. Sum the same positive
-    # sources before that conversion, respecting direct income inputs.
+    # Through $50,080, storage error per person is below $0.0030 for the
+    # sources together and $0.0020 for the total. Rounding the model's
+    # gross income in float64 recovers the cent and respects reforms.
     person = tax_unit.members
     inputs = tax_unit.simulation.input_variables
     if "adjusted_gross_income" in inputs:
         return _cents(tax_unit("adjusted_gross_income", period)) + _cents(
             tax_unit("above_the_line_deductions", period)
         )
-    if "irs_gross_income" in inputs:
-        gross = _cents(person("irs_gross_income", period))
-    else:
-        gross = np.zeros(person.count, dtype=np.float64)
-        for source in parameters(period).gov.irs.gross_income.sources:
-            gross += max_(0, _cents(person(source, period)))
-        gross -= _cents(person("excluded_medicaid_waiver_payments", period))
-        gross *= ~person("is_tax_unit_dependent", period)
+    gross = tax_unit.sum(_cents(person("irs_gross_income", period)))
     if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-        gross += _cents(person("filer_basic_income", period))
-    return tax_unit.sum(gross)
+        gross += _cents(tax_unit("filer_basic_income", period))
+    return gross
 
 
 class pa_property_tax_or_rent_rebate_income(Variable):
