@@ -21,7 +21,7 @@ class id_aabd(Variable):
         p = parameters(period).gov.states.id.dhw.aabd.payment
         LA = IDAAbdLivingArrangement
 
-        basic_allowance = p.basic_allowance[la]
+        basic_allowance = person("id_aabd_basic_allowance", period)
         max_payment = p.amount[la]
 
         # Couples: regulation defines combined amounts (Section 501.02)

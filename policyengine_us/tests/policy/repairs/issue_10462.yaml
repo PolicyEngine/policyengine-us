@@ -1,0 +1,82 @@
+- name: April 2018 independent living allowances under Idaho TN 18-0002.
+  period: 2018-04
+  input:
+    state_code: {2018: [ID, ID, ID]}
+    id_aabd_living_arrangement: [SINGLE, COUPLE, ESSENTIAL_PERSON]
+  output:
+    # Page 6 and IDAPA 16.03.05.501.02 give $750 + $33 and $1,125 + $0.
+    id_aabd_basic_allowance: [783, 1_125, 1_125]
+
+- name: Single participants at the old and indexed caps and SSI cutoff.
+  period: 2026-01
+  input:
+    state_code: [ID, ID, ID, ID, ID, ID, ID]
+    age: [70, 70, 70, 70, 70, 70, 70]
+    id_aabd_living_arrangement: [SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE, SINGLE]
+    social_security: [6_144, 6_156, 7_200, 11_928, 11_940, 12_156, 12_168]
+  output:
+    # Monthly Social Security less $20. SSI ends at $994 countable.
+    ssi_countable_income_monthly: [492, 493, 580, 974, 975, 993, 994]
+    ssi: [502, 501, 414, 20, 19, 1, 0]
+    # While eligible, min($53, $994 + $33 - countable).
+    id_aabd_basic_allowance: [1_027, 1_027, 1_027, 1_027, 1_027, 1_027, 1_027]
+    id_aabd: [53, 53, 53, 53, 52, 34, 0]
+
+- name: Participant couples share the allowance and cap at both boundaries.
+  period: 2026-01
+  input:
+    people:
+      a: {age: 70, social_security: 4_608, id_aabd_living_arrangement: COUPLE}
+      b: {age: 70, social_security: 4_608, id_aabd_living_arrangement: COUPLE}
+      c: {age: 70, social_security: 4_614, id_aabd_living_arrangement: COUPLE}
+      d: {age: 70, social_security: 4_614, id_aabd_living_arrangement: COUPLE}
+      e: {age: 70, social_security: 8_946, id_aabd_living_arrangement: COUPLE}
+      f: {age: 70, social_security: 8_946, id_aabd_living_arrangement: COUPLE}
+      g: {age: 70, social_security: 8_952, id_aabd_living_arrangement: COUPLE}
+      h: {age: 70, social_security: 8_952, id_aabd_living_arrangement: COUPLE}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+      third: {members: [e, f]}
+      fourth: {members: [g, h]}
+    households:
+      first: {members: [a, b], state_code: ID}
+      second: {members: [c, d], state_code: ID}
+      third: {members: [e, f], state_code: ID}
+      fourth: {members: [g, h], state_code: ID}
+  output:
+    # Combined countable $748, $749, $1,471, $1,472. Each gets half
+    # of min($20, $1,491 - combined countable).
+    ssi_countable_income_monthly: [374, 374, 374.5, 374.5, 735.5, 735.5, 736, 736]
+    id_aabd_basic_allowance: [1_491, 1_491, 1_491, 1_491, 1_491, 1_491, 1_491, 1_491]
+    id_aabd: [10, 10, 10, 10, 10, 10, 9.5, 9.5]
+
+- name: An essential person brings the full couple allowance only to their household.
+  period: 2026-01
+  input:
+    people:
+      participant: {age: 70, social_security: 9_840, id_aabd_living_arrangement: ESSENTIAL_PERSON}
+      neighbor: {age: 70, social_security: 9_840}
+    households:
+      first: {members: [participant], state_code: ID}
+      second: {members: [neighbor], state_code: ID}
+  output:
+    # $1,491 - ($820 - $20) = $691, capped at $18. Blank defaults to NONE.
+    id_aabd_basic_allowance: [1_491, 0]
+    id_aabd: [18, 0]
+
+- name: Idaho cash counts toward SNAP for both affected 2025 integration households.
+  period: 2025
+  input:
+    state_code: [ID, ID]
+    age: [70, 70]
+    social_security: [6_240, 7_200]
+    id_aabd_living_arrangement: [SINGLE, SINGLE]
+  output:
+    # $967 + $33 less $500 or $580 exceeds $53. Both receive $53 x 12.
+    # Each has $987 monthly Social Security plus SSI, then $53 cash.
+    # Jan-Sep: $292 - ceil(0.30 * ($1,040 - $204)) = $41.
+    # Oct-Dec: $298 - ceil(0.30 * ($1,040 - $209)) = $48.
+    # Annual SNAP = 9 * $41 + 3 * $48 = $513.
+    id_aabd: [636, 636]
+    snap: [513, 513]
