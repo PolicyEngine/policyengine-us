@@ -23,11 +23,17 @@ class wa_wccc_prior_assessed_copay(Variable):
         "unexpired authorization, including zero. Leave blank or enter -1 if "
         "unknown. This ceiling applies from September 2026 and preserves lower "
         "fees and waivers. A monthly entry covers only that month. Enter the "
-        "amount for each month or once for the year. From October 2026, also "
+        "amount for each month or once for the year. If you also enter a yearly "
+        "amount, a monthly entry lasts until the next entered month or year end. "
+        "From October 2026, also "
         "indicate whether the pre-October authorization still applies. The "
         "ceiling does not cover authorizations starting in October 2026 or later."
     )
     reference = "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0085"
+
+    # Core carries an entry over to later months unless this method is defined.
+    def calculate_output(simulation, variable_name, period):
+        return simulation.calculate(variable_name, period)
 
 
 def _limit_to_assessment(spm_unit, period, amount):

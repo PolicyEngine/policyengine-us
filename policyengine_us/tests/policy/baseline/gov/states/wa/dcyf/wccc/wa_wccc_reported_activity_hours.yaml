@@ -180,3 +180,64 @@
     # 12 months x $25.57 per half day, $51.14 per full day or $45 per partial day.
     # Ten 11-hour days or 22 days of at least five hours qualify for 22 units.
     wa_child_care_subsidies: [3068.40, 6136.80, 6136.80, 13500.96, 13500.96, 12887.28, 13500.96, 13500.96, 5400]
+
+- name: Monthly entries for summer study end in August.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: &summer {<<: *worker, wa_wccc_approved_activity_hours: {2026-06: 110, 2026-07: 110, 2026-08: 110}}
+      child: *center
+    tax_units:
+      summer: {members: &course [parent, child]}
+    spm_units:
+      summer: {<<: *bill, members: *course}
+    households:
+      summer: {<<: *adams, members: *course}
+  output:
+    # Nine months at $265.90 and three at $797.70.
+    wa_child_care_subsidies: 4786.2000
+
+- name: Monthly entries for other families leave the summer subsidy unchanged.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: *summer
+      child: *center
+      parent2: *worker
+      child2: *center
+      parent3: {<<: *worker, wa_wccc_approved_activity_hours: {2026-09: 110, 2026-10: 110, 2026-11: 110, 2026-12: 110}}
+      child3: *center
+    tax_units:
+      summer: {members: *course}
+      year: {members: &annual [parent2, child2]}
+      fall: {members: &fall [parent3, child3]}
+    spm_units:
+      summer: {<<: *bill, members: *course}
+      year: {<<: *bill, members: *annual}
+      fall: {<<: *bill, members: *fall}
+    households:
+      summer: {<<: *adams, members: *course}
+      year: {<<: *adams, members: *annual}
+      fall: {<<: *adams, members: *fall}
+  output:
+    # Three, twelve and four months at $797.70. Other months pay $265.90.
+    wa_child_care_subsidies: [4786.2000, 9572.4000, 5318.0000]
+
+- name: Monthly entries alongside annual hours replace them through year end.
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      parent: {<<: *worker, wa_wccc_approved_activity_hours: {2026: 110, 2026-09: 40}}
+      child: *center
+    tax_units:
+      year: {members: *course}
+    spm_units:
+      year: {<<: *bill, members: *course}
+    households:
+      year: {<<: *adams, members: *course}
+  output:
+    # Eight months at $797.70 and four at $265.90.
+    wa_child_care_subsidies: 7445.2000

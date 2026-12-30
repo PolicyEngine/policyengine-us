@@ -30,12 +30,19 @@ class wa_wccc_approved_activity_hours(Variable):
         "tax return or two. Count only study approved by the state. Part-time "
         "courses require an average of at least 20 hours of employment or 16 "
         "hours of work-study a week (WAC 110-15-0045). Enter authorized care "
-        "units on the child. Leave hours blank or enter -1 to use work hours."
+        "units on the child. Leave hours blank or enter -1 to use work hours. "
+        "A monthly entry covers only that month. Enter hours for each month "
+        "they apply or once for the year. If you also enter a yearly amount, "
+        "a monthly entry lasts until the next entered month or year end."
     )
     reference = (
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0190",
         "https://app.leg.wa.gov/wac/default.aspx?cite=110-15-0045",
     )
+
+    # Core carries an entry over to later months unless this method is defined.
+    def calculate_output(simulation, variable_name, period):
+        return simulation.calculate(variable_name, period)
 
 
 def has_part_time_activity(person, period, full_time_hours):
@@ -133,7 +140,7 @@ class wa_wccc_max_monthly_reimbursement(Variable):
         family_home_region = person.household("wa_wccc_region", period)
         family_home_age = person("wa_wccc_family_home_age_group", period)
         family_home_rates = rates.family_home[family_home_region][family_home_age]
-        # WAC 110-15-0190(6): study can raise the family-home package only
+        # WAC 110-15-0190(4)(a): study can raise the family-home package only
         # with enough scheduled care. Each full day guarantees five hours.
         hours_per_day = person("childcare_hours_per_day", period.this_year)
         full_time_care = where(
