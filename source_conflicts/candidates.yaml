@@ -12136,6 +12136,7 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/10045
     - https://github.com/PolicyEngine/policyengine-us/pull/10833
+    - https://github.com/PolicyEngine/policyengine-us/pull/14343
   state: ruled
   note: PolicyEngine ruled on 2026-12-30 to follow LDR and claim the $1,000 for the child. The words "those required
     to qualify" leave the question open, because A sets its amount by filing status and names no exemption that a
