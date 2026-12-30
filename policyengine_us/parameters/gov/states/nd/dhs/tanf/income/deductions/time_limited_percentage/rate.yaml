@@ -1,6 +1,6 @@
 description: North Dakota excludes this share of earned income as a time limited percentage disregard under the Temporary Assistance for Needy Families program.
-# Participation month is one plus months already used. Only an unknown
-# history uses the calendar month as a proxy.
+# Participation month is one plus months already used. The calendar month
+# stands in for unknown history and for stepparents in an unresolved budget.
 
 brackets:
   - threshold:

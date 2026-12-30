@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nd.dhs.tanf.eligibility.nd_tanf_is_stepparent import (
+    is_stepparent_by_ids,
+)
 
 
 class nd_tanf_countable_earned_income_person(Variable):
@@ -43,9 +46,12 @@ class nd_tanf_countable_earned_income_person(Variable):
             0,
         )
 
-        # Only workers with unknown participation use the calendar month.
         earned_after_expense = max_(gross_earned - standard_expense, 0)
         used = person("nd_tanf_disregard_months_used", period)
+        # The percentage is not a stepparent disregard. Preserve the calendar
+        # fallback if the unresolved budget still includes that person.
+        if np.any(used >= 0):
+            used = where(is_stepparent_by_ids(person, period, parameters), -1, used)
         month = where(used >= 0, used + 1, period.start.month)
         tlp_rate = p.time_limited_percentage.rate.calc(month)
         tlp_deduction = earned_after_expense * tlp_rate
