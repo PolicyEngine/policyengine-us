@@ -254,3 +254,89 @@
     # Less $462.90: 1,034.50 -> 1,051 -> 1,064.60 -> 1,127.40 -> 1,225.40.
     ss_wep_reduction: [250, 250, 250, 250.10, 250.10, 462.90, 463, 463]
     ss_pia: [1477.60, 1477.60, 1477.60, 1477.50, 1477.50, 1225.40, 1225.30, 1225.30]
+
+- name: A birth year entered in the second family leaves the first family's year alone
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      blank: {age: 62, ss_aime: 3_001, years_of_substantial_earnings: 20, noncovered_pension: 24_000}
+      entered: {birth_year: 1957, age: 66, ss_aime: 3_001, years_of_substantial_earnings: 20, noncovered_pension: 24_000}
+    households:
+      home_1: {members: [blank]}
+      home_2: {members: [entered]}
+  output:
+    # Blank: 62 in 2023, bend point $1,115. (90% - 40%) x 1,115 = 557.50.
+    # 90% x 1,115 + 32% x 1,886 = 1,607.02, less 557.50 = 1,049.52.
+    # Born in 1957: 62 in 2019, worked out in case 6.
+    ss_wep_reduction: [557.50, 463]
+    ss_pia: [1049.50, 1225.30]
+
+- name: A birth year entered in the first family leaves the second family's year alone
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      entered: {birth_year: 1957, age: 66, ss_aime: 3_001, years_of_substantial_earnings: 20, noncovered_pension: 24_000}
+      blank: {age: 62, ss_aime: 3_001, years_of_substantial_earnings: 20, noncovered_pension: 24_000}
+    households:
+      home_1: {members: [entered]}
+      home_2: {members: [blank]}
+  output:
+    # Blank: 62 in 2023, bend point $1,115. (90% - 40%) x 1,115 = 557.50.
+    # 90% x 1,115 + 32% x 1,886 = 1,607.02, less 557.50 = 1,049.52.
+    # Born in 1957: 62 in 2019, worked out in case 6.
+    ss_wep_reduction: [463, 557.50]
+    ss_pia: [1225.30, 1049.50]
+
+- name: A birthday on January 1, 1924 counts as turning 62 in 1985
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    people:
+      born_january_1: {age: 99, ss_aime: 1_000, years_of_substantial_earnings: 20, noncovered_pension: 24_000, social_security_birth_month: 1, social_security_birth_day: 1}
+      born_january_2: {age: 99, ss_aime: 1_000, years_of_substantial_earnings: 20, noncovered_pension: 24_000, social_security_birth_month: 1, social_security_birth_day: 2}
+    households:
+      home_1: {members: [born_january_1]}
+      home_2: {members: [born_january_2]}
+  output:
+    # 42 U.S.C. 415(a)(7)(A) starts with eligibility in 1986. There,
+    # (90% - 80%) x 297 = 29.70.
+    ss_wep_reduction: [0, 29.70]
+
+- name: A lower first rate never turns the reduction into an increase
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    gov.ssa.social_security.pia.formula_factors[0].rate: 0.8
+    people:
+      thirty_years_no_pension: {age: 63, ss_aime: 1_000, years_of_substantial_earnings: 30}
+      twenty_nine_years: {age: 63, ss_aime: 1_000, years_of_substantial_earnings: 29, noncovered_pension: 24_000}
+      twenty_years: {age: 63, ss_aime: 1_000, years_of_substantial_earnings: 20, noncovered_pension: 24_000}
+    households:
+      home_1: {members: [thirty_years_no_pension]}
+      home_2: {members: [twenty_nine_years]}
+      home_3: {members: [twenty_years]}
+  output:
+    # 80% x 1,000 = 800, then 8.7%: 869.60. The factors for 30 and 29 years,
+    # 90% and 85%, are above 80%, so nothing comes off.
+    # 20 years: (80% - 40%) x 1,000 = 400, and 400 x 1.087 = 434.80.
+    ss_wep_reduction: [0, 0, 400]
+    ss_pia: [869.60, 869.60, 434.80]
+
+- name: Thirty years of coverage exempt the worker at a higher first rate too
+  period: 2023
+  absolute_error_margin: 0.001
+  input:
+    gov.ssa.social_security.pia.formula_factors[0].rate: 1
+    people:
+      thirty_years: {age: 63, ss_aime: 1_000, years_of_substantial_earnings: 30, noncovered_pension: 24_000}
+      twenty_nine_years: {age: 63, ss_aime: 1_000, years_of_substantial_earnings: 29, noncovered_pension: 24_000}
+    households:
+      home_1: {members: [thirty_years]}
+      home_2: {members: [twenty_nine_years]}
+  output:
+    # 42 U.S.C. 415(a)(7)(D). 1,000 x 1.087 = 1,087.
+    # 29 years: (100% - 85%) x 1,000 = 150, 850 x 1.087 = 923.95, cut to 923.90.
+    ss_wep_reduction: [0, 150]
+    ss_pia: [1087, 923.90]

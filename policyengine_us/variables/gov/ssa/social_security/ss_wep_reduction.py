@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.social_security.always_on import (
     cohort_formula,
+    counted_birth_years,
     eligibility_years,
     whole_dollar_aime,
 )
@@ -36,7 +37,7 @@ class ss_wep_reduction(Variable):
         years = person("years_of_substantial_earnings", period)
         tree = person.simulation.tax_benefit_system.parameters
         eligibility_year = eligibility_years(
-            tree, person("birth_year", period), period.start.year
+            tree, counted_birth_years(person, period), period.start.year
         )
         substantial_earnings_factor = p.wep.first_factor.calc(years)
         factor_reduction = np.zeros(len(aime))
@@ -50,7 +51,7 @@ class ss_wep_reduction(Variable):
             bend_points, factors = cohort_formula(tree, int(cohort))
             factor_reduction = where(
                 eligibility_year == cohort,
-                (factors[0] - first_factor) * min_(aime, bend_points[0]),
+                max_(factors[0] - first_factor, 0) * min_(aime, bend_points[0]),
                 factor_reduction,
             )
         # RS 00605.370 drops partial dimes from the guarantee. Allow one
@@ -61,5 +62,8 @@ class ss_wep_reduction(Variable):
         pension_limit = (
             np.floor(annual * p.wep.pension_limit_rate * 10 / MONTHS_IN_YEAR) / 10
         )
-        applies = eligibility_year >= p.wep.first_eligibility_year
+        # 42 U.S.C. 415(a)(7)(D) exempts workers with 30 years of coverage.
+        applies = (eligibility_year >= p.wep.first_eligibility_year) & (
+            years < p.wep.first_factor.thresholds[-1]
+        )
         return where(applies, min_(factor_reduction, pension_limit), 0)

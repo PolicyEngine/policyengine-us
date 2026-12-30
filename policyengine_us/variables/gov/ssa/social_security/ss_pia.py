@@ -3,6 +3,7 @@ from policyengine_us.tools.social_security.always_on import (
     FIRST_SUPPORTED_YEAR,
     LAST_PROJECTED_YEAR,
     basic_amounts,
+    counted_birth_years,
     eligibility_years,
     whole_dollar_aime,
 )
@@ -16,9 +17,10 @@ class ss_pia(Variable):
     documentation = (
         "Monthly basic amount for a retired worker: the formula of the year "
         "in which the worker turns 62, then every cost-of-living increase "
-        "first paid by the end of the year asked for. The year of turning 62 "
-        "is the birth year plus 62, so a birthday on January 1, which the law "
-        "counts in the year before, is a year late. A worker younger than 62 "
+        "first paid by the end of the year asked for. An entered year of "
+        "eligibility comes first. Otherwise it is the birth year plus 62, and "
+        "a birthday entered as January 1 counts in the year before, as the "
+        "law says. A worker younger than 62 "
         "gets the formula of the year asked for, as somebody whose disability "
         "or death makes them eligible in that year would. A worker who turned "
         "62 before 1983 or a payment year before 1983 is unsupported. "
@@ -41,7 +43,7 @@ class ss_pia(Variable):
         tree = person.simulation.tax_benefit_system.parameters
         supported = np.zeros(len(aime), dtype=bool)
         if year >= FIRST_SUPPORTED_YEAR:
-            birth_year = person("birth_year", period)
+            birth_year = counted_birth_years(person, period)
             minimum_age = tree.gov.ssa.social_security.minimum_retirement_age
             age_before = minimum_age(f"{FIRST_SUPPORTED_YEAR - 1}-01-01")
             supported = birth_year + age_before >= FIRST_SUPPORTED_YEAR

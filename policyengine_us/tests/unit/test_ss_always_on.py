@@ -1,8 +1,7 @@
-"""Dates and storage steps in the always-on basic amount.
+"""Dates and whole dollars in the always-on basic amount.
 
 YAML cases can only set a parameter for all years at once, so a change dated
-in the middle of a career needs Python. So does an amount one single-precision
-step away from a whole dollar. This builds no model.
+in the middle of a career needs Python. This builds no model.
 """
 
 from types import SimpleNamespace
@@ -46,10 +45,10 @@ def test_a_later_change_leaves_eligible_workers_alone():
     ]
 
 
-def test_whole_dollars_survive_a_storage_step_and_fractions_are_cut():
+def test_whole_dollars_stay_and_fractions_are_cut():
     whole = np.arange(0, 14_001, dtype=np.float32)
     low = np.nextafter(whole, np.float32(0))
     assert (whole_dollar_aime(whole) == whole).all()
-    assert (whole_dollar_aime(low) == whole).all()
+    assert (whole_dollar_aime(low) == np.maximum(whole - 1, 0)).all()
     assert (whole_dollar_aime(whole + np.float32(0.99)) == whole).all()
     assert whole_dollar_aime([1_449.9976, 1_449.9998, -5]).tolist() == [1_449, 1_449, 0]

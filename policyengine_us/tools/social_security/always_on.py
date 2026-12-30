@@ -22,6 +22,24 @@ FIRST_SUPPORTED_YEAR = 1983
 LAST_PROJECTED_YEAR = 2100
 
 
+def counted_birth_years(person, period):
+    """Birth year that sets each worker's year of turning 62.
+
+    The law counts a birthday on January 1 in the year before (20 CFR
+    404.2(c)(4)). An entered year of eligibility comes first and stands for a
+    worker who turned 62 in it. Once anybody enters a birth year, the engine
+    stores 0 for whoever left it blank, so the age gives theirs.
+    """
+    entered = person("birth_year", period)
+    from_age = period.start.year - person("age", period)
+    new_years_day = (person("social_security_birth_month", period) == 1) & (
+        person("social_security_birth_day", period) == 1
+    )
+    birth_year = np.where(entered > 0, entered, from_age).astype(int) - new_years_day
+    eligible = person("social_security_retirement_worker_eligibility_year", period)
+    return np.where(eligible > 0, eligible - 62, birth_year)
+
+
 def eligibility_years(parameters, birth_year, year):
     """Year of turning 62, for each worker (42 U.S.C. 415(a)(3)(B)).
 
@@ -45,16 +63,8 @@ def eligibility_years(parameters, birth_year, year):
 
 
 def whole_dollar_aime(aime):
-    """Cut AIME to the dollar (42 U.S.C. 415(e)(2)).
-
-    ``ss_aime`` is stored in single precision, so a whole-dollar amount can
-    arrive one storage step low. An amount within one step and half a cent of a dollar
-    counts as that dollar. A real fraction that close can't be told apart.
-    """
-    aime = np.maximum(np.asarray(aime, dtype=np.float32), 0)
-    nearest = np.rint(aime)
-    is_whole = np.abs(aime - nearest) <= np.minimum(np.spacing(aime), 0.005)
-    return np.where(is_whole, nearest, np.floor(aime)).astype(float)
+    """Cut AIME to the dollar (42 U.S.C. 415(e)(2))."""
+    return np.floor(np.maximum(aime, 0)).astype(float)
 
 
 def cohort_formula(parameters, eligibility_year):

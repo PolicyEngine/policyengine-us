@@ -275,7 +275,7 @@
     # Cut to $1,449: 90% x $1,174 + 32% x $275 = $1,144.60
     ss_pia: 1_144.60
 
-- name: Only the immediate float32 predecessor counts as a whole dollar
+- name: An average one storage step below a dollar is cut like any other fraction
   period: 2024
   absolute_error_margin: 0.001
   input:
@@ -322,12 +322,13 @@
       home_step_2_8192:
         members: [step_2_8192]
   output:
-    # 42 USC 415(e)(2). Each pair uses n then n - 1 dollars.
+    # 42 USC 415(e)(2). Every average is below n dollars and counts as n - 1.
+    # At 1,023: 90% x 1,023 = 920.70.
     # 90% through 1,174, 32% to 7,078 and 15% above, cut to dimes.
     # At 2,047: 1,056.60 + 873 x 32% = 1,335.96.
     # At 4,095: 1,056.60 + 2,921 x 32% = 1,991.32.
     # At 8,191: 2,945.88 + 1,113 x 15% = 3,112.83.
-    ss_pia: [921.60, 920.70, 1336.20, 1335.90, 1991.60, 1991.30, 3112.90, 3112.80]
+    ss_pia: [920.70, 920.70, 1335.90, 1335.90, 1991.30, 1991.30, 3112.80, 3112.80]
 
 - name: Before 1983 preserve the payment year calculation
   period: 1982
@@ -384,3 +385,48 @@
   output:
     # 90% x 500, below the first bend point, with no increase after 2100.
     ss_pia: [450, 450]
+
+- name: A birthday on January 1 and an entered year of eligibility set the formula year
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      born_january_1: {age: 65, ss_aime: 7_750, social_security_birth_month: 1, social_security_birth_day: 1}
+      born_january_2: {age: 65, ss_aime: 7_750, social_security_birth_month: 1, social_security_birth_day: 2}
+      born_february_1: {age: 65, ss_aime: 7_750, social_security_birth_month: 2, social_security_birth_day: 1}
+      no_birthday: {age: 65, ss_aime: 7_750}
+      eligible_2022: {age: 65, ss_aime: 7_750, social_security_retirement_worker_eligibility_year: 2022}
+      disabled_2015: {age: 60, ss_aime: 1_000, social_security_retirement_worker_eligibility_year: 2015}
+    households:
+      home_1: {members: [born_january_1]}
+      home_2: {members: [born_january_2]}
+      home_3: {members: [born_february_1]}
+      home_4: {members: [no_birthday]}
+      home_5: {members: [eligible_2022]}
+      home_6: {members: [disabled_2015]}
+  output:
+    # 20 CFR 404.2(c)(4): born January 1, 1961, 62 on December 31, 2022.
+    # 2022: 90% x 1,024 + 32% x 5,148 + 15% x 1,578 = 2,805.66, cut to 2,805.60.
+    # 8.7% 3,049.60, 3.2% 3,147.10, 2.5% 3,225.70, 2.8% 3,316.00.
+    # The others born in 1961 turn 62 in 2023:
+    # 90% x 1,115 + 32% x 5,606 + 15% x 1,029 = 2,951.77, cut to 2,951.70.
+    # 3.2% 3,046.10, 2.5% 3,122.20, 2.8% 3,209.60.
+    # Eligible through a disability in 2015: 90% x 826 + 32% x 174 = 799.08,
+    # cut to 799.00. 0% 799.00, 0.3% 801.30, 2.0% 817.30, 2.8% 840.10,
+    # 1.6% 853.50, 1.3% 864.50, 5.9% 915.50, 8.7% 995.10, 3.2% 1,026.90,
+    # 2.5% 1,052.50, 2.8% 1,081.90.
+    ss_pia: [3316.00, 3209.60, 3209.60, 3209.60, 3316.00, 1081.90]
+
+- name: An average a hair below 1,000 dollars counts as 999
+  period: 2026
+  absolute_error_margin: 0.001
+  input:
+    people:
+      just_below: {age: 62, ss_aime: 999.99993896484375}
+      whole: {age: 62, ss_aime: 1_000}
+    households:
+      home_1: {members: [just_below]}
+      home_2: {members: [whole]}
+  output:
+    # 419,999.97 / 420 months = 999.9999 counts as 999: 90% x 999 = 899.10.
+    ss_pia: [899.10, 900]
