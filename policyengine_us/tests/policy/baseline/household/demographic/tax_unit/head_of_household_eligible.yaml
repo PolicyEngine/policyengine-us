@@ -369,7 +369,7 @@
   output:
     head_of_household_eligible: [false, true]
 
-- name: A separated filer cannot qualify through a disabled parent and retains the ordinary age test for other dependents.
+- name: A separated filer qualifies through a resident dependent adult son but not a disabled parent.
   period: 2024
   input:
     people:
@@ -398,8 +398,8 @@
         members: [second_filer, child]
   output:
     # IRC 7703(b)(1) requires a child even if the parent is a qualifying relative.
-    # The existing age proxy also misses the qualifying adult son (issue 12557).
-    head_of_household_eligible: [false, false]
+    # The linked son is a child under section 152(f)(1) at any age.
+    head_of_household_eligible: [false, true]
 
 - name: A separated filer supporting a disabled sibling files separately in 2024.
   period: 2024
@@ -1400,3 +1400,61 @@
     # 65,000 - 15,750 = 49,250. Table 3: 5,578.50 + 22% x (49,250 - 48,475).
     # As a head of household the filer had 4,625.
     income_tax_before_credits: 5_749
+
+- name: A disabled adult child living with the filer for only half the year fails both residence tests.
+  period: 2024
+  input:
+    people:
+      filer: {age: 55, is_tax_unit_head: true, employment_income: 30_000}
+      son:
+        age: 30
+        is_tax_unit_dependent: true
+        is_permanently_and_totally_disabled: true
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+    tax_units:
+      unit: {members: [filer, son]}
+  output:
+    # IRC 2(b) and 32(c)(3) require more than half. $30,000 exceeds
+    # the childless EITC limit. Single deduction = $21,900 - $7,300.
+    filing_status: SINGLE
+    standard_deduction: 14_600
+    eitc_child_count: 0
+    eitc: 0
+
+- name: A stepmother living elsewhere who never adopted the filer has no separate-home exception.
+  period: 2024
+  input:
+    people:
+      filer: {age: 45, is_tax_unit_head: true, employment_income: 50_000}
+      stepmother:
+        age: 70
+        is_tax_unit_dependent: true
+        is_related_to_head_or_spouse: true
+        is_parent_of_filer_or_spouse: false
+        eitc_child_lived_with_taxpayer_more_than_half_year: false
+  output:
+    # IRC 2(b)(1)(B) leaves the single deduction of $14,600.
+    filing_status: SINGLE
+    standard_deduction: 14_600
+
+- name: Separated filers supporting adult sons must maintain the home and live apart from their spouses.
+  period: 2024
+  input:
+    people:
+      first: {age: 55, is_tax_unit_head: true, is_separated: true}
+      son1: {age: 30, is_tax_unit_dependent: true, is_child_of_tax_head: true}
+      second: {age: 55, is_tax_unit_head: true, is_separated: true}
+      son2: {age: 30, is_tax_unit_dependent: true, is_child_of_tax_head: true}
+      third: {age: 55, is_tax_unit_head: true, is_separated: true}
+      son3: {age: 30, is_tax_unit_dependent: true, is_child_of_tax_head: true}
+    tax_units:
+      paid_half: {members: [first, son1], paid_more_than_half_home_costs: false, eitc_spouses_lived_apart_last_six_months: true}
+      maintained: {members: [second, son2], eitc_spouses_lived_apart_last_six_months: true}
+      together: {members: [third, son3], eitc_spouses_lived_apart_last_six_months: false}
+    households:
+      a: {members: [first, son1]}
+      b: {members: [second, son2]}
+      c: {members: [third, son3]}
+  output:
+    # IRC 7703(b) requires over half the costs and six months apart.
+    filing_status: [SEPARATE, HEAD_OF_HOUSEHOLD, SEPARATE]

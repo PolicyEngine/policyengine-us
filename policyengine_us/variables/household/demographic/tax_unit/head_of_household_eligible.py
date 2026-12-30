@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person.is_parent_or_grandparent_of_filer_or_spouse import (
     parent_of_filer_or_spouse,
 )
+from policyengine_us.variables.household.demographic.tax_unit.surviving_spouse_eligible import (
+    relationship_to_head,
+)
 
 
 class head_of_household_eligible(Variable):
@@ -44,11 +47,8 @@ class head_of_household_eligible(Variable):
         )
         # IRC 2(b)(1)(B) permits a separate home for a parent, including a
         # grandparent who legally adopted the filer (26 CFR 1.2-2(b)(4)).
-        grandparent = person("is_grandparent_of_filer_or_spouse", period)
-        nonresident_grandparent = grandparent & ~lived_with_filer
-        if nonresident_grandparent.any():
-            parent = parent_of_filer_or_spouse(person, period)
-            related_relative &= ~nonresident_grandparent | parent
+        is_qualifying_child = is_qualifying_child & lived_with_filer
+        related_relative &= lived_with_filer | parent_of_filer_or_spouse(person, period)
         # Under IRC 2(b)(1)(A), a newly inferred head marked as a
         # dependent cannot qualify by counting themselves.
         inferred_head = person("inferred_tax_unit_head", period) & is_head_or_spouse
@@ -63,14 +63,18 @@ class head_of_household_eligible(Variable):
         # IRC 7703(b)(1) needs a child in the home for more than half the year,
         # and 7703(b)(3) needs the spouse out of the household for the last
         # six months.
-        # Keep the existing ordinary-age proxy for the narrower 152(f)(1)
-        # relationship required by 7703(b), even when disability waives age.
-        resident_child = (
-            is_qualifying_child
-            & person("is_qualifying_child_dependent", period)
-            & lived_with_filer
+        # Section 152(f)(1) includes adult sons and daughters. Use the
+        # ordinary age test only as a fallback for unknown relationships.
+        resident_child = is_qualifying_child & person(
+            "is_qualifying_child_dependent", period
         )
-        treated_unmarried_qualifies = tax_unit.sum(resident_child) > 0
+        if is_separated.any():
+            child, other_relative = relationship_to_head(person, period)
+            child = child | person("is_child_of_tax_head", period)
+            resident_child = ~other_relative & (
+                resident_child | (child & (is_qualifying_child | related_relative))
+            )
+        treated_unmarried_qualifies = tax_unit.any(resident_child)
         lived_apart = tax_unit("eitc_spouses_lived_apart_last_six_months", period)
         surviving_spouse = tax_unit("surviving_spouse_eligible", period)
         unmarried_qualifies = has_qualifying_person & ~married & ~is_separated
@@ -81,4 +85,9 @@ class head_of_household_eligible(Variable):
         separated_qualifies = (
             treated_unmarried_qualifies & is_separated & ~married & lived_apart
         )
-        return (unmarried_qualifies | separated_qualifies) & ~surviving_spouse
+        maintained_home = tax_unit("paid_more_than_half_home_costs", period)
+        return (
+            (unmarried_qualifies | separated_qualifies)
+            & maintained_home
+            & ~surviving_spouse
+        )

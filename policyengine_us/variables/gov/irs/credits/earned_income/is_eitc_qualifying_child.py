@@ -23,4 +23,5 @@ class is_eitc_qualifying_child(Variable):
     )
 
     def formula(person, period, parameters):
-        return person("is_irs_qualifying_child", period)
+        resident = person("eitc_child_lived_with_taxpayer_more_than_half_year", period)
+        return person("is_irs_qualifying_child", period) & resident
