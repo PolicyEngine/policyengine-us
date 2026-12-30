@@ -1,0 +1,1 @@
+Starting in September 2025, Wyoming checks both parents named by a child's IDs for approved activity even when one claims the other as a dependent. A family earning $36,000 in wages with an idle second parent now receives $0 instead of $7,468.80 a year in child care aid.
