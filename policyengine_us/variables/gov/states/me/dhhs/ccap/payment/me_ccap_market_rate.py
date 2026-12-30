@@ -23,7 +23,9 @@ def _outside_care(person, period):
     """
     year = period.this_year
     child = person("me_ccap_eligible_child", period)
-    in_care = child & (person("childcare_hours_per_week", year) > 0)
+    # Anybody's hours show that the family filled in who is in care, also those
+    # of a brother or sister who is too old for the program.
+    in_care = person("childcare_hours_per_week", year) > 0
     entered_zero = np.zeros(person.count, dtype=bool)
     shows_care = person("childcare_attending_days_per_month", year) > 0
     for name in (
@@ -56,8 +58,8 @@ class me_ccap_market_rate(Variable):
     )
     documentation = """
     From December 2019, a child with zero reported hours and no other sign of
-    care has no rate when an eligible sibling has care hours.
-    Blank hours keep the lowest rate.
+    care has no rate when somebody else in the home has care hours.
+    A child whose hours and days are all blank keeps the lowest rate.
     If the child receives care but the hours are unknown, enter the child's
     own positive charge in pre_subsidy_childcare_expenses.
     """

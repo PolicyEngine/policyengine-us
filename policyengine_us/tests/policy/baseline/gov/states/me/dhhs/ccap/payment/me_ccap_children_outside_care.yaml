@@ -213,8 +213,8 @@
       <<: *people
       a: {<<: *full, age: {2026: 13}}
   output:
-    # A is ineligible, so B retains the 171.76 part-time rate.
-    me_ccap_market_rate: [0.0000, 0.0000, 171.7600]
+    # The teenager is ineligible, and B has no care (§6.A.1.a), so both rates are zero.
+    me_ccap_market_rate: [0.0000, 0.0000, 0.0000]
 
 - name: Case 10, zero hours on the 2023 schedule.
   period: 2023-06
