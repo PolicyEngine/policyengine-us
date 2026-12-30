@@ -167,3 +167,14 @@
     mt_tanf_eligible_child: [false, false, true]
     mt_tanf_payment_eligible_parent: [true, true, false]
     mt_tanf_gross_earned_income_person: [800, 0, 0]
+
+- name: Case 12, high school at age 18 counts as full time until part-time attendance is entered.
+  period: 2026-09
+  input:
+    state_code: {2026: MT}
+    age: {2026: 18.5}
+    is_tax_unit_dependent: {2026: true}
+    is_in_secondary_school: {2026: true}
+    mt_tanf_school_attendance: {2026-10: ATTENDING}
+  output:
+    mt_tanf_eligible_child: {2026-09: true, 2026-10: false}

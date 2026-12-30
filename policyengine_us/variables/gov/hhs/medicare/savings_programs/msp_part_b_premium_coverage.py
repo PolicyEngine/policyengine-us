@@ -1,5 +1,8 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.period_branch import temporary_override_branch
+from policyengine_us.variables.gov.hhs.medicaid.eligibility.is_federal_medicaid_immigration_status_eligible import (
+    federal_medicaid_immigration_status_eligible,
+)
 from policyengine_us.variables.gov.hhs.medicare.savings_programs.eligibility.has_aged_or_disabled_medicaid_besides_msp import (
     other_medicaid_buy_in,
 )
@@ -18,9 +21,7 @@ def covered_premium(person, period, parameters, excludes_qi=False):
     # MSP coverage is a federal Medicaid benefit, so the federal Medicaid
     # immigration test (42 U.S.C. 1396b(v), 8 U.S.C. 1611(a) and 1613(a))
     # applies. State-funded Medicaid coverage does not open it.
-    immigration_eligible = person(
-        "is_federal_medicaid_immigration_status_eligible", period
-    )
+
     medicaid_eligible = None
     # Where the state's agreement pays Part B for every Medicaid group, a person
     # with other Medicaid owes no premium either.
@@ -33,19 +34,25 @@ def covered_premium(person, period, parameters, excludes_qi=False):
     )
     monthly_coverage = 0
     for month in period.get_subperiods(MONTH):
+        immigration_eligible = federal_medicaid_immigration_status_eligible(
+            person, month, parameters
+        )
         asset_eligible = person("msp_asset_eligible", month)
         qmb, slmb, qi = msp_tier_limits(person, month, parameters)
         _, _, federal_qi = msp_tier_limits(
             person, month, parameters, before_medicaid=True
         )
         in_qi_band = ~qmb & ~slmb
+        qi_is_closed = excludes_qi & ~person(
+            "pa_spouse_without_medicaid_as_couple", month
+        )
         expanded_qi = in_qi_band & qi & ~federal_qi & ~all_groups
         eligible_for_coverage = (
             enrolled
             & person("msp_income_eligible", month)
             & asset_eligible
             & immigration_eligible
-            & ~(excludes_qi & in_qi_band)
+            & ~(qi_is_closed & in_qi_band)
         )
         # 42 U.S.C. 1396a(a)(10)(E)(iv) gives other Medicaid priority over QI.
         if expanded_qi.any():

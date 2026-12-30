@@ -1,6 +1,10 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.hhs.tanf.cash._payment_decides import (
+    _payment_decides,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
     linked_child_count,
 )
 
@@ -49,7 +53,10 @@ class meets_snap_non_parent_student_exception(Variable):
         "estimate can miss a grown child a state keeps in the assistance "
         "unit or an adult relative receiving aid for a child. Enter the "
         "student's annual tanf_person amount to specify receipt, or "
-        "ar_tea_unit_member for monthly Arkansas family membership."
+        "ar_tea_unit_member for monthly Arkansas family membership. "
+        "In Missouri, use the calculated assistance case and months with a "
+        "grant. Enter parent_1_id and parent_2_id to identify both parents. "
+        "An annual family payment does not identify the months paid."
     )
     definition_period = MONTH
     defined_for = "is_snap_higher_ed_student"
@@ -92,7 +99,7 @@ class meets_snap_non_parent_student_exception(Variable):
         # Exception 4: Employed at least 20 hours per week or work-study
         meets_work_hours_exception = person("meets_snap_work_exception", year)
 
-        # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs
+        # Exception 6: Receiving TANF benefits (part A of title IV). A CalWORKs or ADC
         # family whose grant is withheld under $10 is "a recipient of aid for
         # all other purposes" (45 CFR 233.20(a)(3)(viii)(D)), and 7 CFR 273.2(j)
         # counts grants withheld below the minimum. An entered zero rules out
@@ -103,6 +110,17 @@ class meets_snap_non_parent_student_exception(Variable):
             person.spm_unit("ca_calworks_receives_aid_with_take_up", year)
             & (person.spm_unit("tanf", year) == 0)
         ) | person.spm_unit("tanf_grant_withheld", period)
+        # Nebraska withholds ADC grants under $10. They cover only the ADC unit.
+        withheld = withheld | (
+            person.spm_unit("ne_adc_has_unissued_grant", period)
+            & person("ne_adc_unit_member", period)
+        )
+        # K.A.R. 30-4-140(a)(2) continues recipient status in Kansas, for the
+        # people in the month's assistance unit.
+        withheld = withheld | (
+            person.spm_unit("ks_tanf_payment_withheld", period)
+            & person("ks_tanf_is_monthly_assistance_unit_member", period)
+        )
         receives_tanf = paid
         if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
@@ -153,9 +171,43 @@ class meets_snap_non_parent_student_exception(Variable):
                     ~person("ar_tea_unit_member", period),
                     excluded,
                 )
+            in_mo = person.household("state_code_str", period) == "MO"
+            if not entered and in_mo.any():
+                in_case = person("mo_tanf_is_assistance_unit_member", period) & person(
+                    "mo_tanf_immigration_status_eligible", period
+                )
+                mo_child = person("mo_tanf_dependent_child", period)
+                first, second = co_resident_parent_indices(person, year)
+                # Keep the age proxy only when no parent resolves at home
+                # and a blank slot could still name the student.
+                open_child = mo_child & (first < 0) & (second < 0) & missing_id
+                youngest_open = person.spm_unit.min(where(open_child, age, np.inf))
+                named = linked_child_count(person, year, mo_child) > 0
+                not_a_parent = (
+                    ~person.marital_unit.any(parent)
+                    & other_parent
+                    & (age < youngest_open + work.parent_child_age_difference)
+                )
+                excluded = where(in_mo, ~in_case & (not_a_parent | named), excluded)
+                if not _payment_decides(
+                    person.spm_unit.reference_entity,
+                    year,
+                    {"tanf", "tanf_if_takes_up"},
+                    parameters,
+                ):
+                    paid = paid & (~in_mo | (person.spm_unit("mo_tanf", period) > 0))
             receives_tanf = (paid | withheld) & ~excluded
             if entered:
                 receives_tanf = paid | receives_tanf
+        # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
+        # parent or caretaker, unless only a child applied, but no grown child.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        with_child = person.tax_unit.any(person("az_tanf_dependent_child", period))
+        receives_tanf = receives_tanf | (
+            person.spm_unit("az_tanf_withheld_aid", year)
+            & ~person.spm_unit("az_tanf_child_only_application", period)
+            & (person("is_parent", year) | (filer & with_child))
+        )
         reported_tanf = add(person.spm_unit, year, ["receives_tanf"]) > 0
 
         return (

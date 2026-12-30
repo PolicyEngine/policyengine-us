@@ -7,9 +7,8 @@ class mi_fip_meets_dependent_child_age_limit(Variable):
     label = "Meets the Michigan FIP dependent child age and school criteria"
     documentation = (
         "Under 18, or 18 and attending high school or an equivalent program "
-        "full time. For an 18-year-old, enter both is_in_secondary_school and "
-        "is_full_time_student: the model can't tell a full-time status left "
-        "out from one entered as false."
+        "full time. For an 18-year-old, enter is_in_secondary_school. The model "
+        "assumes full-time attendance unless is_full_time_student is false."
     )
     definition_period = YEAR
     reference = (

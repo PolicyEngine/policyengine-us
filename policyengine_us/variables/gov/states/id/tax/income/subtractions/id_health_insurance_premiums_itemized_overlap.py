@@ -10,7 +10,9 @@ class id_health_insurance_premiums_itemized_overlap(Variable):
     defined_for = StateCode.ID
     reference = (
         "https://legislature.idaho.gov/statutesrules/idstat/Title63/T63CH30/SECT63-3022P/",
-        "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=49",
+        "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf#page=36",
+        # PDF pages 48-49.
+        "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf#page=48",
         "https://www.irs.gov/pub/irs-prior/f7206--2025.pdf#page=1",
     )
 
@@ -22,7 +24,27 @@ class id_health_insurance_premiums_itemized_overlap(Variable):
         supplied_subtotal = has_input_for_period(
             simulation, "itemized_medical_expenses", period
         )
-        if not supplied_subtotal:
+        qualifying = tax_unit("id_qualified_health_insurance_premiums", period)
+        if supplied_subtotal:
+            marked = tax_unit("itemized_medical_expenses_is_schedule_a", period)
+            applied = tax_unit("itemized_medical_expenses_applied_exclusion", period)
+            # Preserve the legacy fallback, including an explicit zero when
+            # the period has an exclusion input but no per-return provenance.
+            excluded = applied
+            if not has_input_for_period(
+                simulation, "itemized_medical_expenses_applied_exclusion", period
+            ):
+                excluded = where(
+                    marked,
+                    applied,
+                    tax_unit("itemized_medical_expenses_excluded_premiums", period),
+                )
+            actual = (qualifying > 0) & (marked | (applied > 0))
+            deduction = max_(0, applied)
+        else:
+            deduction = max_(0, tax_unit("self_employed_health_insurance_ald", period))
+
+        if not supplied_subtotal or period.start.year >= 2024:
             # Form 7206 line 2 premiums do not reduce Form 39R line 1.
             # Attribute the medical and long-term care parts as in
             # id_qualified_health_insurance_premiums, but calculate the
@@ -38,32 +60,40 @@ class id_health_insurance_premiums_itemized_overlap(Variable):
             medical_parts = tax_unit.sum(
                 (own_deduction - own_long_term_care_part) * filer
             )
-            deduction = max_(0, tax_unit("self_employed_health_insurance_ald", period))
             long_term_care_taken = min_(
                 tax_unit.sum(own_long_term_care_part * filer),
                 max_(0, deduction - medical_parts),
             )
-            excluded = deduction - long_term_care_taken
-        elif has_input_for_period(
-            simulation, "itemized_medical_expenses_applied_exclusion", period
-        ):
-            excluded = tax_unit("itemized_medical_expenses_applied_exclusion", period)
-        else:
-            excluded = tax_unit("itemized_medical_expenses_excluded_premiums", period)
-            # A marked actual subtotal uses the applied exclusion, which
-            # defaults to zero when the caller omits it. A supplied aggregate
-            # exclusion does not identify its medical and long-term care parts.
-            excluded = where(
-                tax_unit("itemized_medical_expenses_is_schedule_a", period),
-                tax_unit("itemized_medical_expenses_applied_exclusion", period),
-                excluded,
-            )
+            medical_taken = deduction - long_term_care_taken
+            if supplied_subtotal:
+                excluded = where(actual, medical_taken, excluded)
+            else:
+                excluded = medical_taken
         schedule_a_premiums = max_(0, filer_premiums - max_(0, excluded))
+        if supplied_subtotal and period.start.year >= 2024:
+            # Match Schedule A bills paid by filers, including care for dependents.
+            other_expenses = add(tax_unit, period, ["other_medical_expenses"])
+            dependent_paid_expenses = tax_unit(
+                "tax_unit_dependent_paid_other_medical_expenses", period
+            )
+            filer_paid_other_expenses = max_(
+                other_expenses - dependent_paid_expenses, 0
+            )
+            # Both supplied amounts already reflect the applied exclusion.
+            subtotal = tax_unit("itemized_medical_expenses", period)
+            long_term_care = tax_unit(
+                "itemized_medical_expenses_long_term_care_premiums", period
+            )
+            remaining = max_(0, subtotal - long_term_care - filer_paid_other_expenses)
+            schedule_a_premiums = where(
+                actual & (filer_premiums == 0),
+                min_(qualifying, remaining),
+                schedule_a_premiums,
+            )
         medical_deduction = tax_unit(
             "id_health_insurance_premiums_medical_deduction", period
         )
         # Form 39R line 8 is the lesser of lines 1 and 6. Itemizing can only
         # reduce the subtraction by the premiums still available after line 9.
         line_8 = min_(schedule_a_premiums, max_(0, medical_deduction))
-        qualifying = tax_unit("id_qualified_health_insurance_premiums", period)
         return min_(line_8, qualifying)

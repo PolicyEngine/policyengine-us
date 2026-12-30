@@ -1,6 +1,9 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.me.dhhs.tanf._relationships import (
+    annual_child_support,
+)
 
 
 class me_tanf(Variable):
@@ -22,9 +25,7 @@ class me_tanf(Variable):
         p = parameters(period).gov.states.me.dhhs.tanf
         basic_grant = _basic_grant(spm_unit, period)
         countable_income = spm_unit("me_tanf_countable_income", period)
-        child_support = spm_unit.sum(
-            spm_unit.members("child_support_received", period.this_year)
-        )
+        child_support = annual_child_support(spm_unit, period)
         child_support_cents = max_(
             np.rint(child_support * 100) - 1_200 * p.child_support_deduction, 0
         )
@@ -51,9 +52,7 @@ class me_tanf(Variable):
         grant = basic_grant + where(
             qualifies_for_allowance, p.special_need_housing.amount, 0
         )
-        if period.start.date >= date(2024, 10, 1):
-            return np.floor(grant)
-        return grant
+        return where(period.start.date >= date(2024, 10, 1), np.floor(grant), grant)
 
 
 def _basic_grant(spm_unit, period):

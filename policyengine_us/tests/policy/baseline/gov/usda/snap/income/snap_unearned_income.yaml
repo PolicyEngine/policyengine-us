@@ -68,6 +68,24 @@
   output:
     snap_unearned_income: 1_000
 
+- name: SNAP counts modeled Pennsylvania cash in the month it is payable.
+  period: 2019
+  input:
+    people:
+      parent: {age: 30, tanf_gross_earned_income: {2019-01: 788}}
+      child1: {age: 4}
+      child2: {age: 2}
+    spm_units:
+      family: {members: [parent, child1, child2], is_tanf_enrolled: true}
+    households:
+      home: {members: [parent, child1, child2], state_code: PA, county: PHILADELPHIA_COUNTY_PA}
+  output:
+    # January: $403 - $788 / 2 = $9, withheld. SNAP excludes the $50 reimbursement.
+    # February: $403 - $0 = $403 in regular TANF, all countable for SNAP.
+    pa_tanf: {2019-01: 50, 2019-02: 403}
+    snap_unearned_income: {2019-01: 0, 2019-02: 403}
+    snap_gross_test_income: {2019-01: 0, 2019-02: 403}
+
 - name: SNAP counts Refugee Cash Assistance for a Washington Cuban-Haitian entrant.
   period: 2026-11
   input:
@@ -565,12 +583,12 @@
       home: {members: [parent, child, grandparent], state_code: CA, county_str: FRESNO_COUNTY_CA}
   output:
     # MPP 89-110.21: the grandparent's $1,040.21 SSI/SSP does not qualify the
-    # parent. ($1,743.33 - $550) x 50% drops to $596. The ordinary MAP less
-    # $596 leaves $696 - $596 = $100 and $850 - $596 = $254 from October.
+    # parent. Under MPP 44-315.316 and .34, ($20,920 / 12 - $600) / 2
+    # drops to $571 from June. Add $696 - $571 and then $850 - $571.
     snap_unearned_income:
-      2022-09: 1_140.21
-      2022-10: 1_294.21
-    # 30% of $2,358 and $2,496 rounds up to $708 and $749, exceeding
+      2022-09: 1_165.21
+      2022-10: 1_319.21
+    # 30% of $2,383 and $2,521 rounds up to $715 and $757, exceeding
     # the respective SNAP maxima of $658 and $740.
     snap:
       2022-09: 0
@@ -679,9 +697,10 @@
     households:
       home: {members: [parent, child, grandparent], state_code: CA, county_str: FRESNO_COUNTY_CA}
   output:
-    # MPP 89-110.21 gives the ordinary MAP. With the model's January
-    # disregard, ($1,500 - $550) / 2 = $475. $221 x 9 + $375 x 3 = $3,114.
-    ca_tanf: 3_114
-    # 30% of $2,284 exceeds $658. From October, 30% of $2,422 rounds
-    # up to $727, leaving $13 and emergency aid up to $740 x 3 = $2,220.
+    # MPP 89-110.21 gives the ordinary MAP. Under MPP 44-315.316 and .34,
+    # ($1,500 - $550) / 2 = $475 falls to $450 in June with the $600 disregard.
+    # 5 x $221 + 4 x $246 + 3 x $400 = $3,289.
+    ca_tanf: 3_289
+    # 30% of $2,309 exceeds $658. From October, 30% of $2,447 rounds
+    # up to $735, leaving $5 and emergency aid up to $740 x 3 = $2,220.
     snap: 2_220

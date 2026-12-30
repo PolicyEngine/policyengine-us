@@ -1,4 +1,12 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_income import (
+    il_ccap_annual_countable_income,
+    yearly_amount,
+)
+from policyengine_us.variables.gov.states.il.dhs.ccap.il_ccap_countable_military_retirement_pay import (
+    family_size as ccap_family_size,
+    working_parents,
+)
 
 
 class il_ccap_copay(Variable):
@@ -16,9 +24,21 @@ class il_ccap_copay(Variable):
 
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.il.dhs.ccap
-        income = spm_unit("il_ccap_countable_income", period)
+        income = (
+            np.round(
+                yearly_amount(
+                    spm_unit,
+                    period,
+                    parameters,
+                    "il_ccap_countable_income",
+                    il_ccap_annual_countable_income,
+                ),
+                2,
+            )
+            / MONTHS_IN_YEAR
+        )
         family_size = clip(
-            spm_unit("spm_unit_size", period.this_year),
+            ccap_family_size(spm_unit, period),
             p.copay.family_size.minimum,
             p.copay.family_size.maximum,
         ).astype(int)
@@ -55,7 +75,7 @@ class il_ccap_copay(Variable):
         # IDHS 04.02.01 caps the family copay for parents working in child care.
         person = spm_unit.members
         worker_parent = spm_unit.any(
-            person("is_tax_unit_head_or_spouse", period)
+            working_parents(person, period)
             & person("il_ccap_works_in_child_care", period)
         )
         capped_copay = where(

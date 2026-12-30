@@ -17,6 +17,8 @@ Two tests read the stored parameters without a simulation:
 2. Dates: every stored value of a parameter that an annual rate averages
    by quarter begins a calendar quarter. Those rates read only the four quarter
    starts, so this keeps them equal to the average of all twelve months.
+   Vermont reads all twelve months for both child care contribution rates
+   and the covered wage fraction, so rates can change in any month.
 
 Hypothesis draws batches of workers, each with wages, a raise, a state, an
 employer headcount and a share of the permitted employee premium that the
@@ -338,8 +340,6 @@ def test_quarter_averaged_parameters_change_only_at_quarter_starts():
         ma.family_employee_share,
         ma.medical_employee_share,
         ma.employer_headcount_threshold,
-        P.vt.tax.payroll.child_care.employee_rate,
-        P.vt.tax.payroll.child_care.employer_rate,
     ]
     for parameter in averaged:
         for entry in parameter.values_list:
@@ -616,3 +616,212 @@ def test_vermont_child_care_monthly_coverage(stop, months, employee, employer):
         8_000 * months,
         atol=TOLERANCE,
     )
+
+
+def _ma_simulation(year, records, reform=None):
+    people = {}
+    households = {}
+    for i, record in enumerate(records):
+        name = f"worker_{i}"
+        inputs = {
+            "employer_headcount": 25,
+            "employer_state_payroll_premium_deduction_share": 1,
+            **record,
+        }
+        people[name] = {key: {year: value} for key, value in inputs.items()}
+        households[name] = {"members": [name], "state_code": {year: "MA"}}
+    return Simulation(
+        situation={"people": people, "households": households}, reform=reform
+    )
+
+
+def test_ma_town_employees_have_independent_coverage():
+    town = dict(
+        age=40, employment_income=60_000, employer_ma_paid_leave_covered_workers=25
+    )
+    sim = _ma_simulation(
+        2022,
+        [
+            dict(
+                town,
+                ma_paid_leave_excluded=True,
+                employer_total_ma_paid_leave_taxable_wages=60_000,
+            ),
+            dict(town, ma_paid_leave_excluded=False),
+            town,
+        ],
+    )
+    # Full deductions: 0.12% family plus 40% of 0.56% medical.
+    assert sim.calculate("ma_paid_leave_taxable_wages", 2022) == pytest.approx(
+        [0, 60_000, 60_000]
+    )
+    assert sim.calculate("ma_employee_paid_leave_contribution", 2022) == pytest.approx(
+        [0, 206.40, 206.40]
+    )
+    assert sim.calculate("ma_employer_paid_leave_contribution", 2022) == pytest.approx(
+        [0, 201.60, 201.60]
+    )
+    assert sim.calculate("employer_total_additional_state_payroll_tax", 2022)[
+        0
+    ] == pytest.approx(201.60)
+
+
+def test_ma_covered_count_controls_only_mandatory_employer_share():
+    payroll = dict(
+        employment_income=48_000, employer_total_ma_paid_leave_taxable_wages=300_000
+    )
+    records = [
+        dict(payroll, employer_ma_paid_leave_covered_workers=n)
+        for n in (0, 24, 25, 26, -1)
+    ]
+    records.extend(
+        [
+            payroll,
+            dict(
+                payroll,
+                employer_ma_paid_leave_covered_workers=24,
+                employer_state_payroll_premium_deduction_share=0,
+            ),
+        ]
+    )
+    sim = _ma_simulation(2019, records)
+    # 60% of 0.62% on $300,000 or $12,000. The final employer
+    # pays the permitted 0.378% worker share voluntarily.
+    assert sim.calculate(
+        "employer_total_additional_state_payroll_tax", 2019
+    ) == pytest.approx([0, 0, 1116, 1116, 1116, 1116, 1134])
+    assert sim.calculate("ma_employer_paid_leave_contribution", 2019) == pytest.approx(
+        [0, 0, 44.64, 44.64, 44.64, 44.64, 45.36]
+    )
+
+
+@pytest.mark.parametrize(
+    ("year", "stop", "covered", "employee", "employer"),
+    [
+        (2018, None, None, 0, 0),
+        (2019, "2019-11", 4_000, 15.12, 14.88),
+        (2019, None, 12_000, 45.36, 44.64),
+        (2026, "2026-07", 30_000, 138, 126),
+        (2026, "2026-10", 45_000, 207, 189),
+        (2026, None, 60_000, 276, 252),
+    ],
+)
+def test_ma_active_months(year, stop, covered, employee, employer):
+    reform = None
+    if stop:
+        reform = tuple(
+            set_parameter(f"gov.states.ma.tax.payroll.paid_leave.{rate}", 0, start=stop)
+            for rate in ("family_rate", "medical_rate")
+        )
+    worker = dict(
+        age=35,
+        employment_income=60_000 if year == 2026 else 48_000,
+        employer_ma_paid_leave_covered_workers=25,
+    )
+    records = [worker]
+    if year == 2019:
+        records.append(dict(worker, ma_paid_leave_2019_q4_wages=0))
+    sim = _ma_simulation(year, records, reform)
+    if covered is not None:
+        assert sim.calculate("ma_paid_leave_taxable_wages", year)[0] == pytest.approx(
+            covered
+        )
+    for side, expected in (("employee", employee), ("employer", employer)):
+        amounts = sim.calculate(f"ma_{side}_paid_leave_contribution", year)
+        assert amounts[0] == pytest.approx(expected)
+        if year == 2019:
+            assert amounts[1] == 0
+
+
+@pytest.mark.parametrize("container", [list, tuple])
+@pytest.mark.parametrize(
+    "state, year, axis_name, maximum, reported, tax, expected",
+    [
+        # ORS 320.550 applies 0.1% to each worker's covered wages.
+        (
+            "OR",
+            2019,
+            "or_statewide_transit_taxable_wages",
+            10_000,
+            13_436,
+            "or_employee_statewide_transit_tax",
+            [0, 13.436, 10, 13.436],
+        ),
+        # At 25 workers, full deductions leave 60% of the 0.7% medical rate.
+        (
+            "MA",
+            2026,
+            "employer_total_ma_paid_leave_taxable_wages",
+            100_000,
+            1_000_000,
+            "employer_total_additional_state_payroll_tax",
+            [0, 4_200, 420, 4_200],
+        ),
+        # Ordinary wages still drive the estimate when covered wages are absent.
+        (
+            "OR",
+            2019,
+            "employment_income",
+            10_000,
+            13_436,
+            "or_employee_statewide_transit_tax",
+            [0, 13.436, 10, 13.436],
+        ),
+    ],
+)
+def test_payroll_axis_preserves_other_household(
+    container, state, year, axis_name, maximum, reported, tax, expected
+):
+    from copy import deepcopy
+
+    people = {
+        key: (
+            {"employment_income": {year: 13_436}}
+            if state == "OR"
+            else {
+                "employer_headcount": {year: 25},
+                "employer_state_payroll_premium_deduction_share": {year: 1},
+            }
+        )
+        for key in ("first", "second")
+    }
+    people["second"][axis_name] = {year: reported}
+    axis = {
+        "name": axis_name,
+        "period": str(year),
+        "index": 0,
+        "min": 0,
+        "max": maximum,
+        "count": 2,
+    }
+    axes = container([container([axis])])
+    original = deepcopy(axes)
+    simulation = Simulation(
+        situation={
+            "people": people,
+            "households": {
+                key: {"members": [key], "state_code": {year: state}} for key in people
+            },
+            "axes": axes,
+        }
+    )
+    assert simulation.calculate(tax, year) == pytest.approx(expected)
+    assert axes == original
+
+
+def test_payroll_routing_copies_mixed_axes():
+    from copy import deepcopy
+
+    from policyengine_us.variables.input.employer_payroll import route_payroll_overrides
+
+    covered = {"name": "or_statewide_transit_taxable_wages", "index": 1}
+    ordinary = {"name": "employment_income", "index": 0}
+    axes = [(covered, ordinary)]
+    original = deepcopy(axes)
+    situation = {"axes": axes}
+    route_payroll_overrides(situation)
+    assert axes == original
+    assert list(situation["axes"][0]) == [
+        {**covered, "name": "_or_statewide_transit_taxable_wages_override"},
+        ordinary,
+    ]

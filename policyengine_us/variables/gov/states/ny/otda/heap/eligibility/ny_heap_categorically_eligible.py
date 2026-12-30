@@ -14,7 +14,7 @@ class ny_heap_categorically_eligible(Variable):
         "https://otda.ny.gov/programs/heap/HEAP-manual.pdf#page=37",
     )
     documentation = (
-        "Receipt of SNAP, TANF or Code A SSI. 18 NYCRR 393.4(c)(1)(iii) and the "
+        "Receipt of SNAP, TANF or Code A SSI. 18 NYCRR 393.4(b), (c)(1)(iii) and the "
         "manual glossary define Code A as an SSI individual or couple living alone "
         "in the federal own-household arrangement, so the SPM unit may hold no one "
         "but the recipient or the recipient couple, foster members aside. Recurring "
@@ -34,16 +34,16 @@ class ny_heap_categorically_eligible(Variable):
         receives_ssi = (person("ssi", period.first_month) > 0) | person(
             "receives_ssi", period.first_month
         )
-        foster = person("is_in_foster_care", period.first_month)
+        excluded = person("ny_heap_is_excluded_person", period)
         head_or_spouse = person("is_tax_unit_head_or_spouse", period)
         # State Code A is "living alone": one eligible individual or one
-        # eligible couple (14-ADM-07), so every non-foster member must be an
+        # eligible couple (14-ADM-07), so every included member must be an
         # SSI recipient who is the head or spouse.
-        living_alone = spm_unit.all(foster | (receives_ssi & head_or_spouse))
+        living_alone = spm_unit.all(excluded | (receives_ssi & head_or_spouse))
         qualifying_ssi = living_alone & spm_unit.any(
             receives_ssi
             & own_household
             & person("is_citizen_or_legal_immigrant", period)
-            & ~person("ny_heap_is_excluded_person", period)
+            & ~excluded
         )
         return (add(spm_unit, period, ["snap", "tanf"]) > 0) | qualifying_ssi

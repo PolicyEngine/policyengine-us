@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.mo.dese.ccs.income.mo_ccs_adjusted_income import (
+    chart_income,
+)
 
 
 class mo_ccs_funding_rate(Variable):
@@ -22,6 +25,11 @@ class mo_ccs_funding_rate(Variable):
         # floating-point noise can't move a tie.
         scale = parameters(period).gov.states.mo.dese.ccs.transitional.funding_rate
         adjusted_income = spm_unit("mo_ccs_adjusted_income", period)
+        if period.start >= (2025, 10, 1):
+            # The fee chart reads income to the cent, and an income that another
+            # family entered doesn't set this family's to zero.
+            cents, _ = chart_income(spm_unit, period, parameters)
+            adjusted_income = np.round(cents / (100 * MONTHS_IN_YEAR), 4)
         monthly_fpg = spm_unit("mo_ccs_fpg", period)
         funding_rate = np.full_like(adjusted_income, scale.amounts[0])
         for threshold, amount in zip(scale.thresholds[1:], scale.amounts[1:]):
