@@ -336,3 +336,92 @@
     filing_status: [SEPARATE, SINGLE, HEAD_OF_HOUSEHOLD]
     eitc: [0, 0, 3_450.62]
     income_tax: [-780, 1_420, -5_065.62]
+
+- name: The all-year answer lets A file as head of household.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    marital_units:
+      parents: {members: [a, b], marital_unit_lived_apart: true}
+      kid: {members: [child]}
+  # IRC 7703(b)(3) is met. A owes 585 - 2,200 - 3,450.62.
+  output: *ordinary
+
+- name: The all-year answer preserves the remaining earned income credit at 50,000.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people: {<<: *people, a: {<<: *a, employment_income: 50_000}}
+    marital_units:
+      parents: {members: [a, b], marital_unit_lived_apart: true}
+      kid: {members: [child]}
+  output:
+    <<: *ordinary
+    # 4,427 - 15.98% of (50,000 - 23,890) = 254.622 before rounding.
+    eitc: [254.6220, 0]
+    # 1,770 + 12% of (25,850 - 17,700) - 2,200 - 254.622 = 293.38 in cents.
+    income_tax: [293.3780, 1_420]
+
+- name: The all-year answer set to false leaves A filing separately.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    marital_units:
+      parents: {members: [a, b], marital_unit_lived_apart: false}
+      kid: {members: [child]}
+  output: *separate
+
+- name: The all-year answer applies only to the second family.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      <<: *people
+      c: &c {<<: *a, person_id: 4}
+      d: &d {<<: *b, person_id: 5}
+      other: &other {<<: *child, person_id: 6, parent_1_id: 4}
+    tax_units:
+      first: *first
+      second: *second
+      third: &c_return {members: [c, other]}
+      fourth: &d_return {members: [d]}
+    marital_units:
+      parents: {members: [a, b], marital_unit_lived_apart: false}
+      kid: {members: [child]}
+      others: {members: [c, d], marital_unit_lived_apart: true}
+      little: {members: [other]}
+    families: {one: *one, two: &others {members: [c, d, other]}}
+    spm_units: {one: *one, two: *others}
+    households: {one: *tx1, two: &other_home {<<: *others, state_name: TX}}
+  output:
+    files_apart_from_resident_spouse: [true, true, false, false]
+    head_of_household_eligible: [false, false, true, false]
+    filing_status: [SEPARATE, SINGLE, HEAD_OF_HOUSEHOLD, SINGLE]
+    # Only C gets 4,427 - 15.98% of 6,110. B and D owe 1,240 + 12% of 1,500.
+    eitc: [0, 0, 3_450.6220, 0]
+    # A owes 1,420 - 2,200. C owes 585 - 2,200 - 3,450.622.
+    income_tax: [-780, 1_420, -5_065.6220, 1_420]
+
+- name: The all-year answer follows the second family when listed first.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people: {c: *c, d: *d, other: *other, a: *a, b: *b, child: *child}
+    tax_units: {third: *c_return, fourth: *d_return, first: *first, second: *second}
+    marital_units:
+      others: {members: [c, d], marital_unit_lived_apart: true}
+      little: {members: [other]}
+      parents: {members: [a, b], marital_unit_lived_apart: false}
+      kid: {members: [child]}
+    families: {two: *others, one: *one}
+    spm_units: {two: *others, one: *one}
+    households: {two: *other_home, one: *tx1}
+  output:
+    files_apart_from_resident_spouse: [false, false, true, true]
+    head_of_household_eligible: [true, false, false, false]
+    filing_status: [HEAD_OF_HOUSEHOLD, SINGLE, SEPARATE, SINGLE]
+    eitc: [3_450.6220, 0, 0, 0]
+    income_tax: [-5_065.6220, 1_420, -780, 1_420]
