@@ -19,8 +19,38 @@ class hi_tanf_deeming_spouse(Variable):
         "separate marital units."
     )
 
+    def formula_2009_07_01(person, period, parameters):
+        applicant = pregnancy_member(person, period)
+        resident = count_at_home(person, applicant, person.marital_unit) > 0
+        # Preserve the same-unit proxy. Sharing an address and an inferred
+        # age pairing alone do not establish marriage across poverty units.
+        same_unit = person.spm_unit("hi_tanf_pregnancy_only", period)
+        inferred = person.marital_unit("is_couple_inferred_from_ages", period.this_year)
+        return (
+            resident
+            & (same_unit | ~inferred)
+            & ~applicant
+            & ~receives_ssi(person, period)
+        )
+
     def formula(person, period, parameters):
         in_unit = person("hi_tanf_unit_member", period)
         same_unit = person.spm_unit("hi_tanf_pregnancy_only", period)
         resident_spouse = count_at_home(person, in_unit, person.marital_unit) > 0
         return ~in_unit & same_unit & resident_spouse & ~receives_ssi(person, period)
+
+
+def pregnancy_member(person, period):
+    return person.spm_unit("hi_tanf_pregnancy_only", period) & person(
+        "hi_tanf_unit_member", period
+    )
+
+
+def spouse_income_for_applicant(spm_unit, period, income):
+    """HAR 17-676-45(a)-(d). Route only to the spouse's own applicant."""
+    person = spm_unit.members
+    spouse_income = income * person("hi_tanf_deeming_spouse", period)
+    if period.start < (2009, 7, 1):
+        return spm_unit.sum(spouse_income)
+    at_home = count_at_home(person, spouse_income, person.marital_unit)
+    return spm_unit.sum(pregnancy_member(person, period) * at_home)
