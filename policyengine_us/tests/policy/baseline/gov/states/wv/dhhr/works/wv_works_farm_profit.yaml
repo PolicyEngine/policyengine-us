@@ -1,0 +1,305 @@
+# W. Va. Code 9-9-3(j), Income Maintenance Manual 3.4.1.A, 4.5.2.A,
+# 4.5.4.A and Chapter 4 Appendix A. All grants below are annual.
+- name: A parent's farm profit exceeds the gross limit
+  period: 2026
+  input: &home
+    people: &family
+      parent: &farmer {age: 35, farm_operations_income: 48_000}
+      older: &older {age: 8}
+      younger: &younger {age: 6}
+    tax_units: &three {unit: {members: [parent, older, younger]}}
+    spm_units: *three
+    households: {home: {members: [parent, older, younger], state_code: WV}}
+  output:
+    wv_works: 0.0000  # 48,000 / 12 = 4,000 > 991.
+
+- name: The earned income disregard applies to farm profit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: &small {age: 35, farm_operations_income: 7_200}}
+  output:
+    wv_works: 2184.0000  # 12 * (542 - 0.6 * 600).
+
+- name: The minimum payment raises a small grant
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 10_500}}
+  output:
+    wv_works: 420.0000  # 542 - 0.6 * 875 = 17, raised to 35 * 12.
+
+- name: Twenty cents below the net limit still qualifies
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 10_836}}
+  output:
+    wv_works: 420.0000  # 0.6 * 903 = 541.80 < 542, so 35 * 12.
+
+- name: Forty cents over the net limit disqualifies the family
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 10_848}}
+  output:
+    wv_works: 0.0000  # 0.6 * 904 = 542.40 > 542.
+
+- name: A farm loss contributes zero
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: -6_000}}
+  output:
+    wv_works: 6504.0000  # 12 * (542 - 0).
+
+- name: A farm loss cannot offset wages
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 35, employment_income_before_lsr: 4_800, farm_operations_income: -6_000}
+  output:
+    wv_works: 3624.0000  # 12 * (542 - 0.6 * 400).
+
+- name: Wages and farm profit together exceed the gross limit
+  period: 2026
+  input:
+    <<: *home
+    people: {<<: *family, parent: {<<: *small, employment_income_before_lsr: 4_800}}
+  output:
+    wv_works: 0.0000  # (4,800 + 7,200) / 12 = 1,000 > 991.
+
+- name: At the gross limit child care reduces countable income
+  period: 2026
+  input: &care
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 11_892}}
+    spm_units: {unit: {members: [parent, older, younger], childcare_expenses: 1_200}}
+  output:
+    wv_works: 568.8000  # 11,892 / 12 = 991, so 12 * (542 - 0.6 * 991 + 100).
+
+- name: Child care cannot restore eligibility above the gross limit
+  period: 2026
+  input:
+    <<: *care
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 11_904}}
+  output:
+    wv_works: 0.0000  # 11,904 / 12 = 992 > 991 before child care.
+
+- name: The parent's spouse farms and files separately
+  period: 2026
+  input: &couple
+    people: &four
+      <<: *family
+      parent: &mother {age: 35, person_id: 1}
+      adult: &father {<<: *farmer, person_id: 2}
+    tax_units:
+      <<: *three
+      other: {members: [adult]}
+    marital_units:
+      spouses: {members: [parent, adult]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    spm_units: {unit: {members: [parent, older, younger, adult]}}
+    households: {home: {members: [parent, older, younger, adult], state_code: WV}}
+  output:
+    wv_works: 0.0000  # The spouse's 4,000 a month exceeds the four-person limit.
+
+- name: An unmarried father's own child count identifies him
+  period: 2026
+  input:
+    <<: *couple
+    marital_units: &single
+      parent: {members: [parent]}
+      adult: {members: [adult]}
+      older: {members: [older]}
+      younger: {members: [younger]}
+    people: {<<: *four, adult: {<<: *father, own_children_in_household: 2}}
+  output:
+    wv_works: 0.0000  # 0.6 * 4,000 = 2,400 > 612.
+
+- name: Both children's IDs identify their unmarried father
+  period: 2026
+  input: &unmarried
+    <<: *couple
+    marital_units: *single
+    people:
+      <<: *four
+      older: {age: 8, parent_1_id: 1, parent_2_id: 2}
+      younger: {age: 6, parent_1_id: 1, parent_2_id: 2}
+  output:
+    wv_works: 0.0000  # 0.6 * 4,000 = 2,400 > 612.
+
+- name: A separate unmarried filer without links or a count remains unidentified
+  period: 2026
+  input:
+    <<: *unmarried
+    people: *four
+  output:
+    wv_works: 7344.0000  # No identified parental earnings, 12 * 612.
+
+- name: A grandfather on his own return keeps his farm profit outside the group
+  period: 2026
+  input:
+    <<: *unmarried
+    people: &extended
+      <<: *four
+      adult: &grandfather {age: 62, person_id: 2, farm_operations_income: 30_000}
+  output:
+    wv_works: 7344.0000  # The existing size remains four, 12 * 612.
+
+- name: The children's IDs point only to their parent beside a farming grandfather
+  period: 2026
+  input:
+    <<: *unmarried
+    people:
+      <<: *extended
+      older: {age: 8, parent_1_id: 1}
+      younger: {age: 6, parent_1_id: 1}
+  output:
+    wv_works: 7344.0000  # The parent earns zero, 12 * 612.
+
+- name: A grandmother raising grandchildren is outside the parent assumption
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent: {age: 62, is_grandparent_raising_grandchild: true, farm_operations_income: 48_000}
+  output:
+    wv_works: 6504.0000  # No parental earnings, 12 * 542.
+
+- name: A minor child's farm profit is exempt
+  period: 2026
+  input:
+    <<: *home
+    people:
+      parent: &no_income {age: 35}
+      older: {age: 16, farm_operations_income: 5_000}
+      younger: *younger
+  output:
+    wv_works: 6504.0000  # The child's 5,000 is excluded, 12 * 542.
+
+- name: A distinct entered monthly total already covers all earnings
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *family
+      parent:
+        <<: *farmer
+        tanf_gross_earned_income:
+          2026-01: 300
+          2026-02: 300
+          2026-03: 300
+          2026-04: 300
+          2026-05: 300
+          2026-06: 300
+          2026-07: 300
+          2026-08: 300
+          2026-09: 300
+          2026-10: 300
+          2026-11: 300
+          2026-12: 300
+  output:
+    wv_works: 4344.0000  # 12 * (542 - 0.6 * 300).
+
+- name: The 2023 payment standard applies to the same type of earnings
+  period: 2023
+  input:
+    <<: *home
+    people: {<<: *family, parent: {age: 35, farm_operations_income: 4_800}}
+  output:
+    wv_works: 924.0000  # 12 * (317 - 0.6 * 400).
+
+- name: Five households keep their own farm income and state rules
+  period: 2026
+  input:
+    people:
+      high: *farmer
+      a: *older
+      b: *younger
+      low: *small
+      c: *older
+      d: *younger
+      parent: *mother
+      e: *older
+      f: *younger
+      grandfather: *grandfather
+      zero: *no_income
+      g: *older
+      h: *younger
+      ohio: *farmer
+      i: *older
+      j: *younger
+    tax_units:
+      high: &high {members: [high, a, b]}
+      low: &low {members: [low, c, d]}
+      parent: &parent {members: [parent, e, f]}
+      grandfather: &own {members: [grandfather]}
+      zero: &zero {members: [zero, g, h]}
+      ohio: &ohio {members: [ohio, i, j]}
+    spm_units:
+      high: *high
+      low: *low
+      extended: &together {members: [parent, e, f, grandfather]}
+      zero: *zero
+      ohio: *ohio
+    households:
+      high: &wv_high {<<: *high, state_code: WV}
+      low: &wv_low {<<: *low, state_code: WV}
+      extended: &wv_extended {<<: *together, state_code: WV}
+      zero: &wv_zero {<<: *zero, state_code: WV}
+      ohio: &oh {<<: *ohio, state_code: OH}
+  output:
+    # 4,000 > 991, then 12 * (542 - 360), 12 * 612 and 12 * 542.
+    wv_works: [0.0000, 2184.0000, 7344.0000, 6504.0000, 0.0000]
+    # Ohio ACT 297 gives 640 * 12 for three under the unchanged OWF inputs.
+    oh_owf: [0.0000, 0.0000, 0.0000, 0.0000, 7680.0000]
+
+- name: Reversing household order preserves each grant
+  period: 2026
+  input:
+    people:
+      ohio: *farmer
+      i: *older
+      j: *younger
+      zero: *no_income
+      g: *older
+      h: *younger
+      parent: *mother
+      e: *older
+      f: *younger
+      grandfather: *grandfather
+      low: *small
+      c: *older
+      d: *younger
+      high: *farmer
+      a: *older
+      b: *younger
+    tax_units:
+      ohio: *ohio
+      zero: *zero
+      grandfather: *own
+      parent: *parent
+      low: *low
+      high: *high
+    spm_units:
+      ohio: *ohio
+      zero: *zero
+      extended: *together
+      low: *low
+      high: *high
+    households:
+      ohio: *oh
+      zero: *wv_zero
+      extended: *wv_extended
+      low: *wv_low
+      high: *wv_high
+  output:
+    # Ohio is outside WV, then 12 * 542, 12 * 612, 12 * (542 - 360), 4,000 > 991.
+    wv_works: [0.0000, 6504.0000, 7344.0000, 2184.0000, 0.0000]
+    # Ohio still pays 12 * 640 under ACT 297.
+    oh_owf: [7680.0000, 0.0000, 0.0000, 0.0000, 0.0000]
