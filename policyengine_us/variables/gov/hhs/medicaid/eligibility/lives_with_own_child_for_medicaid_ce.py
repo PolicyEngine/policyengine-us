@@ -1,6 +1,7 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.household.demographic.person._parent_links import (
     PARENT_AGE_GAP,
+    co_resident_parent_indices,
     household_member_indices,
     linked_child_count,
 )
@@ -30,12 +31,15 @@ class lives_with_own_child_for_medicaid_ce(Variable):
         young = age <= p.dependent_age_limit
         needs_care = young | person("is_disabled", period)
         named = linked_child_count(person, period, needs_care) > 0
-        # Count everyone at home who could be an older child of this parent.
+        # Count everyone at home who could be an older child of this parent:
+        # by age, or by a parent ID that names the parent whatever the age gap.
         # A larger count of own children must include a young child.
+        first, second = co_resident_parent_indices(person, period)
+        rows = np.arange(person.count)
         older = np.zeros(person.count, dtype=int)
         for member in household_member_indices(person):
-            older += (
-                (member >= 0) & ~young[member] & (age - age[member] >= PARENT_AGE_GAP)
-            )
+            names_parent = (first[member] == rows) | (second[member] == rows)
+            possible = names_parent | (age - age[member] >= PARENT_AGE_GAP)
+            older += (member >= 0) & ~young[member] & possible
         own = person("own_children_in_household", period)
         return named | ((own > older) & person.household.any(young))

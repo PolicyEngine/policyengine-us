@@ -250,3 +250,142 @@
       home: *ne
   output:
     medicaid_work_requirement_eligible: [true, false, true, true, true, true]
+
+- name: Close ages - the named 20-year-old accounts for the only own child
+  period: 2027
+  input: &close_home
+    people: &close_people
+      sister: &aunt {<<: *mother, age: 37, person_id: 11}
+      parent: &parent {<<: *mother, age: 31, person_id: 12, own_children_in_household: 1}
+      niece: &four_year_old {age: 4, person_id: 13, parent_1_id: 11}
+      older: &older {<<: *mother, age: 20, person_id: 14, parent_1_id: 12}
+    tax_units: &close_returns
+      sister_return: {members: [sister, niece]}
+      parent_return: {members: [parent]}
+      older_return: {members: [older]}
+    marital_units: &close_units
+      s: {members: [sister]}
+      p: {members: [parent]}
+      n: {members: [niece]}
+      o: {members: [older]}
+    households:
+      relatives: &close_ne {members: [sister, parent, niece, older], state_code: NE}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, false]
+
+- name: Close ages - exactly 12 years apart
+  period: 2027
+  input:
+    <<: *close_home
+    people:
+      <<: *close_people
+      parent: {<<: *parent, age: 32}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, false]
+
+- name: Close ages - a dependent aged 14 exceeds the age limit of 13
+  period: 2027
+  input: &close_dependent
+    <<: *close_home
+    people:
+      <<: *close_people
+      parent: {<<: *parent, age: 25}
+      older: &teen_link {age: 14, person_id: 14, parent_1_id: 12}
+    tax_units:
+      sister_return: {members: [sister, niece]}
+      parent_return: {members: [parent, older]}
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, true]
+
+- name: Close ages - a dependent aged 13 qualifies
+  period: 2027
+  input:
+    <<: *close_dependent
+    people:
+      <<: *close_people
+      parent: {<<: *parent, age: 24}
+      older: {<<: *teen_link, age: 13}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true]
+
+- name: Close ages - a disabled adult child names the parent
+  period: 2027
+  input:
+    <<: *close_home
+    people:
+      <<: *close_people
+      older: {<<: *older, is_disabled: true}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true]
+
+- name: Close ages - two own children must include the four-year-old
+  period: 2027
+  input:
+    <<: *close_home
+    people:
+      <<: *close_people
+      parent: {<<: *parent, own_children_in_household: 2}
+      niece: &unlinked_four {age: 4, person_id: 13}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, false]
+
+# A parent of the four-year-old living with an unrelated 20-year-old qualifies.
+# An adoptive parent of only the 20-year-old has the same inputs but should
+# fail. Setting the 20-year-old's parent_1_id distinguishes the two families.
+- name: Close ages - no parent IDs and one own child
+  period: 2027
+  input:
+    <<: *close_home
+    people:
+      <<: *close_people
+      niece: *unlinked_four
+      older: {<<: *mother, age: 20, person_id: 14}
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, false]
+
+- name: Close ages - older child household first and three-year-old household second
+  period: 2027
+  input: &close_both
+    people:
+      sister: *aunt
+      parent: *parent
+      niece: *four_year_old
+      older: *older
+      mother: *mother
+      father: *father
+      child: *child
+    tax_units:
+      <<: *close_returns
+      claiming: {members: [mother, child]}
+      separate: {members: [father]}
+    marital_units:
+      <<: [*close_units, *singles]
+    households:
+      relatives: *close_ne
+      home: *ne
+  output:
+    medicaid_work_requirement_eligible: [true, false, true, false, true, true, true]
+
+- name: Close ages - three-year-old household first and older child household second
+  period: 2027
+  input:
+    <<: *close_both
+    people:
+      mother: *mother
+      father: *father
+      child: *child
+      sister: *aunt
+      parent: *parent
+      niece: *four_year_old
+      older: *older
+    tax_units:
+      claiming: {members: [mother, child]}
+      separate: {members: [father]}
+      sister_return: {members: [sister, niece]}
+      parent_return: {members: [parent]}
+      older_return: {members: [older]}
+    households:
+      home: *ne
+      relatives: *close_ne
+  output:
+    medicaid_work_requirement_eligible: [true, true, true, true, false, true, false]
