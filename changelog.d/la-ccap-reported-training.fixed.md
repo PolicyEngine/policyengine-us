@@ -1,0 +1,1 @@
+Since October 2020, Louisiana child care assistance counts approved training and other qualifying activities that a family reports with `meets_ccdf_activity_test`. In 2026, a parent in training with no income and a four-year-old in full-time care receives $8,316 a year instead of $0.
