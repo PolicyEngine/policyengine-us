@@ -64,8 +64,9 @@ def medicaid_in_current_tax_household(person, period):
         person("claimed_as_dependent_on_another_return", period)
         | person("medicaid_tax_dependent_exception_non_custodial_parent", period),
     )
-    if not np.any(claimed_elsewhere):
-        return ~claimed_elsewhere
+    left_out = claimed_elsewhere | person("medicaid_listed_claim_fails", period)
+    if not np.any(left_out):
+        return ~left_out
 
     # Use actual membership since distinct units can both have a default id of 0.
     unit = person.tax_unit.reference_entity.members_entity_id
@@ -74,7 +75,7 @@ def medicaid_in_current_tax_household(person, period):
         & person.marital_unit.all(person("age", period) >= 18)
         & (person.marital_unit.min(unit) == person.marital_unit.max(unit))
     )
-    return ~claimed_elsewhere | spouses_together
+    return ~left_out | spouses_together
 
 
 def medicaid_external_claimed_sum(person, period, target_tax_unit_id, values):

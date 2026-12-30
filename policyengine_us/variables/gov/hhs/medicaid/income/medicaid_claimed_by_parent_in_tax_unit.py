@@ -64,7 +64,10 @@ class medicaid_claimed_by_parent_in_tax_unit(Variable):
             claimed_by_in_law |= (
                 (in_law >= 0) & head_or_spouse[in_law] & (tax_unit[in_law] == tax_unit)
             )
-        dependent = person("is_tax_unit_dependent", period)
+        # A parent link cannot establish a claim that fails the tax rules.
+        dependent = person("is_tax_unit_dependent", period) & ~person(
+            "medicaid_listed_claim_fails", period
+        )
         # A claim needs a return: a tax unit that doesn't expect to file claims
         # nobody. This asks only about a dependent whose spouse another return
         # claims, and only from the child age limit on. A younger one has their

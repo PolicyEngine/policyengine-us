@@ -1,0 +1,307 @@
+# 42 CFR 435.603(d), (f) and IRC 152(c), (d). PA at 138% of poverty:
+# 2026 limits for 1/2/3 are $22,024.80/$29,863.20/$37,701.60.
+# Two Medicaid-eligible people have no PTC coverage months.
+- name: Gross rent defeats the 2024 claim and both qualify separately
+  period: 2024
+  input:
+    people:
+      parent: &head {person_id: 1, is_tax_unit_head: true, age: 55, employment_income: 18800}
+      child:
+        <<: &dependent {person_id: 2, parent_1_id: 1, is_tax_unit_dependent: true, age: 28}
+        rental_income: 2600
+        expenses_deducted_from_business_and_rental_income: 3100
+        tax_exempt_interest_income: 12000
+    marital_units: &single
+      parent: {members: [parent]}
+      child: {members: [child]}
+    tax_units: &pair
+      unit: &members {members: [parent, child]}
+    families: *pair
+    spm_units: *pair
+    households: &pa
+      home: {<<: *members, state_code: PA}
+  # Gross rent 2,600 + 3,100 > 5,050. Both 18,800 and 2,600 + 12,000 < 20,782.80.
+  output:
+    medicaid_listed_claim_fails: &fails [false, true]
+    medicaid_household_size: &apart [1, 1]
+    medicaid_household_income: [18800.0000, 14600.0000]
+    is_medicaid_eligible: &both [true, true]
+    aca_ptc: 0.0000
+
+- name: Each adult qualifies on separate wages
+  period: 2026
+  input: &wages
+    people: &earners
+      parent: &parent {<<: *head, age: 50, employment_income: 20000}
+      child: &child {<<: *dependent, age: 26, employment_income: 20000}
+    marital_units: *single
+    tax_units: *pair
+    families: *pair
+    spm_units: *pair
+    households: *pa
+  # 5,300 < 20,000 < 22,024.80 for each adult.
+  output: &separate
+    medicaid_listed_claim_fails: *fails
+    medicaid_household_size: *apart
+    medicaid_household_income: [20000.0000, 20000.0000]
+    is_medicaid_eligible: *both
+    aca_ptc: 0.0000
+
+- name: Without parent links the filer also excludes the failed claim
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: {age: 50, employment_income: 20000, is_tax_unit_head: true}
+      child: {age: 26, employment_income: 20000, is_tax_unit_dependent: true}
+  # The same two incomes of 20,000 qualify separately without IDs.
+  output: *separate
+
+- name: One cent below the gross income limit
+  period: 2026
+  input: &below
+    <<: *wages
+    people:
+      parent: &higher {<<: *parent, employment_income: 26000}
+      child: &lower {<<: *child, employment_income: 5299.99}
+  # 5,299.99 < 5,300 and below filing threshold. 26,000 < 29,863.20.
+  output: &together
+    medicaid_listed_claim_fails: [false, false]
+    medicaid_household_size: [2, 2]
+    medicaid_household_income: [26000.0000, 26000.0000]
+    is_medicaid_eligible: *both
+
+- name: Exactly at the gross income limit
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: *higher
+      child: {<<: *child, employment_income: 5300}
+  # 5,300 is not less than 5,300. Only 26,000 exceeds 22,024.80.
+  output: &split
+    medicaid_listed_claim_fails: *fails
+    medicaid_household_size: *apart
+    medicaid_household_income: [26000.0000, 5300.0000]
+    is_medicaid_eligible: [false, true]
+
+- name: One cent above the gross income limit
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: *higher
+      child: {<<: *child, employment_income: 5300.01}
+  # 5,300.01 > 5,300 but still below 22,024.80.
+  output:
+    <<: *split
+    medicaid_household_income: [26000.0000, 5300.0100]
+
+- name: Rent expenses count only for the gross income test
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: {<<: *head, age: 54, employment_income: 24000}
+      child: {<<: *dependent, age: 25, rental_income: 1000, expenses_deducted_from_business_and_rental_income: 8000}
+  # Gross 1,000 + 8,000 > 5,300. Net 1,000 < 22,024.80 < 24,000.
+  output:
+    <<: *split
+    medicaid_household_income: [24000.0000, 1000.0000]
+
+- name: Younger sibling stays with the parent
+  period: 2026
+  input:
+    people:
+      parent: {<<: *head, age: 45, employment_income: 33000}
+      younger: {<<: *dependent, person_id: 3, age: 10}
+      child: &grown {<<: *child, employment_income: 15000}
+    marital_units:
+      <<: *single
+      younger: {members: [younger]}
+    tax_units: &three
+      unit: &trio {members: [parent, younger, child]}
+    families: *three
+    spm_units: *three
+    households:
+      home: {<<: *trio, state_code: PA}
+  # 33,000 > 29,863.20 for two. 5,300 < 15,000 < 22,024.80.
+  output:
+    medicaid_listed_claim_fails: [false, false, true]
+    medicaid_household_size: [2, 2, 1]
+    medicaid_household_income: [33000.0000, 33000.0000, 15000.0000]
+    is_medicaid_eligible: [false, false, true]
+
+- name: Taxable pension disqualifies a listed mother
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: &filer {age: 45, employment_income: 20000, is_tax_unit_head: true}
+      child: {age: 62, taxable_pension_income: 12000, is_tax_unit_dependent: true}
+  # 12,000 > 5,300. Both 20,000 and 12,000 qualify separately.
+  output:
+    <<: *separate
+    medicaid_household_income: [20000.0000, 12000.0000]
+
+- name: Support of thirty percent fails even with zero income
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: *higher
+      child: {<<: *dependent, age: 26, share_of_care_and_support_costs_paid_by_tax_filer: 0.3}
+  # 0.3 <= 0.5. Only the parent exceeds 22,024.80.
+  output:
+    <<: *split
+    medicaid_household_income: [26000.0000, 0.0000]
+
+- name: Age 23 with student status missing
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: *higher
+      child: &young {<<: *grown, age: 23}
+  # Below 24 keep the listing. 15,000 < 16,100 so only 26,000 counts.
+  output: *together
+
+- name: Full-time student at 23
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: *higher
+      child: {<<: *young, is_full_time_student: true}
+  # A qualifying student under 24 need not file on 15,000.
+  output: *together
+
+- name: Student age limit reached
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: *higher
+      child: {<<: *grown, age: 24}
+  # At 24 the relative test fails. 15,000 < 22,024.80 < 26,000.
+  output: &older
+    <<: *split
+    medicaid_household_income: [26000.0000, 15000.0000]
+
+- name: Permanent and total disability removes the age limit
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: *higher
+      child: {<<: *grown, age: 28, is_permanently_and_totally_disabled: true}
+  # IRC 152(c)(3)(B) preserves the claim. 26,000 < 29,863.20.
+  output: *together
+
+- name: No disability reported at age 28
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: *higher
+      child: {<<: *grown, age: 28}
+  # Without the exception, 15,000 exceeds 5,300 and only the child qualifies.
+  output: *older
+
+- name: Social Security alone does not defeat the claim for a mother
+  period: 2026
+  input:
+    <<: *wages
+    people:
+      parent: {<<: *filer, employment_income: 26000}
+      child: {age: 62, is_tax_unit_dependent: true, social_security_retirement: 20000}
+  # Zero taxable benefits. Filer has 26,000 for two, mother has 20,000 for one.
+  output:
+    <<: *together
+    medicaid_household_size: [2, 1]
+    medicaid_household_income: [26000.0000, 20000.0000]
+
+- name: Parent link implies separate marital units when units are omitted
+  period: 2026
+  input:
+    people: *earners
+    tax_units: *pair
+    families: *pair
+    spm_units: *pair
+    households: *pa
+  # Linked parent and child cannot be spouses. Each has 20,000 < 22,024.80.
+  output: *separate
+
+- name: Before the first modeled year
+  period: 2014
+  input: &early
+    <<: *wages
+    people:
+      parent: {<<: *head, age: 50, employment_income: 0}
+      child: {<<: *dependent, employment_income: 10000}
+  # 2014 precedes the model boundary.
+  output:
+    medicaid_listed_claim_fails: [false, false]
+
+- name: First modeled year
+  period: 2015
+  input: *early
+  # 10,000 > 4,000 at age 28.
+  output:
+    medicaid_listed_claim_fails: *fails
+
+- name: Failed claim before qualifying relative in one simulation
+  period: 2026
+  input: &mixed
+    people:
+      parent: *parent
+      child: *child
+      other: &other {<<: *higher, person_id: 3}
+      relative: &relative {<<: *lower, person_id: 4, parent_1_id: 3}
+    marital_units:
+      <<: *single
+      other: {members: [other]}
+      relative: {members: [relative]}
+    tax_units: &units
+      first: *members
+      second: &second {members: [other, relative]}
+    families: *units
+    spm_units: *units
+    households:
+      first: {<<: *members, state_code: PA}
+      second: {<<: *second, state_code: PA}
+  # 20,000 > 5,300 separates the first pair. 5,299.99 keeps the second together.
+  output:
+    medicaid_listed_claim_fails: [false, true, false, false]
+    medicaid_household_size: [1, 1, 2, 2]
+    medicaid_household_income: [20000.0000, 20000.0000, 26000.0000, 26000.0000]
+    is_medicaid_eligible: [true, true, true, true]
+    aca_ptc: [0.0000, 0.0000]
+
+- name: Qualifying relative before failed claim in one simulation
+  period: 2026
+  input:
+    people:
+      other: *other
+      relative: *relative
+      parent: *parent
+      child: *child
+    marital_units:
+      other: {members: [other]}
+      relative: {members: [relative]}
+      <<: *single
+    tax_units: &reverse
+      second: *second
+      first: *members
+    families: *reverse
+    spm_units: *reverse
+    households:
+      second: {<<: *second, state_code: PA}
+      first: {<<: *members, state_code: PA}
+  # Reversing the two homes preserves 26,000 for two and 20,000 for each single.
+  output:
+    medicaid_listed_claim_fails: [false, false, false, true]
+    medicaid_household_size: [2, 2, 1, 1]
+    medicaid_household_income: [26000.0000, 26000.0000, 20000.0000, 20000.0000]
+    is_medicaid_eligible: [true, true, true, true]
+    aca_ptc: [0.0000, 0.0000]
