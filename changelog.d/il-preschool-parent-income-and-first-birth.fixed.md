@@ -1,3 +1,0 @@
-Illinois preschool income now includes a dependent parent's earnings even when another household answers no to parenthood. In 2026, counting $43,000 instead of $15,000 removes an $8,500 full-day or $3,900 half-day place.
-
-Illinois now excludes filers who rule out parenthood when estimating a first birth. A sole possible filer whose count covers every possible child can qualify the family for the same annual amounts. The model assumes a minimum 12-year gap for birth estimates but counts every linked stepchild. When two links exhaust a count of two, report the age at first birth or identify both parents of the other child to distinguish an own child from a relative (Prevention Initiative form item 33, Expansion form item 7 and parent interview page 4).
