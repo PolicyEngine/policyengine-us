@@ -13,7 +13,8 @@ def own_college_status(person, year):
     """Each person's own latest entry of full-time college through this year.
 
     An entry holds for later years too. But another family's entry for a later
-    year leaves false there for everybody without one.
+    year leaves false there for everybody without one. A true for this year
+    always counts, also if a program wrote it after the household's entries.
     """
     name = "is_full_time_college_student"
     status = person(name, year)
@@ -24,7 +25,7 @@ def own_college_status(person, year):
         if entry.start <= year.start:
             value = holder.get_array(entry, simulation.branch_name)
             status = where(reported(person, name, entry), value, status)
-    return status
+    return status | person(name, year)
 
 
 class mt_tanf_full_time_equivalent_training(Variable):
@@ -100,9 +101,16 @@ class mt_tanf_eligible_child(Variable):
         # Secondary enrollment can impute full-time study. In a supplied
         # array, only pupils explicitly marked true have a true value.
         # Full-time college study is not training equivalent to high school.
-        supplied = has_input_for_period(
-            person.simulation, "is_full_time_student", year
-        ) & ~own_college_status(person, year)
+        # Without a K-12 entry the model puts everybody of up to 17 in school,
+        # also when another family's entry leaves false for them.
+        assumed_pupil = (person("age", year) <= 17) & ~reported(
+            person, "is_in_k12_school", year
+        )
+        supplied = (
+            has_input_for_period(person.simulation, "is_full_time_student", year)
+            & ~assumed_pupil
+            & ~own_college_status(person, year)
+        )
         full_time_training = person("mt_tanf_full_time_equivalent_training", period) | (
             full_time_secondary
             & ~in_k12

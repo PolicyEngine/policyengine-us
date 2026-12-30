@@ -404,3 +404,79 @@
   output:
     # The homes of Case 18 in the opposite order.
     mt_tanf: [0, 575, 6_900, 0]
+
+- name: Case 20, part-time school from September isn't training for a student who turns 18 in July.
+  period: 2026
+  input:
+    people:
+      parent: {<<: *no_income}
+      student: &turns_18
+        <<: *trainee
+        person_id: 2
+        parent_1_id: 1
+        age: 17
+        monthly_age: {2026-01: 17, 2026-02: 17, 2026-03: 17, 2026-04: 17, 2026-05: 17, 2026-06: 17, 2026-07: 18, 2026-08: 18, 2026-09: 18, 2026-10: 18, 2026-11: 18, 2026-12: 18}
+        mt_tanf_school_attendance: {2026-01: FULL_TIME_HIGH_SCHOOL, 2026-02: FULL_TIME_HIGH_SCHOOL, 2026-03: FULL_TIME_HIGH_SCHOOL, 2026-04: FULL_TIME_HIGH_SCHOOL, 2026-05: FULL_TIME_HIGH_SCHOOL, 2026-06: FULL_TIME_HIGH_SCHOOL, 2026-07: FULL_TIME_HIGH_SCHOOL, 2026-08: FULL_TIME_HIGH_SCHOOL, 2026-09: ATTENDING, 2026-10: ATTENDING, 2026-11: ATTENDING, 2026-12: ATTENDING}
+    households:
+      household: {members: [parent, student], state_code: MT}
+  output:
+    # is_in_k12_school is blank, so at a yearly age of 17 the model puts the
+    # student in school. A child until June, in full-time high school at 18 in
+    # July and August, in part-time school from September: 8 x $575 = $4,600.
+    mt_tanf: 4_600
+
+- name: Case 21, another family's K-12 entry doesn't turn part-time school into training.
+  period: 2026
+  input:
+    people:
+      parent1: {<<: *no_income}
+      student1: {<<: *turns_18}
+      parent2: {<<: *no_income}
+      student2: &no_k12 {<<: *turns_18, is_in_k12_school: false}
+      parent3: {<<: *no_income}
+      student3: &is_18 {<<: *trainee, person_id: 2, parent_1_id: 1}
+      parent4: {<<: *no_income}
+      pupil: &pupil {person_id: 2, parent_1_id: 1, age: 10, is_related_to_head_or_spouse: true, is_tax_unit_dependent: true, is_in_k12_school: true}
+    tax_units: &k12_homes
+      first: {members: [parent1, student1]}
+      second: {members: [parent2, student2]}
+      third: {members: [parent3, student3]}
+      fourth: {members: [parent4, pupil]}
+    spm_units: *k12_homes
+    households:
+      first: {members: [parent1, student1], state_code: MT}
+      second: {members: [parent2, student2], state_code: MT}
+      third: {members: [parent3, student3], state_code: MT}
+      fourth: {members: [parent4, pupil], state_code: MT}
+  output:
+    # 1: 8 x $575 = $4,600 as in Case 20. 2: the student's own false for K-12
+    # leaves training as the full-time study, 12 x $575 = $6,900. 3: at 18 the
+    # model doesn't assume K-12 school, $6,900. 4: a child of 10, $6,900.
+    mt_tanf: [4_600, 6_900, 6_900, 6_900]
+
+- name: Case 22, the other family's K-12 entry comes first.
+  period: 2026
+  input:
+    people:
+      parent4: {<<: *no_income}
+      pupil: {<<: *pupil}
+      parent3: {<<: *no_income}
+      student3: {<<: *is_18}
+      parent2: {<<: *no_income}
+      student2: {<<: *no_k12}
+      parent1: {<<: *no_income}
+      student1: {<<: *turns_18}
+    tax_units: &k12_homes_reversed
+      first: {members: [parent4, pupil]}
+      second: {members: [parent3, student3]}
+      third: {members: [parent2, student2]}
+      fourth: {members: [parent1, student1]}
+    spm_units: *k12_homes_reversed
+    households:
+      first: {members: [parent4, pupil], state_code: MT}
+      second: {members: [parent3, student3], state_code: MT}
+      third: {members: [parent2, student2], state_code: MT}
+      fourth: {members: [parent1, student1], state_code: MT}
+  output:
+    # The homes of Case 21 in the opposite order.
+    mt_tanf: [6_900, 6_900, 6_900, 4_600]
