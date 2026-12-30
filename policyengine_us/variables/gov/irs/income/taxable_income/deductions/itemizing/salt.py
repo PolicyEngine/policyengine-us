@@ -1,5 +1,6 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.marital_units import _dated_values
+from policyengine_us.tools.parameters import FIRST_MODELED_YEAR
 
 
 def payment_dependents(tax_unit, period):
@@ -8,6 +9,8 @@ def payment_dependents(tax_unit, period):
     dependent = person(name, period)
     simulation = tax_unit.simulation
     if tax_unit.count < 2 or not has_input_for_period(simulation, name, period):
+        return dependent
+    if period.start.year < FIRST_MODELED_YEAR:
         return dependent
 
     # A later set_input array answers for everyone. The holder records
@@ -45,13 +48,18 @@ def payment_dependents(tax_unit, period):
     head = person("is_tax_unit_head", period)
     spouse = person("is_tax_unit_spouse", period)
     filer = head | spouse
-    # Age and marriage can put the person supporting the family outside
-    # the inferred filers. Require a strict lead over each other member.
+    # A married child and spouse can out-earn the parent supporting them.
+    # Even a strict income lead is inconclusive if someone outside the
+    # inferred couple is at least as old as the head and has earnings.
     income = person("irs_gross_income", period).astype(np.float64)
     filer_cents = np.rint(100 * tax_unit.sum(where(filer, income, 0)))
     other_cents = np.rint(100 * tax_unit.max(where(filer, 0, income)))
+    age = person("age", period)
+    head_age = tax_unit.project(tax_unit.max(where(head, age, 0)))
+    earned_cents = np.rint(100 * person("earned_income", period).astype(np.float64))
+    older_earner = tax_unit.any(~filer & (age >= head_age) & (earned_cents >= 1))
     use_roles = tax_unit("tax_unit_roles_supplied", period) | (
-        filer_cents > other_cents
+        (filer_cents > other_cents) & ~older_earner
     )
     return where(tax_unit.project(~supplied & use_roles), ~filer, dependent)
 

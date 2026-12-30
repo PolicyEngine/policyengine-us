@@ -536,19 +536,19 @@
   output:
     salt: [8_600, 9_600, 0]
 
-- name: TX excludes the relative’s tax only below the spouses’ combined income to the cent
+- name: TX excludes the child's tax only below the spouses’ combined income to the cent
   period: 2024
   input:
     people:
       h1: {age: 40, employment_income: 20_000}
       s1: {age: 39, employment_income: 10_000}
-      r1: {age: 75, employment_income: 29_999.99, real_estate_taxes: 3_000}
+      r1: {age: 16, employment_income: 29_999.99, real_estate_taxes: 3_000}
       h2: {age: 40, employment_income: 20_000}
       s2: {age: 39, employment_income: 10_000}
-      r2: {age: 75, employment_income: 30_000, real_estate_taxes: 3_000}
+      r2: {age: 16, employment_income: 30_000, real_estate_taxes: 3_000}
       h3: {age: 40, employment_income: 20_000}
       s3: {age: 39, employment_income: 10_000}
-      r3: {age: 75, employment_income: 30_000.01, real_estate_taxes: 3_000}
+      r3: {age: 16, employment_income: 30_000.01, real_estate_taxes: 3_000}
       other: {age: 45, is_tax_unit_dependent: false}
     marital_units:
       couple1: {members: [h1, s1]}
@@ -570,3 +570,235 @@
       other: {members: [other], state_name: TX}
   output:
     salt: [1_600, 4_600, 4_600, 0]
+
+- name: TX keeps the supporting parent's payments when a married child earns more
+  period: 2026
+  input:
+    people:
+      parent: {person_id: 1, age: 46, own_children_in_household: 1, employment_income: 115_000, real_estate_taxes: 7_500, charitable_cash_donations: 36_000}
+      child: {person_id: 2, age: 18, parent_1_id: 1, parent_provides_over_half_of_support: true, employment_income: 120_000}
+      spouse: {person_id: 3, age: 19}
+      other: {person_id: 4, age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      other: {members: [other]}
+    tax_units:
+      family: {members: [parent, child, spouse], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], filing_status: SINGLE, state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, child, spouse], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # The parent owes both taxes and made the entire gift.
+    salt: [9_000, 0]
+    charitable_deduction_before_floor: [36_000, 0]
+
+- name: TX keeps an earning parent's payments without support or filing status inputs in 2015
+  period: 2015
+  input: &earning_parent
+    people:
+      parent: {age: 46, employment_income: 115_000, real_estate_taxes: 6_400, charitable_cash_donations: 30_000}
+      child: {age: 18, employment_income: 120_000}
+      spouse: {age: 19}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      other: {members: [other]}
+    tax_units:
+      family: {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      home: {members: [parent, child, spouse], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [7_900, 0]
+    charitable_deduction_before_floor: [30_000, 0]
+
+- name: TX keeps an earning parent's payments without support or filing status inputs in 2026
+  period: 2026
+  input: *earning_parent
+  output:
+    salt: [7_900, 0]
+    charitable_deduction_before_floor: [30_000, 0]
+
+- name: TX complete roles distinguish who supports whom when the older parent works
+  period: 2026
+  input:
+    people:
+      parent: {age: 46, employment_income: 3_000, real_estate_taxes: 6_400}
+      child: {age: 25, employment_income: 2_000}
+      spouse: {age: 24, employment_income: 2_000}
+      p1: {age: 46, employment_income: 3_000, real_estate_taxes: 6_400, tax_unit_role_input: HEAD}
+      c1: {age: 25, employment_income: 2_000, tax_unit_role_input: DEPENDENT}
+      s1: {age: 24, employment_income: 2_000, tax_unit_role_input: DEPENDENT}
+      p2: {age: 46, employment_income: 3_000, real_estate_taxes: 6_400, tax_unit_role_input: DEPENDENT}
+      c2: {age: 25, employment_income: 2_000, tax_unit_role_input: HEAD}
+      s2: {age: 24, employment_income: 2_000, tax_unit_role_input: SPOUSE}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      p1: {members: [p1]}
+      couple1: {members: [c1, s1]}
+      p2: {members: [p2]}
+      couple2: {members: [c2, s2]}
+      other: {members: [other]}
+    tax_units:
+      inferred: {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_500}
+      parent_files: {members: [p1, c1, s1], state_and_local_sales_or_income_tax: 1_500}
+      couple_files: {members: [p2, c2, s2], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      inferred: {members: [parent, child, spouse], state_name: TX}
+      parent_files: {members: [p1, c1, s1], state_name: TX}
+      couple_files: {members: [p2, c2, s2], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [7_900, 7_900, 1_500, 0]
+
+- name: TX counts the working teenager's tax when named as head instead of the higher earning parent
+  period: 2026
+  input:
+    people:
+      teen: {age: 17, employment_income: 2_500, real_estate_taxes: 6_400}
+      parent: {age: 63, employment_income: 3_200}
+      filer: {age: 17, employment_income: 2_500, real_estate_taxes: 6_400, tax_unit_role_input: HEAD}
+      dependent: {age: 63, employment_income: 3_200, tax_unit_role_input: DEPENDENT}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      teen: {members: [teen]}
+      parent: {members: [parent]}
+      filer: {members: [filer]}
+      dependent: {members: [dependent]}
+      other: {members: [other]}
+    tax_units:
+      inferred: {members: [teen, parent], state_and_local_sales_or_income_tax: 1_500}
+      declared: {members: [filer, dependent], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      inferred: {members: [teen, parent], state_name: TX}
+      declared: {members: [filer, dependent], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [1_500, 7_900, 0]
+
+- name: TX checks earnings to the cent and age against the head on each return
+  period: 2024
+  input:
+    people:
+      h1: {age: 40, employment_income: 20_000}
+      s1: {age: 39, employment_income: 10_000}
+      r1: {age: 75, real_estate_taxes: 3_000}
+      h2: {age: 40, employment_income: 20_000}
+      s2: {age: 39, employment_income: 10_000}
+      r2: {age: 75, employment_income: 0.01, real_estate_taxes: 3_000}
+      h3: {age: 40, employment_income: 20_000}
+      s3: {age: 39, employment_income: 10_000}
+      r3: {age: 40, employment_income: 3_000, real_estate_taxes: 3_000}
+      h4: {age: 40, employment_income: 20_000}
+      s4: {age: 39, employment_income: 10_000}
+      r4: {age: 39, employment_income: 3_000, real_estate_taxes: 3_000}
+      h5: {age: 40, employment_income: 20_000}
+      s5: {age: 39, employment_income: 10_000}
+      r5: {age: 41, employment_income: 0.02, real_estate_taxes: 3_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple1: {members: [h1, s1]}
+      r1: {members: [r1]}
+      couple2: {members: [h2, s2]}
+      r2: {members: [r2]}
+      couple3: {members: [h3, s3]}
+      r3: {members: [r3]}
+      couple4: {members: [h4, s4]}
+      r4: {members: [r4]}
+      couple5: {members: [h5, s5]}
+      r5: {members: [r5]}
+      other: {members: [other]}
+    tax_units:
+      zero: {members: [h1, s1, r1], state_and_local_sales_or_income_tax: 1_600}
+      cent: {members: [h2, s2, r2], state_and_local_sales_or_income_tax: 1_600}
+      same_age: {members: [h3, s3, r3], state_and_local_sales_or_income_tax: 1_600}
+      younger: {members: [h4, s4, r4], state_and_local_sales_or_income_tax: 1_600}
+      older: {members: [h5, s5, r5], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      zero: {members: [h1, s1, r1], state_name: TX}
+      cent: {members: [h2, s2, r2], state_name: TX}
+      same_age: {members: [h3, s3, r3], state_name: TX}
+      younger: {members: [h4, s4, r4], state_name: TX}
+      older: {members: [h5, s5, r5], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [1_600, 4_600, 4_600, 1_600, 4_600, 0]
+
+- name: TX keeps both returns calculable with entered filing status in 2013
+  period: 2013
+  input: &entered_status
+    people:
+      parent: {age: 42, employment_income: 120_000, real_estate_taxes: 2_200, charitable_cash_donations: 27_000}
+      child: {age: 18, real_estate_taxes: 1_300, charitable_cash_donations: 1_000}
+      other: {age: 35, employment_income: 88_000, real_estate_taxes: 2_000, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      child: {members: [child]}
+      other: {members: [other]}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD, state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], filing_status: SINGLE, state_and_local_sales_or_income_tax: 1_500}
+    households:
+      family: {members: [parent, child], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # $3,700 is correct ($1,500 + $2,200), but the model reads incomes only from 2015 on.
+    salt: [5_000, 3_500]
+
+- name: TX keeps both returns calculable with entered filing status in 2014
+  period: 2014
+  input: *entered_status
+  output:
+    # $3,700 is correct ($1,500 + $2,200), but the model reads incomes only from 2015 on.
+    salt: [5_000, 3_500]
+
+- name: TX excludes the child's tax from the first modeled year in 2015
+  period: 2015
+  input: *entered_status
+  output:
+    salt: [3_700, 3_500]
+
+- name: TX a pension or Social Security alone does not identify the supporting parent
+  period: 2026
+  input:
+    people:
+      pensioner: {age: 75, taxable_pension_income: 3_000, real_estate_taxes: 6_400}
+      child: {age: 25, employment_income: 2_000}
+      spouse: {age: 24, employment_income: 2_000}
+      filer: {age: 75, taxable_pension_income: 3_000, real_estate_taxes: 6_400, tax_unit_role_input: HEAD}
+      c1: {age: 25, employment_income: 2_000, tax_unit_role_input: DEPENDENT}
+      s1: {age: 24, employment_income: 2_000, tax_unit_role_input: DEPENDENT}
+      retired: {age: 75, social_security_retirement: 3_000, real_estate_taxes: 6_400}
+      c2: {age: 25, employment_income: 2_000}
+      s2: {age: 24, employment_income: 2_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      pensioner: {members: [pensioner]}
+      couple: {members: [child, spouse]}
+      filer: {members: [filer]}
+      couple1: {members: [c1, s1]}
+      retired: {members: [retired]}
+      couple2: {members: [c2, s2]}
+      other: {members: [other]}
+    tax_units:
+      inferred: {members: [pensioner, child, spouse], state_and_local_sales_or_income_tax: 1_500}
+      declared: {members: [filer, c1, s1], state_and_local_sales_or_income_tax: 1_500}
+      supported: {members: [retired, c2, s2], state_and_local_sales_or_income_tax: 1_500}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      inferred: {members: [pensioner, child, spouse], state_name: TX}
+      declared: {members: [filer, c1, s1], state_name: TX}
+      supported: {members: [retired, c2, s2], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # Only complete roles distinguish a pensioner who supports the couple.
+    salt: [1_500, 7_900, 1_500, 0]

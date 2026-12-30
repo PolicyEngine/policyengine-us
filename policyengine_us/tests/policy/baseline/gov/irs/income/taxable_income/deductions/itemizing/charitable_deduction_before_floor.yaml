@@ -275,5 +275,5 @@
       second: {members: [worker, teen], state_name: TX}
       other: {members: [other], state_name: TX}
   output:
-    # IRC 170: only the first parent made a gift.
+    # Under IRC 170, only the first parent's gift belongs on a parent's return.
     charitable_deduction_before_floor: [30_306, 0, 0]
