@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
-    ssi_abd_status,
     ssi_age_reached,
 )
 from policyengine_us.variables.gov.ssa.ssi._ssi_state_supplement import (
@@ -66,7 +65,7 @@ def _meets_rss_requirements(person, period, parameters, use_enrollment):
     candidate = (
         person("oh_rss_certified", period)
         & (person("age", period.this_year) >= p.minimum_age)
-        & ssi_abd_status(person, period.this_year)
+        & person("is_ssi_aged_blind_disabled", period.this_year)
         & ssi_age_reached(person, period, parameters)
     )
     needs_medicaid = candidate & ~state_supplement_only

@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
-    ssi_abd_status,
     ssi_age_reached,
 )
 
@@ -17,7 +16,7 @@ class is_ssi_eligible(Variable):
     )
 
     def formula(person, period, parameters):
-        abd_person = ssi_abd_status(person, period.this_year) & ssi_age_reached(
+        abd_person = person("is_ssi_aged_blind_disabled", period) & ssi_age_reached(
             person, period, parameters
         )
         meets_resource_test = person("meets_ssi_resource_test", period)

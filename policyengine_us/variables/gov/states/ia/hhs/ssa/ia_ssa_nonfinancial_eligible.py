@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
-    ssi_abd_status,
     ssi_age_reached,
 )
 
@@ -48,7 +47,9 @@ class ia_ssa_nonfinancial_eligible(Variable):
         # blind person under 65 who is not disabled gets no SMME, while one who
         # is disabled does (ia_ssa.yaml Cases 72 and 76).
         reached = ssi_age_reached(person, period, parameters)
-        aged_blind_disabled = ssi_abd_status(person, period.this_year) & reached
+        aged_blind_disabled = (
+            person("is_ssi_aged_blind_disabled", period.this_year) & reached
+        )
         aged_or_disabled = (person("is_ssi_aged", period.this_year) & reached) | person(
             "meets_ssi_disability_criteria", period.this_year
         )

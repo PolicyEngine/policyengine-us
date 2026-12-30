@@ -1,7 +1,7 @@
 import numpy as np
 
 from policyengine_core.data_storage.store_history import next_sequence_number
-from policyengine_us.model_api import where
+from policyengine_us.model_api import MONTH, where
 
 # The first year of the model's SSI age limit.
 FIRST_AGE_LIMIT_YEAR = 1975
@@ -41,20 +41,6 @@ def _entered_status(person, year):
     return np.tile(entered, person.count // len(entered))
 
 
-def ssi_abd_status(person, year):
-    status = person("is_ssi_aged_blind_disabled", year)
-    entered = _entered_status(person, year)
-    # Before the age limit's first year nobody's age can be tested.
-    if np.isscalar(entered) or year.start.year < FIRST_AGE_LIMIT_YEAR:
-        return status
-    calculated = (
-        person("is_ssi_aged", year)
-        | person("is_blind", year)
-        | person("is_ssi_disabled", year)
-    )
-    return where(entered, status, calculated)
-
-
 def ssi_age_attainment_month(person, period, parameters):
     """Return the attainment month, 0 for last December, or -1 if exempt."""
     year = period.this_year
@@ -69,6 +55,7 @@ def ssi_age_attainment_month(person, period, parameters):
     # Under 20 CFR 416.120(c)(4), age is attained the day before the
     # birthday. Only a known first-day birthday changes the month.
     first = person("social_security_birth_day", year) == 1
+    attained = birth_month - first
     tested = (
         (age == threshold)
         & (birth_month > 0)
@@ -78,7 +65,13 @@ def ssi_age_attainment_month(person, period, parameters):
         & ~person("is_ssi_disabled", year)
         & ~person("ssi_claim_is_joint", year)
     )
-    return where(tested, birth_month - first, -1)
+    if np.any(tested):
+        # Reported SSI before an age claim can be paid shows an older claim.
+        for month in year.get_subperiods(MONTH):
+            waits = parameters(month).gov.ssa.ssi.payment_starts_month_after_eligibility
+            earlier = month.start.month < attained + waits
+            tested &= ~(earlier & person("receives_ssi", month))
+    return where(tested, attained, -1)
 
 
 def ssi_age_reached(person, period, parameters):

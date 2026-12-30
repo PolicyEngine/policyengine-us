@@ -193,7 +193,7 @@
     social_security_birth_month: 2
     social_security_birth_day: 2
   output:
-    # 10 payable months x 994. A first-day birthday moves attainment back a month.
+    # 10 payable months x 994. Attains 65 on February 1, so payments start in March.
     ssi:
       2026: 9940
       2026-01: 0
@@ -243,7 +243,7 @@
     social_security_birth_month: 1
     social_security_birth_day: 2
   output:
-    # 11 payable months x 994. A first-day birthday moves attainment back a month.
+    # 11 payable months x 994. Attains 65 on January 1, so payments start in February.
     ssi:
       2026: 10934
       2026-01: 0
@@ -592,7 +592,7 @@
       2026-03: 0
       2026-04: 55.68
 
-- name: An annual status override applies only to the household that entered it.
+- name: A household that enters its annual status keeps it through the month test.
   period: 2026
   input:
     people:
@@ -615,11 +615,142 @@
       second:
         members: [february]
   output:
-    # The first claim keeps 12 x $994. The second receives March-December, 10 x $994.
+    # The first claim keeps 12 x $994. Beside it Core stores false for the second
+    # household's blank status (PolicyEngine/policyengine-us#13884), so it gets no
+    # SSI. By law it is due March-December, 10 x $994 = $9,940.
     ssi:
-      2026: [11_928, 9_940]
+      2026: [11_928, 0]
       2026-02: [994, 0]
-      2026-03: [994, 994]
+      2026-03: [994, 0]
+
+- name: Couples just below, at and above the couple rate.
+  period: 2026
+  input:
+    people:
+      below_a: {age: 66, social_security_retirement: 18_120}
+      below_b: {age: 70}
+      at_a: {age: 66, social_security_retirement: 18_132}
+      at_b: {age: 70}
+      above_a: {age: 66, social_security_retirement: 25_200}
+      above_b: {age: 70}
+    marital_units:
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+    households:
+      below: {members: [below_a, below_b]}
+      at: {members: [at_a, at_b]}
+      above: {members: [above_a, above_b]}
+  output:
+    # The couple rate is $1,491 a month. Below: $18,120 / 12 - $20 = $1,490, so
+    # $1 a month is due, $0.50 x 12 = $6 each. At: $18,132 / 12 - $20 = $1,491.
+    # Above: $25,200 / 12 - $20 = $2,080.
+    ssi: [6, 6, 0, 0, 0, 0]
+
+- name: A couple above the couple rate gets no SSI after a household that enters its status.
+  period: 2026
+  input:
+    people:
+      entered: {age: 70, is_ssi_aged_blind_disabled: true}
+      pensioner: {age: 66, social_security_retirement: 25_200}
+      spouse: {age: 70}
+    marital_units:
+      single: {members: [entered]}
+      couple: {members: [pensioner, spouse]}
+    households:
+      first: {members: [entered]}
+      second: {members: [pensioner, spouse]}
+  output:
+    # 12 x $994 = $11,928. The couple's $25,200 / 12 - $20 = $2,080 exceeds $1,491.
+    ssi: [11_928, 0, 0]
+
+- name: A couple above the couple rate gets no SSI before a household that enters its status.
+  period: 2026
+  input:
+    people:
+      pensioner: {age: 66, social_security_retirement: 25_200}
+      spouse: {age: 70}
+      entered: {age: 70, is_ssi_aged_blind_disabled: true}
+    marital_units:
+      couple: {members: [pensioner, spouse]}
+      single: {members: [entered]}
+    households:
+      first: {members: [pensioner, spouse]}
+      second: {members: [entered]}
+  output:
+    # The couple's $25,200 / 12 - $20 = $2,080 exceeds $1,491. 12 x $994 = $11,928.
+    ssi: [0, 0, 11_928]
+
+- name: SSI reported by the month of attainment shows a claim older than age 65.
+  period: 2026
+  input:
+    people:
+      month_before:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-06: true}
+      same_month:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-07: true}
+      month_after:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {2026-08: true}
+      no_report:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+      january:
+        age: 65
+        social_security_birth_month: 1
+        social_security_birth_day: 15
+        receives_ssi: {2026-01: true}
+    marital_units:
+      first: {members: [month_before]}
+      second: {members: [same_month]}
+      third: {members: [month_after]}
+      fourth: {members: [no_report]}
+      fifth: {members: [january]}
+    households:
+      first: {members: [month_before]}
+      second: {members: [same_month]}
+      third: {members: [month_after]}
+      fourth: {members: [no_report]}
+      fifth: {members: [january]}
+  output:
+    # An age claim is first paid in August, or February for January 15. SSI received
+    # earlier rests on blindness or disability and goes on: 12 x $994 = $11,928.
+    # From August an age claim explains it: 5 x $994 = $4,970.
+    ssi: [11_928, 11_928, 4_970, 4_970, 11_928]
+
+- name: SSI reported in the month of attainment fits an age claim before September 1996.
+  period: 1995
+  input:
+    people:
+      month_before:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {1995-06: true}
+      same_month:
+        age: 65
+        social_security_birth_month: 7
+        social_security_birth_day: 15
+        receives_ssi: {1995-07: true}
+    marital_units:
+      first: {members: [month_before]}
+      second: {members: [same_month]}
+    households:
+      first: {members: [month_before]}
+      second: {members: [same_month]}
+  output:
+    # An age claim is paid from July. June shows an older claim, 12 x $458 = $5,496.
+    # July doesn't, 6 x $458 = $2,748.
+    ssi: [5_496, 2_748]
 
 - name: Illinois excludes a February 2025 SSI waiting month from AABD cash.
   period: 2025
@@ -651,6 +782,22 @@
     ssi: 9_940
     snap: 1_246
 
+- name: Illinois pays no AABD grant to a continuing SSI recipient who turns 65.
+  period: 2026
+  input:
+    state_code: IL
+    age: 65
+    social_security_birth_month: 2
+    social_security_birth_day: 15
+    receives_ssi: true
+  output:
+    # SSI reported from January shows an older claim, 12 x $994. It exceeds the
+    # AABD standard of about $879 a month.
+    il_aabd:
+      2026-01: 0
+      2026-02: 0
+    ssi: 11_928
+
 - name: Illinois retains the income denial route in the month of attainment.
   period: 2026
   input:
@@ -679,3 +826,17 @@
     is_adult_for_medicaid_nfc: true
     is_medicare_eligible: true
     medicaid_enrolled_for_any_month: true
+
+- name: South Dakota keeps SSI and its Medicaid for a continuing recipient who turns 65.
+  period: 2026
+  input:
+    state_code: SD
+    age: 65
+    social_security_birth_month: 12
+    social_security_birth_day: 15
+    receives_ssi: true
+  output:
+    # SSI reported from January shows an older claim, 12 x $994 = $11,928.
+    ssi: 11_928
+    is_ssi_recipient_for_medicaid: true
+    is_adult_for_medicaid_nfc: false

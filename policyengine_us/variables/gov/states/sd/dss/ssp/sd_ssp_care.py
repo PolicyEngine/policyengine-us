@@ -1,6 +1,5 @@
 from policyengine_us.model_api import *
 from policyengine_us.variables.gov.ssa.ssi.eligibility.status._ssi_age_attainment import (
-    ssi_abd_status,
     ssi_age_reached,
 )
 from policyengine_us.variables.gov.states._spouses import state_couple_total
@@ -59,7 +58,7 @@ class sd_ssp_care(Variable):
         )
         eligible = (
             person("sd_ssp_care_certified", period)
-            & ssi_abd_status(person, period.this_year)
+            & person("is_ssi_aged_blind_disabled", period.this_year)
             & ssi_age_reached(person, period, parameters)
             & citizenship
             & (
