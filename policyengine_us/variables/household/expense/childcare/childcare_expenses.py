@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
 from policyengine_us.tools.social_security_inputs import holds_dataset_inputs
 from policyengine_us.variables.gov.hhs.ccdf.child_care_charges_providers_absorb import (
     listed_amounts,
@@ -13,6 +14,13 @@ from policyengine_us.variables.household.expense.childcare.pre_subsidy_childcare
 SUBSIDIES_AND_WRITE_OFFS = (
     "child_care_subsidies",
     "child_care_charges_providers_absorb",
+)
+
+# What the formula takes off a bill. Entered amounts can be below zero.
+PAYMENTS = (
+    "child_care_subsidies",
+    "child_care_subsidies_above_provider_bills",
+    "regular_child_care_charges_providers_absorb",
 )
 
 # The part of each program's payment that covers after-school care. Colorado's
@@ -73,9 +81,14 @@ class childcare_expenses(Variable):
         # and CCFAP tuition (PDF pages 1 and 6), Vermont's Child Development
         # Division takes the state's payment off tuition.
         bill = get_childcare_bill(spm_unit, period, minors_only=True)
-        # Payments and write-offs only lower a bill. Without any bill, skip
+        # Payments and write-offs only lower a bill. Without any charge, skip
         # every state's child care program: tax branches ask for this often.
-        if not (bill > 0).any():
+        # Charges that offset each other, or entered payments, need them all.
+        charges = spm_unit.members("pre_subsidy_childcare_expenses", period)
+        entered = any(
+            has_input_for_period(spm_unit.simulation, name, period) for name in PAYMENTS
+        )
+        if not (entered or charges.any() or bill.any()):
             return spm_unit.filled_array(0.0)
         subsidies = spm_unit("child_care_subsidies", period)
         # What one provider collects above its bill pays none of another's.

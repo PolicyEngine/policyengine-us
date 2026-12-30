@@ -1,0 +1,55 @@
+# Without any child care charge, childcare_expenses skips the states' programs.
+# These households have charges that offset each other or entered payments, so
+# the skip must not apply to them.
+- name: Charges that offset each other keep the programs' result
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 24_000, weekly_hours_worked: 35}
+      younger: {age: 4, pre_subsidy_childcare_expenses: -1_200}
+      older: {age: 15, pre_subsidy_childcare_expenses: 1_200}
+    households:
+      household: {members: [parent, younger, older], state_code: AR}
+  output:
+    # Arkansas pays for the younger child alone: 0 - (-1,200) = 1,200.
+    childcare_expenses: 1_200
+
+- name: An entered payment below zero counts without a bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 4}
+    spm_units:
+      spm_unit: {members: [parent, child], child_care_subsidies: -600}
+    households:
+      household: {members: [parent, child], state_code: TX}
+  output:
+    childcare_expenses: 600
+
+- name: An entered amount above the provider's bill counts without a bill
+  period: 2026
+  input:
+    people:
+      parent: {age: 34}
+      child: {age: 4}
+    spm_units:
+      spm_unit:
+        members: [parent, child]
+        child_care_subsidies: 0
+        child_care_subsidies_above_provider_bills: 1_200
+    households:
+      household: {members: [parent, child], state_code: MO}
+  output:
+    childcare_expenses: 1_200
+
+- name: No charge and no payment
+  period: 2026
+  input:
+    people:
+      parent: {age: 34, employment_income: 24_000, weekly_hours_worked: 35}
+      child: {age: 4}
+    households:
+      household: {members: [parent, child], state_code: AR}
+  output:
+    childcare_expenses: 0

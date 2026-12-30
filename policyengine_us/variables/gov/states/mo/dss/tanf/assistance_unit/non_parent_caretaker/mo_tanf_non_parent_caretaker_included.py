@@ -1,4 +1,10 @@
 from policyengine_us.model_api import *
+from policyengine_us.tools.general import has_input_for_period
+
+BUDGETS = (
+    "mo_tanf_if_non_parent_caretaker_included",
+    "mo_tanf_if_non_parent_caretaker_excluded",
+)
 
 
 class mo_tanf_non_parent_caretaker_included(Variable):
@@ -31,7 +37,11 @@ class mo_tanf_non_parent_caretaker_included(Variable):
         # Both budgets below deduct child care costs, which don't depend on
         # the choice. Calculate the year's costs once here, so that the two
         # branches of each month don't repeat every state's child care aid.
-        spm_unit("childcare_expenses", period.this_year)
+        # Entered budgets need no costs.
+        if not all(
+            has_input_for_period(spm_unit.simulation, name, period) for name in BUDGETS
+        ):
+            spm_unit("childcare_expenses", period.this_year)
         # Optional members are limited by DSS Manual 0210.005.15: "Do not
         # include an optional person if their inclusion causes
         # ineligibility or a reduction in the grant." Both groups are
