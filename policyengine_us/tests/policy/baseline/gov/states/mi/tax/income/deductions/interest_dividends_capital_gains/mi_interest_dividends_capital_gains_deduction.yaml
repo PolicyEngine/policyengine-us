@@ -161,3 +161,142 @@
       state_code: MI
   output: # 12697 - 10000 - (500 + 500) - 300 = 1397 < 5000 + 400 + 100
     mi_interest_dividends_capital_gains_deduction: 1_397
+
+- name: A senior deducts fund distributions and leaves out a child's dividends
+  period: 2025
+  absolute_error_margin: 0.01
+  input:
+    people:
+      head:
+        age: 85
+        is_tax_unit_head: true
+        employment_income: 32_717
+        non_sch_d_capital_gains: 14_129
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        qualified_dividend_income: 6_574
+    household:
+      state_code: MI
+  output:
+    mi_interest_dividends_capital_gains_deduction: 14_129
+    # ($35,246 - $14,129) x 4.25% = $897.47, down $600.48.
+    mi_income_tax: 897.47
+
+- name: A senior adds fund distributions to dividends and short-term gains
+  period: 2025
+  input:
+    people:
+      head:
+        age: 85
+        is_tax_unit_head: true
+        employment_income: 49_000
+        dividend_income: 5_000
+        short_term_capital_gains: 1_000
+        non_sch_d_capital_gains: 4_500
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        taxable_interest_income: 500
+    household:
+      state_code: MI
+  output:
+    mi_interest_dividends_capital_gains_deduction: 10_500
+
+- name: Fund distributions one cent below the single limit
+  period: 2025
+  absolute_error_margin: 0.001
+  input:
+    state_code: MI
+    age: 85
+    non_sch_d_capital_gains: 14_687.99
+  output:
+    mi_interest_dividends_capital_gains_deduction: 14_687.99
+
+- name: Fund distributions at the single limit
+  period: 2025
+  input:
+    state_code: MI
+    age: 85
+    non_sch_d_capital_gains: 14_688
+  output:
+    mi_interest_dividends_capital_gains_deduction: 14_688
+
+- name: Fund distributions one cent above the single limit
+  period: 2025
+  input:
+    state_code: MI
+    age: 85
+    non_sch_d_capital_gains: 14_688.01
+  output:
+    mi_interest_dividends_capital_gains_deduction: 14_688
+
+- name: Both spouses count their distributions under the joint limit
+  period: 2025
+  input:
+    people:
+      head:
+        age: 85
+        is_tax_unit_head: true
+        non_sch_d_capital_gains: 10_000
+      spouse:
+        age: 83
+        is_tax_unit_spouse: true
+        non_sch_d_capital_gains: 8_000
+    household:
+      state_code: MI
+  output:
+    mi_interest_dividends_capital_gains_deduction: 18_000
+
+- name: A negative distribution cannot offset the other spouse's distribution
+  period: 2025
+  input:
+    people:
+      head:
+        age: 85
+        is_tax_unit_head: true
+        non_sch_d_capital_gains: 10_000
+      spouse:
+        age: 83
+        is_tax_unit_spouse: true
+        non_sch_d_capital_gains: -500
+    household:
+      state_code: MI
+  output:
+    mi_interest_dividends_capital_gains_deduction: 10_000
+
+- name: The pension reduces the single limit by ten thousand dollars
+  period: 2025
+  input:
+    state_code: MI
+    age: 85
+    non_sch_d_capital_gains: 14_129
+    taxable_pension_income: 10_000
+  output:
+    mi_interest_dividends_capital_gains_deduction: 4_688
+
+- name: A younger filer cannot deduct fund distributions
+  period: 2025
+  input:
+    state_code: MI
+    age: 60
+    non_sch_d_capital_gains: 14_129
+    taxable_pension_income: 10_000
+  output:
+    mi_interest_dividends_capital_gains_deduction: 0
+
+- name: Only the dependent has fund distributions
+  period: 2025
+  input:
+    people:
+      head:
+        age: 85
+        is_tax_unit_head: true
+      child:
+        age: 10
+        is_tax_unit_dependent: true
+        non_sch_d_capital_gains: 14_129
+    household:
+      state_code: MI
+  output:
+    mi_interest_dividends_capital_gains_deduction: 0
