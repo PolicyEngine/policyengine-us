@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tax_unit_fpg import fpg
 
 
 class is_head_start_income_eligible(Variable):
@@ -15,7 +16,14 @@ class is_head_start_income_eligible(Variable):
         p = parameters(period).gov.hhs.head_start.income_limit
         spm_unit = person.spm_unit
         countable_income = spm_unit("head_start_countable_income", period)
-        fpg = spm_unit("spm_unit_fpg", period)
+        guideline = spm_unit("spm_unit_fpg", period)
+        if period.start.year >= 2021:
+            outside = spm_unit.sum(person("is_outside_head_start_family", period))
+            size = spm_unit("spm_unit_size", period) - outside
+            state_group = person.household("state_group_str", period)
+            guideline = where(
+                outside > 0, fpg(size, state_group, period, parameters), guideline
+            )
         # Income "equal to or below" the poverty line meets the statutory
         # limit (45 CFR 1302.12(c)(1)(i)); a program may also enroll families
         # whose income is "below" 130% of the poverty line (45 CFR 1302.12(d)),
@@ -23,8 +31,8 @@ class is_head_start_income_eligible(Variable):
         uses_discretionary_limit = spm_unit(
             "head_start_uses_discretionary_income_limit", period
         )
-        under_statutory_limit = countable_income <= fpg * p.statutory
-        under_discretionary_limit = countable_income < fpg * p.discretionary
+        under_statutory_limit = countable_income <= guideline * p.statutory
+        under_discretionary_limit = countable_income < guideline * p.discretionary
         return where(
             uses_discretionary_limit,
             under_discretionary_limit,

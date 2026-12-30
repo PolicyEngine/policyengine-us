@@ -285,7 +285,8 @@ PENSION_EXCEPTIONS = {
     "gov/hhs/head_start/income/sources.yaml": PensionException(
         {"2021-01-01"},
         "45 CFR 1305.2 defines the family by support, relationship and caregiving, "
-        "excluding a self-supporting grandparent's pension, which the formula counts",
+        "excluding a self-supporting grandparent's pension, which the formula counts "
+        "unless parent IDs tie the grandparent to the family",
     ),
     "gov/hud/annual_income/sources/unearned.yaml": PensionException(
         {"2024-01-01"},
