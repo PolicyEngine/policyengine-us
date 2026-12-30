@@ -14,66 +14,55 @@ metadata:
     - title: IDHS WAG 25-03-02 (3) TANF
       href: https://www.dhs.state.il.us/page.aspx?item=138862
 
+# MR 25.39 applies through February. WAG 25-06-18 uses the new
+# poverty guideline for the March 2026 deduction.
 brackets:
   - threshold:
-      2026-01-01: 1
-      2026-03-01: null
-      2026-10-01: 1
+      2025-10-01: 1
     amount:
       2015-01-01: null
-      2026-01-01: 196
-      2026-03-01: null
+      2025-10-01: 196
+      2026-03-01: 209
       2026-10-01: 199
       2027-03-01: null
   - threshold:
-      2026-01-01: 2
-      2026-03-01: null
-      2026-10-01: 2
+      2025-10-01: 2
     amount:
       2015-01-01: null
-      2026-01-01: 265
-      2026-03-01: null
+      2025-10-01: 265
+      2026-03-01: 285
       2026-10-01: 271
       2027-03-01: null
   - threshold:
-      2026-01-01: 3
-      2026-03-01: null
-      2026-10-01: 3
+      2025-10-01: 3
     amount:
       2015-01-01: null
-      2026-01-01: 334
-      2026-03-01: null
+      2025-10-01: 334
+      2026-03-01: 362
       2026-10-01: 342
       2027-03-01: null
   - threshold:
-      2026-01-01: 4
-      2026-03-01: null
-      2026-10-01: 4
+      2025-10-01: 4
     amount:
       2015-01-01: null
-      2026-01-01: 402
-      2026-03-01: null
+      2025-10-01: 402
+      2026-03-01: 437
       2026-10-01: 412
       2027-03-01: null
   - threshold:
-      2026-01-01: 5
-      2026-03-01: null
-      2026-10-01: 5
+      2025-10-01: 5
     amount:
       2015-01-01: null
-      2026-01-01: 471
-      2026-03-01: null
+      2025-10-01: 471
+      2026-03-01: 514
       2026-10-01: 484
       2027-03-01: null
-  # Use the calculated fallback above the documented January sizes.
+  # Use the calculated fallback above size five through September 2026.
   - threshold:
-      2026-01-01: 6
-      2026-03-01: null
-      2026-10-01: 6
+      2025-10-01: 6
     amount:
       2015-01-01: null
-      2026-01-01: 0
-      2026-03-01: null
+      2025-10-01: 0
       2026-10-01: 555
       2027-03-01: null
   - threshold:
