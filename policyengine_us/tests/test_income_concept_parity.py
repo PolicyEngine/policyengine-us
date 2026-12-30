@@ -223,6 +223,7 @@ CENSUS_EXCLUDED = {
     # Discounts and rebates.
     "acp": DISCOUNT,
     "ebb": DISCOUNT,
+    "lifeline": DISCOUNT,
     "ca_care": DISCOUNT,
     "ca_fera": DISCOUNT,
     "ca_la_ez_save": DISCOUNT,
@@ -269,6 +270,7 @@ CBO_EXCLUDED = {
     "categories",
     "acp": OUTSIDE_CBO,
     "ebb": OUTSIDE_CBO,
+    "lifeline": OUTSIDE_CBO,
     "ca_care": OUTSIDE_CBO,
     "ca_fera": OUTSIDE_CBO,
     "ca_la_ez_save": OUTSIDE_CBO,
