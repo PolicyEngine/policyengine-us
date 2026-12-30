@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.vt.dcf.reach_up.eligibility.vt_reach_up_dependent_child import (
+    dependent_child_status,
+)
 from policyengine_us.variables.gov.states.vt.dcf.reach_up.eligibility.vt_reach_up_full_time_secondary_student import (
     secondary_attendance,
 )
@@ -37,7 +40,12 @@ class vt_reach_up_countable_earned_income_person(Variable):
             "vt_reach_up_full_time_secondary_student",
             secondary_attendance,
         )
-        dependent_child = person("vt_reach_up_dependent_child", period)
+        dependent_child = resolved(
+            person,
+            period,
+            "vt_reach_up_dependent_child",
+            lambda people, month: dependent_child_status(people, month, parameters),
+        )
         gross_earned = where(dependent_child & student, 0, gross_earned)
         # P-2230A p. 3. Work in cents so half-cent disregards round up.
         wages = np.floor(gross_earned.astype(np.float64) * 100 + 0.5)
