@@ -1,3 +1,3 @@
-Idaho's food tax credit now counts SNAP receipt person by person, so parents and students excluded from a family's SNAP benefits keep the credit for those months.
+Idaho's food tax credit no longer treats everybody in a home with SNAP as receiving it: people whom SNAP leaves out because of their immigration status or college enrollment keep the credit for those months, unless `is_snap_excluded_member` is entered as false for them.
 Since 2025 the credit has been $155 per person, or $310 a year for two parents still in the five-year green card waiting period while their children receive SNAP.
-From 2022 onward, undocumented people no longer qualify, reducing the annual credit for an otherwise eligible undocumented couple by $310 since 2025.
+Undocumented people no longer qualify in any year, which reduces the annual credit of an undocumented couple without SNAP by $200 through 2022, $240 in 2023 and 2024 and $310 since 2025.
