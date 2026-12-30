@@ -364,3 +364,51 @@
     is_aca_marketplace_enrollee: [false, true]
     # 6 + 5 = 11 months.
     marketplace_share_of_year_outside_family_medicaid: [1, 0.083333]
+
+# Assume a July marriage after both adults had Medicaid from January to June.
+# The spouse's later pregnancy spenddown is not minimum essential coverage.
+- name: Case 11, equal months of Texas Buy-In and family Medicaid leave both spouses eligible for the other six months.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      worker:
+        age: 45
+        is_tax_unit_head: true
+        meets_ssi_disability_criteria: true
+        employment_income_before_lsr: 57_000
+        tx_mbi_gross_earned_income:
+          2026-01: 2_500
+          2026-02: 2_500
+          2026-03: 2_500
+          2026-04: 2_500
+          2026-05: 2_500
+          2026-06: 2_500
+          2026-07: 7_000
+          2026-08: 7_000
+          2026-09: 7_000
+          2026-10: 7_000
+          2026-11: 7_000
+          2026-12: 7_000
+      spouse:
+        age: 35
+        is_tax_unit_spouse: true
+        is_pregnant: true
+        current_pregnancies: 1
+        employment_income_before_lsr: 24_000
+        medicaid_transitional_coverage_months: 6
+        medicaid_family_medically_needy_expenses: {2026-09: 12_000}
+        tx_medicaid_family_medically_needy_income: {2026-09: 9_000}
+    marital_units:
+      couple: {members: [worker, spouse]}
+    tax_units:
+      joint: {members: [worker, spouse], slcsp: 18_000}
+    households:
+      home: {members: [worker, spouse], state_code: TX}
+  output:
+    medicaid_medically_needy_non_mec: [false, true]
+    medicaid_part_year_buy_in_fraction: [0.5, 0]
+    is_aca_marketplace_enrollee: [true, true]
+    marketplace_share_of_year_outside_family_medicaid: 0.5
+    # ($18,000 - 9.96% of $81,000) x 6/12.
+    aca_ptc_for_marketplace_months: 4_966.2
