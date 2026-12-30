@@ -1,9 +1,11 @@
 description: New Mexico provides the following low income comprehensive tax rebate for filers with two exemptions.
 brackets:
   - threshold:
+      2020-01-01: -.inf
       2021-01-01: -.inf
     amount:
       values:
+        2020-01-01: 160
         2021-01-01: 260
         2023-01-01: 281
         2024-01-01: 291
@@ -16,9 +18,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 500
       2021-01-01: 1_000
     amount:
       values:
+        2020-01-01: 195
         2021-01-01: 315
         2023-01-01: 341
         2024-01-01: 353
@@ -31,9 +35,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold:
+      2020-01-01: 4_500
       2021-01-01: 7_500
     amount:
       values:
+        2020-01-01: 190
         2021-01-01: 310
         2023-01-01: 335
         2024-01-01: 347
@@ -46,9 +52,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold:
+      2020-01-01: 5_000
       2021-01-01: 8_000
     amount:
       values:
+        2020-01-01: 175
         2021-01-01: 285
         2023-01-01: 308
         2024-01-01: 319
@@ -61,9 +69,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 5_500
       2021-01-01: 9_000
     amount: 
       values:
+        2020-01-01: 155
         2021-01-01: 250
         2023-01-01: 271
         2024-01-01: 280
@@ -76,9 +86,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 6_000
       2021-01-01: 10_000
     amount: 
       values:
+        2020-01-01: 130
         2021-01-01: 210
         2023-01-01: 227
         2024-01-01: 235
@@ -91,9 +103,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 7_000
       2021-01-01: 11_500
     amount: 
       values:
+        2020-01-01: 115
         2021-01-01: 185
         2023-01-01: 200
         2024-01-01: 207
@@ -106,9 +120,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 8_000
       2021-01-01: 13_000
     amount: 
       values:
+        2020-01-01: 105
         2021-01-01: 170
         2023-01-01: 184
         2024-01-01: 190
@@ -121,9 +137,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 9_000
       2021-01-01: 14_500
     amount: 
       values:
+        2020-01-01: 95
         2021-01-01: 155
         2023-01-01: 168
         2024-01-01: 173
@@ -136,9 +154,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold:
+      2020-01-01: 10_000
       2021-01-01: 16_500
     amount: 
       values:
+        2020-01-01: 80
         2021-01-01: 130
         2023-01-01: 141
         2024-01-01: 145
@@ -151,9 +171,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 11_000
       2021-01-01: 18_000
     amount: 
       values:
+        2020-01-01: 70
         2021-01-01: 115
         2023-01-01: 124
         2024-01-01: 129
@@ -166,9 +188,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 12_000
       2021-01-01: 19_500
     amount: 
       values:
+        2020-01-01: 65
         2021-01-01: 105
         2023-01-01: 114
         2024-01-01: 117
@@ -181,9 +205,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 14_000
       2021-01-01: 23_000
     amount: 
       values:
+        2020-01-01: 60
         2021-01-01: 100
         2023-01-01: 108
         2024-01-01: 112
@@ -196,9 +222,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 15_000
       2021-01-01: 24_500
     amount: 
       values:
+        2020-01-01: 55
         2021-01-01: 90
         2023-01-01: 97
         2024-01-01: 100
@@ -211,9 +239,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 16_000
       2021-01-01: 26_000
     amount: 
       values:
+        2020-01-01: 50
         2021-01-01: 80
         2023-01-01: 87
         2024-01-01: 89
@@ -226,9 +256,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 17_000
       2021-01-01: 27_500
     amount: 
       values:
+        2020-01-01: 45
         2021-01-01: 75
         2023-01-01: 81
         2024-01-01: 84
@@ -241,9 +273,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 18_000
       2021-01-01: 29_500
     amount: 
       values:
+        2020-01-01: 35
         2021-01-01: 55
         2023-01-01: 60
         2024-01-01: 61
@@ -256,9 +290,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 19_000
       2021-01-01: 31_000
     amount: 
       values:
+        2020-01-01: 30
         2021-01-01: 50
         2023-01-01: 54
         2024-01-01: 56
@@ -271,9 +307,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 20_000
       2021-01-01: 32_500
     amount: 
       values:
+        2020-01-01: 25
         2021-01-01: 40
         2023-01-01: 43
         2024-01-01: 44
@@ -286,9 +324,11 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 21_000
       2021-01-01: 34_000
     amount: 
       values:
+        2020-01-01: 20
         2021-01-01: 35
         2023-01-01: 38
         2024-01-01: 39
@@ -301,8 +341,10 @@ brackets:
             type: nearest
             interval: 1
   - threshold: 
+      2020-01-01: 22_000
       2021-01-01: 36_000
     amount: 
+      2020-01-01: 0
       2021-01-01: 0
 metadata:
   threshold_unit: currency-USD
@@ -310,6 +352,8 @@ metadata:
   type: single_amount
   label: New Mexico comprehensive low income tax rebate two exemptions amount
   reference:
+    - title: New Mexico 2021 HB 291, section 1, amending NMSA 7-2-14
+      href: https://www.nmlegis.gov/Sessions/21%20Regular/final/HB0291.pdf
     - title: New Mexico 2023 PIT-RC, page 82, SECTION II LOW INCOME COMPREHENSIVE TAX REBATE
       href: https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/90560f4e-0ef0-4e52-a003-878b84f858bb/PITbook2023.pdf#page=82
     - title: New Mexico 2022 PIT-RC, page 58, SECTION II LOW INCOME COMPREHENSIVE TAX REBATE
