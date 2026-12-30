@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.me.dhhs.tanf.eligibility.me_tanf_pupil_lives_with_relative import (
     pupil_links,
 )
@@ -25,18 +28,16 @@ class me_tanf_has_eligible_child(Variable):
         # 19. The actual child age limits use the month of assistance.
         january_age = person("age_in_month", year.first_month)
         below_federal_limit = january_age < age_limit.federal_student
-        # From 19 on, a pupil needs full-time attendance.
-        # For a pregnant pupil the school entry alone counts, because without an entry
-        # of full-time attendance the model can't tell.
-        # A full-time answer elsewhere can suppress this pupil's calculated
-        # school default. Keep the sources of that default for this pupil.
-        full_time = (
-            person("is_full_time_student", year)
-            | person("is_in_k12_school", year)
-            | person("is_full_time_college_student", year)
+        # From 19 on, a pupil needs full-time attendance. A blank counts as full
+        # time, though another person's answer then stores false for it. For a
+        # pregnant pupil the school entry alone counts.
+        full_time = person("is_full_time_student", year)
+        blank = ~reported(person, "is_full_time_student", year)
+        attendance = (
+            below_federal_limit | full_time | blank | person("is_pregnant", year)
         )
-        attendance = below_federal_limit | full_time | person("is_pregnant", year)
-        minor = person("age_in_month", period) < age_limit.non_student
+        age = person("age_in_month", period)
+        minor = age < age_limit.non_student
         pupil = child & ~minor & attendance
         chart = period.start.date >= date(2019, 10, 1)
         # Rule 118A II F(1) allows a child receiving SSI to qualify a
@@ -47,8 +48,9 @@ class me_tanf_has_eligible_child(Variable):
             return spm_unit.any(eligible_child)
 
         residence = person("me_tanf_pupil_lives_with_relative", year)
+        # State funds from the 19th birthday on need a federal status.
         status = where(
-            below_federal_limit,
+            age < age_limit.federal_student,
             eligible_status | (not chart),
             person("is_citizen_or_legal_immigrant", year),
         )
@@ -76,9 +78,11 @@ class me_tanf_has_eligible_child(Variable):
                 & ~minor[row]
                 & (~same_return | unrelated)
             )
+        residence = where(unresolved | (not chart), earlier, residence)
         # When pregnancy substitutes for full-time attendance, retain the
-        # earlier test because a missing attendance entry also reads false.
-        residence = where(unresolved | ~full_time | (not chart), earlier, residence)
+        # earlier test. A blank that reads false meets either test, because it
+        # can also make the pupil a spouse on the parent's return.
+        residence = where(full_time, residence, earlier | (blank & residence))
         # Below 19, retain the school route for unresolved relationships.
         residence = where(below_federal_limit, possible, residence)
         return spm_unit.any(eligible_child | (pupil & residence & status))

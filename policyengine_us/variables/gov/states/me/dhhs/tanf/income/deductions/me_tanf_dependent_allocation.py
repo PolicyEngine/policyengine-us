@@ -70,8 +70,11 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     )
     tanf = parameters(period).gov.states.me.dhhs.tanf
     adult = person("age_in_month", period) >= tanf.dependent_child_age_limit.non_student
-    responsible, children, spouse = support_groups(
-        person, period, group, member, supported, adult
+    # July is the first full month after Rule 118A took effect June 4. Before it,
+    # a spouse on SSI keeps the need on their own return.
+    current = period.start.date >= date(2024, 6, 4)
+    responsible, children, spouse, married = support_groups(
+        person, period, group, member, supported, adult, excluded_status | current
     )
     need = chart_amount(tanf, tanf.standard_of_need, children + spouse, ~spouse)
 
@@ -81,11 +84,14 @@ def dependent_allocation(spm_unit, period, parameters, earned=None):
     if earned is not None:
         income = income + earned
     available = np.bincount(group, weights=where(responsible, income, 0))
+    # IV B(4)(a). A parent of a shared child can't cover the other parent's spouse.
+    own = np.bincount(group, weights=where(married, income, 0))
+    child_need = chart_amount(tanf, tanf.standard_of_need, children, True)
+    need = min_(need, child_need + own)
     by_return = np.bincount(
         units[first], weights=min_(need, available), minlength=spm_unit.count
     )
-    # July is the first full month after Rule 118A took effect June 4.
-    if period.start.date < date(2024, 6, 4):
+    if not current:
         return by_return
     known = spm_unit("me_tanf_support_ties_known", period.this_year)
     if not np.any(known):

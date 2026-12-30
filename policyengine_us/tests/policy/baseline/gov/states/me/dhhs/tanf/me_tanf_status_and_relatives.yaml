@@ -498,7 +498,9 @@
       missing: {members: [missing_adult, missing_child], state_code: ME}
       part: {members: [part_adult, part_child], state_code: ME}
   output:
-    me_tanf: [3141, 1744, 1744]
+    # A blank counts as full time, alone and beside others. Only the entered false
+    # leaves the grant for a pregnancy. 9 * 260 + 3 * 267 = 3,141 and 4 * 436 = 1,744.
+    me_tanf: [3141, 3141, 1744]
 
 - name: A pregnant full-time pupil living only with a spouse qualifies through pregnancy.
   period: 2024
@@ -554,7 +556,8 @@
       missing: {members: [missing_adult, missing_child], state_code: ME}
       part: {members: [part_adult, part_child], state_code: ME}
   output:
-    me_tanf: [2607, 1029, 1029]
+    # 9 * 205 + 3 * 254 = 2,607 and 3 * 343 = 1,029, as in the case for 2026.
+    me_tanf: [2607, 2607, 1029]
 
 - name: A parent on another return can establish residence even when excluded from aid.
   period: 2026

@@ -59,16 +59,16 @@ def returns_with_shared_needs(person, period, units, member, supported):
     return returns
 
 
-def support_groups(person, period, group, member, supported, adult):
+def support_groups(person, period, group, member, supported, adult, moves):
     """Assign one need to each supported person and identify the payers."""
     year = period.this_year
     partner = supported & spouse_in_unit(person, period, member)
-    # Charge the need of a spouse excluded for immigration status to the
-    # participating spouse's return, even when the two file separately.
-    excluded_status = ~person("me_tanf_immigration_eligible_person", period)
+    # Charge the need of a spouse who `moves` to the participating spouse's
+    # return, even when the two file separately. Nobody else owes that need.
     other_group = person.marital_unit.sum(group) - group
-    partner_group = np.where(partner & excluded_status, other_group, group).astype(int)
+    partner_group = np.where(partner & moves, other_group, group).astype(int)
     spouse = np.bincount(partner_group, partner, minlength=np.max(group) + 1) > 0
+    married = person.marital_unit.any(partner) & ~partner
     dependent = person("me_tanf_is_dependent_child", period)
     caretaker = adult & is_parent_of_child_in_spm_unit(person, year, dependent)
     child = supported & ~partner & dependent & ~caretaker
@@ -103,7 +103,7 @@ def support_groups(person, period, group, member, supported, adult):
         | (payer & filer & spouse[group])
     )
     children = np.bincount(child_group[child_group >= 0], minlength=spouse.size)
-    return responsible, children, spouse
+    return responsible, children, spouse, married
 
 
 def annual_child_support(spm_unit, period):
