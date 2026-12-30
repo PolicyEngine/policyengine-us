@@ -1,10 +1,25 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.hi.dhs.tanf._entries import (
+    has_entry,
+    in_k12_school,
+)
+from policyengine_us.variables.gov.states.ky.dcbs.ktap.eligibility.ky_ktap_has_left_school import (
+    left_school,
+)
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    linked_child_count,
+)
 
 
 class ky_ktap_attends_school(Variable):
     value_type = bool
     entity = Person
     label = "Attends school for the Kentucky K-TAP earnings exclusion"
+    documentation = (
+        "A child aged 5 to 17 counts as attending school unless is_in_k12_school "
+        "is entered as false or ky_ktap_has_left_school as true. A minor who "
+        "files a return, has a child or is the oldest in the home needs an entry."
+    )
     definition_period = MONTH
     reference = (
         "https://apps.legislature.ky.gov/law/kar/downloads/docs/13744/document.engrossed.pdf#page=8",
@@ -14,7 +29,23 @@ class ky_ktap_attends_school(Variable):
     defined_for = StateCode.KY
 
     def formula(person, period, parameters):
+        year = period.this_year
         secondary_student = person("ky_ktap_is_full_time_secondary_student", period)
-        college_student = person("is_full_time_college_student", period.this_year)
-        part_time = person("is_part_time_college_student", period.this_year)
-        return secondary_student | college_student | part_time
+        college_student = person("is_full_time_college_student", year)
+        part_time = person("is_part_time_college_student", year)
+        # Section 5(2)(w) names no kind of school. Without an entry the model
+        # takes everybody of 5 to 17 as a pupil. Somebody who files, has a child
+        # or is the oldest in the home can be the caretaker of the case, so
+        # there only an entry counts.
+        age = person("age", year)
+        caretaker = (
+            person("is_tax_unit_head_or_spouse", year)
+            | person("is_parent", year)
+            | (person("own_children_in_household", year) > 0)
+            | (linked_child_count(person, year) > 0)
+            | (age == person.spm_unit.max(age))
+        )
+        entered = has_entry(person, "is_in_k12_school", period)
+        pupil = in_k12_school(person, period) & (entered | ~caretaker)
+        pupil = pupil & ~left_school(person, period)
+        return pupil | secondary_student | college_student | part_time

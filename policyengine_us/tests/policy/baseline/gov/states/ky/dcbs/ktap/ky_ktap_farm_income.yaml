@@ -258,7 +258,8 @@
 - name: Child earns farm profit at 17
   period: 2026
   input: {<<: *home, people: {p: *head, a: {age: 17, farm_operations_income: 6_000}, b: *child}}
-  output: *reduced  # No secondary school entry, 6 × 55% × (468.50 + 306).
+  # 921 KAR 2:016 Section 5(2)(w) excludes this pupil's farm profit at 17.
+  output: *full  # With no school entry, presume attendance and pay 12 × 341.
 
 - name: Child earns farm profit at 18
   period: 2026
