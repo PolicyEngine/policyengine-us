@@ -1,4 +1,35 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+)
+
+
+def outside_family(spm_unit, period, parameters):
+    """Grown children of a caretaker, whom OAC 5180:6-1-02(A)(2)(a) leaves out.
+
+    The parent ids settle it: the grown child names a head or spouse in the
+    unit, no minor names the grown child, and each minor names a parent here.
+    """
+    person = spm_unit.members
+    year = period.this_year
+    p = parameters(period).gov.states.oh.dcy.ccap.income.countable_income
+    minor = person("age", year) < p.minor_age_limit
+    filer = person("is_tax_unit_head_or_spouse", year)
+    units = spm_unit.members_entity_id
+    parent_here = np.zeros(person.count, dtype=bool)
+    names_filer = np.zeros(person.count, dtype=bool)
+    parent_of_minor = np.zeros(person.count, dtype=bool)
+    for index in co_resident_parent_indices(person, year):
+        here = (index >= 0) & (units[index] == units)
+        parent_here |= here
+        names_filer |= here & filer[index]
+        parent_of_minor[index[minor & here]] = True
+    # A dependent, or somebody alone on a return of their own.
+    single = person("is_tax_unit_dependent", year) | (person.tax_unit.nb_persons() == 1)
+    open_minor = spm_unit.project(spm_unit.any(minor & ~parent_here))
+    # A child who turned 18 during the eligibility period keeps the aid.
+    in_care = person("oh_ccap_eligible_child", period)
+    return names_filer & single & ~(minor | parent_of_minor | in_care | open_minor)
 
 
 class oh_ccap_fpg(Variable):
@@ -8,7 +39,10 @@ class oh_ccap_fpg(Variable):
     definition_period = MONTH
     label = "Ohio CCAP monthly federal poverty guideline"
     defined_for = StateCode.OH
-    reference = "https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners/Rules%20and%20Resources/2025/PL_21.pdf#page=1"
+    reference = (
+        "https://dam.assets.ohio.gov/image/upload/childrenandyouth.ohio.gov/For%20Partners/Rules%20and%20Resources/2025/PL_21.pdf#page=1",
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5180:6-1-02",
+    )
 
     def formula(spm_unit, period, parameters):
         # DCY publishes the income standards each October first from that
@@ -18,6 +52,7 @@ class oh_ccap_fpg(Variable):
         # before October use the prior year's guideline (same October-vintage
         # pattern as snap_fpg).
         n = spm_unit("spm_unit_size", period.this_year)
+        n = n - spm_unit.sum(outside_family(spm_unit, period, parameters))
         state_group = spm_unit.household("state_group_str", period.this_year)
         year = period.start.year
         month = period.start.month

@@ -1,0 +1,359 @@
+# Franklin County center rate (OAC 5180:6-1-10 Appendix A): 292.15 * 52 = 15,191.80.
+# OAC 5180:6-1-02(A)(2)(a) counts caretakers and minor children.
+- name: A, adult student on the mother's return.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &home
+    people: &people
+      mother: &mother {age: 40, person_id: 1, employment_income: 26_000, weekly_hours_worked_before_lsr: 40}
+      toddler: &toddler
+        age: 2
+        person_id: 2
+        parent_1_id: 1
+        immigration_status: CITIZEN
+        oh_ccap_provider_type: CENTER
+        oh_ccap_quality_tier: NONE
+        childcare_hours_per_week: 40
+        pre_subsidy_childcare_expenses: 30_000
+      older: &student
+        age: 20
+        person_id: 3
+        parent_1_id: 1
+        is_tax_unit_dependent: true
+        is_full_time_student: true
+        employment_income: 14_000
+    tax_units:
+      return: &three {members: [mother, toddler, older]}
+    spm_units:
+      family: *three
+    households:
+      home: &franklin {<<: *three, state_code: OH, county_str: FRANKLIN_COUNTY_OH}
+  # 2,166 for two, 125% band at 8.4%. 15,191.80 - 9 * 185 - 3 * 189.
+  output: {oh_child_care_subsidies: 12959.8000}
+
+- name: B, working son on his own return.
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &separate
+    <<: *home
+    people:
+      <<: *people
+      older: &son {age: 20, person_id: 3, parent_1_id: 1, employment_income: 30_000, weekly_hours_worked_before_lsr: 40}
+    tax_units:
+      mother: &two {members: [mother, toddler]}
+      son: {members: [older]}
+  # Exclude the son's 2,500. 15,191.80 - 9 * 185 - 3 * 189.
+  output: {oh_child_care_subsidies: 12959.8000}
+
+- name: C, son on his own return without work.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *separate
+    people:
+      <<: *people
+      older: {age: 20, person_id: 3, parent_1_id: 1}
+  # Only mother must work. 15,191.80 - 9 * 185 - 3 * 189.
+  output: {oh_child_care_subsidies: 12959.8000}
+
+- name: D, smaller family exceeds the intake limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: &higher {<<: *mother, employment_income: 32_000}
+      older: &unpaid {<<: *student, employment_income: 0}
+  # 2,666 > 2,556 and 2,615. Voucher = 10 * 800 + 2 * 292.15 * 52 / 12.
+  output: {oh_child_care_subsidies: 10531.9667}
+
+- name: E, no parent ID for the student.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: &unknown {<<: *student, parent_1_id: 0}
+  # 3,332 for three exceeds both intake limits. 8,000 + 2 * 15,191.80 / 12.
+  output: {oh_child_care_subsidies: 10531.9667}
+
+- name: Inclusive January intake limit for two.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 30_672}
+  # 30,672 / 12 = 2,556. 15,191.80 / 12 - round(2,556 * 0.0875).
+  output: {oh_ccap: 1041.9833, oh_ccvp: 0.0000}
+
+- name: One dollar above the January limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 30_684}
+  # 30,684 / 12 = 2,557 > 2,556. Full-time toddler voucher only.
+  output: {oh_ccap: 0.0000, oh_ccvp: 800.0000}
+
+- name: At 17 ordinary wages count.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *student, age: 17, is_full_time_student: false}
+  # 2,166 + 1,166 = 3,332 for three. 8,000 + 2 * 15,191.80 / 12.
+  output: {oh_child_care_subsidies: 10531.9667}
+
+- name: The toddler also names the student as a parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *toddler, parent_2_id: 3}
+  # Keep both caretakers. 3,332 for three gives 8,000 + 2 * 15,191.80 / 12.
+  output: {oh_child_care_subsidies: 10531.9667}
+
+- name: The toddler has no identified parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *toddler, parent_1_id: 0}
+  # Keep three at 3,332. Voucher = 8,000 + 2 * 15,191.80 / 12.
+  output: {oh_child_care_subsidies: 10531.9667}
+
+- name: The student names only an absent parent.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *student, parent_1_id: 99}
+  # Keep three at 3,332. Voucher = 8,000 + 2 * 15,191.80 / 12.
+  output: {oh_child_care_subsidies: 10531.9667}
+
+- name: Son and wife file together.
+  period: 2026-01
+  input:
+    people:
+      <<: *people
+      older: *son
+      wife: {age: 20, person_id: 4}
+    tax_units:
+      mother: *two
+      couple: {members: [older, wife]}
+    spm_units:
+      family: {members: [mother, toddler, older, wife]}
+    households:
+      home: {<<: *franklin, members: [mother, toddler, older, wife]}
+  # Keep four, 2,166 + 2,500. The inactive spouse fails the activity test.
+  output: {oh_ccap_countable_income: 4666.0000, oh_ccap_activity_eligible: false, oh_ccap: 0.0000, oh_ccvp: 0.0000}
+
+- name: Mother and toddler alone.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: {<<: *mother, employment_income: 24_000}
+      toddler: *toddler
+    tax_units:
+      mother: *two
+    spm_units:
+      family: *two
+    households:
+      home: {<<: *franklin, members: [mother, toddler]}
+  # 2,000 for two. 15,191.80 - 9 * 156 - 3 * 160.
+  output: {oh_child_care_subsidies: 13307.8000}
+
+- name: Age 18 starts adulthood.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *student, age: 18}
+  # 2,166 for two. 15,191.80 - 9 * 185 - 3 * 189.
+  output: {oh_child_care_subsidies: 12959.8000}
+
+- name: At 17 a full-time student counts but wages do not.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *student, age: 17}
+  # 2,166 below 100% for three all year. 292.15 * 52 with no copay.
+  output: {oh_child_care_subsidies: 15191.8000}
+
+- name: Excluded student's support cannot reduce the mother's wages.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *student, child_support_expense: 1_200}
+  # Ignore the 100 monthly payment. 15,191.80 - 9 * 185 - 3 * 189.
+  output: {oh_child_care_subsidies: 12959.8000}
+
+- name: October precedes both program starts.
+  period: 2025
+  input: *home
+  # Neither program is in effect until November. 0 + 0.
+  output:
+    oh_ccap: {2025-10: 0.0000}
+    oh_ccvp: {2025-10: 0.0000}
+
+- name: A, B, D and E in a single calculation.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      ma: *mother
+      ta: *toddler
+      oa: *student
+      mb: *mother
+      tb: *toddler
+      ob: *son
+      md: *higher
+      td: *toddler
+      od: *unpaid
+      me: *mother
+      te: *toddler
+      oe: *unknown
+    tax_units:
+      a: &a {members: [ma, ta, oa]}
+      b: &breturn {members: [mb, tb]}
+      son: &solo {members: [ob]}
+      d: &d {members: [md, td, od]}
+      e: &e {members: [me, te, oe]}
+    spm_units:
+      a: *a
+      b: &b {members: [mb, tb, ob]}
+      d: *d
+      e: *e
+    households:
+      a: &ha {<<: *franklin, members: [ma, ta, oa]}
+      b: &hb {<<: *franklin, members: [mb, tb, ob]}
+      d: &hd {<<: *franklin, members: [md, td, od]}
+      e: &he {<<: *franklin, members: [me, te, oe]}
+  # A and B subtract 2,232 from 15,191.80. D and E get 8,000 + 15,191.80 / 6.
+  output:
+    oh_child_care_subsidies: [12959.8000, 12959.8000, 10531.9667, 10531.9667]
+
+- name: E, D, B and A in reverse order.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    people:
+      me: *mother
+      te: *toddler
+      oe: *unknown
+      md: *higher
+      td: *toddler
+      od: *unpaid
+      mb: *mother
+      tb: *toddler
+      ob: *son
+      ma: *mother
+      ta: *toddler
+      oa: *student
+    tax_units: {e: *e, d: *d, b: *breturn, son: *solo, a: *a}
+    spm_units: {e: *e, d: *d, b: *b, a: *a}
+    households: {e: *he, d: *hd, b: *hb, a: *ha}
+  # E and D get 8,000 + 15,191.80 / 6. B and A get 15,191.80 - 2,232.
+  output:
+    oh_child_care_subsidies: [10531.9667, 10531.9667, 12959.8000, 12959.8000]
+
+- name: First month of the family rule.
+  period: 2025
+  absolute_error_margin: 0.01
+  input: *home
+  # 2,166 for two. 15,191.80 / 12 - 185.
+  output:
+    oh_ccap: {2025-11: 1080.9833}
+    oh_ccvp: {2025-11: 0.0000}
+
+- name: One dollar below the January limit.
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 30_660}
+  # 2,555 stays in the 145% band. 15,191.80 / 12 - 224.
+  output: {oh_ccap: 1041.9833, oh_ccvp: 0.0000}
+
+- name: Last dollar of January voucher eligibility.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 42_300}
+  # 42,300 / 12 = 3,525 = 200% for two. PL 36 toddler payment.
+  output: {oh_ccap: 0.0000, oh_ccvp: 800.0000}
+
+- name: First dollar above the January voucher limit.
+  period: 2026-01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 42_312}
+  # 42,312 / 12 = 3,526 > 3,525. Neither program pays.
+  output: {oh_ccap: 0.0000, oh_ccvp: 0.0000}
+
+- name: October guideline increase at the new limit.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 31_380}
+  # 31,380 / 12 = 2,615. 15,191.80 / 12 - round(2,615 * 0.0875).
+  output:
+    oh_ccap: {2026-10: 1036.9833}
+    oh_ccvp: {2026-10: 0.0000}
+
+- name: First dollar above the October limit.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      mother: {<<: *mother, employment_income: 31_392}
+  # 31,392 / 12 = 2,616 > 2,615. PL 36 still pays 800 in October.
+  output:
+    oh_ccap: {2026-10: 0.0000}
+    oh_ccvp: {2026-10: 800.0000}
+
+- name: Exclude the student's practice profit and unearned income but keep family assistance.
+  period: 2026
+  input:
+    <<: *home
+    people:
+      <<: *people
+      older: {<<: *unpaid, sstb_self_employment_income: 12_000, interest_income: 1_200}
+    spm_units:
+      family: {<<: *three, oh_ccap_owf_basic_assistance: {2026-08: 50}}
+  # Exclude 1,000 profit and 100 interest. Keep floor(26,000 / 12) + 50.
+  output:
+    oh_ccap_countable_income: {2026-08: 2216.0000}

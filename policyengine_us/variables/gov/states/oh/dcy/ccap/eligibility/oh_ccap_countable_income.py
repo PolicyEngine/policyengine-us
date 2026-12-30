@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.oh.dcy.ccap.eligibility.oh_ccap_fpg import (
+    outside_family,
+)
 
 
 class oh_ccap_countable_income(Variable):
@@ -9,6 +12,7 @@ class oh_ccap_countable_income(Variable):
     unit = USD
     defined_for = StateCode.OH
     reference = (
+        "https://codes.ohio.gov/ohio-administrative-code/rule-5180:6-1-02",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/2/16/5180$2-16-03_20220227.pdf",
         "https://codes.ohio.gov/assets/laws/administrative-code/authenticated/5180/6/1/5180$6-1-03_20260801.pdf",
     )
@@ -16,6 +20,7 @@ class oh_ccap_countable_income(Variable):
     def formula(spm_unit, period, parameters):
         p = parameters(period).gov.states.oh.dcy.ccap.income
         person = spm_unit.members
+        outside = outside_family(spm_unit, period, parameters)
         receives_ssi = person("ssi", period) > 0
         is_excluded_minor_student = (
             (person("age", period.this_year) < p.countable_income.minor_age_limit)
@@ -30,6 +35,7 @@ class oh_ccap_countable_income(Variable):
         support = add(
             person, period, ["child_support_expense", "alimony_expense"]
         ).astype(np.float64)
+        support = where(outside, 0, support)
         # OAC 5180:6-1-03(J)(2)-(3): drop cents from each ordinary
         # monthly amount before adding sources or household members.
         earned = p.countable_income.earned_sources
@@ -52,6 +58,7 @@ class oh_ccap_countable_income(Variable):
             if source in earned:
                 amount = where(exclude_earnings, 0, amount)
             if per_person:
+                amount = where(outside, 0, amount)
                 paid = min_(max_(amount, 0), support)
                 support = support - paid
                 dollars = spm_unit.sum(drop_cents(amount - paid, amount))
@@ -62,7 +69,7 @@ class oh_ccap_countable_income(Variable):
         # and farm profit. Whether (J)(2) also applies remains open.
         # See candidate us-oh:pfcc-annual-profit-monthly-cents.
         profits = [max_(person(source, period), 0) for source in businesses]
-        profit = spm_unit.sum(where(exclude_earnings, 0, sum(profits)))
+        profit = spm_unit.sum(where(outside | exclude_earnings, 0, sum(profits)))
         # Support above the payer's own ordinary income comes off the
         # family's profit, then off its other income.
         support_left = spm_unit.sum(support)
