@@ -101,6 +101,22 @@ class medicaid_category(Variable):
         eligible = {
             variable: person(variable, period) for variable in variable_to_category
         }
+        # SHO 21-007 Q6. The extension preserves the group under which
+        # coverage was established, even if current income would change it.
+        if person("medicaid_postpartum_pregnancy_services", period.first_month).any():
+            original = person("medicaid_postpartum_original_group", period)
+            state = person.household("state_code_str", period)
+            extended = person(
+                "medicaid_postpartum_pregnancy_services", period.first_month
+            ) & (p.pregnant.postpartum_coverage[state] == 365)
+            protected = {
+                key: extended & (original == value)
+                for key, value in variable_to_category.items()
+            }
+            # Prepend retained groups without losing normal category priority
+            # for other people in this simulation.
+            for key, active in protected.items():
+                eligible[key] = active | (~extended & eligible[key])
         # Work requirements are normally applied after category selection.
         # Preserve optional coverage when the adult work test fails, without
         # moving adult-only applicants into another optional pathway. A state

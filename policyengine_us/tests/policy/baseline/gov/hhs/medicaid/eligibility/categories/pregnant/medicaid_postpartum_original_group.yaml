@@ -1,0 +1,47 @@
+- name: Extension keeps the parent group despite higher income and cannot create a new pregnancy award.
+  period: 2026
+  input:
+    state_code: [CA, CA, AR, CA]
+    age: [30, 30, 30, 30]
+    medicaid_income_level: [4.5, 1, 4.5, 4.5]
+    is_pregnant: [false, false, false, false]
+    count_days_postpartum: [30, 180, 30, 180]
+    medicaid_postpartum_original_group: [PARENT, NONE, PARENT, ADULT]
+  output:
+    is_pregnant_for_medicaid: [false, false, false, false]
+    medicaid_postpartum_pregnancy_services:
+      2026-01: [true, false, true, true]
+      2026-03: [true, false, false, true]
+    medicaid_category: [PARENT, ADULT, NONE, ADULT]
+
+- name: A dated pregnancy identifies last year's same-state award without a separate day count.
+  period: 2026
+  input:
+    state_code:
+      2025: CA
+      2026: CA
+    medicaid_category:
+      2025: PREGNANT
+    medicaid_enrolled:
+      2025: true
+    medicaid_pregnancy_end_date: 2025-06-15
+    medicaid_income_level: 4.5
+    is_pregnant: false
+  output:
+    medicaid_postpartum_original_group: PREGNANT
+    medicaid_postpartum_last_month: 6
+    is_pregnant_for_medicaid: true
+
+- name: A second pregnancy preserves an existing extended parent award.
+  period: 2026
+  input:
+    state_code: CA
+    age: 30
+    is_pregnant: true
+    medicaid_income_level: 4.5
+    medicaid_pregnancy_end_date: 2025-06-15
+    medicaid_postpartum_original_group: PARENT
+  output:
+    medicaid_postpartum_pregnancy_services:
+      2026-01: true
+    medicaid_category: PARENT

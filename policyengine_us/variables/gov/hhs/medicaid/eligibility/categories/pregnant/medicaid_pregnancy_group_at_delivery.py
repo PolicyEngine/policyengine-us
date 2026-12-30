@@ -25,9 +25,21 @@ class medicaid_pregnancy_group_at_delivery(Variable):
         same_state = person.household("state_code", prior) == person.household(
             "state_code", period
         )
+        in_prior_year = (days > 0) & (
+            days <= (period.start.date - prior.start.date).days
+        )
+        if has_input_for_period(
+            person.simulation, "medicaid_pregnancy_end_date", period
+        ):
+            ended = person("medicaid_pregnancy_end_date", period)
+            in_prior_year = where(
+                ended != np.datetime64("1970-01-01"),
+                (ended >= np.datetime64(prior.start.date))
+                & (ended < np.datetime64(period.start.date)),
+                in_prior_year,
+            )
         return (
-            (days > 0)
-            & (days <= (period.start.date - prior.start.date).days)
+            in_prior_year
             & same_state
             & (previous == previous.possible_values.PREGNANT)
             & person("medicaid_enrolled", prior)

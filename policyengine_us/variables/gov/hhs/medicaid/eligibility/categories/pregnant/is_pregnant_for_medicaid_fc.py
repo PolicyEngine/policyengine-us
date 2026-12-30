@@ -56,20 +56,19 @@ class is_pregnant_for_medicaid_fc(Variable):
         ) & (coverage == coverage.possible_values.MEDICAID)
         # A change in family income after delivery does not end
         # eligibility established under NY SOS § 366(1)(b)(2) or (4).
-        days = person("count_days_postpartum", period)
+        within = person("medicaid_postpartum_last_month", period) > 0
         ny_postpartum_eligible = (
             (state == "NY")
             & person("ny_medicaid_eligible_during_pregnancy", period)
-            & (days >= 0)
-            & (days < ma.postpartum_coverage[state])
+            & within
         )
         # 42 USC 1396a(e)(5), (6) and (16) protect the pregnancy
         # group despite an income change after the pregnancy ends.
+        original = person("medicaid_postpartum_original_group", period)
         protected = (
-            person("medicaid_pregnancy_group_at_delivery", period)
+            (original == original.possible_values.PREGNANT)
             & ~person("is_pregnant", period)
-            & (days >= 0)
-            & (days < ma.postpartum_coverage[state])
+            & within
         )
         return (
             medicaid_income_eligible(
