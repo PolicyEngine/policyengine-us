@@ -97,3 +97,102 @@
   output:
     # $200 less $20, $180 (then ineligible), and $150 respectively.
     nm_property_tax_rebate: [180.0000, 20.0000, 50.0000, 180.0000, 0.0000, 50.0000]
+
+- name: Taxed public building, default public building and ordinary rental together
+  period: 2024
+  input:
+    people:
+      first: &tenant {age: 65, rent: 8_000, takes_up_ssi_if_eligible: false}
+      second: {<<: *tenant}
+      third: {<<: *tenant}
+    tax_units:
+      one: &filer {members: [first], filing_status: SINGLE, nm_modified_gross_income: 15_000}
+      two: {<<: *filer, members: [second]}
+      three: {<<: *filer, members: [third]}
+    households:
+      a: &taxed {members: [first], state_code: NM, is_in_public_housing: true, nm_public_housing_pays_property_tax: true}
+      b: {members: [second], state_code: NM, is_in_public_housing: true}
+      c: {members: [third], state_code: NM, is_in_public_housing: false}
+  output:
+    # 6% of $8,000 - $150 = $330 capped at $250. Only the second rent is excluded.
+    nm_property_tax_rebate: [250.0000, 0.0000, 250.0000]
+
+- name: Explicitly untaxed public building
+  period: 2024
+  input:
+    people: {first: *tenant}
+    tax_units: {one: *filer}
+    households:
+      a: {<<: *taxed, nm_public_housing_pays_property_tax: false}
+  output:
+    # No qualifying rent or property tax.
+    nm_property_tax_rebate: 0.0000
+
+- name: Taxed public building in the first year of the exclusion
+  period: 2021
+  input: &taxed_rental
+    people: {first: *tenant}
+    tax_units: {one: *filer}
+    households: {a: *taxed}
+  output:
+    # 6% of $8,000 - $150 = $330 capped at $250.
+    nm_property_tax_rebate: 250.0000
+
+- name: Taxed public building in 2025
+  period: 2025
+  input: *taxed_rental
+  output:
+    # 6% of $8,000 - $150 = $330 capped at $250.
+    nm_property_tax_rebate: 250.0000
+
+- name: Public rent counts before 2021 with or without a building entry
+  period: 2020
+  input:
+    people:
+      first: *tenant
+      second: {<<: *tenant}
+    tax_units:
+      one: *filer
+      two: {<<: *filer, members: [second]}
+    households:
+      a: {members: [first], state_code: NM, is_in_public_housing: true}
+      b: {<<: *taxed, members: [second]}
+  output:
+    # Both rents count. 6% of $8,000 - $150 = $330 capped at $250.
+    nm_property_tax_rebate: [250.0000, 250.0000]
+
+- name: Assistance counts toward gross rent in a taxed public building
+  period: 2024
+  input:
+    people:
+      first: {<<: *tenant, rent: 4_500}
+    tax_units:
+      one: &at_limit {<<: *filer, nm_modified_gross_income: 16_000}
+    households: {a: *taxed}
+    spm_units:
+      unit: {members: [first], housing_assistance: 1_500}
+  output:
+    # 6% of ($4,500 + $1,500) - $180 = $180.
+    nm_property_tax_rebate: 180.0000
+
+- name: Taxed public rent at and above the liability and tenants outside eligibility
+  period: 2024
+  input:
+    people:
+      first: {<<: *tenant, rent: 3_000}
+      second: {<<: *tenant, rent: 3_100}
+      third: {<<: *tenant}
+      fourth: {<<: *tenant, age: 64}
+    tax_units:
+      one: *at_limit
+      two: {<<: *at_limit, members: [second]}
+      three: {<<: *filer, members: [third], nm_modified_gross_income: 16_001}
+      four: {<<: *filer, members: [fourth]}
+    households:
+      a: *taxed
+      b: {<<: *taxed, members: [second]}
+      c: {<<: *taxed, members: [third]}
+      d: {<<: *taxed, members: [fourth]}
+  output:
+    # 6% gives $180 and $186 less $180. Income over $16,000 or age below 65 disqualifies.
+    nm_property_tax_rebate: [0.0000, 6.0000, 0.0000, 0.0000]
