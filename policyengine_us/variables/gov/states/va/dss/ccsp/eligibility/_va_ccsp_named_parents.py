@@ -1,5 +1,9 @@
 import numpy as np
 
+from policyengine_us.tools.general import has_input_for_period
+from policyengine_us.variables.gov.usda.snap.eligibility.student.meets_snap_non_parent_student_exception import (
+    entered_by_person,
+)
 from policyengine_us.variables.household.demographic.person._parent_links import (
     co_resident_parent_indices,
     household_member_indices,
@@ -31,8 +35,48 @@ def named_parents(spm_unit, period, adult, role):
     return named, spm_unit.any(in_care) & ~spm_unit.any(in_care & ~has_parent)
 
 
+def parent_activity(person, period, parameters):
+    """Use a minor's own school answers, even when another person reports one."""
+    year = period.this_year
+    p = parameters(period).gov.states.va.dss.ccsp.activity
+    student = person("is_full_time_student", year)
+    if (period.start.year, period.start.month) >= (2023, 5):
+        missing = person("age", year) < 18
+        if has_input_for_period(person.simulation, "is_full_time_student", year):
+            missing &= ~entered_by_person(person, "is_full_time_student", year)
+        in_school = True
+        if has_input_for_period(person.simulation, "is_in_k12_school", year):
+            entered = entered_by_person(person, "is_in_k12_school", year)
+            in_school = ~entered | person("is_in_k12_school", year)
+        student = np.where(missing, in_school, student)
+    active = (person("weekly_hours_worked", year) >= p.min_hours_per_week) | student
+    return active, active | person("is_disabled", year)
+
+
+def uncovered_children(spm_unit, period, parameters, meets_requirement=None):
+    """A resident minor parent's inactivity affects only their linked children."""
+    person = spm_unit.members
+    uncovered = np.zeros(person.count, dtype=bool)
+    if (period.start.year, period.start.month) < (2023, 5):
+        return uncovered
+    year = period.this_year
+    units = spm_unit.members_entity_id
+    minor = person("age", year) < 18
+    for index in co_resident_parent_indices(person, year):
+        local = (index >= 0) & (units[index] == units) & minor[index]
+        if not np.any(local):
+            continue
+        if meets_requirement is None:
+            _, meets_requirement = parent_activity(person, period, parameters)
+        uncovered |= local & ~meets_requirement[index]
+    if np.any(uncovered):
+        uncovered &= children_in_care(spm_unit, period)
+        uncovered &= ~person.spm_unit("meets_ccdf_activity_test", year)
+    return uncovered
+
+
 def additional_activity_parents(spm_unit, period, member):
-    """Include minor parents and counts that require a child in local care."""
+    """Return additional parents and the subset identified as linked minors."""
     person = spm_unit.members
     year = period.this_year
     age = person("age", year)
@@ -50,7 +94,7 @@ def additional_activity_parents(spm_unit, period, member):
         person, year
     )
     if not np.any(remaining > 0):
-        return minor
+        return minor, minor
 
     first_id = person("parent_1_id", year)
     second_id = person("parent_2_id", year)
@@ -72,4 +116,4 @@ def additional_activity_parents(spm_unit, period, member):
         possible += available
         alternatives += available & (~in_care[child] | (units[child] != units))
     required = (remaining > alternatives) & (remaining <= possible)
-    return minor | (member & required & ~unresolved)
+    return minor | (member & required & ~unresolved), minor
