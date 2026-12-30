@@ -221,3 +221,247 @@
     # The chart (policy S0408, change 5, effective as of 10.1.2016) charges $286 for the first child and $121 for the second.
     tx_ccs_board_copay:
       2024-11: 407
+
+- name: Case 9, Dallas waives the fee only for families reporting homelessness.
+  period: 2021
+  input:
+    people:
+      parentA:
+        age: 30
+        employment_income: 480
+        weekly_hours_worked_before_lsr: 1
+        is_disabled: true
+      childA: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      parentB:
+        age: 30
+        employment_income: 24000
+        weekly_hours_worked_before_lsr: 40
+      childB: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      parentC:
+        age: 30
+        employment_income: 30000
+        weekly_hours_worked_before_lsr: 40
+      childC: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      siblingC: {age: 6, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      parentD:
+        age: 30
+        employment_income: 24000
+        weekly_hours_worked_before_lsr: 40
+      childD: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+    spm_units:
+      unitA:
+        members: [parentA, childA]
+        spm_unit_size: 2
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      unitB:
+        members: [parentB, childB]
+        spm_unit_size: 2
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      unitC:
+        members: [parentC, childC, siblingC]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      unitD:
+        members: [parentD, childD]
+        spm_unit_size: 2
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      householdA:
+        members: [parentA, childA]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: true
+      householdB:
+        members: [parentB, childB]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: true
+      householdC:
+        members: [parentC, childC, siblingC]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: true
+      householdD:
+        members: [parentD, childD]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+  output:
+    # 40 TAC §809.19(a)(3) waives $26, $173 and $173 + $76 monthly.
+    # Blank housing status leaves 12 × ($500 - $173).
+    tx_ccs: [6_000, 6_000, 6_000, 3_924]
+
+- name: Case 10, Dallas excludes a zero-day sibling with a household bill.
+  period: 2021
+  input:
+    people:
+      parentA:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked_before_lsr: 40
+      childA: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      siblingA: {age: 6, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 0}
+      parentB:
+        age: 30
+        employment_income: 30000
+        weekly_hours_worked_before_lsr: 40
+      childB: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      siblingB: {age: 6, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 0}
+    spm_units:
+      unitA:
+        members: [parentA, childA, siblingA]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      unitB:
+        members: [parentB, childB, siblingB]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      householdA:
+        members: [parentA, childA, siblingA]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+      householdB:
+        members: [parentB, childB, siblingB]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+  output:
+    # S0408 change 5, p. 2. Only the first child attends.
+    # 12 × ($500 - $286) and 12 × ($500 - $173).
+    tx_ccs: [2_568, 3_924]
+
+- name: Case 11, Dallas excludes a zero-day sibling with the entire bill on the attending child.
+  period: 2021
+  input:
+    people:
+      parentA:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked_before_lsr: 40
+      childA: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21, pre_subsidy_childcare_expenses: 6_000}
+      siblingA: {age: 6, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 0}
+      parentB:
+        age: 30
+        employment_income: 30000
+        weekly_hours_worked_before_lsr: 40
+      childB: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21, pre_subsidy_childcare_expenses: 6_000}
+      siblingB: {age: 6, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 0}
+    spm_units:
+      unitA:
+        members: [parentA, childA, siblingA]
+        spm_unit_size: 3
+      unitB:
+        members: [parentB, childB, siblingB]
+        spm_unit_size: 3
+    households:
+      householdA:
+        members: [parentA, childA, siblingA]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+      householdB:
+        members: [parentB, childB, siblingB]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+  output:
+    # S0408 change 5, p. 2. Only the first child attends.
+    # 12 × ($500 - $286) and 12 × ($500 - $173).
+    tx_ccs: [2_568, 3_924]
+
+- name: Case 12, Dallas distinguishes zero days from blank days and one day.
+  period: 2021
+  input:
+    people:
+      parentA:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked_before_lsr: 40
+      childA: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      siblingA: {age: 6, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 0}
+      parentB:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked_before_lsr: 40
+      childB: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      siblingB: {age: 6, is_citizen_or_legal_immigrant: true}
+      parentC:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked_before_lsr: 40
+      childC: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 21}
+      siblingC: {age: 6, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: 1}
+    spm_units:
+      unitA:
+        members: [parentA, childA, siblingA]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      unitB:
+        members: [parentB, childB, siblingB]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      unitC:
+        members: [parentC, childC, siblingC]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      householdA:
+        members: [parentA, childA, siblingA]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+      householdB:
+        members: [parentB, childB, siblingB]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+      householdC:
+        members: [parentC, childC, siblingC]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+  output:
+    # Only A drops the $121 sibling fee. B and C keep 12 × ($500 - $407).
+    tx_ccs: [2_568, 1_116, 1_116]
+
+- name: Case 13, Dallas treats omitted days and their signed marker alike.
+  period: 2021
+  input:
+    people:
+      parentA:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked_before_lsr: 40
+      childA: {age: 3, is_citizen_or_legal_immigrant: true}
+      siblingA: {age: 6, is_citizen_or_legal_immigrant: true}
+      parentB:
+        age: 30
+        employment_income: 44000
+        weekly_hours_worked_before_lsr: 40
+      childB: {age: 3, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: -0.0}
+      siblingB: {age: 6, is_citizen_or_legal_immigrant: true, childcare_attending_days_per_month: -0.0}
+    spm_units:
+      unitA:
+        members: [parentA, childA, siblingA]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+      unitB:
+        members: [parentB, childB, siblingB]
+        spm_unit_size: 3
+        spm_unit_pre_subsidy_childcare_expenses: 6_000
+    households:
+      householdA:
+        members: [parentA, childA, siblingA]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+      householdB:
+        members: [parentB, childB, siblingB]
+        state_code: TX
+        tx_ccs_workforce_board_region: DALLAS_COUNTY
+        is_homeless: false
+  output:
+    # Neither family reported zero attendance. Both pay $286 + $121.
+    tx_ccs_copay:
+      2021-01: [407, 407]

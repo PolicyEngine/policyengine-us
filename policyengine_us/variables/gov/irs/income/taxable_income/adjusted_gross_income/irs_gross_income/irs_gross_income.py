@@ -15,16 +15,43 @@ class irs_gross_income(Variable):
     )
 
     def formula(person, period, parameters):
-        sources = parameters(period).gov.irs.gross_income.sources
-        # Add in 64 bits. Each addition in 32 bits can round by a fraction of a
-        # cent, and gross income is compared with filing levels to the cent.
-        total = np.zeros(person.count, dtype=np.float64)
-        not_dependent = ~person("is_tax_unit_dependent", period)
-        for source in sources:
-            # Add positive values only - losses are deducted later.
-            total += not_dependent * max_(0, add(person, period, [source]))
-        # Live-in Medicaid waiver pay stays in employment income but is
-        # excluded as difficulty of care payments (IRS Notice 2014-7, IRC
-        # 131; Schedule 1 line 8s).
-        excluded = person("excluded_medicaid_waiver_payments", period)
-        return total - not_dependent * excluded
+        return on_federal_return(person, period) * own_gross_income(
+            person, period, parameters
+        )
+
+
+def own_gross_income(person, period, parameters):
+    """Gross income before deciding whose return reports it."""
+    sources = parameters(period).gov.irs.gross_income.sources
+    # Add in 64 bits. Each addition in 32 bits can round by a fraction of a
+    # cent, and gross income is compared with filing levels to the cent.
+    total = np.zeros(person.count, dtype=np.float64)
+    for source in sources:
+        # Add positive values only - losses are deducted later.
+        total += max_(0, add(person, period, [source]))
+    # Live-in Medicaid waiver pay stays in employment income but is
+    # excluded as difficulty of care payments (IRS Notice 2014-7, IRC
+    # 131; Schedule 1 line 8s).
+    excluded = person("excluded_medicaid_waiver_payments", period)
+    return total - excluded
+
+
+def unrelated_gross_income(person, period, parameters):
+    """Income omitted from the return that still counts for the household."""
+    unrelated = unrelated_nonfiler(person, period)
+    if not unrelated.any():
+        return np.zeros(person.count, dtype=np.float32)
+    return unrelated * own_gross_income(person, period, parameters).astype(np.float32)
+
+
+def individual_gross_income(person, period, parameters):
+    """Keep reported gross income except for unrelated nonfilers."""
+    stored = person("irs_gross_income", period)
+    unrelated = unrelated_nonfiler(person, period)
+    if not unrelated.any():
+        return stored
+    return where(
+        unrelated,
+        own_gross_income(person, period, parameters).astype(stored.dtype),
+        stored,
+    )

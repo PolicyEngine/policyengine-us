@@ -150,3 +150,54 @@
     snap_utility_allowance:
       2025-09: [473, 276]
       2025-10: [486, 283]
+
+# Georgia's heating and cooling, limited and telephone allowances, in that order, from
+# the SNAP QC Technical Documentation, Table F.7 of each fiscal year. The model starts
+# them with fiscal year 2016, the first one researched.
+- name: Georgia's allowances are $350, $301 and $35 from October 2015
+  period: 2015
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [GA, GA, GA]
+    phone_expense: [0, 0, 600]
+  output:
+    snap_utility_allowance:
+      2015-09: [0, 0, 0]
+      2015-10: [350, 301, 35]
+
+- name: Georgia's allowances are $391, $340 and $35 from October 2016
+  period: 2016
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [GA, GA, GA]
+    phone_expense: [0, 0, 600]
+  output:
+    snap_utility_allowance:
+      2016-09: [350, 301, 35]
+      2016-10: [391, 340, 35]
+
+- name: Georgia's heating allowance rises to $357 in April 2018
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [GA, GA, GA]
+    phone_expense: [0, 0, 600]
+  output:
+    snap_utility_allowance:
+      2018-03: [354, 306, 37]
+      2018-04: [357, 306, 37]
+
+- name: Georgia's heating allowance falls to $371 in April 2020
+  period: 2020
+  absolute_error_margin: 0.01
+  input:
+    snap_utility_allowance_type: [SUA, LUA, IUA]
+    snap_utility_region_str: [GA, GA, GA]
+    phone_expense: [0, 0, 600]
+  output:
+    snap_utility_allowance:
+      2020-03: [378, 329, 43]
+      2020-04: [371, 329, 43]

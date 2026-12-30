@@ -765,3 +765,100 @@
     ne_adc_income_eligible: true
     ne_adc_maximum_benefit: 567
     ne_adc: 567
+
+- name: Case 27, Compact resident child qualifies from the first full month after March 9.
+  period: 2024-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      parent:
+        age: {2023: 35, 2024: 35, 2025: 35}
+        immigration_status: {2023: CITIZEN, 2024: CITIZEN, 2025: CITIZEN}
+      child:
+        age: {2023: 8, 2024: 8, 2025: 8}
+        immigration_status: {2023: COFA_RESIDENT, 2024: COFA_RESIDENT, 2025: COFA_RESIDENT}
+    spm_units:
+      unit:
+        members: [parent, child]
+        spm_unit_cash_assets: {2023: 0, 2024: 0, 2025: 0}
+    households:
+      home:
+        members: [parent, child]
+        state_code: {2023: NE, 2024: NE, 2025: NE}
+  output:
+    ne_adc_unit_member:
+      2024-02: [true, false]
+      2024-03: [true, false]
+      2024-04: [true, true]
+    ne_adc_eligible: {2024-02: false, 2024-03: false, 2024-04: true}
+    ne_adc_grant_unit_size: {2024-03: 1, 2024-04: 2}
+    # Two people get $843 x 55% = $463.65, paid as $463 a month, for nine
+    # months, April through December.
+    ne_adc:
+      2023-12: 0
+      2024-02: 0
+      2024-03: 0
+      2024-04: 463
+      2024: 4_167
+      2025-01: 463
+
+- name: Case 28, an annual denial applies only to the child with the determination.
+  period: 2024-04
+  absolute_error_margin: 0.01
+  input:
+    people:
+      p1: {age: {2024: 35}}
+      c1:
+        age: {2024: 8}
+        immigration_status: {2024: COFA_RESIDENT}
+        ne_adc_immigration_status_eligible: {2024: false}
+      p2: {age: {2024: 35}}
+      c2: {age: {2024: 8}, immigration_status: {2024: COFA_RESIDENT}}
+      p3: {age: {2024: 35}}
+      c3: {age: {2024: 8}, immigration_status: {2024: UNDOCUMENTED}}
+    tax_units:
+      t1: {members: [p1, c1]}
+      t2: {members: [p2, c2]}
+      t3: {members: [p3, c3]}
+    spm_units:
+      u1: {members: [p1, c1], spm_unit_cash_assets: {2024: 0}}
+      u2: {members: [p2, c2], spm_unit_cash_assets: {2024: 0}}
+      u3: {members: [p3, c3], spm_unit_cash_assets: {2024: 0}}
+    households:
+      h1: {members: [p1, c1], state_code: {2024: NE}}
+      h2: {members: [p2, c2], state_code: {2024: NE}}
+      h3: {members: [p3, c3], state_code: {2024: NE}}
+  output:
+    ne_adc_eligible: [false, true, false]
+    ne_adc: [0, 463, 0]
+
+- name: Case 29, a parent's federal determination leaves the Compact child eligible in April.
+  period: 2024-04
+  input:
+    people:
+      parent:
+        age: {2024: 35}
+        immigration_status: {2024: CITIZEN}
+        is_citizen_or_legal_immigrant: {2024: true}
+      child:
+        age: {2024: 8}
+        immigration_status: {2024: COFA_RESIDENT}
+    spm_units:
+      unit: {members: [parent, child]}
+    households:
+      home: {members: [parent, child], state_code: {2024: NE}}
+  output:
+    # The parent qualifies explicitly and the child qualifies under April's Compact rule.
+    ne_adc_unit_member: [true, true]
+
+- name: Case 30, a federal denial applies to a Compact child in April.
+  period: 2024-04
+  input:
+    is_person_demographic_tanf_eligible: true
+    age: {2024: 8}
+    state_code: {2024: NE}
+    immigration_status: {2024: COFA_RESIDENT}
+    is_citizen_or_legal_immigrant: {2024: false}
+  output:
+    # The explicit federal denial overrides the child's April Compact qualification.
+    ne_adc_unit_member: false
