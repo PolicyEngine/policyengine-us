@@ -1,0 +1,15 @@
+description: Texas pays bills for up to this many fuel sources per month under the Comprehensive Energy Assistance Program.
+values:
+  2021-12-02: 2
+
+metadata:
+  unit: /1
+  period: year
+  label: Texas CEAP maximum number of fuel sources
+  reference:
+    - title: 10 Tex. Admin. Code § 6.309(i)(1)(B)-(C) - Types of Assistance and Benefit Levels
+      href: https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-309
+    - title: Texas Register, November 26, 2021, Adopted Rules - 10 TAC 6.309(h)(1)(B)-(C)
+      href: https://web.archive.org/web/2024/https://www.sos.state.tx.us/texreg/archive/November262021/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html
+    - title: TDHCA CEAP Frequently Asked Questions, two fuel sources per month
+      href: https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/CEAP-FAQ_0.pdf#page=7

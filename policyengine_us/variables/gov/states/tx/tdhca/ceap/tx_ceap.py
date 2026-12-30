@@ -16,8 +16,9 @@ class tx_ceap(Variable):
         "https://liheapch.acf.gov/docs/2027/state-plans/TX_Plan_2027.pdf#page=10",
         # 10 TAC 6.309(i)(1)(B)-(C): bill limit for non-vulnerable households.
         "https://www.law.cornell.edu/regulations/texas/10-Tex-Admin-Code-SS-6-309",
-        # TDHCA CEAP FAQ, PDF pages 4, 7: up to 6 months for non-vulnerable
-        # households; two fuel sources paid in one month count as one month.
+        "https://web.archive.org/web/2024/https://www.sos.state.tx.us/texreg/archive/November262021/Adopted%20Rules/10.COMMUNITY%20DEVELOPMENT.html",
+        # TDHCA CEAP FAQ, PDF pages 4, 6-7: six months, propane deliveries
+        # and priority for the fuel source with the highest bills.
         "https://www.tdhca.texas.gov/sites/default/files/community-affairs/ceap/docs/CEAP-FAQ_0.pdf#page=4",
     )
 
@@ -44,18 +45,18 @@ class tx_ceap(Variable):
             default=p.max_amount.high_income,
         )
 
-        # Benefit is capped by actual energy expenses
-        energy_expenses = add(
-            spm_unit,
-            period,
-            ["electricity_expense", "gas_expense"],
+        # Utility Assistance pays bills for up to two fuel sources, the largest
+        # first (10 TAC 6.309(i)(1)(B)-(C) and the TDHCA CEAP FAQ).
+        fuel_bills = np.sort(
+            [spm_unit(fuel, period) for fuel in p.fuel_sources], axis=0
         )
+        energy_expenses = np.sum(fuel_bills[-int(p.max_fuel_sources) :], axis=0)
 
         # Per 10 TAC 6.309(i)(1)(B)-(C), Vulnerable Population Households
         # can receive benefits for all remaining bills in the program year,
         # while other households are limited to six bills. Bills are
         # monthly, so the limit covers that share of annual energy costs. The
-        # TDHCA CEAP FAQ counts electricity and gas paid for one month as one
+        # TDHCA CEAP FAQ counts two fuels paid for one month as one
         # month's payment, so the share applies to both fuels together.
         vulnerable = spm_unit("tx_ceap_vulnerable_household", period)
         bill_share = min_(p.non_vulnerable_bill_limit / MONTHS_IN_YEAR, 1)
