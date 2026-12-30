@@ -1,0 +1,113 @@
+# SHO 26-001 p. 4. The October restriction affects ordinary benefits.
+- name: Nine months of federal match on level annual Medicaid spending for an asylee.
+  period: 2026
+  input:
+    people:
+      applicant_1:
+        age: 33
+        immigration_status: ASYLEE
+        years_since_us_entry: 3
+        medicaid_category: ADULT
+        medicaid_enrolled: true
+        medicaid_cost_if_enrolled: 12000
+      applicant_2:
+        age: 33
+        immigration_status: CITIZEN
+        years_since_us_entry: 30
+        medicaid_category: ADULT
+        medicaid_enrolled: true
+        medicaid_cost_if_enrolled: 12000
+      applicant_3:
+        age: 33
+        immigration_status: LEGAL_PERMANENT_RESIDENT
+        years_since_us_entry: 7
+        medicaid_category: ADULT
+        medicaid_enrolled: true
+        medicaid_cost_if_enrolled: 12000
+    households:
+      home_1:
+        members:
+        - applicant_1
+        state_code: MA
+      home_2:
+        members:
+        - applicant_2
+        state_code: MA
+      home_3:
+        members:
+        - applicant_3
+        state_code: MA
+    tax_units:
+      unit_1:
+        members:
+        - applicant_1
+      unit_2:
+        members:
+        - applicant_2
+      unit_3:
+        members:
+        - applicant_3
+  output:
+    is_federal_medicaid_immigration_status_eligible_monthly:
+      2026-09:
+      - true
+      - true
+      - true
+      2026-10:
+      - false
+      - true
+      - true
+    medicaid_federal_share:
+    - 0.675
+    - 0.9
+    - 0.9
+    medicaid_federal_cost:
+    - 8100
+    - 10800
+    - 10800
+    medicaid_state_cost:
+    - 3900
+    - 1200
+    - 1200
+- name: Reported service amounts weight the match and preserve the child option.
+  period: 2026
+  input:
+    people:
+      applicant_1:
+        age: 35
+        immigration_status: REFUGEE
+        medicaid_category: ADULT
+        medicaid_enrolled: true
+        is_medicaid_lawfully_residing_option_eligible: false
+        medicaid_monthly_expenditure:
+          2026-09: 300
+          2026-10: 900
+      applicant_2:
+        age: 10
+        immigration_status: REFUGEE
+        medicaid_category: OLDER_CHILD
+        medicaid_enrolled: true
+        is_medicaid_lawfully_residing_option_eligible: true
+        medicaid_monthly_expenditure:
+          2026-09: 0
+          2026-10: 600
+    households:
+      home_1:
+        members:
+        - applicant_1
+        state_code: MA
+      home_2:
+        members:
+        - applicant_2
+        state_code: MA
+    tax_units:
+      unit_1:
+        members:
+        - applicant_1
+      unit_2:
+        members:
+        - applicant_2
+  output:
+    medicaid_federal_share:
+    - 0.225
+    - 0.5
