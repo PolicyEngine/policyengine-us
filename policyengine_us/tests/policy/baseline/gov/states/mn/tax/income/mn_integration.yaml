@@ -152,3 +152,54 @@
   output:
     mn_renters_credit: 455
     mn_refundable_credits: 455
+
+- name: Minnesota 2017 regular itemization allows job expenses that M1MT excludes
+  period: 2017
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 150_000
+    unreimbursed_business_employee_expenses: 60_000
+  output:
+    misc_deduction: 57_000
+    mn_amt_taxable_income: 150_000
+    # M1MT exemption = 55,710 - 25% * (150,000 - 112,500) = 46,335.
+    # Gross minimum tax = 6.75% * (150,000 - 46,335).
+    mn_income_tax: 6_997.39
+
+- name: Minnesota 2018 allows interest on new acquisition debt up to the old cap
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 240_000
+    real_estate_taxes: 10_000
+    home_mortgage_interest: 36_000
+    first_home_mortgage_balance: 900_000
+    first_home_mortgage_origination_year: 2018
+  output:
+    # Federal share = 750,000 / 900,000. M1SA allows all 36,000.
+    deductible_mortgage_interest_tax_unit: 30_000
+    # 46,000 - 3% * (240,000 - 190,050).
+    mn_itemized_deductions: 44_501.50
+    # 15,281.33 - 9.85% * 6,000.
+    mn_income_tax: 14_690.33
+
+- name: Minnesota 2018 M1NC line 8 restores the federal tuition deduction
+  period: 2018
+  absolute_error_margin: 0.01
+  input:
+    state_code: MN
+    age: 40
+    employment_income: 60_000
+    real_estate_taxes: 4_000
+    home_mortgage_interest: 9_000
+    qualified_tuition_expenses: 4_000
+  output:
+    capped_qualified_tuition_expenses_ald: 4_000
+    adjusted_gross_income: 56_000
+    mn_additions: 4_000
+    # 2,298.795 + 7.05% * 4,000.
+    mn_income_tax: 2_580.80
