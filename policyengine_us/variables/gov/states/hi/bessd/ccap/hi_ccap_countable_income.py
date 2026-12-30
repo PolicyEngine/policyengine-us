@@ -2,6 +2,9 @@ from policyengine_us.model_api import *
 from policyengine_us.variables.gov.states.hi.bessd.ccap.eligibility.hi_ccap_is_family_unit_member import (
     family_members,
 )
+from policyengine_us.variables.gov.states.hi.bessd.ccap.hi_ccap_minor_school_attendance import (
+    HICCAPMinorSchoolAttendance,
+)
 
 
 class hi_ccap_countable_income(Variable):
@@ -28,12 +31,10 @@ class hi_ccap_countable_income(Variable):
         gross = add(spm_unit, period, p.income.countable_income.sources)
         # HAR 17-798.3-11(8) (17-798.2-11(8) before August 6, 2021): exclude
         # the earnings of minor household members who are at least half-time
-        # students. is_full_time_student is the available proxy for a
-        # minor's at-least-half-time enrollment.
+        # students. Without an attendance answer, use full-time enrollment
+        # or part-time college enrollment.
         person = spm_unit.members
-        is_minor_student = (
-            person("age", period.this_year) < p.age.minor_age_limit
-        ) & person("is_full_time_student", period.this_year)
+        is_minor_student = minor_student(person, period.this_year, p)
         minor_student_earnings = spm_unit.sum(
             is_minor_student
             * (
@@ -48,6 +49,22 @@ class hi_ccap_countable_income(Variable):
         return annual_income_cents(spm_unit, period, parameters) / (
             100 * MONTHS_IN_YEAR
         )
+
+
+def minor_student(person, year, p):
+    """Children under 18 who study at least half time.
+
+    HAR 17-798.3-11(8), and 17-798.2-11(8) before August 6, 2021. An answer
+    for the child decides. Without one, the general student entries do.
+    """
+    attendance = person("hi_ccap_minor_school_attendance", year)
+    student = where(
+        attendance == HICCAPMinorSchoolAttendance.NOT_STATED,
+        person("is_full_time_student", year)
+        | person("is_part_time_college_student", year),
+        attendance == HICCAPMinorSchoolAttendance.AT_LEAST_HALF_TIME,
+    )
+    return (person("age", year) < p.age.minor_age_limit) & student
 
 
 def within_monthly_limit(annual_cents, monthly_limit):
@@ -67,9 +84,7 @@ def annual_income_cents(spm_unit, period, parameters):
     p = parameters(period).gov.states.hi.bessd.ccap
     # HAR 17-798.3-10(a) counts the income of the people in the family size.
     family_member = family_members(person, year, parameters)
-    minor_student = (person("age", year) < p.age.minor_age_limit) & person(
-        "is_full_time_student", year
-    )
+    student = minor_student(person, year, p)
     tanf = spm_unit("hi_ccap_tanf_income", period).astype(np.float64)
     income = np.rint(tanf * 100) * MONTHS_IN_YEAR
     for source in p.income.countable_income.sources:
@@ -90,6 +105,6 @@ def annual_income_cents(spm_unit, period, parameters):
             "self_employment_income",
             "sstb_self_employment_income",
         ):
-            cents = where(minor_student, 0, cents)
+            cents = where(student, 0, cents)
         income += spm_unit.sum(where(family_member, cents, 0))
     return income
