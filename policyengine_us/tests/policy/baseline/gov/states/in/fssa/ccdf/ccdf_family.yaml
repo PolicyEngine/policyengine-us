@@ -211,12 +211,16 @@
     people: {<<: *parents, child: *infant, adult: *father}
   output: *full
 
-- name: An own-child count also identifies a dependent father without work.
+# $18,000 / 12 = $1,500 per month, below both guidelines for three
+# ($24,860 / 12 and $25,820 / 12). No copay, so 12 x $416 x 52 / 12 = $21,632.
+# Naming the father in parent_2_id gives $0 in the first case's second home.
+- name: An own-child count alone asks a dependent adult for no activity.
   period: 2024
+  absolute_error_margin: 0.01
   input:
     <<: *one_return
     people: {<<: *parents, child: *infant, adult: {<<: *father, own_children_in_household: 1}}
-  output: {in_ccdf: 0}
+  output: {in_ccdf: 21_632}
 
 - name: The named father counts despite the 20-year age gap.
   period: 2024
@@ -292,3 +296,91 @@
     spm_unit_size: {2024: 2}
   output:
     in_ccdf_family_size: 2
+
+# $14,400 / 12 = $1,200 monthly, with no copay. The $6,000 bill is
+# below the licensed center cap of $327 x 52 = $17,004.
+- name: Only the toddler's named dependent parent needs an activity.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    people:
+      mother: &earner {<<: *mother, person_id: 11, employment_income: 14_400, own_children_in_household: 1}
+      child: {<<: &toddler {<<: *infant, age: 1, person_id: 12, parent_1_id: 11}, parent_2_id: 99}
+      adult: &dependent {age: 52, person_id: 13, is_tax_unit_dependent: true, own_children_in_household: 1}
+      other_mother: {<<: *earner, person_id: 21}
+      other_child: {<<: *toddler, person_id: 22, parent_1_id: 21, parent_2_id: 23}
+      father: {<<: *dependent, person_id: 23}
+    marital_units:
+      mother: &single_mother {members: [mother]}
+      child: &single_child {members: [child]}
+      adult: &single_adult {members: [adult]}
+      other_mother: {members: [other_mother]}
+      other_child: {members: [other_child]}
+      father: {members: [father]}
+    tax_units:
+      first: &return {members: [mother, child, adult]}
+      second: &second {members: [other_mother, other_child, father]}
+    spm_units:
+      first: &bill {<<: *return, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+      second: {<<: *second, spm_unit_pre_subsidy_childcare_expenses: 6_000}
+    households:
+      first: &home {<<: *return, state_code: IN}
+      second: {<<: *second, state_code: IN}
+  output: {in_ccdf: [6_000.0000, 0]}
+
+- name: A dependent grandmother's count alone does not require work.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input: &grandmother_home
+    people: &unlinked {mother: *earner, child: *toddler, adult: *dependent}
+    marital_units: {mother: *single_mother, child: *single_child, adult: *single_adult}
+    tax_units: {family: *return}
+    spm_units: {family: *bill}
+    households: {family: *home}
+  output: {in_ccdf: 6_000.0000}
+
+- name: The mother's parent does not need an activity.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people: {<<: *unlinked, mother: &linked_mother {<<: *earner, parent_1_id: 13}}
+  output: {in_ccdf: 6_000.0000}
+
+- name: An unlinked grandmother's count keeps her Social Security in family income.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people: &with_income {<<: *unlinked, adult: {<<: *dependent, social_security: 12_000}}
+  output: {in_ccdf: 4_672.9600}  # $6,000 - $2,200 x 0.0116 x 52
+
+- name: The mother's parent ID excludes the grandmother's Social Security.
+  keywords: [indiana_family]
+  period: 2024
+  absolute_error_margin: 0.01
+  input:
+    <<: *grandmother_home
+    people: {<<: *with_income, mother: *linked_mother}
+  output: {in_ccdf: 6_000.0000}
+
+- name: An older father's count keeps his separate return in family income.
+  keywords: [indiana_family]
+  period: 2024
+  input:
+    <<: *separate
+    people: {<<: *parents, child: *infant, adult: {<<: *older_father, own_children_in_household: 1}}
+  output: {in_ccdf: 0}  # $42,000 / 12 = $3,500 exceeds both $3,108 and $3,228.
+
+- name: A worker meets the activity test before the child age tables begin.
+  keywords: [indiana_family]
+  period: 2014-01
+  input:
+    state_code: IN
+    age: 35
+    employment_income: {2014: 9_700}
+  output: {in_ccdf_activity_eligible: true}

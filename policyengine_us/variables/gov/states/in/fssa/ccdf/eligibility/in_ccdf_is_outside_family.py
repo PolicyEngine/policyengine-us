@@ -41,7 +41,11 @@ def family_roles(person, period):
     applicant = (
         ~child & person.spm_unit.any(child) & (named | unlinked | (filer & substitute))
     )
-    return child, ~child & shares_group_in_unit(person, person.marital_unit, applicant)
+    return (
+        child,
+        ~child & shares_group_in_unit(person, person.marital_unit, applicant),
+        ~child & shares_group_in_unit(person, person.marital_unit, named),
+    )
 
 
 class in_ccdf_is_outside_family(Variable):
@@ -52,9 +56,9 @@ class in_ccdf_is_outside_family(Variable):
     defined_for = StateCode.IN
     reference = "https://www.in.gov/fssa/carefinder/files/CCDF-Policy-Manual.pdf#page=8"
 
-    def formula(person, period, parameters):
+    def formula_2015(person, period, parameters):
         year = period.this_year
-        child, applicant = family_roles(person, period)
+        child, applicant, _ = family_roles(person, period)
         unit = person.spm_unit
         age = person("age", year)
         other = ~child & ~applicant
