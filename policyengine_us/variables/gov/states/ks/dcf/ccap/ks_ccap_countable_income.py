@@ -30,6 +30,12 @@ class ks_ccap_countable_income(Variable):
         is_minor_parent = person("is_parent", period.this_year)
         earnings_counted = is_adult | is_minor_parent
         earned_per_person = add(person, period, p.earned)
+        if (period.start.year, period.start.month) >= (2021, 7):
+            # KEESM 6300 counts the profit of every kind of business. It
+            # doesn't say that a loss lowers other income, so a loss in
+            # this entry counts as zero.
+            practice = max_(person("sstb_self_employment_income", period), 0)
+            earned_per_person = earned_per_person + practice
         outside = person("ks_ccap_is_outside_case", period)
         earned_income = spm_unit.sum(earned_per_person * earnings_counted * ~outside)
         # Preserve the original source-by-source rounding for intact units.
