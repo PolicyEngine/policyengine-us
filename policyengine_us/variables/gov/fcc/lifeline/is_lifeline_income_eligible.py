@@ -74,6 +74,15 @@ def california_income(spm_unit, period, parameters):
         untaxed += max_(
             0, cents(person(source, period)) - cents(person(included, period))
         )
+    # Wages count before payroll deductions. Care benefits that the sum
+    # already holds as taxable income don't count twice.
+    taxed_care = person("taxable_dependent_care_benefits", period)
+    untaxed += max_(
+        0,
+        cents(person("employment_income", period))
+        - cents(person("irs_employment_income", period))
+        - cents(where(dependent, 0, taxed_care)),
+    )
     for source in (
         "tax_exempt_pension_income",
         "tax_exempt_interest_income",
@@ -140,7 +149,8 @@ class is_lifeline_income_eligible(Variable):
     label = "Income-eligible for Lifeline"
     documentation = (
         "Meets federal or state Lifeline income requirements. California alone "
-        "adds untaxed Social Security, alimony and disability benefits, tax-exempt "
+        "adds pre-tax payroll deductions, untaxed Social Security, alimony and "
+        "disability benefits, tax-exempt "
         "pensions and interest, child support received, workers' compensation, "
         "veterans and survivor benefits, general and financial assistance, and "
         "excluded Medicaid waiver payments to calculated or entered taxable income."
