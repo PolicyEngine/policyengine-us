@@ -14,7 +14,7 @@ class ny_tanf_gross_income_eligible(Variable):
         gross_income = add(
             spm_unit,
             period,
-            ["ny_tanf_gross_earned_income", "tanf_gross_unearned_income"],
+            ["ny_tanf_gross_earned_income", "ny_tanf_gross_unearned_income"],
         )
         need_standard = spm_unit("ny_tanf_need_standard", period)
         # The budget runs in dollars and cents. Comparing whole cents keeps

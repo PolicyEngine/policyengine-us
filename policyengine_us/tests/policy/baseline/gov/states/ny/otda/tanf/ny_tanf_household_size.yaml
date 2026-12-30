@@ -1,0 +1,294 @@
+# 18 NYCRR 352.30(a) counts the people who apply together. When two cases share
+# a home and no one in one is legally responsible for anyone in the other,
+# 352.32(e)(2) leaves the basic, home energy and shelter allowances whole, and
+# (e)(3) counts a person's income in their own case.
+#
+# Monthly need by family size, New York City shelter schedule:
+#   1: 158 + 14.10 + 11 + 277 = 460.10
+#   2: 252 + 22.50 + 17 + 283 = 574.50, paid as 574 ($6,888 a year)
+#   3: 336 + 30.00 + 23 + 400 = 789.00, paid as 789 ($9,468 a year)
+# The $398 Safety Net payment is floor(158 + 14.10 + 11 + 215), and the $541
+# payment for two is floor(252 + 22.50 + 17 + 250).
+
+- name: A brother with his own Safety Net case is left out of the family
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 30, pre_subsidy_rent: 12_000}
+      child: {age: 8}
+      brother: {age: 27, census_group_income_sources_received: ny_safety_net_assistance}
+    marital_units: &apart
+      mother: {members: [mother]}
+      child: {members: [child]}
+      brother: {members: [brother]}
+    tax_units: &brother_files_alone
+      mother: {members: [mother, child]}
+      brother: {members: [brother]}
+    families: *brother_files_alone
+    spm_units:
+      home: {members: [mother, child, brother], ny_safety_net_assistance: 398}
+    households: &new_york_city
+      home: {members: [mother, child, brother], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf_household_size: 2
+    ny_tanf_need_standard: 574.5
+    ny_tanf_max_benefit_standard: 574.5
+    ny_tanf: 574
+
+- name: A brother who is not named as the recipient still counts
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 30, pre_subsidy_rent: 12_000}
+      child: {age: 8}
+      brother: {age: 27}
+    marital_units: *apart
+    tax_units: *brother_files_alone
+    families: *brother_files_alone
+    spm_units:
+      home: {members: [mother, child, brother], ny_safety_net_assistance: 398}
+    households: *new_york_city
+  output:
+    ny_tanf_household_size: 3
+    ny_tanf: 789
+
+- name: A brother is left out only in the months his case is paid
+  period: 2026
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 30, pre_subsidy_rent: 12_000}
+      child: {age: 8}
+      brother: {age: 27, census_group_income_sources_received: ny_safety_net_assistance}
+    marital_units: *apart
+    tax_units: *brother_files_alone
+    families: *brother_files_alone
+    spm_units:
+      home: {members: [mother, child, brother], ny_safety_net_assistance: {2026-01: 398, 2026-02: 0}}
+    households: *new_york_city
+  output:
+    ny_tanf_household_size: {2026-01: 2, 2026-02: 3}
+    ny_tanf: {2026-01: 574, 2026-02: 789}
+
+- name: A brother's income counts in his own case and not in the family's
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 30, pre_subsidy_rent: 12_000, tanf_gross_unearned_income: 100}
+      child: {age: 8}
+      brother:
+        age: 27
+        tanf_gross_earned_income: 350
+        tanf_gross_unearned_income: 50
+        census_group_income_sources_received: ny_safety_net_assistance
+    marital_units: *apart
+    tax_units: *brother_files_alone
+    families: *brother_files_alone
+    spm_units:
+      home: {members: [mother, child, brother], ny_safety_net_assistance: 148}
+    households: *new_york_city
+  output:
+    ny_tanf_countable_income: 100
+    # 574 - 100
+    ny_tanf: 474
+
+- name: The 185 percent test before October 2022 also leaves out a brother's income
+  period: 2022-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 30, pre_subsidy_rent: 12_000}
+      child: {age: 8}
+      brother:
+        age: 27
+        tanf_gross_earned_income: 1_500
+        census_group_income_sources_received: ny_safety_net_assistance
+    marital_units: *apart
+    tax_units: *brother_files_alone
+    families: *brother_files_alone
+    spm_units:
+      home: {members: [mother, child, brother], ny_safety_net_assistance: 50}
+    households: *new_york_city
+  output:
+    # The limit for two is 574.50 * 1.85 = 1,062.83.
+    ny_tanf_gross_income_eligible: true
+    ny_tanf: 574
+
+- name: A daughter of 19 with her own case is left out
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {person_id: 1, age: 40, pre_subsidy_rent: 12_000}
+      child: {person_id: 2, age: 8, parent_1_id: 1}
+      daughter: {person_id: 3, age: 19, parent_1_id: 1, census_group_income_sources_received: ny_safety_net_assistance}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      daughter: {members: [daughter]}
+    tax_units: &daughter_files_alone
+      mother: {members: [mother, child]}
+      daughter: {members: [daughter]}
+    families: *daughter_files_alone
+    spm_units:
+      home: {members: [mother, child, daughter], ny_safety_net_assistance: 398}
+    households:
+      home: {members: [mother, child, daughter], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf_household_size: 2
+    # Her mother must support her until 21, so 352.32(e)(1) would prorate the
+    # allowances to 789 * 2/3 = 526. The model does not prorate.
+    ny_tanf: 574
+
+- name: A daughter of 21 with her own case is left out
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {person_id: 1, age: 40, pre_subsidy_rent: 12_000}
+      child: {person_id: 2, age: 8, parent_1_id: 1}
+      daughter: {person_id: 3, age: 21, parent_1_id: 1, census_group_income_sources_received: ny_safety_net_assistance}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      daughter: {members: [daughter]}
+    tax_units: *daughter_files_alone
+    families: *daughter_files_alone
+    spm_units:
+      home: {members: [mother, child, daughter], ny_safety_net_assistance: 398}
+    households:
+      home: {members: [mother, child, daughter], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf_household_size: 2
+    ny_tanf: 574
+
+- name: An aunt and her dependent son who share a Safety Net case are both left out
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 30, pre_subsidy_rent: 12_000}
+      child: {age: 8}
+      aunt: {age: 48, census_group_income_sources_received: ny_safety_net_assistance}
+      cousin:
+        age: 19
+        is_tax_unit_dependent: true
+        tanf_gross_unearned_income: 100
+        census_group_income_sources_received: ny_safety_net_assistance
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      aunt: {members: [aunt]}
+      cousin: {members: [cousin]}
+    tax_units: &aunt_files_alone
+      mother: {members: [mother, child]}
+      aunt: {members: [aunt, cousin]}
+    families: *aunt_files_alone
+    spm_units:
+      home: {members: [mother, child, aunt, cousin], ny_safety_net_assistance: 441}
+    households:
+      home: {members: [mother, child, aunt, cousin], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf_household_size: 2
+    ny_tanf_countable_income: 0
+    ny_tanf: 574
+
+- name: A grandmother with her own case is left out when the mother is grown
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      grandmother:
+        age: 55
+        own_children_in_household: 1
+        census_group_income_sources_received: ny_safety_net_assistance
+      mother: {age: 30, own_children_in_household: 1, pre_subsidy_rent: 12_000}
+      grandchild: {age: 8}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother]}
+      grandchild: {members: [grandchild]}
+    tax_units: &grandmother_files_alone
+      grandmother: {members: [grandmother]}
+      mother: {members: [mother, grandchild]}
+    families: *grandmother_files_alone
+    spm_units:
+      home: {members: [grandmother, mother, grandchild], ny_safety_net_assistance: 398}
+    households:
+      home: {members: [grandmother, mother, grandchild], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf_household_size: 2
+    ny_tanf: 574
+
+- name: A grandmother raising her grandchild is the caretaker and stays in
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      grandmother: {age: 64, pre_subsidy_rent: 12_000, census_group_income_sources_received: ny_safety_net_assistance}
+      grandchild: {age: 8}
+    marital_units:
+      grandmother: {members: [grandmother]}
+      grandchild: {members: [grandchild]}
+    tax_units: &grandmother_claims
+      home: {members: [grandmother, grandchild]}
+    families: *grandmother_claims
+    spm_units:
+      home: {members: [grandmother, grandchild], ny_safety_net_assistance: 541}
+    households:
+      home: {members: [grandmother, grandchild], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf_household_size: 2
+    ny_tanf_max_benefit_standard: 574.5
+    # Her Safety Net payment replaces the family's grant.
+    ny_tanf: 0
+
+- name: A brother is left out before the 2012 basic allowance table begins
+  period: 2012-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 30, pre_subsidy_rent: 12_000}
+      child: {age: 8}
+      brother:
+        age: 27
+        tanf_gross_unearned_income: 100
+        census_group_income_sources_received: ny_safety_net_assistance
+    marital_units: *apart
+    tax_units: *brother_files_alone
+    families: *brother_files_alone
+    spm_units:
+      home: {members: [mother, child, brother], ny_safety_net_assistance: 298}
+    households: *new_york_city
+  output:
+    ny_tanf_household_size: 2
+    ny_tanf_shelter_allowance: 283
+    ny_tanf_gross_unearned_income: [0, 0, 0]
+
+- name: An aunt and uncle who share a Safety Net case are both left out
+  period: 2026-01
+  absolute_error_margin: 0.005
+  input:
+    people:
+      mother: {age: 30, pre_subsidy_rent: 12_000}
+      child: {age: 8}
+      aunt: {age: 50, census_group_income_sources_received: ny_safety_net_assistance}
+      uncle: {age: 52, census_group_income_sources_received: ny_safety_net_assistance}
+    marital_units:
+      mother: {members: [mother]}
+      child: {members: [child]}
+      couple: {members: [aunt, uncle]}
+    tax_units: &couple_files_together
+      mother: {members: [mother, child]}
+      couple: {members: [aunt, uncle]}
+    families: *couple_files_together
+    spm_units:
+      home: {members: [mother, child, aunt, uncle], ny_safety_net_assistance: 541}
+    households:
+      home: {members: [mother, child, aunt, uncle], state_code: NY, county: NEW_YORK_COUNTY_NY}
+  output:
+    ny_tanf_household_size: 2
+    ny_tanf: 574

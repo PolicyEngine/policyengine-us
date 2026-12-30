@@ -12,5 +12,5 @@ class ny_tanf_countable_income(Variable):
 
     adds = [
         "ny_tanf_countable_earned_income",
-        "tanf_gross_unearned_income",
+        "ny_tanf_gross_unearned_income",
     ]

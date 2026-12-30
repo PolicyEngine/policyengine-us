@@ -17,7 +17,7 @@ class ny_tanf_shelter_allowance(Variable):
         # tanf -> ny_tanf -> housing_cost -> rent -> housing_assistance
         # -> hud_annual_income -> tanf
         p = parameters(period).gov.states.ny.otda.tanf.need_standard.shelter
-        size = spm_unit("spm_unit_size", period.this_year)
+        size = spm_unit("ny_tanf_household_size", period)
         capped_size = min_(size, p.max_table_size)
         shelter_max = p.maximum[capped_size]
 
