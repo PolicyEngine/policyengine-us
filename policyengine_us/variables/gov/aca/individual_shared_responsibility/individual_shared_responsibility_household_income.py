@@ -5,6 +5,12 @@ from policyengine_us.tools.period_branch import temporary_override_branch
 from policyengine_us.variables.gov.hhs.medicaid.income.medicaid_magi import (
     magi_household_income,
 )
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
+    BUSINESS_LOSS_SOURCES,
+)
+from policyengine_us.variables.household.demographic.person.dependent_lives_with_spouse import (
+    dependent_uses_separate_loss_limit,
+)
 
 
 def cents(value):
@@ -111,8 +117,8 @@ class individual_shared_responsibility_household_income(Variable):
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
         gross = gross_income_2014(person, period, parameters)
-        # Both deductions exclude dependents. Keep losses out of the separate
-        # gross income test and let a reported total replace both deductions.
+        # A reported total replaces the filers' losses and half of their
+        # self-employment tax. Dependents deduct their own amounts below.
         with filing_unit_2014(tax_unit, period) as unit:
             losses = cents(unit("loss_ald", period))
         half_se_tax = cents(tax_unit("self_employment_tax_ald", period))
@@ -125,8 +131,8 @@ class individual_shared_responsibility_household_income(Variable):
         total = cents(agi) + tax_unit.sum(~dependent * interest)
         total += cents(tax_unit("section_911_excluded_income", period))
         if dependent.any():
-            # Ordinary wage-only dependent. Supply filing requirement and MAGI
-            # directly for other dependent filing requirements in 2014.
+            # Test gross income before losses. Enter the filing requirement
+            # directly when another rule requires the dependent to file.
             p = parameters(period).gov.aca.individual_shared_responsibility
             required = entered_2014(
                 person,
@@ -143,11 +149,30 @@ class individual_shared_responsibility_household_income(Variable):
                 "dependent_tax_exempt_social_security",
                 person.filled_array(0.0),
             )
+            business_losses = np.zeros(person.count, dtype=np.float64)
+            for source in BUSINESS_LOSS_SOURCES:
+                business_losses += max_(0, -cents(person(source, period)))
+            limits = parameters(period).gov.irs.ald.loss.capital.max
+            limit = where(
+                dependent_uses_separate_loss_limit(person, period),
+                round(limits.SEPARATE * 100),
+                round(limits.SINGLE * 100),
+            )
+            gains = max_(0, cents(person("non_sch_d_capital_gains", period)))
+            capital_losses = min_(
+                cents(person("capital_losses", period)), gains + limit
+            )
+            dependent_agi = (
+                gross
+                - business_losses
+                - capital_losses
+                - cents(person("self_employment_tax_ald_person", period))
+            )
             magi = entered_2014(
                 person,
                 period,
                 "medicaid_magi_person",
-                (gross + interest + cents(untaxed)) / 100,
+                (dependent_agi + interest + cents(untaxed)) / 100,
             )
             total += tax_unit.sum(counted * (cents(magi) - cents(untaxed)))
         return max_(0, total) / 100

@@ -1736,3 +1736,213 @@
       home: {members: [worker]}
   output:
     individual_shared_responsibility_payment: 181.96
+
+- name: Parent and dependent losses leave an unrelated worker's payment unchanged
+  # ($20,000 - $13,500) + ($8,000 - $3,000) = $11,500 < $13,050, so $0.
+  # The worker owes 1% x ($30,000 - $10,150) = $198.50.
+  period: 2014
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 20000, self_employment_income_before_lsr: -13500, lacks_required_health_coverage: true}
+      child: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -3000, lacks_required_health_coverage: true}
+      worker: {age: 40, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+      single: {members: [worker]}
+    households:
+      family: {members: [parent, child]}
+      single: {members: [worker]}
+  output:
+    individual_shared_responsibility_household_income: [11500, 30000]
+    individual_shared_responsibility_payment: [0, 198.50]
+
+- name: Child's loss exempts the uncovered parent
+  # $6,500 + ($8,000 - $3,000) = $11,500 < $13,050, so $0.
+  period: 2014
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 20000, self_employment_income_before_lsr: -13500, lacks_required_health_coverage: true}
+      child: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -3000}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child]}
+  output:
+    individual_shared_responsibility_household_income: 11500
+    individual_shared_responsibility_payment: 0
+
+- name: Both uncovered with an entered filing requirement
+  # $6,500 + ($8,000 - $3,000) = $11,500 < $13,050, so $0.
+  period: 2014
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 20000, self_employment_income_before_lsr: -13500, lacks_required_health_coverage: true}
+      child: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -3000, medicaid_person_is_required_to_file: true, lacks_required_health_coverage: true}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child]}
+  output:
+    individual_shared_responsibility_household_income: 11500
+    individual_shared_responsibility_payment: 0
+
+- name: Only parent uncovered with an entered filing requirement
+  # $6,500 + ($8,000 - $3,000) = $11,500 < $13,050, so $0.
+  period: 2014
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 20000, self_employment_income_before_lsr: -13500, lacks_required_health_coverage: true}
+      child: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -3000, medicaid_person_is_required_to_file: true}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child]}
+  output:
+    individual_shared_responsibility_household_income: 11500
+    individual_shared_responsibility_payment: 0
+
+- name: Dependent capital losses offset gains before the single return limit
+  # No loss gives 1% x ($38,000 - $13,050) = $249.50.
+  # $38,000 less $2,999.99 gives $35,000.01. Losses of $3,000,
+  # $3,000.01 and $10,000 each leave $35,000 after the $3,000 limit.
+  # $39,000 - ($1,000 of gains + $3,000) also leaves $35,000.
+  # 1% x ($35,000 or $35,000.01 less $13,050) rounds to $219.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p1: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000}
+      p2: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c2: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -2999.99}
+      p3: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c3: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -3000}
+      p4: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c4: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -3000.01}
+      p5: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c5: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -10000}
+      p6: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c6: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, long_term_capital_gains: -4000, non_sch_d_capital_gains: 1000}
+    tax_units:
+      a: {members: [p1, c1], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [p2, c2], filing_status: HEAD_OF_HOUSEHOLD}
+      c: {members: [p3, c3], filing_status: HEAD_OF_HOUSEHOLD}
+      d: {members: [p4, c4], filing_status: HEAD_OF_HOUSEHOLD}
+      e: {members: [p5, c5], filing_status: HEAD_OF_HOUSEHOLD}
+      f: {members: [p6, c6], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      a: {members: [p1, c1]}
+      b: {members: [p2, c2]}
+      c: {members: [p3, c3]}
+      d: {members: [p4, c4]}
+      e: {members: [p5, c5]}
+      f: {members: [p6, c6]}
+  output:
+    individual_shared_responsibility_household_income: [38000, 35000.01, 35000, 35000, 35000, 35000]
+    individual_shared_responsibility_payment: [249.50, 219.50, 219.50, 219.50, 219.50, 219.50]
+
+- name: Married dependents use the separate return loss limit
+  # $38,000 less the smaller of the loss and $1,500 gives $36,500.01,
+  # $36,500 and $36,500. Each owes 1% of income over $13,050, or $234.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p1: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c1: {age: 17, is_tax_unit_dependent: true, dependent_lives_with_spouse: true, employment_income_before_lsr: 8000, long_term_capital_gains: -1499.99}
+      p2: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c2: {age: 17, is_tax_unit_dependent: true, dependent_lives_with_spouse: true, employment_income_before_lsr: 8000, long_term_capital_gains: -1500}
+      p3: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c3: {age: 17, is_tax_unit_dependent: true, dependent_lives_with_spouse: true, employment_income_before_lsr: 8000, long_term_capital_gains: -1500.01}
+    tax_units:
+      a: {members: [p1, c1], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [p2, c2], filing_status: HEAD_OF_HOUSEHOLD}
+      c: {members: [p3, c3], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      a: {members: [p1, c1]}
+      b: {members: [p2, c2]}
+      c: {members: [p3, c3]}
+  output:
+    individual_shared_responsibility_household_income: [36500.01, 36500, 36500]
+    individual_shared_responsibility_payment: [234.50, 234.50, 234.50]
+
+- name: Dependent business losses and half of self-employment tax reduce household income
+  # $38,000 - $2,000 = $36,000, so 1% x ($36,000 - $13,050) = $229.50.
+  # $30,000 + ($8,000 - $12,000) = $26,000, so 1% x $12,950 = $129.50.
+  # $8,000 x 0.9235 x 15.3% / 2 = $565.18, leaving $37,434.82.
+  # 1% x ($37,434.82 - $13,050) = $243.85.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p1: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, self_employment_income_before_lsr: -2000}
+      p2: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c2: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, self_employment_income_before_lsr: -12000}
+      p3: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c3: {age: 17, is_tax_unit_dependent: true, self_employment_income_before_lsr: 8000}
+    tax_units:
+      a: {members: [p1, c1], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [p2, c2], filing_status: HEAD_OF_HOUSEHOLD}
+      c: {members: [p3, c3], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      a: {members: [p1, c1]}
+      b: {members: [p2, c2]}
+      c: {members: [p3, c3]}
+  output:
+    individual_shared_responsibility_household_income: [36000, 26000, 37434.82]
+    individual_shared_responsibility_payment: [229.50, 129.50, 243.85]
+
+- name: Entered dependent MAGI replaces calculated income
+  # $30,000 + $5,000 = $35,000, so 1% x ($35,000 - $13,050) = $219.50.
+  period: 2014
+  input:
+    people:
+      parent: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      child: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 8000, medicaid_magi_person: 5000}
+    tax_units:
+      family: {members: [parent, child], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      home: {members: [parent, child]}
+  output:
+    individual_shared_responsibility_household_income: 35000
+    individual_shared_responsibility_payment: 219.50
+
+- name: Entered adjustments include student loan interest once
+  # $11,000 - $2,000 = $9,000 < $10,150, so $0.
+  period: 2014
+  input:
+    age: 35
+    employment_income_before_lsr: 11000
+    student_loan_interest: 2000
+    above_the_line_deductions: 2000
+    lacks_required_health_coverage: true
+  output:
+    individual_shared_responsibility_household_income: 9000
+    individual_shared_responsibility_payment: 0
+
+- name: Dependent filing uses wages before the loss and requires more than $6,200
+  # $6,199.99 and $6,200 leave the parent alone at $30,000.
+  # $30,000 + $6,200.01 - $3,000 = $33,200.01 when the child must file.
+  # 1% above $13,050 gives $169.50, $169.50 and $201.50.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      p1: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c1: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 6199.99, long_term_capital_gains: -3000}
+      p2: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c2: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 6200, long_term_capital_gains: -3000}
+      p3: {age: 42, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      c3: {age: 17, is_tax_unit_dependent: true, employment_income_before_lsr: 6200.01, long_term_capital_gains: -3000}
+    tax_units:
+      a: {members: [p1, c1], filing_status: HEAD_OF_HOUSEHOLD}
+      b: {members: [p2, c2], filing_status: HEAD_OF_HOUSEHOLD}
+      c: {members: [p3, c3], filing_status: HEAD_OF_HOUSEHOLD}
+    households:
+      a: {members: [p1, c1]}
+      b: {members: [p2, c2]}
+      c: {members: [p3, c3]}
+  output:
+    individual_shared_responsibility_household_income: [30000, 30000, 33200.01]
+    individual_shared_responsibility_payment: [169.50, 169.50, 201.50]
