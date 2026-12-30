@@ -6,9 +6,10 @@ class nj_cdcc_residency_months(Variable):
     entity = TaxUnit
     label = "Months of New Jersey residence for the child and dependent care credit"
     documentation = (
-        "Number of New Jersey residency months for the child and dependent care "
-        "credit, from 0 to 12. Count a partial month of 15 days or more. "
-        "Defaults to a full year."
+        "For part-year residents, enter 0 to 12 months of New Jersey residence. "
+        "Count a partial month of 15 days or more. The default of 12 gives "
+        "the full credit. Enter nj_agi and nj_taxable_income from the New "
+        "Jersey return too, or the model uses annual income for the match rate."
     )
     unit = "month"
     default_value = MONTHS_IN_YEAR

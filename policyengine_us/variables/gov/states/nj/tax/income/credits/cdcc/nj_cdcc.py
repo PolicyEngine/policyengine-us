@@ -1,15 +1,40 @@
 from policyengine_us.model_api import *
 
 
-def _matched_credit(tax_unit, period, rates):
-    # The resident return's taxable income sets the match rate.
-    federal_cdcc = max_(tax_unit("cdcc", period), 0)
-    taxable_income = tax_unit("nj_taxable_income", period)
-    return federal_cdcc * rates.calc(taxable_income, right=True)
+def _qualifying_individuals(tax_unit, period, parameters):
+    entered = tax_unit("nj_cdcc_qualifying_individuals", period)
+    count = tax_unit("count_cdcc_eligible", period)
+    # Care before a birthday can be on Form 2441. Infer it only when
+    # the federal award exceeds the most one person could generate.
+    p = parameters(period).gov.irs.credits.cdcc
+    federal = tax_unit("cdcc", period).astype(np.float64)
+    exceeds_one = np.round(federal, 2) > p.max * p.phase_out.max
+    person = tax_unit.members
+    birthday = (
+        person("is_tax_unit_dependent", period)
+        & (person("age", period) == p.eligibility.child_age)
+        & ~person("is_cdcc_eligible", period)
+    )
+    return where(entered > 0, entered, count + exceeds_one * tax_unit.sum(birthday))
 
 
 def _residency_months(tax_unit, period):
     return np.clip(tax_unit("nj_cdcc_residency_months", period), 0, MONTHS_IN_YEAR)
+
+
+def _full_year_eligible(tax_unit, period, rates):
+    # Even twelve counted months can represent part-year residence.
+    annual_income = tax_unit("nj_cdcc_full_year_taxable_income", period)
+    return rates.calc(annual_income, right=True) > 0
+
+
+def _matched_credit(tax_unit, period, rates, taxable_income, maximum=None):
+    # The resident return sets the rate on each property tax option.
+    federal = max_(tax_unit("cdcc", period).astype(np.float64), 0)
+    credit = federal * rates.calc(taxable_income, right=True)
+    if maximum is not None:
+        credit = min_(credit, maximum)
+    return credit * (_residency_months(tax_unit, period) / MONTHS_IN_YEAR)
 
 
 class nj_cdcc(Variable):
@@ -28,28 +53,25 @@ class nj_cdcc(Variable):
 
     def formula_2018(tax_unit, period, parameters):
         p = parameters(period).gov.states.nj.tax.income.credits.cdcc
-        credit = _matched_credit(tax_unit, period, p.rate)
         # A federal credit implies at least one qualifying individual.
         qualifying_individuals = max_(
-            tax_unit("nj_cdcc_qualifying_individuals", period), 1
+            _qualifying_individuals(tax_unit, period, parameters), 1
         )
         maximum = p.max_amount.calc(qualifying_individuals)
         # Worksheet J caps the full-year credit before proration.
-        return min_(credit, maximum) * (
-            _residency_months(tax_unit, period) / MONTHS_IN_YEAR
+        return _matched_credit(
+            tax_unit, period, p.rate, tax_unit("nj_taxable_income", period), maximum
         )
 
     def formula_2021(tax_unit, period, parameters):
         rates = parameters(period).gov.states.nj.tax.income.credits.cdcc.rate
-        credit = _matched_credit(tax_unit, period, rates)
-        return credit * (_residency_months(tax_unit, period) / MONTHS_IN_YEAR)
+        return _matched_credit(
+            tax_unit, period, rates, tax_unit("nj_taxable_income", period)
+        )
 
     def formula_2022(tax_unit, period, parameters):
         rates = parameters(period).gov.states.nj.tax.income.credits.cdcc.rate
-        months = _residency_months(tax_unit, period)
-        full_year_income = tax_unit("nj_cdcc_full_year_taxable_income", period)
-        eligible = (months == MONTHS_IN_YEAR) | (
-            rates.calc(full_year_income, right=True) > 0
+        eligible = _full_year_eligible(tax_unit, period, rates)
+        return eligible * _matched_credit(
+            tax_unit, period, rates, tax_unit("nj_taxable_income", period)
         )
-        credit = _matched_credit(tax_unit, period, rates)
-        return eligible * credit * (months / MONTHS_IN_YEAR)
