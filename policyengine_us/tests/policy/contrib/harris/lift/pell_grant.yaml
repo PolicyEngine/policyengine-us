@@ -1,0 +1,57 @@
+- name: Computed Pell at the 2022 EFC limit counts toward LIFT and Ohio deductions and qualifies for broadband benefits
+  period: 2022
+  reforms: policyengine_us.reforms.harris.lift.middle_class_tax_credit.middle_class_tax_credit
+  input: &pell_student
+    state_code: OH
+    age: 30
+    filing_status: JOINT
+    earned_income: 0
+    adjusted_gross_income: 0
+    is_tax_unit_dependent: false
+    cost_of_attending_college: 20_000
+    pell_grant_months_in_school: 9
+    pell_grant_formula: A
+    pell_grant_primary_income: 70_000
+    pell_grant_head_contribution: 6_205
+    pell_grant_dependent_available_income: 7_041
+    pell_grant_dependent_allowances: 7_040
+    pell_grant_countable_assets: 2
+    # Exclude other broadband eligibility routes and any EBB payment.
+    fcc_fpg_ratio: 2.1
+    is_lifeline_eligible: false
+    lifeline: 0
+    medicaid_enrolled: false
+    snap: 0
+    receives_snap: false
+    ssi: 0
+    receives_ssi: false
+    receives_housing_assistance: false
+    is_approved_for_free_or_reduced_price_school_meals: false
+    wic: 0
+    receives_wic: false
+    experienced_covid_income_loss: false
+    is_on_tribal_land: false
+    enrolled_in_ebb: true
+    ebb: 0
+  output:
+    # 6,205 + round(0.50) + round(0.40) = 6,206, eligible for 692.
+    # With no other earnings or phaseout, the whole grant counts for LIFT.
+    pell_grant: 692
+    oh_deductions: 692
+    is_acp_eligible: true
+    is_ebb_eligible: true
+    middle_class_tax_credit: 692
+
+- name: Computed Pell above the 2022 EFC limit gives no LIFT credit, Ohio deduction or broadband eligibility
+  period: 2022
+  reforms: policyengine_us.reforms.harris.lift.middle_class_tax_credit.middle_class_tax_credit
+  input:
+    <<: *pell_student
+    pell_grant_countable_assets: 3
+  output:
+    # 6,205 + round(0.50) + round(0.60) = 6,207, above the limit.
+    pell_grant: 0
+    oh_deductions: 0
+    is_acp_eligible: false
+    is_ebb_eligible: false
+    middle_class_tax_credit: 0

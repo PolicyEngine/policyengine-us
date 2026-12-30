@@ -15,7 +15,8 @@ class pell_grant_simplified_formula_applies(Variable):
         tax_unit = person.tax_unit
         head_income = tax_unit("pell_grant_primary_income", period)
         p = parameters(period).gov.ed.pell_grant.efc.simplified
-        income_eligible = head_income < p.income_limit
+        # The EFC formula's total income line is a whole dollar.
+        income_eligible = np.floor(head_income + 0.5) < p.income_limit
         # 20 U.S.C. 1087ss(b), as it reads today, counts a benefit received "at
         # any time during the previous 24-month period". This reads any month of
         # one year. The 2022-23 guide gives the rule and income limit used here.
