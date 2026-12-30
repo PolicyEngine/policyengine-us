@@ -21,23 +21,51 @@ class ut_homeowner_renter_relief_household_income(Variable):
         "dependent's adjusted gross income is on their own return "
         "(dependent_adjusted_gross_income). Members under 18 and members who "
         "are a parent or grandparent of the claimant or spouse are left out "
-        "(59-2a-101(15)(b)). The model marks the second group with "
-        "is_parent_of_filer_or_spouse and is_grandparent_of_filer_or_spouse, "
-        "which describe a member's relation to the filer of their own tax "
-        "unit. That filer is the claimant in a household with one tax unit. "
-        "A claimant's parent who files their own return counts unless they "
-        "carry one of the flags. In a household of more than one tax unit a "
-        "flag can also leave out a member who is related only to another "
-        "unit's filer, and ut_homeowner_renter_relief_selected_claimant takes "
-        "the oldest eligible head or spouse as the claimant whether or not "
-        "they carry a flag, so a flagged member the model selects as claimant "
-        "has their own income left out."
+        "(59-2a-101(15)(b)). Reports the selected return's income. Without "
+        "an eligible claimant, prefer a return paying rent or property tax, "
+        "then an unflagged head, breaking ties in household order."
     )
     defined_for = StateCode.UT
 
     def formula(household, period, parameters):
-        p = parameters(period).gov.states.ut.tax.property.homeowner_renter_relief
         person = household.members
+        income = person.tax_unit("ut_homeowner_renter_relief_candidate_income", period)
+        # Most homes have a single return or the same total for every return.
+        # They need no claimant ranking or prior-year calculations.
+        first = household.value_from_first_person(income)
+        different = household.max(income) != household.min(income)
+        if not np.any(different):
+            return first
+        head = person("is_tax_unit_head", period)
+        flagged = person("is_parent_of_filer_or_spouse", period) | person(
+            "is_grandparent_of_filer_or_spouse", period
+        )
+        priority = (~flagged).astype(int)
+        # 2024 supplies prior-year income for the first modeled credit.
+        if period.start.year >= 2025:
+            selected = person.tax_unit(
+                "ut_homeowner_renter_relief_selected_claimant", period
+            )
+            pays = person.tax_unit.any(
+                (person("rent", period) > 0) | (person("real_estate_taxes", period) > 0)
+            )
+            priority = priority + 2 * pays + 4 * selected
+        rank = person.get_rank(person.household, -priority, condition=head)
+        ranked = household.sum(income * head * (rank == 0))
+        return where(different & household.any(head), ranked, first)
+
+
+class ut_homeowner_renter_relief_member_income(Variable):
+    value_type = float
+    entity = Person
+    label = "Utah property relief income before excluding relatives"
+    unit = USD
+    definition_period = YEAR
+    reference = "https://files.tax.utah.gov/tax/forms/current/tc-90cb.pdf#page=4"
+    defined_for = StateCode.UT
+
+    def formula(person, period, parameters):
+        p = parameters(period).gov.states.ut.tax.property.homeowner_renter_relief
         person_agi = person("adjusted_gross_income_person", period)
         # Household income counts every member 18 or older (59-2a-101(15)).
         # adjusted_gross_income_person is zero for a tax unit dependent, whose
@@ -53,29 +81,16 @@ class ut_homeowner_renter_relief_household_income(Variable):
             "ut_homeowner_renter_relief_nontaxable_income", period
         )
         is_adult = person("age", period) >= p.adult_age_threshold
-        # Income of a member who is a parent or grandparent of the claimant or
-        # the claimant's spouse is left out (59-2a-101(15)(b)(ii)). The flags
-        # describe the member's relation to the filer of their own tax unit,
-        # which is the claimant when the household has one tax unit; a parent
-        # who files their own return is left out only if flagged.
-        parent_or_grandparent = person("is_parent_of_filer_or_spouse", period) | person(
-            "is_grandparent_of_filer_or_spouse", period
-        )
-        counted = is_adult & ~parent_or_grandparent
         tax_unit_person_agi = person.tax_unit.sum(person_agi)
         tax_unit_agi = person.tax_unit("adjusted_gross_income", period)
         tax_unit_has_adult = (
             person.tax_unit("age_head", period) >= p.adult_age_threshold
         ) | (person.tax_unit("age_spouse", period) >= p.adult_age_threshold)
-        # The fallback sits on the head, so the head's own flag decides
-        # whether it counts.
+        # Assign return-only AGI to the head once, before relationship tests.
         tax_unit_agi_fallback = (
             (tax_unit_person_agi == 0)
             * person("is_tax_unit_head", period)
             * tax_unit_has_adult
-            * ~parent_or_grandparent
             * tax_unit_agi
         )
-        return household.sum(
-            (own_agi + nontaxable_income) * counted + tax_unit_agi_fallback
-        )
+        return (own_agi + nontaxable_income) * is_adult + tax_unit_agi_fallback

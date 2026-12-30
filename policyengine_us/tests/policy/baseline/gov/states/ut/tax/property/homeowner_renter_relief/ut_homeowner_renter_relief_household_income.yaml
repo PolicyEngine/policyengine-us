@@ -1,0 +1,127 @@
+- name: Only the other filer identifies the dependent as a parent in the first home
+  period: 2025
+  input:
+    people:
+      claimant: {age: 70, person_id: 1, employment_income: 30_000, rent: 12_000}
+      other: {age: 40, person_id: 2, parent_1_id: 3, employment_income: 20_000}
+      parent: {age: 75, person_id: 3, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, employment_income: 3_000, ssi: 0}
+      second: {age: 70, person_id: 4, employment_income: 30_000, rent: 12_000}
+      roommate: {age: 40, person_id: 5, employment_income: 20_000}
+      unlinked: {age: 75, person_id: 6, is_tax_unit_dependent: true, is_parent_of_filer_or_spouse: true, employment_income: 3_000, ssi: 0}
+    tax_units:
+      first: {members: [claimant]}
+      other_return: {members: [other, parent]}
+      second_return: {members: [second]}
+      roommate_return: {members: [roommate, unlinked]}
+    households:
+      first_home: {members: [claimant, other, parent], state_code: UT}
+      second_home: {members: [second, roommate, unlinked], state_code: UT}
+  output:
+    # 30,000 + 20,000 + 3,000. The second home keeps the unlinked
+    # flag's existing exclusion, so only 30,000 + 20,000 counts.
+    ut_homeowner_renter_relief_household_income: [53_000, 50_000]
+    ut_homeowner_renter_relief_candidate_income: [53_000, 50_000, 50_000, 50_000]
+
+- name: The older parent counts their own income and fails the limit before selection
+  period: 2025
+  input:
+    people:
+      child: {age: 70, person_id: 1, parent_1_id: 2, employment_income: 30_000, rent: 12_000}
+      parent: {age: 92, person_id: 2, employment_income: 20_000, ssi: 0, rent: 12_000, is_parent_of_filer_or_spouse: true}
+    tax_units:
+      child_return: {members: [child]}
+      parent_return: {members: [parent]}
+    households:
+      home: {members: [child, parent], state_code: UT}
+  output:
+    # The child excludes 20,000. The parent's 50,000 exceeds 44,221.
+    ut_homeowner_renter_relief_candidate_income: [30_000, 50_000]
+    ut_homeowner_renter_relief_selected_claimant: [true, false]
+    ut_homeowner_renter_relief_household_income: 30_000
+
+- name: A parent filing separately is excluded by ID without a flag
+  period: 2025
+  input:
+    people:
+      claimant: {age: 70, person_id: 1, parent_1_id: 2, employment_income: 30_000, rent: 12_000}
+      parent: {age: 90, person_id: 2, employment_income: 3_000, ssi: 0}
+    tax_units:
+      claimant_return: {members: [claimant]}
+      parent_return: {members: [parent]}
+    households:
+      home: {members: [claimant, parent], state_code: UT}
+  output:
+    # 33,000 less the claimant's parent's 3,000.
+    ut_homeowner_renter_relief_household_income: 30_000
+
+- name: A flagged claimant counts their own income and only adult children
+  period: 2025
+  input:
+    people:
+      claimant: {age: 70, employment_income: 30_000, rent: 12_000, is_parent_of_filer_or_spouse: true}
+      minor: {age: 17, employment_income: 2_000, is_tax_unit_dependent: true}
+      adult: {age: 18, employment_income: 3_000, is_tax_unit_dependent: true}
+    tax_units:
+      return: {members: [claimant, minor, adult]}
+    households:
+      home: {members: [claimant, minor, adult], state_code: UT}
+  output:
+    # 30,000 + 3,000 at 18, excluding 2,000 at 17.
+    ut_homeowner_renter_relief_selected_claimant: true
+    ut_homeowner_renter_relief_household_income: 33_000
+
+- name: Adult dependent alimony counts once on either side of the federal switch
+  period: 2025
+  input:
+    people:
+      first: {age: 70, social_security_retirement: 12_000}
+      before: {age: 30, is_tax_unit_dependent: true, employment_income: 8_000, alimony_income: 6_000, divorce_year: 2015}
+      second: {age: 70, social_security_retirement: 12_000}
+      after: {age: 30, is_tax_unit_dependent: true, employment_income: 8_000, alimony_income: 6_000, divorce_year: 2020}
+    tax_units:
+      first_return: {members: [first, before]}
+      second_return: {members: [second, after]}
+    households:
+      first_home: {members: [first, before], state_code: UT}
+      second_home: {members: [second, after], state_code: UT}
+  output:
+    # 12,000 + 8,000 + 6,000, through AGI or nontaxable support.
+    dependent_adjusted_gross_income: [0, 14_000, 0, 8_000]
+    ut_homeowner_renter_relief_household_income: [26_000, 26_000]
+
+- name: Homeowner uses the spouse's parent and grandparent links in the income year
+  period: 2025
+  input:
+    people:
+      owner:
+        age: 70
+        real_estate_taxes: 1_000
+        person_id: {2024: 1}
+        ut_homeowner_renter_relief_member_income: {2024: 10_000}
+      spouse:
+        age: 50
+        is_tax_unit_spouse: {2024: true, 2025: true}
+        person_id: {2024: 2}
+        parent_2_id: {2024: 3}
+        ut_homeowner_renter_relief_member_income: {2024: 2_000}
+      parent:
+        age: 72
+        person_id: {2024: 3}
+        parent_1_id: {2024: 4}
+        ut_homeowner_renter_relief_member_income: {2024: 25_000}
+      grandparent:
+        age: 92
+        person_id: {2024: 4}
+        ut_homeowner_renter_relief_member_income: {2024: 35_000}
+    tax_units:
+      owners: {members: [owner, spouse]}
+      parent_return: {members: [parent]}
+      grandparent_return: {members: [grandparent]}
+    households:
+      home:
+        members: [owner, spouse, parent, grandparent]
+        state_code: {2024: UT, 2025: UT}
+  output:
+    # Prior-year income of 10,000 + 2,000 excludes both ancestors.
+    # The 1,412 maximum exceeds the owner's 1,000 property tax.
+    ut_homeowners_credit: [1_000, 0, 0]

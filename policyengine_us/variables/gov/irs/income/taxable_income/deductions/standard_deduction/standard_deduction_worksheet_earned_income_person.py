@@ -11,7 +11,8 @@ class standard_deduction_worksheet_earned_income_person(Variable):
     documentation = (
         "A person's earned income on the Standard Deduction Worksheet for "
         "Dependents: wages from Form W-2 box 1, which leave out elective "
-        "deferrals, plus disability pensions reported as wages before minimum "
+        "deferrals, plus taxable strike benefits from 2022, "
+        "disability pensions reported as wages before minimum "
         "retirement age and business and farm income, minus the deductible part "
         "of their self-employment tax. Not floored at zero, so that on a "
         "joint return one spouse's loss offsets the other's earnings."

@@ -20,8 +20,8 @@ class ut_homeowners_credit(Variable):
 
     def formula(tax_unit, period, parameters):
         p = parameters(period).gov.states.ut.tax.property.homeowner_renter_relief
-        income = tax_unit.household(
-            "ut_homeowner_renter_relief_household_income", period.last_year
+        income = tax_unit(
+            "ut_homeowner_renter_relief_candidate_income", period.last_year
         )
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
         return min_(real_estate_taxes, p.maximum.calc(income))

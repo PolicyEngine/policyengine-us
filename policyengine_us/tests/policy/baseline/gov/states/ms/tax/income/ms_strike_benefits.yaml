@@ -21,3 +21,16 @@
         state_code: MS
   output:
     ms_agi: 60_000
+
+- name: Mississippi excludes the gift portion of strike benefits
+  period: 2025
+  input:
+    state_code: MS
+    age: 40
+    employment_income: 50_000
+    strike_benefits: 10_000
+    tax_exempt_strike_benefits: 3_000
+  output:
+    # 50,000 + (10,000 - 3,000). Only wages bear 7.65% payroll tax.
+    ms_agi: 57_000
+    employee_payroll_tax: 3_825

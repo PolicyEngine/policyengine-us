@@ -21,11 +21,9 @@ class ut_homeowner_renter_relief_pre_one_claimant_eligible(Variable):
         statuses = filing_status.possible_values
         age_eligible = (age_head >= p.age_threshold) | (age_spouse >= p.age_threshold)
         surviving_spouse = filing_status == statuses.SURVIVING_SPOUSE
-        renter_income = tax_unit.household(
-            "ut_homeowner_renter_relief_household_income", period
-        )
-        homeowner_income = tax_unit.household(
-            "ut_homeowner_renter_relief_household_income", period.last_year
+        renter_income = tax_unit("ut_homeowner_renter_relief_candidate_income", period)
+        homeowner_income = tax_unit(
+            "ut_homeowner_renter_relief_candidate_income", period.last_year
         )
         rent = add(tax_unit, period, ["rent"])
         real_estate_taxes = add(tax_unit, period, ["real_estate_taxes"])
