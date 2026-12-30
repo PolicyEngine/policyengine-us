@@ -1,4 +1,42 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    co_resident_parent_indices,
+    linked_child_count,
+)
+
+
+def _second_parents(spm_unit, year, child, asked):
+    """Adults whom a child in care names as a parent beside one who is asked.
+
+    Both of the child's parent ids must name people of this family. A count
+    of own children names nobody, and one id alone shows no second parent.
+    """
+    person = spm_unit.members
+    units = spm_unit.members_entity_id
+    named = np.zeros(person.count, dtype=bool)
+    first, second = co_resident_parent_indices(person, year)
+    for own, other in ((first, second), (second, first)):
+        pair = child & (own >= 0) & (other >= 0)
+        pair = pair & (units[own] == units) & (units[other] == units)
+        pair = pair & asked[other]
+        named[own[pair]] = True
+    return named & ~asked & ~person("is_child", year)
+
+
+def _childless_teens(spm_unit, year, asked):
+    """People under 18 who file alone and have no child.
+
+    They are left out only if somebody else in the family is asked.
+    """
+    person = spm_unit.members
+    has_child = (
+        person("is_parent", year)
+        | (person("own_children_in_household", year) > 0)
+        | (linked_child_count(person, year) > 0)
+    )
+    files_alone = person.tax_unit.nb_persons() == 1
+    teen = asked & person("is_child", year) & files_alone & ~has_child
+    return teen & person.spm_unit.any(asked & ~teen)
 
 
 class ga_caps_activity_eligible(Variable):
@@ -8,8 +46,10 @@ class ga_caps_activity_eligible(Variable):
     definition_period = MONTH
     defined_for = StateCode.GA
     reference = (
-        # PDF pages 33-34
+        # PDF page 33 lists activities and page 34 gives the two-parent rule.
         "https://caps.decal.ga.gov/assets/downloads/CAPS/0-CAPS_Policy-Manual.pdf#page=33",
+        # CAPS/00-6, revised May 15, 2020, PDF page 5, 6.8.1.6-7.
+        "https://web.archive.org/web/20201124070132id_/https://caps.decal.ga.gov/assets/downloads/CAPS/06-CAPS_Policy-Eligibility%20Requirements.pdf#page=5",
         # PDF pages 2, 8
         "https://caps.decal.ga.gov/assets/downloads/CAPS/07-CAPS_Policy-Priority%20Groups.pdf#page=2",
     )
@@ -32,6 +72,9 @@ class ga_caps_activity_eligible(Variable):
         # Policy Manual 6.8.1.7 and 6.8.1.8: each parent in a two-parent family unit
         # must meet the requirement, except that when one parent is disabled and
         # cannot provide care, care rests on the other parent's eligibility alone.
+        # A second parent here is an adult a child in care names alongside
+        # a filer or spouse in the same family. A childless teenager under
+        # 18 who files alone is not a parent.
         # So a parent with a disability is excused only when another parent of the
         # family's children meets the requirement; a single parent gets no
         # exception. ga_caps_is_parent decides who is a parent: a relative who
@@ -48,7 +91,39 @@ class ga_caps_activity_eligible(Variable):
             spm_unit.any(is_parent & meets_own_activity)
         )
         individually_eligible = meets_own_activity | (is_disabled & other_parent_meets)
-        all_heads_meet = ~spm_unit.any(is_head_or_spouse & ~individually_eligible)
+        year = period.this_year
+        fails = is_head_or_spouse & ~individually_eligible
+        # Policy CAPS/00-6 has asked each of two parents since July 2, 2018 at the
+        # latest. The model applies it to the whole month.
+        if (period.start.year, period.start.month) >= (2018, 7):
+            family_child = person("ga_caps_eligible_child", period) & ~person(
+                "is_in_foster_care", period
+            )
+            second_parent = _second_parents(
+                spm_unit, year, family_child, is_head_or_spouse
+            )
+            # These entries leave open whether a second parent meets the
+            # requirement: study without a course load, pay without hours, and a
+            # disability entered in another way than is_disabled.
+            studies = (
+                person("is_full_time_college_student", year)
+                | person("is_part_time_college_student", year)
+                | person("is_in_secondary_school", year)
+            )
+            has_pay = (
+                (person("employment_income_before_lsr", year) > 0)
+                | (person("self_employment_income_before_lsr", year) != 0)
+                | (person("sstb_self_employment_income_before_lsr", year) != 0)
+            )
+            unsettled = (
+                studies
+                | (has_pay & (hours_worked == 0))
+                | person("is_permanently_and_totally_disabled", year)
+            )
+            fails = (fails & ~_childless_teens(spm_unit, year, is_head_or_spouse)) | (
+                second_parent & ~individually_eligible & ~unsettled
+            )
+        all_heads_meet = ~spm_unit.any(fails)
         meets_ccdf = spm_unit("meets_ccdf_activity_test", period.this_year)
         # CAPS/00-7, 7.13 waives the requirement for parents in Grandparents Raising
         # Grandchildren. Foster parents of children in DFCS custody need not meet it

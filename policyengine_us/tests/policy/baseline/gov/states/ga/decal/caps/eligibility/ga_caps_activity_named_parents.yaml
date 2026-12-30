@@ -1,0 +1,364 @@
+# Zone 3 toddler care costs $125/week. $36,000 exceeds $27,320 for three.
+# Weekly fee = floor($36,000 × 7% / 52) = $48. June pays ($125 - $48) × 52 / 12.
+- name: Case 1, the dependent parent has no activity.
+  # 0 < 24 hours, so no aid.
+  period: 2026-06
+  input: &home
+    people: &people
+      worker: &worker
+        age: {2026: 35, 2018: 35}
+        person_id: {2026: 1, 2018: 1}
+        employment_income: {2026: 36_000, 2018: 36_000}
+        weekly_hours_worked_before_lsr: {2026: 40, 2018: 40}
+        tax_unit_role_input: &head {2026: HEAD, 2018: HEAD}
+      other: &other
+        age: {2026: 34, 2018: 34}
+        person_id: {2026: 2, 2018: 2}
+        weekly_hours_worked_before_lsr: {2026: 0, 2018: 0}
+        tax_unit_role_input: &dependent {2026: DEPENDENT, 2018: DEPENDENT}
+      toddler: &both
+        age: {2026: 2, 2018: 2}
+        person_id: {2026: 3, 2018: 3}
+        parent_1_id: {2026: 1, 2018: 1}
+        parent_2_id: {2026: 2, 2018: 2}
+        tax_unit_role_input: *dependent
+    tax_units:
+      joint: {members: &three [worker, other, toddler]}
+    spm_units:
+      family: &family
+        members: *three
+        ga_caps_enrolled: true
+        spm_unit_pre_subsidy_childcare_expenses: {2026: 12_000, 2018: 12_000}
+    households:
+      home: &ga {members: *three, state_code: {2026: GA, 2018: GA}}
+  output: &denied {ga_caps_activity_eligible: false, ga_caps: 0.0000}
+
+- name: Case 2, the dependent parent is named first.
+  # Reversing IDs leaves 0 < 24 hours.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      toddler: {<<: *both, parent_1_id: {2026: 2}, parent_2_id: {2026: 1}}
+  output: *denied
+
+- name: Case 3, both parents meet the minimum.
+  # 24 hours qualifies for $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: &working {<<: *other, weekly_hours_worked_before_lsr: {2026: 24}}}
+  output: &paid {ga_caps_activity_eligible: true, ga_caps: 333.6667}
+
+- name: Case 4, one hour below the minimum.
+  # 23 < 24 hours, so no aid.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: {<<: *other, weekly_hours_worked_before_lsr: {2026: 23}}}
+  output: *denied
+
+- name: Case 5, full-time student.
+  # Student exemption preserves $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: {<<: *other, is_full_time_student: {2026: true}}}
+  output: *paid
+
+- name: Case 6, full-time college.
+  # Unknown course hours preserve $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: &college {<<: *other, is_full_time_college_student: {2026: true}}}
+  output: *paid
+
+- name: Case 7, part-time college.
+  # Unknown course hours preserve $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: {<<: *other, is_part_time_college_student: {2026: true}}}
+  output: *paid
+
+- name: Case 8, secondary school.
+  # Unknown course hours preserve $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: {<<: *other, is_in_secondary_school: {2026: true}}}
+  output: *paid
+
+- name: Case 9, disabled parent.
+  # The other parent works 40 >= 24 hours, so $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: {<<: *other, is_disabled: {2026: true}}}
+  output: *paid
+
+- name: Case 10, permanent and total disability.
+  # Disability and a working parent preserve $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: {<<: *other, is_permanently_and_totally_disabled: {2026: true}}}
+  output: *paid
+
+- name: Case 11, wages without hours.
+  # floor($41,000 × 7% / 52) = $55. Unknown hours preserve ($125 - $55) × 52 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      other: &earner {age: {2026: 34}, person_id: {2026: 2}, tax_unit_role_input: *dependent, employment_income: {2026: 5_000}}
+  output: {ga_caps_activity_eligible: true, ga_caps: 303.3333}
+
+- name: Case 12, wages with insufficient hours.
+  # 20 < 24 hours, so no aid.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: {<<: *earner, weekly_hours_worked_before_lsr: {2026: 20}}}
+  output: *denied
+
+- name: Case 13, a childless sibling files alone at 17.
+  # Only the worker counts, 40 >= 24. The fee is separate under #9619.
+  period: 2026-06
+  input: &siblings
+    people: &siblings_people
+      worker: *worker
+      toddler: &young {age: {2026: 2}, person_id: {2026: 2}, tax_unit_role_input: *dependent}
+      sibling: &teen {age: {2026: 17}, person_id: {2026: 3}, tax_unit_role_input: *head, is_full_time_student: {2026: false}}
+    tax_units: &returns
+      first: {members: [worker, toddler]}
+      second: {members: [sibling]}
+    spm_units:
+      family: {<<: *family, members: &siblings_list [worker, toddler, sibling]}
+    households:
+      home: {<<: *ga, members: *siblings_list}
+  output: &passes {ga_caps_activity_eligible: true}
+
+- name: Case 14, the sibling turns 18.
+  # Adult filers still count, 0 < 24.
+  period: 2026-06
+  input:
+    <<: *siblings
+    people: {<<: *siblings_people, sibling: {<<: *teen, age: {2026: 18}}}
+  output: &fails {ga_caps_activity_eligible: false}
+
+- name: Case 15, the toddler names the teen.
+  # The teen parent has 0 < 24 hours.
+  period: 2026-06
+  input:
+    <<: *siblings
+    people: {<<: *siblings_people, toddler: {<<: *young, parent_1_id: {2026: 3}}}
+  output: *fails
+
+- name: Case 16, the teen reports one child.
+  # One own child keeps the teen in the test, 0 < 24.
+  period: 2026-06
+  input:
+    <<: *siblings
+    people: {<<: *siblings_people, sibling: {<<: *teen, own_children_in_household: {2026: 1}}}
+  output: *fails
+
+- name: Case 17, the teen claims a baby.
+  # Two people on the return keep the teen in the test, 0 < 24.
+  period: 2026-06
+  input:
+    people:
+      <<: *siblings_people
+      baby: {age: {2026: 1}, person_id: {2026: 4}, tax_unit_role_input: *dependent}
+    tax_units:
+      <<: *returns
+      second: {members: [sibling, baby]}
+    spm_units:
+      family: {<<: *family, members: &four [worker, toddler, sibling, baby]}
+    households:
+      home: {<<: *ga, members: *four}
+  output: *fails
+
+- name: Case 18, two minors file alone.
+  # Nobody else can meet the test, both have 0 < 24 hours.
+  period: 2026-06
+  input:
+    people:
+      sibling: *teen
+      toddler: {<<: *young, tax_unit_role_input: *head, is_full_time_student: {2026: false}}
+    tax_units:
+      first: {members: [sibling]}
+      second: {members: [toddler]}
+    spm_units:
+      family: {<<: *family, members: &two [sibling, toddler]}
+    households:
+      home: {<<: *ga, members: *two}
+  output: *fails
+
+- name: Case 19, only the worker is named.
+  # One ID preserves $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, toddler: &one {<<: *young, person_id: {2026: 3}, parent_1_id: {2026: 1}}}
+  output: *paid
+
+- name: Case 20, only the dependent is named.
+  # One ID preserves $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, toddler: {<<: *young, person_id: {2026: 3}, parent_2_id: {2026: 2}}}
+  output: *paid
+
+- name: Case 21, both adults report a child without parent IDs.
+  # Counts cannot identify a pair, so $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, own_children_in_household: {2026: 1}}
+      other: {<<: *other, own_children_in_household: {2026: 1}}
+      toddler: {<<: *young, person_id: {2026: 3}}
+  output: *paid
+
+- name: Case 22, only the older child names both parents.
+  # Age 14 is outside care. $36,000 > $33,000 for four, so still $4,004 / 12.
+  period: 2026-06
+  input:
+    people:
+      <<: *people
+      toddler: *one
+      older: {<<: *both, age: {2026: 14}, person_id: {2026: 4}}
+    tax_units:
+      joint: {members: &blended [worker, other, toddler, older]}
+    spm_units:
+      family: {<<: *family, members: *blended}
+    households:
+      home: {<<: *ga, members: *blended}
+  output: *paid
+
+- name: Case 23, the dependent parent is a minor.
+  # 17 < 18, so no new test and $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people: {<<: *people, other: {<<: *other, age: {2026: 17}, is_full_time_student: {2026: false}}}
+  output: *paid
+
+- name: Case 24, a grandmother claims her daughter and grandchild.
+  # One parent ID leaves custody unknown, preserving $4,004 / 12.
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      worker: {<<: *worker, age: {2026: 50}}
+      other: {<<: *other, age: {2026: 25}}
+      toddler: {<<: *young, person_id: {2026: 3}, parent_1_id: {2026: 2}}
+  output: *paid
+
+- name: Case 25, before July 2018.
+  # Only the filer counts, 40 >= 24.
+  period: 2018-06
+  input: *home
+  output: *passes
+
+- name: Case 26, first month of the two-parent test.
+  # The second parent has 0 < 24 hours.
+  period: 2018-07
+  input: *home
+  output: *fails
+
+- name: Case 27, a single parent explicitly reports study and parenthood.
+  # 40 >= 24 hours, regardless of student status.
+  period: 2026-06
+  input:
+    people:
+      e1: &single {age: {2026: 30}, person_id: {2026: 13}, weekly_hours_worked_before_lsr: {2026: 40}, is_full_time_student: {2026: true}, is_parent: {2026: true}, tax_unit_role_input: *head}
+      e2: &child {<<: *young, age: {2026: 3}, person_id: {2026: 14}}
+    tax_units:
+      e: &et {members: &em [e1, e2]}
+    spm_units:
+      e: &es {<<: *family, members: *em}
+    households:
+      e: &eh {<<: *ga, members: *em}
+  output: *passes
+
+- name: Case 28, five families share a calculation.
+  # Only the first fails (0 < 24). The others have 24 hours, college,
+  # a childless teen beside a worker, and a single worker respectively.
+  period: 2026-06
+  input:
+    people:
+      a1: *worker
+      a2: *other
+      a3: *both
+      b1: &b1 {<<: *worker, person_id: {2026: 4}}
+      b2: &b2 {<<: *working, person_id: {2026: 5}}
+      b3: &b3 {<<: *both, person_id: {2026: 6}, parent_1_id: {2026: 4}, parent_2_id: {2026: 5}}
+      c1: &c1 {<<: *worker, person_id: {2026: 7}}
+      c2: &c2 {<<: *college, person_id: {2026: 8}}
+      c3: &c3 {<<: *both, person_id: {2026: 9}, parent_1_id: {2026: 7}, parent_2_id: {2026: 8}}
+      d1: &d1 {<<: *worker, person_id: {2026: 10}}
+      d2: &d2 {<<: *young, person_id: {2026: 11}}
+      d3: &d3 {<<: *teen, person_id: {2026: 12}}
+      e1: *single
+      e2: *child
+    tax_units:
+      a: &at {members: &am [a1, a2, a3]}
+      b: &bt {members: &bm [b1, b2, b3]}
+      c: &ct {members: &cm [c1, c2, c3]}
+      d: &dt {members: [d1, d2]}
+      teen: &tt {members: [d3]}
+      e: *et
+    spm_units:
+      a: &as {<<: *family, members: *am}
+      b: &bs {<<: *family, members: *bm}
+      c: &cs {<<: *family, members: *cm}
+      d: &ds {<<: *family, members: &dm [d1, d2, d3]}
+      e: *es
+    households:
+      a: &ah {<<: *ga, members: *am}
+      b: &bh {<<: *ga, members: *bm}
+      c: &ch {<<: *ga, members: *cm}
+      d: &dh {<<: *ga, members: *dm}
+      e: *eh
+  output:
+    ga_caps_activity_eligible: [false, true, true, true, true]
+
+- name: Case 29, the same families in reverse order.
+  # Only the last family now has a required parent below 24 without an exception.
+  period: 2026-06
+  input:
+    people:
+      e1: *single
+      e2: *child
+      d1: *d1
+      d2: *d2
+      d3: *d3
+      c1: *c1
+      c2: *c2
+      c3: *c3
+      b1: *b1
+      b2: *b2
+      b3: *b3
+      a1: *worker
+      a2: *other
+      a3: *both
+    tax_units: {e: *et, d: *dt, teen: *tt, c: *ct, b: *bt, a: *at}
+    spm_units: {e: *es, d: *ds, c: *cs, b: *bs, a: *as}
+    households: {e: *eh, d: *dh, c: *ch, b: *bh, a: *ah}
+  output:
+    ga_caps_activity_eligible: [true, true, true, true, false]
+
+- name: Case 30, approved job search is reported through CCDF.
+  # The approved activity preserves $4,004 / 12 despite zero work hours.
+  period: 2026-06
+  input:
+    <<: *home
+    spm_units:
+      family: {<<: *family, meets_ccdf_activity_test: {2026: true}}
+  output: *paid
