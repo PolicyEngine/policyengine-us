@@ -21,4 +21,5 @@ def sum_of_entered_amounts(person, period, inputs):
     3,000.0901. The difference can put a household on the wrong side of an
     income limit, so the parts add up as entered.
     """
-    return sum(entered_amount(person(name, period)) for name in inputs)
+    amounts = [entered_amount(person(name, period)) for name in inputs]
+    return sum(amounts)
