@@ -239,8 +239,10 @@ def infer_missing_marital_units(situation, default_period=None, system=None):
     Only married people file separately (26 USC 1(d)), so two people who
     each file the only separate returns in their household (``filing_status``
     input SEPARATE) are then paired, unless either is separated, a family
-    says they aren't married, one is the other's parent by ``parent_1_id`` or
-    ``parent_2_id``, or either is already in a couple. The filer is the
+    says they aren't married, they belong to different supplied families,
+    one is the other's parent by ``parent_1_id`` or ``parent_2_id``, or either
+    is already in a couple. If only one or neither has a supplied family,
+    family membership alone cannot rule out a couple. The filer is the
     return's head by step 2's inputs, or without entered roles its one true
     ``is_tax_unit_head`` input or only adult who isn't input as a dependent.
     If its entered roles are incomplete, only that head input names the filer.
@@ -611,7 +613,9 @@ def _separate_filer_pairs(
     _separate_filer finds each filer. A unit with no clear filer still counts
     toward its household's separate returns, so it blocks a pairing there
     instead of letting two other filers pair. Two filers stay apart when an
-    input says they aren't a couple. Each pair comes with its
+    input says they aren't a couple, including when both have supplied
+    families and those families differ. With one or both memberships
+    missing, they can still pair. Each pair comes with its
     marital_unit_lived_apart inputs, if the returns give any.
     """
     filers = {}
@@ -636,6 +640,9 @@ def _separate_filer_pairs(
         if _explicitly_unmarried(pair, situation, families) or _is_parent_and_child(
             pair, people
         ):
+            continue
+        first, second = (families[name] for name in pair)
+        if first and second and first[0] == second[0] == "supplied" and first != second:
             continue
         cohabitation = [
             (start.year if start is not None else None, _is_true(value))

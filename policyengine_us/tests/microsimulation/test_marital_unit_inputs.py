@@ -774,6 +774,35 @@ def _separate_return_pairs(tax_units, people, **groups):
             },
             [],
         ),
+        (
+            {"one": ["first"], "two": ["second"]},
+            {"first": {"age": 45}, "second": {"age": 45}},
+            {
+                "families": {
+                    "a": {"members": ["first"]},
+                    "b": {"members": ["second"]},
+                }
+            },
+            [],
+        ),
+        (
+            {"one": ["first"], "two": ["second"]},
+            {"first": {"age": 45}, "second": {"age": 45}},
+            {"families": {"a": {"members": ["first", "second"]}}},
+            [["first", "second"]],
+        ),
+        (
+            {"one": ["first"], "two": ["second"]},
+            {"first": {"age": 45}, "second": {"age": 45}},
+            {"families": {"a": {"members": ["first"]}}},
+            [["first", "second"]],
+        ),
+        (
+            {"one": ["first"], "two": ["second"]},
+            {"first": {"age": 45}, "second": {"age": 45}},
+            {},
+            [["first", "second"]],
+        ),
     ],
 )
 def test_the_separate_filer_rules(tax_units, people, groups, pairs):

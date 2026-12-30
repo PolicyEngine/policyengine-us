@@ -1,0 +1,193 @@
+# NMSA 7-2-14(A), (D), before and after 2021 HB 291, section 1.
+- name: One exemption in the old $9,000 to $10,000 band
+  period: 2020
+  input:
+    age: 35
+    state_code: NM
+    nm_modified_gross_income: 9_600
+  output:
+    nm_low_income_comprehensive_tax_rebate: 65
+
+- name: Zero income gets the first amount
+  period: 2020
+  input:
+    age: 35
+    state_code: NM
+    nm_modified_gross_income: 0
+  output:
+    nm_low_income_comprehensive_tax_rebate: 120
+
+- name: The last band includes $22,000
+  period: 2020
+  input:
+    age: 35
+    state_code: NM
+    nm_modified_gross_income: 22_000
+  output:
+    nm_low_income_comprehensive_tax_rebate: 10
+
+- name: One cent over the old limit
+  period: 2020
+  input:
+    age: 35
+    state_code: NM
+    nm_modified_gross_income: 22_000.01
+  output:
+    nm_low_income_comprehensive_tax_rebate: 0
+
+- name: Income covered only by the expanded table
+  period: 2020
+  input:
+    age: 35
+    state_code: NM
+    nm_modified_gross_income: 24_000
+  output:
+    nm_low_income_comprehensive_tax_rebate: 0
+
+- name: Parent with two children gets three exemptions
+  period: 2020
+  input:
+    people:
+      parent: {age: 35}
+      child1: {age: 5}
+      child2: {age: 8}
+    tax_units:
+      unit:
+        members: [parent, child1, child2]
+        nm_modified_gross_income: 14_400
+    households:
+      home: {members: [parent, child1, child2], state_code: NM}
+  output:
+    nm_low_income_comprehensive_tax_rebate_exemptions: 3
+    nm_low_income_comprehensive_tax_rebate: 75
+
+- name: Four exemptions at and just above $19,000
+  period: 2020
+  input:
+    people:
+      a: {age: 35}
+      b: {age: 35}
+      c: {age: 5}
+      d: {age: 8}
+      e: {age: 35}
+      f: {age: 35}
+      g: {age: 5}
+      h: {age: 8}
+    tax_units:
+      at:
+        members: [a, b, c, d]
+        filing_status: JOINT
+        nm_modified_gross_income: 19_000
+      above:
+        members: [e, f, g, h]
+        filing_status: JOINT
+        nm_modified_gross_income: 19_000.01
+    households:
+      first: {members: [a, b, c, d], state_code: NM}
+      second: {members: [e, f, g, h], state_code: NM}
+  output:
+    nm_low_income_comprehensive_tax_rebate_exemptions: [4, 4]
+    nm_low_income_comprehensive_tax_rebate: [60, 50]
+
+- name: Older spouses get six exemptions on a joint return
+  period: 2020
+  input: &older_joint
+    people:
+      a: {age: 66}
+      b: {age: 66}
+    tax_units:
+      unit:
+        members: [a, b]
+        filing_status: JOINT
+        nm_modified_gross_income: 8_500
+    households:
+      home: {members: [a, b], state_code: NM}
+  output:
+    nm_low_income_comprehensive_tax_rebate_exemptions: 6
+    nm_low_income_comprehensive_tax_rebate: 240
+
+- name: Older separate filers split the joint amounts including an odd dollar
+  period: 2020
+  input:
+    people:
+      a: {age: 66}
+      b: {age: 66}
+      c: {age: 66}
+      d: {age: 66}
+    marital_units:
+      first: {members: [a, b]}
+      second: {members: [c, d]}
+    tax_units:
+      a: {members: [a], filing_status: SEPARATE, nm_modified_gross_income: 4_250}
+      b: {members: [b], filing_status: SEPARATE, nm_modified_gross_income: 4_250}
+      c: {members: [c], filing_status: SEPARATE, nm_modified_gross_income: 3_600}
+      d: {members: [d], filing_status: SEPARATE, nm_modified_gross_income: 3_600}
+    households:
+      first: {members: [a, b], state_code: NM}
+      second: {members: [c, d], state_code: NM}
+  output:
+    # $240 / 2 and $295 / 2.
+    nm_low_income_comprehensive_tax_rebate: [120, 120, 147.50, 147.50]
+
+- name: One exemption under the expanded table
+  period: 2021
+  input:
+    age: 35
+    state_code: NM
+    nm_modified_gross_income: 9_600
+  output:
+    nm_low_income_comprehensive_tax_rebate: 170
+
+- name: Six exemptions under the expanded table
+  period: 2021
+  input: *older_joint
+  output:
+    nm_low_income_comprehensive_tax_rebate: 700
+
+- name: Separate filers in different supplied families beside a couple
+  period: 2025
+  input:
+    people:
+      a: &adult {age: 65, tax_unit_role_input: HEAD}
+      b: *adult
+      c: &student {age: 20, is_full_time_student: true, tax_unit_role_input: DEPENDENT}
+      d: *adult
+      e: *adult
+      f: *student
+    tax_units:
+      a: &first {members: [a, c], filing_status: SEPARATE, nm_modified_gross_income: 8_700}
+      b: &second {members: [b], filing_status: SEPARATE, nm_modified_gross_income: 8_700}
+      d: &third {members: [d, f], filing_status: SEPARATE, nm_modified_gross_income: 8_700}
+      e: &fourth {members: [e], filing_status: SEPARATE, nm_modified_gross_income: 8_700}
+    families:
+      one: &one {members: [a, c]}
+      two: &two {members: [b]}
+      couple: &couple {members: [d, e, f], is_married: true}
+    households:
+      shared: &shared {members: [a, b, c], state_code: NM}
+      married: &married {members: [d, e, f], state_code: NM}
+  output:
+    # 2025 PIT-RC Table 1 at $8,700 gives $551 / 2 and $431 / 2.
+    # The couple at $17,400 gets $344 / 2 each.
+    nm_low_income_comprehensive_tax_rebate: [275.50, 215.50, 172, 172]
+
+- name: An entered marriage in the first home leaves the second home unchanged
+  period: 2025
+  input:
+    people: {d: *adult, e: *adult, f: *student, a: *adult, b: *adult, c: *student}
+    tax_units: {d: *third, e: *fourth, a: *first, b: *second}
+    families: {couple: *couple, one: *one, two: *two}
+    households: {married: *married, shared: *shared}
+  output:
+    nm_low_income_comprehensive_tax_rebate: [172, 172, 275.50, 215.50]
+
+- name: One family without an explicit marriage still pairs
+  period: 2025
+  input:
+    people: {a: *adult, b: *adult, c: *student}
+    tax_units: {a: *first, b: *second}
+    families:
+      family: {members: [a, b, c]}
+    households: {shared: *shared}
+  output:
+    nm_low_income_comprehensive_tax_rebate: [172, 172]
