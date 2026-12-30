@@ -1,1 +1,0 @@
-Maine couples filing jointly in 2015 now receive the $250 college savings subtraction for a $250 contribution to one beneficiary when the highest possible wages put federal AGI exactly at $200,000. The subtraction stays at $0 if the same stored wages could put AGI above the limit.
