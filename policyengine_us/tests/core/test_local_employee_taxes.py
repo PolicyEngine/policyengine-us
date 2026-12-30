@@ -125,7 +125,7 @@ def make_nyc_credit_simulation(
                 "pa_philadelphia_wage_tax_resident": True,
             },
             "pa_philadelphia_wage_tax",
-            3_740,
+            3_737.50,  # $50,000 × 3.74% + $50,000 × 3.735%
         ),
         (
             "philadelphia_nonresident",
@@ -134,7 +134,7 @@ def make_nyc_credit_simulation(
                 "pa_philadelphia_wage_tax_taxable_wages": WAGES,
             },
             "pa_philadelphia_wage_tax",
-            3_430,
+            3_427.50,  # $50,000 × 3.43% + $50,000 × 3.425%
         ),
         (
             "philadelphia_reduced_rate",
@@ -300,7 +300,8 @@ def test_local_taxes_feed_household_net_income():
     local_occupational_tax = calculate(reformed, "local_occupational_tax")
     total_local_tax = local_income_tax + local_occupational_tax
 
-    assert local_income_tax == pytest.approx(3_740, abs=0.01)
+    # $50,000 × 3.74% + $50,000 × 3.735%
+    assert local_income_tax == pytest.approx(3_737.50, abs=0.01)
     assert local_occupational_tax == pytest.approx(69, abs=0.01)
     assert calculate(reformed, "household_tax_before_refundable_credits") - calculate(
         baseline, "household_tax_before_refundable_credits"
