@@ -213,3 +213,91 @@
   output:
     # IRC 152(f)(2) requires five calendar months.
     is_eitc_qualifying_child: [false, true, false, true]
+
+- name: School months - four full-time months fall short even when the parent answered
+  period: 2026
+  absolute_error_margin: 0.01
+  input: &four_input
+    people:
+      parent: &answered_parent
+        <<: *earner
+        is_full_time_student: false
+      pupil: &four_pupil
+        age: 19
+        is_tax_unit_dependent: true
+        is_in_secondary_school: true
+        mt_tanf_school_attendance: &four_report
+          2026-01: NONE
+          2026-02: NONE
+          2026-03: NONE
+          2026-04: NONE
+          2026-05: NONE
+          2026-06: NONE
+          2026-07: NONE
+          2026-08: NONE
+          2026-09: FULL_TIME_HIGH_SCHOOL
+          2026-10: FULL_TIME_HIGH_SCHOOL
+          2026-11: FULL_TIME_HIGH_SCHOOL
+          2026-12: FULL_TIME_HIGH_SCHOOL
+    marital_units:
+      adult: {members: [parent]}
+      student: {members: [pupil]}
+    households:
+      home: {members: [parent, pupil], state_code: MT}
+  output:
+    eitc: 0
+    household_net_income: 20_608.0000
+
+- name: School months - five full-time months meet IRC 152(f)(2)
+  period: 2026
+  input:
+    <<: *four_input
+    people:
+      parent: *answered_parent
+      pupil:
+        <<: *four_pupil
+        mt_tanf_school_attendance: &five_report
+          <<: *four_report
+          2026-08: FULL_TIME_HIGH_SCHOOL
+  output:
+    eitc: 4_427
+
+- name: School months - six full-time months meet IRC 152(f)(2)
+  period: 2026
+  input:
+    <<: *four_input
+    people:
+      parent: *answered_parent
+      pupil:
+        <<: *four_pupil
+        mt_tanf_school_attendance:
+          <<: *five_report
+          2026-07: FULL_TIME_HIGH_SCHOOL
+  output:
+    eitc: 4_427
+
+- name: School months - four full-time months and no annual answers
+  period: 2026
+  input:
+    <<: *four_input
+    people:
+      parent: *earner
+      pupil: *four_pupil
+  output:
+    eitc: 0
+
+- name: School months - unreported months leave a fifth month possible
+  period: 2026
+  input:
+    <<: *four_input
+    people:
+      parent: *answered_parent
+      pupil:
+        <<: *four_pupil
+        mt_tanf_school_attendance:
+          2026-09: FULL_TIME_HIGH_SCHOOL
+          2026-10: FULL_TIME_HIGH_SCHOOL
+          2026-11: FULL_TIME_HIGH_SCHOOL
+          2026-12: FULL_TIME_HIGH_SCHOOL
+  output:
+    eitc: 4_427

@@ -67,7 +67,11 @@ def federal_full_time_student(person, period):
         if has_input_for_period(person.simulation, "mt_tanf_school_attendance", month):
             attendance = person("mt_tanf_school_attendance", month)
             status = attendance.possible_values
-            in_school = in_school | (attendance == status.ATTENDING)
+            in_school = (
+                in_school
+                | (attendance == status.ATTENDING)
+                | (attendance == status.FULL_TIME_HIGH_SCHOOL)
+            )
             excluded += (attendance == status.ATTENDING) | (attendance == status.NONE)
     return default & ~(mt & in_school & (len(months) - excluded < 5))
 
