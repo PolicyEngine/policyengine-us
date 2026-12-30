@@ -1,0 +1,266 @@
+- name: Two named parents on one return with one earner
+  period: 2025
+  input: &family
+    people: &people
+      a: &head
+        age: 36
+        person_id: 1
+        employment_income_before_lsr: 9_000
+        is_tax_unit_head: true
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: false
+      b: &partner
+        age: 34
+        person_id: 2
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+      c: &child
+        age: 4
+        person_id: 3
+        parent_1_id: 1
+        parent_2_id: 2
+        is_tax_unit_head: false
+        is_tax_unit_spouse: false
+        is_tax_unit_dependent: true
+    marital_units: &unmarried
+      a: {members: [a]}
+      b: {members: [b]}
+      c: {members: [c]}
+    tax_units: &returns
+      abc: {members: [a, b, c]}
+    spm_units: &units
+      abc: {members: [a, b, c]}
+    households: &homes
+      abc: {members: [a, b, c], state_code: NM}
+  output:
+    # 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Each earning parent gets the full flat deduction
+  period: 2025
+  input:
+    <<: *family
+    people:
+      a: {<<: *head, employment_income_before_lsr: 6_000}
+      b: {<<: *partner, employment_income_before_lsr: 4_800}
+      c: *child
+  output:
+    # 12 x ($549 - ($500 - $225) / 2 - ($400 - $225) / 2).
+    nm_works: 3888.0000
+
+- name: Monthly earnings equal the two-parent deduction
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      a: {<<: *head, employment_income_before_lsr: 2_700}
+  output:
+    # $2,700 / 12 = $225, leaving no income. 12 x $549.
+    nm_works: 6588.0000
+
+- name: Monthly earnings two dollars above the deduction
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      a: {<<: *head, employment_income_before_lsr: 2_724}
+  output:
+    # 12 x ($549 - ($227 - $225) / 2).
+    nm_works: 6576.0000
+
+- name: Each child names a different parent and both report both children
+  period: 2025
+  input: &shared
+    people: &four
+      d: &first {<<: *head, person_id: 4, own_children_in_household: 2}
+      e: &second {<<: *partner, person_id: 5, own_children_in_household: 2}
+      f: &young {<<: *child, person_id: 6, parent_1_id: 5, parent_2_id: 0}
+      g: {<<: *partner, age: 7, person_id: 7, parent_1_id: 4}
+    marital_units: &four_marital
+      d: {members: [d]}
+      e: {members: [e]}
+      f: {members: [f]}
+      g: {members: [g]}
+    tax_units: &four_return
+      defg: {members: [d, e, f, g]}
+    spm_units: &four_unit
+      defg: {members: [d, e, f, g]}
+    households: &four_home
+      defg: {members: [d, e, f, g], state_code: NM}
+  output:
+    # 12 x ($663 - floor(($750 - $225) / 2)).
+    nm_works: 4812.0000
+
+- name: Shared children with a grandparent filing separately
+  period: 2025
+  input:
+    people:
+      <<: *four
+      d: {<<: *first, parent_1_id: 8}
+      grandparent:
+        <<: *head
+        age: 66
+        person_id: 8
+        employment_income_before_lsr: 0
+        social_security_retirement: 1_344
+    marital_units:
+      <<: *four_marital
+      grandparent: {members: [grandparent]}
+    tax_units:
+      <<: *four_return
+      grandparent: {members: [grandparent]}
+    spm_units:
+      all: {members: [d, e, f, g, grandparent]}
+    households:
+      all: {members: [d, e, f, g, grandparent], state_code: NM}
+  output:
+    # The pension is outside the case. 12 x ($663 - floor(($750 - $225) / 2)).
+    nm_works: 4812.0000
+
+- name: Each adult reports only one child
+  period: 2025
+  input:
+    <<: *shared
+    people:
+      <<: *four
+      d: {<<: *first, own_children_in_household: 1}
+      e: {<<: *second, own_children_in_household: 1}
+  output:
+    # No shared child established. 12 x ($663 - floor(($750 - $125) / 2)).
+    nm_works: 4212.0000
+
+- name: Younger child names another parent outside the home
+  period: 2025
+  input:
+    <<: *shared
+    people:
+      <<: *four
+      f: {<<: *young, parent_2_id: 99}
+  output:
+    # Both IDs filled. 12 x ($663 - floor(($750 - $125) / 2)).
+    nm_works: 4212.0000
+
+- name: Child identifies only the head
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      c: {<<: *child, parent_2_id: 0}
+  output:
+    # 12 x ($549 - floor(($750 - $125) / 2)).
+    nm_works: 2844.0000
+
+- name: Second named parent is outside the benefit group
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      b: {<<: *partner, immigration_status: UNDOCUMENTED}
+  output:
+    # Two participants. 12 x ($439 - floor(($750 - $125) / 2)).
+    nm_works: 1524.0000
+
+- name: Married parents filing together
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      b: {<<: *partner, is_tax_unit_spouse: true, is_tax_unit_dependent: false}
+    marital_units:
+      couple: {members: [a, b]}
+      c: {members: [c]}
+  output:
+    # 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: Unmarried parents filing separately
+  period: 2025
+  input:
+    <<: *family
+    people:
+      <<: *people
+      b: {<<: *partner, is_tax_unit_head: true, is_tax_unit_dependent: false}
+    tax_units:
+      ac: {members: [a, c]}
+      b: {members: [b]}
+  output:
+    # 12 x ($549 - floor(($750 - $225) / 2)).
+    nm_works: 3444.0000
+
+- name: One return across the July 2024 change
+  period: 2024
+  input: *family
+  output:
+    # 6 x ($549 - $312.50) + 6 x ($549 - $262).
+    nm_works: 3141.0000
+
+- name: One return across the October 2026 payment increase
+  period: 2026
+  input: *family
+  output:
+    # 9 x ($549 - $262) + 3 x ($550 - $262).
+    nm_works: 3447.0000
+
+- name: Named parents, shared children and a single parent together
+  period: 2025
+  input:
+    people:
+      <<: [*four, *people]
+      h: &single {<<: *head, age: 35, person_id: 9}
+      i: &only {<<: *partner, age: 5, person_id: 10, parent_1_id: 9}
+    marital_units:
+      <<: [*four_marital, *unmarried]
+      h: {members: [h]}
+      i: {members: [i]}
+    tax_units:
+      <<: [*four_return, *returns]
+      hi: {members: [h, i]}
+    spm_units:
+      abc: {members: [a, b, c]}
+      defg: {members: [d, e, f, g]}
+      hi: {members: [h, i]}
+    households:
+      <<: [*four_home, *homes]
+      hi: {members: [h, i], state_code: NM}
+  output:
+    # 12 x ($549 - $262), 12 x ($663 - $262), 12 x ($439 - $312).
+    nm_works: [3444.0000, 4812.0000, 1524.0000]
+
+- name: Single parent, shared children and named parents in reverse order
+  period: 2025
+  input:
+    people:
+      h: *single
+      i: *only
+      d: *first
+      e: *second
+      f: *young
+      g: {<<: *partner, age: 7, person_id: 7, parent_1_id: 4}
+      a: *head
+      b: *partner
+      c: *child
+    marital_units:
+      <<: [*unmarried, *four_marital]
+      h: {members: [h]}
+      i: {members: [i]}
+    tax_units:
+      hi: {members: [h, i]}
+      defg: {members: [d, e, f, g]}
+      abc: {members: [a, b, c]}
+    spm_units:
+      hi: {members: [h, i]}
+      defg: {members: [d, e, f, g]}
+      abc: {members: [a, b, c]}
+    households:
+      hi: {members: [h, i], state_code: NM}
+      defg: {members: [d, e, f, g], state_code: NM}
+      abc: {members: [a, b, c], state_code: NM}
+  output:
+    # 12 x ($439 - $312), 12 x ($663 - $262), 12 x ($549 - $262).
+    nm_works: [1524.0000, 4812.0000, 3444.0000]

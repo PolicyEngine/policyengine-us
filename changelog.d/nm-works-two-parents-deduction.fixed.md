@@ -1,0 +1,1 @@
+From July 2024, New Mexico Works deducts $225 a month and half the remaining wages for each parent in a two-parent case, even when one parent is a dependent on the other's tax return. In 2025, a family with one child and one parent earning $750 a month receives $3,444 a year instead of $2,844.

@@ -1256,7 +1256,7 @@
     # All four remain in the case. 12 x ($663 - $114 - $262).
     nm_works: 3444.0000
 
-- name: Parent deduction H retains the single filer result without a grandparent
+- name: Parent deduction H counts both parents on one return without a grandparent
   period: 2025
   input:
     people:
@@ -1280,8 +1280,8 @@
     households:
       family: {members: [a, b, c], state_code: NM}
   output:
-    # Known limitation. 12 x ($549 - floor(($750 - $125) / 2)) instead of $3,444.
-    nm_works: 2844.0000
+    # 12 x ($549 - floor(($750 - $225) / 2))
+    nm_works: 3444.0000
 
 - name: Parent deduction for two named parents before a separate single parent family
   period: 2025

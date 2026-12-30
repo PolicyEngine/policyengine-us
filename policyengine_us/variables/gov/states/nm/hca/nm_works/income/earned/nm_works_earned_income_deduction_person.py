@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_benefit_group_member import (
+    parents_in_unit,
+)
 from policyengine_us.variables.gov.states.nm.hca.nm_works.eligibility.nm_works_has_qualifying_caretaker import (
     only_child_at_home,
 )
@@ -46,6 +49,26 @@ class nm_works_earned_income_deduction_person(Variable):
         single = (member_count == 2) & spm_unit.any(identified)
         pregnancy_only = spm_unit("nm_works_pregnancy_only", period)
         adult_count = where(pregnancy_only, member_count, where(single, 1, adult_count))
+
+        # 8.102.520.12(C)(2)(b) NMAC: "each parent in a two-parent group",
+        # whoever of them files a return.
+        year = period.this_year
+        case_child = child & member
+        named = parents_in_unit(person, year, case_child) & member
+        children = spm_unit.sum(case_child)
+        # Two children can each name one parent. Both adults are the parents of
+        # both children if each reports at least that many own children and no
+        # child names somebody else.
+        reports_all = named & (person("own_children_in_household", year) >= children)
+        open_id = (person("parent_1_id", year) == 0) | (
+            person("parent_2_id", year) == 0
+        )
+        shared = (
+            (spm_unit.sum(named) == 2)
+            & (spm_unit.sum(reports_all) == 2)
+            & ~spm_unit.any(case_child & ~open_id)
+        )
+        adult_count = where(two_parents | shared, max_(adult_count, 2), adult_count)
 
         # Flat deduction depends on single vs two-parent
         single_parent_flat = p.single_parent.amount
