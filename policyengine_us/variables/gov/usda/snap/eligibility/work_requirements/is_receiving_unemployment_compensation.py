@@ -3,6 +3,9 @@ from policyengine_us.tools.unemployment_compensation_inputs import (
     START_MONTH as STORED_START_MONTH,
     validate_start_month,
 )
+from policyengine_us.variables.gov.usda.snap.eligibility.work_requirements.unemployment_compensation_months import (
+    months_of_receipt,
+)
 
 # Start months (0 = January) for household positions 0 to 11 when a household
 # situation supplies no unemployment_compensation_start_month. They are the
@@ -119,7 +122,7 @@ class is_receiving_unemployment_compensation(Variable):
     )
 
     def formula(person, period, parameters):
-        months = person("unemployment_compensation_months", period.this_year)
+        months = months_of_receipt(person, period.this_year)
         # Core stores some months without the input check: a restored dump, or
         # a reform that gives the start month a formula.
         stored = validate_start_month(person(STORED_START_MONTH, period.this_year))
