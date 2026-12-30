@@ -1502,3 +1502,101 @@
       home: {members: [parent, child], state_code: AK}
   output:
     individual_shared_responsibility_payment: 169.5
+
+- name: Business loss and half the self-employment tax apply only to their own returns
+  # $90,000 - $85,000 = $5,000 < $10,150. Wages alone give 1% x $19,850 = $198.50.
+  # Half of $30,000 x 0.9235 x 15.3% is $2,119.43, leaving 1% x $17,730.57 = $177.31.
+  # A reported zero deduction leaves $198.50 due. Reported AGI of $10,000 exempts the last return.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      loss: {age: 35, employment_income_before_lsr: 90000, self_employment_income_before_lsr: -85000, lacks_required_health_coverage: true}
+      business: {age: 35, self_employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      wages: {age: 35, employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      reported: {age: 35, self_employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+      agi: {age: 35, self_employment_income_before_lsr: 30000, lacks_required_health_coverage: true}
+    tax_units:
+      first: {members: [loss]}
+      second: {members: [business]}
+      third: {members: [wages]}
+      fourth: {members: [reported], above_the_line_deductions: 0}
+      fifth: {members: [agi], adjusted_gross_income: 10000}
+    households:
+      first: {members: [loss]}
+      second: {members: [business]}
+      third: {members: [wages]}
+      fourth: {members: [reported]}
+      fifth: {members: [agi]}
+  output:
+    individual_shared_responsibility_household_income: [5000, 27880.57, 30000, 30000, 10000]
+    individual_shared_responsibility_payment: [0, 177.31, 198.5, 198.5, 0]
+
+- name: Self-employment income after half the tax crosses the filing threshold
+  # Subtract 0.9235 x 15.3% / 2 of earnings. $10,500 - $741.80 = $9,758.20.
+  # Below $10,150 the payment is zero. At and just above it the $95 flat amount wins.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      low: {age: 35, self_employment_income_before_lsr: 10500, lacks_required_health_coverage: true}
+      lower: {age: 35, self_employment_income_before_lsr: 10921, lacks_required_health_coverage: true}
+      below: {age: 35, self_employment_income_before_lsr: 10921.58, lacks_required_health_coverage: true}
+      equal: {age: 35, self_employment_income_before_lsr: 10921.59, lacks_required_health_coverage: true}
+      above: {age: 35, self_employment_income_before_lsr: 10921.60, lacks_required_health_coverage: true}
+      higher: {age: 35, self_employment_income_before_lsr: 10922, lacks_required_health_coverage: true}
+    tax_units:
+      a: {members: [low]}
+      b: {members: [lower]}
+      c: {members: [below]}
+      d: {members: [equal]}
+      e: {members: [above]}
+      f: {members: [higher]}
+    households:
+      a: {members: [low]}
+      b: {members: [lower]}
+      c: {members: [below]}
+      d: {members: [equal]}
+      e: {members: [above]}
+      f: {members: [higher]}
+  output:
+    individual_shared_responsibility_household_income: [9758.20, 10149.46, 10149.99, 10150, 10150.01, 10150.39]
+    individual_shared_responsibility_payment: [0, 0, 0, 95, 95, 95]
+
+- name: Capital losses offset gains and then up to the filing status limit
+  # $12,000 - $3,000 is exempt. 1% x ($40,000 - $3,000 - $10,150) = $268.50.
+  # Losses above $3,000 ($1,500 separate) add no deduction beyond gains.
+  # Separate returns owe 1% x ($38,500 - $3,950) = $345.50 to the cent.
+  period: 2014
+  absolute_error_margin: 0.005
+  input:
+    people:
+      low: {age: 35, employment_income_before_lsr: 12000, long_term_capital_gains: -3000, lacks_required_health_coverage: true}
+      large: {age: 35, employment_income_before_lsr: 40000, long_term_capital_gains: -10000, lacks_required_health_coverage: true}
+      below: {age: 35, employment_income_before_lsr: 40000, long_term_capital_gains: -2999.99, lacks_required_health_coverage: true}
+      above: {age: 35, employment_income_before_lsr: 40000, long_term_capital_gains: -3000.01, lacks_required_health_coverage: true}
+      gains: {age: 35, employment_income_before_lsr: 40000, long_term_capital_gains: -4000, non_sch_d_capital_gains: 1000, lacks_required_health_coverage: true}
+      smaller: {age: 35, employment_income_before_lsr: 40000, long_term_capital_gains: -1499.99, lacks_required_health_coverage: true}
+      exact: {age: 35, employment_income_before_lsr: 40000, long_term_capital_gains: -1500, lacks_required_health_coverage: true}
+      larger: {age: 35, employment_income_before_lsr: 40000, long_term_capital_gains: -1500.01, lacks_required_health_coverage: true}
+    tax_units:
+      a: {members: [low], filing_status: SINGLE}
+      b: {members: [large], filing_status: SINGLE}
+      c: {members: [below], filing_status: SINGLE}
+      d: {members: [above], filing_status: SINGLE}
+      e: {members: [gains], filing_status: SINGLE}
+      f: {members: [smaller], filing_status: SEPARATE}
+      g: {members: [exact], filing_status: SEPARATE}
+      h: {members: [larger], filing_status: SEPARATE}
+    households:
+      a: {members: [low]}
+      b: {members: [large]}
+      c: {members: [below]}
+      d: {members: [above]}
+      e: {members: [gains]}
+      f: {members: [smaller]}
+      g: {members: [exact]}
+      h: {members: [larger]}
+  output:
+    individual_shared_responsibility_household_income: [9000, 37000, 37000.01, 37000, 37000, 38500.01, 38500, 38500]
+    individual_shared_responsibility_payment: [0, 268.5, 268.5, 268.5, 268.5, 345.5, 345.5, 345.5]

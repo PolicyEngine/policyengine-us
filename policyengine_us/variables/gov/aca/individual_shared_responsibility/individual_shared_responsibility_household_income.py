@@ -89,12 +89,15 @@ class individual_shared_responsibility_household_income(Variable):
     )
 
     def formula_2014_01_01(tax_unit, period, parameters):
-        # Use reported adjustments or AGI before the general tax model starts.
         person = tax_unit.members
         dependent = person("is_tax_unit_dependent", period)
         gross = gross_income_2014(person, period, parameters)
+        # Both deductions exclude dependents. Keep losses out of the separate
+        # gross income test and let a reported total replace both deductions.
+        losses = cents(tax_unit("loss_ald", period))
+        half_se_tax = cents(tax_unit("self_employment_tax_ald", period))
         deductions = entered_2014(
-            tax_unit, period, "above_the_line_deductions", tax_unit.filled_array(0.0)
+            tax_unit, period, "above_the_line_deductions", (losses + half_se_tax) / 100
         )
         net = tax_unit.sum(~dependent * gross) - cents(deductions)
         agi = entered_2014(tax_unit, period, "adjusted_gross_income", net / 100)
