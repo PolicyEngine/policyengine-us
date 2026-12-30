@@ -51,4 +51,9 @@ class co_oap_own_countable_income(Variable):
             max_(0, earned - p.disregards.earned - earned_disregard)
             * p.disregards.earned_share
         )
-        return unearned - unearned_disregard + countable_earned
+        net = unearned - unearned_disregard + countable_earned
+        # Before March 2020, 3.533 withheld disregards at or above the
+        # regular OAP standard, based on total income before disregards.
+        standard = parameters(period).gov.states.co.ssa.oap.grant_standard
+        gross = earned + unearned
+        return where(p.gross_test & (gross + ssi >= standard), gross, net)

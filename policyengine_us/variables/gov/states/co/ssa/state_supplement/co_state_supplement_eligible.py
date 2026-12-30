@@ -7,8 +7,11 @@ class co_state_supplement_eligible(Variable):
     label = "Colorado State Supplement Eligible"
     definition_period = MONTH
     defined_for = StateCode.CO
-    # PDF pages 91-92
-    reference = "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=91"
+    reference = (
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=65",
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=91",
+        "https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=93",
+    )
 
     def formula(person, period, parameters):
         # 9 CCR 2503-5 3.546 and 3.547(A), (D): AND-CS is for clients
@@ -19,7 +22,11 @@ class co_state_supplement_eligible(Variable):
         is_disabled = person("is_ssi_disabled", period.this_year)
         is_blind = person("is_blind", period.this_year)
         disabled_or_blind = is_disabled | is_blind
-        age = person("age", period.this_year)
+        age = person("age_in_month", period)
         p = parameters(period).gov.states.co.ssa.state_supplement
         in_age_range = p.age_range.calc(age)
-        return disabled_or_blind & receives_ssi & in_age_range
+        # 3.543(H), subsequently 3.548(E).
+        excluded = person("is_incarcerated", period) | person(
+            "co_adult_financial_in_unapproved_facility", period
+        )
+        return disabled_or_blind & receives_ssi & in_age_range & ~excluded

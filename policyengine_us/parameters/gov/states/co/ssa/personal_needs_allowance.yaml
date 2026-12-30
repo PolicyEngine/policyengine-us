@@ -1,0 +1,18 @@
+description: Colorado caps the Aid to the Needy Disabled-Colorado Supplement and Old Age Pension personal needs allowance for qualifying facility residents at this amount.
+values:
+  2016-10-01: 79
+metadata:
+  unit: currency-USD
+  period: month
+  label: Colorado Adult Financial facility personal needs allowance
+  reference:
+    - title: 9 CCR 2503-5, Section 3.543(G)-(I), AND-CS (2017)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=65
+    - title: 9 CCR 2503-5, Section 3.548(D)-(F), AND-CS (March 2020)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=8577#page=76
+    - title: 9 CCR 2503-5, Section 3.548(D)-(F), AND-CS (2026)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=93
+    - title: 9 CCR 2503-5, Section 3.532(F)-(H), OAP (2017)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=50
+    - title: 9 CCR 2503-5, Section 3.532(D)-(F), OAP (2026)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=76

@@ -1,0 +1,15 @@
+description: Colorado retains the regular Aid to the Needy Disabled-Colorado Supplement standard for this many full calendar months in an approved facility before reducing the grant.
+values:
+  2016-10-01: 0
+  2020-03-01: 1
+metadata:
+  unit: month
+  period: month
+  label: Colorado AND-CS full facility months before reduction
+  reference:
+    - title: 9 CCR 2503-5, Section 3.543(G)-(I), AND-CS (2017)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=65
+    - title: 9 CCR 2503-5, Section 3.548(D)-(F), AND-CS (March 2020)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=8577#page=76
+    - title: 9 CCR 2503-5, Section 3.548(D)-(F), AND-CS (2026)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=12428#page=93

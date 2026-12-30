@@ -1,13 +1,13 @@
 description: Colorado limits its Old Age Pension to individuals in this age range.
 brackets:
   - threshold:
-      2023-01-01: 0
+      2017-01-01: 0
     amount:
-      2023-01-01: false
+      2017-01-01: false
   - threshold:
-      2023-01-01: 60
+      2017-01-01: 60
     amount:
-      2023-01-01: true
+      2017-01-01: true
 metadata:
   type: single_amount
   rate_unit: bool
@@ -16,3 +16,5 @@ metadata:
   reference:
     - title: ADULT FINANCIAL PROGRAMS | Income Maintenance (Volume 3)
       href: https://www.coloradosos.gov/CCR/GenerateRulePdf.do?ruleVersionId=10694#page=25
+    - title: 9 CCR 2503-5, OAP age and resource limits (2017)
+      href: https://www.sos.state.co.us/CCR/GenerateRulePdf.do?fileName=9+CCR+2503-5&ruleVersionId=6928#page=14

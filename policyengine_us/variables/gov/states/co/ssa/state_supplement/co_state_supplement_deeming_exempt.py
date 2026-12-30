@@ -55,7 +55,7 @@ class co_state_supplement_deeming_exempt(Variable):
         # it.
         p_oap = parameters(period).gov.states.co.ssa.oap
         oap_income = person("co_oap_own_countable_income", period) + ssi
-        receives_oap = person("co_oap_eligible", period.this_year) & (
+        receives_oap = person("co_oap_eligible_monthly", period) & (
             p_oap.grant_standard - oap_income > PRECISION
         )
         exempt = receives_ssi | (within_limit & receives_oap)

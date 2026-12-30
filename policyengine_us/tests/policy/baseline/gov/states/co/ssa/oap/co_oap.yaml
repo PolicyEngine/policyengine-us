@@ -823,3 +823,13 @@
   output:
     ssi: 0
     co_oap: 0
+
+- name: Colorado begins applying OAP disregards before the income test in March 2020.
+  period: 2020
+  input:
+    state_code: CO
+    age: 61
+    pension_income: 9_960
+  output:
+    # $830 exceeds the $821 standard. From March, $821 - ($830 - $20).
+    co_oap: {2020-02: 0, 2020-03: 11}
