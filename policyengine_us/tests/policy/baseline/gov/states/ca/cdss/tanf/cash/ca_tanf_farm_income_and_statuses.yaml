@@ -488,3 +488,136 @@
       home: {members: *members, state_code: TX}
   # No CalWORKs grant outside California.
   output: {ca_tanf: 0}
+
+- name: A grown student's working partnership profit is outside the case
+  period: 2026
+  input: &student_home
+    <<: *three
+    people: &student_family
+      parent: {age: 50}
+      older: &partner_student {age: 20, is_full_time_student: true, partnership_income: 36_000}
+      younger: {age: 10}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [older]}
+      c: {members: [younger]}
+  # MPP 82-820.3 excludes the student. The model still pays 12 x 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: A grown student's farm profit is outside the case
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      older: {age: 20, is_full_time_student: true, farm_operations_income: 24_000}
+  # Exclude the student's profit and preserve 12 x 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: A grown student's farm rent is outside the case
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      older: {age: 20, is_full_time_student: true, farm_rent_income: 24_000}
+  # Exclude the student's rent and preserve 12 x 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: A grown child treated as a tax spouse has farm profit
+  period: 2026
+  input:
+    <<: *three
+    people:
+      parent: {age: 45}
+      older: {age: 23, farm_operations_income: 24_000}
+      younger: {age: 8}
+  # The 22-year gap rules out an inferred spouse for CalWORKs. Keep 12 x 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: An aunt farms while both parents live elsewhere
+  period: 2026
+  input:
+    <<: *two
+    people:
+      parent: {age: 43, person_id: 1, farm_operations_income: 31_200}
+      child: {age: 7, person_id: 2, parent_1_id: 901, parent_2_id: 902}
+  # Neither parent lives here. Preserve the model's 12 x 930.
+  output: {ca_tanf: 11_160}
+
+- name: The parent farms in a home with a grown student
+  period: 2026
+  input:
+    <<: *student_home
+    people:
+      <<: *student_family
+      parent: {age: 50, farm_operations_income: 12_000}
+      older: {age: 20, is_full_time_student: true}
+  # 14,100 - 12 x ((1,000 - 600) / 2).
+  output: {ca_tanf: 11_700}
+
+- name: Adults 16 years apart with no explicit marriage
+  period: 2026
+  input: &adults
+    <<: *three
+    people: &adults_and_child
+      parent: {age: 46}
+      older: {age: 30, farm_operations_income: 12_000}
+      younger: {age: 10}
+  # No inferred CalWORKs spouse beyond the cutoff. Keep 12 x 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: Adults exactly 15 years apart with no explicit marriage
+  period: 2026
+  input:
+    <<: *adults
+    people: {<<: *adults_and_child, older: {age: 31, farm_operations_income: 12_000}}
+  # At 15 years the second adult is still excluded. Keep 12 x 1,175.
+  output: {ca_tanf: 14_100}
+
+- name: Adults 14 years apart with no explicit marriage
+  period: 2026
+  input:
+    <<: *adults
+    people: {<<: *adults_and_child, older: {age: 32, farm_operations_income: 12_000}}
+  # The inferred spouse's profit reduces 14,163 by 12 x 200.
+  output: {ca_tanf: 11_763}
+
+- name: A minor child's farm profit
+  period: 2026
+  input:
+    <<: *adults
+    people: {<<: *adults_and_child, older: {age: 17, farm_operations_income: 12_000}}
+  # MPP 44-111.22 excludes pupil earnings. 9 x 1,175 + 3 x 1,196.
+  output: {ca_tanf: 14_163}
+
+- name: A student partner beside a farming parent
+  period: 2026
+  input: &mixed_farms
+    <<: *neighbors
+    people:
+      <<: *student_family
+      neighbor: {age: 35, farm_operations_income: 12_000}
+      first: {age: 8}
+      second: {age: 5}
+    marital_units:
+      a: {members: [parent]}
+      b: {members: [older]}
+      c: {members: [younger]}
+      d: {members: [neighbor]}
+      e: {members: [first]}
+      f: {members: [second]}
+  # Only the farming parent loses 12 x 200. The student's home keeps 12 x 1,175.
+  output: {ca_tanf: [14_100, 11_763]}
+
+- name: A farming parent beside a student partner
+  period: 2026
+  input:
+    <<: *mixed_farms
+    people:
+      <<: *family
+      neighbor: {age: 50}
+      first: *partner_student
+      second: {age: 10}
+  # The first home gets 14,163 - 12 x 200. The second keeps 12 x 1,175.
+  output: {ca_tanf: [11_763, 14_100]}
