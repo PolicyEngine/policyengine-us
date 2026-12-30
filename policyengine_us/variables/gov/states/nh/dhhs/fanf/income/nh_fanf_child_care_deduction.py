@@ -5,6 +5,9 @@ from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_pr
 from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_countable_income import (
     fanf_amount,
 )
+from policyengine_us.variables.gov.states.nh.dhhs.fanf.income.nh_fanf_gross_earned_income import (
+    is_clear_member,
+)
 
 
 class nh_fanf_child_care_deduction(Variable):
@@ -25,6 +28,8 @@ class nh_fanf_child_care_deduction(Variable):
 
         # Determine if any earner is full-time (≥$377/month)
         profit = farm_and_partnership_profit(person, period.this_year)
+        if np.any(profit):
+            profit = where(is_clear_member(person, period.this_year), profit, 0)
         earned_income = (
             person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
         )

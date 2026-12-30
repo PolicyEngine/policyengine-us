@@ -176,3 +176,101 @@
     households: {home: {members: *members, state_code: IL}}
   output:
     il_tanf: 6_384  # 9 * (777 - 250) + 3 * (797 - 250).
+
+- name: Case membership with a full-time student of 19
+  period: 2026
+  input: &student
+    <<: *home
+    people: &students
+      adult: &head {age: 46}
+      a: &student_income {age: 19, is_full_time_student: true, farm_operations_income: 24_000}
+      b: &child {age: 10}
+    marital_units: &single
+      adult: {members: [adult]}
+      a: {members: [a]}
+      b: {members: [b]}
+  output: *full  # Omit the adult student's profit, 9 * 549 + 3 * 550.
+
+- name: Case membership with lower student profit
+  period: 2026
+  input:
+    <<: *student
+    people: {<<: *students, a: {<<: *student_income, farm_operations_income: 7_800}}
+  output: *full  # The student's age still excludes the profit.
+
+- name: Case membership with a grown child of 23
+  period: 2026
+  input:
+    <<: *home
+    people: {adult: {age: 45}, a: {age: 23, farm_operations_income: 24_000}, b: {age: 8}}
+  output: *full  # The inferred spouse could be a grown child.
+
+- name: Case membership with the student's parent earning
+  period: 2026
+  input:
+    <<: *student
+    people: {adult: &farmer {age: 46, farm_operations_income: 12_000}, a: {age: 19, is_full_time_student: true}, b: *child}
+  output: *partial  # One parent, floor((1,000 - 125) / 2) = 437.
+
+- name: Case membership with spouse 12 years younger earning
+  period: 2026
+  input:
+    <<: *home
+    people: &spouses {adult: *head, a: &earner {age: 34, farm_operations_income: 12_000}, b: *child}
+  output: *full  # At 12 years the relationship is unclear.
+
+- name: Case membership with spouse 11.5 years younger earning
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, a: {<<: *earner, age: 34.5}}}
+  output: &two_parents
+    # floor((1,000 - 225) / 2) = 387. 9 * (549 - 387) + 3 * (550 - 387).
+    nm_works: 1_947
+
+- name: Case membership with spouse 11 years younger earning
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, a: {<<: *earner, age: 35}}}
+  output: *two_parents  # Count 387 monthly for two parents.
+
+- name: Case membership with earning head and spouse 12 years younger
+  period: 2026
+  input: {<<: *home, people: &heads {adult: *farmer, a: {age: 34}, b: *child}}
+  output: *full  # The uncertainty applies to the head too.
+
+- name: Case membership with earning head and spouse 11.5 years younger
+  period: 2026
+  input: {<<: *home, people: {<<: *heads, a: {age: 34.5}}}
+  output: *two_parents  # The head's 387 monthly counts.
+
+- name: Case membership with earning head and spouse 11 years younger
+  period: 2026
+  input: {<<: *home, people: {<<: *heads, a: {age: 35}}}
+  output: *two_parents  # The head's 387 monthly counts.
+
+- name: Case membership at 17
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, a: {<<: *earner, age: 17}}}
+  output: *full  # Child retains exempt earnings, 9 * 549 + 3 * 550.
+
+- name: Case membership at 18
+  period: 2026
+  input: {<<: *home, people: {<<: *spouses, a: {<<: *earner, age: 18}}}
+  output: *full  # Adult child's profit omitted, 9 * 549 + 3 * 550.
+
+- name: Case membership with the student's home first
+  period: 2026
+  input: &mixed
+    <<: *pair
+    people: {<<: *students, other: {age: 42, farm_operations_income: 12_000}, c: {age: 12}, d: {age: 9}}
+    marital_units:
+      <<: *single
+      other: {members: [other]}
+      c: {members: [c]}
+      d: {members: [d]}
+  output: {nm_works: [6_591, 1_347]}  # 9 * [549, 112] + 3 * [550, 113].
+
+- name: Case membership with the student's home second
+  period: 2026
+  input:
+    <<: *mixed
+    people: {<<: *people, other: *head, c: *student_income, d: *child}
+  output: {nm_works: [1_347, 6_591]}  # 9 * [112, 549] + 3 * [113, 550].

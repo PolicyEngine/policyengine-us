@@ -1,7 +1,26 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.hhs.tanf.cash.income._clear_case import (
+    PARENT_AGE_GAP,
+)
 from policyengine_us.variables.gov.hhs.tanf.cash.income._farm_and_partnership_profit import (
     farm_and_partnership_profit,
 )
+
+
+def is_clear_member(person, year):
+    """Count profit for minors, the head and spouse when membership is clear.
+
+    Everyone else keeps the earlier result.
+    """
+    age = person("age", year)
+    head = person("is_tax_unit_head", year)
+    spouse = person("is_tax_unit_spouse", year)
+    # A grown child on the return can be mistaken for the head's spouse.
+    home = person.spm_unit
+    head_age = home.max(where(head, age, 0))
+    maybe_grown_child = spouse & (age <= head_age - PARENT_AGE_GAP)
+    member = (age < 18) | head | spouse
+    return member & ~home.any(maybe_grown_child)
 
 
 class nh_fanf_gross_earned_income(Variable):
@@ -29,5 +48,7 @@ class nh_fanf_gross_earned_income(Variable):
             & in_school
         )
         profit = farm_and_partnership_profit(person, year)
+        if np.any(profit):
+            profit = where(is_clear_member(person, year), profit, 0)
         earned = person("tanf_gross_earned_income", period) + profit / MONTHS_IN_YEAR
         return where(exclude, 0, earned)
