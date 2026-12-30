@@ -1,0 +1,37 @@
+# Core stores zero for the families that leave out a guideline another family enters.
+# They keep the 2024 guideline of Appendix A.
+- name: A guideline entered for two families leaves the other two on Appendix A
+  period: 2026-01
+  input:
+    people:
+      p1: {age: 35}
+      p2: {age: 35}
+      p3: {age: 35}
+      p4: {age: 35}
+    spm_units:
+      u1:
+        members: [p1]
+        spm_unit_size: {2026: 2}
+        wv_ccap_fpg: 2_000
+        wv_ccap_countable_income: 3_700
+      u2:
+        members: [p2]
+        spm_unit_size: {2026: 2}
+        wv_ccap_fpg: 2_000
+        wv_ccap_countable_income: 3700.01
+      u3:
+        members: [p3]
+        spm_unit_size: {2026: 2}
+        wv_ccap_countable_income: 3_151
+      u4:
+        members: [p4]
+        spm_unit_size: {2026: 2}
+        wv_ccap_countable_income: 3151.01
+    households:
+      h1: {members: [p1], state_code: {2026: WV}}
+      h2: {members: [p2], state_code: {2026: WV}}
+      h3: {members: [p3], state_code: {2026: WV}}
+      h4: {members: [p4], state_code: {2026: WV}}
+  output:
+    # Entered: 185% x $2,000 = $3,700. Left out: 185% x $20,440 / 12 = $3,151.
+    wv_ccap_income_eligible: [true, false, true, false]
