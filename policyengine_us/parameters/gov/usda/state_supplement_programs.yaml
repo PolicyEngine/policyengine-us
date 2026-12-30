@@ -56,10 +56,12 @@ values:
     - hi_oss
     - ia_ssa_countable_for_snap
     - id_aabd
-    # Indiana, Kansas and Utah test Medicaid enrollment, which can depend on
-    # SNAP. Kansas pays only SSI recipients, who qualify already. Utah's
-    # Department of Workforce Services also pays people without SSI. They
-    # don't count here yet.
+    # Indiana's and Kansas's supplements and Utah's payment in medical
+    # facilities test Medicaid enrollment, which can depend on SNAP. Kansas
+    # and Utah's facilities pay only SSI recipients, who qualify already.
+    # Indiana also pays people without SSI. So does Utah's Department of
+    # Workforce Services (ut_dws_ssp), without testing Medicaid enrollment.
+    # These two don't count here yet.
     - ky_ssp
     - la_oss
     - ma_state_supplement

@@ -253,3 +253,93 @@
     ca_state_supplement_person: 1_847.28
     is_usda_disabled: false
     is_usda_elderly: true
+
+# 7 CFR 271.2 counts a person who "receives" the supplement. The status is
+# yearly, so a supplement counts when it is paid in more than half of the months.
+# Each month's allotment for the first renter (January to September, then October
+# to December):
+#   not disabled, no supplement: net $891, $298 - $268 = $30. Net $883, $306 - $265 = $41.
+#   not disabled, supplement: the minimum allotment, $24, then $25.
+#   disabled, no supplement: $1,100 - $209 - $150 = $741. $1,063.50 - $370.50 = $693
+#   excess shelter. Net $48, $298 - $15 = $283.
+#   disabled, supplement: $214, then $232.
+- name: California supplement first paid in December does not count for the whole year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    ca_state_supplement_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 153.94}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 9 * $30 + 2 * $41 + $25.
+    snap: 377
+
+- name: California supplement paid in six months does not count for the whole year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    ca_state_supplement_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 153.94, 2026-08: 153.94, 2026-09: 153.94, 2026-10: 153.94, 2026-11: 153.94, 2026-12: 153.94}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    # 6 * $30 + 3 * $24 + 3 * $25.
+    snap: 327
+
+- name: California supplement paid in seven months counts for the whole year
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    <<: *renter
+    ca_state_supplement_person: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 153.94, 2026-07: 153.94, 2026-08: 153.94, 2026-09: 153.94, 2026-10: 153.94, 2026-11: 153.94, 2026-12: 153.94}
+  output:
+    ssi: 0
+    is_usda_disabled: true
+    # 5 * $283 + 4 * $214 + 3 * $232.
+    snap: 2_967
+
+# $994 + $22.10 - ($1,020 - $20) = $16.10 in December.
+- name: Pennsylvania supplement first paid in December does not count for the whole year
+  period: 2026
+  input:
+    state_code: PA
+    age: 45
+    is_disabled: true
+    meets_ssi_disability_criteria: true
+    pension_income: 12_240
+    other_medical_expenses: 1_260
+    pa_ssp: {2026-01: 0, 2026-02: 0, 2026-03: 0, 2026-04: 0, 2026-05: 0, 2026-06: 0, 2026-07: 0, 2026-08: 0, 2026-09: 0, 2026-10: 0, 2026-11: 0, 2026-12: 16.1}
+  output:
+    ssi: 0
+    is_usda_disabled: false
+    snap_excess_medical_expense_deduction: 0
+
+# $994 + $22.10 - ($1,036.0975 - $20) = $0.0025 a month, which is no cent in any
+# month but adds up to $0.03 a year. $1,036.09 leaves one cent a month.
+- name: Pennsylvania remainders below a cent are not payments
+  period: 2026
+  input:
+    people:
+      remainder:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_433.17
+      cent:
+        age: 45
+        is_disabled: true
+        meets_ssi_disability_criteria: true
+        pension_income: 12_433.08
+    tax_units: &two_people
+      first: {members: [remainder]}
+      second: {members: [cent]}
+    spm_units: *two_people
+    families: *two_people
+    marital_units: *two_people
+    households:
+      first: {members: [remainder], state_code: PA}
+      second: {members: [cent], state_code: PA}
+  output:
+    ssi: [0, 0]
+    is_usda_disabled: [false, true]
