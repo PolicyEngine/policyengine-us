@@ -10,6 +10,14 @@ def payment_dependents(tax_unit, period):
     if tax_unit.count < 2 or not has_input_for_period(simulation, name, period):
         return dependent
 
+    # A later set_input array answers for everyone. The holder records
+    # these writes by branch and period, separately from the original records.
+    writes = getattr(simulation.get_holder(name), "_ltss_set_inputs", ())
+    if any(
+        (branch, period) in writes for branch in simulation._get_visible_branch_names()
+    ):
+        return dependent
+
     # Core fills omitted answers with false when anyone supplies this input.
     # Only the original records distinguish an omission from an explicit false.
     situation = (
@@ -28,7 +36,7 @@ def payment_dependents(tax_unit, period):
         )
         for record in (situation.get("people") or {}).values()
     ]
-    # A direct input array answers for everyone. Axes repeat the people in order.
+    # Axes repeat the original people in order.
     if not any(entered) or person.count % len(entered):
         return dependent
     supplied = tax_unit.any(np.tile(entered, person.count // len(entered)))
