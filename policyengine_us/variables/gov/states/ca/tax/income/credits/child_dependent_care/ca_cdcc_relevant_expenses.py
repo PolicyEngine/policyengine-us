@@ -1,4 +1,5 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.credits.cdcc.cdcc_limit import credit_exclusion
 
 
 class ca_cdcc_relevant_expenses(Variable):
@@ -43,7 +44,7 @@ class ca_cdcc_relevant_expenses(Variable):
         # the smaller of line 29 (the dollar limit after excluded benefits)
         # and line 30 (qualified expenses without those benefits).
         federal_limit = tax_unit("cdcc_limit", period)
-        federal_exclusion = tax_unit("dependent_care_assistance_exclusion", period)
+        federal_exclusion = credit_exclusion(tax_unit, period, parameters)
         federal_net_expenses = max_(expenses - federal_exclusion, 0)
         federal_line_31 = min_(federal_limit, federal_net_expenses)
         eligible_capped_expenses = min_(
