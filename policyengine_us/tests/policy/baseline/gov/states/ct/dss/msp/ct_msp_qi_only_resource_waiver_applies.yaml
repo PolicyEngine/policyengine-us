@@ -6,7 +6,7 @@
     is_medicare_eligible: true
     is_premium_free_part_a: true
     medicare_enrolled: true
-    is_federal_medicaid_immigration_status_eligible: true
+    immigration_status: CITIZEN
     is_medicaid_eligible: false
     ssi_countable_resources: 100_000
     msp_fpg: 10_800
@@ -39,7 +39,7 @@
     is_medicare_eligible: true
     is_premium_free_part_a: true
     medicare_enrolled: true
-    is_federal_medicaid_immigration_status_eligible: true
+    immigration_status: CITIZEN
     is_medicaid_eligible: true
     ssi_countable_resources: 100_000
     msp_fpg: 10_800
