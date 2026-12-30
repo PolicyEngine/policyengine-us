@@ -75,7 +75,9 @@ def _annual_income_cents(spm_unit, period, sources):
         source_cents = np.rint(amount.astype(np.float64) * 100)
         cents += source_cents * MONTHS_IN_YEAR if monthly_source else source_cents
     calculated = spm_unit.sum(cents)
-    return where(entered, reported, calculated) if np.any(entered) else calculated
+    if np.any(entered):
+        return where(entered, reported, calculated)
+    return calculated
 
 
 class wv_ccap_income_eligible(Variable):
