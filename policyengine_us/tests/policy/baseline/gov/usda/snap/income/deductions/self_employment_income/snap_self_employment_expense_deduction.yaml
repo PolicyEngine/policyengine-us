@@ -134,7 +134,7 @@
     snap_self_employment_expense_deduction: 0
     snap_self_employment_income_after_expense_deduction: 16_000
 
-- name: Georgia requires a cost in 2020, the year of the earliest source
+- name: Georgia requires a cost in 2020
   period: 2020
   input:
     self_employment_income_before_lsr: 16_000
@@ -449,3 +449,80 @@
     # $24,000 - $11,760 = $12,240.
     snap_self_employment_expense_deduction: 11_760
     snap_self_employment_income_after_expense_deduction: 12_240
+
+- name: Georgia SNAP in 2015 without an allowable cost
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income_before_lsr: 18_000
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        tanf: 0
+        snap_self_employment_has_allowable_cost: false
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # No allowable cost, so $18,000 - $0 = $18,000.
+    # Monthly net income is $18,000 / 12 × 80% - $155 = $1,045.
+    # 30% × $1,045 = $313.50 rounds up to $314. 12 × ($357 - $314) = $516.
+    snap_self_employment_expense_deduction: 0
+    snap_self_employment_income_after_expense_deduction: 18_000
+    snap: 516
+
+- name: Georgia SNAP in 2015 with the default cost answer
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income_before_lsr: 18_000
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        tanf: 0
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # 40% × $18,000 = $7,200. $18,000 - $7,200 = $10,800.
+    # Monthly net income is $10,800 / 12 × 80% - $155 = $565.
+    # 30% × $565 = $169.50 rounds up to $170. 12 × ($357 - $170) = $2,244.
+    snap_self_employment_expense_deduction: 7_200
+    snap_self_employment_income_after_expense_deduction: 10_800
+    snap: 2_244
+
+- name: Georgia SNAP in 2015 with an allowable cost
+  period: 2015
+  input:
+    people:
+      parent:
+        age: 35
+        self_employment_income_before_lsr: 18_000
+      child:
+        age: 5
+    spm_units:
+      unit:
+        members: [parent, child]
+        tanf: 0
+        snap_self_employment_has_allowable_cost: true
+    households:
+      household:
+        members: [parent, child]
+        state_code: GA
+  output:
+    # 40% × $18,000 = $7,200. $18,000 - $7,200 = $10,800.
+    # Monthly net income is $10,800 / 12 × 80% - $155 = $565.
+    # 30% × $565 = $169.50 rounds up to $170. 12 × ($357 - $170) = $2,244.
+    snap_self_employment_expense_deduction: 7_200
+    snap_self_employment_income_after_expense_deduction: 10_800
+    snap: 2_244

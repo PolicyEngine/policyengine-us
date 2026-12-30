@@ -204,6 +204,8 @@ class pa_property_tax_or_rent_rebate_income(Variable):
             nonfiler_income = (
                 person("dependent_gross_income", period)
                 - person("dependent_taxable_social_security", period)
+                # Lines 9 and 10 take net rental and business income.
+                - person("dependent_gross_income_expense_add_back", period)
                 # Line 8 nets one owner's gains and losses, but a net loss
                 # there can't reduce other income. The dependent's gross
                 # income counts gains before losses.
