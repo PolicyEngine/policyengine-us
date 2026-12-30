@@ -8,7 +8,9 @@ metadata:
   period: month
   label: Indiana SSP personal needs allowance
   reference:
-    - title: IC 12-10-6-2.1(d) - Personal allowance retained from recipient's income
-      href: https://openindianalaw.org/code/12-10-6-2.1
+    - title: Indiana Code IC 12-10-6-2.1(d), Residential care assistance
+      href: https://iga.in.gov/laws/2025/ic/titles/12/#12-10-6-2.1
+    - title: Indiana FSSA RCAP Provider Guide, Personal Needs Allowance
+      href: https://www.in.gov/fssa/ddars/files/RCAP-Provider-Guide.pdf#page=11
     - title: SSA POMS SI CHI01401.001 B.1.c, Indiana residential care assistance
       href: https://secure.ssa.gov/poms.nsf/lnx/0501401001CHI
