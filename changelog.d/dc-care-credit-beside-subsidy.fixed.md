@@ -1,0 +1,1 @@
+D.C.'s Keep Child Care Affordable credit now excludes children whose care the District subsidizes under D.C. Code § 47-1806.15(d)(3). In 2026, a parent earning $30,000 with a $14,400 bill for one subsidized one-year-old receives $0 instead of $1,225. The credit is also zero for tax years before 2018.
