@@ -36,7 +36,16 @@ def payment_dependents(tax_unit, period):
         return dependent
     head = person("is_tax_unit_head", period)
     spouse = person("is_tax_unit_spouse", period)
-    return where(tax_unit.project(supplied), dependent, ~head & ~spouse)
+    filer = head | spouse
+    # Age and marriage can put the person supporting the family outside
+    # the inferred filers. Require a strict lead over each other member.
+    income = person("irs_gross_income", period).astype(np.float64)
+    filer_cents = np.rint(100 * tax_unit.sum(where(filer, income, 0)))
+    other_cents = np.rint(100 * tax_unit.max(where(filer, 0, income)))
+    use_roles = tax_unit("tax_unit_roles_supplied", period) | (
+        filer_cents > other_cents
+    )
+    return where(tax_unit.project(~supplied & use_roles), ~filer, dependent)
 
 
 def payments_count_on_return(tax_unit, period):

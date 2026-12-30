@@ -250,3 +250,30 @@
     # IRC 170(b)(1)(I): $10,000 + $20,000 less 0.005 × $150,000.
     charitable_deduction_before_floor: [30_000, 0]
     charitable_deduction: [29_250, 0]
+
+- name: TX excludes gifts from an 18-year-old without income and a 16-year-old with wages
+  period: 2026
+  input:
+    people:
+      parent: {age: 44, employment_income: 122_917, charitable_cash_donations: 30_306}
+      adult: {age: 18, charitable_cash_donations: 2_938}
+      worker: {age: 35, employment_income: 120_000}
+      teen: {age: 16, employment_income: 700, charitable_cash_donations: 150}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      adult: {members: [adult]}
+      worker: {members: [worker]}
+      teen: {members: [teen]}
+      other: {members: [other]}
+    tax_units:
+      first: {members: [parent, adult], state_and_local_sales_or_income_tax: 1_600}
+      second: {members: [worker, teen], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      first: {members: [parent, adult], state_name: TX}
+      second: {members: [worker, teen], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # IRC 170: only the first parent made a gift.
+    charitable_deduction_before_floor: [30_306, 0, 0]

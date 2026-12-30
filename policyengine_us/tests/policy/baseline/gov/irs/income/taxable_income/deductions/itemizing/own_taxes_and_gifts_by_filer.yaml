@@ -478,3 +478,95 @@
   output:
     # 26 CFR 1.164-1: $1,600 + $5,000 + $3,000 paid by the spouse.
     salt: [9_600, 0]
+
+- name: TX keeps payments by a parent supporting a married child and a teen supporting an older relative
+  period: 2026
+  input:
+    people:
+      parent: {age: 60, employment_income: 150_000, charitable_cash_donations: 30_000, real_estate_taxes: 8_000}
+      child: {age: 26}
+      spouse: {age: 25}
+      teen: {age: 17, employment_income: 150_000, charitable_cash_donations: 30_000, real_estate_taxes: 7_000}
+      relative: {age: 63}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+      other: {members: [other]}
+    tax_units:
+      parent: {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_600}
+      teen: {members: [teen, relative], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      parent: {members: [parent, child, spouse], state_name: TX}
+      teen: {members: [teen, relative], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    # IRC 170(b)(1)(I): each filer gives $30,000 less a $750 floor.
+    charitable_deduction_before_floor: [30_000, 30_000, 0]
+    charitable_deduction: [29_250, 29_250, 0]
+    salt: [9_600, 8_600, 0]
+
+- name: TX keeps all property taxes when income cannot establish the inferred filers
+  period: 2026
+  input:
+    people:
+      teen: {age: 17, employment_income: 700, real_estate_taxes: 7_000}
+      relative: {age: 63}
+      parent: {age: 60, real_estate_taxes: 8_000}
+      child: {age: 26}
+      spouse: {age: 25}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      teen: {members: [teen]}
+      relative: {members: [relative]}
+      parent: {members: [parent]}
+      couple: {members: [child, spouse]}
+      other: {members: [other]}
+    tax_units:
+      teen: {members: [teen, relative], state_and_local_sales_or_income_tax: 1_600}
+      parent: {members: [parent, child, spouse], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      teen: {members: [teen, relative], state_name: TX}
+      parent: {members: [parent, child, spouse], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [8_600, 9_600, 0]
+
+- name: TX excludes the relative’s tax only below the spouses’ combined income to the cent
+  period: 2024
+  input:
+    people:
+      h1: {age: 40, employment_income: 20_000}
+      s1: {age: 39, employment_income: 10_000}
+      r1: {age: 75, employment_income: 29_999.99, real_estate_taxes: 3_000}
+      h2: {age: 40, employment_income: 20_000}
+      s2: {age: 39, employment_income: 10_000}
+      r2: {age: 75, employment_income: 30_000, real_estate_taxes: 3_000}
+      h3: {age: 40, employment_income: 20_000}
+      s3: {age: 39, employment_income: 10_000}
+      r3: {age: 75, employment_income: 30_000.01, real_estate_taxes: 3_000}
+      other: {age: 45, is_tax_unit_dependent: false}
+    marital_units:
+      couple1: {members: [h1, s1]}
+      r1: {members: [r1]}
+      couple2: {members: [h2, s2]}
+      r2: {members: [r2]}
+      couple3: {members: [h3, s3]}
+      r3: {members: [r3]}
+      other: {members: [other]}
+    tax_units:
+      below: {members: [h1, s1, r1], state_and_local_sales_or_income_tax: 1_600}
+      equal: {members: [h2, s2, r2], state_and_local_sales_or_income_tax: 1_600}
+      above: {members: [h3, s3, r3], state_and_local_sales_or_income_tax: 1_600}
+      other: {members: [other], state_and_local_sales_or_income_tax: 0}
+    households:
+      below: {members: [h1, s1, r1], state_name: TX}
+      equal: {members: [h2, s2, r2], state_name: TX}
+      above: {members: [h3, s3, r3], state_name: TX}
+      other: {members: [other], state_name: TX}
+  output:
+    salt: [1_600, 4_600, 4_600, 0]
