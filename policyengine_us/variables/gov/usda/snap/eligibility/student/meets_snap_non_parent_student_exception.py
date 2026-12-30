@@ -115,6 +115,12 @@ class meets_snap_non_parent_student_exception(Variable):
             person.spm_unit("ne_adc_has_unissued_grant", period)
             & person("ne_adc_unit_member", period)
         )
+        # K.A.R. 30-4-140(a)(2) continues recipient status in Kansas, for the
+        # people in the month's assistance unit.
+        withheld = withheld | (
+            person.spm_unit("ks_tanf_payment_withheld", period)
+            & person("ks_tanf_is_monthly_assistance_unit_member", period)
+        )
         receives_tanf = paid
         if not entered or np.any(withheld):
             limits = parameters(year).gov.hhs.tanf.cash.eligibility.age_limit
@@ -193,6 +199,15 @@ class meets_snap_non_parent_student_exception(Variable):
             receives_tanf = (paid | withheld) & ~excluded
             if entered:
                 receives_tanf = paid | receives_tanf
+        # Arizona's R6-12-705(C) says the same of its withheld grants. They cover the
+        # parent or caretaker, unless only a child applied, but no grown child.
+        filer = person("is_tax_unit_head_or_spouse", year)
+        with_child = person.tax_unit.any(person("az_tanf_dependent_child", period))
+        receives_tanf = receives_tanf | (
+            person.spm_unit("az_tanf_withheld_aid", year)
+            & ~person.spm_unit("az_tanf_child_only_application", period)
+            & (person("is_parent", year) | (filer & with_child))
+        )
         reported_tanf = add(person.spm_unit, year, ["receives_tanf"]) > 0
 
         return (

@@ -5,6 +5,7 @@ values:
     - ssi
     - is_tanf_non_cash_eligible
     - tanf
+    - ks_tanf_withheld_snap_eligible
 
 metadata:
   reference:

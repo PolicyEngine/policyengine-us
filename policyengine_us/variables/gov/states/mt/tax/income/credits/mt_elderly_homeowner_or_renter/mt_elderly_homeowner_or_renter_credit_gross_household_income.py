@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.irs_gross_income import (
+    unrelated_gross_income,
+)
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income._dependent_amounts_without_line_1e import (
     add_with_amounts,
     dependent_amounts_without_line_1e,
@@ -70,7 +73,10 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         own_deductions = add_with_amounts(person, period, deduction_variables, own)
         is_dependent = person("is_tax_unit_dependent", period)
         dependent_income = is_dependent * (
-            own["dependent_gross_income"] - own_deductions
+            # Schedule E stays net for this credit (MCA 15-30-2337).
+            own["dependent_gross_income"]
+            - person("dependent_gross_income_expense_add_back", period)
+            - own_deductions
         )
         # The income above counts only the taxable portion of Social
         # Security: a filer's in federal AGI (irs_gross_income counts people
@@ -163,6 +169,7 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         return (
             sources
             + dependent_income
+            + unrelated_gross_income(person, period, parameters)
             + untaxed_social_security
             + losses
             + excluded_foreign_income

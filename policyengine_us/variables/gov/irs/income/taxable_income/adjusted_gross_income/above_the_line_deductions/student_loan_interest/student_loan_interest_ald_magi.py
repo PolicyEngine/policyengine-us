@@ -27,7 +27,7 @@ class student_loan_interest_ald_magi(Variable):
     def formula(person, period, parameters):
         p_irs = parameters(period).gov.irs
         p = p_irs.ald.student_loan_interest.magi
-        not_dependent = ~person("is_tax_unit_dependent", period)
+        on_return = on_federal_return(person, period)
         gross_income_sources = list(p_irs.gross_income.sources)
         if "taxable_unemployment_compensation" in gross_income_sources:
             # MAGI is determined without regard to section 85(c), so all
@@ -39,7 +39,7 @@ class student_loan_interest_ald_magi(Variable):
             gross_income_sources.append("total_unemployment_compensation")
         total_gross_income = 0
         for source in gross_income_sources:
-            total_gross_income += not_dependent * max_(0, add(person, period, [source]))
+            total_gross_income += on_return * max_(0, add(person, period, [source]))
         person_ald_vars = [f"{ald}_person" for ald in p.person_alds]
         ald_sum_person = add(person, period, person_ald_vars)
         # Deductions for sections 221, 931 and 933 (and 199 and 222 in
@@ -62,13 +62,13 @@ class student_loan_interest_ald_magi(Variable):
         joint = filing_status == filing_status.possible_values.JOINT
         frac = where(joint, 0.5, 1.0)
         taxunit_adjustment_shared = (
-            not_dependent * (section_911_excluded_income - ald_sum_taxunit) * frac
+            on_return * (section_911_excluded_income - ald_sum_taxunit) * frac
         )
         modified_adjusted_gross_income = (
             total_gross_income - ald_sum_person + taxunit_adjustment_shared
         )
         if parameters(period).gov.contrib.ubi_center.basic_income.taxable:
-            modified_adjusted_gross_income += not_dependent * person(
+            modified_adjusted_gross_income += on_return * person(
                 "basic_income_person", period
             )
         return modified_adjusted_gross_income

@@ -6,18 +6,23 @@ def filers_part_of_total(tax_unit, period, otherwise):
 
     Returns whose total is zero take `otherwise`. Core fills in 0 for every
     return that doesn't enter the total (PolicyEngine/policyengine-core#810).
-    A zero beside benefits can't be an answer either: section 86 taxes at most
-    85 percent of them.
+    Only a negative net benefit establishes a net repayment. A zero sum
+    can also mean the filers didn't enter their individual benefits.
     """
     total = tax_unit("tax_exempt_social_security", period)
     person = tax_unit.members
     dependent = person("is_tax_unit_dependent", period)
-    benefits = tax_unit.sum(dependent * person("social_security", period))
-    # A total below the dependents' benefits can't include them, so all of it
-    # is the filers' own. Compare whole cents.
+    social_security = person("social_security", period)
+    benefits = tax_unit.sum(dependent * social_security)
+    # Round each person's annual amount before combining the spouses so
+    # floating-point residue can't turn an offset into a repayment.
+    person_cents = np.rint(social_security.astype(float) * 100)
+    filer_cents = tax_unit.sum(~dependent * person_cents)
+    # Absent a net repayment, keep a smaller positive total for the filers.
     cents = np.rint(total.astype(float) * 100)
     includes_dependents = cents >= np.rint(benefits.astype(float) * 100)
     filers_part = where(includes_dependents, total - benefits, total)
+    filers_part = where(filer_cents < 0, 0, max_(0, filers_part))
     return where(cents != 0, filers_part, otherwise)
 
 
@@ -43,8 +48,11 @@ class filer_tax_exempt_social_security(Variable):
         "Social Security benefits of the head and spouse that section 86 "
         "leaves out of this return's AGI. An entered tax_exempt_social_security "
         "total counts as the whole tax unit's amount, less the dependents' "
-        "benefits. If the total is below those benefits, all of it is the "
-        "filers' own. A total of zero counts as not entered. Enter "
+        "benefits. The filers' share cannot be negative and is zero if "
+        "their combined benefits are negative after repayments. Otherwise "
+        "a smaller positive total belongs to the filers. A zero or missing "
+        "total uses calculated benefits from 2015 onward. Before 2015 only "
+        "entries count. Enter "
         "filer_tax_exempt_social_security to report the filers' amount "
         "directly."
     )

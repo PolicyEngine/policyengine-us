@@ -702,3 +702,34 @@
       family: {members: [parent, child], state_code: {2019: ME}}
   output:
     me_tanf: 0
+
+- name: Before June 2024 the worker keeps the need of an excluded spouse on either return.
+  period: 2023-06
+  input:
+    people:
+      joint_adult: {age: {2023: 35}, employment_income_before_lsr: {2023: 16800}}
+      joint_partner: {age: {2023: 36}, immigration_status: {2023: UNDOCUMENTED}}
+      joint_kid: {age: {2023: 8}}
+      separate_adult: {age: {2023: 35}, employment_income_before_lsr: {2023: 16800}}
+      separate_partner: {age: {2023: 36}, immigration_status: {2023: UNDOCUMENTED}}
+      separate_kid: {age: {2023: 8}}
+    marital_units:
+      joint: {members: [joint_adult, joint_partner]}
+      joint_kid: {members: [joint_kid]}
+      separate: {members: [separate_adult, separate_partner]}
+      separate_kid: {members: [separate_kid]}
+    tax_units:
+      joint: {members: [joint_adult, joint_partner, joint_kid]}
+      separate: {members: [separate_adult, separate_kid]}
+      separate_own: {members: [separate_partner]}
+    spm_units:
+      joint: {members: [joint_adult, joint_partner, joint_kid]}
+      separate: {members: [separate_adult, separate_partner, separate_kid]}
+    households:
+      joint: {members: [joint_adult, joint_partner, joint_kid], state_code: {2023: ME}}
+      separate: {members: [separate_adult, separate_partner, separate_kid], state_code: {2023: ME}}
+  output:
+    # ($1,400 - $108) / 2 = $646. The spouse's need is $379, which leaves $267.
+    # Two people: min($597 - $267, $497) = $330. At $646 the grant would be $0.
+    me_tanf_dependent_allocation: [379, 379]
+    me_tanf: [330, 330]

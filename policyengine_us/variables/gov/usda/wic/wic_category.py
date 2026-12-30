@@ -22,8 +22,9 @@ def wic_pregnancy_month(person, period, *, history=False):
         repeats = where(entry == previous, repeats + 1, 0)
         previous = entry
         if offset <= lookback:
-            # A carried entry beyond month nine points back to month nine.
-            elapsed = offset + max_(0, entry + repeats - term)
+            # A distinct month above nine is itself positive. Its copies
+            # measure elapsed time from that entry, just like copies of nine.
+            elapsed = offset + max_(0, min_(entry, term) + repeats - term)
             last_positive = where(entry > 0, elapsed, last_positive)
     positive = (previous > 0) & (last_positive == 0)
     if not history:
@@ -52,7 +53,8 @@ class wic_category(Variable):
     documentation = (
         "Demographic category for the Special Supplemental Nutrition Program for "
         "Women, Infants and Children (WIC). Repeated pregnancy months count "
-        "forward through month nine. Without a date, the six months after "
+        "forward through month nine. A new number above nine counts for "
+        "that month only. Without a date, the six months after "
         "the last pregnancy month are postpartum. A date in ri_pregnancy_end_date takes "
         "precedence from the month the pregnancy ended and makes a "
         "woman in any state postpartum from the month in which the pregnancy ended "

@@ -19,27 +19,30 @@ class me_tanf_has_eligible_child(Variable):
     def formula_1997_06_12(spm_unit, period, parameters):
         person = spm_unit.members
         year = period.this_year
-        age = person("age_in_month", period)
-        secondary_student = person("is_in_secondary_school", year)
+        child = person("me_tanf_is_dependent_child", period)
         age_limit = parameters(period).gov.states.me.dhhs.tanf.dependent_child_age_limit
-        # Below 19 in the yearly age, the school entry alone counts, because
-        # is_full_time_student without an entry covers only ages 5 to 17.
-        below_federal_limit = person("age", year) < age_limit.federal_student
+        # Keep the school-only presumption through the year a pupil turns
+        # 19. The actual child age limits use the month of assistance.
+        january_age = person("age_in_month", year.first_month)
+        below_federal_limit = january_age < age_limit.federal_student
         # From 19 on, a pupil needs full-time attendance.
         # For a pregnant pupil the school entry alone counts, because without an entry
         # of full-time attendance the model can't tell.
-        attendance = (
-            below_federal_limit
-            | person("is_full_time_student", year)
-            | person("is_pregnant", year)
+        # A full-time answer elsewhere can suppress this pupil's calculated
+        # school default. Keep the sources of that default for this pupil.
+        full_time = (
+            person("is_full_time_student", year)
+            | person("is_in_k12_school", year)
+            | person("is_full_time_college_student", year)
         )
-        child = age < age_limit.non_student
-        pupil = secondary_student & attendance & ~child & (age < age_limit.student)
+        attendance = below_federal_limit | full_time | person("is_pregnant", year)
+        minor = person("age_in_month", period) < age_limit.non_student
+        pupil = child & ~minor & attendance
         chart = period.start.date >= date(2019, 10, 1)
         # Rule 118A II F(1) allows a child receiving SSI to qualify a
         # caretaker. Test immigration eligibility separately from membership.
         eligible_status = person("me_tanf_immigration_eligible_person", period)
-        eligible_child = child & (eligible_status | (not chart))
+        eligible_child = child & minor & (eligible_status | (not chart))
         if not np.any(pupil):
             return spm_unit.any(eligible_child)
 
@@ -70,12 +73,11 @@ class me_tanf_has_eligible_child(Variable):
                 & ~spouse
                 & ~relative
                 & member[row]
-                & ~child[row]
+                & ~minor[row]
                 & (~same_return | unrelated)
             )
         # When pregnancy substitutes for full-time attendance, retain the
         # earlier test because a missing attendance entry also reads false.
-        full_time = person("is_full_time_student", year)
         residence = where(unresolved | ~full_time | (not chart), earlier, residence)
         # Below 19, retain the school route for unresolved relationships.
         residence = where(below_federal_limit, possible, residence)

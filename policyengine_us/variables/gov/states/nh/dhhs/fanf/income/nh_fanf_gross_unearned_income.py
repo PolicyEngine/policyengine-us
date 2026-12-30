@@ -13,10 +13,8 @@ class nh_fanf_gross_unearned_income(Variable):
     reference = ("https://gc.nh.gov/rules/state_agencies/he-w600.html",)
     defined_for = StateCode.NH
 
-    def __init__(self, baseline_variable=None):
-        super().__init__(baseline_variable)
-        # Preserve precision when combining SSI and other income.
-        self.dtype = np.float64
+    # Preserve precision when combining SSI and other income.
+    dtype = np.float64
 
     def formula(person, period, parameters):
         # Current He-W 654.04(c)-(d). Earlier years were not checked.
