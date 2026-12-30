@@ -12,6 +12,20 @@ metadata:
       href: https://www.revisor.mn.gov/statutes/cite/256D.44
     - title: Minn. Stat. § 256D.44 Subd. 3 (Standards of assistance for basic needs)
       href: https://www.revisor.mn.gov/statutes/cite/256D.44
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2017)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128644
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2018)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128645
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2020)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128650
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2021)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128652
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2022)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=129605
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2023)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=132212
+    - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2024)
+      href: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=141891
     - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2026)
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4
     - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (01/2025)
@@ -68,24 +82,19 @@ metadata:
 # and $1,030.67 in 2025. Use the cents from the Combined Manual.
 # Candidate: us-mn:msa-shared-standard-increase
 #
-# 2012 to 2023. These amounts are worked out from SSI's rates, which stand in
-# the comments below, and not copied from a list:
+# The 2012 to 2016 ordinary standards use these estimates from SSI rates:
 #   individual alone        SSI for one person + $61
 #   couple alone            SSI for a couple + $91
 #   individual with others  $542 + (SSI for one person - $674) x 2/3
 #   couple with others      $738 + (SSI for a couple - $1,011) x 2/3
-# $674 and $1,011 are the SSI rates of 2011. The result agrees with every list
-# found: House Research's for 2012, 2015, 2018 and 2021, in whole dollars, and
-# DHS's for 2019. DHS's shared amounts for 2019 are a cent off ($606.66 and
-# $835.34), and the model uses DHS's. No list was found for the other years.
+# $674 and $1,011 are the SSI rates of 2011.
 #
-# Under § 256D.44 subds. 1 and 3(e)-(f), each pair gets the same
-# January SSI adjustment. In 2019 the differences were $1,263 - $1,248
-# and $1,098.34 - $835.34.
-# The 2019 and 2024 DHS tables give grandfathered couples $15 above the
-# ordinary couple rate when alone and $263 above it when sharing. The
-# 2025 and 2026 tables confirm both differences. Apply these differences
-# to estimate 2017-18 and 2020-23 where the annual tables were unavailable.
+# For 2017 through 2026, use the annual DHS tables in Combined Manual
+# 0020.21, including the cents in the shared standards. For example,
+# the January 2020 table lists $614.66, $847.34 and $1,110.34.
+# Each table gives the pre-1994 couple $15 more when living alone and
+# $263 more when sharing, matching the differences between the
+# standards in § 256D.44 subd. 3(b), (d), (e) and (f).
 
 INDIVIDUAL_LIVING_ALONE:
   2011-01-01: 735
@@ -114,10 +123,10 @@ INDIVIDUAL_LIVING_WITH_OTHERS:
   2014-01-01: 573.33  # SSI $721
   2015-01-01: 581.33  # SSI $733
   2016-01-01: 581.33  # SSI $733
-  2017-01-01: 582.67  # SSI $735
-  2018-01-01: 592.67  # SSI $750
+  2017-01-01: 582.66  # SSI $735
+  2018-01-01: 592.66  # SSI $750
   2019-01-01: 606.66  # SSI $771, as DHS lists it
-  2020-01-01: 614.67  # SSI $783
+  2020-01-01: 614.66  # SSI $783
   2021-01-01: 622  # SSI $794
   2022-01-01: 653.33  # SSI $841
   2023-01-01: 702  # SSI $914
@@ -154,10 +163,10 @@ COUPLE_LIVING_WITH_OTHERS:
   2014-01-01: 785.33  # SSI $1,082
   2015-01-01: 797.33  # SSI $1,100
   2016-01-01: 797.33  # SSI $1,100
-  2017-01-01: 799.33  # SSI $1,103
+  2017-01-01: 799.34  # SSI $1,103
   2018-01-01: 814  # SSI $1,125
   2019-01-01: 835.34  # SSI $1,157, as DHS lists it
-  2020-01-01: 847.33  # SSI $1,175
+  2020-01-01: 847.34  # SSI $1,175
   2021-01-01: 858  # SSI $1,191
   2022-01-01: 904.67  # SSI $1,261
   2023-01-01: 978  # SSI $1,371
@@ -185,10 +194,10 @@ COUPLE_LIVING_ALONE_PRE_1994:
 
 COUPLE_LIVING_WITH_OTHERS_PRE_1994:
   2011-01-01: null
-  2017-01-01: 1_062.33
+  2017-01-01: 1_062.34
   2018-01-01: 1_077
   2019-01-01: 1_098.34
-  2020-01-01: 1_110.33
+  2020-01-01: 1_110.34
   2021-01-01: 1_121
   2022-01-01: 1_167.67
   2023-01-01: 1_241

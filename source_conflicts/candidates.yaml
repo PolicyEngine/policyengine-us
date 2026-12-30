@@ -14888,6 +14888,24 @@ candidates:
     citation: Minn. Stat. 256D.44 subd. 1
     url: https://www.revisor.mn.gov/statutes/cite/256D.44
   - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2017 (01/2017)
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128644
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2018 (01/2018)
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128645
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2020 (01/2020)
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128650
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2021 (01/2021)
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=128652
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2022 (01/2022)
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=129605
+  - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2023 (01/2023)
+    url: https://www.dhs.state.mn.us/main/idcplg?IdcService=GET_DYNAMIC_CONVERSION&dID=132212
+  - kind: manual
     citation: DHS Combined Manual 0020.21, MSA assistance standards for 2019 (03/2019)
     url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
   - kind: manual
@@ -14926,10 +14944,11 @@ candidates:
     prs:
     - https://github.com/PolicyEngine/policyengine-us/pull/14155
   state: unreviewed
-  note: The model uses the DHS rates with cents for 2019 and 2024 through 2026. It applies the existing
-    two-thirds method between available tables. For grandfathered couples the 2019 and 2024 through 2026
-    tables show a $263 difference from the ordinary shared standard. The model applies the same difference
-    for 2017, 2018 and 2020 through 2023. The statutory interpretation remains open.
+  note: The model uses the published DHS schedules for each year from 2017 through 2026, including
+    both categories of couples receiving MSA since before 1994. The tables show a $263 difference between
+    the two shared couple standards in every year. The published cents for 2017, 2018 and 2020 differ
+    from the previous estimates. These records establish the amounts DHS published. The statutory
+    interpretation of the annual increase remains open.
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:
