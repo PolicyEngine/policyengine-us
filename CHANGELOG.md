@@ -1,3 +1,15 @@
+## [2.299.11] - 2026-12-30
+
+### Fixed
+
+- DC General Assistance for Children now excludes caretakers and children receiving SSI, bars units headed by a minor, and counts eligible children’s available assets without subtracting overdrafts. A veteran’s surviving child needs a disability to qualify through survivor status for the higher limit. GAC treats 18-year-old secondary pupils as full time unless marked part time. DC TANF excludes a claimed, unrelated dependent who does not qualify for GAC, unless they may be the parent of a child in the home. In 2026, a child with no income, $3,000 in savings and $1 in other countable property receives $0 instead of $6,048 for the year.
+- Illinois AABD cash now uses the individual SSI ceiling for in-kind support when testing a worker who declines SSI and has a spouse without income. A blind worker earning $15,600 with free shelter in 2024 loses $4,477.84 in annual cash because SSI is payable. Federal SSI payments are unchanged.
+
+  Illinois also excludes identified residents under codes A (public institution), C (medical assistance only), G (life care contract), H (prepaid care remaining) and I (noncompliant facility) under the existing May 13, 1988 rule, starting with June. Set `il_aabd_institutional_resident` for each qualifying person and month in a shared unit and for any public institution stay meeting the duration requirement. A 2027 couple of 70 and 71 with $772 of SSI each a month and two qualifying life care contracts loses $3,891.60 over twelve months. Full-month correctional custody remains separate.
+- Corrected Kansas’s food sales tax credit for 2022–24. Filers who turned 55 during the year no longer qualify by age alone, reducing the potential credit by $125 per eligible exemption. For 2022, being 55 all year requires birth before January 1, 1967, or a year-end age of at least 56. A dependent child under 18 can still qualify the family regardless of the filers’ ages.
+- Missouri families enrolled before July 2026 keep Level 3 funding above the new 215% limit until renewal, subject to the 85% state median income cap. Report the first month of the next term as `mo_ccs_renewal_month` (YYYYMM). Missing, invalid or expired dates use the current chart, as do new determinations. A parent and child earning $4,000 monthly with a January 2027 renewal and $1,800 monthly covered care less an $80 copay keep 50% of the balance, or $5,160 for July through December. See 45 CFR 98.21, 5 CSR 25-200.060(4)(C), Missouri manual 2010.045.00 and DESE's July 2026 chart.
+
+
 ## [2.299.10] - 2026-12-30
 
 ### Fixed
