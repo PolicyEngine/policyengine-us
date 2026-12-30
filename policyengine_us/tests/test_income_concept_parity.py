@@ -425,6 +425,7 @@ FORMULA_READS = {
     "ak_ssp": SPLITS,
     "ar_tea": INCOME_TEST,
     "ca_capi_person": OFFSET,
+    "ca_la_expectant_parent_payment": COUNTS,
     "ca_la_infant_supplement": COUNTS,
     "ca_state_supplement_person": OFFSET,
     "capital_gains_behavioral_response": CAPITAL_GAINS,
