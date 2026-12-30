@@ -118,3 +118,51 @@
         is_in_secondary_school: true
   output:
     is_eitc_qualifying_child: [false, true]
+
+- name: A student must be younger than at least one joint filer unless permanently and totally disabled.
+  period: 2025
+  input:
+    people:
+      h1: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      s1: {age: 21, is_tax_unit_spouse: true}
+      c1: {age: 23, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      h2: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      s2: {age: 23, is_tax_unit_spouse: true}
+      c2: {age: 23, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      h3: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      s3: {age: 24, is_tax_unit_spouse: true}
+      c3: {age: 23, is_tax_unit_dependent: true, is_full_time_college_student: true}
+      h4: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      s4: {age: 21, is_tax_unit_spouse: true}
+      c4: {age: 23, is_tax_unit_dependent: true, is_permanently_and_totally_disabled: true}
+      h5: {age: 21, is_tax_unit_head: true, employment_income: 20_000}
+      s5: {age: 21, is_tax_unit_spouse: true}
+      c5: {age: 20, is_tax_unit_dependent: true, is_full_time_college_student: true}
+    tax_units:
+      older: {members: [h1, s1, c1], filing_status: JOINT}
+      equal: {members: [h2, s2, c2], filing_status: JOINT}
+      younger_than_spouse: {members: [h3, s3, c3], filing_status: JOINT}
+      disabled: {members: [h4, s4, c4], filing_status: JOINT}
+      younger: {members: [h5, s5, c5], filing_status: JOINT}
+  output:
+    # Pub. 596 Rule 8. The first two couples are under 25 without a
+    # qualifying child. At $20,000 the one-child credit is the $4,328 maximum.
+    eitc_child_count: [0, 0, 1, 1, 1]
+    eitc: [0, 0, 4_328, 4_328, 4_328]
+
+- name: An older dependent cannot supply the filer's age and a student aged 24 fails the age limit.
+  period: 2025
+  input:
+    people:
+      head: {age: 21, is_tax_unit_head: true}
+      student: {age: 23, is_tax_unit_dependent: true, is_qualifying_child_dependent: true}
+      relative: {age: 50, is_tax_unit_dependent: true}
+      parent: {age: 45, is_tax_unit_head: true}
+      older_student: {age: 24, is_tax_unit_dependent: true, is_full_time_college_student: true}
+    tax_units:
+      first: {members: [head, student, relative], filing_status: SINGLE}
+      second: {members: [parent, older_student], filing_status: SINGLE}
+  output:
+    # Section 152(c)(3)(A) requires both 23 < 21 and 24 < 24 in the
+    # respective cases. Neither comparison holds.
+    is_eitc_qualifying_child: [false, false, false, false, false]
