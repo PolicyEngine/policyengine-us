@@ -25,3 +25,14 @@
     # adds 50% of $1,000, so the sole credit is $1,000 + $500 = $1,500.
     pa_property_tax_or_rent_rebate: 1_500
     taxsim_state_property_tax_credit: 1_500
+
+- name: PA claim year check - the 2014 aggregate predates the rebate age threshold
+  period: 2014
+  input:
+    state_code: PA
+    county_str: YORK_COUNTY_PA
+    age: 35
+    employment_income: 12_000
+    real_estate_taxes: 3_400
+  output:
+    taxsim_state_property_tax_credit: 0.0000
