@@ -1,5 +1,9 @@
 from policyengine_us.model_api import *
 from policyengine_us.tools.railroad_benefits import without_railroad_lump_sums
+from policyengine_us.variables.gov.states.ca.cdss.tanf.cash.eligibility.ca_tanf_has_other_adult import (
+    outside_family,
+    parent_roles,
+)
 
 
 class ca_tanf_is_assistance_unit_member(Variable):
@@ -33,4 +37,7 @@ class ca_tanf_is_assistance_unit_member(Variable):
         )
         receives_ssp = without_awards("ca_state_supplement_person", period) > 0
         # ACIN I-48-16 applies MPP 82-832.1(d) to CAPI recipients too.
-        return ~(receives_ssi | receives_ssp | person("ca_tanf_receives_capi", period))
+        receives_capi = person("ca_tanf_receives_capi", period)
+        child, parent, _, _ = parent_roles(person, period, parameters)
+        outside = outside_family(person, period, child, parent)
+        return ~(receives_ssi | receives_ssp | receives_capi | outside)
