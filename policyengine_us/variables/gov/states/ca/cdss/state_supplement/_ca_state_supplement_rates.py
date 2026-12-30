@@ -38,8 +38,7 @@ def ca_state_supplement_rates(person, period, parameters, joint):
     category (POMS SI 01320.430 C.7).
     NOTE: the household-of-another shares (POMS SI 01415.058 codes D, F and G)
     are not modeled (issue 7892), so those recipients keep these shares.
-    NOTE: a child in a non-parent relative's home takes the out-of-home care
-    share (POMS SI 01415.058 B.1 code B) only with in_out_of_home_care_facility.
+    A certified nonmedical home placement also receives the code B share.
     """
     p = parameters(period).gov.states.ca.cdss.state_supplement.payment_standard
     fbr = parameters(period).gov.ssa.ssi.amount
@@ -59,7 +58,10 @@ def ca_state_supplement_rates(person, period, parameters, joint):
         "living_arrangements_allow_for_food_preparation", period.this_year
     )
     medical_facility = ca_in_title_xix_facility(person, period)
-    out_of_home_care = person("in_out_of_home_care_facility", period.this_year)
+    special = person("ca_state_supplement_special_residence", period)
+    out_of_home_care = person("in_out_of_home_care_facility", period.this_year) | (
+        special == special.possible_values.CERTIFIED_NONMEDICAL_HOME
+    )
 
     community_individual = max_(
         blind * p.blind.single,

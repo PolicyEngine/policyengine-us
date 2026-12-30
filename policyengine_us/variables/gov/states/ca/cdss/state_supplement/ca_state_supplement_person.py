@@ -29,6 +29,9 @@ class ca_state_supplement_person(Variable):
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=12150",
         "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=WIC&sectionNum=12200",
         "https://secure.ssa.gov/apps10/poms.nsf/lnx/0501415058",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501415110SF",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501415170SF",
+        "https://secure.ssa.gov/poms.nsf/lnx/0501415180SF",
         "https://www.law.cornell.edu/cfr/text/20/416.1160",
         "https://www.law.cornell.edu/cfr/text/20/416.1161",
         "https://www.law.cornell.edu/cfr/text/20/416.2025",
@@ -43,6 +46,25 @@ class ca_state_supplement_person(Variable):
         individual_rate, couple_rate = ca_state_supplement_rates(
             person, period, parameters, joint
         )
+        # SI SF01415.110 A and .180 B.3, effective December 1996.
+        # When private coverage triggers the child's reduced federal rate,
+        # California pays code A in a private hospital and Z in a public
+        # institution. If Medicaid alone pays most costs, code J still applies.
+        p = parameters(period).gov.states.ca.cdss.state_supplement.payment_standard
+        arrangement = person("ssi_federal_living_arrangement", period)
+        privately_insured_child = (
+            (arrangement == arrangement.possible_values.MEDICAL_TREATMENT_FACILITY)
+            & (person("age_in_month", period) < p.dependent.age_limit)
+            & person("ssi_private_insurance_helps_pay_majority_of_care", period)
+            & ~person("ssi_medicaid_pays_majority_of_care", period)
+        )
+        public_facility = person("ssi_in_public_institution_full_month", period)
+        code_a = where(
+            person("is_blind", period.this_year),
+            p.blind.single,
+            p.aged_or_disabled.amount.single,
+        )
+        individual_rate = where(privately_insured_child, code_a, individual_rate)
         # SSA administers the supplement, so the federal income, couple,
         # deeming and rounding rules apply (POMS SI 01415.058 A).
         payment = ssi_state_supplement(
@@ -116,4 +138,15 @@ class ca_state_supplement_person(Variable):
         # WIC 12150 entitles people who receive SSI or "who but for their
         # income" could, which is SSI eligibility without its income test.
         eligible = person("is_ssi_eligible", period)
-        return eligible * where(split_couple, split_payment, payment)
+        # POMS SI 01415.049 through .058 B.1. A waiver (Y) or an
+        # excluded residence (Z) can leave federal SSI in payment.
+        special = person("ca_state_supplement_special_residence", period)
+        residence = special.possible_values
+        excluded = (
+            (special == residence.UNLICENSED_PRIVATE_MEDICAL_FACILITY)
+            | (special == residence.PUBLIC_EMERGENCY_SHELTER)
+            | (privately_insured_child & public_facility)
+        )
+        waived = person("ca_state_supplement_waived", period)
+        payable = eligible & ~excluded & ~waived
+        return payable * where(split_couple, split_payment, payment)
