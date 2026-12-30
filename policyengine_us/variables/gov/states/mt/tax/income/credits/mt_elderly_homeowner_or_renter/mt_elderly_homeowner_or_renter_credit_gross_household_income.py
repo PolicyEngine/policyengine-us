@@ -8,24 +8,24 @@ from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_inco
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.social_security.dependent_taxable_ss_magi import (
     PERSON_ABOVE_THE_LINE_DEDUCTIONS,
-    amount_in_whole_cents,
 )
 from policyengine_us.variables.gov.irs.income.taxable_income.adjusted_gross_income.irs_gross_income.taxable_dependent_care_benefits import (
     dependent_line_1e,
 )
-from policyengine_us.variables.household.expense.retirement._ira_supplied_contributions import (
-    supplied_amount,
+
+# Calculated amounts behind a dependent's income. Once one person's is
+# entered, core stores zero for everybody without an entry.
+CALCULATED_FOR_DEPENDENTS = (
+    "pre_tax_contributions",
+    "traditional_401k_contributions",
+    "traditional_403b_contributions",
+    "dependent_gross_income",
+    "ira_compensation",
+    "traditional_ira_age_eligible",
+    "traditional_ira_contributions",
+    "roth_ira_contributions",
+    "dependent_traditional_ira_deduction",
 )
-
-
-def household_income(person, period):
-    # Both Schedule 2EC lookups include members filing other returns. Each
-    # member's amount is a sum in 32 bits, which can end a fraction of a cent
-    # below a limit, so round it to the cent.
-    amounts = person(
-        "mt_elderly_homeowner_or_renter_credit_gross_household_income", period
-    )
-    return person.household.sum(np.rint(np.float64(amounts) * 100)) / 100
 
 
 class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
@@ -87,43 +87,31 @@ class mt_elderly_homeowner_or_renter_credit_gross_household_income(Variable):
         own = dependent_amounts_without_line_1e(person, period, parameters)
         # A dependent's federal AGI also holds their own taxable dependent care
         # benefits (Form 1040 line 1e, zero while an exclusion is possible).
-        # Count them together with the IRA deduction they support. Social
-        # Security counts in full below, whatever part they make taxable.
-        care_benefits = dependent_line_1e(person, period, parameters)
-        ira = "dependent_traditional_ira_deduction"
-        ira_deduction = person(ira, period)
-        # One person's entry sets everybody else's IRA amounts to zero. Without
-        # the deduction the benefits would raise income too far, so with an IRA
-        # contribution but no deduction, both stay out.
-        contributions = add(
-            person,
-            period,
-            ["traditional_ira_contributions", "traditional_ira_contributions_desired"],
-        )
-        settled = (
-            is_dependent
-            & ~head_or_spouse
-            & (care_benefits > 0)
-            & ((ira_deduction > 0) | (contributions == 0))
-        )
-        own[ira] = where(settled, ira_deduction, own[ira])
-        # The wages without the benefits are stored in 32 bits and can be off by
-        # part of a cent.
-        wages = "irs_employment_income"
-        care_benefits = (
-            care_benefits
-            + amount_in_whole_cents(person, period, parameters, wages)
-            - person(wages, period)
-        )
-        # An entered total already holds the benefits. A zero total doesn't.
-        entered_total = supplied_amount(person, "dependent_gross_income", period)
-        if entered_total is not None:
-            care_benefits = care_benefits * (entered_total == 0)
+        # Count them with the IRA deduction they support. If anybody entered
+        # one of the calculated amounts, a deduction or an income can be
+        # missing for the others, so the benefits stay out for everybody.
+        care_benefits = 0
+        if not any(
+            has_input_for_period(person.simulation, name, period)
+            for name in CALCULATED_FOR_DEPENDENTS
+        ):
+            # unrelated_gross_income leaves out a partner's IRA deduction, so
+            # the benefits stay out of a home with one as well.
+            partner_ira = person.household.any(
+                unrelated_nonfiler(person, period)
+                & (person("traditional_ira_contributions_desired", period) > 0)
+            )
+            counted = is_dependent & ~head_or_spouse & ~partner_ira
+            care_benefits = np.float32(
+                counted * dependent_line_1e(person, period, parameters)
+            )
+            ira = "dependent_traditional_ira_deduction"
+            own[ira] = where(care_benefits > 0, person(ira, period), own[ira])
         own_deductions = add_with_amounts(person, period, deduction_variables, own)
         dependent_income = is_dependent * (
             # Schedule E stays net for this credit (MCA 15-30-2337).
             own["dependent_gross_income"]
-            + settled * care_benefits
+            + care_benefits
             - person("dependent_gross_income_expense_add_back", period)
             - own_deductions
         )
