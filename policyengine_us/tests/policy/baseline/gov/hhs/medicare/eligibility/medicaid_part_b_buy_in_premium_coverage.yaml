@@ -189,6 +189,25 @@
   output:
     medicaid_part_b_buy_in_premium_coverage: {2026-07: 202.90, 2026-09: 0}
 
+- name: Connecticut uses one prior Medicaid report for both months of Section 1619(b) status.
+  period: 2026
+  absolute_error_margin: 0.01
+  input:
+    state_code: CT
+    is_medicare_eligible: true
+    medicare_part_b_enrolled: true
+    ssi: 0
+    medicaid_ltss_has_section_1619b_ssi_status:
+      2026-07: true
+      2026-08: true
+      2026-09: false
+    was_medicaid_eligible_before_section_1619: {2026-07: true}
+  output:
+    medicaid_part_b_buy_in_premium_coverage:
+      2026-07: 202.90
+      2026-08: 202.90
+      2026-09: 0
+
 - name: An SSI report for January alone carries through the year.
   # The household of the January-only case above, with February to December
   # left unreported. receives_ssi has no formula, so the January report
@@ -223,6 +242,7 @@
     is_ssi_disabled_only_under_section_1619a: [false, false]
     medicaid_part_b_buy_in_premium_coverage:
       2026-07: [202.90, 0]
+      2026-08: [202.90, 0]
 
 - name: A worker with protected SSI in Kansas needs a separate Medicaid application.
   period: 2026
