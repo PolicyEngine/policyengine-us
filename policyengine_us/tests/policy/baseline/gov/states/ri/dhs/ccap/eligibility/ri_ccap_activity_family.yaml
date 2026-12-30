@@ -1,0 +1,575 @@
+# The $1,000 monthly bill is below the STAR_3 ceiling of $255 * 52 / 12 = $1,105.
+- &couple
+  name: 1. Working parent and disabled spouse
+  period: 2026-01
+  absolute_error_margin: 0.01
+  input: &married
+    people: &couple_people
+      a: &worker
+        age: 35
+        tax_unit_role_input: HEAD
+        employment_income: 48_000
+        weekly_hours_worked_before_lsr: 40
+      b: &spouse
+        age: 34
+        tax_unit_role_input: SPOUSE
+        weekly_hours_worked_before_lsr: 0
+        is_disabled: true
+      c: &child
+        age: 4
+        tax_unit_role_input: DEPENDENT
+        is_in_k12_school: false
+        childcare_hours_per_week: 35
+        ri_ccap_provider_type: LICENSED_CENTER
+        ri_ccap_star_rating: STAR_3
+    marital_units:
+      couple: {members: [a, b]}
+      child: {members: [c]}
+    tax_units: &joint
+      return: {members: [a, b, c]}
+    spm_units: &three
+      family: &unit
+        members: [a, b, c]
+        spm_unit_pre_subsidy_childcare_expenses: 12_000
+    households: &house
+      home: {members: [a, b, c], state_code: RI}
+  # SSI deemed income (4,000 - 497 - 20 - 65) / 2 = 1,709 > 1,491.
+  # 48,000 / 27,320 = 175.7%. One exemption, 1,000 - 7% * 4,000 = 720.
+  output: &paid {ri_ccap_activity_eligible: true, ri_ccap: 720.0000}
+
+- <<: *couple
+  name: 2a. Inactive spouse without disability
+  input:
+    <<: *married
+    people:
+      <<: *couple_people
+      b: {<<: *spouse, is_disabled: false}
+  # One of two spouses fails, so no assistance.
+  output: &denied {ri_ccap_activity_eligible: false, ri_ccap: 0.0000}
+
+- <<: *couple
+  name: 2b. Both spouses disabled and inactive
+  input:
+    <<: *married
+    people:
+      <<: *couple_people
+      a: {<<: *spouse, age: 35, tax_unit_role_input: HEAD}
+  # Two inactive parents exceed the one-parent exemption.
+  output: &fails {ri_ccap_activity_eligible: false}
+
+- <<: *couple
+  name: 3a. Disabled single parent
+  input: &single
+    people: &single_people
+      a: &disabled
+        age: 30
+        tax_unit_role_input: HEAD
+        weekly_hours_worked_before_lsr: 0
+        social_security_disability: 20_000
+        is_disabled: true
+      c: *child
+    marital_units: &two_singles
+      adult: {members: [a]}
+      child: {members: [c]}
+    tax_units:
+      return: {members: [a, c]}
+    spm_units:
+      family: {<<: *unit, members: [a, c]}
+    households:
+      home: {members: [a, c], state_code: RI}
+  # Only parent exempt. 20,000 / 21,640 = 92.4%, so 1,000 - 0 = 1,000.
+  output: {ri_ccap_activity_eligible: true, ri_ccap: 1000.0000}
+
+- <<: *couple
+  name: 3b. Single parent without disability
+  input:
+    <<: *single
+    people:
+      a: &inactive {<<: *disabled, is_disabled: false}
+      c: *child
+  # Zero hours and no exemption, so no payment.
+  output: *denied
+
+- <<: *couple
+  name: 4. Disabled parent with a dependent adult brother
+  input:
+    <<: *married
+    marital_units: &separate
+      <<: *two_singles
+      other: {members: [b]}
+    people:
+      <<: *single_people
+      b: {age: 25, tax_unit_role_input: DEPENDENT, weekly_hours_worked_before_lsr: 0}
+  # Two adults and no active parent, so the exemption cannot apply.
+  output: *fails
+
+- <<: *couple
+  name: 5a. Disabled single parent at 19 hours
+  input:
+    <<: *single
+    people:
+      <<: *single_people
+      a: {<<: *disabled, weekly_hours_worked_before_lsr: 19}
+  # 19 < 20, but the only parent is exempt.
+  output: &passes {ri_ccap_activity_eligible: true}
+
+- <<: *couple
+  name: 5b. Disabled single parent at 20 hours
+  input:
+    <<: *single
+    people:
+      <<: *single_people
+      a: {<<: *disabled, weekly_hours_worked_before_lsr: 20}
+  # 20 meets the threshold directly.
+  output: *passes
+
+- <<: *couple
+  name: 6a. Both unmarried parents identified
+  input: &unmarried
+    <<: *married
+    marital_units: *separate
+    people: &parents
+      a: &head {<<: *worker, person_id: 1}
+      b: &claimed
+        age: 32
+        person_id: 2
+        tax_unit_role_input: DEPENDENT
+        weekly_hours_worked_before_lsr: 0
+      c: &both {<<: *child, person_id: 3, parent_1_id: 1, parent_2_id: 2}
+  # 0 < 20 for the second parent, so the $720 payment falls to zero.
+  output: *denied
+
+- <<: *couple
+  name: 6b. Both unmarried parents identified in reverse
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      c: {<<: *both, parent_1_id: 2, parent_2_id: 1}
+  # Exchanging IDs still gives one inactive parent, so no payment.
+  output: *denied
+
+- <<: *couple
+  name: 7a. Claimed parent at 20 hours
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, weekly_hours_worked_before_lsr: 20}
+  # Both meet 20 hours. 1,000 - 7% * 4,000 = 720.
+  output: *paid
+
+- <<: *couple
+  name: 7b. Claimed parent at 19 hours
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, weekly_hours_worked_before_lsr: 19}
+  # 19 < 20, so no payment.
+  output: *denied
+
+- <<: *couple
+  name: 7c. Claimed parent with pay and missing hours
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {age: 32, person_id: 2, tax_unit_role_input: DEPENDENT, employment_income: 5_000}
+  # Hours unknown. 53,000 / 27,320 = 194%, so 1,000 - 7% * 53,000 / 12.
+  output: {ri_ccap_activity_eligible: true, ri_ccap: 690.8333}
+
+- <<: *couple
+  name: 8a. Claimed full-time student
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_full_time_student: true}
+  # 40 hours plus full-time study satisfies both tests.
+  output: *passes
+
+- <<: *couple
+  name: 8b. Claimed full-time college student
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_full_time_college_student: true}
+  # 40 hours plus college study preserves eligibility.
+  output: *passes
+
+- <<: *couple
+  name: 8c. Claimed part-time college student
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_part_time_college_student: true}
+  # Possible approved study leaves only the 40-hour test.
+  output: *passes
+
+- <<: *couple
+  name: 8d. Claimed parent in secondary school
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_in_secondary_school: true}
+  # Secondary study leaves only the 40-hour test.
+  output: *passes
+
+- <<: *couple
+  name: 8e. Claimed parent with a disability
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_disabled: true}
+  # One active parent allows one exemption.
+  output: *passes
+
+- <<: *couple
+  name: 8f. Claimed parent with permanent and total disability
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, is_permanently_and_totally_disabled: true}
+  # Disability evidence leaves only the 40-hour test.
+  output: *passes
+
+- <<: *couple
+  name: 8g. Family enrolled in TANF
+  input:
+    <<: *unmarried
+    spm_units:
+      family: {<<: *unit, is_tanf_enrolled: true}
+  # TANF may cover another activity. The filer works 40 hours.
+  output: *passes
+
+- <<: *couple
+  name: 9a. Only the filing parent identified
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      c: {<<: *child, person_id: 3, parent_1_id: 1}
+  # One link keeps the payment of 1,000 - 280.
+  output: *paid
+
+- <<: *couple
+  name: 9b. Only the claimed parent identified
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      c: {<<: *child, person_id: 3, parent_2_id: 2}
+  # One link keeps the payment of 1,000 - 280.
+  output: *paid
+
+- <<: *couple
+  name: 9c. Neither parent identified
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      c: {<<: *child, person_id: 3}
+  # No links, so only the filer is tested. 1,000 - 280 = 720.
+  output: *paid
+
+- <<: *couple
+  name: 9d. Claimed parent under 18
+  input:
+    <<: *unmarried
+    people:
+      <<: *parents
+      b: {<<: *claimed, age: 17, is_full_time_student: false}
+  # 17 < 18, so only the filer is tested. 1,000 - 280 = 720.
+  output: *paid
+
+- <<: *couple
+  name: 10. Retired grandmother filing separately
+  input: &generations
+    <<: *unmarried
+    people: &relatives
+      a: &grandmother
+        age: 66
+        person_id: 1
+        tax_unit_role_input: HEAD
+        social_security_retirement: 15_000
+        weekly_hours_worked_before_lsr: 0
+      b: &mother
+        <<: *worker
+        age: 28
+        person_id: 2
+        parent_1_id: 1
+        employment_income: 30_000
+      c: &grandchild {<<: *child, person_id: 3, parent_1_id: 2}
+    tax_units:
+      elder: {members: [a]}
+      parent: {members: [b, c]}
+  # Mother works. 45,000 / 27,320 = 164.7%, so 1,000 - 7% * 3,750 = 737.50.
+  # By law 30,000 / 21,640 = 138.6%, so 1,000 - 5% * 2,500 = 875.
+  output: &partial {ri_ccap_activity_eligible: true, ri_ccap: 737.5000}
+
+- <<: *couple
+  name: 11a. Mother has no parent link
+  input:
+    <<: *generations
+    people:
+      <<: *relatives
+      b: {<<: *worker, age: 28, person_id: 2, employment_income: 30_000}
+  # No grandparent link, so the zero-hour filer blocks payment.
+  output: *denied
+
+- <<: *couple
+  name: 11b. Child has no parent link
+  input:
+    <<: *generations
+    people:
+      <<: *relatives
+      c: {<<: *child, person_id: 3}
+  # Unknown parent, so the zero-hour filer blocks payment.
+  output: *denied
+
+- <<: *couple
+  name: 12. Grandmother and her spouse file together
+  input:
+    people:
+      <<: *relatives
+      d: {age: 60, person_id: 4, tax_unit_role_input: SPOUSE, weekly_hours_worked_before_lsr: 0}
+    tax_units:
+      elders: {members: [a, d]}
+      parent: {members: [b, c]}
+    marital_units:
+      elders: {members: [a, d]}
+      parent: {members: [b]}
+      child: {members: [c]}
+    spm_units: &four
+      family: {<<: *unit, members: [a, b, c, d]}
+    households: &four_home
+      home: {members: [a, b, c, d], state_code: RI}
+  # Neither grandparent is tested. 45,000 / 33,000 = 136.4%, so 1,000 - 5% * 3,750.
+  output: {ri_ccap_activity_eligible: true, ri_ccap: 812.5000}
+
+- <<: *couple
+  name: 13a. Retired grandmother claims working mother
+  input: &shared
+    <<: *generations
+    tax_units: *joint
+    people:
+      <<: *relatives
+      b: {<<: *mother, tax_unit_role_input: DEPENDENT}
+  # Mother works 40 hours. 1,000 - 7% * 3,750 = 737.50.
+  output: *partial
+
+- <<: *couple
+  name: 13b. Retired grandmother claims inactive mother
+  input:
+    <<: *shared
+    people:
+      <<: *relatives
+      b: {<<: *claimed, age: 28, parent_1_id: 1}
+  # Releasing the grandmother still leaves the mother at 0 < 20.
+  output: *fails
+
+- <<: *couple
+  name: 14. Working grandmother claims inactive mother
+  input:
+    <<: *shared
+    people:
+      <<: *relatives
+      a: {<<: *head, age: 50, employment_income: 45_000}
+      b: {<<: *claimed, age: 25, parent_1_id: 1}
+  # No release needed. The filer works 40 hours, so 1,000 - 7% * 3,750.
+  output: *partial
+
+- <<: *couple
+  name: 15a. Second child without a known parent
+  input: &siblings
+    people:
+      <<: *relatives
+      d: &older {<<: *child, age: 5, person_id: 4}
+    tax_units:
+      elder: {members: [a, d]}
+      parent: {members: [b, c]}
+    marital_units:
+      <<: *separate
+      older: {members: [d]}
+    spm_units: *four
+    households: *four_home
+  # One unlinked child keeps both filers subject to the test. 0 < 20.
+  output: *fails
+
+- <<: *couple
+  name: 15b. Grandmother is the second child's parent
+  input:
+    <<: *siblings
+    people:
+      <<: *relatives
+      d: {<<: *older, parent_1_id: 1}
+  # As a named parent the grandmother fails at 0 < 20.
+  output: *fails
+
+- <<: *couple
+  name: 16a. July disabled spouse
+  period: 2024-07
+  input: &married_2024
+    <<: *married
+    households:
+      home: {members: [a, b, c], state_code: {2024: RI}}
+    spm_units:
+      family: {members: [a, b, c], spm_unit_pre_subsidy_childcare_expenses: {2024: 12_000}}
+    people:
+      a: &worker_2024
+        age: {2024: 35}
+        tax_unit_role_input: {2024: HEAD}
+        employment_income: {2024: 48_000}
+        weekly_hours_worked_before_lsr: {2024: 40}
+      b:
+        age: {2024: 34}
+        tax_unit_role_input: {2024: SPOUSE}
+        weekly_hours_worked_before_lsr: {2024: 0}
+        is_disabled: {2024: true}
+      c: &child_2024
+        <<: *child
+        age: {2024: 4}
+        tax_unit_role_input: {2024: DEPENDENT}
+        is_in_k12_school: {2024: false}
+        childcare_hours_per_week: {2024: 35}
+  # Before August both spouses must pass. 0 < 20.
+  output: *fails
+
+- <<: *couple
+  name: 16b. August disabled spouse
+  period: 2024-08
+  input: *married_2024
+  # One 40-hour worker permits one exemption.
+  output: *passes
+
+- <<: *couple
+  name: 16c. July claimed parent
+  period: 2024-07
+  input: &unmarried_2024
+    <<: *married_2024
+    marital_units: *separate
+    people:
+      a: {<<: *worker_2024, person_id: {2024: 1}}
+      b:
+        age: {2024: 32}
+        person_id: {2024: 2}
+        tax_unit_role_input: {2024: DEPENDENT}
+        weekly_hours_worked_before_lsr: {2024: 0}
+      c:
+        <<: *child_2024
+        person_id: {2024: 3}
+        parent_1_id: {2024: 1}
+        parent_2_id: {2024: 2}
+  # Only the filer is tested. 40 >= 20.
+  output: *passes
+
+- <<: *couple
+  name: 16d. August claimed parent
+  period: 2024-08
+  input: *unmarried_2024
+  # The second parent now fails at 0 < 20.
+  output: *fails
+
+- <<: *couple
+  name: 16e. July retired grandmother
+  period: 2024-07
+  input: &generations_2024
+    <<: *unmarried_2024
+    tax_units:
+      elder: {members: [a]}
+      parent: {members: [b, c]}
+    people:
+      a:
+        age: {2024: 66}
+        person_id: {2024: 1}
+        tax_unit_role_input: {2024: HEAD}
+        social_security_retirement: {2024: 15_000}
+        weekly_hours_worked_before_lsr: {2024: 0}
+      b:
+        <<: *worker_2024
+        age: {2024: 28}
+        person_id: {2024: 2}
+        parent_1_id: {2024: 1}
+        employment_income: {2024: 30_000}
+      c:
+        <<: *child_2024
+        person_id: {2024: 3}
+        parent_1_id: {2024: 2}
+  # The grandmother still fails at 0 < 20.
+  output: *fails
+
+- <<: *couple
+  name: 16f. August retired grandmother
+  period: 2024-08
+  input: *generations_2024
+  # Only the mother is tested. 40 >= 20.
+  output: *passes
+
+- <<: *couple
+  name: 17a. Five families calculated together
+  input: &mixed
+    people:
+      m1: {<<: *worker, person_id: 11}
+      m2: {<<: *spouse, person_id: 12}
+      m3: {<<: *child, person_id: 13}
+      u1: *head
+      u2: *claimed
+      u3: *both
+      s1: {<<: *inactive, person_id: 21}
+      s2: {<<: *child, person_id: 22}
+      g1: {<<: *grandmother, person_id: 31}
+      g2: {<<: *mother, person_id: 32, parent_1_id: 31}
+      g3: {<<: *grandchild, person_id: 33, parent_1_id: 32}
+      t1: {<<: *worker, age: 30, person_id: 41, employment_income: 0, is_full_time_student: true}
+      t2: {<<: *child, age: 3, person_id: 42}
+    marital_units:
+      married: {members: [m1, m2]}
+      m3: {members: [m3]}
+      u1: {members: [u1]}
+      u2: {members: [u2]}
+      u3: {members: [u3]}
+      s1: {members: [s1]}
+      s2: {members: [s2]}
+      g1: {members: [g1]}
+      g2: {members: [g2]}
+      g3: {members: [g3]}
+      t1: {members: [t1]}
+      t2: {members: [t2]}
+    tax_units:
+      m: {members: [m1, m2, m3]}
+      u: {members: [u1, u2, u3]}
+      s: {members: [s1, s2]}
+      elder: {members: [g1]}
+      g: {members: [g2, g3]}
+      t: {members: [t1, t2]}
+    spm_units:
+      m: &m {<<: *unit, members: [m1, m2, m3]}
+      u: &u {<<: *unit, members: [u1, u2, u3]}
+      s: &s {<<: *unit, members: [s1, s2]}
+      g: &g {<<: *unit, members: [g1, g2, g3]}
+      t: &t {<<: *unit, members: [t1, t2]}
+    households:
+      m: &mh {members: [m1, m2, m3], state_code: RI}
+      u: &uh {members: [u1, u2, u3], state_code: RI}
+      s: &sh {members: [s1, s2], state_code: RI}
+      g: &gh {members: [g1, g2, g3], state_code: RI}
+      t: &th {members: [t1, t2], state_code: RI}
+  # One exemption, two failures at zero hours, then two 40-hour parents.
+  output:
+    ri_ccap_activity_eligible: [true, false, false, true, true]
+
+- <<: *couple
+  name: 17b. Five families in reverse order
+  input:
+    <<: *mixed
+    spm_units: {t: *t, g: *g, s: *s, u: *u, m: *m}
+    households: {t: *th, g: *gh, s: *sh, u: *uh, m: *mh}
+  # Two 40-hour parents, two failures at zero hours, then one exemption.
+  output:
+    ri_ccap_activity_eligible: [true, true, false, false, true]
