@@ -8,6 +8,10 @@ from policyengine_us.variables.gov.states.wa.dshs.tanf.income.wa_tanf_student_ea
     _is_unit_caretaker,
     _may_have_own_child_in_unit,
 )
+from policyengine_us.variables.household.demographic.person._parent_links import (
+    has_parent_ids,
+    is_parent_of_child_in_spm_unit,
+)
 
 
 def get_wa_on_ssi(person, period):
@@ -183,9 +187,15 @@ def _part_time_student_counts(person, student, period, parameters):
         & ~_is_unit_caretaker(person, period)
         & ~could_be_parent
     )
-    outside = _income_of_somebody_else(person, period, parameters, has_wages) | (
-        (person("is_parent", year) | could_be_parent)
-        & ~_is_head_or_spouse(person, period)
+    # Restrict the parent lookup to explicit links in this unit. Without
+    # IDs another adult could be unrelated to the children.
+    child = person("is_child", year) | person("is_in_secondary_school", year)
+    named_parent = is_parent_of_child_in_spm_unit(
+        person, year, child & has_parent_ids(person, year)
+    )
+    outside = ~named_parent & (
+        _income_of_somebody_else(person, period, parameters, has_wages)
+        | ((person("is_parent", year) | could_be_parent) & ~_is_head_or_spouse(person, period))
     )
     support_is_open = (person("child_support_received", year) > 0) & ~(
         spm_unit("wa_tanf_is_new_applicant", period)
@@ -200,6 +210,7 @@ def _part_time_student_counts(person, student, period, parameters):
     may_not_belong = without_status | ~(
         _is_child_in_unit(person, period, parameters)
         | _is_head_or_spouse(person, period)
+        | named_parent
         | (get_wa_on_ssi(person, period) & ~has_income)
     )
     makes_up_for_others = spm_unit.any(student & has_income) & spm_unit.any(
@@ -333,6 +344,8 @@ class wa_tanf_assistance_unit_size(Variable):
         "a part-time student of 18 next to a younger child. Enter "
         "wa_tanf_attends_school_part_time for that student, who still counts next to "
         "support paid, care costs, or somebody else who may be outside the unit. "
+        "Enter the children's parent IDs to show that both unmarried parents "
+        "belong to the unit. "
         "Enter receives_ssi or ssi for somebody on SSI. An amount that the model "
         "works out counts only once takes_up_ssi_if_eligible is entered. From "
         "January 2015, exclude undocumented people without TANF or SFA status "
