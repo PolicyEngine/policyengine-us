@@ -27,11 +27,19 @@ class az_long_term_capital_gains_subtraction(Variable):
         # in this worksheet". A tax unit dependent's gains are on the
         # dependent's own return. With an overall loss on the filers' return,
         # no gain is in federal AGI.
-        # Capital gain distributions reported without Schedule D stay out: the
-        # instructions allow them only with evidence that the fund acquired the
-        # assets after 2011, which the inputs do not record.
+        # Capital gain distributions reported without Schedule D stay out.
+        # The inputs do not record when the fund acquired its assets.
         long_term_capital_gains = tax_unit_non_dep_add(
             tax_unit, period, ["long_term_capital_gains"]
+        )
+        # A.R.S. 43-1022(22) requires acquisition after December 31, 2011.
+        # The 2025 Form 140 instructions (p. 32) treat unknown dates as older.
+        person = tax_unit.members
+        on_return = ~person("is_tax_unit_dependent", period)
+        older = person("long_term_capital_gains_on_assets_acquired_before_2012", period)
+        # A net loss on older assets doesn't raise the subtraction.
+        long_term_capital_gains = long_term_capital_gains - tax_unit.sum(
+            on_return * max_(0, older)
         )
         federal_net_gain = filer_schedule_d_lines(tax_unit, period).line_16
         ltcg_in_agi = where(federal_net_gain > 0, max_(0, long_term_capital_gains), 0)
