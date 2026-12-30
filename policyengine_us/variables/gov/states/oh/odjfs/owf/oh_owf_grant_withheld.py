@@ -1,7 +1,4 @@
 from policyengine_us.model_api import *
-from policyengine_us.variables.gov.states.oh.odjfs.owf.oh_owf_budget_confirmed import (
-    confirmed_budget,
-)
 
 
 class oh_owf_grant_withheld(Variable):
@@ -14,7 +11,7 @@ class oh_owf_grant_withheld(Variable):
 
     def formula_2025_01_01(spm_unit, period, parameters):
         # Earlier payment standards can differ from the county table by cents.
-        confirmed = confirmed_budget(spm_unit, period)
+        confirmed = spm_unit("oh_owf_budget_confirmed", period)
         standard = spm_unit("oh_owf_payment_standard", period)
         income = spm_unit("oh_owf_countable_income", period)
         standard_cents = np.round(standard.astype(np.float64) * 100)

@@ -109,7 +109,7 @@
     tanf: [104.5, 120]
     is_tanf_recipient_paid_or_withheld: [true, true]
 
-- name: March overrides only March with {2026 = true, 2026-03 = false}
+- name: March's answer counts from March to December with {2026 = true, 2026-03 = false}
   period: 2026
   input:
     people:
@@ -127,10 +127,10 @@
     households:
       unit0: {members: [p0, a0, b0], state_code: OH}
   output:
-    # $9.50 for each unconfirmed month.
-    tanf: [9.5]
+    # Core carries March's answer on to December, so ten months are unconfirmed: 10 x $9.50.
+    tanf: [95]
 
-- name: March overrides only March with {2026-03 = false, 2026 = true}
+- name: March's answer counts from March to December with {2026-03 = false, 2026 = true}
   period: 2026
   input:
     people:
@@ -148,10 +148,10 @@
     households:
       unit1: {members: [p1, a1, b1], state_code: OH}
   output:
-    # $9.50 for each unconfirmed month.
-    tanf: [9.5]
+    # Core carries March's answer on to December, so ten months are unconfirmed: 10 x $9.50.
+    tanf: [95]
 
-- name: March overrides only March with {2026 = false, 2026-03 = true}
+- name: March's answer counts from March to December with {2026 = false, 2026-03 = true}
   period: 2026
   input:
     people:
@@ -169,10 +169,10 @@
     households:
       unit2: {members: [p2, a2, b2], state_code: OH}
   output:
-    # $9.50 for each unconfirmed month.
-    tanf: [104.5]
+    # Core carries March's answer on to December, so only January and February are unconfirmed: 2 x $9.50.
+    tanf: [19]
 
-- name: March overrides only March with {2026-03 = true, 2026 = false}
+- name: March's answer counts from March to December with {2026-03 = true, 2026 = false}
   period: 2026
   input:
     people:
@@ -190,10 +190,10 @@
     households:
       unit3: {members: [p3, a3, b3], state_code: OH}
   output:
-    # $9.50 for each unconfirmed month.
-    tanf: [104.5]
+    # Core carries March's answer on to December, so only January and February are unconfirmed: 2 x $9.50.
+    tanf: [19]
 
-- name: March overrides only March with {2026 = true, 2026-03 = false}, {2026-03 = false, 2026 = true}, {2026 = false, 2026-03 = true}, {2026-03 = true, 2026 = false}, no confirmation
+- name: March's answer counts from March to December with {2026 = true, 2026-03 = false}, {2026-03 = false, 2026 = true}, {2026 = false, 2026-03 = true}, {2026-03 = true, 2026 = false}, no confirmation
   period: 2026
   input:
     people:
@@ -250,8 +250,8 @@
       unit3: {members: [p3, a3, b3], state_code: OH}
       unit4: {members: [p4, a4, b4], state_code: OH}
   output:
-    # $9.50 for each unconfirmed month.
-    tanf: [9.5, 9.5, 104.5, 104.5, 114]
+    # Ten, ten, two, two and twelve unconfirmed months at $9.50 each.
+    tanf: [95, 95, 19, 19, 114]
 
 - name: January alone qualifies and only the family entering zero loses withheld status
   period: 2026
