@@ -1389,3 +1389,137 @@
       second: {members: [other_parent, other_partner, other_child, other_sibling], state_code: GA}
   output:
     ga_tanf: [3_960, 3_288]  # Cases 63 and 68 separately.
+
+# Neither the parent of 45 nor the teenager works. Under Sections 1315 and 1319
+# the worker of 22 cannot qualify the baby, so the grant is 12 × $0 = $0.
+- name: Case 70, a teenager entered as a parent leaves the second parent open.
+  period: 2026
+  input: &answers
+    people: &answered
+      parent: {age: 45, tax_unit_role_input: HEAD, own_children_in_household: 2, is_parent: true}
+      worker: {<<: *worker22, is_parent: false}
+      teen: {age: 17, tax_unit_role_input: HEAD, is_parent: true}
+      baby: *baby
+    tax_units:
+      first: {members: [parent, baby]}
+      second: &worker_only {members: [worker]}
+      third: *teen_only
+    marital_units:
+      a: *parent_only
+      b: *worker_only
+      c: *teen_only
+      d: *baby_only
+    spm_units:
+      unit: {<<: *enrolled, members: [parent, worker, teen, baby]}
+    households:
+      home: {members: [parent, worker, teen, baby], state_code: GA}
+  output:
+    ga_tanf: 0
+
+- name: Case 71, the same home with the worker entered as a parent and the teenager not.
+  period: 2026
+  input:
+    <<: *answers
+    people:
+      <<: *answered
+      worker: {<<: *worker22, is_parent: true}
+      teen: {age: 17, tax_unit_role_input: HEAD, is_parent: false}
+  output:
+    # Four get 12 × min($330, $500 - $150) = $3,960.
+    ga_tanf: 3_960
+
+# Section 1319 asks for $500 in the month and the six months before it. Each
+# father earns $80 a month, 7 × $80 = $560. All of it is under the $250 work
+# deduction, so four get 12 × min($330, $500 - $0) = $3,960.
+- name: Case 72, one month of entered earnings in each of two homes.
+  period: 2026
+  input: &two_homes
+    people: &two_families
+      parent: *parent35
+      partner: &march {<<: *partner48, employment_income_before_lsr: 960, tanf_gross_earned_income: {2026-03: 80}}
+      child: &four {<<: *shared, age: 4}
+      sibling: &seventeen {<<: *sibling, age: 17}
+      other_parent: *parent35
+      other_partner: &april {<<: *partner48, employment_income_before_lsr: 960, tanf_gross_earned_income: {2026-04: 80}}
+      other_child: *four
+      other_sibling: *seventeen
+    tax_units:
+      first: *first_return
+      second: *partner_return
+      third: {members: [other_parent, other_child, other_sibling]}
+      fourth: {members: [other_partner]}
+    marital_units:
+      <<: *four_single
+      e: {members: [other_parent]}
+      f: {members: [other_partner]}
+      g: {members: [other_child]}
+      h: {members: [other_sibling]}
+    spm_units:
+      first: *enrolled
+      second: {<<: *enrolled, members: [other_parent, other_partner, other_child, other_sibling]}
+    households:
+      first: *four_ga
+      second: {members: [other_parent, other_partner, other_child, other_sibling], state_code: GA}
+  output:
+    ga_tanf: [3_960, 3_960]
+
+- name: Case 73, the two homes in reverse order.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      <<: *two_families
+      partner: *april
+      other_partner: *march
+  output:
+    ga_tanf: [3_960, 3_960]
+
+- name: Case 74, $72 a month beside a home with an entered month reaches the limit.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      <<: *two_families
+      other_partner: {<<: *partner48, employment_income_before_lsr: 864}
+  output:
+    # 7 × $72 = $504 reaches $500, so four get 12 × $330 = $3,960.
+    ga_tanf: [3_960, 3_960]
+
+- name: Case 75, $71 a month beside a home with an entered month misses the limit.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      <<: *two_families
+      other_partner: {<<: *partner48, employment_income_before_lsr: 852}
+  output:
+    # 7 × $71 = $497 is below $500. The shared child and father leave the unit,
+    # and two get 12 × $235 = $2,820.
+    ga_tanf: [3_960, 2_820]
+
+- name: Case 76, entered zeros count only for the person who entered them.
+  period: 2026
+  input:
+    <<: *two_homes
+    people:
+      <<: *two_families
+      partner:
+        <<: *partner48
+        tanf_gross_earned_income:
+          2026-01: 0
+          2026-02: 0
+          2026-03: 0
+          2026-04: 0
+          2026-05: 0
+          2026-06: 0
+          2026-07: 0
+          2026-08: 0
+          2026-09: 0
+          2026-10: 0
+          2026-11: 0
+          2026-12: 0
+      other_partner: *partner48
+  output:
+    # The first father has $0 in every month, so two get 12 × $235 = $2,820. The
+    # second earns $400, so four get 12 × min($330, $500 - $150) = $3,960.
+    ga_tanf: [2_820, 3_960]

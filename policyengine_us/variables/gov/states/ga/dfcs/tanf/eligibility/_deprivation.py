@@ -109,7 +109,10 @@ def unnamed_second_parent(person, year):
             & (first_id[row] != own_row)
             & (second_id[row] != own_row)
         )
-    teen_reports = person.household.sum(teenager & (remaining > 0))
+    # An entered is_parent also reports a child.
+    teen_reports = person.household.sum(
+        teenager & ((remaining > 0) | unlinked_parent(person, year))
+    )
     complete = (remaining > 0) & (remaining == candidates)
     covers_child = named | (available & (age[parent] - age >= PARENT_AGE_GAP))
     covers_all = (

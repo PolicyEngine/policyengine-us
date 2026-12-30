@@ -1,4 +1,7 @@
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.ga.dfcs.tanf.eligibility._deprivation import (
     child_parents,
     unnamed_second_parent,
@@ -18,10 +21,12 @@ def _recent_earnings(person, period, months):
     total = current
     for offset in range(1, months):
         month = period.offset(-offset)
-        if has_input_for_period(person.simulation, variable, month) or (
-            has_input_for_period(person.simulation, "tanf_gross_earned_income", month)
-        ):
-            total = total + person(variable, month)
+        # Another person's entry leaves this person's current earnings in place.
+        entered = reported(person, variable, month) | reported(
+            person, "tanf_gross_earned_income", month
+        )
+        if np.any(entered):
+            total = total + where(entered, person(variable, month), current)
         else:
             total = total + current
     # Restore cent precision after summing the monthly float32 amounts.
