@@ -1,3 +1,24 @@
+## [2.300.2] - 2026-12-30
+
+### Fixed
+
+- California SNAP now counts each month’s calculated CalWORKs payment instead of the annual average even when another adult lives in the unit. In a 2020 Los Angeles example, annual SNAP rises by $50, from $5,520 to $5,570, while cash aid stays at $8,802. SNAP still counts one twelfth of an entered annual total each month.
+- Corrected the D.C. Health Care Alliance insurance exclusion for applicants with other coverage. The age threshold was 21 on October 1, 2025 and fell to 19 on October 1, 2026. Annual calculations use January 1, so 2025 is unchanged, insured applicants aged 21 and over who qualify only through the Alliance are excluded in 2026, and the threshold is 19 in 2027. For an undocumented 35-year-old with employer coverage in 2026, estimated annual public cost falls from $2,239.17 to $0. The July 2027 comparison is unchanged at $0 with employer coverage ($2,350.09 before exclusion) and $10,682.21 without it. These estimates are public costs, not cash benefits. A direct purchase entry alone cannot establish whether a plan provides minimum essential coverage.
+- Corrected the Ohio child care notes to distinguish the April 2024 launch of the Child Care Choice Voucher Program from the November 2025 start of modeled monthly payments under Procedure Letter 36. The voucher and Publicly Funded Child Care share the same child eligibility test, which generally excludes children aged 13 and 14. Modeled payments are unchanged.
+
+
+## [2.300.1] - 2026-12-30
+
+### Fixed
+
+- Fixed a gap that left alimony under new agreements out of New York AGI. For agreements made from 2019 through the tax year, New York adds receipts and subtracts payments without an election. For a modified older agreement, enter both `alimony_agreement_adopts_repeal` and `ny_alimony_agreement_adopts_section_612_w` on the same filer for each year both expressly apply. For a single filer with $52,000 in 2024 wages, receiving $30,000 raises New York AGI by $30,000 and tax before credits by $1,650. Paying it lowers both by the same amounts.
+- New York filers can now report a one-time nonqualifying payment for IT-201 line 29 in its receipt year alone. Include the payment in taxable income and adjust each dollar once. Use the one-time entry for an employer 401(k) lump sum and leave an otherwise qualifying IRA lump sum unadjusted. Keep inherited restrictions in the beneficiary share when supplied. Continuing adjustments still project with pensions until you enter zero. With $20,000 of taxable pension each year, a $10,000 adjustment in 2024 leaves $8,163.11 excluded in 2025 if continuing or $20,000 if one-time. Only timing changes under Tax Law § 612(c)(3-a) and 20 NYCRR 112.3(c)(2). Eligibility stays the same.
+- From 2025, Pennsylvania limits each spouse’s Schedule O deduction to their own income when both report their shares of a directly entered PA-40 line 9 remainder or of additions included in calculated line 9. The joint unit supplies combined eligibility income, but Schedule SP requires separate returns when one spouse is claimed elsewhere, so forgiveness applies only to the eligible spouse’s tax. With $5,000 in wages each and a $9,000 payment by the claimable spouse, assigning $4,000 to the other spouse raises annual tax from $61.40 to $110.52 ($92.10 to $165.78 with $500 of personal Treasury interest). Without a valid split the estimate stays unchanged, even if the other spouse actually owns the $4,000. Assigning it to the payer keeps tax at $61.40. On $62,000 owned entirely by the nonpayer, tax rises from $1,842.00 to $1,903.40.
+
+  Comparing personal deductions with calculated line 10 within one cent in either direction preserves forgiveness when fractional payments round differently together. At $11,000 in wages the two fractional ABLE examples reduce annual tax from $100.47 to $61.40. See the 2025 PA-40 instructions (pp. 21 and 36), Schedule O (lines 8–11), Schedule SP (p. 5) and Pennsylvania’s Personal Income Tax Guide on Tax Forgiveness.
+- Corrected 2024 Affordable Connectivity Program (ACP) eligibility to use the 2023–24 Pell Grant in force when enrollment froze on February 8 (47 USC 1752(a)(6)(C), FCC DA 24-23, paragraph 21). Enter a member's grant under 2023, or set `acp_pell_grant_before_freeze` to `YES` or `NO` for the household in 2024. A grant under 2023 counts as received in time unless the answer is `NO`, so enter `NO` if it first arrived after February 7. Without an answer or a positive reported 2023 grant, the model still uses the 2024 grant as a proxy. For a $100 monthly bill and full May pass-through, the unchanged monthly limits (FCC DA 24-342) give qualifying households $134 in Ohio or $335 on Tribal land in Arizona. With no May discount, those totals are $120 and $300.
+
+
 ## [2.300.0] - 2026-12-30
 
 ### Added

@@ -1227,7 +1227,7 @@ programs:
         full_name: Ohio Child Care Assistance Program (Publicly Funded Child Care and Child Care Choice Voucher Program)
         variable: oh_child_care_subsidies
         parameter_prefix: gov.states.oh.dcy.ccap
-        notes: The Child Care Choice Voucher Program starts in November 2025 with Procedure Letter 36's monthly payment chart; the model leaves out the voucher from its April 2024 launch until then and the initial enrollment payment the letter adds on top of the monthly payments.
+        notes: Ohio launched the Child Care Choice Voucher Program in April 2024. The model starts monthly voucher payments in November 2025 using the payment chart in Procedure Letter 36. It excludes the initial enrollment payment. The voucher and Publicly Funded Child Care share the same child eligibility test, which excludes 13- and 14-year-olds unless an exception applies.
       - state: PA
         status: complete
         name: Pennsylvania CCW
