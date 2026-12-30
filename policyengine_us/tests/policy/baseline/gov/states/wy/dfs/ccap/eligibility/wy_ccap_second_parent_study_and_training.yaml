@@ -1,0 +1,242 @@
+# Wyoming DFS Manual §§200, 505, 701. Center care costs $12,000 / 12 / 20
+# = $50 per day, capped at $32. ($24,000 / 12 - $200) / $2,276.67
+# = 79% of the guideline for three, so there is no copay.
+- name: No activity for the second parent
+  period: 2026-06
+  input: &home
+    people: &people
+      worker: &worker
+        person_id: &one {2025: 1, 2026: 1}
+        age: {2025: 35, 2026: 35}
+        employment_income: {2025: 24_000, 2026: 24_000}
+        weekly_hours_worked_before_lsr: {2025: 40, 2026: 40}
+        tax_unit_role_input: {2025: HEAD, 2026: HEAD}
+      second: &second
+        person_id: &two {2025: 2, 2026: 2}
+        age: {2025: 34, 2026: 34}
+        weekly_hours_worked_before_lsr: {2025: 0, 2026: 0}
+        tax_unit_role_input: &dependent {2025: DEPENDENT, 2026: DEPENDENT}
+      child: &child
+        person_id: {2025: 3, 2026: 3}
+        age: *two
+        parent_1_id: *one
+        parent_2_id: *two
+        tax_unit_role_input: *dependent
+        childcare_hours_per_day: {2025: 8, 2026: 8}
+        childcare_attending_days_per_month: {2025: 20, 2026: 20}
+        wy_ccap_provider_type: CENTER
+    tax_units:
+      return1: &return {members: &members [worker, second, child]}
+    spm_units:
+      unit: &unit
+        members: *members
+        spm_unit_pre_subsidy_childcare_expenses: {2025: 12_000, 2026: 12_000}
+    households:
+      home: &house {members: *members, state_code: {2025: WY, 2026: WY}}
+  # §701.C excludes all days, 0 × $32 = $0.
+  output: &denied {wy_ccap_activity_eligible: false, wy_ccap: 0.0000}
+
+- name: Four-year college
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: &student {<<: *second, four_year_college_student: &yes {2026: true}}
+  # §701.B education, 20 × $32 = $640.
+  output: &paid {wy_ccap_activity_eligible: true, wy_ccap: 640.0000}
+
+- name: Technical institution
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, technical_institution_student: *yes}
+  # §701.B education, 20 × $32 = $640.
+  output: *paid
+
+- name: SNAP employment and training
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, weekly_snap_work_program_hours: {2026: 10}}
+  # §§200 and 701.B training, 20 × $32 = $640.
+  output: *paid
+
+- name: Less than half-time education for Medicaid community engagement
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second:
+        <<: *second
+        medicaid_community_engagement_less_than_half_time_education_hours: {2026: 20}
+  # §701.B education, 20 × $32 = $640.
+  output: *paid
+
+- name: Work program hours for Medicaid community engagement
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second:
+        <<: *second
+        medicaid_community_engagement_work_program_hours: {2026: 20}
+  # §701.B training, 20 × $32 = $640.
+  output: *paid
+
+- name: Work program in June
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_in_work_program: {2026-06: true}}
+  # §701.B training, 20 × $32 = $640.
+  output: *paid
+
+- name: September alone leaves June participation open
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second:
+        <<: *second
+        is_in_work_program:
+          <<: &inactive
+            2026-01: false
+            2026-02: false
+            2026-03: false
+            2026-04: false
+            2026-05: false
+            2026-06: false
+            2026-07: false
+            2026-08: false
+            2026-09: false
+            2026-10: false
+            2026-11: false
+            2026-12: false
+          2026-09: true
+  # The annual participation assumption preserves 20 × $32 = $640 in June.
+  output: *paid
+
+- name: No work program in any month
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_in_work_program: *inactive}
+  # No activity, 0 × $32 = $0.
+  output: *denied
+
+- name: Explicit website defaults for every person
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      worker:
+        <<: [*worker, &defaults {
+          four_year_college_student: &no {2026: false},
+          technical_institution_student: *no,
+          weekly_snap_work_program_hours: &zero {2026: 0},
+          medicaid_community_engagement_less_than_half_time_education_hours: *zero,
+          medicaid_community_engagement_work_program_hours: *zero,
+          is_in_work_program: *inactive
+        }]
+      second: {<<: [*second, *defaults]}
+      child: {<<: [*child, *defaults]}
+  # Zero hours and false flags leave 0 × $32 = $0.
+  output: *denied
+
+- name: Four-year college and a daily copayment
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      worker: {<<: *worker, employment_income: {2026: 36_000}}
+      second: *student
+  # ($36,000 / 12 - $200) / $2,276.67 = 123%. ($32 - $0.88) × 20 = $622.40.
+  output: {wy_ccap_activity_eligible: true, wy_ccap: 622.4000}
+
+- name: Existing full-time college entry
+  period: 2026-06
+  input:
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, is_full_time_college_student: *yes}
+  # §701.B education, 20 × $32 = $640.
+  output: *paid
+
+- name: August precedes the second-parent test
+  period: 2025-08
+  input: &college2025
+    <<: *home
+    people:
+      <<: *people
+      second: {<<: *second, four_year_college_student: {2025: true}}
+  # The head works 40 hours, so the only required parent qualifies.
+  output: &eligible {wy_ccap_activity_eligible: true}
+
+- name: September includes the second parent in college
+  period: 2025-09
+  input: *college2025
+  # §701.B covers work and education, so both parents can qualify.
+  output: *eligible
+
+- name: Idle, college and one hour of work on separate returns
+  period: 2026-06
+  input:
+    people:
+      <<: *people
+      w2: &w2 {<<: *worker, person_id: &id4 {2026: 4}}
+      s2: &s2 {<<: *student, person_id: &id5 {2026: 5}}
+      c2: &c2 {<<: *child, person_id: {2026: 6}, parent_1_id: *id4, parent_2_id: *id5}
+      w3: &w3 {<<: *worker, person_id: &id7 {2026: 7}}
+      s3: &s3 {<<: *second, person_id: &id8 {2026: 8}, weekly_hours_worked_before_lsr: {2026: 1}}
+      c3: &c3 {<<: *child, person_id: {2026: 9}, parent_1_id: *id7, parent_2_id: *id8}
+    tax_units:
+      a: *return
+      b: &b {members: &m2 [w2, s2, c2]}
+      c: &c {members: &m3 [w3, s3, c3]}
+    spm_units:
+      a: *unit
+      b: &ub {<<: *unit, members: *m2}
+      c: &uc {<<: *unit, members: *m3}
+    households:
+      a: *house
+      b: &hb {<<: *house, members: *m2}
+      c: &hc {<<: *house, members: *m3}
+  # Only the idle parent fails. The other two units each get 20 × $32.
+  output:
+    wy_ccap_activity_eligible: [false, true, true]
+    wy_ccap: [0.0000, 640.0000, 640.0000]
+
+- name: Reverse order of the three families
+  period: 2026-06
+  input:
+    people:
+      w3: *w3
+      s3: *s3
+      c3: *c3
+      w2: *w2
+      s2: *s2
+      c2: *c2
+      worker: *worker
+      second: *second
+      child: *child
+    tax_units: {c: *c, b: *b, a: *return}
+    spm_units: {c: *uc, b: *ub, a: *unit}
+    households: {c: *hc, b: *hb, a: *house}
+  # Work and college each preserve 20 × $32. The idle family gets $0.
+  output:
+    wy_ccap_activity_eligible: [true, true, false]
+    wy_ccap: [640.0000, 640.0000, 0.0000]

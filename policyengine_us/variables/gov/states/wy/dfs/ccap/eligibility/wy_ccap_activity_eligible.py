@@ -24,12 +24,16 @@ def _idle_second_parents(spm_unit, period, asked, hours):
         pair = pair & asked[other]
         second[own[pair]] = True
     # These entries leave open whether the parent takes part in an approved
-    # activity or is excused: study, pay without hours, and a disability.
+    # activity or is excused. Study and employment-related training (Manual
+    # §§200, 701.B) may also appear as SNAP or Medicaid hours. A work program
+    # in any month leaves participation open for the year.
     unsettled = np.zeros(person.count, dtype=bool)
     for name in (
         "is_full_time_student",
         "is_full_time_college_student",
         "is_part_time_college_student",
+        "four_year_college_student",
+        "technical_institution_student",
         "is_in_secondary_school",
         "is_disabled",
         "is_permanently_and_totally_disabled",
@@ -41,8 +45,13 @@ def _idle_second_parents(spm_unit, period, asked, hours):
         "self_employment_income_before_lsr",
         "sstb_self_employment_income_before_lsr",
         "farm_operations_income",
+        "weekly_snap_work_program_hours",
+        "medicaid_community_engagement_less_than_half_time_education_hours",
+        "medicaid_community_engagement_work_program_hours",
     ):
         unsettled |= person(name, year) != 0
+    # Explicitly sum months because a yearly Boolean read uses December.
+    unsettled |= add(person, year, ["is_in_work_program"], options=[ADD]) > 0
     adult = ~person("is_child", year)
     return second & ~asked & adult & (hours == 0) & ~unsettled
 

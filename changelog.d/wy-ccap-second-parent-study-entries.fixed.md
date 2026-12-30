@@ -1,0 +1,1 @@
+Wyoming child care aid continues when a second parent's study or training is recorded as four-year college, a technical institution, a work program or community engagement hours. For a family earning $24,000 with 20 days of center care each month in 2026, annual aid rises from $0 to $7,680.
