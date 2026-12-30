@@ -16,6 +16,22 @@ values:
     - total_unemployment_compensation
     - gi_cash_assistance
     - social_security
+  # Manual 4-E, page 29, revised December 5, 2025. Railroad benefits
+  # already include any Medicare premium withheld.
+  2025-12-05:
+    - veterans_benefits
+    - survivor_benefits
+    - rental_income
+    - child_support_received
+    - alimony_income
+    - financial_assistance
+    - miscellaneous_income
+    - pension_income
+    - military_retirement_income
+    - total_unemployment_compensation
+    - gi_cash_assistance
+    - social_security
+    - railroad_benefits
 
 metadata:
   unit: list
