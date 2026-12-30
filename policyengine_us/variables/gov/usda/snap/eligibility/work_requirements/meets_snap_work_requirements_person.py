@@ -95,6 +95,34 @@ def reported_aid_end(unit, period):
     return np.tile([ended(row) for row in rows.values()], unit.count // len(rows))
 
 
+def reported_dc_sanction(unit, period):
+    """A calculated grant reduction does not establish a work sanction."""
+    name = "dc_tanf_work_sanction_rate"
+    simulation = unit.simulation
+    if not has_input_for_period(simulation, name, period):
+        return np.bool_(False)
+    situation = (
+        getattr(simulation, "situation_input", None)
+        or getattr(simulation, "_ltss_builder_input", None)
+        or {}
+    )
+    rows = situation.get(unit.entity.plural)
+    if not rows:
+        return unit(name, period) > 0
+    default = getattr(simulation, "_ltss_builder_default_period", None) or getattr(
+        simulation, "default_input_period", None
+    )
+
+    def sanctioned(row):
+        values = row.get(name)
+        if not isinstance(values, dict):
+            values = {default: values}
+        entries = {str(k): v for k, v in values.items() if v is not None}
+        return entries.get(str(period), entries.get(str(period.this_year), 0)) > 0
+
+    return np.tile([sanctioned(row) for row in rows.values()], unit.count // len(rows))
+
+
 def follows_tanf_work_rule(person, period, parameters):
     """Assume compliance for covered parents unless refusal or sanction is known.
 
@@ -137,18 +165,18 @@ def follows_tanf_work_rule(person, period, parameters):
         person, "is_tanf_work_requirement_noncompliant", period, False
     )
     compliant = member & person.marital_unit.any(parent) & ~refusal
-    # D.C. Code § 4-205.19f reduces the family's payment. Attribute the
-    # sanction only to members who fail their individual work test.
+    # D.C. Code § 4-205.19f reduces the family's payment. A family rate
+    # identifies a person only when exactly one member fails the work test.
     dc = state == "DC"
     if dc.any():
-        sanctioned = (
+        failed = (
             dc
-            & (person.spm_unit("dc_tanf_work_sanction_rate", period) > 0)
             & person("dc_tanf_is_assistance_unit_member", period)
             & ~person("dc_tanf_is_working", period)
             & ~person("dc_tanf_work_requirement_exempt", period)
         )
-        compliant = compliant & ~sanctioned
+        identified = reported_dc_sanction(unit, period) & (unit.sum(failed) == 1)
+        compliant = compliant & ~(failed & unit.project(identified))
     return compliant
 
 
