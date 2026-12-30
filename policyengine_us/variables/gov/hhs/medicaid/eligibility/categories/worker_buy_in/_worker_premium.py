@@ -1,7 +1,9 @@
 """Monthly premium schedules. Enrollment charges are evaluated separately."""
 
+from datetime import date
+
 import numpy as np
-from policyengine_us.model_api import MONTHS_IN_YEAR
+from policyengine_us.model_api import MONTHS_IN_YEAR, has_input_for_period
 from policyengine_us.tools.social_security.cola import (
     apply_colas,
     read_parameter_events,
@@ -431,7 +433,25 @@ def gross_income(person, month):
     )
 
 
-def reviewed_charge(person, period, parameters, state, current, initial, active):
+def purchaser_basis(person, month, parameters, participants):
+    # Maine bills once per purchasing couple. Minnesota counts a spouse
+    # in family size unless the spouse also buys MA-EPD. Reprice the
+    # projection for the purchasing group, preserving agency assessments.
+    if participants is None:
+        return person("medicaid_worker_buy_in_premium_basis", month)
+    revised = assessment(person, month, parameters, participants)
+    if has_input_for_period(
+        person.simulation, "medicaid_worker_buy_in_premium_basis", month
+    ):
+        state = person.household("state_code_str", month.this_year)
+        agency = person("medicaid_worker_buy_in_premium_basis", month)
+        return np.where(np.isin(state, ["ME", "MN"]), agency, revised)
+    return revised
+
+
+def reviewed_charge(
+    person, period, parameters, state, current, initial, active, participants
+):
     # Use separate assessments to avoid recursively computing prior bills.
     # Stop at the first break or new determination for each person.
     previous = person("medicaid_worker_buy_in_continuing", period)
@@ -449,6 +469,12 @@ def reviewed_charge(person, period, parameters, state, current, initial, active)
         if not follow.any():
             break
         basis = person("medicaid_worker_buy_in_premium_basis", month)
+        # Keep the projected incomes of the assessment month, but do not
+        # restore a declined spouse while carrying the quote forward.
+        joint = follow & np.isin(state, ["ME", "MN"])
+        if participants is not None and joint.any():
+            revised = purchaser_basis(person, month, parameters, participants)
+            basis = np.where(joint, revised, basis)
         history.append((month, follow, basis))
         follow = (
             follow
@@ -519,20 +545,35 @@ def quote(person, period, parameters, participants=None):
         return 0
     state = person.household("state_code_str", period.this_year)
     initial = person("medicaid_worker_buy_in_initial_month", period)
-    amount = (
-        person("medicaid_worker_buy_in_premium_basis", period)
-        if participants is None
-        else assessment(person, period, parameters, participants)
+    amount = purchaser_basis(person, period, parameters, participants)
+    amount = reviewed_charge(
+        person, period, parameters, state, amount, initial, active, participants
     )
-    amount = reviewed_charge(person, period, parameters, state, amount, initial, active)
     waived = person("medicaid_worker_buy_in_premium_exempt", period)
     waived = waived | ((state == "WV") & initial)
-    if np.isin(state, ["CO", "MA"]).any():
+    if (active & (state == "ME")).any():
+        # 10-144 CMR ch.332 part 7 §6.4.II.B,D. A waived month does
+        # not erase the projected charge for subsequent regular months.
+        waived |= (state == "ME") & (
+            person("me_medicaid_worker_pays_part_b", period)
+            | person("me_medicaid_worker_temporary_or_retroactive", period)
+        )
+    if (active & (state == "AZ")).any():
+        # AHCCCS MA1203.A(1)–(2). Both approval and a later tribal
+        # exemption take effect for billing in the following month.
+        proof = person("az_medicaid_worker_tribal_proof_date", period)
+        current = np.datetime64(period.start.date, "M")
+        waived |= (
+            (state == "AZ")
+            & (proof != np.datetime64(date.min))
+            & (current > proof.astype("datetime64[M]"))
+        )
+    if np.isin(state, ["AZ", "CO", "MA"]).any():
         issued = person("medicaid_worker_buy_in_determination_date", period)
         pending = np.datetime64(period.start.date, "M") <= issued.astype(
             "datetime64[M]"
         )
-        waived |= np.isin(state, ["CO", "MA"]) & (initial | pending)
+        waived |= np.isin(state, ["AZ", "CO", "MA"]) & (initial | pending)
         waived |= (state == "MA") & person("is_pregnant", period.this_year)
     if (state == "WY").any():
         wy = parameters(period).gov.hhs.medicaid.eligibility.categories.worker_buy_in.WY
