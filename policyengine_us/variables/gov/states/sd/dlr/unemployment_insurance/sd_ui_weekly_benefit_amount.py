@@ -11,10 +11,12 @@ class sd_ui_weekly_benefit_amount(Variable):
     documentation = """
     What the claim pays for a full week: 1/26 of the wages in the highest
     quarter, with any fraction of a dollar dropped, up to the maximum (SDCL
-    § 61-6-2).
+    § 61-6-2). The maximum is the one in force on the day in
+    unemployment_insurance_benefit_year_start_day, or on January 1 if no day
+    is entered (§ 61-1-1(19)). sd_ui says what to enter.
 
     Most claims use sd_ui_high_quarter_wages. A claimant who falls short of
-    sd_ui_meets_requalifying_test loses some wages (§ 61-6-36), so that claim
+    sd_ui_meets_requalifying_test can lose wages (§ 61-6-36), so that claim
     uses sd_ui_high_quarter_wages_after_removal.
 
     The result is never below $28, which is what a highest quarter of $728, the
@@ -35,6 +37,5 @@ class sd_ui_weekly_benefit_amount(Variable):
     )
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.sd.dlr.unemployment_insurance.wba
         high_quarter_wages = wages_used(person, period, "sd_ui_high_quarter_wages")
-        return weekly_benefit_amount(high_quarter_wages, p)
+        return weekly_benefit_amount(high_quarter_wages, person, period, parameters)

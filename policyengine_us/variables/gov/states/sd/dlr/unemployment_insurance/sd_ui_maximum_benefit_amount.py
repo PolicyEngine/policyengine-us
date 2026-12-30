@@ -10,8 +10,8 @@ class sd_ui_maximum_benefit_amount(Variable):
     times the weekly benefit amount, with any fraction of a dollar dropped
     (SDCL § 61-6-8).
 
-    A claimant who falls short of sd_ui_meets_requalifying_test loses some
-    wages (§ 61-6-36), so that claim uses sd_ui_base_period_wages_after_removal
+    A claimant who falls short of sd_ui_meets_requalifying_test can lose wages
+    (§ 61-6-36), so that claim uses sd_ui_base_period_wages_after_removal
     and the weekly benefit amount those wages give.
     """
 

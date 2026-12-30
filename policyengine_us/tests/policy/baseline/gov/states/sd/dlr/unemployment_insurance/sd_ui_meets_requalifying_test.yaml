@@ -5721,6 +5721,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_200, 2027: 1_200}
         sd_ui_base_period_wages_after_removal: {2026: 2_250, 2027: 2_250}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
       person2:
@@ -5729,6 +5730,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_300, 2027: 1_300}
         sd_ui_base_period_wages_after_removal: {2026: 2_500, 2027: 2_500}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
       person3:
@@ -5737,6 +5739,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_100, 2027: 1_100}
         sd_ui_base_period_wages_after_removal: {2026: 2_000, 2027: 2_000}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_000}
       person4:
@@ -5745,6 +5748,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_200, 2027: 1_200}
         sd_ui_base_period_wages_after_removal: {2026: 2_250, 2027: 2_250}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
@@ -5754,6 +5758,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_300, 2027: 1_300}
         sd_ui_base_period_wages_after_removal: {2026: 2_500, 2027: 2_500}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
@@ -5763,6 +5768,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_100, 2027: 1_100}
         sd_ui_base_period_wages_after_removal: {2026: 2_000, 2027: 2_000}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_000}
@@ -5772,6 +5778,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_200, 2027: 1_200}
         sd_ui_base_period_wages_after_removal: {2026: 2_250, 2027: 2_250}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
       person8:
@@ -5780,6 +5787,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_300, 2027: 1_300}
         sd_ui_base_period_wages_after_removal: {2026: 2_500, 2027: 2_500}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
       person9:
@@ -5788,6 +5796,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_100, 2027: 1_100}
         sd_ui_base_period_wages_after_removal: {2026: 2_000, 2027: 2_000}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_000}
     households:
@@ -5804,6 +5813,7 @@
           - person9
         state_code: {2026: SD, 2027: SD}
   output:
+    # The benefit year began Sunday, March 22, 2026, day 81, so the maximum is 553.
     # First claimant: 15,600 / 12,000 / 1,200 / 1,050. 2,250 >= 4 x 553 = 2,212: 10 x
     # 553 = 5,530. Second: 1,300 / 1,200 in Q2 and Q3, 2,500 since: 5,530. Third: 1,100
     # / 900. 2,000 falls short: 1,100 / 26 = 42, and 900 >= 840: 420, below 2,000 / 3 =
@@ -5843,7 +5853,7 @@
       - 666
     sd_ui: [5_530, 5_530, 420, 5_530, 5_530, 420, 5_530, 5_530, 420]
 
-- name: Case 26, the same claim in 2027, with its wages entered again.
+- name: Case 26, the same claim in 2027, with its wages and its day entered again.
   period: 2027
   input:
     people:
@@ -5853,6 +5863,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_200, 2027: 1_200}
         sd_ui_base_period_wages_after_removal: {2026: 2_250, 2027: 2_250}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
       person2:
@@ -5861,6 +5872,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_300, 2027: 1_300}
         sd_ui_base_period_wages_after_removal: {2026: 2_500, 2027: 2_500}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
       person3:
@@ -5869,6 +5881,7 @@
         sd_ui_high_quarter_wages_after_removal: {2026: 1_100, 2027: 1_100}
         sd_ui_base_period_wages_after_removal: {2026: 2_000, 2027: 2_000}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_000}
       person4:
@@ -5878,27 +5891,74 @@
         sd_ui_base_period_wages_after_removal: {2026: 2_250, 2027: 2_250}
         weeks_unemployed: {2026: 11, 2027: 11}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
-        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
       person5:
+        sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        sd_ui_base_period_wages: {2026: 29_850, 2027: 29_850}
+        sd_ui_high_quarter_wages_after_removal: {2026: 1_200, 2027: 1_200}
+        sd_ui_base_period_wages_after_removal: {2026: 2_250, 2027: 2_250}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
+      person6:
         sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
         sd_ui_base_period_wages: {2026: 30_100, 2027: 30_100}
         sd_ui_high_quarter_wages_after_removal: {2026: 1_300, 2027: 1_300}
         sd_ui_base_period_wages_after_removal: {2026: 2_500, 2027: 2_500}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
-      person6:
+      person7:
         sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
         sd_ui_base_period_wages: {2026: 29_600, 2027: 29_600}
         sd_ui_high_quarter_wages_after_removal: {2026: 1_100, 2027: 1_100}
         sd_ui_base_period_wages_after_removal: {2026: 2_000, 2027: 2_000}
         weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
         unemployment_insurance_has_prior_benefit_year: {2026: true}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_000}
-      person7:
+      person8:
+        sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        sd_ui_base_period_wages: {2026: 29_850, 2027: 29_850}
+        sd_ui_high_quarter_wages_after_removal: {2026: 1_200, 2027: 1_200}
+        sd_ui_base_period_wages_after_removal: {2026: 2_250, 2027: 2_250}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_has_prior_benefit_year: {2026: true}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
+      person9:
+        sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        sd_ui_base_period_wages: {2026: 29_850, 2027: 29_850}
+        sd_ui_high_quarter_wages_after_removal: {2026: 1_200, 2027: 1_200}
+        sd_ui_base_period_wages_after_removal: {2026: 2_250, 2027: 2_250}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
+      person10:
+        sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        sd_ui_base_period_wages: {2026: 30_100, 2027: 30_100}
+        sd_ui_high_quarter_wages_after_removal: {2026: 1_300, 2027: 1_300}
+        sd_ui_base_period_wages_after_removal: {2026: 2_500, 2027: 2_500}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
+      person11:
+        sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
+        sd_ui_base_period_wages: {2026: 29_600, 2027: 29_600}
+        sd_ui_high_quarter_wages_after_removal: {2026: 1_100, 2027: 1_100}
+        sd_ui_base_period_wages_after_removal: {2026: 2_000, 2027: 2_000}
+        weeks_unemployed: {2026: 11, 2027: 11}
+        unemployment_insurance_benefit_year_start_day: {2026: 81, 2027: -285}
+        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
+        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_000}
+      person12:
         sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
         sd_ui_base_period_wages: {2026: 29_850, 2027: 29_850}
         sd_ui_high_quarter_wages_after_removal: {2026: 1_200, 2027: 1_200}
@@ -5906,22 +5966,6 @@
         weeks_unemployed: {2026: 11, 2027: 11}
         unemployment_insurance_received_in_prior_benefit_year: {2026: true}
         unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_250}
-      person8:
-        sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
-        sd_ui_base_period_wages: {2026: 30_100, 2027: 30_100}
-        sd_ui_high_quarter_wages_after_removal: {2026: 1_300, 2027: 1_300}
-        sd_ui_base_period_wages_after_removal: {2026: 2_500, 2027: 2_500}
-        weeks_unemployed: {2026: 11, 2027: 11}
-        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
-        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_500}
-      person9:
-        sd_ui_high_quarter_wages: {2026: 15_600, 2027: 15_600}
-        sd_ui_base_period_wages: {2026: 29_600, 2027: 29_600}
-        sd_ui_high_quarter_wages_after_removal: {2026: 1_100, 2027: 1_100}
-        sd_ui_base_period_wages_after_removal: {2026: 2_000, 2027: 2_000}
-        weeks_unemployed: {2026: 11, 2027: 11}
-        unemployment_insurance_received_in_prior_benefit_year: {2026: true}
-        unemployment_insurance_insured_wages_since_prior_benefit_year: {2026: 2_000}
     households:
       household:
         members:
@@ -5934,40 +5978,73 @@
           - person7
           - person8
           - person9
+          - person10
+          - person11
+          - person12
         state_code: {2026: SD, 2027: SD}
   output:
-    # The claim history carries over in the same dollars. The model uses January 1's
-    # maximum, 575 in 2027. First claimant: 2,250 < 4 x 575 = 2,300, so 1,200 / 1,050 is
-    # left: 46, and 1,050 >= 920: 460, below 2,250 / 3 = 750. The law fixes the amount
-    # when the benefit year begins and would keep paying 553, a limit of the model that
-    # sd_ui describes. Second: 2,500 meets it: 5,750. Third: 420 again. Its maximum is
+    # The claim history carries over in the same dollars. March 22, 2026 is 285 days
+    # before January 1, 2027, so the day is -285, and the claim keeps the maximum of
+    # 553. The first two still meet 2,212: 5,530 each. Third: 420 again. Its maximum is
     # 2,000 / 3 = 666, so after 420 in 2026 the law would leave 246. The model gives a
-    # new maximum in each calendar year.
+    # new maximum in each calendar year. Fourth: the first without its day, a mistake.
+    # The model then uses January 1's maximum, 575. 2,250 < 4 x 575 = 2,300, so 1,200 /
+    # 1,050 is left: 46, and 1,050 >= 920: 460, below 2,250 / 3 = 750.
     sd_ui_meets_requalifying_test:
-      - false
+      - true
       - true
       - false
       - false
       - true
+      - true
       - false
       - false
       - true
+      - true
       - false
-    sd_ui_monetarily_eligible: [true, true, true, true, true, true, true, true, true]
+      - false
+    sd_ui_monetarily_eligible:
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
+      - true
     sd_ui_weekly_benefit_amount_with_all_wages:
+      - 553
+      - 553
+      - 553
       - 575
+      - 553
+      - 553
+      - 553
       - 575
+      - 553
+      - 553
+      - 553
       - 575
-      - 575
-      - 575
-      - 575
-      - 575
-      - 575
-      - 575
-    sd_ui_weekly_benefit_amount: [46, 575, 42, 46, 575, 42, 46, 575, 42]
-    sd_ui_weekly_payable: [46, 575, 42, 46, 575, 42, 46, 575, 42]
-    sd_ui_maximum_benefit_amount: [750, 10_033, 666, 750, 10_033, 666, 750, 10_033, 666]
-    sd_ui: [460, 5_750, 420, 460, 5_750, 420, 460, 5_750, 420]
+    sd_ui_weekly_benefit_amount: [553, 553, 42, 46, 553, 553, 42, 46, 553, 553, 42, 46]
+    sd_ui_weekly_payable: [553, 553, 42, 46, 553, 553, 42, 46, 553, 553, 42, 46]
+    sd_ui_maximum_benefit_amount:
+      - 9_950
+      - 10_033
+      - 666
+      - 750
+      - 9_950
+      - 10_033
+      - 666
+      - 750
+      - 9_950
+      - 10_033
+      - 666
+      - 750
+    sd_ui: [5_530, 5_530, 420, 460, 5_530, 5_530, 420, 460, 5_530, 5_530, 420, 460]
 
 - name: Case 27, claim history entered for 2027 stays in the same dollars in 2028.
   period: 2028
@@ -6650,7 +6727,7 @@
       - false
       - false
 
-- name: Case 31, a limit of the model, a later July 1's maximum.
+- name: Case 31, the $575 maximum of a benefit year that began July 5, 2026.
   period: 2026
   input:
     people:
@@ -6660,71 +6737,339 @@
         sd_ui_high_quarter_wages_after_removal: 1_200
         sd_ui_base_period_wages_after_removal: 2_250
         weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_250
       person2:
         sd_ui_high_quarter_wages: 15_600
         sd_ui_base_period_wages: 26_700
-        sd_ui_high_quarter_wages_after_removal: 4_000
+        sd_ui_high_quarter_wages_after_removal: 5_550
         sd_ui_base_period_wages_after_removal: 11_100
         weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
         unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 11_100
       person3:
         sd_ui_high_quarter_wages: 15_600
-        sd_ui_base_period_wages: 17_850
+        sd_ui_base_period_wages: 29_850
         sd_ui_high_quarter_wages_after_removal: 1_200
         sd_ui_base_period_wages_after_removal: 2_250
         weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
         unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_250
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
       person4:
         sd_ui_high_quarter_wages: 15_600
-        sd_ui_base_period_wages: 26_700
-        sd_ui_high_quarter_wages_after_removal: 4_000
-        sd_ui_base_period_wages_after_removal: 11_100
+        sd_ui_base_period_wages: 29_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
         weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
         unemployment_insurance_has_prior_benefit_year: true
-        unemployment_insurance_received_in_prior_benefit_year: true
-        unemployment_insurance_insured_wages_since_prior_benefit_year: 11_100
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_299.99
       person5:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
+        sd_ui_gross_weekly_earnings: 500
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
+      person6:
         sd_ui_high_quarter_wages: 15_600
         sd_ui_base_period_wages: 17_850
         sd_ui_high_quarter_wages_after_removal: 1_200
         sd_ui_base_period_wages_after_removal: 2_250
         weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 2_250
-      person6:
+      person7:
         sd_ui_high_quarter_wages: 15_600
         sd_ui_base_period_wages: 26_700
-        sd_ui_high_quarter_wages_after_removal: 4_000
+        sd_ui_high_quarter_wages_after_removal: 5_550
         sd_ui_base_period_wages_after_removal: 11_100
         weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
         unemployment_insurance_received_in_prior_benefit_year: true
         unemployment_insurance_insured_wages_since_prior_benefit_year: 11_100
+      person8:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
+      person9:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_299.99
+      person10:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
+        sd_ui_gross_weekly_earnings: 500
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
+      person11:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 17_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_250
+      person12:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 26_700
+        sd_ui_high_quarter_wages_after_removal: 5_550
+        sd_ui_base_period_wages_after_removal: 11_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 11_100
+      person13:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
+      person14:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_299.99
+      person15:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_850
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_250
+        sd_ui_gross_weekly_earnings: 500
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
+      person16:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 27_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+      person17:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 27_099.99
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 186
+      person18:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 26_660
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: 179
+      person19:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 26_660
+        weeks_unemployed: 11
     households:
       household:
-        members: [person1, person2, person3, person4, person5, person6]
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+          - person15
+          - person16
+          - person17
+          - person18
+          - person19
         state_code: SD
   output:
-    # Other dates: the earlier claim was filed Monday, July 7, 2025 and the new one
-    # Monday, July 6, 2026, in a year that began Sunday, July 5. The base period is
-    # April 2025 to March 2026, and A's pay to July 7, 2025 is at risk. The law's
-    # maximum for these claims is 575, but the model uses 553 for all of 2026. First
-    # claimant: 15,600 in April-June 2025, then 1,200 / 1,050 / 0. The model finds that
-    # 2,250 meets 2,212 and that the 2,250 outside the highest quarter is below 11,060,
-    # so it pays nothing. Under the law, 2,250 falls short of 2,300, and the 1,200 and
-    # 1,050 left pay 46 a week. Second: 15,600, then 4,000 / 4,000 / 3,100. 11,100 >=
-    # 11,060, so the model pays 553 a week. The law asks for 11,500 and pays nothing.
-    sd_ui_meets_requalifying_test: [true, true, true, true, true, true]
-    sd_ui_monetarily_eligible: [false, true, false, true, false, true]
-    sd_ui_weekly_benefit_amount_with_all_wages: [553, 553, 553, 553, 553, 553]
-    sd_ui_weekly_benefit_amount: [553, 553, 553, 553, 553, 553]
-    sd_ui_weekly_payable: [0, 553, 0, 553, 0, 553]
-    sd_ui_maximum_benefit_amount: [5_950, 8_900, 5_950, 8_900, 5_950, 8_900]
-    sd_ui: [0, 5_530, 0, 5_530, 0, 5_530]
+    # Other dates: the earlier claim was filed Monday, July 7, 2025, and the new year
+    # began Sunday, July 5, 2026, day 186. The base period is April 2025 to March 2026.
+    # A's pay to July 7, 2025 is at risk: April to June, and any paid by that day in
+    # July for work in June. The maximum is 575 from July 5, 2026 and 553 before. First
+    # claimant: 15,600 / 0 / 1,200 / 1,050 in the base period. 2,250 < 4 x 575 = 2,300,
+    # so 1,200 / 1,050 is left: 46, and 1,050 >= 920: 460, below 2,250 / 3 = 750.
+    # Second: 15,600 / 0 / 5,550 / 5,550. 11,100 meets 2,300, but 11,100 < 20 x 575 =
+    # 11,500, so nothing. Third: 15,600 / 12,000 / 1,200 / 1,050 and 50 more in April
+    # 2026. 2,300 is enough: 5,750, below 29,850 / 3 = 9,950. Fourth: 49.99 more, a cent
+    # short: 460. Fifth: the third with 500 a week. 575 - 0.75 x 475 = 218.75, so 218:
+    # 2,180. The last four are first claims. First: 11,500 outside the highest quarter:
+    # 5,750. Second: a cent less, so nothing. Third: 11,060 = 20 x 553 and day 179:
+    # 5,530. Fourth: the same with no day entered: 5,530.
+    sd_ui_meets_requalifying_test:
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - true
+    sd_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+      - true
+      - true
+      - false
+      - true
+      - true
+    sd_ui_weekly_benefit_amount_with_all_wages:
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 575
+      - 553
+      - 553
+    sd_ui_weekly_benefit_amount:
+      - 46
+      - 575
+      - 575
+      - 46
+      - 575
+      - 46
+      - 575
+      - 575
+      - 46
+      - 575
+      - 46
+      - 575
+      - 575
+      - 46
+      - 575
+      - 575
+      - 575
+      - 553
+      - 553
+    sd_ui_weekly_payable:
+      - 46
+      - 0
+      - 575
+      - 46
+      - 218
+      - 46
+      - 0
+      - 575
+      - 46
+      - 218
+      - 46
+      - 0
+      - 575
+      - 46
+      - 218
+      - 575
+      - 0
+      - 553
+      - 553
+    sd_ui_maximum_benefit_amount:
+      - 750
+      - 8_900
+      - 9_950
+      - 750
+      - 9_950
+      - 750
+      - 8_900
+      - 9_950
+      - 750
+      - 9_950
+      - 750
+      - 8_900
+      - 9_950
+      - 750
+      - 9_950
+      - 9_033
+      - 9_033
+      - 8_886
+      - 8_886
+    sd_ui:
+      - 460
+      - 0
+      - 5_750
+      - 460
+      - 2_180
+      - 460
+      - 0
+      - 5_750
+      - 460
+      - 2_180
+      - 460
+      - 0
+      - 5_750
+      - 460
+      - 2_180
+      - 5_750
+      - 0
+      - 5_530
+      - 5_530
 
 - name: Case 32, none, one or two weeks out of work.
   period: 2026
@@ -9544,3 +9889,237 @@
       - 0
       - 5_530
       - 5_530
+
+- name: Case 41, benefit years that began in 2026 and run on in 2027.
+  period: 2027
+  input:
+    people:
+      person1:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_212
+      person2:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_211.99
+      person3:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
+      person4:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_299.99
+      person5:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_212
+      person6:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_211.99
+      person7:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
+      person8:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_has_prior_benefit_year: true
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_299.99
+      person9:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_212
+      person10:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -187
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_211.99
+      person11:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_300
+      person12:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        sd_ui_high_quarter_wages_after_removal: 1_200
+        sd_ui_base_period_wages_after_removal: 2_100
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -180
+        unemployment_insurance_received_in_prior_benefit_year: true
+        unemployment_insurance_insured_wages_since_prior_benefit_year: 2_299.99
+      person13:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -187
+      person14:
+        sd_ui_high_quarter_wages: 15_600
+        sd_ui_base_period_wages: 29_700
+        weeks_unemployed: 11
+        unemployment_insurance_benefit_year_start_day: -180
+    households:
+      household:
+        members:
+          - person1
+          - person2
+          - person3
+          - person4
+          - person5
+          - person6
+          - person7
+          - person8
+          - person9
+          - person10
+          - person11
+          - person12
+          - person13
+          - person14
+        state_code: SD
+  output:
+    # Counting back from January 1, 2027, -187 is June 28 and -180 is July 5, 2026. The
+    # maximum is 553 before July 5 and 575 from then on, and a claim keeps its own for
+    # its whole benefit year. The eleven weeks out of work are in 2027, and the claims
+    # had no week before. 15,600 / 12,000 / 1,200 / 900 in the base period. For the
+    # first two the earlier claim was filed Monday, June 30, 2025, and the base period
+    # is 2025. For the others it was filed Monday, July 7, 2025, and the base period is
+    # April 2025 to March 2026. The 27,600 was earned by the earlier filing. First
+    # claimant: 2,212 since = 4 x 553: 5,530, below 29,700 / 3 = 9,900. Second:
+    # 2,211.99, a cent short. 1,200 / 900 is left. 1,200 / 26 = 46, and 900 < 920, so
+    # nothing. Third: 2,300 = 4 x 575: 5,750. Fourth: 2,299.99, a cent short, so
+    # nothing. The last two are first claims: 5,530 and 5,750.
+    sd_ui_meets_requalifying_test:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+    sd_ui_monetarily_eligible:
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - false
+      - true
+      - true
+    sd_ui_weekly_benefit_amount_with_all_wages:
+      - 553
+      - 553
+      - 575
+      - 575
+      - 553
+      - 553
+      - 575
+      - 575
+      - 553
+      - 553
+      - 575
+      - 575
+      - 553
+      - 575
+    sd_ui_weekly_benefit_amount:
+      - 553
+      - 46
+      - 575
+      - 46
+      - 553
+      - 46
+      - 575
+      - 46
+      - 553
+      - 46
+      - 575
+      - 46
+      - 553
+      - 575
+    sd_ui_weekly_payable: [553, 0, 575, 0, 553, 0, 575, 0, 553, 0, 575, 0, 553, 575]
+    sd_ui_maximum_benefit_amount:
+      - 9_900
+      - 700
+      - 9_900
+      - 700
+      - 9_900
+      - 700
+      - 9_900
+      - 700
+      - 9_900
+      - 700
+      - 9_900
+      - 700
+      - 9_900
+      - 9_900
+    sd_ui: [5_530, 0, 5_750, 0, 5_530, 0, 5_750, 0, 5_530, 0, 5_750, 0, 5_530, 5_750]

@@ -7,7 +7,7 @@ def wages_used(person, period, name):
     """The base-period wages that the claim rests on.
 
     name is the input that holds all the wages. A claimant who falls short of
-    the requalifying test has only the wages left after the law takes some away,
+    the requalifying test has only the wages left after the law takes any away,
     from the input of the same name that ends in "after_removal". Those count to
     the nearest cent.
     """

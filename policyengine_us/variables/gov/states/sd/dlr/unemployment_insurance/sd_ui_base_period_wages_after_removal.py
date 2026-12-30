@@ -3,7 +3,7 @@ from policyengine_us.model_api import *
 
 class sd_ui_base_period_wages_after_removal(Variable):
     documentation = """
-    Total base-period wages left after SDCL § 61-6-36 takes some away. Enter
+    Total base-period wages left after SDCL § 61-6-36 takes any away. Enter
     the amount left, not the amount taken out. The "Wages left" part of sd_ui
     says which wages to take out.
 

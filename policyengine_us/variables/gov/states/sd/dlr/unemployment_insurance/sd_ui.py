@@ -16,8 +16,8 @@ class sd_ui(Variable):
     benefit year, in an amount equivalent to at least four times the
     individual's current weekly benefit amount" (SDCL § 61-6-36). So a claimant
     with an earlier benefit year who earns four times the amount keeps all the
-    wages. One who falls short loses some, and the claim rests on the wages
-    left. The section adds: "It is the purpose of this section to prevent any
+    wages. One who falls short loses any that the section takes away, and the
+    claim rests on the wages left. The section adds: "It is the purpose of this section to prevent any
     individual from receiving benefits in more than one benefit year as the
     result of one separation from work."
 
@@ -262,7 +262,11 @@ class sd_ui(Variable):
       began for work done before it does not count, and neither do back pay,
       vacation pay, separation pay and disability pay. If a claimant who was
       paid in the earlier year has only such pay since, enter zero in both wage
-      inputs. The model then pays nothing, which is its choice.
+      inputs. The model then pays nothing, which is its choice. But it also
+      leaves that pay out of the four-times test and can show the weekly
+      benefit amount for the wages left, even if severance that the law counts
+      would have met the test. A claimant who has some pay for work too can
+      enter both inputs as these notes say.
 
     Claims that continue past January 1, and later claims. Each calendar year
     is worked out on its own. The model charges a new waiting week and gives a
@@ -281,6 +285,8 @@ class sd_ui(Variable):
       are blank. If only some are entered again, the wages left can grow past
       the full ones, and the model then refuses the claim.
       sd_ui_second_high_quarter_wages grows too, but no formula reads it.
+    - Enter the day the benefit year began as a negative number, as explained
+      under the maximum weekly benefit amount.
     - Also enter the new year's own weeks_unemployed, which otherwise keeps the
       last number entered, and sd_ui_gross_weekly_earnings, which grows with
       incomes when carried over, so enter it even if it has not changed.
@@ -298,35 +304,41 @@ class sd_ui(Variable):
 
     Maximum weekly benefit amount. The law sets one for each fiscal year from
     July 1 (§ 61-6-2) and fixes a claim's amount for its whole benefit year
-    (§ 61-1-1(19)). The model uses the January 1 maximum all year: $553 in 2026
-    and $575 in 2027. So claims effective from July 5, 2026 are run for 2026 on
-    up to $553, not $575, and earlier claims are run for 2027 on up to $575,
-    not $553. The 26-times limit moves with it, from $14,378 to $14,950. With a
-    highest quarter of $14,950 or more, the first group wrongly meets a test,
-    and the second wrongly misses it, in these ranges:
-    - The four-times test: $2,212.00 to $2,299.99 of wages since the earlier
-      claim. The claimant then keeps, or loses, the earlier wages by mistake.
-      Either can end a claim that the law would pay.
-    - The 20-times test, on whichever wages the claim rests on: $11,060.00 to
-      $11,499.99 outside the highest quarter.
-    - A highest quarter from $14,404 to $14,949.99 has narrower ranges, and one
-      below $14,404 has none. The same happens around every other July 1.
-    - A claim filed July 1 to 4, 2026 takes effect on Sunday, June 28. Which
-      maximum it gets is not settled: the law says "[f]or each fiscal year",
-      and the state's page says "[e]ffective July 5, 2026".
+    (§ 61-1-1(19)). It is $553 from July 6, 2025 and $575 from July 5, 2026.
+    What a week pays, the four-times and 20-times tests and the 26-times limit
+    all use it. So enter the day that the benefit year began in
+    unemployment_insurance_benefit_year_start_day:
+    - It is the Sunday on which the claim took effect.
+    - If the benefit year began in the year modeled, count January 1 as day 1.
+      July 5, 2026 is day 186.
+    - If it began the year before, count back from January 1 and enter a
+      negative number. For 2027, March 22, 2026 is -285 and July 5, 2026 is
+      -180.
+    - The day does not carry over. Enter it again for each year.
+    - If no day is entered, the model uses the maximum of January 1. For a
+      claimant with a highest quarter of $14,404 or more that can be wrong, in
+      what a week pays and in both tests. Take a benefit year that began July
+      5, 2026, run for 2026 without its day: the model uses up to $553, not
+      $575. With a highest quarter of $14,950 or more, wages since the earlier
+      claim of $2,212.00 to $2,299.99 then wrongly meet the four-times test.
+    - A claim filed July 1 to 4, 2026 takes effect on Sunday, June 28, which
+      gives $553. Whether that is right is not settled: the law says "[f]or
+      each fiscal year", and the state's page says "[e]ffective July 5, 2026".
+    - The model holds no maximum from before July 6, 2025. A benefit year that
+      began earlier gets $553.
 
     Not modeled: alternate and disability-extended base periods; non-monetary
     eligibility; disqualifications; pension, severance, vacation, holiday,
     workers' compensation, and other offsets; concurrent-employer wage
     exclusions; limits on when seasonal wages can be used; the agency's
     nonstatutory 40-hour partial-benefit test; Extended Benefits; trade and
-    training extensions; work sharing; and benefit-year timing, meaning amounts
-    fixed when a benefit year begins and weeks or benefits already used before
-    January 1.
+    training extensions; work sharing; and weeks or benefits already used
+    before January 1.
 
-    Microsimulation limitation: wage, weekly-earnings, weeks-unemployed and
-    claim-history inputs default to zero or false and are not imputed, so this
-    program is inert in dataset runs unless those inputs are supplied.
+    Microsimulation limitation: wage, weekly-earnings and claim-history inputs
+    default to zero or false and are not imputed, so this program is inert in
+    dataset runs unless those inputs are supplied. A dataset can impute
+    weeks_unemployed, but weeks without wages pay nothing.
     """
 
     value_type = float

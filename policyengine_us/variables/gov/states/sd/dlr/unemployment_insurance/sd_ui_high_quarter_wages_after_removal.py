@@ -4,7 +4,7 @@ from policyengine_us.model_api import *
 class sd_ui_high_quarter_wages_after_removal(Variable):
     documentation = """
     Highest total wages in one base-period quarter, counting only the wages
-    left after SDCL § 61-6-36 takes some away. This can be a different quarter
+    left after SDCL § 61-6-36 takes any away. This can be a different quarter
     from the one in sd_ui_high_quarter_wages. The "Wages left" part of sd_ui
     says which wages to take out.
 

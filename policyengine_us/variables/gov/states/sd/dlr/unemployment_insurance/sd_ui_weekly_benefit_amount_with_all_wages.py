@@ -7,7 +7,8 @@ from policyengine_us.variables.gov.states.sd.dlr.unemployment_insurance._weekly_
 class sd_ui_weekly_benefit_amount_with_all_wages(Variable):
     documentation = """
     The weekly benefit amount worked out from all the wages in the claim's base
-    period (SDCL § 61-6-2), before the law takes any away.
+    period (SDCL § 61-6-2), before the law takes any away. Its maximum is the
+    one that sd_ui_weekly_benefit_amount uses.
     sd_ui_meets_requalifying_test multiplies this amount by four.
 
     The claim pays sd_ui_weekly_benefit_amount, which is lower for some
@@ -23,5 +24,6 @@ class sd_ui_weekly_benefit_amount_with_all_wages(Variable):
     reference = "https://sdlegislature.gov/api/Statutes/61-6-2.html"
 
     def formula(person, period, parameters):
-        p = parameters(period).gov.states.sd.dlr.unemployment_insurance.wba
-        return weekly_benefit_amount(person("sd_ui_high_quarter_wages", period), p)
+        return weekly_benefit_amount(
+            person("sd_ui_high_quarter_wages", period), person, period, parameters
+        )

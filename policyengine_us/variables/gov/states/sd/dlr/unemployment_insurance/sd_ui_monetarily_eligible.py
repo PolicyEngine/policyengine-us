@@ -15,8 +15,8 @@ class sd_ui_monetarily_eligible(Variable):
     in the highest quarter, and at least 20 times the weekly benefit amount in
     the rest of the base period (SDCL § 61-6-4).
 
-    A claimant who falls short of sd_ui_meets_requalifying_test loses some
-    wages (§ 61-6-36). Both tests then use the wages left, entered in the two
+    A claimant who falls short of sd_ui_meets_requalifying_test can lose wages
+    (§ 61-6-36). Both tests then use the wages left, entered in the two
     inputs whose names end in "after_removal", and the weekly benefit amount
     they give. As the model reads the law, the full record need not meet the
     two tests, and a claimant who meets the requalifying test keeps the full
@@ -40,10 +40,11 @@ class sd_ui_monetarily_eligible(Variable):
       a later year. The checks compare sums and multiples as stored, allowing
       only for the rounding of storing each amount, and one amount against
       another to the nearest cent. So some records pass that could not happen:
-      by a cent from a full total of $16,384, by up to 6 cents at $100,000 and
+      by a cent from a full total of about $15,000, by up to 6 cents at $100,000 and
       by about a dollar at $2 million.
     These are not statutory tests, and they do not catch every record that
-    could not happen.
+    could not happen. They compare the wages left with the full record and do
+    not check whether the full record itself is possible.
 
     Limits of the model:
     - With all the wages in, the 20-times test compares amounts as they are
