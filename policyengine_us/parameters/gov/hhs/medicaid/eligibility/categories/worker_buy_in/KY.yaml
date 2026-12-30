@@ -2,7 +2,7 @@ description: Kentucky uses these standards for Medicaid Works.
 metadata:
   label: Kentucky Medicaid Works
   reference:
-  - title: Kentucky Medicaid Works — www.chfs.ky.gov
+  - title: 'Kentucky Medicaid Works, MS 3900 and 3920 #page 297,302'
     href: https://www.chfs.ky.gov/agencies/dcbs/dfs/Documents/OMVOLIVA.pdf#page=297
   - title: Kentucky Medicaid Works — www.chfs.ky.gov
     href: https://www.chfs.ky.gov/agencies/dms/dhpo/Pages/medicaid-works.aspx
@@ -50,3 +50,10 @@ unearned_fbr:
     label: Kentucky Medicaid Works unearned fbr
   values:
     2026-01-01: 1
+fpl_month:
+  description: Kentucky uses the current poverty guideline starting in this month.
+  metadata:
+    unit: month
+    label: Kentucky Medicaid Works poverty guideline change month
+  values:
+    2026-01-01: 4
