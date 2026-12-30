@@ -1210,3 +1210,172 @@
       child: {age: 8, is_tax_unit_dependent: true}
   output:
     income_tax: 16184
+
+# 2024 joint tax on 200,000 - 41,000 is 2,320 + 8,532 + 22% x 64,700.
+# The credit for the 16-year-old is 2,000 (26 USC 24).
+- name: Working child of 16 beside another family
+  period: 2024
+  input: &working_neighbors
+    <<: *together
+    people:
+      <<: *other
+      filer: &working_filer {age: 45, employment_income: 200000, real_estate_taxes: 1000, charitable_cash_donations: 40000}
+      spouse: &working_spouse {age: 43}
+      relative: &working_teen {age: 16, employment_income: 1000}
+  output:
+    income_tax: [23086.0000, 3441.0000]
+
+- name: Working child of 16 gives cash beside another family
+  period: 2024
+  input:
+    <<: *working_neighbors
+    people:
+      <<: *other
+      filer: *working_filer
+      spouse: *working_spouse
+      relative: {<<: *working_teen, charitable_cash_donations: 9000}
+  output:
+    income_tax: [23086.0000, 3441.0000]
+
+# 200,000 - 54,000 leaves 146,000. Tax is 10,852 + 22% x 51,700 - 500.
+- name: Working child of 17 pays property tax beside another family
+  period: 2024
+  input: &working_tax
+    <<: *together
+    people:
+      <<: *other
+      filer: &higher_gifts {<<: *working_filer, real_estate_taxes: 4000, charitable_cash_donations: 50000}
+      spouse: *working_spouse
+      relative: &working_payer {<<: *working_teen, age: 17, real_estate_taxes: 3500}
+  output:
+    income_tax: [21726.0000, 3441.0000]
+
+- name: Working child without a tax number earns no credit
+  period: 2024
+  input:
+    <<: *working_neighbors
+    people:
+      <<: *other
+      filer: *working_filer
+      spouse: *working_spouse
+      relative: {<<: *working_teen, real_estate_taxes: 1000, ssn_card_type: NONE, has_tin: false}
+  output:
+    income_tax: [25086.0000, 3441.0000]
+
+# An explicit false includes the 1,000 of pay, adding 220 to 25,086.
+- name: Working child with an explicit false keeps that answer
+  period: 2024
+  input:
+    <<: *working_neighbors
+    people:
+      <<: *other
+      filer: *working_filer
+      spouse: *working_spouse
+      relative: {<<: *working_teen, is_tax_unit_dependent: false}
+  output:
+    income_tax: [25306.0000, 3441.0000]
+
+- name: Working child pays property tax with the neighbor first
+  period: 2024
+  input:
+    <<: *working_tax
+    tax_units:
+      other: *parent
+      unit: *couple
+    households:
+      other: *second
+      home: *home
+  output:
+    income_tax: [3441.0000, 21726.0000]
+
+- name: Working child pays property tax with both filers flagged
+  period: 2024
+  input:
+    people:
+      <<: *other
+      filer: {<<: *higher_gifts, is_tax_unit_head: true}
+      spouse: {<<: *working_spouse, is_tax_unit_spouse: true}
+      relative: *working_payer
+    tax_units:
+      unit: *couple
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    income_tax: [21726.0000, 3441.0000]
+
+- name: Working child pays property tax with a younger dependent sibling
+  period: 2024
+  input:
+    <<: *own_child
+    people:
+      filer: *higher_gifts
+      spouse: *working_spouse
+      relative: *working_payer
+      child: {age: 8, is_tax_unit_dependent: true}
+  output:
+    income_tax: 19726.0000  # 21,726 - 2,000
+
+- name: Working child of 16 without any dependent entries
+  period: 2024
+  input: &working_alone
+    people:
+      filer: *working_filer
+      spouse: *working_spouse
+      relative: *working_teen
+    marital_units: *marriages
+    tax_units:
+      unit: *couple
+    households:
+      home: *home
+  output:
+    income_tax: 23086.0000
+
+- name: Working child of 17 without any dependent entries
+  period: 2024
+  input:
+    <<: *working_alone
+    people:
+      filer: *higher_gifts
+      spouse: *working_spouse
+      relative: *working_payer
+  output:
+    income_tax: 21726.0000
+
+# 2015 taxable income is 200,000 - 41,000 - 3 x 4,000 = 147,000.
+# Tax is 1,845 + 15% x 56,450 + 25% x 72,100. The child credit phases out.
+# Neighbor pays 1,315 + 15% x 37,050 + 25% x 2,550 - 1,000.
+- name: Working child of 16 beside another family in 2015
+  period: 2015
+  input: *working_neighbors
+  output:
+    income_tax: [28337.5000, 6510.0000]
+
+- name: Working child of 16 alone in 2015
+  period: 2015
+  input: *working_alone
+  output:
+    income_tax: 28337.5000
+
+- name: Working head of household supports a married child and spouse
+  period: 2024
+  input:
+    people:
+      <<: *other
+      filer: {<<: *working_filer, age: 60}
+      spouse: {age: 30}
+      relative: {age: 29}
+    marital_units:
+      <<: *singles
+      filer: {members: [filer]}
+      pair: {members: [spouse, relative]}
+    tax_units:
+      unit: {<<: *couple, filing_status: HEAD_OF_HOUSEHOLD}
+      other: *parent
+    households:
+      home: *home
+      other: *second
+  output:
+    salt: [1000.0000, 0.0000]
+    charitable_deduction: [40000.0000, 0.0000]
