@@ -20,4 +20,12 @@ class medicaid_worker_buy_in_state_plan_coverage(Variable):
     def formula(person, period, parameters):
         state = person.household("state_code_str", period.this_year)
         p = parameters(period).gov.hhs.medicare.part_b.buy_in
-        return p.worker_state_plan[state].astype(bool)
+        verified = p.worker_state_plan[state].astype(bool)
+        # The documented New Jersey basis is clause (XV). For an
+        # expansion beyond that group, require a separate determination.
+        if (verified & (state == "NJ")).any():
+            within_basic_group = (
+                person("monthly_age", period) < p.worker_twwiia_age_limit
+            )
+            verified = verified & ((state != "NJ") | within_basic_group)
+        return verified
