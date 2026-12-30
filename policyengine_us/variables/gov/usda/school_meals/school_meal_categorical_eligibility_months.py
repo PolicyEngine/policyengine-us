@@ -1,5 +1,8 @@
 from policyengine_core.parameters import get_parameter
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.usda.school_meals.reported_snap_or_tanf_before_december import (
+    receipt_months_before_december,
+)
 
 
 class school_meal_categorical_eligibility_months(Variable):
@@ -13,7 +16,11 @@ class school_meal_categorical_eligibility_months(Variable):
         "Months of the year that the household's categorical eligibility for "
         "free school meals covers: zero without it, otherwise the months from "
         "the first month of SNAP or reported SNAP or TANF receipt through "
-        "December. A school district's eligibility determination stays in "
+        "December, with one exception. When reported receipt alone qualifies "
+        "the household and ends before December, it covers the rest of its "
+        "own school year. January to May gives six months, March to May four, "
+        "August to November five, and January to November twelve. "
+        "A school district's eligibility determination stays in "
         "effect for the school year, so the months after the assistance stops "
         "still count. The model uses the first month of assistance as a proxy "
         "for the determination. TANF benefits and FDPIR, which the model "
@@ -61,6 +68,8 @@ class school_meal_categorical_eligibility_months(Variable):
         monthly_programs = []
         programs = parameters(period).gov.usda.school_meals.categorical_eligibility
         for program in programs:
+            if program == "reported_snap_or_tanf_before_december":
+                continue
             if program not in system.variables:
                 # Core reads a list entry that names no variable as a
                 # parameter at the start of the period and adds its value,
@@ -75,10 +84,19 @@ class school_meal_categorical_eligibility_months(Variable):
                 qualifies = add(spm_unit, period, [program]) > 0
                 months = where(qualifies, MONTHS_IN_YEAR, months)
         if monthly_programs and (months[category] == 0).any():
+            # Reported receipt that ended before December, with no other route:
+            # each half of the year belongs to a school year of its own.
+            before_july, from_july = receipt_months_before_december(spm_unit, period)
+            receipt_alone = (
+                (months == 0)
+                & (add(spm_unit, period, monthly_programs) == 0)
+                & (before_july + from_july > 0)
+            )
             for index, month in enumerate(period.get_subperiods(MONTH)):
                 for program in monthly_programs:
                     starts = (months == 0) & (add(spm_unit, month, [program]) > 0)
                     months = where(starts, MONTHS_IN_YEAR - index, months)
+            months = where(receipt_alone, before_july + from_july, months)
         # Categorical eligibility casts the year's sum of the programs to
         # true or false, so a negative sum with no positive month also
         # qualifies. Such a household keeps the year.

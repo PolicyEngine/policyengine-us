@@ -36,6 +36,21 @@ def any_month(entity, period, programs):
     return applies
 
 
+def reported_by_month(entity, period, flags):
+    """For each month of the period, whether any of these monthly yes/no
+    inputs is true.
+
+    A flag that a reform gives a formula, ``adds``, ``subtracts`` or a
+    ``defined_for`` is left out: Core reads it for the year in December alone.
+    """
+    inputs = [
+        name
+        for name in flags
+        if reads_each_month(entity.entity.get_variable(name), period)
+    ]
+    return [add(entity, month, inputs) > 0 for month in period.get_subperiods(MONTH)]
+
+
 def has_input_for_period(simulation, variable, period):
     """Whether the visible array for this exact period was set as an input.
 
