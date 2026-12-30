@@ -1,0 +1,1 @@
+From December 2019, Maine child care aid excludes the market rate for an eligible child with zero reported hours and no other indication of care when an eligible sibling has care hours. For a Cumberland County family in 2026 with a four-year-old in full-time center care and an eight-year-old at home, aid falls from $20,000 to $15,600 a year.

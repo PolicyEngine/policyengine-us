@@ -1,12 +1,44 @@
 from datetime import date
 
 from policyengine_us.model_api import *
+from policyengine_us.variables.gov.states.de.dss.poc.de_poc_countable_income import (
+    reported,
+)
 from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_provider_type import (
     MECCAPProviderType,
 )
 from policyengine_us.variables.gov.states.me.dhhs.ccap.payment.me_ccap_region import (
     MECCAPRegion,
 )
+from policyengine_us.variables.gov.states.vt.dcf.ccfap.vt_ccfap_child_bill import (
+    reports_childcare_charge,
+)
+
+
+def _outside_care(person, period):
+    """Eligible children entered with zero care hours beside a sibling in care.
+
+    Blank hours, a charge of the child's own, days of attendance or a yes to
+    shares_childcare_bill leave the child's place open.
+    """
+    year = period.this_year
+    child = person("me_ccap_eligible_child", period)
+    in_care = child & (person("childcare_hours_per_week", year) > 0)
+    entered_zero = np.zeros(person.count, dtype=bool)
+    shows_care = person("childcare_attending_days_per_month", year) > 0
+    for name in (
+        "childcare_hours_per_week",
+        "childcare_hours_per_day",
+        "childcare_days_per_week",
+    ):
+        amount = person(name, year)
+        entered_zero |= reported(person, name, year) & (amount == 0)
+        shows_care |= amount > 0
+    charge = person("pre_subsidy_childcare_expenses", year)
+    shows_care |= reports_childcare_charge(person, year) & (charge > 0)
+    shares = "shares_childcare_bill"
+    shows_care |= reported(person, shares, year) & person(shares, year)
+    return child & entered_zero & ~shows_care & person.spm_unit.any(in_care)
 
 
 class me_ccap_market_rate(Variable):
@@ -16,7 +48,19 @@ class me_ccap_market_rate(Variable):
     unit = USD
     definition_period = MONTH
     defined_for = "me_ccap_eligible_child"
-    reference = "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=25"
+    reference = (
+        "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=25",
+        "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=26",
+        "https://www.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCAP%20Full%20Rule%208.18.2025_1.pdf#page=28",
+        "https://www1.maine.gov/dhhs/sites/maine.gov.dhhs/files/inline-files/CCSP%20Rules%2011.26.19.pdf#page=26",
+    )
+    documentation = """
+    From December 2019, a child with zero reported hours and no other sign of
+    care has no rate when an eligible sibling has care hours.
+    Blank hours keep the lowest rate.
+    If the child receives care but the hours are unknown, enter the child's
+    own positive charge in pre_subsidy_childcare_expenses.
+    """
 
     def formula(person, period, parameters):
         p = parameters(period).gov.states.me.dhhs.ccap.market_rate
@@ -73,7 +117,7 @@ class me_ccap_market_rate(Variable):
         family_rate = rate_for(p.licensed_family)
         exempt_rate = rate_for(p.license_exempt)
 
-        return select(
+        rate = select(
             [
                 provider_type == MECCAPProviderType.LICENSED_CENTER,
                 provider_type == MECCAPProviderType.LICENSED_FAMILY,
@@ -86,3 +130,8 @@ class me_ccap_market_rate(Variable):
             ],
             default=center_rate,
         )
+        # 10-148 C.M.R. ch. 6 of November 26, 2019, section 5.A, pays a rate for a
+        # child in care. December 2019 is its first full month.
+        if period.start.date < date(2019, 12, 1):
+            return rate
+        return where(_outside_care(person, period), 0, rate)
