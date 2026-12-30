@@ -21,6 +21,5 @@ metadata:
       href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf#page=26
     - title: Nebraska Revised Statute 77-2716 (15)(a)
       href: https://nebraskalegislature.gov/laws/statutes.php?statute=77-2716
-    # Parameter not found in the tax instructions, only the statute.
     - title: 2026 Nebraska Individual Income Tax Booklet, Line 35
       href: https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_individual_income_tax_booklet.pdf#page=25

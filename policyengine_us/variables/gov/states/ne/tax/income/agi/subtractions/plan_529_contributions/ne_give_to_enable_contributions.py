@@ -9,7 +9,11 @@ class ne_give_to_enable_contributions(Variable):
         "Contributions made during the year to the Give to Enable Support "
         "Program (the Give to Enable Support Cash Fund that the Nebraska State "
         "Treasurer administers). Enter only the part not deducted on the "
-        "federal return, for example as a charitable contribution."
+        "federal return, for example as a charitable contribution. The model "
+        "does not check this input against charitable_cash_donations, which "
+        "feeds the federal itemized charitable deduction and, from 2026, the "
+        "non-itemizer charitable deduction, so enter each dollar of a gift in "
+        "only one of the two."
     )
     unit = USD
     definition_period = YEAR
