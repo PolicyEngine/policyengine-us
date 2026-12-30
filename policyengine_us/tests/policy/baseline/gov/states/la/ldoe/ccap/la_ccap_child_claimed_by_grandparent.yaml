@@ -1,0 +1,75 @@
+# The help text of parent_1_id and parent_2_id says how to enter these homes.
+# LAC 28:CLXV.103: the child's grown parent in the home is the head of
+# household, and a grandparent is outside it. .509.A.5.a.i: the head must work at
+# least 20 hours a week. A year of care for a four-year-old pays
+# 12 months x 22 days x $31.50 = $8,316, without a fee at these wages.
+- name: The parent named on the child is the head although the grandmother claims the child.
+  period: 2026
+  input:
+    people:
+      mother: &working_mother
+        person_id: {2026: 1}
+        age: {2026: 25}
+        parent_1_id: {2026: 3}
+        own_children_in_household: {2026: 1}
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 30}
+      child: &named_child
+        person_id: {2026: 2}
+        age: {2026: 4}
+        parent_1_id: {2026: 1}
+        childcare_hours_per_week: {2026: 40}
+        pre_subsidy_childcare_expenses: {2026: 15_600}
+      grandmother: &grandmother
+        person_id: {2026: 3}
+        age: {2026: 50}
+        employment_income: {2026: 84_000}
+        weekly_hours_worked_before_lsr: {2026: 40}
+    tax_units:
+      parent: {members: [mother]}
+      other: {members: [grandmother, child]}
+    <<: &three_at_home
+      spm_units:
+        home: {members: [mother, child, grandmother]}
+      households:
+        home: {members: [mother, child, grandmother], state_code: {2026: LA}}
+  output:
+    # Only the mother's $2,000 a month counts.
+    la_ccap: 8_316
+
+- name: A tax unit for the parent and the child leaves out the working grandmother.
+  period: 2026
+  input:
+    <<: &own_tax_unit
+      <<: *three_at_home
+      tax_units:
+        parent: {members: [mother, child]}
+        other: {members: [grandmother]}
+    people:
+      mother:
+        person_id: {2026: 1}
+        age: {2026: 25}
+        parent_1_id: {2026: 3}
+        own_children_in_household: {2026: 1}
+      child: *named_child
+      grandmother:
+        <<: *grandmother
+        employment_income: {2026: 24_000}
+        weekly_hours_worked_before_lsr: {2026: 30}
+  output:
+    # The mother has no work, and the grandmother's 30 hours don't count.
+    la_ccap: 0
+
+- name: The same mother qualifies with work of her own.
+  period: 2026
+  input:
+    <<: *own_tax_unit
+    people:
+      mother: *working_mother
+      child: *named_child
+      grandmother:
+        person_id: {2026: 3}
+        age: {2026: 50}
+  output:
+    # The mother works 30 hours, above 20.
+    la_ccap: 8_316

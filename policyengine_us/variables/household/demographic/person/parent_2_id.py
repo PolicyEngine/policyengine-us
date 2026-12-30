@@ -35,6 +35,10 @@ class parent_2_id(Variable):
         "can retain a possible second parent when a count is missing."
         " For Louisiana CCAP, show separately filing spouses with a shared "
         "marital unit or is_household_head and is_household_spouse. For a child "
-        "claimed by a grandparent, name the parent on the child or enter "
-        "own_children_in_household when only one assignment is possible."
+        "in care claimed by a grandparent, name the parent on the child. This "
+        "doesn't settle a home in which the grandparent also claims the child's "
+        "grown parent. A tax unit for the parent and the child settles that one. "
+        "Once the parent is known, that parent's own_children_in_household can "
+        "also show another child whom a grandparent claims, if only one "
+        "assignment is possible."
     )
