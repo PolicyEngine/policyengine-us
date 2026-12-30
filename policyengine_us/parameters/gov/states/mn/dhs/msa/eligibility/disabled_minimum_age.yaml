@@ -1,0 +1,14 @@
+description: Minnesota requires applicants qualifying on the basis of disability to reach this age under Minnesota Supplemental Aid.
+values:
+  2011-01-01: 18
+metadata:
+  unit: year
+  period: month
+  label: Minnesota Supplemental Aid minimum age for disability
+  reference:
+    - title: Minnesota Statutes 2011, section 256D.425, subdivision 1
+      href: https://www.revisor.mn.gov/statutes/2011/cite/256D.425#stat.256D.425.1
+    - title: Minnesota Statutes 2017, section 256D.425, subdivision 1
+      href: https://www.revisor.mn.gov/statutes/2017/cite/256D.425#stat.256D.425.1
+    - title: Minnesota Statutes, section 256D.425, subdivision 1
+      href: https://www.revisor.mn.gov/statutes/cite/256D.425#stat.256D.425.1

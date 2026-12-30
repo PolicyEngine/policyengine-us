@@ -25,4 +25,14 @@ class mn_msa_assistance_standard(Variable):
         )
         held = unsettled_amounts(period, parameters).assistance_standard
         category = person("mn_msa_payment_category", period)
-        return where(unsettled, held.amount[category], p.amount[category])
+        # Preserve the existing prospective fallback when future household
+        # rates are unsettled. The 2026 table has all payment categories.
+        if period.start.year > 2026:
+            return where(unsettled, held.amount[category], p.amount[category])
+        # Only the living-alone fallback uses the held standard. A known
+        # facility placement takes precedence over an unsettled arrangement.
+        # The held table need not contain the current pre-1994 categories.
+        use_held = unsettled & (
+            category == MNMSALivingArrangement.INDIVIDUAL_LIVING_ALONE
+        )
+        return where(use_held, held.amount.INDIVIDUAL_LIVING_ALONE, p.amount[category])

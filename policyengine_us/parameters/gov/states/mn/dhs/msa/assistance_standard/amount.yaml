@@ -38,6 +38,14 @@ metadata:
       href: https://www.lrl.mn.gov/docs/2018/other/181220.pdf#page=56
     - title: MN DHS Combined Manual 0020.21 - MSA Assistance Standards (03/2019)
       href: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
+    - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2017 and 2018
+      href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far9.htm
+    - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2019 and 2020
+      href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far17.htm
+    - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2021
+      href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far19.htm
+    - title: Minnesota DHS Eligibility Policy Manual, Appendix F, Clothing and Personal Needs Allowance, 2022 and 2023
+      href: https://hcopub.dhs.state.mn.us/epmarchive/Appendix_F_Standards_and_Guidelines_Archive/appendix_far26.htm
     - title: Minn. Stat. § 256B.35 Subd. 1 (Personal needs allowance)
       href: https://www.revisor.mn.gov/statutes/cite/256B.35
     - title: MN DHS Health Care Programs Eligibility Policy Manual Appendix F (December 7, 2026), Clothing and Personal Needs Allowance
@@ -57,8 +65,8 @@ metadata:
 #   couple, pre-1994  $1,121 + ($1,491 - $1,191) x 2/3 = $1,321
 # DHS's own lists fit two thirds within a cent and aren't rounded to whole
 # dollars: $721.33 for one person and $1,007.34 for a couple in 2024, $737.33
-# and $1,030.67 in 2025. The 2024 amounts below are House Research's, which
-# drop the cents.
+# and $1,030.67 in 2025. Use the cents from the Combined Manual.
+# Candidate: us-mn:msa-shared-standard-increase
 #
 # 2012 to 2023. These amounts are worked out from SSI's rates, which stand in
 # the comments below, and not copied from a list:
@@ -71,8 +79,10 @@ metadata:
 # DHS's for 2019. DHS's shared amounts for 2019 are a cent off ($606.66 and
 # $835.34), and the model uses DHS's. No list was found for the other years.
 #
-# The personal needs allowance and the standards from before 1994 are not
-# filled in for 2012 to 2023.
+# The 2019 and 2024 DHS tables give grandfathered couples $15 above the
+# ordinary couple rate when alone and $263 above it when sharing. The
+# 2025 and 2026 tables confirm both differences. Apply these differences
+# to estimate 2017-18 and 2020-23 where the annual tables were unavailable.
 
 INDIVIDUAL_LIVING_ALONE:
   2011-01-01: 735
@@ -108,7 +118,7 @@ INDIVIDUAL_LIVING_WITH_OTHERS:
   2021-01-01: 622  # SSI $794
   2022-01-01: 653.33  # SSI $841
   2023-01-01: 702  # SSI $914
-  2024-01-01: 721
+  2024-01-01: 721.33
   2025-01-01: 737.33
   2026-01-01: 755.33
   # $755 1/3 + $35 x 2/3 ($23 1/3) = $778 2/3.
@@ -148,7 +158,7 @@ COUPLE_LIVING_WITH_OTHERS:
   2021-01-01: 858  # SSI $1,191
   2022-01-01: 904.67  # SSI $1,261
   2023-01-01: 978  # SSI $1,371
-  2024-01-01: 1_007
+  2024-01-01: 1_007.34
   2025-01-01: 1_030.67
   2026-01-01: 1_058
   # $1,058 + $53 x 2/3 ($35 1/3).
@@ -156,6 +166,13 @@ COUPLE_LIVING_WITH_OTHERS:
 
 COUPLE_LIVING_ALONE_PRE_1994:
   2011-01-01: null
+  2017-01-01: 1_209
+  2018-01-01: 1_231
+  2019-01-01: 1_263
+  2020-01-01: 1_281
+  2021-01-01: 1_297
+  2022-01-01: 1_367
+  2023-01-01: 1_477
   2024-01-01: 1_521
   # Subd. 1 increases the standard by the SSI couple COLA ($1,450 - $1,415).
   2025-01-01: 1_556
@@ -165,7 +182,14 @@ COUPLE_LIVING_ALONE_PRE_1994:
 
 COUPLE_LIVING_WITH_OTHERS_PRE_1994:
   2011-01-01: null
-  2024-01-01: 1_270
+  2017-01-01: 1_062.33
+  2018-01-01: 1_077
+  2019-01-01: 1_098.34
+  2020-01-01: 1_110.33
+  2021-01-01: 1_121
+  2022-01-01: 1_167.67
+  2023-01-01: 1_241
+  2024-01-01: 1_270.34
   # As DHS lists it (Combined Manual 0020.21, 01/2025).
   2025-01-01: 1_293.67
   2026-01-01: 1_321
@@ -174,6 +198,13 @@ COUPLE_LIVING_WITH_OTHERS_PRE_1994:
 
 MEDICAID_FACILITY:
   2011-01-01: 89
+  2017-01-01: 97
+  2018-01-01: 99
+  2019-01-01: 102
+  2020-01-01: 104
+  2021-01-01: 105
+  2022-01-01: 111
+  2023-01-01: 121
   2024-01-01: 125
   2025-01-01: 128
   2026-01-01: 132

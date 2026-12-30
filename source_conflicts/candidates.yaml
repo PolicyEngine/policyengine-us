@@ -14829,6 +14829,9 @@ candidates:
     citation: Minn. Stat. 256D.44 subd. 1
     url: https://www.revisor.mn.gov/statutes/cite/256D.44
   - kind: manual
+    citation: DHS Combined Manual 0020.21, MSA assistance standards for 2019 (03/2019)
+    url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/dhs-310362.pdf#page=14
+  - kind: manual
     citation: DHS Combined Manual 0020.21, MSA assistance standards (01/2026)
     url: https://www.dhs.state.mn.us/main/groups/county_access/documents/pub/mndhs-073585.pdf#page=4
   - kind: manual
@@ -14861,14 +14864,13 @@ candidates:
     follows: conflicting-source
     code:
     - policyengine_us/parameters/gov/states/mn/dhs/msa/assistance_standard/amount.yaml
-    prs: []
+    prs:
+    - https://github.com/PolicyEngine/policyengine-us/pull/14155
   state: unreviewed
-  note: The model uses the published 2011, 2019, 2024 and 2026 standards, and for 2024 House Research's whole dollars.
-    Its other shared standards, for 2012 to 2018, 2020 to 2023, 2025 and 2027, follow the same two thirds, and the 2027
-    ones are an estimate until the state's list is out. DHS's list for 2025 agrees with the model's amounts. House
-    Research's lists for 2012, 2015, 2018 and 2021 agree with them in whole dollars. A person in another
-    person's household gets two thirds of the full SSI rate, so two thirds is also the dollar increase in that person's
-    SSI. No source read gives that as the reason.
+  note: The model uses the DHS rates with cents for 2019 and 2024 through 2026. It applies the existing
+    two-thirds method between available tables. For grandfathered couples the 2019 and 2024 through 2026
+    tables show a $263 difference from the ordinary shared standard. The model applies the same difference
+    for 2017, 2018 and 2020 through 2023. The statutory interpretation remains open.
 - id: us-mn:paid-leave-small-employer-average-wage
   program: paid-family-medical-leave
   years:
