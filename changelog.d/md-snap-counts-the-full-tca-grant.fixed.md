@@ -1,0 +1,1 @@
+From July 2021, Maryland SNAP counts the full Temporary Cash Assistance grant when a child support sanction reduces it. In 2024, a parent and one child with no other income or housing costs under a sanction all year receive $5,061 in SNAP instead of $5,586, while their cash stays at $5,175.

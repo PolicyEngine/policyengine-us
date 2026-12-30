@@ -13,6 +13,8 @@ class snap_countable_tanf(Variable):
     reference = (
         "https://www.ecfr.gov/current/title-7/section-273.9#p-273.9(b)(2)(i)",
         "https://www.ecfr.gov/current/title-7/section-273.10#p-273.10(c)(2)(i)",
+        "https://dhs.maryland.gov/documents/FIA/Action%20Transmittals-AT%20-%20Information%20Memo-IM/AT-IM2021/21-19%20AT%20-%20Amended%20TCA%20Sanction%20(HB1313).pdf#page=4",
+        "https://www.law.cornell.edu/cfr/text/7/273.11",
         "http://services.dpw.state.pa.us/OIMPolicyManuals/OIMArchive/2019-1/CASH/137_Cash_Initiatives/137.4_Work_Expense_Reimbursement.htm",
     )
 
@@ -26,8 +28,24 @@ class snap_countable_tanf(Variable):
             return unit_income(spm_unit, period, parameters, "tanf")
 
         in_pa = spm_unit.household("state_code", year) == StateCode.PA
-        if not in_pa.any():
-            return unit_income(spm_unit, period, parameters, "tanf")
+        if not in_pa.all():
+            amount = unit_income(spm_unit, period, parameters, "tanf")
+            in_md = spm_unit.household("state_code", year) == StateCode.MD
+            # Don't carry the first reductions back into January-June 2021.
+            if (
+                in_md.any()
+                and parameters(
+                    period
+                ).gov.states.md.tca.child_support.sanction.in_effect
+            ):
+                # SNAP counts Maryland's grant before a child support sanction. The
+                # grant paid counts as a twelfth of the year, so the withheld part does.
+                withheld = add(spm_unit, year, ["md_tca_child_support_withheld_grant"])
+                withheld = withheld * spm_unit("takes_up_tanf_if_eligible", year)
+                full = np.round(amount + withheld / MONTHS_IN_YEAR, 2)
+                amount = where(withheld > 0, full, amount)
+            if not in_pa.any():
+                return amount
 
         pa_cash = spm_unit("pa_tanf", period)
         # A supplied amount is cash already. Exclude only modeled reimbursements.
@@ -36,4 +54,4 @@ class snap_countable_tanf(Variable):
         pa_cash = pa_cash * spm_unit("takes_up_tanf_if_eligible", year)
         if in_pa.all():
             return pa_cash
-        return where(in_pa, pa_cash, unit_income(spm_unit, period, parameters, "tanf"))
+        return where(in_pa, pa_cash, amount)
