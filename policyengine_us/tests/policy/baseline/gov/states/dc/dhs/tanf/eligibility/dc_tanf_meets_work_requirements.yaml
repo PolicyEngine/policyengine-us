@@ -1,0 +1,40 @@
+- name: An excluded SSI parent does not fail the child-only TANF work test
+  # One paid child. No adult work obligation or sanction, $504 - $0 = $504.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, receives_ssi: true, ssi: 100, weekly_hours_worked: {2026: 0}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: false}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf_assistance_unit_size: 1
+    dc_tanf_demographic_eligible_person: [false, true]
+    dc_tanf_meets_work_requirements: true
+    dc_tanf: 504
+    dc_power_eligible: false
+
+- name: An ongoing child-only case has no sanction for the SSI parent
+  # One paid child. No adult work obligation or sanction, $504 - $0 = $504.
+  period: 2026-10
+  input:
+    people:
+      parent: {age: {2026: 30}, is_parent: {2026: true}, receives_ssi: true, ssi: 100, weekly_hours_worked: {2026: 0}}
+      child: {age: {2026: 3}, is_tax_unit_dependent: {2026: true}, ssi: 0}
+    spm_units:
+      unit: {members: [parent, child], is_tanf_enrolled: true}
+    tax_units:
+      unit: {members: [parent, child]}
+    households:
+      unit: {members: [parent, child], state_code: {2026: DC}}
+  output:
+    dc_tanf_assistance_unit_size: 1
+    dc_tanf_demographic_eligible_person: [false, true]
+    dc_tanf_meets_work_requirements: true
+    dc_tanf_work_sanction_rate: 0
+    dc_tanf: 504
+    dc_power_eligible: false

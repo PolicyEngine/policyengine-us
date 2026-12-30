@@ -113,7 +113,16 @@ class dc_tanf_countable_income(Variable):
             spm_unit, period, ["dc_gac_countable_unearned_income_person"]
         )
         childcare_deduction = spm_unit("dc_tanf_childcare_deduction", period)
-        deemed = spm_unit.sum(deemed_parent_wages(spm_unit.members, period, parameters))
+        person = spm_unit.members
+        # Keep the existing applicant test where the relationship is unclear.
+        # For a known parent the full allowance replaces that estimate.
+        deemed = spm_unit.sum(
+            where(
+                person("dc_tanf_is_deemed_parent", period),
+                person("dc_tanf_deemed_parent_income", period),
+                deemed_parent_wages(person, period, parameters),
+            )
+        )
         return max_(
             income_sources + deemed - gac_unearned_income - childcare_deduction, 0
         )

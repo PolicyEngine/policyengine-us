@@ -13,7 +13,8 @@ class dc_tanf_countable_resources(Variable):
     quantity_type = STOCK
     reference = (
         "https://code.dccouncil.gov/us/dc/council/code/sections/4-217.05#(a)(2)",
-        # An SSI recipient's assets are never considered for the others.
+        # The statute controls over the manual for excluded parents.
+        "https://code.dccouncil.gov/us/dc/council/code/sections/4-205.11#(b)",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/page_content/attachments/ESA_Policy_Manual_Combined.pdf#page=242",
         "https://dhs.dc.gov/service/temporary-cash-assistance-needy-families-tanf",
         "https://dhs.dc.gov/sites/default/files/dc/sites/dhs/service_content/attachments/DC%20TANF%20State%20Plan_Oct-2023.pdf#page=40",
@@ -22,11 +23,11 @@ class dc_tanf_countable_resources(Variable):
     defined_for = StateCode.DC
 
     def formula(spm_unit, period, parameters):
-        # Only the TANF unit's members count, so leave out the savings of people
-        # who get SSI and of children who get only General Assistance for
-        # Children.
+        # A deemed parent's savings count without raising the unit's limit.
         person = spm_unit.members
-        member = person("dc_tanf_is_assistance_unit_member", period)
+        member = person("dc_tanf_is_assistance_unit_member", period) | person(
+            "dc_tanf_is_deemed_parent", period
+        )
         savings = dc_cash_assets(person, period)
         unit_savings = spm_unit.sum(savings * member)
         year = period.this_year
