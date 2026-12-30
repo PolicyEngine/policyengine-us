@@ -10,11 +10,10 @@ class elective_deferral_contribution_scale(Variable):
     label = "401(k) and 403(b) elective deferral contribution scale"
     unit = "/1"
     documentation = (
-        "Scale factor applied to desired 401(k) and 403(b) deferrals when "
-        "they exceed the elective deferral room left after reported self-employed "
-        "plan deferrals. Scaling preserves the desired allocation shares. "
-        "Negative requests count as zero. Designated Roth requests enter the "
-        "shared limit in 2006."
+        "Common share of nonnegative requests after own-plan deferrals and "
+        "fixed workplace payments use federal room. Plan limits can leave a "
+        "larger share for the other plan. Only the 403(b) uses service room. "
+        "Designated Roth requests enter the shared limit in 2006."
     )
     definition_period = YEAR
     reference = (
